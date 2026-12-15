@@ -1,5 +1,6 @@
 import RationalAbc.Elimination.PrimeOrbitCancellation
 import Mathlib.GroupTheory.GroupAction.DomAct.Basic
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
@@ -27,7 +28,7 @@ def exponentDegree {p : ℕ} {G : Type} [Fintype G] (a : G → Fin (p + 1)) : �
   ∑ g, (a g : ℕ)
 
 theorem sum_degree_prime_eq_constant_one {p : ℕ} [Fact p.Prime]
-    {G R : Type} [Group G] [Fintype G] [CommRing R] [CharP R p]
+    {G R : Type} [Group G] [Fintype G] [DecidableEq G] [CommRing R] [CharP R p]
     (hcard : Fintype.card G = p) (f : (G → Fin (p + 1)) → R)
     (hf : ∀ g : DomMulAct G, ∀ a, f (g • a) = f a)
     (hz : ∀ a, exponentDegree a ≠ p → f a = 0) :
@@ -82,7 +83,7 @@ private theorem bounded_cap {p : ℕ} {G : Type} [Fintype G] {a : G →₀ ℕ}
 def diagonal {G R : Type} [CommRing R] : MvPolynomial G R →+* Polynomial R :=
   MvPolynomial.eval₂Hom Polynomial.C (fun _ => Polynomial.X)
 
-theorem diagonal_coeff_as_bounded_sum {G R : Type} [Fintype G] [CommRing R]
+theorem diagonal_coeff_as_bounded_sum {G R : Type} [Fintype G] [DecidableEq G] [CommRing R]
     (p : ℕ) (H : MvPolynomial G R) :
     (diagonal H).coeff p =
       ∑ a : G → Fin (p + 1), if exponentDegree a = p then H.coeff (boundedExponent a) else 0 := by
@@ -124,7 +125,7 @@ theorem diagonal_coeff_as_bounded_sum {G R : Type} [Fintype G] [CommRing R]
 coefficient equal to the coefficient of the squarefree product of all
 variables. Only the invariance, not any Witt-specific identity, is assumed. -/
 theorem diagonal_coeff_prime {p : ℕ} [Fact p.Prime]
-    {G R : Type} [Group G] [Fintype G] [CommRing R] [CharP R p]
+    {G R : Type} [Group G] [Fintype G] [DecidableEq G] [CommRing R] [CharP R p]
     (hcard : Fintype.card G = p) (H : MvPolynomial G R)
     (hsym : ∀ g : DomMulAct G, ∀ a : G → Fin (p + 1),
       H.coeff (boundedExponent (g • a)) = H.coeff (boundedExponent a)) :
