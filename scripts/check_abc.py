@@ -21,6 +21,9 @@ run_cmd do
       ``WeightedCount.polynomial_with_support, ``Auxiliary.auxiliary_polynomial,
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
+      ``Elimination.filtration_mono, ``Elimination.filtration_mul,
+      ``Elimination.generators_le_filtration, ``Elimination.map_mem_filtration,
+      ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
@@ -170,9 +173,17 @@ def elimination_comparisons(directory):
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (14, 34), (89, 90), (92, 95), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
+
+example : @w048531 = @WeightedFiltration := rfl
+example : @w781955 = @filtration_mono := rfl
+example : @w475428 = @filtration_mul := rfl
+example : @w938092 = @generators_le_filtration := rfl
+example : @w418502 = @map_mem_filtration := rfl
+example : @w063794 = @monic_relation_of_filtration := rfl
 
 example : @v834387 = @DependenceBound := rfl
 example : w898168 = PolynomialDependence := rfl
