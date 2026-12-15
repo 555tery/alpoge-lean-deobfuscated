@@ -290,7 +290,7 @@ set_option maxHeartbeats 8000000 in
 run_meta do
   let env ← getEnv
   let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
-    if let some n' := privateToUserName? n then r.insert n' n else r)
+    if let Option.some n' := privateToUserName? n then r.insert n' n else r)
   let pairs : Array (Name × Name) := #[PAIRS]
   for (expected, reading) in pairs do
     let reading := (priv.find? reading).getD reading
@@ -435,7 +435,7 @@ set_option maxHeartbeats 8000000 in
 run_meta do
   let env ← getEnv
   let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
-    if let some n' := privateToUserName? n then r.insert n' n else r)
+    if let Option.some n' := privateToUserName? n then r.insert n' n else r)
   let names : Array (Name × Name) := #[PAIRS]
   let mut definitions : Nat := 0
   for (a, b) in names do
