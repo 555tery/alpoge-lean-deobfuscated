@@ -29,7 +29,8 @@ run_cmd do
       ``Elimination.filtration_mono, ``Elimination.filtration_mul_le,
       ``Elimination.generators_le_filtration, ``Elimination.map_C_mem_filtration,
       ``Elimination.monic_relation_of_filtration, ``Elimination.construct_leading_coefficient_relation,
-      ``Elimination.leading_coefficient_relation,
+      ``Elimination.leading_coefficient_relation, ``Elimination.determinant_ideal_power_bound,
+      ``Elimination.determinant_weight_bound,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
@@ -201,7 +202,7 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (7, 68), (89, 97), (102, 102)),
+        original(directory, "P.M90124", (3, 5), (7, 76), (89, 98), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
         """
 section
@@ -251,6 +252,27 @@ private theorem leading_relation_type_eq : w223609 = LeadingCoefficientRelation 
     exact h σ φ K w f τ U a γ g ((leading_relation_hypotheses_iff w f τ U a γ g).mpr hF)
   · intro h σ φ K _ _ _ _ w f τ U a γ g hF
     exact h σ φ K w f τ U a γ g ((leading_relation_hypotheses_iff w f τ U a γ g).mp hF)
+
+private theorem determinant_weight_type_eq : v253241 = DeterminantWeightBound := by
+  apply propext
+  constructor
+  · intro h σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hLow
+    exact h σ φ K w f τ U a γ g δ J ((leading_relation_hypotheses_iff w f τ U a γ g).mpr hF) hδ hLow
+  · intro h σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hLow
+    exact h σ φ K w f τ U a γ g δ J ((leading_relation_hypotheses_iff w f τ U a γ g).mp hF) hδ hLow
+
+example : w222860 = DeterminantIdealPowerBound := by
+  unfold w222860 DeterminantIdealPowerBound
+  rw [leading_relation_type_eq, determinant_weight_type_eq] <;> rfl
+
+example : w222860 := by
+  unfold w222860
+  rw [leading_relation_type_eq, determinant_weight_type_eq]
+  exact determinant_ideal_power_bound
+
+example : v253241 := by
+  rw [determinant_weight_type_eq]
+  exact determinant_weight_bound
 
 example : w181083 = LeadingCoefficientRelationFromReduction := by
   unfold w181083 LeadingCoefficientRelationFromReduction
