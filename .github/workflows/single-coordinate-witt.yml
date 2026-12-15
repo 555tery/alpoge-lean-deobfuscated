@@ -1,0 +1,96 @@
+name: Single-coordinate Witt verification
+on:
+  push:
+    branches: [ci/single-coordinate-witt-zero-eval]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 151f03c99236bd2931b14956b34558a845330291
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build standalone reading edition and audit existing results
+        run: |
+          set -eu
+          lean --version
+          lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | sort -u)
+          python3 scripts/check_abc.py
+      - name: Compare original type and audit the new proof
+        run: |
+          python3 - <<'PY'
+          import csv, gzip, hashlib, subprocess
+          from urllib.request import urlopen
+          base = 'https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/'
+          def read(mod):
+              with gzip.open('data/source-files.tsv.gz', 'rt') as f:
+                  row = next(r for r in csv.DictReader(f, delimiter='\t') if r['project']=='project-11' and r['module']=='P.'+mod)
+              with urlopen(base+mod+'.lean', timeout=45) as f:
+                  data = f.read()
+              assert hashlib.sha256(data).hexdigest() == row['sha256']
+              return data.decode().splitlines()
+          src = read('M42112')
+          assert src[70].startswith('theorem w420453')
+          code = '''
+          import RationalAbc
+          import Lean.Util.CollectAxioms
+          open MvPolynomial Finsupp
+          open RationalAbcReading.WeightedCount.Support RationalAbcReading.Auxiliary RationalAbcReading.Elimination
+          noncomputable section
+          variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι] {dep : ι → ℕ} {A : Type} [CommRing A]
+          '''
+          rename = {'w420453':'original_coeff_prime_shift','v129527':'WittCoordinatePolynomial','w300491':'WittFamily','v973332':'WittCoordIdx','ev':'evalWitt','w622935':'singleCoordinateFamily'}
+          import re
+          stmt = re.sub(r'\b(?:w\d{6}|v\d{6}|ev)\b',lambda m:rename.get(m[0],m[0]),'\n'.join(src[70:74]))
+          assert stmt.endswith(':= by')
+          code += '\n'+stmt+'\n  exact coeff_prime_shift h0 h v s\n'
+          code += '''
+          open Lean in
+          run_cmd do
+            let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+            for decl in [``original_coeff_prime_shift, ``coeff_restrictToCoordinate, ``prime_nsmul_singleCoordinateFamily, ``eval_singleCoordinate_expand, ``multiplicative_eval_nsmul, ``eval_above_depth] do
+              let axioms ← Lean.collectAxioms decl
+              unless (axioms.filter fun ax => !allowed.contains ax).isEmpty do
+                throwError "Unexpected axioms: {decl}: {axioms}"
+              Lean.logInfo m!"Single-coordinate Witt audit passed: {decl}: {axioms}"
+          '''
+          subprocess.run(['lake','env','lean','--stdin'], input=code, text=True, check=True)
+          PY
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 151f03c99236bd2931b14956b34558a845330291
+          persist-credentials: false
+      - run: python3 scripts/routes.py --update
+      - run: git diff --exit-code -- Edition/STATUS.md
+      - run: python3 scripts/edition.py --verify
+      - run: python3 scripts/check.py
+      - name: Verify original archives and the two modules
+        run: |
+          set -eu
+          d=$(mktemp -d)
+          for n in 10 11; do
+            f="Arithmetic_part${n}of14.tar.gz"
+            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+          done
+          grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
+          (cd "$d" && sha256sum -c expected.sha256)
+          for m in M42112; do
+            python3 scripts/inventory.py --read "$d" project-11 "P.$m" > "$d/$m.lean"
+            curl --fail --location --retry 2 "https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/$m.lean" -o "$d/$m.mirror.lean"
+            cmp "$d/$m.lean" "$d/$m.mirror.lean"
+            sha256sum "$d/$m.lean"
+          done
+          nl -ba "$d/M42112.lean" | sed -n '12,88p'
