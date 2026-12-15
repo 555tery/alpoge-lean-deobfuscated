@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
-theorem forms_ne_zero_of_selection_hypothesis : GeneralPositionFormsNonzero := by
+theorem general_position_forms_nonzero : GeneralPositionFormsNonzero := by
   intro K _ _ n q L hn hnq hL j
   have hs : Function.Injective fun i : Fin n =>
       Equiv.swap (Fin.castLE hnq ⟨0, hn⟩) j (Fin.castLE hnq i) :=

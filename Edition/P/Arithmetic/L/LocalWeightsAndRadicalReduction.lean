@@ -8,7 +8,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module
 open scoped Classical
@@ -26,7 +26,7 @@ def WeightedOrderHeightBound : Prop :=
     (∀ σ : L →+* ℂ, ‖σ φ‖ ≤ (p : ℝ) ^ 300 * max 1 ‖σ j‖ ^ 3) →
       (∑ᶠ w, (g w : ℝ) * log (Ideal.absNorm w.asIdeal)) / finrank ℚ L ≤ 3 * ht j + 444 * log p
 
-def VanishingOrderVolumeBound : Prop :=
+def OrderWeightBoundAwayFromSix : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L)) (c₄ c₆ Δ y : L) (k : ℕ),
     1728 * Δ = c₄ ^ 3 - c₆ ^ 2 → Δ ≠ 0 → y ≠ 0 → w.valuation L 6 = 1 → 0 ≤ projectiveVanishingOrder w (c₄ ^ 3 / Δ) →
     (k = 2 ∨ k = 10 ∧ (3 : ℤ) ∣ projectiveVanishingOrder w Δ) → 0 ≤ projectiveVanishingOrder w (y ^ 24 / Δ ^ (2 * k)) →
@@ -70,7 +70,7 @@ def RadicalBoundFromWeightedSum : Prop :=
 def ScaledJRadicalBound : Prop := ElementaryHeightAndPrimeBounds → RadicalBoundFromWeightedSum
 
 def LargePrimeLocalBound : Prop :=
-  WeightedOrderHeightBound → VanishingOrderVolumeBound → CyclotomicUnramifiedAwayFromPrime → OrderRamificationCompatibility → WeightedSumBaseChangeBound → RadicalBoundFromWeightedSum →
+  WeightedOrderHeightBound → OrderWeightBoundAwayFromSix → CyclotomicUnramifiedAwayFromPrime → OrderRamificationCompatibility → WeightedSumBaseChangeBound → RadicalBoundFromWeightedSum →
     RadicalAlternativeOfLocalBounds
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

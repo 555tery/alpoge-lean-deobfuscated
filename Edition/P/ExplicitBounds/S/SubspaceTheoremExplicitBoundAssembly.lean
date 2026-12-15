@@ -23,7 +23,7 @@ import P.ExplicitBounds.B.BinaryFormProductReductionAssembly
 import P.Arithmetic.E.ExplicitAbcAndPrimeSelection
 
 namespace ArithBounds.SubspaceTheorem2.AuxiliaryPolynomial
-open ArithmeticCore ArithmeticCore.WeightedFormValues ArithmeticCore.WeightedFormValues.Subspace2
+open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open PrimeBounds E E.TowerArith
 
 theorem imported_kappa28_estimate : IntegralSolutionExistence importedKappa28 :=

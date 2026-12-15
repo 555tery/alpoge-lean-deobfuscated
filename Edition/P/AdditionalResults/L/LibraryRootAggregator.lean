@@ -1,6 +1,6 @@
 /- Reading edition
-The top-level aggregator that publicly re-exports dozens of library modules, acting as the
-root import for the whole project without adding new content.
+Publicly imports the auxiliary library on nonpositively curved spaces, metric cones,
+filtrations, rank functions, measured systems and their limits.
 -/
 
 module

@@ -15,24 +15,24 @@ open NumberField
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem finite_place_absNorm_cast_ne_zero (v : FinitePlace F) :
+theorem absNorm_maximalIdeal_ne_zero (v : FinitePlace F) :
     (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ≠ 0 := by
   exact_mod_cast Ideal.absNorm_eq_zero_iff.not.mpr v.maximalIdeal.ne_bot
 
-theorem log_places_product_eq_sum (T : Finset (FinitePlace F)) :
+theorem log_placesNormProduct_eq_sum (T : Finset (FinitePlace F)) :
     Real.log (placesNormProduct T) = ∑ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := by
   unfold placesNormProduct
-  exact Real.log_prod fun v _ => finite_place_absNorm_cast_ne_zero v
+  exact Real.log_prod fun v _ => absNorm_maximalIdeal_ne_zero v
 
-theorem log_places_product_nonneg (T : Finset (FinitePlace F)) : 0 ≤ Real.log (placesNormProduct T) := by
-  rw [log_places_product_eq_sum]
+theorem log_placesNormProduct_nonneg2 (T : Finset (FinitePlace F)) : 0 ≤ Real.log (placesNormProduct T) := by
+  rw [log_placesNormProduct_eq_sum]
   exact Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _
 
-theorem weighted_log_sum_sub_places_le {N : ℕ} (T : Finset (FinitePlace F))
+theorem sum_log_sub_log_placesNorm_le_excess {N : ℕ} (T : Finset (FinitePlace F))
     (a : FinitePlace F → Fin N → ℕ) :
     ∑ v ∈ T, ∑ i : Fin N, (a v i : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) -
         Real.log (placesNormProduct T) ≤ finiteExponentExcessSum T a := by
-  rw [log_places_product_eq_sum, ← Finset.sum_sub_distrib]
+  rw [log_placesNormProduct_eq_sum, ← Finset.sum_sub_distrib]
   unfold finiteExponentExcessSum
   refine Finset.sum_le_sum fun v _ => ?_
   have hl := Real.log_natCast_nonneg (Ideal.absNorm v.maximalIdeal.asIdeal)
@@ -43,14 +43,14 @@ theorem weighted_log_sum_sub_places_le {N : ℕ} (T : Finset (FinitePlace F))
   have := mul_le_mul_of_nonneg_right hs hl
   linarith
 
-theorem finite_place_bound_of_initial_bound : IntegralNormalHeightTransfer := by
+theorem integral_normal_height_transfer : IntegralNormalHeightTransfer := by
   intro height hOneLeH N q d t u hN F _ _ hd B hB T fI fF y hy c a J hc hw hV hvol hBound ξ hξ hOrth
   simp only [normalHeightTransferConstant] at hBound
   push_cast at hBound
   have hD : 0 ≤ Real.log |(discr F : ℝ)| := by
     rw [Real.log_abs]
     exact Real.log_intCast_nonneg _
-  have hT := log_places_product_nonneg T
+  have hT := log_placesNormProduct_nonneg2 T
   have hB1 : 0 ≤ Real.log (matrixFamilyHouse B) := Real.log_nonneg (le_max_left _ _)
   have hCombinedBoundNonneg : 0 ≤ matrixLogBound T B := by unfold matrixLogBound; linarith
   have hFactorLeCombinedBound : matrixDiscriminantHeight B ≤ matrixLogBound T B := by unfold matrixDiscriminantHeight matrixLogBound; linarith
@@ -75,7 +75,7 @@ theorem finite_place_bound_of_initial_bound : IntegralNormalHeightTransfer := by
       rw [show (2 : ℝ) * ((t : ℝ) + 1) = ((t : ℝ) + 1) * 2 by ring, ← div_div]
       ring
     rw [hX] at hvol
-    have hex := weighted_log_sum_sub_places_le T a
+    have hex := sum_log_sub_log_placesNorm_le_excess T a
     linarith
   · have h4 := mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * ((t : ℝ) + 1)) hCombinedBoundNonneg
     linarith

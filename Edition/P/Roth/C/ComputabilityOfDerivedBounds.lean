@@ -30,7 +30,7 @@ def PolynomialBoundComputable : Prop :=
 
 def ImportedKappa40Computable : Prop :=
   ∀ A : ℕ × ℕ × ℕ → ℕ, Computable A →
-    Computable fun p : ℕ × ℕ × ℕ => importedKappa40 (fun n d t => A (n, d, t)) p.1 p.2.1 p.2.2
+    Computable fun p : ℕ × ℕ × ℕ => kappa40_2 (fun n d t => A (n, d, t)) p.1 p.2.1 p.2.2
 
 def BinaryAndUnaryBoundsComputable : Prop :=
   ∀ A : ℕ × ℕ × ℕ → ℕ, Computable A →

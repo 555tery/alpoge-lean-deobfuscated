@@ -83,8 +83,8 @@ def CriticalValueEigenmatrixSpec : Prop :=
       ∀ (u : ℂ) (x : Fin s → ℂ), (∀ j, x j ≠ 0) →
         (∀ j, x j ^ (exponentRange s D₀ : ℤ) - x j ^ (-(exponentRange s D₀ : ℤ)) =
           -u * ∑ i, (e i j : ℂ) * σ (c i) * monomialEval x (e i)) →
-        ∀ a, ∑ b, ((A a b).map σ).eval u * monomialEval x (expToFinsupp (exponentRange s D₀) b) =
-          laurentPolyEval (fun i => σ (c i)) e x * monomialEval x (expToFinsupp (exponentRange s D₀) a)
+        ∀ a, ∑ b, ((A a b).map σ).eval u * monomialEval x (centeredIntegerVector (exponentRange s D₀) b) =
+          laurentPolyEval (fun i => σ (c i)) e x * monomialEval x (centeredIntegerVector (exponentRange s D₀) a)
 
 def UnboundedRootLeadingCoeffZeroSpec : Prop :=
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (A : Matrix ι ι (Polynomial ℂ)) (y₀ : ℂ),

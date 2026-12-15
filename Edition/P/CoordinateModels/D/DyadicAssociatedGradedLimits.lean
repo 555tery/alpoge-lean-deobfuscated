@@ -56,8 +56,8 @@ theorem map_graded_submodule_le (h : ∀ a, Stab φ (m.up.step a)) (S : M.Sub Un
 theorem HasGradedOperatorLimit.one2 : m.HasGradedOperatorLimit 1 1 :=
   ⟨fun _ => Stab.one2 _, by simp [graded_operator_eq_integer_graded, MeasurableFunctionalCalculus.blockDiagonal_one2, FiniteRankModel.rank_eq_zero_iff2.2 rfl]⟩
 
-private theorem HasGradedOperatorLimit.zero3 : m.HasGradedOperatorLimit 0 0 :=
-  ⟨fun _ => Stab.zero3 _, by simp [graded_operator_eq_integer_graded, MeasurableFunctionalCalculus.blockDiagonal_zero2, FiniteRankModel.rank_eq_zero_iff2.2 rfl]⟩
+private theorem HasGradedOperatorLimit.topPath : m.HasGradedOperatorLimit 0 0 :=
+  ⟨fun _ => Stab.topPath _, by simp [graded_operator_eq_integer_graded, MeasurableFunctionalCalculus.blockDiagonal_zero2, FiniteRankModel.rank_eq_zero_iff2.2 rfl]⟩
 
 theorem HasGradedOperatorLimit.mul (h : m.HasGradedOperatorLimit φ φ₀) (h' : m.HasGradedOperatorLimit ψ psiLimit2) : m.HasGradedOperatorLimit (φ * ψ) (φ₀ * psiLimit2) := by
   refine ⟨fun a => (h.1 a).mul (h'.1 a), squeeze_zero (fun _ => FiniteRankModel.rank_nonneg _) (fun k => ?_)
@@ -186,7 +186,7 @@ theorem HasGradedOperatorLimit.subst_computed_inputs {N N₀ : GradingRep M} (h 
     exact closed.all_of_dense_Ici (atoms.dense_compl ℝ) (fun a ha => HasGradedOperatorLimit.indicator_Ici_of_no_atom h up down2 (by simpa using ha)) hf
   · have zero : ∀ n : GradingRep M, n.subst_computed_inputs f = 0 := fun n => (exists_functional_calculus n.gradedFamily).choose_spec.2.2.2.2 f hf
     rw [zero, zero]
-    exact HasGradedOperatorLimit.zero3
+    exact HasGradedOperatorLimit.topPath
 
 private theorem HasGradedOperatorLimit.tendsto_graded_image_dist (h : m.HasGradedOperatorLimit φ φ₀) {S₀ : M.Sub Unit}
     (hS : Tendsto (fun k => ValuedLattice.dist2 (m.gradedSubmodule2 k S) S₀) atTop (𝓝 0)) :

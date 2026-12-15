@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Height
 
-theorem infinite_place_prod_eq_embedding_prod {K : Type} [Field K] [NumberField K]
+theorem prod_infinite_places_eq_prod_embeddings3 {K : Type} [Field K] [NumberField K]
     (G : InfinitePlace K → ℝ) :
     ∏ w : InfinitePlace K, G w ^ w.mult = ∏ φ : K →+* ℂ, G (InfinitePlace.mk φ) := by
   classical
@@ -21,13 +21,13 @@ theorem infinite_place_prod_eq_embedding_prod {K : Type} [Field K] [NumberField 
   rw [Finset.prod_congr rfl (g := fun _ => G w) (fun φ hφ => by rw [(Finset.mem_filter.mp hφ).2]),
     Finset.prod_const, InfinitePlace.card_filter_mk_eq]
 
-theorem relative_height_zero {K : Type} [Field K] [NumberField K] (n : ℕ) : relativeLogHeight2 (0 : Fin n → K) = 0 := by
+theorem relative_log_height_zero {K : Type} [Field K] [NumberField K] (n : ℕ) : relativeLogHeight2 (0 : Fin n → K) = 0 := by
   have h : ∀ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) = 0 := fun w => by simp [infiniteNorm2]
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
   rw [relativeLogHeight2, Finset.prod_eq_zero (Finset.mem_univ w) (by rw [h, zero_pow w.mult_ne_zero]),
     zero_mul]
 
-theorem relative_height_eq_mul_height {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
+theorem relative_log_height_eq_mul_height2 {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
     (hx : x ≠ 0) : relativeLogHeight2 x = mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
@@ -37,7 +37,7 @@ section Extension
 variable {F M : Type} [Field F] [NumberField F] [Field M] [NumberField M] [Algebra F M]
 
 open scoped Classical in
-theorem card_extensions_complex_embedding (ψ : F →+* ℂ) :
+theorem card_extensions_eq_finrank (ψ : F →+* ℂ) :
     (Finset.univ.filter fun φ : M →+* ℂ => φ.comp (algebraMap F M) = ψ).card =
       Module.finrank F M := by
   classical
@@ -53,11 +53,11 @@ theorem card_extensions_complex_embedding (ψ : F →+* ℂ) :
       left_inv := fun φ => rfl
       right_inv := fun f => rfl }
 
-theorem infinite_norm_prod_algebra_map {n : ℕ} (x : Fin n → F) :
+theorem prod_infinite_norm_algebra_map {n : ℕ} (x : Fin n → F) :
     ∏ w : InfinitePlace M, infiniteNorm2 w (fun i => algebraMap F M (x i)) ^ w.mult =
       (∏ v : InfinitePlace F, infiniteNorm2 v x ^ v.mult) ^ Module.finrank F M := by
   classical
-  rw [infinite_place_prod_eq_embedding_prod, infinite_place_prod_eq_embedding_prod, ← Finset.prod_pow]
+  rw [prod_infinite_places_eq_prod_embeddings3, prod_infinite_places_eq_prod_embeddings3, ← Finset.prod_pow]
   have hG : ∀ φ : M →+* ℂ, infiniteNorm2 (InfinitePlace.mk φ) (fun i => algebraMap F M (x i)) =
       infiniteNorm2 (InfinitePlace.mk (φ.comp (algebraMap F M))) x := fun φ => by
     simp only [infiniteNorm2, InfinitePlace.apply, RingHom.comp_apply]
@@ -68,9 +68,9 @@ theorem infinite_norm_prod_algebra_map {n : ℕ} (x : Fin n → F) :
   rw [Finset.prod_congr rfl (g := fun _ => infiniteNorm2 (InfinitePlace.mk ψ) x)
     (fun φ hφ => by rw [(Finset.mem_filter.mp hφ).2]), Finset.prod_const]
   congr 1
-  convert card_extensions_complex_embedding (M := M) ψ
+  convert card_extensions_eq_finrank (M := M) ψ
 
-theorem finite_norm_finprod_algebra_map {n : ℕ} (y : Fin n → 𝓞 F) (hy : y ≠ 0) :
+theorem finprod_finite_sup_algebra_map {n : ℕ} (y : Fin n → 𝓞 F) (hy : y ≠ 0) :
     ∏ᶠ w : FinitePlace M, ⨆ i, w (algebraMap F M (y i : F)) =
       (∏ᶠ v : FinitePlace F, ⨆ i, v (y i : F)) ^ Module.finrank F M := by
   have hz : (fun i => algebraMap (𝓞 F) (𝓞 M) (y i)) ≠ 0 := by
@@ -91,7 +91,7 @@ theorem finite_norm_finprod_algebra_map {n : ℕ} (y : Fin n → 𝓞 F) (hy : y
   rw [← inv_pow, ← hFInv] at hMInv
   exact hMInv
 
-theorem mul_height_algebra_map_eq_pow {n : ℕ} (x : Fin n → F) :
+theorem mul_height_algebra_map2 {n : ℕ} (x : Fin n → F) :
     mulHeight (fun i => algebraMap F M (x i)) = mulHeight x ^ Module.finrank F M := by
   classical
   by_cases hx : x = 0
@@ -123,38 +123,38 @@ theorem mul_height_algebra_map_eq_pow {n : ℕ} (x : Fin n → F) :
   rw [← mulHeight_smul_eq_mulHeight x hNF, ← hyx,
     ← mulHeight_smul_eq_mulHeight (fun i => algebraMap F M (x i)) hNM, ← hMapYEqSmul,
     NumberField.mulHeight_eq hy0, NumberField.mulHeight_eq hMapYNe, mul_pow,
-    ← finite_norm_finprod_algebra_map y hYNe]
+    ← finprod_finite_sup_algebra_map y hYNe]
   congr 1
-  exact infinite_norm_prod_algebra_map (fun i => (y i : F))
+  exact prod_infinite_norm_algebra_map (fun i => (y i : F))
 
-theorem relative_height_algebra_map_eq_pow {n : ℕ} (x : Fin n → F) :
+theorem relative_log_height_algebra_map {n : ℕ} (x : Fin n → F) :
     relativeLogHeight2 (fun i => algebraMap F M (x i)) = relativeLogHeight2 x ^ Module.finrank F M := by
   have _ : FiniteDimensional F M := Module.Finite.of_restrictScalars_finite ℚ F M
   by_cases hx : x = 0
   · subst hx
     have h0 : (fun i => algebraMap F M ((0 : Fin n → F) i)) = 0 := funext fun i => by simp
-    rw [h0, relative_height_zero, relative_height_zero, zero_pow Module.finrank_pos.ne']
+    rw [h0, relative_log_height_zero, relative_log_height_zero, zero_pow Module.finrank_pos.ne']
   have hx' : (fun i => algebraMap F M (x i)) ≠ 0 := fun h =>
     hx (funext fun i => (algebraMap F M).injective (by simpa using congr_fun h i))
-  rw [relative_height_eq_mul_height hx, relative_height_eq_mul_height hx', mul_height_algebra_map_eq_pow]
+  rw [relative_log_height_eq_mul_height2 hx, relative_log_height_eq_mul_height2 hx', mul_height_algebra_map2]
 
 theorem affine_height_algebra_map {n : ℕ} (x : Fin n → F) :
     affineHeight2 (fun i => algebraMap F M (x i)) = affineHeight2 x := by
   have _ : FiniteDimensional F M := Module.Finite.of_restrictScalars_finite ℚ F M
   have hk : (0 : ℝ) < Module.finrank F M := Nat.cast_pos.mpr Module.finrank_pos
-  rw [affineHeight2, affineHeight2, relative_height_algebra_map_eq_pow, Real.log_pow, ← Module.finrank_mul_finrank ℚ F M]
+  rw [affineHeight2, affineHeight2, relative_log_height_algebra_map, Real.log_pow, ← Module.finrank_mul_finrank ℚ F M]
   push_cast
   rw [mul_comm (Module.finrank ℚ F : ℝ)]
   exact mul_div_mul_left _ _ hk.ne'
 
 end Extension
 
-theorem affine_height_field_embedding : AffineHeightEmbeddingInvariant := by
+theorem affine_height_embedding_invariant2 : AffineHeightEmbeddingInvariant := by
   intro F M _ _ _ _ ι n x
   let _ : Algebra F M := ι.toAlgebra
   exact affine_height_algebra_map (M := M) x
 
-theorem affine_height_field_automorphism : AffineHeightAutomorphismInvariant := fun M _ _ g n x =>
-  affine_height_field_embedding M M (g : M →+* M) n x
+theorem affine_height_automorphism_invariant : AffineHeightAutomorphismInvariant := fun M _ _ g n x =>
+  affine_height_embedding_invariant2 M M (g : M →+* M) n x
 
 end ArithmeticCore.Roth2.Subspace2

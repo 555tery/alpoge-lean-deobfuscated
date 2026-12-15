@@ -1,6 +1,7 @@
 /- Reading edition
-Combines an index divisibility hypothesis with restricted ramification counts to bound
-fields whose nonzero permutation indices are at least a.
+Assuming divisibility by the prime raised to a nonzero permutation index, obtains a
+Malle-type upper bound by summing restricted ramification counts over moduli up to
+X^(1/a).
 -/
 
 import P.ExplicitBounds.F.FieldCountingReductionStatements

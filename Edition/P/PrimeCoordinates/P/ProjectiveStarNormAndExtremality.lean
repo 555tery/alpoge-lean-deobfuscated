@@ -173,7 +173,7 @@ theorem S_smul_p (X : EquivariantFiltrationPair a) : ((p : ℝ≥0) • X).S = p
 omit [IsAlgClosed K] hM in
 theorem scaled_coordinate_dist_sq (h : Compatible3 X L) : importedHeightGapProof X L ^ 2 =
     ((p + 1) ^ 2 * norm2 (X.f 0) ^ 2 - 4 * (p + 1) * pairing4 X L + 4 * norm2 (L.f 0) ^ 2) / 2 := by
-  rw [importedHeightGapProof, dist_sq_eq_norm_sq_sub_inner, normOf_smul, normOf_smul, inner_smul_smul, mul_pow, mul_pow, coordinate_norm_sq_of_orthogonal, coordinate_norm_sq_of_orthogonal, h.gram_coordinate_same]
+  rw [importedHeightGapProof, dist_sq_eq_norm_sq_sub_inner, normOf_smul, normOf_smul, inner_smul_smul, mul_pow, mul_pow, norm_coordinate_sq_eq_half, norm_coordinate_sq_eq_half, h.gram_coordinate_same]
   push_cast
   ring
 theorem IsExtremal.S_rescaled_eq_zero (h : L.IsExtremal) : ((2 / ((p : ℝ≥0) + 1)) • L).S = 0 := by
@@ -241,7 +241,7 @@ theorem IsExtremal.upper_companion (h : X.IsExtremal) (ι) : (X.upper_companion 
   obtain ⟨g, hg⟩ := exists_action_upper_companion_coords (a := a) ι
   rwa [extremal_iff_S_eq, reindex_S hM, hg, GroupAction2.toFiltration3, norm_mapFiltration]
 omit [IsAlgClosed K] hM [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
-private theorem IsCompatibleDecomposition.coordinate_norm_sq_of_orthogonal (h : IsCompatibleDecomposition X Y Z) (h0 : EquivariantFiltrationPair.pairing4 X Y = 0) (s) :
+private theorem IsCompatibleDecomposition.norm_coordinate_sq_eq_half (h : IsCompatibleDecomposition X Y Z) (h0 : EquivariantFiltrationPair.pairing4 X Y = 0) (s) :
     norm2 (Z.coordinateSetoid s) ^ 2 = norm2 (X.coordinateSetoid s) ^ 2 + norm2 (Y.coordinateSetoid s) ^ 2 := by
   rw [h.coordinateSetoid, normOf_box_sq, h.1.gram_coordinate_eq_zero h0, mul_zero, add_zero]
 theorem IsExtremal.sum2 (h : IsCompatibleDecomposition X Y Z) (h0 : pairing4 X Y = 0) (hX : X.IsExtremal) (hY : Y.IsExtremal) :
@@ -249,17 +249,17 @@ theorem IsExtremal.sum2 (h : IsCompatibleDecomposition X Y Z) (h0 : pairing4 X Y
   obtain ⟨w, hw⟩ := hX.exists_weighted_realization
   obtain ⟨w', hw'⟩ := hY.exists_weighted_realization
   refine extremal_of_le_S_sq hM ?_
-  rw [h.coordinate_norm_sq_of_orthogonal h0, S_eq_projectiveStarNorm, funext h.coordinateSetoid, projectiveStarNorm_eq_norm, ← card_projective_image_sub_two (K := K)]
+  rw [h.norm_coordinate_sq_eq_half h0, S_eq_projectiveStarNorm, funext h.coordinateSetoid, projectiveStarNorm_eq_norm, ← card_projective_image_sub_two (K := K)]
   exact hw.norm_limit_sq_orthogonal_box_ge hw' X.opposite_projective_coordinates Y.opposite_projective_coordinates three_le_card_projective_image fun _ _ _ _ => h.1.gram_coordinate_eq_zero h0 _ _
 theorem IsExtremal.coordinateSubmodule (h : IsCompatibleDecomposition X Y Z) (h0 : pairing4 X Y = 0) (hDataZ : Z.IsExtremal) : X.IsExtremal := by
   have h₁ : projectiveStarNorm (fun s => X.coordinateSetoid s ⊞₂ Y.coordinateSetoid s) ^ 2 ≤ projectiveStarNorm X.coordinateSetoid ^ 2 + _ :=
     fiber_norm_sq_le_add_opposite_family hM Y.opposite_projective_coordinates (Nat.le_of_succ_le three_le_card_projective_image) (fun _ _ _ _ => h.1.gram_coordinate_eq_zero h0 _ _) _
-  rw [← funext h.coordinateSetoid, ← S_eq_projectiveStarNorm, ← S_eq_projectiveStarNorm, (extremal_iff_S_eq Z).1 hDataZ, mul_pow, h.coordinate_norm_sq_of_orthogonal h0, card_projective_image_sub_two] at h₁
+  rw [← funext h.coordinateSetoid, ← S_eq_projectiveStarNorm, ← S_eq_projectiveStarNorm, (extremal_iff_S_eq Z).1 hDataZ, mul_pow, h.norm_coordinate_sq_eq_half h0, card_projective_image_sub_two] at h₁
   exact extremal_of_le_S_sq hM (by linarith)
 theorem extremal_of_vectorStarNorm_sq_ge (h : (p ^ 2 + 1) * norm2 (X.f 0) ^ 2 ≤ X.doubleLowerThreshold) : X.IsExtremal := by
   rw [vectorStarNorm_sq_eq hM] at h
   refine extremal_of_le_S_sq hM ?_
-  rw [coordinate_norm_sq_of_orthogonal]
+  rw [norm_coordinate_sq_eq_half]
   linarith
 theorem IsExtremalWitness.of_affine_compatible {d : EquivariantDimensionMap a b} {P : EquivariantFiltrationPair a} {X' P' : EquivariantFiltrationPair b} (h : IsExtremalWitness X P) (hX : d.AffineCompatible X X')
     (hP : d.AffineCompatible P P') : IsExtremalWitness X' P' := by

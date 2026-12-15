@@ -14,7 +14,7 @@ namespace ArithmeticCore.Roth2.Subspace2
 
 open NumberField
 
-private theorem logHeight_le_sum_logHeightOne {K : Type} [Field K] [NumberField K] {n : ℕ}
+private theorem logHeight_le_sum_logHeight_one2 {K : Type} [Field K] [NumberField K] {n : ℕ}
     (x : Fin n → K) : Height.logHeight x ≤ ∑ i, Height.logHeight₁ (x i) := by
   classical
   set z : (a : Fin n) → Fin 2 → K := fun a => ![x a, 1]
@@ -47,7 +47,7 @@ private theorem cons_one_ne_zero {K : Type} [Field K] {n : ℕ} (x : Fin n → K
     (Fin.cons 1 x : Fin (n + 1) → K) ≠ 0 := fun h => by
   simpa using congrFun h 0
 
-private theorem form_height_nonneg {K : Type} [Field K] [NumberField K] {n : ℕ} (x : Fin n → K) :
+private theorem formHeight_nonneg {K : Type} [Field K] [NumberField K] {n : ℕ} (x : Fin n → K) :
     0 ≤ formHeight2 x := by
   unfold formHeight2
   rw [normalized_log_height_identities.2 K _ _ (cons_one_ne_zero x)]
@@ -70,12 +70,12 @@ theorem form_and_affine_height_bounds : FormHeightComparisonSpec := by
     simp_rw [normalized_log_height_identities.1 K]
     rw [← Finset.sum_div]
     gcongr
-    refine (logHeight_le_sum_logHeightOne _).trans ?_
+    refine (logHeight_le_sum_logHeight_one2 _).trans ?_
     rw [Fin.sum_univ_succ]
     simp [Height.logHeight₁_one]
   · rcases eq_or_ne x 0 with rfl | hx
     · rw [affine_height_zero]
-      exact form_height_nonneg _
+      exact formHeight_nonneg _
     · unfold formHeight2
       rw [normalized_log_height_identities.2 K _ _ hx, normalized_log_height_identities.2 K _ _ (cons_one_ne_zero x)]
       gcongr

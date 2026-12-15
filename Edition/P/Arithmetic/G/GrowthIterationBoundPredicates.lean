@@ -29,7 +29,7 @@ theorem eventually_div_le_add (hx : x ≤ m) : x / y ≤ m := (Nat.div_le_self _
 variable (h : Good H)
 include h
 
-theorem charpoly_cost_le_fourteenth_power (hx : x ≤ 1000) (hn : 2 ≤ n) : x ≤ H^[n] b := h.up (hx.trans (h.thousand_le_iterate b)) hn
+theorem le_iterate_of_le_thousand (hx : x ≤ 1000) (hn : 2 ≤ n) : x ≤ H^[n] b := h.up (hx.trans (h.thousand_le_iterate b)) hn
 
 theorem val_sum_le_log_card (c : ℕ) (hm : m ≤ H^[n] b) (hF : ∀ i, i ≤ H^[n] b → F i ≤ H^[n + c] b) :
     ∑ i ∈ Finset.range m, F i ≤ H^[n + c + 1] b := by

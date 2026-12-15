@@ -49,7 +49,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_log_budget_le (n : ℕ) {C₀ : 
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hm : k ≤ 2 * n + 51) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ k' ≤ k,
     100 * Real.log (s.budget n C₀ k') ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 3 := by
   filter_upwards [ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := C₀) (by omega),
-    ArithmeticCore.Scales.eventually_le_log (100 * (k * ((n + 4) * C₀ + 21) + 2)) (ArithmeticCore.Scales.mul_100_prod_add_two_le_T n C₀ hm),
+    ArithmeticCore.Scales.eventually_le_log (100 * (k * ((n + 4) * C₀ + 21) + 2)) (ArithmeticCore.Scales.hundred_mul_le_T n C₀ hm),
     ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s ⟨_, hD, _⟩ ht h1 hIndexJ k' hk

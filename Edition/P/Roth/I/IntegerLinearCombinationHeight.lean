@@ -31,10 +31,10 @@ private theorem one_le_dim_mul_int_sup_norm {n : ℕ} {x : Fin n → ℤ} (hx : 
   have hn : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr (Nat.one_le_iff_ne_zero.mpr (Fin.pos j).ne')
   exact one_le_mul_of_one_le_of_one_le hn (one_le_int_sup_norm hx)
 
-private theorem infinite_norm_nonneg {m : ℕ} (w : InfinitePlace K) (y : Fin m → K) : 0 ≤ infiniteNorm2 w y :=
+private theorem infiniteNorm_nonneg2 {m : ℕ} (w : InfinitePlace K) (y : Fin m → K) : 0 ≤ infiniteNorm2 w y :=
   Real.iSup_nonneg fun i => apply_nonneg w (y i)
 
-private theorem finite_norm_nonneg {m : ℕ} (v : FinitePlace K) (y : Fin m → K) : 0 ≤ finiteNorm2 v y :=
+private theorem finiteNorm_nonneg4 {m : ℕ} (v : FinitePlace K) (y : Fin m → K) : 0 ≤ finiteNorm2 v y :=
   Real.iSup_nonneg fun i => apply_nonneg v (y i)
 
 private theorem one_le_infiniteNorm_cons_one {m : ℕ} (w : InfinitePlace K) (y : Fin m → K) :
@@ -71,7 +71,7 @@ private theorem infinite_norm_int_linear_comb_le {n : ℕ} (w : InfinitePlace K)
         refine Finset.sum_le_sum fun i _ => ?_
         rw [map_mul, InfinitePlace.map_intCast, Int.norm_eq_abs]
         exact mul_le_mul (infinite_coord_le_norm_cons_one w α i) (abs_coord_le_int_sup_norm x i) (abs_nonneg _)
-          (infinite_norm_nonneg _ _)
+          (infiniteNorm_nonneg2 _ _)
       _ = (n * intSupNorm x) * infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
@@ -86,7 +86,7 @@ private theorem finite_norm_int_linear_comb_le {n : ℕ} (v : FinitePlace K) (α
     exact one_le_finiteNorm_cons_one v α
   · simp only [Fin.cons_succ, Matrix.cons_val_fin_one]
     refine (IsNonarchimedean.apply_sum_univ_le hWitness).trans (Real.iSup_le (fun i => ?_)
-      (finite_norm_nonneg _ _))
+      (finiteNorm_nonneg4 _ _))
     have hxi : v ((x i : ℤ) : K) ≤ 1 :=
       IsNonarchimedean.apply_intCast_le_one (by simp) (map_one v) (fun a => map_neg_eq_map v a) hWitness
     rw [map_mul]
@@ -96,7 +96,7 @@ private theorem finite_norm_int_linear_comb_le {n : ℕ} (v : FinitePlace K) (α
         rw [mul_one]
         exact finite_coord_le_norm_cons_one v α i
 
-private theorem finite_norm_cons_one_mul_support {m : ℕ} (y : Fin m → K) :
+private theorem finiteNorm_cons_one_hasFiniteMulSupport {m : ℕ} (y : Fin m → K) :
     (fun v : FinitePlace K => finiteNorm2 v (Fin.cons 1 y : Fin (m + 1) → K)).HasFiniteMulSupport := by
   have h : (fun v : FinitePlace K => finiteNorm2 v (Fin.cons 1 y : Fin (m + 1) → K)) =
       fun v => ⨆ i : Fin (m + 1), max (v ((Fin.cons 1 y : Fin (m + 1) → K) i)) 1 := by
@@ -133,8 +133,8 @@ private theorem relative_height_int_linear_comb_le {n : ℕ} (α : Fin n → K) 
           infiniteNorm2 w (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K) ^ w.mult)
         ≤ ∏ w : InfinitePlace K,
           ((n * intSupNorm x) * infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K)) ^ w.mult :=
-          Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infinite_norm_nonneg _ _) _)
-            (fun w _ => pow_le_pow_left₀ (infinite_norm_nonneg _ _) (infinite_norm_int_linear_comb_le w α hx) _)
+          Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infiniteNorm_nonneg2 _ _) _)
+            (fun w _ => pow_le_pow_left₀ (infiniteNorm_nonneg2 _ _) (infinite_norm_int_linear_comb_le w α hx) _)
       _ = ((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K *
           ∏ w : InfinitePlace K, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K) ^ w.mult := by
         rw [Finset.prod_congr rfl fun w _ => mul_pow _ _ _, Finset.prod_mul_distrib,
@@ -142,14 +142,14 @@ private theorem relative_height_int_linear_comb_le {n : ℕ} (α : Fin n → K) 
   have hfin : (∏ᶠ v : FinitePlace K,
       finiteNorm2 v (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K)) ≤
       ∏ᶠ v : FinitePlace K, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → K) :=
-    finprod_le_finprod₀ (finite_norm_cons_one_mul_support _) (fun v => finite_norm_nonneg _ _)
-      (finite_norm_cons_one_mul_support _) (fun v => finite_norm_int_linear_comb_le v α x)
+    finprod_le_finprod₀ (finiteNorm_cons_one_hasFiniteMulSupport _) (fun v => finiteNorm_nonneg4 _ _)
+      (finiteNorm_cons_one_hasFiniteMulSupport _) (fun v => finite_norm_int_linear_comb_le v α x)
   calc _ ≤ (((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K *
           ∏ w : InfinitePlace K, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K) ^ w.mult) *
         ∏ᶠ v : FinitePlace K, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → K) :=
-        mul_le_mul hSup4 hfin (finprod_nonneg fun v => finite_norm_nonneg _ _)
+        mul_le_mul hSup4 hfin (finprod_nonneg fun v => finiteNorm_nonneg4 _ _)
           (mul_nonneg (pow_nonneg hc _)
-            (Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg _ _) _))
+            (Finset.prod_nonneg fun w _ => pow_nonneg (infiniteNorm_nonneg2 _ _) _))
     _ = _ := by ring
 
 theorem form_height_int_linear_comb_le : IntegerLinearFormHeightBound := by

@@ -9,7 +9,7 @@ public import P.Vojta.A.AlgebraicSizeEstimateAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Size2
 
 variable {ι : Type} [DecidableEq ι]
@@ -25,9 +25,9 @@ def splitOptionPolynomial (T : Finset ι) (W : MvPolynomial (Option ι) ℤ) :
 def restrictedJacobian2 (T : Finset ι) (ρ : ι → MvPolynomial ι ℤ) : Matrix {i // i ∉ T} {i // i ∉ T} (MvPolynomial ι ℤ) :=
   Matrix.of fun i j => pderiv (j : ι) (ρ i)
 
-end ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 
-namespace ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Size2
 
 def RegularJacobianNonvanishing2 : Prop := ∀ (ι F : Type) [Fintype ι] [DecidableEq ι] [Field F] (T : Finset ι)
@@ -54,4 +54,4 @@ def SplitEvaluationAgreement : Prop := ∀ (ι : Type) [DecidableEq ι] (T : Fin
 def LiftExtractionOfSplitDerivatives : Prop := RegularJacobianNonvanishing2 → JacobianDualDerivationsExist → DerivativeVanishing → BoundedMinimalSplitCoefficient →
   SplitEvaluationAgreement → AlgebraicSizeOfRegularRelation
 
-end ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

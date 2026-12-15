@@ -422,8 +422,8 @@ theorem base_ne_zero_of_det_ne_zero {d s : ℕ} {ζ : L} {x : Fin d → L} {indu
 
 end IdealPrimes
 
-theorem exists_finite_orbit_det_bound (hFrob4 : Construction6.FrobeniusGeneratorExists) (hFI : ExponentStages.invariantValuationIntegral)
-    (hIP : Construction6.FrobeniusPowerFixesSubfield) (hIndep38 : Construction6.LocalDeterminantBound)
+theorem exists_finite_orbit_det_bound (hFrob4 : Construction6.inertiaGeneratorExistsAboveGroupOrder) (hFI : ExponentStages.invariantValuationIntegral)
+    (hIP : Construction6.inertiaGeneratorPowFixesSubfield) (hIndep38 : Construction6.LocalDeterminantBound)
     (hSieve : Construction6.ArchimedeanDeterminantBound) {L F : Type} [Field L] [NumberField L] [IsGalois ℚ L] [Field F]
     [NumberField F] {d s : ℕ}
     (σ : Fin d ≃ (F →ₐ[ℚ] L)) (x₀ : F) (ζ : L) (inducedMap : Fin d → Fin s → L) (A : Fin s → Fin d)

@@ -10,7 +10,7 @@ public import Mathlib.LinearAlgebra.CrossProduct
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open Matrix
 
@@ -100,4 +100,4 @@ theorem isotropic_triple_not_coplanar : IsotropicNotInSpan := by
   obtain ⟨l, hl⟩ := eq_smul_of_isotropic_orthogonal hu₁ h₁ h₂ hPairing
   exact h12 l hl
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

@@ -15,27 +15,27 @@ open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem wedge_smul_eq_prod_smul {s : ℕ} (u : Fin s → Fin n → K) (c : Fin s → K) :
+theorem wedge_smul {s : ℕ} (u : Fin s → Fin n → K) (c : Fin s → K) :
     wedge2 (fun a => c a • u a) = (∏ a, c a) • wedge2 u := by
   funext I
   simp only [wedge2, Pi.smul_apply, smul_eq_mul]
   exact Matrix.det_mul_row c _
 
-theorem wedge_linear_combination_eq_det_smul {s : ℕ} (u : Fin s → Fin n → K) (P : Matrix (Fin s) (Fin s) K) :
+theorem wedge_matrix_comb_eq_det_smul {s : ℕ} (u : Fin s → Fin n → K) (P : Matrix (Fin s) (Fin s) K) :
     wedge2 (fun b => ∑ a, P a b • u a) = P.det • wedge2 u := by
   funext I
   simp only [wedge2, Pi.smul_apply, smul_eq_mul]
-  have e : (Matrix.of fun a b => (∑ c, P c b • u c) (constantFamily n s I a)) =
-      (Matrix.of fun a b => u b (constantFamily n s I a)) * P := by
+  have e : (Matrix.of fun a b => (∑ c, P c b • u c) (fixedCardSubsetEnumeration n s I a)) =
+      (Matrix.of fun a b => u b (fixedCardSubsetEnumeration n s I a)) * P := by
     ext a b
     simp [Matrix.mul_apply, Finset.sum_apply, mul_comm]
   rw [e, Matrix.det_mul, mul_comm]
 
-theorem selected_wedge_smul_eq_prod_smul {R k : ℕ} (L : Fin R → Fin n → K) (m : Fin R → K) (J : Fin k → Fin R) :
+theorem selectedFormsWedge_smul {R k : ℕ} (L : Fin R → Fin n → K) (m : Fin R → K) (J : Fin k → Fin R) :
     selectedRowMinors (fun r => m r • L r) J = (∏ a, m (J a)) • selectedRowMinors L J :=
-  wedge_smul_eq_prod_smul (fun a => L (J a)) fun a => m (J a)
+  wedge_smul (fun a => L (J a)) fun a => m (J a)
 
-theorem wedge_kernel_space_smul_forms {R k : ℕ} (L : Fin R → Fin n → K) {m : Fin R → K}
+theorem wedgeVanishingSubspace_smul_forms {R k : ℕ} (L : Fin R → Fin n → K) {m : Fin R → K}
     (hm : ∀ r, m r ≠ 0) (om : Fin (n.choose k) → K) :
     wedgeConstraintSpace (fun r => m r • L r) om = wedgeConstraintSpace L om := by
   have hc : ∀ J : Fin k → Fin R, (∏ a, m (J a)) ≠ 0 := fun J =>
@@ -44,16 +44,16 @@ theorem wedge_kernel_space_smul_forms {R k : ℕ} (L : Fin R → Fin n → K) {m
   show (∀ J : Fin k → Fin R, selectedRowMinors (fun r => m r • L r) J ⬝ᵥ om = 0 →
       selectedRowMinors (fun r => m r • L r) J ⬝ᵥ omega2 = 0) ↔
     ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ omega2 = 0
-  simp only [selected_wedge_smul_eq_prod_smul, smul_dotProduct, smul_eq_mul, mul_eq_zero, hc, false_or]
+  simp only [selectedFormsWedge_smul, smul_dotProduct, smul_eq_mul, mul_eq_zero, hc, false_or]
 
-theorem wedge_kernel_space_smul_vector {R k : ℕ} (L : Fin R → Fin n → K) {c : K} (hc : c ≠ 0)
+theorem wedgeVanishingSubspace_smul {R k : ℕ} (L : Fin R → Fin n → K) {c : K} (hc : c ≠ 0)
     (om : Fin (n.choose k) → K) : wedgeConstraintSpace L (c • om) = wedgeConstraintSpace L om := by
   ext omega2
   show (∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ (c • om) = 0 → selectedRowMinors L J ⬝ᵥ omega2 = 0) ↔
     ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ omega2 = 0
   simp only [dotProduct_smul, smul_eq_mul, mul_eq_zero, hc, false_or]
 
-theorem rigid_of_basis_wedge_span {R s : ℕ} (L : Fin R → Fin n → K) {T : Submodule K (Fin n → K)}
+theorem isRigid_of_wedgeVanishing {R s : ℕ} (L : Fin R → Fin n → K) {T : Submodule K (Fin n → K)}
     (hs : Module.finrank K T = s) {u : Fin s → Fin n → K} (hu : ∀ a, u a ∈ T)
     (hli : LinearIndependent K u) (hbot : T ≠ ⊥) (htop : T ≠ ⊤)
     (hE : wedgeConstraintSpace L (wedge2 u) = Submodule.span K {wedge2 u}) : ImportedIsRigid L T := by
@@ -65,9 +65,9 @@ theorem rigid_of_basis_wedge_span {R s : ℕ} (L : Fin R → Fin n → K) {T : S
   let e' := Module.finBasisOfFinrankEq K T rfl
   have he : ∀ i, ((e i : T) : Fin n → K) = u i := fun i => by
     simp [e]
-  have hcol : subspaceBasisVec T = fun j => ∑ i, e.toMatrix e' i j • u i := by
+  have hcol : submoduleBasisVectors T = fun j => ∑ i, e.toMatrix e' i j • u i := by
     funext j
-    calc subspaceBasisVec T j = ((e' j : T) : Fin n → K) := rfl
+    calc submoduleBasisVectors T j = ((e' j : T) : Fin n → K) := rfl
       _ = ((∑ i, e.toMatrix e' i j • e i : T) : Fin n → K) := by
           rw [e.sum_toMatrix_smul_self e' j]
       _ = ∑ i, e.toMatrix e' i j • u i := by
@@ -75,10 +75,10 @@ theorem rigid_of_basis_wedge_span {R s : ℕ} (L : Fin R → Fin n → K) {T : S
   have hDetUnit : IsUnit (e.toMatrix e').det := by
     rw [← Module.Basis.det_apply]
     exact e.isUnit_det e'
-  rw [hcol, wedge_linear_combination_eq_det_smul, wedge_kernel_space_smul_vector L hDetUnit.ne_zero, hE,
+  rw [hcol, wedge_matrix_comb_eq_det_smul, wedgeVanishingSubspace_smul L hDetUnit.ne_zero, hE,
     Submodule.span_singleton_smul_eq hDetUnit]
 
-theorem span_initial_vectors_eq_initial_span (x : Fin n → Fin n → K) {k : ℕ} (hk : k ≤ n) :
+theorem span_initialVectors (x : Fin n → Fin n → K) {k : ℕ} (hk : k ≤ n) :
     Submodule.span K (Set.range (initialRows x k hk)) = transformedFamily x k := by
   unfold transformedFamily initialRows
   congr 1
@@ -90,18 +90,18 @@ theorem span_initial_vectors_eq_initial_span (x : Fin n → Fin n → K) {k : �
   · rintro ⟨j, hj, rfl⟩
     exact ⟨⟨j, hj⟩, congrArg x (Fin.ext rfl)⟩
 
-theorem finrank_initial_span {x : Fin n → Fin n → K} (hli : LinearIndependent K x) {k : ℕ}
+theorem finrank_transformedFamily {x : Fin n → Fin n → K} (hli : LinearIndependent K x) {k : ℕ}
     (hk : k ≤ n) : Module.finrank K (transformedFamily x k) = k := by
   have h := hli.comp _ (Fin.castLE_injective hk)
-  rw [← span_initial_vectors_eq_initial_span x hk, finrank_span_eq_card (b := initialRows x k hk) h, Fintype.card_fin]
+  rw [← span_initialVectors x hk, finrank_span_eq_card (b := initialRows x k hk) h, Fintype.card_fin]
 
-theorem initial_span_mono (x : Fin n → Fin n → K) {k k' : ℕ} (h : k ≤ k') : transformedFamily x k ≤ transformedFamily x k' :=
+theorem transformedFamily_mono (x : Fin n → Fin n → K) {k k' : ℕ} (h : k ≤ k') : transformedFamily x k ≤ transformedFamily x k' :=
   Submodule.span_mono (Set.image_mono fun j (hj : j.val < k) => lt_of_lt_of_le hj h)
 
-theorem initial_span_zero (x : Fin n → Fin n → K) : transformedFamily x 0 = ⊥ := by
+theorem transformedFamily_zero (x : Fin n → Fin n → K) : transformedFamily x 0 = ⊥ := by
   simp [transformedFamily]
 
-theorem initial_span_eq_top {x : Fin n → Fin n → K} (hli : LinearIndependent K x) : transformedFamily x n = ⊤ := by
+theorem transformedFamily_top {x : Fin n → Fin n → K} (hli : LinearIndependent K x) : transformedFamily x n = ⊤ := by
   have e : x '' {j : Fin n | j.val < n} = Set.range x := by
     rw [← Set.image_univ]
     congr 1
@@ -110,17 +110,17 @@ theorem initial_span_eq_top {x : Fin n → Fin n → K} (hli : LinearIndependent
   rw [transformedFamily, e]
   exact hli.span_eq_top_of_card_eq_finrank' (by simp)
 
-theorem initial_vector_mem_initial_span (x : Fin n → Fin n → K) {k : ℕ} (hk : k ≤ n) (a : Fin k) :
+theorem initialVectors_mem_transformedFamily (x : Fin n → Fin n → K) {k : ℕ} (hk : k ≤ n) (a : Fin k) :
     initialRows x k hk a ∈ transformedFamily x k := by
-  rw [← span_initial_vectors_eq_initial_span x hk]
+  rw [← span_initialVectors x hk]
   exact Submodule.subset_span (Set.mem_range_self a)
 
-theorem initial_span_rigid_of_wedge_span {R : ℕ} (L : Fin R → Fin n → K) {x : Fin n → Fin n → K}
+theorem isRigid_transformedFamily {R : ℕ} (L : Fin R → Fin n → K) {x : Fin n → Fin n → K}
     (hli : LinearIndependent K x) {k : ℕ} (hk : k < n) (hkPos4 : 1 ≤ k)
     (hE : wedgeConstraintSpace L (wedge2 (initialRows x k hk.le)) =
       Submodule.span K {wedge2 (initialRows x k hk.le)}) : ImportedIsRigid L (transformedFamily x k) := by
-  have hfr := finrank_initial_span hli hk.le
-  refine rigid_of_basis_wedge_span L hfr (initial_vector_mem_initial_span x hk.le)
+  have hfr := finrank_transformedFamily hli hk.le
+  refine isRigid_of_wedgeVanishing L hfr (initialVectors_mem_transformedFamily x hk.le)
     (hli.comp _ (Fin.castLE_injective hk.le)) ?_ ?_ hE
   · intro h0
     rw [h0, finrank_bot] at hfr
@@ -129,7 +129,7 @@ theorem initial_span_rigid_of_wedge_span {R : ℕ} (L : Fin R → Fin n → K) {
     rw [h0, finrank_top, Module.finrank_fin_fun] at hfr
     omega
 
-theorem sum_log_le_of_successive_ratio_bound {n hK6 : ℕ} (lam : Fin n → ℝ) (hLogHeight2 : ∀ j, 0 < lam j)
+theorem sum_log_le_of_gap_bound {n hK6 : ℕ} (lam : Fin n → ℝ) (hLogHeight2 : ∀ j, 0 < lam j)
     (hlm : Monotone lam) (hOneLeK2 : 1 ≤ hK6) (hKLeN : hK6 ≤ n) (hLogKNonneg2 : ∀ h : hK6 - 1 < n, lam ⟨hK6 - 1, h⟩ ≤ 1)
     {q : ℝ} (hqNonneg : 0 ≤ q)
     (hE : ∀ k (hk : k < n), hK6 ≤ k → Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) < q) :
@@ -173,7 +173,7 @@ theorem sum_log_le_of_successive_ratio_bound {n hK6 : ℕ} (lam : Fin n → ℝ)
   rw [h2] at h1
   linarith
 
-theorem explicit_size_factor_bounds (c₃ c7 cs3 exponent11 n R d t g : ℕ) (hn : 1 ≤ n) (hR : 1 ≤ R) {M : ℝ}
+theorem auxiliary_constant_bounds (c₃ c7 cs3 exponent11 n R d t g : ℕ) (hn : 1 ≤ n) (hR : 1 ≤ R) {M : ℝ}
     (hM : M = ((c₃ : ℝ) + c7 + exponent11 + 1) * ((cs3 : ℝ) + 1) * ((n : ℝ) + R + 1) * ((d : ℝ) + 1) *
       ((R : ℝ) ^ n + 1)) :
     0 ≤ M ∧ (cs3 : ℝ) + 1 + R * (n + cs3 + exponent11) ≤ M ∧

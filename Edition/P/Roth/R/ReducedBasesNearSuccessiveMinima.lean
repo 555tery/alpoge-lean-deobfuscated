@@ -18,18 +18,18 @@ namespace ReducedBasis
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem scaled_coord_le_twistedNorm (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem weighted_place_le_weighted_archimedean_sup (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) :
     Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedArchimedeanSup A b z :=
   le_ciSup_of_le (Finite.bddAbove_range _) w
     (le_ciSup (f := fun i => Real.exp (-b w i) * w ((A.inf w *ᵥ z) i)) (Finite.bddAbove_range _) i)
 
-theorem twistedNorm_nonneg (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :
+theorem weighted_archimedean_sup_nonneg2 (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :
     0 ≤ weightedArchimedeanSup A b z :=
   Real.iSup_nonneg fun w => Real.iSup_nonneg fun i =>
     mul_nonneg (Real.exp_pos _).le (by rw [← InfinitePlace.norm_embedding_eq]; exact norm_nonneg _)
 
-theorem successive_minima_monotone {A : Scheme2 K n} {a : FinitePlace K → Fin n → ℕ}
+theorem successive_minima_mono {A : Scheme2 K n} {a : FinitePlace K → Fin n → ℕ}
     {b : InfinitePlace K → Fin n → ℝ} {x : Fin n → Fin n → K} {lam : Fin n → ℝ}
     (hx : successiveMinima A a b x lam) {l l' : Fin n} (h : l ≤ l') : lam l ≤ lam l' := by
   rcases h.lt_or_eq with h | rfl
@@ -41,27 +41,27 @@ theorem successive_minima_monotone {A : Scheme2 K n} {a : FinitePlace K → Fin 
     exact (hx.2 l).2.2 (x l') (hx.2 l').1 hnot
   · exact le_rfl
 
-theorem exists_reduced_basis_near_minima (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem exists_reduced_family_with_minima_bounds (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hx : successiveMinima A a b x lam) (π : InfinitePlace K → Equiv.Perm (Fin n))
-    (hπ : ∀ w, PermutedCoordinateBound (scaledPlaceMatrix A b w) (fun l => embedVector2 w (x l)) (π w))
+    (hπ : ∀ w, IsReducingPermutation (weightedArchimedeanMatrix A b w) (fun l => embedVector2 w (x l)) (π w))
     (hA : ∀ w, IsUnit (A.inf w)) (E : ℝ) (hE : 0 ≤ E)
     (hcov : ∀ ξ : InfinitePlace K → ℂ, (∀ w, w.IsReal → (ξ w).im = 0) →
       ∃ c : K, IsIntegral ℤ c ∧ ∀ w, ‖ξ w - w.embedding c‖ ≤ E) :
-    ∃ g : Fin n → Fin n → K, ∀ l, g l ∈ localShiftPoint A a ∧ g l - x l ∈ integralPrefixSpan x l.val ∧
-      ∀ w i, ‖(scaledPlaceMatrix A b w *ᵥ embedVector2 w (g l)) (π w i)‖ ≤
+    ∃ g : Fin n → Fin n → K, ∀ l, g l ∈ localShiftPoint A a ∧ g l - x l ∈ integralInitialSpan x l.val ∧
+      ∀ w i, ‖(weightedArchimedeanMatrix A b w *ᵥ embedVector2 w (g l)) (π w i)‖ ≤
         (1 + 2 ^ n * n) * (n * E + 1) ^ n * min (lam i) (lam l) := by
   classical
-  have hLamNonneg : ∀ l, 0 ≤ lam l := fun l => by rw [(hx.2 l).2.1]; exact twistedNorm_nonneg A b _
-  have hMulVecNormLeLam : ∀ w r l, ‖(scaledPlaceMatrix A b w *ᵥ embedVector2 w (x l)) r‖ ≤ lam l := fun w r l => by
-    rw [scaledPlaceMatrix_mulVec_norm, (hx.2 l).2.1]; exact scaled_coord_le_twistedNorm A b _ w r
+  have hLamNonneg : ∀ l, 0 ≤ lam l := fun l => by rw [(hx.2 l).2.1]; exact weighted_archimedean_sup_nonneg2 A b _
+  have hMulVecNormLeLam : ∀ w r l, ‖(weightedArchimedeanMatrix A b w *ᵥ embedVector2 w (x l)) r‖ ≤ lam l := fun w r l => by
+    rw [norm_weighted_matrix_mul_vec_apply, (hx.2 l).2.1]; exact weighted_place_le_weighted_archimedean_sup A b _ w r
   have hc0 : (0 : ℝ) ≤ 1 + 2 ^ n * n := by positivity
   have hOneLeNMulEAddOne : (1 : ℝ) ≤ n * E + 1 := by
     have := mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hE
     linarith
   have main : ∀ j, j ≤ n → ∃ G : Fin n → Fin n → K, ∀ l : Fin n, l.val < j →
-      G l ∈ localShiftPoint A a ∧ G l - x l ∈ integralPrefixSpan x l.val ∧
-      ∀ w i, ‖(scaledPlaceMatrix A b w *ᵥ embedVector2 w (G l)) (π w i)‖ ≤
+      G l ∈ localShiftPoint A a ∧ G l - x l ∈ integralInitialSpan x l.val ∧
+      ∀ w i, ‖(weightedArchimedeanMatrix A b w *ᵥ embedVector2 w (G l)) (π w i)‖ ≤
         (1 + 2 ^ n * n) * (n * E + 1) ^ j * min (lam i) (lam l) := by
     intro j
     induction j with
@@ -71,26 +71,26 @@ theorem exists_reduced_basis_near_minima (A : Scheme2 K n) (a : FinitePlace K �
       obtain ⟨G, hG⟩ := ih (by omega)
       set J : Fin n := ⟨j, by omega⟩
       have hExistsTau : ∀ w, ∃ τ : Fin n → ℂ, (∀ l : Fin n, j ≤ l.val → τ l = 0) ∧
-          (∀ i : Fin n, i.val < j → (scaledPlaceMatrix A b w *ᵥ
+          (∀ i : Fin n, i.val < j → (weightedArchimedeanMatrix A b w *ᵥ
             (embedVector2 w (x J) + ∑ l, τ l • embedVector2 w (G l))) (π w i) = 0) ∧
-          ∀ i, ‖(scaledPlaceMatrix A b w *ᵥ (embedVector2 w (x J) + ∑ l, τ l • embedVector2 w (G l))) (π w i)‖ ≤
+          ∀ i, ‖(weightedArchimedeanMatrix A b w *ᵥ (embedVector2 w (x J) + ∑ l, τ l • embedVector2 w (G l))) (π w i)‖ ≤
             (1 + 2 ^ n * n) * lam J := by
         intro w
-        obtain ⟨u, hu, huJacobian, huBound⟩ := exists_jacobian_solution (scaled_matrix_isUnit A b w (hA w))
-          (linearIndependent_embedVector hx.1 w) (hπ w) J (hLamNonneg J) (fun r => hMulVecNormLeLam w r J)
+        obtain ⟨u, hu, huJacobian, huBound⟩ := exists_initial_span_correction_with_bound (is_unit_weighted_archimedean_matrix A b w (hA w))
+          (linear_independent_embed_vector hx.1 w) (hπ w) J (hLamNonneg J) (fun r => hMulVecNormLeLam w r J)
         obtain ⟨Y, hY⟩ : ∃ Y : Fin n → Fin n → ℂ, ∀ l,
             Y l = if l.val < j then embedVector2 w (G l) else embedVector2 w (x l) := ⟨_, fun _ => rfl⟩
         have hDiffMemSpan : ∀ l : Fin n,
-            Y l - embedVector2 w (x l) ∈ complexPrefixSpan (fun l => embedVector2 w (x l)) l.val := by
+            Y l - embedVector2 w (x l) ∈ initialSpan (fun l => embedVector2 w (x l)) l.val := by
           intro l
           by_cases hl : l.val < j
           · rw [hY l, if_pos hl]
             obtain ⟨t, -, hPos12, ht⟩ := (hG l hl).2.1
-            rw [← embedVector_sub, ht, embedVector_sum_smul]
-            exact sum_smul_mem_complexPrefixSpan _ _ fun i hi => by rw [hPos12 i hi, map_zero]
+            rw [← embed_vector_sub, ht, embed_vector_sum_smul]
+            exact sum_smul_mem_initial_span _ _ fun i hi => by rw [hPos12 i hi, map_zero]
           · rw [hY l, if_neg hl, sub_self]; exact Submodule.zero_mem _
         obtain ⟨τ, hTauSupport, hτ⟩ :=
-          exists_coeffs_of_mem_complexPrefixSpan (prefixSpan_le_of_triangular_change _ Y hDiffMemSpan j hu)
+          exists_sum_smul_of_mem_initial_span (initial_span_le_of_sub_mem_initial_span _ Y hDiffMemSpan j hu)
         have hTauSumEq : ∑ l, τ l • Y l = ∑ l, τ l • embedVector2 w (G l) :=
           Finset.sum_congr rfl fun l _ => by
             by_cases hl : l.val < j
@@ -119,26 +119,26 @@ theorem exists_reduced_basis_near_minima (A : Scheme2 K n) (a : FinitePlace K �
         · have hXiZero : ξ l w = 0 := by
             rw [hξ, hTauSupport w l (not_lt.mp hl)]; simp
           rw [hSPrimeZero l (not_lt.mp hl), hXiZero, map_zero, sub_zero, norm_zero]; exact hE
-      have hGMemSpan : ∀ l : Fin n, l.val < j → G l ∈ integralPrefixSpan x j := fun l hl => by
-        have h1 := integralPrefixSpan_mono (show l.val + 1 ≤ j by omega) (self_mem_integralPrefixSpan_succ x l)
-        have h2 := integralPrefixSpan_mono (show l.val ≤ j by omega) (hG l hl).2.1
-        simpa using add_mem_integralPrefixSpan h1 h2
+      have hGMemSpan : ∀ l : Fin n, l.val < j → G l ∈ integralInitialSpan x j := fun l hl => by
+        have h1 := integral_initial_span_mono (show l.val + 1 ≤ j by omega) (mem_integral_initial_span_succ x l)
+        have h2 := integral_initial_span_mono (show l.val ≤ j by omega) (hG l hl).2.1
+        simpa using add_mem_integral_initial_span h1 h2
       set g := x J + ∑ l, s' l • G l with hg
       have hgMem : g ∈ localShiftPoint A a := by
-        refine add_mem_localShiftPoint (hx.2 J).1 (sum_mem_localShiftPoint _ _ fun l _ => ?_)
+        refine add_mem_local_shift_point (hx.2 J).1 (sum_mem_local_shift_point _ _ fun l _ => ?_)
         by_cases hl : l.val < j
-        · exact smul_mem_localShiftPoint (hSPrimeIntegral l) (hG l hl).1
-        · rw [hSPrimeZero l (not_lt.mp hl), zero_smul]; exact zero_mem_localShiftPoint A a
-      have hgSubMemSpan : g - x J ∈ integralPrefixSpan x j := by
+        · exact integral_smul_mem_local_shift_point (hSPrimeIntegral l) (hG l hl).1
+        · rw [hSPrimeZero l (not_lt.mp hl), zero_smul]; exact zero_mem_local_shift_point A a
+      have hgSubMemSpan : g - x J ∈ integralInitialSpan x j := by
         rw [hg, add_sub_cancel_left]
-        refine sum_mem_integralPrefixSpan _ _ fun l _ => ?_
+        refine sum_mem_integral_initial_span _ _ fun l _ => ?_
         by_cases hl : l.val < j
-        · exact smul_mem_integralPrefixSpan (hSPrimeIntegral l) (hGMemSpan l hl)
-        · rw [hSPrimeZero l (not_lt.mp hl), zero_smul]; exact zero_mem_integralPrefixSpan x j
-      have hgMulVecNormLe : ∀ w i, ‖(scaledPlaceMatrix A b w *ᵥ embedVector2 w g) (π w i)‖ ≤
+        · exact integral_smul_mem_integral_initial_span (hSPrimeIntegral l) (hGMemSpan l hl)
+        · rw [hSPrimeZero l (not_lt.mp hl), zero_smul]; exact zero_mem_integral_initial_span x j
+      have hgMulVecNormLe : ∀ w i, ‖(weightedArchimedeanMatrix A b w *ᵥ embedVector2 w g) (π w i)‖ ≤
           (1 + 2 ^ n * n) * (n * E + 1) ^ (j + 1) * min (lam i) (lam J) := by
         intro w i
-        set M := scaledPlaceMatrix A b w
+        set M := weightedArchimedeanMatrix A b w
         set m := min (lam i) (lam J)
         have hm0 : 0 ≤ m := le_min (hLamNonneg i) (hLamNonneg J)
         obtain ⟨B, hBEq⟩ : ∃ B : ℝ, B = (1 + 2 ^ n * n) * (n * E + 1) ^ j := ⟨_, rfl⟩
@@ -149,9 +149,9 @@ theorem exists_reduced_basis_near_minima (A : Scheme2 K n) (a : FinitePlace K �
               ‖(M *ᵥ (embedVector2 w (x J) + ∑ l, τ w l • embedVector2 w (G l))) (π w i)‖ := by
             by_cases hw : w.IsReal
             · simp only [hξ, if_pos hw]
-              have hMulVecEstimate := mulVec_sum_real_parts (M := M) (Y := embedVector2 w (x J))
-                (V := fun l => embedVector2 w (G l)) (τ w) (scaled_matrix_im_zero_of_isReal A b hw)
-                (fun k => embedding_im_zero_of_isReal hw _) (fun l k => embedding_im_zero_of_isReal hw _) (π w i)
+              have hMulVecEstimate := mul_vec_add_sum_re_smul_eq_re (M := M) (Y := embedVector2 w (x J))
+                (V := fun l => embedVector2 w (G l)) (τ w) (weighted_matrix_im_eq_zero_of_is_real A b hw)
+                (fun k => embedding_im_eq_zero_of_is_real2 hw _) (fun l k => embedding_im_eq_zero_of_is_real2 hw _) (π w i)
               beta_reduce at hMulVecEstimate
               rw [hMulVecEstimate, Complex.norm_real, Real.norm_eq_abs]
               exact Complex.abs_re_le_norm _
@@ -160,12 +160,12 @@ theorem exists_reduced_basis_near_minima (A : Scheme2 K n) (a : FinitePlace K �
           by_cases hi : i.val < j
           · rw [hCoordZero w i hi, norm_zero]; exact mul_nonneg hc0 hm0
           · have hJi : lam J ≤ lam i :=
-              successive_minima_monotone hx (Fin.le_def.mpr (not_lt.mp hi : j ≤ i.val))
+              successive_minima_mono hx (Fin.le_def.mpr (not_lt.mp hi : j ≤ i.val))
             rw [show m = lam J from min_eq_right hJi]
             exact hCoordBound w i
         have hsplit : embedVector2 w g = (embedVector2 w (x J) + ∑ l, ξ l w • embedVector2 w (G l)) +
             ∑ l, (w.embedding (s' l) - ξ l w) • embedVector2 w (G l) := by
-          rw [hg, embedVector_add, embedVector_sum_smul]
+          rw [hg, embed_vector_add, embed_vector_sum_smul]
           simp only [sub_smul, Finset.sum_sub_distrib]
           abel
         have hErrorTermNormLe : ∀ l, ‖(w.embedding (s' l) - ξ l w) * (M *ᵥ embedVector2 w (G l)) (π w i)‖ ≤
@@ -176,7 +176,7 @@ theorem exists_reduced_basis_near_minima (A : Scheme2 K n) (a : FinitePlace K �
           · refine mul_le_mul (hEmbeddingErrorLe l w) ((hG l hl).2.2 w i |>.trans ?_) (norm_nonneg _) hE
             rw [← hBEq]
             exact mul_le_mul_of_nonneg_left (min_le_min_left _
-              (successive_minima_monotone hx (Fin.le_def.mpr (le_of_lt hl : l.val ≤ j)))) hB0
+              (successive_minima_mono hx (Fin.le_def.mpr (le_of_lt hl : l.val ≤ j)))) hB0
           · rw [hSPrimeZero l (not_lt.mp hl), map_zero, zero_sub, hξ, hTauSupport w l (not_lt.mp hl)]
             simp only [Complex.zero_re, Complex.ofReal_zero, ite_self, neg_zero, norm_zero,
               zero_mul]
@@ -218,10 +218,10 @@ theorem one_le_abs_discr (K : Type) [Field K] [NumberField K] : (1 : ℝ) ≤ |(
   have h := Int.one_le_abs (NumberField.discr_ne_zero K)
   exact_mod_cast h
 
-theorem covering_constant_le_exp (C : ℕ → ℕ) (n R d : ℕ) (K : Type) [Field K] [NumberField K]
+theorem reduction_factor_le_exp_kappa33_mul (C : ℕ → ℕ) (n R d : ℕ) (K : Type) [Field K] [NumberField K]
     (h₁ : ℝ) (hh₁ : 0 ≤ h₁) :
     (1 + 2 ^ n * n : ℝ) * (n * Real.exp (C d * (1 + Real.log |(discr K : ℝ)|)) + 1) ^ n ≤
-      Real.exp (importedKappa33 C n R d * discriminantHeight K h₁) := by
+      Real.exp (dimensionDegreeBound C n R d * discriminantHeight K h₁) := by
   have hD : 0 ≤ Real.log |(discr K : ℝ)| := Real.log_nonneg (one_le_abs_discr K)
   have hs1 : 1 ≤ discriminantHeight K h₁ := by unfold discriminantHeight; linarith
   have hLogDiscrBound : 1 + Real.log |(discr K : ℝ)| ≤ discriminantHeight K h₁ := by unfold discriminantHeight; linarith
@@ -244,7 +244,7 @@ theorem covering_constant_le_exp (C : ℕ → ℕ) (n R d : ℕ) (K : Type) [Fie
     _ = Real.exp (2 ^ n * n + n * (n + C d * (1 + D))) := (Real.exp_add _ _).symm
     _ ≤ _ := by
       apply Real.exp_le_exp.mpr
-      simp only [importedKappa33]
+      simp only [dimensionDegreeBound]
       push_cast
       have a1 : ((2 : ℝ) ^ n * n + n ^ 2) ≤ (2 ^ n * n + n ^ 2) * discriminantHeight K h₁ :=
         le_mul_of_one_le_right (by positivity) hs1
@@ -254,22 +254,22 @@ theorem covering_constant_le_exp (C : ℕ → ℕ) (n R d : ℕ) (K : Type) [Fie
 
 end ReducedBasis
 
-theorem reduced_basis_bound_of_covering {C : ℕ → ℕ} (hP : PermutedCoordinateBound2) (hC : ArchimedeanIntegerApproximation C) :
-    TriangularMinimaBasisBound (importedKappa33 C) := by
+theorem triangular_minima_basis_bound {C : ℕ → ℕ} (hP : PermutedCoordinateBound2) (hC : ArchimedeanIntegerApproximation C) :
+    TriangularMinimaBasisBound (dimensionDegreeBound C) := by
   intro n R d K _ _ hd L h₁ _ hh₁ T hTSpec hTAux hF a b x lam hx
   have hA : ∀ w, IsUnit ((Scheme2.ofPlacewiseRows L T hTSpec hTAux).inf w) := fun w =>
     Matrix.linearIndependent_rows_iff_isUnit.mp (hF.1 w)
   choose π hπ using fun w =>
-    hP n (scaledPlaceMatrix (Scheme2.ofPlacewiseRows L T hTSpec hTAux) b w) (fun l => embedVector2 w (x l))
-  obtain ⟨g, hg⟩ := exists_reduced_basis_near_minima (Scheme2.ofPlacewiseRows L T hTSpec hTAux) a b x lam hx π hπ hA _
+    hP n (weightedArchimedeanMatrix (Scheme2.ofPlacewiseRows L T hTSpec hTAux) b w) (fun l => embedVector2 w (x l))
+  obtain ⟨g, hg⟩ := exists_reduced_family_with_minima_bounds (Scheme2.ofPlacewiseRows L T hTSpec hTAux) a b x lam hx π hπ hA _
     (Real.exp_pos _).le (hC d K hd)
   refine ⟨g, π, fun j => (hg j).1, fun j => ?_, fun w i j => ?_⟩
   · obtain ⟨t, ht, hPos12, htEq⟩ := (hg j).2.1
     exact ⟨t, ht, fun i hi => hPos12 i (Fin.le_def.mp hi), by rw [← htEq]; abel⟩
-  · rw [← scaledPlaceMatrix_mulVec_norm]
+  · rw [← norm_weighted_matrix_mul_vec_apply]
     refine ((hg j).2.2 w i).trans (mul_le_mul_of_nonneg_right ?_ (le_min ?_ ?_))
-    · exact covering_constant_le_exp C n R d K h₁ hh₁
-    · rw [(hx.2 i).2.1]; exact twistedNorm_nonneg _ _ _
-    · rw [(hx.2 j).2.1]; exact twistedNorm_nonneg _ _ _
+    · exact reduction_factor_le_exp_kappa33_mul C n R d K h₁ hh₁
+    · rw [(hx.2 i).2.1]; exact weighted_archimedean_sup_nonneg2 _ _ _
+    · rw [(hx.2 j).2.1]; exact weighted_archimedean_sup_nonneg2 _ _ _
 
 end ArithmeticCore.Roth2.Subspace2

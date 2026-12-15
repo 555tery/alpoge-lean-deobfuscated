@@ -1,6 +1,6 @@
 /- Reading edition
-Re-exports one underlying module through a stable import path, adding no new definitions
-or theorems of its own.
+Imports chartwise period representations and local estimates together with the global
+height and truncated counting statements.
 -/
 
 import P.ExplicitBounds.C.ChartRepresentationsAndLocalHeightBounds

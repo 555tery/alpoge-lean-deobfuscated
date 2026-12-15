@@ -65,13 +65,13 @@ private theorem coordinate_up_eq_zeta : ∀ q, (d.pairedGrading q).up = ζ E (le
 
 private def flattenedMeasureLattice : MeasureLattice (σ × Bool → ℝ) (W.M.Sub Unit) := d.C.comap2 (flat σ) (flat σ).measurable
 
-private theorem exists_coordinate_lp_representation : ∃ f : σ × Bool → Lp ℝ 2 d.flattenedMeasureLattice.ν,
+private theorem exists_lp_coordinate_of_cells : ∃ f : σ × Bool → Lp ℝ 2 d.flattenedMeasureLattice.ν,
     (∀ q, f q =ᵐ[d.flattenedMeasureLattice.ν] fun x => x q) ∧ ∀ q, d.flattenedMeasureLattice.level2 (f q) = ζ E (levelWeight2 n q (j q.1 + 1)) := by
   have cells : ∀ q a, d.flattenedMeasureLattice.cell {x | a ≤ x q} = (d.pairedGrading q).up.step a ∧ d.flattenedMeasureLattice.cell {x | a ≤ -x q} = (d.pairedGrading q).down2.step a := by
     rintro ⟨β, _ | _⟩ a
     · exact ⟨d.roundedOppositePair_C.cell_up_fst β a, d.roundedOppositePair_C.cell_down_fst β a⟩
     · exact ⟨d.roundedOppositePair_C.cell_up_snd β a, d.roundedOppositePair_C.cellStep β a⟩
-  choose f hf level2 _ using Filtration2.exists_coordinate_lp_representation d.flattenedMeasureLattice cells
+  choose f hf level2 _ using Filtration2.exists_lp_coordinate_of_cells d.flattenedMeasureLattice cells
   exact ⟨f, hf, fun q => (level2 q).trans (d.coordinate_up_eq_zeta q)⟩
 
 include d in
@@ -91,7 +91,7 @@ private theorem gram_coordinate_filtrations (q q' : σ × Bool) : pairing2 (ζ E
   · rfl
 
 private theorem flat_measure_eq_gaussian_product : d.flattenedMeasureLattice.ν = Measure.pi fun q => gaussianReal 0 ((j q.1 + 1) * κ).toNNReal := by
-  obtain ⟨f, hf, level2⟩ := d.exists_coordinate_lp_representation
+  obtain ⟨f, hf, level2⟩ := d.exists_lp_coordinate_of_cells
   rw [law_eq_pi_gaussian d.flattenedMeasureLattice hf level2 (fun a => by simpa using d.matched_generated_coord_combination 0 a 0) fun q q' ne => by simp [d.gram_coordinate_filtrations, ne]]
   simp only [← inner_self, d.gram_coordinate_filtrations, ite_true]
 
@@ -137,7 +137,7 @@ private theorem mixed_add_zero_eq_zeta (β : σ) : d.mixedFiltration β ⊞₂ (
     ← d.transfer_second_line_eq_zeta β (Nat.zero_le _), ← d.transfer_first_line_eq_zeta β le_rfl, zero_up_eq_transfer_first_line]
 
 private theorem step_is_cell_split (β : σ) (a : ℝ) : d.flattenedMeasureLattice.IsCellSplit ((ζ E (combinedWeight n j β)).step a) := fun F hF => by
-  obtain ⟨f, -, level2⟩ := d.exists_coordinate_lp_representation
+  obtain ⟨f, -, level2⟩ := d.exists_lp_coordinate_of_cells
   rw [← d.mixed_add_zero_eq_zeta, show (d.shearedGrading β 0).up = _ from d.coordinate_up_eq_zeta (β, false), ← level2]
   exact (d.flattenedMeasureLattice.add_assoc_split (fun b G hG => d.mixed_step_cell_split β b _ ((flat σ).measurable hG)) _ 0).2 a F hF
 
@@ -194,7 +194,7 @@ theorem meet2 (β : σ) (A : Set (logT σ)) (a a' s : ℝ) (hA : MeasurableSet A
     (h : ∀ ω ∈ A, a ≤ (ω β).1 ∧ (ω β).1 + (j β * (ω β).1 + (ω β).2) / (j β + 1) + s ≤ a + a') :
     size2 (d.C.cell A ⊓ (shearedFiltration ζ j E (Pi.single β (p ^ j β)) (Pi.single β 1) 0).step a') ≤
       Real.exp (-s ^ 2 / (4 * κ)) * d.C.ν.real A := by
-  obtain ⟨f, hf, level2⟩ := d.exists_coordinate_lp_representation
+  obtain ⟨f, hf, level2⟩ := d.exists_lp_coordinate_of_cells
   obtain ⟨μ, _, fst, snd, law⟩ := exists_joint_gaussian d.flattenedMeasureLattice hf level2 (d.step_is_cell_split β) (d.matched_generated_coord_combination _)
   have pos := d.ex.pos
   have back : flat σ ⁻¹' ((flat σ).symm ⁻¹' A) = A := by ext; simp

@@ -75,12 +75,12 @@ theorem mul (h : IsDeterministic e φ) (h' : IsDeterministic f ψ) :
     rcases l with l | l
     exacts [h.wt l x, h'.wt l x]
 
-theorem extend_labels [Fintype A] (h : IsDeterministic e φ) {Q : Type} [Fintype Q] (M : Q → Type) [∀ p, Fintype (M p)]
-    (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) : IsDeterministic (e.extend_labels M component2 q) fun ω => Sum.rec (φ ω) fun p => component2 p ω where
+theorem attach2 [Fintype A] (h : IsDeterministic e φ) {Q : Type} [Fintype Q] (M : Q → Type) [∀ p, Fintype (M p)]
+    (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) : IsDeterministic (e.attach2 M component2 q) fun ω => Sum.rec (φ ω) fun p => component2 p ω where
   one ω := (ite_eq_left fun _ => rfl).trans (h.one ω)
   zero ω z hz := by
     by_contra hn
-    simp only [Compatibility.extend_labels, ite_eq_right_iff, Classical.not_imp] at hn
+    simp only [Compatibility.attach2, ite_eq_right_iff, Classical.not_imp] at hn
     refine hz (funext fun l => ?_)
     rcases l with l | p
     · exact congrFun (h.eq_of_tensor_ne_zero hn.2) l

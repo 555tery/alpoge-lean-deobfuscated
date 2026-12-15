@@ -9,7 +9,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults StatementData IsDedekindDomain NumberField Real Matrix
 open scoped MatrixGroups Classical
@@ -58,4 +58,4 @@ def CartanDeltaDivisibilityAssembly : Prop :=
   RationalTorsionDeltaTwelveDivisible → TorsionFieldGalois → NormalizerOrderThreeTrivial → ThetaTorsionGaloisRealization → ThetaWeightExists →
     FiniteWeilRepresentation → BoundedFundamentalDomainModulus → CartanImageDeltaThreeDivisible
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

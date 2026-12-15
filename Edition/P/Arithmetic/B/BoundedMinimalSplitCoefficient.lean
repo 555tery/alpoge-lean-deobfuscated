@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SplitPolynomialLiftExtraction
 public section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 open MvPolynomial ArithmeticCore.V.Vojta
 
 private theorem splitOptionIndex_injective {ι : Type} [DecidableEq ι] (T : Finset ι) :
@@ -22,7 +22,7 @@ private theorem splitOptionIndex_injective {ι : Type} [DecidableEq ι] (T : Fin
   · by_cases ha : a ∈ T <;> simp [splitOptionIndex, ha] at hab
   · by_cases ha : a ∈ T <;> by_cases hb : b ∈ T <;> simp [splitOptionIndex, ha, hb] at hab <;> simp [hab]
 
-private theorem polynomial_bound_rename {σ τ : Type} {f : σ → τ} (hf : Function.Injective f) {g : ℕ}
+private theorem bounded_rename27 {σ τ : Type} {f : σ → τ} (hf : Function.Injective f) {g : ℕ}
     {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) : Bounded2 g (rename f P) := by
   classical
   refine ⟨(totalDegree_rename_le f P).trans hP.1, ?_⟩
@@ -30,32 +30,32 @@ private theorem polynomial_bound_rename {σ τ : Type} {f : σ → τ} (hf : Fun
     Finset.sum_image fun a _ b _ hab => Finsupp.mapDomain_injective hf hab]
   simpa [coeff_rename_mapDomain f hf] using hP.2
 
-private theorem sumAlgEquiv_coeff_coeff {S R : Type} (V : MvPolynomial (S ⊕ R) ℤ) (β : S →₀ ℕ)
+private theorem coeff_coeff_sum_alg_equiv10 {S R : Type} (V : MvPolynomial (S ⊕ R) ℤ) (β : S →₀ ℕ)
     (γ : R →₀ ℕ) : ((sumAlgEquiv ℤ S R V).coeff β).coeff γ = V.coeff (Finsupp.sumElim β γ) := by
   simp [sumAlgEquiv, AddMonoidAlgebra.curryAlgEquiv, AddMonoidAlgebra.curryRingEquiv,
     AddMonoidAlgebra.curryAddEquiv]
 
-private theorem degree_sumElim {S R : Type} (β : S →₀ ℕ) (γ : R →₀ ℕ) :
+private theorem degree_sum_elim2 {S R : Type} (β : S →₀ ℕ) (γ : R →₀ ℕ) :
     (Finsupp.sumElim β γ).degree = β.degree + γ.degree := by
   have hsplit : Finsupp.sumElim β γ = β.mapDomain Sum.inl + γ.mapDomain Sum.inr := by
     ext (x | x) <;> simp [Finsupp.mapDomain_apply_of_injective Sum.inl_injective,
       Finsupp.mapDomain_apply_of_injective Sum.inr_injective, Finsupp.mapDomain_of_notMem_range]
   rw [hsplit, map_add, Finsupp.degree_mapDomain, Finsupp.degree_mapDomain]
 
-private theorem bounded_sum_coeff {S R : Type} {g : ℕ} {V : MvPolynomial (S ⊕ R) ℤ}
+private theorem bounded_coeff_sum_alg_equiv8 {S R : Type} {g : ℕ} {V : MvPolynomial (S ⊕ R) ℤ}
     (hV : Bounded2 g V) (β : S →₀ ℕ) : Bounded2 g ((sumAlgEquiv ℤ S R V).coeff β) := by
   classical
   have hmem : ∀ γ ∈ ((sumAlgEquiv ℤ S R V).coeff β).support, Finsupp.sumElim β γ ∈ V.support := by
     intro γ hγ
     rw [mem_support_iff] at hγ ⊢
-    rwa [sumAlgEquiv_coeff_coeff] at hγ
+    rwa [coeff_coeff_sum_alg_equiv10] at hγ
   have hinj : Function.Injective (Finsupp.sumElim β : (R →₀ ℕ) → (S ⊕ R →₀ ℕ)) := by
     intro γ γ' hγ
     ext x
     simpa using DFunLike.congr_fun hγ (Sum.inr x)
   refine ⟨Finset.sup_le fun γ hγ => ?_, ?_⟩
   · have hle : (Finsupp.sumElim β γ).degree ≤ V.totalDegree := le_totalDegree (hmem γ hγ)
-    rw [degree_sumElim] at hle
+    rw [degree_sum_elim2] at hle
     change γ.degree ≤ g
     have := hV.1
     omega
@@ -79,6 +79,6 @@ theorem bounded_minimal_split_coefficient : BoundedMinimalSplitCoefficient := by
   obtain ⟨β, hβ, hMin2⟩ :=
     (splitOptionPolynomial T W).support.exists_min_image Finsupp.degree (support_nonempty.2 hNonzero)
   exact ⟨β, mem_support_iff.1 hβ,
-    bounded_sum_coeff (polynomial_bound_rename (splitOptionIndex_injective T) hg) β, hMin2⟩
+    bounded_coeff_sum_alg_equiv8 (bounded_rename27 (splitOptionIndex_injective T) hg) β, hMin2⟩
 
-end ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

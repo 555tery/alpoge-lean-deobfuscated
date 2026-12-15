@@ -8,7 +8,7 @@ public import P.Arithmetic.L.LocalWeightsAndRadicalReduction
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults IsDedekindDomain NumberField
 
@@ -19,7 +19,7 @@ theorem exists_prime_below2 {F L : Type} [Field F] [NumberField F] [Field L] [Nu
     ∃ v : HeightOneSpectrum (𝓞 F), w.asIdeal.under (𝓞 F) = v.asIdeal :=
   ⟨⟨w.asIdeal.under (𝓞 F), inferInstance, Ideal.under_ne_bot (𝓞 F) w.ne_bot⟩, rfl⟩
 
-theorem order_algebraMap_eq_ramification_mul {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
+theorem order_algebra_map_eq_ramification_idx_mul {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
     (v : HeightOneSpectrum (𝓞 F)) (w : HeightOneSpectrum (𝓞 L)) (x : F)
     (h : w.asIdeal.under (𝓞 F) = v.asIdeal) :
     projectiveVanishingOrder w (algebraMap F L x) = w.asIdeal.ramificationIdx (𝓞 F) * projectiveVanishingOrder v x := by
@@ -32,6 +32,6 @@ theorem order_algebraMap_eq_ramification_mul {F L : Type} [Field F] [NumberField
 end OrderRamificationCompatibility
 
 theorem prime_below_and_order_scaling : OrderRamificationCompatibility := fun _ _ _ _ _ _ _ =>
-  ⟨OrderRamificationCompatibility.exists_prime_below2, OrderRamificationCompatibility.order_algebraMap_eq_ramification_mul⟩
+  ⟨OrderRamificationCompatibility.exists_prime_below2, OrderRamificationCompatibility.order_algebra_map_eq_ramification_idx_mul⟩
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

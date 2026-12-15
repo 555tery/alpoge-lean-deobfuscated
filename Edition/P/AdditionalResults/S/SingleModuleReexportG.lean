@@ -1,6 +1,6 @@
 /- Reading edition
-A wrapper module that publicly re-exports one upstream library module and serves only as a
-convenient import entry point.
+Publicly imports the Gaussian laws, scaling and dimension identities for realizations
+satisfying the hinge law.
 -/
 
 module

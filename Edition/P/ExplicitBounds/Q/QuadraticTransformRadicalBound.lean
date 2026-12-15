@@ -1,6 +1,6 @@
 /- Reading edition
-Controls the additional prime divisors introduced by 4X/(1+X)² to bound its logarithmic
-radical by the original radical plus the height of X and two.
+For X outside {0, 1, −1}, bounds the logarithmic radical of 4X/(1 + X)² by the logarithmic
+radical of X plus its height and two.
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters

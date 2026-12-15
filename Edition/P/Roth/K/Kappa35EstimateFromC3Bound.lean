@@ -17,7 +17,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Matrix FiltrationGeometry2
 
-theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ : SuccessiveMinimaProductBound C₃) : MinimaGapImpliesWedgeRigidity (importedKappa35 C₃) := by
+theorem minima_gap_wedge_rigidity_of_product_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ : SuccessiveMinimaProductBound C₃) : MinimaGapImpliesWedgeRigidity (scaledFormHeightBound C₃) := by
   classical
   intro n R d K _ _ hd L h₁ hL hh₁ T fI fF hF a b x lam hMinima k hk hOneLeK hGapLe
   by_contra hNonzero
@@ -25,8 +25,8 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
   set X : Matrix (Fin n) (Fin n) K := Matrix.of fun i j => x j i with hLiftEq
   set I₀ := initialSubsetIndex n k hk.le with hI₀
   have hDPos : (0 : ℝ) < d := by rw [← hd]; exact_mod_cast Module.finrank_pos
-  obtain ⟨hLamPos, hmono⟩ := height_and_frame_norm_properties.2.2.2.2.2.2.2 K n R L T fI fF hF a b x lam hMinima
-  have hLogDiscrNonneg : 0 ≤ Real.log |(discr K : ℝ)| := (height_and_frame_norm_properties.2.2.2.2.2.2.1 K n R L T).1
+  obtain ⟨hLamPos, hmono⟩ := height_basic_facts.2.2.2.2.2.2.2 K n R L T fI fF hF a b x lam hMinima
+  have hLogDiscrNonneg : 0 ≤ Real.log |(discr K : ℝ)| := (height_basic_facts.2.2.2.2.2.2.1 K n R L T).1
   have hXIntegral : ∀ j i, IsIntegral ℤ (x j i) := fun j i => (hMinima.2 j).1.1 i
   have hLIntegral : ∀ r l, IsIntegral ℤ (L r l) := fun r l => (hL r l).1
   have he1 : 1 ≤ Real.exp h₁ := Real.one_le_exp hh₁
@@ -37,16 +37,16 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     have hu : IsUnit X := (Matrix.linearIndependent_cols_iff_isUnit (A := X)).mp hMinima.1
     exact ((Matrix.isUnit_iff_isUnit_det X).mp hu).ne_zero
   have hMulSingleEqOmega : exteriorPowerMatrix k X *ᵥ Pi.single I₀ 1 = ω := by
-    rw [hI₀, ← wedge_initial_basis hk.le, ← (compound_matrix_action_laws K n k X X).2.2, hExpDef]
+    rw [hI₀, ← wedge_initial_basis_eq_single hk.le, ← (compound_matrix_identities K n k X X).2.2, hExpDef]
     congr 1
     funext b i
     rw [Matrix.mulVec_single_one]
     rfl
   have hOmegaNeZero : ω ≠ 0 := by
     intro h
-    have h2 := congrFun (eq_zero_of_compound_mulVec_eq_zero hDetNeZero (hMulSingleEqOmega.trans h)) I₀
+    have h2 := congrFun (eq_zero_of_compoundMatrix_mulVec_eq_zero hDetNeZero (hMulSingleEqOmega.trans h)) I₀
     simp at h2
-  have hOmegaMem : ω ∈ wedgeConstraintSpace L ω := mem_iff_dot_product_vanishing.mpr fun J hBound => hBound
+  have hOmegaMem : ω ∈ wedgeConstraintSpace L ω := mem_wedgeVanishingSubspace_iff.mpr fun J hBound => hBound
   obtain ⟨ω₁, hOmegaOneMem, hω₁⟩ : ∃ ω₁ ∈ wedgeConstraintSpace L ω, ω₁ ∉ Submodule.span K {ω} := by
     by_contra h
     push_neg at h
@@ -73,7 +73,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       refine Submodule.span_induction (p := fun z _ => z ⬝ᵥ ω₂ = 0) ?_ ?_ ?_ ?_ hz
       · rintro _ ⟨j, rfl⟩
         rcases j with ⟨g, hg⟩ | u
-        · exact mem_iff_dot_product_vanishing.mp hOmegaTwoMem g hg
+        · exact mem_wedgeVanishingSubspace_iff.mp hOmegaTwoMem g hg
         · simp [φ, single_dotProduct, hOmegaTwoCoordZero]
       · simp
       · intro p q _ _ hp hq
@@ -97,7 +97,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
   have hInfiniteFormBound : ∀ (w : InfinitePlace K) (g : Fin k → Fin R) l,
       w (selectedRowMinors L g l) ≤ (k.factorial : ℝ) * Real.exp h₁ ^ k := by
     intro w g l
-    have := abs_det_le_row_col_bound (sum_bound_card w.1) (Matrix.of fun a b => L (g b) (constantFamily n k l a))
+    have := abs_det_le_of_entry_le_mul (sum_bound_card w.1) (Matrix.of fun a b => L (g b) (fixedCardSubsetEnumeration n k l a))
       (fun _ => Real.exp h₁) (fun _ => 1) (fun _ => (Real.exp_pos _).le) (fun _ => zero_le_one)
       (fun a b => by rw [mul_one]; exact (infinitePlace_le_house w _).trans (hL _ _).2)
     exact this.trans (le_of_eq (by simp))
@@ -112,7 +112,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
         simpa [φ] using hc1
       · simp only [φ, Sum.elim_inr, Pi.single_apply, h, if_false, map_zero]
         linarith
-  obtain ⟨y, hy0, hyRelation, hyS, hyv⟩ := exists_bounded_nonzero_annihilator (Nat.choose_pos hk.le) φ hSpanRangeNeTop
+  obtain ⟨y, hy0, hyRelation, hyS, hyv⟩ := exists_bounded_nonzero_orthogonal_vector (Nat.choose_pos hk.le) φ hSpanRangeNeTop
   have hDotZeroTransfer : ∀ g : Fin k → Fin R, selectedRowMinors L g ⬝ᵥ ω = 0 → selectedRowMinors L g ⬝ᵥ y = 0 :=
     fun g hg => hyRelation (Sum.inl ⟨g, hg⟩)
   have hyc : y c₀ = 0 := by simpa [φ, single_dotProduct] using hyRelation (Sum.inr ())
@@ -135,7 +135,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       · simp [h I hI, Pi.single_eq_of_ne hI]
     have hDetPowSmulEq : X.det ^ k • y = δ I₀ • ω := by
       have h1 : exteriorPowerMatrix k X *ᵥ δ = X.det ^ k • y := by
-        have hAdjugateIdentity := compound_mul_compound_adjugate k X
+        have hAdjugateIdentity := compoundMatrix_mul_adjugate k X
         calc exteriorPowerMatrix k X *ᵥ δ = (exteriorPowerMatrix k X * exteriorPowerMatrix k (adjugate X)) *ᵥ y := by
               rw [hDeltaDef, Matrix.mulVec_mulVec]
           _ = X.det ^ k • y := by rw [hAdjugateIdentity, Matrix.smul_mulVec, Matrix.one_mulVec]
@@ -194,19 +194,19 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     intro v hWitness i j
     rw [mul_one]
     exact (hMinima.2 j).1.2 v hWitness i
-  have hinf := fun w : InfinitePlace K => weighted_wedge_coordinate_bound (sum_bound_card w.1)
+  have hinf := fun w : InfinitePlace K => compound_adjugate_mulVec_abs_bound (sum_bound_card w.1)
     (fun m => Nat.cast_nonneg m) L (fI w) (hInfiniteDetNeZero w) x (fun i => Real.exp (b w i)) lam
     (fun i => Real.exp_pos _) hLamPos (hInfiniteMulVecBound w) (Real.exp_pos h₁).le
     (fun r l => (infinitePlace_le_house w _).trans (hL r l).2) hk.le hOmegaNeZero y hDotZeroTransfer I
   choose wIndex hInfPlaceLe hJAux3 using hinf
-  have hfin := fun (v : FinitePlace K) (hWitness : v ∈ T) => weighted_wedge_coordinate_bound
-    (sum_bound_one_of_ultrametric v.1 (FinitePlace.add_le v)) (fun _ => zero_le_one) L (fF v) (hFiniteDetNeZero v hWitness) x
+  have hfin := fun (v : FinitePlace K) (hWitness : v ∈ T) => compound_adjugate_mulVec_abs_bound
+    (sum_bound_one_of_nonarchimedean v.1 (FinitePlace.add_le v)) (fun _ => zero_le_one) L (fF v) (hFiniteDetNeZero v hWitness) x
     (fun i => placeNorm2 v ^ (-(a v i : ℤ))) (fun _ => 1) (fun i => zpow_pos (hPlaceBasePos v) _)
-    (fun _ => one_pos) (hFiniteMulVecBound v hWitness) zero_le_one (fun r l => finitePlace_le_one_of_cases v (hLIntegral r l))
+    (fun _ => one_pos) (hFiniteMulVecBound v hWitness) zero_le_one (fun r l => finitePlace_le_one_of_isIntegral2 v (hLIntegral r l))
     hk.le hOmegaNeZero y hDotZeroTransfer I
   choose! vIndex hFinPlaceLe hPosVal using hfin
   have hΛ : 0 < ∏ j, lam j := Finset.prod_pos fun j _ => hLamPos j
-  set ρ := (∏ b : Fin k, lam (Fin.castLE hk.le b)) * (∏ b, lam (constantFamily n k I b))⁻¹ with hρ
+  set ρ := (∏ b : Fin k, lam (Fin.castLE hk.le b)) * (∏ b, lam (fixedCardSubsetEnumeration n k I b))⁻¹ with hρ
   have hRhoNonneg : 0 ≤ ρ := mul_nonneg (Finset.prod_nonneg fun b _ => (hLamPos _).le)
     (inv_nonneg.mpr (Finset.prod_nonneg fun b _ => (hLamPos _).le))
   have hChooseCastPos : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos hk.le
@@ -216,30 +216,30 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
   have hCoeffBoundPos : 0 < coeffBound := by rw [hLamPos5]; positivity
   have hInfiniteDetDeltaBound : ∀ w : InfinitePlace K,
       w (Matrix.of fun i j => L (fI w i) j).det ^ k * w (δ I) *
-        w (selectedRowMinors L (fun a => fI w (constantFamily n k (wIndex w) a)) ⬝ᵥ ω) ≤
+        w (selectedRowMinors L (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) ⬝ᵥ ω) ≤
       factorialFactor * ((∏ i, Real.exp (b w i)) * ∏ j, lam j) ^ k * coeffBound * ρ := fun w =>
     (hJAux3 w).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
       (Real.iSup_le (fun l => hyw w l) hCoeffBoundNonneg) (mul_nonneg hFactorialFactorPos.le (pow_nonneg (mul_nonneg
         (Finset.prod_nonneg fun i _ => (Real.exp_pos _).le) hΛ.le) _))) hRhoNonneg)
   have hFiniteDetDeltaBound : ∀ v ∈ T,
       v (Matrix.of fun i j => L (fF v i) j).det ^ k * v (δ I) *
-        v (selectedRowMinors L (fun a => fF v (constantFamily n k (vIndex v) a)) ⬝ᵥ ω) ≤
+        v (selectedRowMinors L (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) ⬝ᵥ ω) ≤
       (∏ i, placeNorm2 v ^ (-(a v i : ℤ))) ^ k := by
     intro v hWitness
     have hFiniteSupYLeOne : (⨆ l, v.1 (y l)) ≤ 1 :=
-      Real.iSup_le (fun l => finitePlace_le_one_of_cases v (hyIntegral l)) zero_le_one
+      Real.iSup_le (fun l => finitePlace_le_one_of_isIntegral2 v (hyIntegral l)) zero_le_one
     have hP0 : 0 ≤ (∏ i, placeNorm2 v ^ (-(a v i : ℤ))) ^ k :=
       pow_nonneg (Finset.prod_nonneg fun i _ => (zpow_pos (hPlaceBasePos v) _).le) _
     refine (hPosVal v hWitness).trans ?_
     calc _ = (∏ i, placeNorm2 v ^ (-(a v i : ℤ))) ^ k * (⨆ l, v.1 (y l)) := by simp
       _ ≤ (∏ i, placeNorm2 v ^ (-(a v i : ℤ))) ^ k * 1 := mul_le_mul_of_nonneg_left hFiniteSupYLeOne hP0
       _ = _ := mul_one _
-  have hPlaceProdEstimate := place_product_le_of_local_bounds (k := k) T
+  have hPlaceProdEstimate := place_prod_pow_mul_mul_le (k := k) T
     (fun w => w (Matrix.of fun i j => L (fI w i) j).det) (fun w => w (δ I))
-    (fun w => w (selectedRowMinors L (fun a => fI w (constantFamily n k (wIndex w) a)) ⬝ᵥ ω))
+    (fun w => w (selectedRowMinors L (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) ⬝ᵥ ω))
     (fun w => factorialFactor * ((∏ i, Real.exp (b w i)) * ∏ j, lam j) ^ k * coeffBound * ρ)
     (fun v => v (Matrix.of fun i j => L (fF v i) j).det) (fun v => v (δ I))
-    (fun v => v (selectedRowMinors L (fun a => fF v (constantFamily n k (vIndex v) a)) ⬝ᵥ ω))
+    (fun v => v (selectedRowMinors L (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) ⬝ᵥ ω))
     (fun v => (∏ i, placeNorm2 v ^ (-(a v i : ℤ))) ^ k)
     (fun w => apply_nonneg w _) (fun w => apply_nonneg w _) (fun w => apply_nonneg w _)
     (fun v => apply_nonneg v _) (fun v => apply_nonneg v _) (fun v => apply_nonneg v _)
@@ -260,7 +260,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
           (factorialFactor * coeffBound * ρ * (∏ j, lam j) ^ k), ← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun w _ => ?_
       ring
-    rw [hR1, Finset.prod_pow, exp_filtration_eq_place_product]
+    rw [hR1, Finset.prod_pow, exp_localWeightBalance_ofSelectedForms]
     ring
   have hM := h₃ n R d K hd L h₁ hL hh₁ T fI fF hF a b x lam hMinima
   have hLamProdExpBound : (∏ j, lam j) ^ d * Real.exp (placeWeightSum (Scheme2.ofPlacewiseRows L T fI fF) a b) ≤
@@ -268,7 +268,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     rw [← Real.exp_log (pow_pos hΛ d), ← Real.exp_add, Real.log_pow]
     exact Real.exp_le_exp.mpr (abs_le.mp hM).2
   have hΔ : 1 ≤ (∏ w : InfinitePlace K, w (δ I) ^ w.mult) * ∏ v ∈ T, v (δ I) := by
-    have h := one_le_partial_prod_of_integral hDeltaINeZero hDeltaIIntegral (house_nonneg (δ I))
+    have h := one_le_partial_prod_mul_compl_of_integral hDeltaINeZero hDeltaIIntegral (house_nonneg (δ I))
       (fun w => infinitePlace_le_house w _) Finset.univ T
     rwa [Finset.sdiff_self, Finset.prod_empty, mul_one] at h
   set detBound : ℝ := (n.factorial : ℝ) * Real.exp h₁ ^ n with hDenPos5
@@ -301,12 +301,12 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       have hzi : IsIntegral ℤ (Matrix.of fun i j => L (γ i) j).det :=
         (hMemIffIntegral _).mp (det_mem_subring S _ fun i j => (hMemIffIntegral _).mpr (hLIntegral _ _))
       have hzw : ∀ w : InfinitePlace K, w (Matrix.of fun i j => L (γ i) j).det ≤ detBound := fun w =>
-        (abs_det_le_row_col_bound (sum_bound_card w.1) (Matrix.of fun i j => L (γ i) j)
+        (abs_det_le_of_entry_le_mul (sum_bound_card w.1) (Matrix.of fun i j => L (γ i) j)
           (fun _ => Real.exp h₁) (fun _ => 1) (fun _ => (Real.exp_pos _).le)
           (fun _ => zero_le_one)
           (fun i j => by rw [mul_one]; exact (infinitePlace_le_house w _).trans (hL _ _).2)).trans
           (le_of_eq (by simp [hDenPos5]))
-      have h1 := one_le_partial_prod_of_integral hz hzi (by linarith) hzw
+      have h1 := one_le_partial_prod_mul_compl_of_integral hz hzi (by linarith) hzw
         (Finset.univ.filter fun w => fI w = γ) (T.filter fun v => fF v = γ)
       have e1 : ∏ w ∈ Finset.univ.filter (fun w => fI w = γ),
             w (Matrix.of fun i j => L (γ i) j).det ^ w.mult =
@@ -323,7 +323,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       rw [Finset.not_nonempty_iff_eq_empty.mp hNonzero.1, Finset.not_nonempty_iff_eq_empty.mp hNonzero.2]
       simp only [Finset.prod_empty, one_mul]
       exact one_le_pow₀ hOneLeDetBound
-  have hDetProdGrouping := place_product_le_of_fiber_bounds fI T fF (fun _ => (1 : ℝ))
+  have hDetProdGrouping := place_prod_le_of_fiberwise_bound fI T fF (fun _ => (1 : ℝ))
     (fun w => w (Matrix.of fun i j => L (fI w i) j).det) (fun _ => (1 : ℝ))
     (fun v => v (Matrix.of fun i j => L (fF v i) j).det) hGroupedDetProd (fun _ => zero_le_one)
     (fun _ => zero_le_one)
@@ -331,7 +331,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
   set c₂ : ℝ := (n.choose k : ℝ) * ((k.factorial : ℝ) * Real.exp h₁ ^ k) with hc₂
   have hOneLeCTwo : 1 ≤ c₂ := one_le_mul_of_one_le_of_one_le
     (by exact_mod_cast Nat.choose_pos hk.le) hc1
-  obtain ⟨hPolyRel, hAffineHeightNonneg⟩ := height_and_frame_norm_properties.2.2.1 K _ ω hOmegaNeZero
+  obtain ⟨hPolyRel, hAffineHeightNonneg⟩ := height_basic_facts.2.2.1 K _ ω hOmegaNeZero
   have hdCastNeZero : (d : ℝ) ≠ 0 := hDPos.ne'
   have hLogHeightEq : Real.log (relativeLogHeight2 ω) = (d : ℝ) * affineHeight2 ω := by
     rw [affineHeight2, hd]
@@ -340,16 +340,16 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     have h0 : 0 ≤ Real.log (relativeLogHeight2 ω) := by rw [hLogHeightEq]; exact mul_nonneg hDPos.le hAffineHeightNonneg
     exact (Real.log_nonneg_iff hPolyRel).mp h0
   have hGroupedFormProd : ∀ γ : Fin k → Fin R,
-      (∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (constantFamily n k (wIndex w) a)) = γ),
+      (∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ),
           infiniteNorm2 w ω ^ w.mult) *
-        ∏ v ∈ T.filter (fun v => (fun a => fF v (constantFamily n k (vIndex v) a)) = γ), finiteNorm2 v ω ≤
-      ((∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (constantFamily n k (wIndex w) a)) = γ),
-          w (selectedRowMinors L (fun a => fI w (constantFamily n k (wIndex w) a)) ⬝ᵥ ω) ^ w.mult) *
-        ∏ v ∈ T.filter (fun v => (fun a => fF v (constantFamily n k (vIndex v) a)) = γ),
-          v (selectedRowMinors L (fun a => fF v (constantFamily n k (vIndex v) a)) ⬝ᵥ ω)) * (c₂ ^ d * relativeLogHeight2 ω) := by
+        ∏ v ∈ T.filter (fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ), finiteNorm2 v ω ≤
+      ((∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ),
+          w (selectedRowMinors L (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) ⬝ᵥ ω) ^ w.mult) *
+        ∏ v ∈ T.filter (fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ),
+          v (selectedRowMinors L (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) ⬝ᵥ ω)) * (c₂ ^ d * relativeLogHeight2 ω) := by
     intro γ
-    by_cases hNonzero : (Finset.univ.filter fun w => (fun a => fI w (constantFamily n k (wIndex w) a)) = γ).Nonempty ∨
-        (T.filter fun v => (fun a => fF v (constantFamily n k (vIndex v) a)) = γ).Nonempty
+    by_cases hNonzero : (Finset.univ.filter fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ).Nonempty ∨
+        (T.filter fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ).Nonempty
     · have hFormDotOmegaNeZero : selectedRowMinors L γ ⬝ᵥ ω ≠ 0 := by
         rcases hNonzero with ⟨w, hw⟩ | ⟨v, hWitness⟩
         · rw [Finset.mem_filter] at hw
@@ -362,36 +362,36 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
         intro w
         have h := sum_bound_card w.1 (Fin (n.choose k)) (fun l => selectedRowMinors L γ l * ω l)
           ((k.factorial : ℝ) * Real.exp h₁ ^ k * infiniteNorm2 w ω)
-          (mul_nonneg (by positivity) (infinite_norm_nonneg w ω)) (fun l => by
+          (mul_nonneg (by positivity) (infiniteNorm_nonneg3 w ω)) (fun l => by
             rw [map_mul]
-            exact mul_le_mul (hInfiniteFormBound w γ l) (infinite_place_coord_le_norm2 w ω l) (apply_nonneg _ _) (by positivity))
+            exact mul_le_mul (hInfiniteFormBound w γ l) (infinitePlace_apply_le_infiniteNorm w ω l) (apply_nonneg _ _) (by positivity))
         calc w (selectedRowMinors L γ ⬝ᵥ ω) = w.1 (∑ l, selectedRowMinors L γ l * ω l) := rfl
           _ ≤ _ := h
           _ = c₂ * infiniteNorm2 w ω := by rw [Fintype.card_fin, hc₂]; ring
       have hFiniteDotBound : ∀ v : FinitePlace K, v (selectedRowMinors L γ ⬝ᵥ ω) ≤ finiteNorm2 v ω := by
         intro v
-        have h := sum_bound_one_of_ultrametric v.1 (FinitePlace.add_le v) (Fin (n.choose k))
-          (fun l => selectedRowMinors L γ l * ω l) (finiteNorm2 v ω) (finite_norm_nonneg v ω) (fun l => by
+        have h := sum_bound_one_of_nonarchimedean v.1 (FinitePlace.add_le v) (Fin (n.choose k))
+          (fun l => selectedRowMinors L γ l * ω l) (finiteNorm2 v ω) (finiteNorm_nonneg6 v ω) (fun l => by
             rw [map_mul]
             calc v.1 (selectedRowMinors L γ l) * v.1 (ω l) ≤ 1 * finiteNorm2 v ω :=
-                  mul_le_mul (finitePlace_le_one_of_cases v ((hMemIffIntegral _).mp (hFormCoordsMemS γ l))) (finite_place_coord_le_norm v ω l)
+                  mul_le_mul (finitePlace_le_one_of_isIntegral2 v ((hMemIffIntegral _).mp (hFormCoordsMemS γ l))) (finitePlace_apply_le_finiteNorm v ω l)
                     (apply_nonneg _ _) zero_le_one
               _ = finiteNorm2 v ω := one_mul _)
         calc v (selectedRowMinors L γ ⬝ᵥ ω) = v.1 (∑ l, selectedRowMinors L γ l * ω l) := rfl
           _ ≤ 1 * finiteNorm2 v ω := h
           _ = finiteNorm2 v ω := one_mul _
-      have h1 := partial_norm_prod_le_scalar_height hOmegaNeZero hFormDotOmegaNeZero (by linarith) hInfiniteDotBound hFiniteDotBound
-        (Finset.univ.filter fun w => (fun a => fI w (constantFamily n k (wIndex w) a)) = γ)
-        (T.filter fun v => (fun a => fF v (constantFamily n k (vIndex v) a)) = γ)
-      have e1 : ∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (constantFamily n k (wIndex w) a)) = γ),
+      have h1 := partial_norm_prod_le_mul_relativeLogHeight hOmegaNeZero hFormDotOmegaNeZero (by linarith) hInfiniteDotBound hFiniteDotBound
+        (Finset.univ.filter fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ)
+        (T.filter fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ)
+      have e1 : ∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ),
             w (selectedRowMinors L γ ⬝ᵥ ω) ^ w.mult =
-          ∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (constantFamily n k (wIndex w) a)) = γ),
-            w (selectedRowMinors L (fun a => fI w (constantFamily n k (wIndex w) a)) ⬝ᵥ ω) ^ w.mult :=
+          ∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) = γ),
+            w (selectedRowMinors L (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) ⬝ᵥ ω) ^ w.mult :=
         Finset.prod_congr rfl fun w hw => by rw [(Finset.mem_filter.mp hw).2]
-      have e2 : ∏ v ∈ T.filter (fun v => (fun a => fF v (constantFamily n k (vIndex v) a)) = γ),
+      have e2 : ∏ v ∈ T.filter (fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ),
             v (selectedRowMinors L γ ⬝ᵥ ω) =
-          ∏ v ∈ T.filter (fun v => (fun a => fF v (constantFamily n k (vIndex v) a)) = γ),
-            v (selectedRowMinors L (fun a => fF v (constantFamily n k (vIndex v) a)) ⬝ᵥ ω) :=
+          ∏ v ∈ T.filter (fun v => (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) = γ),
+            v (selectedRowMinors L (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) ⬝ᵥ ω) :=
         Finset.prod_congr rfl fun v hWitness => by rw [(Finset.mem_filter.mp hWitness).2]
       rw [e1, e2] at h1
       refine h1.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
@@ -402,27 +402,27 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       rw [Finset.not_nonempty_iff_eq_empty.mp hNonzero.1, Finset.not_nonempty_iff_eq_empty.mp hNonzero.2]
       simp only [Finset.prod_empty, one_mul]
       exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLeCTwo) hOneLeRelativeHeight
-  have hFormProdGrouping := place_product_le_of_fiber_bounds (fun w => fun a => fI w (constantFamily n k (wIndex w) a)) T
-    (fun v => fun a => fF v (constantFamily n k (vIndex v) a)) (fun w => infiniteNorm2 w ω)
-    (fun w => w (selectedRowMinors L (fun a => fI w (constantFamily n k (wIndex w) a)) ⬝ᵥ ω)) (fun v => finiteNorm2 v ω)
-    (fun v => v (selectedRowMinors L (fun a => fF v (constantFamily n k (vIndex v) a)) ⬝ᵥ ω)) hGroupedFormProd
-    (fun w => infinite_norm_nonneg w ω) (fun v => finite_norm_nonneg v ω)
-  have hOmegaPlaceEstimate := height_le_partial_prod_of_integral hOmegaNeZero hOmegaIntegral T
+  have hFormProdGrouping := place_prod_le_of_fiberwise_bound (fun w => fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) T
+    (fun v => fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) (fun w => infiniteNorm2 w ω)
+    (fun w => w (selectedRowMinors L (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) ⬝ᵥ ω)) (fun v => finiteNorm2 v ω)
+    (fun v => v (selectedRowMinors L (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) ⬝ᵥ ω)) hGroupedFormProd
+    (fun w => infiniteNorm_nonneg3 w ω) (fun v => finiteNorm_nonneg6 v ω)
+  have hOmegaPlaceEstimate := relativeLogHeight_le_partial_prod_of_integral hOmegaNeZero hOmegaIntegral T
   have hLamRatioPos : 0 < lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩ := div_pos (hLamPos _) (hLamPos _)
   have hRhoMulRatioLeOne : ρ * (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) ≤ 1 := by
-    have hSelectedLamProdPos : 0 < ∏ b, lam (constantFamily n k I b) := Finset.prod_pos fun b _ => hLamPos _
+    have hSelectedLamProdPos : 0 < ∏ b, lam (fixedCardSubsetEnumeration n k I b) := Finset.prod_pos fun b _ => hLamPos _
     have hl := hLamPos ⟨k - 1, by omega⟩
-    have h := initial_prod_gap_le_of_noninitial hLamPos hmono hk hOneLeK hINeBase
+    have h := initial_prod_mul_next_le_of_ne_initial hLamPos hmono hk hOneLeK hINeBase
     have e : ρ * (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) =
         ((∏ b : Fin k, lam (Fin.castLE hk.le b)) * lam ⟨k, hk⟩) /
-          ((∏ b, lam (constantFamily n k I b)) * lam ⟨k - 1, by omega⟩) := by
+          ((∏ b, lam (fixedCardSubsetEnumeration n k I b)) * lam ⟨k - 1, by omega⟩) := by
       rw [hρ]
       field_simp
     rw [e]
     exact (div_le_one (mul_pos hSelectedLamProdPos hl)).mpr h
   have hDotPlaceProdNonneg : 0 ≤ (∏ w : InfinitePlace K,
-        w (selectedRowMinors L (fun a => fI w (constantFamily n k (wIndex w) a)) ⬝ᵥ ω) ^ w.mult) *
-      ∏ v ∈ T, v (selectedRowMinors L (fun a => fF v (constantFamily n k (vIndex v) a)) ⬝ᵥ ω) :=
+        w (selectedRowMinors L (fun a => fI w (fixedCardSubsetEnumeration n k (wIndex w) a)) ⬝ᵥ ω) ^ w.mult) *
+      ∏ v ∈ T, v (selectedRowMinors L (fun a => fF v (fixedCardSubsetEnumeration n k (vIndex v) a)) ⬝ᵥ ω) :=
     mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (apply_nonneg w _) _)
       (Finset.prod_nonneg fun v _ => apply_nonneg v _)
   have hD0 : 0 ≤ (∏ w : InfinitePlace K, w (Matrix.of fun i j => L (fI w i) j).det ^ w.mult) *
@@ -430,7 +430,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (apply_nonneg w _) _)
       (Finset.prod_nonneg fun v _ => apply_nonneg v _)
   have hLamProdExpNonneg : 0 ≤ (∏ j, lam j) ^ d * Real.exp (placeWeightSum (Scheme2.ofPlacewiseRows L T fI fF) a b) := by positivity
-  have hCombinedProdEstimate := log_bound_of_product_estimates hPolyRel hLamRatioPos hFactorialFactorPos hCoeffBoundPos hRhoNonneg hLamProdExpNonneg (Real.exp_pos _)
+  have hCombinedProdEstimate := log_product_bound_of_height_inequality hPolyRel hLamRatioPos hFactorialFactorPos hCoeffBoundPos hRhoNonneg hLamProdExpNonneg (Real.exp_pos _)
     (by linarith : (0 : ℝ) < c₂) (by linarith : (0 : ℝ) < detBound) hDotPlaceProdNonneg hD0 hOmegaPlaceEstimate hFormProdGrouping hΔ hDetProdGrouping
     (hPlaceProdEstimate.trans_eq hU) hLamProdExpBound hRhoMulRatioLeOne
   rw [Real.log_exp] at hCombinedProdEstimate
@@ -441,7 +441,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     · subst h0
       exact (fI w ⟨0, by omega⟩).elim0
     · exact h0
-  have hconst := filtration_log_terms_le hk.le hR1 hh₁
+  have hconst := log_combinatorial_factors_le hk.le hR1 hh₁
   rw [← hDeltaPos6, ← hLamPos5, ← hc₂, ← hDenPos5] at hconst
   have hs : 1 + h₁ ≤ discriminantHeight K h₁ := by unfold discriminantHeight; linarith
   have hConstNonneg : (0 : ℝ) ≤ 16 * ((R : ℝ) ^ n + 1) * 2 ^ n * ((n : ℝ) + 1) ^ 3 := by positivity
@@ -461,7 +461,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       _ ≤ d * n := mul_le_mul_of_nonneg_right hOneLeDReal (Nat.cast_nonneg n)
   have hkMulHeightLe := mul_le_mul_of_nonneg_right hkLeDMulN hCThreeHeightNonneg
   have hGapCast := hGapLe
-  push_cast [importedKappa35] at hGapCast
+  push_cast [scaledFormHeightBound] at hGapCast
   have hdMulGapLt := mul_lt_mul_of_pos_left hGapCast hDPos
   have hdMulHeightNonneg := mul_nonneg hDPos.le hAffineHeightNonneg
   rw [hLogHeightEq] at hCombinedProdEstimate

@@ -25,14 +25,14 @@ theorem successiveMinima.monotone3 {A : Scheme2 K n} {a : FinitePlace K → Fin 
     absurd hl (not_lt.mpr (Fin.le_iff_val_le_val.mp hij))
   exact hli.notMem_span_image hj hmem
 
-theorem scaled_coord_le_twisted_norm (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem weighted_coordinate_le_archimedean_sup2 (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) : Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedArchimedeanSup A b z := by
   unfold weightedArchimedeanSup
   refine le_trans ?_ (le_ciSup (Set.finite_range _).bddAbove w)
   exact le_ciSup (f := fun i => Real.exp (-b w i) * w ((A.inf w *ᵥ z) i))
     (Set.finite_range _).bddAbove i
 
-theorem isIntegral_det_of_entries {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (h : ∀ i j, IsIntegral ℤ (M i j)) :
+theorem is_integral_det {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (h : ∀ i j, IsIntegral ℤ (M i j)) :
     IsIntegral ℤ M.det := by
   let M' : Matrix (Fin m) (Fin m) (𝓞 K) := fun i j => ⟨M i j, h i j⟩
   have hM : M = (algebraMap (𝓞 K) K).mapMatrix M' := by
@@ -41,7 +41,7 @@ theorem isIntegral_det_of_entries {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (h : 
   rw [hM, ← RingHom.map_det]
   exact RingOfIntegers.isIntegral_coe _
 
-theorem house_det_le_factorial_mul_pow {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (E : ℝ) (hE : ∀ i j, house (M i j) ≤ E) :
+theorem house_det_le3 {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (E : ℝ) (hE : ∀ i j, house (M i j) ≤ E) :
     house M.det ≤ m.factorial * E ^ m := by
   unfold house
   rw [canonicalEmbedding.norm_le_iff]
@@ -52,7 +52,7 @@ theorem house_det_le_factorial_mul_pow {m : ℕ} (M : Matrix (Fin m) (Fin m) K) 
   rw [NumberField.place_apply] at h
   simpa [Fintype.card_fin, nsmul_eq_mul] using h
 
-theorem inv_house_bound_pow_le_place {δ : K} (hδ : IsIntegral ℤ δ) (hDeltaNeZero5 : δ ≠ 0) {H : ℝ} (hOneLeH : 1 ≤ H)
+theorem inv_house_bound_pow_le_infinite_place {δ : K} (hδ : IsIntegral ℤ δ) (hDeltaNeZero5 : δ ≠ 0) {H : ℝ} (hOneLeH : 1 ≤ H)
     (hH : house δ ≤ H) (w : InfinitePlace K) : (H ^ Module.finrank ℚ K)⁻¹ ≤ w δ := by
   classical
   let α : 𝓞 K := ⟨δ, hδ⟩
@@ -87,17 +87,17 @@ theorem inv_house_bound_pow_le_place {δ : K} (hδ : IsIntegral ℤ δ) (hDeltaN
   · exact le_trans (inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeH)) h1
   · exact hInvLe.trans (pow_le_of_le_one (apply_nonneg _ _) h1.le (InfinitePlace.mult_ne_zero))
 
-theorem compound_det_ne_zero (hCB : CompoundMatrixIdentities) (s : ℕ) (M : Matrix (Fin n) (Fin n) K)
+theorem det_compound_matrix_ne_zero (hCB : CompoundMatrixIdentities) (s : ℕ) (M : Matrix (Fin n) (Fin n) K)
     (hM : M.det ≠ 0) : (exteriorPowerMatrix s M).det ≠ 0 := by
   have h := (hCB K n s M M⁻¹).1
   rw [Matrix.mul_nonsing_inv M (isUnit_iff_ne_zero.mpr hM), (hCB K n s M M⁻¹).2.1] at h
   exact det_ne_zero_of_right_inverse h.symm
 
-theorem det_ne_zero_of_independent_rows {M : Matrix (Fin n) (Fin n) K} (h : LinearIndependent K fun i => M i) :
+theorem det_ne_zero_of_linear_independent_rows {M : Matrix (Fin n) (Fin n) K} (h : LinearIndependent K fun i => M i) :
     M.det ≠ 0 :=
   ((Matrix.isUnit_iff_isUnit_det M).mp (Matrix.linearIndependent_rows_iff_isUnit.mp h)).ne_zero
 
-theorem twisted_norm_lower_bound_of_integral (hDAux6 : DeterminantMinProductBound) {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ}
+theorem weighted_archimedean_sup_lower_bound (hDAux6 : DeterminantMinProductBound) {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ}
     (hL : IntegralEntryBound L h₁) (hh₁ : 0 ≤ h₁) (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R)
     (fF2 : FinitePlace K → Fin n → Fin R) (hInfiniteRowsIndependent : ∀ w, LinearIndependent K fun i => L (fI2 w i))
     (b : InfinitePlace K → Fin n → ℝ) (β : ℝ) (hb : ∀ w i, b w i ≤ β) (z : Fin n → K)
@@ -126,20 +126,20 @@ theorem twisted_norm_lower_bound_of_integral (hDAux6 : DeterminantMinProductBoun
     exact hσ
   set M := A.inf w
   have hLinIndep : LinearIndependent K fun i => M i := hInfiniteRowsIndependent w
-  have hDetNe : M.det ≠ 0 := det_ne_zero_of_independent_rows hLinIndep
+  have hDetNe : M.det ≠ 0 := det_ne_zero_of_linear_independent_rows hLinIndep
   have hIntegral : ∀ r c, IsIntegral ℤ (M r c) := fun r c => (hL _ _).1
   have hLeHouse : ∀ y : K, w y ≤ house y := fun y => by
     rw [← InfinitePlace.norm_embedding_eq]
     exact norm_embedding_le_house y _
   have hEntryBound : ∀ r c, house (M r c) ≤ Real.exp h₁ := fun r c => (hL _ _).2
   have hDetHouse : house M.det ≤ H := by
-    calc house M.det ≤ _ := house_det_le_factorial_mul_pow M _ hEntryBound
+    calc house M.det ≤ _ := house_det_le3 M _ hEntryBound
       _ = H := by simp only [H, Real.exp_nat_mul]
-  have hAux := inv_house_bound_pow_le_place (isIntegral_det_of_entries M hIntegral) hDetNe hOneLeH hDetHouse w
+  have hAux := inv_house_bound_pow_le_infinite_place (is_integral_det M hIntegral) hDetNe hOneLeH hDetHouse w
   have hm0 : 0 ≤ m :=
-    le_trans (mul_nonneg (Real.exp_pos _).le (apply_nonneg _ _)) (scaled_coord_le_twisted_norm A b z w j)
+    le_trans (mul_nonneg (Real.exp_pos _).le (apply_nonneg _ _)) (weighted_coordinate_le_archimedean_sup2 A b z w j)
   have hRowBound : ∀ r, w ((M *ᵥ z) r) ≤ Real.exp β * m := fun r => by
-    have h1 := scaled_coord_le_twisted_norm A b z w r
+    have h1 := weighted_coordinate_le_archimedean_sup2 A b z w r
     have h2 : w ((M *ᵥ z) r) ≤ Real.exp (b w r) * m := by
       rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)] at h1
       exact h1

@@ -89,8 +89,8 @@ theorem mul_multiplicity_le_of_mod_eq {p : ℝ[X]} {q : ℕ} (hq : 0 < q) {a : �
     _ ≤ t + (contract q p₁).natDegree * q := Nat.le_add_left _ _
 
 theorem exists_weight_of_edge_coeff_ne_zero {f : BinaryPolynomial2} {lam μ : ℚ} {n : ℕ}
-    (hn : (incidentEdge f lam μ).coeff n ≠ 0) : ∃ m : Fin 2 →₀ ℕ, wt lam m = μ ∧ m 0 = n := by
-  unfold incidentEdge at hn
+    (hn : (edgePolynomial f lam μ).coeff n ≠ 0) : ∃ m : Fin 2 →₀ ℕ, wt lam m = μ ∧ m 0 = n := by
+  unfold edgePolynomial at hn
   rw [finsetSum_coeff] at hn
   obtain ⟨m, hm, hNonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hn
   rw [coeff_monomial] at hNonzero
@@ -99,7 +99,7 @@ theorem exists_weight_of_edge_coeff_ne_zero {f : BinaryPolynomial2} {lam μ : �
     simp [h] at hNonzero⟩
 
 theorem reciprocal_edge_exponents_mod_eq {f : BinaryPolynomial2} {q : ℕ} (hq : 0 < q) {μ : ℚ} {n n' : ℕ}
-    (hn : (incidentEdge f (1 / q) μ).coeff n ≠ 0) (hn' : (incidentEdge f (1 / q) μ).coeff n' ≠ 0) :
+    (hn : (edgePolynomial f (1 / q) μ).coeff n ≠ 0) (hn' : (edgePolynomial f (1 / q) μ).coeff n' ≠ 0) :
     n ≡ n' [MOD q] := by
   obtain ⟨m, hm, rfl⟩ := exists_weight_of_edge_coeff_ne_zero hn
   obtain ⟨m', hm', rfl⟩ := exists_weight_of_edge_coeff_ne_zero hn'
@@ -120,7 +120,7 @@ open ReciprocalEdgeMultiplicity in
 theorem reciprocal_edge_multiplicity_bound : UnitFractionMultBound := by
   intro f q μ a _ hq ha
   have key :=
-    mul_multiplicity_le_of_mod_eq (p := (incidentEdge f (1 / q) μ).map (algebraMap ℚ ℝ)) hq ha.ne'
+    mul_multiplicity_le_of_mod_eq (p := (edgePolynomial f (1 / q) μ).map (algebraMap ℚ ℝ)) hq ha.ne'
       fun n n' hn hn' => by
         rw [coeff_map] at hn hn'
         exact reciprocal_edge_exponents_mod_eq hq (by simpa using hn) (by simpa using hn')

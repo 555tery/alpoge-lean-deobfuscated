@@ -1,7 +1,6 @@
 /- Reading edition
-Bounds coordinate counts and polynomial grids, verifies the size conditions for
-sufficiently large powers and constructs an amplified size instance supporting polynomial
-evaluation.
+Constructs amplified size parameters and, assuming a polynomial grid extension estimate,
+proves the evaluation property by taking the smaller of two thresholds on p.
 -/
 
 import P.ExplicitBounds.R.RecursiveGridBoundGrowth

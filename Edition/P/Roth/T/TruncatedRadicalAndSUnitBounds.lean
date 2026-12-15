@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2
 open MvPolynomial
 
-def truncCount2 (r : ℕ) (m : ℤ) : ℝ :=
+def truncatedLogCounting (r : ℕ) (m : ℤ) : ℝ :=
   ∑ l ∈ m.natAbs.primeFactors, ((min r (m.natAbs.factorization l) : ℕ) : ℝ) * Real.log l
 
 def logPartOutside (S : Finset ℕ) (m : ℤ) : ℝ :=
@@ -25,7 +25,7 @@ def ExtendedAdmissibleKappa (n d : ℕ) (κ : ℝ) : Prop := ThueSiegelAdmissibl
 
 def TruncatedRadicalBound (n d : ℕ) (κ β C : ℝ) (F : MvPolynomial (Fin 2) ℤ) : Prop :=
   ∀ x y : ℤ, IsCoprime x y → evalBinary F x y ≠ 0 → C * (1 + Real.log (binaryCoeffNorm F)) ≤ Real.log (pairHeight x y) →
-    ((d : ℝ) - κ - 2 * β) * Real.log (pairHeight x y) < truncCount2 (n - 1) (evalBinary F x y)
+    ((d : ℝ) - κ - 2 * β) * Real.log (pairHeight x y) < truncatedLogCounting (n - 1) (evalBinary F x y)
 
 def TruncatedRadicalLowerBound : Prop :=
   ∀ n d : ℕ, 2 ≤ n → 3 ≤ d → ∀ β : ℝ, 0 < β → β ≤ 1 → ∃ C : ℝ,

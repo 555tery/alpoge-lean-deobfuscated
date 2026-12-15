@@ -11,7 +11,7 @@ import P.ExplicitBounds.W.WittPowerFactorExtractionAndWeights
 import P.ExplicitBounds.N.NilpotentBinomialWittPowerExpansion
 
 namespace ArithBounds.SubspaceTheorem2
-open ArithmeticCore ArithmeticCore.WeightedFormValues ArithmeticCore.WeightedFormValues.Subspace2
+open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open AuxiliaryPolynomial _root_.NumberField Module
 
 theorem explicit_split_subspace_bound : ExplicitSplitSubspaceGap :=

@@ -64,7 +64,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_log_pow_add_two_bound (n : ℕ) 
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hm : m ≤ 2 * n + 51) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ k ≤ m,
     400 * Real.log (s.base_proof n C₀ ^ k + 2 : ℕ) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by
   filter_upwards [ArithmeticCore.Scales.eventually_size_and_log_bounds n h,
-    ArithmeticCore.Scales.eventually_le_log (400 * ((m + 1) * ((n + 4) * C₀ + 21))) (ArithmeticCore.Scales.mul_400_succ_prod_le_T n C₀ hm),
+    ArithmeticCore.Scales.eventually_le_log (400 * ((m + 1) * ((n + 4) * C₀ + 21))) (ArithmeticCore.Scales.four_hundred_mul_le_T n C₀ hm),
     ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hD ht h1 k hk
   have hb : (3 : ℝ) ≤ s.base_proof n C₀ := by
     have := Real.log_le_self (x := s.base_proof n C₀) (Nat.cast_nonneg _)

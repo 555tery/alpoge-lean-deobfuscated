@@ -60,7 +60,7 @@ import P.Arithmetic.C.ComputabilityOfNaturalArithmetic
 import P.ExplicitBounds.E.ExplicitSelectionBound
 
 namespace ArithBounds.SubspaceTheorem2
-open ArithmeticCore ArithmeticCore.WeightedFormValues ArithmeticCore.WeightedFormValues.Subspace2
+open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open ArithmeticCore.E
 
 def orthogonalHeightConstant : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ := importedKappa30

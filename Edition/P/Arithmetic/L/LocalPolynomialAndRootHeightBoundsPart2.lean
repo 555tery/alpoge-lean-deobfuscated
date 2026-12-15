@@ -36,12 +36,12 @@ private lemma degree_sum_le_of_mem_support {d e : ℕ} {P : MvPolynomial (Fin d)
   rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at h
   exact h.trans hP
 
-private lemma absoluteValue_intCast_le_abs {K : Type} [Field K] (v : AbsoluteValue K ℝ) (z : ℤ) :
+private lemma abv_intCast_le_natAbs2 {K : Type} [Field K] (v : AbsoluteValue K ℝ) (z : ℤ) :
     v (z : K) ≤ (z.natAbs : ℝ) := by
   rw [← v.apply_natAbs_eq]
   exact v.apply_nat_le_self _
 
-theorem max_aeval_le_coeff_degree_bound {K : Type} [Field K] (v : AbsoluteValue K ℝ) {d e : ℕ} (P : MvPolynomial (Fin d) ℤ)
+theorem max_abv_aeval_le {K : Type} [Field K] (v : AbsoluteValue K ℝ) {d e : ℕ} (P : MvPolynomial (Fin d) ℤ)
     (hP : P.totalDegree ≤ e) (y : Fin d → K) (B : ℝ) (hB1 : 1 ≤ B) (hB : ∀ l, max (v (y l)) 1 ≤ B) :
     max (v (aeval y P)) 1 ≤ max (∑ m ∈ P.support, ((P.coeff m).natAbs : ℝ)) 1 * B ^ e := by
   have hBe : 1 ≤ B ^ e := one_le_pow₀ hB1
@@ -49,12 +49,12 @@ theorem max_aeval_le_coeff_degree_bound {K : Type} [Field K] (v : AbsoluteValue 
     rw [aeval_def, eval₂_eq', Finset.sum_mul]
     refine (v.sum_le _ _).trans (Finset.sum_le_sum fun m hm => ?_)
     rw [map_mul, eq_intCast]
-    exact mul_le_mul (absoluteValue_intCast_le_abs v _) (abs_monomial_le_pow_degree v y B hB1 hB m (degree_sum_le_of_mem_support hP hm))
+    exact mul_le_mul (abv_intCast_le_natAbs2 v _) (abs_monomial_le_pow_degree v y B hB1 hB m (degree_sum_le_of_mem_support hP hm))
       (v.nonneg _) (Nat.cast_nonneg _)
   refine max_le (h.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))) ?_
   exact one_le_mul_of_one_le_of_one_le (le_max_right _ _) hBe
 
-theorem nonarch_max_aeval_le {K : Type} [Field K] {v : AbsoluteValue K ℝ} (hWitness : IsNonarchimedean v)
+theorem max_abv_aeval_le_of_nonarch {K : Type} [Field K] {v : AbsoluteValue K ℝ} (hWitness : IsNonarchimedean v)
     {d e : ℕ} (P : MvPolynomial (Fin d) ℤ) (hP : P.totalDegree ≤ e) (y : Fin d → K) (B : ℝ) (hB1 : 1 ≤ B)
     (hB : ∀ l, max (v (y l)) 1 ≤ B) :
     max (v (aeval y P)) 1 ≤ B ^ e := by
@@ -75,7 +75,7 @@ theorem nonarch_max_aeval_le {K : Type} [Field K] {v : AbsoluteValue K ℝ} (hWi
         mul_le_mul hc hMon (v.nonneg _) zero_le_one
     _ = B ^ e := one_mul _
 
-theorem abs_root_le_degree_mul_prod {K : Type} [Field K] (v : AbsoluteValue K ℝ) {d : ℕ} (hd : 0 < d) (a : Fin d → K) (x : K)
+theorem max_abv_root_le_mul_prod {K : Type} [Field K] (v : AbsoluteValue K ℝ) {d : ℕ} (hd : 0 < d) (a : Fin d → K) (x : K)
     (hx : x ^ d + ∑ l, a l * x ^ (l : ℕ) = 0) :
     max (v x) 1 ≤ d * ∏ l, max (v (a l)) 1 := by
   classical
@@ -99,7 +99,7 @@ theorem abs_root_le_degree_mul_prod {K : Type} [Field K] (v : AbsoluteValue K �
     _ = ((n + 1 : ℕ) : ℝ) * ∏ l, max (v (a l)) 1 := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-theorem nonarch_abs_root_le_prod {K : Type} [Field K] {v : AbsoluteValue K ℝ} (hWitness : IsNonarchimedean v)
+theorem max_abv_root_le_prod_of_nonarch {K : Type} [Field K] {v : AbsoluteValue K ℝ} (hWitness : IsNonarchimedean v)
     {d : ℕ} (a : Fin d → K) (x : K) (hx : x ^ d + ∑ l, a l * x ^ (l : ℕ) = 0) :
     max (v x) 1 ≤ ∏ l, max (v (a l)) 1 := by
   classical

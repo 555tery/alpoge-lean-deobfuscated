@@ -35,7 +35,7 @@ variable (P : Pair F)
 
 def degree3 : ℕ := ∑ y ∈ P.Δ, P.C.hom.residueDegree y
 
-def IsGoodAt2 (O : ValuationSubring F) : Prop := P.C.HasEtaleReduction2 (insert P.x.centre2 P.Δ) O
+def HasEtaleReductionAt (O : ValuationSubring F) : Prop := P.C.HasEtaleReduction2 (insert P.x.centre2 P.Δ) O
 
 def IsIdeal2 (j : P.C.field →ₐ[F] F⸨X⸩) (I : Ideal (regularOff2 j)) : Prop :=
   ∀ f (a : regularOff2 j), j f = a.1 → (a ∈ I ↔ ∀ y ∈ P.Δ, VanishesAt2 y f)
@@ -55,7 +55,7 @@ def DivisorIdealExists : Prop := ∀ (F : Type) [Field F] [PerfectField F] (P : 
 def RadicalIdealGivesDivisor : Prop := ∀ (F : Type) [Field F] [PerfectField F] (C : SmoothCurveData F) (x : C.RationalPoint2) j
   (I : Ideal (regularOff2 j)), IsExpansion2 x j → I ≠ ⊥ → I.IsRadical → ∃ Δ h h', (Pair.mk C x Δ h h').IsIdeal2 j I
 
-def StageRepresentatives : Prop := ∀ (F : Type) [Field F] [PerfectField F] (C : SmoothCurveData F) (x : C.RationalPoint2) j, IsExpansion2 x j →
+def PointEquivAlgHom : Prop := ∀ (F : Type) [Field F] [PerfectField F] (C : SmoothCurveData F) (x : C.RationalPoint2) j, IsExpansion2 x j →
   ∃ e : {y : C.RationalPoint2 // y ≠ x} ≃ (regularOff2 j →ₐ[F] F), ∀ y χ, IsValue2 j y.1 χ ↔ χ = e y
 
 def GenusZeroMonicModels : Prop := ∀ (F : Type) [Field F] [PerfectField F], (∀ P : Pair F, (P.C.genus2 = 0 ↔ ∃ u f,
@@ -64,9 +64,9 @@ def GenusZeroMonicModels : Prop := ∀ (F : Type) [Field F] [PerfectField F], (�
 
 def PairGoodReductionCriteria : Prop := ∀ (F : Type) [Field F] [NumberField F] (P : Pair F) (w : FinitePlace F)
   (O : ValuationSubring F), (∀ a, a ∈ O ↔ w a ≤ 1) → (∀ j I, 0 < P.C.genus2 → IsExpansion2 P.x j → P.IsIdeal2 j I →
-    (P.IsGoodAt2 O ↔ DivisorReduction2 P.C.genus2 I w.1)) ∧ ∀ u f, P.IsPolynomial2 u f → (P.IsGoodAt2 O ↔ GoodReduction3 f w)
+    (P.HasEtaleReductionAt O ↔ DivisorReduction2 P.C.genus2 I w.1)) ∧ ∀ u f, P.IsPolynomial2 u f → (P.HasEtaleReductionAt O ↔ GoodReduction3 f w)
 
-def AuxiliaryNonvanishingModPStatement : Prop := ∀ (F : Type) [Field F] [NumberField F] (C : SmoothCurveData F) (x : C.RationalPoint2)
+def GoodReductionCriteria : Prop := ∀ (F : Type) [Field F] [NumberField F] (C : SmoothCurveData F) (x : C.RationalPoint2)
   (w : FinitePlace F) (O : ValuationSubring F), (∀ a, a ∈ O ↔ w a ≤ 1) →
     (C.HasGoodReduction2 O ↔ C.HasEtaleReduction2 {x.centre2} O) ∧
       ∀ j, 0 < C.genus2 → IsExpansion2 x j → (C.HasGoodReduction2 O ↔ GoodReduction2 C.genus2 (regularOff2 j) w.1)

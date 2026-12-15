@@ -126,7 +126,7 @@ theorem path_le_coordinate_model (h : c.FrobeniusData x ξ) : (canonicalConfig I
     exact ⟨this.2, by simpa using this.1⟩
   refine ⟨minimalBreakpoints x × Fin c.q, inferInstance, fun p => Option (Fin (n p.2)), inferInstance,
     fun p ω => some (R.e ω p.2), fun p => !₂[min (p.1 : ℝ) (ξ p.2) * dyadicScale j, 0], ?_, ?_⟩
-  · refine (partition_sample_deterministic I j x (minimalBreakpoints x)).commutant_bound_of_pow_sub (((coordinate_model_deterministic n j ξ).comap2 R.e).extend_labels _ _ _) ?_
+  · refine (partition_sample_deterministic I j x (minimalBreakpoints x)).commutant_bound_of_pow_sub (((coordinate_model_deterministic n j ξ).comap2 R.e).attach2 _ _ _) ?_
       (neg_le_neg (R.path_cost_eq_weighted_log_sum h).ge) ?_
     · rintro (_ | t)
       · exact .inl rfl

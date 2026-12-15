@@ -16,7 +16,7 @@ open MvPolynomial
 def homogenizedQuadraticMinpoly (a : ℝ) : BinaryPolynomial2 :=
   X 0 ^ 2 + C ((minpoly ℚ a).coeff 1) * X 0 * X 1 + C ((minpoly ℚ a).coeff 0) * X 1 ^ 2
 
-theorem degree_fin_two (m : Fin 2 →₀ ℕ) : m.degree = m 0 + m 1 := by
+theorem degree_eq_add_fin_two (m : Fin 2 →₀ ℕ) : m.degree = m 0 + m 1 := by
   rw [Finsupp.degree_eq_sum, Fin.sum_univ_two]
 
 theorem exponent_eq_of_sum_and_first_eq (m n : Fin 2 →₀ ℕ) (h : m 0 + m 1 = n 0 + n 1) (h0 : m 0 = n 0) :
@@ -35,14 +35,14 @@ theorem sum_le_of_weight_one_le (m : Fin 2 →₀ ℕ) (k : ℕ) (h : wt 1 m ≤
   simp only [wt, mul_one] at h
   exact_mod_cast h
 
-def aeval_dehomogenize_one : BinaryPolynomial2 →ₐ[ℚ] Polynomial ℚ := aeval ![Polynomial.X, 1]
+def dehomogenizeSecondVar : BinaryPolynomial2 →ₐ[ℚ] Polynomial ℚ := aeval ![Polynomial.X, 1]
 
 theorem dehomogenize_monomial2 (m : Fin 2 →₀ ℕ) (r : ℚ) :
-    aeval_dehomogenize_one (monomial m r) = Polynomial.monomial (m 0) r := by
-  rw [aeval_dehomogenize_one, aeval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), Fin.prod_univ_two]
+    dehomogenizeSecondVar (monomial m r) = Polynomial.monomial (m 0) r := by
+  rw [dehomogenizeSecondVar, aeval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), Fin.prod_univ_two]
   simp [Polynomial.C_mul_X_pow_eq_monomial]
 
-theorem coeff_sum_monomial_of_eventually_zero (S : Finset (Fin 2 →₀ ℕ)) (g : (Fin 2 →₀ ℕ) → ℚ) (d : ℕ)
+theorem coeff_sum_monomial_of_fixed_degree (S : Finset (Fin 2 →₀ ℕ)) (g : (Fin 2 →₀ ℕ) → ℚ) (d : ℕ)
     (hS : ∀ n ∈ S, n 0 + n 1 = d) (m : Fin 2 →₀ ℕ) (hm : m 0 + m 1 = d) :
     (∑ n ∈ S, Polynomial.monomial (n 0) (g n)).coeff (m 0) = if m ∈ S then g m else 0 := by
   rw [Polynomial.finsetSum_coeff]
@@ -59,23 +59,23 @@ theorem coeff_sum_monomial_of_eventually_zero (S : Finset (Fin 2 →₀ ℕ)) (g
     · exact absurd (exponent_eq_of_sum_and_first_eq n m (by rw [hS n hn, hm]) h0 ▸ hn) hPowLeS
     · rfl
 
-theorem coeff_dehomogenize (G : BinaryPolynomial2) (d : ℕ) (hG : G.IsHomogeneous d) (m : Fin 2 →₀ ℕ)
-    (hm : m 0 + m 1 = d) : (aeval_dehomogenize_one G).coeff (m 0) = G.coeff m := by
+theorem coeff_dehomogenize_of_homogeneous (G : BinaryPolynomial2) (d : ℕ) (hG : G.IsHomogeneous d) (m : Fin 2 →₀ ℕ)
+    (hm : m 0 + m 1 = d) : (dehomogenizeSecondVar G).coeff (m 0) = G.coeff m := by
   conv_lhs => rw [G.as_sum, map_sum]
   simp only [dehomogenize_monomial2]
-  rw [coeff_sum_monomial_of_eventually_zero G.support (fun n => G.coeff n) d _ m hm]
+  rw [coeff_sum_monomial_of_fixed_degree G.support (fun n => G.coeff n) d _ m hm]
   · split_ifs with h
     · rfl
     · exact (notMem_support_iff.mp h).symm
   · intro n hn
     have := hG.degree_eq_sum_deg_support hn
-    rw [← Finsupp.degree_apply, degree_fin_two] at this
+    rw [← Finsupp.degree_apply, degree_eq_add_fin_two] at this
     omega
 
 theorem coeff_weight_one_slice (f : BinaryPolynomial2) (k : ℕ) (m : Fin 2 →₀ ℕ) (hm : m 0 + m 1 = 2 * k) :
-    (incidentEdge f 1 (2 * k)).coeff (m 0) = f.coeff m := by
-  unfold incidentEdge
-  rw [coeff_sum_monomial_of_eventually_zero _ _ (2 * k) (fun n hn => sum_eq_of_weight_one_eq n k (Finset.mem_filter.mp hn).2)
+    (edgePolynomial f 1 (2 * k)).coeff (m 0) = f.coeff m := by
+  unfold edgePolynomial
+  rw [coeff_sum_monomial_of_fixed_degree _ _ (2 * k) (fun n hn => sum_eq_of_weight_one_eq n k (Finset.mem_filter.mp hn).2)
     m hm]
   split_ifs with h
   · rfl
@@ -85,8 +85,8 @@ theorem coeff_weight_one_slice (f : BinaryPolynomial2) (k : ℕ) (m : Fin 2 →�
     simp only [wt, mul_one]
     exact_mod_cast hm
 
-theorem nat_degree_weight_one_slice_le (f : BinaryPolynomial2) (k : ℕ) : (incidentEdge f 1 (2 * k)).natDegree ≤ 2 * k := by
-  unfold incidentEdge
+theorem nat_degree_weight_one_slice_le (f : BinaryPolynomial2) (k : ℕ) : (edgePolynomial f 1 (2 * k)).natDegree ≤ 2 * k := by
+  unfold edgePolynomial
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun n hn => ?_
   have := sum_eq_of_weight_one_eq n k (Finset.mem_filter.mp hn).2
   exact (Polynomial.natDegree_monomial_le _).trans (by omega)
@@ -129,21 +129,21 @@ theorem eq_const_mul_quadratic_minpoly_pow (E : Polynomial ℚ) (a : ℝ) (k : �
   · rw [mul_comm, ← Polynomial.eq_C_of_natDegree_eq_zero h0]
 
 theorem dehomogenize_quadratic_minpoly (a : ℝ) (ha : (minpoly ℚ a).natDegree = 2) :
-    aeval_dehomogenize_one (homogenizedQuadraticMinpoly a) = minpoly ℚ a := by
+    dehomogenizeSecondVar (homogenizedQuadraticMinpoly a) = minpoly ℚ a := by
   have hint : IsIntegral ℚ a := minpoly.ne_zero_iff.mp (by intro h; simp [h] at ha)
   have hMon : (minpoly ℚ a).Monic := minpoly.monic hint
   conv_rhs => rw [hMon.as_sum, ha]
-  simp [homogenizedQuadraticMinpoly, aeval_dehomogenize_one, Finset.sum_range_succ]
+  simp [homogenizedQuadraticMinpoly, dehomogenizeSecondVar, Finset.sum_range_succ]
   ring
 
 theorem homogeneous_quadratic_minpoly (a : ℝ) : (homogenizedQuadraticMinpoly a).IsHomogeneous 2 :=
   ((isHomogeneous_X_pow _ _).add ((isHomogeneous_C_mul_X _ _).mul (isHomogeneous_X _ _))).add
     (isHomogeneous_C_mul_X_pow _ _ _)
 
-theorem exists_quadratic_power_remainder (f : BinaryPolynomial2) (k : ℕ) (a : ℝ) (hk : 1 ≤ k) (htop : NearOptimalSlice f 1 (2 * k))
-    (ha : (minpoly ℚ a).natDegree = 2) (hm : convolveMatrix f 1 (2 * k) a = k) :
+theorem exists_quadratic_power_remainder (f : BinaryPolynomial2) (k : ℕ) (a : ℝ) (hk : 1 ≤ k) (htop : IsMaxWeight f 1 (2 * k))
+    (ha : (minpoly ℚ a).natDegree = 2) (hm : edgeRootMultiplicity f 1 (2 * k) a = k) :
     ∃ (c : ℚ) (R : BinaryPolynomial2), c ≠ 0 ∧ R.totalDegree < 2 * k ∧ f = C c * homogenizedQuadraticMinpoly a ^ k + R := by
-  have hENonneg : incidentEdge f 1 (2 * k) ≠ 0 := by
+  have hENonneg : edgePolynomial f 1 (2 * k) ≠ 0 := by
     obtain ⟨m, hm, hw⟩ := htop.2
     intro h
     have := coeff_weight_one_slice f k m (sum_eq_of_weight_one_eq m k hw)
@@ -153,9 +153,9 @@ theorem exists_quadratic_power_remainder (f : BinaryPolynomial2) (k : ℕ) (a : 
   refine ⟨c, f - C c * homogenizedQuadraticMinpoly a ^ k, hc, ?_, by ring⟩
   have hF : (C c * homogenizedQuadraticMinpoly a ^ k : BinaryPolynomial2).IsHomogeneous (2 * k) :=
     ((homogeneous_quadratic_minpoly a).pow k).C_mul c
-  have hDetNe6 : aeval_dehomogenize_one (C c * homogenizedQuadraticMinpoly a ^ k) = incidentEdge f 1 (2 * k) := by
+  have hDetNe6 : dehomogenizeSecondVar (C c * homogenizedQuadraticMinpoly a ^ k) = edgePolynomial f 1 (2 * k) := by
     rw [map_mul, map_pow, dehomogenize_quadratic_minpoly a ha, hComponent]
-    simp [aeval_dehomogenize_one]
+    simp [dehomogenizeSecondVar]
   have hcoeff : ∀ m : Fin 2 →₀ ℕ, (f - C c * homogenizedQuadraticMinpoly a ^ k).coeff m ≠ 0 → m 0 + m 1 < 2 * k := by
     intro m hm'
     rw [coeff_sub] at hm'
@@ -167,10 +167,10 @@ theorem exists_quadratic_power_remainder (f : BinaryPolynomial2) (k : ℕ) (a : 
         have := sum_le_of_weight_one_le m k (htop.1 m (mem_support_iff.mpr h))
         omega
       have h2 : (C c * homogenizedQuadraticMinpoly a ^ k : BinaryPolynomial2).coeff m = 0 :=
-        hF.coeff_eq_zero (by rw [degree_fin_two]; omega)
+        hF.coeff_eq_zero (by rw [degree_eq_add_fin_two]; omega)
       rw [h1, h2, sub_zero]
     · apply hm'
-      rw [← coeff_dehomogenize _ (2 * k) hF m heq.symm, hDetNe6, coeff_weight_one_slice f k m heq.symm, sub_self]
+      rw [← coeff_dehomogenize_of_homogeneous _ (2 * k) hF m heq.symm, hDetNe6, coeff_weight_one_slice f k m heq.symm, sub_self]
   rw [totalDegree, Finset.sup_lt_iff (by rw [bot_eq_zero]; omega)]
   intro m hm'
   have := hcoeff m (mem_support_iff.mp hm')

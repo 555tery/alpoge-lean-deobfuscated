@@ -9,14 +9,14 @@ public import P.Arithmetic.C.CartanAndIsotropicStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults Matrix
 open scoped MatrixGroups
 
 namespace ScaledVectorInjectiveFromFirstColumn
 
-theorem neg_mem_cartanNormalizer {p : ℕ} [Fact p.Prime] {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
+theorem neg_mem_cartan_normalizer {p : ℕ} [Fact p.Prime] {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
     {g : SL(2, ZMod p)} (hg : g ∈ cartanNormalizer J) : -g ∈ cartanNormalizer J := by
   simp only [cartanNormalizer, Finset.mem_filter, Finset.mem_univ, true_and,
     Matrix.SpecialLinearGroup.coe_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg, neg_inj] at hg ⊢
@@ -52,7 +52,7 @@ theorem scaled_vector_injective_from_first_column : ScaledVectorInjectiveFromFir
       rcases hq with hq | hq
       · linear_combination hq
       · exact absurd hq hAux2
-    have hng := neg_mem_cartanNormalizer              hg
+    have hng := neg_mem_cartan_normalizer              hg
     refine Or.inr ⟨(hinj p hp J hStepError hDetAux4 (-g) hng g' hg' ?_ ?_).symm, ?_⟩
     · simp [Matrix.SpecialLinearGroup.coe_neg, ha]
     · simp [Matrix.SpecialLinearGroup.coe_neg, hc]
@@ -60,4 +60,4 @@ theorem scaled_vector_injective_from_first_column : ScaledVectorInjectiveFromFir
       have := (smul_right_injective _ (inv_ne_zero hAux2) hVEq)
       rw [this, neg_neg]
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

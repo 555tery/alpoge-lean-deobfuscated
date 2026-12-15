@@ -15,7 +15,7 @@ open NumberField Matrix Filter Topology
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem scaled_coord_le_twistedNorm (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem weighted_coordinate_le_archimedean_sup (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) :
     Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedArchimedeanSup A b z :=
   le_trans (le_ciSup (f := fun i => Real.exp (-b w i) * w ((A.inf w *ᵥ z) i))
@@ -99,7 +99,7 @@ theorem finite_of_local_bounds (A : Scheme2 K n) (hA : ∀ w, IsUnit (A.inf w))
       rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hM, Matrix.one_mulVec]
     have hi : ∀ i, w ((A.inf w *ᵥ z) i) ≤ Real.exp (b w i) * B' := by
       intro i
-      have h1 := scaled_coord_le_twistedNorm A b z w i
+      have h1 := weighted_coordinate_le_archimedean_sup A b z w i
       have h2 : w ((A.inf w *ᵥ z) i) =
           Real.exp (b w i) * (Real.exp (-b w i) * w ((A.inf w *ᵥ z) i)) := by
         rw [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]

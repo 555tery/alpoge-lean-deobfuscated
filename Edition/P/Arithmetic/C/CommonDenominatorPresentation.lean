@@ -12,7 +12,7 @@ namespace ArithmeticCore.EffectiveHeights.HeightBoundSpecialization
 
 open StatementData MvPolynomial
 
-private theorem exists_int_clear_denominators {σ : Type*} (r : MvPolynomial σ ℚ) :
+private theorem exists_int_mul_eq_map {σ : Type*} (r : MvPolynomial σ ℚ) :
     ∃ (c : ℤ) (r' : MvPolynomial σ ℤ), c ≠ 0 ∧ map (algebraMap ℤ ℚ) r' = C (c : ℚ) * r := by
   induction r using MvPolynomial.induction_on with
   | C a =>
@@ -37,7 +37,7 @@ private theorem aeval_cleared_polynomial (P : Pair) {c : ℤ} {t : MvPolynomial 
     aeval P.x t' = (c : P.K) * aeval P.x t := by
   rw [← aeval_map_algebraMap (A := ℚ), e, map_mul, aeval_C, eq_ratCast, Rat.cast_intCast]
 
-theorem exists_denominator_mul_mem (P : Pair) (a : P.K) :
+theorem exists_integral_numerator_denominator2 (P : Pair) (a : P.K) :
     ∃ p q : MvPolynomial (Fin (P.M + 1)) ℤ, aeval P.x q ≠ 0 ∧ aeval P.x q * a = aeval P.x p := by
   have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
     rw [P.adjoin_eq_top]
@@ -48,8 +48,8 @@ theorem exists_denominator_mul_mem (P : Pair) (a : P.K) :
   obtain ⟨s, rfl⟩ := hs
   by_cases h₀ : aeval P.x s = (0 : P.K)
   · exact ⟨0, 1, by simp, by simp [h₀]⟩
-  obtain ⟨cr, r', hUpper2, invLogPow⟩ := exists_int_clear_denominators r
-  obtain ⟨cs, s', hcs, hNegS⟩ := exists_int_clear_denominators s
+  obtain ⟨cr, r', hUpper2, invLogPow⟩ := exists_int_mul_eq_map r
+  obtain ⟨cs, s', hcs, hNegS⟩ := exists_int_mul_eq_map s
   have hCrNe : (cr : P.K) ≠ 0 := Int.cast_ne_zero.2 hUpper2
   have hcs' : (cs : P.K) ≠ 0 := Int.cast_ne_zero.2 hcs
   refine ⟨C cs * r', C cr * s', ?_, ?_⟩
@@ -63,7 +63,7 @@ theorem exists_denominator_mul_mem (P : Pair) (a : P.K) :
 theorem exists_common_denominator10 (P : Pair) {N : ℕ} (f : Fin N → P.K) :
     ∃ (q : MvPolynomial (Fin (P.M + 1)) ℤ) (p : Fin N → MvPolynomial (Fin (P.M + 1)) ℤ),
       aeval P.x q ≠ 0 ∧ ∀ i, aeval P.x q * f i = aeval P.x (p i) := by
-  choose p q hq hpq using fun i => exists_denominator_mul_mem P (f i)
+  choose p q hq hpq using fun i => exists_integral_numerator_denominator2 P (f i)
   refine ⟨∏ i, q i, fun i => p i * ∏ j ∈ Finset.univ.erase i, q j, ?_, fun i => ?_⟩
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 fun i _ => hq i

@@ -99,15 +99,15 @@ private theorem mem_quotientLift_bot (hBA : B.1 ≤ A.1) {x : ι × κ → M.W} 
     x ∈ quotientLift A B ⊥ ↔ ∀ i, (fun k => x (i, k)) ∈ B.1 :=
   ⟨fun ⟨_, hx⟩ i => (Submodule.Quotient.mk_eq_zero (B.1.comap A.1.subtype)).1 (congrFun hx i),
     fun h => ⟨fun i => hBA (h i), funext fun i => (Submodule.Quotient.mk_eq_zero _).2 (h i)⟩⟩
-private theorem mem_replicate_iff [Fintype ι] {x : ι × κ → M.W} :
+private theorem mem_product_iff [Fintype ι] {x : ι × κ → M.W} :
     x ∈ ((Sub.stack fun _ : ι => A).comap2 (selectionMatrix R Prod.swap)).1 ↔ ∀ i, (fun k => x (i, k)) ∈ A.1 :=
   Sub.mem_comap_reindex.trans Sub.mem_pi2
 private theorem quotientLift_top [Fintype ι] :
     quotientLift A B (ι := ι) ⊤ = ((Sub.stack fun _ : ι => A).comap2 (selectionMatrix R Prod.swap)).1 :=
-  Submodule.ext fun _ => (mem_quotientLift_top A B).trans (mem_replicate_iff A).symm
+  Submodule.ext fun _ => (mem_quotientLift_top A B).trans (mem_product_iff A).symm
 private theorem quotientLift_bot [Fintype ι] (hBA : B ≤ A) :
     quotientLift A B (ι := ι) ⊥ = ((Sub.stack fun _ : ι => B).comap2 (selectionMatrix R Prod.swap)).1 :=
-  Submodule.ext fun _ => (mem_quotientLift_bot A B hBA).trans (mem_replicate_iff B).symm
+  Submodule.ext fun _ => (mem_quotientLift_bot A B hBA).trans (mem_product_iff B).symm
 open Classical in
 private theorem quotientLift_map [Fintype ι] (t : Matrix ι' ι R) (S : Submodule R (ι → A.1 ⧸ B.1.comap A.1.subtype)) :
     quotientLift A B (S.map (act2 _ t)) =
@@ -220,7 +220,7 @@ section SubmoduleSequence
 variable {A B : M.Sub κ} {hBA : B ≤ A}
 def quotientEmbed (S : (exists_lattice_matrix_factorization A B hBA).Sub ι) : M.Sub (ι × κ) := ⟨quotientLift A B S.1, S.2⟩
 def Sub.importedIteratedJumpAckermannBound (ι : Type) [Fintype ι] (A : M.Sub κ) : M.Sub (ι × κ) := (Sub.stack fun _ : ι => A).comap2 (selectionMatrix R Prod.swap)
-theorem Sub.mem_replicate_iff {A : M.Sub κ} {x} : x ∈ (A.importedIteratedJumpAckermannBound ι).1 ↔ ∀ i, (fun k => x (i, k)) ∈ A.1 :=
+theorem Sub.mem_product_iff {A : M.Sub κ} {x} : x ∈ (A.importedIteratedJumpAckermannBound ι).1 ↔ ∀ i, (fun k => x (i, k)) ∈ A.1 :=
   Sub.mem_comap_reindex.trans Sub.mem_pi2
 theorem quotientEmbed_le_iff {S T : (exists_lattice_matrix_factorization A B hBA).Sub ι} : quotientEmbed S ≤ quotientEmbed T ↔ S ≤ T := quotientLift_le_iff A B
 theorem quotientEmbed_inf (S T : (exists_lattice_matrix_factorization A B hBA).Sub ι) : quotientEmbed (S ⊓ T) = quotientEmbed S ⊓ quotientEmbed T :=

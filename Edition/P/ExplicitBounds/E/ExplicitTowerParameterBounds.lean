@@ -26,7 +26,7 @@ private theorem exists_admissible_data {F : Type} [Field F] [NumberField F] (r :
     {X : F} (hNeZero16 : X ≠ 0) (hX1 : X ≠ 1)
     (hX : ∀ w : InfinitePlace F, w X ≤ Real.exp (3 * finrank ℚ F + 1)) :
     ∃ R : IntegralRelationData F r, R.AdmissibleBounds X := by
-  obtain ⟨a, c, hc, hac, hQuarterMin, hAAux, hCAux, hnc, hgcd⟩ :=
+  obtain ⟨a, c, hc, hac, quarterMin, hLogHouseA, hHouseDiff, hnc, hgcd⟩ :=
     exists_bounded_fraction_coordinates X (3 * finrank ℚ F + 1) (by positivity) hX
   have hcF : (c : F) ≠ 0 := by exact_mod_cast hc
   have ha : a ≠ 0 := by
@@ -40,14 +40,14 @@ private theorem exists_admissible_data {F : Type} [Field F] [NumberField F] (r :
   rw [hac, mul_div_cancel_right₀ _ hcF] at hHeightBound26
   obtain ⟨uA, nA, a₂, hna, hUnitA, hSplitA, hDecompA, hRemA⟩ := exists_splitting_of_ker_le_range r hr a ha
   obtain ⟨ub, nb, b₂, hnb, hUnitB, hSplitB, hDecompB, hRemB⟩ := exists_splitting_of_ker_le_range r hr (c - a) hb
-  obtain ⟨uC, nC, c₂, hTransformC, sc₁, hSplitC, sc₂, sc₃⟩ := exists_splitting_of_ker_le_range r hr c hc
-  obtain ⟨ζ, α, hRatSa, hsa, eα, approxA⟩ := exists_balancing_factors r (by omega) a ha
-  obtain ⟨ξ, β, hRatSb, hSb, eβ, hApproxB⟩ := exists_balancing_factors r (by omega) (c - a) hb
-  obtain ⟨s₀, t₀, M₀, hM, hLogMLe, hLogMZeroLe, hHeightSZeroLe⟩ := exists_bounded_bezout_identity a c hc
-  exact ⟨⟨a, c, uA, ub, uC, nA, nb, nC, a₂, b₂, c₂, ζ, α, ξ, β, hRatSa, hRatSb, s₀, t₀, M₀, hSplitA, hSplitB, hSplitC, eα,
+  obtain ⟨uC, nc, c₂, hTransformC, sc₁, hSplitC, sc₂, sc₃⟩ := exists_splitting_of_ker_le_range r hr c hc
+  obtain ⟨ζ, α, alphaProduct, hsa, eα, hBalanceA⟩ := exists_balancing_factors r (by omega) a ha
+  obtain ⟨ξ, β, betaProduct, hSb, eβ, hBalanceB⟩ := exists_balancing_factors r (by omega) (c - a) hb
+  obtain ⟨s₀, t₀, M₀, hM, hLogMLe, hLogMUpper2, hHouseStart⟩ := exists_bounded_bezout_identity a c hc
+  exact ⟨⟨a, c, uA, ub, uC, nA, nb, nc, a₂, b₂, c₂, ζ, α, ξ, β, alphaProduct, betaProduct, s₀, t₀, M₀, hSplitA, hSplitB, hSplitC, eα,
       eβ, hLogMLe, hc, hna, hnb, hTransformC, hsa, hSb, hM⟩,
-    { hX := hac, ha, hb, hQuarterMin, hAAux, hCAux, nC := hnc, gcd := hgcd, radius2 := hHeightBound26.trans (by gcongr)
-      hRatSa := ⟨hUnitA, hDecompA, hRemA⟩, hRatSb := ⟨hUnitB, hDecompB, hRemB⟩, sc := ⟨sc₁, sc₂, sc₃⟩, approxA, hApproxB, hLogMZeroLe, hHeightSZeroLe }⟩
+    { hX := hac, ha, hb, quarterMin, hLogHouseA, hHouseDiff, nc := hnc, gcd := hgcd, radius2 := hHeightBound26.trans (by gcongr)
+      alphaProduct := ⟨hUnitA, hDecompA, hRemA⟩, betaProduct := ⟨hUnitB, hDecompB, hRemB⟩, sc := ⟨sc₁, sc₂, sc₃⟩, hBalanceA, hBalanceB, hLogMUpper2, hHouseStart }⟩
 
 private theorem bounds_of_admissible_data {F : Type} [Field F] [NumberField F] (r : ℕ) (hr : 2 ≤ r)
     (δ : ℝ) (X : F) (R : IntegralRelationData F r) (hR : R.AdmissibleBounds X)

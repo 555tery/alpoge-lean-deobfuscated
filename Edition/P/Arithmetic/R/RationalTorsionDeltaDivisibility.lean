@@ -8,7 +8,7 @@ public import P.Arithmetic.T.TorsionFieldAndDivisibilityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults IsDedekindDomain NumberField
 open scoped Classical
@@ -25,4 +25,4 @@ def CartanDiscriminantOrderDivisibility : Prop :=
   TorsionRationalDeltaThreeDivisible → TorsionFieldGalois → NormalizerOrderThreeTrivial → ThetaTorsionGaloisRealization → ThetaWeightExists →
     FiniteWeilRepresentation → BoundedFundamentalDomainModulus → CartanImageDeltaThreeDivisible
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

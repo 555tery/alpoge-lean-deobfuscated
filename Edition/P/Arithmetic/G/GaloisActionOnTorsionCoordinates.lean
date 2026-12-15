@@ -8,7 +8,7 @@ public import P.Arithmetic.T.TorsionFieldAndDivisibilityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults IntermediateField
 open scoped Classical
@@ -17,17 +17,17 @@ namespace TorsionCoordinateFieldConstruction
 
 variable {F : Type} [Field F] (W : WeierstrassCurve F)
 
-noncomputable def restrictCoordinates : ArithmeticResults.GeometricPoints W → Finset (AlgebraicClosure F)
+noncomputable def pointCoordinates2 : ArithmeticResults.GeometricPoints W → Finset (AlgebraicClosure F)
   | WeierstrassCurve.Affine.Point.zero => ∅
   | WeierstrassCurve.Affine.Point.some x y _ => {x, y}
 
 theorem galois_fixed_iff_coordinates_fixed (σ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F)
-    (T : ArithmeticResults.GeometricPoints W) : galoisAction W σ T = T ↔ ∀ a ∈ restrictCoordinates W T, σ a = a := by
+    (T : ArithmeticResults.GeometricPoints W) : galoisAction W σ T = T ↔ ∀ a ∈ pointCoordinates2 W T, σ a = a := by
   cases T with
-  | zero => simp [restrictCoordinates]; rfl
+  | zero => simp [pointCoordinates2]; rfl
   | some x y h =>
     show WeierstrassCurve.Affine.Point.some (σ x) (σ y) _ = _ ↔ _
-    simp only [restrictCoordinates, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
+    simp only [pointCoordinates2, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
     constructor
     · intro hxy
       injection hxy with h1 h2
@@ -36,13 +36,13 @@ theorem galois_fixed_iff_coordinates_fixed (σ : AlgebraicClosure F ≃ₐ[F] Al
       simp only [hx, hy]
 
 theorem map_mem_coordinates_galois_action (σ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F)
-    (T : ArithmeticResults.GeometricPoints W) (a : AlgebraicClosure F) (ha : a ∈ restrictCoordinates W T) :
-    σ a ∈ restrictCoordinates W (galoisAction W σ T) := by
+    (T : ArithmeticResults.GeometricPoints W) (a : AlgebraicClosure F) (ha : a ∈ pointCoordinates2 W T) :
+    σ a ∈ pointCoordinates2 W (galoisAction W σ T) := by
   cases T with
-  | zero => simp [restrictCoordinates] at ha
+  | zero => simp [pointCoordinates2] at ha
   | some x y h =>
     show σ a ∈ ({σ x, σ y} : Finset _)
-    simp only [restrictCoordinates, Finset.mem_insert, Finset.mem_singleton] at ha ⊢
+    simp only [pointCoordinates2, Finset.mem_insert, Finset.mem_singleton] at ha ⊢
     rcases ha with rfl | rfl <;> simp
 
 end TorsionCoordinateFieldConstruction
@@ -51,8 +51,8 @@ open TorsionCoordinateFieldConstruction in
 theorem torsion_coordinates_of_basis : TorsionCoordinateFieldConstruction := by
   intro hbasis F _ _ W p _ hΔ hp
   obtain ⟨e, ⟨-, he⟩, -⟩ := hbasis F W p hΔ hp
-  set S : Finset (AlgebraicClosure F) := Finset.univ.biUnion (fun v => restrictCoordinates W (e v)) with hS4
-  have hS : ∀ a, a ∈ S ↔ ∃ T : ArithmeticResults.GeometricPoints W, p • T = 0 ∧ a ∈ restrictCoordinates W T := by
+  set S : Finset (AlgebraicClosure F) := Finset.univ.biUnion (fun v => pointCoordinates2 W (e v)) with hS4
+  have hS : ∀ a, a ∈ S ↔ ∃ T : ArithmeticResults.GeometricPoints W, p • T = 0 ∧ a ∈ pointCoordinates2 W T := by
     intro a
     simp only [hS4, Finset.mem_biUnion, Finset.mem_univ, true_and]
     constructor
@@ -89,4 +89,4 @@ theorem torsion_coordinates_of_basis : TorsionCoordinateFieldConstruction := by
       | inv x _ hx => rw [map_inv₀, hx]
       | mul x y _ _ hx hy => rw [map_mul, hx, hy]
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

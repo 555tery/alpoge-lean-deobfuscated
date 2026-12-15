@@ -14,15 +14,15 @@ open NumberField Polynomial
 section
 variable {K : Type} [Field K]
 
-private theorem houseBound_mono {R S : ℝ} {x : K} (h : IsIntegralWithHouseBound R x) (hRS : R ≤ S) :
+private theorem is_integral_with_house_bound_mono {R S : ℝ} {x : K} (h : IsIntegralWithHouseBound R x) (hRS : R ≤ S) :
     IsIntegralWithHouseBound S x := ⟨h.1, fun σ => (h.2 σ).trans hRS⟩
 
-private theorem houseBound_mul {R S : ℝ} {x y : K} (hR : 0 ≤ R) (h : IsIntegralWithHouseBound R x)
+private theorem is_integral_with_house_bound_mul {R S : ℝ} {x y : K} (hR : 0 ≤ R) (h : IsIntegralWithHouseBound R x)
     (h' : IsIntegralWithHouseBound S y) : IsIntegralWithHouseBound (R * S) (x * y) :=
   ⟨h.1.mul h'.1, fun σ => by
     rw [map_mul, norm_mul]; exact mul_le_mul (h.2 σ) (h'.2 σ) (norm_nonneg _) hR⟩
 
-private theorem houseBound_pow {R : ℝ} {x : K} (h : IsIntegralWithHouseBound R x) (n : ℕ) :
+private theorem is_integral_with_house_bound_pow {R : ℝ} {x : K} (h : IsIntegralWithHouseBound R x) (n : ℕ) :
     IsIntegralWithHouseBound (R ^ n) (x ^ n) :=
   ⟨h.1.pow n, fun σ => by
     rw [map_pow, norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) (h.2 σ) n⟩
@@ -100,8 +100,8 @@ theorem interpolation_bound_of_uniqueness : ExpPolyInterpolationFromUnique := by
     intro k p
     have hk := (e k).2
     have hj : (p.2 : ℕ) ≤ N := p.2.2.le.trans (hm ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ _))
-    refine houseBound_mul (by positivity) (houseBound_mono (houseBound_pow (integral_embedding_bound_nat_cast _) _) ?_)
-      (houseBound_mono (houseBound_pow (hα _) _) (pow_le_pow_right₀ hM hk.le))
+    refine is_integral_with_house_bound_mul (by positivity) (is_integral_with_house_bound_mono (is_integral_with_house_bound_pow (integral_embedding_bound_nat_cast _) _) ?_)
+      (is_integral_with_house_bound_mono (is_integral_with_house_bound_pow (hα _) _) (pow_le_pow_right₀ hM hk.le))
     exact_mod_cast (Nat.pow_le_pow_left hk.le _).trans (Nat.pow_le_pow_right (by omega) hj)
   have hbSq : ∀ k, IsIntegralWithHouseBound ((N : ℝ) ^ N * (M + 1) ^ N) ((b k : ℤ) : K) := by
     intro k

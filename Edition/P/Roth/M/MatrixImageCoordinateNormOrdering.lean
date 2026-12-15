@@ -12,12 +12,12 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open Finset Matrix
 
-theorem mulVec_sum_smul_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → Fin n → ℂ)
+theorem mul_vec_sum_smul_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → Fin n → ℂ)
     (t : Fin n → ℂ) (r : Fin n) :
     (M *ᵥ ∑ i, t i • x i) r = ∑ i, t i * (M *ᵥ x i) r := by
   simp [Matrix.mulVec_sum, Matrix.mulVec_smul, Finset.sum_apply]
 
-theorem exists_coordinate_le_sum_erase {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → Fin n → ℂ)
+theorem exists_coordinate_norm_le_sum_erase {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → Fin n → ℂ)
     (S : Finset (Fin n)) (hS : S.Nonempty) :
     ∃ p ∈ S, ∀ t : Fin n → ℂ, (∀ i : Fin n, S.card - 1 ≤ i.val → t i = 0) →
       ‖(M *ᵥ ∑ i, t i • x i) p‖ ≤ ∑ r ∈ S.erase p, ‖(M *ᵥ ∑ i, t i • x i) r‖ := by
@@ -57,7 +57,7 @@ theorem exists_coordinate_le_sum_erase {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ
     simp [c', r.2]
   refine ⟨p, p.2, fun t ht => ?_⟩
   have hrel : ∑ r ∈ S, c' r * (M *ᵥ ∑ i, t i • x i) r = 0 := by
-    simp_rw [mulVec_sum_smul_apply, Finset.mul_sum]
+    simp_rw [mul_vec_sum_smul_apply, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun i _ => ?_
     by_cases hi : i.val < S.card - 1
@@ -112,13 +112,13 @@ theorem le_pow_two_mul_initial_sum {n : ℕ} (A : Fin n → ℝ) (k : ℕ)
       nlinarith [h1, h2]
   exact (hA j hkj).trans (hB j.val hkj j.isLt.le)
 
-theorem exists_perm_mulVec_norm_bound : PermutedCoordinateBound2 := by
+theorem permuted_coordinate_bound2 : PermutedCoordinateBound2 := by
   intro n M x
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact ⟨Equiv.refl _, fun _ _ _ j => j.elim0⟩
   haveI : NeZero n := ⟨hn.ne'⟩
   classical
-  have hExistsIndex := fun S hS => exists_coordinate_le_sum_erase M x S hS
+  have hExistsIndex := fun S hS => exists_coordinate_norm_le_sum_erase M x S hS
   let f : Finset (Fin n) → Fin n := fun S => if hS : S.Nonempty then (hExistsIndex S hS).choose else 0
   have hf : ∀ S : Finset (Fin n), S.Nonempty → f S ∈ S ∧ ∀ t : Fin n → ℂ,
       (∀ i : Fin n, S.card - 1 ≤ i.val → t i = 0) →

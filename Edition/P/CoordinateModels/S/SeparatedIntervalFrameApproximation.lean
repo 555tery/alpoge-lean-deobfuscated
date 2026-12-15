@@ -88,13 +88,13 @@ private theorem frame_approximation_of_scheme [W.IsDense] {D : WeightedSupportSy
   rw [S.schemeTensor_eq_window_comb hI 𝒥 link hE a]
   exact (S.dist_sq_comb_le ok.pf steps hE a).trans (mul_le_mul_of_nonneg_left controlled_approx_of_same_point (by positivity))
 
-private theorem HasFrameApproximation.of_core_map (c : Core W) {𝒥 : CombinationSystem c.W' n η Λ} (h : HasFrameApproximation 𝒥) {targetSystem : CombinationSystem W n η Λ}
-    (e : ∀ {σ : Type} [Fintype σ] (E : σ → SampleDomain → ZMod (p ^ n)) a, targetSystem.comb E a = c.of_core_map (𝒥.comb E a)) :
+private theorem HasFrameApproximation.shiftIncrement (c : Core W) {𝒥 : CombinationSystem c.W' n η Λ} (h : HasFrameApproximation 𝒥) {targetSystem : CombinationSystem W n η Λ}
+    (e : ∀ {σ : Type} [Fintype σ] (E : σ → SampleDomain → ZMod (p ^ n)) a, targetSystem.comb E a = c.shiftIncrement (𝒥.comb E a)) :
     HasFrameApproximation targetSystem := by
   intro hNonzero hI lam hl
   obtain ⟨ζ, zeta, exact, controlled_approx_of_same_point⟩ := h hNonzero hI lam hl
-  refine ⟨pushforwardFrame c ζ, frame_laws_pushforward c zeta, exact.of_core_map c, fun E a hE => ?_⟩
-  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor targetSystem E a = c.of_core_map (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e _ _
+  refine ⟨pushforwardFrame c ζ, frame_laws_pushforward c zeta, exact.shiftIncrement c, fun E a hE => ?_⟩
+  have schemeTensor : EffectiveMixedShimuraModelForm.schemeTensor targetSystem E a = c.shiftIncrement (EffectiveMixedShimuraModelForm.schemeTensor 𝒥 E a) := e _ _
   rw [schemeTensor]
   exact (congrArg (· ^ 2) (c.isometry_pushforward.dist_eq _ _)).trans_le (controlled_approx_of_same_point E a hE)
 
@@ -102,7 +102,7 @@ open Classical in
 theorem exists_combination_with_frame_approx (W : ResidueClosureModel p) (n : ℕ) (η : ℝ) (Λ : Finset ℝ) (h0 : 0 < η) (h4 : η < 1 / 4)
     (hl : ∀ l ∈ Λ, 2 ≤ l ∧ 2 * l ≤ p) (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') (hp : 7 ≤ p) :
     ∃ 𝒥 : CombinationSystem W n η Λ, (𝒥.SatisfiesFiberIdentity ∧ HasFrameApproximation 𝒥) ∧ ∀ l : Λ, ∃ S : ImportedHeightTransferSite W n l η, ∀ (j : Fin n) E, Uniform2 E →
-      𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) = S.of_core_map (S.T.G (j + 1) E) := by
+      𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) = S.shiftIncrement (S.T.G (j + 1) E) := by
   obtain ⟨c⟩ := exists_dense_core (exists_ne_zero_and_ne_one p) W
   obtain ⟨D⟩ := exists_pow_two_decay_bound (W := c.W')
   obtain ⟨S⟩ := scheme_nonempty D hp
@@ -112,8 +112,8 @@ theorem exists_combination_with_frame_approx (W : ResidueClosureModel p) (n : �
   obtain ⟨𝒥, hK, e⟩ := exists_system_recovering_tower h hd T hp ⟨h0, h4⟩
   obtain ⟨targetSystem, hK', e'⟩ := c.exists_pushforward_combination_family 𝒥 hK
   have ex : HasFrameApproximation 𝒥 := frame_approximation_of_scheme S ⟨h, hd⟩ L 𝒥 fun l j E hE => by rw [e l j E hE, hT]
-  exact ⟨targetSystem, ⟨hK', ex.of_core_map c e'⟩, fun l => ⟨⟨c.W', c.φ, c.size2 Unit, c.g, c.F, towerConstantsOfData (T l) (h l l.2)⟩,
-    fun j E hE => (e' _ _).trans (congrArg c.of_core_map (e l j E hE))⟩⟩
+  exact ⟨targetSystem, ⟨hK', ex.shiftIncrement c e'⟩, fun l => ⟨⟨c.W', c.φ, c.size2 Unit, c.g, c.F, towerConstantsOfData (T l) (h l l.2)⟩,
+    fun j E hE => (e' _ _).trans (congrArg c.shiftIncrement (e l j E hE))⟩⟩
 end Prime
 
 theorem separated_approx_of_degree_estimates {A : ArithmeticModel} (d : DegreeTheory A) {C} (h : d.DegreeEstimates C) :

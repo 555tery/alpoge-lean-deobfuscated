@@ -14,21 +14,21 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-private theorem infinite_norm_pos2 (w : InfinitePlace K) {x : Fin n → K} (hx : x ≠ 0) :
+private theorem infinite_norm_pos_of_ne_zero (w : InfinitePlace K) {x : Fin n → K} (hx : x ≠ 0) :
     0 < infiniteNorm2 w x := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
   have hi' : x i ≠ 0 := hi
   exact lt_of_lt_of_le (InfinitePlace.pos_iff.mpr hi')
     (le_ciSup (Finite.bddAbove_range fun j => w (x j)) i)
 
-private theorem finite_norm_pos2 (v : FinitePlace K) {x : Fin n → K} (hx : x ≠ 0) :
+private theorem finite_norm_pos_of_ne_zero (v : FinitePlace K) {x : Fin n → K} (hx : x ≠ 0) :
     0 < finiteNorm2 v x := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
   have hi' : x i ≠ 0 := hi
   exact lt_of_lt_of_le (FinitePlace.pos_iff.mpr hi')
     (le_ciSup (Finite.bddAbove_range fun j => v (x j)) i)
 
-private theorem finprod_finite_places_pos {f : FinitePlace K → ℝ} (h : ∀ v, 0 < f v) :
+private theorem finprod_pos_of_forall_pos {f : FinitePlace K → ℝ} (h : ∀ v, 0 < f v) :
     0 < ∏ᶠ v, f v := by
   by_cases hf : Function.HasFiniteMulSupport f
   · rw [finprod_eq_prod f hf]
@@ -36,11 +36,11 @@ private theorem finprod_finite_places_pos {f : FinitePlace K → ℝ} (h : ∀ v
   · rw [finprod_of_infinite_mulSupport hf]
     exact one_pos
 
-private theorem relative_height_pos2 {y : Fin n → K} (hy : y ≠ 0) : 0 < relativeLogHeight2 y :=
-  mul_pos (Finset.prod_pos fun w _ => pow_pos (infinite_norm_pos2 w hy) _)
-    (finprod_finite_places_pos fun v => finite_norm_pos2 v hy)
+private theorem relative_log_height_pos {y : Fin n → K} (hy : y ≠ 0) : 0 < relativeLogHeight2 y :=
+  mul_pos (Finset.prod_pos fun w _ => pow_pos (infinite_norm_pos_of_ne_zero w hy) _)
+    (finprod_pos_of_forall_pos fun v => finite_norm_pos_of_ne_zero v hy)
 
-private theorem finite_place_sum_le (v : FinitePlace K) {ι : Type} (s : Finset ι) (f : ι → K)
+private theorem finite_place_sum_le_of_forall_le2 (v : FinitePlace K) {ι : Type} (s : Finset ι) (f : ι → K)
     {M : ℝ} (hM : 0 ≤ M) : (∀ i ∈ s, v (f i) ≤ M) → v (∑ i ∈ s, f i) ≤ M := by
   classical
   refine Finset.induction_on s ?_ ?_
@@ -105,24 +105,24 @@ theorem zero_sum_tail_height_bounds : zeroSumTailHeightBounds := by
       induction i using Fin.cases with
       | zero =>
         rw [hx0, show v (-∑ j : Fin n, x j.succ) = v (∑ j : Fin n, x j.succ) from v.1.map_neg _]
-        exact finite_place_sum_le v _ _ h0 fun j _ => le_ciSup hb j
+        exact finite_place_sum_le_of_forall_le2 v _ _ h0 fun j _ => le_ciSup hb j
       | succ j => exact le_ciSup hb j
     · exact ciSup_le fun j => le_ciSup (Finite.bddAbove_range fun i => v (x i)) j.succ
   have hP1 : ∏ w : InfinitePlace K, infiniteNorm2 w (fun j : Fin n => x j.succ) ^ w.mult ≤
       ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult :=
-    Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infinite_norm_pos2 w hy0).le _)
-      (fun w _ => pow_le_pow_left₀ (infinite_norm_pos2 w hy0).le (hI1 w) _)
+    Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infinite_norm_pos_of_ne_zero w hy0).le _)
+      (fun w _ => pow_le_pow_left₀ (infinite_norm_pos_of_ne_zero w hy0).le (hI1 w) _)
   have hP2 : ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult ≤
       (n : ℝ) ^ Module.finrank ℚ K * ∏ w : InfinitePlace K, infiniteNorm2 w (fun j : Fin n => x j.succ) ^ w.mult := by
     calc ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult
         ≤ ∏ w : InfinitePlace K, ((n : ℝ) * infiniteNorm2 w (fun j : Fin n => x j.succ)) ^ w.mult :=
-          Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infinite_norm_pos2 w hXNeZero).le _)
-            (fun w _ => pow_le_pow_left₀ (infinite_norm_pos2 w hXNeZero).le (hI2 w) _)
+          Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infinite_norm_pos_of_ne_zero w hXNeZero).le _)
+            (fun w _ => pow_le_pow_left₀ (infinite_norm_pos_of_ne_zero w hXNeZero).le (hI2 w) _)
       _ = _ := by
           simp only [mul_pow]
           rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
   have hTailFiniteProdPos : 0 < ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun j : Fin n => x j.succ) :=
-    finprod_finite_places_pos fun v => finite_norm_pos2 v hy0
+    finprod_pos_of_forall_pos fun v => finite_norm_pos_of_ne_zero v hy0
   have hR : relativeLogHeight2 x = (∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) *
       ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun j : Fin n => x j.succ) := by
     unfold relativeLogHeight2
@@ -130,7 +130,7 @@ theorem zero_sum_tail_height_bounds : zeroSumTailHeightBounds := by
   have hTailHeightEq : relativeLogHeight2 (fun j : Fin n => x j.succ) =
       (∏ w : InfinitePlace K, infiniteNorm2 w (fun j : Fin n => x j.succ) ^ w.mult) *
         ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun j : Fin n => x j.succ) := rfl
-  have hTailHeightAux := relative_height_pos2 hy0
+  have hTailHeightAux := relative_log_height_pos hy0
   have hTailHeightLe : relativeLogHeight2 (fun j : Fin n => x j.succ) ≤ relativeLogHeight2 x := by
     rw [hR, hTailHeightEq]
     exact mul_le_mul_of_nonneg_right hP1 hTailFiniteProdPos.le

@@ -53,7 +53,7 @@ def pigeonholeBound (n k κ : ℕ) : ℕ := 4 * κ * (2 * gridScale2 n k + 1) ^ 
 
 def exponentRange (s D₀ : ℕ) : ℕ := 2 * s * D₀ + 1
 
-def expToFinsupp {s : ℕ} (D : ℕ) (b : Fin s → Fin (2 * D)) : Fin s → ℤ := fun j => (b j : ℤ) - D
+def centeredIntegerVector {s : ℕ} (D : ℕ) (b : Fin s → Fin (2 * D)) : Fin s → ℤ := fun j => (b j : ℤ) - D
 
 def monomialCountBound (s D₀ : ℕ) : ℕ := (s * (2 * s * D₀ + 2 * D₀ + 1) + 1) * (s + 1)
 

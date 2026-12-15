@@ -1,6 +1,7 @@
 /- Reading edition
 Parametrizes two families of projective lines and combines norm identities with jet
-approximation estimates to derive a plane height inequality with explicit error terms.
+approximation to bound a projective-plane expression by a squared filtration norm plus
+explicit errors.
 -/
 
 module

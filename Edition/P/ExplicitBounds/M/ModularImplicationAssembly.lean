@@ -1,6 +1,6 @@
 /- Reading edition
-Obtains one top level implication by directly composing two previously established
-intermediate results, with no additional argument beyond function application.
+Combines the diagonal Witt derivative formula and descent of ideal-membership multipliers
+to deduce generic relation lifting from regular system lifting.
 -/
 
 import P.ExplicitBounds.W.WittCoordinateDiagonalDerivative

@@ -96,24 +96,24 @@ theorem support_degree_bound_iterated_pderiv (j : ℕ) :
     rw [Function.iterate_succ_apply']
     exact support_degree_bound_pderiv (ih (by rwa [show D + 1 + j = D + (j + 1) by omega]))
 
-theorem eval_aeval_eq_eval (x : Fin 2 → ℝ[X]) (v : ℝ) (G : BinaryPolynomial2) :
+theorem eval_aeval_eq_aeval_eval2 (x : Fin 2 → ℝ[X]) (v : ℝ) (G : BinaryPolynomial2) :
     (aeval x G).eval v = aeval (fun i => (x i).eval v) G := by
   induction G using MvPolynomial.induction_on with
   | C c => simp [Polynomial.algebraMap_apply]
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
 
-theorem eval_slice (w v : ℝ) (G : BinaryPolynomial2) : (slice w G).eval v = aeval ![w * v, v] G := by
-  rw [slice, eval_aeval_eq_eval]
+theorem slice_eval_eq_aeval (w v : ℝ) (G : BinaryPolynomial2) : (slice w G).eval v = aeval ![w * v, v] G := by
+  rw [slice, eval_aeval_eq_aeval_eval2]
   congr 1
   ext i; fin_cases i <;> simp
 
 theorem eval_horizontal_slice (u v : ℝ) (G : BinaryPolynomial2) : (horizontalSlice v G).eval u = aeval ![u, v] G := by
-  rw [horizontalSlice, eval_aeval_eq_eval]
+  rw [horizontalSlice, eval_aeval_eq_aeval_eval2]
   congr 1
   ext i; fin_cases i <;> simp
 
-theorem coeff_slice (w : ℝ) (n : ℕ) (G : BinaryPolynomial2) :
+theorem slice_coeff_eq_aeval_homogeneous_slice (w : ℝ) (n : ℕ) (G : BinaryPolynomial2) :
     (slice w G).coeff n = Polynomial.aeval w (homogeneousSlice n G) := by
   classical
   conv_lhs => rw [slice, G.as_sum]
@@ -133,7 +133,7 @@ theorem coeff_slice (w : ℝ) (n : ℕ) (G : BinaryPolynomial2) :
 
 theorem nat_degree_ray_slice_le {D : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound D G) (w : ℝ) : (slice w G).natDegree ≤ D :=
   Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun n hn => by
-    rw [coeff_slice, homogeneous_slice_eq_zero_of_lt h hn, map_zero]
+    rw [slice_coeff_eq_aeval_homogeneous_slice, homogeneous_slice_eq_zero_of_lt h hn, map_zero]
 
 theorem nat_degree_horizontal_slice_le {D : ℕ} {G : BinaryPolynomial2} (h : SupportDegreeBound D G) (v : ℝ) :
     (horizontalSlice v G).natDegree ≤ D := by
@@ -167,7 +167,7 @@ theorem iterated_derivative_horizontal_slice (v : ℝ) (j : ℕ) (G : BinaryPoly
   | succ j ih =>
     rw [Function.iterate_succ_apply', ih, derivative_horizontal_slice, Function.iterate_succ_apply']
 
-theorem taylor_eval_add (P : ℝ[X]) (M : ℕ) (hM : P.natDegree < M) (x s : ℝ) :
+theorem eval_add_eq_sum_hasseDeriv (P : ℝ[X]) (M : ℕ) (hM : P.natDegree < M) (x s : ℝ) :
     P.eval (x + s) = ∑ i ∈ Finset.range M, (Polynomial.hasseDeriv i P).eval x * s ^ i := by
   rw [add_comm, ← Polynomial.taylor_eval,
     Polynomial.eval_eq_sum_range' (by rwa [Polynomial.natDegree_taylor])]
@@ -181,7 +181,7 @@ theorem abs_hasse_deriv_le_iterated_deriv (P : ℝ[X]) (i : ℕ) (x : ℝ) :
   exact le_mul_of_one_le_left (abs_nonneg _)
     (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero i))
 
-theorem abs_eval_le (p : ℝ[X]) (k : ℕ) (hp : p.natDegree ≤ k) (v : ℝ) (hWitness : 1 ≤ v) :
+theorem abs_eval_le_sum_abs_coeff_mul_pow7 (p : ℝ[X]) (k : ℕ) (hp : p.natDegree ≤ k) (v : ℝ) (hWitness : 1 ≤ v) :
     |p.eval v| ≤ (∑ i ∈ Finset.range (k + 1), |p.coeff i|) * v ^ k := by
   rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hp), Finset.sum_mul]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi => ?_)
@@ -192,7 +192,7 @@ theorem abs_eval_le (p : ℝ[X]) (k : ℕ) (hp : p.natDegree ≤ k) (v : ℝ) (h
 theorem coeff_ray_slice_iterated_pderiv (f : BinaryPolynomial2) (D j : ℕ) (hj : j ≤ D) (w : ℝ) :
     (slice w ((pderiv 0)^[j] f)).coeff (D - j) =
       (Polynomial.derivative^[j] ((homogeneousSlice D f).map (algebraMap ℚ ℝ))).eval w := by
-  rw [coeff_slice, homogeneous_slice_iterated_pderiv, Nat.sub_add_cancel hj, Polynomial.iterate_derivative_map,
+  rw [slice_coeff_eq_aeval_homogeneous_slice, homogeneous_slice_iterated_pderiv, Nat.sub_add_cancel hj, Polynomial.iterate_derivative_map,
     Polynomial.eval_map_algebraMap]
 
 theorem exists_shifted_ray_derivative_bound (f : BinaryPolynomial2) (k : ℕ) (a : ℝ) (hk : 1 ≤ k) (hf : SupportDegreeBound (2 * k + 1) f)
@@ -249,17 +249,17 @@ theorem exists_shifted_ray_derivative_bound (f : BinaryPolynomial2) (k : ℕ) (a
       fun v hWitness => ?_⟩
   have hP : (horizontalSlice v g).natDegree < k + 1 + 1 + 1 :=
     (nat_degree_horizontal_slice_le (hdeg 0) v).trans_lt (by omega)
-  have hF0 : (horizontalSlice v g).eval (a * v) = (slice a g).eval v := by rw [eval_horizontal_slice, eval_slice]
+  have hF0 : (horizontalSlice v g).eval (a * v) = (slice a g).eval v := by rw [eval_horizontal_slice, slice_eval_eq_aeval]
   have hOneLeF : (Polynomial.derivative (horizontalSlice v g)).eval (a * v) = (slice a (pderiv 0 g)).eval v := by
-    rw [derivative_horizontal_slice, eval_horizontal_slice, eval_slice]
+    rw [derivative_horizontal_slice, eval_horizontal_slice, slice_eval_eq_aeval]
   have hFi : ∀ i, |(Polynomial.hasseDeriv (i + 1 + 1) (horizontalSlice v g)).eval (a * v) * b ^ (i + 1 + 1)| ≤
       (∑ j ∈ Finset.range (k + 1), |(slice a ((pderiv 0)^[i + 2] g)).coeff j|) * |b| ^ (i + 2) *
         v ^ k := by
     intro i
     have e : (Polynomial.derivative^[i + 1 + 1] (horizontalSlice v g)).eval (a * v) =
         (slice a ((pderiv 0)^[i + 2] g)).eval v := by
-      rw [iterated_derivative_horizontal_slice, eval_horizontal_slice, eval_slice]
-    have hs := abs_eval_le (slice a ((pderiv 0)^[i + 2] g)) k
+      rw [iterated_derivative_horizontal_slice, eval_horizontal_slice, slice_eval_eq_aeval]
+    have hs := abs_eval_le_sum_abs_coeff_mul_pow7 (slice a ((pderiv 0)^[i + 2] g)) k
       (nat_degree_ray_slice_le ((hdeg (i + 2)).mono (by omega)) a) v hWitness
     rw [abs_mul, abs_pow]
     calc _ ≤ |(Polynomial.derivative^[i + 1 + 1] (horizontalSlice v g)).eval (a * v)| * |b| ^ (i + 1 + 1) :=
@@ -268,9 +268,9 @@ theorem exists_shifted_ray_derivative_bound (f : BinaryPolynomial2) (k : ℕ) (a
       _ ≤ (∑ j ∈ Finset.range (k + 1), |(slice a ((pderiv 0)^[i + 2] g)).coeff j|) * v ^ k *
             |b| ^ (i + 2) := mul_le_mul_of_nonneg_right hs (by positivity)
       _ = _ := by ring
-  have hqv := abs_eval_le _ k hq v hWitness
+  have hqv := abs_eval_le_sum_abs_coeff_mul_pow7 _ k hq v hWitness
   rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C] at hqv
-  rw [← eval_horizontal_slice, taylor_eval_add _ _ hP,
+  rw [← eval_horizontal_slice, eval_add_eq_sum_hasseDeriv _ _ hP,
     Finset.sum_range_succ', Finset.sum_range_succ', zero_add, pow_one, pow_zero, mul_one,
     Polynomial.hasseDeriv_one, Polynomial.hasseDeriv_zero, LinearMap.id_apply, hOneLeF, hF0, add_assoc,
     show ∀ x y : ℝ, x * b + y = y + b * x from fun x y => by ring]

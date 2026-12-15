@@ -9,7 +9,7 @@ public import P.Arithmetic.S.SplitPolynomialLiftExtraction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 open MvPolynomial
 
 namespace SplitEvaluationAgreement
@@ -44,4 +44,4 @@ theorem eval_split_polynomial : SplitEvaluationAgreement := by
       · simp [splitOptionPolynomial, splitOptionIndex, hi]
       · simp [splitOptionPolynomial, splitOptionIndex, hi]
 
-end ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

@@ -14,11 +14,11 @@ open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem mem_iff_dot_product_vanishing {R k : ℕ} {L : Fin R → Fin n → K} {om omega2 : Fin (n.choose k) → K} :
+theorem mem_wedgeVanishingSubspace_iff {R k : ℕ} {L : Fin R → Fin n → K} {om omega2 : Fin (n.choose k) → K} :
     omega2 ∈ wedgeConstraintSpace L om ↔
       ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ omega2 = 0 := Iff.rfl
 
-theorem place_product_le_of_fiber_bounds {G : Type} [Fintype G] [DecidableEq G]
+theorem place_prod_le_of_fiberwise_bound {G : Type} [Fintype G] [DecidableEq G]
     (infIndex : InfinitePlace K → G) (T : Finset (FinitePlace K)) (finIndex : FinitePlace K → G)
     (u₁ v₁ : InfinitePlace K → ℝ) (qFactor v₂ : FinitePlace K → ℝ) {q : ℝ}
     (h : ∀ γ : G, (∏ w ∈ Finset.univ.filter (fun w => infIndex w = γ), u₁ w ^ w.mult) *
@@ -41,19 +41,19 @@ theorem place_product_le_of_fiber_bounds {G : Type} [Fintype G] [DecidableEq G]
         rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_fiberwise,
           Finset.prod_fiberwise, Finset.prod_const, Finset.card_univ]
 
-theorem initial_prod_gap_le_of_noninitial {k : ℕ} {lam : Fin n → ℝ} (hLamPos6 : ∀ j, 0 < lam j) (hmono : Monotone lam)
+theorem initial_prod_mul_next_le_of_ne_initial {k : ℕ} {lam : Fin n → ℝ} (hLamPos6 : ∀ j, 0 < lam j) (hmono : Monotone lam)
     (hk : k < n) (hOneLeK7 : 1 ≤ k) {I : Fin (n.choose k)} (hI : I ≠ initialSubsetIndex n k hk.le) :
     (∏ b : Fin k, lam (Fin.castLE hk.le b)) * lam ⟨k, hk⟩ ≤
-      (∏ b, lam (constantFamily n k I b)) * lam ⟨k - 1, by omega⟩ := by
+      (∏ b, lam (fixedCardSubsetEnumeration n k I b)) * lam ⟨k - 1, by omega⟩ := by
   set last : Fin k := ⟨k - 1, by omega⟩ with hlast
   rw [← Finset.mul_prod_erase _ (fun b => lam (Fin.castLE hk.le b)) (Finset.mem_univ last),
-    ← Finset.mul_prod_erase _ (fun b => lam (constantFamily n k I b)) (Finset.mem_univ last)]
+    ← Finset.mul_prod_erase _ (fun b => lam (fixedCardSubsetEnumeration n k I b)) (Finset.mem_univ last)]
   have h1 : ∏ b ∈ Finset.univ.erase last, lam (Fin.castLE hk.le b) ≤
-      ∏ b ∈ Finset.univ.erase last, lam (constantFamily n k I b) :=
+      ∏ b ∈ Finset.univ.erase last, lam (fixedCardSubsetEnumeration n k I b) :=
     Finset.prod_le_prod₀ (fun b _ => (hLamPos6 _).le) fun b _ =>
-      hmono (Fin.le_def.mpr (by simpa using val_le_val_of_strictMono (subset_enumeration_strictMono I) b))
-  have h2 : lam ⟨k, hk⟩ ≤ lam (constantFamily n k I last) :=
-    hmono (Fin.le_def.mpr (last_val_ge_of_ne_initialSubsetIndex hk.le hOneLeK7 hI))
+      hmono (Fin.le_def.mpr (by simpa using val_le_apply_of_strictMono (constantFamily_strictMono I) b))
+  have h2 : lam ⟨k, hk⟩ ≤ lam (fixedCardSubsetEnumeration n k I last) :=
+    hmono (Fin.le_def.mpr (le_last_of_ne_initialSubsetIndex hk.le hOneLeK7 hI))
   have h3 : Fin.castLE hk.le last = ⟨k - 1, by omega⟩ := Fin.ext rfl
   rw [h3]
   calc lam ⟨k - 1, by omega⟩ * (∏ b ∈ Finset.univ.erase last, lam (Fin.castLE hk.le b)) *
@@ -61,12 +61,12 @@ theorem initial_prod_gap_le_of_noninitial {k : ℕ} {lam : Fin n → ℝ} (hLamP
       = lam ⟨k - 1, by omega⟩ *
           ((∏ b ∈ Finset.univ.erase last, lam (Fin.castLE hk.le b)) * lam ⟨k, hk⟩) := by ring
     _ ≤ lam ⟨k - 1, by omega⟩ *
-          ((∏ b ∈ Finset.univ.erase last, lam (constantFamily n k I b)) * lam (constantFamily n k I last)) :=
+          ((∏ b ∈ Finset.univ.erase last, lam (fixedCardSubsetEnumeration n k I b)) * lam (fixedCardSubsetEnumeration n k I last)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul h1 h2 (hLamPos6 _).le
           (Finset.prod_nonneg fun b _ => (hLamPos6 _).le)) (hLamPos6 _).le
     _ = _ := by ring
 
-theorem log_choose_le_self (n k : ℕ) : Real.log (n.choose k : ℝ) ≤ n := by
+theorem log_choose_le (n k : ℕ) : Real.log (n.choose k : ℝ) ≤ n := by
   rcases Nat.eq_zero_or_pos (n.choose k) with h | h
   · rw [h, Nat.cast_zero, Real.log_zero]
     exact Nat.cast_nonneg n
@@ -76,17 +76,17 @@ theorem log_choose_le_self (n k : ℕ) : Real.log (n.choose k : ℝ) ≤ n := by
       _ ≤ n * 1 := mul_le_mul_of_nonneg_left (by linarith [Real.log_two_lt_d9]) (Nat.cast_nonneg n)
       _ = n := mul_one _
 
-theorem log_factorial_le_sq (m : ℕ) : Real.log (m.factorial : ℝ) ≤ m * Real.log m := by
+theorem log_factorial_le_mul_log3 (m : ℕ) : Real.log (m.factorial : ℝ) ≤ m * Real.log m := by
   rw [← Real.log_pow]
   exact Real.log_le_log (by exact_mod_cast Nat.factorial_pos m)
     (by exact_mod_cast Nat.factorial_le_pow m)
 
-theorem log_factorial_le_square (m : ℕ) : Real.log (m.factorial : ℝ) ≤ (m : ℝ) ^ 2 :=
-  (log_factorial_le_sq m).trans (by
+theorem log_factorial_le_sq5 (m : ℕ) : Real.log (m.factorial : ℝ) ≤ (m : ℝ) ^ 2 :=
+  (log_factorial_le_mul_log3 m).trans (by
     rw [sq]
     exact mul_le_mul_of_nonneg_left (Real.log_le_self (Nat.cast_nonneg m)) (Nat.cast_nonneg m))
 
-theorem place_product_le_of_local_bounds {k : ℕ} (T : Finset (FinitePlace K))
+theorem place_prod_pow_mul_mul_le {k : ℕ} (T : Finset (FinitePlace K))
     (p₁ p₂ p₃ P : InfinitePlace K → ℝ) (q₁ q₂ q₃ Q : FinitePlace K → ℝ)
     (hp₁ : ∀ w, 0 ≤ p₁ w) (hp₂ : ∀ w, 0 ≤ p₂ w) (hp₃ : ∀ w, 0 ≤ p₃ w)
     (hq₁ : ∀ v, 0 ≤ q₁ v) (hq₂ : ∀ v, 0 ≤ q₂ v) (hq3Nonneg : ∀ v, 0 ≤ q₃ v)
@@ -112,7 +112,7 @@ theorem place_product_le_of_local_bounds {k : ℕ} (T : Finset (FinitePlace K))
     (Finset.prod_le_prod₀ (fun v _ => hNonneg v) hQ) (Finset.prod_nonneg fun v _ => hNonneg v)
     (Finset.prod_nonneg fun w _ => pow_nonneg ((hw w).trans (hP w)) _)
 
-theorem log_bound_of_product_estimates {k d R₁ R₂ : ℕ} {relativeLogHeight2 auxHeight Θ Δ D scaleA scaleB ρ baseVal M c₂ scaleC betaBase : ℝ}
+theorem log_product_bound_of_height_inequality {k d R₁ R₂ : ℕ} {relativeLogHeight2 auxHeight Θ Δ D scaleA scaleB ρ baseVal M c₂ scaleC betaBase : ℝ}
     (hHeightPos5 : 0 < relativeLogHeight2) (hBetaPos4 : 0 < betaBase) (hDeltaPos6 : 0 < scaleA) (hLamPos5 : 0 < scaleB) (hRhoNonneg4 : 0 ≤ ρ)
     (hBaseNonneg : 0 ≤ baseVal) (hMPos8 : 0 < M) (hc₂ : 0 < c₂) (hDenPos5 : 0 < scaleC) (hThetaNonneg5 : 0 ≤ Θ) (hD0 : 0 ≤ D)
     (hrel : relativeLogHeight2 ≤ auxHeight) (hΘ : auxHeight ≤ Θ * (c₂ ^ d * relativeLogHeight2) ^ R₁) (hΔ : 1 ≤ Δ)
@@ -155,7 +155,7 @@ theorem log_bound_of_product_estimates {k d R₁ R₂ : ℕ} {relativeLogHeight2
   rw [Real.log_mul (by positivity : c₂ ^ d ≠ 0) (by positivity : relativeLogHeight2 ≠ 0), Real.log_pow] at h4
   linarith
 
-theorem filtration_log_terms_le {n k R : ℕ} (hk : k ≤ n) (hR : 1 ≤ R) {h₁ : ℝ} (hh₁ : 0 ≤ h₁) :
+theorem log_combinatorial_factors_le {n k R : ℕ} (hk : k ≤ n) (hR : 1 ≤ R) {h₁ : ℝ} (hh₁ : 0 ≤ h₁) :
     Real.log ((n.choose k : ℝ) ^ 2 * (k.factorial : ℝ) ^ 3 * (n.factorial : ℝ) ^ k *
         Real.exp h₁ ^ k) +
       Real.log (((n.choose k - 1).factorial : ℝ) *
@@ -195,9 +195,9 @@ theorem filtration_log_terms_le {n k R : ℕ} (hk : k ≤ n) (hR : 1 ≤ R) {h�
   have ha0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hOneLeTwoPow : (1 : ℝ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
   have hr1 : (1 : ℝ) ≤ (R : ℝ) ^ n := one_le_pow₀ (by exact_mod_cast hR)
-  have f1 : Real.log (n.choose k) ≤ n := log_choose_le_self n k
+  have f1 : Real.log (n.choose k) ≤ n := log_choose_le n k
   have hLogChooseNonneg : 0 ≤ Real.log (n.choose k) := Real.log_natCast_nonneg _
-  have hLogFactLe : Real.log n.factorial ≤ (n : ℝ) ^ 2 := log_factorial_le_square n
+  have hLogFactLe : Real.log n.factorial ≤ (n : ℝ) ^ 2 := log_factorial_le_sq5 n
   have hLogFactNonneg : 0 ≤ Real.log n.factorial := Real.log_natCast_nonneg _
   have f2 : Real.log k.factorial ≤ (n : ℝ) ^ 2 :=
     (Real.log_le_log hkf (by exact_mod_cast Nat.factorial_le hk)).trans hLogFactLe
@@ -210,7 +210,7 @@ theorem filtration_log_terms_le {n k R : ℕ} (hk : k ≤ n) (hR : 1 ≤ R) {h�
       exact ha0
     · exact (Real.log_le_log (by exact_mod_cast hpos) (by exact_mod_cast Nat.sub_le _ _)).trans f1
   have hLogFactChooseLe : Real.log (n.choose k - 1).factorial ≤ 2 ^ n * n :=
-    (log_factorial_le_sq _).trans (mul_le_mul hChooseLe hLogChooseLe (Real.log_natCast_nonneg _) (by linarith))
+    (log_factorial_le_mul_log3 _).trans (mul_le_mul hChooseLe hLogChooseLe (Real.log_natCast_nonneg _) (by linarith))
   have hKLeN : (k : ℝ) ≤ n := by exact_mod_cast hk
   have hRPowLe : (R : ℝ) ^ k ≤ (R : ℝ) ^ n := pow_le_pow_right₀ (by exact_mod_cast hR) hk
   have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k

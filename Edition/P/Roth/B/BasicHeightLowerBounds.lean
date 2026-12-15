@@ -15,7 +15,7 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K]
 
-theorem one_le_relative_height_cons_one2 {n : ℕ} (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ = 1) : 1 ≤ relativeLogHeight2 x := by
+theorem one_le_relative_log_height_of_apply_eq_one {n : ℕ} (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ = 1) : 1 ≤ relativeLogHeight2 x := by
   unfold relativeLogHeight2
   have hI : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w x := fun w => by
     unfold infiniteNorm2
@@ -28,9 +28,9 @@ theorem one_le_relative_height_cons_one2 {n : ℕ} (x : Fin n → K) (i₀ : Fin
 
 theorem form_height_nonneg {n : ℕ} (α : Fin n → K) : 0 ≤ formHeight2 α := by
   unfold formHeight2 affineHeight2
-  exact div_nonneg (Real.log_nonneg (one_le_relative_height_cons_one2 _ 0 (by simp))) (Nat.cast_nonneg _)
+  exact div_nonneg (Real.log_nonneg (one_le_relative_log_height_of_apply_eq_one _ 0 (by simp))) (Nat.cast_nonneg _)
 
-theorem log_abs_discriminant_nonneg : 0 ≤ Real.log |(discr K : ℝ)| := by
+theorem log_abs_discr_nonneg30 : 0 ≤ Real.log |(discr K : ℝ)| := by
   apply Real.log_nonneg
   have h : (1 : ℤ) ≤ |discr K| := Int.one_le_abs (discr_ne_zero (K := K))
   rw [← Int.cast_abs]
@@ -48,7 +48,7 @@ theorem one_le_intHeight_of_ne_zero {n : ℕ} (x : Fin n → ℤ) (hx : x ≠ 0)
 theorem height_basic_bounds : FormHeightAndSupNormLowerBounds :=
   ⟨fun F _ _ _ α => ⟨form_height_nonneg α, by
       unfold formHeightWithDiscriminant
-      linarith [log_abs_discriminant_nonneg (K := F)]⟩,
+      linarith [log_abs_discr_nonneg30 (K := F)]⟩,
     fun _ x hx => one_le_intHeight_of_ne_zero x hx⟩
 
 end ArithmeticCore.Roth2.Subspace2

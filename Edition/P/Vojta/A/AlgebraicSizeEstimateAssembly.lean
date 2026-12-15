@@ -57,7 +57,7 @@ def MonicPolynomialRootBound : Prop := ∀ (g : ℕ) (τ : Type) [Fintype τ] (W
 def ParameterFieldQuotientBound : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (x : E.K), Fintype.card E.τ ≤ g → x ∈ gen E.y → AlgOfSize2 g E.y x →
   QuotOfSize2 (G g) E.y x
 
-def CramerQuotientBound : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (L : IntermediateField ℚ E.K) (μ ι : Type) [Fintype ι] (A : μ → ι → E.K)
+def BoundedLinearSystemSolution : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (L : IntermediateField ℚ E.K) (μ ι : Type) [Fintype ι] (A : μ → ι → E.K)
   (b : μ → E.K), Fintype.card ι ≤ g → (∀ m, (b m ∈ L ∧ AlgOfSize2 g E.y (b m)) ∧ ∀ j, A m j ∈ L ∧ AlgOfSize2 g E.y (A m j)) →
   (∃ c : ι → E.K, ∀ m, ∑ j, A m j * c j = b m) →
     ∃ c : ι → E.K, (∀ j, c j ∈ L ∧ AlgOfSize2 (G g) E.y (c j)) ∧ ∀ m, ∑ j, A m j * c j = b m
@@ -127,10 +127,10 @@ def TranscendenceBoundOfLift : Prop := ∀ G G', Lift G G' → ArithmeticSizeBou
 def RelativeRelationOfDependence : Prop := ∀ G G', Lift G G' → HasTranscendenceBound G → RelativeSimpleRelationBound G'
 def MonicRootBoundOfLift : Prop := ∀ G G', Lift G G' → MonicPolynomialRootBound G'
 def ParameterQuotientOfMonicRootBound : Prop := ∀ G G', Lift G G' → MonicPolynomialRootBound G → ParameterFieldQuotientBound G'
-def CramerBoundOfArithmeticAndDet : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G → CramerQuotientBound G'
-def ParameterSpanOfCramerBound : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → CramerQuotientBound G → SpanBoundOverParameterExtension G'
+def CramerBoundOfArithmeticAndDet : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G → BoundedLinearSystemSolution G'
+def ParameterSpanOfCramerBound : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → BoundedLinearSystemSolution G → SpanBoundOverParameterExtension G'
 def GeneratedFieldQuotientReduction : Prop := ∀ G G', Lift G G' → IndependentSectionsOfPeriodBounds G → HasTranscendenceBound G → ParameterFieldQuotientBound G → SpanBoundOverParameterExtension G → Quot G'
-def SpanOfLiftAndSizeBounds : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G → HasTranscendenceBound G → CramerQuotientBound G → SpanBoundOverParameterExtension G → Quot G → Span G'
+def SpanOfLiftAndSizeBounds : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G → HasTranscendenceBound G → BoundedLinearSystemSolution G → SpanBoundOverParameterExtension G → Quot G → Span G'
 def SimpleRelationOfLift : Prop := ∀ G G', Lift G G' → HasFiniteDegreeSteps G'
 def DerivationBoundOfSimpleRelation : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G → HasFiniteDegreeSteps G → DerivationSizeBound G'
 def SpecialisationOfQuotientBound : Prop := ∀ G G', Lift G G' → IndependentSectionsOfPeriodBounds G → SpecialisationVanishingBound G'

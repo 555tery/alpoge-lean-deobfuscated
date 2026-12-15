@@ -1,6 +1,7 @@
 /- Reading edition
-Controls changes in Gram pairings and defects under pushforward, then combines approximate
-additivity with a plane height estimate to obtain an explicit error bound.
+Controls changes in Gram pairings and defects under pushforward, then uses approximate
+additivity to bound a projective-plane expression by a squared filtration norm plus an
+explicit error.
 -/
 
 module

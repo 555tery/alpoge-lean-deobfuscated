@@ -17,7 +17,7 @@ private theorem twice_pos_log_eq_log_add_abs (t : ℝ) : 2 * Real.posLog t = Rea
   rw [← Real.half_mul_log_add_log_abs]
   ring
 
-private theorem product_formula_on_mul_support {K : Type} [Field K] [NumberField K] {y : K} (hy : y ≠ 0)
+private theorem sum_log_places_eq_zero_of_support_subset {K : Type} [Field K] [NumberField K] {y : K} (hy : y ≠ 0)
     (s : Finset (FinitePlace K)) (hs : (Function.mulSupport fun v : FinitePlace K => v y) ⊆ s) :
     ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (w y) + ∑ v ∈ s, Real.log (v y) = 0 := by
   have hpf := NumberField.prod_abs_eq_one hy
@@ -47,7 +47,7 @@ theorem twice_degree_height_eq_abs_log_sum : HeightAbsoluteLogFormula := by
     apply hWitness
     simp only at h1 ⊢
     rw [h1, hf]
-  have hlog := product_formula_on_mul_support hy hs.toFinset hs.coe_toFinset.ge
+  have hlog := sum_log_places_eq_zero_of_support_subset hy hs.toFinset hs.coe_toFinset.ge
   rw [e, NumberField.logHeight₁_eq,
     finsum_eq_sum_of_support_subset _ (hsub Real.posLog Real.posLog_one),
     finsum_eq_sum_of_support_subset _ (hsub (fun t => |Real.log t|) (by simp))]

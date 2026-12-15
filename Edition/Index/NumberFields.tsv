@@ -1,5 +1,10 @@
 projects	original	reading	layout	locals
+project-13	P.M57941	P.NumberFields.D.DiscriminantAndBinaryFormHeightData	-	-
 project-02 project-06	P.M46991	P.NumberFields.D.DoubleTowerAbcInequality	-	-
 project-13	P.M46991	P.NumberFields.D.DoubleTowerAbcInequalityPart2	-	-
+project-01 project-02 project-06	P.M70428	P.NumberFields.F.FrobeniusReductionScalarRestriction	-	w009409:map_renaming_eq_action w099784:red_add w169061:mapComm w570603:closedUnderReindexing w738573:red_shift_bounds
+project-01 project-02 project-06 project-zilber-pink	P.M69347	P.NumberFields.N.NumberFieldHeightRecursionProperties	-	-
+project-13	P.M39454	P.NumberFields.S.ScalarRestrictionAndFrobeniusBaseChange	-	w009409:map_renaming_eq_action w099784:red_add w169061:mapComm w570603:closedUnderReindexing w738573:red_shift_bounds
 project-06	P.M43372	P.NumberFields.T.TripleTowerAbcInequality	-	-
 project-13	P.M43372	P.NumberFields.T.TripleTowerAbcInequalityPart2	-	-
+project-01 project-02 project-06 project-zilber-pink	P.M57941	P.NumberFields.U.UniformHeightAndBinaryFormRadicals	-	-

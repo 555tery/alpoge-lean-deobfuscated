@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial
 
-namespace CramerQuotientBound
+namespace BoundedLinearSystemSolution
 
 theorem exists_linear_independent_subfamily_span_eq2 {K V α : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (u : α → V) :
@@ -74,22 +74,22 @@ theorem alg_of_size_zero {τ K : Type} [CommRing K] [Nontrivial K] (y : τ → K
   · simpa [support_X] using Nat.one_le_two_pow
   · simp
 
-theorem le_growth_function {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
+theorem le_growth20 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
   ((Nat.le_self_pow (by omega) (b + 2)).trans' (by omega)).trans (hG.2 b)
 
 theorem triple_apply_le_iterate {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : G (G (G b)) ≤ G^[99] b := by
-  have hIdLeG : id ≤ G := fun c => le_growth_function hG c
+  have hIdLeG : id ≤ G := fun c => le_growth20 hG c
   have h := Function.id_le_iterate_of_id_le hIdLeG 96 (G^[3] b)
   rw [show 99 = 96 + 3 from rfl, Function.iterate_add_apply]
   exact h
 
-end CramerQuotientBound
+end BoundedLinearSystemSolution
 
 theorem bounded_linear_solution_of_lift : CramerBoundOfArithmeticAndDet := by
   intro G G' hGG' hMAux8 hR E g L μ ι _ A b hι hAStep hSolution
   classical
   obtain ⟨c', hc'⟩ := hSolution
-  obtain ⟨r, f, e, hDetAux4, hSpan⟩ := CramerQuotientBound.exists_nonsingular_minor_spanning_rows2 A
+  obtain ⟨r, f, e, hDetAux4, hSpan⟩ := BoundedLinearSystemSolution.exists_nonsingular_minor_spanning_rows2 A
   set M : Matrix (Fin r) (Fin r) E.K := Matrix.of fun k k' => A (f k) (e k')
   have he : Function.Injective e := by
     intro k k' hIndexRelation
@@ -115,7 +115,7 @@ theorem bounded_linear_solution_of_lift : CramerBoundOfArithmeticAndDet := by
     simpa [M, Matrix.mulVec, dotProduct] using hk
   refine ⟨c, fun j => ?_, fun m => ?_⟩
   · have hG := hGG'.1
-    have htop : G (G (G g)) ≤ G' g := (CramerQuotientBound.triple_apply_le_iterate hG g).trans (hGG'.2 g)
+    have htop : G (G (G g)) ≤ G' g := (BoundedLinearSystemSolution.triple_apply_le_iterate hG g).trans (hGG'.2 g)
     by_cases hj : ∃ k, e k = j
     · obtain ⟨k, rfl⟩ := hj
       have hcard : Fintype.card (Fin r) ≤ g := (Fintype.card_le_of_injective e he).trans hι
@@ -133,16 +133,16 @@ theorem bounded_linear_solution_of_lift : CramerBoundOfArithmeticAndDet := by
       have hd := (hR E g (Fin r)).2 M hcard fun k₁ k₂ => (hMatrixAlgSize k₁ k₂).2
       have hn := (hR E g (Fin r)).2 _ hcard fun k₁ k₂ => (hentry k₁ k₂).2
       have hinv := (hMAux8 E (G g) _ _ hd hd).2.2.2.1
-      have hn' := CramerQuotientBound.alg_of_size_mono2 (CramerQuotientBound.le_growth_function hG (G g)) hn
+      have hn' := BoundedLinearSystemSolution.alg_of_size_mono2 (BoundedLinearSystemSolution.le_growth20 hG (G g)) hn
       have hProdBound := (hMAux8 E (G (G g)) _ _ hinv hn').2.1
-      exact ⟨L.mul_mem (L.inv_mem (CramerQuotientBound.det_mem_intermediate_field2 L M fun k₁ k₂ => (hMatrixAlgSize k₁ k₂).1))
-        (CramerQuotientBound.det_mem_intermediate_field2 L _ fun k₁ k₂ => (hentry k₁ k₂).1), CramerQuotientBound.alg_of_size_mono2 htop hProdBound⟩
+      exact ⟨L.mul_mem (L.inv_mem (BoundedLinearSystemSolution.det_mem_intermediate_field2 L M fun k₁ k₂ => (hMatrixAlgSize k₁ k₂).1))
+        (BoundedLinearSystemSolution.det_mem_intermediate_field2 L _ fun k₁ k₂ => (hentry k₁ k₂).1), BoundedLinearSystemSolution.alg_of_size_mono2 htop hProdBound⟩
     · have hc : c j = 0 := by
         simp [c, Function.extend_apply' _ _ _ hj]
       rw [hc]
       have h1 : 1 ≤ G g := (Nat.one_le_pow _ _ (by omega)).trans (hG.2 g)
-      exact ⟨L.zero_mem, CramerQuotientBound.alg_of_size_zero _
-        (h1.trans (((CramerQuotientBound.le_growth_function hG _).trans (CramerQuotientBound.le_growth_function hG _)).trans htop))⟩
+      exact ⟨L.zero_mem, BoundedLinearSystemSolution.alg_of_size_zero _
+        (h1.trans (((BoundedLinearSystemSolution.le_growth20 hG _).trans (BoundedLinearSystemSolution.le_growth20 hG _)).trans htop))⟩
   · obtain ⟨l, hl⟩ := (Submodule.mem_span_range_iff_exists_fun E.K).mp (hSpan m)
     have hLin2 : ∀ v : ι → E.K, ∑ j, A m j * v j = ∑ k, l k * ∑ j, A (f k) j * v j := by
       intro v

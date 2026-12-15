@@ -11,11 +11,11 @@ public import P.Roth.I.IntegerWeightRescalingBounds
 
 namespace ArithmeticCore.Roth2.Subspace2
 
-theorem weighted_loss_le_scaled_positive_part {N r : ℕ} (hr : 2 ≤ r) (a : Fin N → ℕ) {l s₃ size2 : ℝ}
+theorem rescaled_exponent_inequality {N r : ℕ} (hr : 2 ≤ r) (a : Fin N → ℕ) {l s₃ size2 : ℝ}
     (hl : 0 ≤ l) (hs : 0 ≤ s₃) (hlg : 0 ≤ size2) :
     l * (((∑ i, a i : ℕ) : ℝ) - 1) * size2 - (l * ((N : ℝ) + 1) / r + s₃) * (((∑ i, a i : ℕ) : ℝ) * size2) ≤
       max 0 (l * (((∑ i, reducedExponent r a i : ℕ) : ℝ) - 1) - s₃) * (exponentDivisor r a : ℝ) * size2 := by
-  obtain ⟨-, hRAux, -, hkA⟩ := scaled_weight_sum_bounds N r a hr
+  obtain ⟨-, hRAux, -, hkA⟩ := exponent_rescaling_bounds N r a hr
   have hrCastPos : (0 : ℝ) < r := by exact_mod_cast (show 0 < r by omega)
   have hKNonneg : (0 : ℝ) ≤ exponentDivisor r a := Nat.cast_nonneg _
   have hR : 0 ≤ max 0 (l * (((∑ i, reducedExponent r a i : ℕ) : ℝ) - 1) - s₃) * (exponentDivisor r a : ℝ) * size2 :=
@@ -41,12 +41,12 @@ theorem weighted_loss_le_scaled_positive_part {N r : ℕ} (hr : 2 ≤ r) (a : Fi
     rw [e2]
     linarith
 
-theorem sum_weighted_rescaling_loss_bound : WeightedExponentRescalingBound := by
+theorem weighted_exponent_rescaling_bound : WeightedExponentRescalingBound := by
   intro N d r l s₃ Δ J ι _ a size2 hr hl hs hΔ hBound hlg hLogAux hS
   have hrCastPos : (0 : ℝ) < r := by exact_mod_cast (show 0 < r by omega)
   have hc : 0 ≤ l * ((N : ℝ) + 1) / r + s₃ := by positivity
   have hsum := Finset.sum_le_sum fun P (_ : P ∈ Finset.univ) =>
-    weighted_loss_le_scaled_positive_part hr (a P) hl hs (hlg P)
+    rescaled_exponent_inequality hr (a P) hl hs (hlg P)
   have e : ∑ P, (l * (((∑ i, a P i : ℕ) : ℝ) - 1) * size2 P -
         (l * ((N : ℝ) + 1) / r + s₃) * (((∑ i, a P i : ℕ) : ℝ) * size2 P)) =
       l * ∑ P, (((∑ i, a P i : ℕ) : ℝ) - 1) * size2 P -

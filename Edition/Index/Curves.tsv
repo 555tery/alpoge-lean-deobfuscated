@@ -1,12 +1,12 @@
 projects	original	reading	layout	locals
-project-02	P.M06154	P.Curves.A.ArithmeticHeightBoundPredicates	-	-
-project-02 project-03 project-08	P.M78056	P.Curves.C.CurveFunctionFieldDictionary	-	-
+project-02	P.M06154	P.Curves.A.ArithmeticHeightBoundPredicates	-	w127933:HasEtaleReductionAt
+project-02 project-03 project-08	P.M78056	P.Curves.C.CurveFunctionFieldDictionary	-	w097822:regularDifferentials3
 project-02	P.M80946	P.Curves.F.FamilyDifferentialsAndHeightBounds	-	-
-project-02	P.M49916	P.Curves.I.InfimumDiscHeightAndConductorBounds	-	-
-project-02	P.M70414	P.Curves.M.MarkedNodalFamiliesAndHeightInputs	-	-
-project-02	P.M35364	P.Curves.P.PairHeightBoundStatements	-	-
-project-02	P.M76473	P.Curves.P.PluricanonicalSectionHeightDefinitions	-	-
-project-02	P.M55608	P.Curves.P.PointedCurveHeightConjectures	-	-
-project-02	P.M43151	P.Curves.P.PointedDivisorPairs	-	-
-project-02	P.M82969	P.Curves.P.PresentedFamilyHeights	-	-
+project-02	P.M49916	P.Curves.I.InfimumDiscHeightAndConductorBounds	-	v579723:normalizedLogConductor2 w649625:isAmple
+project-02	P.M70414	P.Curves.M.MarkedNodalFamiliesAndHeightInputs	-	v222264:chartRatio
+project-02	P.M35364	P.Curves.P.PairHeightBoundStatements	-	v222264:chartRatio v579723:normalizedLogConductor2
+project-02	P.M76473	P.Curves.P.PluricanonicalSectionHeightDefinitions	-	w884518:PluriformTangentCondition
+project-02	P.M55608	P.Curves.P.PointedCurveHeightConjectures	-	v222264:chartRatio v579723:normalizedLogConductor2 w127933:HasEtaleReductionAt w757149:badPlaces
+project-02	P.M43151	P.Curves.P.PointedDivisorPairs	-	v295377:PointEquivAlgHom w127933:HasEtaleReductionAt w784077:GoodReductionCriteria
+project-02	P.M82969	P.Curves.P.PresentedFamilyHeights	-	v222264:chartRatio v579723:normalizedLogConductor2 w649625:isAmple
 project-02	P.M03171	P.Curves.S.SharpnessOfFormHeightCoefficients	-	-

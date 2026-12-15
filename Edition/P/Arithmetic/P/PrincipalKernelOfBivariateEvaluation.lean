@@ -15,7 +15,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 open MvPolynomial
 
 open Polynomial in
-private theorem dvd_of_transcendental_common_zero {F K : Type} [Field F] [Field K] {f : F[X] →+* K}
+private theorem dvd_of_irreducible_of_eval_eq_zero {F K : Type} [Field F] [Field K] {f : F[X] →+* K}
     (hf : Function.Injective f) {y : K} {G u : F[X][X]} (hG : Irreducible G) (hGNonneg : G.eval₂ f y = 0)
     (hu : u.eval₂ f y = 0) : G ∣ u := by
   let : Algebra (FractionRing F[X]) K := (IsFractionRing.lift hf).toAlgebra
@@ -58,7 +58,7 @@ private theorem dvd_of_transcendental_first_coord {F K : Type} [Field F] [Field 
   have hinj : Function.Injective (Polynomial.aeval (z 0) : Polynomial F →ₐ[F] K).toRingHom :=
     transcendental_iff_injective.mp hz
   have hG' : Irreducible (e.symm G) := (MulEquiv.irreducible_iff e.symm.toMulEquiv).mpr hG
-  have hd := dvd_of_transcendental_common_zero hinj hG' (y := z 1) (u := e.symm u)
+  have hd := dvd_of_irreducible_of_eval_eq_zero hinj hG' (y := z 1) (u := e.symm u)
     ((hRealization _).symm.trans (by rw [e.apply_symm_apply]; exact h0))
     ((hRealization _).symm.trans (by rw [e.apply_symm_apply]; exact hu))
   simpa using map_dvd e hd

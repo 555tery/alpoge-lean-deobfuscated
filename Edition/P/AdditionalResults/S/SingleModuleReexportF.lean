@@ -1,6 +1,6 @@
 /- Reading edition
-A thin wrapper module that publicly re-exports a single upstream library module and
-contributes no new mathematical content.
+Publicly imports monotonicity and shift identities for lifts and their behavior under
+invertible changes of coordinates.
 -/
 
 module

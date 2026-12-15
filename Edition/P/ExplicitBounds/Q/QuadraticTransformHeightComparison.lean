@@ -1,6 +1,6 @@
 /- Reading edition
-Combines elementary height identities and a fractional linear estimate to show that the
-height of 4X/(1+X)² differs from twice the height of X by at most five.
+For X ≠ −1 in a number field, proves that the logarithmic height of 4X/(1 + X)² differs
+from twice the height of X by at most five.
 -/
 
 import P.ExplicitBounds.N.NumberFieldReductionParameters

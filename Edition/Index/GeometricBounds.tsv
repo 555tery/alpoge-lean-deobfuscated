@@ -1,10 +1,13 @@
 projects	original	reading	layout	locals
+project-02	P.M38071	P.GeometricBounds.C.ComputableUniformBoundFunction	-	-
 project-02 project-03 project-04 project-08	P.M40118	P.GeometricBounds.C.CurveAlgebraReductionHeight	-	-
 project-02 project-03 project-08	P.M14867	P.GeometricBounds.D.DifferentialHeightStatements	-	-
 project-02 project-03 project-08	P.M37681	P.GeometricBounds.F.FunctionFieldDifferentialBounds	-	-
+project-02 project-04	P.M24223	P.GeometricBounds.H.HighDegreeMonomialIdeals	-	-
 project-02	P.M56556	P.GeometricBounds.I.IdealReductionHeightStatements	-	-
 project-02	P.M70303	P.GeometricBounds.I.IteratedJumpMordellStatements	-	-
 project-02	P.M22210	P.GeometricBounds.P.PlaneCurveHeightStatements	-	-
+project-02	P.M64409	P.GeometricBounds.P.PlaneCurvePrimitivePointBounds	-	-
 project-02	P.M76839	P.GeometricBounds.P.PointedCurveExistenceStatement	-	-
 project-02	P.M14599	P.GeometricBounds.P.PointedDifferentialStatements	-	-
 project-02	P.M74981	P.GeometricBounds.P.PointedReductionHeightStatements	-	-

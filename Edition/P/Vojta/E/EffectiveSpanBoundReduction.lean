@@ -44,7 +44,7 @@ def ScalarExtensionEquivOfTranscendenceBound : Prop := ∀ G, HasTranscendenceBo
 def SmallHeightExistenceStep : Prop := GrowthClosureProperties → PolynomialBoundProperties → ∀ G, Good G → SpanBoundOverParameterExtension G → Quot G → BoundedCommonDenominatorSpanStatement G^[4]
 
 def SpanBoundStep : Prop := GrowthClosureProperties → PolynomialBoundProperties → IndependentParameterSelection → CoordinateRelationIffCoeffRelations → ∀ G, Good G →
-  ScalarExtensionEquiv (fun g => G (g + 1)) → BoundedCommonDenominatorSpanStatement G^[4] → IndependentSectionsOfPeriodBounds G → CramerQuotientBound G → Span G^[10]
+  ScalarExtensionEquiv (fun g => G (g + 1)) → BoundedCommonDenominatorSpanStatement G^[4] → IndependentSectionsOfPeriodBounds G → BoundedLinearSystemSolution G → Span G^[10]
 
 def GridExtensionOfVanishingStep : Prop := GrowthClosureProperties → PolynomialBoundProperties → IndependentParameterSelection → CoordinateRelationIffCoeffRelations → ScalarExtensionEquivOfTranscendenceBound →
   SmallHeightExistenceStep → SpanBoundStep → SpanOfLiftAndSizeBounds

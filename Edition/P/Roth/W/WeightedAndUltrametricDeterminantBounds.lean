@@ -14,11 +14,11 @@ open Matrix
 
 variable {A : Type} [Field A]
 
-theorem abs_sign_mul (v : AbsoluteValue A ℝ) {s : ℕ} (σ : Equiv.Perm (Fin s)) (x : A) :
+theorem abs_perm_sign_mul2 (v : AbsoluteValue A ℝ) {s : ℕ} (σ : Equiv.Perm (Fin s)) (x : A) :
     v (((Equiv.Perm.sign σ : ℤ) : A) * x) = v x := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
 
-theorem ultrametric_sum_le (v : AbsoluteValue A ℝ)
+theorem abs_sum_le_of_ultrametric (v : AbsoluteValue A ℝ)
     (hWitness : ∀ p q : A, v (p + q) ≤ max (v p) (v q)) {ι : Type} (S : Finset ι) (f : ι → A)
     {c : ℝ} (hc : 0 ≤ c) (hf : ∀ i ∈ S, v (f i) ≤ c) : v (∑ i ∈ S, f i) ≤ c := by
   classical
@@ -31,14 +31,14 @@ theorem ultrametric_sum_le (v : AbsoluteValue A ℝ)
     exact (hWitness _ _).trans (max_le (hf i (Finset.mem_insert_self i S))
       (ih fun j hj => hf j (Finset.mem_insert_of_mem hj)))
 
-theorem det_le_factorial_weighted_bound : DeterminantMinProductBound := by
+theorem determinant_min_product_bound : DeterminantMinProductBound := by
   intro A _ v s P α a b E hE hα ha hb hP
   rw [Matrix.det_apply']
   have hSignedProdLe : ∀ σ : Equiv.Perm (Fin s),
       v (((Equiv.Perm.sign σ : ℤ) : A) * ∏ i, P (σ i) i) ≤
         E ^ s * (∏ i, α i) * min (∏ i, a i) (∏ j, b j) := by
     intro σ
-    rw [abs_sign_mul, map_prod]
+    rw [abs_perm_sign_mul2, map_prod]
     calc ∏ i, v (P (σ i) i) ≤ ∏ i, E * α (σ i) * min (a (σ i)) (b i) :=
           Finset.prod_le_prod₀ (fun i _ => v.nonneg _) fun i _ => hP _ _
       _ = E ^ s * (∏ i, α (σ i)) * ∏ i, min (a (σ i)) (b i) := by
@@ -62,12 +62,12 @@ theorem det_le_factorial_weighted_bound : DeterminantMinProductBound := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-theorem det_le_prod_row_bounds_ultrametric : UltrametricDeterminantBound := by
+theorem ultrametric_determinant_bound : UltrametricDeterminantBound := by
   intro A _ v hWitness s P β hP
   have hβ : ∀ i, 0 ≤ β i := fun i => (v.nonneg _).trans (hP i i)
   rw [Matrix.det_apply']
-  refine ultrametric_sum_le v hWitness _ _ (Finset.prod_nonneg fun i _ => hβ i) fun σ _ => ?_
-  rw [abs_sign_mul, map_prod]
+  refine abs_sum_le_of_ultrametric v hWitness _ _ (Finset.prod_nonneg fun i _ => hβ i) fun σ _ => ?_
+  rw [abs_perm_sign_mul2, map_prod]
   calc ∏ i, v (P (σ i) i) ≤ ∏ i, β (σ i) :=
         Finset.prod_le_prod₀ (fun i _ => v.nonneg _) fun i _ => hP _ _
     _ = ∏ i, β i := Equiv.prod_comp σ β

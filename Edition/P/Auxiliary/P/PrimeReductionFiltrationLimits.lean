@@ -99,15 +99,15 @@ theorem RepresentsReduction.inf2 (h : S.RepresentsReduction T V) (h' : S.Represe
 
 private theorem tendsto_val_red (T : S.SubmoduleSequence) :
     Tendsto (fun p : ℕ × Nat.Primes => val (S.A.red p.2 (T p.1))) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
-  ((S.latticeUltralimit.tendsto_val2 T).comp R.tendsto_fst_primesFilter).congr fun p => (val_red p.2 _).symm
+  ((S.latticeUltralimit.tendsto_val_of_dist_tendsto_zero T).comp R.tendsto_fst_primesFilter).congr fun p => (val_red p.2 _).symm
 
-private theorem RepresentsReduction.tendsto_val2 (h : S.RepresentsReduction T V) : Tendsto (fun p => val (V p)) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
+private theorem RepresentsReduction.tendsto_val_of_dist_tendsto_zero (h : S.RepresentsReduction T V) : Tendsto (fun p => val (V p)) R.indexedPrimeFilter (𝓝 (val (S.weightLevelSet T))) :=
   (tendsto_val_red T).congr_dist (squeeze_zero (fun _ => dist_nonneg) (fun _ => abs_val_sub_le_valDist _ _) h.controlled_approx_of_same_point)
 
 theorem RepresentsReduction.tendsto_rel (h : S.RepresentsReduction T V) (h' : S.RepresentsReduction T' V') :
     Tendsto (fun p => rel (V p) (V' p)) R.indexedPrimeFilter (𝓝 (rel (S.weightLevelSet T) (S.weightLevelSet T'))) := by
   simp only [rel_eq_val_sup_sub, ← class_sup]
-  exact (h.sup2 h').tendsto_val2.sub h'.tendsto_val2
+  exact (h.sup2 h').tendsto_val_of_dist_tendsto_zero.sub h'.tendsto_val_of_dist_tendsto_zero
 
 private theorem eventually_lam_pos : ∀ᶠ p in R.indexedPrimeFilter, (0 : ℝ) < S.lam p.1 :=
   R.tendsto_fst_primesFilter.eventually ((FiltrationApproximation.tendsto_lambda_atTop S).eventually_gt_atTop 0)

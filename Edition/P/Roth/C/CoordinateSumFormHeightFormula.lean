@@ -15,12 +15,12 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem coordinate_sum_form_eq_zero_or_one (n : ℕ) (r : Fin (n + 1)) (j : Fin n) :
+private theorem sum_coordinate_forms_eq_zero_or_one (n : ℕ) (r : Fin (n + 1)) (j : Fin n) :
     sumAndCoordinateForms (K := K) n r j = 0 ∨ sumAndCoordinateForms (K := K) n r j = 1 := by
   unfold sumAndCoordinateForms
   split_ifs <;> simp
 
-private theorem infiniteNorm_cons_one_binary (w : InfinitePlace K) {m : ℕ} (y : Fin m → K)
+private theorem infinite_norm_cons_one_of_zero_or_one (w : InfinitePlace K) {m : ℕ} (y : Fin m → K)
     (hy : ∀ j, y j = 0 ∨ y j = 1) : infiniteNorm2 w (Fin.cons 1 y : Fin (m + 1) → K) = 1 := by
   unfold infiniteNorm2
   refine le_antisymm (ciSup_le fun i => ?_)
@@ -29,7 +29,7 @@ private theorem infiniteNorm_cons_one_binary (w : InfinitePlace K) {m : ℕ} (y 
   · simp
   · rcases hy k with h | h <;> simp [h]
 
-private theorem finiteNorm_cons_one_binary (v : FinitePlace K) {m : ℕ} (y : Fin m → K)
+private theorem finite_norm_cons_one_of_zero_or_one (v : FinitePlace K) {m : ℕ} (y : Fin m → K)
     (hy : ∀ j, y j = 0 ∨ y j = 1) : finiteNorm2 v (Fin.cons 1 y : Fin (m + 1) → K) = 1 := by
   unfold finiteNorm2
   refine le_antisymm (ciSup_le fun i => ?_)
@@ -38,16 +38,16 @@ private theorem finiteNorm_cons_one_binary (v : FinitePlace K) {m : ℕ} (y : Fi
   · simp
   · rcases hy k with h | h <;> simp [h]
 
-private theorem coordinate_sum_form_height_zero (n : ℕ) (r : Fin (n + 1)) : formHeight2 (sumAndCoordinateForms (K := K) n r) = 0 := by
+private theorem form_height_sum_coordinate_forms (n : ℕ) (r : Fin (n + 1)) : formHeight2 (sumAndCoordinateForms (K := K) n r) = 0 := by
   unfold formHeight2 affineHeight2 relativeLogHeight2
-  simp [infiniteNorm_cons_one_binary _ _ (coordinate_sum_form_eq_zero_or_one (K := K) n r),
-    finiteNorm_cons_one_binary _ _ (coordinate_sum_form_eq_zero_or_one (K := K) n r)]
+  simp [infinite_norm_cons_one_of_zero_or_one _ _ (sum_coordinate_forms_eq_zero_or_one (K := K) n r),
+    finite_norm_cons_one_of_zero_or_one _ _ (sum_coordinate_forms_eq_zero_or_one (K := K) n r)]
 
-theorem coordinate_sum_forms_discr_formula : sumCoordinateFormsDiscriminantIdentity := by
+theorem sum_coordinate_forms_discriminant_identity : sumCoordinateFormsDiscriminantIdentity := by
   intro K _ _ n
   have h : listHeight2 (sumAndCoordinateForms (K := K) n) = 0 := by
     unfold listHeight2
-    simp [coordinate_sum_form_height_zero]
+    simp [form_height_sum_coordinate_forms]
   unfold hhNonneg2
   rw [h, add_zero]
 

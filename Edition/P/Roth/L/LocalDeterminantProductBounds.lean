@@ -14,7 +14,7 @@ open NumberField Matrix Finset
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem abv_det_le_factorial_mul_products {A : Type*} [CommRing A] [Nontrivial A] (abv : AbsoluteValue A ℝ)
+theorem abs_det_le_factorial_mul_row_col_products {A : Type*} [CommRing A] [Nontrivial A] (abv : AbsoluteValue A ℝ)
     (Y : Matrix (Fin n) (Fin n) A) (c l : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i) (hl : ∀ j, 0 ≤ l j)
     (hY : ∀ i j, abv (Y i j) ≤ c i * l j) :
     abv Y.det ≤ n.factorial * ((∏ i, c i) * ∏ j, l j) := by
@@ -31,15 +31,15 @@ theorem abv_det_le_factorial_mul_products {A : Type*} [CommRing A] [Nontrivial A
     _ = n.factorial * ((∏ i, c i) * ∏ j, l j) := by
         rw [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
 
-private theorem finite_place_sum_le (v : FinitePlace K) {ι : Type*} (s : Finset ι) (f : ι → K) (M : ℝ)
+private theorem finite_place_sum_le_of_forall_le3 (v : FinitePlace K) {ι : Type*} (s : Finset ι) (f : ι → K) (M : ℝ)
     (hM : 0 ≤ M) (hf : ∀ i ∈ s, v (f i) ≤ M) : v (∑ i ∈ s, f i) ≤ M :=
   Finset.sum_induction f (fun y => v y ≤ M)
     (fun p q hp hq => (FinitePlace.add_le v p q).trans (max_le hp hq)) (by simpa using hM) hf
 
-private theorem finite_place_det_le_prod (v : FinitePlace K) (Y : Matrix (Fin n) (Fin n) K) (c : Fin n → ℝ)
+private theorem finite_place_det_le_prod_row_bounds (v : FinitePlace K) (Y : Matrix (Fin n) (Fin n) K) (c : Fin n → ℝ)
     (hc : ∀ i, 0 ≤ c i) (hY : ∀ i j, v (Y i j) ≤ c i) : v Y.det ≤ ∏ i, c i := by
   rw [det_apply]
-  refine finite_place_sum_le v _ _ _ (prod_nonneg fun i _ => hc i) fun σ _ => ?_
+  refine finite_place_sum_le_of_forall_le3 v _ _ _ (prod_nonneg fun i _ => hc i) fun σ _ => ?_
   rw [FinitePlace.coe_apply, AbsoluteValue.map_units_int_smul, AbsoluteValue.map_prod]
   calc ∏ i, v.val (Y (σ i) i) ≤ ∏ i, c (σ i) :=
         prod_le_prod₀ (fun i _ => v.val.nonneg _) fun i _ => hY _ _
@@ -55,23 +55,23 @@ theorem finprod_le_prod_of_le_one {ι : Type*} (f : ι → ℝ) (hf : Function.H
   exact mul_le_of_le_one_left (prod_nonneg fun i _ => h0 i)
     (prod_le_one₀ (fun i _ => h0 i) fun i _ => h1 i)
 
-private theorem finitePlace_le_one_of_cases (v : FinitePlace K) {α : K} (hα : IsIntegral ℤ α) : v α ≤ 1 := by
+private theorem finite_place_le_one_of_is_integral9 (v : FinitePlace K) {α : K} (hα : IsIntegral ℤ α) : v α ≤ 1 := by
   have h := FinitePlace.norm_le_one K v.maximalIdeal (⟨α, hα⟩ : 𝓞 K)
   rw [FinitePlace.norm_embedding_eq] at h
   exact h
 
-theorem one_lt_placeNorm (v : FinitePlace K) : 1 < placeNorm2 v := by
+theorem one_lt_residue_field_size2 (v : FinitePlace K) : 1 < placeNorm2 v := by
   unfold placeNorm2
   exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal
 
-theorem isIntegral_det (M : Matrix (Fin n) (Fin n) K) (hM : ∀ i j, IsIntegral ℤ (M i j)) :
+theorem is_integral_det_of_entries (M : Matrix (Fin n) (Fin n) K) (hM : ∀ i j, IsIntegral ℤ (M i j)) :
     IsIntegral ℤ M.det := by
   let M' : Matrix (Fin n) (Fin n) (𝓞 K) := Matrix.of fun i j => ⟨M i j, hM i j⟩
   have hMEqMapMatrix : M = (algebraMap (𝓞 K) K).mapMatrix M' := by ext i j; rfl
   rw [hMEqMapMatrix, ← RingHom.map_det]
   exact RingOfIntegers.isIntegral_coe _
 
-private theorem one_le_infinite_place_prod {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) :
+private theorem one_le_prod_infinite_places_of_is_integral {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) :
     1 ≤ ∏ w : InfinitePlace K, w α ^ w.mult := by
   obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.mp (Algebra.isIntegral_norm ℚ hα)
   have hNormNeZero : Algebra.norm ℚ α ≠ 0 := Algebra.norm_ne_zero_iff.mpr h0
@@ -84,11 +84,11 @@ private theorem one_le_infinite_place_prod {α : K} (hα : IsIntegral ℤ α) (h
   simp only [eq_intCast]
   exact_mod_cast h1
 
-private theorem one_le_height_mul_infinite_place_pow {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) {H : ℝ} (hH : 1 ≤ H)
+private theorem one_le_pow_mul_infinite_place_pow {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) {H : ℝ} (hH : 1 ≤ H)
     (hw : ∀ w : InfinitePlace K, w α ≤ H) (w₀ : InfinitePlace K) :
     1 ≤ H ^ Module.finrank ℚ K * w₀ α ^ w₀.mult := by
   classical
-  have h1 := one_le_infinite_place_prod hα h0
+  have h1 := one_le_prod_infinite_places_of_is_integral hα h0
   rw [← Finset.mul_prod_erase univ (fun w : InfinitePlace K => w α ^ w.mult) (mem_univ w₀)] at h1
   have h2 : ∏ w ∈ univ.erase w₀, w α ^ w.mult ≤ H ^ Module.finrank ℚ K := by
     calc ∏ w ∈ univ.erase w₀, w α ^ w.mult ≤ ∏ w ∈ univ.erase w₀, H ^ w.mult :=
@@ -103,43 +103,43 @@ private theorem one_le_height_mul_infinite_place_pow {α : K} (hα : IsIntegral 
         mul_le_mul_of_nonneg_left h2 (pow_nonneg (w₀.1.nonneg _) _)
     _ = H ^ Module.finrank ℚ K * w₀ α ^ w₀.mult := mul_comm _ _
 
-private theorem finprod_finite_eq_inv_infinite {α : K} (h0 : α ≠ 0) :
+private theorem finprod_finite_places_eq_inv_prod_infinite {α : K} (h0 : α ≠ 0) :
     ∏ᶠ v : FinitePlace K, v α = (∏ w : InfinitePlace K, w α ^ w.mult)⁻¹ := by
   rw [FinitePlace.prod_eq_inv_abs_norm h0, InfinitePlace.prod_eq_abs_norm]
   push_cast
   rfl
 
-private theorem one_le_height_mul_finite_place_prod {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) {H : ℝ} (hH : 1 ≤ H)
+private theorem one_le_pow_mul_prod_finite_places {α : K} (hα : IsIntegral ℤ α) (h0 : α ≠ 0) {H : ℝ} (hH : 1 ≤ H)
     (hw : ∀ w : InfinitePlace K, w α ≤ H) (S : Finset (FinitePlace K)) :
     1 ≤ H ^ Module.finrank ℚ K * ∏ v ∈ S, v α := by
   have hF := finprod_le_prod_of_le_one (fun v : FinitePlace K => v α)
     (FinitePlace.hasFiniteMulSupport h0) (fun v => v.val.nonneg _)
-    (fun v => finitePlace_le_one_of_cases v hα) S
-  rw [finprod_finite_eq_inv_infinite h0] at hF
+    (fun v => finite_place_le_one_of_is_integral9 v hα) S
+  rw [finprod_finite_places_eq_inv_prod_infinite h0] at hF
   have hP : ∏ w : InfinitePlace K, w α ^ w.mult ≤ H ^ Module.finrank ℚ K := by
     calc ∏ w : InfinitePlace K, w α ^ w.mult ≤ ∏ w : InfinitePlace K, H ^ w.mult :=
           prod_le_prod₀ (fun w _ => pow_nonneg (w.1.nonneg _) _)
             fun w _ => pow_le_pow_left₀ (w.1.nonneg _) (hw w) _
       _ = H ^ Module.finrank ℚ K := by rw [prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
   have hpos : 0 < ∏ w : InfinitePlace K, w α ^ w.mult :=
-    lt_of_lt_of_le one_pos (one_le_infinite_place_prod hα h0)
+    lt_of_lt_of_le one_pos (one_le_prod_infinite_places_of_is_integral hα h0)
   calc (1 : ℝ) = (∏ w : InfinitePlace K, w α ^ w.mult) * (∏ w : InfinitePlace K, w α ^ w.mult)⁻¹ :=
         (mul_inv_cancel₀ hpos.ne').symm
     _ ≤ H ^ Module.finrank ℚ K * ∏ v ∈ S, v α :=
         mul_le_mul hP hF (inv_nonneg.2 hpos.le) (pow_nonneg (by linarith) _)
 
-theorem archimedean_gauge_nonneg (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :
+theorem weighted_archimedean_sup_nonneg (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :
     0 ≤ weightedArchimedeanSup A b z :=
   Real.iSup_nonneg fun w => Real.iSup_nonneg fun i =>
     mul_nonneg (Real.exp_pos _).le (w.1.nonneg _)
 
-private theorem infinite_place_le_exp_mul_gauge (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+private theorem mul_vec_le_exp_mul_weighted_archimedean_sup (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) :
     w ((A.inf w *ᵥ z) i) ≤ Real.exp (b w i) * weightedArchimedeanSup A b z := by
-  have h := mul_le_mul_of_nonneg_left (scaled_coord_le_twistedNorm A b z w i) (Real.exp_pos (b w i)).le
+  have h := mul_le_mul_of_nonneg_left (weighted_coordinate_le_archimedean_sup A b z w i) (Real.exp_pos (b w i)).le
   rwa [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul] at h
 
-theorem det_prod_le_successive_minima_bound (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem det_prod_le_of_successive_minima_family (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : successiveMinima A a b x lam) :
     (∏ w : InfinitePlace K, w (A.inf w).det ^ w.mult) * (∏ v ∈ A.T, v (A.fin v).det) *
@@ -152,8 +152,8 @@ theorem det_prod_le_successive_minima_bound (A : Scheme2 K n) (a : FinitePlace K
   set X : Matrix (Fin n) (Fin n) K := Matrix.of fun i j => x j i with hX
   have hXIsUnit : IsUnit X := (linearIndependent_cols_iff_isUnit (A := X)).mp hli
   have hδ : X.det ≠ 0 := ((isUnit_iff_isUnit_det X).mp hXIsUnit).ne_zero
-  have hDetIntegral : IsIntegral ℤ X.det := isIntegral_det X fun i j => (hk j).1.1 i
-  have hLamNonneg : ∀ j, 0 ≤ lam j := fun j => by rw [(hk j).2.1]; exact archimedean_gauge_nonneg _ _ _
+  have hDetIntegral : IsIntegral ℤ X.det := is_integral_det_of_entries X fun i j => (hk j).1.1 i
+  have hLamNonneg : ∀ j, 0 ≤ lam j := fun j => by rw [(hk j).2.1]; exact weighted_archimedean_sup_nonneg _ _ _
   have hmul : ∀ (M : Matrix (Fin n) (Fin n) K) i j, (M * X) i j = (M *ᵥ x j) i := by
     intro M i j
     simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, hX]
@@ -161,15 +161,15 @@ theorem det_prod_le_successive_minima_bound (A : Scheme2 K n) (a : FinitePlace K
       n.factorial * (Real.exp (∑ i, b w i) * ∏ j, lam j) := by
     intro w
     rw [← map_mul, ← det_mul]
-    have h := abv_det_le_factorial_mul_products w.1 (A.inf w * X) (fun i => Real.exp (b w i)) lam
+    have h := abs_det_le_factorial_mul_row_col_products w.1 (A.inf w * X) (fun i => Real.exp (b w i)) lam
       (fun i => (Real.exp_pos _).le) hLamNonneg fun i j => by
         rw [hmul, (hk j).2.1]
-        exact infinite_place_le_exp_mul_gauge A b (x j) w i
+        exact mul_vec_le_exp_mul_weighted_archimedean_sup A b (x j) w i
     rwa [← Real.exp_sum] at h
   have hfin : ∀ v ∈ A.T, v (A.fin v).det * v X.det ≤ ∏ i, (placeNorm2 v ^ a v i)⁻¹ := by
     intro v hWitness
     rw [← map_mul, ← det_mul]
-    refine finite_place_det_le_prod v _ _ (fun i => inv_nonneg.2 (pow_nonneg (Nat.cast_nonneg _) _))
+    refine finite_place_det_le_prod_row_bounds v _ _ (fun i => inv_nonneg.2 (pow_nonneg (Nat.cast_nonneg _) _))
       fun i j => ?_
     rw [hmul]
     have h := (hk j).1.2 v hWitness i
@@ -178,14 +178,14 @@ theorem det_prod_le_successive_minima_bound (A : Scheme2 K n) (a : FinitePlace K
   set detFinProd := ∏ v ∈ A.T, v X.det with hDetFinProd
   set PT := ∏ v ∈ A.T, v (A.fin v).det with hPLe
   set NT := ∏ v ∈ A.T, ∏ i, placeNorm2 v ^ a v i with hTBound
-  have hDetInfProdPos : 0 < detInfProd := lt_of_lt_of_le one_pos (one_le_infinite_place_prod hDetIntegral hδ)
+  have hDetInfProdPos : 0 < detInfProd := lt_of_lt_of_le one_pos (one_le_prod_infinite_places_of_is_integral hDetIntegral hδ)
   have hF : detInfProd⁻¹ ≤ detFinProd := by
     have h := finprod_le_prod_of_le_one (fun v : FinitePlace K => v X.det)
       (FinitePlace.hasFiniteMulSupport hδ) (fun v => v.val.nonneg _)
-      (fun v => finitePlace_le_one_of_cases v hDetIntegral) A.T
-    rwa [finprod_finite_eq_inv_infinite hδ] at h
+      (fun v => finite_place_le_one_of_is_integral9 v hDetIntegral) A.T
+    rwa [finprod_finite_places_eq_inv_prod_infinite hδ] at h
   have hNTPos : 0 < NT := prod_pos fun v _ => prod_pos fun i _ =>
-    pow_pos (lt_trans one_pos (one_lt_placeNorm v)) _
+    pow_pos (lt_trans one_pos (one_lt_residue_field_size2 v)) _
   have hPTNonneg : 0 ≤ PT := prod_nonneg fun v _ => v.val.nonneg _
   have hPTMulDetFinLeInv : PT * detFinProd ≤ NT⁻¹ := by
     rw [hPLe, hDetFinProd, ← prod_mul_distrib, hTBound, ← prod_inv_distrib]
@@ -224,7 +224,7 @@ theorem det_prod_le_successive_minima_bound (A : Scheme2 K n) (a : FinitePlace K
     _ ≤ _ := hInfDetProductBound
     _ = _ := hWeightedProductEq
 
-private theorem infinite_place_frame_det_le {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ} (hL : IntegralEntryBound L h₁)
+private theorem infinite_place_selected_forms_det_le {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ} (hL : IntegralEntryBound L h₁)
     (J : Fin n → Fin R) (w : InfinitePlace K) :
     w (Matrix.of fun i j => L (J i) j).det ≤ n.factorial * Real.exp (n * h₁) := by
   have h := det_le (A := Matrix.of fun i j => L (J i) j) (abv := w.1) (x := Real.exp h₁)
@@ -236,7 +236,7 @@ private theorem infinite_place_frame_det_le {R : ℕ} {L : Fin R → Fin n → K
   rw [Fintype.card_fin, nsmul_eq_mul, ← Real.exp_nat_mul] at h
   exact h
 
-theorem one_le_scaled_frame_det_prod {R : ℕ} (L : Fin R → Fin n → K) (h₁ : ℝ) (hL : IntegralEntryBound L h₁)
+theorem one_le_mul_selected_forms_det_prod {R : ℕ} (L : Fin R → Fin n → K) (h₁ : ℝ) (hL : IntegralEntryBound L h₁)
     (hh : 0 ≤ h₁) (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R)
     (fF2 : FinitePlace K → Fin n → Fin R) (hF : PlacewiseLinearIndependent L T fI2 fF2) :
     1 ≤ ((n.factorial : ℝ) * Real.exp (n * h₁)) ^
@@ -257,7 +257,7 @@ theorem one_le_scaled_frame_det_prod {R : ℕ} (L : Fin R → Fin n → K) (h₁
     · exact ((isUnit_iff_isUnit_det _).mp ((linearIndependent_rows_iff_isUnit
         (A := Matrix.of fun i j => L (fF2 v i) j)).mp (hF.2 v hWitness))).ne_zero
   have hint : ∀ J : Fin n → Fin R, IsIntegral ℤ (Matrix.of fun i j => L (J i) j).det :=
-    fun J => isIntegral_det _ fun i j => (hL (J i) j).1
+    fun J => is_integral_det_of_entries _ fun i j => (hL (J i) j).1
   have hcard : Fintype.card (InfinitePlace K) ≤ d := by
     rw [hd, ← InfinitePlace.sum_mult_eq, Fintype.card_eq_sum_ones]
     exact sum_le_sum fun w _ => Nat.succ_le_of_lt InfinitePlace.mult_pos
@@ -265,8 +265,8 @@ theorem one_le_scaled_frame_det_prod {R : ℕ} (L : Fin R → Fin n → K) (h₁
       ∏ w : InfinitePlace K, w ((Scheme2.ofPlacewiseRows L T fI2 fF2).inf w).det ^ w.mult := by
     have h1 : ∀ w : InfinitePlace K,
         1 ≤ H ^ d * w ((Scheme2.ofPlacewiseRows L T fI2 fF2).inf w).det ^ w.mult :=
-      fun w => one_le_height_mul_infinite_place_pow (hint (fI2 w)) (hIndexInImageSpec _ (Or.inl ⟨w, rfl⟩)) hOneLeH
-        (fun w' => infinite_place_frame_det_le hL (fI2 w) w') w
+      fun w => one_le_pow_mul_infinite_place_pow (hint (fI2 w)) (hIndexInImageSpec _ (Or.inl ⟨w, rfl⟩)) hOneLeH
+        (fun w' => infinite_place_selected_forms_det_le hL (fI2 w) w') w
     have h2 : (1 : ℝ) ≤ ∏ w : InfinitePlace K,
         H ^ d * w ((Scheme2.ofPlacewiseRows L T fI2 fF2).inf w).det ^ w.mult := by
       exact one_le_prod₀ fun w _ => h1 w
@@ -293,8 +293,8 @@ theorem one_le_scaled_frame_det_prod {R : ℕ} (L : Fin R → Fin n → K) (h₁
     have hIndexJ : ∀ J ∈ T.image fF2, 1 ≤ H ^ d * ∏ v ∈ T with fF2 v = J, v (α J) := by
       intro J hIndexJ
       obtain ⟨v, hWitness, rfl⟩ := mem_image.1 hIndexJ
-      exact one_le_height_mul_finite_place_prod (hint (fF2 v)) (hIndexInImageSpec _ (Or.inr ⟨v, hWitness, rfl⟩)) hOneLeH
-        (fun w => infinite_place_frame_det_le hL (fF2 v) w) _
+      exact one_le_pow_mul_prod_finite_places (hint (fF2 v)) (hIndexInImageSpec _ (Or.inr ⟨v, hWitness, rfl⟩)) hOneLeH
+        (fun w => infinite_place_selected_forms_det_le hL (fF2 v) w) _
     have h2 : (1 : ℝ) ≤ ∏ J ∈ T.image fF2, H ^ d * ∏ v ∈ T with fF2 v = J, v (α J) := by
       exact one_le_prod₀ hIndexJ
     have hImageCardLe : (T.image fF2).card ≤ R ^ n := by

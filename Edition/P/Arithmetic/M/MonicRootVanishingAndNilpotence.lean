@@ -8,7 +8,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.PrimeDefects.MatchedGenerated.MonicRootVanishing
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.MonicRootVanishing
 open Polynomial
 
 variable {A : Type} [CommRing A] [IsDomain A]
@@ -41,4 +41,4 @@ theorem pow_mod_monic_eq_zero_of_vanishing {W f : A[X]} (hW : W.Monic)
     rw [aeval_algebraMap_apply, AdjoinRoot.aeval_eq, AdjoinRoot.mk_self, map_zero])
   rwa [aeval_algebraMap_apply, AdjoinRoot.aeval_eq] at key
 
-end ArithmeticCore.Variants2.PrimeDefects.MatchedGenerated.MonicRootVanishing
+end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.MonicRootVanishing

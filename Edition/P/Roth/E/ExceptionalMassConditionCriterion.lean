@@ -14,7 +14,7 @@ namespace ArithmeticCore.Roth2
 open scoped ENNReal
 open WittAuxiliary WittAuxiliary.Count2
 
-def exceptionalMassCondition (n q c m l : ℕ) : Prop :=
+def ExceptionalMassBound (n q c m l : ℕ) : Prop :=
   ∀ p : ℕ, 0 < p → ∀ T : ℕ, (m + 1) * (m + 2) * p ^ m ≤ T → ∃ x : ℝ≥0∞, 0 < x ∧ x < 1 ∧
     (q : ℝ≥0∞) * (∑ i : Fin n, WittAuxiliary.mass2 (m := m) x (WittAuxiliary.linearSlotWeight p) (fun a => WittAuxiliary.WittMultiIndex.wt (WittAuxiliary.copyWeight p i) a < l * T)
       + ∑ i : Fin n, WittAuxiliary.mass2 (m := m) x (WittAuxiliary.linearSlotWeight p) (fun a => (l + c) * T < WittAuxiliary.WittMultiIndex.wt (WittAuxiliary.copyWeight p i) a)
@@ -22,10 +22,10 @@ def exceptionalMassCondition (n q c m l : ℕ) : Prop :=
           (fun a => (∀ i, l * T ≤ a (i, 0)) ∧ (l + c) * T + 2 * T * ∑ i, e i < WittAuxiliary.WittMultiIndex.wt (WittAuxiliary.copyTailWeight p i0) a))
     < WittAuxiliary.mass2 (n := n) (m := m) x (WittAuxiliary.linearSlotWeight p) (fun _ => True)
 
-theorem exceptional_mass_of_explicit_params (n q b c' l : ℕ) (hb : 8 * q * n ≤ 2 ^ b)
+theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q * n ≤ 2 ^ b)
     (hc' : 8 * q * n * 2 ^ n * 2 ^ ((b + 1) * n) ≤ 2 ^ c') :
-    exceptionalMassCondition n q (b + 1 + 2 * c') (4 ^ ((l + b + 1) / 2) - 1) l := by
-  unfold exceptionalMassCondition
+    ExceptionalMassBound n q (b + 1 + 2 * c') (4 ^ ((l + b + 1) / 2) - 1) l := by
+  unfold ExceptionalMassBound
   intro p hp T hT
   classical
   have h1 : l + b ≤ 2 * ((l + b + 1) / 2) := by omega

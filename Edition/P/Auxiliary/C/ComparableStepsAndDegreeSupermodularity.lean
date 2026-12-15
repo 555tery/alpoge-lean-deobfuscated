@@ -39,11 +39,11 @@ theorem DegreeCompatible.height_box_eq_add_of_comparable (h : S.DegreeCompatible
   filter_upwards [hc] with i hi
   rw [BoxAdditivity.height_box_le_add S.d (h.1.fin i) (h'.1.fin i) (component2 i) (hRho i) hi, add_div]
 
-private theorem DegreeCompatible.exists_truncate_rep_stepsIn (h : S.DegreeCompatible y x.1) (a : ℕ) : ∃ w, S.DegreeCompatible w (S.truncate2 a x).1 ∧
+private theorem DegreeCompatible.exists_truncation_approx (h : S.DegreeCompatible y x.1) (a : ℕ) : ∃ w, S.DegreeCompatible w (S.truncate2 a x).1 ∧
     (∀ i, LocalModels.IsIntegerStep (w i) (2 * a * S.lam i)) ∧ ∀ i, BoxAdditivity.StepsIn (w i) (y i) := by
   obtain ⟨ρ, component2, -⟩ := h.1.range
   obtain ⟨v, hWitness, le, close, -⟩ := DegreeCompatible.truncate2 h a
-  choose w fin hD controlled_approx_of_same_point int steps using fun i => BoxAdditivity.exists_truncate_rep_stepsIn S.d (h.1.fin i) (component2 i) (a * S.lam i)
+  choose w fin hD controlled_approx_of_same_point int steps using fun i => BoxAdditivity.exists_truncation_approx S.d (h.1.fin i) (component2 i) (a * S.lam i)
   have boundedBy_dual : ∀ i, LocalModels.IsIntegerStep (w i) (2 * a * S.lam i) := fun i => by
     simpa only [NNReal.coe_mul, NNReal.coe_natCast, ← Nat.cast_mul, Nat.ceil_natCast, mul_assoc] using int i
   refine ⟨w, (UltralimitRepresentation.represents_of_close hWitness fin boundedBy_dual ?_ (FiltrationApproximation.tendsto_div_lambda_of_bounded S (c := 5) (.of_forall fun i => ?_))
@@ -75,9 +75,9 @@ private theorem basePairing_truncate_box_add (h : S.DegreeCompatible y x.1) (h' 
     (hc : ∀ᶠ i in (R.U : Filter ℕ), StepsComparable (y i) (y' i)) (z : S.X) (a : ℕ) :
     S.basePairing (S.truncate2 a x ⊞ S.truncate2 a x') (S.truncate2 a z) =
       S.basePairing (S.truncate2 a x) (S.truncate2 a z) + S.basePairing (S.truncate2 a x') (S.truncate2 a z) := by
-  obtain ⟨v, hWitness, int, steps⟩ := h.exists_truncate_rep_stepsIn a
-  obtain ⟨v', hv', boundedBy_dual, steps'⟩ := h'.exists_truncate_rep_stepsIn a
-  obtain ⟨w, hw, hBoxBound, -⟩ := (S.rep_spec2 z).exists_truncate_rep_stepsIn a
+  obtain ⟨v, hWitness, int, steps⟩ := h.exists_truncation_approx a
+  obtain ⟨v', hv', boundedBy_dual, steps'⟩ := h'.exists_truncation_approx a
+  obtain ⟨w, hw, hBoxBound, -⟩ := (S.rep_spec2 z).exists_truncation_approx a
   have hScaleLe : ∀ i, 2 * a * S.lam i ≤ 4 * a * S.lam i := fun i => by gcongr; norm_num
   have hBoxBound2 := tendsto_laurentCorrection_basePairing (x := S.truncate2 a x ⊞ S.truncate2 a x') (hWitness.box hv').1 hw (c := 4 * a)
     (fun i => (int i).box (boundedBy_dual i)) hBoxBound (fun i => le_of_eq (by ring)) hScaleLe

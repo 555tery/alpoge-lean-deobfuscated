@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SectorPackingReductionFramework
 namespace ArithmeticCore.Deduction2.sourceSectorPacking
 open MvPolynomial ArithmeticCore.Deduction2.BinaryValues2
 
-private lemma top_degree_is_near_optimal_slice (f : BinaryPolynomial2) (hf : f ≠ 0) : NearOptimalSlice f 1 f.totalDegree := by
+private lemma top_degree_is_near_optimal_slice (f : BinaryPolynomial2) (hf : f ≠ 0) : IsMaxWeight f 1 f.totalDegree := by
   have hw : ∀ m : Fin 2 →₀ ℕ, wt 1 m = ((m.sum fun _ e => e : ℕ) : ℚ) := by
     intro m
     simp [wt, Finsupp.sum_fintype, Fin.sum_univ_two]
@@ -28,7 +28,7 @@ theorem irrational_direction_dichotomy : IrrationalDirectionReduction := by
     rintro rfl
     simp at hdeg
   have htop := top_degree_is_near_optimal_slice f hf
-  rcases Nat.eq_zero_or_pos (convolveMatrix f 1 f.totalDegree a) with h0 | hpos
+  rcases Nat.eq_zero_or_pos (edgeRootMultiplicity f 1 f.totalDegree a) with h0 | hpos
   · exact Or.inl (incidentLineFiber f a hdeg ha h0)
   have hnr : ¬ ((1 : ℚ).num = 1 ∧ ∃ r : ℚ, a ^ (1 : ℚ).den = r) := by
     rintro ⟨-, r, hr⟩
@@ -37,10 +37,10 @@ theorem irrational_direction_dichotomy : IrrationalDirectionReduction := by
     h | ⟨h, -⟩ | ⟨-, hμ, hMin2⟩ | ⟨-, hμ, hk, hMin2⟩ | ⟨hμ, -⟩
   · exact Or.inl (hRepr2 f 1 f.totalDegree a htop one_pos le_rfl ha hpos h)
   · norm_num at h
-  · set k := convolveMatrix f 1 f.totalDegree a with hkDef2
+  · set k := edgeRootMultiplicity f 1 f.totalDegree a with hkDef2
     rw [hμ] at htop hkDef2
     exact Or.inl (hOdd f k a htop ha hirr hMin2 hpos hkDef2.symm)
-  · set k := convolveMatrix f 1 f.totalDegree a with hkDef2
+  · set k := edgeRootMultiplicity f 1 f.totalDegree a with hkDef2
     rw [hμ] at htop hkDef2
     rcases formHeight2 f k a htop hMin2 hk hkDef2.symm with hThin | ⟨b, hb⟩
     · exact Or.inr hThin

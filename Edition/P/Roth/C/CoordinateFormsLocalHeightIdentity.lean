@@ -81,7 +81,7 @@ theorem sum_log_place_ratios_eq_log_height {m : ℕ} (y : Fin m → K) (hy : ∀
     (FinitePlace.pos_iff.mpr (hy ⟨0, hm⟩)).trans_le
       (le_ciSup (Finite.bddAbove_range (fun i => v (y i))) ⟨0, hm⟩)
   have hBase4 : ∀ v, v ∉ U → finiteNorm2 v y = 1 := fun v hWitness =>
-    finite_norm_eq_one_of_unit_coords hy0 v fun i _ => hU i v hWitness
+    finite_norm_eq_one_of_nonzero_coords_unit hy0 v fun i _ => hU i v hWitness
   have hoff : ∀ v, v ∉ T → ∀ j, finiteNorm2 v y = v (y j) := by
     intro v hWitness j
     have heq : ∀ l, v (y l) = v (y j) := fun l => by
@@ -93,11 +93,11 @@ theorem sum_log_place_ratios_eq_log_height {m : ℕ} (y : Fin m → K) (hy : ∀
     exact ciSup_const
   have hsplit : ∀ f : FinitePlace K → ℝ, ∑ v ∈ U, f v = ∑ v ∈ U \ T, f v + ∑ v ∈ T, f v :=
     fun f => (Finset.sum_sdiff hTU).symm
-  have hR := log_relative_height_eq_local_sum y U hI hF hBase4
+  have hR := log_relative_height_eq_sum_log_norms y U hI hF hBase4
   have hj : ∀ j, (∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w y / w (y j))) +
       ∑ v ∈ T, Real.log (finiteNorm2 v y / v (y j)) = Real.log (relativeLogHeight2 y) := by
     intro j
-    have hP := log_product_formula_on_finset (hy j) U (fun v hWitness => hU j v hWitness)
+    have hP := sum_log_places_eq_zero4 (hy j) U (fun v hWitness => hU j v hWitness)
     have hLogSumEq2 : ∑ v ∈ U \ T, Real.log (finiteNorm2 v y) = ∑ v ∈ U \ T, Real.log (v (y j)) :=
       Finset.sum_congr rfl fun v hWitness => by rw [hoff v (Finset.mem_sdiff.mp hWitness).2 j]
     have e1 : ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w y / w (y j)) =

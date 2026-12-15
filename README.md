@@ -4,12 +4,12 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 5 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still has [three hypotheses](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14). [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 107 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 110 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 32,699 of 100,481 original paths (32.54%) · 4,623 reading modules · 143,212 proposed names
+**[Proof library drafts](Edition/)** · 34,576 of 100,481 original paths (34.41%) · 5,501 reading modules · 173,568 proposed names
 
-![32.54% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
+![34.41% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
@@ -71,7 +71,22 @@ Assume the logarithmic radical bound fails and order the summands so $a\le b$. [
 
 If the lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, the vanishing test forces its value to be zero. [Evaluation at the point](RationalAbc/WeightedPoint.lean#L40-L66) gives $(bc)^{p^m(2\kappa+1)}$ in characteristic $p$. Since $p$ divides neither $b$ nor $c$, this value is nonzero. [Read the full argument](Integration/PrimeAvoidingBC.md).
 
-Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11.
+## How much of elimination can I read on its own?
+
+The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. Six now have standalone proofs. Their numbers below follow the order in the source.
+
+| Input | What it gives |
+| --- | --- |
+| [1. Polynomial dependence](RationalAbc/Elimination/PolynomialDependence.lean) | A bound on the length of a family of algebraically independent polynomials. |
+| [2. Subspace reduction](RationalAbc/Elimination/SubspaceReduction.lean) | A smaller subspace with the same image under a linear map and control of high powers. |
+| [3. Box remainder](RationalAbc/Elimination/BoxRemainder.lean) | A unique representative modulo the ideal, with each exponent below the corresponding leading power. |
+| [5. Divisor support](RationalAbc/Elimination/Support.lean) | A divisor of a nonzero polynomial introduces no new variables. |
+| [14. Ideal powers](RationalAbc/Elimination/IdealPowerDerivative.lean) | The derivative weight budget grows in proportion to the power of the ideal. |
+| [15. Product weights](RationalAbc/Elimination/ProductWeights.lean) | The smallest and largest weights in the product bound the sum of any two factor weights. |
+
+The [remaining work](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/8) includes putting these inputs together to eliminate higher Witt coordinates and extend vanishing from a bounded grid.
+
+Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 326 mapped declarations in the weighted-count, certificate and weighted-point proofs.
 
 ## Where does the exponent come from?
 

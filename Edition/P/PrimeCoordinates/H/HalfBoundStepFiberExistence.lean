@@ -1,7 +1,6 @@
 /- Reading edition
-Proves a Pythagorean bound for vectors with nonpositive mutual pairing in a CAT(0) cone,
-then uses equivariant embeddings to produce a step fiber whose shifted norm is at most
-half the squared size.
+Derives a Pythagorean inequality in a CAT(0) cone and extends compatible filtration pairs
+to obtain a step fiber with squared norm of the shifted point at most S²/2.
 -/
 
 module

@@ -59,10 +59,10 @@ def BoundedWeightNormalHeightBound (boundFn : ℕ → ℕ → ℕ → ℕ → �
     (boundFn N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → affineHeight2 ξ ≤ J / ((u : ℝ) + 1)
 
-def importedKappa30 (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
+def kappa30_2 (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
   boundFn N q d t u + (u + 1) + 6 * d ^ 2 * N ^ 2
 
-def NormalHeightFromBoundedWeights : Prop := ∀ boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, BoundedWeightNormalHeightBound boundFn → IntegralNormalHeightBound (importedKappa30 boundFn)
+def NormalHeightFromBoundedWeights : Prop := ∀ boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, BoundedWeightNormalHeightBound boundFn → IntegralNormalHeightBound (kappa30_2 boundFn)
 
 def exponentDivisor {N : ℕ} (r : ℕ) (a : Fin N → ℕ) : ℕ :=
   if Finset.univ.sup a ≤ r ^ 2 then 1 else Finset.univ.sup a / r

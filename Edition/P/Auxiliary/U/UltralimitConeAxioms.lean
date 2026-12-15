@@ -21,9 +21,9 @@ open FiltrationApproximation
 
 variable {R : GrowthScale} {S : FinitePlace2 R} {T : ℕ → admissibleDefect S.A}
 
-private theorem tendsto_dist_div_lam3 (p q : FrameReduction S T) : Tendsto (fun i => dist (p.val i) (q.val i) / S.lam i)
+private theorem tendsto_dist_ultraproduct (p q : FrameReduction S T) : Tendsto (fun i => dist (p.val i) (q.val i) / S.lam i)
     (R.U : Filter ℕ) (𝓝 (dist (MetricUltralimit.mk p) (MetricUltralimit.mk q))) :=
-  (MetricUltralimit.tendsto_dist_div_lam3 p q).congr fun i => abs_inv_lambda_mul S i _
+  (MetricUltralimit.tendsto_dist_ultraproduct p q).congr fun i => abs_inv_lambda_mul S i _
 
 private theorem exists_compatible_representative (x : S.X) : ∃ y : ScaledSeqSpace S, S.DegreeCompatible y.val x.1 ∧ x.1 = MetricUltralimit.mk y := by
   obtain ⟨adm, b, e⟩ := S.rep_spec2 x
@@ -54,7 +54,7 @@ private theorem dist_limitProj_zero (x : S.X) : dist (limitProj H x.1) (limitPro
   obtain ⟨y, rep, e⟩ := exists_compatible_representative x
   refine tendsto_nhds_unique ?_ rep.tendsto_scaled_norm.2.1
   rw [e, limitProj_mk, limitProj_zero]
-  exact (tendsto_dist_div_lam3 _ _).congr' (H.mono fun i hi => congrArg (· / _) (hi.busemann _))
+  exact (tendsto_dist_ultraproduct _ _).congr' (H.mono fun i hi => congrArg (· / _) (hi.busemann _))
 
 private theorem limitPairing_geodesicConcave (x : S.ambientCone) : CompleteCATZeroSpace.isGeodesicConcave (limitPairing x : HasTaggedMatrixLimit S T → ℝ) := fun p q t ht => by
   obtain ⟨y, rfl⟩ := MetricUltralimit.mk_surjective2 x
@@ -94,7 +94,7 @@ private theorem limitPairing_sub_le_dist_mul (x z : S.ambientCone) (p q : HasTag
   obtain ⟨p, rfl⟩ := MetricUltralimit.mk_surjective2 p
   obtain ⟨q, rfl⟩ := MetricUltralimit.mk_surjective2 q
   refine le_of_tendsto_of_tendsto (((tendsto_limitPairing H y p).sub (tendsto_limitPairing H y' p)).sub
-    ((tendsto_limitPairing H y q).sub (tendsto_limitPairing H y' q))) ((MetricUltralimit.tendsto_dist_div_lam3 y y').mul (tendsto_dist_div_lam3 p q))
+    ((tendsto_limitPairing H y q).sub (tendsto_limitPairing H y' q))) ((MetricUltralimit.tendsto_dist_ultraproduct y y').mul (tendsto_dist_ultraproduct p q))
     (H.mono fun i hi => ?_)
   simp only [← sub_div, abs_inv_lambda_mul, div_mul_div_comm, ← sq]
   exact div_le_div_of_nonneg_right (hi.abs_pairing_sub_le_of_volume_zero _ _ _ _) (sq_nonneg _)
@@ -113,7 +113,7 @@ private theorem dist_limitProj_sq_le (x : S.ambientCone) (p : HasTaggedMatrixLim
   obtain ⟨y, rfl⟩ := MetricUltralimit.mk_surjective2 x
   obtain ⟨p, rfl⟩ := MetricUltralimit.mk_surjective2 p
   rw [limitProj_mk, limitProj_zero]
-  refine le_of_tendsto_of_tendsto ((tendsto_dist_div_lam3 p _).pow 2) ((((tendsto_dist_div_lam3 p FrameReduction.base_proof).pow 2).add
+  refine le_of_tendsto_of_tendsto ((tendsto_dist_ultraproduct p _).pow 2) ((((tendsto_dist_ultraproduct p FrameReduction.base_proof).pow 2).add
     ((MetricUltralimit.tendsto_scaled_norm y).pow 2)).sub ((tendsto_limitPairing H y p).const_mul 2)) (H.mono fun i hi => ?_)
   simp only [abs_inv_lambda_mul, div_pow, ← mul_div_assoc, ← add_div, ← sub_div]
   exact div_le_div_of_nonneg_right (hi.dist_sq_le _ _) (sq_nonneg _)

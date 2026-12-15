@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
-theorem combined_bound_of_aux_and_divisibility {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ} (hS : UniformSubspaceBound A)
+theorem uniform_truncated_counting_bound {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ} (hS : UniformSubspaceBound A)
     (hP : GeneralPositionFrameInequality C) (hStepError3 : TruncatedCountingSumNonneg) (hNe : GeneralPositionFormsNonzero) (hDExists2 : listHeightAndLogBounds) :
     CubicBoundsWithThresholds (truncatedCountingBoundConstant A C) := by
   intro n q d t hn K _ _ hd L hgen x hx hUpper hPowLe

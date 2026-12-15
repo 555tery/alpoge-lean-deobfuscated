@@ -1,6 +1,6 @@
 /- Reading edition
-Combines projective level estimates with imported results to obtain the projective input
-and sharp inequalities for reciprocal parameters across all degrees.
+Obtains the projective input and proves the number-field height inequality for every
+degree and ε = 1/(n + 1), including the explicit triple-exponential bound.
 -/
 
 import P.ExplicitBounds.A.ArithmeticModelIngredientAssembly

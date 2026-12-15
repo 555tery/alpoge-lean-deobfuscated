@@ -40,7 +40,7 @@ theorem ScaleFrameData.exists_combination_spec {A : ArithmeticModel} (d : Degree
     (hd : d.DegreeEstimates c₀) (hIndexJ : LargeScaleConditions n b C c₀ J (Real.log J))
     (hL : CombinationSpec d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p := p) 𝒥) n 10 2 b C J) :
     ∃ W : ScaleFrameData d n, W.scale = J ∧ W.exponent3 = b ∧ W.logExponent = C ∧
-      W.hScale24 = c₀ := by
+      W.degreeEstimateConstant = c₀ := by
   classical
   have ht : (20 : ℝ) ≤ Real.log J :=
     (le_add_of_nonneg_left (by positivity)).trans hIndexJ.htLarge.2.1

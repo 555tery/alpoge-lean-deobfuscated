@@ -136,7 +136,7 @@ private lemma contract_eq_contract_pushforward (r : Z' → T' → T' → A → Z
   refine Eq.symm ((sum_rotate_three _).trans ?_)
   simp only [pushforwardTestKernel, sum_weight_pushforward_mul]
 
-private lemma KernelTestBounds.weighted_sum (H : KernelTestBounds D i c n L) (r : Z' → T' → T' → A → Z) (he : ∀ z a b y, VarsInRange 0 i (M z a b y))
+private lemma KernelTestBounds.weighted_sum2 (H : KernelTestBounds D i c n L) (r : Z' → T' → T' → A → Z) (he : ∀ z a b y, VarsInRange 0 i (M z a b y))
     (hn : ∀ z a b, ∑ y, norm2 D (M z a b y) ≤ 2 ^ m) : KernelTestBounds D i (c + m) (card T' * n) (pushforwardTestKernel L M r) where
   f670928 xl rightPoint z a b := support_range_weight_pushforward (fun _ => (H.f670928 _ _ _ _ _).mul (he _ _ _ _)) _ _
   norm xl rightPoint := by
@@ -237,13 +237,13 @@ lemma drop {m : ℕ} {dropPoly right2 : Z → T → T → LaurentPoly} (hF : Fra
     simp only [Matrix.add_apply, Matrix.of_apply]
     rw [evaluation_eq_of_flat_interval hF (hL.contract_support_bound le_rfl (fun z a b => (he z a b).1) x y), split, frameEval, weightedEval_add, weightedEval_add]
     exact IsNearInteger.refl2 (by positivity) _
-lemma weighted_sum {A : Type} [Fintype A] {m : ℕ} (H : kernelApprox Frame2 h i k (c + m) Φ Φ') (M : Z' → T' → T' → A → LaurentPoly)
+lemma weighted_sum2 {A : Type} [Fintype A] {m : ℕ} (H : kernelApprox Frame2 h i k (c + m) Φ Φ') (M : Z' → T' → T' → A → LaurentPoly)
     (r : Z' → T' → T' → A → Z) (he : ∀ z a b y, VarsInRange 0 i (M z a b y))
     (hn : ∀ z a b, ∑ y, norm2 Frame2.D (M z a b y) ≤ 2 ^ m) :
     kernelApprox Frame2 h i k c (fun z (a b : T' × T) => ∑ y, M z a.1 b.1 y * Φ (r z a.1 b.1 y) a.2 b.2)
       fun z a b => ∑ y, M z a.1 b.1 y * Φ' (r z a.1 b.1 y) a.2 b.2 := by
   intro Row Col _ _ n L hL
-  refine ((H _ _ _ _ (hL.weighted_sum r he hn)).congr (fun xl rightPoint => ?_) fun xl rightPoint => ?_).mono (le_of_eq ?_)
+  refine ((H _ _ _ _ (hL.weighted_sum2 r he hn)).congr (fun xl rightPoint => ?_) fun xl rightPoint => ?_).mono (le_of_eq ?_)
   · rw [contract_eq_contract_pushforward]
   · rw [contract_eq_contract_pushforward]
   · rw [Fintype.card_prod, Nat.cast_mul]

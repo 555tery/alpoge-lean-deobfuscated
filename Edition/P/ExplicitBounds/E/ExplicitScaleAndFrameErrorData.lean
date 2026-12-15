@@ -25,10 +25,10 @@ structure LargeScaleConditions (n b C : ℕ) (c₀ J t : ℝ) : Prop where
 structure ScaleFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   exponent3 : ℕ
   logExponent : ℕ
-  hScale24 : ℝ
+  degreeEstimateConstant : ℝ
   scale : ℝ
-  hScaleBound29 : d.DegreeEstimates hScale24
-  hLogLarge : LargeScaleConditions n exponent3 logExponent hScale24 scale (Real.log scale)
+  hScaleBound29 : d.DegreeEstimates degreeEstimateConstant
+  hLogLarge : LargeScaleConditions n exponent3 logExponent degreeEstimateConstant scale (Real.log scale)
   spanningFamily : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   frame2 : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   scaleHyp : ScaleHypotheses d exponent3 logExponent scale
@@ -68,7 +68,7 @@ def inverseSqrtLogError : ℝ := 3 / √W.logScale
 
 def degreeBudget : ℝ :=
   2 * W.logScale ^ 2 * (W.logScale ^ (W.exponent3 + W.logExponent) +
-    2 * W.hScale24 * W.logScale ^ (2 * W.exponent3 + 10))
+    2 * W.degreeEstimateConstant * W.logScale ^ (2 * W.exponent3 + 10))
 
 def logPowerBudget : ℝ := 2 * W.logScale ^ 2 * (3 + 2 * W.logScale ^ (W.exponent3 - 5))
 

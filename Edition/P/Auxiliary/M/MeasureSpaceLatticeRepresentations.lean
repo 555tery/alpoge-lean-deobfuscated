@@ -138,13 +138,13 @@ def IsCellSplit (S : L) : Prop := ∀ E, MeasurableSet E → S = S ⊓ C.cell E 
 theorem cell_isCellSplit {E : Set Ω} (hE : MeasurableSet E) : C.IsCellSplit (C.cell E) := fun F hF => by
   rw [← C.cellInter E F hE hF, ← C.cellInter E _ hE hF.compl, ← C.cellUnion _ _ (hE.inter hF) (hE.inter hF.compl),
     Set.inter_union_compl]
-private theorem split_iff_val_le (S : L) {E : Set Ω} (hE : MeasurableSet E) :
+private theorem eq_sup_iff_val_le (S : L) {E : Set Ω} (hE : MeasurableSet E) :
     S = S ⊓ C.cell E ⊔ S ⊓ C.cell Eᶜ ↔ val S ≤ val (S ⊓ C.cell E) + val (S ⊓ C.cell Eᶜ) :=
-  MeasureFiltrations.split_iff_val_le (C.cell_isCompl hE).disjoint S
+  MeasureFiltrations.eq_sup_iff_val_le (C.cell_isCompl hE).disjoint S
 private theorem val_inf_le_split {S : L} {E F : Set Ω} (hE : MeasurableSet E) (hF : MeasurableSet F)
     (h : S = S ⊓ C.cell F ⊔ S ⊓ C.cell Fᶜ) :
     val (S ⊓ C.cell E) ≤ val (S ⊓ C.cell (E ∩ F)) + val (S ⊓ C.cell (E ∩ Fᶜ)) := by
-  rw [C.cellInter E F hE hF, C.cellInter E _ hE hF.compl, ← inf_assoc, ← inf_assoc, ← C.split_iff_val_le _ hF]
+  rw [C.cellInter E F hE hF, C.cellInter E _ hE hF.compl, ← inf_assoc, ← inf_assoc, ← C.eq_sup_iff_val_le _ hF]
   exact MeasureFiltrations.split_inf_of_split (C.cell_isCompl hF).disjoint h (C.cell_isCellSplit hE F hF)
 private theorem val_disjoint_add_le (S : L) {E F : Set Ω} (hE : MeasurableSet E) (hF : MeasurableSet F)
     (h : Disjoint E F) : val (S ⊓ C.cell E) + val (S ⊓ C.cell F) ≤ val (S ⊓ C.cell (E ∪ F)) := by

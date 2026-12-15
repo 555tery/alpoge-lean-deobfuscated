@@ -1,7 +1,7 @@
 /- Reading edition
-States the Galois-theoretic inputs for the determinant method, including Frobenius
-generators, local and archimedean determinant bounds, a product formula, orbit counting,
-and height comparisons with averaged place sums.
+States criteria for existence of an inertia generator and for powers of that generator to
+fix a subfield. Also formulates local determinant bounds, the product formula, orbit
+counts and height comparisons.
 -/
 
 import P.ExplicitBounds.H.HeightBoundAssemblyFramework
@@ -13,11 +13,11 @@ noncomputable section
 namespace ArithBounds.Construction6
 open NumberField IsDedekindDomain
 
-def FrobeniusGeneratorExists : Prop :=
+def inertiaGeneratorExistsAboveGroupOrder : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (w : FinitePlace3 L) (q : ℕ),
     LiesAbovePrime w q → Nat.card (L ≃ₐ[ℚ] L) < q → ∃ γ, GeneratesLocalSubgroup w γ
 
-def FrobeniusPowerFixesSubfield : Prop :=
+def inertiaGeneratorPowFixesSubfield : Prop :=
   ∀ (L F : Type) [Field L] [NumberField L] [IsGalois ℚ L] [Field F] [NumberField F]
     (σ : F →ₐ[ℚ] L) (w : FinitePlace3 L) (P : FinitePlace3 F) (q : ℕ) (γ : L ≃ₐ[ℚ] L), LiesAbovePrime w q →
         GeneratesLocalSubgroup w γ →
@@ -87,7 +87,7 @@ def RamifiedPrimeSumBound : Prop :=
         StatementData.logarithmicRadical2 x + Real.log |(discr F : ℝ)| / Module.finrank ℚ F
 
 def DeterminantInputsImply : Prop :=
-  FrobeniusGeneratorExists → ExponentStages.invariantValuationIntegral → FrobeniusPowerFixesSubfield → LocalDeterminantBound → ArchimedeanDeterminantBound →
+  inertiaGeneratorExistsAboveGroupOrder → ExponentStages.invariantValuationIntegral → inertiaGeneratorPowFixesSubfield → LocalDeterminantBound → ArchimedeanDeterminantBound →
     ProductFormula2 → OrbitCountFormula → HeightLeAveragedPositivePart → RamifiedPrimeSumBound → FrameProductFormulaBound
 
 def basicIndex {d : ℕ} (π : Equiv.Perm (Fin d)) (u : Fin 3) (i : Fin d)

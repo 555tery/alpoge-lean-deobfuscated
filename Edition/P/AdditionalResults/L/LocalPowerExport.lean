@@ -1,6 +1,6 @@
 /- Reading edition
-Reexports the condition that the valuations be ℓ-th powers in the value group away from
-the prescribed exceptional primes.
+Reexports the condition that at each prime away from the modulus the valuation of the
+element is the ℓ-th power of the valuation of some field element.
 -/
 
 import P.ExplicitBounds.D.DiscriminantStatementDefinitions

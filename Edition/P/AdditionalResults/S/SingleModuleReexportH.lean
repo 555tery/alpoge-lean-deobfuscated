@@ -1,6 +1,6 @@
 /- Reading edition
-A thin wrapper module that publicly re-exports exactly one upstream module and contains no
-definitions or theorems of its own.
+Publicly imports pairing and distance identities for supported chains and their norm
+formulas.
 -/
 
 module

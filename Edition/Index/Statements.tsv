@@ -14,13 +14,14 @@ project-zeros	Statements.DedekindConjecture	Statements.DedekindConjecture	-	-
 project-02	Statements.EffectiveFaltings	Statements.EffectiveFaltings	-	-
 project-05	Statements.EffectiveFaltingsCosets	Statements.EffectiveFaltingsCosets	-	-
 project-03	Statements.EffectiveMordell	Statements.EffectiveMordell	-	-
+project-03	Statements.EffectiveMordellDefinitions	Statements.EffectiveMordellDefinitions	-	w650212:IsIrreduciblePlaneModelOfGenusAtLeastTwo
 project-03 project-06	Statements.EffectiveMordellSharp	Statements.EffectiveMordellSharp	-	-
 project-03	Statements.EffectiveRidout	Statements.EffectiveRidout	-	-
 project-11	Statements.EffectiveRoth	Statements.EffectiveRoth	-	-
 project-11	Statements.EffectiveRothProved	Statements.EffectiveRothProved	-	-
 project-02	Statements.EffectiveShafarevich	Statements.EffectiveShafarevich	-	-
 project-11	Statements.EffectiveSubspace	Statements.EffectiveSubspace	-	-
-project-11	Statements.EffectiveSubspaceProved	Statements.EffectiveSubspaceProved	-	v249888:PlacewiseLinearIndependent v447140:WeightedFormValues
+project-11	Statements.EffectiveSubspaceProved	Statements.EffectiveSubspaceProved	-	v249888:PlacewiseLinearIndependent
 project-03	Statements.ErdosSzemeredi	Statements.ErdosSzemeredi	-	-
 project-zeros	Statements.ExtendedRiemannHypothesis	Statements.ExtendedRiemannHypothesis	-	-
 project-12	Statements.FourTermEquation	Statements.FourTermEquation	-	-
@@ -41,6 +42,7 @@ project-01 project-10	Statements.SzpiroConjectureSharp	Statements.SzpiroConjectu
 project-01	Statements.TorsionConjecture	Statements.TorsionConjecture	-	-
 project-04	Statements.UniformBombieriLang	Statements.UniformBombieriLang	-	-
 project-08	Statements.UniformMordellCount	Statements.UniformMordellCount	-	-
+project-08	Statements.UniformMordellCountDefinitions	Statements.UniformMordellCountDefinitions	-	-
 project-03 project-08	Statements.UniformMordellCountSharp	Statements.UniformMordellCountSharp	-	-
 project-06	Statements.VojtaConjecture	Statements.VojtaConjecture	-	-
 project-zilber-pink	Statements.ZilberPinkConjecture	Statements.ZilberPinkConjecture	-	-

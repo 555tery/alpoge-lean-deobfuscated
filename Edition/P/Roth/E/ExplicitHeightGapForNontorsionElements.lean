@@ -21,7 +21,7 @@ def heightGapDenominator (d : ℕ) : ℕ := 2 * d * powerCountThreshold d
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem isIntegral_of_finitePlace_le_one (γ : K)
+private theorem is_integral_of_finite_place_le_one (γ : K)
     (h : ∀ v : FinitePlace K, v γ ≤ 1) : IsIntegral ℤ γ := by
   have hWitness : ∀ v : IsDedekindDomain.HeightOneSpectrum (𝓞 K), v.valuation K γ ≤ 1 := by
     intro v
@@ -149,7 +149,7 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
     unfold heightGapDenominator; push_cast; ring
   by_cases hint : ∀ v : FinitePlace K, v γ ≤ 1
   ·
-    have hInvMem := isIntegral_of_finitePlace_le_one γ hint
+    have hInvMem := is_integral_of_finite_place_le_one γ hint
     by_contra hlt
     push_neg at hlt
     have hHeightNonneg13 : 0 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := mul_nonneg hdPos.le hhNonneg2

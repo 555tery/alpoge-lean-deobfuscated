@@ -1,6 +1,7 @@
 /- Reading edition
-Derives all five field-counting bounds, including class-group torsion, from a single core
-counting hypothesis using an explicit conductor-dependent parameter function.
+Derives four field counts and a class-group torsion bound from a discriminant-support
+count, using a cubic change of the precision parameter and an additional rescaling for
+torsion.
 -/
 
 import P.ExplicitBounds.U.UniformFieldCountReductions

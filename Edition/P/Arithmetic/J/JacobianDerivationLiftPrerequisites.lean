@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SplitPolynomialLiftExtraction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Size2
 
 def ScaledJacobianDerivations : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (T : Finset ι) (ρ : ι → MvPolynomial ι ℤ),
@@ -20,4 +20,4 @@ def ScaledJacobianDerivations : Prop := ∀ (ι : Type) [Fintype ι] [DecidableE
 def HomogeneousLiftAssembly : Prop := RegularJacobianNonvanishing2 → ScaledJacobianDerivations → DerivativeVanishing →
   BoundedMinimalSplitCoefficient → SplitEvaluationAgreement → AlgebraicSizeOfRegularRelation
 
-end ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

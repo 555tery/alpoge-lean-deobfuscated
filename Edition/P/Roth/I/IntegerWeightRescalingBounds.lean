@@ -11,14 +11,14 @@ public import P.Roth.N.NormalHeightAndExponentRescaling
 
 namespace ArithmeticCore.Roth2.Subspace2
 
-theorem one_le_weight_scale {N : ℕ} {r : ℕ} (hr : 2 ≤ r) (a : Fin N → ℕ) : 1 ≤ exponentDivisor r a := by
+theorem one_le_exponent_divisor {N : ℕ} {r : ℕ} (hr : 2 ≤ r) (a : Fin N → ℕ) : 1 ≤ exponentDivisor r a := by
   unfold exponentDivisor
   split_ifs with h
   · exact le_rfl
   · rw [not_le] at h
     exact Nat.div_pos (by nlinarith) (by omega)
 
-theorem weight_scale_pred_mul_le_sup {N : ℕ} (r : ℕ) (a : Fin N → ℕ) :
+theorem exponent_divisor_sub_one_mul_le_sup {N : ℕ} (r : ℕ) (a : Fin N → ℕ) :
     (exponentDivisor r a - 1) * r ≤ Finset.univ.sup a := by
   unfold exponentDivisor
   split_ifs with h
@@ -27,10 +27,10 @@ theorem weight_scale_pred_mul_le_sup {N : ℕ} (r : ℕ) (a : Fin N → ℕ) :
           Nat.mul_le_mul_right _ (Nat.sub_le _ _)
       _ ≤ Finset.univ.sup a := Nat.div_mul_le_self _ _
 
-theorem sup_weights_le_sum {N : ℕ} (a : Fin N → ℕ) : Finset.univ.sup a ≤ ∑ i, a i :=
+theorem sup_le_sum_nat {N : ℕ} (a : Fin N → ℕ) : Finset.univ.sup a ≤ ∑ i, a i :=
   Finset.sup_le fun i _ => Finset.single_le_sum (fun j _ => Nat.zero_le (a j)) (Finset.mem_univ i)
 
-theorem scaled_weight_le_sq {N : ℕ} {r : ℕ} (hr : 2 ≤ r) (a : Fin N → ℕ) (i : Fin N) :
+theorem reduced_exponent_le_sq {N : ℕ} {r : ℕ} (hr : 2 ≤ r) (a : Fin N → ℕ) (i : Fin N) :
     reducedExponent r a i ≤ r ^ 2 := by
   have hai : a i ≤ Finset.univ.sup a := Finset.le_sup (Finset.mem_univ i)
   unfold reducedExponent exponentDivisor
@@ -45,23 +45,23 @@ theorem scaled_weight_le_sq {N : ℕ} {r : ℕ} (hr : 2 ≤ r) (a : Fin N → �
     calc a i / (M / r) ≤ M / (M / r) := Nat.div_le_div_right hai
       _ ≤ r ^ 2 := Nat.div_le_of_le_mul (by linarith)
 
-theorem weight_succ_le_scale_mul_add_scale {N : ℕ} {r : ℕ} (hr : 2 ≤ r) (a : Fin N → ℕ) (i : Fin N) :
+theorem succ_le_divisor_mul_reduced_add_divisor {N : ℕ} {r : ℕ} (hr : 2 ≤ r) (a : Fin N → ℕ) (i : Fin N) :
     a i + 1 ≤ exponentDivisor r a * reducedExponent r a i + exponentDivisor r a := by
-  have hk := one_le_weight_scale hr a
+  have hk := one_le_exponent_divisor hr a
   have h1 := Nat.div_add_mod (a i) (exponentDivisor r a)
   have h2 := Nat.mod_lt (a i) (show 0 < exponentDivisor r a by omega)
   unfold reducedExponent
   omega
 
-theorem scaled_weight_sum_bounds : ExponentRescalingBounds := by
+theorem exponent_rescaling_bounds : ExponentRescalingBounds := by
   intro N r a hr
-  have hk := one_le_weight_scale hr a
+  have hk := one_le_exponent_divisor hr a
   have hsum : (∑ i, a i) + N ≤ exponentDivisor r a * (∑ i, reducedExponent r a i) + N * exponentDivisor r a := by
-    have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => weight_succ_le_scale_mul_add_scale hr a i
+    have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => succ_le_divisor_mul_reduced_add_divisor hr a i
     simpa [Finset.sum_add_distrib, Finset.mul_sum] using this
   have hSumLower : (exponentDivisor r a - 1) * r ≤ ∑ i, a i :=
-    (weight_scale_pred_mul_le_sup r a).trans (sup_weights_le_sum a)
-  refine ⟨scaled_weight_le_sq hr a, ?_, hk, fun h1 => ?_⟩
+    (exponent_divisor_sub_one_mul_le_sup r a).trans (sup_le_sum_nat a)
+  refine ⟨reduced_exponent_le_sq hr a, ?_, hk, fun h1 => ?_⟩
   · set A := ∑ i, a i
     set E := ∑ i, reducedExponent r a i
     set k := exponentDivisor r a
@@ -78,6 +78,6 @@ theorem scaled_weight_sum_bounds : ExponentRescalingBounds := by
   · unfold exponentDivisor
     split_ifs with h
     · exact h1
-    · exact (Nat.div_le_self _ _).trans (sup_weights_le_sum a)
+    · exact (Nat.div_le_self _ _).trans (sup_le_sum_nat a)
 
 end ArithmeticCore.Roth2.Subspace2

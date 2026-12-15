@@ -1,6 +1,6 @@
 /- Reading edition
-A bundling module that publicly re-exports two upstream library modules so that downstream
-files can import both through a single entry point.
+Publicly imports the Gaussian filtration model definitions and the functional calculus of
+weighted type classes.
 -/
 
 module

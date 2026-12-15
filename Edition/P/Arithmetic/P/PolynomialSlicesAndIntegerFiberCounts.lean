@@ -13,7 +13,7 @@ namespace ArithmeticCore.Deduction2.BinaryValues2.CuspRegionCount
 open MvPolynomial
 open scoped Polynomial
 
-theorem cast_int_pair_val_eq_aeval (f : BinaryPolynomial2) (z : ℤ × ℤ) :
+theorem cast_val_eq_aeval (f : BinaryPolynomial2) (z : ℤ × ℤ) :
     ((val f z : ℚ) : ℝ) = aeval ![(z.1 : ℝ), (z.2 : ℝ)] f := by
   have h : (![(z.1 : ℝ), (z.2 : ℝ)] : Fin 2 → ℝ) =
       algebraMap ℚ ℝ ∘ ![((z.1 : ℚ)), ((z.2 : ℚ))] := by
@@ -41,14 +41,14 @@ theorem derivative_slice (f : BinaryPolynomial2) (u : ℝ) :
       smul_eq_mul] at hp ⊢
     rw [hp]; fin_cases n <;> simp [pderiv_X] <;> ring
 
-theorem iterated_derivative_slice (f : BinaryPolynomial2) (u : ℝ) (k : ℕ) :
+theorem iterate_derivative_slice (f : BinaryPolynomial2) (u : ℝ) (k : ℕ) :
     Polynomial.derivative^[k] (slice f u) = slice ((pderiv 1)^[k] f) u := by
   induction k with
   | zero => rfl
   | succ k ih =>
     rw [Function.iterate_succ_apply', ih, derivative_slice, Function.iterate_succ_apply']
 
-theorem int_card_le_interval_length_add_one (U : Finset ℤ) (M : ℝ) (hM : 0 ≤ M)
+theorem card_pos_int_finset_le (U : Finset ℤ) (M : ℝ) (hM : 0 ≤ M)
     (hU : ∀ u ∈ U, 1 ≤ u ∧ (u : ℝ) ≤ M) : (U.card : ℝ) ≤ M := by
   have hsub : U ⊆ Finset.Icc 1 ⌊M⌋ := fun u hu =>
     Finset.mem_Icc.2 ⟨(hU u hu).1, Int.le_floor.2 (hU u hu).2⟩

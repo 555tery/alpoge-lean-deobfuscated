@@ -58,15 +58,15 @@ end Sites
 section Nat
 variable (n : ℕ) [hn : Control (n : ℝ)]
 theorem nat_succ_le_T : (n : ℝ) + 1 ≤ logT.T := le_T_of_le_mul (by linarith [hn.le, one_le_m_add_one (K := K)])
-theorem mul_1600_succ_le_T : 1600 * ((n : ℝ) + 1) ≤ logT.T := le_T_of_le_mul (by linarith [hn.le, one_le_m_add_one (K := K)])
-theorem sq_mul_928_sqrt_le_T : (928 * √(n : ℝ)) ^ 2 ≤ logT.T := by
+theorem mul_succ_le_T : 1600 * ((n : ℝ) + 1) ≤ logT.T := le_T_of_le_mul (by linarith [hn.le, one_le_m_add_one (K := K)])
+theorem sq_mul_sqrt_le_T : (928 * √(n : ℝ)) ^ 2 ≤ logT.T := by
   rw [mul_pow, Real.sq_sqrt n.cast_nonneg]
   exact le_T_of_le_mul (by linarith [hn.le, one_le_m_add_one (K := K)])
 theorem two_mul_sqrt_succ_le_T : 2 * √((n : ℝ) + 1) ≤ logT.T := by
   have h0 : (0 : ℝ) ≤ n := n.cast_nonneg
   have : √((n : ℝ) + 1) ≤ n + 1 := Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
   exact le_T_of_le_mul (by linarith [hn.le, one_le_m_add_one (K := K)])
-theorem mul_768_sqrt_le_T : 768 * √(n : ℝ) ≤ logT.T := by
+theorem mul_sqrt_le_T : 768 * √(n : ℝ) ≤ logT.T := by
   have h0 : (0 : ℝ) ≤ n := n.cast_nonneg
   have : √(n : ℝ) ≤ n + 1 := Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
   exact le_T_of_le_mul (by linarith [hn.le, one_le_m_add_one (K := K)])
@@ -85,12 +85,12 @@ theorem mul_le_T_of_bounds {x y : ℝ} (hx : x ≤ 400 * (2 * n + 52)) (hy₀ : 
   calc x * y ≤ 20800 * ((K.m : ℝ) + 1) * (23 * ((K.m : ℝ) + 1) ^ 2) := mul_le_mul h₁ h₃ hy₀ (by positivity)
     _ = 478400 * ((K.m : ℝ) + 1) ^ 3 := by ring
     _ ≤ logT.T := mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
-theorem mul_400_succ_prod_le_T {m : ℕ} (hm : m ≤ 2 * n + 51) : 400 * (((m : ℝ) + 1) * ((n + 4) * C₀ + 21)) ≤ logT.T := by
+theorem four_hundred_mul_le_T {m : ℕ} (hm : m ≤ 2 * n + 51) : 400 * (((m : ℝ) + 1) * ((n + 4) * C₀ + 21)) ≤ logT.T := by
   have : (m : ℝ) ≤ 2 * n + 51 := by exact_mod_cast hm
   rw [← mul_assoc]
   exact mul_le_T_of_bounds n C₀ (by linarith) (by positivity) (by linarith)
-theorem mul_100_prod_add_two_le_T {k : ℕ} (hm : k ≤ 2 * n + 51) : 100 * ((k : ℝ) * ((n + 4) * C₀ + 21) + 2) ≤ logT.T := by
-  refine le_trans ?_ (mul_400_succ_prod_le_T n C₀ hm)
+theorem hundred_mul_le_T {k : ℕ} (hm : k ≤ 2 * n + 51) : 100 * ((k : ℝ) * ((n + 4) * C₀ + 21) + 2) ≤ logT.T := by
+  refine le_trans ?_ (four_hundred_mul_le_T n C₀ hm)
   have h₁ : (0 : ℝ) ≤ ((n : ℝ) + 4) * C₀ := by positivity
   have h₂ : (0 : ℝ) ≤ (k : ℝ) * ((n + 4) * C₀ + 21) := by positivity
   nlinarith

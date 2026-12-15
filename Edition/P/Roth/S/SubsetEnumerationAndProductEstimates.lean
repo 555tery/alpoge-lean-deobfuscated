@@ -11,7 +11,7 @@ public import P.Roth.S.SubspaceMinimaAndWedgeRigidity
 namespace ArithmeticCore.Roth2.Subspace2
 open Finset
 
-theorem card_subsets_containing {n p : ℕ} (hp : 1 ≤ p) (i : Fin n) :
+theorem card_powerset_card_filter_mem {n p : ℕ} (hp : 1 ≤ p) (i : Fin n) :
     ((powersetCard p (univ : Finset (Fin n))).filter fun S => i ∈ S).card =
       (n - 1).choose (p - 1) := by
   classical
@@ -34,21 +34,21 @@ theorem card_subsets_containing {n p : ℕ} (hp : 1 ≤ p) (i : Fin n) :
   have := congrArg (fun S => S.erase i) hAB
   simpa [erase_insert hiNotA, erase_insert hiNotB] using this
 
-theorem sum_enum_eq_sum_subset {n p : ℕ} (φ : Fin n → ℝ) (S : SubsetIndex n p) :
-    ∑ a : Fin p, φ (constantFamily n p (subsetEquivFin n p S) a) = ∑ x ∈ S.1, φ x := by
+theorem sum_constant_family_eq_sum_subset {n p : ℕ} (φ : Fin n → ℝ) (S : SubsetIndex n p) :
+    ∑ a : Fin p, φ (fixedCardSubsetEnumeration n p (subsetEquivFin n p S) a) = ∑ x ∈ S.1, φ x := by
   classical
-  have hS : constantFamily n p (subsetEquivFin n p S) = S.1.orderEmbOfFin S.2 := by
-    simp [constantFamily]
+  have hS : fixedCardSubsetEnumeration n p (subsetEquivFin n p S) = S.1.orderEmbOfFin S.2 := by
+    simp [fixedCardSubsetEnumeration]
   rw [hS]
   conv_rhs => rw [← image_orderEmbOfFin_univ S.1 S.2]
   rw [sum_image fun a _ b _ h => (S.1.orderEmbOfFin S.2).injective h]
 
-theorem sum_over_all_subsets {n p : ℕ} (hp : 1 ≤ p) (φ : Fin n → ℝ) :
-    ∑ I : Fin (n.choose p), ∑ a : Fin p, φ (constantFamily n p I a) =
+theorem sum_sum_constant_family_eq_choose_mul_sum {n p : ℕ} (hp : 1 ≤ p) (φ : Fin n → ℝ) :
+    ∑ I : Fin (n.choose p), ∑ a : Fin p, φ (fixedCardSubsetEnumeration n p I a) =
       ((n - 1).choose (p - 1) : ℝ) * ∑ i, φ i := by
   classical
   rw [← (subsetEquivFin n p).sum_comp]
-  simp_rw [sum_enum_eq_sum_subset]
+  simp_rw [sum_constant_family_eq_sum_subset]
   rw [← sum_subtype (powersetCard p (univ : Finset (Fin n)))
     (fun S => by simp [mem_powersetCard]) (fun S => ∑ x ∈ S, φ x)]
   have : ∀ S : Finset (Fin n), ∑ x ∈ S, φ x = ∑ x, if x ∈ S then φ x else 0 := fun S => by
@@ -56,28 +56,28 @@ theorem sum_over_all_subsets {n p : ℕ} (hp : 1 ≤ p) (φ : Fin n → ℝ) :
   simp_rw [this]
   rw [sum_comm, mul_sum]
   refine sum_congr rfl fun i _ => ?_
-  rw [← sum_filter, sum_const, card_subsets_containing hp i, nsmul_eq_mul]
+  rw [← sum_filter, sum_const, card_powerset_card_filter_mem hp i, nsmul_eq_mul]
   simp only [mem_univ, if_true]
 
-theorem strictMono_add_le {p : ℕ} (f : Fin p → ℕ) (hf : StrictMono f) (a : Fin p) :
+theorem add_le_apply_add_of_strict_mono {p : ℕ} (f : Fin p → ℕ) (hf : StrictMono f) (a : Fin p) :
     ∀ j (hj : a.val + j < p), f a + j ≤ f ⟨a.val + j, hj⟩
   | 0, _ => le_of_eq (by simp)
   | j + 1, hj => by
-    have ih := strictMono_add_le f hf a j (by omega)
+    have ih := add_le_apply_add_of_strict_mono f hf a j (by omega)
     have : f ⟨a.val + j, by omega⟩ < f ⟨a.val + (j + 1), hj⟩ := hf (Fin.mk_lt_mk.mpr (by omega))
     omega
 
-theorem orderEmb_add_le {n p : ℕ} (J : Finset (Fin n)) (hIndexJ : J.card = p) (a : Fin p) :
+theorem order_emb_val_add_card_le {n p : ℕ} (J : Finset (Fin n)) (hIndexJ : J.card = p) (a : Fin p) :
     (J.orderEmbOfFin hIndexJ a : ℕ) + p ≤ n + a := by
   have hmono : StrictMono fun b : Fin p => (J.orderEmbOfFin hIndexJ b : ℕ) :=
     fun b c hbc => (J.orderEmbOfFin hIndexJ).strictMono hbc
   have hb : a.val + (p - 1 - a.val) < p := by have := a.isLt; omega
-  have h := strictMono_add_le _ hmono a (p - 1 - a.val) hb
+  have h := add_le_apply_add_of_strict_mono _ hmono a (p - 1 - a.val) hb
   have hlt := (J.orderEmbOfFin hIndexJ ⟨a.val + (p - 1 - a.val), hb⟩).isLt
   have := a.isLt
   omega
 
-theorem prod_shift_le_of_monotone {n k p : ℕ} (hkp : k + p = n) (hOneLeK8 : 1 ≤ k) (hp : 1 ≤ p)
+theorem prod_mul_le_of_mem_before_tail {n k p : ℕ} (hkp : k + p = n) (hOneLeK8 : 1 ≤ k) (hp : 1 ≤ p)
     (f : Fin n → ℝ) (hNonneg20 : ∀ i, 0 ≤ f i) (hmono : Monotone f) (J : Finset (Fin n))
     (hIndexJ : J.card = p) (hExistsLtK : ∃ i ∈ J, i.val < k) :
     (∏ a : Fin p, f (J.orderEmbOfFin hIndexJ a)) * f ⟨k, by omega⟩ ≤
@@ -98,7 +98,7 @@ theorem prod_shift_le_of_monotone {n k p : ℕ} (hkp : k + p = n) (hOneLeK8 : 1 
       ∏ a : Fin q, f ⟨k + (a.succ : Fin (q + 1)).val, by have := a.isLt; simp; omega⟩ := by
     refine Finset.prod_le_prod₀ (fun a _ => hNonneg20 _) fun a _ => hmono ?_
     rw [Fin.le_iff_val_le_val]
-    have := orderEmb_add_le J hIndexJ a.succ
+    have := order_emb_val_add_card_le J hIndexJ a.succ
     simp only [Fin.val_succ] at this ⊢
     omega
   have hk : f ⟨k, by omega⟩ = f ⟨k + (0 : Fin (q + 1)).val, by simp; omega⟩ := by simp
@@ -113,11 +113,11 @@ theorem prod_shift_le_of_monotone {n k p : ℕ} (hkp : k + p = n) (hOneLeK8 : 1 
     _ = f ⟨k - 1, by omega⟩ * (f ⟨k, by omega⟩ * ∏ a : Fin q, f ⟨k + (a.succ : Fin (q + 1)).val, by
           have := a.isLt; simp; omega⟩) := by ring
 
-theorem subset_enum_injective (n s : ℕ) (I : Fin (n.choose s)) : Function.Injective (constantFamily n s I) := by
-  unfold constantFamily
+theorem constant_family_injective2 (n s : ℕ) (I : Fin (n.choose s)) : Function.Injective (fixedCardSubsetEnumeration n s I) := by
+  unfold fixedCardSubsetEnumeration
   exact (Finset.orderEmbOfFin _ _).injective
 
-theorem two_le_choose {n k : ℕ} (hk : k < n) (hOneLeK8 : 1 ≤ k) : 2 ≤ n.choose (n - k) := by
+theorem two_le_choose_sub {n k : ℕ} (hk : k < n) (hOneLeK8 : 1 ≤ k) : 2 ≤ n.choose (n - k) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨q, hq⟩ : ∃ q, m + 1 - k = q + 1 := ⟨m - k, by omega⟩
   rw [hq, Nat.choose_succ_succ']
@@ -125,13 +125,13 @@ theorem two_le_choose {n k : ℕ} (hk : k < n) (hOneLeK8 : 1 ≤ k) : 2 ≤ n.ch
   have h2 := Nat.choose_pos (show q + 1 ≤ m by omega)
   omega
 
-theorem choose_mul_factorial_le {n p : ℕ} (hp : p ≤ n) : n.choose p * p.factorial ≤ n.factorial := by
+theorem choose_mul_factorial_le_factorial {n p : ℕ} (hp : p ≤ n) : n.choose p * p.factorial ≤ n.factorial := by
   have h := Nat.choose_mul_factorial_mul_factorial hp
   calc n.choose p * p.factorial ≤ n.choose p * p.factorial * (n - p).factorial :=
         Nat.le_mul_of_pos_right _ (Nat.factorial_pos _)
     _ = n.factorial := h
 
-theorem constants_poly_le (n d C₃ cExp : ℕ) (hn : 1 ≤ n) :
+theorem factorial_exponent_sum_le_product (n d C₃ cExp : ℕ) (hn : 1 ≤ n) :
     ((n : ℝ) + 1) + n.factorial + n * cExp + C₃ + n * ((d : ℝ) + 1) * (n.factorial + n) ≤
       ((C₃ : ℝ) + cExp + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) * ((n.factorial : ℝ) + 1) := by
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn

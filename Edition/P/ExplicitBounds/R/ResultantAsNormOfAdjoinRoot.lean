@@ -1,6 +1,6 @@
 /- Reading edition
-Expresses the resultant evaluation as a norm in the adjoined-root algebra via the power
-basis, and concludes it vanishes exactly when the two polynomials share a root over an
+For a monic first polynomial, identifies the resultant evaluation with a norm and proves
+that it vanishes exactly when the specialized polynomials have a common root over an
 algebraically closed field.
 -/
 

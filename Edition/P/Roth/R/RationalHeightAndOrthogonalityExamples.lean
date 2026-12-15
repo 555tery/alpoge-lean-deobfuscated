@@ -291,7 +291,7 @@ theorem exists_primitive_integer_rescaling {n : ℕ} (y : Fin n → ℚ) (hy : y
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hD]
   linear_combination -h1
 
-private theorem relative_height_eq_mul_height {K : Type} [Field K] [NumberField K] {n : ℕ} (x : Fin n → K)
+private theorem relativeLogHeight_eq_mulHeight4 {K : Type} [Field K] [NumberField K] {n : ℕ} (x : Fin n → K)
     (hx : x ≠ 0) : relativeLogHeight2 x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
@@ -307,7 +307,7 @@ theorem height_primitive_integer_rescaling {n : ℕ} [Nonempty (Fin n)] (c : ℚ
     have := congrFun h i
     simpa using this
   unfold affineHeight2
-  rw [relative_height_eq_mul_height _ (smul_ne_zero hc hZero), Height.mulHeight_smul_eq_mulHeight _ hc,
+  rw [relativeLogHeight_eq_mulHeight4 _ (smul_ne_zero hc hZero), Height.mulHeight_smul_eq_mulHeight _ hc,
     Module.finrank_self, Nat.cast_one, div_one,
     show (fun i => (z i : ℚ)) = Int.cast ∘ z from rfl, Rat.mulHeight_eq_max_abs_of_gcd_eq_one hz]
 

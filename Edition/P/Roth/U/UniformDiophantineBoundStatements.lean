@@ -18,14 +18,14 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
 def formHeightWithDiscriminant (α : Fin n → K) : ℝ := 1 + formHeight2 α + Real.log |(discr K : ℝ)|
 
-def uniformCountingBound (n d t A : ℕ) : Prop :=
+def IntegerLinearFormLowerBound (n d t A : ℕ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d → ∀ (σ : F →+* ℂ) (α : Fin n → F)
     (x : Fin n → ℤ), ∑ i, σ (α i) * (x i : ℂ) ≠ 0 →
       Real.exp (-((A : ℝ) * formHeightWithDiscriminant α)) * intSupNorm x ^ (-((n : ℝ) - 1 + 1 / ((t : ℝ) + 1))) ≤
         ‖∑ i, σ (α i) * (x i : ℂ)‖
 
-def UniformCountingBoundExistence : Prop := ∀ n d t : ℕ, ∃ A : ℕ, uniformCountingBound n d t A
-def UniformCountingBounds (A : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n d t : ℕ, uniformCountingBound n d t (A n d t)
+def UniformCountingBoundExistence : Prop := ∀ n d t : ℕ, ∃ A : ℕ, IntegerLinearFormLowerBound n d t A
+def UniformCountingBounds (A : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n d t : ℕ, IntegerLinearFormLowerBound n d t (A n d t)
 def ComputableUniformCountingBounds : Prop := ∃ A : ℕ × ℕ × ℕ → ℕ, Computable A ∧ UniformCountingBounds fun n d t => A (n, d, t)
 
 def distanceToNearestInteger (r : ℝ) : ℝ := |r - round r|

@@ -69,6 +69,13 @@ class RecoveryTest(unittest.TestCase):
         recovered = b"x.tov000001 w000002_assoc hParent v000001' ParentX"
         self.assertEqual(edition.restore_names(text, inverse), recovered)
 
+    def test_generated_identifiers_follow_local_aliases_after_exact_matches(self):
+        inverse = {b"Parent": b"v000001", b"toSpecial": b"w000005"}
+        aliases = {b"Parent": b"v000002", b"step": b"w000003", b"Special": b"v000004"}
+        text = b"x.toParent step_assoc toSpecial step_assoc_extra toUnknown"
+        recovered = b"x.tov000002 w000003_assoc w000005 step_assoc_extra toUnknown"
+        self.assertEqual(edition.restore_names(text, inverse, aliases), recovered)
+
 
 class ImportPathTest(unittest.TestCase):
     def test_shortest_route_ignores_long_detour_and_unrelated_target(self):

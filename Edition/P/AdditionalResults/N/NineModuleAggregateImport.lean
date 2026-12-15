@@ -1,6 +1,6 @@
 /- Reading edition
-An aggregator module that publicly re-exports nine library modules, collecting a related
-group of developments behind a single import without adding new results.
+Publicly imports equivariant filtration models, places and reductions, height estimates
+and the construction of a degree theory for cone inputs.
 -/
 
 module

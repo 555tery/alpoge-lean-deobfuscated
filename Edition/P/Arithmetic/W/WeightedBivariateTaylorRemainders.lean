@@ -15,20 +15,20 @@ open Finset
 def evalBivariate3 (γ : ℕ → ℕ → ℝ) (u v : ℝ) : ℝ :=
   ∑ i ∈ range 5, ∑ j ∈ range 4, γ i j * u ^ i * v ^ j
 
-def taylorCoeff (γ : ℕ → ℕ → ℝ) (k l : ℕ) (u v : ℝ) : ℝ :=
+def bivariateTaylorCoeff (γ : ℕ → ℕ → ℝ) (k l : ℕ) (u v : ℝ) : ℝ :=
   ∑ i ∈ range 5, ∑ j ∈ range 4,
     γ i j * (i.choose k : ℝ) * (j.choose l : ℝ) * u ^ (i - k) * v ^ (j - l)
 
 def HasWeightedDegreeBound (γ : ℕ → ℕ → ℝ) (W : ℕ) : Prop := ∀ i j, γ i j ≠ 0 → 12 * i + 18 * j ≤ W
 
-def selectionIndex (γ : ℕ → ℕ → ℝ) : ℝ := ∑ i ∈ range 5, ∑ j ∈ range 4, |γ i j| * 2 ^ i * 2 ^ j
+def weightedAbsCoeffSum (γ : ℕ → ℕ → ℝ) : ℝ := ∑ i ∈ range 5, ∑ j ∈ range 4, |γ i j| * 2 ^ i * 2 ^ j
 
-def taylor_log_ratio_identity (γ : ℕ → ℕ → ℝ) (N : ℕ) (u v m t : ℝ) : ℝ :=
-  ∑ k ∈ range 5, ∑ l ∈ range 4, if k + l < N then taylorCoeff γ k l u v * m ^ l * t ^ (k + l) else 0
+def truncatedRayTaylorSum (γ : ℕ → ℕ → ℝ) (N : ℕ) (u v m t : ℝ) : ℝ :=
+  ∑ k ∈ range 5, ∑ l ∈ range 4, if k + l < N then bivariateTaylorCoeff γ k l u v * m ^ l * t ^ (k + l) else 0
 
 theorem taylor_coeff_zero_zero (γ : ℕ → ℕ → ℝ) (u v : ℝ) :
-    taylorCoeff γ 0 0 u v = evalBivariate3 γ u v := by
-  simp [taylorCoeff, evalBivariate3]
+    bivariateTaylorCoeff γ 0 0 u v = evalBivariate3 γ u v := by
+  simp [bivariateTaylorCoeff, evalBivariate3]
 
 theorem add_pow_eq_sum_extended_range {i n : ℕ} (hi : i < n) (x y : ℝ) :
     (x + y) ^ i = ∑ k ∈ range n, (i.choose k : ℝ) * x ^ (i - k) * y ^ k := by
@@ -43,8 +43,8 @@ theorem add_pow_eq_sum_extended_range {i n : ℕ} (hi : i < n) (x y : ℝ) :
 
 theorem eval_bivariate_add_eq_taylor_sum (γ : ℕ → ℕ → ℝ) (u v a b : ℝ) :
     evalBivariate3 γ (u + a) (v + b) =
-      ∑ k ∈ range 5, ∑ l ∈ range 4, taylorCoeff γ k l u v * a ^ k * b ^ l := by
-  unfold evalBivariate3 taylorCoeff
+      ∑ k ∈ range 5, ∑ l ∈ range 4, bivariateTaylorCoeff γ k l u v * a ^ k * b ^ l := by
+  unfold evalBivariate3 bivariateTaylorCoeff
   calc ∑ i ∈ range 5, ∑ j ∈ range 4, γ i j * (u + a) ^ i * (v + b) ^ j
       = ∑ i ∈ range 5, ∑ j ∈ range 4, ∑ k ∈ range 5, ∑ l ∈ range 4,
           γ i j * (i.choose k : ℝ) * (j.choose l : ℝ) * u ^ (i - k) * v ^ (j - l) *
@@ -72,8 +72,8 @@ theorem eval_bivariate_add_eq_taylor_sum (γ : ℕ → ℕ → ℝ) (u v a b : �
         rw [sum_mul, sum_mul]
 
 theorem taylor_coeff_eq_zero_of_weight_lt {γ : ℕ → ℕ → ℝ} {W : ℕ} (h : HasWeightedDegreeBound γ W) {k l : ℕ}
-    (hCeil : W < 12 * k + 18 * l) (u v : ℝ) : taylorCoeff γ k l u v = 0 := by
-  unfold taylorCoeff
+    (hCeil : W < 12 * k + 18 * l) (u v : ℝ) : bivariateTaylorCoeff γ k l u v = 0 := by
+  unfold bivariateTaylorCoeff
   refine sum_eq_zero fun i _ => sum_eq_zero fun j _ => ?_
   by_cases hγ : γ i j = 0
   · simp [hγ]
@@ -84,11 +84,11 @@ theorem taylor_coeff_eq_zero_of_weight_lt {γ : ℕ → ℕ → ℝ} {W : ℕ} (
   · simp [Nat.choose_eq_zero_of_lt hl]
   omega
 
-theorem weighted_coeff_sum_nonneg (γ : ℕ → ℕ → ℝ) : 0 ≤ selectionIndex γ := by
-  unfold selectionIndex
+theorem weighted_coeff_sum_nonneg (γ : ℕ → ℕ → ℝ) : 0 ≤ weightedAbsCoeffSum γ := by
+  unfold weightedAbsCoeffSum
   positivity
 
-theorem abs_term_le {γ : ℕ → ℕ → ℝ} {W : ℕ} (h : HasWeightedDegreeBound γ W) {i j : ℕ} (hi : i < 5)
+theorem abs_taylor_summand_le_of_weight_bound {γ : ℕ → ℕ → ℝ} {W : ℕ} (h : HasWeightedDegreeBound γ W) {i j : ℕ} (hi : i < 5)
     (hj : j < 4) (k l : ℕ) {K s u v : ℝ} (hK : 1 ≤ K) (hs : 1 ≤ s) (hu : |u| ≤ K * s ^ 12)
     (hWitness : |v| ≤ K * s ^ 18) :
     |γ i j * (i.choose k : ℝ) * (j.choose l : ℝ) * u ^ (i - k) * v ^ (j - l)| ≤
@@ -128,29 +128,29 @@ theorem abs_term_le {γ : ℕ → ℕ → ℝ} {W : ℕ} (h : HasWeightedDegreeB
 
 theorem abs_taylor_coeff_le {γ : ℕ → ℕ → ℝ} {W : ℕ} (h : HasWeightedDegreeBound γ W) (k l : ℕ) {K s u v : ℝ}
     (hK : 1 ≤ K) (hs : 1 ≤ s) (hu : |u| ≤ K * s ^ 12) (hWitness : |v| ≤ K * s ^ 18) :
-    |taylorCoeff γ k l u v| ≤ selectionIndex γ * K ^ 7 * s ^ (W - 12 * k - 18 * l) := by
-  unfold taylorCoeff selectionIndex
+    |bivariateTaylorCoeff γ k l u v| ≤ weightedAbsCoeffSum γ * K ^ 7 * s ^ (W - 12 * k - 18 * l) := by
+  unfold bivariateTaylorCoeff weightedAbsCoeffSum
   rw [sum_mul, sum_mul]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i hi => ?_)
   rw [sum_mul, sum_mul]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun j hj => ?_)
-  exact abs_term_le h (mem_range.1 hi) (mem_range.1 hj) k l hK hs hu hWitness
+  exact abs_taylor_summand_le_of_weight_bound h (mem_range.1 hi) (mem_range.1 hj) k l hK hs hu hWitness
 
 theorem abs_line_taylor_term_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ} (h : HasWeightedDegreeBound γ W) (hN : 12 * N ≤ W)
     {K L s u v m t : ℝ} (hK : 1 ≤ K) (hL : 1 ≤ L) (hs : 1 ≤ s) (hu : |u| ≤ K * s ^ 12)
     (hWitness : |v| ≤ K * s ^ 18) (hm : |m| ≤ L * s ^ 6) (ht : |t| ≤ s ^ 12) {k l : ℕ} (hl : l < 4) :
-    |taylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
-        (if k + l < N then taylorCoeff γ k l u v * m ^ l * t ^ (k + l) else 0)| ≤
-      selectionIndex γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) := by
+    |bivariateTaylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
+        (if k + l < N then bivariateTaylorCoeff γ k l u v * m ^ l * t ^ (k + l) else 0)| ≤
+      weightedAbsCoeffSum γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) := by
   have hs0 : 0 ≤ s := by linarith
   have hK0 : 0 ≤ K := by linarith
   have hLBound : 0 ≤ L := by linarith
   have hB := weighted_coeff_sum_nonneg γ
-  have hR : 0 ≤ selectionIndex γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) := by positivity
+  have hR : 0 ≤ weightedAbsCoeffSum γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) := by positivity
   by_cases hCeil : k + l < N
   · simp only [hCeil, ↓reduceIte]
-    have hz : taylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
-        taylorCoeff γ k l u v * m ^ l * t ^ (k + l) = 0 := by ring
+    have hz : bivariateTaylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
+        bivariateTaylorCoeff γ k l u v * m ^ l * t ^ (k + l) = 0 := by ring
     rw [hz, abs_zero]
     exact hR
   simp only [hCeil, ↓reduceIte, sub_zero]
@@ -166,14 +166,14 @@ theorem abs_line_taylor_term_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ}
   have ht' : |t| ^ (k + l - N) ≤ (s ^ 12) ^ (k + l - N) := pow_le_pow_left₀ (abs_nonneg _) ht _
   have hExp : W - 12 * k - 18 * l + 6 * l + 12 * (k + l - N) = W - 12 * N := by omega
   rw [abs_mul, abs_mul, abs_pow, abs_pow, abs_mul]
-  calc |taylorCoeff γ k l u v| * |t| ^ k * (|m| * |t|) ^ l
-      = |taylorCoeff γ k l u v| * |m| ^ l * (|t| ^ N * |t| ^ (k + l - N)) := by
+  calc |bivariateTaylorCoeff γ k l u v| * |t| ^ k * (|m| * |t|) ^ l
+      = |bivariateTaylorCoeff γ k l u v| * |m| ^ l * (|t| ^ N * |t| ^ (k + l - N)) := by
         rw [← pow_add, Nat.add_sub_cancel' (by omega : N ≤ k + l), mul_pow, pow_add]
         ring
-    _ ≤ (selectionIndex γ * K ^ 7 * s ^ (W - 12 * k - 18 * l)) * (L ^ 3 * s ^ (6 * l)) *
+    _ ≤ (weightedAbsCoeffSum γ * K ^ 7 * s ^ (W - 12 * k - 18 * l)) * (L ^ 3 * s ^ (6 * l)) *
           (|t| ^ N * (s ^ 12) ^ (k + l - N)) := by
         gcongr
-    _ = selectionIndex γ * K ^ 7 * L ^ 3 * |t| ^ N *
+    _ = weightedAbsCoeffSum γ * K ^ 7 * L ^ 3 * |t| ^ N *
           s ^ (W - 12 * k - 18 * l + 6 * l + 12 * (k + l - N)) := by
         rw [← pow_mul, pow_add, pow_add]
         ring
@@ -182,19 +182,19 @@ theorem abs_line_taylor_term_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ}
 theorem abs_line_taylor_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ} (h : HasWeightedDegreeBound γ W) (hN : 12 * N ≤ W)
     {K L s u v m t : ℝ} (hK : 1 ≤ K) (hL : 1 ≤ L) (hs : 1 ≤ s) (hu : |u| ≤ K * s ^ 12)
     (hWitness : |v| ≤ K * s ^ 18) (hm : |m| ≤ L * s ^ 6) (ht : |t| ≤ s ^ 12) :
-    |evalBivariate3 γ (u + t) (v + m * t) - taylor_log_ratio_identity γ N u v m t| ≤
-      20 * selectionIndex γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) := by
+    |evalBivariate3 γ (u + t) (v + m * t) - truncatedRayTaylorSum γ N u v m t| ≤
+      20 * weightedAbsCoeffSum γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) := by
   rw [eval_bivariate_add_eq_taylor_sum]
-  unfold taylor_log_ratio_identity
+  unfold truncatedRayTaylorSum
   rw [← sum_sub_distrib]
   simp_rw [← sum_sub_distrib]
-  calc |∑ k ∈ range 5, ∑ l ∈ range 4, (taylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
-          if k + l < N then taylorCoeff γ k l u v * m ^ l * t ^ (k + l) else 0)|
-      ≤ ∑ k ∈ range 5, ∑ l ∈ range 4, |taylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
-          if k + l < N then taylorCoeff γ k l u v * m ^ l * t ^ (k + l) else 0| :=
+  calc |∑ k ∈ range 5, ∑ l ∈ range 4, (bivariateTaylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
+          if k + l < N then bivariateTaylorCoeff γ k l u v * m ^ l * t ^ (k + l) else 0)|
+      ≤ ∑ k ∈ range 5, ∑ l ∈ range 4, |bivariateTaylorCoeff γ k l u v * t ^ k * (m * t) ^ l -
+          if k + l < N then bivariateTaylorCoeff γ k l u v * m ^ l * t ^ (k + l) else 0| :=
         (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k _ => abs_sum_le_sum_abs _ _)
     _ ≤ ∑ k ∈ range 5, ∑ l ∈ range 4,
-          selectionIndex γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) :=
+          weightedAbsCoeffSum γ * K ^ 7 * L ^ 3 * |t| ^ N * s ^ (W - 12 * N) :=
         sum_le_sum fun k _ => sum_le_sum fun l hl =>
           abs_line_taylor_term_remainder_le h hN hK hL hs hu hWitness hm ht (mem_range.1 hl)
     _ = _ := by
@@ -202,21 +202,21 @@ theorem abs_line_taylor_remainder_le {γ : ℕ → ℕ → ℝ} {W N : ℕ} (h :
         ring
 
 theorem line_taylor_truncation_one (γ : ℕ → ℕ → ℝ) (u v m t : ℝ) :
-    taylor_log_ratio_identity γ 1 u v m t = evalBivariate3 γ u v := by
-  simp [taylor_log_ratio_identity, sum_range_succ, taylor_coeff_zero_zero]
+    truncatedRayTaylorSum γ 1 u v m t = evalBivariate3 γ u v := by
+  simp [truncatedRayTaylorSum, sum_range_succ, taylor_coeff_zero_zero]
 
 theorem line_taylor_truncation_two (γ : ℕ → ℕ → ℝ) (u v m t : ℝ) :
-    taylor_log_ratio_identity γ 2 u v m t =
-      evalBivariate3 γ u v + (taylorCoeff γ 1 0 u v + taylorCoeff γ 0 1 u v * m) * t := by
-  simp [taylor_log_ratio_identity, sum_range_succ, taylor_coeff_zero_zero]
+    truncatedRayTaylorSum γ 2 u v m t =
+      evalBivariate3 γ u v + (bivariateTaylorCoeff γ 1 0 u v + bivariateTaylorCoeff γ 0 1 u v * m) * t := by
+  simp [truncatedRayTaylorSum, sum_range_succ, taylor_coeff_zero_zero]
   ring
 
 theorem line_taylor_truncation_three (γ : ℕ → ℕ → ℝ) (u v m t : ℝ) :
-    taylor_log_ratio_identity γ 3 u v m t =
-      evalBivariate3 γ u v + (taylorCoeff γ 1 0 u v + taylorCoeff γ 0 1 u v * m) * t +
-        (taylorCoeff γ 2 0 u v + taylorCoeff γ 1 1 u v * m + taylorCoeff γ 0 2 u v * m ^ 2) *
+    truncatedRayTaylorSum γ 3 u v m t =
+      evalBivariate3 γ u v + (bivariateTaylorCoeff γ 1 0 u v + bivariateTaylorCoeff γ 0 1 u v * m) * t +
+        (bivariateTaylorCoeff γ 2 0 u v + bivariateTaylorCoeff γ 1 1 u v * m + bivariateTaylorCoeff γ 0 2 u v * m ^ 2) *
           t ^ 2 := by
-  simp [taylor_log_ratio_identity, sum_range_succ, taylor_coeff_zero_zero]
+  simp [truncatedRayTaylorSum, sum_range_succ, taylor_coeff_zero_zero]
   ring
 
 theorem eval_bivariate_add (γ δ : ℕ → ℕ → ℝ) (u v : ℝ) :
@@ -224,8 +224,8 @@ theorem eval_bivariate_add (γ δ : ℕ → ℕ → ℝ) (u v : ℝ) :
   simp only [evalBivariate3, Pi.add_apply, add_mul, sum_add_distrib]
 
 theorem taylor_coeff_add (γ δ : ℕ → ℕ → ℝ) (k l : ℕ) (u v : ℝ) :
-    taylorCoeff (γ + δ) k l u v = taylorCoeff γ k l u v + taylorCoeff δ k l u v := by
-  simp only [taylorCoeff, Pi.add_apply, add_mul, sum_add_distrib]
+    bivariateTaylorCoeff (γ + δ) k l u v = bivariateTaylorCoeff γ k l u v + bivariateTaylorCoeff δ k l u v := by
+  simp only [bivariateTaylorCoeff, Pi.add_apply, add_mul, sum_add_distrib]
 
 theorem HasWeightedDegreeBound.add {γ δ : ℕ → ℕ → ℝ} {W : ℕ} (hγ : HasWeightedDegreeBound γ W) (hδ : HasWeightedDegreeBound δ W) :
     HasWeightedDegreeBound (γ + δ) W := by

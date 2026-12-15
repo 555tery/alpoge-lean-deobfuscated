@@ -21,7 +21,7 @@ theorem card_bounded_int_polynomials_le (d : ℕ) (M : ℤ) : (boundedIntPolynom
   rw [Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Int.card_Icc]
   exact Nat.pow_le_pow_left (by omega) _
 
-theorem nat_degree_le_of_mem_bounded_polys {d : ℕ} {M : ℤ} {p : ℤ[X]} (hp : p ∈ boundedIntPolynomials d M) :
+theorem nat_degree_le_of_mem_bounded_int_polynomials {d : ℕ} {M : ℤ} {p : ℤ[X]} (hp : p ∈ boundedIntPolynomials d M) :
     p.natDegree ≤ d := by
   obtain ⟨c, -, rfl⟩ := Finset.mem_image.1 hp
   refine natDegree_sum_le_of_forall_le _ _ fun i _ => (natDegree_monomial_le _).trans ?_
@@ -34,7 +34,7 @@ theorem mem_bounded_int_polynomials {d : ℕ} {M : ℤ} {p : ℤ[X]} (hd : p.nat
   · rw [Fin.sum_univ_eq_sum_range (fun i => monomial i (p.coeff i))]
     exact (as_sum_range' p (d + 1) (Nat.lt_succ_of_le hd)).symm
 
-theorem norm_embedding_le_exp_of_height_le {F : Type*} [Field F] [NumberField F] {z : F} {B : ℝ}
+theorem norm_embedding_le_exp_of_log_height_le {F : Type*} [Field F] [NumberField F] {z : F} {B : ℝ}
     (hz : logHeight₁ z ≤ B) (φ : F →+* ℂ) : ‖φ z‖ ≤ Real.exp B := by
   rw [NumberField.logHeight₁_eq] at hz
   set v := InfinitePlace.mk φ
@@ -52,7 +52,7 @@ theorem norm_embedding_le_exp_of_height_le {F : Type*} [Field F] [NumberField F]
   · rw [← h]; positivity
   · exact (Real.log_le_iff_le_exp h).1 hlog
 
-theorem mem_scaled_roots_of_height_le2 {F : Type*} [Field F] [NumberField F] [DecidableEq F] {z : F} {B : ℝ}
+theorem exists_scaled_root_of_log_height_le {F : Type*} [Field F] [NumberField F] [DecidableEq F] {z : F} {B : ℝ}
     (hz : logHeight₁ z ≤ B) :
     ∃ n ∈ Finset.Icc 1 ⌊Real.exp B⌋₊, ∃ p ∈ boundedIntPolynomials (finrank ℚ F)
         ⌈max (Real.exp B * Real.exp B) 1 ^ finrank ℚ F *
@@ -68,7 +68,7 @@ theorem mem_scaled_roots_of_height_le2 {F : Type*} [Field F] [NumberField F] [De
   · set w := (n : F) * z
     have hnorm : ∀ φ : F →+* ℂ, ‖φ w‖ ≤ Real.exp B * Real.exp B := fun φ => by
       rw [map_mul, map_natCast, norm_mul, Complex.norm_natCast]
-      exact mul_le_mul hnB (norm_embedding_le_exp_of_height_le hz φ) (norm_nonneg _) (Real.exp_pos B).le
+      exact mul_le_mul hnB (norm_embedding_le_exp_of_log_height_le hz φ) (norm_nonneg _) (Real.exp_pos B).le
     have hMinpolyEq := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint
     refine mem_bounded_int_polynomials ?_ fun i => ?_
     · have hdeg := minpoly.natDegree_le (A := ℚ) w
@@ -120,7 +120,7 @@ theorem exists_finite_height_cover_with_bound (F : Type*) [Field F] [NumberField
   refine ⟨(Finset.Icc 1 ⌊Real.exp b⌋₊ ×ˢ boundedIntPolynomials (finrank ℚ F) M).biUnion
     fun q => (q.2.map (algebraMap ℤ F)).roots.toFinset.image fun w => w / (q.1 : F),
     fun z hz => ?_, ?_⟩
-  · obtain ⟨n, hn, p, hp, hFAux6⟩ := mem_scaled_roots_of_height_le2 hz
+  · obtain ⟨n, hn, p, hp, hFAux6⟩ := exists_scaled_root_of_log_height_le hz
     exact Finset.mem_biUnion.2 ⟨(n, p), Finset.mem_product.2 ⟨hn, hp⟩, hFAux6⟩
   have hM : M.toNat ≤ 2 ^ finrank ℚ F * 9 ^ (b * finrank ℚ F) :=
     Int.toNat_le.2 (coeff_ceiling_le_pow_two_mul_nine _ _)
@@ -130,7 +130,7 @@ theorem exists_finite_height_cover_with_bound (F : Type*) [Field F] [NumberField
     fun q hq => by
       refine Finset.card_image_le.trans ((Multiset.toFinset_card_le _).trans ?_)
       exact (card_roots' _).trans ((natDegree_map_le).trans
-        (nat_degree_le_of_mem_bounded_polys (Finset.mem_product.1 hq).2))
+        (nat_degree_le_of_mem_bounded_int_polynomials (Finset.mem_product.1 hq).2))
   refine (Finset.sum_le_sum hq).trans ?_
   rw [Finset.sum_const, smul_eq_mul, Finset.card_product, Nat.card_Icc, Nat.add_sub_cancel]
   refine Nat.mul_le_mul_right _

@@ -14,19 +14,19 @@ open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem infinite_norm_nonneg (w : InfinitePlace K) (x : Fin n → K) : 0 ≤ infiniteNorm2 w x :=
+theorem infiniteNorm_nonneg3 (w : InfinitePlace K) (x : Fin n → K) : 0 ≤ infiniteNorm2 w x :=
   Real.iSup_nonneg fun i => apply_nonneg w (x i)
 
-theorem finite_norm_nonneg (v : FinitePlace K) (x : Fin n → K) : 0 ≤ finiteNorm2 v x :=
+theorem finiteNorm_nonneg6 (v : FinitePlace K) (x : Fin n → K) : 0 ≤ finiteNorm2 v x :=
   Real.iSup_nonneg fun i => apply_nonneg v (x i)
 
-theorem infinite_place_coord_le_norm2 (w : InfinitePlace K) (x : Fin n → K) (i : Fin n) : w (x i) ≤ infiniteNorm2 w x :=
+theorem infinitePlace_apply_le_infiniteNorm (w : InfinitePlace K) (x : Fin n → K) (i : Fin n) : w (x i) ≤ infiniteNorm2 w x :=
   le_ciSup (Finite.bddAbove_range fun i => w (x i)) i
 
-theorem finite_place_coord_le_norm (v : FinitePlace K) (x : Fin n → K) (i : Fin n) : v (x i) ≤ finiteNorm2 v x :=
+theorem finitePlace_apply_le_finiteNorm (v : FinitePlace K) (x : Fin n → K) (i : Fin n) : v (x i) ≤ finiteNorm2 v x :=
   le_ciSup (Finite.bddAbove_range fun i => v (x i)) i
 
-theorem finite_norm_has_finite_mul_support {x : Fin n → K} (hx : x ≠ 0) :
+theorem finite_mulSupport_finiteNorm {x : Fin n → K} (hx : x ≠ 0) :
     (Function.mulSupport fun v : FinitePlace K => finiteNorm2 v x).Finite := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hx
   have hS : (⋃ i ∈ {i : Fin n | x i ≠ 0},
@@ -39,12 +39,12 @@ theorem finite_norm_has_finite_mul_support {x : Fin n → K} (hx : x ≠ 0) :
     not_not] at h
   apply hWitness
   refine le_antisymm (Real.iSup_le (fun i => ?_) zero_le_one) ((h i₀ hi₀).symm.le.trans
-    (finite_place_coord_le_norm v x i₀))
+    (finitePlace_apply_le_finiteNorm v x i₀))
   by_cases hi : x i = 0
   · simp [hi]
   · exact (h i hi).le
 
-theorem finitePlace_le_one_of_cases (v : FinitePlace K) {x : K} (hx : IsIntegral ℤ x) : v x ≤ 1 := by
+theorem finitePlace_le_one_of_isIntegral2 (v : FinitePlace K) {x : K} (hx : IsIntegral ℤ x) : v x ≤ 1 := by
   let a : 𝓞 K := ⟨x, hx⟩
   have ha : v (a : K) ≤ 1 := by
     rw [← FinitePlace.norm_embedding_eq]
@@ -54,29 +54,29 @@ theorem finitePlace_le_one_of_cases (v : FinitePlace K) {x : K} (hx : IsIntegral
 theorem infinitePlace_le_house (w : InfinitePlace K) (x : K) : w x ≤ house x :=
   (InfinitePlace.norm_embedding_eq w x).symm.le.trans (norm_embedding_le_house x w.embedding)
 
-theorem finite_norm_le_one_of_integral (v : FinitePlace K) {x : Fin n → K} (hx : ∀ i, IsIntegral ℤ (x i)) :
+theorem finiteNorm_le_one_of_isIntegral (v : FinitePlace K) {x : Fin n → K} (hx : ∀ i, IsIntegral ℤ (x i)) :
     finiteNorm2 v x ≤ 1 :=
-  Real.iSup_le (fun i => finitePlace_le_one_of_cases v (hx i)) zero_le_one
+  Real.iSup_le (fun i => finitePlace_le_one_of_isIntegral2 v (hx i)) zero_le_one
 
 theorem prod_pow_mult_le_pow_finrank {c : ℝ} (hc : 1 ≤ c) (s : Finset (InfinitePlace K)) :
     ∏ w ∈ s, c ^ w.mult ≤ c ^ Module.finrank ℚ K := by
   rw [Finset.prod_pow_eq_pow_sum, ← InfinitePlace.sum_mult_eq]
   exact pow_le_pow_right₀ hc (Finset.sum_le_sum_of_subset (Finset.subset_univ s))
 
-theorem exists_common_finprod_support {m : ℕ} {x : Fin m → K} (hx : x ≠ 0) {y : K} (hy : y ≠ 0)
+theorem exists_finset_superset_finprod_eq_prod {m : ℕ} {x : Fin m → K} (hx : x ≠ 0) {y : K} (hy : y ≠ 0)
     (B : Finset (FinitePlace K)) :
     ∃ F : Finset (FinitePlace K), B ⊆ F ∧ (∏ᶠ v : FinitePlace K, v y) = ∏ v ∈ F, v y ∧
       (∏ᶠ v : FinitePlace K, finiteNorm2 v x) = ∏ v ∈ F, finiteNorm2 v x := by
   classical
   have h1 : (Function.mulSupport fun v : FinitePlace K => v y).Finite :=
     FinitePlace.hasFiniteMulSupport hy
-  have h2 := finite_norm_has_finite_mul_support hx
+  have h2 := finite_mulSupport_finiteNorm hx
   refine ⟨B ∪ h1.toFinset ∪ h2.toFinset, fun v hWitness => by simp [hWitness], ?_, ?_⟩
   · exact finprod_eq_prod_of_mulSupport_subset _ fun v hWitness => by simp [hWitness]
   · exact finprod_eq_prod_of_mulSupport_subset _ fun v hWitness => by simp [hWitness]
 
 open Classical in
-theorem partial_norm_prod_le_scalar_height {m : ℕ} {x : Fin m → K} (hx : x ≠ 0) {y : K} (hy : y ≠ 0)
+theorem partial_norm_prod_le_mul_relativeLogHeight {m : ℕ} {x : Fin m → K} (hx : x ≠ 0) {y : K} (hy : y ≠ 0)
     {c : ℝ} (hc : 0 ≤ c) (hinf : ∀ w : InfinitePlace K, w y ≤ c * infiniteNorm2 w x)
     (hfin : ∀ v : FinitePlace K, v y ≤ finiteNorm2 v x) (A : Finset (InfinitePlace K))
     (B : Finset (FinitePlace K)) :
@@ -84,7 +84,7 @@ theorem partial_norm_prod_le_scalar_height {m : ℕ} {x : Fin m → K} (hx : x �
       ((∏ w ∈ A, w y ^ w.mult) * ∏ v ∈ B, v y) *
         ((∏ w ∈ Finset.univ \ A, c ^ w.mult) * relativeLogHeight2 x) := by
   classical
-  obtain ⟨F, hSubset18, hFProp, hProdEq11⟩ := exists_common_finprod_support hx hy B
+  obtain ⟨F, hSubset18, hFProp, hProdEq11⟩ := exists_finset_superset_finprod_eq_prod hx hy B
   have hP := prod_abs_eq_one hy
   rw [hFProp, ← Finset.prod_sdiff hSubset18, ← Finset.prod_sdiff (Finset.subset_univ A)] at hP
   have hR : relativeLogHeight2 x = ((∏ w ∈ Finset.univ \ A, infiniteNorm2 w x ^ w.mult) * ∏ w ∈ A, infiniteNorm2 w x ^ w.mult) *
@@ -98,13 +98,13 @@ theorem partial_norm_prod_le_scalar_height {m : ℕ} {x : Fin m → K} (hx : x �
   have hb2 : ∏ v ∈ F \ B, v y ≤ ∏ v ∈ F \ B, finiteNorm2 v x :=
     Finset.prod_le_prod₀ (fun v _ => apply_nonneg v y) fun v _ => hfin v
   have hX1 : 0 ≤ (∏ w ∈ A, infiniteNorm2 w x ^ w.mult) * ∏ v ∈ B, finiteNorm2 v x :=
-    mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)
-      (Finset.prod_nonneg fun v _ => finite_norm_nonneg v x)
+    mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (infiniteNorm_nonneg3 w x) _)
+      (Finset.prod_nonneg fun v _ => finiteNorm_nonneg6 v x)
   have hA7 : 0 ≤ ∏ w ∈ A, w y ^ w.mult := Finset.prod_nonneg fun w _ => pow_nonneg (apply_nonneg w y) _
   have hb1 : 0 ≤ ∏ v ∈ B, v y := Finset.prod_nonneg fun v _ => apply_nonneg v y
   have hProdCNonneg : 0 ≤ ∏ w ∈ Finset.univ \ A, c ^ w.mult := Finset.prod_nonneg fun w _ => pow_nonneg hc _
   have hX2 : 0 ≤ ∏ w ∈ Finset.univ \ A, infiniteNorm2 w x ^ w.mult :=
-    Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg w x) _
+    Finset.prod_nonneg fun w _ => pow_nonneg (infiniteNorm_nonneg3 w x) _
   have h1 : (1 : ℝ) ≤ ((∏ w ∈ A, w y ^ w.mult) * ∏ v ∈ B, v y) *
       ((∏ w ∈ Finset.univ \ A, c ^ w.mult) * ((∏ w ∈ Finset.univ \ A, infiniteNorm2 w x ^ w.mult) *
         ∏ v ∈ F \ B, finiteNorm2 v x)) := by
@@ -124,39 +124,39 @@ theorem partial_norm_prod_le_scalar_height {m : ℕ} {x : Fin m → K} (hx : x �
             ∏ v ∈ F \ B, finiteNorm2 v x))) := mul_le_mul_of_nonneg_left h1 hX1
     _ = _ := by rw [hR]; ring
 
-theorem infinite_norm_singleton_one (w : InfinitePlace K) : infiniteNorm2 w (fun _ : Fin 1 => (1 : K)) = 1 := by
+theorem infiniteNorm_singleton_one (w : InfinitePlace K) : infiniteNorm2 w (fun _ : Fin 1 => (1 : K)) = 1 := by
   simp [infiniteNorm2]
 
-theorem finite_norm_singleton_one (v : FinitePlace K) : finiteNorm2 v (fun _ : Fin 1 => (1 : K)) = 1 := by
+theorem finiteNorm_singleton_one (v : FinitePlace K) : finiteNorm2 v (fun _ : Fin 1 => (1 : K)) = 1 := by
   simp [finiteNorm2]
 
-theorem height_singleton_one : relativeLogHeight2 (fun _ : Fin 1 => (1 : K)) = 1 := by
-  simp [relativeLogHeight2, infinite_norm_singleton_one, finite_norm_singleton_one]
+theorem relativeLogHeight_singleton_one : relativeLogHeight2 (fun _ : Fin 1 => (1 : K)) = 1 := by
+  simp [relativeLogHeight2, infiniteNorm_singleton_one, finiteNorm_singleton_one]
 
 open Classical in
-theorem one_le_partial_prod_of_integral {z : K} (hz : z ≠ 0) (hzi : IsIntegral ℤ z) {c : ℝ}
+theorem one_le_partial_prod_mul_compl_of_integral {z : K} (hz : z ≠ 0) (hzi : IsIntegral ℤ z) {c : ℝ}
     (hc : 0 ≤ c) (hinf : ∀ w : InfinitePlace K, w z ≤ c) (A : Finset (InfinitePlace K))
     (B : Finset (FinitePlace K)) :
     1 ≤ ((∏ w ∈ A, w z ^ w.mult) * ∏ v ∈ B, v z) * ∏ w ∈ Finset.univ \ A, c ^ w.mult := by
-  have h := partial_norm_prod_le_scalar_height (x := fun _ : Fin 1 => (1 : K)) (fun h => one_ne_zero (congrFun h 0)) hz hc
-    (fun w => by rw [infinite_norm_singleton_one, mul_one]; exact hinf w)
-    (fun v => by rw [finite_norm_singleton_one]; exact finitePlace_le_one_of_cases v hzi) A B
-  simpa [infinite_norm_singleton_one, finite_norm_singleton_one, height_singleton_one] using h
+  have h := partial_norm_prod_le_mul_relativeLogHeight (x := fun _ : Fin 1 => (1 : K)) (fun h => one_ne_zero (congrFun h 0)) hz hc
+    (fun w => by rw [infiniteNorm_singleton_one, mul_one]; exact hinf w)
+    (fun v => by rw [finiteNorm_singleton_one]; exact finitePlace_le_one_of_isIntegral2 v hzi) A B
+  simpa [infiniteNorm_singleton_one, finiteNorm_singleton_one, relativeLogHeight_singleton_one] using h
 
-theorem height_le_partial_prod_of_integral {m : ℕ} {x : Fin m → K} (hx : x ≠ 0)
+theorem relativeLogHeight_le_partial_prod_of_integral {m : ℕ} {x : Fin m → K} (hx : x ≠ 0)
     (hxi : ∀ i, IsIntegral ℤ (x i)) (B : Finset (FinitePlace K)) :
     relativeLogHeight2 x ≤ (∏ w, infiniteNorm2 w x ^ w.mult) * ∏ v ∈ B, finiteNorm2 v x := by
   classical
-  obtain ⟨F, hSubset18, -, hProdEq11⟩ := exists_common_finprod_support hx one_ne_zero B
+  obtain ⟨F, hSubset18, -, hProdEq11⟩ := exists_finset_superset_finprod_eq_prod hx one_ne_zero B
   rw [relativeLogHeight2, hProdEq11, ← Finset.prod_sdiff hSubset18]
-  refine mul_le_mul_of_nonneg_left ?_ (Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)
+  refine mul_le_mul_of_nonneg_left ?_ (Finset.prod_nonneg fun w _ => pow_nonneg (infiniteNorm_nonneg3 w x) _)
   calc (∏ v ∈ F \ B, finiteNorm2 v x) * ∏ v ∈ B, finiteNorm2 v x ≤ 1 * ∏ v ∈ B, finiteNorm2 v x :=
-        mul_le_mul_of_nonneg_right (Finset.prod_le_one₀ (fun v _ => finite_norm_nonneg v x)
-          fun v _ => finite_norm_le_one_of_integral v hxi) (Finset.prod_nonneg fun v _ => finite_norm_nonneg v x)
+        mul_le_mul_of_nonneg_right (Finset.prod_le_one₀ (fun v _ => finiteNorm_nonneg6 v x)
+          fun v _ => finiteNorm_le_one_of_isIntegral v hxi) (Finset.prod_nonneg fun v _ => finiteNorm_nonneg6 v x)
     _ = _ := one_mul _
 
 
-theorem weighted_wedge_coordinate_bound {R : ℕ} {v : AbsoluteValue K ℝ} {κ : ℕ → ℝ} (hWitness : HasDeterminantBound v κ)
+theorem compound_adjugate_mulVec_abs_bound {R : ℕ} {v : AbsoluteValue K ℝ} {κ : ℕ → ℝ} (hWitness : HasSumBound v κ)
     (hκ : ∀ m, 0 ≤ κ m) (L : Fin R → Fin n → K) (f : Fin n → Fin R)
     (hB : (Matrix.of fun i j => L (f i) j).det ≠ 0) (x : Fin n → Fin n → K) (α β : Fin n → ℝ)
     (hα : ∀ i, 0 < α i) (hβ : ∀ j, 0 < β j)
@@ -166,13 +166,13 @@ theorem weighted_wedge_coordinate_bound {R : ℕ} {v : AbsoluteValue K ℝ} {κ 
     (hy : ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ wedge2 (initialRows x k hk) = 0 →
       selectedRowMinors L J ⬝ᵥ y = 0) (I : Fin (n.choose k)) :
     ∃ J : Fin (n.choose k),
-      selectedRowMinors L (fun a => f (constantFamily n k J a)) ⬝ᵥ wedge2 (initialRows x k hk) ≠ 0 ∧
+      selectedRowMinors L (fun a => f (fixedCardSubsetEnumeration n k J a)) ⬝ᵥ wedge2 (initialRows x k hk) ≠ 0 ∧
       v (Matrix.of fun i j => L (f i) j).det ^ k *
           v ((exteriorPowerMatrix k (adjugate (Matrix.of fun i j => x j i)) *ᵥ y) I) *
-          v (selectedRowMinors L (fun a => f (constantFamily n k J a)) ⬝ᵥ wedge2 (initialRows x k hk)) ≤
+          v (selectedRowMinors L (fun a => f (fixedCardSubsetEnumeration n k J a)) ⬝ᵥ wedge2 (initialRows x k hk)) ≤
         (κ (n.choose k) ^ 2 * κ k.factorial ^ 3 * κ n.factorial ^ k * c ^ k) *
           ((∏ i, α i) * ∏ j, β j) ^ k * (⨆ l, v (y l)) *
-          ((∏ b : Fin k, β (Fin.castLE hk b)) * (∏ b, β (constantFamily n k I b))⁻¹) := by
+          ((∏ b : Fin k, β (Fin.castLE hk b)) * (∏ b, β (fixedCardSubsetEnumeration n k I b))⁻¹) := by
   classical
   set B : Matrix (Fin n) (Fin n) K := Matrix.of fun i j => L (f i) j with hBDef
   set X : Matrix (Fin n) (Fin n) K := Matrix.of fun i j => x j i with hLiftEq
@@ -186,37 +186,37 @@ theorem weighted_wedge_coordinate_bound {R : ℕ} {v : AbsoluteValue K ℝ} {κ 
       simp [hBDef, hLiftEq, Matrix.mul_apply, Matrix.mulVec, dotProduct]
     rw [this]
     exact hG i j
-  have hθ : ∀ J, selectedRowMinors L (fun a => f (constantFamily n k J a)) ⬝ᵥ ω = (exteriorPowerMatrix k B *ᵥ ω) J :=
-    fun J => (compound_mulVec_eq_wedge_dotProduct L f k ω J).symm
-  have hPα : ∀ J : Fin (n.choose k), 0 < ∏ b, α (constantFamily n k J b) :=
+  have hθ : ∀ J, selectedRowMinors L (fun a => f (fixedCardSubsetEnumeration n k J a)) ⬝ᵥ ω = (exteriorPowerMatrix k B *ᵥ ω) J :=
+    fun J => (compoundMatrix_mulVec_eq_wedge_dotProduct L f k ω J).symm
+  have hPα : ∀ J : Fin (n.choose k), 0 < ∏ b, α (fixedCardSubsetEnumeration n k J b) :=
     fun J => Finset.prod_pos fun b _ => hα _
-  have hProdPos : ∀ J : Fin (n.choose k), 0 < ∏ b, β (constantFamily n k J b) :=
+  have hProdPos : ∀ J : Fin (n.choose k), 0 < ∏ b, β (fixedCardSubsetEnumeration n k J b) :=
     fun J => Finset.prod_pos fun b _ => hβ _
   have hNonzero : (Finset.univ.filter fun J : Fin (n.choose k) => (exteriorPowerMatrix k B *ᵥ ω) J ≠ 0).Nonempty := by
     by_contra h
     rw [Finset.not_nonempty_iff_eq_empty, Finset.filter_eq_empty_iff] at h
-    exact hω (eq_zero_of_compound_mulVec_eq_zero hB
+    exact hω (eq_zero_of_compoundMatrix_mulVec_eq_zero hB
       (funext fun J => by simpa using h (Finset.mem_univ J)))
-  obtain ⟨J₀, hJ₀, hJMin⟩ := Finset.exists_min_image _ (fun J => ∏ b, α (constantFamily n k J b)) hNonzero
+  obtain ⟨J₀, hJ₀, hJMin⟩ := Finset.exists_min_image _ (fun J => ∏ b, α (fixedCardSubsetEnumeration n k J b)) hNonzero
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hJ₀ hJMin
   refine ⟨J₀, by rw [hθ]; exact hJ₀, ?_⟩
   have hz : ∀ J, v ((exteriorPowerMatrix k B *ᵥ y) J) ≤ κ (n.choose k) * (κ k.factorial * c ^ k) * Y := by
     intro J
-    rw [compound_mulVec_eq_wedge_dotProduct, dotProduct]
+    rw [compoundMatrix_mulVec_eq_wedge_dotProduct, dotProduct]
     have h := hWitness (Fin (n.choose k))
-      (fun I' => selectedRowMinors L (fun a => f (constantFamily n k J a)) I' * y I') ((κ k.factorial * c ^ k) * Y)
+      (fun I' => selectedRowMinors L (fun a => f (fixedCardSubsetEnumeration n k J a)) I' * y I') ((κ k.factorial * c ^ k) * Y)
       (mul_nonneg (mul_nonneg (hκ _) (pow_nonneg hc _)) hY) (fun I' => by
         rw [map_mul]
         refine mul_le_mul ?_ (hYBound I') (v.nonneg _) (mul_nonneg (hκ _) (pow_nonneg hc _))
-        have := abs_det_le_row_col_bound hWitness
-          (Matrix.of fun a b => L (f (constantFamily n k J b)) (constantFamily n k I' a)) (fun _ => c) (fun _ => 1)
+        have := abs_det_le_of_entry_le_mul hWitness
+          (Matrix.of fun a b => L (f (fixedCardSubsetEnumeration n k J b)) (fixedCardSubsetEnumeration n k I' a)) (fun _ => c) (fun _ => 1)
           (fun _ => hc) (fun _ => zero_le_one) (fun a b => by simpa using hL _ _)
         simpa [selectedRowMinors, wedge2] using this)
     simpa [Fintype.card_fin, mul_assoc] using h
   set E := κ n.factorial * ((∏ r, α r) * ∏ c, β c) with hE
   have hENonneg : 0 ≤ E := mul_nonneg (hκ _) (mul_nonneg (Finset.prod_nonneg fun r _ => (hα r).le)
     (Finset.prod_nonneg fun c _ => (hβ c).le))
-  set boundConst := (κ k.factorial * E ^ k * ((∏ a, β (constantFamily n k I a))⁻¹ * (∏ b, α (constantFamily n k J₀ b))⁻¹)) *
+  set boundConst := (κ k.factorial * E ^ k * ((∏ a, β (fixedCardSubsetEnumeration n k I a))⁻¹ * (∏ b, α (fixedCardSubsetEnumeration n k J₀ b))⁻¹)) *
     (κ (n.choose k) * (κ k.factorial * c ^ k) * Y) with hT0
   have hBoundNonneg : 0 ≤ boundConst :=
     mul_nonneg (mul_nonneg (mul_nonneg (hκ _) (pow_nonneg hENonneg _))
@@ -226,7 +226,7 @@ theorem weighted_wedge_coordinate_bound {R : ℕ} {v : AbsoluteValue K ℝ} {κ 
     intro J
     by_cases hIndexJ : (exteriorPowerMatrix k B *ᵥ ω) J = 0
     · have h0 : (exteriorPowerMatrix k B *ᵥ y) J = 0 := by
-        rw [compound_mulVec_eq_wedge_dotProduct]
+        rw [compoundMatrix_mulVec_eq_wedge_dotProduct]
         exact hy _ (by rw [hθ]; exact hIndexJ)
       rw [h0, mul_zero, map_zero]
       exact hBoundNonneg
@@ -234,13 +234,13 @@ theorem weighted_wedge_coordinate_bound {R : ℕ} {v : AbsoluteValue K ℝ} {κ 
       refine mul_le_mul ?_ (hz J) (v.nonneg _)
         (mul_nonneg (mul_nonneg (hκ _) (pow_nonneg hENonneg _))
           (mul_nonneg (inv_nonneg.mpr (hProdPos I).le) (inv_nonneg.mpr (hPα J₀).le)))
-      refine (abs_compound_adjugate_entry_le hWitness hκ (B * X) α β hα hβ hBX k I J).trans ?_
+      refine (abs_compoundMatrix_adjugate_le hWitness hκ (B * X) α β hα hβ hBX k I J).trans ?_
       refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_
         (inv_nonneg.mpr (hProdPos I).le)) (mul_nonneg (hκ _) (pow_nonneg hENonneg _))
       exact inv_anti₀ (hPα J₀) (hJMin J hIndexJ)
   have hδ : B.det ^ k * (exteriorPowerMatrix k (adjugate X) *ᵥ y) I =
       ∑ J, exteriorPowerMatrix k (adjugate (B * X)) I J * (exteriorPowerMatrix k B *ᵥ y) J := by
-    have h := congrArg (fun M => (M *ᵥ y) I) (det_pow_smul_compound_adjugate k B X)
+    have h := congrArg (fun M => (M *ᵥ y) I) (det_pow_smul_compoundMatrix_adjugate k B X)
     simp only [Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul, ← Matrix.mulVec_mulVec] at h
     rw [h]
     simp [Matrix.mulVec, dotProduct]
@@ -248,18 +248,18 @@ theorem weighted_wedge_coordinate_bound {R : ℕ} {v : AbsoluteValue K ℝ} {κ 
     rw [hδ]
     simpa [Fintype.card_fin] using hWitness (Fin (n.choose k)) _ boundConst hBoundNonneg hTermLe
   have hMinorLe : v ((exteriorPowerMatrix k B *ᵥ ω) J₀) ≤
-      κ k.factorial * ((∏ a, α (constantFamily n k J₀ a)) * ∏ b : Fin k, β (Fin.castLE hk b)) := by
-    rw [hExpDef, ← (compound_matrix_action_laws K n k B B).2.2 (initialRows x k hk)]
-    exact abs_det_le_row_col_bound hWitness _ (fun a => α (constantFamily n k J₀ a)) (fun b => β (Fin.castLE hk b))
+      κ k.factorial * ((∏ a, α (fixedCardSubsetEnumeration n k J₀ a)) * ∏ b : Fin k, β (Fin.castLE hk b)) := by
+    rw [hExpDef, ← (compound_matrix_identities K n k B B).2.2 (initialRows x k hk)]
+    exact abs_det_le_of_entry_le_mul hWitness _ (fun a => α (fixedCardSubsetEnumeration n k J₀ a)) (fun b => β (Fin.castLE hk b))
       (fun _ => (hα _).le) (fun _ => (hβ _).le) (fun a b => by simpa [initialRows] using hG _ _)
   have hAlphaNe := (hPα J₀).ne'
   have hBetaNe := (hProdPos I).ne'
   calc v B.det ^ k * v ((exteriorPowerMatrix k (adjugate X) *ᵥ y) I) *
-        v (selectedRowMinors L (fun a => f (constantFamily n k J₀ a)) ⬝ᵥ ω)
+        v (selectedRowMinors L (fun a => f (fixedCardSubsetEnumeration n k J₀ a)) ⬝ᵥ ω)
       = v (B.det ^ k * (exteriorPowerMatrix k (adjugate X) *ᵥ y) I) * v ((exteriorPowerMatrix k B *ᵥ ω) J₀) := by
         rw [hθ, map_mul, map_pow]
     _ ≤ (κ (n.choose k) * boundConst) *
-        (κ k.factorial * ((∏ a, α (constantFamily n k J₀ a)) * ∏ b : Fin k, β (Fin.castLE hk b))) :=
+        (κ k.factorial * ((∏ a, α (fixedCardSubsetEnumeration n k J₀ a)) * ∏ b : Fin k, β (Fin.castLE hk b))) :=
         mul_le_mul hsum hMinorLe (v.nonneg _) (mul_nonneg (hκ _) hBoundNonneg)
     _ = _ := by
         rw [hT0, hE]

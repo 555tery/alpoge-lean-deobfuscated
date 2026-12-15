@@ -147,15 +147,15 @@ theorem bound_of_number_field_prime_selection {a N d J₀ Q : ℕ} (hO :
       hx hm hLiftedRelationsVanish
   exact hProductEvaluationNe (hUniversalVanishing productWitness hProductInNull)
 
-theorem imported_below_auxiliary_growth_bounds {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) (hk : TowerBelow X 288 (2 * k + 2)) :
-    TowerBelow X (3100000000000000 * d) (PrimeBounds.explicitGrowth 2 (amplifiedRuleSystemSize (10 * d) 1 2 k)) ∧
-      TowerBelow X (154000000 * d) (combinedScale (10 * d) 1 2 k) := by
+theorem imported_below_auxiliary_growth_bounds {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) (hk : ImportedBelow X 288 (2 * k + 2)) :
+    ImportedBelow X (3100000000000000 * d) (PrimeBounds.explicitGrowth 2 (amplifiedRuleSystemSize (10 * d) 1 2 k)) ∧
+      ImportedBelow X (154000000 * d) (combinedScale (10 * d) 1 2 k) := by
   have hXGe30 : 30 ≤ X := by omega
   have h2 : 2 ≤ X := by omega
-  have hR : TowerBelow X (527040 * d) (AbcCriteria.amplificationFactor
+  have hR : ImportedBelow X (527040 * d) (AbcCriteria.amplificationFactor
       (10 * d) 1 2 k) :=
       (hk.pow _).mono h2 (by omega)
-  have hE : TowerBelow X 4608 (PrimeBounds.inputScale 1 k) := (hk.pow _).mono h2 (by omega)
+  have hE : ImportedBelow X 4608 (PrimeBounds.inputScale 1 k) := (hk.pow _).mono h2 (by omega)
   have hD := auxiliary_height_power_bound hd hX hE
   have ho : E.PrimeLifting.growthParameter 2 * 530 = 1198860 := by
     unfold E.PrimeLifting.growthParameter orderCutoff
@@ -164,8 +164,8 @@ theorem imported_below_auxiliary_growth_bounds {X d k : ℕ} (hd : 1 ≤ d) (hX 
   rw [show (2 * 1 + 3) * (10 * d) = 50 * d by omega, ho]
   generalize AbcCriteria.amplificationFactor (10 * d) 1 2 k = R at hR ⊢
   generalize PrimeBounds.auxiliaryHeight (50 * d) 2 (PrimeBounds.inputScale 1 k) = D at hD ⊢
-  have hm := (TowerBelow.const (a := 100) hXGe30 2 (by norm_num)).mul (((hR.succ_of_scale_by_q h2).mul (hD.pow 2)).pow 3)
-  exact ⟨(((hm.pow 200).mul ((TowerBelow.const (a := 3) hXGe30 1 (by norm_num)).pow _)).pow _).mono h2
+  have hm := (ImportedBelow.const (a := 100) hXGe30 2 (by norm_num)).mul (((hR.succ_of_scale_by_q h2).mul (hD.pow 2)).pow 3)
+  exact ⟨(((hm.pow 200).mul ((ImportedBelow.const (a := 3) hXGe30 1 (by norm_num)).pow _)).pow _).mono h2
       (by omega),
     (((hm.pow 12).succ_of_scale_by_q h2).mul hR).mono h2 (by omega)⟩
 
@@ -178,7 +178,7 @@ theorem base_supplement_statement : baseSupplementStatement := by
   have hc := curve_height_multiplier_bound a N d ha hN hOneLeD4
   have hX : 30 * d ≤ 15 * a * N * d := Nat.mul_le_mul_right d (by nlinarith)
   have cast : (15 * a * N * d : ℝ) = ((15 * a * N * d : ℕ) : ℝ) := by push_cast; ring
-  obtain ⟨hIndexJ, hQ⟩ : TowerBelow _ _ (primeSelectionGrowthBound a N d) ∧ TowerBelow _ _ (primeSelectionAuxiliaryBound a N d) :=
+  obtain ⟨hIndexJ, hQ⟩ : ImportedBelow _ _ (primeSelectionGrowthBound a N d) ∧ ImportedBelow _ _ (primeSelectionAuxiliaryBound a N d) :=
       imported_below_auxiliary_growth_bounds hOneLeD4 hX ⟨hk⟩
   have h := bound_of_number_field_prime_selection (number_field_prime_selection_bound a N d hOneLeD4) F hd G α β lam hD s t hst
   rw [cast, ← Nat.cast_pow, ← Nat.cast_pow]
@@ -187,12 +187,12 @@ theorem base_supplement_statement : baseSupplementStatement := by
   generalize primeSelectionAuxiliaryBound a N d = Q at hQ h
   generalize instanceSize a N d = K at hK h
   have h2 : 2 ≤ X := by omega
-  have hK' : TowerBelow X 36 K := ⟨hK⟩
-  have hS := (((TowerBelow.const (a := 10 ^ 4) (by omega : 30 ≤ X) 3 (by norm_num)).mul (hK'.pow 8)).mul
+  have hK' : ImportedBelow X 36 K := ⟨hK⟩
+  have hS := (((ImportedBelow.const (a := 10 ^ 4) (by omega : 30 ≤ X) 3 (by norm_num)).mul (hK'.pow 8)).mul
       (hQ.succ_of_scale_by_q h2)).pow 2
   refine h.trans (add_le_add (mul_le_mul_of_nonneg_right (Nat.cast_le.2 ?_)
     (zero_le_one.trans (one_le_curve_data_height G α β lam))) (Nat.cast_le.2 ?_))
-  · exact (((TowerBelow.mk hc).mul ((((hQ.succ_of_scale_by_q h2).succ_of_scale_by_q h2).mul hK').succ_of_scale_by_q h2)).mono h2 (by omega)).le
+  · exact (((ImportedBelow.mk hc).mul ((((hQ.succ_of_scale_by_q h2).succ_of_scale_by_q h2).mul hK').succ_of_scale_by_q h2)).mono h2 (by omega)).le
   · exact max_le (max_le (hIndexJ.mono h2 (by omega)).le (hQ.mono h2 (by omega)).le)
         (hS.mono h2 (by omega)).le
 

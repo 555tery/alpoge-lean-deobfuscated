@@ -1,7 +1,6 @@
 /- Reading edition
-Derives existence of minimal flat Liouville data from the hard fine approximation
-hypothesis, by combining it with the imported plane height theorem through flat
-realizability.
+Uses the four-point violation implied by hardness of fine approximation to obtain a flat
+realization and hence minimal flat Liouville data.
 -/
 
 module

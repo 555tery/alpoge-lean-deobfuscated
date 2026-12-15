@@ -18,7 +18,7 @@ variable {F : Type} [Field F] [NumberField F]
 theorem exp_degree_height_eq_relative_height {n : ℕ} (α : Fin n → F) :
     Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) = relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
   have hd : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hR : 0 < relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := zero_lt_one.trans_le (one_le_relative_height_cons_one α)
+  have hR : 0 < relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := zero_lt_one.trans_le (one_le_relativeLogHeight_cons_one α)
   have hh : (Module.finrank ℚ F : ℝ) * formHeight2 α = Real.log (relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F)) := by
     rw [formHeight2, affineHeight2]
     field_simp
@@ -62,7 +62,7 @@ theorem rounded_vector_size_le : RoundedVectorSupNormBound := by
   have hE : Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) = relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) :=
     exp_degree_height_eq_relative_height α
   have hEBound : 1 ≤ Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) := by
-    rw [hE]; exact one_le_relative_height_cons_one α
+    rw [hE]; exact one_le_relativeLogHeight_cons_one α
   have hqLower : (1 : ℝ) ≤ |(q : ℝ)| := by exact_mod_cast Int.one_le_abs hq
   unfold intSupNorm
   refine ciSup_le fun k => ?_

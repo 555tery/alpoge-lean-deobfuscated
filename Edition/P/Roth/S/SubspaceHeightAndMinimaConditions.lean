@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Matrix
 
-def HeightBasicFacts : Prop :=
+def HeightAndSuccessiveMinimaProperties : Prop :=
   (∀ (K : Type) [Field K] [NumberField K] (n : ℕ) (x : Fin n → K) (μ : K), μ ≠ 0 →
       affineHeight2 (μ • x) = affineHeight2 x) ∧
   (∀ (K : Type) [Field K] [NumberField K] (n R : ℕ) (L : Fin R → Fin n → K)

@@ -1,6 +1,6 @@
 /- Reading edition
-Counts primes in the window from J¹⁰ to 2J¹⁰, showing there are at least J⁹ of them and
-that removing a small set leaves at least J⁹/2 with explicit size and logarithm bounds.
+For J ≥ 361², proves that [J¹⁰, 2J¹⁰] contains at least J⁹ primes and shows how the count
+yields at least J⁹/2 after removing a sufficiently small exceptional set.
 -/
 
 import P.ExplicitBounds.E.ExplicitScaleAndFrameErrorData

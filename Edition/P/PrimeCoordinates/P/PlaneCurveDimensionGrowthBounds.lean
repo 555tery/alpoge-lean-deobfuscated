@@ -1,6 +1,7 @@
 /- Reading edition
-Combines integer step bounds for the signed coordinate sum with a dimension recurrence to
-obtain an eventual quadratic upper bound for the plane curve spaces.
+Uses integer step bounds for the signed coordinate sum and a dimension recurrence to prove
+an eventual quadratic upper bound for the size of the projective-plane filtration
+intersection.
 -/
 
 module

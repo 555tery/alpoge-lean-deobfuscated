@@ -44,7 +44,7 @@ def sumCoordinateFormsDiscriminantIdentity : Prop :=
 def pairCountMaxBound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (n R d t : ℕ) : ℕ :=
   max (A n R d (2 * t + 1)) (2 * (t + 1) * n.choose 2 + 1)
 
-def importedKappa40 (A : ℕ → ℕ → ℕ → ℕ) (n d t : ℕ) : ℕ :=
+def kappa40_2 (A : ℕ → ℕ → ℕ → ℕ) (n d t : ℕ) : ℕ :=
   A n d ((t + 1) * (n.choose 2 + 1)) + 2 * n * n
 
 end ArithmeticCore.Roth2.Subspace2

@@ -16,7 +16,7 @@ section
 variable {F : Type} [Field F] [NumberField F]
 
 def Pair.IsGoodOutside2 (P : Pair F) (S : Finset (HeightOneSpectrum (𝓞 F))) : Prop :=
-  ∀ l ∉ S, P.IsGoodAt2 (l.valuation F).valuationSubring
+  ∀ l ∉ S, P.HasEtaleReductionAt (l.valuation F).valuationSubring
 
 def bound (S : Finset (HeightOneSpectrum (𝓞 F))) (a b B : ℝ) : ℝ :=
   a * ∑ l ∈ S, Real.log (Ideal.absNorm l.asIdeal) + b * Real.log |(discr F : ℝ)| + B

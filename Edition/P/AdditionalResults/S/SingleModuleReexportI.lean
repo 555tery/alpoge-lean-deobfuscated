@@ -1,6 +1,6 @@
 /- Reading edition
-A wrapper module that publicly re-exports one upstream library module and adds no further
-definitions, serving only as an import path.
+Publicly imports the characterization of saturation by linear growth and formulas relating
+filtration volume to integrated growth rates.
 -/
 
 module

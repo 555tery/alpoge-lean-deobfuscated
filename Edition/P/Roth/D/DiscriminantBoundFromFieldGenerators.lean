@@ -84,7 +84,7 @@ private theorem one_lt_prime_norm2 (v : FinitePlace F) : 1 < primeNorm v :=
 private theorem one_lt_prime_norm_real (v : FinitePlace F) : 1 < (primeNorm v : ℝ) := by
   exact_mod_cast one_lt_prime_norm2 v
 
-private theorem finitePlace_eq_absNorm_pow_neg_order (v : FinitePlace F) {x : F} (hx : x ≠ 0) :
+private theorem exists_finite_place_eq_prime_norm_zpow (v : FinitePlace F) {x : F} (hx : x ≠ 0) :
     ∃ k : ℤ, v x = (primeNorm v : ℝ) ^ k := by
   rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding',
     WithZeroMulInt.toNNReal_neg_apply _ ((Valuation.ne_zero_iff _).mpr hx)]
@@ -107,7 +107,7 @@ private theorem finite_place_prime_norm_le_inv (v : FinitePlace F) :
     exact this
   have hq := one_lt_prime_norm_real v
   have hNonzero : (primeNorm v : F) ≠ 0 := Nat.cast_ne_zero.mpr (by have := one_lt_prime_norm2 v; omega)
-  obtain ⟨k, hk⟩ := finitePlace_eq_absNorm_pow_neg_order v hNonzero
+  obtain ⟨k, hk⟩ := exists_finite_place_eq_prime_norm_zpow v hNonzero
   rw [hk] at hlt ⊢
   have hk' : k < 0 := by
     by_contra h
@@ -131,7 +131,7 @@ private theorem one_le_finite_norm_cons_one (v : FinitePlace F) {n : ℕ} (α : 
   have := le_ciSup (Set.finite_range fun i => v ((Fin.cons 1 α : Fin (n + 1) → F) i)).bddAbove 0
   simpa [finiteNorm2] using this
 
-private theorem finite_place_coord_le_norm (v : FinitePlace F) {n : ℕ} (α : Fin n → F) (i : Fin n) :
+private theorem finite_place_apply_le_finite_norm_cons_one (v : FinitePlace F) {n : ℕ} (α : Fin n → F) (i : Fin n) :
     v (α i) ≤ finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) := by
   have := le_ciSup (Set.finite_range fun i => v ((Fin.cons 1 α : Fin (n + 1) → F) i)).bddAbove
     i.succ
@@ -175,7 +175,7 @@ private theorem denominator_pow_le_finite_norm (v : FinitePlace F) {n : ℕ} (α
       intro h0
       rw [h0, map_zero] at hMin2
       linarith [pow_pos (by linarith : (0 : ℝ) < primeNorm v) k]
-    obtain ⟨z, hz⟩ := finitePlace_eq_absNorm_pow_neg_order v hpos
+    obtain ⟨z, hz⟩ := exists_finite_place_eq_prime_norm_zpow v hpos
     rw [hz] at hMin2 ⊢
     rw [← zpow_natCast] at hMin2 ⊢
     have hkz : (k : ℤ) < z := (zpow_lt_zpow_iff_right₀ hq).mp hMin2
@@ -203,26 +203,26 @@ private theorem finite_mul_support_finite_norm {n : ℕ} (α : Fin n → F) :
   | zero => simp at h1
   | succ i => exact ⟨i, by simpa using h1⟩
 
-private def exists_clear_denominators {n : ℕ} (α : Fin n → F) : ℕ :=
+private def denominatorNorm {n : ℕ} (α : Fin n → F) : ℕ :=
   ∏ v ∈ (finite_mul_support_finite_norm α).toFinset, primeNorm v ^ denominatorExponent α v
 
-private theorem common_denominator_pos {n : ℕ} (α : Fin n → F) : 0 < exists_clear_denominators α :=
+private theorem common_denominator_pos {n : ℕ} (α : Fin n → F) : 0 < denominatorNorm α :=
   Finset.prod_pos fun v _ => pow_pos (by have := one_lt_prime_norm2 v; omega) _
 
 private theorem denominator_le_finite_norm_product {n : ℕ} (α : Fin n → F) :
-    (exists_clear_denominators α : ℝ) ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) := by
+    (denominatorNorm α : ℝ) ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) := by
   rw [finprod_eq_prod_of_mulSupport_subset _ (s := (finite_mul_support_finite_norm α).toFinset)
     (by simp)]
-  unfold exists_clear_denominators
+  unfold denominatorNorm
   push_cast
   exact Finset.prod_le_prod₀ (fun v _ => by positivity) (fun v _ => denominator_pow_le_finite_norm v α)
 
 private theorem place_denominator_mul_pow_le_one (v : FinitePlace F) {n : ℕ} (α : Fin n → F) :
-    v (exists_clear_denominators α : F) * (primeNorm v : ℝ) ^ denominatorExponent α v ≤ 1 := by
+    v (denominatorNorm α : F) * (primeNorm v : ℝ) ^ denominatorExponent α v ≤ 1 := by
   classical
   by_cases hWitness : v ∈ (finite_mul_support_finite_norm α).toFinset
-  · obtain ⟨c', hc'⟩ : ∃ c' : ℕ, exists_clear_denominators α = primeNorm v ^ denominatorExponent α v * c' :=
-      ⟨_, by unfold exists_clear_denominators; rw [← Finset.mul_prod_erase _ _ hWitness]⟩
+  · obtain ⟨c', hc'⟩ : ∃ c' : ℕ, denominatorNorm α = primeNorm v ^ denominatorExponent α v * c' :=
+      ⟨_, by unfold denominatorNorm; rw [← Finset.mul_prod_erase _ _ hWitness]⟩
     rw [hc', Nat.cast_mul, Nat.cast_pow, map_mul, map_pow]
     have h1 := finite_place_prime_norm_le_inv v
     have h2 := finitePlace_natCast_le_one v c'
@@ -242,14 +242,14 @@ private theorem place_denominator_mul_pow_le_one (v : FinitePlace F) {n : ℕ} (
     exact finitePlace_natCast_le_one v _
 
 private theorem integral_denominator_mul_coord {n : ℕ} (α : Fin n → F) (i : Fin n) :
-    IsIntegral ℤ ((exists_clear_denominators α : F) * α i) := by
+    IsIntegral ℤ ((denominatorNorm α : F) * α i) := by
   apply integral_of_finite_places_le_one
   intro v
   rw [map_mul]
   have h1 := place_denominator_mul_pow_le_one v α
   have h2 : v (α i) ≤ (primeNorm v : ℝ) ^ denominatorExponent α v :=
-    (finite_place_coord_le_norm v α i).trans (finite_norm_le_denominator_pow v α)
-  calc v (exists_clear_denominators α : F) * v (α i) ≤ v (exists_clear_denominators α : F) * (primeNorm v : ℝ) ^ denominatorExponent α v :=
+    (finite_place_apply_le_finite_norm_cons_one v α i).trans (finite_norm_le_denominator_pow v α)
+  calc v (denominatorNorm α : F) * v (α i) ≤ v (denominatorNorm α : F) * (primeNorm v : ℝ) ^ denominatorExponent α v :=
         mul_le_mul_of_nonneg_left h2 (apply_nonneg v _)
     _ ≤ 1 := h1
 
@@ -282,28 +282,28 @@ private theorem infinite_norm_le_weighted_product (w₀ : InfinitePlace F) {n : 
         le_self_pow₀ h0 InfinitePlace.mult_ne_zero
     _ ≤ _ := le_mul_of_one_le_right (zero_le_one.trans (one_le_pow₀ h0)) h1
 
-private theorem one_le_infiniteNorm_product {n : ℕ} (α : Fin n → F) :
+private theorem one_le_prod_infiniteNorm_cons_one {n : ℕ} (α : Fin n → F) :
     1 ≤ ∏ w : InfinitePlace F, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → F) ^ w.mult :=
   calc (1 : ℝ) = ∏ _w : InfinitePlace F, (1 : ℝ) := by simp
     _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => zero_le_one) (fun w _ => one_le_pow₀ (one_le_infinite_norm_cons_one w α))
 
 private theorem denominator_mul_norm_le_height (τ : F →ₐ[ℚ] ℂ) {n : ℕ} (α : Fin n → F) :
-    (exists_clear_denominators α : ℝ) * infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F) ≤
+    (denominatorNorm α : ℝ) * infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F) ≤
       relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
   unfold relativeLogHeight2
   rw [mul_comm]
   exact mul_le_mul (infinite_norm_le_weighted_product _ α) (denominator_le_finite_norm_product α) (Nat.cast_nonneg _)
-    (zero_le_one.trans (one_le_infiniteNorm_product α))
+    (zero_le_one.trans (one_le_prod_infiniteNorm_cons_one α))
 
 private theorem one_le_relative_height_cons_one2 {n : ℕ} (α : Fin n → F) :
     1 ≤ relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
   unfold relativeLogHeight2
-  have h1 := one_le_infiniteNorm_product α
+  have h1 := one_le_prod_infiniteNorm_cons_one α
   have h2 : (1 : ℝ) ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) :=
     le_trans (Nat.one_le_cast.mpr (common_denominator_pos α)) (denominator_le_finite_norm_product α)
   nlinarith
 
-private def productsUpTo {n : ℕ} (α : Fin n → F) (k : ℕ) : Set F :=
+private def productsOfLengthAtMost {n : ℕ} (α : Fin n → F) (k : ℕ) : Set F :=
   {x | ∃ l : List (Fin n), l.length ≤ k ∧ x = (l.map α).prod}
 
 private theorem embedding_prod_norm_le_pow (τ : F →ₐ[ℚ] ℂ) {n : ℕ} (α : Fin n → F) (l : List (Fin n)) :
@@ -319,21 +319,21 @@ private theorem embedding_prod_norm_le_pow (τ : F →ₐ[ℚ] ℂ) {n : ℕ} (�
     exact mul_le_mul ha ih (norm_nonneg _) (zero_le_one.trans (one_le_infinite_norm_cons_one _ α))
 
 private theorem integral_denominator_pow_mul_prod {n : ℕ} (α : Fin n → F) (l : List (Fin n)) :
-    IsIntegral ℤ ((exists_clear_denominators α : F) ^ l.length * (l.map α).prod) := by
+    IsIntegral ℤ ((denominatorNorm α : F) ^ l.length * (l.map α).prod) := by
   induction l with
   | nil => simpa using isIntegral_one
   | cons a l ih =>
-    have h : (exists_clear_denominators α : F) ^ (a :: l).length * ((a :: l).map α).prod =
-        ((exists_clear_denominators α : F) * α a) * ((exists_clear_denominators α : F) ^ l.length * (l.map α).prod) := by
+    have h : (denominatorNorm α : F) ^ (a :: l).length * ((a :: l).map α).prod =
+        ((denominatorNorm α : F) * α a) * ((denominatorNorm α : F) ^ l.length * (l.map α).prod) := by
       simp only [List.length_cons, List.map_cons, List.prod_cons, pow_succ]
       ring
     rw [h]
     exact (integral_denominator_mul_coord α a).mul ih
 
-private theorem span_products_finrank_sub_one {n : ℕ} (α : Fin n → F)
+private theorem span_bounded_products_eq_top_of_adjoin {n : ℕ} (α : Fin n → F)
     (hα : Algebra.adjoin ℚ (Set.range α) = ⊤) :
-    Submodule.span ℚ (productsUpTo α (Module.finrank ℚ F - 1)) = ⊤ := by
-  set W : ℕ → Submodule ℚ F := fun k => Submodule.span ℚ (productsUpTo α k) with hW
+    Submodule.span ℚ (productsOfLengthAtMost α (Module.finrank ℚ F - 1)) = ⊤ := by
+  set W : ℕ → Submodule ℚ F := fun k => Submodule.span ℚ (productsOfLengthAtMost α k) with hW
   have hmono : ∀ k, W k ≤ W (k + 1) := fun k =>
     Submodule.span_mono fun x ⟨l, hl, hx⟩ => ⟨l, by omega, hx⟩
   have hBase4 : ∀ k, (1 : F) ∈ W k := fun k => Submodule.subset_span ⟨[], by simp, by simp⟩
@@ -410,18 +410,18 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
   have hadj : Algebra.adjoin ℚ (Set.range α) = ⊤ := by
     rw [← IntermediateField.adjoin_toSubalgebra_of_isAlgebraic
       (fun x _ => Algebra.IsAlgebraic.isAlgebraic x), hα, IntermediateField.top_toSubalgebra]
-  have hSpan18 : Submodule.span ℚ (productsUpTo α m) = ⊤ := by
-    have := span_products_finrank_sub_one α hadj
+  have hSpan18 : Submodule.span ℚ (productsOfLengthAtMost α m) = ⊤ := by
+    have := span_bounded_products_eq_top_of_adjoin α hadj
     rwa [hd, Nat.add_sub_cancel] at this
-  obtain ⟨s, hs, hSpan, hli⟩ := exists_linearIndependent ℚ (productsUpTo α m)
+  obtain ⟨s, hs, hSpan, hli⟩ := exists_linearIndependent ℚ (productsOfLengthAtMost α m)
   have hSpanEq : ⊤ ≤ Submodule.span ℚ (Set.range ((↑) : s → F)) := by
     rw [Subtype.range_coe, hSpan, hSpan18]
   let B := Basis.mk hli hSpanEq
   haveI : Fintype s := @Fintype.ofFinite _ (Module.Finite.finite_basis B)
   have hcard : Fintype.card s = m + 1 := by rw [← hd, Module.finrank_eq_card_basis B]
-  have hc : ((exists_clear_denominators α : ℚ)) ^ m ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (common_denominator_pos α).ne')
-  let B' := B.isUnitSMul (w := fun _ => (exists_clear_denominators α : ℚ) ^ m) (fun _ => hc.isUnit)
-  have hB' : ∀ i, B' i = (exists_clear_denominators α : F) ^ m * (i : F) := by
+  have hc : ((denominatorNorm α : ℚ)) ^ m ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (common_denominator_pos α).ne')
+  let B' := B.isUnitSMul (w := fun _ => (denominatorNorm α : ℚ) ^ m) (fun _ => hc.isUnit)
+  have hB' : ∀ i, B' i = (denominatorNorm α : F) ^ m * (i : F) := by
     intro i
     simp [B', B, Basis.isUnitSMul_apply, Basis.mk_apply, Algebra.smul_def]
   have hint : ∀ i, IsIntegral ℤ (B' i) := by
@@ -438,12 +438,12 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
     obtain ⟨l, hl, hx⟩ := hs i.2
     rw [hx, map_mul, map_pow, map_natCast, norm_mul, norm_pow, Complex.norm_natCast]
     have hR := one_le_infinite_norm_cons_one (InfinitePlace.mk τ.toRingHom) α
-    calc (exists_clear_denominators α : ℝ) ^ m * ‖τ (l.map α).prod‖
-        ≤ (exists_clear_denominators α : ℝ) ^ m *
+    calc (denominatorNorm α : ℝ) ^ m * ‖τ (l.map α).prod‖
+        ≤ (denominatorNorm α : ℝ) ^ m *
             infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F) ^ m := by
           gcongr
           exact (embedding_prod_norm_le_pow τ α l).trans (pow_le_pow_right₀ hR hl)
-      _ = ((exists_clear_denominators α : ℝ) *
+      _ = ((denominatorNorm α : ℝ) *
             infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F)) ^ m :=
           (mul_pow _ _ _).symm
       _ ≤ H ^ m := pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hR))

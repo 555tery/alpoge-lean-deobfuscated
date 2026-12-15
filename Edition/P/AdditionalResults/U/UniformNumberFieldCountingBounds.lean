@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds class-group torsion with a single constant C(g) for all field degrees d ≤ g and
-torsion exponents ℓ ≤ g.
+Defines five field-counting bounds uniform across degrees d ≤ g, an ℓ-torsion bound for 1
+≤ ℓ ≤ g and two transformations of the constant function.
 -/
 
 import P.AdditionalResults.N.NumberFieldCountingConjectures

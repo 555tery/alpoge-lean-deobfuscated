@@ -1,7 +1,7 @@
 /- Reading edition
-Combines addition laws, growth, preliminaries, elimination, prime selection and transfer
-ingredients to show the imported projective level bound with parameter seven holds above
-an explicit threshold.
+Combines growth, prime selection, elimination and transfer hypotheses to obtain a
+small-height relation for Laurent frames whenever the growth function dominates the
+level-seven iterate pointwise.
 -/
 
 import P.ExplicitBounds.P.ProjectiveEstimateLevelAssembly

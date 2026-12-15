@@ -9,7 +9,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open Real UpperHalfPlane ArithmeticResults
 open scoped Classical
@@ -63,4 +63,4 @@ def AmbiguityDichotomyAssembly : Prop := UnaryThetaCorrelationFormula → Twiste
 
 def ConcentrationAssembly : Prop := UnaryThetaL1L2Comparison → AmbiguityDichotomy → ArithmeticResults.UnaryThetaConcentrationBounds
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

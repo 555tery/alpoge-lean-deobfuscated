@@ -77,7 +77,7 @@ theorem pairing_form_constants_eq (E : ℕ × ℕ ≃ ℕ) (G c H : ℤ) (hH : 1
   have hy : (0 : ℤ) ≤ y := by positivity
   linarith
 
-theorem lower_depth_and_not_terminal (E : ℕ × ℕ ≃ ℕ) (d e g : ℚ) (hde : e < d)
+theorem quadratic_pairing_coeffs_of_snd_lt_fst (E : ℕ × ℕ ≃ ℕ) (d e g : ℚ) (hde : e < d)
     (hE : ∀ x y : ℕ, 2 * (E (x, y) : ℚ) = ((x : ℚ) + y) ^ 2 + d * x + e * y + g) :
     g = 0 ∧ d = 3 ∧ e = 1 := by
   obtain ⟨G, hG⟩ : ∃ G : ℤ, (G : ℚ) = E (0, 0) := ⟨E (0, 0), by simp⟩
@@ -119,7 +119,7 @@ theorem quadratic_bijection_coefficients : PairingCoefficientValues := by
       rw [← hE x y]
       exact QuadraticPairingClassification.two_val_eq_quadratic_form f d e g hf x y
   rcases lt_trichotomy d e with hlt | heq | hgt
-  · obtain ⟨hg, he, hd⟩ := QuadraticPairingClassification.lower_depth_and_not_terminal ((Equiv.prodComm ℕ ℕ).trans E) e d g hlt
+  · obtain ⟨hg, he, hd⟩ := QuadraticPairingClassification.quadratic_pairing_coeffs_of_snd_lt_fst ((Equiv.prodComm ℕ ℕ).trans E) e d g hlt
       fun x y => by
         simp only [Equiv.trans_apply, Equiv.prodComm_apply, Prod.swap_prod_mk]
         rw [h y x]
@@ -134,7 +134,7 @@ theorem quadratic_bijection_coefficients : PairingCoefficientValues := by
       linarith
     have h4 := E.injective (by exact_mod_cast h3 : E (1, 0) = E (0, 1))
     simp at h4
-  · obtain ⟨hg, hd, he⟩ := QuadraticPairingClassification.lower_depth_and_not_terminal E d e g hgt h
+  · obtain ⟨hg, hd, he⟩ := QuadraticPairingClassification.quadratic_pairing_coeffs_of_snd_lt_fst E d e g hgt h
     exact ⟨hg, Or.inl ⟨hd, he⟩⟩
 
 end ArithmeticCore.Deduction2.BinaryValues2

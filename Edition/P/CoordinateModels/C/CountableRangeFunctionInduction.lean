@@ -1,7 +1,7 @@
 /- Reading edition
-Extends algebraically closed predicates from generating indicators to countable-range
-functions with measurable fibers and proves rank convergence under eventual pointwise
-equality.
+Extends predicates from generating indicators to countably valued functions using
+algebraic closure properties and eventual pointwise equality. Also proves rank convergence
+for the corresponding functional calculus.
 -/
 
 module

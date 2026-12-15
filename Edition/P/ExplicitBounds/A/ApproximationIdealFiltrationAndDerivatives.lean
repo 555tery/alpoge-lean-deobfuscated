@@ -193,10 +193,10 @@ theorem hasWittDegreeBound_linearForm {m : ℕ} (hm : m < n) :
   · exact zero_mem _
 
 theorem additionPullback_coeff_mem {j : ℕ} (hj : j < n) :
-    weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((linearWittForm p n α β).coeff j) ∈
+    wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((linearWittForm p n α β).coeff j) ∈
       coeffwiseIdealSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n α β) ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
   have hα : ∀ γ : WittVector p (PrimeCoordinates.PrimeFieldClosure p),
-      WittVector.map (weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
+      WittVector.map (wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
         CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) (constDepth n))
         (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))) γ) =
       WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) (constDepth n)))
@@ -213,7 +213,7 @@ theorem additionPullback_coeff_mem {j : ℕ} (hj : j < n) :
     ext i
     simp [WittVector.map_coeff, MvPolynomial.algebraMap_apply]
   have ht : ∀ l : Fin 2, WittVector.truncate n
-      (WittVector.map (weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
+      (WittVector.map (wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
         CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) (constDepth n))
         (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) l)) =
       WittVector.truncate n
@@ -224,7 +224,7 @@ theorem additionPullback_coeff_mem {j : ℕ} (hj : j < n) :
       (CoordinateFamily.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) (constDepth n))
         (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) + wittVariables p (constDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n))) l
   have key : WittVector.truncate n
-      (WittVector.map (weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
+      (WittVector.map (wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
         CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) (constDepth n)) (linearWittForm p n α β)) =
       WittVector.truncate n
         (WittVector.map
@@ -237,7 +237,7 @@ theorem additionPullback_coeff_mem {j : ℕ} (hj : j < n) :
             wittVariables p (constDepth n) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) 1)) := by
     simp only [linearWittForm, map_add, map_mul, hα, hα', ht]
     ring
-  have hc : weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((linearWittForm p n α β).coeff j) =
+  have hc : wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((linearWittForm p n α β).coeff j) =
       (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) →+* CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) (constDepth n))
           (linearWittForm p n α β) +
         (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) (constDepth n))) α *
@@ -265,25 +265,25 @@ theorem additionPullback_coeff_mem {j : ℕ} (hj : j < n) :
 
 theorem additionPullback_eval_mem {ν : ℝ} {A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n)}
     (hA : A ∈ weightAtLeast p (fun _ : Unit => n) (PrimeCoordinates.PrimeFieldClosure p) 1 ν) :
-    weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)
+    wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)
             (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => linearWittForm p n α β) A) ∈
       coeffwiseIdealSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n α β) ν := by
   rw [mem_weightedDegGeOne] at hA
-  have hSupport : ∀ a ∈ A.support, weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)
+  have hSupport : ∀ a ∈ A.support, wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)
       (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => linearWittForm p n α β) (monomial a (A.coeff a))) ∈
         coeffwiseIdealSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n α β) ν := by
     intro a ha
     have hResidue := coeffwiseSubgroup_prod_mem (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := constDepth n) (n := n)
       (f := linearWittForm p n α β) a.support
-      (fun v => weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((linearWittForm p n α β).coeff v.1.2) ^ a v)
+      (fun v => wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((linearWittForm p n α β).coeff v.1.2) ^ a v)
       (fun v => (a v : ℝ) * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ n))
       (fun v _ => coeffwiseSubgroup_pow_mem (additionPullback_coeff_mem v.2) _)
     have hSumFormula : indexWeight p 1 a = ∑ v ∈ a.support, (a v : ℝ) * ((p : ℝ) ^ (v.1.2 + 1) / (p : ℝ) ^ n) := by
       simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, nsmul_eq_mul, Pi.one_apply, one_mul, coordWeight]
-    have heq : weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)
+    have heq : wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)
         (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => linearWittForm p n α β) (monomial a (A.coeff a))) =
         algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)) (constDepth n)) (A.coeff a) *
-          ∏ v ∈ a.support, weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((linearWittForm p n α β).coeff v.1.2) ^ a v := by
+          ∏ v ∈ a.support, wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((linearWittForm p n α β).coeff v.1.2) ^ a v := by
       simp only [ev, aeval_monomial, map_mul, Finsupp.prod, map_prod, map_pow, AlgHom.commutes]
     rw [heq]
     refine coeffwiseSubgroup_antitone ?_ (coeffwiseSubgroup_mul_mem (mem_coeffwiseSubgroup_of_nonpos (t := 0) le_rfl _) hResidue)
@@ -295,11 +295,11 @@ end linear
 
 theorem derivative_loss_holds : derivativeLossStatement := by
   intro p _ n α β Q ν c I hQ hI
-  have hcop : weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) Q ∈
+  have hcop : wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) Q ∈
       coeffwiseIdealSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n α β) ν := by
     unfold approximationIdeal at hQ
     refine Submodule.span_induction
-      (p := fun x _ => weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) x ∈
+      (p := fun x _ => wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) x ∈
         coeffwiseIdealSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n α β) ν) ?_ ?_ ?_ ?_ hQ
     · intro x hx
       obtain ⟨A, hA, rfl⟩ := Submodule.mem_map.1 hx
@@ -312,7 +312,7 @@ theorem derivative_loss_holds : derivativeLossStatement := by
     · intro r x _ hx
       simp only [smul_eq_mul, map_mul]
       have h := coeffwiseSubgroup_mul_mem
-          (mem_coeffwiseSubgroup_of_nonpos (t := 0) le_rfl (weightsCoprime p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) r)) hx
+          (mem_coeffwiseSubgroup_of_nonpos (t := 0) le_rfl (wittAdditionPullback p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) r)) hx
       rwa [zero_add] at h
   rw [diff_eq_coeff_addition_pullback]
   exact approximationIdeal_antitone (by linarith) (mem_coeffwiseSubgroup_iff.1 hcop I)

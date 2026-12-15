@@ -18,7 +18,7 @@ theorem max_one_norm_le_exp_height : EmbeddingHeightBound := by
   intro F _ _ σ α
   set x : Fin 2 → F := Fin.cons 1 ![α] with hx
   have hd : (0 : ℝ) < (Module.finrank ℚ F : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
-  have hR : 1 ≤ relativeLogHeight2 x := one_le_relative_height_cons_one2 x 0 (by simp [x])
+  have hR : 1 ≤ relativeLogHeight2 x := one_le_relative_log_height_of_apply_eq_one x 0 (by simp [x])
   have hE : Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 ![α]) = relativeLogHeight2 x := by
     unfold formHeight2 affineHeight2
     rw [mul_div_cancel₀ _ hd.ne', Real.exp_log (by linarith)]

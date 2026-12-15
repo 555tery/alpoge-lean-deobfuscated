@@ -31,11 +31,11 @@ private theorem embed_le_power (S : M.Sub ι) : b.transferMap S ≤ T.o.pow ι :
 private theorem val_composed (S : M.Sub ι) : FiniteRankModel.size2 (b.residueLift r S) = FiniteRankModel.size2 S :=
   (r.dim_reduction _ (b.frobenius_lift_mem2 S) (b.embed_le_power S)).trans (b.pure S).2
 
-private theorem composed_sum (S : M.Sub ι) (S' : M.Sub κ) :
+private theorem red_add (S : M.Sub ι) (S' : M.Sub κ) :
     b.residueLift r (S.blockSum S' : M.Sub (ι ⊕ κ)) = (b.residueLift r S).blockSum (b.residueLift r S') :=
   (congrArg r.ρ (b.blockSum S S')).trans (r.reduction_prod _ (b.frobenius_lift_mem2 S) (b.embed_le_power S) _ (b.frobenius_lift_mem2 S') (b.embed_le_power S'))
 
-private theorem composed_map_le (t : Matrix κ ι ℤ) (S : M.Sub ι) :
+private theorem red_shift_bounds (t : Matrix κ ι ℤ) (S : M.Sub ι) :
     (b.residueLift r S).map (intMatrixCast K t) ≤ b.residueLift r (S.map (intMatrixCast ℚ t)) ∧
     r.M.rel (b.residueLift r (S.map (intMatrixCast ℚ t))) ((b.residueLift r S).map (intMatrixCast K t)) ≤
       T.rel (b.transferMap (S.map (intMatrixCast ℚ t))) ((b.transferMap S).map t) := by
@@ -94,8 +94,8 @@ theorem exists_mod_prime_reduction : Nonempty (FrobeniusPointReduction Z.toEquiv
            dim_red := D.placeEmbedding.val_composed r
            redStep _ _ _ := rfl
            map_renaming_eq_action g ι _ S := (act g ι S).symm
-           composed_sum := D.placeEmbedding.composed_sum r
-           composed_map_le := D.placeEmbedding.composed_map_le r }⟩
+           red_add := D.placeEmbedding.red_add r
+           red_shift_bounds := D.placeEmbedding.red_shift_bounds r }⟩
 end Full2.Local2
 
 end AuxiliaryTheory

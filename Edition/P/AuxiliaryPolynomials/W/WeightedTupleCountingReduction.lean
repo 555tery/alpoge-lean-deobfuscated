@@ -71,7 +71,7 @@ private lemma tsum_split_first_multiplier {β : Type*} (u : β → ℕ) (w : β 
     refine tsum_congr fun e => ?_
     rw [ENNReal.tsum_prod']
 
-private lemma exponential_tail_nonneg (m D i : ℕ) {T : ℝ} (hT : 0 < T) : 0 ≤ exponentialTail m D i T := by
+private lemma exponentialTail_nonneg (m D i : ℕ) {T : ℝ} (hT : 0 < T) : 0 ≤ exponentialTail m D i T := by
   unfold exponentialTail
   have he : Real.exp (-(i : ℝ) / T) ≤ 1 :=
     Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (by simp) hT.le)
@@ -127,7 +127,7 @@ theorem weightedDimensionCount : countingReduction := by
           exact hTwoPLe
       _ = (X + R) * Z := by rw [add_mul]
   have hNormProd : (q : ℝ≥0∞) * (X + R) ≤ ((N * p ^ m : ℕ) : ℝ≥0∞) + ((q - 2 : ℕ) : ℝ≥0∞) * ENNReal.ofReal μ := by
-    have hpc := exponential_tail_nonneg m D i hT
+    have hpc := exponentialTail_nonneg m D i hT
     have hp0 : (0 : ℝ) ≤ (p : ℝ) ^ m := by positivity
     have hTwoLe7 : (2 : ℝ) ≤ q := by exact_mod_cast hq
     have key : (q : ℝ) * ((X : ℝ) + (p : ℝ) ^ m * exponentialTail m D i T) ≤

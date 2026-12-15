@@ -428,13 +428,13 @@ private theorem graded_sub_le_interval_cell {H : Set (B → ℕ)} {F : Set (logT
     (h : GeometricPoint2.eval2 p P D H ∩ P.boundedStrip ⊆ F) : w.G.sub2 H ≤ X.translateWitt P (X.C.cell F) :=
   (hw H).trans_le (X.interval_cell_le_of_strip_subset P (GeometricPoint2.measurableSet_degree_fiber P D H) hF h)
 
-private theorem grade_le_lift_degree_window (hs : s ≤ p ^ D) (d : B → ℕ) :
+private theorem singleton_le_lift_cell (hs : s ≤ p ^ D) (d : B → ℕ) :
     g.a.G.sub2 {d} ≤ g.lift (X.translateWitt P (X.C.cell (P.boundedStrip ∩ {ω | ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}))) := by
   refine (g.graded_piece_le_lift d).trans (g.mono (graded_sub_le_interval_cell hw (measurableSet_scaledDegree_window d) ?_))
   rintro ω ⟨⟨h, hh, e⟩, hω⟩
   exact ⟨hω, fun β => reflected_coord_scaledDegree_bound P hs (e β) (hh β)⟩
 
-private theorem lift_cell_le_nearby_grades (hs : s ≤ p ^ D) (E : Set (logT B)) (hE : MeasurableSet E) : g.lift (X.translateWitt P (X.C.cell E)) ≤
+private theorem lift_cell_le_sub (hs : s ≤ p ^ D) (E : Set (logT B)) (hE : MeasurableSet E) : g.lift (X.translateWitt P (X.C.cell E)) ≤
     g.a.G.sub2 {d | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2} := by
   have cover : X.translateWitt P (X.C.cell E) ≤ w.G.sub2 {h | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β} := by
     rw [hw]
@@ -453,7 +453,7 @@ private theorem top (hs : s ≤ p ^ D) (d : B → ℕ) (hd : g.a.G.π d ≠ 0) (
     have h₂ := (hω.1 β).1
     simp only [Orthogonal2.y, lowerUnit] at h₁ h₂
     linarith [(hω.2 β).2]
-  have := grade_le_lift_degree_window g hw hs d
+  have := singleton_le_lift_cell g hw hs d
   rw [empty, X.C.cell_empty, GeometricPoint2.translateWitt, interval_map_bot, g.lift_bot2, le_bot_iff, respectsWeights.sub2, respectsWeights.setProj_singleton,
     EndomorphismTheory.endoMap_top_eq_bot_iff] at this
   exact hd this
@@ -527,8 +527,8 @@ theorem eventually_nonempty_geometric_lift (X : GeometricPoint2 p Ω j κ) {P : 
       refine (g.upperBound5 _).trans ?_
       nlinarith [X.interval_dim_le_one P S]
     top := top g hw (hDLarge.trans pow)
-    grade_le_lift_degree_window := grade_le_lift_degree_window g hw (hDLarge.trans pow)
-    lift_cell_le_nearby_grades := lift_cell_le_nearby_grades g hw (hDLarge.trans pow)
+    singleton_le_lift_cell := singleton_le_lift_cell g hw (hDLarge.trans pow)
+    lift_cell_le_sub := lift_cell_le_sub g hw (hDLarge.trans pow)
     move := move g hw u (hComputable5.trans pow) hU }⟩
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

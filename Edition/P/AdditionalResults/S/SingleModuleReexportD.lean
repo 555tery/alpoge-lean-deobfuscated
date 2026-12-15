@@ -1,6 +1,6 @@
 /- Reading edition
-A wrapper module that publicly re-exports one upstream library module and defines nothing
-further, serving only as an import entry point.
+Publicly imports three-point interpolation weight bounds and the restriction on possible
+images of six.
 -/
 
 module

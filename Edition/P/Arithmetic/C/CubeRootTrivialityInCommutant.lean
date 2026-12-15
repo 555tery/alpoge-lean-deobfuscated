@@ -9,7 +9,7 @@ public import P.Arithmetic.T.TorsionFieldAndDivisibilityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults Matrix
 
@@ -118,4 +118,4 @@ theorem eq_one_of_cube_eq_one_of_commutes : NormalizerOrderThreeTrivial := by
     field_simp
     linear_combination (4 * x ^ 2) * hω + hsq
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

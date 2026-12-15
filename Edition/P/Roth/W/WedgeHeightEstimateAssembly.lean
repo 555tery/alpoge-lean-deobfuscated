@@ -14,12 +14,12 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Matrix
 
 set_option maxHeartbeats 1600000 in
-theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
+theorem wedge_height_bound_reduction : WedgeHeightBoundReduction := by
   intro cInd C₃ cExp hH hM hE hCB hDAux hUProp hWLe n R d s u hn K _ _ hd L h₁ hL hh₁ T fI fF hFApplied a b x lam
     hAntitone7 h S₀ hSZero hb hV k hk hOneLeK8 hGapLe hG
   classical
   set X := discriminantHeight K h₁ + Real.log (placesNormProduct T) + S₀ with hX
-  set gBound : ℝ := (importedKappa37 cInd C₃ cExp n R d s u : ℝ) with hGBound3
+  set gBound : ℝ := (wedgeHeightBoundConstant cInd C₃ cExp n R d s u : ℝ) with hGBound3
   set auxConst := cInd (n.choose k) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u with hAuxConstDef
   have hOneLeD : (1 : ℝ) ≤ d := by
     rw [← hd]
@@ -67,7 +67,7 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
             (cInd (n.choose j) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u : ℝ)) := by
           gcongr
       _ = gBound := by
-          simp only [hGBound3, importedKappa37]
+          simp only [hGBound3, wedgeHeightBoundConstant]
           push_cast
           ring
   have hOneLeSumC : (1 : ℝ) ≤ (C₃ n R d : ℝ) + cExp n R d + 1 := by linarith
@@ -119,7 +119,7 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
   have hnPos : 0 < n := by omega
   have hmono : Monotone lam := hAntitone7.monotone3
   have hx0 := (hAntitone7.2 ⟨0, hnPos⟩).1
-  have hLamZeroLower := twisted_norm_lower_bound_of_integral hDAux hL hh₁ T fI fF hFApplied.1 b (h + S₀) hb (x ⟨0, hnPos⟩) hx0.1
+  have hLamZeroLower := weighted_archimedean_sup_lower_bound hDAux hL hh₁ T fI fF hFApplied.1 b (h + S₀) hb (x ⟨0, hnPos⟩) hx0.1
     (hAntitone7.1.ne_zero _)
   rw [← (hAntitone7.2 ⟨0, hnPos⟩).2.1, hd] at hLamZeroLower
   have hLowerPos : 0 < Real.exp (-(h + S₀)) *
@@ -156,32 +156,32 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
     fun j => by
       obtain ⟨t, -, htZero, hgEq⟩ := hgTriang j
       exact ⟨t, htZero, hgEq⟩
-  have hStepK := wedge_unipotent_invariant hgExpand k hk.le
+  have hStepK := wedge_initial_vectors_unitriangular hgExpand k hk.le
   obtain ⟨ξ, y, hXiNeZero, hXiYProp, hYCond, hXiYRel, hJAux⟩ :=
-    hWLe K n k hk g (linearIndependent_unipotent hAntitone7.1 hgExpand)
+    hWLe K n k hk g (linear_independent_of_unitriangular_change hAntitone7.1 hgExpand)
   have hp1 : 1 ≤ n - k := by omega
   have hkp : k + (n - k) = n := by omega
   have hgint : ∀ j i, IsIntegral ℤ (g j i) := fun j i => (hgMem j).1 i
   have hyIntegral : ∀ c i, IsIntegral ℤ (y c i) := fun c i => by
     obtain ⟨J, hIndexJ, -, hyc⟩ := hJAux c
     rw [hyc]
-    exact isIntegral_det_of_entries _ fun _ _ => hgint _ _
+    exact is_integral_det _ fun _ _ => hgint _ _
   let y' : Fin (n.choose (n - k) - 1) → Fin (n.choose (n - k)) → 𝓞 K :=
     fun c i => ⟨y c i, hyIntegral c i⟩
   have hLIntegral : ∀ r j, IsIntegral ℤ (L r j) := fun r j => (hL r j).1
-  have hDetInfNeZero : ∀ w, (shearMatrix2 L (fI w)).det ≠ 0 := fun w => det_ne_zero_of_independent_rows (hFApplied.1 w)
-  have hDetFinNeZero : ∀ v ∈ T, (shearMatrix2 L (fF v)).det ≠ 0 :=
-    fun v hWitness => det_ne_zero_of_independent_rows (hFApplied.2 v hWitness)
+  have hDetInfNeZero : ∀ w, (selectedFormsMatrix L (fI w)).det ≠ 0 := fun w => det_ne_zero_of_linear_independent_rows (hFApplied.1 w)
+  have hDetFinNeZero : ∀ v ∈ T, (selectedFormsMatrix L (fF v)).det ≠ 0 :=
+    fun v hWitness => det_ne_zero_of_linear_independent_rows (hFApplied.2 v hWitness)
   let tailSet : Finset (Fin n) :=
     Finset.univ.image fun a : Fin (n - k) => (⟨k + a.val, by have := a.isLt; omega⟩ : Fin n)
   let cond : InfinitePlace K → Fin (n.choose (n - k)) → Prop := fun w I =>
-    Finset.univ.image (fun a => (π w).symm (constantFamily n (n - k) I a)) = tailSet
+    Finset.univ.image (fun a => (π w).symm (fixedCardSubsetEnumeration n (n - k) I a)) = tailSet
   let rat : ℝ := lam ⟨k - 1, hkPredLt⟩ / lam ⟨k, hk⟩
   let F : InfinitePlace K → Fin (n.choose (n - k)) → ℝ := fun w I => if cond w I then rat else 1
   let extBound : InfinitePlace K → Fin (n.choose (n - k)) → ℝ := fun w I =>
     (n - k).factorial * Real.exp (cExp n R d * discriminantHeight K h₁) ^ (n - k) *
-      (∏ j, Real.exp (b w (constantFamily n (n - k) I j))) *
-      ((∏ j, lam ((π w).symm (constantFamily n (n - k) I j))) * F w I)
+      (∏ j, Real.exp (b w (fixedCardSubsetEnumeration n (n - k) I j))) *
+      ((∏ j, lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I j))) * F w I)
   have hRatPos : 0 < rat := div_pos (hLamPos _) (hLamPos _)
   have hRatLeOne : rat ≤ 1 := (div_le_one (hLamPos _)).mpr (hmono (Fin.mk_le_mk.mpr (Nat.sub_le k 1)))
   have hF0 : ∀ w I, 0 < F w I := fun w I => by
@@ -190,49 +190,49 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
     · exact hRatPos
     · exact one_pos
   have hExtBoundPos : ∀ w I, 0 < extBound w I := fun w I => by
-    have hP : 0 < ∏ j, lam ((π w).symm (constantFamily n (n - k) I j)) :=
+    have hP : 0 < ∏ j, lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I j)) :=
       Finset.prod_pos fun _ _ => hLamPos _
     exact mul_pos (mul_pos (by positivity) (Finset.prod_pos fun _ _ => Real.exp_pos _))
       (mul_pos hP (hF0 w I))
   have hinj : ∀ (w : InfinitePlace K) (I : Fin (n.choose (n - k))),
-      Function.Injective fun a => (π w).symm (constantFamily n (n - k) I a) :=
-    fun w I => (π w).symm.injective.comp (subset_enum_injective n (n - k) I)
-  have hwy : ∀ w I c, w ((exteriorPowerMatrix (n - k) (shearMatrix2 L (fI w)) *ᵥ y c) I) ≤ extBound w I := by
+      Function.Injective fun a => (π w).symm (fixedCardSubsetEnumeration n (n - k) I a) :=
+    fun w I => (π w).symm.injective.comp (constant_family_injective2 n (n - k) I)
+  have hwy : ∀ w I c, w ((exteriorPowerMatrix (n - k) (selectedFormsMatrix L (fI w)) *ᵥ y c) I) ≤ extBound w I := by
     intro w I c
     obtain ⟨J, hIndexJ, hJProp, hyc⟩ := hJAux c
-    rw [hyc, ← (hCB K n (n - k) (shearMatrix2 L (fI w)) (shearMatrix2 L (fI w))).2.2]
+    rw [hyc, ← (hCB K n (n - k) (selectedFormsMatrix L (fI w)) (selectedFormsMatrix L (fI w))).2.2]
     have hDetAux4 := hDAux K w.1 (n - k)
-      (Matrix.of fun a b' => (shearMatrix2 L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (constantFamily n (n - k) I a))
-      (fun a => Real.exp (b w (constantFamily n (n - k) I a)))
-      (fun a => lam ((π w).symm (constantFamily n (n - k) I a))) (fun b' => lam (J.orderEmbOfFin hIndexJ b'))
+      (Matrix.of fun a b' => (selectedFormsMatrix L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (fixedCardSubsetEnumeration n (n - k) I a))
+      (fun a => Real.exp (b w (fixedCardSubsetEnumeration n (n - k) I a)))
+      (fun a => lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I a))) (fun b' => lam (J.orderEmbOfFin hIndexJ b'))
       (Real.exp (cExp n R d * discriminantHeight K h₁))
       (Real.exp_pos _).le (fun _ => (Real.exp_pos _).le) (fun _ => (hLamPos _).le)
       (fun _ => (hLamPos _).le) (fun a b' => by
-        have h1 := hMatrixNormBound w ((π w).symm (constantFamily n (n - k) I a)) (J.orderEmbOfFin hIndexJ b')
+        have h1 := hMatrixNormBound w ((π w).symm (fixedCardSubsetEnumeration n (n - k) I a)) (J.orderEmbOfFin hIndexJ b')
         rw [Equiv.apply_symm_apply, Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)] at h1
         refine le_of_le_of_eq h1 ?_
         ring)
-    have hMinProd : min (∏ a, lam ((π w).symm (constantFamily n (n - k) I a)))
+    have hMinProd : min (∏ a, lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I a)))
         (∏ b', lam (J.orderEmbOfFin hIndexJ b')) ≤
-        (∏ a, lam ((π w).symm (constantFamily n (n - k) I a))) * F w I := by
+        (∏ a, lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I a))) * F w I := by
       by_cases hc : cond w I
       · simp only [F, rat, hc, ↓reduceIte]
-        have e1 : ∏ i ∈ Finset.univ.image (fun a => (π w).symm (constantFamily n (n - k) I a)), lam i =
-            ∏ a, lam ((π w).symm (constantFamily n (n - k) I a)) :=
+        have e1 : ∏ i ∈ Finset.univ.image (fun a => (π w).symm (fixedCardSubsetEnumeration n (n - k) I a)), lam i =
+            ∏ a, lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I a)) :=
           Finset.prod_image fun a _ b' _ hab => hinj w I hab
         have e2 : ∏ i ∈ tailSet, lam i = ∏ a : Fin (n - k), lam ⟨k + a.val, by have := a.isLt; omega⟩ :=
           Finset.prod_image fun a _ b' _ hab => Fin.ext (by simpa using hab)
-        have hc' : Finset.univ.image (fun a => (π w).symm (constantFamily n (n - k) I a)) = tailSet := hc
-        have key := prod_shift_le_of_monotone hkp hOneLeK8 hp1 lam (fun i => (hLamPos i).le) hmono J hIndexJ
+        have hc' : Finset.univ.image (fun a => (π w).symm (fixedCardSubsetEnumeration n (n - k) I a)) = tailSet := hc
+        have key := prod_mul_le_of_mem_before_tail hkp hOneLeK8 hp1 lam (fun i => (hLamPos i).le) hmono J hIndexJ
           hJProp
         refine (min_le_right _ _).trans ?_
         rw [← e1, hc', e2, mul_div_assoc', le_div_iff₀ (hLamPos _)]
         exact le_of_le_of_eq key (mul_comm _ _)
       · simp only [F, hc, ↓reduceIte, mul_one]
         exact min_le_left _ _
-    calc w (wedge2 (fun b' => shearMatrix2 L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) I)
+    calc w (wedge2 (fun b' => selectedFormsMatrix L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) I)
         = w.1 (Matrix.of fun a b' =>
-            (shearMatrix2 L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (constantFamily n (n - k) I a)).det := rfl
+            (selectedFormsMatrix L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (fixedCardSubsetEnumeration n (n - k) I a)).det := rfl
       _ ≤ _ := hDetAux4
       _ ≤ extBound w I := by
         simp only [extBound]
@@ -243,21 +243,21 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
     · exact Real.log_nonpos hRatPos.le hRatLeOne
     · simp
   have hLogExtBoundEq : ∀ w I, Real.log (extBound w I) = Real.log ((n - k).factorial) +
-      ((n - k : ℕ) : ℝ) * (cExp n R d * discriminantHeight K h₁) + ∑ j, b w (constantFamily n (n - k) I j) +
-      ∑ j, Real.log (lam ((π w).symm (constantFamily n (n - k) I j))) + Real.log (F w I) := fun w I => by
+      ((n - k : ℕ) : ℝ) * (cExp n R d * discriminantHeight K h₁) + ∑ j, b w (fixedCardSubsetEnumeration n (n - k) I j) +
+      ∑ j, Real.log (lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I j))) + Real.log (F w I) := fun w I => by
     have hf : ((n - k).factorial : ℝ) ≠ 0 := by positivity
     have hExpPowNeZero : Real.exp (cExp n R d * discriminantHeight K h₁) ^ (n - k) ≠ 0 := by positivity
-    have hP1 : ∏ j, Real.exp (b w (constantFamily n (n - k) I j)) ≠ 0 :=
+    have hP1 : ∏ j, Real.exp (b w (fixedCardSubsetEnumeration n (n - k) I j)) ≠ 0 :=
       (Finset.prod_pos fun _ _ => Real.exp_pos _).ne'
-    have hP2 : ∏ j, lam ((π w).symm (constantFamily n (n - k) I j)) ≠ 0 :=
+    have hP2 : ∏ j, lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I j)) ≠ 0 :=
       (Finset.prod_pos fun _ _ => hLamPos _).ne'
     simp only [extBound]
     rw [Real.log_mul (mul_ne_zero (mul_ne_zero hf hExpPowNeZero) hP1) (mul_ne_zero hP2 (hF0 w I).ne'),
       Real.log_mul (mul_ne_zero hf hExpPowNeZero) hP1, Real.log_mul hf hExpPowNeZero, Real.log_mul hP2 (hF0 w I).ne',
       Real.log_pow, Real.log_exp,
-      Real.log_prod (s := Finset.univ) (f := fun j => Real.exp (b w (constantFamily n (n - k) I j)))
+      Real.log_prod (s := Finset.univ) (f := fun j => Real.exp (b w (fixedCardSubsetEnumeration n (n - k) I j)))
         (fun j _ => (Real.exp_pos _).ne'),
-      Real.log_prod (s := Finset.univ) (f := fun j => lam ((π w).symm (constantFamily n (n - k) I j)))
+      Real.log_prod (s := Finset.univ) (f := fun j => lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I j)))
         (fun j _ => (hLamPos _).ne')]
     simp only [Real.log_exp]
     ring
@@ -267,11 +267,11 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
       rw [Finset.card_image_of_injective _ (fun a b' hab => Fin.ext (by simpa using hab))]
       simp
     have hS : S.card = n - k := by simp only [S, Finset.card_map, hTailCard]
-    have hr : constantFamily n (n - k) (subsetEquivFin n (n - k) ⟨S, hS⟩) = S.orderEmbOfFin hS := by
-      simp [constantFamily]
+    have hr : fixedCardSubsetEnumeration n (n - k) (subsetEquivFin n (n - k) ⟨S, hS⟩) = S.orderEmbOfFin hS := by
+      simp [fixedCardSubsetEnumeration]
     have hc : cond w (subsetEquivFin n (n - k) ⟨S, hS⟩) := by
       show Finset.univ.image
-        (fun a => (π w).symm (constantFamily n (n - k) (subsetEquivFin n (n - k) ⟨S, hS⟩) a)) = tailSet
+        (fun a => (π w).symm (fixedCardSubsetEnumeration n (n - k) (subsetEquivFin n (n - k) ⟨S, hS⟩) a)) = tailSet
       have e1 : (Finset.univ.image (S.orderEmbOfFin hS)).image (π w).symm =
           Finset.univ.image (fun a => (π w).symm (S.orderEmbOfFin hS a)) := by
         rw [Finset.image_image]
@@ -288,10 +288,10 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
       simp only [F, hI₀, ↓reduceIte, rat, hGapDef]
       rw [← inv_div, Real.log_inv]
     linarith
-  have hSumLogLamSubLe : ∀ w I, ∑ j, Real.log (lam ((π w).symm (constantFamily n (n - k) I j))) ≤
+  have hSumLogLamSubLe : ∀ w I, ∑ j, Real.log (lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I j))) ≤
       sumLogLam - k * Real.log (lam ⟨0, hnPos⟩) := fun w I => by
-    let S' := Finset.univ.image fun j => (π w).symm (constantFamily n (n - k) I j)
-    have h1 : ∑ j, Real.log (lam ((π w).symm (constantFamily n (n - k) I j))) =
+    let S' := Finset.univ.image fun j => (π w).symm (fixedCardSubsetEnumeration n (n - k) I j)
+    have h1 : ∑ j, Real.log (lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I j))) =
         ∑ i ∈ S', Real.log (lam i) :=
       (Finset.sum_image (s := Finset.univ) (f := fun i => Real.log (lam i))
         fun a _ b' _ hab => hinj w I hab).symm
@@ -307,8 +307,8 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
         _ ≤ _ := Finset.sum_le_sum fun i _ => hLogLamGeFirst i
     linarith
   have hcast : ((n - k : ℕ) : ℝ) = n - k := by rw [Nat.cast_sub hk.le]
-  have hSumBLe : ∀ w I, ∑ j, b w (constantFamily n (n - k) I j) ≤ ((n : ℝ) - k) * (h + S₀) := fun w I => by
-    calc ∑ j, b w (constantFamily n (n - k) I j) ≤ ∑ j : Fin (n - k), (h + S₀) :=
+  have hSumBLe : ∀ w I, ∑ j, b w (fixedCardSubsetEnumeration n (n - k) I j) ≤ ((n : ℝ) - k) * (h + S₀) := fun w I => by
+    calc ∑ j, b w (fixedCardSubsetEnumeration n (n - k) I j) ≤ ∑ j : Fin (n - k), (h + S₀) :=
           Finset.sum_le_sum fun j _ => hb w _
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hcast]
   have hLogFactLeFact : Real.log n.factorial ≤ n.factorial := by
@@ -333,7 +333,7 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
     have hkTermLe : (k : ℝ) * ((d : ℝ) + 1) * (Real.log n.factorial + n * h₁) ≤
         n * ((d : ℝ) + 1) * ((n.factorial + n) * X) :=
       le_trans (mul_le_mul_of_nonneg_right hkMulLeN hA) (mul_le_mul_of_nonneg_left hFactTermLeX (by positivity))
-    have hConstIneq := constants_poly_le n d (C₃ n R d) (cExp n R d) (by omega)
+    have hConstIneq := factorial_exponent_sum_le_product n d (C₃ n R d) (cExp n R d) (by omega)
     have hExpScaleLeX : (n : ℝ) * (cExp n R d * discriminantHeight K h₁) ≤ n * (cExp n R d * X) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hScaleLeX hcExpNonneg) (Nat.cast_nonneg _)
     have hC3ScaleLeX : (C₃ n R d : ℝ) * discriminantHeight K h₁ ≤ C₃ n R d * X := mul_le_mul_of_nonneg_left hScaleLeX hC3Nonneg
@@ -366,27 +366,27 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
     rw [Finset.sum_congr rfl fun I _ => hLogExtBoundEq w I]
     simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
-    have s1 := sum_over_all_subsets hp1 (b w)
+    have s1 := sum_sum_constant_family_eq_choose_mul_sum hp1 (b w)
     have hSumEq16 : ∑ r, Real.log (lam ((π w).symm r)) = sumLogLam :=
       Equiv.sum_comp (π w).symm fun i => Real.log (lam i)
-    have s2 : ∑ I : Fin (n.choose (n - k)), ∑ j, Real.log (lam ((π w).symm (constantFamily n (n - k) I j))) =
+    have s2 : ∑ I : Fin (n.choose (n - k)), ∑ j, Real.log (lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I j))) =
         ((n - 1).choose (n - k - 1) : ℝ) * sumLogLam := by
       rw [← hSumEq16]
-      exact sum_over_all_subsets hp1 fun r => Real.log (lam ((π w).symm r))
+      exact sum_sum_constant_family_eq_choose_mul_sum hp1 fun r => Real.log (lam ((π w).symm r))
     have := hSumLogFLe w
     linarith
   have hSumMultEqD : ∑ w : InfinitePlace K, (w.mult : ℝ) = d := by
     rw [← hd]
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hm0 : (0 : ℝ) ≤ ((n - 1).choose (n - k - 1) : ℝ) := Nat.cast_nonneg _
-  let a' : FinitePlace K → Fin (n.choose (n - k)) → ℕ := fun v I => ∑ j, a v (constantFamily n (n - k) I j)
+  let a' : FinitePlace K → Fin (n.choose (n - k)) → ℕ := fun v I => ∑ j, a v (fixedCardSubsetEnumeration n (n - k) I j)
   have hFinSumEq : ∑ v ∈ T, ∑ I, (a' v I : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) =
       ((n - 1).choose (n - k - 1) : ℝ) * ∑ v ∈ T, ∑ i, (a v i : ℝ) * Real.log (placeNorm2 v) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun v _ => ?_
-    have hs : ∑ I : Fin (n.choose (n - k)), ∑ j, (a v (constantFamily n (n - k) I j) : ℝ) =
+    have hs : ∑ I : Fin (n.choose (n - k)), ∑ j, (a v (fixedCardSubsetEnumeration n (n - k) I j) : ℝ) =
         ((n - 1).choose (n - k - 1) : ℝ) * ∑ i, (a v i : ℝ) :=
-      sum_over_all_subsets hp1 fun r => (a v r : ℝ)
+      sum_sum_constant_family_eq_choose_mul_sum hp1 fun r => (a v r : ℝ)
     simp only [a', Nat.cast_sum, ← Finset.sum_mul, placeNorm2]
     rw [hs]
     ring
@@ -416,7 +416,7 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
   have hChooseTermLe : (n.choose (n - k) : ℝ) * (Real.log ((n - k).factorial) +
       ((n - k : ℕ) : ℝ) * (cExp n R d * discriminantHeight K h₁)) ≤ n.factorial * (1 + cExp n R d * discriminantHeight K h₁) := by
     have e1 : (n.choose (n - k) * (n - k).factorial : ℝ) ≤ n.factorial := by
-      exact_mod_cast choose_mul_factorial_le (Nat.sub_le n k)
+      exact_mod_cast choose_mul_factorial_le_factorial (Nat.sub_le n k)
     have e2 : Real.log ((n - k).factorial) ≤ (n - k).factorial := by
       have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (n - k).factorial)
       linarith
@@ -431,7 +431,7 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
     linarith
   have hPredChooseLe : ((n - 1).choose (n - k - 1) : ℝ) ≤ n.factorial := by
     have e1 : (n - 1).choose (n - k - 1) * (n - k - 1).factorial ≤ (n - 1).factorial :=
-      choose_mul_factorial_le (by omega)
+      choose_mul_factorial_le_factorial (by omega)
     have e2 : (n - 1).choose (n - k - 1) ≤ (n - 1).factorial :=
       le_trans (Nat.le_mul_of_pos_right _ (Nat.factorial_pos _)) e1
     have hSumEq16 : (n - 1).factorial ≤ n.factorial := Nat.factorial_le (Nat.sub_le n 1)
@@ -495,34 +495,34 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
     rw [hDiffEq] at hmMulLe
     linarith [hInfSumLe, g1, g2, hDivTwoEq, hmMulLe]
   have hfin : ∀ v ∈ T, ∀ (I : Fin (n.choose (n - k))) (c' : Fin (n.choose (n - k) - 1)),
-      v (blockMatrixRow (compoundIntegerFamily L hLIntegral (n - k)) (finFunctionFinEquiv (fF v)) I
+      v (blockMatrixRow (integralCompoundMatrixFamily L hLIntegral (n - k)) (finFunctionFinEquiv (fF v)) I
         fun j => ((y' c' j : 𝓞 K) : K)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a' v I)⁻¹ := by
     intro v hWitness I c'
-    rw [compoundAction_eq_mulVec hCB L hLIntegral (n - k) (fF v) (hDetFinNeZero v hWitness)]
+    rw [eval_matrix_row_eq_compound_mul_vec hCB L hLIntegral (n - k) (fF v) (hDetFinNeZero v hWitness)]
     obtain ⟨J, hIndexJ, -, hyc⟩ := hJAux c'
-    change v ((exteriorPowerMatrix (n - k) (shearMatrix2 L (fF v)) *ᵥ y c') I) ≤ _
-    rw [hyc, ← (hCB K n (n - k) (shearMatrix2 L (fF v)) (shearMatrix2 L (fF v))).2.2]
+    change v ((exteriorPowerMatrix (n - k) (selectedFormsMatrix L (fF v)) *ᵥ y c') I) ≤ _
+    rw [hyc, ← (hCB K n (n - k) (selectedFormsMatrix L (fF v)) (selectedFormsMatrix L (fF v))).2.2]
     have hDetAux4 := hUProp K v.1 (fun p q => FinitePlace.add_le v p q) (n - k)
-      (Matrix.of fun i b' => (shearMatrix2 L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (constantFamily n (n - k) I i))
-      (fun i => placeNorm2 v ^ (-(a v (constantFamily n (n - k) I i) : ℤ)))
+      (Matrix.of fun i b' => (selectedFormsMatrix L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (fixedCardSubsetEnumeration n (n - k) I i))
+      (fun i => placeNorm2 v ^ (-(a v (fixedCardSubsetEnumeration n (n - k) I i) : ℤ)))
       (fun i b' => (hgMem (J.orderEmbOfFin hIndexJ b')).2 v hWitness _)
-    calc v (wedge2 (fun b' => shearMatrix2 L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) I)
+    calc v (wedge2 (fun b' => selectedFormsMatrix L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) I)
         = v.1 (Matrix.of fun i b' =>
-            (shearMatrix2 L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (constantFamily n (n - k) I i)).det := rfl
+            (selectedFormsMatrix L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (fixedCardSubsetEnumeration n (n - k) I i)).det := rfl
       _ ≤ _ := hDetAux4
       _ = ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a' v I)⁻¹ := by
         simp only [placeNorm2, _root_.zpow_neg, _root_.zpow_natCast, a']
         rw [Finset.prod_inv_distrib, Finset.prod_pow_eq_pow_sum]
   have hcIndMulLe : (cInd (n.choose (n - k)) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u : ℝ) *
-      matrixLogBound T (compoundIntegerFamily L hLIntegral (n - k)) ≤ J := by
+      matrixLogBound T (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ J := by
     have hcIndEqAux : (cInd (n.choose (n - k)) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u : ℝ) = auxConst := by
       rw [Nat.choose_symm hk.le]
     rw [hcIndEqAux]
-    have hB : matrixFamilyHouse (compoundIntegerFamily L hLIntegral (n - k)) ≤ (n - k).factorial * Real.exp ((n - k : ℕ) * h₁) :=
-      compoundFamily_size_le hL hh₁ (n - k)
-    have hB1 : 1 ≤ matrixFamilyHouse (compoundIntegerFamily L hLIntegral (n - k)) := le_max_left _ _
-    have hLogExtLe : Real.log (matrixFamilyHouse (compoundIntegerFamily L hLIntegral (n - k))) ≤
+    have hB : matrixFamilyHouse (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ (n - k).factorial * Real.exp ((n - k : ℕ) * h₁) :=
+      compound_matrix_family_house_le hL hh₁ (n - k)
+    have hB1 : 1 ≤ matrixFamilyHouse (integralCompoundMatrixFamily L hLIntegral (n - k)) := le_max_left _ _
+    have hLogExtLe : Real.log (matrixFamilyHouse (integralCompoundMatrixFamily L hLIntegral (n - k))) ≤
         Real.log ((n - k).factorial) + ((n - k : ℕ) : ℝ) * h₁ := by
       have := Real.log_le_log (by linarith) hB
       rw [Real.log_mul (by positivity) (by positivity), Real.log_exp] at this
@@ -530,7 +530,7 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
     have hpn : ((n - k : ℕ) : ℝ) * h₁ ≤ n * X :=
       mul_le_mul (by exact_mod_cast Nat.sub_le n k) hh1LeX hh₁ (Nat.cast_nonneg _)
     have hnLeFact : (n : ℝ) ≤ n.factorial := by exact_mod_cast Nat.self_le_factorial n
-    have hFactBound : matrixLogBound T (compoundIntegerFamily L hLIntegral (n - k)) ≤ 2 * ((n.factorial : ℝ) + 1) * X := by
+    have hFactBound : matrixLogBound T (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ 2 * ((n.factorial : ℝ) + 1) * X := by
       unfold matrixLogBound
       have hFactLe2 : (n.factorial : ℝ) ≤ n.factorial * X := le_mul_of_one_le_right (by positivity) hX1
       have hnXLeFactX : (n : ℝ) * X ≤ n.factorial * X := mul_le_mul_of_nonneg_right hnLeFact (by linarith)
@@ -538,7 +538,7 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
         simp only [hX, discriminantHeight]
         linarith
       linarith
-    calc (auxConst : ℝ) * matrixLogBound T (compoundIntegerFamily L hLIntegral (n - k)) ≤ auxConst * (2 * ((n.factorial : ℝ) + 1) * X) :=
+    calc (auxConst : ℝ) * matrixLogBound T (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ auxConst * (2 * ((n.factorial : ℝ) + 1) * X) :=
           mul_le_mul_of_nonneg_left hFactBound hAuxConstNonneg
       _ = 2 * (((n.factorial : ℝ) + 1) * auxConst) * X := by ring
       _ ≤ 2 * gBound * X := by
@@ -551,11 +551,11 @@ theorem wedge_height_bound_assembly : WedgeHeightBoundReduction := by
             have : (2 : ℝ) ≤ n := by exact_mod_cast hn
             linarith
           exact mul_le_mul_of_nonneg_right this hhPos.le
-  have hres := hH (n.choose (n - k)) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u (two_le_choose hk hOneLeK8)
-    K hd (compoundIntegerFamily L hLIntegral (n - k)) (compoundIntegerFamily_det_ne_zero L hLIntegral (n - k)) T
+  have hres := hH (n.choose (n - k)) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u (two_le_choose_sub hk hOneLeK8)
+    K hd (integralCompoundMatrixFamily L hLIntegral (n - k)) (compound_matrix_family_det_ne_zero L hLIntegral (n - k)) T
     (fun w => finFunctionFinEquiv (fI w)) (fun v => finFunctionFinEquiv (fF v)) y' hYCond c a' J hc1
     (fun w I c' => by
-      rw [hExpCEq, compoundAction_eq_mulVec hCB L hLIntegral (n - k) (fI w) (hDetInfNeZero w)]
+      rw [hExpCEq, eval_matrix_row_eq_compound_mul_vec hCB L hLIntegral (n - k) (fI w) (hDetInfNeZero w)]
       exact hwy w I c')
     hfin hvol hcIndMulLe ξ hXiNeZero hXiYRel
   rw [hXiYProp, hStepK] at hres

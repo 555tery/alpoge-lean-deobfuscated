@@ -10,7 +10,7 @@ public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 
 @[expose] public section
 
-namespace ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveLogDerivativeEscape
+namespace ArithmeticCore.Complete2.IdealSheafHeightBounds.DivisorialValuationReduction
 
 theorem exists_valuation_subring_comap_eq {L M : Type*} [Field L] [Field M] (f : L →+* M) (O₁ : ValuationSubring L) :
     ∃ O : ValuationSubring M, O.comap f = O₁ := by
@@ -39,4 +39,4 @@ theorem basis_size_eq_of_common_algebraic_ext {K L M : Type} [Field K] [Field L]
   rw [trdeg_eq_zero (R := L) (A := M), add_zero, ← hT.cardinalMk_eq_trdeg, ← hK] at hL
   simpa using hL
 
-end ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveLogDerivativeEscape
+end ArithmeticCore.Complete2.IdealSheafHeightBounds.DivisorialValuationReduction

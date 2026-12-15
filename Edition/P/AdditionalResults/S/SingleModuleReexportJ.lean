@@ -1,6 +1,6 @@
 /- Reading edition
-A thin wrapper module that publicly re-exports a single upstream module and is itself
-imported by larger aggregator modules.
+Publicly imports degree bounds using kernel vectors and evaluation identities under
+Frobenius lifts and twists.
 -/
 
 module

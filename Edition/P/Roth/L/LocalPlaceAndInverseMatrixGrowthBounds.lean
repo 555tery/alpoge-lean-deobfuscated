@@ -35,32 +35,32 @@ theorem finprod_le_one {α : Type*} {f : α → ℝ} (h0 : ∀ a, 0 ≤ f a) (h1
     exact Finset.prod_le_one₀ (fun b _ => h0 b) (fun b _ => h1 b)
   · exact (finprod_of_infinite_mulSupport hf).le
 
-theorem finite_place_integer_le_one (v : FinitePlace F) (x : 𝓞 F) : v (x : F) ≤ 1 := by
+theorem place_coe_integer_le_one (v : FinitePlace F) (x : 𝓞 F) : v (x : F) ≤ 1 := by
   have h := FinitePlace.norm_le_one F v.maximalIdeal x
   rwa [FinitePlace.norm_embedding_eq] at h
 
-theorem infinite_place_le_house3 (w : InfinitePlace F) (x : F) : w x ≤ house x := by
+theorem infinitePlace_le_house2 (w : InfinitePlace F) (x : F) : w x ≤ house x := by
   rw [← InfinitePlace.norm_embedding_eq w x]
   exact norm_embedding_le_house x w.embedding
 
-theorem one_le_prod_infinite_places (x : 𝓞 F) (hx : x ≠ 0) :
+theorem one_le_prod_infinitePlace_pow_mult (x : 𝓞 F) (hx : x ≠ 0) :
     1 ≤ ∏ w : InfinitePlace F, w (x : F) ^ w.mult := by
   have hx' : (x : F) ≠ 0 := by simpa using hx
   have hp := prod_abs_eq_one hx'
   have hle : ∏ᶠ v : FinitePlace F, v (x : F) ≤ 1 :=
-    finprod_le_one (fun _ => apply_nonneg _ _) (fun v => finite_place_integer_le_one v x)
+    finprod_le_one (fun _ => apply_nonneg _ _) (fun v => place_coe_integer_le_one v x)
   have h0 : 0 ≤ ∏ w : InfinitePlace F, w (x : F) ^ w.mult :=
     Finset.prod_nonneg fun w _ => pow_nonneg (AbsoluteValue.nonneg w.1 _) _
   calc (1 : ℝ) = _ := hp.symm
     _ ≤ _ := mul_le_of_le_one_right h0 hle
 
-theorem one_le_infinite_prod_mul_finite (x : 𝓞 F) (hx : x ≠ 0) (v : FinitePlace F) :
+theorem one_le_prod_infinite_mul_finite (x : 𝓞 F) (hx : x ≠ 0) (v : FinitePlace F) :
     1 ≤ (∏ w : InfinitePlace F, w (x : F) ^ w.mult) * v (x : F) := by
   have hx' : (x : F) ≠ 0 := by simpa using hx
   have hp := prod_abs_eq_one hx'
   have hle : ∏ᶠ v' : FinitePlace F, v' (x : F) ≤ v (x : F) :=
     finprod_le_of_le_one (FinitePlace.hasFiniteMulSupport_int hx) (fun _ => apply_nonneg _ _)
-      (fun v' => finite_place_integer_le_one v' x) v
+      (fun v' => place_coe_integer_le_one v' x) v
   have h0 : 0 ≤ ∏ w : InfinitePlace F, w (x : F) ^ w.mult :=
     Finset.prod_nonneg fun w _ => pow_nonneg (AbsoluteValue.nonneg w.1 _) _
   calc (1 : ℝ) = _ := hp.symm
@@ -71,7 +71,7 @@ theorem one_le_place_mul_pow (x : 𝓞 F) (hx : x ≠ 0) {d : ℕ} (hd : Module.
     (hw : w (x : F) ≤ 1) : 1 ≤ w (x : F) * R ^ d := by
   classical
   subst hd
-  have h1 := one_le_prod_infinite_places x hx
+  have h1 := one_le_prod_infinitePlace_pow_mult x hx
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ w)] at h1
   have hProdErase : ∏ u ∈ Finset.univ.erase w, u (x : F) ^ u.mult ≤ R ^ Module.finrank ℚ F := by
     calc ∏ u ∈ Finset.univ.erase w, u (x : F) ^ u.mult ≤ ∏ u ∈ Finset.univ.erase w, R ^ u.mult :=
@@ -89,11 +89,11 @@ theorem one_le_place_mul_pow (x : 𝓞 F) (hx : x ≠ 0) {d : ℕ} (hd : Module.
           (Finset.prod_nonneg fun u _ => pow_nonneg (AbsoluteValue.nonneg u.1 _) _)
           (AbsoluteValue.nonneg w.1 _)
 
-theorem one_le_pow_mul_finite_place (x : 𝓞 F) (hx : x ≠ 0) {d : ℕ} (hd : Module.finrank ℚ F = d)
+theorem one_le_pow_mul_finitePlace (x : 𝓞 F) (hx : x ≠ 0) {d : ℕ} (hd : Module.finrank ℚ F = d)
     {R : ℝ} (hR : 0 ≤ R) (hxR : ∀ w : InfinitePlace F, w (x : F) ≤ R) (v : FinitePlace F) :
     1 ≤ R ^ d * v (x : F) := by
   subst hd
-  have h1 := one_le_infinite_prod_mul_finite x hx v
+  have h1 := one_le_prod_infinite_mul_finite x hx v
   have hProdLe : ∏ w : InfinitePlace F, w (x : F) ^ w.mult ≤ R ^ Module.finrank ℚ F := by
     calc ∏ w : InfinitePlace F, w (x : F) ^ w.mult ≤ ∏ w : InfinitePlace F, R ^ w.mult :=
           Finset.prod_le_prod₀ (fun w _ => pow_nonneg (AbsoluteValue.nonneg w.1 _) _)
@@ -101,10 +101,10 @@ theorem one_le_pow_mul_finite_place (x : 𝓞 F) (hx : x ≠ 0) {d : ℕ} (hd : 
       _ = R ^ Module.finrank ℚ F := by rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
   exact h1.trans (mul_le_mul_of_nonneg_right hProdLe (apply_nonneg _ _))
 
-theorem one_le_matrixHouseBound {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) : 1 ≤ matrixFamilyHouse B :=
+theorem one_le_matrixFamilyHouse {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) : 1 ≤ matrixFamilyHouse B :=
   le_max_left _ _
 
-theorem house_entry_le_matrixHouseBound {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (f : Fin q)
+theorem house_entry_le_matrixFamilyHouse {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (f : Fin q)
     (i j : Fin N) : house ((B f i j : 𝓞 F) : F) ≤ matrixFamilyHouse B := by
   unfold matrixFamilyHouse
   refine le_max_of_le_right ?_
@@ -112,26 +112,26 @@ theorem house_entry_le_matrixHouseBound {q N : ℕ} (B : Fin q → Matrix (Fin N
   refine le_ciSup_of_le (Set.finite_range _).bddAbove i ?_
   exact le_ciSup_of_le (Set.finite_range _).bddAbove j le_rfl
 
-theorem exists_integer_row_value {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (g : Fin q)
+theorem exists_integer_evalMatrixRow {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (g : Fin q)
     (i : Fin N) (z : Fin N → 𝓞 F) : ∃ x : 𝓞 F, (x : F) = blockMatrixRow B g i (fun j => (z j : F)) :=
   ⟨∑ j, B g i j * z j, by
     rw [blockMatrixRow, RingOfIntegers.coe_eq_algebraMap, map_sum]
     simp only [map_mul]⟩
 
-def inverseGrowthConstant (N d : ℕ) (H : ℝ) : ℝ :=
+def rowTransferBound (N d : ℕ) (H : ℝ) : ℝ :=
   N * H * (N * ((Nat.factorial N : ℝ) * H ^ N) ^ (d + 1))
 
-theorem place_coord_le_of_row_bound {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (g : Fin q)
+theorem place_coord_le_of_evalMatrixRow_le {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (g : Fin q)
     (hB : (B g).det ≠ 0) {d : ℕ} (hd : Module.finrank ℚ F = d) (w : InfinitePlace F)
     (x : Fin N → F) {R : ℝ} (hR : 0 ≤ R) (hx : ∀ i, w (blockMatrixRow B g i x) ≤ R) (j : Fin N) :
     w (x j) ≤ N * ((Nat.factorial N : ℝ) * matrixFamilyHouse B ^ N) ^ (d + 1) * R := by
   classical
-  have hOneLe := one_le_matrixHouseBound B
+  have hOneLe := one_le_matrixFamilyHouse B
   have hP1 : 1 ≤ (Nat.factorial N : ℝ) * matrixFamilyHouse B ^ N :=
     one_le_mul_of_one_le_of_one_le (by exact_mod_cast Nat.factorial_pos N) (one_le_pow₀ hOneLe)
   let A : Matrix (Fin N) (Fin N) F := fun a b => ((B g a b : 𝓞 F) : F)
   have hA : ∀ (w' : InfinitePlace F) a b, w' (A a b) ≤ matrixFamilyHouse B := fun w' a b =>
-    (infinite_place_le_house3 w' _).trans (house_entry_le_matrixHouseBound B g a b)
+    (infinitePlace_le_house2 w' _).trans (house_entry_le_matrixFamilyHouse B g a b)
   have hDetEq : A.det = (((B g).det : 𝓞 F) : F) := (RingHom.map_det (algebraMap (𝓞 F) F) (B g)).symm
   have hDetBound : ∀ w' : InfinitePlace F, w' A.det ≤ (Nat.factorial N : ℝ) * matrixFamilyHouse B ^ N := by
     intro w'
@@ -187,35 +187,35 @@ theorem place_coord_le_of_row_bound {q N : ℕ} (B : Fin q → Matrix (Fin N) (F
         mul_le_mul_of_nonneg_left hsum hPowNonneg
     _ = N * ((Nat.factorial N : ℝ) * matrixFamilyHouse B ^ N) ^ (d + 1) * R := by ring
 
-theorem place_row_le_of_row_bound {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (g : Fin q)
+theorem place_evalMatrixRow_le {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (g : Fin q)
     (hB : (B g).det ≠ 0) {d : ℕ} (hd : Module.finrank ℚ F = d) (w : InfinitePlace F)
     (x : Fin N → F) {R : ℝ} (hR : 0 ≤ R) (hx : ∀ i, w (blockMatrixRow B g i x) ≤ R) (g' : Fin q)
-    (i : Fin N) : w (blockMatrixRow B g' i x) ≤ inverseGrowthConstant N d (matrixFamilyHouse B) * R := by
-  have hBNonneg : 0 ≤ matrixFamilyHouse B := zero_le_one.trans (one_le_matrixHouseBound B)
-  unfold blockMatrixRow inverseGrowthConstant
+    (i : Fin N) : w (blockMatrixRow B g' i x) ≤ rowTransferBound N d (matrixFamilyHouse B) * R := by
+  have hBNonneg : 0 ≤ matrixFamilyHouse B := zero_le_one.trans (one_le_matrixFamilyHouse B)
+  unfold blockMatrixRow rowTransferBound
   calc w (∑ j, ((B g' i j : 𝓞 F) : F) * x j) ≤ ∑ j, w (((B g' i j : 𝓞 F) : F) * x j) :=
         IsAbsoluteValue.abv_sum w.1 _ _
     _ = ∑ j, w ((B g' i j : 𝓞 F) : F) * w (x j) :=
         Finset.sum_congr rfl fun j _ => AbsoluteValue.map_mul w.1 _ _
     _ ≤ ∑ _j : Fin N, matrixFamilyHouse B * (N * ((Nat.factorial N : ℝ) * matrixFamilyHouse B ^ N) ^ (d + 1) * R) :=
         Finset.sum_le_sum fun j _ =>
-          mul_le_mul ((infinite_place_le_house3 w _).trans (house_entry_le_matrixHouseBound B g' i j))
-            (place_coord_le_of_row_bound B g hB hd w x hR hx j) (AbsoluteValue.nonneg w.1 _) hBNonneg
+          mul_le_mul ((infinitePlace_le_house2 w _).trans (house_entry_le_matrixFamilyHouse B g' i j))
+            (place_coord_le_of_evalMatrixRow_le B g hB hd w x hR hx j) (AbsoluteValue.nonneg w.1 _) hBNonneg
     _ = _ := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-theorem one_le_inverseGrowthConstant {N : ℕ} (hN : 1 ≤ N) (d : ℕ) {H : ℝ} (hH : 1 ≤ H) :
-    1 ≤ inverseGrowthConstant N d H := by
+theorem one_le_rowTransferBound {N : ℕ} (hN : 1 ≤ N) (d : ℕ) {H : ℝ} (hH : 1 ≤ H) :
+    1 ≤ rowTransferBound N d H := by
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hP1 : 1 ≤ (Nat.factorial N : ℝ) * H ^ N :=
     one_le_mul_of_one_le_of_one_le (by exact_mod_cast Nat.factorial_pos N) (one_le_pow₀ hH)
-  unfold inverseGrowthConstant
+  unfold rowTransferBound
   exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hN1 hH)
     (one_le_mul_of_one_le_of_one_le hN1 (one_le_pow₀ hP1))
 
-theorem inverseGrowthConstant_pow_le_exp {N d : ℕ} (hN : 2 ≤ N) (hd : 1 ≤ d) {H : ℝ} (hH : 1 ≤ H) :
-    inverseGrowthConstant N d H ^ d ≤ Real.exp (6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2 * (1 + Real.log H)) := by
+theorem rowTransferBound_pow_le_exp {N d : ℕ} (hN : 2 ≤ N) (hd : 1 ≤ d) {H : ℝ} (hH : 1 ≤ H) :
+    rowTransferBound N d H ^ d ≤ Real.exp (6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2 * (1 + Real.log H)) := by
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hdOne : (1 : ℝ) ≤ d := by exact_mod_cast hd
@@ -229,8 +229,8 @@ theorem inverseGrowthConstant_pow_le_exp {N d : ℕ} (hN : 2 ≤ N) (hd : 1 ≤ 
   have hP : (Nat.factorial N : ℝ) * H ^ N ≤ X ^ N := by
     rw [hX, mul_pow]
     exact mul_le_mul_of_nonneg_right hfac (pow_nonneg (by linarith) _)
-  have hC : inverseGrowthConstant N d H ≤ X ^ (2 + N * (d + 1)) := by
-    unfold inverseGrowthConstant
+  have hC : rowTransferBound N d H ≤ X ^ (2 + N * (d + 1)) := by
+    unfold rowTransferBound
     rw [← hX]
     have h1 : ((Nat.factorial N : ℝ) * H ^ N) ^ (d + 1) ≤ (X ^ N) ^ (d + 1) :=
       pow_le_pow_left₀ hP0 hP _
@@ -242,7 +242,7 @@ theorem inverseGrowthConstant_pow_le_exp {N d : ℕ} (hN : 2 ≤ N) (hd : 1 ≤ 
   have hXLeExp : X ≤ Real.exp (N + Real.log H) := by
     rw [Real.exp_add, Real.exp_log (by linarith : (0 : ℝ) < H), hX]
     exact mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp (N : ℝ)]) (by linarith)
-  have hNonneg : 0 ≤ inverseGrowthConstant N d H := zero_le_one.trans (one_le_inverseGrowthConstant (by omega) d hH)
+  have hNonneg : 0 ≤ rowTransferBound N d H := zero_le_one.trans (one_le_rowTransferBound (by omega) d hH)
   have hProdBound2 : ((d * (2 + N * (d + 1)) : ℕ) : ℝ) * (N + Real.log H) ≤
       6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2 * (1 + Real.log H) := by
     push_cast
@@ -256,7 +256,7 @@ theorem inverseGrowthConstant_pow_le_exp {N d : ℕ} (hN : 2 ≤ N) (hd : 1 ≤ 
       _ ≤ 6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2 * (1 + Real.log H) := by
           nlinarith [mul_nonneg (mul_nonneg (sq_nonneg (d : ℝ)) (sq_nonneg (N : ℝ)))
             (by linarith : (0 : ℝ) ≤ 1 + Real.log H)]
-  calc inverseGrowthConstant N d H ^ d ≤ (X ^ (2 + N * (d + 1))) ^ d := pow_le_pow_left₀ hNonneg hC d
+  calc rowTransferBound N d H ^ d ≤ (X ^ (2 + N * (d + 1))) ^ d := pow_le_pow_left₀ hNonneg hC d
     _ = X ^ (d * (2 + N * (d + 1))) := by rw [← pow_mul, mul_comm]
     _ ≤ Real.exp (N + Real.log H) ^ (d * (2 + N * (d + 1))) :=
         pow_le_pow_left₀ (by linarith) hXLeExp _

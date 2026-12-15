@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the residue ratio is small at any place where x0 has absolute value one, by passing
-to an algebraically closed extension and comparing power series roots with symmetric
-polynomial data.
+Under adapted lift and logarithmic derivative hypotheses, bounds root variation by a
+place-dependent multiple of min(w(x₀), w(1 − x₀)), with factor one for q-adic places when
+q exceeds the degree.
 -/
 
 import P.ExplicitBounds.N.NonarchExtensionStatement

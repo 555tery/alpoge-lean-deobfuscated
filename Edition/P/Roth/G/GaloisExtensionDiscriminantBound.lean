@@ -22,7 +22,7 @@ open scoped IntermediateField
 section Discr
 variable {K : Type*} [Field K] [NumberField K] {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-theorem abs_discr_le_integral_basis_discr (b : Basis ι ℚ K) (hb : ∀ i, IsIntegral ℤ (b i)) :
+theorem abs_discr_le_abs_discr_integral_basis (b : Basis ι ℚ K) (hb : ∀ i, IsIntegral ℤ (b i)) :
     |(discr K : ℚ)| ≤ |Algebra.discr ℚ b| := by
   classical
   let b₁ := (integralBasis K).reindex ((integralBasis K).indexEquiv b)
@@ -46,7 +46,7 @@ theorem abs_discr_le_integral_basis_discr (b : Basis ι ℚ K) (hb : ∀ i, IsIn
     exact one_le_pow₀ (by exact_mod_cast Int.one_le_abs hr0)
   nlinarith [abs_nonneg (discr K : ℚ)]
 
-theorem abs_discr_le_factorial_pow_bound (b : Basis ι ℚ K) {X : ℝ}
+theorem abs_discr_le_factorial_pow_sq (b : Basis ι ℚ K) {X : ℝ}
     (hX : ∀ (φ : K →ₐ[ℚ] ℂ) (i : ι), ‖φ (b i)‖ ≤ X) :
     |(Algebra.discr ℚ b : ℝ)| ≤ ((Fintype.card ι).factorial * X ^ Fintype.card ι) ^ 2 := by
   classical
@@ -67,10 +67,10 @@ theorem abs_discr_le_factorial_pow_bound (b : Basis ι ℚ K) {X : ℝ}
 
 end Discr
 
-def boundedMonomialSet (R : Finset ℂ) (n : ℕ) : Set ℂ :=
+def boundedMonomials (R : Finset ℂ) (n : ℕ) : Set ℂ :=
   {x | ∃ e : ℂ → ℕ, (∀ r ∈ R, e r < n) ∧ ∏ r ∈ R, r ^ e r = x}
 
-theorem pow_natDegree_mem_span_lower_powers {p : ℚ[X]} (hp : p.Monic) {r : ℂ} (hr : aeval r p = 0) :
+theorem pow_nat_degree_mem_span_lower_powers {p : ℚ[X]} (hp : p.Monic) {r : ℂ} (hr : aeval r p = 0) :
     r ^ p.natDegree ∈ Submodule.span ℚ (Set.range fun i : Fin p.natDegree => r ^ (i : ℕ)) := by
   rw [aeval_eq_sum_range, Finset.sum_range_succ, hp.coeff_natDegree, one_smul,
     add_eq_zero_iff_eq_neg'] at hr
@@ -78,16 +78,16 @@ theorem pow_natDegree_mem_span_lower_powers {p : ℚ[X]} (hp : p.Monic) {r : ℂ
   exact Submodule.neg_mem _ (Submodule.sum_mem _ fun i hi =>
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨i, Finset.mem_range.1 hi⟩, rfl⟩))
 
-theorem mul_root_mem_span_bounded_monomials {p : ℚ[X]} (hp : p.Monic) {R : Finset ℂ}
+theorem root_mul_mem_span_bounded_monomials {p : ℚ[X]} (hp : p.Monic) {R : Finset ℂ}
     (hR : ∀ r ∈ R, aeval r p = 0) {r : ℂ} (hr : r ∈ R) {v : ℂ}
-    (hWitness : v ∈ Submodule.span ℚ (boundedMonomialSet R p.natDegree)) :
-    r * v ∈ Submodule.span ℚ (boundedMonomialSet R p.natDegree) := by
+    (hWitness : v ∈ Submodule.span ℚ (boundedMonomials R p.natDegree)) :
+    r * v ∈ Submodule.span ℚ (boundedMonomials R p.natDegree) := by
   classical
   induction hWitness using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨e, he, rfl⟩ := hx
     have key : ∀ k < p.natDegree,
-        r ^ k * ∏ s ∈ R.erase r, s ^ e s ∈ boundedMonomialSet R p.natDegree := by
+        r ^ k * ∏ s ∈ R.erase r, s ^ e s ∈ boundedMonomials R p.natDegree := by
       intro k hk
       refine ⟨Function.update e r k, fun s hs => ?_, ?_⟩
       · by_cases h : s = r
@@ -105,7 +105,7 @@ theorem mul_root_mem_span_bounded_monomials {p : ℚ[X]} (hp : p.Monic) {R : Fin
     · rw [Nat.succ_eq_add_one] at h
       rw [h]
       have hmem := Submodule.mem_map_of_mem
-        (f := LinearMap.mulRight ℚ (∏ s ∈ R.erase r, s ^ e s)) (pow_natDegree_mem_span_lower_powers hp (hR r hr))
+        (f := LinearMap.mulRight ℚ (∏ s ∈ R.erase r, s ^ e s)) (pow_nat_degree_mem_span_lower_powers hp (hR r hr))
       rw [← Submodule.span_image] at hmem
       refine Submodule.span_mono ?_ hmem
       rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
@@ -118,21 +118,21 @@ theorem mul_root_mem_span_bounded_monomials {p : ℚ[X]} (hp : p.Monic) {R : Fin
     rw [mul_smul_comm]
     exact Submodule.smul_mem _ q hx
 
-theorem adjoin_le_span_bounded_monomials {p : ℚ[X]} (hp : p.Monic) {R : Finset ℂ}
+theorem mem_span_bounded_monomials_of_mem_adjoin {p : ℚ[X]} (hp : p.Monic) {R : Finset ℂ}
     (hR : ∀ r ∈ R, aeval r p = 0) {x : ℂ} (hx : x ∈ Algebra.adjoin ℚ (R : Set ℂ)) :
-    x ∈ Submodule.span ℚ (boundedMonomialSet R p.natDegree) := by
-  have h1 : (1 : ℂ) ∈ Submodule.span ℚ (boundedMonomialSet R p.natDegree) := by
+    x ∈ Submodule.span ℚ (boundedMonomials R p.natDegree) := by
+  have h1 : (1 : ℂ) ∈ Submodule.span ℚ (boundedMonomials R p.natDegree) := by
     refine Submodule.subset_span ⟨fun _ => 0, fun r hr => ?_, by simp⟩
     rw [Nat.pos_iff_ne_zero]
     intro h0
     have := hR r hr
     rw [hp.natDegree_eq_zero.1 h0, map_one] at this
     exact one_ne_zero this
-  suffices H : ∀ v ∈ Submodule.span ℚ (boundedMonomialSet R p.natDegree),
-      x * v ∈ Submodule.span ℚ (boundedMonomialSet R p.natDegree) by
+  suffices H : ∀ v ∈ Submodule.span ℚ (boundedMonomials R p.natDegree),
+      x * v ∈ Submodule.span ℚ (boundedMonomials R p.natDegree) by
     simpa using H 1 h1
   induction hx using Algebra.adjoin_induction with
-  | mem r hr => exact fun v hWitness => mul_root_mem_span_bounded_monomials hp hR hr hWitness
+  | mem r hr => exact fun v hWitness => root_mul_mem_span_bounded_monomials hp hR hr hWitness
   | algebraMap q =>
     intro v hWitness
     rw [← Algebra.smul_def]
@@ -146,10 +146,10 @@ theorem adjoin_le_span_bounded_monomials {p : ℚ[X]} (hp : p.Monic) {R : Finset
     rw [mul_assoc]
     exact hx _ (hy v hWitness)
 
-theorem galois_closure_discr_bound : GaloisExtensionDiscriminantBound galoisClosureConstant := by
+theorem galois_extension_discriminant_bound : GaloisExtensionDiscriminantBound galoisDiscriminantConstant := by
   intro d F _ _ hd σ
   classical
-  obtain ⟨a, hASpec, hH⟩ := exists_small_primitive_element (K := F)
+  obtain ⟨a, hASpec, hH⟩ := exists_small_integral_primitive_element (K := F)
   set H : ℝ := Real.sqrt |(discr F : ℝ)| * 2 ^ finrank ℚ F + 2 with hHDef
   set p : ℚ[X] := minpoly ℚ (a : F) with hpDef
   have hPMonic : p.Monic := minpoly.monic (Algebra.IsIntegral.isIntegral _)
@@ -219,18 +219,18 @@ theorem galois_closure_discr_bound : GaloisExtensionDiscriminantBound galoisClos
   refine ⟨M, inferInstance, inferInstance, inferInstance, ι, τ, ?_, hFinrankLeFactorial, ?_⟩
   · ext x
     rfl
-  set S : Set M := {y | (y : ℂ) ∈ boundedMonomialSet R d} with hS4
-  have hMonomialMemM : ∀ x ∈ boundedMonomialSet R d, x ∈ M := by
+  set S : Set M := {y | (y : ℂ) ∈ boundedMonomials R d} with hS4
+  have hMonomialMemM : ∀ x ∈ boundedMonomials R d, x ∈ M := by
     rintro _ ⟨e, -, rfl⟩
     exact prod_mem fun r hr => pow_mem (hRootMemM r hr) _
-  have hMemMonomialSpan : ∀ x : M, (x : ℂ) ∈ Submodule.span ℚ (boundedMonomialSet R d) := by
+  have hMemMonomialSpan : ∀ x : M, (x : ℂ) ∈ Submodule.span ℚ (boundedMonomials R d) := by
     intro x
     have hx : (x : ℂ) ∈ (IntermediateField.adjoin ℚ (p.rootSet ℂ)).toSubalgebra := x.2
     rw [IntermediateField.adjoin_toSubalgebra_of_isAlgebraic
       (fun r hr => ⟨p, hp0, (mem_rootSet.1 hr).2⟩), hRootSetEq] at hx
-    have h := adjoin_le_span_bounded_monomials hPMonic hAevalRootZero hx
+    have h := mem_span_bounded_monomials_of_mem_adjoin hPMonic hAevalRootZero hx
     rwa [hpd] at h
-  have himage : ((IntermediateField.val M).toLinearMap) '' S = boundedMonomialSet R d := by
+  have himage : ((IntermediateField.val M).toLinearMap) '' S = boundedMonomials R d := by
     ext y
     constructor
     · rintro ⟨z, hz, rfl⟩
@@ -250,11 +250,11 @@ theorem galois_closure_discr_bound : GaloisExtensionDiscriminantBound galoisClos
   let b := Basis.mk hTSpan hTopLeSpan
   have : Finite T := Module.Finite.finite_basis b
   let _ : Fintype T := Fintype.ofFinite T
-  have hBasisMemMonomials : ∀ i, ((b i : M) : ℂ) ∈ boundedMonomialSet R d := by
+  have hBasisMemMonomials : ∀ i, ((b i : M) : ℂ) ∈ boundedMonomials R d := by
     intro i
     rw [Basis.mk_apply]
     exact hTS i.2
-  have hExistsExponents : ∀ t : M, (t : ℂ) ∈ boundedMonomialSet R d → ∃ e : ℂ → ℕ, (∀ r ∈ R, e r < d) ∧
+  have hExistsExponents : ∀ t : M, (t : ℂ) ∈ boundedMonomials R d → ∃ e : ℂ → ℕ, (∀ r ∈ R, e r < d) ∧
       t = ∏ r ∈ R.attach, (⟨r.1, hRootMemM r.1 r.2⟩ : M) ^ e r.1 := by
     rintro t ⟨e, he, het⟩
     refine ⟨e, he, Subtype.val_injective ?_⟩
@@ -295,9 +295,9 @@ theorem galois_closure_discr_bound : GaloisExtensionDiscriminantBound galoisClos
   have hD : |(discr M : ℝ)| ≤
       ((Fintype.card T).factorial * (H ^ (d * d)) ^ Fintype.card T) ^ 2 := by
     have h1 : |(discr M : ℝ)| ≤ |(Algebra.discr ℚ b : ℝ)| := by
-      have h := (Rat.cast_le (K := ℝ)).2 (abs_discr_le_integral_basis_discr b hBasisIntegral)
+      have h := (Rat.cast_le (K := ℝ)).2 (abs_discr_le_abs_discr_integral_basis b hBasisIntegral)
       simpa [Rat.cast_abs] using h
-    exact h1.trans (abs_discr_le_factorial_pow_bound b hEmbeddingNormBound)
+    exact h1.trans (abs_discr_le_factorial_pow_sq b hEmbeddingNormBound)
   set N := Fintype.card T with hNSpec
   set L := Real.log |(discr F : ℝ)| with hLDef
   have hOneLeAbsDiscrF : (1 : ℝ) ≤ |(discr F : ℝ)| := by
@@ -351,9 +351,9 @@ theorem galois_closure_discr_bound : GaloisExtensionDiscriminantBound galoisClos
       (d.factorial : ℝ) * (d * d) * ((d + 2) * (1 + L)) :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hNLeFactorial (by positivity))
       (mul_nonneg (by positivity) (by linarith))
-  have hgoal : (galoisClosureConstant d : ℝ) * (1 + L) =
+  have hgoal : (galoisDiscriminantConstant d : ℝ) * (1 + L) =
       2 * (d.factorial : ℝ) ^ 2 * (1 + L) + 2 * ((d.factorial : ℝ) * (d * d) * ((d + 2) * (1 + L))) := by
-    simp only [galoisClosureConstant]
+    simp only [galoisDiscriminantConstant]
     push_cast
     ring
   rw [hgoal]

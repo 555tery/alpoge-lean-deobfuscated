@@ -12,8 +12,8 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
-theorem explicit_kappa40_of_zero_sum_bound {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) (hSP : zeroSumFrameProximityBound)
-    (hT : zeroSumTailHeightBounds) (h0 : sumCoordinateFormsDiscriminantIdentity) (hDegreeBounds2 : listHeightAndLogBounds) : UniformZeroSumRadicalBound (importedKappa40 A) := by
+theorem uniform_zero_sum_radical_bound_of_proximity {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A) (hSP : zeroSumFrameProximityBound)
+    (hT : zeroSumTailHeightBounds) (h0 : sumCoordinateFormsDiscriminantIdentity) (hDegreeBounds2 : listHeightAndLogBounds) : UniformZeroSumRadicalBound (kappa40_2 A) := by
   intro n d t hn K _ _ hd x hsum hNormV
   obtain ⟨T, fI, fF, hfr, hN1, hMain⟩ := hSP K n hn x hsum hNormV
   obtain ⟨tPrime, hTPrime⟩ := hT K n (by omega) x hsum hNormV
@@ -24,8 +24,8 @@ theorem explicit_kappa40_of_zero_sum_bound {A : ℕ → ℕ → ℕ → ℕ} (hS
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
   have hLogNNonneg : 0 ≤ Real.log n := Real.log_nonneg hn1
   have hLogN : Real.log n ≤ n := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
-  have hcast : (importedKappa40 A n d t : ℝ) = (A n d ((t + 1) * (n.choose 2 + 1)) : ℝ) + 2 * n * n := by
-    simp only [importedKappa40]; push_cast; ring
+  have hcast : (kappa40_2 A n d t : ℝ) = (A n d ((t + 1) * (n.choose 2 + 1)) : ℝ) + 2 * n * n := by
+    simp only [kappa40_2]; push_cast; ring
   rw [hcast, ← hN1]
   set t' : ℕ := (t + 1) * (n.choose 2 + 1) with ht'
   have ha0 : (0 : ℝ) ≤ (A n d t' : ℝ) := Nat.cast_nonneg _

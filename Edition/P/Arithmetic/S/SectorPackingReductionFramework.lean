@@ -22,22 +22,22 @@ def slopeSector (α : ℝ) : Set (ℚ × ℚ) := {z | 0 ≤ z.2 ∧ (z.2 : ℝ) 
 def PacksSlopeSector (f : BinaryPolynomial2) (α : ℝ) : Prop :=
   0 < α ∧ Set.BijOn (val f) {z | ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α} (Set.range (Nat.cast : ℕ → ℚ))
 
-def RationalSectorDichotomy : Prop := ∀ (f : BinaryPolynomial2) (q : ℚ), 0 < q → 3 ≤ f.totalDegree → HasPowerSavingCount f (slopeSector q) ∨ IsSpecialSet f (slopeSector q)
+def RationalSectorDichotomy : Prop := ∀ (f : BinaryPolynomial2) (q : ℚ), 0 < q → 3 ≤ f.totalDegree → HasPowerSavingCount f (slopeSector q) ∨ SectorExceptionalCase f (slopeSector q)
 
 def RationalSectorDichotomyReduction : Prop := CoordinateChangeTransport → Quantitative2 → RationalSectorDichotomy
 
-def NonrootDirectionSparsity : Prop := ∀ (f : BinaryPolynomial2) (a : ℝ), 3 ≤ f.totalDegree → 0 < a → convolveMatrix f 1 f.totalDegree a = 0 →
-  IsSupportPoint (curveNeighborhood 1 a) (HasPowerSavingCount f)
+def NonrootDirectionSparsity : Prop := ∀ (f : BinaryPolynomial2) (a : ℝ), 3 ≤ f.totalDegree → 0 < a → edgeRootMultiplicity f 1 f.totalDegree a = 0 →
+  HoldsForPositiveParameters (curveNeighborhood 1 a) (HasPowerSavingCount f)
 
 def NonrootSparsityFromEdgeEstimate : Prop := WeightedLeadingApprox → NonrootDirectionSparsity
 
-def PairingBoxLowerBound : Prop := ∀ (f : BinaryPolynomial2) (a : ℝ), 3 ≤ f.totalDegree → 0 < a → Irrational a → IsSupportPoint (curveNeighborhood 1 a) (HasPowerSavingCount f) ∨ HasUniformBoxBound f
+def IrrationalSlopeDichotomy : Prop := ∀ (f : BinaryPolynomial2) (a : ℝ), 3 ≤ f.totalDegree → 0 < a → Irrational a → HoldsForPositiveParameters (curveNeighborhood 1 a) (HasPowerSavingCount f) ∨ IsCompositeOrQuadraticNorm f
 
-def IrrationalDirectionReduction : Prop := NonrootDirectionSparsity → ExceptionalRootCases → ForGenericSequence → OddMultiplicityLineCase → EvenCaseReduction → QuadraticIrrationalEvenCase → PairingBoxLowerBound
+def IrrationalDirectionReduction : Prop := NonrootDirectionSparsity → ExceptionalRootCases → SmallEdgeMultiplicityPowerSaving → OddMultiplicityLineCase → EvenCaseReduction → QuadraticIrrationalEvenCase → IrrationalSlopeDichotomy
 
 def HighDegreePackingSparsity : Prop := ∀ (f : BinaryPolynomial2) (α : ℝ), PacksSlopeSector f α → 3 ≤ f.totalDegree → HasPowerSavingCount f (slopeSector α)
 
-def PackingSparsityReduction : Prop := PowerSavingClosure → RationalSectorDichotomy → PairingBoxLowerBound → LineFamilyNotInjective → DegenerateFormsSparse → SparseMissesNatural → HighDegreePackingSparsity
+def PackingSparsityReduction : Prop := PowerSavingClosure → RationalSectorDichotomy → IrrationalSlopeDichotomy → LineFamilyNotInjective → DegenerateFormsSparse → SparseMissesNatural → HighDegreePackingSparsity
 
 def EventualSectorSections : Prop := ∀ (f : BinaryPolynomial2) (α : ℝ), PacksSlopeSector f α → HasPowerSavingCount f (slopeSector α) → ∃ (L : Finset (ℚ[X] × ℚ[X])) (n₀ : ℕ),
   ∀ n : ℕ, n₀ ≤ n → ∃ l ∈ L, ∃ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ slopeSector α ∧ val f z = n ∧
@@ -76,7 +76,7 @@ structure AuxiliaryParameterEstimates : Prop where
   real_sector_packing_of_rat_results : RealSectorPackingReduction
 
 theorem AuxiliaryParameterEstimates.top (n : AuxiliaryParameterEstimates) (h : BinaryValues2.AuxiliaryParameterEstimates) (J : jacobianMatrix2) (K : weightedCurveHeightBoundExists) : sourceSectorPacking := by
-  have c := h.chainOfIndices J
+  have c := h.jacobian_implies_deriv_bounds J
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx
   have a := h.away_root_bound_of_edge_approx h.uniform_weighted_edge_approx
   have g := h.assemble_power_region_count c h.power_saving_of_dyadic_bounds h.poly_deriv_lower_count d
@@ -91,8 +91,8 @@ theorem AuxiliaryParameterEstimates.top (n : AuxiliaryParameterEstimates) (h : B
   have o := (h.assemble_lattice_obstructions h.transport).1
   exact n.real_sector_packing_of_rat_results (n.packing_degree_le_two_of_sections h.exists_nat_pair_avoiding_curves (n.high_degree_packing_sparsity h.powerSaving_closure (n.rational_sector_dichotomy_of_shear h.transport m)
     (n.irrational_direction_dichotomy (n.nonroot_sparsity_from_edge_estimate h.uniform_weighted_edge_approx) h.weighted_root_multiplicity_cases g outSlot h.quadratic_edge_root_dichotomy isFormula_set_eq) o
-    (h.few_values_of_special_form h.poly_deriv_lower_count h.inertia_of_ringOfIntegers_congr (h.count_bound_from_prime_power_sieve h.admissible_reciprocal_sum_bound)) h.exists_missing_nat_of_landau_bound)
-    (n.sector_sections_from_curve_bound (h.curve_value_sqrt_count K h.poly_deriv_lower_count h.parameter h.relationExponent)))
+    (h.few_values_of_special_form h.poly_deriv_lower_count h.quadratic_norm_character_exists (h.count_bound_from_prime_power_sieve h.admissible_reciprocal_sum_bound)) h.exists_missing_nat_of_landau_bound)
+    (n.sector_sections_from_curve_bound (h.curve_value_sqrt_count K h.poly_deriv_lower_count h.parameter h.curve_height_bound)))
     (n.low_degree_packing_classification o n.conjugate n.sector_triangle_lattice_estimate)
 
 end ArithmeticCore.Deduction2.sourceSectorPacking

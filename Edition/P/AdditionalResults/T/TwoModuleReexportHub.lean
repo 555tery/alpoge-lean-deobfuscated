@@ -1,6 +1,6 @@
 /- Reading edition
-An aggregator module that publicly re-exports two upstream library modules and adds no new
-definitions or theorems of its own.
+Publicly imports both consequences of hardness of fine approximation and the diagonal and
+permutation approximations implied by its failure.
 -/
 
 module

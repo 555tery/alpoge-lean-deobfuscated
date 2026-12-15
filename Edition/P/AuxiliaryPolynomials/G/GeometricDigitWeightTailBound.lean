@@ -10,7 +10,7 @@ open scoped ENNReal
 
 namespace ArithmeticCore.AuxiliaryPolynomials
 
-private lemma geometric_ratio_lt_one {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT : 0 < T) : geometricRatio p m T < 1 := by
+private lemma ratio_lt_one {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT : 0 < T) : geometricRatio p m T < 1 := by
   have hp0 : (0 : ℝ) < p := by exact_mod_cast (by omega : 0 < p)
   have hpos : 0 < T * (p : ℝ) ^ m := by positivity
   rw [geometricRatio, ENNReal.ofReal_lt_one, ← Real.exp_zero, Real.exp_lt_exp]
@@ -37,14 +37,14 @@ private lemma geometric_tail_le_shifted_tsum {y : ℝ≥0∞} (hy : y ≤ 1) {p 
     omega
   · exact zero_le
 
-private lemma tsum_weighted_pow_eq_prod_inv {n : ℕ} (y : ℝ≥0∞) (c : Fin n → ℕ) :
+private lemma tsum_pow_eq_prod_inv {n : ℕ} (y : ℝ≥0∞) (c : Fin n → ℕ) :
     ∑' β : Fin n → ℕ, y ^ (∑ j, c j * β j) = ∏ j, (1 - y ^ c j)⁻¹ := by
   rw [← WittAuxiliary.tsum_prod_pow_eq_prod_inv]
   congr 1
   funext β
   simp_rw [← pow_mul, Finset.prod_pow_eq_pow_sum]
 
-private lemma prod_le_of_succ_ratio (A B : ℕ → ℝ≥0∞)
+private lemma prod_le_mul_prod (A B : ℕ → ℝ≥0∞)
     (h : ∀ j : ℕ, ((j + 1 : ℕ) : ℝ≥0∞) * A j ≤ ((j + 2 : ℕ) : ℝ≥0∞) * B j) (n : ℕ) :
     ∏ j : Fin n, A j ≤ ((n + 1 : ℕ) : ℝ≥0∞) * ∏ j : Fin n, B j := by
   induction n with
@@ -58,18 +58,18 @@ private lemma prod_le_of_succ_ratio (A B : ℕ → ℝ≥0∞)
       _ ≤ (∏ j : Fin n, B j) * (((n + 2 : ℕ) : ℝ≥0∞) * B n) := mul_le_mul_right (h n) _
       _ = ((n + 1 + 1 : ℕ) : ℝ≥0∞) * ((∏ j : Fin n, B j) * B n) := by push_cast; ring
 
-private lemma log_factor_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
+private lemma degreeSum_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
     tailLevelWeightedDegree p (Fin.cons a β : Fin (n + 1) → ℕ) =
       p * a + ∑ j : Fin n, ((j : ℕ) + 2) * p ^ ((j : ℕ) + 2) * β j := by
   simp only [tailLevelWeightedDegree, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ]
   ring_nf
 
-private lemma weighted_degree_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
+private lemma weightSum_cons (p : ℕ) {n : ℕ} (a : ℕ) (β : Fin n → ℕ) :
     tailSlotDegree p (Fin.cons a β : Fin (n + 1) → ℕ) = p * a + ∑ j : Fin n, p ^ ((j : ℕ) + 2) * β j := by
   simp only [tailSlotDegree, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.val_zero, Fin.val_succ]
   ring_nf
 
-private lemma tsum_pow_mul_eq_inv_one_sub (y : ℝ≥0∞) (p : ℕ) : ∑' a : ℕ, y ^ (p * a) = (1 - y ^ p)⁻¹ := by
+private lemma tsum_pow_mul_eq (y : ℝ≥0∞) (p : ℕ) : ∑' a : ℕ, y ^ (p * a) = (1 - y ^ p)⁻¹ := by
   simp_rw [pow_mul]
   exact ENNReal.tsum_geometric _
 
@@ -82,12 +82,12 @@ private lemma shifted_geometric_tail_le2 {y : ℝ≥0∞} (hy : y < 1) {p : ℕ}
           funext a
           split_ifs <;> simp [pow_add]
     _ ≤ (y ^ (g - K) * ∑' a : ℕ, y ^ (p * a)) * y ^ S := mul_le_mul_left (geometric_tail_le_shifted_tsum hy.le hp g K) _
-    _ = (1 - y ^ p)⁻¹ * y ^ (g - K + S) := by rw [tsum_pow_mul_eq_inv_one_sub, pow_add]; ring
+    _ = (1 - y ^ p)⁻¹ * y ^ (g - K + S) := by rw [tsum_pow_mul_eq, pow_add]; ring
     _ ≤ (1 - y ^ p)⁻¹ * y ^ (g + D) :=
           mul_le_mul_right (pow_le_pow_of_le_one zero_le hy.le (by omega)) _
     _ = y ^ g * (1 - y ^ p)⁻¹ * y ^ D := by rw [pow_add]; ring
 
-private lemma scaled_geometric_factor_le_succ {y : ℝ≥0∞} (hy : y < 1) {p : ℕ} (hp : 0 < p) (j : ℕ) :
+private lemma ratio_step_le {y : ℝ≥0∞} (hy : y < 1) {p : ℕ} (hp : 0 < p) (j : ℕ) :
     ((j + 1 : ℕ) : ℝ≥0∞) * (1 - y ^ ((j + 1) * p ^ (j + 2)))⁻¹ ≤
       ((j + 2 : ℕ) : ℝ≥0∞) * (1 - y ^ ((j + 2) * p ^ (j + 2)))⁻¹ := by
   have hc : 0 < (j + 1) * p ^ (j + 2) := by positivity
@@ -102,7 +102,7 @@ private lemma scaled_geometric_factor_le_succ {y : ℝ≥0∞} (hy : y < 1) {p :
     _ = ((p ^ (j + 2) : ℕ) : ℝ≥0∞) * (((j + 2 : ℕ) : ℝ≥0∞) * (1 - y ^ ((j + 2) * p ^ (j + 2)))⁻¹) := by
           push_cast; ring
 
-private lemma tsum_fin_succ_cons {n : ℕ} (F : (Fin (n + 1) → ℕ) → ℝ≥0∞) :
+private lemma tsum_fin_cons {n : ℕ} (F : (Fin (n + 1) → ℕ) → ℝ≥0∞) :
     ∑' α, F α = ∑' β : Fin n → ℕ, ∑' a : ℕ, F (Fin.cons a β) := by
   rw [← (Fin.consEquiv fun _ => ℕ).tsum_eq, ENNReal.tsum_prod']
   exact ENNReal.tsum_comm
@@ -113,11 +113,11 @@ private lemma digit_degree_tail_le {p : ℕ} (hp : 2 ≤ p) {y : ℝ≥0∞} (hy
   have hp0 : 0 < p := by omega
   have hTsumEq : ∑' α : Fin (n + 1) → ℕ, y ^ tailLevelWeightedDegree p α =
       (1 - y ^ p)⁻¹ * ∏ j : Fin n, (1 - y ^ (((j : ℕ) + 2) * p ^ ((j : ℕ) + 2)))⁻¹ := by
-    rw [tsum_fin_succ_cons]
-    simp_rw [log_factor_cons, pow_add, ENNReal.tsum_mul_right, tsum_pow_mul_eq_inv_one_sub, ENNReal.tsum_mul_left]
-    rw [tsum_weighted_pow_eq_prod_inv]
-  rw [tsum_fin_succ_cons]
-  simp_rw [weighted_degree_cons, log_factor_cons]
+    rw [tsum_fin_cons]
+    simp_rw [degreeSum_cons, pow_add, ENNReal.tsum_mul_right, tsum_pow_mul_eq, ENNReal.tsum_mul_left]
+    rw [tsum_pow_eq_prod_inv]
+  rw [tsum_fin_cons]
+  simp_rw [weightSum_cons, degreeSum_cons]
   calc ∑' β : Fin n → ℕ, ∑' a : ℕ, (if g < p * a + ∑ j : Fin n, p ^ ((j : ℕ) + 2) * β j
           then y ^ (p * a + ∑ j : Fin n, ((j : ℕ) + 2) * p ^ ((j : ℕ) + 2) * β j) else 0)
         ≤ ∑' β : Fin n → ℕ,
@@ -126,17 +126,17 @@ private lemma digit_degree_tail_le {p : ℕ} (hp : 2 ≤ p) {y : ℝ≥0∞} (hy
           rw [← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun j _ => by ring)
     _ = y ^ g * (1 - y ^ p)⁻¹ * ∏ j : Fin n, (1 - y ^ (((j : ℕ) + 1) * p ^ ((j : ℕ) + 2)))⁻¹ := by
-        rw [ENNReal.tsum_mul_left, tsum_weighted_pow_eq_prod_inv]
+        rw [ENNReal.tsum_mul_left, tsum_pow_eq_prod_inv]
     _ ≤ y ^ g * (1 - y ^ p)⁻¹ *
           (((n + 1 : ℕ) : ℝ≥0∞) * ∏ j : Fin n, (1 - y ^ (((j : ℕ) + 2) * p ^ ((j : ℕ) + 2)))⁻¹) :=
-        mul_le_mul_right (prod_le_of_succ_ratio (fun j => (1 - y ^ ((j + 1) * p ^ (j + 2)))⁻¹)
-          (fun j => (1 - y ^ ((j + 2) * p ^ (j + 2)))⁻¹) (scaled_geometric_factor_le_succ hy hp0) n) _
+        mul_le_mul_right (prod_le_mul_prod (fun j => (1 - y ^ ((j + 1) * p ^ (j + 2)))⁻¹)
+          (fun j => (1 - y ^ ((j + 2) * p ^ (j + 2)))⁻¹) (ratio_step_le hy hp0) n) _
     _ = ((n + 1 : ℕ) : ℝ≥0∞) * y ^ g * ∑' α : Fin (n + 1) → ℕ, y ^ tailLevelWeightedDegree p α := by
         rw [hTsumEq]; ring
 
 theorem tailEstimate : tailWeightEstimate := by
   intro p m g T hp hT hm
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
-  exact digit_degree_tail_le hp (geometric_ratio_lt_one hp hT) n g
+  exact digit_degree_tail_le hp (ratio_lt_one hp hT) n g
 
 end ArithmeticCore.AuxiliaryPolynomials

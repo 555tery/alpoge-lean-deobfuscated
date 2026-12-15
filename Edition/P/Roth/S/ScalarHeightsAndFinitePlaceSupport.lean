@@ -14,22 +14,22 @@ open NumberField Height
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem relative_height_eq_mul_height {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
+private theorem relative_log_height_eq_mul_height3 {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
     relativeLogHeight2 x = mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
-private theorem affineHeight_eq_logHeight_div {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
+private theorem affine_height_eq_log_height_div_finrank {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
     affineHeight2 x = logHeight x / (Module.finrank ℚ K : ℝ) := by
-  rw [affineHeight2, relative_height_eq_mul_height hx, logHeight_eq_log_mulHeight]
+  rw [affineHeight2, relative_log_height_eq_mul_height3 hx, logHeight_eq_log_mulHeight]
 
 private theorem singleton_form_height_eq_log_height (a : K) :
     formHeight2 ![a] = logHeight₁ a / (Module.finrank ℚ K : ℝ) := by
   have hNonzero : (![1, a] : Fin 2 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
   change affineHeight2 ![1, a] = _
-  rw [affineHeight_eq_logHeight_div hNonzero, logHeight₁_eq_logHeight, logHeight_swap]
+  rw [affine_height_eq_log_height_div_finrank hNonzero, logHeight₁_eq_logHeight, logHeight_swap]
 
-private theorem finrank_pos_real : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := by
+private theorem finrank_cast_pos2 : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := by
   exact_mod_cast Module.finrank_pos
 
 private theorem abs_norm_le_of_one_lt_finite_place (v : FinitePlace K) {x : K} (h : 1 < v x) :
@@ -58,7 +58,7 @@ private theorem finite_pos_log_sum_le_log_height (x : K) :
     Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) Real.posLog_nonneg
   linarith
 
-private theorem log_norm_le_neg_log_primorial (v : FinitePlace K) {a : K} (ha : a ≠ 0) :
+private theorem log_norm_indicator_le_pos_log_add_inv (v : FinitePlace K) {a : K} (ha : a ≠ 0) :
     (if v a ≠ 1 then Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) else 0) ≤
       Real.posLog (v a) + Real.posLog (v a⁻¹) := by
   have h0 : 0 ≤ Real.posLog (v a) := Real.posLog_nonneg
@@ -104,20 +104,20 @@ private theorem support_log_sum_le_twice_form_height {a : K} (ha : a ≠ 0) :
   have hsum : (∑ᶠ v : FinitePlace K, if v a ≠ 1 then
         Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) else 0) ≤
       ∑ᶠ v : FinitePlace K, (Real.posLog (v a) + Real.posLog (v a⁻¹)) :=
-    finsum_le_finsum hf (hg1.add hg2) fun v => log_norm_le_neg_log_primorial v ha
+    finsum_le_finsum hf (hg1.add hg2) fun v => log_norm_indicator_le_pos_log_add_inv v ha
   rw [finsum_add_distrib hg1 hg2] at hsum
   have h1 := finite_pos_log_sum_le_log_height a
   have h2 := finite_pos_log_sum_le_log_height a⁻¹
   rw [logHeight₁_inv] at h2
-  rw [singleton_form_height_eq_log_height, div_le_iff₀ finrank_pos_real]
-  have hd := finrank_pos_real (K := K)
+  rw [singleton_form_height_eq_log_height, div_le_iff₀ finrank_cast_pos2]
+  have hd := finrank_cast_pos2 (K := K)
   rw [show 2 * (logHeight₁ a / (Module.finrank ℚ K : ℝ)) * (Module.finrank ℚ K : ℝ) =
     2 * logHeight₁ a by field_simp]
   linarith
 
 theorem scalar_height_and_support_bounds : HeightProperties := by
   intro K _ _
-  have hd := finrank_pos_real (K := K)
+  have hd := finrank_cast_pos2 (K := K)
   refine ⟨fun a b => ?_, fun a i _ => ?_, fun a b => ?_, fun n x i j hj => ?_,
     fun a ha => support_log_sum_le_twice_form_height ha⟩
   · rw [singleton_form_height_eq_log_height, singleton_form_height_eq_log_height, singleton_form_height_eq_log_height, ← add_div]
@@ -140,7 +140,7 @@ theorem scalar_height_and_support_bounds : HeightProperties := by
     have hc : (![x i, x j] : Fin 2 → K) = x ∘ ![i, j] := by
       ext k
       fin_cases k <;> rfl
-    rw [singleton_form_height_eq_log_height, logHeight₁_div_eq_logHeight, hc, affineHeight_eq_logHeight_div hx]
+    rw [singleton_form_height_eq_log_height, logHeight₁_div_eq_logHeight, hc, affine_height_eq_log_height_div_finrank hx]
     exact div_le_div_of_nonneg_right (logHeight_comp_le _ _) hd.le
 
 end ArithmeticCore.Roth2.Subspace2

@@ -8,7 +8,7 @@ public import P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults Matrix
 open scoped MatrixGroups
@@ -68,4 +68,4 @@ def ExistsNonvanishingPhaseSum : Prop :=
 def PhaseSumNonvanishingAssembly : Prop :=
   CartanNormalizerLineFiberBound → ExistsIsotropicAvoidingSpans → CartanScaledVectorInjective → PhaseSumLinearIndependence → ExistsNonvanishingPhaseSum
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

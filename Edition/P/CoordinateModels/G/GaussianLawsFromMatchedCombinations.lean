@@ -74,14 +74,14 @@ variable {C} {z : Filtration2 L} {μ : Measure (Ω × ℝ)} [IsFiniteMeasure μ]
   {g : Lp ℝ 2 C.ν} {g' : Ω → ℝ} (hg : Measurable g') (eg : g =ᵐ[C.ν] g')
 include hUpperRectangle hg eg
 
-private theorem joint_measure_eq_map : Filtration2.jointMeasure (C.level2 g) z = μ.map fun q => (g' q.1, q.2) :=
+private theorem joint_law : Filtration2.jointMeasure (C.level2 g) z = μ.map fun q => (g' q.1, q.2) :=
   Filtration2.jointMeasure_unique _ _ fun a b => by
     rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), C.filtration_step g hg eg]
     exact hUpperRectangle _ _ (hg measurableSet_Ici)
 
 private theorem distribution_smul_add_eq_map (b : ℝ≥0) : (b • z ⊞₂ C.level2 g).extendedGroupLaw = μ.map fun q => g' q.1 + b * q.2 := by
   have scale := Filtration2.jointMeasure_scale 1 b (C.level2 g) z
-  rw [Filtration2.scale_one, ← Filtration2.smul_eq_actOn, joint_measure_eq_map hUpperRectangle hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
+  rw [Filtration2.scale_one, ← Filtration2.smul_eq_actOn, joint_law hUpperRectangle hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
   rw [box_comm, Filtration2.distribution_box, scale, Measure.map_map (by fun_prop) (by fun_prop)]
   simp only [Function.comp_def, NNReal.coe_one, one_mul]
 
@@ -103,7 +103,7 @@ private theorem exists_lp_combination (a : J → ℝ≥0) : ∃ g : Lp ℝ 2 C.�
 
 omit [Fintype J] in
 private theorem integral_mul_eq_gram (j k : J) : ∫ q, q j * q k ∂C.ν = pairing2 (x j) (x k) := by
-  rw [← hx, ← hx, Filtration2.inner_eq_integral_mul, C.joint_measure_eq_map, Measure.map_congr ((hf j).prodMk (hf k)),
+  rw [← hx, ← hx, Filtration2.inner_eq_integral_mul, C.joint_law, Measure.map_congr ((hf j).prodMk (hf k)),
     integral_map (by fun_prop) (by fun_prop)]
 
 end RepresentsPoint
@@ -130,7 +130,7 @@ theorem exists_joint_gaussian {J : Type} [Fintype J] (C : MeasureLattice (J → 
   have hFirstMomentsGram : ∀ j k, ∫ q, q.1 j * q.1 k ∂μ = pairing2 (x j) (x k) := fun j k => by
     rw [← integral_mul_eq_gram C hf hx, ← fst, integral_map (by fun_prop) (by fun_prop)]
   have xz : ∀ j, ∫ q, q.1 j * q.2 ∂μ = pairing2 (x j) z := fun j => by
-    rw [← hx, Filtration2.inner_eq_integral_mul, joint_measure_eq_map hUpperRectangle (measurable_pi_apply j) (hf j), integral_map (by fun_prop) (by fun_prop)]
+    rw [← hx, Filtration2.inner_eq_integral_mul, joint_law hUpperRectangle (measurable_pi_apply j) (hf j), integral_map (by fun_prop) (by fun_prop)]
   have hMixedMomentGram : ∀ j, ∫ q, q.2 * q.1 j ∂μ = pairing2 (x j) z := fun j => by simpa only [mul_comm] using xz j
   have hSecondMomentNormSq : ∫ q, q.2 * q.2 ∂μ = norm2 z ^ 2 := by
     rw [Filtration2.norm_sq_eq_integral_sq, ← snd, integral_map (by fun_prop) (by fun_prop)]

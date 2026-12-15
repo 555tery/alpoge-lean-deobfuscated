@@ -16,7 +16,7 @@ open NumberField Matrix
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
 theorem finite_place_bound_of_integral (v : FinitePlace K) {y : K} (hy : y ≠ 0) (hyi : IsIntegral ℤ y) :
-    (finiteLogShift v y : ℝ) * Real.log (placeNorm2 v) = -Real.log (v y) := by
+    (localShiftExponent v y : ℝ) * Real.log (placeNorm2 v) = -Real.log (v y) := by
   have hx : (⟨y, hyi⟩ : 𝓞 K) ≠ 0 := fun h => hy (by
     have h1 : y = ((0 : 𝓞 K) : K) := congrArg (fun z : 𝓞 K => (z : K)) h
     simpa using h1)
@@ -24,15 +24,15 @@ theorem finite_place_bound_of_integral (v : FinitePlace K) {y : K} (hy : y ≠ 0
     have h := FinitePlace.apply_mul_absNorm_pow_eq_one v hx
     push_cast at h
     exact h⟩
-  have hN : 0 < Real.log (placeNorm2 v) := Real.log_pos (by linarith [two_le_place_norm v])
-  have hNormPos : 0 < placeNorm2 v := by linarith [two_le_place_norm v]
+  have hN : 0 < Real.log (placeNorm2 v) := Real.log_pos (by linarith [two_le_residue_field_size v])
+  have hNormPos : 0 < placeNorm2 v := by linarith [two_le_residue_field_size v]
   have hvPos : 0 < v y := FinitePlace.pos_iff.mpr hy
   have hWitness : Real.log (v y) = -((m : ℝ) * Real.log (placeNorm2 v)) := by
     have h1 := congrArg Real.log he
     rw [Real.log_mul hvPos.ne' (pow_pos hNormPos m).ne', Real.log_pow, Real.log_one] at h1
     linarith
-  have hk : finiteLogShift v y = m := by
-    unfold finiteLogShift
+  have hk : localShiftExponent v y = m := by
+    unfold localShiftExponent
     rw [hWitness, neg_neg, mul_div_cancel_right₀ _ hN.ne']
     exact Nat.floor_natCast m
   rw [hk, hWitness, neg_neg]
@@ -44,13 +44,13 @@ theorem scaled_rank_preserved {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin 
     (hx : x ≠ 0) (hxi : ∀ j, IsIntegral ℤ (x j)) (hm : ∀ r, 0 < m r) {c : ℝ}
     (hc : ∀ r, Real.log (m r) ≤ c) (hI : ∀ w i, L (fI2 w i) ⬝ᵥ x ≠ 0)
     (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) :
-    placeWeightSum (Scheme2.ofPlacewiseRows L' T fI2 fF2) (fun v i => finiteLogShift v (L' (fF2 v i) ⬝ᵥ x))
+    placeWeightSum (Scheme2.ofPlacewiseRows L' T fI2 fF2) (fun v i => localShiftExponent v (L' (fF2 v i) ⬝ᵥ x))
         (fun (w : InfinitePlace K) i => Real.log (w (L' (fI2 w i) ⬝ᵥ x))) ≤
       Real.log (lhs L T fI2 fF2 x) + n * ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
         n * Module.finrank ℚ K * c := by
   have hPlacePos : ∀ v : FinitePlace K, 0 < finiteNorm2 v x := fun v => finite_norm_pos v hx
   have hFiniteNormLeOne : ∀ v : FinitePlace K, finiteNorm2 v x ≤ 1 := fun v =>
-    Real.iSup_le (fun j => finite_place_le_one_of_integral2 v (hxi j)) zero_le_one
+    Real.iSup_le (fun j => finite_place_le_one_of_is_integral8 v (hxi j)) zero_le_one
   have hMCastNeZero : ∀ r, (m r : K) ≠ 0 := fun r => by exact_mod_cast (hm r).ne'
   have hScaleDot : ∀ r, L' r ⬝ᵥ x = (m r : K) * (L r ⬝ᵥ x) := by
     intro r
@@ -71,7 +71,7 @@ theorem scaled_rank_preserved {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin 
       nsmul_eq_mul] at h1
     rw [← mul_add]
     exact mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)
-  have hFinLogLe : ∀ v ∈ T, -∑ i, (finiteLogShift v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v) ≤
+  have hFinLogLe : ∀ v ∈ T, -∑ i, (localShiftExponent v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v) ≤
       ∑ i, (Real.log (v (L (fF2 v i) ⬝ᵥ x)) - Real.log (finiteNorm2 v x)) := by
     intro v hWitness
     rw [← Finset.sum_neg_distrib]
@@ -84,7 +84,7 @@ theorem scaled_rank_preserved {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin 
     have hle : v (L' (fF2 v i) ⬝ᵥ x) ≤ v (L (fF2 v i) ⬝ᵥ x) := by
       rw [hScaleDot, map_mul]
       exact mul_le_of_le_one_left (apply_nonneg v _)
-        (finite_place_le_one_of_integral2 v (is_integral_nat_cast _))
+        (finite_place_le_one_of_is_integral8 v (is_integral_nat_cast _))
     have h2 := finite_place_bound_of_integral v hy0 (is_integral_dot_product (fun j => hIntegral36 _ j) hxi)
     have h3 := Real.log_le_log hy' hle
     have h4 := Real.log_nonpos (hPlacePos v).le (hFiniteNormLeOne v)

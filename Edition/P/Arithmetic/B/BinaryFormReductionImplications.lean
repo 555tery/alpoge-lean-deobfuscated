@@ -40,7 +40,7 @@ def splittingFieldRootData : Prop :=
 
 def heightConductorBoundMono : Prop := ∀ (d : ℕ) (ε A A' : ℝ), FieldInequalityAt d ε A → A ≤ A' → FieldInequalityAt d ε A'
 
-def HeightBySeparation : Prop :=
+def RootCrossRatioBound : Prop :=
   ∀ (n : ℕ) (A : ℝ), 3 ≤ n → 0 ≤ A → (∀ d, 1 ≤ d → d ≤ n.factorial → FieldInequalityAt d 1 A) → splittingFieldDiscrBound →
     ∀ p : ℤ[X], p.natDegree = n → p.discr ≠ 0 →
       ∃ α : Fin n → ℂ, IsRootFactorization p α ∧
@@ -51,7 +51,7 @@ def HeightBySeparation : Prop :=
 
 def crossRatioBoundOfLocalEstimates : Prop :=
   splittingFieldRootData → rootInjectivityOfDiscrNeZero → crossRatioUnitsAwayFromDiscr → logRadicalBoundOfLocalUnits → EmbeddingLogHeightBound →
-    HeightBySeparation
+    RootCrossRatioBound
 
 def crossRatioHeightPowerEstimate : Prop :=
   ∀ (n : ℕ) (A : ℝ) (D : ℤ), 3 ≤ n → 0 ≤ A → D ≠ 0 →
@@ -62,7 +62,7 @@ def explicitReductionOfConductorBound : Prop :=
   ∀ (n : ℕ) (A : ℝ), 3 ≤ n → 0 ≤ A → (∀ d, 1 ≤ d → d ≤ n.factorial → FieldInequalityAt d 1 A) → splittingFieldDiscrBound →
     reductionHeightBound n (reductionConstant2 n A) (reductionExponent n A)
 
-def explicitReductionOfCrossRatioBounds : Prop := reductionOfCrossRatioBound → HeightBySeparation → crossRatioHeightPowerEstimate → explicitReductionOfConductorBound
+def explicitReductionOfCrossRatioBounds : Prop := reductionOfCrossRatioBound → RootCrossRatioBound → crossRatioHeightPowerEstimate → explicitReductionOfConductorBound
 
 def quadraticReductionBound : Prop := reductionHeightBound 2 1 1
 

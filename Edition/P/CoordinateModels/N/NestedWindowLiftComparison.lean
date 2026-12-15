@@ -31,12 +31,12 @@ private theorem lift_constant_prependDigit (O : GrowthActionCompatibility D η l
   · funext μ
     simp
 
-private theorem energy_le_threshold_smul (h' : PrimeCoordinates.Orthogonal2 p η' l') (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) {μ : ℝ} (hμ : 1 ≤ μ) :
+private theorem energy_bound_and_pos_iff (h' : PrimeCoordinates.Orthogonal2 p η' l') (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) {μ : ℝ} (hμ : 1 ≤ μ) :
     energy η' l' μ ≤ (upperThreshold η' l' • windowIndicator η l) μ := by
   by_cases mem : μ ∈ joinShiftedUnit η l
   · have low : energy η' l' μ ≤ upperThreshold η' l' := Real.toNNReal_mono ((min_le_left _ _).trans (by linarith))
     simpa [windowIndicator, mem] using low
-  · exact (not_lt.1 fun pos => mem (sub ((h'.energy_le_threshold_smul μ).2.1 pos))).trans zero_le
+  · exact (not_lt.1 fun pos => mem (sub ((h'.energy_bound_and_pos_iff μ).2.1 pos))).trans zero_le
 
 omit [Fact p.Prime] in
 private theorem level_le_upperThreshold (h : PrimeCoordinates.Orthogonal2 p η l) : l.toNNReal ≤ upperThreshold η l :=
@@ -69,7 +69,7 @@ theorem le_pointInsertion (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l
   obtain ⟨q'', hq'', le₁⟩ := exists_lift_ge h h' hG hG' le O hq'
   have hLiftSmul := lift.smul h hG (upperThreshold η' l')
   have le₂ : Le q' fun E => upperThreshold η' l' • G₁ E := le₁.trans hq'.symmetric2.eqv hq''.symmetric2 hLiftSmul.symmetric2.eqv
-    (hq''.mono h hG hLiftSmul (mul_one _).ge fun μ hμ => energy_le_threshold_smul h' sub hμ.1)
+    (hq''.mono h hG hLiftSmul (mul_one _).ge fun μ hμ => energy_bound_and_pos_iff h' sub hμ.1)
   have hScaledLiftLe : ∀ ρ : ℝ≥0, 1 ≤ ρ → Le (meet2 W l'.toNNReal fun E => ρ • q' E) fun E => l'.toNNReal • G₁ E :=
     fun ρ hρ => by
       have top : ∀ E, Uniform2 E → meet2 W l'.toNNReal (fun E => (ρ * upperThreshold η' l') • G₁ E) E = l'.toNNReal • G₁ E :=

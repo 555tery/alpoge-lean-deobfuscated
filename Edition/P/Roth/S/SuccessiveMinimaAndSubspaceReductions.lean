@@ -81,7 +81,7 @@ def ComplementaryWedgeNormal : Prop :=
       ∀ c, ∃ J : Finset (Fin n), ∃ hIndexJ : J.card = n - k, (∃ i ∈ J, i.val < k) ∧
         y c = wedge2 (fun a : Fin (n - k) => u (J.orderEmbOfFin hIndexJ a))
 
-def GapImpliesWedgeHeightBound (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
+def WedgeHeightBound2 (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (n R d s u : ℕ), 2 ≤ n → ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (h₁ : ℝ), IntegralEntryBound L h₁ → 0 ≤ h₁ →
     ∀ (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R)
@@ -95,13 +95,13 @@ def GapImpliesWedgeHeightBound (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ)
       (G n R d s u : ℝ) * (discriminantHeight K h₁ + Real.log (placesNormProduct T) + S₀) ≤ h →
       affineHeight2 (wedge2 (initialRows x k hk.le)) ≤ ((n : ℝ) + R + 1) * h / ((u : ℝ) + 1)
 
-def importedKappa37 (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ) (n R d s u : ℕ) : ℕ :=
+def wedgeHeightBoundConstant (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ) (n R d s u : ℕ) : ℕ :=
   (C₃ n R d + degreeBound9 n R d + 1) * (n + R + 2) ^ 2 * (d + 1) * (n.factorial + 1) * (s + 1) *
     (1 + ∑ k ∈ Finset.range n, boundFn (n.choose k) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u)
 
 def WedgeHeightBoundReduction : Prop :=
   ∀ (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ), OrthogonalHeightBoundWith boundFn → SuccessiveMinimaProductBound C₃ →
-    TriangularMinimaBasisBound degreeBound9 → CompoundMatrixIdentities → DeterminantMinProductBound → UltrametricDeterminantBound → ComplementaryWedgeNormal → GapImpliesWedgeHeightBound (importedKappa37 boundFn C₃ degreeBound9)
+    TriangularMinimaBasisBound degreeBound9 → CompoundMatrixIdentities → DeterminantMinProductBound → UltrametricDeterminantBound → ComplementaryWedgeNormal → WedgeHeightBound2 (wedgeHeightBoundConstant boundFn C₃ degreeBound9)
 
 def MinimaGapImpliesWedgeRigidity (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (n R d : ℕ) (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
@@ -136,7 +136,7 @@ def IntegralVectorScalingBound (C : ℕ → ℕ) : Prop :=
       (∀ w : InfinitePlace K, infiniteNorm2 w (μ • x) ≤ Real.exp (affineHeight2 x + C d * (1 + Real.log |(discr K : ℝ)|))) ∧
       Real.exp (-(C d * (1 + Real.log |(discr K : ℝ)|))) ≤ ∏ᶠ v : FinitePlace K, finiteNorm2 v (μ • x)
 
-def importedKappa38 (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) (n R d t : ℕ) : ℕ :=
+def subspaceHeightBoundConstant (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) (n R d t : ℕ) : ℕ :=
   8 * n ^ 2 * (t + 1) *
       ((C₃ n R d + C₇ n R d + exponentFn d + 1) * (Cₛ n R d + 1) * (n + R + 1) * (d + 1) * (R ^ n + 1)) *
       (G n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1) + 1) +
@@ -145,7 +145,7 @@ def importedKappa38 (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇
 def SubspaceBoundFromMinima : Prop :=
   ∀ (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ), SuccessiveMinimaExist →
     SuccessiveMinimaProductBound C₃ → MinimaGapImpliesWedgeRigidity C₇ → RigidSubspaceHeightBound → SmallNormalToProperSubspace → IntegralFormScalingBound Cₛ → IntegralVectorScalingBound exponentFn →
-    GapImpliesWedgeHeightBound G → SubspaceGapWith (importedKappa38 G C₃ C₇ Cₛ exponentFn)
+    WedgeHeightBound2 G → SubspaceGapWith (subspaceHeightBoundConstant G C₃ C₇ Cₛ exponentFn)
 
 def GaloisExtensionDiscriminantBound (C : ℕ → ℕ) : Prop :=
   ∀ (d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d → ∀ σ : F →+* ℂ,
@@ -167,11 +167,11 @@ def IntegerRelationDescentBound : Prop :=
     ∃ z : Fin n → ℤ, z ≠ 0 ∧ z ⬝ᵥ x = 0 ∧
       Real.log (intSupNorm z) ≤ (Module.finrank ℚ M : ℝ) * affineHeight2 y + Real.log (Module.finrank ℚ M)
 
-def rationalSubspaceConstant (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ) (n R d t : ℕ) : ℕ :=
+def factorialDegreeSumBound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ) (n R d t : ℕ) : ℕ :=
   d.factorial * (C d + 1) * (∑ e ∈ Finset.range (d.factorial + 1), A n (R * e) e t) + d.factorial + 1
 
 def RationalSubspaceBoundReduction : Prop :=
   ∀ (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ), SubspaceGapWith A → GaloisExtensionDiscriminantBound C → AffineHeightEmbeddingInvariant →
-    AffineHeightAutomorphismInvariant → IntegerRelationDescentBound → IntegerSubspaceGapWith (rationalSubspaceConstant A C)
+    AffineHeightAutomorphismInvariant → IntegerRelationDescentBound → IntegerSubspaceGapWith (factorialDegreeSumBound A C)
 
 end ArithmeticCore.Roth2.Subspace2

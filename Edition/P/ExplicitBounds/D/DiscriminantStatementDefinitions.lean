@@ -1,7 +1,7 @@
 /- Reading edition
-Defines an embedding cycle index, inertial automorphisms and local power conditions, plus
-statements on discriminant divisibility, ramification witnesses, Kummer extension
-discriminants and counting radicals modulo base field elements.
+Defines inertia, permutation indices and valuation conditions. States discriminant
+divisibility criteria, restrictions on ramification in simple radical extensions and a
+bound for radical classes modulo base-field scalars.
 -/
 
 import P.AdditionalResults.R.RestrictedDiscriminantCounting

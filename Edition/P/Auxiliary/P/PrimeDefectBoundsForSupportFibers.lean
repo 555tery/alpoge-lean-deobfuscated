@@ -1,6 +1,6 @@
 /- Reading edition
-Combines integer step degree formulas and reduction distance estimates with projective
-level bounds to control support fiber degrees and logarithmically weighted prime errors.
+Sums bounds on individual filtration steps to control the support fiber degree at a
+coprime pair and the logarithmically weighted error of reduction at finite primes.
 -/
 
 module

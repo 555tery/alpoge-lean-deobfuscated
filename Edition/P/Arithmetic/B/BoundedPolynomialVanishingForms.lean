@@ -150,12 +150,12 @@ theorem exists_annihilator_of_log_height_le {F : Type} [Field F] [NumberField F]
     (hz : Height.logHeight₁ z ≤ B) :
     ∃ q ∈ boundedIntPolynomials d (2 ^ (5 * B * d + d)), q ≠ 0 ∧ Polynomial.aeval z q = 0 := by
   classical
-  obtain ⟨m, hm, p, hp, hFAux6⟩ := mem_scaled_roots_of_height_le2 hz
+  obtain ⟨m, hm, p, hp, hFAux6⟩ := exists_scaled_root_of_log_height_le hz
   obtain ⟨hm1, hBLe3⟩ := Finset.mem_Icc.1 hm
   have hCubeLe : m ≤ 3 ^ B := hBLe3.trans (Nat.floor_le_of_le (by exact_mod_cast exp_nat_le_three_pow2 B))
   obtain ⟨w, hw, rfl⟩ := Finset.mem_image.1 hFAux6
   obtain ⟨hp0, hw⟩ := Polynomial.mem_roots'.1 (Multiset.mem_toFinset.1 hw)
-  have hdeg := nat_degree_le_of_mem_bounded_polys hp
+  have hdeg := nat_degree_le_of_mem_bounded_int_polynomials hp
   have hm0 : m ≠ 0 := by omega
   refine ⟨p.comp (Polynomial.C (m : ℤ) * Polynomial.X), mem_bounded_int_polynomials ?_ fun i => ?_, fun h0 => hp0 ?_, ?_⟩
   · refine Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun i hi => ?_
@@ -191,7 +191,7 @@ theorem size_to_mv_polynomial {σ : Type} (l : σ) {d c : ℕ} {p : Polynomial �
     Size2 (c + d) (Polynomial.toMvPolynomial l p) := by
   have h : Polynomial.toMvPolynomial l p =
       ∑ i ∈ Finset.range (d + 1), monomial (Finsupp.single l i) (p.coeff i) := by
-    conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le (nat_degree_le_of_mem_bounded_polys hp))]
+    conv_lhs => rw [p.as_sum_range_C_mul_X_pow' (Nat.lt_succ_of_le (nat_degree_le_of_mem_bounded_int_polynomials hp))]
     simp only [map_sum, map_mul, map_pow, Polynomial.toMvPolynomial_C, Polynomial.toMvPolynomial_X,
       C_mul_X_pow_eq_monomial]
   rw [h]

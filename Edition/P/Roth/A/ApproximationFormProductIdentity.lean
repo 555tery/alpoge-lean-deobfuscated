@@ -51,7 +51,7 @@ theorem form_height_le_of_norm_le {m k : ℕ} (l : Fin m → F) (α : Fin k → 
     · exact Finset.prod_nonneg fun w _ => pow_nonneg (zero_le_one.trans (one_le_infiniteNorm_cons_one w α)) _
   unfold formHeight2 affineHeight2
   exact div_le_div_of_nonneg_right
-    (Real.log_le_log (zero_lt_one.trans_le (one_le_relative_height_cons_one l)) hR) (Nat.cast_nonneg _)
+    (Real.log_le_log (zero_lt_one.trans_le (one_le_relativeLogHeight_cons_one l)) hR) (Nat.cast_nonneg _)
 
 theorem iSup_cons_approx_row_le (f : F → ℝ) (h1 : f 1 = 1) (hm : f (-1) ≤ 1) (h0 : f 0 ≤ 1)
     {n : ℕ} (α : Fin n → F) (i : Fin n) :
@@ -87,7 +87,7 @@ theorem list_height_approx_forms_le {n : ℕ} (α : Fin n → F) : listHeight2 (
   refine ciSup_le fun r => ?_
   refine Fin.cases ?_ (fun i => ?_) r
   · have h0 : approximationForms α 0 = Pi.single 0 1 := by simp [approximationForms]
-    rw [h0, formHeight_single_eq]
+    rw [h0, formHeight_single_one]
     exact form_height_nonneg α
   · exact form_height_approx_row_le α i
 

@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds coefficients of a polynomial vanishing at one by factoring its derivative into
-normalized linear factors whose roots stay at least unit distance from one.
+Assuming G(1) = 0 and every root b of G′ satisfies w(b − 1) ≥ 1, bounds the coefficients
+of G in terms of w(G′(1)), with a sharper nonarchimedean bound.
 -/
 
 import P.ExplicitBounds.R.RootInvariantListStatements

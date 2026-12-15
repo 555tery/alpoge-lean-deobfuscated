@@ -1,6 +1,7 @@
 /- Reading edition
-Combines an imported projective level bound with auxiliary parameter constructions to
-derive a contradiction from the two stated hypotheses.
+Shows the diagonal and permutation approximation hypotheses cannot both hold, using the
+resulting reduction parameters, an injective routing and the contradiction from cell
+counts.
 -/
 
 module

@@ -1,6 +1,6 @@
 /- Reading edition
-Applies the established projective input to obtain both the counting statement with the
-tower constant and the five exponentials counting statement.
+Applies the projective input to obtain both uniform counting bounds with a six-level tower
+and degree-dependent bounds with a five-level tower.
 -/
 
 import P.ExplicitBounds.F.FiveExponentialsCountingReductions

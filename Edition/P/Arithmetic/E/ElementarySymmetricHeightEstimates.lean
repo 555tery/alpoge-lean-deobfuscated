@@ -9,19 +9,19 @@ import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 namespace ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
 open Height Height.AdmissibleAbsValues
 
-private theorem max_abs_one_finite_mulSupport {K : Type} [Field K] [AdmissibleAbsValues K] (z : K) :
+private theorem hasFiniteMulSupport_nonarch {K : Type} [Field K] [AdmissibleAbsValues K] (z : K) :
     Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ max (v.val z) 1 := by
   rcases eq_or_ne z 0 with rfl | hz
   · simp [Function.HasFiniteMulSupport]
   · fun_prop
 
-theorem mul_height_le_prod_of_local_bounds {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Type} (s : Finset ι) (y : ι → K)
+theorem log_height_sum_le {K : Type} [Field K] [AdmissibleAbsValues K] {ι : Type} (s : Finset ι) (y : ι → K)
     (x : K) (C : ℝ) (e : ℕ) (hC : 0 ≤ C)
     (hSup4 : ∀ v ∈ archAbsVal (K := K), max (v x) 1 ≤ C * ∏ i ∈ s, max (v (y i)) 1 ^ e)
     (hnon : ∀ v ∈ nonarchAbsVal (K := K), max (v x) 1 ≤ ∏ i ∈ s, max (v (y i)) 1 ^ e) :
     mulHeight₁ x ≤ C ^ totalWeight K * ∏ i ∈ s, mulHeight₁ (y i) ^ e := by
   classical
-  have hfin := max_abs_one_finite_mulSupport (K := K)
+  have hfin := hasFiniteMulSupport_nonarch (K := K)
   have hPowBound8 : ∀ z : K, Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ max (v.val z) 1 ^ e :=
     fun z ↦ by have := hfin z; fun_prop
   have hProdBound : Function.HasFiniteMulSupport fun v : nonarchAbsVal (K := K) ↦ ∏ i ∈ s, max (v.val (y i)) 1 ^ e := by

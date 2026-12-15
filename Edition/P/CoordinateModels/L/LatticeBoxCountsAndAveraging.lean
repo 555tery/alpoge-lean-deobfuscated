@@ -1,7 +1,6 @@
 /- Reading edition
-Gives elementary power estimates like (1+x)^n ≤ 1+2nx, counts integer points in scaled
-boxes up to (Δ±1)^n factors, and extracts a good sample from averaged sums satisfying a
-step inequality.
+For x ≥ 0 and 2nx ≤ 1, proves (1 + x)ⁿ ≤ 1 + 2nx. Bounds lattice point counts in scaled
+boxes and extracts a sample from averaged inequalities.
 -/
 
 module

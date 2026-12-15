@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Height AdmissibleAbsValues
 
-theorem absoluteValue_intCast_le_abs2 {K : Type*} [Field K] (v : AbsoluteValue K ℝ) (n : ℤ) :
+theorem abs_int_cast_le_abs2 {K : Type*} [Field K] (v : AbsoluteValue K ℝ) (n : ℤ) :
     v (n : K) ≤ |(n : ℝ)| := by
   have h : v (n : K) = v ((n.natAbs : ℕ) : K) := by
     rcases Int.natAbs_eq n with h | h
@@ -65,8 +65,8 @@ theorem mulHeight_binary_int_comb_le {K : Type*} [Field K] [AdmissibleAbsValues 
     refine ciSup_le fun k ↦ ?_
     have h1 : v (u (f k)) ≤ ⨆ i, v (u i) := Finite.le_ciSup_of_le (f k) le_rfl
     have h2 : v (u (g k)) ≤ ⨆ i, v (u i) := Finite.le_ciSup_of_le (g k) le_rfl
-    have hp' : v (p k : K) ≤ B := (absoluteValue_intCast_le_abs2 v _).trans (hp k)
-    have hq' : v (q k : K) ≤ B := (absoluteValue_intCast_le_abs2 v _).trans (hq k)
+    have hp' : v (p k : K) ≤ B := (abs_int_cast_le_abs2 v _).trans (hp k)
+    have hq' : v (q k : K) ≤ B := (abs_int_cast_le_abs2 v _).trans (hq k)
     rw [ha k]
     calc v ((p k : K) * u (f k) + (q k : K) * u (g k))
         ≤ v ((p k : K) * u (f k)) + v ((q k : K) * u (g k)) := v.add_le _ _

@@ -9,7 +9,7 @@ public import P.Arithmetic.J.JacobianDerivationLiftPrerequisites
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 open MvPolynomial
 
 theorem scaled_jacobian_derivations : ScaledJacobianDerivations := by
@@ -24,4 +24,4 @@ theorem scaled_jacobian_derivations : ScaledJacobianDerivations := by
     simpa [restrictedJacobian2, mul_comm] using h
   · simpa [restrictedJacobian2, mul_comm, hkj, Ne.symm hkj] using h
 
-end ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

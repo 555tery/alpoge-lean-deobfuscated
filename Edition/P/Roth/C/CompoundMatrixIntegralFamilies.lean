@@ -15,59 +15,59 @@ open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-def shearMatrix2 {R : ℕ} (L : Fin R → Fin n → K) (φ : Fin n → Fin R) : Matrix (Fin n) (Fin n) K :=
+def selectedFormsMatrix {R : ℕ} (L : Fin R → Fin n → K) (φ : Fin n → Fin R) : Matrix (Fin n) (Fin n) K :=
   Matrix.of fun i j => L (φ i) j
 
-def toIntegerMatrix {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (h : ∀ i j, IsIntegral ℤ (M i j)) :
+def matrixOverIntegers {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (h : ∀ i j, IsIntegral ℤ (M i j)) :
     Matrix (Fin m) (Fin m) (𝓞 K) :=
   fun i j => ⟨M i j, h i j⟩
 
-theorem toIntegerMatrix_map {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (h : ∀ i j, IsIntegral ℤ (M i j)) :
-    (algebraMap (𝓞 K) K).mapMatrix (toIntegerMatrix M h) = M := by
+theorem map_matrix_over_integers {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (h : ∀ i j, IsIntegral ℤ (M i j)) :
+    (algebraMap (𝓞 K) K).mapMatrix (matrixOverIntegers M h) = M := by
   ext i j
   rfl
 
-theorem compound_isIntegral (s : ℕ) (M : Matrix (Fin n) (Fin n) K) (h : ∀ i j, IsIntegral ℤ (M i j))
+theorem is_integral_compound_matrix_apply (s : ℕ) (M : Matrix (Fin n) (Fin n) K) (h : ∀ i j, IsIntegral ℤ (M i j))
     (I J : Fin (n.choose s)) : IsIntegral ℤ (exteriorPowerMatrix s M I J) :=
-  isIntegral_det_of_entries _ fun _ _ => h _ _
+  is_integral_det _ fun _ _ => h _ _
 
 open Classical in
-def compoundIntegerFamily {R : ℕ} (L : Fin R → Fin n → K) (hL : ∀ r j, IsIntegral ℤ (L r j)) (s : ℕ) :
+def integralCompoundMatrixFamily {R : ℕ} (L : Fin R → Fin n → K) (hL : ∀ r j, IsIntegral ℤ (L r j)) (s : ℕ) :
     Fin (R ^ n) → Matrix (Fin (n.choose s)) (Fin (n.choose s)) (𝓞 K) := fun f =>
-  if (exteriorPowerMatrix s (shearMatrix2 L (finFunctionFinEquiv.symm f))).det ≠ 0 then
-    toIntegerMatrix (exteriorPowerMatrix s (shearMatrix2 L (finFunctionFinEquiv.symm f)))
-      (compound_isIntegral s _ fun _ _ => hL _ _)
+  if (exteriorPowerMatrix s (selectedFormsMatrix L (finFunctionFinEquiv.symm f))).det ≠ 0 then
+    matrixOverIntegers (exteriorPowerMatrix s (selectedFormsMatrix L (finFunctionFinEquiv.symm f)))
+      (is_integral_compound_matrix_apply s _ fun _ _ => hL _ _)
   else 1
 
-theorem compoundIntegerFamily_det_ne_zero {R : ℕ} (L : Fin R → Fin n → K) (hL : ∀ r j, IsIntegral ℤ (L r j))
-    (s : ℕ) (f : Fin (R ^ n)) : (compoundIntegerFamily L hL s f).det ≠ 0 := by
-  unfold compoundIntegerFamily
+theorem compound_matrix_family_det_ne_zero {R : ℕ} (L : Fin R → Fin n → K) (hL : ∀ r j, IsIntegral ℤ (L r j))
+    (s : ℕ) (f : Fin (R ^ n)) : (integralCompoundMatrixFamily L hL s f).det ≠ 0 := by
+  unfold integralCompoundMatrixFamily
   split_ifs with hd
   · intro h0
     apply hd
     have h1 := congrArg (algebraMap (𝓞 K) K) h0
-    rw [RingHom.map_det, toIntegerMatrix_map, map_zero] at h1
+    rw [RingHom.map_det, map_matrix_over_integers, map_zero] at h1
     exact h1
   · simp
 
-theorem compoundAction_eq_mulVec (hCB : CompoundMatrixIdentities) {R : ℕ} (L : Fin R → Fin n → K)
-    (hL : ∀ r j, IsIntegral ℤ (L r j)) (s : ℕ) (φ : Fin n → Fin R) (hφ : (shearMatrix2 L φ).det ≠ 0)
+theorem eval_matrix_row_eq_compound_mul_vec (hCB : CompoundMatrixIdentities) {R : ℕ} (L : Fin R → Fin n → K)
+    (hL : ∀ r j, IsIntegral ℤ (L r j)) (s : ℕ) (φ : Fin n → Fin R) (hφ : (selectedFormsMatrix L φ).det ≠ 0)
     (i : Fin (n.choose s)) (z : Fin (n.choose s) → K) :
-    blockMatrixRow (compoundIntegerFamily L hL s) (finFunctionFinEquiv φ) i z = (exteriorPowerMatrix s (shearMatrix2 L φ) *ᵥ z) i := by
-  have hd : (exteriorPowerMatrix s (shearMatrix2 L φ)).det ≠ 0 := compound_det_ne_zero hCB s _ hφ
-  have hf : (exteriorPowerMatrix s (shearMatrix2 L (finFunctionFinEquiv.symm (finFunctionFinEquiv φ)))).det ≠ 0 := by
+    blockMatrixRow (integralCompoundMatrixFamily L hL s) (finFunctionFinEquiv φ) i z = (exteriorPowerMatrix s (selectedFormsMatrix L φ) *ᵥ z) i := by
+  have hd : (exteriorPowerMatrix s (selectedFormsMatrix L φ)).det ≠ 0 := det_compound_matrix_ne_zero hCB s _ hφ
+  have hf : (exteriorPowerMatrix s (selectedFormsMatrix L (finFunctionFinEquiv.symm (finFunctionFinEquiv φ)))).det ≠ 0 := by
     rw [Equiv.symm_apply_apply]
     exact hd
-  have h : blockMatrixRow (compoundIntegerFamily L hL s) (finFunctionFinEquiv φ) i z =
-      (exteriorPowerMatrix s (shearMatrix2 L (finFunctionFinEquiv.symm (finFunctionFinEquiv φ))) *ᵥ z) i := by
-    unfold blockMatrixRow compoundIntegerFamily
+  have h : blockMatrixRow (integralCompoundMatrixFamily L hL s) (finFunctionFinEquiv φ) i z =
+      (exteriorPowerMatrix s (selectedFormsMatrix L (finFunctionFinEquiv.symm (finFunctionFinEquiv φ))) *ᵥ z) i := by
+    unfold blockMatrixRow integralCompoundMatrixFamily
     rw [if_pos hf]
     rfl
   rw [h, Equiv.symm_apply_apply]
 
-theorem compoundFamily_size_le {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ} (hL : IntegralEntryBound L h₁)
+theorem compound_matrix_family_house_le {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ} (hL : IntegralEntryBound L h₁)
     (hh₁ : 0 ≤ h₁) (s : ℕ) :
-    matrixFamilyHouse (compoundIntegerFamily L (fun r j => (hL r j).1) s) ≤ s.factorial * Real.exp (s * h₁) := by
+    matrixFamilyHouse (integralCompoundMatrixFamily L (fun r j => (hL r j).1) s) ≤ s.factorial * Real.exp (s * h₁) := by
   have hOneLeFactorialExp : (1 : ℝ) ≤ s.factorial * Real.exp (s * h₁) := by
     have h1 : (1 : ℝ) ≤ s.factorial := by
       exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero s)
@@ -77,18 +77,18 @@ theorem compoundFamily_size_le {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ
   have hz : house (0 : K) = 0 := by simpa using house_intCast (K := K) 0
   have ho : house (1 : K) = 1 := by simpa using house_intCast (K := K) 1
   refine max_le hOneLeFactorialExp (Real.iSup_le (fun f => Real.iSup_le (fun i => Real.iSup_le (fun j => ?_) h0) h0) h0)
-  unfold compoundIntegerFamily
+  unfold integralCompoundMatrixFamily
   split_ifs with hd
-  · show house (exteriorPowerMatrix s (shearMatrix2 L (finFunctionFinEquiv.symm f)) i j) ≤ _
-    calc house (exteriorPowerMatrix s (shearMatrix2 L (finFunctionFinEquiv.symm f)) i j)
-        ≤ s.factorial * Real.exp h₁ ^ s := house_det_le_factorial_mul_pow _ _ fun _ _ => (hL _ _).2
+  · show house (exteriorPowerMatrix s (selectedFormsMatrix L (finFunctionFinEquiv.symm f)) i j) ≤ _
+    calc house (exteriorPowerMatrix s (selectedFormsMatrix L (finFunctionFinEquiv.symm f)) i j)
+        ≤ s.factorial * Real.exp h₁ ^ s := house_det_le3 _ _ fun _ _ => (hL _ _).2
       _ = s.factorial * Real.exp (s * h₁) := by rw [Real.exp_nat_mul]
   · rw [Matrix.one_apply]
     split_ifs
     · simpa [ho] using hOneLeFactorialExp
     · simpa [hz] using h0
 
-theorem wedge_unipotent_invariant {x g : Fin n → Fin n → K}
+theorem wedge_initial_vectors_unitriangular {x g : Fin n → Fin n → K}
     (hg : ∀ j, ∃ t : Fin n → K, (∀ i, j ≤ i → t i = 0) ∧ g j = x j + ∑ i, t i • x i)
     (k : ℕ) (hk : k ≤ n) : wedge2 (initialRows g k hk) = wedge2 (initialRows x k hk) := by
   classical
@@ -115,8 +115,8 @@ theorem wedge_unipotent_invariant {x g : Fin n → Fin n → K}
         hi (Finset.mem_image.mpr ⟨⟨i.val, hlt⟩, Finset.mem_univ _, rfl⟩)
       rw [ht _ _ (Fin.le_iff_val_le_val.mpr (by simp only [Fin.coe_castLE]; omega)), zero_mul]
     rw [← hsub, Finset.sum_image fun a _ c _ h => Fin.castLE_injective hk h]
-  have hMatrixEq : (Matrix.of fun a b => g (Fin.castLE hk b) (constantFamily n k I a)) =
-      (Matrix.of fun a b => x (Fin.castLE hk b) (constantFamily n k I a)) * U := by
+  have hMatrixEq : (Matrix.of fun a b => g (Fin.castLE hk b) (fixedCardSubsetEnumeration n k I a)) =
+      (Matrix.of fun a b => x (Fin.castLE hk b) (fixedCardSubsetEnumeration n k I a)) * U := by
     ext a b
     rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_apply, Matrix.mul_apply, Matrix.of_apply,
       hgt, Pi.add_apply, Finset.sum_apply]
@@ -126,7 +126,7 @@ theorem wedge_unipotent_invariant {x g : Fin n → Fin n → K}
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   rw [hMatrixEq, Matrix.det_mul, hU, mul_one]
 
-theorem linearIndependent_unipotent {x g : Fin n → Fin n → K} (hx : LinearIndependent K x)
+theorem linear_independent_of_unitriangular_change {x g : Fin n → Fin n → K} (hx : LinearIndependent K x)
     (hg : ∀ j, ∃ t : Fin n → K, (∀ i, j ≤ i → t i = 0) ∧ g j = x j + ∑ i, t i • x i) :
     LinearIndependent K g := by
   classical

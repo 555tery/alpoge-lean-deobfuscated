@@ -9,7 +9,7 @@ open scoped ENNReal
 
 namespace ArithmeticCore.AuxiliaryPolynomials
 
-private lemma inv_one_sub_exp_neg_le_inv_add_one {x : ℝ} (hx : 0 < x) : (1 - Real.exp (-x))⁻¹ ≤ 1 / x + 1 := by
+private lemma inv_one_sub_exp_neg_le {x : ℝ} (hx : 0 < x) : (1 - Real.exp (-x))⁻¹ ≤ 1 / x + 1 := by
   have hu : Real.exp (-x) * Real.exp x = 1 := by rw [← Real.exp_add]; simp
   have hle : (x + 1) * Real.exp (-x) ≤ 1 := by
     calc (x + 1) * Real.exp (-x) ≤ Real.exp x * Real.exp (-x) :=
@@ -41,7 +41,7 @@ private lemma exp_neg_mul_inv_one_sub_le_div {t i : ℝ} (ht : 0 < t) (hi : 0 < 
 private lemma exp_neg_one_div_pow (t : ℝ) (n : ℕ) : Real.exp (-1 / t) ^ n = Real.exp (-(n : ℝ) / t) := by
   rw [← Real.exp_nat_mul]; congr 1; ring
 
-private lemma shifted_coeff_l1Norm_sum_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < T) (hp : 0 < p) :
+private lemma tsum_ratio_pow_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < T) (hp : 0 < p) :
     ∑' s : ℕ, geometricRatio p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) ≤
       ENNReal.ofReal (Real.exp (-D / T) * (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) +
         Real.exp (-i / T) ^ (a + 1))) := by
@@ -74,7 +74,7 @@ private lemma shifted_coeff_l1Norm_sum_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < 
     ring
   have hinv : (1 - Real.exp (-1 / (T * p ^ m)) ^ (a + 1))⁻¹ ≤ T * p ^ m / ((a : ℝ) + 1) + 1 := by
     have hx : 0 < ((a : ℝ) + 1) / (T * p ^ m) := div_pos (by positivity) htPos
-    have h := inv_one_sub_exp_neg_le_inv_add_one hx
+    have h := inv_one_sub_exp_neg_le hx
     rw [one_div_div] at h
     rw [exp_neg_one_div_pow]
     convert h using 4
@@ -140,7 +140,7 @@ theorem tailToExcessBound : tailToPoleReduction := by
         ring
     _ ≤ (m * geometricWeightSum p m T) * ∑' a : ℕ, ENNReal.ofReal (Real.exp (-D / T) *
           (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) + Real.exp (-i / T) ^ (a + 1))) :=
-        mul_le_mul' le_rfl (ENNReal.tsum_le_tsum fun a => shifted_coeff_l1Norm_sum_le p m D i a hT hp0)
+        mul_le_mul' le_rfl (ENNReal.tsum_le_tsum fun a => tsum_ratio_pow_le p m D i a hT hp0)
     _ ≤ (m * geometricWeightSum p m T) *
           ENNReal.ofReal (p ^ m * Real.exp (-D / T) * (-T * Real.log (1 - Real.exp (-i / T)) + T / i)) :=
         mul_le_mul' le_rfl (tsum_geometric_log_terms_le p m D i hT (by omega) hi)

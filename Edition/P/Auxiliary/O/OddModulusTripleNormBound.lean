@@ -1,6 +1,6 @@
 /- Reading edition
-Uses uniform coordinate transformations and a symmetric array of sums and differences to
-bound the squared triple norm by 9l² log(q)/2 for odd q.
+Given odd q ≥ 3 and a jointly uniform pair U, V modulo q, bounds the squared triple norm
+for U, U + V and V by 9ℓ² log(q)/2.
 -/
 
 module

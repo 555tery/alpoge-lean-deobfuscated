@@ -47,7 +47,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_scaled_iteration_error_le {n : �
     [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ k r : ℝ, 0 < k → k ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ κ →
     r ≤ 5 * (ArithmeticCore.Scales.encoding_of_combined_input s) → k * (ArithmeticCore.Scales.lowDigitSum s κ k r + (ArithmeticCore.Scales.invLogPow s) (κ + 6)) ≤ √(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s)) := by
   filter_upwards [ArithmeticCore.Scales.eventually_sqrt_variance_bounds,
-    ArithmeticCore.Scales.eventually_le_log ((928 * √n) ^ 2) (ArithmeticCore.Scales.sq_mul_928_sqrt_le_T n),
+    ArithmeticCore.Scales.eventually_le_log ((928 * √n) ^ 2) (ArithmeticCore.Scales.sq_mul_sqrt_le_T n),
     ArithmeticCore.Scales.eventually_le_log 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s ⟨hw, _⟩ hn' ht ⟨pos, anti, _⟩ k r hk hkBound7 hr

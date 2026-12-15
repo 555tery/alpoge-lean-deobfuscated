@@ -41,7 +41,7 @@ namespace PointedFamily2
 attribute [instance] closed etale
 variable (Φ : PointedFamily2)
 
-def log2 (y : Φ.X) : Φ.X.functionField := Φ.c y / Φ.f y
+def chartRatio (y : Φ.X) : Φ.X.functionField := Φ.c y / Φ.f y
 
 def FiniteModuli2 (n : ℕ) : Prop := ∀ (K : Type) [Field K] (C : SmoothCurveData K) (x : C.RationalPoint2) (y : Fin n → C.RationalPoint2),
   Function.Injective y → x ∉ Set.range y → {q : Spec (.of K) ⟶ Φ.X | ∃ i : C.X ⟶ Φ.X, IsPullback i C.hom Φ.π (q ≫ Φ.π) ∧
@@ -55,15 +55,15 @@ def HeightAt2 {ν ν' : ℕ} (s : Fin ν → Φ.X.functionField) (r : Fin ν' �
 end PointedFamily2
 
 def PointedHeight2 (g n : ℕ) : Prop := ∀ (Φ : PointedFamily2) (ν ν' : ℕ) (s : Fin ν → Φ.X.functionField)
-  (r : Fin ν' → Φ.X.functionField) (k : ℕ), IsAmple2 Φ.π Φ.log2 → Φ.FiniteModuli2 n → 0 < k →
-    IsPresentation2 Φ.log2 s r k → ∀ d : ℕ, ∀ ε > (0 : ℝ), ∃ B, Φ.HeightAt2 s r k g n d ε B
+  (r : Fin ν' → Φ.X.functionField) (k : ℕ), IsAmple2 Φ.π Φ.chartRatio → Φ.FiniteModuli2 n → 0 < k →
+    IsPresentation2 Φ.chartRatio s r k → ∀ d : ℕ, ∀ ε > (0 : ℝ), ∃ B, Φ.HeightAt2 s r k g n d ε B
 
 def SplittingProperties2 : Prop := ∀ (F : Type) [Field F] [NumberField F] (P : Pair F) (E : Type) [Field E] [NumberField E]
   [Algebra F E], (∀ n, P.Split2 E n → n = P.degree3) ∧ ∃ (E' : Type) (_ : Field E') (_ : NumberField E')
     (_ : Algebra F E') (_ : Algebra E E') (_ : IsScalarTower F E E'), Nonempty (P.Split2 E' P.degree3)
 
-def ThreePointLineFamilyExists : Prop := ∃ (Φ : PointedFamily2) (s : Fin 2 → Φ.X.functionField), IsAmple2 Φ.π Φ.log2 ∧
-  Φ.FiniteModuli2 3 ∧ IsPresentation2 Φ.log2 s ![1] 1 ∧ ∀ a : ℚ, a ≠ 0 → a ≠ 1 → ∃ (P : Pair ℚ) (σ : P.Split2 ℚ 3) (t : _)
+def ThreePointLineFamilyExists : Prop := ∃ (Φ : PointedFamily2) (s : Fin 2 → Φ.X.functionField), IsAmple2 Φ.π Φ.chartRatio ∧
+  Φ.FiniteModuli2 3 ∧ IsPresentation2 Φ.chartRatio s ![1] 1 ∧ ∀ a : ℚ, a ≠ 0 → a ≠ 1 → ∃ (P : Pair ℚ) (σ : P.Split2 ℚ 3) (t : _)
     (i : σ.C.X ⟶ Φ.X), P.C.genus2 = 0 ∧ IsPullback i σ.C.hom Φ.π t ∧ i ⁻¹' Set.range Φ.z = σ.p ⁻¹' P.Δ ∧
       IsImage2 (σ.x.1 ≫ i) s ![a, 1]
 

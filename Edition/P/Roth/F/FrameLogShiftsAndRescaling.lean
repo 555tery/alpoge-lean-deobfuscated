@@ -14,7 +14,7 @@ open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem two_le_place_norm (v : FinitePlace K) : (2 : ℝ) ≤ placeNorm2 v := by
+theorem two_le_residue_field_size (v : FinitePlace K) : (2 : ℝ) ≤ placeNorm2 v := by
   have h0 : Ideal.absNorm v.maximalIdeal.asIdeal ≠ 0 := by
     rw [Ne, Ideal.absNorm_eq_zero_iff]
     exact v.maximalIdeal.ne_bot
@@ -25,7 +25,7 @@ theorem two_le_place_norm (v : FinitePlace K) : (2 : ℝ) ≤ placeNorm2 v := by
   unfold placeNorm2
   exact_mod_cast h2
 
-theorem finite_place_le_one_of_integral2 (v : FinitePlace K) {y : K} (hy : IsIntegral ℤ y) :
+theorem finite_place_le_one_of_is_integral8 (v : FinitePlace K) {y : K} (hy : IsIntegral ℤ y) :
     v y ≤ 1 := by
   have h := FinitePlace.norm_le_one K v.maximalIdeal (⟨y, hy⟩ : 𝓞 K)
   rw [FinitePlace.norm_embedding_eq] at h
@@ -54,47 +54,47 @@ theorem infinite_place_dot_product_le (w : InfinitePlace K) {l : Fin n → K} {h
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       ring
 
-def finiteLogShift (v : FinitePlace K) (y : K) : ℕ := ⌊-Real.log (v y) / Real.log (placeNorm2 v)⌋₊
+def localShiftExponent (v : FinitePlace K) (y : K) : ℕ := ⌊-Real.log (v y) / Real.log (placeNorm2 v)⌋₊
 
-theorem shift_mul_log_le_neg_log (v : FinitePlace K) {y : K} (hy : y ≠ 0) (hy1 : v y ≤ 1) :
-    (finiteLogShift v y : ℝ) * Real.log (placeNorm2 v) ≤ -Real.log (v y) := by
-  have hN : 0 < Real.log (placeNorm2 v) := Real.log_pos (by linarith [two_le_place_norm v])
+theorem shift_mul_log_residue_size_le_neg_log (v : FinitePlace K) {y : K} (hy : y ≠ 0) (hy1 : v y ≤ 1) :
+    (localShiftExponent v y : ℝ) * Real.log (placeNorm2 v) ≤ -Real.log (v y) := by
+  have hN : 0 < Real.log (placeNorm2 v) := Real.log_pos (by linarith [two_le_residue_field_size v])
   have hr : 0 ≤ -Real.log (v y) / Real.log (placeNorm2 v) :=
     div_nonneg (neg_nonneg.mpr (Real.log_nonpos (apply_nonneg v y) hy1)) hN.le
   have h := Nat.floor_le hr
-  unfold finiteLogShift
+  unfold localShiftExponent
   calc (⌊-Real.log (v y) / Real.log (placeNorm2 v)⌋₊ : ℝ) * Real.log (placeNorm2 v)
       ≤ -Real.log (v y) / Real.log (placeNorm2 v) * Real.log (placeNorm2 v) :=
         mul_le_mul_of_nonneg_right h hN.le
     _ = -Real.log (v y) := div_mul_cancel₀ _ hN.ne'
 
-theorem neg_log_sub_log_le_shift_mul_log (v : FinitePlace K) (y : K) :
-    -Real.log (v y) - Real.log (placeNorm2 v) ≤ (finiteLogShift v y : ℝ) * Real.log (placeNorm2 v) := by
-  have hN : 0 < Real.log (placeNorm2 v) := Real.log_pos (by linarith [two_le_place_norm v])
+theorem neg_log_sub_log_residue_size_le_shift_mul (v : FinitePlace K) (y : K) :
+    -Real.log (v y) - Real.log (placeNorm2 v) ≤ (localShiftExponent v y : ℝ) * Real.log (placeNorm2 v) := by
+  have hN : 0 < Real.log (placeNorm2 v) := Real.log_pos (by linarith [two_le_residue_field_size v])
   have h := Nat.lt_floor_add_one (-Real.log (v y) / Real.log (placeNorm2 v))
-  unfold finiteLogShift
+  unfold localShiftExponent
   have h2 : (-Real.log (v y) / Real.log (placeNorm2 v) - 1) * Real.log (placeNorm2 v) ≤
       (⌊-Real.log (v y) / Real.log (placeNorm2 v)⌋₊ : ℝ) * Real.log (placeNorm2 v) :=
     mul_le_mul_of_nonneg_right (by linarith) hN.le
   rw [sub_mul, div_mul_cancel₀ _ hN.ne', one_mul] at h2
   exact h2
 
-theorem finite_place_le_neg_shift_power (v : FinitePlace K) {y : K} (hy : y ≠ 0) (hy1 : v y ≤ 1) :
-    v y ≤ placeNorm2 v ^ (-(finiteLogShift v y : ℤ)) := by
-  have hNormPos : 0 < placeNorm2 v := by linarith [two_le_place_norm v]
+theorem finite_place_le_residue_size_neg_zpow (v : FinitePlace K) {y : K} (hy : y ≠ 0) (hy1 : v y ≤ 1) :
+    v y ≤ placeNorm2 v ^ (-(localShiftExponent v y : ℤ)) := by
+  have hNormPos : 0 < placeNorm2 v := by linarith [two_le_residue_field_size v]
   have hWitness : 0 < v y := FinitePlace.pos_iff.mpr hy
   rw [← Real.log_le_log_iff hWitness (zpow_pos hNormPos _), Real.log_zpow]
-  have := shift_mul_log_le_neg_log v hy hy1
+  have := shift_mul_log_residue_size_le_neg_log v hy hy1
   push_cast
   linarith
 
-theorem frame_inf_mul_vec_apply {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
+theorem of_selected_forms_inf_mul_vec_apply {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R)
     (w : InfinitePlace K) (z : Fin n → K) (i : Fin n) :
     ((Scheme2.ofPlacewiseRows L T fI2 fF2).inf w *ᵥ z) i = L (fI2 w i) ⬝ᵥ z := by
   simp [Scheme2.ofPlacewiseRows, Matrix.mulVec, dotProduct]
 
-theorem frame_fin_mul_vec_apply {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
+theorem of_selected_forms_fin_mul_vec_apply {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R)
     (v : FinitePlace K) (z : Fin n → K) (i : Fin n) :
     ((Scheme2.ofPlacewiseRows L T fI2 fF2).fin v *ᵥ z) i = L (fF2 v i) ⬝ᵥ z := by
@@ -104,13 +104,13 @@ theorem mem_local_shift_point_of_integral {R : ℕ} (L : Fin R → Fin n → K) 
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
     (hLIntegral : ∀ r j, IsIntegral ℤ (L r j)) (hxi : ∀ j, IsIntegral ℤ (x j))
     (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) :
-    x ∈ localShiftPoint (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => finiteLogShift v (L (fF2 v i) ⬝ᵥ x)) := by
+    x ∈ localShiftPoint (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x)) := by
   refine ⟨hxi, fun v hWitness i => ?_⟩
-  rw [frame_fin_mul_vec_apply]
-  exact finite_place_le_neg_shift_power v (hT v hWitness i)
-    (finite_place_le_one_of_integral2 v (is_integral_dot_product (hLIntegral _) hxi))
+  rw [of_selected_forms_fin_mul_vec_apply]
+  exact finite_place_le_residue_size_neg_zpow v (hT v hWitness i)
+    (finite_place_le_one_of_is_integral8 v (is_integral_dot_product (hLIntegral _) hxi))
 
-theorem weighted_sup_eq_one_of_log_values {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
+theorem weighted_archimedean_sup_log_eq_one {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
     (hn : 0 < n) (hI : ∀ w i, L (fI2 w i) ⬝ᵥ x ≠ 0) :
     weightedArchimedeanSup (Scheme2.ofPlacewiseRows L T fI2 fF2)
@@ -120,7 +120,7 @@ theorem weighted_sup_eq_one_of_log_values {R : ℕ} (L : Fin R → Fin n → K) 
       w (((Scheme2.ofPlacewiseRows L T fI2 fF2).inf w *ᵥ x) i) = 1 := by
     intro w i
     have hp : 0 < w (L (fI2 w i) ⬝ᵥ x) := InfinitePlace.pos_iff.mpr (hI w i)
-    rw [frame_inf_mul_vec_apply, Real.exp_neg, Real.exp_log hp]
+    rw [of_selected_forms_inf_mul_vec_apply, Real.exp_neg, Real.exp_log hp]
     exact inv_mul_cancel₀ hp.ne'
   unfold weightedArchimedeanSup
   simp only [key, ciSup_const]
@@ -134,7 +134,7 @@ theorem sum_comp_injective_eq_sum_ite {R : ℕ} (f : Fin n → Fin R) (hf : Func
     simp
   rw [e, Finset.sum_image fun i _ j _ h => hf h]
 
-theorem selected_neg_log_sum_le {y : K} (hy : y ≠ 0) (hyi : IsIntegral ℤ y) {B : ℝ}
+theorem sum_neg_log_places_le_finrank_mul {y : K} (hy : y ≠ 0) (hyi : IsIntegral ℤ y) {B : ℝ}
     (hB0 : 0 ≤ B) (hB : ∀ w : InfinitePlace K, Real.log (w y) ≤ B) (P : InfinitePlace K → Prop)
     [DecidablePred P] (Q : Finset (FinitePlace K)) :
     (∑ w : InfinitePlace K, if P w then (w.mult : ℝ) * -Real.log (w y) else 0) +
@@ -151,7 +151,7 @@ theorem selected_neg_log_sum_le {y : K} (hy : y ≠ 0) (hyi : IsIntegral ℤ y) 
     rw [finprod_eq_prod_of_mulSupport_subset _ hsub,
       ← Finset.prod_sdiff (Finset.subset_union_right (s₁ := hsupp.toFinset))]
     have hle : ∏ v ∈ (hsupp.toFinset ∪ Q) \ Q, v y ≤ 1 :=
-      Finset.prod_le_one₀ (fun v _ => (hvp v).le) fun v _ => finite_place_le_one_of_integral2 v hyi
+      Finset.prod_le_one₀ (fun v _ => (hvp v).le) fun v _ => finite_place_le_one_of_is_integral8 v hyi
     calc (∏ v ∈ (hsupp.toFinset ∪ Q) \ Q, v y) * ∏ v ∈ Q, v y ≤ 1 * ∏ v ∈ Q, v y :=
           mul_le_mul_of_nonneg_right hle (Finset.prod_nonneg fun v _ => (hvp v).le)
       _ = ∏ v ∈ Q, v y := one_mul _
@@ -182,12 +182,12 @@ theorem selected_neg_log_sum_le {y : K} (hy : y ≠ 0) (hyi : IsIntegral ℤ y) 
     Finset.sum_neg_distrib _
   linarith
 
-theorem neg_frame_log_sum_le {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
+theorem selected_forms_shift_bound {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R)
     (hF : PlacewiseLinearIndependent L T fI2 fF2) {x : Fin n → K} (hLIntegral : ∀ r j, IsIntegral ℤ (L r j))
     (hxi : ∀ j, IsIntegral ℤ (x j)) (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) {B : ℝ}
     (hB0 : 0 ≤ B) (hB : ∀ r (w : InfinitePlace K), Real.log (w (L r ⬝ᵥ x)) ≤ B) :
-    -placeWeightSum (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => finiteLogShift v (L (fF2 v i) ⬝ᵥ x))
+    -placeWeightSum (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x))
       (fun (w : InfinitePlace K) i => Real.log (w (L (fI2 w i) ⬝ᵥ x))) ≤
         R * (Module.finrank ℚ K) * B := by
   classical
@@ -195,15 +195,15 @@ theorem neg_frame_log_sum_le {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (
     Function.Injective.of_comp (f := L) (g := fI2 w) (hF.1 w).injective
   have hFFInj : ∀ v ∈ T, Function.Injective (fF2 v) := fun v hWitness =>
     Function.Injective.of_comp (f := L) (g := fF2 v) (hF.2 v hWitness).injective
-  have ha : ∀ v ∈ T, ∀ i, (finiteLogShift v (L (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v) ≤
+  have ha : ∀ v ∈ T, ∀ i, (localShiftExponent v (L (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v) ≤
       -Real.log (v (L (fF2 v i) ⬝ᵥ x)) := fun v hWitness i =>
-    shift_mul_log_le_neg_log v (hT v hWitness i)
-      (finite_place_le_one_of_integral2 v (is_integral_dot_product (hLIntegral _) hxi))
-  have hNegSum : -placeWeightSum (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => finiteLogShift v (L (fF2 v i) ⬝ᵥ x))
+    shift_mul_log_residue_size_le_neg_log v (hT v hWitness i)
+      (finite_place_le_one_of_is_integral8 v (is_integral_dot_product (hLIntegral _) hxi))
+  have hNegSum : -placeWeightSum (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x))
       (fun (w : InfinitePlace K) i => Real.log (w (L (fI2 w i) ⬝ᵥ x))) ≤
       (∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * -Real.log (w (L (fI2 w i) ⬝ᵥ x))) +
         ∑ v ∈ T, ∑ i, -Real.log (v (L (fF2 v i) ⬝ᵥ x)) := by
-    have h1 : ∑ v ∈ T, ∑ i, (finiteLogShift v (L (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v) ≤
+    have h1 : ∑ v ∈ T, ∑ i, (localShiftExponent v (L (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v) ≤
         ∑ v ∈ T, ∑ i, -Real.log (v (L (fF2 v i) ⬝ᵥ x)) :=
       Finset.sum_le_sum fun v hWitness => Finset.sum_le_sum fun i _ => ha v hWitness i
     have h2 : ∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, Real.log (w (L (fI2 w i) ⬝ᵥ x)) =
@@ -229,7 +229,7 @@ theorem neg_frame_log_sum_le {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (
         Finset.sum_const_zero, add_zero]
       exact mul_nonneg (Nat.cast_nonneg _) hB0
     · rw [← Finset.sum_filter (s := T)]
-      exact selected_neg_log_sum_le h0 (is_integral_dot_product (hLIntegral r) hxi) hB0
+      exact sum_neg_log_places_le_finrank_mul h0 (is_integral_dot_product (hLIntegral r) hxi) hB0
         (fun w => hB r w) (fun w => ∃ i, fI2 w i = r) _
   have h3 := Finset.sum_le_sum fun r (_ : r ∈ Finset.univ) => hRowSum r
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h3
@@ -247,7 +247,7 @@ theorem finite_norm_pos (v : FinitePlace K) {x : Fin n → K} (hx : x ≠ 0) :
   exact lt_of_lt_of_le (FinitePlace.pos_iff.mpr hj)
     (le_ciSup (f := fun i => v (x i)) (Finite.bddAbove_range _) j)
 
-theorem lhs_pos_of_nonvanishing {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
+theorem lhs_pos {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
     (hx : x ≠ 0) (hI : ∀ w i, L (fI2 w i) ⬝ᵥ x ≠ 0) (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) :
     0 < lhs L T fI2 fF2 x := by
@@ -292,20 +292,20 @@ theorem infinite_place_nat_cast (w : InfinitePlace K) (m : ℕ) : w (m : K) = m 
 theorem is_integral_nat_cast (m : ℕ) : IsIntegral ℤ (m : K) := by
   simpa using (isIntegral_algebraMap : IsIntegral ℤ (algebraMap ℤ K (m : ℤ)))
 
-theorem rescaled_frame_log_sum_le {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin R → ℕ)
+theorem scaled_forms_log_bound {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin R → ℕ)
     (hL' : ∀ r j, L' r j = (m r : K) * L r j) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
     (hx : x ≠ 0) (hxi : ∀ j, IsIntegral ℤ (x j)) (hm : ∀ r, 0 < m r) {c : ℝ}
     (hc : ∀ r, Real.log (m r) ≤ c) (hI : ∀ w i, L (fI2 w i) ⬝ᵥ x ≠ 0)
     (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) :
-    placeWeightSum (Scheme2.ofPlacewiseRows L' T fI2 fF2) (fun v i => finiteLogShift v (L' (fF2 v i) ⬝ᵥ x))
+    placeWeightSum (Scheme2.ofPlacewiseRows L' T fI2 fF2) (fun v i => localShiftExponent v (L' (fF2 v i) ⬝ᵥ x))
         (fun (w : InfinitePlace K) i => Real.log (w (L' (fI2 w i) ⬝ᵥ x))) ≤
       Real.log (lhs L T fI2 fF2 x) + n * ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
         n * Real.log (placesNormProduct T) + n * Module.finrank ℚ K * c := by
   have hnI : ∀ w : InfinitePlace K, 0 < infiniteNorm2 w x := fun w => infinite_norm_pos w hx
   have hFiniteNormPos2 : ∀ v : FinitePlace K, 0 < finiteNorm2 v x := fun v => finite_norm_pos v hx
   have hFiniteNormLeOne : ∀ v : FinitePlace K, finiteNorm2 v x ≤ 1 := fun v =>
-    Real.iSup_le (fun j => finite_place_le_one_of_integral2 v (hxi j)) zero_le_one
+    Real.iSup_le (fun j => finite_place_le_one_of_is_integral8 v (hxi j)) zero_le_one
   have hScaleDot : ∀ r, L' r ⬝ᵥ x = (m r : K) * (L r ⬝ᵥ x) := by
     intro r
     simp only [dotProduct, hL', Finset.mul_sum, mul_assoc]
@@ -326,10 +326,10 @@ theorem rescaled_frame_log_sum_le {R : ℕ} (L L' : Fin R → Fin n → K) (m : 
       nsmul_eq_mul] at h1
     rw [← mul_add]
     exact mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _)
-  have hFinLogLe : ∀ v ∈ T, -∑ i, (finiteLogShift v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v) ≤
+  have hFinLogLe : ∀ v ∈ T, -∑ i, (localShiftExponent v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v) ≤
       ∑ i, (Real.log (v (L (fF2 v i) ⬝ᵥ x)) - Real.log (finiteNorm2 v x)) + n * Real.log (placeNorm2 v) := by
     intro v hWitness
-    have h1 : ∀ i, -((finiteLogShift v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v)) ≤
+    have h1 : ∀ i, -((localShiftExponent v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v)) ≤
         (Real.log (v (L (fF2 v i) ⬝ᵥ x)) - Real.log (finiteNorm2 v x)) + Real.log (placeNorm2 v) := by
       intro i
       have hy : 0 < v (L (fF2 v i) ⬝ᵥ x) := FinitePlace.pos_iff.mpr (hT v hWitness i)
@@ -339,13 +339,13 @@ theorem rescaled_frame_log_sum_le {R : ℕ} (L L' : Fin R → Fin n → K) (m : 
       have hle : v (L' (fF2 v i) ⬝ᵥ x) ≤ v (L (fF2 v i) ⬝ᵥ x) := by
         rw [hScaleDot, map_mul]
         exact mul_le_of_le_one_left (apply_nonneg v _)
-          (finite_place_le_one_of_integral2 v (is_integral_nat_cast _))
-      have h2 := neg_log_sub_log_le_shift_mul_log v (L' (fF2 v i) ⬝ᵥ x)
+          (finite_place_le_one_of_is_integral8 v (is_integral_nat_cast _))
+      have h2 := neg_log_sub_log_residue_size_le_shift_mul v (L' (fF2 v i) ⬝ᵥ x)
       have h3 := Real.log_le_log hy' hle
       have h4 := Real.log_nonpos (hFiniteNormPos2 v).le (hFiniteNormLeOne v)
       linarith
-    calc -∑ i, (finiteLogShift v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v)
-        = ∑ i, -((finiteLogShift v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v)) :=
+    calc -∑ i, (localShiftExponent v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v)
+        = ∑ i, -((localShiftExponent v (L' (fF2 v i) ⬝ᵥ x) : ℝ) * Real.log (placeNorm2 v)) :=
           (Finset.sum_neg_distrib _).symm
       _ ≤ ∑ i, ((Real.log (v (L (fF2 v i) ⬝ᵥ x)) - Real.log (finiteNorm2 v x)) + Real.log (placeNorm2 v)) :=
           Finset.sum_le_sum fun i _ => h1 i
@@ -367,7 +367,7 @@ theorem rescaled_frame_log_sum_le {R : ℕ} (L L' : Fin R → Fin n → K) (m : 
   have hLogSum : ∑ v ∈ T, (n : ℝ) * Real.log (placeNorm2 v) = n * Real.log (placesNormProduct T) := by
     have hPlacesEq : placesNormProduct T = ∏ v ∈ T, placeNorm2 v := rfl
     rw [← Finset.mul_sum, hPlacesEq,
-      Real.log_prod fun v _ => (lt_of_lt_of_le two_pos (two_le_place_norm v)).ne']
+      Real.log_prod fun v _ => (lt_of_lt_of_le two_pos (two_le_residue_field_size v)).ne']
   have hMain := log_lhs_eq_sum_log_ratios L T fI2 fF2 hx hI hT
   simp only [placeWeightSum, Scheme2.ofPlacewiseRows]
   rw [e1] at hInfSumLe

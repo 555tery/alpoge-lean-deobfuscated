@@ -19,6 +19,9 @@ run_cmd do
   for decl in [``abc_and_logGap_of_prime_selection, ``factorization_data, ``intermediateScaleBound,
       ``WeightedCount.weighted_dimension_bound, ``WeightedCount.certificate_scale_balance,
       ``WeightedCount.polynomial_with_support, ``Auxiliary.auxiliary_polynomial,
+      ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
+      ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
+      ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
@@ -148,6 +151,36 @@ def abc_certificate(directory):
     ])
 
 
+def elimination_comparisons(directory):
+    """Compare individual inputs to elimination, without assuming elimination itself."""
+    return "\n".join([
+        original(directory, "P.M90124", (3, 5), (14, 34), (89, 90), (102, 102)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        """
+section
+open w439130.w846084 RationalAbcReading.Elimination
+
+example : @v834387 = @DependenceBound := rfl
+example : w898168 = PolynomialDependence := rfl
+example : w068381 = SubspaceReduction := rfl
+example : @w755146 = @BoxGenerators := rfl
+example : w784897 = UniqueBoxRemainder := rfl
+example : w212733 = DivisorPreservesSupport := rfl
+example : @w379328 = @DerivativesInIdeal := rfl
+example : w247159 = IdealPowerDerivativeBound := rfl
+example : w144530 = ProductWeightExtremes := rfl
+
+example : w898168 := polynomial_dependence
+example : w068381 := reduce_subspace_preserving_image
+example : w784897 := unique_box_remainder
+example : w212733 := divisor_preserves_support
+example : w247159 := ideal_power_derivative_bound
+example : w144530 := product_weight_extremes
+end
+""",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -159,7 +192,8 @@ def comparisons(directory):
     )
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
-                      abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC])
+                      abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
+                      elimination_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's
@@ -354,7 +388,7 @@ def main():
                        encoding="utf-8", cwd=ROOT, check=True)
     if args.directory:
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
-              "certificates, weighted point, radical bound and public abc conclusion.")
+              "elimination inputs, certificates, weighted point, radical bound and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 

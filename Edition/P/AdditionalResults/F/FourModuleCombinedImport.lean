@@ -1,6 +1,6 @@
 /- Reading edition
-An aggregator that publicly re-exports four library modules, including the earlier
-two-module bundle, so that they can be imported jointly without adding new results.
+Publicly imports weighted type functionals, lower bounds for evaluations of tensor powers
+and the construction of Gaussian filtration models from minimal flat Liouville data.
 -/
 
 module

@@ -1,7 +1,7 @@
 /- Reading edition
-Builds generating sets with an edge-expansion inequality and a sum-restriction bound.
-Combining these with asymptotic restriction estimates derives the target property from the
-absence of a four-point violation.
+Constructs generators with expansion and sum-restriction bounds. Under absence of a
+four-point violation for cubic growth, derives the permutation approximation hypothesis
+with K = 5.
 -/
 
 module

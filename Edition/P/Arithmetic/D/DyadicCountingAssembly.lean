@@ -13,7 +13,7 @@ namespace ArithmeticCore.Deduction2.BinaryValues2
 
 namespace DyadicCounting
 
-def glue2 (z : ℤ × ℤ) : ℕ := Nat.log 2 z.2.toNat
+def dyadicLevel2 (z : ℤ × ℤ) : ℕ := Nat.log 2 z.2.toNat
 
 theorem dyadic_bounds_of_pos_int (n : ℤ) (hn : 1 ≤ n) :
     (2 : ℝ) ^ Nat.log 2 n.toNat ≤ n ∧ (n : ℝ) ≤ 2 * 2 ^ Nat.log 2 n.toNat := by
@@ -111,7 +111,7 @@ theorem power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion := by
       Real.rpow_le_rpow (by linarith) (by linarith) (le_max_right _ _)
     calc (z.2 : ℝ) ≤ C * (1 + |(val f z : ℝ)|) ^ A := h2
       _ ≤ C * (1 + N) ^ max A 0 := mul_le_mul_of_nonneg_left (e1.trans e2) hC.le
-  have hmaps : (T : Set (ℤ × ℤ)).MapsTo glue2
+  have hmaps : (T : Set (ℤ × ℤ)).MapsTo dyadicLevel2
       (Finset.range ⌊dyadicCountConstant C A δ * N ^ (δ / 2)⌋₊) := by
     intro z hz
     have hz' : z ∈ T := hz
@@ -119,10 +119,10 @@ theorem power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion := by
     have hj := (dyadic_bounds_of_pos_int z.2 h1).1
     have := dyadic_index_count_le hC hN hδ (hj.trans (hInd2 z hz'))
     simp only [Finset.coe_range, Set.mem_Iio]
-    have : glue2 z + 1 ≤ ⌊dyadicCountConstant C A δ * N ^ (δ / 2)⌋₊ :=
-      Nat.le_floor (by unfold glue2; push_cast; exact this)
+    have : dyadicLevel2 z + 1 ≤ ⌊dyadicCountConstant C A δ * N ^ (δ / 2)⌋₊ :=
+      Nat.le_floor (by unfold dyadicLevel2; push_cast; exact this)
     omega
-  have hrange : ∀ j : ℕ, (({z ∈ T | glue2 z = j} : Finset (ℤ × ℤ)).card : ℝ) ≤ C * N ^ (1 - δ) := by
+  have hrange : ∀ j : ℕ, (({z ∈ T | dyadicLevel2 z = j} : Finset (ℤ × ℤ)).card : ℝ) ≤ C * N ^ (1 - δ) := by
     intro j
     apply hB N (2 ^ j) hN (one_le_pow₀ (by norm_num))
     intro z hz
@@ -131,7 +131,7 @@ theorem power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion := by
     obtain ⟨hzLeS, hHEval2, hf⟩ := hT z hzBound3
     obtain ⟨h1, -⟩ := hPoint4 z hzBound3
     have hb := dyadic_bounds_of_pos_int z.2 h1
-    unfold glue2 at hMapZ
+    unfold dyadicLevel2 at hMapZ
     rw [hMapZ] at hb
     exact ⟨hzLeS, hHEval2, hf, hb.1, hb.2⟩
   have hX : 0 ≤ dyadicCountConstant C A δ * N ^ (δ / 2) := by
@@ -139,7 +139,7 @@ theorem power_saving_of_dyadic_bounds : DyadicPowerSavingCriterion := by
     positivity
   calc (T.card : ℝ)
       = ∑ j ∈ Finset.range ⌊dyadicCountConstant C A δ * N ^ (δ / 2)⌋₊,
-          (({z ∈ T | glue2 z = j} : Finset (ℤ × ℤ)).card : ℝ) := by
+          (({z ∈ T | dyadicLevel2 z = j} : Finset (ℤ × ℤ)).card : ℝ) := by
         rw [Finset.card_eq_sum_card_fiberwise hmaps]; push_cast; rfl
     _ ≤ ∑ _j ∈ Finset.range ⌊dyadicCountConstant C A δ * N ^ (δ / 2)⌋₊, C * N ^ (1 - δ) :=
         Finset.sum_le_sum fun j _ => hrange j

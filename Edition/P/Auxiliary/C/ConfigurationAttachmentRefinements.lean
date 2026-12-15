@@ -54,7 +54,7 @@ private theorem attach_weight (e : Compatibility A) (component2 : ∀ p, A → M
 private def extendAssignment (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (ω : A) (y : ∀ l, e.X l) :
     ∀ l, (e.attach2 M component2 q).X l := Sum.rec y fun p => component2 p ω
 
-private theorem upper_stack_extend_assignment (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (ω y) :
+private theorem upper_stack_attach_copies (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (ω y) :
     (e.attach2 M component2 q).UpperStack (extendAssignment e component2 q ω y) = e.UpperStack y := attach_weight ..
 
 private theorem HasPointExpansion.attach2 {P : A → Type} [∀ ω, Fintype (P ω)] {e : Compatibility A} {n c} (h : e.HasPointExpansion (P := P) n c)
@@ -70,7 +70,7 @@ private theorem HasPointExpansion.attach2 {P : A → Type} [∀ ω, Fintype (P �
 
 private theorem reduces_attach (e : Compatibility A) (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) : e.Reaches (e.attach2 M component2 q) :=
   ((HasPointExpansion.self e).compare_of_coordinate_dependence ((HasPointExpansion.self e).attach2 component2 q) (fun l _ _ _ _ h => h (.inl l) rfl)
-    fun _ _ => (upper_stack_extend_assignment ..).ge).commutant_bound_of_pow_sub fun l => .inr ⟨.inl l, rfl⟩
+    fun _ _ => (upper_stack_attach_copies ..).ge).commutant_bound_of_pow_sub fun l => .inr ⟨.inl l, rfl⟩
 
 private theorem attach_mul {Q' : Type} [Fintype Q'] {M' : Q' → Type} [∀ p, Fintype (M' p)] (e : Compatibility A) (f : Compatibility B)
     (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) (rightLabelMap : ∀ p, B → M' p) (q' : Q' → EuclideanPlane) {N : Q ⊕ Q' → Type} {_ : ∀ p, Fintype (N p)}
@@ -82,7 +82,7 @@ private theorem attach_mul {Q' : Type} [Fintype Q'] {M' : Q' → Type} [∀ p, F
   · rintro ((l | p) | (l | p)) ω y ω' y' H
     exacts [H (.inl (.inl l)) rfl, h p ω ω' (H (.inr (.inl p)) rfl), H (.inl (.inr l)) rfl,
       h' p ω ω' (H (.inr (.inr p)) rfl)]
-  · rw [upper_stack_join, upper_stack_extend_assignment, upper_stack_extend_assignment, upper_stack_extend_assignment, upper_stack_join]
+  · rw [upper_stack_join, upper_stack_attach_copies, upper_stack_attach_copies, upper_stack_attach_copies, upper_stack_join]
   · rintro ((l | p) | (l | p))
     exacts [.inr ⟨.inl (.inl l), rfl⟩, .inr ⟨.inr (.inl p), rfl⟩, .inr ⟨.inl (.inr l), rfl⟩,
       .inr ⟨.inr (.inr p), rfl⟩]
@@ -114,7 +114,7 @@ private theorem attach_matrixBlock (a : ι → Compatibility A) {Q : ι → Type
         exact (new _ p ω y).trans ((congrArg some e).trans (new _ p ω' y').symm)
       · have hj' : j' ≠ i := fun hj' => hj (h i p _ _ H'.symm hj').1
         exact (copy_index_ne (a := a') _ (Ne.symm hj) _).trans (copy_index_ne (a := a') _ hj'.symm _).symm
-  · exact (upper_stack_copy_index (a := a') _).trans ((upper_stack_extend_assignment ..).trans ((upper_stack_extend_assignment ..).trans (upper_stack_copy_index y)).symm)
+  · exact (upper_stack_copy_index (a := a') _).trans ((upper_stack_attach_copies ..).trans ((upper_stack_attach_copies ..).trans (upper_stack_copy_index y)).symm)
   · rintro (_ | ⟨i, l | p⟩)
     exacts [.inl rfl, .inr ⟨.inl (some ⟨i, l⟩), rfl⟩, .inr ⟨.inr ⟨i, p⟩, rfl⟩]
 
@@ -231,7 +231,7 @@ private theorem ex_attach_le {M Q : Type} [Fintype M] [Fintype Q] (component2 : 
       by_cases hα : u.T α (fun l => z (.inr (.inl l))) = 0
       · exact (mul_eq_zero_of_right _ hα).trans (mul_eq_zero_of_right _ hα).symm
       · exact congrArg (fun m => ratIndicator (∀ p, z (.inr (.inr p)) = m) * _) (hr α _ hα l₀ h₀)
-    · refine ((kernel_pair_upper_stack ..).trans (Eq.symm ((WeightedTensor.upper_stack_extend_assignment ..).trans ((kernel_pair_upper_stack ..).trans ?_)))).le
+    · refine ((kernel_pair_upper_stack ..).trans (Eq.symm ((WeightedTensor.upper_stack_attach_copies ..).trans ((kernel_pair_upper_stack ..).trans ?_)))).le
       exact congrArg₂ (· + ·) rfl (Compatibility.attach_weight u (fun _ => component2) q fun l => z (.inr l)).symm
   refine (h₁.ex_le F hG).trans ((WeightedTensor.ex_copy_label_le F a S' c hc (mem_filter.2 ⟨mem_univ _, l₀, h₀, rfl⟩) q hG).trans ?_)
   rw [halfSupport_eq_halfPerimeter, halfSupport_eq_halfPerimeter, Set.Sum.elim_range, hS']
@@ -253,7 +253,7 @@ private theorem ex_le_of_attachRefinement {u' : Compatibility A} (h : u'.IsAttac
   induction D using Finset.induction_on with
   | empty =>
     refine (kernel_pair_forward_of_loc (Compatibility.Loc.refl2 t) (((Compatibility.HasPointExpansion.self u).attach2 _ q).compare_of_coordinate_dependence (Compatibility.HasPointExpansion.self u) ?_
-      fun _ _ => (Compatibility.upper_stack_extend_assignment ..).le) k).commutant_bound_of_pow_sub.ex_le F hG
+      fun _ _ => (Compatibility.upper_stack_attach_copies ..).le) k).commutant_bound_of_pow_sub.ex_le F hG
     rintro (l | p) ω y ω' y' H
     exacts [H l rfl, rfl]
   | insert p D hp ih =>
@@ -282,7 +282,7 @@ private theorem ex_le_of_attachRefinement {u' : Compatibility A} (h : u'.IsAttac
           exact H (.inr ()) rfl
         · rw [piecewise_insert_of_ne _ _ _ hp']
           exact H (.inl (.inr p')) rfl
-    · rw [Compatibility.upper_stack_extend_assignment, Compatibility.upper_stack_extend_assignment, Compatibility.upper_stack_extend_assignment]
+    · rw [Compatibility.upper_stack_attach_copies, Compatibility.upper_stack_attach_copies, Compatibility.upper_stack_attach_copies]
 
 private theorem ex_matrixBlock_bounded_le {R : ℝ} (hR : 0 ≤ R) {a a' : ι → Compatibility A} (h : ∀ i, (a' i).IsBoundedAttach R (a i))
     (k : B → ι × A → ℚ) : (contract2 s t (Compatibility.matrixBlock a') k).ex F G ≤
@@ -372,7 +372,7 @@ theorem exists_bounded_refinement (hx : x.IsAdapted2) (hE : IsBreakpointSet x E)
       · change ω.component2 (x t) = ω'.component2 (x t)
         rw [eq_top_of_breakpoints_lt hx hE (hRenamed t t.2) fun e he => lt_of_not_ge fun h => ht ⟨e, he, h⟩]
         exact funext fun i => filter_congr fun _ _ => iff_of_true trivial trivial
-    · rw [Compatibility.upper_stack_extend_assignment, Compatibility.upper_stack_extend_assignment, breakpointConfig_weight, breakpointConfig_weight]
+    · rw [Compatibility.upper_stack_attach_copies, Compatibility.upper_stack_attach_copies, breakpointConfig_weight, breakpointConfig_weight]
     · rintro (_ | t)
       exacts [.inl rfl, .inr ⟨.inr t, rfl⟩]
   ·

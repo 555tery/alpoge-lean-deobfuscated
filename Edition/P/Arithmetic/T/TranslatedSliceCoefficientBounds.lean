@@ -15,13 +15,13 @@ open MvPolynomial
 open scoped Polynomial
 
 theorem aeval_along_first_coordinate_line (a a' b b' x y : ℝ) (h : a' ≠ a) (F : MvPolynomial (Fin 2) ℝ) :
-    aeval (joinedRays x y (a' / (a' - a)) (1 / (a' - a)))
+    aeval (rayCoordinates x y (a' / (a' - a)) (1 / (a' - a)))
         (aeval ![X 0 - C a * X 1 - C b, X 0 - C a' * X 1 - C b'] F) =
       aeval ![Polynomial.X + Polynomial.C (x - a * y - b), Polynomial.C (x - a' * y - b')] F := by
   have hd : a' - a ≠ 0 := sub_ne_zero.mpr h
   have hcomp := DFunLike.congr_fun (MvPolynomial.comp_aeval (R := ℝ)
     (f := ![X 0 - C a * X 1 - C b, X 0 - C a' * X 1 - C b'])
-    (aeval (joinedRays x y (a' / (a' - a)) (1 / (a' - a))))) F
+    (aeval (rayCoordinates x y (a' / (a' - a)) (1 / (a' - a))))) F
   rw [AlgHom.comp_apply] at hcomp
   rw [hcomp]
   refine congrArg (fun g => aeval g F) (funext fun i => ?_)
@@ -36,10 +36,10 @@ theorem aeval_along_first_coordinate_line (a a' b b' x y : ℝ) (h : a' ≠ a) (
     ring
   fin_cases i
   · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, map_sub, map_mul, aeval_X, aeval_C,
-      Polynomial.algebraMap_eq, joinedRays, Matrix.cons_val_one]
+      Polynomial.algebraMap_eq, rayCoordinates, Matrix.cons_val_one]
     linear_combination h1 * Polynomial.X
   · simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero, map_sub, map_mul,
-      aeval_X, aeval_C, Polynomial.algebraMap_eq, joinedRays]
+      aeval_X, aeval_C, Polynomial.algebraMap_eq, rayCoordinates]
     linear_combination h2 * Polynomial.X
 
 theorem coeff_translated_slice (F : MvPolynomial (Fin 2) ℝ) (s t : ℝ) (n : ℕ) :
@@ -58,7 +58,7 @@ theorem coeff_translated_slice (F : MvPolynomial (Fin 2) ℝ) (s t : ℝ) (n : �
 def firstVariableCoeff (F : MvPolynomial (Fin 2) ℝ) (i : ℕ) : ℝ[X] :=
   ∑ m ∈ F.support.filter (fun m => m 0 = i), Polynomial.monomial (m 1) (F.coeff m)
 
-theorem embeddings_eq_of_agree_on_generator {m m' : Fin 2 →₀ ℕ} (h0 : m 0 = m' 0) (h1 : m 1 = m' 1) : m = m' :=
+theorem fin_two_finsupp_ext {m m' : Fin 2 →₀ ℕ} (h0 : m 0 = m' 0) (h1 : m 1 = m' 1) : m = m' :=
   Finsupp.ext fun i => by fin_cases i <;> assumption
 
 theorem coeff_first_variable_coeff (F : MvPolynomial (Fin 2) ℝ) (m : Fin 2 →₀ ℕ) :
@@ -69,7 +69,7 @@ theorem coeff_first_variable_coeff (F : MvPolynomial (Fin 2) ℝ) (m : Fin 2 →
   rw [Finset.sum_eq_single m]
   · simp
   · intro m' hm' hNonzero
-    exact ite_eq_right_iff.mpr fun h1 => absurd (embeddings_eq_of_agree_on_generator (Finset.mem_filter.mp hm').2 h1) hNonzero
+    exact ite_eq_right_iff.mpr fun h1 => absurd (fin_two_finsupp_ext (Finset.mem_filter.mp hm').2 h1) hNonzero
   · intro hm
     simp only [↓reduceIte]
     exact notMem_support_iff.mp fun h => hm (Finset.mem_filter.mpr ⟨h, rfl⟩)
@@ -170,7 +170,7 @@ theorem translated_coeff_error_bound (F : MvPolynomial (Fin 2) ℝ) (k : ℕ) (h
     · rw [Nat.choose_eq_zero_of_lt hlt]
       simp
     have hab : m 0 + m 1 < 2 * k :=
-      h1.resolve_right fun h => hNonzero (embeddings_eq_of_agree_on_generator (h.1.trans hDerived3.symm) (h.2.trans hStabSpec.symm))
+      h1.resolve_right fun h => hNonzero (fin_two_finsupp_ext (h.1.trans hDerived3.symm) (h.2.trans hStabSpec.symm))
     have hPointwise := lower_term_power_bound hk hR hs ht hControl4 hab fun h h' => h2 ⟨h, h'⟩
     calc |F.coeff m * ((m 0).choose (k - 1) * s ^ (m 0 - (k - 1)) * t ^ (m 1))|
         = |F.coeff m| * ((m 0).choose (k - 1) : ℝ) * (|s| ^ (m 0 - (k - 1)) * |t| ^ (m 1)) := by

@@ -9,7 +9,7 @@ public import Mathlib
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.PrimeDefects.MatchedGenerated.BorderedMatrixIdentities
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.BorderedMatrixIdentities
 open Matrix
 
 def borderedMatrix {R : Type} [CommRing R] {s : ℕ} (M : Matrix (Fin s) (Fin s) R) (a c : Fin s → R) (α : R) :
@@ -82,4 +82,4 @@ theorem mul_diagonal_iff_mul_vec_surjective {K σ ι : Type} [Field K] [Fintype 
   · rintro ⟨R, hR⟩
     exact ⟨R * Matrix.diagonal D, by rw [← Matrix.mul_assoc, hR, Matrix.one_mul]⟩
 
-end ArithmeticCore.Variants2.PrimeDefects.MatchedGenerated.BorderedMatrixIdentities
+end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.BorderedMatrixIdentities

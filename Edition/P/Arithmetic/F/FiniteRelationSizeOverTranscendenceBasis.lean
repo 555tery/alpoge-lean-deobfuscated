@@ -9,7 +9,7 @@ public import P.Vojta.E.EffectiveGrowthAndPolynomialPredicates
 @[expose] public section
 namespace ArithmeticCore.Complete2.DualDerivationBasisReduction
 
-theorem exists_relation_bound_over_basis {K ι : Type} [Field K] [CharZero K] {τ : ι → K} (hτ : IsTranscendenceBasis ℚ τ) (f : K) :
+theorem exists_algOfSize_of_transcendenceBasis {K ι : Type} [Field K] [CharZero K] {τ : ι → K} (hτ : IsTranscendenceBasis ℚ τ) (f : K) :
     ∃ g, ArithmeticCore.V.Vojta.AlgOfSize2 g τ f := by
   classical
   have hnot : ¬ AlgebraicIndependent ℤ (fun o : Option ι => o.elim f τ) := by

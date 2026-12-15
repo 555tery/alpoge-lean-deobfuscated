@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that for a divisor of degree at least 2g+1 on a function field, removing any two
-places P and Q lowers the Riemann–Roch dimension by exactly two.
+Over an algebraically closed constant field, subtracting two places, possibly equal, from
+a divisor of degree at least 2g + 1 lowers its Riemann–Roch dimension by exactly two.
 -/
 
 import P.ExplicitBounds.C.CanonicalAndPluricanonicalDimensions

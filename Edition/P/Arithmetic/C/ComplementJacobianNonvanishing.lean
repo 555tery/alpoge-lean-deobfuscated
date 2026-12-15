@@ -8,10 +8,10 @@ public import P.Arithmetic.S.SplitPolynomialLiftExtraction
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Size2
 
-private theorem sum_eq_compl_of_zero_on {ι F : Type} [Fintype ι] [DecidableEq ι] [AddCommMonoid F] (T : Finset ι)
+private theorem sum_eq_sum_compl_of_eq_zero {ι F : Type} [Fintype ι] [DecidableEq ι] [AddCommMonoid F] (T : Finset ι)
     (f : ι → F) (hf : ∀ l ∈ T, f l = 0) : ∑ l, f l = ∑ j : {i // i ∉ T}, f j := by
   rw [← Fintype.sum_subtype_add_sum_subtype (fun l => l ∈ T) f]
   simp [hf]
@@ -26,7 +26,7 @@ theorem complement_jacobian_det_ne_zero2 : RegularJacobianNonvanishing2 := by
   let w : ι → F := fun l => if h : l ∈ T then 0 else v ⟨l, h⟩
   have hw : w = 0 := by
     refine hx.2 w (fun l hl => by simp [w, hl]) fun i hi => ?_
-    rw [sum_eq_compl_of_zero_on T _ fun l hl => by simp [w, hl]]
+    rw [sum_eq_sum_compl_of_eq_zero T _ fun l hl => by simp [w, hl]]
     have hNormLe := congrFun hMulVecZero ⟨i, hi⟩
     simp only [Matrix.mulVec, dotProduct, hM, Matrix.map_apply, restrictedJacobian2, Matrix.of_apply,
       Pi.zero_apply] at hNormLe
@@ -37,4 +37,4 @@ theorem complement_jacobian_det_ne_zero2 : RegularJacobianNonvanishing2 := by
   have := congrFun hw j
   simpa [w, j.2] using this
 
-end ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

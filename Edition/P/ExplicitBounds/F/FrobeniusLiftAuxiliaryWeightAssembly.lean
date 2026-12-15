@@ -1,7 +1,7 @@
 /- Reading edition
-Combines Frobenius lift identities, determinant nonvanishing and weight estimates for
-homogeneous auxiliary polynomials with the refinement and divisibility hypotheses to
-obtain the stated conclusion.
+Combines auxiliary polynomial existence, derivative bounds, signed minors, lifted
+relations and weighted evaluation reductions to construct a binary form certificate for
+sufficiently large primes.
 -/
 
 import P.ExplicitBounds.F.FrobeniusLiftRelationMembership

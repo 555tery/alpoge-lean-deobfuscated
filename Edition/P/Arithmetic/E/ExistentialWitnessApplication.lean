@@ -1,6 +1,6 @@
 /- Reading edition
-Extracts a witness from an auxiliary existence result and applies a second result to that
-witness to establish the target proposition.
+Obtains minimal flat Liouville data from hardness of fine approximation and uses the
+resulting witness to construct a Gaussian filtration model.
 -/
 
 import P.Arithmetic.S.SignedDigitScaleLatticeEncoding

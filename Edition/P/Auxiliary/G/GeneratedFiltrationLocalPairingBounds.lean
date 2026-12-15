@@ -84,10 +84,10 @@ variable (c c' : SaturatedFiltration M) (f : ℕ) (s : OnePoint K) (z z' : M.F)
 omit [Infinite K] in
 private theorem chart_matrix_det_ne_zero : (chartMatrix s).det ≠ 0 := by rw [det_chartMatrix]; exact one_ne_zero
 omit [Infinite K] in
-private theorem Q_pos : (0 : ℝ) < Λ.Q f := NNReal.coe_pos.2 (Λ.Q_pos f)
+private theorem qpow_pos : (0 : ℝ) < Λ.Q f := NNReal.coe_pos.2 (Λ.qpow_pos f)
 
 private theorem local_pairing_root_chart : c.localPairing (chartMatrix (Λ.exists_root_of_pow_eq f s)) (Λ.Q f • z) = Λ.Q f * ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) := by
-  rw [SaturatedFiltration.localPairing_generatedFiltration, mul_div_cancel₀ _ (Q_pos f).ne']
+  rw [SaturatedFiltration.localPairing_generatedFiltration, mul_div_cancel₀ _ (qpow_pos f).ne']
 
 private theorem sqrt_generic_self_eq_norm : √(c.genericInner c) = norm2 (c.generatedFiltration Λ f) := by
   rw [← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) c c f, inner_self, Real.sqrt_sq (normOf_nonneg _)]
@@ -113,44 +113,44 @@ private theorem tendsto_generic_fiber_inner :
 theorem local_pairing_add_inner_le_box : ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) + pairing2 (ProjectiveFiltration.constantLift Λ z') (c.generatedFiltration Λ f) ≤ ProjectiveFiltration.localPairing s (z ⊞₂ z') (c.generatedFiltration Λ f) := by
   have := c.local_pairing_add_limit_le (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) (Λ.Q f • z) (Λ.Q f • z') (tendsto_generic_fiber_inner (Λ := Λ) c f _)
   rw [← smul_box, local_pairing_root_chart, local_pairing_root_chart, ProjectiveFiltration.constantLift_smul, inner_smul_left2, ← mul_add] at this
-  exact le_of_mul_le_mul_left this (Q_pos f)
+  exact le_of_mul_le_mul_left this (qpow_pos f)
 
 theorem local_pairing_le_fiber_inner : ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) ≤ pairing2 z ((c.generatedFiltration Λ f).eval2 s) := by
   have := c.local_pairing_le_fiber_gram (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) (Λ.Q f • z)
   rw [local_pairing_root_chart, genericFiber_eq, inner_smul_left2] at this
-  exact le_of_mul_le_mul_left this (Q_pos f)
+  exact le_of_mul_le_mul_left this (qpow_pos f)
 
 theorem local_pairing_mixed_sub_le : (ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z' (c.generatedFiltration Λ f)) -
     (ProjectiveFiltration.localPairing s z (c'.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z' (c'.generatedFiltration Λ f)) ≤ dist z z' * dist (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f) := by
   have := c.local_pairing_mixed_diff_le (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) c' (Λ.Q f • z) (Λ.Q f • z')
   rw [local_pairing_root_chart, local_pairing_root_chart, local_pairing_root_chart, local_pairing_root_chart, MetricCone.dist_smul_smul, generic_dist_eq_generated_dist (Λ := Λ) c c' f, ← mul_sub, ← mul_sub, ← mul_sub,
     mul_assoc] at this
-  exact le_of_mul_le_mul_left this (Q_pos f)
+  exact le_of_mul_le_mul_left this (qpow_pos f)
 
 theorem local_pairing_sub_le_dist_mul_norm2 : ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z' (c.generatedFiltration Λ f) ≤ dist z z' * norm2 (c.generatedFiltration Λ f) := by
   have := c.local_pairing_sub_le_dist_mul_norm (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) (Λ.Q f • z) (Λ.Q f • z')
   rw [local_pairing_root_chart, local_pairing_root_chart, MetricCone.dist_smul_smul, sqrt_generic_self_eq_norm (Λ := Λ) c f, ← mul_sub, mul_assoc] at this
-  exact le_of_mul_le_mul_left this (Q_pos f)
+  exact le_of_mul_le_mul_left this (qpow_pos f)
 
 theorem geodesic_concave_local_pairing : isGeodesicConcave fun z => ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f) := fun z z' t ht => by
   have := c.local_pairing_concave (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) (Λ.Q f • z) (Λ.Q f • z') t ht
   rw [← MetricCone.smul_geodesic _ _ _ ht, local_pairing_root_chart, local_pairing_root_chart, local_pairing_root_chart, mul_left_comm, mul_left_comm t, ← mul_add] at this
-  exact le_of_mul_le_mul_left this (Q_pos f)
+  exact le_of_mul_le_mul_left this (qpow_pos f)
 
 theorem inner_sub_radical_le_pairing_sub : pairing2 (c.generatedFiltration Λ f) (c'.generatedFiltration Λ f) - √(dist z z' ^ 2 + norm2 (c.generatedFiltration Λ f) ^ 2 -
     2 * (ProjectiveFiltration.localPairing s z' (c.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z (c.generatedFiltration Λ f))) * norm2 (c'.generatedFiltration Λ f) ≤
       ProjectiveFiltration.localPairing s z' (c'.generatedFiltration Λ f) - ProjectiveFiltration.localPairing s z (c'.generatedFiltration Λ f) := by
-  have := (rescaleSaturatedFiltration c (Λ.Q f) (Λ.Q_pos f)).local_pairing_diff_lower_bound (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) c' (Λ.Q f • z) (Λ.Q f • z')
+  have := (rescaleSaturatedFiltration c (Λ.Q f) (Λ.qpow_pos f)).local_pairing_diff_lower_bound (chart_matrix_det_ne_zero (Λ.exists_root_of_pow_eq f s)) c' (Λ.Q f • z) (Λ.Q f • z')
   rw [local_pairing_root_chart, local_pairing_root_chart, local_pairing_root_chart, local_pairing_root_chart, sqrt_generic_self_eq_norm (Λ := Λ) c' f, ← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) _ _ f,
-    ← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) _ _ f, generated_filtration_rescale c (Λ.Q_pos f), local_pairing_smul_right, local_pairing_smul_right, inner_self, normOf_smul,
+    ← SaturatedFiltration.gram_generatedFiltration (Λ := Λ) _ _ f, generated_filtration_rescale c (Λ.qpow_pos f), local_pairing_smul_right, local_pairing_smul_right, inner_self, normOf_smul,
     inner_smul_left2, MetricCone.dist_smul_smul] at this
   have root : ∀ d n u v : ℝ, √((Λ.Q f * d) ^ 2 + (Λ.Q f * n) ^ 2 - 2 * (Λ.Q f * (Λ.Q f * u) - Λ.Q f * (Λ.Q f * v))) =
       Λ.Q f * √(d ^ 2 + n ^ 2 - 2 * (u - v)) := fun d n u v => by
-    rw [← Real.sqrt_sq (Q_pos (Λ := Λ) f).le, ← Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (Q_pos f).le]
+    rw [← Real.sqrt_sq (qpow_pos (Λ := Λ) f).le, ← Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (qpow_pos f).le]
     congr 1
     ring
   rw [root, mul_assoc, ← mul_sub, ← mul_sub] at this
-  exact le_of_mul_le_mul_left this (Q_pos f)
+  exact le_of_mul_le_mul_left this (qpow_pos f)
 
 end GeneratedLocalPairing
 end LocalModels

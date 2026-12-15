@@ -156,7 +156,7 @@ theorem bounded_add2 {g : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (
     _ ≤ 2 ^ g + 2 ^ g := Nat.add_le_add hP.2 hQ.2
     _ = 2 ^ (g + 1) := by ring
 
-theorem laurent_degree_bound_mul {g g' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g' Q) :
+theorem bounded_mul35 {g g' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g' Q) :
     Bounded2 (g + g') (P * Q) :=
   ⟨(totalDegree_mul _ _).trans (Nat.add_le_add hP.1 hQ.1),
     (coeff_l1_norm_mul_le _ _).trans ((Nat.mul_le_mul hP.2 hQ.2).trans_eq (pow_add _ _ _).symm)⟩
@@ -195,7 +195,7 @@ theorem bounded_prod17 {g : ℕ} (s : Finset τ) (f : τ → MvPolynomial σ ℤ
   | empty => exact ⟨by simp, by simp⟩
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, add_mul, one_mul, add_comm]
-    exact laurent_degree_bound_mul (h i (Finset.mem_insert_self i s))
+    exact bounded_mul35 (h i (Finset.mem_insert_self i s))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 theorem total_degree_and_coeff_norm_aeval_term_le {a b : ℕ} (P : MvPolynomial σ ℤ) (ha : P.totalDegree ≤ a)

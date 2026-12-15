@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial
 
-namespace CramerQuotientBound
+namespace BoundedLinearSystemSolution
 
 theorem exists_linear_independent_subfamily_span_eq2 {K V α : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (u : α → V) :
@@ -75,15 +75,15 @@ theorem alg_of_size_zero {τ K : Type} [CommRing K] [Nontrivial K] (y : τ → K
   · simpa [support_X] using Nat.one_le_two_pow
   · simp
 
-theorem le_growth_function {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
+theorem le_growth20 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
   ((Nat.le_self_pow (by omega) (b + 2)).trans' (by omega)).trans (hG.2 b)
 
 theorem triple_apply_le_iterate {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : G (G (G b)) ≤ G^[99] b := by
-  have hIdLeG : id ≤ G := fun c => le_growth_function hG c
+  have hIdLeG : id ≤ G := fun c => le_growth20 hG c
   have h := Function.id_le_iterate_of_id_le hIdLeG 96 (G^[3] b)
   rw [show 99 = 96 + 3 from rfl, Function.iterate_add_apply]
   exact h
 
-end CramerQuotientBound
+end BoundedLinearSystemSolution
 
 end ArithmeticCore.V.Vojta.Size2

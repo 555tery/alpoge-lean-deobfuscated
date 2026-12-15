@@ -16,7 +16,7 @@ open MvPolynomial
 
 namespace DerivativeBounds
 
-lemma mem_and_val_mul (p q : BinaryPolynomial2) (z : ℤ × ℤ) : val (p * q) z = val p z * val q z := by
+lemma val_mul31 (p q : BinaryPolynomial2) (z : ℤ × ℤ) : val (p * q) z = val p z * val q z := by
   simp [val, ev]
 
 lemma val_prod {ι : Type*} (s : Finset ι) (p : ι → BinaryPolynomial2) (z : ℤ × ℤ) :
@@ -79,24 +79,24 @@ lemma iter_pderiv_eq_zero_of_le (i : Fin 2) (k m : ℕ) (p : BinaryPolynomial2) 
 lemma degreeBelow_of_degreeOf_lt (i : Fin 2) (k : ℕ) (p : BinaryPolynomial2) (hk : degreeOf i p < k) : HasDegreeBelow i k p :=
   fun _ hs => (monomial_le_degreeOf i hs).trans_lt hk
 
-lemma cross_layer_cons_zero (hIndexJ : jacobianMatrix2) (ε : ℝ) (hε : 0 < ε) (g : BinaryPolynomial2) : ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧
+lemma exists_pderiv_zero_val_bound_off_curve (hIndexJ : jacobianMatrix2) (ε : ℝ) (hε : 0 < ε) (g : BinaryPolynomial2) : ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧
     ∀ z, val H z ≠ 0 →
       |(val (pderiv 0 g) z : ℝ)| ≤ C * budget z ^ ε * (|(z.2 : ℝ)| * |(val g z : ℝ)|) := by
   obtain ⟨H, C, hH, hb⟩ := hIndexJ g (X 1) ε hε
   refine ⟨H, C, hH, fun z hz => ?_⟩
   have h := hb z hz
-  rw [pderiv_X_self, pderiv_X_of_ne (by decide), mul_one, mul_zero, sub_zero, mem_and_val_mul,
+  rw [pderiv_X_self, pderiv_X_of_ne (by decide), mul_one, mul_zero, sub_zero, val_mul31,
     val_X1] at h
   calc _ ≤ _ := h
     _ = _ := by push_cast; rw [abs_mul]; ring
 
-lemma pathRayCut (hIndexJ : jacobianMatrix2) (ε : ℝ) (hε : 0 < ε) (g : BinaryPolynomial2) : ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧
+lemma exists_pderiv_one_val_bound_off_curve (hIndexJ : jacobianMatrix2) (ε : ℝ) (hε : 0 < ε) (g : BinaryPolynomial2) : ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧
     ∀ z, val H z ≠ 0 →
       |(val (pderiv 1 g) z : ℝ)| ≤ C * budget z ^ ε * (|(z.1 : ℝ)| * |(val g z : ℝ)|) := by
   obtain ⟨H, C, hH, hb⟩ := hIndexJ (X 0) g ε hε
   refine ⟨H, C, hH, fun z hz => ?_⟩
   have h := hb z hz
-  rw [pderiv_X_self, pderiv_X_of_ne (by decide), one_mul, zero_mul, sub_zero, mem_and_val_mul,
+  rw [pderiv_X_self, pderiv_X_of_ne (by decide), one_mul, zero_mul, sub_zero, val_mul31,
     val_X0] at h
   calc _ ≤ _ := h
     _ = _ := by push_cast; rw [abs_mul]
@@ -110,10 +110,10 @@ lemma one_le_budget (z : ℤ × ℤ) : 1 ≤ budget z := by
 end DerivativeBounds
 
 open DerivativeBounds in
-theorem chainOfIndices : JacobianImpliesDerivBounds := by
+theorem jacobian_implies_deriv_bounds : JacobianImpliesDerivBounds := by
   intro hIndexJ f ε hε
-  choose H0 C0 hHNonneg hNonneg6 using cross_layer_cons_zero hIndexJ ε hε
-  choose H1 C1 hOneLeH hb1 using pathRayCut hIndexJ ε hε
+  choose H0 C0 hHNonneg hNonneg6 using exists_pderiv_zero_val_bound_off_curve hIndexJ ε hε
+  choose H1 C1 hOneLeH hb1 using exists_pderiv_one_val_bound_off_curve hIndexJ ε hε
   set n := degreeOf 0 f + degreeOf 1 f + 1 with hn
   set G : ℕ → ℕ → BinaryPolynomial2 := fun a b => (pderiv 0)^[a] ((pderiv 1)^[b] f) with hG
   set F : ℕ → BinaryPolynomial2 := fun b => (pderiv 1)^[b] f with hF
@@ -148,7 +148,7 @@ theorem chainOfIndices : JacobianImpliesDerivBounds := by
   · refine mul_ne_zero (Finset.prod_ne_zero_iff.2 fun a _ => Finset.prod_ne_zero_iff.2
       fun b _ => hHNonneg _) (Finset.prod_ne_zero_iff.2 fun b _ => hOneLeH _)
   intro z hz i j
-  rw [mem_and_val_mul, val_prod, val_prod] at hz
+  rw [val_mul31, val_prod, val_prod] at hz
   simp_rw [val_prod] at hz
   obtain ⟨hZero, hLt⟩ := mul_ne_zero_iff.1 hz
   have hNz2 : ∀ a b, a < n → b < n → val (H0 (G a b)) z ≠ 0 := fun a b ha hb =>

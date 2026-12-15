@@ -1,6 +1,6 @@
 /- Reading edition
-Packages the component propositions of the transfer argument into one structure and
-derives the main statement from it by chaining the bundled implications.
+Bundles quotient, tangent, regularity and complexity estimates into transfer hypotheses
+and combines them with polynomial bounds to prove the encoding reduction.
 -/
 
 import P.ExplicitBounds.M.MasterGrowthBound

@@ -15,26 +15,26 @@ namespace RayTaylorBounds
 open MvPolynomial
 open scoped Polynomial
 
-def joinedRays (x y α β : ℝ) : Fin 2 → ℝ[X] :=
+def rayCoordinates (x y α β : ℝ) : Fin 2 → ℝ[X] :=
   ![Polynomial.C x + Polynomial.C α * Polynomial.X, Polynomial.C y + Polynomial.C β * Polynomial.X]
 
-def directionalDeriv (α β : ℝ) : Module.End ℝ (MvPolynomial (Fin 2) ℝ) :=
+def directionalDerivative7 (α β : ℝ) : Module.End ℝ (MvPolynomial (Fin 2) ℝ) :=
   α • (pderiv 0 : Derivation ℝ (MvPolynomial (Fin 2) ℝ) (MvPolynomial (Fin 2) ℝ)).toLinearMap +
     β • (pderiv 1 : Derivation ℝ (MvPolynomial (Fin 2) ℝ) (MvPolynomial (Fin 2) ℝ)).toLinearMap
 
 theorem derivative_aeval_ray (x y α β : ℝ) (p : MvPolynomial (Fin 2) ℝ) :
-    Polynomial.derivative (aeval (joinedRays x y α β) p) = aeval (joinedRays x y α β) (directionalDeriv α β p) := by
+    Polynomial.derivative (aeval (rayCoordinates x y α β) p) = aeval (rayCoordinates x y α β) (directionalDerivative7 α β p) := by
   induction p using MvPolynomial.induction_on with
-  | C a => simp [directionalDeriv]
+  | C a => simp [directionalDerivative7]
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p n hp =>
     rw [map_mul, Polynomial.derivative_mul, hp]
     fin_cases n <;>
-      simp [directionalDeriv, joinedRays, Polynomial.smul_eq_C_mul] <;> ring
+      simp [directionalDerivative7, rayCoordinates, Polynomial.smul_eq_C_mul] <;> ring
 
 theorem iter_derivative_aeval_ray (x y α β : ℝ) (p : MvPolynomial (Fin 2) ℝ) (m : ℕ) :
-    Polynomial.derivative^[m] (aeval (joinedRays x y α β) p) =
-      aeval (joinedRays x y α β) ((directionalDeriv α β ^ m) p) := by
+    Polynomial.derivative^[m] (aeval (rayCoordinates x y α β) p) =
+      aeval (rayCoordinates x y α β) ((directionalDerivative7 α β ^ m) p) := by
   induction m with
   | zero => simp
   | succ m ih =>
@@ -49,13 +49,13 @@ theorem pderiv_comm3 (p : MvPolynomial (Fin 2) ℝ) :
     fin_cases n <;> simp [hp] <;> ring
 
 theorem directionalDeriv_pow_expand (α β : ℝ) (m : ℕ) (p : MvPolynomial (Fin 2) ℝ) :
-    (directionalDeriv α β ^ m) p = ∑ j ∈ Finset.range (m + 1),
+    (directionalDerivative7 α β ^ m) p = ∑ j ∈ Finset.range (m + 1),
       (α ^ j * β ^ (m - j) * (m.choose j : ℝ)) • (pderiv 0)^[j] ((pderiv 1)^[m - j] p) := by
   have hc : Commute
       (pderiv 0 : Derivation ℝ (MvPolynomial (Fin 2) ℝ) (MvPolynomial (Fin 2) ℝ)).toLinearMap
       (pderiv 1 : Derivation ℝ (MvPolynomial (Fin 2) ℝ) (MvPolynomial (Fin 2) ℝ)).toLinearMap :=
     LinearMap.ext pderiv_comm3
-  rw [directionalDeriv, ((hc.smul_left α).smul_right β).add_pow, LinearMap.sum_apply]
+  rw [directionalDerivative7, ((hc.smul_left α).smul_right β).add_pow, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [smul_pow, Module.End.mul_apply, Module.End.natCast_apply, LinearMap.smul_apply,
     map_smul, Module.End.pow_apply, Derivation.coeFn_coe, smul_smul,
@@ -63,19 +63,19 @@ theorem directionalDeriv_pow_expand (α β : ℝ) (m : ℕ) (p : MvPolynomial (F
   ring_nf
 
 theorem aeval_ray_eval_zero (x y α β : ℝ) (p : MvPolynomial (Fin 2) ℝ) :
-    (aeval (joinedRays x y α β) p).eval 0 = eval ![x, y] p := by
+    (aeval (rayCoordinates x y α β) p).eval 0 = eval ![x, y] p := by
   induction p using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, Polynomial.eval_add, hp, hq]
   | mul_X p n hp =>
     rw [map_mul, Polynomial.eval_mul, hp]
-    fin_cases n <;> simp [joinedRays]
+    fin_cases n <;> simp [rayCoordinates]
 
 theorem ray_coeff_bound (x y α β K P Q V : ℝ) (p : MvPolynomial (Fin 2) ℝ)
     (h : ∀ i j : ℕ,
       |eval ![x, y] ((pderiv 0)^[i] ((pderiv 1)^[j] p))| ≤ K ^ (i + j) * P ^ i * Q ^ j * V)
-    (m : ℕ) : |(aeval (joinedRays x y α β) p).coeff m| ≤ (K * (|α| * P + |β| * Q)) ^ m * V := by
-  have hc := Polynomial.coeff_iterate_derivative (k := m) (aeval (joinedRays x y α β) p) 0
+    (m : ℕ) : |(aeval (rayCoordinates x y α β) p).coeff m| ≤ (K * (|α| * P + |β| * Q)) ^ m * V := by
+  have hc := Polynomial.coeff_iterate_derivative (k := m) (aeval (rayCoordinates x y α β) p) 0
   rw [zero_add, Nat.descFactorial_self, Polynomial.coeff_zero_eq_eval_zero,
     iter_derivative_aeval_ray, aeval_ray_eval_zero, directionalDeriv_pow_expand, map_sum,
     nsmul_eq_mul] at hc
@@ -98,8 +98,8 @@ theorem ray_coeff_bound (x y α β K P Q V : ℝ) (p : MvPolynomial (Fin 2) ℝ)
     ring
   have hm : (1 : ℝ) ≤ (m.factorial : ℝ) := by
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero m)
-  calc |(aeval (joinedRays x y α β) p).coeff m|
-      ≤ |(m.factorial : ℝ) * (aeval (joinedRays x y α β) p).coeff m| := by
+  calc |(aeval (rayCoordinates x y α β) p).coeff m|
+      ≤ |(m.factorial : ℝ) * (aeval (rayCoordinates x y α β) p).coeff m| := by
         rw [abs_mul, Nat.abs_cast]; exact le_mul_of_one_le_left (abs_nonneg _) hm
     _ ≤ _ := by rw [← hc]; exact key
     _ = _ := hsum

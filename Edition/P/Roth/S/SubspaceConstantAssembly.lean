@@ -12,11 +12,11 @@ namespace ArithmeticCore.Roth2.Subspace2
 
 def totalBound (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) :
     ℕ → ℕ → ℕ → ℕ → ℕ :=
-  importedKappa38 (importedKappa37 boundFn C₃ degreeBound9) C₃ C₇ Cₛ exponentFn
+  subspaceHeightBoundConstant (wedgeHeightBoundConstant boundFn C₃ degreeBound9) C₃ C₇ Cₛ exponentFn
 
 def assembledRationalSubspaceConstant (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn shiftFn : ℕ → ℕ) :
     ℕ → ℕ → ℕ → ℕ → ℕ :=
-  rationalSubspaceConstant (totalBound boundFn C₃ degreeBound9 C₇ Cₛ exponentFn) shiftFn
+  factorialDegreeSumBound (totalBound boundFn C₃ degreeBound9 C₇ Cₛ exponentFn) shiftFn
 
 theorem subspace_bound_of_auxiliary_estimates {boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
     (hH : OrthogonalHeightBoundWith boundFn) (hLAux3 : WedgeHeightBoundReduction) (hGlobal : SubspaceBoundFromMinima) (h₁ : SuccessiveMinimaExist) (h₃ : SuccessiveMinimaProductBound C₃)

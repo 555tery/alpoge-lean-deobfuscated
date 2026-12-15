@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds weighted sums over finitely supported exponent vectors via case covers, geometric
-lattice sums and coordinate tail estimates, yielding an exponential bound such as
-s·4·8ˢ·2³ ≤ 2^(5s+5).
+Uses sums over integer exponent vectors to derive a strict chart-weight counting
+inequality from two tail estimates, giving a cutoff where admissible monomials outnumber
+the weighted constraints.
 -/
 
 import P.ExplicitBounds.W.WeightedWittPerturbationAndAuxiliaryBounds

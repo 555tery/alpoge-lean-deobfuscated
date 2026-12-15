@@ -21,7 +21,7 @@ def chartCoord (P : Pair) (l : Fin (2 * (P.M + 1) ^ 2)) : P.K :=
   ((((chartIndexEquiv P.M).symm l).1 : ℕ) : P.K) +
     P.x ((chartIndexEquiv P.M).symm l).2.2 / P.x ((chartIndexEquiv P.M).symm l).2.1
 
-private theorem coeff_abs_sum_add_le {σ : Type} (p q : MvPolynomial σ ℤ) :
+private theorem sum_coeff_nat_abs_add_le {σ : Type} (p q : MvPolynomial σ ℤ) :
     ∑ a ∈ (p + q).support, ((p + q).coeff a).natAbs ≤
       ∑ a ∈ p.support, (p.coeff a).natAbs + ∑ a ∈ q.support, (q.coeff a).natAbs := by
   classical
@@ -37,19 +37,19 @@ private theorem coeff_abs_sum_add_le {σ : Type} (p q : MvPolynomial σ ℤ) :
           ← Finset.sum_subset Finset.subset_union_right fun a _ h => by
             rw [notMem_support_iff.mp h, Int.natAbs_zero]]
 
-private theorem coeff_abs_sum_X {σ : Type} (i : σ) :
+private theorem sum_coeff_nat_abs_X {σ : Type} (i : σ) :
     ∑ a ∈ (X i : MvPolynomial σ ℤ).support, ((X i : MvPolynomial σ ℤ).coeff a).natAbs = 1 := by
   simp [support_X]
 
 private theorem bounded_X {σ : Type} {g : ℕ} (hg : 1 ≤ g) (i : σ) :
     Bounded2 g (X i : MvPolynomial σ ℤ) :=
-  ⟨by rw [totalDegree_X]; exact hg, by rw [coeff_abs_sum_X]; exact Nat.one_le_two_pow⟩
+  ⟨by rw [totalDegree_X]; exact hg, by rw [sum_coeff_nat_abs_X]; exact Nat.one_le_two_pow⟩
 
 private theorem bounded_X_add_X {σ : Type} {g : ℕ} (hg : 1 ≤ g) (i j : σ) :
     Bounded2 g (X i + X j : MvPolynomial σ ℤ) := by
-  refine ⟨(totalDegree_add _ _).trans ?_, (coeff_abs_sum_add_le _ _).trans ?_⟩
+  refine ⟨(totalDegree_add _ _).trans ?_, (sum_coeff_nat_abs_add_le _ _).trans ?_⟩
   · rw [totalDegree_X, totalDegree_X, max_self]; exact hg
-  · rw [coeff_abs_sum_X, coeff_abs_sum_X]
+  · rw [sum_coeff_nat_abs_X, sum_coeff_nat_abs_X]
     calc 1 + 1 = 2 ^ 1 := rfl
       _ ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hg
 

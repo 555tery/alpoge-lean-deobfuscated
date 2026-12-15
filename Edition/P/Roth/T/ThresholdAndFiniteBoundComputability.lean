@@ -40,7 +40,7 @@ private theorem computable_nat_pow2 {f g : α → ℕ} (hf : Computable f) (hg :
     Computable fun a => f a ^ g a :=
   primrec_nat_pow.to_comp.comp hf hg
 
-private theorem computable_factorial {f : α → ℕ} (hf : Computable f) :
+private theorem computable_nat_factorial6 {f : α → ℕ} (hf : Computable f) :
     Computable fun a => (f a).factorial :=
   primrec_nat_factorial.to_comp.comp hf
 
@@ -76,50 +76,50 @@ private theorem computable_gap_bound {d h : α → ℕ} (hd : Computable d)
   exact computable_nat_mul2 (.const 2) (computable_nat_pow2 (.const 3)
     (computable_nat_mul2 hd (computable_nat_add2 (computable_nat_mul2 (.const 4) hh) (.const 1))))
 
-private theorem computable_local_degree {d : α → ℕ} (hd : Computable d) :
+private theorem computable_degree_constant {d : α → ℕ} (hd : Computable d) :
     Computable fun a => degreeConstant (d a) := by
   unfold degreeConstant
   exact computable_nat_mul2 (computable_nat_mul2 (.const 4) (computable_nat_pow2 hd (.const 2)))
     (computable_nat_pow2 (computable_nat_add2 (computable_nat_pow2 (.const 2)
       (computable_nat_add2 hd (.const 2))) (.const 1)) (computable_nat_add2 hd (.const 1)))
 
-private theorem computable_rel_bound {n d h : α → ℕ} (hn : Computable n)
+private theorem computable_box_size_bound {n d h : α → ℕ} (hn : Computable n)
     (hd : Computable d) (hh : Computable h) :
     Computable fun a => boxSizeBound (n a) (d a) (h a) := by
-  have hL := computable_local_degree hd
+  have hL := computable_degree_constant hd
   unfold boxSizeBound
   exact computable_nat_add2 (computable_nat_pow2 (computable_nat_add2 (computable_nat_add2 (computable_nat_mul2
     (computable_nat_mul2 hn hh) hL) (computable_nat_mul2 (.const 2) hn)) (.const 2)) hn)
     (.const 1)
 
-private theorem computable_partition_bound {n b : α → ℕ} (hn : Computable n)
+private theorem computable_factorial_pow_bound {n b : α → ℕ} (hn : Computable n)
     (hb : Computable b) :
     Computable fun a => factorialPowBound (n a) (b a) := by
   unfold factorialPowBound
-  exact computable_nat_mul2 (computable_factorial hn) (computable_nat_pow2 (computable_nat_add2 hb (.const 1)) hn)
+  exact computable_nat_mul2 (computable_nat_factorial6 hn) (computable_nat_pow2 (computable_nat_add2 hb (.const 1)) hn)
 
-private theorem computable_step_scale_bound {n k : α → ℕ} (hn : Computable n) (hk : Computable k) :
+private theorem computable_grid_scale {n k : α → ℕ} (hn : Computable n) (hk : Computable k) :
     Computable fun a => gridScale2 (n a) (k a) := by
   unfold gridScale2
   exact computable_nat_mul2 (computable_nat_mul2 (.const 16)
     (computable_nat_pow2 (computable_nat_add2 hn (.const 1)) (.const 2)))
     (computable_nat_pow2 hk (.const 4))
 
-private theorem computable_inner_window_bound {n k κ : α → ℕ} (hn : Computable n)
+private theorem computable_pigeonhole_bound {n k κ : α → ℕ} (hn : Computable n)
     (hk : Computable k) (hκ : Computable κ) :
     Computable fun a => pigeonholeBound (n a) (k a) (κ a) := by
-  have hR := computable_step_scale_bound hn hk
+  have hR := computable_grid_scale hn hk
   unfold pigeonholeBound
   exact computable_nat_add2 (computable_nat_mul2 (computable_nat_mul2 (.const 4) hκ)
     (computable_nat_pow2 (computable_nat_add2 (computable_nat_mul2 (.const 2) hR) (.const 1)) hn))
     (.const 1)
 
-private theorem computable_side_bound {s D : α → ℕ} (hs : Computable s) (hD : Computable D) :
+private theorem computable_exponent_range {s D : α → ℕ} (hs : Computable s) (hD : Computable D) :
     Computable fun a => exponentRange (s a) (D a) := by
   unfold exponentRange
   exact computable_nat_add2 (computable_nat_mul2 (computable_nat_mul2 (.const 2) hs) hD) (.const 1)
 
-private theorem computable_total_bound {s D : α → ℕ} (hs : Computable s)
+private theorem computable_monomial_count_bound {s D : α → ℕ} (hs : Computable s)
     (hD : Computable D) :
     Computable fun a => monomialCountBound (s a) (D a) := by
   unfold monomialCountBound
@@ -127,31 +127,31 @@ private theorem computable_total_bound {s D : α → ℕ} (hs : Computable s)
     (computable_nat_mul2 (computable_nat_mul2 (.const 2) hs) hD) (computable_nat_mul2 (.const 2) hD))
     (.const 1))) (.const 1)) (computable_nat_add2 hs (.const 1))
 
-private theorem computable_box_bound {s m D h : α → ℕ} (hs : Computable s) (hm : Computable m)
+private theorem computable_coeff_height_bound {s m D h : α → ℕ} (hs : Computable s) (hm : Computable m)
     (hD : Computable D) (hh : Computable h) :
     Computable fun a => coeffHeightBound (s a) (m a) (D a) (h a) := by
-  have hT := computable_total_bound hs hD
+  have hT := computable_monomial_count_bound hs hD
   unfold coeffHeightBound
   exact computable_nat_mul2 hm (computable_nat_add2 (computable_nat_add2 (computable_nat_mul2
     (computable_nat_pow2 (computable_nat_add2 hm (.const 1)) hT)
     (computable_nat_add2 (computable_nat_mul2 hT (computable_nat_add2 (computable_nat_add2 hh hD) (.const 1)))
       (.const 1))) hh) (.const 1))
 
-private theorem computable_det_aux {N T h : α → ℕ} (hN : Computable N) (hT : Computable T)
+private theorem computable_determinant_height_bound {N T h : α → ℕ} (hN : Computable N) (hT : Computable T)
     (hh : Computable h) : Computable fun a => determinantHeightBound (N a) (T a) (h a) := by
   unfold determinantHeightBound
-  exact computable_nat_mul2 (computable_nat_mul2 (computable_factorial hN)
+  exact computable_nat_mul2 (computable_nat_mul2 (computable_nat_factorial6 hN)
     (computable_nat_pow2 (computable_nat_add2 hT (.const 2)) hN))
     (computable_nat_add2 (computable_nat_mul2 hN hh) (.const 1))
 
-private theorem computable_det_bound {d s m D h : α → ℕ} (hd : Computable d)
+private theorem computable_nonvanishing_depth {d s m D h : α → ℕ} (hd : Computable d)
     (hs : Computable s) (hm : Computable m) (hD : Computable D) (hh : Computable h) :
     Computable fun a => nonvanishingDepth (d a) (s a) (m a) (D a) (h a) := by
-  have hB := computable_side_bound hs hD
+  have hB := computable_exponent_range hs hD
   have hN : Computable fun a => (2 * exponentRange (s a) (D a)) ^ s a :=
     computable_nat_pow2 (computable_nat_mul2 (.const 2) hB) hs
-  have hDetAux4 := computable_det_aux hN (computable_total_bound hs hD)
-    (computable_box_bound hs hm hD hh)
+  have hDetAux4 := computable_determinant_height_bound hN (computable_monomial_count_bound hs hD)
+    (computable_coeff_height_bound hs hm hD hh)
   unfold nonvanishingDepth
   exact computable_nat_mul2 (computable_nat_add2 hN (.const 1)) (computable_nat_pow2 (.const 3)
     (computable_nat_mul2 (computable_nat_mul2 (.const 2) hd) hDetAux4))
@@ -182,16 +182,16 @@ private theorem computable_exponent_bound {n d h : α → ℕ} (hn : Computable 
     computable_nat_mul2 (computable_nat_mul2 (.const 2) hh) hL
   have hc : Computable fun a => 2 * h a + 2 * h a * torsionBound2 (d a) + 2 :=
     computable_nat_add2 (computable_nat_add2 (computable_nat_mul2 (.const 2) hh) hν) (.const 2)
-  have hδ := computable_det_bound hd hn (computable_nat_mul2 (.const 2) hn)
-    (computable_partition_bound hn (computable_rel_bound hn hd hν)) hc
+  have hδ := computable_nonvanishing_depth hd hn (computable_nat_mul2 (.const 2) hn)
+    (computable_factorial_pow_bound hn (computable_box_size_bound hn hd hν)) hc
   have hk : Computable fun a => 2 * n a * 3 ^ (d a * (2 * h a + 2 * h a * torsionBound2 (d a) + 2)) *
       nonvanishingDepth (d a) (n a) (2 * n a)
         (factorialPowBound (n a) (boxSizeBound (n a) (d a) (2 * h a * torsionBound2 (d a))))
         (2 * h a + 2 * h a * torsionBound2 (d a) + 2) + 1 :=
     computable_nat_add2 (computable_nat_mul2 (computable_nat_mul2 (computable_nat_mul2 (.const 2) hn)
       (computable_nat_pow2 (.const 3) (computable_nat_mul2 hd hc))) hδ) (.const 1)
-  have hR := computable_step_scale_bound hn hk
-  have hW := computable_inner_window_bound hn hk (computable_nat_pow2 (.const 3)
+  have hR := computable_grid_scale hn hk
+  have hW := computable_pigeonhole_bound hn hk (computable_nat_pow2 (.const 3)
     (computable_nat_mul2 hd (computable_nat_add2 (computable_nat_mul2 (computable_nat_mul2 hn hR) hν)
       (.const 1))))
   unfold dominantRootBound
@@ -246,7 +246,7 @@ private theorem computable_threshold_of
       (computable_nat_add2 (computable_finset_range_sup (computable_nat_add2 (hk.comp .fst)
         (.const 1)) (computable_step_sum_height_param hA hC hk hH)) (.const 1))
   unfold zeroIndexBound
-  exact computable_finset_range_sup (computable_nat_add2 (computable_factorial hk) (.const 1)) levelUltrafilter
+  exact computable_finset_range_sup (computable_nat_add2 (computable_nat_factorial6 hk) (.const 1)) levelUltrafilter
 
 private theorem computable_finite_of
     {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
@@ -271,7 +271,7 @@ private theorem computable_finite_of
       (computable_nat_add2 (computable_finset_range_sup (computable_nat_add2 (hk.comp .fst)
         (.const 1)) hPointwise) (.const 1))
   unfold totalZeroBound
-  exact computable_finset_range_sup (computable_nat_add2 (computable_factorial hk) (.const 1)) levelUltrafilter
+  exact computable_finset_range_sup (computable_nat_add2 (computable_nat_factorial6 hk) (.const 1)) levelUltrafilter
 
 theorem computable_threshold_and_finite : ThresholdAndFiniteComputableSpec := by
   intro A C hA hC

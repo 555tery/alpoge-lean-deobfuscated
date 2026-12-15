@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the packaged statement about combinations of lifted level vectors, which apparently
-yields an exact squared distance identity between a combination and the scaled vector,
-using the stepwise structure of the level data.
+Splits interpolation of a lifted level component plus independent data into two terms. The
+squared distance between the first interpolant and k times the sampled component equals
+the difference of squared window endpoints.
 -/
 
 import P.Arithmetic.P.PreliminaryComparisonPrinciples

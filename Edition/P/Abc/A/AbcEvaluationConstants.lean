@@ -101,14 +101,14 @@ private theorem pairwise_exists_bounded_common_multiple (hc : IsCoprime p.1 p.2)
   rw [← Nat.cast_two (R := ℝ), ← Real.log_pow]
   exact Real.log_le_log (abs_pos.2 (Int.cast_ne_zero.2 ne)) (by exact_mod_cast le)
 
-private theorem exists_disjoint_prime_divisors_with_bounds (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (intPairToRat p)) :
+private theorem exists_disjoint_prime_factor_split (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (intPairToRat p)) :
     ∃ 𝔓 : Fin k → Finset Nat.Primes, (Pairwise fun v w => Disjoint (𝔓 v) (𝔓 w)) ∧ ∀ v,
       (∀ ℓ ∈ 𝔓 v, ((ℓ : ℕ) : ℤ) ∣ E.u v p) ∧
       Real.log |(E.u v p : ℝ)| - k * (2 * Real.log (2 * E.H)) ≤ primeLogWeight (𝔓 v) (E.u v p) ∧
       ∀ y z, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) y z ≤
         A.auxiliary_structure_of_components (E.u v p) y z + k * (2 * Real.log (2 * E.H)) * (norm2 z.center2 * norm2 y.center2) := by
   classical
-  obtain ⟨𝔓, 𝔔, hd, h⟩ := IntegralEvaluation.exists_disjoint_prime_divisors_with_bounds (IntegralEvaluation.u_ne_zero_of_adapted E hp)
+  obtain ⟨𝔓, 𝔔, hd, h⟩ := IntegralEvaluation.exists_disjoint_prime_factor_split (IntegralEvaluation.u_ne_zero_of_adapted E hp)
     (mul_nonneg zero_le_two (log_two_mul_nat_nonneg E.H)) (pairwise_exists_bounded_common_multiple E hc)
   refine ⟨𝔓, hd, fun v => ?_⟩
   obtain ⟨decomp, mem, hBound⟩ := h v
@@ -221,7 +221,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C�
     d.LocalEvaluationBounds C := by
   intro k E R p ν hR hc hp hν
   have degree2 : E.degree2 = k * R := by simp [LocalModels.Data2.degree2, hR]
-  obtain ⟨𝔓, hd, share⟩ := exists_disjoint_prime_divisors_with_bounds E hc hp
+  obtain ⟨𝔓, hd, share⟩ := exists_disjoint_prime_factor_split E hc hp
   obtain ⟨fin, inf⟩ := star E p ν 𝔓 hc hp hd fun v =>
     Finset.disjoint_left.2 fun ℓ hℓ hlMem => hν ℓ hlMem v ((share v).1 ℓ hℓ)
   have low := (AdjustedSectionDegreeBound.adjusted_degree_lower_bound (h := indicatorWeight)) E ν

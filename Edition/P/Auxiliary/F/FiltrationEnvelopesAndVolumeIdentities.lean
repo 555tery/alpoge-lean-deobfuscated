@@ -35,9 +35,9 @@ variable {T : Closed2} {ι : Type} [Fintype ι] {S S' : T.Sub ι}
 private theorem isClosedLUB.unique2 {s : Set (T.Sub ι)} (h : T.isClosedLUB s S) (h' : T.isClosedLUB s S') : S = S' :=
   le_antisymm (h.2.2 S' h'.1 h'.2.1) (h'.2.2 S h.1 h.2.1)
 
-private theorem volume_sup_add_volume_inf (hS : S ∈ T.L ι) (hS' : S' ∈ T.L ι) :
+private theorem volume_sup_add_inf (hS : S ∈ T.L ι) (hS' : S' ∈ T.L ι) :
     T.toMeasuredLattice.volume3 (S ⊔ S') + T.toMeasuredLattice.volume3 (S ⊓ S') = T.toMeasuredLattice.volume3 S + T.toMeasuredLattice.volume3 S' :=
-  MeasuredLattice.volume_sup_add_volume_inf ⟨S, hS⟩ ⟨S', hS'⟩
+  MeasuredLattice.volume_sup_add_inf ⟨S, hS⟩ ⟨S', hS'⟩
 end Closed2
 
 namespace PlaceEmbedding
@@ -121,7 +121,7 @@ theorem IsFiltrationLift.sup_zero (h : b.IsFiltrationLift y n) : b.IsFiltrationL
 
 theorem IsFiltrationLift.volume_inf_origin_eq_degree_inf_zero (h : b.IsFiltrationLift y n) : T.toMeasuredLattice.volume3 (n ⊓ T.o) = (y ⊓ 0).mean2 := by
   have zero := zero_has_lift (b := b) hm
-  have e := Closed2.volume_sup_add_volume_inf (h.mem_hom_iff_intertwines hm) (zero.mem_hom_iff_intertwines hm)
+  have e := Closed2.volume_sup_add_inf (h.mem_hom_iff_intertwines hm) (zero.mem_hom_iff_intertwines hm)
   rw [(h.sup_zero hm).volume3 hm, h.volume3 hm, zero.volume3 hm] at e
   linarith [Filtration2.degree_sup_add_degree_inf y 0]
 
@@ -130,7 +130,7 @@ theorem IsFiltrationLift.inf2 (h : b.IsFiltrationLift y n) (h' : b.IsFiltrationL
   obtain ⟨m, mem, hm', volume3⟩ := b.exists_envelope_volume_eq_degree hm (y ⊓ y')
   refine Closed2.eq_of_le_of_volume_ge mem ((T.L _).inf_mem (h.mem_hom_iff_intertwines hm) (h'.mem_hom_iff_intertwines hm))
     (le_inf (hm'.mono h inf_le_left) (hm'.mono h' inf_le_right)) ?_ ▸ hm'
-  have val_sup_add_val_inf2 := Closed2.volume_sup_add_volume_inf (h.mem_hom_iff_intertwines hm) (h'.mem_hom_iff_intertwines hm)
+  have val_sup_add_val_inf2 := Closed2.volume_sup_add_inf (h.mem_hom_iff_intertwines hm) (h'.mem_hom_iff_intertwines hm)
   rw [h.volume3 hm, h'.volume3 hm] at val_sup_add_val_inf2
   linarith [Filtration2.degree_sup_add_degree_inf y y']
 
@@ -143,7 +143,7 @@ theorem IsFiltrationLift.lift_sup_steps_zero_le_sup_inf_origin (h : b.IsFiltrati
   have eq : n ⊓ T.o ⊔ n' ⊓ T.o = N ⊓ T.o := by
     refine Closed2.eq_of_le_of_volume_ge ((T.L _).sup_mem hn hn') ((T.L _).inf_mem mem ho)
       (sup_le (inf_le_inf_right _ (h.mono hN le_sup_left)) (inf_le_inf_right _ (h'.mono hN le_sup_right))) ?_
-    have val_sup_add_val_inf2 := Closed2.volume_sup_add_volume_inf hn hn'
+    have val_sup_add_val_inf2 := Closed2.volume_sup_add_inf hn hn'
     have hDegreeInf := Filtration2.degree_sup_add_degree_inf (y ⊓ 0) (y' ⊓ 0)
     rw [← inf_inf_distrib_right, h.volume_inf_origin_eq_degree_inf_zero hm, h'.volume_inf_origin_eq_degree_inf_zero hm, (h.inf2 hm h' e).volume_inf_origin_eq_degree_inf_zero hm] at val_sup_add_val_inf2
     rw [← inf_inf_distrib_right, ← Filtration2.sup_inf_zero_distrib] at hDegreeInf

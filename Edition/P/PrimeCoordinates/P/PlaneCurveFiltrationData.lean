@@ -1,6 +1,7 @@
 /- Reading edition
-Defines homogeneous substitution matrices, intersections of transformed filtration
-constraints, and projective fiber and jet filtrations for plane curve height bounds.
+Defines homogeneous substitution matrices, linear and quadratic moment deficits, and
+filtration data indexed by a finite projective plane. Constructs the corresponding
+submodule intersections, fibers and jets.
 -/
 
 module

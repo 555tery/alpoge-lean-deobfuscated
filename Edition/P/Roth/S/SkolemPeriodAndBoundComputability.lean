@@ -41,11 +41,11 @@ private theorem computable_nat_pow2 {f g : α → ℕ} (hf : Computable f) (hg :
     Computable fun a => f a ^ g a :=
   primrec_nat_pow.to_comp.comp hf hg
 
-private theorem computable_factorial {f : α → ℕ} (hf : Computable f) :
+private theorem computable_nat_factorial6 {f : α → ℕ} (hf : Computable f) :
     Computable fun a => (f a).factorial :=
   primrec_nat_factorial.to_comp.comp hf
 
-private theorem computable_sum_least_certificates {N : α → ℕ} {F : α → ℕ → ℕ} (hN : Computable N)
+private theorem computable_sum_range9 {N : α → ℕ} {F : α → ℕ → ℕ} (hN : Computable N)
     (hF : Computable fun p : α × ℕ => F p.1 p.2) :
     Computable fun a => ∑ i ∈ Finset.range (N a), F a i := by
   refine (Computable.nat_rec (h := fun a p => F a p.1 + p.2) hN (.const 0)
@@ -65,12 +65,12 @@ private theorem computable_torsion_bound {d : α → ℕ} (hd : Computable d) :
 private theorem computable_skolem_period {N : α → ℕ} (hN : Computable N) :
     Computable fun a => skolemPeriod2 (N a) := by
   unfold skolemPeriod2
-  exact computable_factorial (computable_torsion_bound (computable_factorial hN))
+  exact computable_nat_factorial6 (computable_torsion_bound (computable_nat_factorial6 hN))
 
 private theorem computable_skolem_aux_factor {N M : α → ℕ} (hN : Computable N)
     (hM : Computable M) : Computable fun a => polyCoeffBound (N a) (M a) := by
   unfold polyCoeffBound
-  exact computable_nat_mul2 (computable_factorial hN) (computable_nat_pow2 (computable_nat_mul2
+  exact computable_nat_mul2 (computable_nat_factorial6 hN) (computable_nat_pow2 (computable_nat_mul2
     (computable_nat_pow2 hN hN) (computable_nat_pow2 (computable_nat_add2 hM (.const 1)) hN)) hN)
 
 private theorem computable_skolem_four_param_aux {N M L R : α → ℕ} (hN : Computable N)
@@ -93,11 +93,11 @@ private theorem computable_ternary_bound_of_order {A : ℕ → ℕ → ℕ → �
   have hN' : Computable fun p : α × ℕ => N p.1 := hN.comp .fst
   have inner : Computable fun p : α × ℕ =>
       ∑ d ∈ Finset.range ((N p.1).factorial + 1), A p.2 (N p.1) d :=
-    computable_sum_least_certificates (computable_nat_add2 (computable_factorial hN') (.const 1))
+    computable_sum_range9 (computable_nat_add2 (computable_nat_factorial6 hN') (.const 1))
       (hA.comp (Computable.pair (Computable.snd.comp .fst)
         (Computable.pair (hN'.comp .fst) .snd)))
   unfold sumConstA
-  exact computable_sum_least_certificates (computable_nat_add2 hN (.const 1)) inner
+  exact computable_sum_range9 (computable_nat_add2 hN (.const 1)) inner
 
 private theorem computable_binary_bound_of_order {C : ℕ → ℕ → ℕ}
     (hC : Computable fun q : ℕ × ℕ => C q.1 q.2) {N : α → ℕ}
@@ -105,10 +105,10 @@ private theorem computable_binary_bound_of_order {C : ℕ → ℕ → ℕ}
   have hN' : Computable fun p : α × ℕ => N p.1 := hN.comp .fst
   have inner : Computable fun p : α × ℕ =>
       ∑ d ∈ Finset.range ((N p.1).factorial + 1), C p.2 d :=
-    computable_sum_least_certificates (computable_nat_add2 (computable_factorial hN') (.const 1))
+    computable_sum_range9 (computable_nat_add2 (computable_nat_factorial6 hN') (.const 1))
       (hC.comp (Computable.pair (Computable.snd.comp .fst) .snd))
   unfold sumConstC
-  exact computable_sum_least_certificates (computable_nat_add2 hN (.const 1)) inner
+  exact computable_sum_range9 (computable_nat_add2 hN (.const 1)) inner
 
 private theorem computable_zero_set_aux {A : ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
     (hA : Computable fun q : ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2)
@@ -132,7 +132,7 @@ private theorem computable_zero_set_bound {A : ℕ → ℕ → ℕ → ℕ} {C :
     computable_nat_mul2 (computable_skolem_period .snd)
       (computable_nat_add2 (computable_zero_set_aux hA hC .snd (hM.comp .fst)) (.const 1))
   unfold cumulativeBound
-  exact computable_nat_add2 (computable_sum_least_certificates (computable_nat_add2 hN (.const 1)) term) hN
+  exact computable_nat_add2 (computable_sum_range9 (computable_nat_add2 hN (.const 1)) term) hN
 
 private theorem computable_skolem_bound_of {A : ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
     (hA : Computable fun q : ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2)

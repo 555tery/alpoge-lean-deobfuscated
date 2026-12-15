@@ -1,6 +1,6 @@
 /- Reading edition
-Derives hardness of fine approximation by combining a four-point obstruction and a cube
-cover obtained from the failure of hardness.
+Derives hardness of fine approximation by contradiction. Its failure gives both diagonal
+and permutation approximations, which the cell-count argument rules out together.
 -/
 
 module

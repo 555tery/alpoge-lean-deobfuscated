@@ -1,8 +1,11 @@
 projects	original	reading	layout	locals
 project-01 project-02 project-03 project-04	P.M59468	P.AbelianHeights.B.BaseElementsWithExactPrimeOrder	-	-
 project-02 project-04	P.M72837	P.AbelianHeights.C.ContractionOfExactPrimePowers	-	-
+project-01 project-02 project-03 project-04	P.M16943	P.AbelianHeights.D.DifferentDivisibilityFromLocalExponents	-	-
+project-01 project-02 project-03 project-04	P.M28868	P.AbelianHeights.D.DifferentExponentViaLocalTrace	-	w307765:hQNeBot
 project-01 project-02 project-03 project-04 project-08 project-zilber-pink	P.M27534	P.AbelianHeights.D.DifferentIdealAndRootDiscriminant	-	-
 project-01 project-02 project-03 project-04	P.M89106	P.AbelianHeights.L.LocalTraceCongruenceByPrimeStabilizer	-	-
 project-01 project-02 project-03 project-04	P.M33680	P.AbelianHeights.L.LogDifferentBoundFromIdealNorms	-	-
+project-02 project-04	P.M79074	P.AbelianHeights.R.RootDiscriminantBoundAssembly	-	-
 project-01 project-02 project-03 project-04	P.M89720	P.AbelianHeights.R.RootDiscriminantFromDifferentEstimates	-	-
 project-02 project-04	P.M24392	P.AbelianHeights.T.TraceDivisibilityFromTheDifferent	-	-

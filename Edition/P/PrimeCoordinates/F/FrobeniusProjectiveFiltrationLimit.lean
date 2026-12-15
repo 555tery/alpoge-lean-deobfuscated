@@ -23,19 +23,19 @@ def projectiveLimit (N : Finset (OnePoint K)) (z : OnePoint K → TriBits M) : F
   limUnder atTop fun f => ((FrobeniusData.iterateFrobenius2 K p).Q f)⁻¹ • (scaledSupportData (FrobeniusData.iterateFrobenius2 K p) N z f).supportFiltration.generatedFiltration (FrobeniusData.iterateFrobenius2 K p) f
 variable (N : Finset (OnePoint K)) (z z' : OnePoint K → TriBits M)
 omit [Infinite K] in
-private theorem tendsto_iterate (v : OnePoint K) : Tendsto (ProjectiveFiltrationLimits.component2 (FrobeniusData.iterateFrobenius2 K p) · (z v)) atTop (𝓝 (z v)) :=
-  ProjectiveFiltrationLimits.tendsto_iterate _ (Fact.out : p.Prime).one_lt _
+private theorem tendsto_rescaled_truncation (v : OnePoint K) : Tendsto (ProjectiveFiltrationLimits.component2 (FrobeniusData.iterateFrobenius2 K p) · (z v)) atTop (𝓝 (z v)) :=
+  ProjectiveFiltrationLimits.tendsto_rescaled_truncation _ (Fact.out : p.Prime).one_lt _
 theorem tendsto_projective_limit : Tendsto (fun f => ((FrobeniusData.iterateFrobenius2 K p).Q f)⁻¹ •
     (scaledSupportData (FrobeniusData.iterateFrobenius2 K p) N z f).supportFiltration.generatedFiltration (FrobeniusData.iterateFrobenius2 K p) f) atTop (𝓝 (projectiveLimit p N z)) :=
   haveI := Filtration2.importedComplete (L := ApproximableFamily (FrobeniusData.iterateFrobenius2 K p) M)
   haveI : Nonempty (FrobeniusProjectiveFiltration p M) := ⟨0⟩
-  (LocalModels.ProjectiveFiltrationLimits.cauchySeq_of_pointwise_tendsto (ProjectiveFiltrationLimits.rescaled_generated_satisfies_condition _ N z) fun v _ => tendsto_iterate p z v).tendsto_limUnder
+  (LocalModels.ProjectiveFiltrationLimits.cauchySeq_of_pointwise_tendsto (ProjectiveFiltrationLimits.rescaled_generated_satisfies_condition _ N z) fun v _ => tendsto_rescaled_truncation p z v).tendsto_limUnder
 theorem generic_fiber_projective_limit (s : OnePoint K) : (projectiveLimit p N z).eval2 s = supportFiberLimit p N z s := by
   have hFamilyFiltration := Filtration2.lipschitz_map (ApproximableFamily.ev (Λ := FrobeniusData.iterateFrobenius2 K p) (M := M) s) (ApproximableFamily.val_apply2 s) (ApproximableFamily.top_apply2 s)
   exact tendsto_nhds_unique (((hFamilyFiltration.continuous.tendsto _).comp (tendsto_projective_limit p N z)).congr fun f =>
     ProjectiveFiltrationLimits.generic_fiber_rescaled_generated _ N z f s) (tendsto_supportFiberLimit p N z s)
 theorem projective_limit_condition : ProjectiveFiltration.IsSupportingFiltration N z (projectiveLimit p N z) :=
-  LocalModels.ProjectiveFiltrationLimits.filtration_condition_of_tendsto (ProjectiveFiltrationLimits.rescaled_generated_satisfies_condition _ N z) (fun v _ => tendsto_iterate p z v) (tendsto_projective_limit p N z)
+  LocalModels.ProjectiveFiltrationLimits.filtration_condition_of_tendsto (ProjectiveFiltrationLimits.rescaled_generated_satisfies_condition _ N z) (fun v _ => tendsto_rescaled_truncation p z v) (tendsto_projective_limit p N z)
 theorem norm_projective_limit_eq_fiber (s : OnePoint K) : norm2 (projectiveLimit p N z) = norm2 (supportFiberLimit p N z s) := by rw [← generic_fiber_projective_limit, ProjectiveFiltration.normFromZero_genericFiber]
 theorem projective_limit_pair [DecidableEq (OnePoint K)] {a b : OnePoint K} (h : a ≠ b) :
     projectiveLimit p {a, b} z = ProjectiveFiltration.constantLift _ (z a ⊞₂ z b) :=

@@ -69,7 +69,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_constrained_trunc_error_le (n C�
   filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate 17 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_variance_and_scale_le,
     ArithmeticCore.Scales.eventually_scale_pos,
-    ArithmeticCore.Scales.eventually_le_log (1600 * (n + 1)) (ArithmeticCore.Scales.mul_1600_succ_le_T n)] with s clip ⟨hw, hi⟩ ⟨h2, hl, _⟩ ht p W _
+    ArithmeticCore.Scales.eventually_le_log (1600 * (n + 1)) (ArithmeticCore.Scales.mul_succ_le_T n)] with s clip ⟨hw, hi⟩ ⟨h2, hl, _⟩ ht p W _
     T j hj a ha ha' E₁ E₂ c hE
   have hL := nondegenerate_line_point_pair hE c
   obtain ⟨h₁, h₂, -⟩ := nondegenerate_pair_iff.1 hL

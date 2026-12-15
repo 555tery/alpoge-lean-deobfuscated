@@ -20,21 +20,21 @@ def PointedFamily2.HasHeight2 (Φ : PointedFamily2) {ν ν' : ℕ} (s : Fin ν �
         w = (logHeight a - logHeight b) / (k * finrank ℚ E)
 
 def IsModuliHeight (γ n : ℕ) (h : PairFunction2) : Prop := ∃ (Φ : PointedFamily2) (ν ν' : ℕ)
-  (s : Fin ν → Φ.X.functionField) (r : Fin ν' → Φ.X.functionField) (k : ℕ) (c : ℝ), IsAmple2 Φ.π Φ.log2 ∧
-    Φ.FiniteModuli2 (n - 1) ∧ 0 < k ∧ IsPresentation2 Φ.log2 s r k ∧ ∀ (F : Type) [Field F] [NumberField F] (P : Pair F),
+  (s : Fin ν → Φ.X.functionField) (r : Fin ν' → Φ.X.functionField) (k : ℕ) (c : ℝ), IsAmple2 Φ.π Φ.chartRatio ∧
+    Φ.FiniteModuli2 (n - 1) ∧ 0 < k ∧ IsPresentation2 Φ.chartRatio s r k ∧ ∀ (F : Type) [Field F] [NumberField F] (P : Pair F),
       P.C.genus2 = γ → P.degree3 = n - 1 → ∃ w, Φ.HasHeight2 s r k (n - 1) P w ∧ |h F P - w| ≤ c
 
-def Pair.badLocus {F : Type} [Field F] [NumberField F] (P : Pair F) : Set (HeightOneSpectrum (𝓞 F)) :=
-  {l | ¬ P.IsGoodAt2 (l.valuation F).valuationSubring}
+def Pair.badPlaces {F : Type} [Field F] [NumberField F] (P : Pair F) : Set (HeightOneSpectrum (𝓞 F)) :=
+  {l | ¬ P.HasEtaleReductionAt (l.valuation F).valuationSubring}
 
-def Pair.importedConductor {F : Type} [Field F] [NumberField F] (P : Pair F) : ℝ :=
-  (∑ᶠ l ∈ P.badLocus, Real.log (Ideal.absNorm l.asIdeal) + Real.log |(discr F : ℝ)|) / finrank ℚ F
+def Pair.normalizedLogConductor2 {F : Type} [Field F] [NumberField F] (P : Pair F) : ℝ :=
+  (∑ᶠ l ∈ P.badPlaces, Real.log (Ideal.absNorm l.asIdeal) + Real.log |(discr F : ℝ)|) / finrank ℚ F
 
-def BadLocusFinite : Prop := ∀ (F : Type) [Field F] [NumberField F] (P : Pair F), P.badLocus.Finite
+def BadLocusFinite : Prop := ∀ (F : Type) [Field F] [NumberField F] (P : Pair F), P.badPlaces.Finite
 
 def HeightConductorInequality : Prop := ∀ γ n r : ℕ, 1 ≤ n → 1 ≤ r → 3 < 2 * γ + n → ∀ ε > (0 : ℝ), ∀ h, IsModuliHeight γ n h →
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F ≤ r → ∀ P : Pair F, P.C.genus2 = γ → P.degree3 = n - 1 →
-    h F P ≤ (1 + ε) * P.importedConductor + C
+    h F P ≤ (1 + ε) * P.normalizedLogConductor2 + C
 
 def GenusZeroFourPointHeightExists : Prop := ∃ h, IsModuliHeight 0 4 h
 

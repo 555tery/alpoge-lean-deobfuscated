@@ -14,7 +14,7 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K]
 
-theorem weighted_log_sum_le_add_log_places {N : ℕ} (T : Finset (FinitePlace K))
+theorem sum_exponent_log_norm_le_excess_add_log {N : ℕ} (T : Finset (FinitePlace K))
     (a : FinitePlace K → Fin N → ℕ) :
     ∑ v ∈ T, ∑ i, (a v i : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤
       finiteExponentExcessSum T a + Real.log (placesNormProduct T) := by

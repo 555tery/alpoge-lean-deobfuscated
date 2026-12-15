@@ -14,15 +14,15 @@ open NumberField Polynomial
 section
 variable {K : Type} [Field K]
 
-private theorem houseBound_mono {R S : ℝ} {x : K} (h : IsIntegralWithHouseBound R x) (hRS : R ≤ S) :
+private theorem is_integral_with_house_bound_mono {R S : ℝ} {x : K} (h : IsIntegralWithHouseBound R x) (hRS : R ≤ S) :
     IsIntegralWithHouseBound S x := ⟨h.1, fun σ => (h.2 σ).trans hRS⟩
 
-private theorem houseBound_mul {R S : ℝ} {x y : K} (hR : 0 ≤ R) (h : IsIntegralWithHouseBound R x)
+private theorem is_integral_with_house_bound_mul {R S : ℝ} {x y : K} (hR : 0 ≤ R) (h : IsIntegralWithHouseBound R x)
     (h' : IsIntegralWithHouseBound S y) : IsIntegralWithHouseBound (R * S) (x * y) :=
   ⟨h.1.mul h'.1, fun σ => by
     rw [map_mul, norm_mul]; exact mul_le_mul (h.2 σ) (h'.2 σ) (norm_nonneg _) hR⟩
 
-private theorem houseBound_pow {R : ℝ} {x : K} (h : IsIntegralWithHouseBound R x) (n : ℕ) :
+private theorem is_integral_with_house_bound_pow {R : ℝ} {x : K} (h : IsIntegralWithHouseBound R x) (n : ℕ) :
     IsIntegralWithHouseBound (R ^ n) (x ^ n) :=
   ⟨h.1.pow n, fun σ => by
     rw [map_pow, norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) (h.2 σ) n⟩
@@ -84,27 +84,27 @@ theorem exp_poly_progression_bound : ExpPolyNondegenSubseqSpec := by
     change (G (e s)).natDegree < N
     omega
   · intro s; obtain ⟨i, hi⟩ := (hS s).1
-    simp only [← hi]; push_cast; exact houseBound_pow (hα i) L
+    simp only [← hi]; push_cast; exact is_integral_with_house_bound_pow (hα i) L
   · intro s t
     simp only [G, finsetSum_coeff]
     have hPointwise : ∀ i, IsIntegralWithHouseBound ((M + 1 : ℝ) ^ L * (N * (R * (2 * L) ^ N)))
         ((C (α i ^ r) * (P i).comp lin).coeff t) := by
       intro i
       rw [coeff_C_mul]
-      refine houseBound_mul (by positivity) (houseBound_mono (houseBound_pow (hα i) r) (pow_le_pow_right₀ hM hr.le)) ?_
+      refine is_integral_with_house_bound_mul (by positivity) (is_integral_with_house_bound_mono (is_integral_with_house_bound_pow (hα i) r) (pow_le_pow_right₀ hM hr.le)) ?_
       rw [comp, eval₂_eq_sum_range' _ (hd i), finsetSum_coeff]
       have := integral_embedding_bound_sum (Finset.range N) (R := R * (2 * L) ^ N)
         (x := fun j => (C ((P i).coeff j) * lin ^ j).coeff t) (fun j hj => by
           rw [coeff_C_mul]
-          refine houseBound_mul (by positivity) (hc i j) ?_
+          refine is_integral_with_house_bound_mul (by positivity) (hc i j) ?_
           obtain ⟨a, ha, ha'⟩ := linear_pow_coeff_nat_bound (K := K) L r j t
           rw [ha']
-          refine houseBound_mono (integral_embedding_bound_nat_cast a) ?_
+          refine is_integral_with_house_bound_mono (integral_embedding_bound_nat_cast a) ?_
           have : a ≤ (2 * L) ^ N := ha.trans ((Nat.pow_le_pow_left (by omega) _).trans
             (Nat.pow_le_pow_right (by omega) (Finset.mem_range.1 hj).le))
           exact_mod_cast this)
       simpa using this
-    refine houseBound_mono (integral_embedding_bound_sum _ fun i _ => hPointwise i) ?_
+    refine is_integral_with_house_bound_mono (integral_embedding_bound_sum _ fun i _ => hPointwise i) ?_
     have hcard : (((Finset.univ.filter (fun i => α i ^ L = e s)).card : ℕ) : ℝ) ≤ N := by
       exact_mod_cast (Finset.card_filter_le _ _).trans (by simpa using hn)
     unfold zeroSetConst

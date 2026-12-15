@@ -25,9 +25,9 @@ private theorem degree_first_le_one_of_square_second (a b e g : ℚ) :
   · rw [degreeOf_C]; omega
 
 private theorem line_family_of_degree_first_le_one {f : BinaryPolynomial2} {α : ℝ} (hα : 0 < α) (hf : f.degreeOf 0 ≤ 1) :
-    lineFamilyEstimates f (slopeSector α) := by
+    HasLinearRayFamily f (slopeSector α) := by
   refine ⟨AlgEquiv.refl, 0, ?_, ?_, ?_⟩
-  · simp [importedPlaneHeightTheorem, ev]
+  · simp [automorphismPointMap, ev]
   · simpa using hf
   · intro c hc
     obtain ⟨t₀, ht₀⟩ := exists_rat_gt ((c : ℝ) / α)
@@ -35,14 +35,14 @@ private theorem line_family_of_degree_first_le_one {f : BinaryPolynomial2} {α :
     have hc' : (0 : ℝ) < c := by exact_mod_cast hc
     have ht' : (t₀ : ℝ) < t := by exact_mod_cast ht
     rw [div_lt_iff₀ hα] at ht₀
-    simp [importedPlaneHeightTheorem, ev, slopeSector]
+    simp [automorphismPointMap, ev, slopeSector]
     constructor
     · exact hc.le
     · nlinarith
 
 private theorem line_family_of_sign_change {α : ℝ} {c p q d e g : ℚ} (hα : 0 < α) (hp : 0 < p)
     (hq : (p : ℝ) + q * α < 0) :
-    lineFamilyEstimates (C c * (C p * X 0 + C q * X 1) ^ 2 + C d * X 0 + C e * X 1 + C g) (slopeSector α) := by
+    HasLinearRayFamily (C c * (C p * X 0 + C q * X 1) ^ 2 + C d * X 0 + C e * X 1 + C g) (slopeSector α) := by
   have hp0 : p ≠ 0 := hp.ne'
   have h1 : C p⁻¹ * C p = (1 : BinaryPolynomial2) := by rw [← C_mul, inv_mul_cancel₀ hp0, C_1]
   let A : BinaryPolynomial2 →ₐ[ℚ] BinaryPolynomial2 := aeval ![-(C q) * X 0 + X 1, C p * X 0]
@@ -60,7 +60,7 @@ private theorem line_family_of_sign_change {α : ℝ} {c p q d e g : ℚ} (hα :
   have hσ1 : σ (X 1) = C p * X 0 := by simp [σ, A]
   have hConstantMap : ∀ r : ℚ, σ (C r) = C r := fun r => σ.commutes r
   refine ⟨σ, 0, ?_, ?_, ?_⟩
-  · simp [importedPlaneHeightTheorem, ev, hSigma, hσ1]
+  · simp [automorphismPointMap, ev, hSigma, hσ1]
   · have : σ (C c * (C p * X 0 + C q * X 1) ^ 2 + C d * X 0 + C e * X 1 + C g) =
         C (c * p ^ 2) * X 1 ^ 2 + C (e * p - d * q) * X 0 + C d * X 1 + C g := by
       simp only [map_add, map_mul, map_pow, map_sub, hSigma, hσ1, hConstantMap]
@@ -71,7 +71,7 @@ private theorem line_family_of_sign_change {α : ℝ} {c p q d e g : ℚ} (hα :
     refine ⟨0, fun t ht => ?_⟩
     have hcAux2 : (0 : ℝ) < c' := by exact_mod_cast hc'
     have ht' : (0 : ℝ) < t := by exact_mod_cast ht
-    simp only [importedPlaneHeightTheorem, ev, hSigma, hσ1, slopeSector]
+    simp only [automorphismPointMap, ev, hSigma, hσ1, slopeSector]
     simp
     constructor
     · positivity

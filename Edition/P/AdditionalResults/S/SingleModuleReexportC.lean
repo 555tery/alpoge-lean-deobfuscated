@@ -1,6 +1,6 @@
 /- Reading edition
-A thin wrapper module that publicly re-exports exactly one upstream module, giving
-downstream files a stable import path without new content.
+Publicly imports the construction of rational dimension models for partition paths from
+scaled schemes and saturation estimates.
 -/
 
 module

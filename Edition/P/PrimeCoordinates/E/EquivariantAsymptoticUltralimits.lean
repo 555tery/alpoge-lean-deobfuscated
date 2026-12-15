@@ -70,7 +70,7 @@ theorem exists_equivariant_asymptotic_limit (hM : M.mass2 = 1) (a : GroupAction2
     hHomApp := fun g ι _ S => (hB g ι _).trans (U.class_eq_of_eventually_eq ((hUltraAll g).mono fun d hd => hd ι S))
     bot := fun C z s hz => AsymptoticFiltrationGeometry.fiberInterp_ultralimit_of_eventually C z s U inducedMap (h𝒰 (hz.mono fun d hd => bot d C z s hd)) }⟩
   · refine (ultrafilterLimit_eq_of_tendsto ?_).symm
-    simpa only [AsymptoticFiltrationGeometry.dist_low_eq_of_additivity (segmentPoint _)] using (U.latticeUltraproduct Unit).tendsto_to_dist_low (hx.uniformly_approximable_translates segmentPoint h𝒰) (hy.uniformly_approximable_translates segmentPoint h𝒰)
+    simpa only [AsymptoticFiltrationGeometry.dist_low_eq_of_additivity (segmentPoint _)] using (U.latticeUltraproduct Unit).tendsto_dist_ultraproduct (hx.uniformly_approximable_translates segmentPoint h𝒰) (hy.uniformly_approximable_translates segmentPoint h𝒰)
   · simp only [AsymptoticFiltrationGeometry.low_box_of_eventual_box_eq (segmentPoint _), U.induced_eq_graded_filtration]
   · refine (U.action_ultralimitFiltration (b := B) (fun d => (b d).size2 (π g d)) (hB g Unit) (hx.uniformly_approximable_translates segmentPoint h𝒰)).trans ?_
     refine (U.latticeUltraproduct Unit).ultraproduct_congr ((hUltraAll g).mono fun d hd => ?_)
@@ -97,7 +97,7 @@ private theorem IsAdmissibleExtension.exists_bounded_dist {V x : ℕ → M.F} (h
 namespace EquivariantAsymptoticLimit
 variable {a : GroupAction2 Γ M} {V : ℕ → M.F} (T : EquivariantAsymptoticLimit a V)
 
-private theorem tendsto_to_dist_low {x y : ℕ → M.F} (hx : IsAdmissibleExtension V x) (hy : IsAdmissibleExtension V y) :
+private theorem tendsto_dist_ultraproduct {x y : ℕ → M.F} (hx : IsAdmissibleExtension V x) (hy : IsAdmissibleExtension V y) :
     Tendsto (fun d => asymptoticDist (V d) (x d) (y d)) T.U (𝓝 (dist (T.low x) (T.low y))) := by
   obtain ⟨C, hC⟩ := hx.exists_bounded_dist
   obtain ⟨D, hD⟩ := hy.exists_bounded_dist
@@ -113,7 +113,7 @@ private theorem limit_le_of_eventually_le {f g : ℕ → ℝ} {r s : ℝ} (h : T
     (e : ∀ᶠ d in atTop, f d ≤ g d) : r ≤ s := le_of_tendsto_of_tendsto h h' (T.hU e)
 
 theorem low_congr {x y : ℕ → M.F} (h : IsAdmissibleExtension V x) (e : ∀ᶠ d in atTop, x d = y d) : T.low x = T.low y :=
-  dist_eq_zero.1 <| T.limit_eq_of_eventually_const (T.tendsto_to_dist_low h (h.congr e)) <| e.mono fun d hd =>
+  dist_eq_zero.1 <| T.limit_eq_of_eventually_const (T.tendsto_dist_ultraproduct h (h.congr e)) <| e.mono fun d hd =>
     le_antisymm (by simpa only [hd, dist_self] using asymptotic_dist_le_dist (V d) (y d) (y d)) (asymptotic_dist_nonneg _ _ _)
 theorem low_base : T.low V = 0 := by simpa only [zero_box, FiniteRankModel.DimensionPreservingMap.transfer_zero] using (T.graphSpec 0).symm
 theorem transfer_equivariant (g : Γ) (u : M.F) : T.b.toFiltration3 g (T.inducedMap.toFiltration3 u) = T.inducedMap.toFiltration3 (a.toFiltration3 g u) :=
@@ -121,7 +121,7 @@ theorem transfer_equivariant (g : Γ) (u : M.F) : T.b.toFiltration3 g (T.induced
 
 private theorem tendsto_dist_to_norm_low {x : ℕ → M.F} (h : IsAdmissibleExtension V x) :
     Tendsto (fun d => dist (x d) (V d)) T.U (𝓝 (norm2 (T.low x))) := by
-  simpa only [AsymptoticFiltrationGeometry.asymptoticDist_self_right, T.low_base, norm2] using T.tendsto_to_dist_low h (admissible_base V)
+  simpa only [AsymptoticFiltrationGeometry.asymptoticDist_self_right, T.low_base, norm2] using T.tendsto_dist_ultraproduct h (admissible_base V)
 
 theorem norm_low_of_eventual_dist_eq {x : ℕ → M.F} (h : IsAdmissibleExtension V x) {r : ℝ} (e : ∀ᶠ d in atTop, dist (x d) (V d) = r) :
     norm2 (T.low x) = r := T.limit_eq_of_eventually_const (T.tendsto_dist_to_norm_low h) e
@@ -130,7 +130,7 @@ private theorem tendsto_polarization_to_gram_low {x : ℕ → M.F} (hx : IsAdmis
     Tendsto (fun d => (dist (x d) (V d) ^ 2 + norm2 u ^ 2 - asymptoticDist (V d) (x d) (u ⊞₂ V d) ^ 2) / 2) T.U
       (𝓝 (pairing2 (T.low x) (T.inducedMap.toFiltration3 u))) := by
   rw [pairing2, FiniteRankModel.DimensionPreservingMap.normOf_transfer, T.graphSpec]
-  exact ((((T.tendsto_dist_to_norm_low hx).pow 2).add_const _).sub ((T.tendsto_to_dist_low hx (admissible_constant_translate V u)).pow 2)).div_const 2
+  exact ((((T.tendsto_dist_to_norm_low hx).pow 2).add_const _).sub ((T.tendsto_dist_ultraproduct hx (admissible_constant_translate V u)).pow 2)).div_const 2
 
 theorem le_gram_low_transfer {x : ℕ → M.F} (hx : IsAdmissibleExtension V x) (u : M.F) {r : ℝ}
     (h : ∀ᶠ d in atTop, r ≤ pairing2 (x d) u - pairing2 (V d) u) : r ≤ pairing2 (T.low x) (T.inducedMap.toFiltration3 u) :=
@@ -146,31 +146,31 @@ theorem transfer_dist_box_of_additivity {u u' : M.F} (h : ∀ᶠ d in atTop, pai
     dist (T.inducedMap.toFiltration3 u) (T.inducedMap.toFiltration3 u') = dist u u' ∧ T.inducedMap.toFiltration3 (u ⊞₂ u') = T.inducedMap.toFiltration3 u ⊞₂ T.inducedMap.toFiltration3 u' := by
   have iso : dist (T.inducedMap.toFiltration3 u) (T.inducedMap.toFiltration3 u') = dist u u' := by
     rw [T.graphSpec, T.graphSpec]
-    exact T.limit_eq_of_eventually_const (T.tendsto_to_dist_low (admissible_constant_translate V u) (admissible_constant_translate V u')) (h.mono fun _ => AsymptoticFiltrationGeometry.asymptoticDist_box_eq_of_gram_add)
+    exact T.limit_eq_of_eventually_const (T.tendsto_dist_ultraproduct (admissible_constant_translate V u) (admissible_constant_translate V u')) (h.mono fun _ => AsymptoticFiltrationGeometry.asymptoticDist_box_eq_of_gram_add)
   exact ⟨iso, Filtration2.map_box_of_dist_eq2 _ _ _ iso⟩
 theorem transfer_smul2 (c : ℝ≥0) (u : M.F) : T.inducedMap.toFiltration3 (c • u) = c • T.inducedMap.toFiltration3 u := T.inducedMap.transfer_smul c u
 theorem dist_low_eq_of_additivity {x y : ℕ → M.F} (hx : IsAdmissibleExtension V x) (hy : IsAdmissibleExtension V y) {r : ℝ}
     (h : ∀ᶠ d in atTop, pairing2 (V d) (x d ⊞₂ y d) = pairing2 (V d) (x d) + pairing2 (V d) (y d) ∧ dist (x d) (y d) = r) :
     dist (T.low x) (T.low y) = r :=
-  T.limit_eq_of_eventually_const (T.tendsto_to_dist_low hx hy) (h.mono fun _ hd => (AsymptoticFiltrationGeometry.asymptoticDist_eq_of_gram_add hd.1).trans hd.2)
+  T.limit_eq_of_eventually_const (T.tendsto_dist_ultraproduct hx hy) (h.mono fun _ hd => (AsymptoticFiltrationGeometry.asymptoticDist_eq_of_gram_add hd.1).trans hd.2)
 theorem dist_low_le_of_eventually_le {x y : ℕ → M.F} (hx : IsAdmissibleExtension V x) (hy : IsAdmissibleExtension V y) {r : ℝ}
     (h : ∀ᶠ d in atTop, dist (x d) (y d) ≤ r) : dist (T.low x) (T.low y) ≤ r :=
-  T.limit_le_of_eventually_le (T.tendsto_to_dist_low hx hy) tendsto_const_nhds (h.mono fun _ hd => (asymptotic_dist_le_dist _ _ _).trans hd)
+  T.limit_le_of_eventually_le (T.tendsto_dist_ultraproduct hx hy) tendsto_const_nhds (h.mono fun _ hd => (asymptotic_dist_le_dist _ _ _).trans hd)
 theorem low_box_of_eventual_box_eq {x y z : ℕ → M.F} (hx : IsAdmissibleExtension V x) (hy : IsAdmissibleExtension V y) (hz : IsAdmissibleExtension V z)
     (h : ∀ᶠ d in atTop, pairing2 (V d) (x d ⊞₂ y d) = pairing2 (V d) (x d) + pairing2 (V d) (y d) ∧ x d ⊞₂ y d = z d ⊞₂ V d) :
     T.low x ⊞₂ T.low y = T.low z := by
   have norm : norm2 (T.low z) ^ 2 = norm2 (T.low x ⊞₂ T.low y) ^ 2 := by
     have lim := ((((T.tendsto_dist_to_norm_low hx).pow 2).const_mul 2).add (((T.tendsto_dist_to_norm_low hy).pow 2).const_mul 2)).sub
-      ((T.tendsto_to_dist_low hx hy).pow 2)
+      ((T.tendsto_dist_ultraproduct hx hy).pow 2)
     have := tendsto_nhds_unique_of_eventuallyEq ((T.tendsto_dist_to_norm_low hz).pow 2) lim <| T.hU <| h.mono fun d hd => by
       simp only [AsymptoticFiltrationGeometry.asymptoticDist_eq_of_gram_add hd.1]
       exact AsymptoticFiltrationGeometry.dist_sq_of_box_eq_and_gram_add hd.1 hd.2
     rw [this, normOf_box_sq, dist_sq_eq_norm_sq_sub_inner]
     ring
   have h₁ : dist (T.low z) (T.low x) ≤ norm2 (T.low y) :=
-    T.limit_le_of_eventually_le (T.tendsto_to_dist_low hz hx) (T.tendsto_dist_to_norm_low hy) (h.mono fun _ hd => AsymptoticFiltrationGeometry.asymptoticDist_le_of_box_eq hd.2)
+    T.limit_le_of_eventually_le (T.tendsto_dist_ultraproduct hz hx) (T.tendsto_dist_to_norm_low hy) (h.mono fun _ hd => AsymptoticFiltrationGeometry.asymptoticDist_le_of_box_eq hd.2)
   have h₂ : dist (T.low z) (T.low y) ≤ norm2 (T.low x) :=
-    T.limit_le_of_eventually_le (T.tendsto_to_dist_low hz hy) (T.tendsto_dist_to_norm_low hx)
+    T.limit_le_of_eventually_le (T.tendsto_dist_ultraproduct hz hy) (T.tendsto_dist_to_norm_low hx)
       (h.mono fun _ hd => AsymptoticFiltrationGeometry.asymptoticDist_le_of_box_eq ((box_comm _ _).trans hd.2))
   refine (eq_add_of_norm_le ?_ ?_).symm
   · exact (pow_left_inj₀ (normOf_nonneg _) (normOf_nonneg _) two_ne_zero).1 norm |>.le

@@ -155,7 +155,7 @@ theorem bounded_add2 {g : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (
     _ ≤ 2 ^ g + 2 ^ g := Nat.add_le_add hP.2 hQ.2
     _ = 2 ^ (g + 1) := by ring
 
-theorem laurent_degree_bound_mul {g g' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g' Q) :
+theorem bounded_mul44 {g g' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g' Q) :
     Bounded2 (g + g') (P * Q) :=
   ⟨(totalDegree_mul _ _).trans (Nat.add_le_add hP.1 hQ.1),
     (coeff_norm_mul_le6 _ _).trans ((Nat.mul_le_mul hP.2 hQ.2).trans_eq (pow_add _ _ _).symm)⟩
@@ -173,7 +173,7 @@ theorem bounded_pderiv {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (
     _ ≤ 2 ^ g * 2 ^ g := Nat.mul_le_mul (hP.1.trans (Nat.lt_two_pow_self).le) hP.2
     _ = 2 ^ (2 * g) := by ring
 
-theorem polynomial_bound_rename {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (f : σ → τ) :
+theorem bounded_rename25 {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (f : σ → τ) :
     Bounded2 g (rename f P) :=
   ⟨(totalDegree_rename_le f P).trans hP.1, (coeff_norm_rename_le4 f P).trans hP.2⟩
 
@@ -196,7 +196,7 @@ theorem bounded_prod17 {g : ℕ} (s : Finset τ) (f : τ → MvPolynomial σ ℤ
   | empty => exact ⟨by simp, by simp⟩
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, add_mul, one_mul, add_comm]
-    exact laurent_degree_bound_mul (h i (Finset.mem_insert_self i s))
+    exact bounded_mul44 (h i (Finset.mem_insert_self i s))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 theorem total_degree_and_coeff_norm_aeval_term_le {a b : ℕ} (P : MvPolynomial σ ℤ) (ha : P.totalDegree ≤ a)
@@ -330,7 +330,7 @@ theorem bounded_of_option_equiv_left_coeff_bound {g : ℕ} {R : MvPolynomial (Op
       (rename some (q.coeff k) * X none ^ k).totalDegree ≤ 2 * g ∧
         coeffL1Norm (rename some (q.coeff k) * X none ^ k) ≤ 2 ^ g := fun k hk => by
     have hk' : k ≤ g := (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)).trans hR.1
-    have hq := polynomial_bound_rename (hR.2 k) (some : σ → Option σ)
+    have hq := bounded_rename25 (hR.2 k) (some : σ → Option σ)
     refine ⟨(totalDegree_mul _ _).trans ?_, (coeff_norm_mul_le6 _ _).trans ?_⟩
     · rw [totalDegree_X_pow]
       have := hq.1
@@ -350,7 +350,7 @@ open PolynomialBoundProperties in
 theorem polynomial_bound_properties_hold3 : PolynomialBoundProperties := by
   intro σ τ g g' P Q
   refine ⟨polynomial_bound_mono, bounded_zero g, bounded_X, fun m hm => bounded_c_of_nat_abs_le hm, bounded_neg2, bounded_add2,
-    laurent_degree_bound_mul, bounded_pow, bounded_pderiv, polynomial_bound_rename, support_card_le_of_degree_sum_le,
+    bounded_mul44, bounded_pow, bounded_pderiv, bounded_rename25, support_card_le_of_degree_sum_le,
     fun hP f hf => bounded_aeval hP f hf, fun s f hf => ⟨bounded_sum14 s f hf, bounded_prod17 s f hf⟩,
     fun M hM => bounded_det M hM, fun R hR a => bounded_coeff_sum_alg_equiv7 hR a,
     fun R hR => univariate_bound_option_equiv_left hR, fun R hR => bounded_of_option_equiv_left_coeff_bound hR⟩

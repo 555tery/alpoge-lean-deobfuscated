@@ -148,7 +148,7 @@ theorem flat_and_lim_exchangeable_mean {x : ℕ → ∀ i, (N i).F} (hx : IsFlat
   have hFlat8 : IsFlatAt 𝒰 fun i => vertexProduct fun n => x n i := Filtration2.uniformlyApproximableAlong.of_uniform_approx fun ε hε => by
     obtain ⟨n, hn⟩ := (small.eventually (eventually_le_nhds hε)).exists
     exact ⟨_, (mean n).1, (hEventuallyDistLe n).mono fun i hi => (dist_comm _ _).trans_le (hi.trans hn)⟩
-  refine ⟨hFlat8, tendsto_nhds_unique (tendsto_iff_dist_tendsto_zero.2 ?_) hOneLeE4.tendsto_pairing⟩
+  refine ⟨hFlat8, tendsto_nhds_unique (tendsto_iff_dist_tendsto_zero.2 ?_) hOneLeE4.tendsto_average⟩
   refine squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) small
   rw [← (mean n).2]
   exact le_of_tendsto (U.tendsto_dist_ultraproduct h (mean n).1 hFlat8) (hEventuallyDistLe n)
@@ -226,13 +226,13 @@ theorem exists_complex_curve_evaluation (s : Set I) (hs : s ∈ 𝒰) (φ : ∀ 
   · exact (eq fun i hi => by rw [hF _ _ i hi, hF _ _ i hi, (φ i hi).comapComm]).trans (V.class_comap t _)
   · exact (V.measure_class_eq_ultralimit _).trans ((ultrafilterLimit_congr (mem_of_superset hs fun i hi => by
       rw [Set.mem_ofPred_eq, hF _ _ i hi, hφ])).trans (ultrafilterLimit_const _))
-private theorem to_filtration_lim_eq_lim (U' : DimensionUltraproduct 𝒰 N' Ω') (d : ∀ i, FiniteRankModel.DimensionPreservingMap (N i) (N' i)) (D : FiniteRankModel.DimensionPreservingMap Ω Ω')
+private theorem map_ultralimitFiltration (U' : DimensionUltraproduct 𝒰 N' Ω') (d : ∀ i, FiniteRankModel.DimensionPreservingMap (N i) (N' i)) (D : FiniteRankModel.DimensionPreservingMap Ω Ω')
     (hD : ∀ ι [Fintype ι] S, D.inducedMap ι (U.cls ι S) = U'.cls ι fun i => (d i).inducedMap ι (S i)) {x} (hx : IsFlatAt 𝒰 x) :
     D.toFiltration3 (U.lim x) = U'.lim fun i => (d i).toFiltration3 (x i) := by
   obtain ⟨V, cls, lim⟩ := U.exists_compatible_ultralimit h
   obtain ⟨V', cls', lim'⟩ := U'.exists_compatible_ultralimit fun i => (mass_eq_of_dimensionMap (d i)).trans (h i)
   rw [← lim x hx, ← lim' _ (Filtration2.uniformlyApproximableAlong.of_eventually_measure_eq hx (.of_forall fun i => law_toFiltration (d i) (x i)))]
-  exact V.to_filtration_lim_eq_lim V' d (fun ι _ S => by rw [cls, cls', hD]) hx
+  exact V.map_ultralimitFiltration V' d (fun ι _ S => by rw [cls, cls', hD]) hx
 theorem exists_induced_dimension_map (U' : DimensionUltraproduct 𝒰 N' Ω') (d : ∀ i, FiniteRankModel.DimensionPreservingMap (N i) (N' i)) :
     ∃ D : FiniteRankModel.DimensionPreservingMap Ω Ω', (∀ ι [Fintype ι] S, D.inducedMap ι (U.cls ι S) = U'.cls ι fun i => (d i).inducedMap ι (S i)) ∧
       ∀ x, IsFlatAt 𝒰 x → D.toFiltration3 (U.lim x) = U'.lim fun i => (d i).toFiltration3 (x i) := by
@@ -240,7 +240,7 @@ theorem exists_induced_dimension_map (U' : DimensionUltraproduct 𝒰 N' Ω') (d
   obtain ⟨V', cls', -⟩ := U'.exists_compatible_ultralimit fun i => (mass_eq_of_dimensionMap (d i)).trans (h i)
   obtain ⟨D, hD⟩ := V.exists_pushforward V' d
   simp only [cls, cls'] at hD
-  exact ⟨D, hD, fun x hx => U.to_filtration_lim_eq_lim h U' d D hD hx⟩
+  exact ⟨D, hD, fun x hx => U.map_ultralimitFiltration h U' d D hD hx⟩
 end DimensionUltraproduct
 theorem IsFlatAt.box {x y : ∀ i, (N i).F} (_h : ∀ i, (N i).mass2 = 1) (hx : IsFlatAt 𝒰 x) (hy : IsFlatAt 𝒰 y) :
     IsFlatAt 𝒰 fun i => x i ⊞₂ y i := FiltrationUltraproduct.uniformlyApproximableAlong.box hx hy
@@ -295,7 +295,7 @@ theorem action_ultralimitFiltration (g) {x} (hx : IsFlatAt 𝒰 x) : T.src.a.toF
   exact V.action_ultralimitFiltration (b := ⟨T.src.a.toGroupAction2, T.src.a.size2⟩) (fun _ => S.src.a.size2 g)
     (fun A => by rw [cls, cls]; exact E.act g Unit A) hx
 theorem dimension_map_lim {x} (hx : IsFlatAt 𝒰 x) : T.d.toFiltration3 (E.U.lim x) = E.U'.lim fun n => S.d.toFiltration3 (x n) :=
-  E.U.to_filtration_lim_eq_lim (fun _ => S.src.one) E.U' (fun _ => S.d.toDimensionPreservingMap) T.d.toDimensionPreservingMap E.inducedMap hx
+  E.U.map_ultralimitFiltration (fun _ => S.src.one) E.U' (fun _ => S.d.toDimensionPreservingMap) T.d.toDimensionPreservingMap E.inducedMap hx
 end UltrapowerExtension
 
 end AuxiliaryTheory.PrimeCoordinates

@@ -37,12 +37,12 @@ private theorem trivial_unit_eq_joinedRays (γ : ℝ → ℝ≥0) (E : SampleDom
   rw [comb_eq_sum_lineFamily, Finset.univ_unique, finsetBoxSum_singleton]
 
 omit [W.IsDense] [DecidableEq σ] in
-private theorem trivial_smul (γ : ℝ → ℝ≥0) (E : σ → SampleDomain → ZMod (p ^ n)) (t : ℝ≥0) (a : σ × Fin n → ℝ≥0) :
+private theorem weighted_sum_smul (γ : ℝ → ℝ≥0) (E : σ → SampleDomain → ZMod (p ^ n)) (t : ℝ≥0) (a : σ × Fin n → ℝ≥0) :
     S.trivial_of_quartic_vanish γ n E (t • a) = t • S.trivial_of_quartic_vanish γ n E a := by
   rw [comb_eq_sum_lineFamily, comb_eq_sum_lineFamily, smul_finset_box_sum2]
   exact finsetBoxSum_congr fun α _ => S.line_family_smul γ t _ _
 
-private theorem trivial_add (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω α => E α ω) (a b : σ × Fin n → ℝ≥0) :
+private theorem weightedGeneratorSum_add (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω α => E α ω) (a b : σ × Fin n → ℝ≥0) :
     S.trivial_of_quartic_vanish γ n E (a + b) = S.trivial_of_quartic_vanish γ n E a ⊞₂ S.trivial_of_quartic_vanish γ n E b := by
   obtain ⟨ℒ, flat, mem, -⟩ := S.exists_common_flat_orthogonal_cone hE
   have exists_uniform_multiplier_of_lifts := (nondegenerate_family_iff.1 hE).1
@@ -141,8 +141,8 @@ theorem comb_matchedGenerated (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω 
   rwa [MatchedGenerated, controlled_approx_of_same_point.extendedGroupLaw.1, controlled_approx_of_same_point.extendedGroupLaw.2.1]
 
 theorem scheme_tensor_admissible (hγ : isWindowWeight p γ) (le : ∀ μ, γ μ ≤ lam) : EffectiveMixedShimuraModelForm.PrimePowerCombinationLaws (S.trivial_of_quartic_vanish γ n) (logInner p γ γ) (logIntegral p γ) lam where
-  add _ a b hE := S.trivial_add hγ hE a b
-  smul E t a _ := S.trivial_smul γ E t a
+  add _ a b hE := S.weightedGeneratorSum_add hγ hE a b
+  smul E t a _ := S.weighted_sum_smul γ E t a
   gram _ a b hE := S.gram_trivial_eq_sum hγ hγ hE a b
   sub _ i _ hE ha := S.comb_restrict_of_supported hγ hE i ha
   hEquivariant E a g hE := by
@@ -168,7 +168,7 @@ theorem scheme_tensor_admissible (hγ : isWindowWeight p γ) (le : ∀ μ, γ μ
     simpa using prod.2.1
   combination_mem _ _ _ _ := EquivariantModel.IsDense.dense (W := W) Unit ▸ Set.mem_univ _
   prod _ _ a b _ _ hE ind hy hy' :=
-    (indep_product_formulas ind (S.comb_fixedPolar_and_fixed hγ hE a).1 (S.comb_fixedPolar_and_fixed hγ hE b).1 (S.trivial_add hγ hE a b ▸ (S.comb_fixedPolar_and_fixed hγ hE _).1)
+    (indep_product_formulas ind (S.comb_fixedPolar_and_fixed hγ hE a).1 (S.comb_fixedPolar_and_fixed hγ hE b).1 (S.weightedGeneratorSum_add hγ hE a b ▸ (S.comb_fixedPolar_and_fixed hγ hE _).1)
       (S.comb_fixedPolar_and_fixed hγ hE a).2 (S.comb_fixedPolar_and_fixed hγ hE b).2 hy.2 hy'.2).1
   mean _ a hE := (S.comb_fixedPolar_and_fixed hγ hE a).1.mean2
   tail _ a A hE := by
@@ -188,10 +188,10 @@ theorem exists_comb_of_mem_generator_cone (hγ : isWindowWeight p γ) (hE : Unif
   | box _ _ ih ih' =>
     obtain ⟨a, rfl⟩ := ih
     obtain ⟨b, rfl⟩ := ih'
-    exact ⟨a + b, (S.trivial_add hγ hE a b).symm⟩
+    exact ⟨a + b, (S.weightedGeneratorSum_add hγ hE a b).symm⟩
   | smul c _ ih =>
     obtain ⟨a, rfl⟩ := ih
-    exact ⟨c • a, (S.trivial_smul γ E c a).symm⟩
+    exact ⟨c • a, (S.weighted_sum_smul γ E c a).symm⟩
 
 omit [Fintype σ] in
 private theorem blockMinGram_le_level_mul {κ : ℝ} (hκ : 0 ≤ κ) (x y : σ × Fin n) : EffectiveMixedShimuraModelForm.blockMinGram σ n κ x y ≤ n * κ := by
@@ -230,7 +230,7 @@ private theorem comb_eq_sum_window_generators {η : ℝ} {Λ : Finset ℝ} (hΛ 
   have single : ∀ (q : σ × Λ × Fin n) (t : ℝ≥0),
       𝒥.comb E (Pi.single q t) = t • S.G (windowIndicator η q.2.1) n (q.2.2 + 1) (E q.1) := fun ⟨α, l, j⟩ t => by
     rw [← h l j _ ((nondegenerate_family_iff.1 hE).1 α), show Pi.single (α, l, j) t = t • (Pi.single (α, l, j) 1 : _ → ℝ≥0) by
-      rw [← Pi.single_smul, smul_eq_mul, mul_one], 𝒥.trivial_smul E t _ hE,
+      rw [← Pi.single_smul, smul_eq_mul, mul_one], 𝒥.weighted_sum_smul E t _ hE,
       𝒥.sub E ⟨fun _ : Unit => α, fun _ _ _ => rfl⟩ _ hE fun q hq => Pi.single_eq_of_ne
         (fun e => hq ⟨(), (congrArg Prod.fst e).symm⟩) _]
     congr 2
@@ -240,9 +240,9 @@ private theorem comb_eq_sum_window_generators {η : ℝ} {Λ : Finset ℝ} (hΛ 
   have part : ∀ s : Finset (σ × Λ × Fin n), 𝒥.comb E (∑ q ∈ s, Pi.single q (w q)) =
       coneSum s fun q => w q • S.G (windowIndicator η q.2.1) n (q.2.2 + 1) (E q.1) := fun s => by
     induction s using Finset.induction_on with
-    | empty => simpa using 𝒥.trivial_smul E 0 0 hE
+    | empty => simpa using 𝒥.weighted_sum_smul E 0 0 hE
     | insert q s hq ih =>
-      rw [Finset.sum_insert hq, 𝒥.trivial_add E _ _ hE, ih, single, finset_box_sum_insert_of_flat flat hq fun q _ =>
+      rw [Finset.sum_insert hq, 𝒥.weightedGeneratorSum_add E _ _ hE, ih, single, finset_box_sum_insert_of_flat flat hq fun q _ =>
         mem q.1 _ (S.cone_smul_stepLevel_succ (isWindowWeight_windowIndicator (hΛ _ q.2.1.2)) _ _ _)]
   rw [← part, Finset.univ_sum_single]
 

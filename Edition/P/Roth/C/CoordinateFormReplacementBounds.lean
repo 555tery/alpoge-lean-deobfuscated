@@ -27,7 +27,7 @@ theorem one_le_finiteNorm_cons_one (v : FinitePlace F) {m : ℕ} (l : Fin m → 
   refine le_ciSup_of_le (Set.finite_range _).bddAbove 0 ?_
   simp
 
-theorem one_le_relative_height_cons_one {m : ℕ} (l : Fin m → F) : 1 ≤ relativeLogHeight2 (Fin.cons 1 l : Fin (m + 1) → F) := by
+theorem one_le_relativeLogHeight_cons_one {m : ℕ} (l : Fin m → F) : 1 ≤ relativeLogHeight2 (Fin.cons 1 l : Fin (m + 1) → F) := by
   unfold relativeLogHeight2
   have h1 : 1 ≤ ∏ w : InfinitePlace F, infiniteNorm2 w (Fin.cons 1 l : Fin (m + 1) → F) ^ w.mult :=
     Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infiniteNorm_cons_one w l)
@@ -58,7 +58,7 @@ theorem finite_norm_cons_one_single (v : FinitePlace F) {m : ℕ} (j : Fin m) :
     · subst h; simp
     · simp [Pi.single_apply, h]
 
-theorem formHeight_single_eq {m : ℕ} (j : Fin m) : formHeight2 (Pi.single j 1 : Fin m → F) = 0 := by
+theorem formHeight_single_one {m : ℕ} (j : Fin m) : formHeight2 (Pi.single j 1 : Fin m → F) = 0 := by
   unfold formHeight2 affineHeight2 relativeLogHeight2
   simp [infinite_norm_cons_one_single, finite_norm_cons_one_single]
 
@@ -69,7 +69,7 @@ theorem list_height_coordinate_extension {n : ℕ} (α : Fin n → F) : listHeig
   refine Fin.cases ?_ (fun j => ?_) r
   · simp [augmentedCoordinateForms]
   · simp only [augmentedCoordinateForms, Fin.cons_succ]
-    rw [formHeight_single_eq]
+    rw [formHeight_single_one]
     exact form_height_nonneg α
 
 theorem coordinate_extension_bound_eq {n : ℕ} (α : Fin n → F) : formsComplexity (augmentedCoordinateForms α) = formHeightWithDiscriminant α := by
@@ -127,7 +127,7 @@ theorem embedded_coordinate_eval (σ : F →+* ℂ) {n : ℕ} (i : Fin n) (x : F
     rw [Pi.single_apply, if_neg hj, map_zero, zero_mul]
   · intro hn; exact absurd (Finset.mem_univ i) hn
 
-theorem abs_coord_le_int_sup_norm {n : ℕ} (x : Fin n → ℤ) (i : Fin n) : |(x i : ℝ)| ≤ intSupNorm x := by
+theorem abs_le_intSupNorm {n : ℕ} (x : Fin n → ℤ) (i : Fin n) : |(x i : ℝ)| ≤ intSupNorm x := by
   unfold intSupNorm
   exact le_ciSup (Set.finite_range fun k => |(x k : ℝ)|).bddAbove i
 
@@ -143,7 +143,7 @@ theorem selected_forms_eval_prod_le {n : ℕ} (α : Fin n → F) (i₀ : Fin n) 
         refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i hi => ?_)
         rw [selected_form_away_from_pivot α (Finset.ne_of_mem_erase hi), embedded_coordinate_eval,
           Complex.norm_intCast]
-        exact abs_coord_le_int_sup_norm x i
+        exact abs_le_intSupNorm x i
     _ = intSupNorm x ^ (n - 1) := by
         rw [Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
           Fintype.card_fin]

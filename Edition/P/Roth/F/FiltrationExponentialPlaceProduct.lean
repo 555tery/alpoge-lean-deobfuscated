@@ -14,14 +14,14 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem finite_place_norm_pos (v : FinitePlace K) : 0 < placeNorm2 v := by
+private theorem residueFieldSize_pos (v : FinitePlace K) : 0 < placeNorm2 v := by
   have h0 : Ideal.absNorm v.maximalIdeal.asIdeal ≠ 0 := by
     rw [Ne, Ideal.absNorm_eq_zero_iff]
     exact v.maximalIdeal.ne_bot
   unfold placeNorm2
   exact_mod_cast Nat.pos_of_ne_zero h0
 
-theorem exp_filtration_eq_place_product {n R : ℕ} (L : Fin R → Fin n → K)
+theorem exp_localWeightBalance_ofSelectedForms {n R : ℕ} (L : Fin R → Fin n → K)
     (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R)
     (fF2 : FinitePlace K → Fin n → Fin R) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) :
@@ -36,6 +36,6 @@ theorem exp_filtration_eq_place_product {n R : ℕ} (L : Fin R → Fin n → K)
   · refine Finset.prod_congr rfl fun v _ => ?_
     rw [Real.exp_sum, ← Finset.prod_inv_distrib]
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [Real.exp_nat_mul, Real.exp_log (finite_place_norm_pos v), zpow_neg, zpow_natCast]
+    rw [Real.exp_nat_mul, Real.exp_log (residueFieldSize_pos v), zpow_neg, zpow_natCast]
 
 end ArithmeticCore.Roth2.Subspace2.FiltrationGeometry2

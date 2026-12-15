@@ -9,7 +9,7 @@ open Real
 
 namespace ArithmeticCore.AuxiliaryPolynomials
 
-lemma dyadic_harmonic_lower_bound (h : ℕ) : (h : ℝ) * log 2 + 1 / 2 < harmonic (2 ^ h) := by
+lemma log_two_mul_add_half_lt_harmonic (h : ℕ) : (h : ℝ) * log 2 + 1 / 2 < harmonic (2 ^ h) := by
   have hγ := eulerMascheroniConstant_lt_eulerMascheroniSeq' (2 ^ h)
   have hEulerGt := one_half_lt_eulerMascheroniConstant
   simp only [eulerMascheroniSeq', pow_eq_zero_iff', OfNat.ofNat_ne_zero, ne_eq, false_and,
@@ -18,7 +18,7 @@ lemma dyadic_harmonic_lower_bound (h : ℕ) : (h : ℝ) * log 2 + 1 / 2 < harmon
   rw [Real.log_pow] at hγ
   linarith
 
-lemma dyadic_exp_product_eq_eighth (h : ℕ) : (2 : ℝ) ^ h * exp (-((h : ℝ) + 3) * log 2) = 1 / 8 := by
+lemma two_pow_mul_exp_eq (h : ℕ) : (2 : ℝ) ^ h * exp (-((h : ℝ) + 3) * log 2) = 1 / 8 := by
   have e2 : (2 : ℝ) ^ h = exp (h * log 2) := by rw [exp_nat_mul, exp_log two_pos]
   have hProduct4 : (3 : ℝ) * log 2 = log 8 := by
     rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]; norm_num
@@ -26,7 +26,7 @@ lemma dyadic_exp_product_eq_eighth (h : ℕ) : (2 : ℝ) ^ h * exp (-((h : ℝ) 
     exp_neg, exp_log (by norm_num)]
   norm_num
 
-lemma exp_neg_log_two_quarter_le : exp (-log 2 / 4) ≤ 0.8409 := by
+lemma exp_neg_log_two_div_four_le : exp (-log 2 / 4) ≤ 0.8409 := by
   have hpos := exp_pos (-log 2 / 4)
   have h4 : exp (-log 2 / 4) ^ 4 = 1 / 2 := by
     rw [← exp_nat_mul, show ((4 : ℕ) : ℝ) * (-log 2 / 4) = -log 2 by push_cast; ring, exp_neg,
@@ -38,8 +38,8 @@ lemma exp_neg_log_two_quarter_le : exp (-log 2 / 4) ≤ 0.8409 := by
   rw [h4] at this
   norm_num at this
 
-lemma logarithmic_correction_bound : -log (1 - exp (-log 2 / 4)) ≤ 3 * log 2 - 0.2143 := by
-  have ha := exp_neg_log_two_quarter_le
+lemma neg_log_one_sub_exp_le3 : -log (1 - exp (-log 2 / 4)) ≤ 3 * log 2 - 0.2143 := by
+  have ha := exp_neg_log_two_div_four_le
   have hu : (0.1591 : ℝ) ≤ 1 - exp (-log 2 / 4) := by linarith
   have hPos : 0 < 1 - exp (-log 2 / 4) := by linarith
   have hinv : (8 * (1 - exp (-log 2 / 4)))⁻¹ ≤ (8 * (0.1591 : ℝ))⁻¹ := by gcongr
@@ -58,8 +58,8 @@ theorem explicitHarmonicInequality : harmonicBalanceInstance := by
     field_simp; push_cast; ring
   have hi : -((t : ℕ) : ℝ) / (4 * t / ℓ) = -ℓ / 4 := by field_simp
   have hTi : 4 * (t : ℝ) / ℓ / t = 4 / ℓ := by field_simp
-  have hH := dyadic_harmonic_lower_bound h
-  have hx := logarithmic_correction_bound
+  have hH := log_two_mul_add_half_lt_harmonic h
+  have hx := neg_log_one_sub_exp_le3
   set s := ℓ⁻¹ with hs
   have hInvMul : s * ℓ = 1 := inv_mul_cancel₀ hl.ne'
   have hs0 : 1.44269 ≤ s := by
@@ -81,7 +81,7 @@ theorem explicitHarmonicInequality : harmonicBalanceInstance := by
     linarith
   unfold HarmonicDegreeBound exponentialTail
   have hPowExpEq : ((2 : ℕ) : ℝ) ^ h * exp (-((h : ℝ) + 3) * ℓ) = 1 / 8 := by
-    rw [Nat.cast_two]; exact dyadic_exp_product_eq_eighth h
+    rw [Nat.cast_two]; exact two_pow_mul_exp_eq h
   rw [hD, hi, hTi, hT, Nat.cast_pow, hPowExpEq, show 4 / ℓ = 4 * s by ring]
   have hProdBound : 0 ≤ (s - 1.44269) * (2.32145 * t - 1.5) := by
     apply mul_nonneg <;> linarith

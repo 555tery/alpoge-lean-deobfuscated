@@ -24,7 +24,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_level_tolerance_bounds (hn : 0 <
     12 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ κ ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (√(dyadicScale (ArithmeticCore.Scales.etaOfScale s)) / (16 * √n * √(ArithmeticCore.Scales.encoding_of_combined_input s))) ∧ (ArithmeticCore.Scales.etaOfScale s) ≤ 1 / √(ArithmeticCore.Scales.encoding_of_combined_input s) := by
   filter_upwards [ArithmeticCore.Scales.eventually_unitIntervalModel,
     ArithmeticCore.Scales.eventually_sqrt_variance_bounds,
-    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (768 * √n) (κ + 2) (ArithmeticCore.Scales.mul_768_sqrt_le_T n) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda (768 * √n) (κ + 2) (ArithmeticCore.Scales.mul_sqrt_le_T n) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scale_pos] with s hw ⟨w₁, w₂⟩ hl ⟨ht, hLe3, _⟩
   clear hCoeffAux3
   have hn' : 1 ≤ √n := Real.one_le_sqrt.2 (by exact_mod_cast hn)

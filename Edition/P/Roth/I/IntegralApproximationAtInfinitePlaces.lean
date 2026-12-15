@@ -13,8 +13,8 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField NumberField.InfinitePlace NumberField.mixedEmbedding Module
 
-theorem approx_constant_le_exp_log {d : ℕ} (hd : 1 ≤ d) {D : ℝ} (hD : 1 ≤ D) :
-    (d : ℝ) * (Real.sqrt D * 2 ^ d + 2) ^ d ≤ Real.exp (importedKappa32 d * (1 + Real.log D)) := by
+theorem primitive_element_power_bound {d : ℕ} (hd : 1 ≤ d) {D : ℝ} (hD : 1 ≤ D) :
+    (d : ℝ) * (Real.sqrt D * 2 ^ d + 2) ^ d ≤ Real.exp (integerApproximationConstant d * (1 + Real.log D)) := by
   have hs : Real.sqrt D ≤ D := Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
   have hTwoLeTwoPowD : (2 : ℝ) ≤ 2 ^ d := by
     calc (2 : ℝ) = 2 ^ 1 := by norm_num
@@ -45,15 +45,15 @@ theorem approx_constant_le_exp_log {d : ℕ} (hd : 1 ≤ d) {D : ℝ} (hD : 1 �
       (by linarith) (by positivity)
   calc (d : ℝ) * (Real.sqrt D * 2 ^ d + 2) ^ d ≤ (2 ^ (d + 1) * D) ^ (2 * d) := hScaledPowBound
     _ ≤ ((Real.exp 1 * D) ^ (d + 1)) ^ (2 * d) := pow_le_pow_left₀ (by positivity) hXe _
-    _ = Real.exp (importedKappa32 d * (1 + Real.log D)) := by
+    _ = Real.exp (integerApproximationConstant d * (1 + Real.log D)) := by
       rw [Real.exp_nat_mul, Real.exp_add, Real.exp_log (by linarith), ← pow_mul]
       congr 1
-      unfold importedKappa32
+      unfold integerApproximationConstant
       ring
 
 variable {K : Type} [Field K] [NumberField K]
 
-theorem exists_small_primitive_element :
+theorem exists_small_integral_primitive_element :
     ∃ θ : 𝓞 K, (minpoly ℚ (θ : K)).natDegree = finrank ℚ K ∧
       ∀ w : InfinitePlace K, w (θ : K) ≤ Real.sqrt |(discr K : ℝ)| * 2 ^ finrank ℚ K + 2 := by
   classical
@@ -100,7 +100,7 @@ theorem exists_small_primitive_element :
       Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
     linarith
 
-theorem normAtPlace_sum_le {ι : Type*} (w : InfinitePlace K) (s : Finset ι) (e : ι → ℝ)
+theorem norm_at_place_sum_smul_le {ι : Type*} (w : InfinitePlace K) (s : Finset ι) (e : ι → ℝ)
     (v : ι → mixedSpace K) :
     normAtPlace w (∑ i ∈ s, e i • v i) ≤ ∑ i ∈ s, |e i| * normAtPlace w (v i) := by
   classical
@@ -108,7 +108,7 @@ theorem normAtPlace_sum_le {ι : Type*} (w : InfinitePlace K) (s : Finset ι) (e
   rw [Finset.sum_insert hj, Finset.sum_insert hj]
   exact (normAtPlace_add_le _ _ _).trans (by rw [normAtPlace_smul]; linarith)
 
-theorem span_mixedEmbedding_eq_top {ι : Type*} (b : ι → K)
+theorem span_mixed_embedding_eq_top {ι : Type*} (b : ι → K)
     (hb : Submodule.span ℚ (Set.range b) = ⊤) :
     Submodule.span ℝ (Set.range fun i => mixedEmbedding K (b i)) = ⊤ := by
   have hmem : ∀ x : K, mixedEmbedding K x ∈
@@ -132,17 +132,17 @@ theorem span_mixedEmbedding_eq_top {ι : Type*} (b : ι → K)
   rw [latticeBasis_apply]
   exact hmem _
 
-theorem integral_approximation_bound : ArchimedeanIntegerApproximation importedKappa32 := by
+theorem archimedean_integer_approximation : ArchimedeanIntegerApproximation integerApproximationConstant := by
   intro d K _ _ hd ξ hξ
   subst hd
   classical
-  obtain ⟨θ, hThetaAux, hθ⟩ := exists_small_primitive_element (K := K)
+  obtain ⟨θ, hThetaAux, hθ⟩ := exists_small_integral_primitive_element (K := K)
   set m := (minpoly ℚ (θ : K)).natDegree with hm
   have hPowersSpanTop : Submodule.span ℚ (Set.range fun i : Fin m => (θ : K) ^ (i : ℕ)) = ⊤ :=
     (linearIndependent_pow (K := ℚ) (S := K) (θ : K)).span_eq_top_of_card_eq_finrank'
       (by simpa using hThetaAux)
   set v : Fin m → mixedSpace K := fun i => mixedEmbedding K ((θ : K) ^ (i : ℕ)) with hvDef
-  have htop : Submodule.span ℝ (Set.range v) = ⊤ := span_mixedEmbedding_eq_top _ hPowersSpanTop
+  have htop : Submodule.span ℝ (Set.range v) = ⊤ := span_mixed_embedding_eq_top _ hPowersSpanTop
   let mixedPoint : mixedSpace K := (fun w => (ξ w.1).re, fun w => ξ w.1)
   have hMixedPointMemSpan : mixedPoint ∈ Submodule.span ℝ (Set.range v) := by rw [htop]; exact Submodule.mem_top
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).mp hMixedPointMemSpan
@@ -182,7 +182,7 @@ theorem integral_approximation_bound : ArchimedeanIntegerApproximation importedK
     linarith
   rw [hnorm, hRoundingError]
   calc normAtPlace w (∑ i, (c i - round (c i)) • v i)
-      ≤ ∑ i, |c i - round (c i)| * normAtPlace w (v i) := normAtPlace_sum_le w _ _ _
+      ≤ ∑ i, |c i - round (c i)| * normAtPlace w (v i) := norm_at_place_sum_smul_le w _ _ _
     _ ≤ ∑ _i : Fin m, 1 * H ^ finrank ℚ K := by
       refine Finset.sum_le_sum fun i _ => mul_le_mul ((abs_sub_round _).trans (by norm_num)) ?_
         (normAtPlace_nonneg _ _) zero_le_one
@@ -190,7 +190,7 @@ theorem integral_approximation_bound : ArchimedeanIntegerApproximation importedK
       have hi : (i : ℕ) ≤ finrank ℚ K := by have := i.2; omega
       exact (pow_le_pow_left₀ hw0 (hθ w) _).trans (pow_le_pow_right₀ hOneLeH hi)
     _ = (finrank ℚ K : ℝ) * H ^ finrank ℚ K := by simp [hThetaAux]
-    _ ≤ Real.exp (importedKappa32 (finrank ℚ K) * (1 + Real.log |(discr K : ℝ)|)) :=
-      approx_constant_le_exp_log Module.finrank_pos hD
+    _ ≤ Real.exp (integerApproximationConstant (finrank ℚ K) * (1 + Real.log |(discr K : ℝ)|)) :=
+      primitive_element_power_bound Module.finrank_pos hD
 
 end ArithmeticCore.Roth2.Subspace2

@@ -23,7 +23,7 @@ private theorem prod_infinite_places_eq_prod_embeddings2 (x : Fin 2 → F) :
   rw [← (Finset.mem_filter.mp hφ).2]
   rfl
 
-private theorem prod_restricted_embeddings_eq_pow (g : (F →+* ℂ) → ℝ) :
+private theorem prod_comp_algebra_map_eq_pow (g : (F →+* ℂ) → ℝ) :
     ∏ φ : K →+* ℂ, g (φ.comp (algebraMap F K)) = (∏ ψ : F →+* ℂ, g ψ) ^ finrank F K := by
   classical
   rw [← Finset.prod_fiberwise Finset.univ fun φ : K →+* ℂ => φ.comp (algebraMap F K),
@@ -41,7 +41,7 @@ private theorem prod_restricted_embeddings_eq_pow (g : (F →+* ℂ) → ℝ) :
       right_inv := fun _ => rfl }
 
 open Height in
-private theorem mulHeight_mul_absNorm_eq_prod {x : Fin 2 → 𝓞 F} (hx : x ≠ 0) :
+private theorem mulHeight_mul_absNorm_span_eq {x : Fin 2 → 𝓞 F} (hx : x ≠ 0) :
     mulHeight (fun i => (x i : F)) * (Ideal.span (Set.range x)).absNorm =
       ∏ φ : F →+* ℂ, ⨆ i, ‖φ (x i)‖ := by
   have hx' : (fun i => (x i : F)) ≠ 0 := fun h => hx (funext fun i => by
@@ -50,7 +50,7 @@ private theorem mulHeight_mul_absNorm_eq_prod {x : Fin 2 → 𝓞 F} (hx : x ≠
     mul_comm (finprod _), absNorm_mul_finprod_finitePlace_eq_one hx, one_mul]
 
 open Height in
-private theorem mulHeight_algebraMap_eq_pow (z : F) :
+private theorem mulHeight_algebraMap3 (z : F) :
     mulHeight₁ (algebraMap F K z) = mulHeight₁ z ^ finrank F K := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 F) z
   have prodB : b ≠ 0 := nonZeroDivisors.ne_zero hb
@@ -59,13 +59,13 @@ private theorem mulHeight_algebraMap_eq_pow (z : F) :
   let y : Fin 2 → 𝓞 K := fun i => algebraMap (𝓞 F) (𝓞 K) (x i)
   have hy : y ≠ 0 := fun h => prodB (FaithfulSMul.algebraMap_injective (𝓞 F) (𝓞 K)
     ((congrFun h 1).trans (map_zero _).symm))
-  have h1 := mulHeight_mul_absNorm_eq_prod hx
-  have h2 := mulHeight_mul_absNorm_eq_prod hy
+  have h1 := mulHeight_mul_absNorm_span_eq hx
+  have h2 := mulHeight_mul_absNorm_span_eq hy
   have e : Ideal.span (Set.range y) = (Ideal.span (Set.range x)).map (algebraMap (𝓞 F) (𝓞 K)) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
   rw [e, Ideal.absNorm_algebraMap, ← IsFractionRing.finrank_eq (𝓞 F) F (𝓞 K) K] at h2
-  have h3 := prod_restricted_embeddings_eq_pow (K := K) fun ψ : F →+* ℂ => ⨆ i, ‖ψ (x i)‖
+  have h3 := prod_comp_algebra_map_eq_pow (K := K) fun ψ : F →+* ℂ => ⨆ i, ‖ψ (x i)‖
   have n0 : ((Ideal.span (Set.range x)).absNorm : ℝ) ≠ 0 := by
     rw [Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_eq_bot]
     exact fun h => prodB (h _ ⟨1, rfl⟩)
@@ -80,14 +80,14 @@ private theorem mulHeight_algebraMap_eq_pow (z : F) :
   rw [← mul_pow, h1, ← h3, ← Nat.cast_pow, h2]
   rfl
 
-private theorem finrank_cast_pos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
+private theorem finrank_rat_cast_pos8 : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
 
 omit [Algebra F K] in
-theorem ht_map_number_field (φ : F →+* K) (x : F) : ht (φ x) = ht x := by
+theorem ht_map3 (φ : F →+* K) (x : F) : ht (φ x) = ht x := by
   let _ : Algebra F K := φ.toAlgebra
-  have h : Height.mulHeight₁ (φ x) = _ := mulHeight_algebraMap_eq_pow (K := K) x
-  have hF : (0 : ℝ) < finrank ℚ F := finrank_cast_pos
-  have hK : (0 : ℝ) < finrank ℚ K := finrank_cast_pos
+  have h : Height.mulHeight₁ (φ x) = _ := mulHeight_algebraMap3 (K := K) x
+  have hF : (0 : ℝ) < finrank ℚ F := finrank_rat_cast_pos8
+  have hK : (0 : ℝ) < finrank ℚ K := finrank_rat_cast_pos8
   have e : (finrank ℚ F : ℝ) * finrank F K = finrank ℚ K := by
     exact_mod_cast finrank_mul_finrank ℚ F K
   rw [ht, ht, Height.logHeight₁_eq_log_mulHeight₁, Height.logHeight₁_eq_log_mulHeight₁, h, log_pow,
@@ -99,13 +99,13 @@ private theorem ht_one : ht (1 : F) = 0 := by simp [ht]
 private theorem ht_sum_le_log_card_add_sum4 {ι : Type} (s : Finset ι) (x : ι → F) :
     ht (∑ i ∈ s, x i) ≤ log s.card + ∑ i ∈ s, ht (x i) := by
   have h := Height.logHeight₁_sum_le s x
-  have hF : (0 : ℝ) < finrank ℚ F := finrank_cast_pos
+  have hF : (0 : ℝ) < finrank ℚ F := finrank_rat_cast_pos8
   rw [totalWeight_eq_finrank] at h
   simp only [ht]
   rw [← Finset.sum_div, div_le_iff₀ hF, add_mul, div_mul_cancel₀ _ hF.ne', mul_comm]
   exact h
 
-theorem ht_natCast (n : ℕ) : ht (n : F) ≤ n := by
+theorem ht_natCast_le5 (n : ℕ) : ht (n : F) ≤ n := by
   have h := ht_sum_le_log_card_add_sum4 (Finset.range n) fun _ => (1 : F)
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, ht_one, mul_zero,
     add_zero] at h
@@ -116,7 +116,7 @@ theorem ht_le_log_of_integral_of_embeddings {x : F} (hx : IsIntegral ℤ x) {B :
     ht x ≤ log B := by
   let y : Fin 2 → 𝓞 F := ![⟨x, hx⟩, 1]
   have hy : y ≠ 0 := fun h => one_ne_zero (congrFun h 1)
-  have h1 := mulHeight_mul_absNorm_eq_prod hy
+  have h1 := mulHeight_mul_absNorm_span_eq hy
   have e : Ideal.span (Set.range y) = ⊤ := (Ideal.eq_top_iff_one _).2 (Ideal.subset_span ⟨1, rfl⟩)
   have hScale8 : (fun i => (y i : F)) = ![x, 1] := by
     ext i; fin_cases i <;> rfl
@@ -128,7 +128,7 @@ theorem ht_le_log_of_integral_of_embeddings {x : F} (hx : IsIntegral ℤ x) {B :
     fin_cases i
     · exact h φ
     · simpa [y] using hB
-  rw [ht, div_le_iff₀ finrank_cast_pos, mul_comm, ← log_pow]
+  rw [ht, div_le_iff₀ finrank_rat_cast_pos8, mul_comm, ← log_pow]
   exact log_le_log (Height.mulHeight₁_pos x) h2
 
 end ArithmeticCore.GoodReduction2

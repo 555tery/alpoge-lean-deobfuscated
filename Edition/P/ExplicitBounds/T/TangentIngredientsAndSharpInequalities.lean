@@ -1,7 +1,6 @@
 /- Reading edition
-Assembles the tangent ingredients and combines them with the supplied projective estimates
-and terminal hypotheses to derive sharp inequalities in every degree and a further
-conclusion.
+Assuming the growth, tangent, polynomial and terminal estimates, derives number-field
+height bounds for ε = 1/(n + 1), including the explicit triple-exponential version.
 -/
 
 import P.ExplicitBounds.P.ProjectiveLevelAndSharpBoundAssembly

@@ -19,7 +19,7 @@ def dependentJacobianDet (X : ImportedHeightTransferSite M) (u : Fin X.n → X.K
 def Regular2 (X : ImportedHeightTransferSite M) (m : ℕ) (f : X.K) : Prop := ∀ O : ValuationSubring X.K, IsDivisorial2 ℚ X.n O →
   ∃ u : Fin X.n → X.K, (∀ l, u l ∈ O) ∧ dependentJacobianDet X u ≠ 0 ∧ f / dependentJacobianDet X u ^ m ∈ O
 
-def ContainsSpecialLinear2 (X : ImportedHeightTransferSite M) (m : ℕ) : Prop := ∃ q : X.K, q ≠ 0 ∧ ∀ i, Regular2 X m (X.x i * q)
+def HasCommonRegularMultiplier (X : ImportedHeightTransferSite M) (m : ℕ) : Prop := ∃ q : X.K, q ≠ 0 ∧ ∀ i, Regular2 X m (X.x i * q)
 
 def degree_le_finrank_of_vanishing (E : Set (MvPolynomial (Fin (M + 1)) ℤ)) (ρ : MvPolynomial (Fin (M + 1)) ℤ) (F : Type) [Field F] :
     Set (Fin (M + 1) → F) := {z | z 0 = 1 ∧ (∀ P ∈ E, aeval z P = 0) ∧ aeval z ρ ≠ 0}
@@ -35,7 +35,7 @@ def SectionHeightBound : Prop := ∀ (g M r N m k : ℕ) (B : Fin r → MvPolyno
 
 def FiniteSetHeightBound : Prop := ∀ (g M : ℕ) (E : Set (MvPolynomial (Fin (M + 1)) ℤ)) (ρ : MvPolynomial (Fin (M + 1)) ℤ),
   M ≤ g → (∀ P ∈ E, Bounded2 g P) → (∀ (F : Type) [Field F] [NumberField F], (degree_le_finrank_of_vanishing E ρ F).Finite) →
-  (∀ X : ImportedHeightTransferSite M, 2 ≤ X.n → X.x ∈ degree_le_finrank_of_vanishing E ρ X.K → ∃ m ≤ g, ContainsSpecialLinear2 X m) →
+  (∀ X : ImportedHeightTransferSite M, 2 ≤ X.n → X.x ∈ degree_le_finrank_of_vanishing E ρ X.K → ∃ m ≤ g, HasCommonRegularMultiplier X m) →
   ∀ (F : Type) [Field F] [NumberField F], ∀ y ∈ degree_le_finrank_of_vanishing E ρ F,
     logHeight y ≤ G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 

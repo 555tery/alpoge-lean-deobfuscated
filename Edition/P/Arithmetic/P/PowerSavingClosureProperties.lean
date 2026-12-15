@@ -20,10 +20,10 @@ theorem mono {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (h : S ⊆ S') (h
   exact ⟨H, δ, C, hH, hδ, fun N hN T hTS => hT N hN T fun z hz =>
     ⟨h (hTS z hz).1, (hTS z hz).2.1, (hTS z hz).2.2⟩⟩
 
-theorem mem_and_val_mul (H H' : BinaryPolynomial2) (z : ℤ × ℤ) : val (H * H') z = val H z * val H' z := by
+theorem val_mul30 (H H' : BinaryPolynomial2) (z : ℤ × ℤ) : val (H * H') z = val H z * val H' z := by
   simp [val, ev]
 
-theorem union2 {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hs : HasPowerSavingCount f S) (hs' : HasPowerSavingCount f S') :
+theorem power_saving_union {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hs : HasPowerSavingCount f S) (hs' : HasPowerSavingCount f S') :
     HasPowerSavingCount f (S ∪ S') := by
   classical
   obtain ⟨H, δ, C, hH, hδ, hT⟩ := hs
@@ -34,12 +34,12 @@ theorem union2 {f : BinaryPolynomial2} {S S' : Set (ℚ × ℚ)} (hs : HasPowerS
   have h₁ := hT N hN (T.filter P) fun z hz => by
     rw [Finset.mem_filter] at hz
     obtain ⟨-, h₂, h₃⟩ := hTS z hz.1
-    rw [mem_and_val_mul] at h₂
+    rw [val_mul30] at h₂
     exact ⟨hz.2, left_ne_zero_of_mul h₂, h₃⟩
   have h₂ := hT' N hN (T.filter fun z => ¬ P z) fun z hz => by
     rw [Finset.mem_filter] at hz
     obtain ⟨h₁, h₂, h₃⟩ := hTS z hz.1
-    rw [mem_and_val_mul] at h₂
+    rw [val_mul30] at h₂
     exact ⟨h₁.resolve_left hz.2, right_ne_zero_of_mul h₂, h₃⟩
   have hc := Finset.card_filter_add_card_filter_not (s := T) P
   have hN₀ : (0 : ℝ) ≤ N := by linarith
@@ -88,7 +88,7 @@ end PowerSavingProps
 
 open PowerSavingProps in
 theorem powerSaving_closure : PowerSavingClosure := fun f =>
-  ⟨fun _ _ h hs => mono h hs, fun _ _ hs hs' => union2 hs hs', fun A =>
+  ⟨fun _ _ h hs => mono h hs, fun _ _ hs hs' => power_saving_union hs hs', fun A =>
     ⟨powerSaving_of_vanishing (stripVanisher_ne_zero 0 A) fun z hz => eval_stripVanisher (by simp) hz,
       powerSaving_of_vanishing (stripVanisher_ne_zero 1 A) fun z hz => eval_stripVanisher (by simp) hz⟩⟩
 

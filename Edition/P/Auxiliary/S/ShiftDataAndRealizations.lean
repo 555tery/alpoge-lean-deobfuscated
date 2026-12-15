@@ -1,7 +1,6 @@
 /- Reading edition
-Axiomatizes shift data on a preorder with a matrix-indexed cost, and defines shifted base
-subobjects, chain and tail conditions, equivariant equivalences and several ways of
-realizing such data inside measured systems.
+Defines shift data on a preorder with a matrix-indexed cost, then describes shift chains,
+tails, equivariant equivalences and realizations in measured systems.
 -/
 
 module

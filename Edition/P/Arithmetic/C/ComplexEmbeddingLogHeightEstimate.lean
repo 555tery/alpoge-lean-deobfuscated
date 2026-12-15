@@ -18,7 +18,7 @@ namespace EmbeddingLogHeightBound
 
 variable {L : Type} [Field L] [NumberField L]
 
-theorem degree_mul_height_eq_place_sum (x : L) : (finrank ℚ L : ℝ) * ht x = Height.logHeight₁ x := by
+theorem finrank_mul_ht_eq_log_height (x : L) : (finrank ℚ L : ℝ) * ht x = Height.logHeight₁ x := by
   have hpos : (0 : ℝ) < finrank ℚ L := by exact_mod_cast finrank_pos
   rw [ht, mul_div_cancel₀ _ hpos.ne']
 
@@ -46,7 +46,7 @@ end EmbeddingLogHeightBound
 
 theorem embedding_log_height_bound : EmbeddingLogHeightBound := by
   intro L _ _ σ x
-  rw [EmbeddingLogHeightBound.degree_mul_height_eq_place_sum]
+  rw [EmbeddingLogHeightBound.finrank_mul_ht_eq_log_height]
   exact EmbeddingLogHeightBound.log_norm_embedding_le_logHeight σ x
 
 end ArithmeticCore.BinaryFormReduction

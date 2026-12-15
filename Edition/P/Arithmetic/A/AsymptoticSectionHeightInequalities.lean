@@ -19,7 +19,7 @@ def ImportedHeightTransferSite.CombinedExplicitBoundsForm (X : ImportedHeightTra
 def ImportedHeightTransferSite.HasAsymptoticSections (X : ImportedHeightTransferSite M) (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (a b : ℕ) (v : Fin N → X.K) : Prop :=
   ∀ t, X.CombinedExplicitBoundsForm B (a * t) (b * t + 1) fun i => v i ^ t
 
-def FiberDifferentialAtInfinity : Prop := ∀ (M r N m k : ℕ) (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (e : Fin r → ℕ) (X : ImportedHeightTransferSite M)
+def CombinedBoundsToCommonSectionMultiplier : Prop := ∀ (M r N m k : ℕ) (B : Fin r → MvPolynomial (Fin (M + 1)) ℤ) (e : Fin r → ℕ) (X : ImportedHeightTransferSite M)
   (v : Fin N → X.K), (∀ j, (B j).IsHomogeneous (e j)) → (∃ j, aeval X.x (B j) ≠ 0) → X.CombinedExplicitBoundsForm B m k v →
     ∃ q ≠ (0 : X.K), ∀ i, X.IsSection2 B (m + 1) (k + (X.n + 1)) (v i * q)
 

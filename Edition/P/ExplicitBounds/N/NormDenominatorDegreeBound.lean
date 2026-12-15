@@ -1,6 +1,7 @@
 /- Reading edition
-Uses ramification and divisor pushforwards to choose an integer ℓ for which every
-denominator of Norm(ℓ + ∂s) has degree greater than twice the degree of the cover.
+Uses divisor pushforwards and ramification to choose a natural number ℓ for which every
+nonzero polynomial denominator of Norm(ℓ + ∂s) has degree greater than twice the covering
+degree.
 -/
 
 import P.ExplicitBounds.F.FunctionFieldModelReductionStatements

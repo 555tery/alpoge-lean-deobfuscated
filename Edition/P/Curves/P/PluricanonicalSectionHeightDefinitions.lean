@@ -39,13 +39,13 @@ variable {C}
 
 def IsParameter2 (x : C.RationalPoint2) (t : C.field) : Prop := ∀ f, VanishesAt2 x.centre2 f ↔ ∃ a ∈ localRing2 x.centre2, f = t * a
 
-def IsSection2 (x : C.RationalPoint2) (T : Set C.X) (m : ℕ) (t s : C.field) (a : F) : Prop :=
+def PluriformTangentCondition (x : C.RationalPoint2) (T : Set C.X) (m : ℕ) (t s : C.field) (a : F) : Prop :=
   s • power2 F m (D F _ t) ∈ C.pluriforms2 T m ∧ VanishesAt2 x.centre2 (s - algebraMap F _ a) ∧ a ≠ 0
 
 def CanonicalLe2 [NumberField F] (x : C.RationalPoint2) (T : Set C.X) (m : ℕ) (h : ℝ) : Prop := ∀ (t : C.field)
   (s : InfinitePlace F → C.field) (a : InfinitePlace F → F) (s' : FinitePlace F → C.field) (a' : FinitePlace F → F),
-  IsParameter2 x t → (∀ v, IsSection2 x T m t (s v) (a v) ∧ ∀ σ, InfinitePlace.mk σ = v → C.mass2 σ m (s v) t ≤ 1) →
-  (∀ v, IsSection2 x T m t (s' v) (a' v) ∧ IsLogarithmic2 (s' v • power2 F m (D F _ t)) v.1) →
+  IsParameter2 x t → (∀ v, PluriformTangentCondition x T m t (s v) (a v) ∧ ∀ σ, InfinitePlace.mk σ = v → C.mass2 σ m (s v) t ≤ 1) →
+  (∀ v, PluriformTangentCondition x T m t (s' v) (a' v) ∧ IsLogarithmic2 (s' v • power2 F m (D F _ t)) v.1) →
   {v : FinitePlace F | v (a' v) ≠ 1}.Finite →
     ∑ v : InfinitePlace F, v.mult * Real.log (v (a v)) + ∑ᶠ v : FinitePlace F, Real.log (v (a' v)) ≤ h
 

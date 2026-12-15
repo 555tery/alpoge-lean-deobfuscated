@@ -22,11 +22,11 @@ private def indexPlace : index K → InfinitePlace K
   | Sum.inl w => w.1
   | Sum.inr w => w.1.1
 
-private def indexComponent : index K → ℂ →ₗ[ℝ] ℝ
+private def complexCoordProj : index K → ℂ →ₗ[ℝ] ℝ
   | Sum.inl _ => Complex.reLm
   | Sum.inr w => if w.2 = 0 then Complex.reLm else Complex.imLm
 
-private def recoverComplexCoordinate (w : InfinitePlace K) (k : Fin n) : (index K × Fin n → ℝ) →ₗ[ℝ] ℂ :=
+private def placeCoord (w : InfinitePlace K) (k : Fin n) : (index K × Fin n → ℝ) →ₗ[ℝ] ℂ :=
   if hw : w.IsReal then
     (Complex.ofRealCLM : ℝ →ₗ[ℝ] ℂ) ∘ₗ LinearMap.proj (Sum.inl ⟨w, hw⟩, k)
   else
@@ -35,9 +35,9 @@ private def recoverComplexCoordinate (w : InfinitePlace K) (k : Fin n) : (index 
       LinearMap.mulRight ℝ Complex.I ∘ₗ (Complex.ofRealCLM : ℝ →ₗ[ℝ] ℂ) ∘ₗ
         LinearMap.proj (Sum.inr (⟨w, not_isReal_iff_isComplex.1 hw⟩, 1), k)
 
-private theorem recoverComplexCoordinate_embedding (w : InfinitePlace K) (k : Fin n) (z : Fin n → K) :
-    recoverComplexCoordinate w k (mixedEmbeddingCoords K n z) = w.embedding (z k) := by
-  unfold recoverComplexCoordinate
+private theorem placeCoord_mixedEmbeddingCoords (w : InfinitePlace K) (k : Fin n) (z : Fin n → K) :
+    placeCoord w k (mixedEmbeddingCoords K n z) = w.embedding (z k) := by
+  unfold placeCoord
   split_ifs with hw
   · simp [mixed_coordinates_apply, mixedEmbedding_apply_isReal, embedding_of_isReal_apply]
   · simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.proj_apply, mixed_coordinates_apply,
@@ -45,43 +45,43 @@ private theorem recoverComplexCoordinate_embedding (w : InfinitePlace K) (k : Fi
       LinearMap.mulRight_apply, ContinuousLinearMap.coe_coe, Complex.ofRealCLM_apply]
     exact Complex.re_add_im _
 
-private def mixedMatrixMap (A : Scheme2 K n) : (index K × Fin n → ℝ) →ₗ[ℝ] (index K × Fin n → ℝ) :=
-  LinearMap.pi fun p => indexComponent p.1 ∘ₗ ∑ k,
+private def coordLinearMap2 (A : Scheme2 K n) : (index K × Fin n → ℝ) →ₗ[ℝ] (index K × Fin n → ℝ) :=
+  LinearMap.pi fun p => complexCoordProj p.1 ∘ₗ ∑ k,
     LinearMap.mulLeft ℝ ((indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k)) ∘ₗ
-      recoverComplexCoordinate (indexPlace p.1) k
+      placeCoord (indexPlace p.1) k
 
-private theorem mixedMatrixMap_apply (A : Scheme2 K n) (y : index K × Fin n → ℝ) (p : index K × Fin n) :
-    mixedMatrixMap A y p = indexComponent p.1 (∑ k, (indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k) *
-      recoverComplexCoordinate (indexPlace p.1) k y) := by
-  simp [mixedMatrixMap, LinearMap.sum_apply]
+private theorem coordLinearMap_apply2 (A : Scheme2 K n) (y : index K × Fin n → ℝ) (p : index K × Fin n) :
+    coordLinearMap2 A y p = complexCoordProj p.1 (∑ k, (indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k) *
+      placeCoord (indexPlace p.1) k y) := by
+  simp [coordLinearMap2, LinearMap.sum_apply]
 
-private theorem mixedMatrixMap_embedding (A : Scheme2 K n) (z : Fin n → K) (p : index K × Fin n) :
-    mixedMatrixMap A (mixedEmbeddingCoords K n z) p =
-      indexComponent p.1 ((indexPlace p.1).embedding ((A.inf (indexPlace p.1) *ᵥ z) p.2)) := by
-  rw [mixedMatrixMap_apply]
+private theorem coordMap_mixedEmbeddingCoords (A : Scheme2 K n) (z : Fin n → K) (p : index K × Fin n) :
+    coordLinearMap2 A (mixedEmbeddingCoords K n z) p =
+      complexCoordProj p.1 ((indexPlace p.1).embedding ((A.inf (indexPlace p.1) *ᵥ z) p.2)) := by
+  rw [coordLinearMap_apply2]
   congr 1
-  simp only [recoverComplexCoordinate_embedding, Matrix.mulVec, dotProduct, map_sum, map_mul]
+  simp only [placeCoord_mixedEmbeddingCoords, Matrix.mulVec, dotProduct, map_sum, map_mul]
 
-private theorem mixedMatrixMap_injective (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
-    Function.Injective (mixedMatrixMap A) := by
-  refine (injective_iff_map_eq_zero (mixedMatrixMap A)).2 fun y hy => ?_
-  have hζ : ∀ w : InfinitePlace K, ∀ k, recoverComplexCoordinate w k y = 0 := by
+private theorem coordMap_injective (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
+    Function.Injective (coordLinearMap2 A) := by
+  refine (injective_iff_map_eq_zero (coordLinearMap2 A)).2 fun y hy => ?_
+  have hζ : ∀ w : InfinitePlace K, ∀ k, placeCoord w k y = 0 := by
     intro w
     set c : Matrix (Fin n) (Fin n) ℂ := (A.inf w).map w.embedding with hc
     have hDetNeZero : c.det ≠ 0 := by
       rw [hc, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
       exact (map_ne_zero _).2 (hA w)
-    have hcz : c *ᵥ (fun k => recoverComplexCoordinate w k y) = 0 := by
+    have hcz : c *ᵥ (fun k => placeCoord w k y) = 0 := by
       funext j
       by_cases hw : w.IsReal
       · have h1 := congrFun hy (Sum.inl ⟨w, hw⟩, j)
-        rw [mixedMatrixMap_apply] at h1
+        rw [coordLinearMap_apply2] at h1
         apply Complex.ext
-        · simpa [c, Matrix.mulVec, dotProduct, indexPlace, indexComponent] using h1
+        · simpa [c, Matrix.mulVec, dotProduct, indexPlace, complexCoordProj] using h1
         · simp only [c, Matrix.mulVec, dotProduct, Matrix.map_apply, Complex.im_sum,
             Pi.zero_apply, Complex.zero_im]
           refine Finset.sum_eq_zero fun k _ => ?_
-          rw [recoverComplexCoordinate, dif_pos hw]
+          rw [placeCoord, dif_pos hw]
           simp only [LinearMap.comp_apply, LinearMap.proj_apply, ContinuousLinearMap.coe_coe,
             Complex.ofRealCLM_apply, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
             mul_zero, zero_add, add_zero]
@@ -89,34 +89,34 @@ private theorem mixedMatrixMap_injective (A : Scheme2 K n) (hA : ∀ w, (A.inf w
       · have hc' := not_isReal_iff_isComplex.1 hw
         have h0 := congrFun hy (Sum.inr (⟨w, hc'⟩, 0), j)
         have h1 := congrFun hy (Sum.inr (⟨w, hc'⟩, 1), j)
-        rw [mixedMatrixMap_apply] at h0 h1
+        rw [coordLinearMap_apply2] at h0 h1
         apply Complex.ext
-        · simpa [c, Matrix.mulVec, dotProduct, indexPlace, indexComponent] using h0
-        · simpa [c, Matrix.mulVec, dotProduct, indexPlace, indexComponent] using h1
+        · simpa [c, Matrix.mulVec, dotProduct, indexPlace, complexCoordProj] using h0
+        · simpa [c, Matrix.mulVec, dotProduct, indexPlace, complexCoordProj] using h1
     have h := Matrix.eq_zero_of_mulVec_eq_zero hDetNeZero hcz
     exact fun k => congrFun h k
   funext ⟨τ, k⟩
   rcases τ with w | ⟨w, i⟩
   · have h := hζ w.1 k
-    rw [recoverComplexCoordinate, dif_pos w.2] at h
+    rw [placeCoord, dif_pos w.2] at h
     simpa using h
   · have h := hζ w.1 k
-    rw [recoverComplexCoordinate, dif_neg (not_isReal_iff_isComplex.2 w.2)] at h
+    rw [placeCoord, dif_neg (not_isReal_iff_isComplex.2 w.2)] at h
     have hRe := congrArg Complex.re h
     have hIm := congrArg Complex.im h
     simp at hRe hIm
     fin_cases i <;> simp_all
 
-private theorem mixedMatrixMap_entry_bound (A : Scheme2 K n) {h₁ : ℝ}
+private theorem abs_coordMatrix_entry_le (A : Scheme2 K n) {h₁ : ℝ}
     (hh : ∀ w i j, house (A.inf w i j) ≤ Real.exp h₁) (p q : index K × Fin n) :
-    |LinearMap.toMatrix' (mixedMatrixMap A) p q| ≤ 2 * n * Real.exp h₁ := by
-  rw [LinearMap.toMatrix'_apply, mixedMatrixMap_apply]
+    |LinearMap.toMatrix' (coordLinearMap2 A) p q| ≤ 2 * n * Real.exp h₁ := by
+  rw [LinearMap.toMatrix'_apply, coordLinearMap_apply2]
   set e : index K × Fin n → ℝ := Pi.single q 1 with he
-  have hAbsLeNorm : ∀ (τ : index K) (c : ℂ), |indexComponent τ c| ≤ ‖c‖ := by
+  have hAbsLeNorm : ∀ (τ : index K) (c : ℂ), |complexCoordProj τ c| ≤ ‖c‖ := by
     intro τ c
     rcases τ with w | ⟨w, i⟩
     · exact Complex.abs_re_le_norm c
-    · simp only [indexComponent]
+    · simp only [complexCoordProj]
       split_ifs
       · exact Complex.abs_re_le_norm c
       · exact Complex.abs_im_le_norm c
@@ -124,9 +124,9 @@ private theorem mixedMatrixMap_entry_bound (A : Scheme2 K n) {h₁ : ℝ}
     intro r
     rw [he, Pi.single_apply]
     split_ifs <;> simp
-  have hζ : ∀ (w : InfinitePlace K) (k : Fin n), ‖recoverComplexCoordinate w k e‖ ≤ 2 := by
+  have hζ : ∀ (w : InfinitePlace K) (k : Fin n), ‖placeCoord w k e‖ ≤ 2 := by
     intro w k
-    unfold recoverComplexCoordinate
+    unfold placeCoord
     split_ifs with hw
     · simp only [LinearMap.comp_apply, LinearMap.proj_apply, ContinuousLinearMap.coe_coe,
         Complex.ofRealCLM_apply, Complex.norm_real, Real.norm_eq_abs]
@@ -139,7 +139,7 @@ private theorem mixedMatrixMap_entry_bound (A : Scheme2 K n) {h₁ : ℝ}
       linarith [hy (Sum.inr (⟨w, not_isReal_iff_isComplex.1 hw⟩, 0), k),
         hy (Sum.inr (⟨w, not_isReal_iff_isComplex.1 hw⟩, 1), k)]
   refine (hAbsLeNorm _ _).trans ((norm_sum_le _ _).trans ?_)
-  calc ∑ k, ‖(indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k) * recoverComplexCoordinate (indexPlace p.1) k e‖
+  calc ∑ k, ‖(indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k) * placeCoord (indexPlace p.1) k e‖
       ≤ ∑ _k : Fin n, Real.exp h₁ * 2 := sum_le_sum fun k _ => by
         rw [norm_mul]
         exact mul_le_mul ((norm_embedding_le_house _ _).trans (hh _ _ _)) (hζ _ _)
@@ -148,21 +148,21 @@ private theorem mixedMatrixMap_entry_bound (A : Scheme2 K n) {h₁ : ℝ}
         rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-private theorem mixedMatrixMap_det_ne_zero (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
-    (LinearMap.toMatrix' (mixedMatrixMap A)).det ≠ 0 := by
-  have hinj : Function.Injective (LinearMap.toMatrix' (mixedMatrixMap A)).mulVec := by
+private theorem det_coordMatrix_ne_zero (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
+    (LinearMap.toMatrix' (coordLinearMap2 A)).det ≠ 0 := by
+  have hinj : Function.Injective (LinearMap.toMatrix' (coordLinearMap2 A)).mulVec := by
     intro y y' h
-    apply mixedMatrixMap_injective A hA
+    apply coordMap_injective A hA
     simpa [LinearMap.toMatrix'_mulVec] using h
   exact ((isUnit_iff_isUnit_det _).mp (mulVec_injective_iff_isUnit.mp hinj)).ne_zero
 
-private theorem mixedMatrixMap_abs_det_le (A : Scheme2 K n) {h₁ : ℝ}
+private theorem abs_det_coordMatrix_le (A : Scheme2 K n) {h₁ : ℝ}
     (hh : ∀ w i j, house (A.inf w i j) ≤ Real.exp h₁) :
-    |(LinearMap.toMatrix' (mixedMatrixMap A)).det| ≤
+    |(LinearMap.toMatrix' (coordLinearMap2 A)).det| ≤
       (Fintype.card (index K × Fin n)).factorial *
         (2 * n * Real.exp h₁) ^ Fintype.card (index K × Fin n) := by
-  have h := det_le (A := LinearMap.toMatrix' (mixedMatrixMap A)) (abv := AbsoluteValue.abs)
-    (fun p q => mixedMatrixMap_entry_bound A hh p q)
+  have h := det_le (A := LinearMap.toMatrix' (coordLinearMap2 A)) (abv := AbsoluteValue.abs)
+    (fun p q => abs_coordMatrix_entry_le A hh p q)
   simpa [nsmul_eq_mul] using h
 
 private theorem sum_index_eq_sum_mult (f : InfinitePlace K → ℝ) :
@@ -179,7 +179,7 @@ private def scaledPlaceMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n �
     Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun i j => (Real.exp (-b w i) : ℂ) * w.embedding (A.inf w i j)
 
-private theorem scaledPlaceMatrix_mulVec_norm (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private theorem norm_scaledPlaceMatrix_mulVec (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
     (w : InfinitePlace K) (z : Fin n → K) (j : Fin n) :
     ‖(scaledPlaceMatrix A b w *ᵥ fun l => w.embedding (z l)) j‖ =
       Real.exp (-b w j) * w ((A.inf w *ᵥ z) j) := by
@@ -190,15 +190,15 @@ private theorem scaledPlaceMatrix_mulVec_norm (A : Scheme2 K n) (b : InfinitePla
   rw [h, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le,
     InfinitePlace.norm_embedding_eq]
 
-private def successiveMinimaPermutation (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private def placePermutation (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
     (x : Fin n → Fin n → K) (w : InfinitePlace K) : Equiv.Perm (Fin n) :=
   Classical.choose (hP n (scaledPlaceMatrix A b w) fun i j => w.embedding (x i j))
 
-private theorem no_nonzero_point_in_permuted_box (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+private theorem no_small_nonzero_lattice_point (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : successiveMinima A a b x lam) (z : Fin n → K) (hz : z ∈ localShiftPoint A a) (hZNeZero4 : z ≠ 0)
-    (hEq21 : ∀ w i, Real.exp (-b w (successiveMinimaPermutation hP A b x w i)) *
-      w ((A.inf w *ᵥ z) (successiveMinimaPermutation hP A b x w i)) < lam i / (n * 2 ^ n)) : False := by
+    (hEq21 : ∀ w i, Real.exp (-b w (placePermutation hP A b x w i)) *
+      w ((A.inf w *ᵥ z) (placePermutation hP A b x w i)) < lam i / (n * 2 ^ n)) : False := by
   obtain ⟨hli, hk⟩ := hS
   have hn : 0 < n := Nat.pos_of_ne_zero fun h => by
     subst h
@@ -234,7 +234,7 @@ private theorem no_nonzero_point_in_permuted_box (hP : PermutedCoordinateBound2)
       simpa using not_lt.2 hij
     calc lam i ≤ weightedArchimedeanSup A b (x j) := (hk i).2.2 (x j) (hk j).1 hxj
       _ = lam j := ((hk j).2.1).symm
-  have hLamNonneg : 0 ≤ lam m := by rw [(hk m).2.1]; exact archimedean_gauge_nonneg _ _ _
+  have hLamNonneg : 0 ≤ lam m := by rw [(hk m).2.1]; exact weighted_archimedean_sup_nonneg _ _ _
   have hc : (0 : ℝ) < n * 2 ^ n := by positivity
   have hc1 : (1 : ℝ) ≤ n * 2 ^ n :=
     one_le_mul_of_one_le_of_one_le (by exact_mod_cast hn) (one_le_pow₀ (by norm_num))
@@ -248,7 +248,7 @@ private theorem no_nonzero_point_in_permuted_box (hP : PermutedCoordinateBound2)
     exact this.symm
   have hExpBound : ∀ w j, Real.exp (-b w j) * w ((A.inf w *ᵥ z) j) < lam m := by
     intro w j
-    set π := successiveMinimaPermutation hP A b x w with hπ
+    set π := placePermutation hP A b x w with hπ
     have hspec := Classical.choose_spec (hP n (scaledPlaceMatrix A b w) fun i j => w.embedding (x i j))
     set U := scaledPlaceMatrix A b w *ᵥ fun l => w.embedding (z l) with hU
     have hsum : (∑ i, w.embedding (t i) • fun l => w.embedding (x i l)) =
@@ -260,7 +260,7 @@ private theorem no_nonzero_point_in_permuted_box (hP : PermutedCoordinateBound2)
     rw [hsum] at hP'
     have hUle : ∀ i : Fin n, i ≤ m → ‖U (π i)‖ < r := by
       intro i hi
-      rw [hU, scaledPlaceMatrix_mulVec_norm]
+      rw [hU, norm_scaledPlaceMatrix_mulVec]
       calc _ < lam i / (n * 2 ^ n) := hEq21 w i
         _ ≤ r := div_le_div_of_nonneg_right (hmono i m hi) hc.le
     have hSumLtNR : (∑ i : Fin n, if i.val < m.val + 1 then ‖U (π i)‖ else 0) < n * r := by
@@ -287,7 +287,7 @@ private theorem no_nonzero_point_in_permuted_box (hP : PermutedCoordinateBound2)
         calc ‖U (π j')‖ < r := hUle j' (Fin.le_iff_val_le_val.2 (by omega))
           _ ≤ lam m := by rw [hr]; exact div_le_self hLamNonneg hc1
     have h := hlt (π.symm j)
-    rwa [Equiv.apply_symm_apply, hU, scaledPlaceMatrix_mulVec_norm] at h
+    rwa [Equiv.apply_symm_apply, hU, norm_scaledPlaceMatrix_mulVec] at h
   have hBoundLtLam : weightedArchimedeanSup A b z < lam m := by
     unfold weightedArchimedeanSup
     obtain ⟨w₀, hw₀⟩ := exists_eq_ciSup_of_finite (f := fun w : InfinitePlace K =>
@@ -299,26 +299,26 @@ private theorem no_nonzero_point_in_permuted_box (hP : PermutedCoordinateBound2)
     exact hExpBound w₀ j₀
   exact absurd ((hk m).2.2 z hz hZNotMem) (not_le.2 hBoundLtLam)
 
-private def scaledMixedMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) :
+private def scaledCoordMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) :
     Matrix (index K × Fin n) (index K × Fin n) ℝ :=
-  diagonal (fun p => Real.exp (-b (indexPlace p.1) p.2)) * LinearMap.toMatrix' (mixedMatrixMap A)
+  diagonal (fun p => Real.exp (-b (indexPlace p.1) p.2)) * LinearMap.toMatrix' (coordLinearMap2 A)
 
-private theorem scaledMixedMatrix_mulVec (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private theorem scaledCoordMatrix_mulVec_apply (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
     (y : index K × Fin n → ℝ) (p : index K × Fin n) :
-    (scaledMixedMatrix A b *ᵥ y) p = Real.exp (-b (indexPlace p.1) p.2) * mixedMatrixMap A y p := by
-  rw [scaledMixedMatrix, ← Matrix.mulVec_mulVec, Matrix.mulVec_diagonal, LinearMap.toMatrix'_mulVec]
+    (scaledCoordMatrix A b *ᵥ y) p = Real.exp (-b (indexPlace p.1) p.2) * coordLinearMap2 A y p := by
+  rw [scaledCoordMatrix, ← Matrix.mulVec_mulVec, Matrix.mulVec_diagonal, LinearMap.toMatrix'_mulVec]
 
-private theorem scaledMixedMatrix_abs_det (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) :
-    |(scaledMixedMatrix A b).det| = Real.exp (-∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ j, b w j) *
-      |(LinearMap.toMatrix' (mixedMatrixMap A)).det| := by
-  rw [scaledMixedMatrix, det_mul, det_diagonal, abs_mul, ← Real.exp_sum,
+private theorem abs_det_scaledCoordMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) :
+    |(scaledCoordMatrix A b).det| = Real.exp (-∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ j, b w j) *
+      |(LinearMap.toMatrix' (coordLinearMap2 A)).det| := by
+  rw [scaledCoordMatrix, det_mul, det_diagonal, abs_mul, ← Real.exp_sum,
     abs_of_pos (Real.exp_pos _), Fintype.sum_prod_type]
   congr 2
   rw [← sum_index_eq_sum_mult (fun w => ∑ j, b w j)]
   simp only [sum_neg_distrib]
 
-private theorem place_bound_of_mixed_box (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
-    (ρ : index K × Fin n → ℝ) (hEq21 : ∀ p, |(scaledMixedMatrix A b *ᵥ mixedEmbeddingCoords K n z) p| < ρ p)
+private theorem scaled_place_lt_of_coord_lt (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+    (ρ : index K × Fin n → ℝ) (hEq21 : ∀ p, |(scaledCoordMatrix A b *ᵥ mixedEmbeddingCoords K n z) p| < ρ p)
     (w : InfinitePlace K) (j : Fin n) (c : ℝ) (hc : ∀ τ, indexPlace τ = w → ρ (τ, j) ≤ c) :
     Real.exp (-b w j) * w ((A.inf w *ᵥ z) j) < 2 * c := by
   set s := w.embedding ((A.inf w *ᵥ z) j) with hs
@@ -327,12 +327,12 @@ private theorem place_bound_of_mixed_box (A : Scheme2 K n) (b : InfinitePlace K 
   rw [hwn]
   by_cases hw : w.IsReal
   · have h := hEq21 (Sum.inl ⟨w, hw⟩, j)
-    rw [scaledMixedMatrix_mulVec, mixedMatrixMap_embedding] at h
+    rw [scaledCoordMatrix_mulVec_apply, coordMap_mixedEmbeddingCoords] at h
     have hsre : ‖s‖ = |s.re| := by
       rw [hs, ← embedding_of_isReal_apply hw, Complex.norm_real, Real.norm_eq_abs,
         Complex.ofReal_re]
     have hInl := hc (Sum.inl ⟨w, hw⟩) rfl
-    simp only [indexPlace, indexComponent, Complex.reLm_coe] at h
+    simp only [indexPlace, complexCoordProj, Complex.reLm_coe] at h
     rw [abs_mul, abs_of_pos he, ← hs] at h
     rw [hsre]
     have h0 : 0 ≤ Real.exp (-b w j) * |s.re| := mul_nonneg he.le (abs_nonneg _)
@@ -340,8 +340,8 @@ private theorem place_bound_of_mixed_box (A : Scheme2 K n) (b : InfinitePlace K 
   · have hcx := not_isReal_iff_isComplex.1 hw
     have h0 := hEq21 (Sum.inr (⟨w, hcx⟩, 0), j)
     have h1 := hEq21 (Sum.inr (⟨w, hcx⟩, 1), j)
-    rw [scaledMixedMatrix_mulVec, mixedMatrixMap_embedding] at h0 h1
-    simp only [indexPlace, indexComponent, Complex.reLm_coe, Complex.imLm_coe] at h0 h1
+    rw [scaledCoordMatrix_mulVec_apply, coordMap_mixedEmbeddingCoords] at h0 h1
+    simp only [indexPlace, complexCoordProj, Complex.reLm_coe, Complex.imLm_coe] at h0 h1
     simp only [Fin.isValue, if_true, one_ne_zero, if_false, Complex.reLm_coe,
       Complex.imLm_coe] at h0 h1
     rw [abs_mul, abs_of_pos he, ← hs] at h0 h1
@@ -351,7 +351,7 @@ private theorem place_bound_of_mixed_box (A : Scheme2 K n) (b : InfinitePlace K 
     have := mul_le_mul_of_nonneg_left hn he.le
     linarith
 
-theorem successive_minimum_pos (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem successiveMinima_pos (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : successiveMinima A a b x lam) (hA : ∀ w, (A.inf w).det ≠ 0) (i : Fin n) : 0 < lam i := by
   obtain ⟨hli, hk⟩ := hS
@@ -361,9 +361,9 @@ theorem successive_minimum_pos (A : Scheme2 K n) (a : FinitePlace K → Fin n �
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hMulVecNeZero
   have hpos : 0 < w ((A.inf w *ᵥ x i) j) := InfinitePlace.pos_iff.2 (by simpa using hj)
   rw [(hk i).2.1]
-  exact lt_of_lt_of_le (mul_pos (Real.exp_pos _) hpos) (scaled_coord_le_twistedNorm A b (x i) w j)
+  exact lt_of_lt_of_le (mul_pos (Real.exp_pos _) hpos) (weighted_coordinate_le_archimedean_sup A b (x i) w j)
 
-theorem successive_minima_product_bound2 (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem successive_minima_product_le (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : successiveMinima A a b x lam) (hA : ∀ w, (A.inf w).det ≠ 0)
     (hT : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) {h₁ : ℝ}
@@ -373,24 +373,24 @@ theorem successive_minima_product_bound2 (hP : PermutedCoordinateBound2) (A : Sc
         (((Module.finrank ℚ K * n).factorial : ℝ) *
           (2 * n * Real.exp h₁) ^ (Module.finrank ℚ K * n)) *
         ((∏ v ∈ A.T, ∏ i, placeNorm2 v ^ a v i) * Real.sqrt |(discr K : ℝ)| ^ n) := by
-  obtain ⟨L, hd, hz, hLMem, hLSpec⟩ := exists_local_lattice_covolume_le A a hT
-  have hLamBound := successive_minimum_pos A a b x lam hS hA
+  obtain ⟨L, hd, hz, hLMem, hLSpec⟩ := exists_local_shift_lattice_covolume_le A a hT
+  have hLamBound := successiveMinima_pos A a b x lam hS hA
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn.ne'
-  set π := successiveMinimaPermutation hP A b x with hπ
+  set π := placePermutation hP A b x with hπ
   set c0 : ℝ := 2 * n * 2 ^ n with hc0
   have hC0Pos : 0 < c0 := by positivity
   set ρ : index K × Fin n → ℝ := fun p => lam ((π (indexPlace p.1)).symm p.2) / c0 with hρ
   have hRhoPos3 : ∀ p, 0 < ρ p := fun p => div_pos (hLamBound _) hC0Pos
-  have hG : (scaledMixedMatrix A b).det ≠ 0 := by
-    rw [scaledMixedMatrix, det_mul, det_diagonal]
+  have hG : (scaledCoordMatrix A b).det ≠ 0 := by
+    rw [scaledCoordMatrix, det_mul, det_diagonal]
     exact mul_ne_zero (prod_ne_zero_iff.2 fun p _ => (Real.exp_pos _).ne')
-      (mixedMatrixMap_det_ne_zero A hA)
-  have hApply := exists_short_lattice_vector2 L (scaledMixedMatrix A b) hG ρ hRhoPos3 (fun y hy hEq21 => by
+      (det_coordMatrix_ne_zero A hA)
+  have hApply := exists_short_lattice_vector2 L (scaledCoordMatrix A b) hG ρ hRhoPos3 (fun y hy hEq21 => by
     obtain ⟨z, hZMem, rfl⟩ := hLMem y hy
     by_contra hy0
     have hZNeZero4 : z ≠ 0 := fun h => hy0 (by rw [h, map_zero])
-    refine no_nonzero_point_in_permuted_box hP A a b x lam hS z hZMem hZNeZero4 fun w i => ?_
-    have h := place_bound_of_mixed_box A b z ρ hEq21 w (π w i) (lam i / c0) (fun τ hτ => by
+    refine no_small_nonzero_lattice_point hP A a b x lam hS z hZMem hZNeZero4 fun w i => ?_
+    have h := scaled_place_lt_of_coord_lt A b z ρ hEq21 w (π w i) (lam i / c0) (fun τ hτ => by
       simp only [hρ, hτ, Equiv.symm_apply_apply, le_refl])
     calc _ < 2 * (lam i / c0) := h
       _ = lam i / (n * 2 ^ n) := by rw [hc0]; field_simp)
@@ -399,9 +399,9 @@ theorem successive_minima_product_bound2 (hP : PermutedCoordinateBound2) (A : Sc
     have h1 : ∀ τ : index K, ∏ j, ρ (τ, j) = ∏ i, lam i / c0 := fun τ =>
       Equiv.prod_comp (π (indexPlace τ)).symm (fun i => lam i / c0)
     rw [prod_congr rfl fun τ _ => h1 τ, prod_const, card_univ, card_index_eq_finrank]
-  have hCard := mixedMatrixMap_abs_det_le A hh
+  have hCard := abs_det_coordMatrix_le A hh
   rw [Fintype.card_prod, card_index_eq_finrank, Fintype.card_fin] at hCard
-  rw [hL, scaledMixedMatrix_abs_det] at hApply
+  rw [hL, abs_det_scaledCoordMatrix] at hApply
   refine hApply.trans (mul_le_mul (mul_le_mul_of_nonneg_left hCard (Real.exp_pos _).le) hLSpec
     (ZLattice.covolume_pos L _).le (by positivity))
 

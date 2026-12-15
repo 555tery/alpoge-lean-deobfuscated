@@ -14,18 +14,18 @@ open Matrix
 
 variable {A : Type} [Field A] {n : ℕ}
 
-def HasDeterminantBound (v : AbsoluteValue A ℝ) (κ : ℕ → ℝ) : Prop :=
+def HasSumBound (v : AbsoluteValue A ℝ) (κ : ℕ → ℝ) : Prop :=
   ∀ (ι : Type) [Fintype ι] (f : ι → A) (c : ℝ), 0 ≤ c → (∀ i, v (f i) ≤ c) →
     v (∑ i, f i) ≤ κ (Fintype.card ι) * c
 
-theorem sum_bound_card (v : AbsoluteValue A ℝ) : HasDeterminantBound v (fun m => (m : ℝ)) := by
+theorem sum_bound_card (v : AbsoluteValue A ℝ) : HasSumBound v (fun m => (m : ℝ)) := by
   intro ι _ f c _ hf
   calc v (∑ i, f i) ≤ ∑ i, v (f i) := AbsoluteValue.sum_le v _ _
     _ ≤ ∑ _i : ι, c := Finset.sum_le_sum fun i _ => hf i
     _ = _ := by simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-theorem sum_bound_one_of_ultrametric (v : AbsoluteValue A ℝ) (hWitness : ∀ p q : A, v (p + q) ≤ max (v p) (v q)) :
-    HasDeterminantBound v (fun _ => 1) := by
+theorem sum_bound_one_of_nonarchimedean (v : AbsoluteValue A ℝ) (hWitness : ∀ p q : A, v (p + q) ≤ max (v p) (v q)) :
+    HasSumBound v (fun _ => 1) := by
   intro ι _ f c hc hf
   rw [one_mul]
   exact Finset.sum_induction f (fun x => v x ≤ c)
@@ -35,7 +35,7 @@ theorem abs_perm_sign_mul (v : AbsoluteValue A ℝ) {s : ℕ} (σ : Equiv.Perm (
     v (((Equiv.Perm.sign σ : ℤ) : A) * x) = v x := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
 
-theorem abs_det_le_row_col_bound {κ : ℕ → ℝ} {v : AbsoluteValue A ℝ} (hWitness : HasDeterminantBound v κ) {s : ℕ}
+theorem abs_det_le_of_entry_le_mul {κ : ℕ → ℝ} {v : AbsoluteValue A ℝ} (hWitness : HasSumBound v κ) {s : ℕ}
     (P : Matrix (Fin s) (Fin s) A) (α β : Fin s → ℝ) (hα : ∀ i, 0 ≤ α i) (hβ : ∀ j, 0 ≤ β j)
     (hP : ∀ i j, v (P i j) ≤ α i * β j) :
     v P.det ≤ κ s.factorial * ((∏ i, α i) * ∏ j, β j) := by
@@ -51,13 +51,13 @@ theorem abs_det_le_row_col_bound {κ : ℕ → ℝ} {v : AbsoluteValue A ℝ} (h
             rw [Finset.prod_mul_distrib, Equiv.prod_comp σ α])
   simpa [Fintype.card_perm, Fintype.card_fin] using h
 
-theorem abs_adjugate_entry_le2 {κ : ℕ → ℝ} {v : AbsoluteValue A ℝ} (hWitness : HasDeterminantBound v κ) {s : ℕ}
+theorem abs_adjugate_entry_le2 {κ : ℕ → ℝ} {v : AbsoluteValue A ℝ} (hWitness : HasSumBound v κ) {s : ℕ}
     (G : Matrix (Fin s) (Fin s) A) (α β : Fin s → ℝ) (hα : ∀ i, 0 < α i) (hβ : ∀ j, 0 < β j)
     (hG : ∀ i j, v (G i j) ≤ α i * β j) (i j : Fin s) :
     v (adjugate G i j) ≤ (κ s.factorial * ((∏ r, α r) * ∏ c, β c)) * ((β i)⁻¹ * (α j)⁻¹) := by
   classical
   rw [adjugate_apply]
-  have h := abs_det_le_row_col_bound hWitness (G.updateRow j (Pi.single i 1)) (Function.update α j (β i)⁻¹) β
+  have h := abs_det_le_of_entry_le_mul hWitness (G.updateRow j (Pi.single i 1)) (Function.update α j (β i)⁻¹) β
     (fun r => by
       rcases eq_or_ne r j with rfl | hr
       · simp [(hβ i).le]
@@ -75,21 +75,21 @@ theorem abs_adjugate_entry_le2 {κ : ℕ → ℝ} {v : AbsoluteValue A ℝ} (hWi
   have hAlphaNeZero := (hα j).ne'
   field_simp <;> ring
 
-theorem abs_compound_adjugate_entry_le {κ : ℕ → ℝ} {v : AbsoluteValue A ℝ} (hWitness : HasDeterminantBound v κ)
+theorem abs_compoundMatrix_adjugate_le {κ : ℕ → ℝ} {v : AbsoluteValue A ℝ} (hWitness : HasSumBound v κ)
     (hκ : ∀ m, 0 ≤ κ m) (G : Matrix (Fin n) (Fin n) A) (α β : Fin n → ℝ) (hα : ∀ i, 0 < α i)
     (hβ : ∀ j, 0 < β j) (hG : ∀ i j, v (G i j) ≤ α i * β j) (k : ℕ) (I J : Fin (n.choose k)) :
     v (exteriorPowerMatrix k (adjugate G) I J) ≤
       κ k.factorial * (κ n.factorial * ((∏ r, α r) * ∏ c, β c)) ^ k *
-        ((∏ a, β (constantFamily n k I a))⁻¹ * (∏ b, α (constantFamily n k J b))⁻¹) := by
+        ((∏ a, β (fixedCardSubsetEnumeration n k I a))⁻¹ * (∏ b, α (fixedCardSubsetEnumeration n k J b))⁻¹) := by
   have hFactorialProdNonneg : 0 ≤ κ n.factorial * ((∏ r, α r) * ∏ c, β c) :=
     mul_nonneg (hκ _) (mul_nonneg (Finset.prod_nonneg fun r _ => (hα r).le)
       (Finset.prod_nonneg fun c _ => (hβ c).le))
-  have h := abs_det_le_row_col_bound hWitness ((adjugate G).submatrix (constantFamily n k I) (constantFamily n k J))
-    (fun a => (κ n.factorial * ((∏ r, α r) * ∏ c, β c)) * (β (constantFamily n k I a))⁻¹)
-    (fun b => (α (constantFamily n k J b))⁻¹)
+  have h := abs_det_le_of_entry_le_mul hWitness ((adjugate G).submatrix (fixedCardSubsetEnumeration n k I) (fixedCardSubsetEnumeration n k J))
+    (fun a => (κ n.factorial * ((∏ r, α r) * ∏ c, β c)) * (β (fixedCardSubsetEnumeration n k I a))⁻¹)
+    (fun b => (α (fixedCardSubsetEnumeration n k J b))⁻¹)
     (fun a => mul_nonneg hFactorialProdNonneg (inv_nonneg.mpr (hβ _).le)) (fun b => inv_nonneg.mpr (hα _).le)
     (fun a b => by
-      have := abs_adjugate_entry_le2 hWitness G α β hα hβ hG (constantFamily n k I a) (constantFamily n k J b)
+      have := abs_adjugate_entry_le2 hWitness G α β hα hβ hG (fixedCardSubsetEnumeration n k I a) (fixedCardSubsetEnumeration n k J b)
       simp only [submatrix_apply]
       exact this.trans (le_of_eq (by ring)))
   refine h.trans (le_of_eq ?_)
@@ -97,37 +97,37 @@ theorem abs_compound_adjugate_entry_le {κ : ℕ → ℝ} {v : AbsoluteValue A �
     Finset.prod_inv_distrib, Finset.prod_inv_distrib]
   ring
 
-theorem compound_smul {R : Type} [CommRing R] (k : ℕ) (c : R) (M : Matrix (Fin n) (Fin n) R) :
+theorem compoundMatrix_smul {R : Type} [CommRing R] (k : ℕ) (c : R) (M : Matrix (Fin n) (Fin n) R) :
     exteriorPowerMatrix k (c • M) = c ^ k • exteriorPowerMatrix k M := by
   ext I J
   simp [exteriorPowerMatrix, Matrix.submatrix_smul, Matrix.det_smul, Fintype.card_fin]
 
-theorem det_pow_smul_compound_adjugate (k : ℕ) (B X : Matrix (Fin n) (Fin n) A) :
+theorem det_pow_smul_compoundMatrix_adjugate (k : ℕ) (B X : Matrix (Fin n) (Fin n) A) :
     B.det ^ k • exteriorPowerMatrix k (adjugate X) = exteriorPowerMatrix k (adjugate (B * X)) * exteriorPowerMatrix k B := by
-  rw [← (compound_matrix_action_laws A n k (adjugate (B * X)) B).1, adjugate_mul_distrib, Matrix.mul_assoc,
-    adjugate_mul, Matrix.mul_smul, Matrix.mul_one, compound_smul]
+  rw [← (compound_matrix_identities A n k (adjugate (B * X)) B).1, adjugate_mul_distrib, Matrix.mul_assoc,
+    adjugate_mul, Matrix.mul_smul, Matrix.mul_one, compoundMatrix_smul]
 
-theorem compound_mul_compound_adjugate (k : ℕ) (X : Matrix (Fin n) (Fin n) A) :
+theorem compoundMatrix_mul_adjugate (k : ℕ) (X : Matrix (Fin n) (Fin n) A) :
     exteriorPowerMatrix k X * exteriorPowerMatrix k (adjugate X) = X.det ^ k • (1 : Matrix _ _ A) := by
-  rw [← (compound_matrix_action_laws A n k X (adjugate X)).1, mul_adjugate, compound_smul,
-    (compound_matrix_action_laws A n k X X).2.1]
+  rw [← (compound_matrix_identities A n k X (adjugate X)).1, mul_adjugate, compoundMatrix_smul,
+    (compound_matrix_identities A n k X X).2.1]
 
-theorem compound_adjugate_mul_compound (k : ℕ) (X : Matrix (Fin n) (Fin n) A) :
+theorem compoundMatrix_adjugate_mul (k : ℕ) (X : Matrix (Fin n) (Fin n) A) :
     exteriorPowerMatrix k (adjugate X) * exteriorPowerMatrix k X = X.det ^ k • (1 : Matrix _ _ A) := by
-  rw [← (compound_matrix_action_laws A n k (adjugate X) X).1, adjugate_mul, compound_smul,
-    (compound_matrix_action_laws A n k X X).2.1]
+  rw [← (compound_matrix_identities A n k (adjugate X) X).1, adjugate_mul, compoundMatrix_smul,
+    (compound_matrix_identities A n k X X).2.1]
 
-theorem eq_zero_of_compound_mulVec_eq_zero {k : ℕ} {X : Matrix (Fin n) (Fin n) A} (hX : X.det ≠ 0)
+theorem eq_zero_of_compoundMatrix_mulVec_eq_zero {k : ℕ} {X : Matrix (Fin n) (Fin n) A} (hX : X.det ≠ 0)
     {y : Fin (n.choose k) → A} (hy : exteriorPowerMatrix k X *ᵥ y = 0) : y = 0 := by
   have h := congrArg (fun z => exteriorPowerMatrix k (adjugate X) *ᵥ z) hy
-  simp only [Matrix.mulVec_mulVec, compound_adjugate_mul_compound, Matrix.mulVec_zero,
+  simp only [Matrix.mulVec_mulVec, compoundMatrix_adjugate_mul, Matrix.mulVec_zero,
     Matrix.smul_mulVec, Matrix.one_mulVec] at h
   exact (smul_eq_zero.mp h).resolve_left (pow_ne_zero _ hX)
 
-theorem compound_mulVec_eq_wedge_dotProduct {R : ℕ} (L : Fin R → Fin n → A) (f : Fin n → Fin R) (k : ℕ)
+theorem compoundMatrix_mulVec_eq_wedge_dotProduct {R : ℕ} (L : Fin R → Fin n → A) (f : Fin n → Fin R) (k : ℕ)
     (ω : Fin (n.choose k) → A) (J : Fin (n.choose k)) :
     (exteriorPowerMatrix k (Matrix.of fun i j => L (f i) j) *ᵥ ω) J =
-      selectedRowMinors L (fun a => f (constantFamily n k J a)) ⬝ᵥ ω := by
+      selectedRowMinors L (fun a => f (fixedCardSubsetEnumeration n k J a)) ⬝ᵥ ω := by
   simp only [mulVec, dotProduct, exteriorPowerMatrix, selectedRowMinors, wedge2]
   refine Finset.sum_congr rfl fun I _ => ?_
   congr 1
@@ -150,27 +150,27 @@ theorem card_initialSubset {k : ℕ} (hk : k ≤ n) : (initialSubset n k hk).car
 def initialSubsetIndex (n k : ℕ) (hk : k ≤ n) : Fin (n.choose k) :=
   subsetEquivFin n k ⟨initialSubset n k hk, card_initialSubset hk⟩
 
-theorem enumeration_subset_index {k : ℕ} (s : SubsetIndex n k) :
-    constantFamily n k (subsetEquivFin n k s) = s.1.orderEmbOfFin s.2 := by
-  simp [constantFamily]
+theorem constantFamily_fixedCardSubsetsEquivFin {k : ℕ} (s : SubsetIndex n k) :
+    fixedCardSubsetEnumeration n k (subsetEquivFin n k s) = s.1.orderEmbOfFin s.2 := by
+  simp [fixedCardSubsetEnumeration]
 
-theorem subset_enumeration_strictMono {k : ℕ} (I : Fin (n.choose k)) : StrictMono (constantFamily n k I) :=
+theorem constantFamily_strictMono {k : ℕ} (I : Fin (n.choose k)) : StrictMono (fixedCardSubsetEnumeration n k I) :=
   (Finset.orderEmbOfFin _ _).strictMono
 
-theorem enumeration_initialSubsetIndex {k : ℕ} (hk : k ≤ n) : constantFamily n k (initialSubsetIndex n k hk) = Fin.castLE hk := by
-  rw [initialSubsetIndex, enumeration_subset_index]
+theorem constantFamily_initialSubsetIndex {k : ℕ} (hk : k ≤ n) : fixedCardSubsetEnumeration n k (initialSubsetIndex n k hk) = Fin.castLE hk := by
+  rw [initialSubsetIndex, constantFamily_fixedCardSubsetsEquivFin]
   exact (Finset.orderEmbOfFin_unique _ (fun a => mem_initialSubset_iff.mpr (by simp))
     (Fin.strictMono_castLE hk)).symm
 
-theorem subset_enumeration_injective {k : ℕ} {I J : Fin (n.choose k)} (h : constantFamily n k I = constantFamily n k J) :
+theorem constantFamily_injective {k : ℕ} {I J : Fin (n.choose k)} (h : fixedCardSubsetEnumeration n k I = fixedCardSubsetEnumeration n k J) :
     I = J := by
   have h1 : ((subsetEquivFin n k).symm I).1 = ((subsetEquivFin n k).symm J).1 := by
     have := congrArg Set.range h
-    simp only [constantFamily, Finset.range_orderEmbOfFin] at this
+    simp only [fixedCardSubsetEnumeration, Finset.range_orderEmbOfFin] at this
     exact_mod_cast this
   exact (subsetEquivFin n k).symm.injective (Subtype.ext h1)
 
-theorem val_le_val_of_strictMono {k m : ℕ} {f : Fin k → Fin m} (hf : StrictMono f) (b : Fin k) :
+theorem val_le_apply_of_strictMono {k m : ℕ} {f : Fin k → Fin m} (hf : StrictMono f) (b : Fin k) :
     b.val ≤ (f b).val := by
   obtain ⟨b, hb⟩ := b
   induction b with
@@ -182,28 +182,28 @@ theorem val_le_val_of_strictMono {k m : ℕ} {f : Fin k → Fin m} (hf : StrictM
     simp only at h1 ⊢
     omega
 
-theorem last_val_ge_of_ne_initialSubsetIndex {k : ℕ} (hk : k ≤ n) (hOneLeK7 : 1 ≤ k) {I : Fin (n.choose k)}
-    (hI : I ≠ initialSubsetIndex n k hk) : k ≤ (constantFamily n k I ⟨k - 1, by omega⟩).val := by
+theorem le_last_of_ne_initialSubsetIndex {k : ℕ} (hk : k ≤ n) (hOneLeK7 : 1 ≤ k) {I : Fin (n.choose k)}
+    (hI : I ≠ initialSubsetIndex n k hk) : k ≤ (fixedCardSubsetEnumeration n k I ⟨k - 1, by omega⟩).val := by
   by_contra hlt
   push_neg at hlt
   apply hI
-  apply subset_enumeration_injective
-  have hConstantFamilyMem : ∀ a, constantFamily n k I a ∈ initialSubset n k hk := by
+  apply constantFamily_injective
+  have hConstantFamilyMem : ∀ a, fixedCardSubsetEnumeration n k I a ∈ initialSubset n k hk := by
     intro a
-    have hmono := (subset_enumeration_strictMono I).monotone (show a ≤ ⟨k - 1, by omega⟩ from
+    have hmono := (constantFamily_strictMono I).monotone (show a ≤ ⟨k - 1, by omega⟩ from
       Fin.le_def.mpr (by simp only; omega))
     rw [Fin.le_def] at hmono
     exact mem_initialSubset_iff.mpr (by omega)
-  rw [Finset.orderEmbOfFin_unique (card_initialSubset hk) hConstantFamilyMem (subset_enumeration_strictMono I), initialSubsetIndex,
-    enumeration_subset_index]
+  rw [Finset.orderEmbOfFin_unique (card_initialSubset hk) hConstantFamilyMem (constantFamily_strictMono I), initialSubsetIndex,
+    constantFamily_fixedCardSubsetsEquivFin]
 
-theorem wedge_initial_basis {k : ℕ} (hk : k ≤ n) :
+theorem wedge_initial_basis_eq_single {k : ℕ} (hk : k ≤ n) :
     wedge2 (fun b : Fin k => (Pi.single (Fin.castLE hk b) (1 : A) : Fin n → A)) =
       Pi.single (initialSubsetIndex n k hk) 1 := by
   funext I
   by_cases hI : I = initialSubsetIndex n k hk
   · subst hI
-    simp only [wedge2, enumeration_initialSubsetIndex, Pi.single_eq_same]
+    simp only [wedge2, constantFamily_initialSubsetIndex, Pi.single_eq_same]
     have : (Matrix.of fun a b : Fin k => (Pi.single (Fin.castLE hk b) (1 : A) : Fin n → A)
         (Fin.castLE hk a)) = 1 := by
       ext a b
@@ -219,49 +219,49 @@ theorem wedge_initial_basis {k : ℕ} (hk : k ≤ n) :
       simp only [Nat.choose_zero_right] at h1 h2
       omega
     · refine Matrix.det_eq_zero_of_row_eq_zero ⟨k - 1, by omega⟩ fun b => ?_
-      have hle := last_val_ge_of_ne_initialSubsetIndex hk hOneLeK7 hI
-      have hLastNeCast : constantFamily n k I ⟨k - 1, by omega⟩ ≠ Fin.castLE hk b := by
+      have hle := le_last_of_ne_initialSubsetIndex hk hOneLeK7 hI
+      have hLastNeCast : fixedCardSubsetEnumeration n k I ⟨k - 1, by omega⟩ ≠ Fin.castLE hk b := by
         intro h
         rw [h] at hle
         simp at hle
         omega
       simp [Pi.single_apply, hLastNeCast]
 
-def exists_low_rank_identity_split {M : ℕ} (u : Fin M → Fin (M + 1) → A) : Fin (M + 1) → A :=
+def signedMinorVector2 {M : ℕ} (u : Fin M → Fin (M + 1) → A) : Fin (M + 1) → A :=
   fun c => (-1) ^ (c : ℕ) * (Matrix.of fun i j => u i (c.succAbove j)).det
 
-theorem dot_signed_minors_eq_cons_det {M : ℕ} (u : Fin M → Fin (M + 1) → A) (y : Fin (M + 1) → A) :
-    y ⬝ᵥ exists_low_rank_identity_split u = (Matrix.of (Fin.cons y u : Fin (M + 1) → Fin (M + 1) → A)).det := by
+theorem dotProduct_signedMinorVector_eq_det {M : ℕ} (u : Fin M → Fin (M + 1) → A) (y : Fin (M + 1) → A) :
+    y ⬝ᵥ signedMinorVector2 u = (Matrix.of (Fin.cons y u : Fin (M + 1) → Fin (M + 1) → A)).det := by
   rw [Matrix.det_succ_row_zero, dotProduct]
   refine Finset.sum_congr rfl fun c _ => ?_
   have : (Matrix.of (Fin.cons y u : Fin (M + 1) → Fin (M + 1) → A)).submatrix Fin.succ
       c.succAbove = Matrix.of fun i j => u i (c.succAbove j) := by
     ext i j
     simp
-  simp only [exists_low_rank_identity_split, Matrix.of_apply, Fin.cons_zero, this]
+  simp only [signedMinorVector2, Matrix.of_apply, Fin.cons_zero, this]
   ring
 
-theorem row_dot_signed_minors_eq_zero {M : ℕ} (u : Fin M → Fin (M + 1) → A) (i : Fin M) :
-    u i ⬝ᵥ exists_low_rank_identity_split u = 0 := by
-  rw [dot_signed_minors_eq_cons_det]
+theorem row_dotProduct_signedMinorVector_eq_zero {M : ℕ} (u : Fin M → Fin (M + 1) → A) (i : Fin M) :
+    u i ⬝ᵥ signedMinorVector2 u = 0 := by
+  rw [dotProduct_signedMinorVector_eq_det]
   exact Matrix.det_zero_of_row_eq (Fin.succ_ne_zero i).symm (by ext j; simp)
 
-theorem cross_ratio_ne_zero {M : ℕ} {u : Fin M → Fin (M + 1) → A} (hu : LinearIndependent A u) :
-    exists_low_rank_identity_split u ≠ 0 := by
+theorem signedMinorVector_ne_zero {M : ℕ} {u : Fin M → Fin (M + 1) → A} (hu : LinearIndependent A u) :
+    signedMinorVector2 u ≠ 0 := by
   obtain ⟨y, hy⟩ := exists_linearIndependent_cons_of_lt_finrank hu (by simp)
   intro h0
   have hDetNeZero : (Matrix.of (Fin.cons y u : Fin (M + 1) → Fin (M + 1) → A)).det ≠ 0 := by
     have := (Matrix.linearIndependent_rows_iff_isUnit
       (A := Matrix.of (Fin.cons y u : Fin (M + 1) → Fin (M + 1) → A))).mp hy
     exact ((Matrix.isUnit_iff_isUnit_det _).mp this).ne_zero
-  exact hDetNeZero (by rw [← dot_signed_minors_eq_cons_det, h0, dotProduct_zero])
+  exact hDetNeZero (by rw [← dotProduct_signedMinorVector_eq_det, h0, dotProduct_zero])
 
 theorem det_mem_subring (S : Subring A) {s : ℕ} (P : Matrix (Fin s) (Fin s) A)
     (hP : ∀ i j, P i j ∈ S) : P.det ∈ S := by
   rw [Matrix.det_apply']
   exact S.sum_mem fun σ _ => S.mul_mem (intCast_mem S _) (S.prod_mem fun i _ => hP _ _)
 
-theorem exists_independent_hyperplane_rows {M : ℕ} {ι : Type} [Fintype ι] (φ : ι → Fin (M + 1) → A)
+theorem exists_independent_hyperplane_generators {M : ℕ} {ι : Type} [Fintype ι] (φ : ι → Fin (M + 1) → A)
     (hG : Submodule.span A (Set.range φ) ≠ ⊤) :
     ∃ u : Fin M → Fin (M + 1) → A, (∀ i, (∃ j, u i = φ j) ∨ ∃ c, u i = Pi.single c 1) ∧
       LinearIndependent A u ∧ ∀ j, φ j ∈ Submodule.span A (Set.range u) := by
@@ -312,18 +312,18 @@ theorem exists_independent_hyperplane_rows {M : ℕ} {ι : Type} [Fintype ι] (�
         exact Submodule.span_mono (Set.subset_insert _ _) (hu3 j)
   exact step M hm0 le_rfl
 
-theorem exists_bounded_nonzero_annihilator {N : ℕ} (hN : 1 ≤ N) {ι : Type} [Fintype ι] (φ : ι → Fin N → A)
+theorem exists_bounded_nonzero_orthogonal_vector {N : ℕ} (hN : 1 ≤ N) {ι : Type} [Fintype ι] (φ : ι → Fin N → A)
     (hG : Submodule.span A (Set.range φ) ≠ ⊤) :
     ∃ y : Fin N → A, y ≠ 0 ∧ (∀ j, φ j ⬝ᵥ y = 0) ∧
       (∀ S : Subring A, (∀ j l, φ j l ∈ S) → ∀ l, y l ∈ S) ∧
-      (∀ (v : AbsoluteValue A ℝ) (κ : ℕ → ℝ), HasDeterminantBound v κ → ∀ c : ℝ, 1 ≤ c →
+      (∀ (v : AbsoluteValue A ℝ) (κ : ℕ → ℝ), HasSumBound v κ → ∀ c : ℝ, 1 ≤ c →
         (∀ j l, v (φ j l) ≤ c) → ∀ l, v (y l) ≤ κ (N - 1).factorial * c ^ (N - 1)) := by
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
-  obtain ⟨u, hu1, hu2, hu3⟩ := exists_independent_hyperplane_rows φ hG
-  refine ⟨exists_low_rank_identity_split u, cross_ratio_ne_zero hu2, fun j => ?_, fun S hS l => ?_, fun v κ hWitness c hc hφ l => ?_⟩
-  · refine Submodule.span_induction (p := fun z _ => z ⬝ᵥ exists_low_rank_identity_split u = 0) ?_ ?_ ?_ ?_ (hu3 j)
+  obtain ⟨u, hu1, hu2, hu3⟩ := exists_independent_hyperplane_generators φ hG
+  refine ⟨signedMinorVector2 u, signedMinorVector_ne_zero hu2, fun j => ?_, fun S hS l => ?_, fun v κ hWitness c hc hφ l => ?_⟩
+  · refine Submodule.span_induction (p := fun z _ => z ⬝ᵥ signedMinorVector2 u = 0) ?_ ?_ ?_ ?_ (hu3 j)
     · rintro _ ⟨i, rfl⟩
-      exact row_dot_signed_minors_eq_zero u i
+      exact row_dotProduct_signedMinorVector_eq_zero u i
     · simp
     · intro a b _ _ ha hb
       rw [add_dotProduct, ha, hb, add_zero]
@@ -352,10 +352,10 @@ theorem exists_bounded_nonzero_annihilator {N : ℕ} (hN : 1 ≤ N) {ι : Type} 
           simp [hc]
         · simp only [Pi.single_apply, h, if_false, map_zero]
           linarith
-    have h := abs_det_le_row_col_bound hWitness (Matrix.of fun i j => u i (l.succAbove j)) (fun _ => c)
+    have h := abs_det_le_of_entry_le_mul hWitness (Matrix.of fun i j => u i (l.succAbove j)) (fun _ => c)
       (fun _ => 1) (fun _ => by linarith) (fun _ => zero_le_one) (fun i j => hTermBound3 i _)
     simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, one_pow, mul_one] at h
-    simp only [exists_low_rank_identity_split, map_mul, map_pow, AbsoluteValue.map_neg, map_one, one_pow, one_mul,
+    simp only [signedMinorVector2, map_mul, map_pow, AbsoluteValue.map_neg, map_one, one_pow, one_mul,
       Nat.add_sub_cancel]
     exact h
 

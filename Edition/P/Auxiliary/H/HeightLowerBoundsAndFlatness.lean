@@ -93,12 +93,12 @@ theorem sum_weighted_inner_le_height (hn : 0 < R.n) {σ : Type} [Fintype σ] {Z 
   classical
   let e : ∀ k : {α // 0 < t α}, Unit ≃ {α // id α = k} := fun k =>
     ⟨fun _ => ⟨k, rfl⟩, fun _ => (), fun _ => rfl, fun α => Subtype.ext α.2.symm⟩
-  have hFiberLaw : ∀ k : {α // 0 < t α}, R.JointBoxLaw (fun α : {α // id α = k} => Z α.1) fun α => z α.1 := fun k => by
+  have hCoordFamily : ∀ k : {α // 0 < t α}, R.JointBoxLaw (fun α : {α // id α = k} => Z α.1) fun α => z α.1 := fun k => by
     convert GrowthScale.JointBoxLaw.comp (h k) (e k).symm.toEmbedding using 2 with α α
     exacts [congrArg (fun β => Z β.1) α.2, congrArg (fun β => z β.1) α.2]
   let d : Datum3 R :=
     { σ := {α // 0 < t α}, ι := {α // 0 < t α}, matrixBlock := id, Z := fun α => Z α, z := fun α => z α,
-      t := fun α => t α, t_pos := fun k => k.2, hFiberLaw := hFiberLaw
+      t := fun α => t α, t_pos := fun k => k.2, hCoordFamily := hCoordFamily
       card := fun k => (Finset.card_le_one.2 fun α hα β hβ =>
         (Finset.mem_filter.1 hα).2.trans (Finset.mem_filter.1 hβ).2.symm).trans one_le_two
       lowerLt := fun α => α.2.trans_le (ht α).2
@@ -108,7 +108,7 @@ theorem sum_weighted_inner_le_height (hn : 0 < R.n) {σ : Type} [Fintype σ] {Z 
   rw [← Finset.sum_filter_of_ne (p := fun α => 0 < t α) fun α _ hα =>
     (ht α).1.lt_of_ne' (left_ne_zero_of_mul hα), Finset.sum_subtype _ (p := fun α => 0 < t α) (by simp)]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [← W.toHeightModel.combination_reindex_equiv (HeightModel.StructuralData.of_joint_box_law (hFiberLaw k)) (e k)]
+  rw [← W.toHeightModel.combination_reindex_equiv (HeightModel.StructuralData.of_joint_box_law (hCoordFamily k)) (e k)]
   rfl
 
 theorem height_combination_eq_sum (hn : 0 < R.n) {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (w : σ × Fin R.n → ℝ≥0) :

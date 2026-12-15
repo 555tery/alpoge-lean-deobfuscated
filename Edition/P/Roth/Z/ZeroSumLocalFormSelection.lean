@@ -15,7 +15,7 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem log_sum_le_sum_log_ratios_erase {n : ℕ} (f : Fin (n + 1) → ℝ) (hf : ∀ r, 0 < f r)
+private theorem log_sum_le_sum_log_div {n : ℕ} (f : Fin (n + 1) → ℝ) (hf : ∀ r, 0 < f r)
     (k : Fin (n + 1)) {a c : ℝ} (hc : 0 < c) (ha : f k ≤ c * a) :
     ((n : ℝ) + 1) * Real.log (f k) - ∑ r, Real.log (f r) - n * Real.log c ≤
       ∑ i : Fin n, Real.log (a / f (k.succAbove i)) := by
@@ -33,7 +33,7 @@ private theorem log_sum_le_sum_log_ratios_erase {n : ℕ} (f : Fin (n + 1) → �
   rw [hSumLogRatio, hsplit]
   nlinarith [mul_le_mul_of_nonneg_left hLogFkLe hn]
 
-private theorem coordinate_sum_forms_omit_one_indep (n : ℕ) (k : Fin (n + 1)) :
+private theorem linearIndependent_sumAndCoordinateForms (n : ℕ) (k : Fin (n + 1)) :
     LinearIndependent K fun i => sumAndCoordinateForms (K := K) n (k.succAbove i) := by
   rw [Fintype.linearIndependent_iff]
   intro g hg
@@ -63,7 +63,7 @@ private theorem coordinate_sum_forms_omit_one_indep (n : ℕ) (k : Fin (n + 1)) 
   rw [← hGSuccAbove i]
   exact hG _
 
-private theorem coordinate_sum_form_tail_eq {n : ℕ} (x : Fin (n + 1) → K) (hx : ∑ i, x i = 0)
+private theorem sumAndCoordinateForms_dotProduct {n : ℕ} (x : Fin (n + 1) → K) (hx : ∑ i, x i = 0)
     (r : Fin (n + 1)) :
     sumAndCoordinateForms n r ⬝ᵥ (fun j : Fin n => x j.succ) = if r = 0 then -x 0 else x r := by
   rw [Fin.sum_univ_succ] at hx
@@ -72,7 +72,7 @@ private theorem coordinate_sum_form_tail_eq {n : ℕ} (x : Fin (n + 1) → K) (h
     linear_combination hx
   · simp [dotProduct, sumAndCoordinateForms, Fin.succ_ne_zero, Fin.succ_inj]
 
-theorem exists_zero_sum_local_form_selection : zeroSumFrameProximityBound := by
+theorem zero_sum_frame_proximity_bound : zeroSumFrameProximityBound := by
   classical
   intro K _ _ n hn x hsum hCoordCondition
   have hx0 : ∀ r, x r ≠ 0 := by
@@ -83,7 +83,7 @@ theorem exists_zero_sum_local_form_selection : zeroSumFrameProximityBound := by
       rw [Finset.card_singleton, Finset.card_univ, Fintype.card_fin] at this
       omega)
     simpa using h
-  have hDotProduct := coordinate_sum_form_tail_eq x hsum
+  have hDotProduct := sumAndCoordinateForms_dotProduct x hsum
   have hInfiniteDotEq : ∀ (w : InfinitePlace K) r,
       w (sumAndCoordinateForms n r ⬝ᵥ (fun j : Fin n => x j.succ)) = w (x r) := by
     intro w r
@@ -164,8 +164,8 @@ theorem exists_zero_sum_local_form_selection : zeroSumFrameProximityBound := by
     exact hij (by rw [hCoordEqOneOffU v h i, hCoordEqOneOffU v h j])
   set T := U.filter P with hTDef
   refine ⟨T, fun w => (infChoice w).succAbove, fun v => (finChoice v).succAbove,
-    And.intro (fun w => coordinate_sum_forms_omit_one_indep n _)
-      (fun v _ => coordinate_sum_forms_omit_one_indep n _), ?_, ?_⟩
+    And.intro (fun w => linearIndependent_sumAndCoordinateForms n _)
+      (fun v _ => linearIndependent_sumAndCoordinateForms n _), ?_, ?_⟩
   ·
     unfold placesNormProduct logRadical2
     congr 1
@@ -223,7 +223,7 @@ theorem exists_zero_sum_local_form_selection : zeroSumFrameProximityBound := by
       intro w
       simp only [hInfiniteDotEq]
       rw [← hInfiniteNormAttained w]
-      exact log_sum_le_sum_log_ratios_erase (fun r => w (x r)) (fun r => InfinitePlace.pos_iff.mpr (hx0 r))
+      exact log_sum_le_sum_log_div (fun r => w (x r)) (fun r => InfinitePlace.pos_iff.mpr (hx0 r))
         (infChoice w) hCastNPos (by show w (x (infChoice w)) ≤ _; rw [hInfiniteNormAttained w]; exact hInfiniteNormLeTail w)
     have hB : ∀ v : FinitePlace K, ((n : ℝ) + 1) * Real.log (finiteNorm2 v x) - ∑ r, Real.log (v (x r)) ≤
         ∑ i : Fin n, Real.log (finiteNorm2 v (fun j : Fin n => x j.succ) /
@@ -231,7 +231,7 @@ theorem exists_zero_sum_local_form_selection : zeroSumFrameProximityBound := by
       intro v
       simp only [hFiniteDotEq]
       rw [← hFiniteNormAttained v]
-      have := log_sum_le_sum_log_ratios_erase (fun r => v (x r)) (fun r => FinitePlace.pos_iff.mpr (hx0 r))
+      have := log_sum_le_sum_log_div (fun r => v (x r)) (fun r => FinitePlace.pos_iff.mpr (hx0 r))
         (finChoice v) one_pos (by show v (x (finChoice v)) ≤ _; rw [hFiniteNormAttained v]; exact hFiniteNormLeTail v)
       simpa only [Real.log_one, mul_zero, sub_zero] using this
     have hInfiniteLogDiff : ((n : ℝ) + 1) * ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) -

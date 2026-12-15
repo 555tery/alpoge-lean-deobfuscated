@@ -55,7 +55,7 @@ theorem bounded_mono91 {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial σ ℤ} (hP
 theorem bounded_one : Bounded2 0 (1 : MvPolynomial σ ℤ) :=
   ⟨by simp, by simp⟩
 
-theorem laurent_degree_bound_mul {a b : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 a P) (hQ : Bounded2 b Q) :
+theorem bounded_mul46 {a b : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 a P) (hQ : Bounded2 b Q) :
     Bounded2 (a + b) (P * Q) :=
   ⟨(totalDegree_mul P Q).trans (add_le_add hP.1 hQ.1), (coeffL1Norm_mul_le2 P Q).trans <| by
     rw [pow_add]; exact Nat.mul_le_mul hP.2 hQ.2⟩
@@ -67,7 +67,7 @@ theorem bounded_finset_prod {ι : Type} (s : Finset ι) (f : ι → MvPolynomial
   | empty => simpa using bounded_one
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, add_mul, one_mul, add_comm]
-    exact laurent_degree_bound_mul (h i (Finset.mem_insert_self i s))
+    exact bounded_mul46 (h i (Finset.mem_insert_self i s))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 theorem coeff_coeff_sum_alg_equiv6 (R : MvPolynomial (α ⊕ β) ℤ) (m : α →₀ ℕ) (n : β →₀ ℕ) :

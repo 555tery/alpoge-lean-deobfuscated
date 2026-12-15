@@ -43,17 +43,20 @@ def dictionary():
 
 
 def restore_names(body, inverse, aliases=None):
-    def undo(match):
-        name = match[0]
+    def lookup(name):
         if aliases and name in aliases:
             return aliases[name]
-        if name in inverse:
-            return inverse[name]
-        # Lean derives these names from parent structures and reassociated lemmas.
-        if name.startswith(b"to") and name[2:] in inverse:
-            return b"to" + inverse[name[2:]]
-        if name.endswith(b"_assoc") and name[:-6] in inverse:
-            return inverse[name[:-6]] + b"_assoc"
+        return inverse.get(name)
+
+    def undo(match):
+        name = match[0]
+        if original := lookup(name):
+            return original
+        # A parent structure or a reassociated lemma can have a module-local name.
+        if name.startswith(b"to") and (parent := lookup(name[2:])):
+            return b"to" + parent
+        if name.endswith(b"_assoc") and (lemma := lookup(name[:-6])):
+            return lemma + b"_assoc"
         return name
     return WORD.sub(undo, body)
 

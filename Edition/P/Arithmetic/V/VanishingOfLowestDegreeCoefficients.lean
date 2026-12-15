@@ -9,7 +9,7 @@ public import P.Arithmetic.S.SplitPolynomialLiftExtraction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2
 open MvPolynomial
 
 namespace DerivativeVanishing
@@ -23,7 +23,7 @@ omit [DecidableEq N] in
 theorem coeff_mapCoeffs2 (f : S →+ S) (P : MvPolynomial N S) (m : N →₀ ℕ) :
     (mapCoeffs2 f P).coeff m = f (P.coeff m) := rfl
 
-theorem derivation_eval_eq (D : Derivation ℤ S S) (z : N → S) (d : S) (k : N)
+theorem derivation_eval_eq_eval_add_mul_pderiv (D : Derivation ℤ S S) (z : N → S) (d : S) (k : N)
     (hD : ∀ j, D (z j) = if k = j then d else 0) (P : MvPolynomial N S) :
     D (eval z P) = eval z (mapCoeffs2 D.toLinearMap.toAddMonoidHom P + C d * pderiv k P) := by
   induction P using MvPolynomial.induction_on with
@@ -83,7 +83,7 @@ theorem specialization_of_minimal_index {F : Type} [Field F] [CharZero F] (φ : 
       rw [map_add, Finsupp.degree_single, hβ] at this
       omega
     set Q := mapCoeffs2 (D k).toLinearMap.toAddMonoidHom P + C d * pderiv k P with hQ
-    have hQz : eval z Q = 0 := by rw [← derivation_eval_eq (D k) z d k (hD k), hP, map_zero]
+    have hQz : eval z Q = 0 := by rw [← derivation_eval_eq_eval_add_mul_pderiv (D k) z d k (hD k), hP, map_zero]
     have hLowCoeffZero : ∀ α : N →₀ ℕ, α.degree < n → Q.coeff α = 0 := by
       intro α hα
       have h₁ : P.coeff α = 0 := affine_height_le_projection_add_const α (by omega)
@@ -104,4 +104,4 @@ theorem differential_specialization_bound : DerivativeVanishing := by
   by_contra h
   exact absurd (hBeta α (mem_support_iff.2 h)) (not_le.2 hα)
 
-end ArithmeticCore.Variants2.CombinedExplicitBoundsForm.Size2
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

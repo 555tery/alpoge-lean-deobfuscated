@@ -1,6 +1,6 @@
 /- Reading edition
-Uses cyclic subgroup orders and ramification indices to show that an inertia generator
-raised to the restricted prime order fixes every element of the embedded subfield.
+For a generator of inertia at a prime above q, proves that raising the generator to the
+ramification index of the restricted place fixes the embedded subfield pointwise.
 -/
 
 import P.ExplicitBounds.G.GaloisLocalGlobalStatements
@@ -88,7 +88,7 @@ theorem order_prime_eq_ramification_idx {F : Type} [Field F] [NumberField F] (P 
 end InertiaPowerRestriction
 
 open InertiaPowerRestriction in
-theorem frobenius_power_fixes_subfield : Construction6.FrobeniusPowerFixesSubfield := by
+theorem inertia_generator_power_fixes_subfield : Construction6.inertiaGeneratorPowFixesSubfield := by
   intro L F _ _ _ _ _ σ w P q γ hw hγ hP y
   let _ : Algebra F L := σ.toRingHom.toAlgebra
   have : IsScalarTower ℚ F L :=

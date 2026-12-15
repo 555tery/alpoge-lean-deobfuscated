@@ -50,14 +50,14 @@ theorem generator_up (h : j ≤ j') (h' : j' ≤ n) : (S.G γ j' j).up n = S.G �
 theorem generator_zero_level (hγ : isWindowWeight p γ) (hE : Uniform2 E) : S.G γ n 0 E = 0 := S.zero γ _ hγ (RowInterpolation.nondegenerate_reduce n.zero_le hE)
 theorem up_symmetric (hγ : isWindowWeight p γ) (hj : j ≤ n) : EquivariantPolarFamily (S.G γ n j) := RowInterpolation.symmetric_up2 hj (S.symmetric2 γ j hγ)
 theorem generator_fixed_by_reduced_stabilizer (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) : Invariant2 (reduce2 p j ∘ E) (S.G γ n j E) :=
-  (S.symmetric2 γ j hγ).eqv.fixedByStabilizer_left (RowInterpolation.nondegenerate_reduce hj hE)
+  (S.symmetric2 γ j hγ).eqv.perm_apply_eq_of_fixes_torsion (RowInterpolation.nondegenerate_reduce hj hE)
 theorem generator_unit_invariant (hγ : isWindowWeight p γ) (hj : j ≤ n) (β : (ZMod (p ^ n))ˣ) (hE : Uniform2 E) :
     S.G γ n j (fun ω => β * E ω) = S.G γ n j E := RowInterpolation.up_unit_invariant hj (fun β' E' => S.unit γ j β' E' hγ) β hE
 theorem generator_controlled_by_digit_sum (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) :
     ControlledApprox (prefixPartitionSum W n E) (S.G γ n j E) (weighted_digit_sum_mem D n (fun i => if i < j then γ else 0) E) := by
   have low := RowInterpolation.nondegenerate_reduce hj hE
   rw [← weighted_digit_sum_up hj (fun _ => hγ.1) hE]
-  exact approx_pull hj hE (S.generator_fixed_by_reduced_stabilizer hγ hj hE) ((weighted_digit_sum_symmetric fun _ => hγ.1).eqv.fixedByStabilizer_left low) (S.controlled_approx_of_same_point γ j _ hγ low)
+  exact approx_pull hj hE (S.generator_fixed_by_reduced_stabilizer hγ hj hE) ((weighted_digit_sum_symmetric fun _ => hγ.1).eqv.perm_apply_eq_of_fixes_torsion low) (S.controlled_approx_of_same_point γ j _ hγ low)
 theorem gram_partition_generator (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) : pairing2 (partitionValue W E) (S.G γ n j E) = j * logIntegral p γ :=
   (gram_partition_eq_of_fixed_reduction hj hE (S.generator_fixed_by_reduced_stabilizer hγ hj hE)).trans (S.mass γ j _ hγ (RowInterpolation.nondegenerate_reduce hj hE))
 
@@ -145,15 +145,15 @@ omit [W.IsDense] in
 private theorem generator_mono_level (hγ : isWindowWeight p γ) (hj : j ≤ j') (hj' : j' ≤ n) : Le (S.G γ n j) (S.G γ n j') :=
   DigitCombination.taggedSlot_one_iff_le.1 (by simpa using S.sh γ n j j' 0 hγ (hj.trans hj') hj' hj)
 
-private theorem LowRelation.fixedByStabilizer_left {S : Scheme2 D} (hE : Uniform2 E) {x y : W.M.F} (h : LowRelation S n E x y) : Invariant2 E x := by
+private theorem LowRelation.perm_apply_eq_of_fixes_torsion {S : Scheme2 D} (hE : Uniform2 E) {x y : W.M.F} (h : LowRelation S n E x y) : Invariant2 E x := by
   cases h with
-  | jets hγ hj => exact (S.up_symmetric hγ hj).eqv.fixedByStabilizer_left hE
-  | combined_hypotheses => exact (complement_digit_sum_symmetric2 n).eqv.fixedByStabilizer_left hE
+  | jets hγ hj => exact (S.up_symmetric hγ hj).eqv.perm_apply_eq_of_fixes_torsion hE
+  | combined_hypotheses => exact (complement_digit_sum_symmetric2 n).eqv.perm_apply_eq_of_fixes_torsion hE
   | top => exact partitionElement_fixedByStabilizer hE.1
 
 private theorem gram_le_of_lowRelation (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) {x y : W.M.F} (hx : LowRelation S n E x y) :
     pairing2 (weighted_digit_sum_mem D n (low γ j) E) y ≤ pairing2 (S.G γ n j E) x := by
-  have fix := hx.fixedByStabilizer_left hE
+  have fix := hx.perm_apply_eq_of_fixes_torsion hE
   cases hx with
   | jets hγ' hj' => exact ((S.gram_weightedDigitSum_low_eq hγ hγ' hj hE).trans (S.gram _ _ n _ _ E hγ hγ' hj hj' hE).symm).le
   | combined_hypotheses =>
@@ -195,7 +195,7 @@ theorem generator_cone_flat_polar_fixed (hE : Uniform2 E) : FlatSubcone {x | Con
     ∀ x, Cone (S.coneGenerators n E) x → InFixedPolar x ∧ Invariant2 E x := by
   obtain ⟨_, G⟩ := S.exists_stepLevel_relation hE
   simp only [S.cone_iff_exists_related_span]
-  refine ⟨G.flatSubcone_domain, fun x ⟨y, hx⟩ => ⟨?_, hx.left_mem (stabilizer_fixed_closed_subcone E).1 fun _ _ h => h.fixedByStabilizer_left hE⟩⟩
+  refine ⟨G.flatSubcone_domain, fun x ⟨y, hx⟩ => ⟨?_, hx.left_mem (stabilizer_fixed_closed_subcone E).1 fun _ _ h => h.perm_apply_eq_of_fixes_torsion hE⟩⟩
   obtain ⟨γ, hγ, rfl⟩ := G.combine_mem hx
   simpa using ((G.controlledApprox hx).slotCompression hE (by have := S.hScaledBound8; omega) hγ).1 0
 
@@ -235,7 +235,7 @@ theorem generator_box_complement_eq_partition (hE : Uniform2 E) : S.G (windowOne
 
 private theorem le_of_le_add_eqv {x y y' z : LevelFunction W n} (hx : EquivariantPolarFamily x) (hy : Eqv y) (hy' : Eqv y') (h : Le x y)
     (hz : ∀ E, Uniform2 E → y E ⊞₂ y' E = z E) : Le x z :=
-  app_le_app_iff.2 (approx_le_iff_shift_invariant.2 fun E hE => hz E hE ▸ ApproxShiftInvariant.box hx (hy.fixedByStabilizer_left hE) (hy'.fixedByStabilizer_left hE) (approx_le_iff_shift_invariant.1 (app_le_app_iff.1 h) E hE))
+  app_le_app_iff.2 (approx_le_iff_shift_invariant.2 fun E hE => hz E hE ▸ ApproxShiftInvariant.box hx (hy.perm_apply_eq_of_fixes_torsion hE) (hy'.perm_apply_eq_of_fixes_torsion hE) (approx_le_iff_shift_invariant.1 (app_le_app_iff.1 h) E hE))
 
 theorem generator_mono (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ') (le : γ ≤ γ') (hj : j ≤ j') (hj' : j' ≤ n) :
     Le (S.G γ n j) (S.G γ' n j') := by

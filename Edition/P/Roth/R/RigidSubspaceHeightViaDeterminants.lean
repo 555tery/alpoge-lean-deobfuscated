@@ -24,7 +24,7 @@ theorem house_prod_le {ι : Type*} (s : Finset ι) (f : ι → K) :
     rw [Finset.prod_insert ha, Finset.prod_insert ha]
     exact (house_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (house_nonneg _))
 
-theorem det_integral_house_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem is_integral_det_and_house_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι K) {B : ℝ} (hM : ∀ i j, IsIntegral ℤ (M i j) ∧ house (M i j) ≤ B) :
     IsIntegral ℤ M.det ∧ house M.det ≤ (Fintype.card ι).factorial * B ^ Fintype.card ι := by
   rw [Matrix.det_apply']
@@ -54,18 +54,18 @@ theorem finite_place_le_one_of_integral3 {z : K} (hz : IsIntegral ℤ z) (v : Fi
   rw [← FinitePlace.mk_apply, FinitePlace.mk_maximalIdeal] at h
   exact h
 
-theorem relHeight_eq_mulHeight {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) :
+theorem relative_log_height_eq_mul_height4 {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) :
     relativeLogHeight2 x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
-theorem affineHeight_smul {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) {c : K} (hc : c ≠ 0) :
+theorem affine_height_smul_of_ne_zero {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) {c : K} (hc : c ≠ 0) :
     affineHeight2 (c • x) = affineHeight2 x := by
   unfold affineHeight2
-  rw [relHeight_eq_mulHeight (smul_ne_zero hc hx), relHeight_eq_mulHeight hx,
+  rw [relative_log_height_eq_mul_height4 (smul_ne_zero hc hx), relative_log_height_eq_mul_height4 hx,
     Height.mulHeight_smul_eq_mulHeight _ hc]
 
-theorem affineHeight_le_log_house_bound {N : ℕ} {x : Fin N → K} {B : ℝ} (hB1 : 1 ≤ B)
+theorem affine_height_le_log_of_integral_house_le {N : ℕ} {x : Fin N → K} {B : ℝ} (hB1 : 1 ≤ B)
     (h : ∀ i, IsIntegral ℤ (x i) ∧ house (x i) ≤ B) : affineHeight2 x ≤ Real.log B := by
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hB : 0 ≤ B := zero_le_one.trans hB1
@@ -109,7 +109,7 @@ theorem affineHeight_le_log_house_bound {N : ℕ} {x : Fin N → K} {B : ℝ} (h
   calc Real.log (relativeLogHeight2 x) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hpos hle
     _ = Real.log B * Module.finrank ℚ K := by rw [Real.log_pow]; ring
 
-theorem log_factorial_power_le_square_mul {n k N : ℕ} (hk : 1 ≤ k) (hkLeN : k ≤ n) (hN : 1 ≤ N)
+theorem log_factorial_mul_power_le {n k N : ℕ} (hk : 1 ≤ k) (hkLeN : k ≤ n) (hN : 1 ≤ N)
     (hN2 : N ≤ 2 ^ n) {h₁ : ℝ} (hh : 0 ≤ h₁) :
     Real.log ((N.factorial : ℝ) * ((k.factorial : ℝ) * Real.exp h₁ ^ k) ^ N) ≤
       (4 : ℝ) ^ n * n * (h₁ + n) := by
@@ -152,12 +152,12 @@ theorem log_factorial_power_le_square_mul {n k N : ℕ} (hk : 1 ≤ k) (hkLeN : 
         nlinarith
     _ = (4 : ℝ) ^ n * n * (h₁ + n) := by rw [h4]; ring
 
-theorem rigid_subspace_height_le : RigidSubspaceHeightBound := by
+theorem rigid_subspace_height_bound_of_integral : RigidSubspaceHeightBound := by
   intro n R K _ _ L h₁ hL hh T hT
   classical
   obtain ⟨hbot, -, hR⟩ := hT
   set k := Module.finrank K T with hk
-  set ω := wedge2 (subspaceBasisVec T) with hExpDef
+  set ω := wedge2 (submoduleBasisVectors T) with hExpDef
   have hkLeN : k ≤ n := (Submodule.finrank_le T).trans (Module.finrank_fin_fun K).le
   have hOneLeK : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr fun h0 => hbot (Submodule.finrank_eq_zero.mp h0)
   let N := n.choose k
@@ -169,7 +169,7 @@ theorem rigid_subspace_height_le : RigidSubspaceHeightBound := by
   rw [← hExpDef]
   by_cases hω : ω = 0
   · rw [hω]
-    refine (affineHeight_le_log_house_bound le_rfl fun i => ⟨isIntegral_zero, ?_⟩).trans ?_
+    refine (affine_height_le_log_of_integral_house_le le_rfl fun i => ⟨isIntegral_zero, ?_⟩).trans ?_
     · rw [hHouseZero]; exact zero_le_one
     · rw [Real.log_one]; positivity
   set B₁ : ℝ := (k.factorial : ℝ) * Real.exp h₁ ^ k with hB₁
@@ -179,9 +179,9 @@ theorem rigid_subspace_height_le : RigidSubspaceHeightBound := by
   have hEntriesIntegralBound : ∀ (J : Fin k → Fin R) (I : Fin N),
       IsIntegral ℤ (selectedRowMinors L J I) ∧ house (selectedRowMinors L J I) ≤ B₁ := by
     intro J I
-    have h := det_integral_house_le
-      (Matrix.of fun a b : Fin k => L (J b) (constantFamily n k I a)) (B := Real.exp h₁)
-      fun a b => hL (J b) (constantFamily n k I a)
+    have h := is_integral_det_and_house_le
+      (Matrix.of fun a b : Fin k => L (J b) (fixedCardSubsetEnumeration n k I a)) (B := Real.exp h₁)
+      fun a b => hL (J b) (fixedCardSubsetEnumeration n k I a)
     rw [Fintype.card_fin] at h
     exact h
   let S : Finset (Fin k → Fin R) := Finset.univ.filter fun J => selectedRowMinors L J ⬝ᵥ ω = 0
@@ -265,7 +265,7 @@ theorem rigid_subspace_height_le : RigidSubspaceHeightBound := by
   have hc0 : c ≠ 0 := by
     rintro rfl
     exact hVNeZero (by rw [← hc, zero_smul])
-  rw [← affineHeight_smul hω hc0, hc]
+  rw [← affine_height_smul_of_ne_zero hω hc0, hc]
   have hZeroOneIntegralBound : ∀ x : K, (x = 0 ∨ x = 1) → IsIntegral ℤ x ∧ house x ≤ B₁ := by
     rintro x (rfl | rfl)
     · exact ⟨isIntegral_zero, by rw [hHouseZero]; linarith⟩
@@ -280,7 +280,7 @@ theorem rigid_subspace_height_le : RigidSubspaceHeightBound := by
       exact hEntriesIntegralBound J.1 j
   have hVIntegralBound : ∀ j, IsIntegral ℤ (v j) ∧ house (v j) ≤ N.factorial * B₁ ^ N := by
     intro j
-    have h := det_integral_house_le (A.updateCol j b) (B := B₁) fun i j' => by
+    have h := is_integral_det_and_house_le (A.updateCol j b) (B := B₁) fun i j' => by
       rw [Matrix.updateCol_apply]
       split_ifs
       · apply hZeroOneIntegralBound
@@ -294,6 +294,6 @@ theorem rigid_subspace_height_le : RigidSubspaceHeightBound := by
     exact h
   have hOneLeFactorialMul : 1 ≤ (N.factorial : ℝ) * B₁ ^ N := one_le_mul_of_one_le_of_one_le
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero N)) (one_le_pow₀ hOneLeB)
-  exact (affineHeight_le_log_house_bound hOneLeFactorialMul hVIntegralBound).trans (log_factorial_power_le_square_mul hOneLeK hkLeN hN1 hN2 hh)
+  exact (affine_height_le_log_of_integral_house_le hOneLeFactorialMul hVIntegralBound).trans (log_factorial_mul_power_le hOneLeK hkLeN hN1 hN2 hh)
 
 end ArithmeticCore.Roth2.Subspace2

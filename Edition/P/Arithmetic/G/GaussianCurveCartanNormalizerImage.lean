@@ -8,7 +8,7 @@ public import P.Arithmetic.G.GaussianCurveCartanImageStatement
 
 @[expose] public section
 
-namespace ArithmeticCore.Variants2.RationalPlaces
+namespace ArithmeticCore.ExtendedVars.RationalPlaces
 
 open ArithmeticResults WeierstrassCurve Matrix
 
@@ -171,14 +171,14 @@ lemma galois_rotate_up_to_sign (σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicC
 
 variable {p : ℕ} [Fact p.Prime]
 
-lemma map_zmod_smul {A : Type} [AddCommGroup A] (e : (Fin 2 → ZMod p) →+ A) (c : ZMod p)
+lemma map_zmod_smul_eq_val_nsmul {A : Type} [AddCommGroup A] (e : (Fin 2 → ZMod p) →+ A) (c : ZMod p)
     (v : Fin 2 → ZMod p) : e (c • v) = c.val • e v := by
   rw [← map_nsmul]
   congr 1
   ext k
   simp [nsmul_eq_mul]
 
-lemma exists_lp_coordinate_of_cells {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve}
+lemma exists_torsion_basis_preimage_of_map {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve}
     (he : IsTorsionBasis gaussianCurve p e)
     (f : GeometricPoints gaussianCurve →+ GeometricPoints gaussianCurve) (a : Fin 2 → ZMod p) :
     ∃ b, e b = f (e a) := by
@@ -187,32 +187,32 @@ lemma exists_lp_coordinate_of_cells {e : (Fin 2 → ZMod p) →+ GeometricPoints
     simp [nsmul_eq_mul]
   exact AddMonoidHom.mem_range.mp (he.2 _ (by rw [← map_nsmul, ← map_nsmul, hpa, map_zero, map_zero]))
 
-noncomputable def galoisMatrix2 {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve}
+noncomputable def torsionBasisMatrix {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve}
     (he : IsTorsionBasis gaussianCurve p e)
     (f : GeometricPoints gaussianCurve →+ GeometricPoints gaussianCurve) :
     Matrix (Fin 2) (Fin 2) (ZMod p) :=
-  Matrix.of fun k => (exists_lp_coordinate_of_cells he f (Pi.single k 1)).choose
+  Matrix.of fun k => (exists_torsion_basis_preimage_of_map he f (Pi.single k 1)).choose
 
 lemma torsion_matrix_apply {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve}
     (he : IsTorsionBasis gaussianCurve p e)
     (f : GeometricPoints gaussianCurve →+ GeometricPoints gaussianCurve) (a : Fin 2 → ZMod p) :
-    e (a ᵥ* galoisMatrix2 he f) = f (e a) := by
+    e (a ᵥ* torsionBasisMatrix he f) = f (e a) := by
   have ha : a = a 0 • Pi.single 0 1 + a 1 • Pi.single 1 1 := by
     ext k
     fin_cases k <;> simp
-  have hIndexJ : a ᵥ* galoisMatrix2 he f = a 0 • galoisMatrix2 he f 0 + a 1 • galoisMatrix2 he f 1 := by
+  have hIndexJ : a ᵥ* torsionBasisMatrix he f = a 0 • torsionBasisMatrix he f 0 + a 1 • torsionBasisMatrix he f 1 := by
     ext k
     simp [vecMul, dotProduct, Fin.sum_univ_two]
-  have hAction4 : ∀ k, e (galoisMatrix2 he f k) = f (e (Pi.single k 1)) :=
-    fun k => (exists_lp_coordinate_of_cells he f (Pi.single k 1)).choose_spec
+  have hAction4 : ∀ k, e (torsionBasisMatrix he f k) = f (e (Pi.single k 1)) :=
+    fun k => (exists_torsion_basis_preimage_of_map he f (Pi.single k 1)).choose_spec
   rw [show f (e a) = f (e (a 0 • Pi.single 0 1 + a 1 • Pi.single 1 1)) by rw [← ha], hIndexJ,
-    map_add, map_zmod_smul, map_zmod_smul, hAction4, hAction4, map_add, map_zmod_smul, map_zmod_smul,
+    map_add, map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul, hAction4, hAction4, map_add, map_zmod_smul_eq_val_nsmul, map_zmod_smul_eq_val_nsmul,
     map_add, map_nsmul, map_nsmul]
 
 lemma rotate_matrix_mul_self {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve}
     (he : IsTorsionBasis gaussianCurve p e) {i : AlgebraicClosure ℚ} (hi : i ^ 2 = -1) :
-    galoisMatrix2 he (rotateHom hi) * galoisMatrix2 he (rotateHom hi) = -1 := by
-  have key : ∀ a, a ᵥ* (galoisMatrix2 he (rotateHom hi) * galoisMatrix2 he (rotateHom hi)) = -a := by
+    torsionBasisMatrix he (rotateHom hi) * torsionBasisMatrix he (rotateHom hi) = -1 := by
+  have key : ∀ a, a ᵥ* (torsionBasisMatrix he (rotateHom hi) * torsionBasisMatrix he (rotateHom hi)) = -a := by
     intro a
     apply he.1
     rw [← vecMul_vecMul, torsion_matrix_apply, torsion_matrix_apply, map_neg]
@@ -245,7 +245,7 @@ lemma anisotropic_traceless_of_sq_neg_one {J : Matrix (Fin 2) (Fin 2) (ZMod p)} 
 lemma cartan_image_of_rotation (hp : p % 4 = 3)
     {e : (Fin 2 → ZMod p) →+ GeometricPoints gaussianCurve} (he : IsTorsionBasis gaussianCurve p e)
     {i : AlgebraicClosure ℚ} (hi : i ^ 2 = -1) : HasCartanNormalizerImage gaussianCurve p := by
-  refine ⟨e, galoisMatrix2 he (rotateHom hi), he,
+  refine ⟨e, torsionBasisMatrix he (rotateHom hi), he,
     anisotropic_traceless_of_sq_neg_one (rotate_matrix_mul_self he hi) hp, fun σ => ?_⟩
   obtain ⟨s, hs⟩ := galois_rotate_up_to_sign σ hi
   refine ⟨s, fun a b hab => ?_⟩
@@ -265,4 +265,4 @@ theorem gaussian_cartan_image_of_torsion : GaussianCartanImageFromTorsion := by
   obtain ⟨i, hi⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : AlgebraicClosure ℚ) (by norm_num : 0 < 2)
   exact GaussianCurveRotation.cartan_image_of_rotation hFourBound he hi
 
-end ArithmeticCore.Variants2.RationalPlaces
+end ArithmeticCore.ExtendedVars.RationalPlaces

@@ -1,7 +1,6 @@
 /- Reading edition
-Derives a conditional change of model. Either the point already satisfies a small-height
-bound or one must solve a weighted equation, with coefficient cost raised to the power
-200.
+Combines a monic model, an adapted generator and a norm bound to obtain a weighted
+equation with data height at most (δd + 2)^200(H + 1) and a pointwise height alternative.
 -/
 
 import P.ExplicitBounds.F.FunctionFieldModelReductionStatements

@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that a family of radicals with l-th powers in the base field and pairwise ratios
-outside it has at most l^[M:K] members, using conjugation-invariance and counting roots of
-unity.
+In a finite extension M/K of characteristic zero, bounds the number of distinct classes
+modulo Kˣ represented by nonzero elements whose ℓ-th powers lie in K by ℓ^[M:K], for
+positive ℓ.
 -/
 
 import P.ExplicitBounds.D.DiscriminantStatementDefinitions

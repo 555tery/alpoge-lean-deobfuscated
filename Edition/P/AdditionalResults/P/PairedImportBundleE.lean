@@ -1,6 +1,6 @@
 /- Reading edition
-A bundling module that publicly re-exports two upstream library modules together and adds
-no new statements or definitions.
+Publicly imports the constructions for subquotients and associated graded objects together
+with relative measure formulas for matrix images and kernels.
 -/
 
 module

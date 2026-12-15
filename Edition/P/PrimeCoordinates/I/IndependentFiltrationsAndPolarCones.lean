@@ -59,16 +59,16 @@ theorem indicator2 {I : Finset CoordSlot} {U : W.M.Sub Unit} (hU : U ∈ support
 theorem gram_eq_zero_of_on_adapted {B : SignedDigitExpansion} {x y : W.M.F} (hN : InFixedPolar x) (hx : B.On2 x) (hy : B.IsAdapted W y) : pairing2 x y = 0 := by
   rw [← inner_smul_smul2 B.g⁻¹, gram_eq_zero_of_polar_supported (hN.g _) hx hy]
 theorem gram_eq_zero_of_disjoint_support {I I' : Finset CoordSlot} (hd : Disjoint I I') {x y : W.M.F} (hN : InFixedPolar x) (hx : SupportedOn I x)
-    (hy : SupportedOn I' y) : pairing2 x y = 0 := gram_eq_zero_of_polar_supported hN hx (hy.isStable hd)
+    (hy : SupportedOn I' y) : pairing2 x y = 0 := gram_eq_zero_of_polar_supported hN hx (hy.agreeOff hd)
 theorem gram_eq_zero_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') {x y : W.M.F} (hN : InFixedPolar x) (hx : Invariant2 Z x)
     (hy : Invariant2 Z' y) : pairing2 x y = 0 :=
   let ⟨_, hB, hB'⟩ := h.exists_representative_of_blocks
-  gram_eq_zero_of_on_adapted hN (hx.on hB) (hy.isStable hB')
+  gram_eq_zero_of_on_adapted hN (hx.on hB) (hy.agreeOff hB')
 omit [W.IsDense] in
 private theorem GloballyFixed.supportedOn_empty {p : W.M.F} (hp : GloballyFixed p) : SupportedOn ∅ p := fun g _ _ _ => hp g
-private theorem GloballyFixed.isStable {p : W.M.F} (hp : GloballyFixed p) (B : SignedDigitExpansion) : B.IsAdapted W p := by
+private theorem GloballyFixed.agreeOff {p : W.M.F} (hp : GloballyFixed p) (B : SignedDigitExpansion) : B.IsAdapted W p := by
   rw [SignedDigitExpansion.IsAdapted, hp]
-  exact hp.supportedOn_empty.isStable (Finset.disjoint_empty_right _)
+  exact hp.supportedOn_empty.agreeOff (Finset.disjoint_empty_right _)
 theorem InFixedPolar.gram_eq_zero_of_finite_support {x p : W.M.F} (hN : InFixedPolar x) (hx : FinitelySupported x) (hp : GloballyFixed p) : pairing2 x p = 0 :=
   let ⟨I, hI⟩ := hx
   gram_eq_zero_of_disjoint_support (Finset.disjoint_empty_right I) hN hI hp.supportedOn_empty
@@ -93,14 +93,14 @@ theorem dist_box_and_assoc_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain
     (hy : Invariant2 Z' y) (hy' : Invariant2 Z' y') :
     dist (x ⊞₂ y) (x ⊞₂ y') = dist y y' ∧ x ⊞₂ (y ⊞₂ y') = (x ⊞₂ y) ⊞₂ y' :=
   let ⟨_, hB, hB'⟩ := h.exists_representative_of_blocks
-  dist_box_and_assoc_of_adapted hN (hx.on hB) (hy.isStable hB') (hy'.isStable hB')
+  dist_box_and_assoc_of_adapted hN (hx.on hB) (hy.agreeOff hB') (hy'.agreeOff hB')
 theorem polar_box_of_adapted {B : SignedDigitExpansion} {x y : W.M.F} (hN : InFixedPolar x) (hx : B.On2 x) (hy : B.IsAdapted W y) (hN' : InFixedPolar y) :
-    InFixedPolar (x ⊞₂ y) := fun p hp => (gram_box_eq_of_adapted hN hx hy (hp.isStable B)).trans_le (hN' p hp)
+    InFixedPolar (x ⊞₂ y) := fun p hp => (gram_box_eq_of_adapted hN hx hy (hp.agreeOff B)).trans_le (hN' p hp)
 theorem invariantPart_and_polar_box_of_indep {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h : Indep Z Z') {x y : W.M.F} (hN : InFixedPolar x) (hx : Invariant2 Z x)
     (hy : Invariant2 Z' y) : fixedProj (x ⊞₂ y) = fixedProj y ∧ (InFixedPolar y → InFixedPolar (x ⊞₂ y)) :=
   let ⟨B, hB, hB'⟩ := h.exists_representative_of_blocks
-  ⟨proj_eq_of_inner_eq_on_subcone globally_fixed_closed_subcone.1 globally_fixed_closed_subcone.2 fun _ hp => gram_box_eq_of_adapted hN (hx.on hB) (hy.isStable hB') (GloballyFixed.isStable hp B),
-    polar_box_of_adapted hN (hx.on hB) (hy.isStable hB')⟩
+  ⟨proj_eq_of_inner_eq_on_subcone globally_fixed_closed_subcone.1 globally_fixed_closed_subcone.2 fun _ hp => gram_box_eq_of_adapted hN (hx.on hB) (hy.agreeOff hB') (GloballyFixed.agreeOff hp B),
+    polar_box_of_adapted hN (hx.on hB) (hy.agreeOff hB')⟩
 theorem subcone_adapted_product_formulas {B : SignedDigitExpansion} {𝒦 : Set W.M.F} (hClosed16 : IsBoxCone 𝒦) (hN : ∀ x ∈ 𝒦, InFixedPolar x ∧ B.On2 x) {x x' y y' : W.M.F}
     (hx : x ∈ 𝒦) (hx' : x' ∈ 𝒦) (hy : B.IsAdapted W y) (hy' : B.IsAdapted W y') :
     dist (x ⊞₂ y) (x' ⊞₂ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 ∧
@@ -112,8 +112,8 @@ theorem indep_product_formulas {Z : SampleDomain → Γ} {Z' : SampleDomain → 
     pairing2 (x ⊞₂ y) (x' ⊞₂ y') = pairing2 x x' + pairing2 y y' ∧ (x ⊞₂ y) ⊞₂ (x' ⊞₂ y') = (x ⊞₂ x') ⊞₂ (y ⊞₂ y') := by
   obtain ⟨B, hB, hB'⟩ := h.exists_representative_of_blocks
   have flat := flat_subcone_two_generators x x'
-  refine subcone_adapted_product_formulas (B := B) ⟨flat.zero, flat.smul, flat.box⟩ ?_ ⟨1, 0, by simp⟩ ⟨0, 1, by simp⟩ (hy.isStable hB')
-    (hy'.isStable hB')
+  refine subcone_adapted_product_formulas (B := B) ⟨flat.zero, flat.smul, flat.box⟩ ?_ ⟨1, 0, by simp⟩ ⟨0, 1, by simp⟩ (hy.agreeOff hB')
+    (hy'.agreeOff hB')
   rintro _ ⟨a, b, rfl⟩
   exact ⟨polar_weighted_box hN hN' hNondeg15 (fun p hp => ⟨hN.gram_eq_zero_of_finite_support (hx.finitely_supported h.1) hp, hN'.gram_eq_zero_of_finite_support (hx'.finitely_supported h.1) hp⟩) a b,
     (on_closed_subcone B).1.box _ ((on_closed_subcone B).1.smul a _ (hx.on hB)) _ ((on_closed_subcone B).1.smul b _ (hx'.on hB))⟩
@@ -183,7 +183,7 @@ private theorem indep_sum_product_formulas {σ : Type} [Fintype σ] {Γ : σ →
   obtain ⟨B, hB⟩ := exists_separating_expansions (W := W) h
   simp only [← Finset.sum_map_toList]
   exact listBoxSum_product_formulas hClosed16 (fun α y hy => ⟨(hN α y hy).1, (hB α).1 y (hN α y hy).2⟩)
-    (fun α β hβ y hy => let ⟨_, hd, hIndexJ⟩ := (hB α).2 β hβ y (hN β y hy).2; hIndexJ.isStable hd) hx hx'
+    (fun α β hβ y hy => let ⟨_, hd, hIndexJ⟩ := (hB α).2 β hβ y (hN β y hy).2; hIndexJ.agreeOff hd) hx hx'
     (Finset.nodup_toList _)
 
 private theorem isSubcone_indep_sums {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain → Γ α} (h : mutuallyIndep Z)
@@ -211,7 +211,7 @@ theorem indep_sum_with_extra_factor {σ : Type} [Fintype σ] {Γ : σ → Type} 
     rintro _ ⟨u, hu, rfl⟩
     exact ⟨(indep_sum_product_formulas h hClosed16 hN hu hu).1, (on_closed_subcone B).1.coneSum fun α _ =>
       ((hN α _ (hu α)).2.mono (Z' := fun ω α => Z α ω) fun _ _ e => congrFun e α).on hB⟩
-  obtain ⟨p₁, p₂, -⟩ := subcone_adapted_product_formulas (isSubcone_indep_sums h hClosed16 hN) on ⟨x, hx, rfl⟩ ⟨x', hx', rfl⟩ (hy.isStable hB') (hy'.isStable hB')
+  obtain ⟨p₁, p₂, -⟩ := subcone_adapted_product_formulas (isSubcone_indep_sums h hClosed16 hN) on ⟨x, hx, rfl⟩ ⟨x', hx', rfl⟩ (hy.agreeOff hB') (hy'.agreeOff hB')
   exact ⟨i₁, i₂ ▸ p₁, i₃ ▸ p₂, i₄⟩
 theorem exists_flatSubcone_of_indep {σ : Type} [Fintype σ] {Γ : σ → Type} {Z : ∀ α, SampleDomain → Γ α} (h : mutuallyIndep Z) {x : σ → W.M.F}
     (hx : ∀ α, InFixedPolar (x α) ∧ Invariant2 (Z α) (x α)) : ∃ 𝒦 : Set W.M.F, FlatSubcone 𝒦 ∧ (∀ α, x α ∈ 𝒦) ∧ ∀ y ∈ 𝒦, InFixedPolar y := by

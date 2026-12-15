@@ -11,7 +11,7 @@ import P.ExplicitBounds.W.WittPairCoefficientWeightDecomposition
 import P.ExplicitBounds.B.BinaryWittPolynomialElimination
 
 namespace ArithBounds.SubspaceTheorem2
-open ArithmeticCore ArithmeticCore.WeightedFormValues ArithmeticCore.WeightedFormValues.Subspace2
+open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 theorem certificateDegreeBound : FrobeniusHomogeneousInDerivIdeal := by
   intro m N p _ hp K _ _ Q γ h₀ h₁ h₂
   have e : ArithBounds.RothTheorem2.polynomialCertificateDegreeBound (2 * (m + 1 - 1)) N = (N + 2 * m + 4) ^ (4 * m + 2) := by

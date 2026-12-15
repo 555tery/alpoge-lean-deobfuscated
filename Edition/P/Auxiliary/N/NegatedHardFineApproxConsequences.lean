@@ -1,7 +1,6 @@
 /- Reading edition
-Assuming the hard fine approximation property fails, shows that the three-dimensional
-growth class is not flatly realizable, so no four-point violation occurs. Two further
-consequences then follow.
+Assuming fine approximation is not hard, rules out a four-point violation for cubic growth
+and derives both the diagonal and permutation approximation hypotheses.
 -/
 
 module

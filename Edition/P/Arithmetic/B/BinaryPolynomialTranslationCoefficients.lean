@@ -18,7 +18,7 @@ variable {K : Type*} [Field K]
 def shift (b b' : K) : MvPolynomial (Fin 2) K →ₐ[K] MvPolynomial (Fin 2) K :=
   aeval ![X 0 + C b, X 1 + C b']
 
-theorem totalDegree_aeval_linear_le (g : Fin 2 → MvPolynomial (Fin 2) K) (hg : ∀ i, (g i).totalDegree ≤ 1)
+theorem total_degree_aeval_le_of_degree_le_one9 (g : Fin 2 → MvPolynomial (Fin 2) K) (hg : ∀ i, (g i).totalDegree ≤ 1)
     (G : MvPolynomial (Fin 2) K) : (aeval g G).totalDegree ≤ G.totalDegree := by
   conv_lhs => rw [G.as_sum]
   rw [map_sum]

@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that when every nonzero index is at least a, the radical of the discriminant raised
-to the a-th power divides it, giving radical bounds and an a-th root estimate.
+Assuming a prime-power divisibility criterion and a lower bound a on nonzero permutation
+indices, proves that the discriminant radical is positive and its a-th power is at most
+the absolute discriminant.
 -/
 
 import P.ExplicitBounds.D.DiscriminantStatementDefinitions

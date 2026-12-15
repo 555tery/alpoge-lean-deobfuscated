@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Finset
 
-private theorem log_natCast_le_self (m : ℕ) : Real.log m ≤ m := by
+private theorem log_natCast_le (m : ℕ) : Real.log m ≤ m := by
   rcases Nat.eq_zero_or_pos m with h | h
   · simp [h]
   · have := Real.log_le_sub_one_of_pos (Nat.cast_pos.2 h : (0 : ℝ) < m)
@@ -24,17 +24,17 @@ private theorem log_factorial_le_sq (m : ℕ) : Real.log (m.factorial : ℝ) ≤
   have h2 := Real.log_le_log (by exact_mod_cast Nat.factorial_pos m) h1
   rw [Real.log_pow] at h2
   calc Real.log (m.factorial : ℝ) ≤ m * Real.log m := h2
-    _ ≤ m * m := mul_le_mul_of_nonneg_left (log_natCast_le_self m) (Nat.cast_nonneg _)
+    _ ≤ m * m := mul_le_mul_of_nonneg_left (log_natCast_le m) (Nat.cast_nonneg _)
     _ = (m : ℝ) ^ 2 := by ring
 
-private theorem coefficients_le_kappa34 (n R d : ℕ) :
-    5 * d * n ^ 2 + d ^ 2 * n ^ 2 ≤ importedKappa34 n R d ∧ d * n ≤ importedKappa34 n R d ∧
-      n ≤ importedKappa34 n R d ∧
-      (d * d + d * R ^ n) * n ^ 2 + d * n ^ 2 ≤ importedKappa34 n R d ∧
-      (d * d + d * R ^ n) * n ≤ importedKappa34 n R d := by
+private theorem successive_minima_constant_bounds (n R d : ℕ) :
+    5 * d * n ^ 2 + d ^ 2 * n ^ 2 ≤ formParameterBound n R d ∧ d * n ≤ formParameterBound n R d ∧
+      n ≤ formParameterBound n R d ∧
+      (d * d + d * R ^ n) * n ^ 2 + d * n ^ 2 ≤ formParameterBound n R d ∧
+      (d * d + d * R ^ n) * n ≤ formParameterBound n R d := by
   set X := R ^ n with hX
   set Q := (n + 1) ^ 2 * (d + 1) ^ 2 * (X + d + 2) with hQ
-  have hC : importedKappa34 n R d = 6 * Q := rfl
+  have hC : formParameterBound n R d = 6 * Q := rfl
   have hn2 : n ^ 2 ≤ (n + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
   have hn1 : n ≤ (n + 1) ^ 2 := le_trans (by omega) (Nat.le_self_pow two_ne_zero (n + 1))
   have hDLeSuccSq : d ≤ (d + 1) ^ 2 := le_trans (by omega) (Nat.le_self_pow two_ne_zero (d + 1))
@@ -72,7 +72,7 @@ private theorem coefficients_le_kappa34 (n R d : ℕ) :
       _ ≤ 6 * Q := by omega
       _ = _ := hC.symm
 
-theorem kappa34_bound_of_preliminary_bound (hP : PermutedCoordinateBound2) : SuccessiveMinimaProductBound importedKappa34 := by
+theorem successive_minima_product_bound3 (hP : PermutedCoordinateBound2) : SuccessiveMinimaProductBound formParameterBound := by
   intro n R d K _ _ hd L h₁ hL hh T fI fF hF a b x lam hS
   have hLogAbsDiscrNonneg : 0 ≤ Real.log |(discr K : ℝ)| := by
     apply Real.log_nonneg
@@ -89,9 +89,9 @@ theorem kappa34_bound_of_preliminary_bound (hP : PermutedCoordinateBound2) : Suc
   have hDetNe : ∀ w, ((Scheme2.ofPlacewiseRows L T fI fF).inf w).det ≠ 0 := fun w =>
     ((Matrix.isUnit_iff_isUnit_det _).mp ((Matrix.linearIndependent_rows_iff_isUnit
       (A := Matrix.of fun i j => L (fI w i) j)).mp (hF.1 w))).ne_zero
-  have hLamPos := successive_minimum_pos _ a b x lam hS hDetNe
+  have hLamPos := successiveMinima_pos _ a b x lam hS hDetNe
   have hLamProdPos : 0 < ∏ j, lam j := prod_pos fun j _ => hLamPos j
-  have hPlaceFactorPos : ∀ v : FinitePlace K, 0 < placeNorm2 v := fun v => lt_trans one_pos (one_lt_placeNorm v)
+  have hPlaceFactorPos : ∀ v : FinitePlace K, 0 < placeNorm2 v := fun v => lt_trans one_pos (one_lt_residue_field_size2 v)
   have hPlaceProdPos : 0 < ∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i :=
     prod_pos fun v _ => prod_pos fun i _ => pow_pos (hPlaceFactorPos v) _
   have hLogPlaceProd : Real.log (∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i) =
@@ -104,8 +104,8 @@ theorem kappa34_bound_of_preliminary_bound (hP : PermutedCoordinateBound2) : Suc
       (∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, b w i) -
         Real.log (∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i) := by
     rw [hLogPlaceProd]; rfl
-  have hSchemeAux := det_prod_le_successive_minima_bound (Scheme2.ofPlacewiseRows L T fI fF) a b x lam hS
-  have hSchemeBound := one_le_scaled_frame_det_prod L h₁ hL hh T fI fF hF
+  have hSchemeAux := det_prod_le_of_successive_minima_family (Scheme2.ofPlacewiseRows L T fI fF) a b x lam hS
+  have hSchemeBound := one_le_mul_selected_forms_det_prod L h₁ hL hh T fI fF hF
   rw [hd] at hSchemeAux hSchemeBound
   have hF0 : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
   have hPlaceProdLe : ∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i ≤
@@ -123,7 +123,7 @@ theorem kappa34_bound_of_preliminary_bound (hP : PermutedCoordinateBound2) : Suc
               ∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hSchemeAux
             (pow_nonneg (mul_nonneg hF0.le (Real.exp_pos _).le) _)
-  have hProdAux := successive_minima_product_bound2 hP (Scheme2.ofPlacewiseRows L T fI fF) a b x lam hS hDetNe
+  have hProdAux := successive_minima_product_le hP (Scheme2.ofPlacewiseRows L T fI fF) a b x lam hS hDetNe
     (fun v _ i j => (hL _ _).1) (fun w i j => (hL _ _).2) hn
   rw [hd] at hProdAux
   set P := ∏ j, lam j with hPEq
@@ -186,7 +186,7 @@ theorem kappa34_bound_of_preliminary_bound (hP : PermutedCoordinateBound2) : Suc
     push_cast at this
     exact this
   have hLogTwoNLe : Real.log (2 * n) ≤ 2 * n := by
-    have := log_natCast_le_self (2 * n)
+    have := log_natCast_le (2 * n)
     push_cast at this
     exact this
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
@@ -196,8 +196,8 @@ theorem kappa34_bound_of_preliminary_bound (hP : PermutedCoordinateBound2) : Suc
     rw [hc0Def, Real.log_mul h2n.ne' (pow_pos two_pos n).ne', Real.log_pow]
     have := mul_le_mul_of_nonneg_left hLogTwoLeOne hnn
     linarith
-  obtain ⟨hQuadraticLeC, hDnLeC, qc, hCoeffAux, hCoeffBound⟩ := coefficients_le_kappa34 n R d
-  set boundConst : ℝ := (importedKappa34 n R d : ℝ) with hConstantDef
+  obtain ⟨hQuadraticLeC, hDnLeC, qc, hCoeffAux, hCoeffBound⟩ := successive_minima_constant_bounds n R d
+  set boundConst : ℝ := (formParameterBound n R d : ℝ) with hConstantDef
   have hQuadraticLeCReal : (5 * d * n ^ 2 + d ^ 2 * n ^ 2 : ℝ) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast hQuadraticLeC
   have hDnLeCReal : ((d : ℝ) * n) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast hDnLeC
   have rc : (n : ℝ) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast qc

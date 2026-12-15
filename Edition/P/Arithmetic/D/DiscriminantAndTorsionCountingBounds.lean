@@ -1,7 +1,7 @@
 /- Reading edition
-Defines number field counting bounds with discriminant and ramification restrictions,
-local power class bounds, class group torsion bounds, and computability conditions for
-transformed constants.
+Defines field counts with independent degree d and precision parameter g, bounds on power
+classes with prescribed valuation conditions, and ℓ-torsion estimates with constants
+depending on d, ℓ and g.
 -/
 
 import P.AdditionalResults.R.RestrictedDiscriminantCounting

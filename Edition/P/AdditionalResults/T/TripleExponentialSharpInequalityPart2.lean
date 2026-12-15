@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a sharp inequality at ε = 1/(n + 1) with a triple exponential bound depending on
-the degree factorial and the parameter n.
+States the number-field height inequality with additive constant given by a three-level
+power tower of base two and exponent depending on the degree and n, at ε = 1/(n + 1).
 -/
 
 import P.AdditionalResults.T.TowerBoundAbcStatementsPart2

@@ -109,7 +109,7 @@ variable (hm : 2 ≤ m)
 
 private theorem localPairing_smul (ℓ : Nat.Primes) (t : ℝ≥0) (y : A.M.F) (n : A.X ℓ) :
     (A.pl ℓ).b (t • y) n = t * (A.pl ℓ).b y n := by
-  rw [← (A.pl ℓ).pairing_smul t 0, Filtration2.translate_zero]
+  rw [← (A.pl ℓ).busemann_smul_shift t 0, Filtration2.translate_zero]
 
 include hm in
 private theorem sum_weighted_sq (a : ℝ) :
@@ -133,7 +133,7 @@ private theorem dist_proj_base (y : A.M.F) : dist (nu2 y : WeightedProductSpace 
   simp only [nu2, base_proof, coord_mk, IndexSet.dist_center_origin, Filtration2.truncation_smul, MetricCone.normOf_smul, NNReal.coe_natCast]
 
 include hm in
-private theorem pairing_sub_sub_le (y y' : A.M.F) (p q : WeightedProductSpace A m) :
+private theorem abs_pairing_sub_le_of_volume_zero (y y' : A.M.F) (p q : WeightedProductSpace A m) :
     (b y p - b y' p) - (b y q - b y' q) ≤ dist y y' * dist p q := by
   refine le_trans ?_ (mul_le_mul_of_nonneg_left (weighted_dist_sum_le hm p q) dist_nonneg)
   simp only [b, ← Finset.sum_sub_distrib, ← mul_sub, Finset.mul_sum, mul_left_comm (dist y y')]
@@ -142,7 +142,7 @@ private theorem pairing_sub_sub_le (y y' : A.M.F) (p q : WeightedProductSpace A 
     (mul_le_mul_of_nonneg_right (Filtration2.dist_truncation_le (A.pl ℓ.1).mass_eq_one _ _) dist_nonneg)
 
 include hm in
-private theorem inner_le_pairing_proj (y z : A.M.F) : MetricCone.pairing2 y.center2 z.center2 ≤ b y (nu2 z : WeightedProductSpace A m) := by
+private theorem gramLe (y z : A.M.F) : MetricCone.pairing2 y.center2 z.center2 ≤ b y (nu2 z : WeightedProductSpace A m) := by
   rw [← one_mul (MetricCone.pairing2 _ _), ← sum_logWeight_mul_factorization hm, Finset.sum_mul]
   refine Finset.sum_le_sum fun ℓ _ => ?_
   have hInnerLe2 := ((A.pl ℓ.1).inner_le_busemann y ((m.factorization ℓ.1 : ℝ≥0) • z)).1
@@ -166,38 +166,38 @@ private theorem dist_proj_sq_le2 (y : A.M.F) (p : WeightedProductSpace A m) :
   simp only [base_proof, coord_mk]
   field_simp [(factorization_pos ℓ).ne']
 
-private theorem nu_smul (g : finiteRenamingGroup) (y : A.M.F) : (nu2 (g • y) : WeightedProductSpace A m) = g • nu2 y := ext fun ℓ => by
-  refine Eq.trans ?_ (A.nu_smul ℓ.1 g ((m.factorization ℓ.1 : ℝ≥0) • y) 0 ImportedChain.o).1
+private theorem placeData_actOn (g : finiteRenamingGroup) (y : A.M.F) : (nu2 (g • y) : WeightedProductSpace A m) = g • nu2 y := ext fun ℓ => by
+  refine Eq.trans ?_ (A.placeData_actOn ℓ.1 g ((m.factorization ℓ.1 : ℝ≥0) • y) 0 ImportedChain.o).1
   rw [EquivariantModel.actOn_smul]
   rfl
 
-private theorem pairing_geodesicConcave (y : A.M.F) : CompleteCATZeroSpace.isGeodesicConcave (b y : WeightedProductSpace A m → ℝ) := fun p q t ht => by
+private theorem busemann_regular (y : A.M.F) : CompleteCATZeroSpace.isGeodesicConcave (b y : WeightedProductSpace A m → ℝ) := fun p q t ht => by
   simp only [b, Finset.mul_sum, ← Finset.sum_add_distrib, coord_geodesic _ _ ht, mul_left_comm _ (logRatio m _), ← mul_add]
-  exact Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left ((A.pl ℓ.1).pairing_geodesicConcave y _ _ t ht) (logWeight_nonneg _ _)
+  exact Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left ((A.pl ℓ.1).busemann_regular y _ _ t ht) (logWeight_nonneg _ _)
 
-private theorem pairing_base (y : A.M.F) : b y (base_proof : WeightedProductSpace A m) = 0 :=
+private theorem slopeAtBase (y : A.M.F) : b y (base_proof : WeightedProductSpace A m) = 0 :=
   Finset.sum_eq_zero fun ℓ _ => mul_eq_zero_of_right _ ((A.pl ℓ.1).busemann_origin y)
 
-private theorem pairing_smul (t : ℝ≥0) (y : A.M.F) (p : WeightedProductSpace A m) : b (t • y) p = t * b y p := by
+private theorem busemann_smul_shift (t : ℝ≥0) (y : A.M.F) (p : WeightedProductSpace A m) : b (t • y) p = t * b y p := by
   simp only [b, localPairing_smul, Finset.mul_sum, mul_left_comm]
 
 private theorem pairing_smul_smul (g : finiteRenamingGroup) (y : A.M.F) (p : WeightedProductSpace A m) : b (g • y) (g • p) = b y p :=
-  Finset.sum_congr rfl fun ℓ _ => congrArg _ (A.nu_smul ℓ.1 g 0 y _).2
+  Finset.sum_congr rfl fun ℓ _ => congrArg _ (A.placeData_actOn ℓ.1 g 0 y _).2
 end WeightedProductSpace
 
 def scaledGermValuation (m : ℕ) : admissibleDefect A :=
   { P := WeightedProductSpace A m, o := .base_proof, fixesBase := WeightedProductSpace.smul_base, ν := WeightedProductSpace.nu2, b := WeightedProductSpace.b }
 
 theorem productData_valid {m : ℕ} (hm : 2 ≤ m) : (scaledGermValuation A m).BoxEstimates where
-  actOn := WeightedProductSpace.nu_smul
+  actOn := WeightedProductSpace.placeData_actOn
   dist_le3 := WeightedProductSpace.dist_nu_le hm
   busemann := WeightedProductSpace.dist_proj_base hm
-  pairing_geodesicConcave := WeightedProductSpace.pairing_geodesicConcave
-  pairing_base := WeightedProductSpace.pairing_base (A := A) (m := m)
-  pairing_smul := WeightedProductSpace.pairing_smul
+  busemann_regular := WeightedProductSpace.busemann_regular
+  slopeAtBase := WeightedProductSpace.slopeAtBase (A := A) (m := m)
+  busemann_smul_shift := WeightedProductSpace.busemann_smul_shift
   pairing3 := WeightedProductSpace.pairing_smul_smul
-  pairing_sub_sub_le := WeightedProductSpace.pairing_sub_sub_le hm
-  inner_le_pairing_proj := WeightedProductSpace.inner_le_pairing_proj hm
+  abs_pairing_sub_le_of_volume_zero := WeightedProductSpace.abs_pairing_sub_le_of_volume_zero hm
+  gramLe := WeightedProductSpace.gramLe hm
   dist_sq_le := WeightedProductSpace.dist_proj_sq_le2 hm
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ProductConeConstruction

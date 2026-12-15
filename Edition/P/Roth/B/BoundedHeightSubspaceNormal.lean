@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Matrix Height
 
-theorem nonarch_sup_has_finite_mul_support {K ι : Type} [Field K] [AdmissibleAbsValues K]
+theorem hasFiniteMulSupport_sup_nonarch {K ι : Type} [Field K] [AdmissibleAbsValues K]
     [Finite ι] {x : ι → K} (hx : x ≠ 0) :
     (fun v : AdmissibleAbsValues.nonarchAbsVal (K := K) ↦ ⨆ i, v.val (x i)).HasFiniteMulSupport := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hx
@@ -34,7 +34,7 @@ theorem nonarch_sup_has_finite_mul_support {K ι : Type} [Field K] [AdmissibleAb
     exact zero_le_one
   · exact (h ⟨j, hj⟩).le
 
-theorem mul_height_le_of_local_sup_le {K ι ι' : Type} [Field K] [AdmissibleAbsValues K] [Finite ι]
+theorem mulHeight_le_of_forall_sup_le {K ι ι' : Type} [Field K] [AdmissibleAbsValues K] [Finite ι]
     [Finite ι'] {x : ι' → K} {y : ι → K} (hy : y ≠ 0) (hx : x ≠ 0)
     (H : ∀ v : AbsoluteValue K ℝ, ⨆ i, v (y i) ≤ ⨆ j, v (x j)) : mulHeight y ≤ mulHeight x := by
   have : Nonempty ι := (Function.ne_iff.mp hy).nonempty
@@ -44,22 +44,22 @@ theorem mul_height_le_of_local_sup_le {K ι ι' : Type} [Field K] [AdmissibleAbs
   · exact Multiset.prod_map_nonneg fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _
   · exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _)
       fun v _ ↦ H v
-  · exact finprod_le_finprod₀ (nonarch_sup_has_finite_mul_support hy)
+  · exact finprod_le_finprod₀ (hasFiniteMulSupport_sup_nonarch hy)
       (fun v ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _)
-      (nonarch_sup_has_finite_mul_support hx) fun v ↦ H v.val
+      (hasFiniteMulSupport_sup_nonarch hx) fun v ↦ H v.val
 
-theorem affine_height_eq_log_mul_height_div {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
+theorem affineHeight_eq_log_mulHeight_div {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
     (hx : x ≠ 0) : affineHeight2 x = Real.log (mulHeight x) / (Module.finrank ℚ K : ℝ) := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
-theorem wedge_apply_eq_minor_det {K : Type} [Field K] {n k : ℕ} (u : Fin k → Fin n → K)
+theorem wedge_apply_eq_det {K : Type} [Field K] {n k : ℕ} (u : Fin k → Fin n → K)
     (I : Finset (Fin n)) (hI : I.card = k) :
     wedge2 u (subsetEquivFin n k ⟨I, hI⟩) =
       (Matrix.of fun a b => u b (I.orderEmbOfFin hI a)).det := by
-  simp only [wedge2, constantFamily, Equiv.symm_apply_apply]
+  simp only [wedge2, fixedCardSubsetEnumeration, Equiv.symm_apply_apply]
 
-theorem exists_nonzero_minor3 {K : Type} [Field K] {n k : ℕ} {u : Fin k → Fin n → K}
+theorem exists_minor_det_ne_zero {K : Type} [Field K] {n k : ℕ} {u : Fin k → Fin n → K}
     (hu : LinearIndependent K u) :
     ∃ (I : Finset (Fin n)) (hI : I.card = k),
       (Matrix.of fun a b => u b (I.orderEmbOfFin hI a)).det ≠ 0 := by
@@ -98,12 +98,12 @@ theorem exists_nonzero_minor3 {K : Type} [Field K] {n k : ℕ} {u : Fin k → Fi
   exact ((Matrix.isUnit_iff_isUnit_det _).mp
     (Matrix.linearIndependent_rows_iff_isUnit.mp hrows)).ne_zero
 
-theorem exists_annihilator_signed_minors {K : Type} [Field K] {n k : ℕ}
+theorem exists_orthogonal_vector_with_wedge_coords {K : Type} [Field K] {n k : ℕ}
     (u : Fin k → Fin n → K) (hu : LinearIndependent K u) (hk : k < n) :
     ∃ y : Fin n → K, y ≠ 0 ∧ (∀ b, y ⬝ᵥ u b = 0) ∧ wedge2 u ≠ 0 ∧
       ∀ m, y m = 0 ∨ ∃ J, y m = wedge2 u J ∨ y m = -wedge2 u J := by
   classical
-  obtain ⟨I, hI, hISpec⟩ := exists_nonzero_minor3 hu
+  obtain ⟨I, hI, hISpec⟩ := exists_minor_det_ne_zero hu
   obtain ⟨j, hj⟩ : ∃ j, j ∉ I := by
     by_contra! h
     have h' := congrArg Finset.card (Finset.eq_univ_of_forall h)
@@ -173,7 +173,7 @@ theorem exists_annihilator_signed_minors {K : Type} [Field K] {n k : ℕ}
     ring
   · intro h
     apply hISpec
-    rw [← wedge_apply_eq_minor_det u I hI, h]
+    rw [← wedge_apply_eq_det u I hI, h]
     rfl
   · intro m
     by_cases hm : m ∈ Set.range e
@@ -184,20 +184,20 @@ theorem exists_annihilator_signed_minors {K : Type} [Field K] {n k : ℕ}
       refine ⟨subsetEquivFin n k ⟨_, hS⟩, ?_⟩
       have hmem : ∀ a, e (i.succAbove a) ∈ (insert j I).erase (e i) := fun a =>
         Finset.mem_erase.mpr ⟨fun h => Fin.succAbove_ne i a (e.injective h), hEMemInsert _⟩
-      rw [hYE, hc, hSubsetAux i _ hS hmem, ← wedge_apply_eq_minor_det]
+      rw [hYE, hc, hSubsetAux i _ hS hmem, ← wedge_apply_eq_det]
       rcases neg_one_pow_eq_or K (i : ℕ) with h | h <;> simp [h]
     · exact Or.inl (hy0 m hm)
 
-theorem exists_annihilator_height_le : SmallNormalToProperSubspace := by
+theorem small_normal_to_proper_subspace : SmallNormalToProperSubspace := by
   intro n K _ _ T hT
   have hk : Module.finrank K T < n := by
     have h := Submodule.finrank_lt hT
     rwa [Module.finrank_fin_fun] at h
-  have hu : LinearIndependent K (subspaceBasisVec T) :=
+  have hu : LinearIndependent K (submoduleBasisVectors T) :=
     (Module.finBasisOfFinrankEq K T rfl).linearIndependent.map' T.subtype T.ker_subtype
-  obtain ⟨y, hy, hYSpec, hω, hOmegaSpec⟩ := exists_annihilator_signed_minors (subspaceBasisVec T) hu hk
+  obtain ⟨y, hy, hYSpec, hω, hOmegaSpec⟩ := exists_orthogonal_vector_with_wedge_coords (submoduleBasisVectors T) hu hk
   refine ⟨y, hy, fun z hz => ?_, ?_⟩
-  · have hz' : z = ∑ i, ((Module.finBasisOfFinrankEq K T rfl).repr ⟨z, hz⟩ i) • subspaceBasisVec T i := by
+  · have hz' : z = ∑ i, ((Module.finBasisOfFinrankEq K T rfl).repr ⟨z, hz⟩ i) • submoduleBasisVectors T i := by
       have h := congrArg Subtype.val ((Module.finBasisOfFinrankEq K T rfl).sum_repr ⟨z, hz⟩)
       simp only [Submodule.coe_sum, Submodule.coe_smul] at h
       exact h.symm
@@ -205,9 +205,9 @@ theorem exists_annihilator_height_le : SmallNormalToProperSubspace := by
     simp [dotProduct_smul, hYSpec]
   · unfold subspaceHeight
     have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-    rw [affine_height_eq_log_mul_height_div hy, affine_height_eq_log_mul_height_div hω]
+    rw [affineHeight_eq_log_mulHeight_div hy, affineHeight_eq_log_mulHeight_div hω]
     refine div_le_div_of_nonneg_right (Real.log_le_log (mulHeight_pos _) ?_) (Nat.cast_nonneg _)
-    refine mul_height_le_of_local_sup_le hy hω fun v => ciSup_le fun m => ?_
+    refine mulHeight_le_of_forall_sup_le hy hω fun v => ciSup_le fun m => ?_
     rcases hOmegaSpec m with h | ⟨J, h | h⟩
     · rw [h, map_zero]
       exact Real.iSup_nonneg_of_nonnegHomClass v _

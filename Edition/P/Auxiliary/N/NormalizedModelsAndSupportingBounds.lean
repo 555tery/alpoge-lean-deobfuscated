@@ -72,7 +72,7 @@ private theorem PointModel.eval_add_disjoint_eq (m : PointModel N) {ρ κ : Type
   rw [TransportEntropy.state_comparison_of_same_subset m.normal hx' hOnOther, mul_zero, add_zero] at box
   rw [integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral, ← box]
   simp only [Scheme2.mapPaths, fun i => m.add I I' _ _ (hs.1 i) hx' (on i) hOnOther hd]
-private theorem PointModel.imported_chain_properties (m : PointModel N) : BoxEstimates PartitionPath.ImportedChain (integratedColumnDimension m.F) where
+private theorem PointModel.additionLawsExistIff (m : PointModel N) : BoxEstimates PartitionPath.ImportedChain (integratedColumnDimension m.F) where
   add := integrated_column_dimension_sum m.mass _ _
   diag x β hx := by
     rw [integrated_column_dimension_eq_integral]
@@ -84,7 +84,7 @@ private theorem PointModel.imported_chain_properties (m : PointModel N) : BoxEst
   context := m.eval_add_disjoint_eq
   raise := column_dimension_add_constant_shift m.mass _ _
 theorem PointModel.isModelIff (m : PointModel N) : importedIsModel PartitionPath.ImportedChain (integratedColumnDimension m.F) m.Δ where
-  imported_chain_properties := m.imported_chain_properties
+  additionLawsExistIff := m.additionLawsExistIff
   transfer_prime_family_laws := m.transfer_prime_family_laws
   unit s i q hq _ _ := column_dimension_scale_column m.mass _ s i q hq
   scale s ξ hξ hs := by

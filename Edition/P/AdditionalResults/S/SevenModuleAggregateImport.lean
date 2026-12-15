@@ -1,6 +1,6 @@
 /- Reading edition
-An aggregator module that publicly re-exports seven library modules together, bundling a
-related group of developments without adding new statements.
+Publicly imports finite-digit probability, locality, independent coordinate blocks,
+renamings, entropy bounds and equivariant filtration models.
 -/
 
 module

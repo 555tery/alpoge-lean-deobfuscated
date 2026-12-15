@@ -1,0 +1,8 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M90124	89	w439130.w846084.w212733	def	RationalAbcReading.Elimination.DivisorPreservesSupport	RationalAbc/Elimination/Support.lean	22
+project-11	P.M85644	7	w439130.w846084.w053693	theorem	RationalAbcReading.Elimination.divisor_preserves_support	RationalAbc/Elimination/Support.lean	27
+project-11	P.M00775	15	w439130.w846084.w379328	def	RationalAbcReading.Elimination.DerivativesInIdeal	RationalAbc/Elimination/IdealPowerDerivative.lean	28
+project-11	P.M00775	34	w439130.w846084.w247159	def	RationalAbcReading.Elimination.IdealPowerDerivativeBound	RationalAbc/Elimination/IdealPowerDerivative.lean	34
+project-11	P.M17311	11	w439130.w846084.w630711	theorem	RationalAbcReading.Elimination.derivativesInIdeal_add	RationalAbc/Elimination/IdealPowerDerivative.lean	45
+project-11	P.M17311	16	w439130.w846084.w732395	theorem	RationalAbcReading.Elimination.derivativesInIdeal_mul	RationalAbc/Elimination/IdealPowerDerivative.lean	53
+project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimination.ideal_power_derivative_bound	RationalAbc/Elimination/IdealPowerDerivative.lean	68

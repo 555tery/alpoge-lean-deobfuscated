@@ -25,7 +25,7 @@ def transformHomogenizationExists : Prop :=
 def transformedHeightProductBound : Prop :=
   ∀ (p : ℤ[X]) (n : ℕ) (α : Fin n → ℂ) (γ : Matrix (Fin 2) (Fin 2) ℤ) (q : ℤ[X]),
     p ≠ 0 → IsRootFactorization p α → q.natDegree ≤ n → transformBinaryForm γ n p = q.homogenize n →
-      (height2 q : ℝ) ≤ |(p.leadingCoeff : ℝ)| *
+      (maxCoeffNatAbs2 q : ℝ) ≤ |(p.leadingCoeff : ℝ)| *
         ∏ i, (‖(γ 0 0 : ℂ) - α i * γ 1 0‖ + ‖(γ 0 1 : ℂ) - α i * γ 1 1‖)
 
 def binaryQuadraticFormReduction : Prop :=
@@ -39,7 +39,7 @@ def binaryQuadraticFormReduction : Prop :=
 
 def quadraticFormExpansion : Prop :=
   ∀ (n : ℕ) (α : Fin n → ℂ) (c : Fin n → ℝ) (x y : ℝ),
-    evalQuadraticForm α c x y = (∑ i, c i) * x ^ 2 + (-2 * ∑ i, c i * (α i).re) * x * y +
+    weightedQuadraticForm α c x y = (∑ i, c i) * x ^ 2 + (-2 * ∑ i, c i * (α i).re) * x * y +
       (∑ i, c i * ‖α i‖ ^ 2) * y ^ 2
 
 def quadraticFormDetPositive : Prop :=
@@ -49,20 +49,20 @@ def quadraticFormDetPositive : Prop :=
 def weightedColumnProductLowerBound : Prop :=
   ∀ (p : ℤ[X]) (n : ℕ) (α : Fin n → ℂ) (c : Fin n → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℤ),
     2 ≤ n → p.natDegree = n → p.discr ≠ 0 → IsRootFactorization p α → (∀ i, 0 < c i) → IsUnit γ.det →
-      evalQuadraticForm α c (γ 0 0) (γ 1 0) ≤ evalQuadraticForm α c (γ 0 1) (γ 1 1) →
-        1 ≤ (p.leadingCoeff : ℝ) ^ 2 * (∏ i, (c i)⁻¹) * evalQuadraticForm α c (γ 0 0) (γ 1 0) ^ (n - 1) *
-          evalQuadraticForm α c (γ 0 1) (γ 1 1)
+      weightedQuadraticForm α c (γ 0 0) (γ 1 0) ≤ weightedQuadraticForm α c (γ 0 1) (γ 1 1) →
+        1 ≤ (p.leadingCoeff : ℝ) ^ 2 * (∏ i, (c i)⁻¹) * weightedQuadraticForm α c (γ 0 0) (γ 1 0) ^ (n - 1) *
+          weightedQuadraticForm α c (γ 0 1) (γ 1 1)
 
 def weightedNormProductUpperBound : Prop :=
   ∀ (n : ℕ) (α : Fin n → ℂ) (c : Fin n → ℝ) (u₀ u₁ w₀ w₁ : ℝ), 1 ≤ n → (∀ i, 0 < c i) →
     ∏ i, (c i * (‖(u₀ : ℂ) - α i * u₁‖ + ‖(w₀ : ℂ) - α i * w₁‖) ^ 2) ≤
-      (2 * (evalQuadraticForm α c u₀ u₁ + evalQuadraticForm α c w₀ w₁) / n) ^ n
+      (2 * (weightedQuadraticForm α c u₀ u₁ + weightedQuadraticForm α c w₀ w₁) / n) ^ n
 
 def weightedReductionHeightBound : Prop :=
   ∀ (p : ℤ[X]) (n : ℕ) (α : Fin n → ℂ) (c : Fin n → ℝ), 3 ≤ n → p.natDegree = n → p.discr ≠ 0 →
     IsRootFactorization p α → (∀ i, 0 < c i) →
       ∃ q : ℤ[X], q.natDegree ≤ n ∧ binaryFormEquivalent n p q ∧
-        (height2 q : ℝ) ≤ 3 ^ n * (|(p.discr : ℝ)| * weightedDetRatio α c) ^ (1 / ((n : ℝ) - 2))
+        (maxCoeffNatAbs2 q : ℝ) ≤ 3 ^ n * (|(p.discr : ℝ)| * weightedDetRatio α c) ^ (1 / ((n : ℝ) - 2))
 
 def weightedReductionOfFormEstimates : Prop :=
   discrRootProductFormula → transformHomogenizationExists → transformedHeightProductBound → binaryQuadraticFormReduction → quadraticFormExpansion →

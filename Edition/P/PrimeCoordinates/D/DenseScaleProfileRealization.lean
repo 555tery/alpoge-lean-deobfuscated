@@ -29,7 +29,7 @@ structure DenseScaleApproximation (X : EquivariantFiltrationPair a) where
   base : ∀ l ∈ Λ, Compatible3 X (P l)
   compat : ∀ l ∈ Λ, ∀ l' ∈ Λ, Compatible3 (P l) (P l')
   mono : ∀ l ∈ Λ, ∀ l' ∈ Λ, 0 < l → l < l' → l' < p * l → Le (P l) (P l') ∧ Le (P l') ((p : ℝ≥0) • P l)
-private theorem DenseScaleApproximation.nonempty_restriction [IsAlgClosed K] (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} (P : DenseScaleApproximation X) {l₀ : ℝ≥0}
+private theorem DenseScaleApproximation.exists_subquotient_orderHom [IsAlgClosed K] (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} (P : DenseScaleApproximation X) {l₀ : ℝ≥0}
     (h₀ : l₀ ∈ P.Λ) (hpos : 0 < l₀) :
     Nonempty (FiltrationIntegration.ControlData X (P.P l₀) l₀ {t | t ≤ l₀ ∨ p * (l₀ : ℝ) ≤ t ∨ t.toNNReal ∈ P.Λ}) := by
   classical
@@ -60,7 +60,7 @@ private theorem DenseScaleApproximation.nonempty_restriction [IsAlgClosed K] (hM
     exacts [hpP, Le.refl2 _, (P.mono _ h₀ l hl hpos h₁ h₂).2]
   have hle := fun l hl => (P.scaledRelation l hl).le hM
   have hBase := P.base _ h₀
-  refine FiltrationIntegration.nonempty_restriction hM Q (P.scaledRelation _ h₀).hPreservesExtremal hBase.symm (hCompat fun l hl => (P.base l hl).symm)
+  refine FiltrationIntegration.exists_subquotient_orderHom hM Q (P.scaledRelation _ h₀).hPreservesExtremal hBase.symm (hCompat fun l hl => (P.base l hl).symm)
     (fun s hs t ht => hCompat (fun l hl => (hCompat (fun l' hl' => P.compat l' hl' l hl) t ht).symm) s hs)
     (fun t ht => ?_) ge le (fun s hs t ht h => ?_) (fun t _ h => ite_eq_left h.le)
     (fun t _ h => (ite_eq_right (hlt.trans_le h).not_ge).trans (ite_eq_left h)) (fun t ht => ?_) fun t ht h => ?_
@@ -103,7 +103,7 @@ theorem DenseScaleApproximation.coordinateTransport [IsAlgClosed K] (hM : M.mass
     Nonempty (ProfileRealization X) := by
   have hp : (1 : ℝ≥0) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   obtain ⟨l₀, h₀, h₁, h₂⟩ := P.dense.exists_between hp
-  obtain ⟨R⟩ := P.nonempty_restriction hM h₀ (zero_lt_one.trans h₁)
+  obtain ⟨R⟩ := P.exists_subquotient_orderHom hM h₀ (zero_lt_one.trans h₁)
   have hD : Dense {t : ℝ | t ≤ l₀ ∨ p * (l₀ : ℝ) ≤ t ∨ t.toNNReal ∈ P.Λ} := fun t => by
     rcases le_total t l₀ with h | h
     · exact subset_closure (.inl h)

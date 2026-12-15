@@ -1,0 +1,14 @@
+projects	original	reading	layout	locals
+project-zeros project-zilber-pink	P.M51098	P.Analytic.C.ComplexPlaneGaussianFourier	-	v821188:FourierTransform2
+project-zeros project-zilber-pink	P.M48228	P.Analytic.C.ContinuousPeriodization	-	v821188:FourierTransform2
+project-zeros project-zilber-pink	P.M41402	P.Analytic.G.GaussianDecayLatticeSummability	-	v821188:FourierTransform2 w216465:hPhiBound w354342:hExpProdLeExpB
+project-zeros project-zilber-pink	P.M27044	P.Analytic.L.LatticeCoordinateFourierIntegral	-	v137121:mixedPairing v821188:FourierTransform2 w072857:hCNeTop w167635:hTranslateDiffEqSum w428092:hMapVolumeEqHaar
+project-zeros project-zilber-pink	P.M40699	P.Analytic.L.LocalTensorNormSubgroups	-	v349236:CyclicFiltration w502884:galoisOrbitLattice w925005:latticeUnitSubgroup
+project-zeros project-zilber-pink	P.M65216	P.Analytic.M.MixedSpaceFourierTransform	-	v137121:mixedPairing v821188:FourierTransform2 w290733:mixedGaussian
+project-zeros project-zilber-pink	P.M21635	P.Analytic.O.OneDimGaussianFourier	-	v821188:FourierTransform2 w050337:hGaussianIntegral w353089:hGaussianMoment w513829:hGaussianAux w745081:hGaussianIntegrand w795422:hNegPiYReNeg
+project-zeros project-zilber-pink	P.M19957	P.Analytic.T.TensorProductArithmeticNorm	-	v349236:CyclicFiltration
+project-zeros project-zilber-pink	P.M53670	P.Analytic.T.ThetaKernelGaussianBound	-	v821188:FourierTransform2 w052936:hMMulNormSqLeE w238992:hComplexTermNonneg w290733:mixedGaussian w344415:hComplexSumNonneg w354342:hNormExpNegPiE w400209:hRealTermNonneg w508645:hMLeY w683248:hNormPowExpBound w728137:hNormProdLeNormPow
+project-zeros project-zilber-pink	P.M89254	P.Analytic.T.TorusFourierCoefficients	-	v821188:FourierTransform2
+project-zeros project-zilber-pink	P.M97677	P.Analytic.T.TorusPoissonSummation	-	v821188:FourierTransform2
+project-zeros project-zilber-pink	P.M81140	P.Analytic.T.TracePairingEmbeddingFormulas	-	v137121:mixedPairing v821188:FourierTransform2 w290733:mixedGaussian
+project-zeros project-zilber-pink	Q.M96161	Q.Analytic.L.LowRankTensorSplitting	-	-

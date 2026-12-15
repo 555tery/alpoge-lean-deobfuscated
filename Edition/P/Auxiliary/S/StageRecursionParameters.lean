@@ -1,7 +1,6 @@
 /- Reading edition
-Defines a recursive stage step relating volumes W·4ᵏ·(k+1) across scales k and k/μ, proves
-block size and constant inequalities, and combines them to establish the step from
-imported projective bounds.
+Proves a recursion for box bounds at scales k and ⌊k/μ⌋, with stage width W·4ᵏ·(k + 1),
+assuming three-step and iterated box bounds and explicit size conditions.
 -/
 
 module

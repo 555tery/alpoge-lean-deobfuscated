@@ -62,20 +62,20 @@ abbrev SubsetIndex (n s : ℕ) := {I : Finset (Fin n) // I.card = s}
 def subsetEquivFin (n s : ℕ) : SubsetIndex n s ≃ Fin (n.choose s) :=
   Fintype.equivFinOfCardEq (by rw [Fintype.card_finset_len, Fintype.card_fin])
 
-def constantFamily (n s : ℕ) (I : Fin (n.choose s)) : Fin s → Fin n :=
+def fixedCardSubsetEnumeration (n s : ℕ) (I : Fin (n.choose s)) : Fin s → Fin n :=
   ((subsetEquivFin n s).symm I).1.orderEmbOfFin ((subsetEquivFin n s).symm I).2
 
 def exteriorPowerMatrix {R : Type} [CommRing R] (s : ℕ) (M : Matrix (Fin n) (Fin n) R) :
     Matrix (Fin (n.choose s)) (Fin (n.choose s)) R :=
-  fun I J => (M.submatrix (constantFamily n s I) (constantFamily n s J)).det
+  fun I J => (M.submatrix (fixedCardSubsetEnumeration n s I) (fixedCardSubsetEnumeration n s J)).det
 
 def wedge2 {R : Type} [CommRing R] {s : ℕ} (u : Fin s → Fin n → R) : Fin (n.choose s) → R :=
-  fun I => (Matrix.of fun a b => u b (constantFamily n s I a)).det
+  fun I => (Matrix.of fun a b => u b (fixedCardSubsetEnumeration n s I a)).det
 
-def subspaceBasisVec (U : Submodule K (Fin n → K)) : Fin (Module.finrank K U) → Fin n → K :=
+def submoduleBasisVectors (U : Submodule K (Fin n → K)) : Fin (Module.finrank K U) → Fin n → K :=
   fun j => ((Module.finBasisOfFinrankEq K U rfl j : U) : Fin n → K)
 
-def subspaceHeight (U : Submodule K (Fin n → K)) : ℝ := affineHeight2 (wedge2 (subspaceBasisVec U))
+def subspaceHeight (U : Submodule K (Fin n → K)) : ℝ := affineHeight2 (wedge2 (submoduleBasisVectors U))
 
 def selectedRowMinors {R k : ℕ} (L : Fin R → Fin n → K) (J : Fin k → Fin R) : Fin (n.choose k) → K :=
   wedge2 fun a => L (J a)
@@ -94,6 +94,6 @@ def wedgeConstraintSpace {R k : ℕ} (L : Fin R → Fin n → K) (om : Fin (n.ch
     simp [dotProduct_smul, hp J hIndexJ]
 
 def ImportedIsRigid {R : ℕ} (L : Fin R → Fin n → K) (T : Submodule K (Fin n → K)) : Prop :=
-  T ≠ ⊥ ∧ T ≠ ⊤ ∧ wedgeConstraintSpace L (wedge2 (subspaceBasisVec T)) = Submodule.span K {wedge2 (subspaceBasisVec T)}
+  T ≠ ⊥ ∧ T ≠ ⊤ ∧ wedgeConstraintSpace L (wedge2 (submoduleBasisVectors T)) = Submodule.span K {wedge2 (submoduleBasisVectors T)}
 
 end ArithmeticCore.Roth2.Subspace2

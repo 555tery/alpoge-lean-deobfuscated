@@ -17,7 +17,7 @@ def ApproxCertificateExists : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheor
   (j : Fin n) (z : ℝ), W.logScale ^ 2 ≤ z → z ≤ 2 * W.scale →
   ∃ (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ),
     (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊W.logScale ^ (W.exponent3 + 5)⌋₊) ∧
-    ApproxCertificate d W.hScale24 W.exponent3 W.logExponent W.scale
+    ApproxCertificate d W.degreeEstimateConstant W.exponent3 W.logExponent W.scale
       (ackermannBound2 W.scale W.sizeSet) W.spanningFamily j z (PrimeCoordinates.centeredCoord z 0) y badLocus err
 
 def ApproxPointExists : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleFrameData d n)

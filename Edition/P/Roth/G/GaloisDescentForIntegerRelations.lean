@@ -17,45 +17,45 @@ namespace GaloisDescent
 
 variable {K : Type} [Field K] [NumberField K]
 
-theorem infinite_place_intCast (w : InfinitePlace K) (k : ℤ) : w (k : K) = |(k : ℝ)| := by
+theorem infinitePlace_intCast_eq_abs2 (w : InfinitePlace K) (k : ℤ) : w (k : K) = |(k : ℝ)| := by
   rw [← InfinitePlace.norm_embedding_eq, map_intCast, Complex.norm_intCast]
 
-theorem finite_place_nonneg (v : FinitePlace K) (a : K) : 0 ≤ v a := by
+theorem finitePlace_nonneg2 (v : FinitePlace K) (a : K) : 0 ≤ v a := by
   rw [← FinitePlace.norm_embedding_eq]
   exact norm_nonneg _
 
-theorem finite_place_intCast_le_one (v : FinitePlace K) (k : ℤ) : v (k : K) ≤ 1 := by
+theorem finitePlace_intCast_le_one2 (v : FinitePlace K) (k : ℤ) : v (k : K) ≤ 1 := by
   have h := FinitePlace.norm_le_one K v.maximalIdeal (k : 𝓞 K)
   rw [← FinitePlace.mk_maximalIdeal v, FinitePlace.mk_apply]
   simpa using h
 
-theorem infiniteNorm_intCast_eq_supNorm {n : ℕ} (w : InfinitePlace K) (x : Fin n → ℤ) :
+theorem infiniteNorm_intCast_eq_intSupNorm {n : ℕ} (w : InfinitePlace K) (x : Fin n → ℤ) :
     infiniteNorm2 w (fun i => (x i : K)) = intSupNorm x := by
   unfold infiniteNorm2 intSupNorm
-  simp only [infinite_place_intCast]
+  simp only [infinitePlace_intCast_eq_abs2]
 
-theorem finprod_le_one {α : Type} {g : α → ℝ} (h0 : ∀ a, 0 ≤ g a)
+theorem finprod_le_one_of_nonneg2 {α : Type} {g : α → ℝ} (h0 : ∀ a, 0 ≤ g a)
     (h1 : ∀ a, g a ≤ 1) : ∏ᶠ a, g a ≤ 1 := by
   by_cases hs : (Function.mulSupport g).Finite
   · rw [finprod_eq_prod g hs]
     exact Finset.prod_le_one₀ (fun a _ => h0 a) (fun a _ => h1 a)
   · rw [finprod_of_infinite_mulSupport hs]
 
-theorem relHeight_intCast_le_pow_finrank {n : ℕ} (x : Fin n → ℤ) :
+theorem relativeLogHeight_intCast_le_supNorm_pow {n : ℕ} (x : Fin n → ℤ) :
     relativeLogHeight2 (fun i => (x i : K)) ≤ intSupNorm x ^ Module.finrank ℚ K := by
   have hS : 0 ≤ intSupNorm x := Real.iSup_nonneg fun i => abs_nonneg _
   have hfin : ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun i => (x i : K)) ≤ 1 :=
-    finprod_le_one (fun v => Real.iSup_nonneg fun i => finite_place_nonneg v _)
-      fun v => Real.iSup_le (fun i => finite_place_intCast_le_one v (x i)) zero_le_one
+    finprod_le_one_of_nonneg2 (fun v => Real.iSup_nonneg fun i => finitePlace_nonneg2 v _)
+      fun v => Real.iSup_le (fun i => finitePlace_intCast_le_one2 v (x i)) zero_le_one
   have hinf : ∏ w : InfinitePlace K, infiniteNorm2 w (fun i => (x i : K)) ^ w.mult =
       intSupNorm x ^ Module.finrank ℚ K := by
-    simp only [infiniteNorm_intCast_eq_supNorm]
+    simp only [infiniteNorm_intCast_eq_intSupNorm]
     rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
   unfold relativeLogHeight2
   rw [hinf]
   exact mul_le_of_le_one_right (pow_nonneg hS _) hfin
 
-theorem relHeight_eq_mulHeight {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
+theorem relativeLogHeight_eq_mulHeight_of_ne_zero {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
     relativeLogHeight2 x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
@@ -76,7 +76,7 @@ theorem mulHeight_sum_elim_neg {ι : Type} [Finite ι] {x : ι → K} (hx : x �
   · exact H v
   · exact H v.val
 
-theorem exists_aut_conjugating_embeddings (M : Type) [Field M] [NumberField M] [IsGalois ℚ M]
+theorem exists_galois_aut_embedding_eq (M : Type) [Field M] [NumberField M] [IsGalois ℚ M]
     (φ τ : M →+* ℂ) : ∃ g : M ≃ₐ[ℚ] M, ∀ a, φ (g a) = τ a := by
   let Φ : (M ≃ₐ[ℚ] M) → (M →+* ℂ) := fun g => φ.comp (g : M →+* M)
   have hinj : Function.Injective Φ := by
@@ -88,7 +88,7 @@ theorem exists_aut_conjugating_embeddings (M : Type) [Field M] [NumberField M] [
   obtain ⟨g, hg⟩ := ((Nat.bijective_iff_injective_and_card Φ).mpr ⟨hinj, hcard⟩).2 τ
   exact ⟨g, fun a => by simpa [Φ] using RingHom.congr_fun hg a⟩
 
-theorem exists_orthogonal_vector_height_le {n : ℕ} (hn : 2 ≤ n) {x : Fin n → K} (hx : x ≠ 0) :
+theorem exists_ne_zero_orthogonal_affineHeight_le {n : ℕ} (hn : 2 ≤ n) {x : Fin n → K} (hx : x ≠ 0) :
     ∃ y : Fin n → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ affineHeight2 y ≤ affineHeight2 x := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hx
   haveI : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
@@ -131,15 +131,15 @@ theorem exists_orthogonal_vector_height_le {n : ℕ} (hn : 2 ≤ n) {x : Fin n �
         _ = Height.mulHeight (Sum.elim x (-x)) := Height.mulHeight_sumElim_zero_eq _
         _ = Height.mulHeight x := mulHeight_sum_elim_neg hx
     unfold affineHeight2
-    rw [relHeight_eq_mulHeight hu0, relHeight_eq_mulHeight hx]
+    rw [relativeLogHeight_eq_mulHeight_of_ne_zero hu0, relativeLogHeight_eq_mulHeight_of_ne_zero hx]
     exact div_le_div_of_nonneg_right (Real.log_le_log (Height.mulHeight_pos _) hmul)
       (Nat.cast_nonneg _)
 
-theorem log_bound_chain_assembly (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ) (n R d t e : ℕ) (he : e ≤ d.factorial)
+theorem height_le_rationalSubspaceConstant_mul (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ) (n R d t e : ℕ) (he : e ≤ d.factorial)
     {heightZ hy hL' hL discLog baseDiscLog : ℝ} (hz : heightZ ≤ e * hy + Real.log e)
     (hyh : hy ≤ A n (R * e) e t * (1 + hL' + discLog)) (hHeightLe23 : hL' ≤ hL) (hHeightNonneg12 : 0 ≤ hL')
     (hDiscNonneg : 0 ≤ discLog) (hDiscLe : discLog ≤ C d * (1 + baseDiscLog)) (hDF : 0 ≤ baseDiscLog) :
-    heightZ ≤ rationalSubspaceConstant A C n R d t * (1 + hL + baseDiscLog) := by
+    heightZ ≤ factorialDegreeSumBound A C n R d t * (1 + hL + baseDiscLog) := by
   have hLNonneg2 : 0 ≤ hL := hHeightNonneg12.trans hHeightLe23
   have hCdNonneg : (0 : ℝ) ≤ C d := Nat.cast_nonneg _
   have hB1 : 1 ≤ 1 + hL + baseDiscLog := by linarith
@@ -166,9 +166,9 @@ theorem log_bound_chain_assembly (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : 
     calc Real.log e ≤ e := Real.log_le_self he0
       _ ≤ d.factorial := he1
       _ ≤ (d.factorial : ℝ) * (1 + hL + baseDiscLog) := le_mul_of_one_le_right hFactorialNonneg hB1
-  have hq : ((rationalSubspaceConstant A C n R d t : ℕ) : ℝ) = (d.factorial : ℝ) * ((C d : ℝ) + 1) *
+  have hq : ((factorialDegreeSumBound A C n R d t : ℕ) : ℝ) = (d.factorial : ℝ) * ((C d : ℝ) + 1) *
       (∑ e' ∈ Finset.range (d.factorial + 1), (A n (R * e') e' t : ℝ)) + d.factorial + 1 := by
-    unfold rationalSubspaceConstant
+    unfold factorialDegreeSumBound
     push_cast
     ring
   rw [hq]
@@ -184,7 +184,7 @@ theorem log_bound_chain_assembly (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : 
 end GaloisDescent
 
 open GaloisDescent in
-theorem integer_relation_descent_bound : RationalSubspaceBoundReduction := by
+theorem rational_subspace_bound_reduction : RationalSubspaceBoundReduction := by
   intro A C hNF hGalois hBase hInputBound hTRpow n R d t hn F _ _ hF σ L f hIndepAux x hx hP _
   obtain ⟨M, _, _, _, ι, τ, hτ, hExtensionSpec, hdisc⟩ := hGalois d F hF σ
   obtain ⟨e, he⟩ : ∃ e, Module.finrank ℚ M = e := ⟨_, rfl⟩
@@ -199,7 +199,7 @@ theorem integer_relation_descent_bound : RationalSubspaceBoundReduction := by
     intro r g
     funext j
     simp [L']
-  choose placeIndex2 hMain using fun w : InfinitePlace M => exists_aut_conjugating_embeddings M w.embedding τ
+  choose placeIndex2 hMain using fun w : InfinitePlace M => exists_galois_aut_embedding_eq M w.embedding τ
   let infiniteIndex : InfinitePlace M → Fin n → Fin (R * e) := fun w i => P (f i, placeIndex2 w)
   let finiteIndex : FinitePlace M → Fin n → Fin (R * e) := fun _ i => P (f i, 1)
   let xM : Fin n → M := fun i => (x i : M)
@@ -224,7 +224,7 @@ theorem integer_relation_descent_bound : RationalSubspaceBoundReduction := by
     intro w i
     rw [← InfinitePlace.norm_embedding_eq, show infiniteIndex w i = P (f i, placeIndex2 w) from rfl, hL']
     simp only [dotProduct, xM, map_sum, map_mul, map_intCast, hMain, hτ']
-  have hnI : ∀ w : InfinitePlace M, infiniteNorm2 w xM = intSupNorm x := fun w => infiniteNorm_intCast_eq_supNorm w x
+  have hnI : ∀ w : InfinitePlace M, infiniteNorm2 w xM = intSupNorm x := fun w => infiniteNorm_intCast_eq_intSupNorm w x
   have hlhs : lhs L' ∅ infiniteIndex finiteIndex xM =
       (∏ i, ‖∑ j : Fin n, σ (L (f i) j) * (x j : ℂ)‖ / intSupNorm x) ^ e := by
     unfold lhs
@@ -244,9 +244,9 @@ theorem integer_relation_descent_bound : RationalSubspaceBoundReduction := by
       Real.rpow_add hSizePos, Real.rpow_neg hSizePos.le (n : ℝ), Real.rpow_natCast, ← div_eq_mul_inv]
     exact div_le_div_of_nonneg_right hP (pow_nonneg hSizePos.le n)
   have hrel : relativeLogHeight2 xM ≤ intSupNorm x ^ e := by
-    have h := relHeight_intCast_le_pow_finrank (K := M) x
+    have h := relativeLogHeight_intCast_le_supNorm_pow (K := M) x
     rwa [he] at h
-  obtain ⟨-, -, hpos, -, -, -, hHeightAux, -⟩ := height_and_frame_norm_properties
+  obtain ⟨-, -, hpos, -, -, -, hHeightAux, -⟩ := height_basic_facts
   have hXMHeightPos : 0 < relativeLogHeight2 xM := (hpos M n xM hXMNeZero).1
   have hz : -((n : ℝ) + 1 / ((t : ℝ) + 1)) ≤ 0 := by
     have : (0 : ℝ) ≤ 1 / ((t : ℝ) + 1) := by positivity
@@ -263,7 +263,7 @@ theorem integer_relation_descent_bound : RationalSubspaceBoundReduction := by
     by_cases hHeightLt : (A n (R * e) e t : ℝ) * subspaceHeightParameter L' ∅ < affineHeight2 xM
     · exact hNF n (R * e) e t hn M he L' ∅ infiniteIndex finiteIndex hPlaceIndices xM hXMNeZero hineq hHeightLt
     · push_neg at hHeightLt
-      obtain ⟨u, hu0, hUSpec, hUBound⟩ := exists_orthogonal_vector_height_le hn hXMNeZero
+      obtain ⟨u, hu0, hUSpec, hUBound⟩ := exists_ne_zero_orthogonal_affineHeight_le hn hXMNeZero
       exact ⟨u, hu0, hUSpec, hUBound.trans hHeightLt⟩
   obtain ⟨z, hZNeZero, hzx, hZBound⟩ := hTRpow M n x y hy0 hyx
   refine ⟨z, hZNeZero, hzx, ?_⟩
@@ -289,7 +289,7 @@ theorem integer_relation_descent_bound : RationalSubspaceBoundReduction := by
     unfold subspaceHeightParameter placesNormProduct
     rw [Finset.prod_empty, Real.log_one, add_zero]
   rw [hEmptyPlaceFormula] at hyh
-  exact log_bound_chain_assembly A C n R d t e hExtensionSpec hZBound hyh hHeightLe23 hHeightNonneg12 (hHeightAux M n (R * e) L' ∅).1 hdisc
+  exact height_le_rationalSubspaceConstant_mul A C n R d t e hExtensionSpec hZBound hyh hHeightLe23 hHeightNonneg12 (hHeightAux M n (R * e) L' ∅).1 hdisc
     (hHeightAux F n R L ∅).1
 
 end ArithmeticCore.Roth2.Subspace2

@@ -1,6 +1,6 @@
 /- Reading edition
-Aggregates three component modules into a single import point so downstream files can
-access their combined definitions and results, without adding new statements.
+Imports the tangent and period height hypotheses, quantitative descent and the reduction
+from general degree to degree one via power sums and finite labels.
 -/
 
 import P.ExplicitBounds.E.EffectiveTangentAndPeriodHeightInputs

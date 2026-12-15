@@ -63,7 +63,7 @@ private theorem iSup_cons_one_singleton (f : K → ℝ) (α : K) (h1 : f 1 = 1) 
     rw [Fin.cons_succ, max_eq_left hα]
     rfl
 
-private theorem max_abs_one_finite_mulSupport [NumberField K] (α : K) :
+private theorem has_finite_mul_support_max_place_one [NumberField K] (α : K) :
     (fun v : FinitePlace K => max (v α) 1).HasFiniteMulSupport := by
   rcases eq_or_ne α 0 with h0 | h0
   · simp only [h0, map_zero, max_eq_right (zero_le_one : (0 : ℝ) ≤ 1)]
@@ -84,7 +84,7 @@ theorem relative_height_power_vector [NumberField K] (k : ℕ) (α : K) :
     iSup_cons_one_singleton v α (map_one v)
   unfold relativeLogHeight2
   simp only [hI, hI1, hF, hOneLeF]
-  rw [mul_pow, finprod_pow (max_abs_one_finite_mulSupport α), ← Finset.prod_pow]
+  rw [mul_pow, finprod_pow (has_finite_mul_support_max_place_one α), ← Finset.prod_pow]
   congr 1
   refine Finset.prod_congr rfl fun w _ => ?_
   ring

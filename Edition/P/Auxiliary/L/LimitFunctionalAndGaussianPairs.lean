@@ -102,10 +102,10 @@ theorem SchemeValuesConverge.isModelIff : importedIsModel PartitionPath.IsAdapte
 variable {M : FiniteRankModel.{0} ℚ} {F : PartitionPath CoordSlot → M.F} (r : DegreeCompatible PartitionPath.IsAdapted2 J M F)
 include r
 
-private theorem SchemeValuesConverge.tendsto_dim {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.IsAdapted2} × ℝ) ι) :
+private theorem SchemeValuesConverge.tendsto_dim_of_limit {ι : Type} [Fintype ι] (w : LatticeExpr ℚ ({x : PartitionPath CoordSlot // x.IsAdapted2} × ℝ) ι) :
     Tendsto (fun i => FiniteRankModel.size2 (M := P.M) (w.eval (stepAt PartitionPath.IsAdapted2 fun x => P.F ((W i).weightedCopies x)))) 𝒰
       (𝓝 (FiniteRankModel.size2 (M := M) (w.eval (stepAt PartitionPath.IsAdapted2 F)))) := by
-  refine r.tendsto_dim finite_support_chain_closure (hl.isModelIff h𝒰 hW) _ PartitionPath.IsAdapted2 (fun _ h => h) finite_support_chain_closure.zero
+  refine r.tendsto_dim_of_limit finite_support_chain_closure (hl.isModelIff h𝒰 hW) _ PartitionPath.IsAdapted2 (fun _ h => h) finite_support_chain_closure.zero
     (fun _ => P.M) (fun _ => P.rep.mass) _ (fun i => by rw [(W i).weighted_copies_zero, P.rep.zero]) (fun s hs => ?_) w
   refine (hl s hs).1.congr fun i => ?_
   rw [← P.rep.deg _ ((W i).map_system_admissible hs), integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral]
@@ -117,7 +117,7 @@ private theorem SchemeValuesConverge.exists_gaussian_joint {x x' : PartitionPath
   refine ⟨p, q, s, hd, eq_of_quadrant_and_weak_limit (l := 𝒰)
     (fun i => Filtration2.jointMeasure (P.F ((W i).weightedCopies x)) (P.F ((W i).weightedCopies x'))) (fun a b => ?_) fun f hf bound => ?_⟩
   · simp only [Filtration2.jointMeasure_Ici_prod_Ici]
-    have word := hl.tendsto_dim h𝒰 hW r ((LatticeExpr.gen (⟨x, hx⟩, a)).inf (.gen (⟨x', hx'⟩, b)))
+    have word := hl.tendsto_dim_of_limit h𝒰 hW r ((LatticeExpr.gen (⟨x, hx⟩, a)).inf (.gen (⟨x', hx'⟩, b)))
     simp only [LatticeExpr.eval, stepAt] at word
     exact word
   · have hLinearGrowth : ∀ z : ℝ × ℝ, |f z| ≤ 1 * (1 + ‖z‖) := fun z => by linarith [bound z, norm_nonneg z]
@@ -139,10 +139,10 @@ theorem SchemeValuesConverge.abelianProd : DisjointDimensionProduct PartitionPat
   have step : ∀ i {A : Finset CoordSlot} (x : PartitionPath CoordSlot) (a : ℝ), x.IsAdapted2 → x.Adapted2 A →
       (P.F ((W i).weightedCopies x)).step a ∈ supportedSteps PartitionPath.IsAdapted2 P.F ((W i).copySupport A) :=
     fun i _ x a hx hA => ⟨_, a, (W i).map_preserves_admissibility hx, (W i).supported_weighted_copies hA, rfl⟩
-  have lim := hl.tendsto_dim h𝒰 hW r v
+  have lim := hl.tendsto_dim_of_limit h𝒰 hW r v
   rw [hVectorTimesRow M.toSubmoduleModel] at lim
   refine tendsto_nhds_unique (lim.congr fun i => ?_)
-    ((hl.tendsto_dim h𝒰 hW r w).mul (hl.tendsto_dim h𝒰 hW r w'))
+    ((hl.tendsto_dim_of_limit h𝒰 hW r w).mul (hl.tendsto_dim_of_limit h𝒰 hW r w'))
   rw [hVectorTimesRow P.M.toSubmoduleModel]
   exact P.prod _ _ ((W i).disjoint_copy_support hd) _ _ (on _ _ _ (step i)) (hRow _ _ _ (step i))
 

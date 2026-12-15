@@ -28,7 +28,7 @@ omit [Infinite K] [CharP K p] [PerfectRing K p] in
 private theorem card_prime_field_projective_points_real : ((primeFieldProjectivePoints2 K p).card : ℝ) = p + 1 := by rw [card_projective_image, Nat.cast_succ]
 private theorem S_eq_norm_projectiveLimit (X : EquivariantFiltrationPair a) : X.S = norm2 (projectiveLimit p (primeFieldProjectivePoints2 K p) (projectiveCoordinate X)) := by rw [S_eq_projectiveStarNorm, projectiveStarNorm_eq_norm]
 
-private theorem exists_projective_comparison_witness (h : L.IsExtremal) :
+private theorem exists_witness_of_norm_ge (h : L.IsExtremal) :
     ∃ w : FrobeniusProjectiveFiltration p M, SharpDegreeWitness (primeFieldProjectivePoints2 K p) (projectiveCoordinate L) (norm2 (L.coordinateSetoid OnePoint.infty)) w := by
   have star : EqualNormOppositeFamily (primeFieldProjectivePoints2 K p) (projectiveCoordinate L) (norm2 (L.coordinateSetoid OnePoint.infty)) := by
     refine ⟨fun u hu v hV ne => L.opposite_projective_midpoints ?_, fun _ _ => L.norm_coordinate_eq _ _⟩
@@ -36,7 +36,7 @@ private theorem exists_projective_comparison_witness (h : L.IsExtremal) :
     obtain ⟨t, -, rfl⟩ := Finset.mem_map.1 hV
     rw [invFun_projective_embedding, invFun_projective_embedding]
     exact fun e => ne (congrArg _ e)
-  refine star.exists_projective_comparison_witness ?_ ?_
+  refine star.exists_witness_of_norm_ge ?_ ?_
   · have := (Fact.out : p.Prime).two_le
     rw [card_projective_image]
     omega
@@ -58,7 +58,7 @@ private theorem exists_sharp_displacement (h : IsExtremalWitness X P) : ∃ (d :
 theorem neg_gram_box_le_of_extremal (h : IsExtremalWitness X P) {s t : OnePoint (ZMod p)} (hst : s ≠ t) (u) :
     -pairing2 (X.coordinateSetoid u) (P.coordinateSetoid s ⊞₂ X.coordinateSetoid t) ≤ (pairing4 P X - pairing4 X X) / 2 := by
   obtain ⟨d, φ, hφ⟩ := exists_sharp_displacement hM h
-  obtain ⟨w, hw⟩ := exists_projective_comparison_witness h.hPreservesExtremal
+  obtain ⟨w, hw⟩ := exists_witness_of_norm_ge h.hPreservesExtremal
   have hp : (1 : ℝ≥0) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   have key := hφ.model_integral_le_pow hw (fun _ _ => P.norm_coordinate_eq _ _) (fun _ _ => X.norm_coordinate_sq_eq_half _)
     (fun _ _ => h.compat.symm.gram_coordinate_same _) (by rw [card_prime_field_projective_points_real]; push_cast; field_simp)
@@ -71,7 +71,7 @@ theorem neg_gram_box_le_of_extremal (h : IsExtremalWitness X P) {s t : OnePoint 
 theorem neg_gram_box_le_of_scaled_extremal (h : IsExtremalWitness X ((p : ℝ≥0) • L)) (hc : Compatible3 L X) {s t : OnePoint (ZMod p)} (hst : s ≠ t) (u) :
     -pairing2 (L.coordinateSetoid u) (X.coordinateSetoid s ⊞₂ L.coordinateSetoid t) ≤ (pairing4 X L - pairing4 L L) / 2 := by
   obtain ⟨d, φ, hφ⟩ := exists_sharp_displacement hM h
-  obtain ⟨w, hw⟩ := exists_projective_comparison_witness ((extremal_smul_p_iff hM).1 h.hPreservesExtremal)
+  obtain ⟨w, hw⟩ := exists_witness_of_norm_ge ((extremal_smul_p_iff hM).1 h.hPreservesExtremal)
   have hp : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   simp only [smul_projective_coordinate, ← mul_smul] at hφ
   have key := hφ.model_integral_pos hw (fun _ _ => L.norm_coordinate_eq _ _) (fun _ _ => X.norm_coordinate_sq_eq_half _)

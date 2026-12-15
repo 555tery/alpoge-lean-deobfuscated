@@ -14,7 +14,7 @@ namespace ArithmeticCore.BinaryFormReduction
 
 open Polynomial Real Module
 
-def height2 (q : ℤ[X]) : ℕ := q.support.sup fun i => (q.coeff i).natAbs
+def maxCoeffNatAbs2 (q : ℤ[X]) : ℕ := q.support.sup fun i => (q.coeff i).natAbs
 
 def transformBinaryForm (γ : Matrix (Fin 2) (Fin 2) ℤ) (n : ℕ) (q : ℤ[X]) : MvPolynomial (Fin 2) ℤ :=
   MvPolynomial.aeval (fun k : Fin 2 => MvPolynomial.C (γ k 0) * MvPolynomial.X 0 +
@@ -25,7 +25,7 @@ def binaryFormEquivalent (n : ℕ) (p q : ℤ[X]) : Prop :=
 
 def reductionHeightBound (n : ℕ) (C e : ℝ) : Prop :=
   ∀ p : ℤ[X], p.natDegree = n → p.discr ≠ 0 →
-    ∃ q : ℤ[X], q.natDegree ≤ n ∧ binaryFormEquivalent n p q ∧ (height2 q : ℝ) ≤ C * |(p.discr : ℝ)| ^ e
+    ∃ q : ℤ[X], q.natDegree ≤ n ∧ binaryFormEquivalent n p q ∧ (maxCoeffNatAbs2 q : ℝ) ≤ C * |(p.discr : ℝ)| ^ e
 
 def uniformReductionBound : Prop := ∀ n : ℕ, 2 ≤ n → ∃ C e : ℝ, reductionHeightBound n C e
 
@@ -43,17 +43,17 @@ def splittingFieldDiscrBound : Prop :=
       log |(NumberField.discr L : ℝ)| ≤
         finrank ℚ L * (1 + 2 * log (finrank ℚ L)) * log |(p.discr : ℝ)|
 
-def evalQuadraticForm {n : ℕ} (α : Fin n → ℂ) (c : Fin n → ℝ) (x y : ℝ) : ℝ :=
+def weightedQuadraticForm {n : ℕ} (α : Fin n → ℂ) (c : Fin n → ℝ) (x y : ℝ) : ℝ :=
   ∑ i, c i * ‖(x : ℂ) - α i * y‖ ^ 2
 
 def quadraticFormDet {n : ℕ} (α : Fin n → ℂ) (c : Fin n → ℝ) : ℝ :=
   (∑ i, c i) * (∑ i, c i * ‖α i‖ ^ 2) - (∑ i, c i * (α i).re) ^ 2
 
-def primePowerWeight {n : ℕ} (α : Fin n → ℂ) (c : Fin n → ℝ) (i j : Fin n) : ℝ :=
+def weightedRootDistanceSq {n : ℕ} (α : Fin n → ℂ) (c : Fin n → ℝ) (i j : Fin n) : ℝ :=
   c i * c j * ‖α i - α j‖ ^ 2
 
 def weightedDetRatio {n : ℕ} (α : Fin n → ℂ) (c : Fin n → ℝ) : ℝ :=
-  quadraticFormDet α c ^ (n * (n - 1) / 2) / ∏ i, ∏ j ∈ Finset.Ioi i, primePowerWeight α c i j
+  quadraticFormDet α c ^ (n * (n - 1) / 2) / ∏ i, ∏ j ∈ Finset.Ioi i, weightedRootDistanceSq α c i j
 
 def crossRatioHeightBound (n : ℕ) (M D : ℝ) : ℝ :=
   3 ^ n * (|D| * ((n : ℝ) ^ 2 * exp (4 * M)) ^ (n * (n - 1) / 2)) ^ (1 / ((n : ℝ) - 2))

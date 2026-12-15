@@ -14,24 +14,24 @@ namespace ArithmeticCore.Roth2.Subspace2
 
 open Encodable
 
-private theorem int_nat_abs_eq_of_encode (z : ℤ) : z.natAbs = (encode z + 1) / 2 := by
+private theorem natAbs_eq_encode_succ_div_two (z : ℤ) : z.natAbs = (encode z + 1) / 2 := by
   rcases z with m | m
   · change m = (2 * m + 1) / 2
     omega
   · change m + 1 = (2 * m + 1 + 1) / 2
     omega
 
-private theorem primrec_int_nat_abs {α : Type} [Primcodable α] {f : α → ℤ} (hf : Primrec f) :
+private theorem primrec_natAbs2 {α : Type} [Primcodable α] {f : α → ℤ} (hf : Primrec f) :
     Primrec fun a => (f a).natAbs :=
   ((Primrec.nat_div.comp (Primrec.succ.comp Primrec.id) (Primrec.const 2)).comp
-      (Primrec.encode.comp hf)).of_eq fun a => (int_nat_abs_eq_of_encode (f a)).symm
+      (Primrec.encode.comp hf)).of_eq fun a => (natAbs_eq_encode_succ_div_two (f a)).symm
 
 private def recurrenceInputHeight (p : List ℤ × List ℤ) : ℕ :=
   ((p.1 ++ p.2).map Int.natAbs).foldr max 0
 
 private theorem primrec_recurrence_input_height : Primrec recurrenceInputHeight :=
   (Primrec.list_foldr (Primrec.list_map (Primrec.list_append.comp Primrec.fst Primrec.snd)
-    (primrec_int_nat_abs Primrec.snd).to₂) (Primrec.const 0)
+    (primrec_natAbs2 Primrec.snd).to₂) (Primrec.const 0)
     (Primrec.nat_max.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd)).to₂).of_eq
     fun _ => rfl
 

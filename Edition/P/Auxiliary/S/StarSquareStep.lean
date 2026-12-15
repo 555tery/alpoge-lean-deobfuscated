@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the replicated index set for the square step and states that one step maps a state
-to a new one whose potential shrinks roughly by 640 up to a (1+δ) factor.
+Defines the replicated index set and proves a square step with new potential parameter (1
++ δ)Ψ/640 + c′ card(X) + c′zσ₁ under explicit size and state hypotheses.
 -/
 
 module

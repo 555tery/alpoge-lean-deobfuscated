@@ -1,7 +1,7 @@
 /- Reading edition
-States that for large n a quadratic expression in the mass, minus linear and height
-correction terms attached to a plane curve height bound, is eventually below the dimension
-of the associated subspace.
+Uses projective-plane incidence to bound the size of a homogeneous filtration intersection
+from below for large n. The bound combines the ambient mass with linear and quadratic
+moment corrections.
 -/
 
 module

@@ -24,7 +24,7 @@ theorem mem_valuation_of_mem_chart (P : Pair) (O : ValuationSubring P.K) (b : Fi
   | add _ _ _ _ h₁ h₂ => exact add_mem h₁ h₂
   | mul _ _ _ _ h₁ h₂ => exact mul_mem h₁ h₂
 
-theorem exists_equidistant_center (P : Pair) (O : ValuationSubring P.K) (b : Fin (P.M + 1))
+theorem exists_chart_prime_valuation_eq_one (P : Pair) (O : ValuationSubring P.K) (b : Fin (P.M + 1))
     (hQ : ∀ q : ℚ, (q : P.K) ∈ O) (hx : ∀ i, P.x i / P.x b ∈ O) :
     ∃ q : PrimeSpectrum (P.chart2 b), ∀ s : P.chart2 b, s ∉ q.asIdeal →
       O.valuation (s : P.K) = 1 := by

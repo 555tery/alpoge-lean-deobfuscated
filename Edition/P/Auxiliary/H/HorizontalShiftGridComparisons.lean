@@ -171,7 +171,7 @@ theorem extended_ex_le_grid_mul [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ :
     · exact (matrix_pair_determines_shifted_left 1 m (component2 := id) fun _ => ⟨none, rfl, fun _ _ h => h⟩).mono fun _ _ h => (Prod.ext_iff.1 h).2
 
 abbrev projectedLift (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : Compatibility (CoordinateIndex n) :=
-  (tupleCompatibility n (integerLogHeight δ) (horizontalPoints x) c).extend_labels2 (fun r => Fin (n r)) (fun r ω => ω r) fun _ => 0
+  (tupleCompatibility n (integerLogHeight δ) (horizontalPoints x) c).attach2 (fun r => Fin (n r)) (fun r ω => ω r) fun _ => 0
 
 abbrev projectedLiftMap (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : CoordinateIndex n → ∀ l, (projectedLift n δ x c).X l :=
   extendedEncoding (fun r => Fin (n r)) (fun r ω => ω r) (fun _ => 0) (tupleEncoding (integerLogHeight δ) (horizontalPoints x) c)
@@ -194,8 +194,8 @@ theorem extended_ex_le_shifted [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 
   let ψ := fun i => projectedLiftMap n δ (x i) (c i - e)
   let χ₀ := fun k => tupleEncoding (n := n) 0 (horizontalPoints (z k)) (d k)
   let encodedPoints := fun i => tupleEncoding (n := n) 0 (horizontalPoints (x i)) (c i)
-  have hM := matrix_pair_representation 1 m (χ := χ) (ψ := ψ) (fun _ => (deterministic_tuple_compatibility _ _ _).extend_labels2 _ _ _)
-    fun _ => (deterministic_tuple_compatibility _ _ _).extend_labels2 _ _ _
+  have hM := matrix_pair_representation 1 m (χ := χ) (ψ := ψ) (fun _ => (deterministic_tuple_compatibility _ _ _).attach2 _ _ _)
+    fun _ => (deterministic_tuple_compatibility _ _ _).attach2 _ _ _
   refine ((extension_representation _ _).ex_le hM ?_ (fun σ => ?_) F hG).trans (mul_le_mul_of_nonneg_left
     (ex_le_of_refines F hG (fun k => projectedLift_spec hδ (hz k) _) (fun i => projectedLift_spec hδ (hx i) _) m)
     (Real.exp_nonneg _))
