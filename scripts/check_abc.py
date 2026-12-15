@@ -22,7 +22,16 @@ run_cmd do
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.weighted_remainder_bound,
-      ``Elimination.eliminate_variable_from_pair,
+       ``Elimination.eliminate_variable_from_pair,
+      ``Elimination.leading_coefficient_reduction, ``Elimination.localize_selected_variable,
+      ``Elimination.localize_injective, ``Elimination.localize_complement_isUnit,
+      ``Elimination.localizedShift_commutes, ``Elimination.descend_monic_relation,
+      ``Elimination.filtration_mono, ``Elimination.filtration_mul,
+      ``Elimination.generators_le_filtration, ``Elimination.map_mem_filtration,
+      ``Elimination.monic_relation_of_filtration, ``Elimination.construct_leading_coefficient_relation,
+      ``Elimination.leading_coefficient_relation, ``Elimination.determinant_ideal_power_bound,
+      ``Elimination.determinant_weight_bound, ``Elimination.reduce_ideal_powers,
+      ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
@@ -196,7 +205,7 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
+        original(directory, "P.M90124", (3, 5), (7, 87), (89, 100), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
         """
 section
@@ -223,6 +232,72 @@ example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : @w548576 = @WeightAtMost := rfl
+example : @w356441 = @liftShiftPolynomial := rfl
+
+private theorem leading_relation_hypotheses_iff {σ φ K : Type} [Field K]
+    (w : σ → ℕ) (f : φ ↪ σ)
+    (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K))
+    (U : Submodule K (MvPolynomial σ K)) (a : φ → ℕ) (γ g : ℕ) :
+    w444436 w f τ U a γ g ↔ RelationHypotheses w f τ U a γ g := by
+  constructor
+  · intro h
+    exact ⟨⟨h.shift.base, h.shift.lead, h.shift.total⟩, h.fg, h.w384247,
+      h.lt, h.box, h.w537560⟩
+  · intro h
+    exact ⟨⟨h.shift.base, h.shift.lead, h.shift.total⟩, h.fg, h.weightBound,
+      h.lt, h.box, h.complementWitness⟩
+
+private theorem leading_relation_type_eq : w223609 = LeadingCoefficientRelation := by
+  apply propext
+  constructor
+  · intro h σ φ K _ _ _ _ w f τ U a γ g hF
+    exact h σ φ K w f τ U a γ g ((leading_relation_hypotheses_iff w f τ U a γ g).mpr hF)
+  · intro h σ φ K _ _ _ _ w f τ U a γ g hF
+    exact h σ φ K w f τ U a γ g ((leading_relation_hypotheses_iff w f τ U a γ g).mp hF)
+
+private theorem determinant_weight_type_eq : v253241 = DeterminantWeightBound := by
+  apply propext
+  constructor
+  · intro h σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hLow
+    exact h σ φ K w f τ U a γ g δ J ((leading_relation_hypotheses_iff w f τ U a γ g).mpr hF) hδ hLow
+  · intro h σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hLow
+    exact h σ φ K w f τ U a γ g δ J ((leading_relation_hypotheses_iff w f τ U a γ g).mp hF) hδ hLow
+
+example : w222860 = DeterminantIdealPowerBound := by
+  unfold w222860 DeterminantIdealPowerBound
+  rw [leading_relation_type_eq, determinant_weight_type_eq] <;> rfl
+
+example : w222860 := by
+  unfold w222860
+  rw [leading_relation_type_eq, determinant_weight_type_eq]
+  exact determinant_ideal_power_bound
+
+example : v760493 = IdealPowerGeneratorBound := rfl
+example : w708268 = IdealPowerReduction := rfl
+example : w805746 = IdealPowerDescent := rfl
+example : w917975 = IdealPowerDescentFromReduction := rfl
+example : w708268 := reduce_ideal_powers
+example : w917975 := descend_from_ideal_power
+example : w805746 := ideal_power_descent
+
+example : v253241 := by
+  rw [determinant_weight_type_eq]
+  exact determinant_weight_bound
+
+example : w181083 = LeadingCoefficientRelationFromReduction := by
+  unfold w181083 LeadingCoefficientRelationFromReduction
+  rw [leading_relation_type_eq] <;> rfl
+
+example : w181083 := by
+  unfold w181083
+  rw [leading_relation_type_eq]
+  exact construct_leading_coefficient_relation
+
+example : w223609 := by
+  rw [leading_relation_type_eq]
+  exact leading_coefficient_relation
+
 end
 """,
     ])
