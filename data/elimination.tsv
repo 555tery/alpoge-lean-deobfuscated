@@ -9,3 +9,13 @@ project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimin
 project-11	P.M90124	10	w439130.w846084.w635421	def	RationalAbcReading.Elimination.NestedWeightBound	RationalAbc/Elimination/WeightedRemainder.lean	25
 project-11	P.M90124	36	w439130.w846084.w708594	def	RationalAbcReading.Elimination.WeightedRemainderBound	RationalAbc/Elimination/WeightedRemainder.lean	30
 project-11	P.M37136	125	w439130.w846084.w934703	theorem	RationalAbcReading.Elimination.weighted_remainder_bound	RationalAbc/Elimination/WeightedRemainder.lean	176
+project-11	P.M59446	12	w357961.w560388.w846893.w711854.v746011	def	RationalAbcReading.Elimination.earlierCoordinates	RationalAbc/Elimination/ClosedSupportDerivative.lean	28
+project-11	P.M59446	15	w357961.w560388.w846893.w711854.v978183	def	RationalAbcReading.Elimination.additionCarry	RationalAbc/Elimination/ClosedSupportDerivative.lean	33
+project-11	P.M59446	17	w357961.w560388.w846893.w711854.w146260	theorem	RationalAbcReading.Elimination.variable_mem_supported	RationalAbc/Elimination/ClosedSupportDerivative.lean	38
+project-11	P.M59446	21	w357961.w560388.w846893.w711854.w419313	theorem	RationalAbcReading.Elimination.additionCarry_mem	RationalAbc/Elimination/ClosedSupportDerivative.lean	43
+project-11	P.M59446	31	w357961.w560388.w846893.w711854.w242675	theorem	RationalAbcReading.Elimination.carry_linear_coeff_zero	RationalAbc/Elimination/ClosedSupportDerivative.lean	59
+project-11	P.M59446	39	w357961.w560388.w846893.w711854.w161630	theorem	RationalAbcReading.Elimination.carry_coeff_supported	RationalAbc/Elimination/ClosedSupportDerivative.lean	68
+project-11	P.M59446	46	w357961.w560388.w846893.w711854.w582067	theorem	RationalAbcReading.Elimination.expand_linear_coeff	RationalAbc/Elimination/ClosedSupportDerivative.lean	77
+project-11	P.M00775	9	w439130.w846084.v696127	def	RationalAbcReading.Elimination.ClosedCoordinateSupport	RationalAbc/Elimination/ClosedSupportDerivative.lean	88
+project-11	P.M00775	18	w439130.w846084.w794885	def	RationalAbcReading.Elimination.DerivativePreservesClosedSupport	RationalAbc/Elimination/ClosedSupportDerivative.lean	93
+project-11	P.M44334	26	w439130.w846084.w150834	theorem	RationalAbcReading.Elimination.derivative_preserves_closed_support	RationalAbc/Elimination/ClosedSupportDerivative.lean	122

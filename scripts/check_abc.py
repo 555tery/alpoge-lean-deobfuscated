@@ -24,6 +24,8 @@ run_cmd do
       ``Elimination.weighted_remainder_bound,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
+      ``Elimination.derivative_preserves_closed_support, ``Elimination.additionCarry_mem,
+      ``Elimination.carry_linear_coeff_zero, ``Elimination.carry_coeff_supported, ``Elimination.expand_linear_coeff,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
@@ -195,7 +197,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (34, 41), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -210,6 +212,8 @@ example : w708594 = WeightedRemainderBound := rfl
 example : w212733 = DivisorPreservesSupport := rfl
 example : w864461 = EliminateVariableFromPair := rfl
 example : @w379328 = @DerivativesInIdeal := rfl
+example : @v696127 = @ClosedCoordinateSupport := rfl
+example : w794885 = DerivativePreservesClosedSupport := rfl
 example : w247159 = IdealPowerDerivativeBound := rfl
 example : w144530 = ProductWeightExtremes := rfl
 
@@ -220,6 +224,7 @@ example : w708594 := weighted_remainder_bound
 example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w247159 := ideal_power_derivative_bound
+example : w794885 := derivative_preserves_closed_support
 example : w144530 := product_weight_extremes
 end
 """,
