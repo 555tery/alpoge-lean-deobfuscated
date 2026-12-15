@@ -123,7 +123,7 @@ theorem leading_coefficient_reduction [Infinite K] [Fintype φ] (hDependence : P
     have h2 : Module.finrank K (LinearMap.range (π.domRestrict V')) = Fintype.card φ := by
       rw [LinearMap.range_domRestrict, hVimage, hImage, hImageRank]
     omega
-  obtain ⟨w, hw⟩ := finrank_le_one_iff.mp hKernelRank
+  obtain ⟨w, hw⟩ := (finrank_le_one_iff (K := K) (V := ↥(LinearMap.ker (π.domRestrict V')))).mp hKernelRank
   have hw0 : π ((w : V') : Polynomial (MvPolynomial φ L)) = 0 := w.2
   obtain ⟨-, f₀, hf₀, hwf⟩ := leading_space_decomposition (hVsub (w : V').2)
   rw [← hπ, hw0, map_zero, zero_add] at hwf
