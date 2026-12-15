@@ -29,6 +29,9 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.frobeniusFamily_integer, ``Elimination.frobeniusFamily_sub,
+      ``Elimination.frobeniusFamily_coeff, ``Elimination.frobeniusFamily_weight,
+      ``Elimination.grid_digit_weight_sum,
       ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
       ``Elimination.translated_variable_weight,
       ``Elimination.grid_substitution_vanishing, ``Elimination.grid_substitution_laws,
@@ -258,7 +261,7 @@ example (p n d : ℕ) [Fact p.Prime] (K : Type) [CommRing K]
 section
 open w357961.w560388.w846893
 open w357961.w560388.w846893.w600693
-variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [Field K] [CharP K p]
+variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [CommRing K] [CharP K p]
     {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
     {Ξ : ι → MvPolynomial (Fin d) ℤ}
 

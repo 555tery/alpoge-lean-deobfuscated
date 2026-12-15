@@ -126,7 +126,7 @@ theorem translated_variable_weight [DecidableEq ι] {n : ℕ} (T : Finset ι)
 end TranslatedFiltration
 
 section Vanishing
-variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [Field K] [CharP K p]
+variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [CommRing K] [CharP K p]
     {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
     {Ξ : ι → MvPolynomial (Fin d) ℤ}
 
@@ -150,26 +150,16 @@ theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ
         -(digitWeight p n Finset.univ v : ℤ)).F 0
     rw [AlgHom.commutes]
     exact constant_mem _ c
-  let η : WittFamily p ι A := fun l =>
-    (⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-      (aeval (wittVariables p (constantDepth d n) K) (Ξ l) -
-        integerWittPoint p A (fun l => eval z (Ξ l)) l)
+  let η : WittFamily p ι A := frobeniusFamily (fun l => n - dep l)
+    ((fun l => aeval (wittVariables p (constantDepth d n) K) (Ξ l)) -
+      integerWittPoint p A fun l => eval z (Ξ l))
   have e : gridSubstitution p n K dep Ξ =
       mapFamily (algebraMap K A) (integerWittPoint p K fun l => eval z (Ξ l)) + η := by
-    funext l
-    have hc : mapFamily (algebraMap K A) (integerWittPoint p K fun l => eval z (Ξ l)) l =
-        integerWittPoint p A (fun l => eval z (Ξ l)) l := map_intCast _ _
-    have hfix : (⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-        (integerWittPoint p A (fun l => eval z (Ξ l)) l) =
-        integerWittPoint p A (fun l => eval z (Ξ l)) l :=
-      Function.iterate_fixed (map_intCast _ _) _
-    rw [Pi.add_apply, hc]
-    change _ = _ + (⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-      (aeval (wittVariables p (constantDepth d n) K) (Ξ l) -
-        integerWittPoint p A (fun l => eval z (Ξ l)) l)
-    rw [iterate_map_sub, hfix]
-    unfold gridSubstitution
-    abel
+    have hc : mapFamily (algebraMap K A) (integerWittPoint p K fun l => eval z (Ξ l)) =
+        integerWittPoint p A (fun l => eval z (Ξ l)) := by
+      funext l
+      exact map_intCast _ _
+    rw [η, frobeniusFamily_sub, frobeniusFamily_integer, hc, gridSubstitution, add_sub_cancel]
   have h : evalWitt K dep η (translateWitt dep K
       (integerWittPoint p K fun l => eval z (Ξ l)) R) ∈
       Φ.F (-(⌊θ * (p : ℝ) ^ n / p⌋ + 1)) := by
@@ -186,13 +176,13 @@ theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ
         have hc : mapFamily (C : K →+* A) (integerWittPoint p K z) i =
             integerWittPoint p A z i := map_intCast _ _
         simpa [Φ, hc, constantDepth] using hv
-      change ((⇑(WittVector.frobenius (p := p) (R := A)))^[n - dep l]
-        (aeval (wittVariables p (constantDepth d n) K) (Ξ l) -
-          integerWittPoint p A (fun l => eval z (Ξ l)) l)).coeff j ∈ _
-      rw [show integerWittPoint p A (fun l => eval z (Ξ l)) l =
-          aeval (integerWittPoint p A z) (Ξ l) from (integer_witt_aeval z (Ξ l)).symm,
-        WittVector.iterate_frobenius_coeff]
-      convert Φ.pow (hdiff j le_rfl) (p ^ (n - dep l)) using 2 <;> push_cast <;> ring
+      have hdiff' : DegreeBound Φ (-1) j
+          (((fun l => aeval (wittVariables p (constantDepth d n) K) (Ξ l)) -
+            integerWittPoint p A fun l => eval z (Ξ l)) l) := by
+        change DegreeBound Φ (-1) j (_ - ((eval z (Ξ l) : ℤ) : WittVector p A))
+        rw [← integer_witt_aeval (p := p) (S := A) z (Ξ l)]
+        exact hdiff
+      exact frobeniusFamily_weight (fun l => n - dep l) _ l hdiff' (le_refl j)
     · simp only [neg_mul, one_mul, Finset.sum_neg_distrib, neg_le_neg_iff]
       rw [Int.add_one_le_iff, Int.floor_lt, div_lt_iff₀ hp, grid_scaled_slot_sum hn]
       exact mul_lt_mul_of_pos_right (mem_weightAbove_iff.1
@@ -213,7 +203,7 @@ theorem grid_substitution_vanishing (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ
     rw [← weight_cast]
     simp [Finsupp.weight_apply, Finsupp.sum]
   rw [h2, neg_le_neg_iff, Int.add_one_le_iff, Int.floor_lt, div_lt_iff₀ hp,
-    Int.cast_natCast, scaled_weight_eq (fun _ : Fin d => le_rfl), indicator_univ] at h1
+    Int.cast_natCast, grid_digit_weight_sum] at h1
   exact lt_of_mul_lt_mul_right h1 (by positivity)
 
 end Vanishing
