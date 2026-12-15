@@ -83,15 +83,15 @@ theorem eval_singleCoordinate_expand (v : WittCoordIdx dep) (m : ℕ) (T : WittC
   rw [this, AlgHom.comp_apply]
 
 -- Evaluation at zero is the constant coefficient.
+omit [DecidableEq ι] in
 private theorem eval_zero_family {S : Type} [CommRing S] [Algebra A S]
     (Q : WittCoordinatePolynomial A dep) :
     evalWitt A dep (0 : WittFamily p ι S) Q = algebraMap A S (constantCoeff Q) := by
   have heq : evalWitt A dep (0 : WittFamily p ι S) =
-      (Algebra.ofId A S).comp constantCoeffAlgHom := by
-    ext u
+      MvPolynomial.aeval (0 : WittCoordIdx dep → S) := by
+    refine algHom_ext fun u => ?_
     simp [evalWitt_X]
-  rw [heq, AlgHom.comp_apply]
-  rfl
+  rw [heq, MvPolynomial.aeval_zero]
 
 omit [DecidableEq ι] in
 -- Project 11 · P.M42112 · lines 64–69
