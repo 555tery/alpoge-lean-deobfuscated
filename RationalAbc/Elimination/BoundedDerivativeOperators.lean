@@ -96,4 +96,82 @@ theorem exists_bounded_weight (Q : WittCoordinatePolynomial K dep) :
   obtain ⟨M, hM⟩ := (Q.support.image (indexWeight p 1)).bddAbove
   exact ⟨M, mem_weightAtMost_iff.2 fun a ha => hM (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ ha))⟩
 
+section Representation
+
+variable (p K) in
+-- Project 11 · P.M62496 · line 27
+def operatorValue {E : Type} [Ring E] [Algebra K E]
+    (t : WittMultiIndex dep →₀ E) (y : WittFamily p ι K) : E :=
+  t.sum fun I x => evalWitt K dep y (monomial I 1) • x
+
+-- Project 11 · P.M62496 · lines 30–34
+structure WittOperatorRepresentation (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
+    {ι : Type} {dep : ι → ℕ} {E : Type} [Ring E] [Algebra K E]
+    (t : WittMultiIndex dep →₀ E) : Prop where
+  zero : t 0 = 1
+  add : ∀ y z : WittFamily p ι K, operatorValue p K t (y + z) =
+    operatorValue p K t y * operatorValue p K t z
+
+-- The same translation as P.M36453:v159054, with variables written first.
+private def operatorTranslation (y : WittFamily p ι K) :
+    WittCoordinatePolynomial K dep →ₐ[K] WittCoordinatePolynomial K dep :=
+  evalWitt K dep
+    (wittVariables p dep K + mapFamily (algebraMap K (WittCoordinatePolynomial K dep)) y)
+
+-- Project 11 · P.M44118 · translation composition · adapted
+-- Compare every coordinate below dep, using associativity of Witt addition.
+private theorem operatorTranslation_add (y z : WittFamily p ι K)
+    (Q : WittCoordinatePolynomial K dep) :
+    operatorTranslation (dep := dep) (y + z) Q =
+      operatorTranslation y (operatorTranslation z Q) := by
+  let B := WittCoordinatePolynomial K dep
+  let F : B →ₐ[K] B := operatorTranslation y
+  change operatorTranslation (y + z) Q = F (operatorTranslation z Q)
+  rw [operatorTranslation, map_evalWitt, mapFamily_add, mapFamily_comp]
+  have hconst : mapFamily ((F : B →+* B).comp (algebraMap K B)) z =
+      mapFamily (algebraMap K B) z := by
+    congr 1
+    ext c
+    exact F.commutes c
+  rw [hconst]
+  refine DFunLike.congr_fun (evalWitt_congr fun l => ?_) Q
+  rw [mapFamily_add, Pi.add_apply, Pi.add_apply, Pi.add_apply, mapFamily, mapFamily, mapFamily, mapFamily]
+  have hvar : WittVector.truncate (dep l) (WittVector.map (F : B →+* B)
+      (wittVariables p dep K l)) =
+      WittVector.truncate (dep l)
+        ((wittVariables p dep K + mapFamily (algebraMap K B) y) l) := by
+    refine truncate_eq_iff_lt.2 fun j hj => ?_
+    rw [WittVector.map_coeff, Coord.coeff_lt_depth hj]
+    exact evalWitt_X _ (Coord.index l j hj)
+  rw [map_add, map_add, map_add, hvar, Pi.add_apply, map_add, add_assoc]
+  rfl
+
+-- Project 11 · P.M21505 · lines 133–141 · adapted
+-- Taylor expansion over the support of the restricted derivative family.
+theorem boundedOperatorValue_apply {N : ℝ} (y : WittFamily p ι K)
+    (Q : weightAtMost p dep K 1 N) :
+    (operatorValue p K (boundedDerivativeOperators p dep K N) y Q :
+      WittCoordinatePolynomial K dep) = operatorTranslation y Q.1 := by
+  let t := boundedDerivativeOperators p dep K N
+  have hs : (expandAtSum p dep K Q.1).support ⊆ t.support := fun I hI => by
+    rw [MvPolynomial.mem_support_iff, ← wittDerivative_eq_coeff, ← boundedDerivative_apply I Q] at hI
+    exact Finsupp.mem_support_iff.mpr fun h => hI (by change ((t I) Q : WittCoordinatePolynomial K dep) = 0; rw [h]; rfl)
+  rw [operatorTranslation, evalWitt_add _ _ Q.1 hs, operatorValue, Finsupp.sum,
+    LinearMap.sum_apply, Submodule.coe_sum]
+  refine Finset.sum_congr rfl fun I _ => ?_
+  rw [LinearMap.smul_apply, Submodule.coe_smul, boundedDerivative_apply, evalWitt_variables]
+  rw [← map_evalWitt (Algebra.ofId K (WittCoordinatePolynomial K dep)) y]
+  rw [Algebra.smul_def, mul_comm]
+  rfl
+
+-- Project 11 · P.M21505 · lines 143–146 · adapted
+theorem bounded_operator_representation (N : ℝ) :
+    WittOperatorRepresentation p K (boundedDerivativeOperators p dep K N) where
+  zero := LinearMap.ext fun Q => Subtype.ext (by rw [boundedDerivative_apply, derivative_zero]; rfl)
+  add y z := LinearMap.ext fun Q => Subtype.ext (by
+    rw [Module.End.mul_apply, boundedOperatorValue_apply, boundedOperatorValue_apply,
+      boundedOperatorValue_apply, operatorTranslation_add])
+
+end Representation
+
 end RationalAbcReading.Elimination
