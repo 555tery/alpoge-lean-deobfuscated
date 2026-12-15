@@ -9,3 +9,12 @@ project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimin
 project-11	P.M90124	10	w439130.w846084.w635421	def	RationalAbcReading.Elimination.NestedWeightBound	RationalAbc/Elimination/WeightedRemainder.lean	25
 project-11	P.M90124	36	w439130.w846084.w708594	def	RationalAbcReading.Elimination.WeightedRemainderBound	RationalAbc/Elimination/WeightedRemainder.lean	30
 project-11	P.M37136	125	w439130.w846084.w934703	theorem	RationalAbcReading.Elimination.weighted_remainder_bound	RationalAbc/Elimination/WeightedRemainder.lean	176
+project-11	P.M36453	46	w357961.w560388.w846893.w518310	def	RationalAbcReading.Elimination.weightAbove	RationalAbc/Elimination/OneSlotGrid.lean	23
+project-11	P.M36453	81	w357961.w560388.w846893.v159054	def	RationalAbcReading.Elimination.translateWitt	RationalAbc/Elimination/OneSlotGrid.lean	28
+project-11	P.M36453	85	w357961.w560388.w846893.w084218	def	RationalAbcReading.Elimination.vanishingAt	RationalAbc/Elimination/OneSlotGrid.lean	35
+project-11	P.M00775	70	w439130.w846084.w401401	def	RationalAbcReading.Elimination.OneSlotGridVanishing	RationalAbc/Elimination/OneSlotGrid.lean	41
+project-11	P.M62557	8	w439130.w846084.w415241	def	RationalAbcReading.Elimination.zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	47
+project-11	P.M62557	10	w439130.w846084.w482363	theorem	RationalAbcReading.Elimination.eq_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	50
+project-11	P.M62557	17	w439130.w846084.w714700	theorem	RationalAbcReading.Elimination.coeff_aeval_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	58
+project-11	P.M62557	27	w439130.w846084.w923577	theorem	RationalAbcReading.Elimination.indexWeight_single_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	69
+project-11	P.M62557	34	w439130.w846084.w200089	theorem	RationalAbcReading.Elimination.one_slot_grid_vanishing	RationalAbc/Elimination/OneSlotGrid.lean	77
