@@ -23,6 +23,7 @@ run_cmd do
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.weighted_remainder_bound,
       ``Elimination.eliminate_variable_from_pair,
+      ``Elimination.one_slot_grid_vanishing,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
@@ -162,8 +163,8 @@ def original(directory, module, *ranges):
 def coordinate_definitions(directory):
     """Shared definitions of the variables, derivatives and three test points."""
     return "\n".join([
-        original(directory, "P.M36453", (7, 41), (43, 43), (45, 45), (47, 47),
-                 (55, 78), (88, 89), (93, 95), (106, 106)),
+        original(directory, "P.M36453", (7, 41), (43, 43), (45, 47),
+                 (55, 86), (88, 89), (93, 95), (106, 106)),
         original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
         original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
         original(directory, "P.M01690", (8, 31), (277, 277)),
@@ -197,7 +198,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (70, 73), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -223,6 +224,15 @@ example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : @w357961.w560388.w846893.w518310 = @weightAbove := rfl
+example (p : ℕ) (ι : Type) (dep : ι → ℕ) [hp : Fact p.Prime] (K : Type) [CommRing K] :
+    @w357961.w560388.w846893.v159054 p ι dep hp K _ =
+      @translateWitt p hp ι dep K _ := rfl
+example (p : ℕ) (ι : Type) (dep : ι → ℕ) [hp : Fact p.Prime] (K : Type) [CommRing K] :
+    @w357961.w560388.w846893.w084218 p ι dep hp K _ =
+      @vanishingAt p hp ι dep K _ := rfl
+example : w401401 = OneSlotGridVanishing := rfl
+example : w401401 := one_slot_grid_vanishing
 end
 """,
     ])
