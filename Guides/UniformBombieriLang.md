@@ -608,6 +608,41 @@ the piece count and this degree bound are named $a$ and $b$, with
 $ab+a+b\le B$ (`P.M87477 7–20`). The product below has degree at most
 $ab$, each piece degree at most $b$, and there are at most $a$ pieces.
 
+### Bounding irreducible components via universal equations
+
+The component bound used in the recursive cover is obtained in [P.M69354 13–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69354.lean#L13-L92). Work over an uncountable algebraically closed field $k$ of characteristic zero and assume $N\le\sigma$. Let $X\subseteq k^N$ be cut out by a family $T$ of polynomials of total degree at most $\sigma$. The conclusion of `w534536` is a finite cover equal to $X$ by nonempty irreducible closed subsets of $X$, with both the number of subsets and their defining degree bounded by $U(9,b(\sigma))$, where
+
+$
+b(\sigma)=(\sigma+1)^\sigma(\sigma+1)^\sigma+\sigma^2+\sigma+1.
+$
+
+This assertion concerns defining degrees, not degrees of projective varieties.
+
+**Passing to universal equations (lines 13–38 and 69–84).** The finite-family lemma [P.M61875 32–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61875.lean#L32-L46), original `w312980`, takes a basis of the $k$-linear span of $T$ consisting of members of $T$. Each monomial of a member of $T$ lies in the exponent box $W=\operatorname{Fin}(N)\to\operatorname{Fin}(\sigma+1)$ because every exponent is at most the total degree. The monomials indexed by this box span a space of dimension at most $(\sigma+1)^N$. Thus one can select $g_i\in T$ for $i\in\operatorname{Fin}(n)$ with $n\le(\sigma+1)^N$, such that vanishing of all the $g_i$ at any point implies vanishing of every member of $T$. This also applies to an empty defining family.
+
+Write $g_i(x)=\sum_{w\in W}a_{i,w}\prod_j x_j^{w_j}$, as in `v010477`. The universal polynomial `w317477` over $\mathbb Z$ in the coefficient and point variables is
+
+$
+P_i(A,x)=\sum_{w\in W} A_{i,w}\prod_j x_j^{w_j}.
+$
+
+The source constructs it first as a sum of monomials, then proves the displayed formula (`w546453`). Each term has degree at most $1+N\sigma$, so the total degree has this upper bound; the absolute value of each integer coefficient is at most $|W|=(\sigma+1)^N$ (`w731898`, `w075628`). After embedding $\overline{\mathbb Q}$ in $k$ and extending the integer coefficients to $\overline{\mathbb Q}$, these estimates imply the bounded polynomial predicate `productCoeff` at budget $b(\sigma)$. The coefficient variables number $n(\sigma+1)^N$; together with the $N$ point variables they fit within the same budget. In particular, the actual coefficients $a_{i,w}$ need not satisfy any arithmetic height bound.
+
+**The fibre and its minimal primes (lines 85–92).** Let $S$ be the set in the combined parameter and point space defined by the universal equations. The bounded-relation invariance condition for $S$ follows from the bounded polynomial predicate for each $P_i$: agreement on vanishing of bounded polynomials implies that membership in $S$ transfers. Specialize the coefficient block to the chosen $a=(a_{i,w})$. The evaluation identity $P_i(a,x)=g_i(x)$, together with the finite-family lemma, identifies the fibre with $X$ in both directions. The imported fibre-ideal bound `w955294` (reading `fiberIdealAndSubspaceBounds`) now gives, for $I=I_k(X)$,
+
+$
+\#\operatorname{Min}(I)\le U(9,b(\sigma)),
+\qquad
+q=\langle P\in q:\deg P\le U(9,b(\sigma))\rangle
+\quad(q\in\operatorname{Min}(I)).
+$
+
+Only the minimal-prime count and the degree-generation conclusion of the fibre-ideal bound are used here. The final step is the separate lemma `comp` (P.M69354 40–54).
+
+Indeed, for any natural bound $B$ satisfying these two ideal estimates, take the zero loci $V_k(q)$ of all minimal primes of $I$. Each lies in $X$ because $q$ contains the original defining equations. Conversely, for any $x\in X$, the vanishing ideal of the singleton $\{x\}$ is prime and contains $I$. A minimal prime of $I$ contained in that prime gives a member of the cover containing $x$. The polynomial ring is Noetherian, so its finite set of minimal primes yields a cover of extended cardinality at most $B$. The Nullstellensatz identifies the vanishing ideal of each $V_k(q)$ with $q$. Properness of $q$ ensures nonemptiness and primality gives the product test for irreducibility. Finally, the generation hypothesis for $q$ identifies its zero locus with the zero locus of its elements of degree at most $B$. This proves the claimed cover with bounded defining degree without making any bound on the degrees of a minimal generating set of the original ideal $I$ itself.
+
+**Growth of the bound (lines 56–65).** The source compares $A(3,y)$ with $\operatorname{ackIterate}(7,21,y)$ in `v865427`, then iterates this estimate to obtain $U(i,g)\le\operatorname{ackIterate}(7,21i,g)$ in `w847157`. The indexed growth calculation in `w813017` bounds $U(9,b(\sigma))$ by $E(100^2,\sigma)$, where $E$ denotes the level-seven iterated Ackermann bound used in that section. The later assembly uses the larger common bound for both components and image closures. See the [reading universal equations and component lemma](../Edition/P/UniformPoints/E/EffectiveIrreducibleComponentCovers.lean#L18-L59) and the [reading growth and fibre argument](../Edition/P/UniformPoints/E/EffectiveIrreducibleComponentCovers.lean#L61-L97).
+
 ### Why the closure of an image has bounded defining degree
 
 The separate component-and-image input in P.M16746 64–65 is proved in [P.M96057 55–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96057.lean#L55-L61) (original `w924562`, reading `decomposition_projection_bounds`). The coordinate-projection step in [lines 17–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96057.lean#L17-L54) (original `w314679`) takes place over an uncountable algebraically closed field of characteristic zero. Suppose $N,M\le\sigma$, $0<\sigma$, and $X\subseteq k^N$ is cut out in degree at most $\sigma$. For any coordinate map $\pi:\operatorname{Fin}(M)\to\operatorname{Fin}(N)$, it bounds the equations of the Zariski closure of the image under $x\mapsto x\circ\pi$. There is no injectivity hypothesis on $\pi$.
