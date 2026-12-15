@@ -6,6 +6,7 @@ import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
+import RationalAbc.Elimination.RelationSubspace
 import RationalAbc.Elimination.ProductWeights
 
 /-!
