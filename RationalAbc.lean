@@ -10,6 +10,7 @@ import RationalAbc.LocalEstimate.TranslatedSpan
 import RationalAbc.LocalEstimate.Pairing
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
+import RationalAbc.Elimination.WittDerivativeBaseChange
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
