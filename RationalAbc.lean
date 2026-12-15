@@ -29,6 +29,7 @@ import RationalAbc.Elimination.FrobeniusObstruction
 import RationalAbc.Elimination.HomogeneousLiftLevelZero
 import RationalAbc.Elimination.SingleCoordinateWitt
 import RationalAbc.Elimination.WittRepresentationConvolution
+import RationalAbc.Elimination.StrictRegularRepresentation
 import RationalAbc.Elimination.ClosedSupportDerivative
 import RationalAbc.Elimination.WeightedSimplexCount
 import RationalAbc.UniformTransfer
