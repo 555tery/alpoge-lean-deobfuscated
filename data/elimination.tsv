@@ -13,4 +13,4 @@ project-11	P.M90908	79	w439130.w846084.w542162	theorem	RationalAbcReading.Elimin
 project-11	P.M90908	93	w439130.w846084.w217164	def	RationalAbcReading.Elimination.localizedShift	RationalAbc/Elimination/LocalizationDescent.lean	129
 project-11	P.M90908	97	w439130.w846084.w036728	theorem	RationalAbcReading.Elimination.localizedShift_commutes	RationalAbc/Elimination/LocalizationDescent.lean	134
 project-11	P.M90908	115	w439130.w846084.w613272	def	RationalAbcReading.Elimination.localizeNested	RationalAbc/Elimination/LocalizationDescent.lean	153
-project-11	P.M90908	195	w439130.w846084.w008660	theorem	RationalAbcReading.Elimination.descend_monic_relation	RationalAbc/Elimination/LocalizationDescent.lean	239
+project-11	P.M90908	195	w439130.w846084.w008660	theorem	RationalAbcReading.Elimination.descend_monic_relation	RationalAbc/Elimination/LocalizationDescent.lean	240
