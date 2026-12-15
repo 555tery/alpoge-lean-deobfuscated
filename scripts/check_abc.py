@@ -40,7 +40,12 @@ run_cmd do
       ``Elimination.wittDerivative_map_coefficients, ``Elimination.monomial_derivative_base_change,
       ``Elimination.bounded_multiplicative_witt_polynomial,
       ``Elimination.coeff_prime_shift, ``Elimination.multiplicative_witt_prime_shift,
-      ``Elimination.witt_derivative_prime_shift,
+       ``Elimination.witt_derivative_prime_shift,
+      ``Elimination.derivative_preserves_closed_support, ``Elimination.dvd_exponent_of_pderiv_zero,
+      ``Elimination.exists_frobenius_root_of_dvd_exponents,
+      ``Elimination.first_derivative_variable, ``Elimination.first_derivative_partial_sum,
+      ``Elimination.partial_zero_of_first_derivatives_zero, ``Elimination.first_derivative_level_power,
+      ``Elimination.nonzero_level_zero_derivative,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
@@ -225,7 +230,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (78, 81), (89, 90), (92, 95), (99, 99), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (9, 10), (15, 20), (34, 41), (48, 50), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -262,6 +267,11 @@ example : w864461 := eliminate_variable_from_pair
 example : w708268 := reduce_ideal_powers
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : @v696127 = @ClosedCoordinateSupport := rfl
+example : w794885 = DerivativePreservesClosedSupport := rfl
+example : w794885 := derivative_preserves_closed_support
+example : w263877 = NonzeroLevelZeroDerivative := rfl
+example : w263877 := nonzero_level_zero_derivative
 end
 """,
     ])
