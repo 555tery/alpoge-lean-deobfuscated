@@ -50,7 +50,7 @@ private theorem evalWitt_variables_extend (Q : WittCoordinatePolynomial K dep) :
 
 -- Project 11 · P.M44118 · lines 142–155
 -- Extracting the coefficient in η commutes with evaluating x.
-private theorem evalWitt_derivative (x : WittFamily p ι S) (I : WittMultiIndex dep)
+theorem evalWitt_derivative (x : WittFamily p ι S) (I : WittMultiIndex dep)
     (Q : WittCoordinatePolynomial K dep) :
     (evalWitt K dep (mapFamily (C : S →+* WittCoordinatePolynomial S dep) x + wittVariables p dep S) Q).coeff I =
       evalWitt K dep x (wittDerivative p K I Q) := by

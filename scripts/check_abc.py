@@ -24,6 +24,7 @@ run_cmd do
       ``Elimination.weighted_remainder_bound,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.one_slot_grid_vanishing, ``Elimination.slice_commutes_with_translation,
+      ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
@@ -174,7 +175,7 @@ def certificate_definitions(directory):
     return "\n".join([
         original(directory, "P.M28689", (8, 14), (66, 66)),
         original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
-        original(directory, "P.M18430", (3, 5), (13, 18), (34, 39), (47, 47)),
+        original(directory, "P.M18430", (3, 7), (13, 23), (34, 39), (47, 47)),
         original(directory, "P.M95527", (10, 10)),
         "open w357961.w560388.w846893 MvPolynomial",
         original(directory, "P.M95527", (57, 60), (106, 106)),
@@ -196,7 +197,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (70, 81), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (58, 62), (70, 81), (90, 90), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -221,6 +222,12 @@ example : w401401 := one_slot_grid_vanishing
 example : @w520191 = @slotEmbed := rfl
 example : w289575 = SliceCommutesWithTranslation := rfl
 example : w289575 := slice_commutes_with_translation
+example : w892680 = gridBound := rfl
+example : w756646 = GridZeroCriterion := rfl
+example : w470843 = LevelZeroReduction := rfl
+example : w180373 = OneSlotCriterionReduction := rfl
+example : w180373 := one_slot_zero_criterion_of_reduction
+example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
 
 example : w898168 := polynomial_dependence
 example : w068381 := reduce_subspace_preserving_image

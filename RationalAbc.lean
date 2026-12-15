@@ -13,6 +13,7 @@ import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.OneSlotGrid
 import RationalAbc.Elimination.SlotSlice
+import RationalAbc.Elimination.OneSlotCriterion
 import RationalAbc.UniformTransfer
 
 /-!
