@@ -31,7 +31,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/mit"
           for n in 10 11; do
             f="Arithmetic_part${n}of14.tar.gz"
-            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$RUNNER_TEMP/mit/$f"
+            curl --fail --location --connect-timeout 60 --max-time 240 --retry 4 --retry-all-errors "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$RUNNER_TEMP/mit/$f"
           done
           grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$RUNNER_TEMP/mit/expected.sha256"
           (cd "$RUNNER_TEMP/mit" && sha256sum -c expected.sha256)
@@ -55,7 +55,7 @@ jobs:
           d=$(mktemp -d)
           for n in 10 11; do
             f="Arithmetic_part${n}of14.tar.gz"
-            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+            curl --fail --location --connect-timeout 60 --max-time 240 --retry 4 --retry-all-errors "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
           done
           grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
           (cd "$d" && sha256sum -c expected.sha256)
