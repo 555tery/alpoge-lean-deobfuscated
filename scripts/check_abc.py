@@ -29,6 +29,8 @@ run_cmd do
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
       ``Elimination.irreducible_has_nonzero_partial,
+      ``Elimination.add_carry_mem_subring, ``Elimination.first_derivative_triangular,
+      ``Elimination.nonzero_level_zero_derivative_of_shift,
       ``Elimination.first_derivative_partial_sum, ``Elimination.partial_zero_of_first_derivatives_zero,
       ``Elimination.first_derivative_level_power, ``Elimination.nonzero_level_zero_derivative_of_laws,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
