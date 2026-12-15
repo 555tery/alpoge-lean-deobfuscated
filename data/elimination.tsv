@@ -29,4 +29,4 @@ project-11	P.M36259	60	w439130.w846084.w154706	theorem	RationalAbcReading.Elimin
 project-11	P.M36259	82	w439130.w846084.w168667	theorem	RationalAbcReading.Elimination.translate_X_off_slot	RationalAbc/Elimination/SlotSlice.lean	116
 project-11	P.M36259	90	w439130.w846084.w650429	theorem	RationalAbcReading.Elimination.translate_monomial_off_slot	RationalAbc/Elimination/SlotSlice.lean	125
 project-11	P.M36259	96	w439130.w846084.w718232	theorem	RationalAbcReading.Elimination.translate_rename_slot	RationalAbc/Elimination/SlotSlice.lean	132
-project-11	P.M36259	118	w439130.w846084.w640534	theorem	RationalAbcReading.Elimination.slice_commutes_with_translation	RationalAbc/Elimination/SlotSlice.lean	155
+project-11	P.M36259	118	w439130.w846084.w640534	theorem	RationalAbcReading.Elimination.slice_commutes_with_translation	RationalAbc/Elimination/SlotSlice.lean	156
