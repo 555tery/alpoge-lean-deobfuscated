@@ -236,8 +236,7 @@ private theorem clear_localized_denominator (y : MvPolynomial φ (ComplementFrac
     exact ⟨d, hd, a * X (f v), by rw [map_mul, ha, localize_selected_variable, mul_assoc]⟩
 
 -- Project 11 · P.M90908 · lines 195–237
-set_option maxHeartbeats 2000000 in
-set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 8000000 in
 theorem descend_monic_relation (G : Set (MvPolynomial φ (Polynomial (MvPolynomial σ K))))
     (p : Polynomial (MvPolynomial φ (ComplementFractionField f K))) (hp : p.Monic)
     (hmem : (C p : MvPolynomial φ (Polynomial (MvPolynomial φ (ComplementFractionField f K)))) ∈ Ideal.span (localizeNested f '' G)) :
@@ -261,7 +260,10 @@ theorem descend_monic_relation (G : Set (MvPolynomial φ (Polynomial (MvPolynomi
         ∃ a, localizeNested f a = localizeNested f d * b := by
     change ∃ d ∈ Dp.map (C : Polynomial (MvPolynomial σ K) →+* MvPolynomial φ (Polynomial (MvPolynomial σ K))),
       ∃ a, MvPolynomial.map gp a = MvPolynomial.map gp d * b
-    exact clear_mvPolynomial_denominator gp Dp hPoly b
+    have h := @clear_mvPolynomial_denominator φ
+      (Polynomial (MvPolynomial σ K)) (Polynomial (MvPolynomial φ (ComplementFractionField f K)))
+      _ _ gp Dp hPoly b
+    exact h
   obtain ⟨d, hd, x, hx, e⟩ := clear_ideal_denominator
     (localizeNested f (K := K))
     (Dp.map (C : Polynomial (MvPolynomial σ K) →+* MvPolynomial φ (Polynomial (MvPolynomial σ K))))
