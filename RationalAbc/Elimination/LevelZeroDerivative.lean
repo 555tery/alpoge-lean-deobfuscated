@@ -1,6 +1,5 @@
 import RationalAbc.Elimination.ClosedSupportDerivative
 import RationalAbc.Elimination.FrobeniusObstruction
-import RationalAbc.Elimination.ReduceToLevelZero
 import Mathlib.Data.Finsupp.Antidiagonal
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 
@@ -23,6 +22,11 @@ open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support
 open RationalAbcReading.Auxiliary
 noncomputable section
 namespace RationalAbcReading.Elimination
+
+-- Project 11 · P.M00775 · lines 48–50
+def NonzeroLevelZeroDerivative : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (r n : ℕ) (F : WittCoordinatePolynomial K (constantDepth r n)),
+    Irreducible F → ∃ v : WittCoordIdx (constantDepth r n), v.1.2 = 0 ∧ wittDerivative p K (single v 1) F ≠ 0
 
 section FirstDerivatives
 
@@ -136,12 +140,5 @@ theorem nonzero_level_zero_derivative_of_prime_power
     rw [← hshift p K r n v h0, hk, pow_succ, Module.End.mul_apply, hz, map_zero]
   obtain ⟨v, hv⟩ := irreducible_has_nonzero_partial (p := p) F hF
   exact hv (all_partials_zero_of_first_witt_zero F hD v)
-
-/-- Integrated reduction: only the original Witt prime-power identity remains
-explicit at this composition point. The imported candidate proofs still
-require joint kernel verification. -/
-theorem reduce_to_level_zero_of_prime_power
-    (h : WittPrimePowerIdentity) : ReduceToLevelZero :=
-  reduce_to_level_zero_of_derivative (nonzero_level_zero_derivative_of_prime_power h)
 
 end RationalAbcReading.Elimination
