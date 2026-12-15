@@ -21,7 +21,7 @@ run_cmd do
       ``WeightedCount.polynomial_with_support, ``Auxiliary.auxiliary_polynomial,
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
-      ``Elimination.weighted_remainder_bound,
+      ``Elimination.weighted_remainder_bound, ``Elimination.determinant_ideal_power_bound,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
@@ -171,11 +171,58 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
+        original(directory, "P.M90124", (3, 5), (7, 76), (89, 98), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
+
+example : @w548576 = @WeightAtMost := rfl
+example : @w356441 = @liftShiftPolynomial := rfl
+
+private theorem determinant_relation_hypotheses_iff {σ φ K : Type} [Field K]
+    (w : σ → ℕ) (f : φ ↪ σ)
+    (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K))
+    (U : Submodule K (MvPolynomial σ K)) (a : φ → ℕ) (γ g : ℕ) :
+    w444436 w f τ U a γ g ↔ RelationHypotheses w f τ U a γ g := by
+  constructor
+  · intro h
+    exact ⟨⟨h.shift.base, h.shift.lead, h.shift.total⟩, h.fg, h.w384247,
+      h.lt, h.box, h.w537560⟩
+  · intro h
+    exact ⟨⟨h.shift.base, h.shift.lead, h.shift.total⟩, h.fg, h.weightBound,
+      h.lt, h.box, h.complementWitness⟩
+
+private theorem determinant_relation_type_eq : w223609 = LeadingCoefficientRelation := by
+  apply propext
+  constructor
+  · intro h σ φ K _ _ _ _ w f τ U a γ g hF
+    exact h σ φ K w f τ U a γ g ((determinant_relation_hypotheses_iff w f τ U a γ g).mpr hF)
+  · intro h σ φ K _ _ _ _ w f τ U a γ g hF
+    exact h σ φ K w f τ U a γ g ((determinant_relation_hypotheses_iff w f τ U a γ g).mp hF)
+
+private theorem determinant_weight_type_eq : v253241 = DeterminantWeightBound := by
+  apply propext
+  constructor
+  · intro h σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hLow
+    exact h σ φ K w f τ U a γ g δ J ((determinant_relation_hypotheses_iff w f τ U a γ g).mpr hF) hδ hLow
+  · intro h σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hLow
+    exact h σ φ K w f τ U a γ g δ J ((determinant_relation_hypotheses_iff w f τ U a γ g).mp hF) hδ hLow
+
+example : w181083 = LeadingCoefficientRelationFromReduction := by
+  unfold w181083 LeadingCoefficientRelationFromReduction
+  rw [determinant_relation_type_eq]
+  rfl
+
+example : w222860 = DeterminantIdealPowerBound := by
+  unfold w222860 DeterminantIdealPowerBound
+  rw [determinant_relation_type_eq, determinant_weight_type_eq]
+  rfl
+
+example : w222860 := by
+  unfold w222860
+  rw [determinant_relation_type_eq, determinant_weight_type_eq]
+  exact determinant_ideal_power_bound
 
 example : @v834387 = @DependenceBound := rfl
 example : w898168 = PolynomialDependence := rfl
