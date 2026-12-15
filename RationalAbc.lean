@@ -16,6 +16,9 @@ import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.IdealPowerReduction
 import RationalAbc.Elimination.HomogeneousLiftLevelZero
+import RationalAbc.Elimination.IdealPowerDescent
+import RationalAbc.Elimination.AlgebraicallyClosedAssembly
+import RationalAbc.Elimination.BaseFieldDescent
 import RationalAbc.UniformTransfer
 
 /-!

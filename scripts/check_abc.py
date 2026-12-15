@@ -29,6 +29,9 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.homogeneous_lift_from_level_zero,
+      ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.eliminate_over_algebraic_closure, ``Elimination.descend_elimination_to_base_field,
+      ``Elimination.elimination_of_level_zero_reduction,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -210,8 +213,8 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (78, 81), (89, 90), (92, 95), (99, 99), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (64, 68), (108, 108)),
+        original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (58, 68), (83, 83), (93, 94), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -248,6 +251,17 @@ example : w864461 := eliminate_variable_from_pair
 example : w708268 := reduce_ideal_powers
 example : w560482 = HomogeneousLiftFromLevelZero := rfl
 example : w560482 := homogeneous_lift_from_level_zero
+example : w805746 = IdealPowerDescent := rfl
+example : w917975 = IdealPowerDescentFromReduction := rfl
+example : w917975 := descend_from_ideal_power
+example : w805746 := ideal_power_descent
+example : w470843 = ReduceToLevelZero := rfl
+example : w561481 = EliminationOverAlgebraicClosure := rfl
+example : w906296 = EliminationOverClosureFromInputs := rfl
+example : w906296 := eliminate_over_algebraic_closure
+example : w815987 = EliminationFromAlgebraicClosure := rfl
+example : w815987 := descend_elimination_to_base_field
+example : w470843 → w711835 := elimination_of_level_zero_reduction
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
 end
