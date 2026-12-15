@@ -9,6 +9,7 @@ import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
 import RationalAbc.Elimination.BoxRemainder
 import RationalAbc.Elimination.ProductWeights
+import RationalAbc.Elimination.ComplementLocalization
 
 /-!
 # Rational abc and the logarithmic gap
