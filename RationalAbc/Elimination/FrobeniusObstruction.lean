@@ -1,6 +1,7 @@
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.FieldTheory.Perfect
 import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Algebra.Group.Irreducible.Lemmas
 
 /-!
@@ -20,7 +21,7 @@ open MvPolynomial Finsupp
 noncomputable section
 namespace RationalAbcReading.Elimination
 
--- Project 11 · P.M82888 · lines 39–46
+-- Project 11 · P.M82888 · lines 39–46 · adapted
 theorem dvd_exponent_of_pderiv_zero {p : ℕ} {σ K : Type} [Field K] [CharP K p]
     {y : σ} {Q : MvPolynomial σ K} (h : pderiv y Q = 0)
     {a : σ →₀ ℕ} (ha : a ∈ Q.support) : p ∣ a y := by
@@ -30,15 +31,16 @@ theorem dvd_exponent_of_pderiv_zero {p : ℕ} {σ K : Type} [Field K] [CharP K p
   have hc := coeff_pderiv (i := y) Q (a - Finsupp.single y 1)
   rw [h, tsub_add_cancel_of_le hle, Finsupp.tsub_apply, Finsupp.single_eq_same, ← Nat.cast_succ,
     Nat.succ_eq_add_one, Nat.sub_add_cancel h0] at hc
-  exact (CharP.cast_eq_zero_iff K p _).1 ((mul_eq_zero.1 hc.symm).resolve_left (mem_support_iff.1 ha))
+  exact (CharP.cast_eq_zero_iff K p _).1 ((mul_eq_zero.1 hc.symm).resolve_left (MvPolynomial.mem_support_iff.1 ha))
 
--- Project 11 · P.M55106 · lines 9–20
+-- Project 11 · P.M55106 · lines 9–20 · adapted
 theorem exists_frobenius_root_of_dvd_exponents {p : ℕ} [Fact p.Prime] {σ K : Type}
     [Field K] [CharP K p] [PerfectRing K p]
     (F : MvPolynomial σ K) (h : ∀ a ∈ F.support, ∀ v, p ∣ a v) :
     ∃ G : MvPolynomial σ K, G ^ p = F := by
   classical
   refine ⟨∑ a ∈ F.support, monomial (a.mapRange (· / p) (Nat.zero_div p)) ((frobeniusEquiv K p).symm (F.coeff a)), ?_⟩
+  letI : CharP (MvPolynomial σ K) p := charP_of_injective_ringHom (f := C) C_injective p
   rw [sum_pow_char]
   conv_rhs => rw [F.as_sum]
   refine Finset.sum_congr rfl fun a ha => ?_
