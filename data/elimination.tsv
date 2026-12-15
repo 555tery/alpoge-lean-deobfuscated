@@ -25,3 +25,14 @@ project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcRead
 project-11	P.M81871	31	w357961.w560388.w846893.w769929.w198682	theorem	RationalAbcReading.Elimination.derivative_coeff_sum	RationalAbc/Elimination/BoundedDerivativeOperators.lean	275
 project-11	P.M44118	233	w357961.w560388.w846893.w308340	theorem	RationalAbcReading.Elimination.wittDerivative_map_coefficients	RationalAbc/Elimination/BoundedDerivativeOperators.lean	328
 project-11	P.M81871	15	w357961.w560388.w846893.w769929.w477861	theorem	RationalAbcReading.Elimination.monomial_derivative_base_change	RationalAbc/Elimination/BoundedDerivativeOperators.lean	371
+project-11	P.M42112	12	w357961.w560388.w846893.w769929.w984732	def	RationalAbcReading.Elimination.restrictToCoordinate	RationalAbc/Elimination/SingleCoordinateWitt.lean	29
+project-11	P.M42112	14	w357961.w560388.w846893.w769929.w519672	theorem	RationalAbcReading.Elimination.coeff_restrictToCoordinate	RationalAbc/Elimination/SingleCoordinateWitt.lean	32
+project-11	P.M42112	29	w357961.w560388.w846893.w769929.w622935	def	RationalAbcReading.Elimination.singleCoordinateFamily	RationalAbc/Elimination/SingleCoordinateWitt.lean	48
+project-11	P.M42112	31	w357961.w560388.w846893.w769929.w062049	theorem	RationalAbcReading.Elimination.coeff_singleCoordinateFamily	RationalAbc/Elimination/SingleCoordinateWitt.lean	51
+project-11	P.M42112	39	w357961.w560388.w846893.w769929.w947161	theorem	RationalAbcReading.Elimination.prime_nsmul_singleCoordinateFamily	RationalAbc/Elimination/SingleCoordinateWitt.lean	60
+project-11	P.M42112	50	w357961.w560388.w846893.w769929.w045327	theorem	RationalAbcReading.Elimination.eval_singleCoordinate_expand	RationalAbc/Elimination/SingleCoordinateWitt.lean	72
+project-11	P.M42112	64	w357961.w560388.w846893.w769929.w531735	theorem	RationalAbcReading.Elimination.multiplicative_eval_nsmul	RationalAbc/Elimination/SingleCoordinateWitt.lean	98
+project-11	P.M42112	71	w357961.w560388.w846893.w769929.w420453	theorem	RationalAbcReading.Elimination.coeff_prime_shift	RationalAbc/Elimination/SingleCoordinateWitt.lean	106
+project-11	P.M42112	80	w357961.w560388.w846893.w769929.w563703	theorem	RationalAbcReading.Elimination.eval_above_depth	RationalAbc/Elimination/SingleCoordinateWitt.lean	116
+project-11	P.M62172	39	w357961.w560388.w846893.w190906.v692861	theorem	RationalAbcReading.Elimination.multiplicative_witt_prime_shift	RationalAbc/Elimination/BoundedPrimeShift.lean	24
+project-11	P.M62172	95	w357961.w560388.w846893.w482457	theorem	RationalAbcReading.Elimination.witt_derivative_prime_shift	RationalAbc/Elimination/BoundedPrimeShift.lean	41
