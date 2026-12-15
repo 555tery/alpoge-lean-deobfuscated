@@ -27,6 +27,7 @@ run_cmd do
       ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
       ``Elimination.multislot_zero_criterion_of_one_slot, ``Elimination.multislot_zero_criterion,
       ``Elimination.grid_extension_of_substitution, ``Elimination.grid_extension_of_reduction,
+      ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
