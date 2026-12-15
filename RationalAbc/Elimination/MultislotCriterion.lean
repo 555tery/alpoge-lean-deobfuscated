@@ -62,7 +62,7 @@ theorem support_translate [DecidableEq ι] {y : WittFamily p ι K} {a : WittMult
     {Q : WittCoordinatePolynomial K dep} (ha : a ∈ (translateWitt dep K y Q).support) :
     ∃ b ∈ Q.support, (∀ l, slotDegree p a l ≤ slotDegree p b l) ∧
       ∀ l, y l = 0 → slotDegree p a l = slotDegree p b l := by
-  rw [mem_support_iff] at ha
+  rw [MvPolynomial.mem_support_iff] at ha
   change (evalWitt K dep (mapFamily (C : K →+* WittCoordinatePolynomial K dep) y +
     wittVariables p dep K) Q).coeff a ≠ 0 at ha
   rw [evalWitt_derivative, (wittDerivative p K a Q).as_sum, map_sum] at ha

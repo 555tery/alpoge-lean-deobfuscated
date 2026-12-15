@@ -26,6 +26,7 @@ run_cmd do
       ``Elimination.one_slot_grid_vanishing, ``Elimination.slice_commutes_with_translation,
       ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
       ``Elimination.multislot_zero_criterion_of_one_slot, ``Elimination.multislot_zero_criterion,
+      ``Elimination.grid_extension_of_substitution, ``Elimination.grid_extension_of_reduction,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
@@ -176,7 +177,7 @@ def certificate_definitions(directory):
     return "\n".join([
         original(directory, "P.M28689", (8, 14), (66, 66)),
         original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
-        original(directory, "P.M18430", (3, 7), (13, 23), (34, 39), (47, 47)),
+        original(directory, "P.M18430", (3, 7), (13, 32), (34, 39), (47, 47)),
         original(directory, "P.M95527", (10, 10)),
         "open w357961.w560388.w846893 MvPolynomial",
         original(directory, "P.M95527", (57, 60), (106, 106)),
@@ -198,7 +199,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (58, 62), (70, 81), (90, 91), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (58, 62), (70, 81), (90, 92), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -232,6 +233,8 @@ example : w180373 = OneSlotCriterionReduction := rfl
 example : w180373 := one_slot_zero_criterion_of_reduction
 example : w280465 = MultislotCriterionReduction := rfl
 example : w280465 := multislot_zero_criterion_of_one_slot
+example : w158538 = GridExtension := rfl
+example (laws : GridSubstitutionLaws) : w556550 := grid_extension_of_substitution laws
 example (reduce : w470843) (d : ℕ) : w756646 d := multislot_zero_criterion reduce d
 example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
 

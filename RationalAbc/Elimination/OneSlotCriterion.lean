@@ -64,7 +64,7 @@ theorem mem_vanishingAt_iff {y : WittFamily p ι K} :
   change translateWitt dep K y Q ∈ weightAbove p dep K ω γ ↔ _
   rw [mem_weightAbove_iff]
   refine forall_congr' fun I => ?_
-  rw [mem_support_iff]
+  rw [MvPolynomial.mem_support_iff]
   have hcoeff : (translateWitt dep K y Q).coeff I =
       evalWitt K dep y (wittDerivative p K I Q) :=
     evalWitt_derivative y I Q
