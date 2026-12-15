@@ -13,8 +13,8 @@ are finitely supported. The Taylor expansion identifies evaluation
 with translation; the candidate representation law follows from
 associativity. The commuting coefficient algebra is constructed below. The universal
 multiplication law follows from a derivative eigenvector equation.
-The base-change identity for monomial derivative coefficients and
-the adjacent prime shift remain separate obligations.
+The base-change identity is proved by the two nested polynomial maps.
+The adjacent prime shift remains a separate obligation.
 -/
 
 open MvPolynomial Finsupp
@@ -322,6 +322,77 @@ theorem coefficient_polynomial_eigen_of_base_change {A : Type} [CommRing A] [Alg
         rw [Finset.mem_singleton.1 (support_monomial_subset hv)] at he
         exact hL ((Set.Finite.mem_toFinset _).2 he)
       rw [hzero, zero_smul]
+
+-- Project 11 · P.M44118 · lines 233–240 · adapted
+-- Both nested polynomial maps preserve each Witt variable and commute with addition.
+theorem wittDerivative_map_coefficients {A B : Type} [CommRing A] [CommRing B]
+    (f : A →+* B) (I : WittMultiIndex dep) (Q : WittCoordinatePolynomial A dep) :
+    wittDerivative p B I (MvPolynomial.map f Q) =
+      MvPolynomial.map f (wittDerivative p A I Q) := by
+  let f₁ : WittCoordinatePolynomial A dep →+* WittCoordinatePolynomial B dep := MvPolynomial.map f
+  let f₂ : WittCoordinatePolynomial (WittCoordinatePolynomial A dep) dep →+*
+      WittCoordinatePolynomial (WittCoordinatePolynomial B dep) dep := MvPolynomial.map f₁
+  have h : (expandAtSum p dep B).toRingHom.comp f₁ =
+      f₂.comp (expandAtSum p dep A).toRingHom := by
+    refine MvPolynomial.ringHom_ext (fun c => ?_) (fun v => ?_)
+    · simp [f₁, f₂, AlgHom.commutes, MvPolynomial.algebraMap_eq]
+    · have h₁ : WittVector.map f₁ (wittVariables p dep A v.1.1) =
+          wittVariables p dep B v.1.1 := by
+        ext j
+        rw [WittVector.map_coeff]
+        by_cases hj : j < dep v.1.1
+        · rw [Coord.coeff_lt_depth hj, Coord.coeff_lt_depth hj]
+          exact map_X f _
+        · simp [wittVariables, hj]
+      have h₂ : WittVector.map f₂ (wittVariables p dep (WittCoordinatePolynomial A dep) v.1.1) =
+          wittVariables p dep (WittCoordinatePolynomial B dep) v.1.1 := by
+        ext j
+        rw [WittVector.map_coeff]
+        by_cases hj : j < dep v.1.1
+        · rw [Coord.coeff_lt_depth hj, Coord.coeff_lt_depth hj]
+          exact map_X f₁ _
+        · simp [wittVariables, hj]
+      have hC : f₂.comp (C : WittCoordinatePolynomial A dep →+*
+          WittCoordinatePolynomial (WittCoordinatePolynomial A dep) dep) =
+          (C : WittCoordinatePolynomial B dep →+*
+          WittCoordinatePolynomial (WittCoordinatePolynomial B dep) dep).comp f₁ := by
+        ext c
+        exact map_C f₁ c
+      change expandAtSum p dep B (f₁ (X v)) = f₂ (expandAtSum p dep A (X v))
+      rw [show f₁ (X v) = X v from map_X f _, expand_X, expand_X,
+        ← WittVector.map_coeff, map_add, ← WittVector.map_comp, hC,
+        WittVector.map_comp, h₁, h₂]
+  have e := DFunLike.congr_fun h Q
+  change expandAtSum p dep B (MvPolynomial.map f Q) =
+    MvPolynomial.map (MvPolynomial.map f) (expandAtSum p dep A Q) at e
+  rw [wittDerivative_eq_coeff, wittDerivative_eq_coeff, e, coeff_map]
+
+-- Project 11 · P.M81871 · w477861 · adapted
+theorem monomial_derivative_base_change {A : Type} [CommRing A] [Algebra K A]
+    (I J L : WittMultiIndex dep) :
+    (wittDerivative p A J (monomial L 1)).coeff I =
+      algebraMap K A ((wittDerivative p K J (monomial L 1)).coeff I) := by
+  have h := wittDerivative_map_coefficients (p := p) (algebraMap K A) J (monomial L (1 : K))
+  rw [map_monomial, map_one] at h
+  rw [h, coeff_map]
+
+-- Project 11 · P.M62172 · v343950 · adapted
+-- The coefficient algebra satisfies the universal multiplicative law.
+theorem bounded_multiplicative_witt_polynomial (N : ℝ) :
+    ∃ (A : Type) (_ : CommRing A) (_ : Algebra K A)
+      (f : A →ₐ[K] Module.End K (weightAtMost p dep K 1 N))
+      (T : WittCoordinatePolynomial A dep), Function.Injective f ∧
+      MultiplicativeWittPolynomial p T ∧
+      (∀ I, f (T.coeff I) = boundedDerivativeOperators p dep K N I) := by
+  obtain ⟨A, _, _, f, T, hf, hT⟩ := bounded_coefficient_algebra (p := p) (K := K) (dep := dep) N
+  have h0 : constantCoeff T = 1 := hf (by
+    rw [constantCoeff_eq, hT, map_one]
+    exact (bounded_operator_representation (p := p) (K := K) (dep := dep) N).zero)
+  have he := coefficient_polynomial_eigen_of_base_change N f hf T hT
+    (fun I J L => monomial_derivative_base_change (p := p) (K := K) I J L)
+  exact ⟨A, inferInstance, inferInstance, f, T, hf,
+    multiplicative_witt_of_derivative_eigen h0 he, hT⟩
+
 
 end MultiplicativePolynomial
 
