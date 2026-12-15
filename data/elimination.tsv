@@ -20,6 +20,6 @@ project-11	P.M72643	51	w439130.w846084.w418502	theorem	RationalAbcReading.Elimin
 project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimination.monic_relation_of_filtration	RationalAbc/Elimination/WeightedFiltration.lean	266
 project-11	P.M82888	39	w439130.w846084.w885402	theorem	RationalAbcReading.Elimination.dvd_exponent_of_pderiv_zero	RationalAbc/Elimination/FrobeniusObstruction.lean	25
 project-11	P.M55106	9	w439130.w846084.w521263	theorem	RationalAbcReading.Elimination.exists_frobenius_root_of_dvd_exponents	RationalAbc/Elimination/FrobeniusObstruction.lean	37
-project-11	P.M44118	311	w357961.w560388.w846893.w240751	theorem	RationalAbcReading.Elimination.first_derivative_mul	RationalAbc/Elimination/FirstDerivativeLaws.lean	29
-project-11	P.M44118	317	w357961.w560388.w846893.w755816	theorem	RationalAbcReading.Elimination.first_derivative_partial_sum	RationalAbc/Elimination/FirstDerivativeLaws.lean	36
-project-11	P.M00775	48	w439130.w846084.w263877	def	RationalAbcReading.Elimination.NonzeroLevelZeroDerivative	RationalAbc/Elimination/FirstDerivativeLaws.lean	110
+project-11	P.M44118	311	w357961.w560388.w846893.w240751	theorem	RationalAbcReading.Elimination.first_derivative_mul	RationalAbc/Elimination/FirstDerivativeLaws.lean	157
+project-11	P.M44118	317	w357961.w560388.w846893.w755816	theorem	RationalAbcReading.Elimination.first_derivative_partial_sum	RationalAbc/Elimination/FirstDerivativeLaws.lean	164
+project-11	P.M00775	48	w439130.w846084.w263877	def	RationalAbcReading.Elimination.NonzeroLevelZeroDerivative	RationalAbc/Elimination/FirstDerivativeLaws.lean	253
