@@ -18,3 +18,14 @@ project-11	P.M72643	36	w439130.w846084.w475428	theorem	RationalAbcReading.Elimin
 project-11	P.M72643	47	w439130.w846084.w938092	theorem	RationalAbcReading.Elimination.generators_le_filtration	RationalAbc/Elimination/WeightedFiltration.lean	70
 project-11	P.M72643	51	w439130.w846084.w418502	theorem	RationalAbcReading.Elimination.map_mem_filtration	RationalAbc/Elimination/WeightedFiltration.lean	75
 project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimination.monic_relation_of_filtration	RationalAbc/Elimination/WeightedFiltration.lean	266
+project-11	P.M00775	64	w439130.w846084.w560482	def	RationalAbcReading.Elimination.HomogeneousLiftFromLevelZero	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	23
+project-11	P.M26972	16	w439130.w846084.w457950.w027527	def	RationalAbcReading.Elimination.OrdinaryShift.ordinaryShift	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	34
+project-11	P.M26972	19	w439130.w846084.w457950.w617504	theorem	RationalAbcReading.Elimination.OrdinaryShift.constant_coeff_shift	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	38
+project-11	P.M26972	26	w439130.w846084.w457950.w771522	theorem	RationalAbcReading.Elimination.OrdinaryShift.expand_eq_shift_of_levelZero	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	46
+project-11	P.M26972	42	w439130.w846084.w457950.w589581	theorem	RationalAbcReading.Elimination.OrdinaryShift.shift_monomial_triangular	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	63
+project-11	P.M26972	90	w439130.w846084.w457950.w680044	theorem	RationalAbcReading.Elimination.OrdinaryShift.coeff_mul_divisible_exponents	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	112
+project-11	P.M26972	108	w439130.w846084.w457950.w236123	theorem	RationalAbcReading.Elimination.OrdinaryShift.shift_power_support_divisible	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	131
+project-11	P.M26972	128	w439130.w846084.w457950.w712809	def	RationalAbcReading.Elimination.OrdinaryShift.residueIndex	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	152
+project-11	P.M26972	131	w439130.w846084.w457950.w831104	theorem	RationalAbcReading.Elimination.OrdinaryShift.residueIndex_le	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	156
+project-11	P.M26972	135	w439130.w846084.w457950.w417177	theorem	RationalAbcReading.Elimination.OrdinaryShift.coeff_shift_residue	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	161
+project-11	P.M26972	151	w439130.w846084.w510258	theorem	RationalAbcReading.Elimination.homogeneous_lift_from_level_zero	RationalAbc/Elimination/HomogeneousLiftLevelZero.lean	178
