@@ -4211,6 +4211,322 @@ These are separate previously proved framework statements; the theorem does not 
 In P.M69090 42 the source supplies the five preceding inputs and obtains w511577.
 See [reading coordinate_size_and_ideal_bounds2](../Edition/P/AdditionalResults/C/CoordinateSizeAndIdealGeneration.lean#L52-L90).
 
+### Bounded generators of linear relations and support-preserving coefficient replacement
+
+The next arithmetic input is w013658 in [P.M89610 60–63](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L60-L63), obtained from w082931 in P.M22779.
+Write $F=\overline{\mathbb Q}$ and let $K/F$ be an arbitrary field extension.
+The first assertion applies to a tuple $a\in K^\sigma$ of size $g$ in the evaluation-kernel sense.
+If $c\in F^\sigma$ satisfies $\sum_i c_i a_i=0$, it belongs to the $F$-linear span of vectors satisfying that same relation whose entries are all exceptional at $U(30,g)$.
+It is a statement about generators of a vector space, not an assertion that the coefficients of every vector in that space are bounded.
+The second assertion concerns a polynomial $P\in F[X_\sigma]$ of total degree at most $g$.
+The joint tuple consisting of $P(a)$ and $a$ is assumed to have size $g$.
+The conclusion is a polynomial $P'$ satisfying
+$$
+\operatorname{supp}P'\subseteq\operatorname{supp}P,\qquad
+P'(a)=P(a),\qquad \mathcal B_{U(70,g)}(P').
+$$
+Here $\mathcal B_h$ is v071449: total degree at most $h$ and every coefficient exceptional at $h$.
+Neither the original coefficients of $P$ nor its value are assumed exceptional at $g$.
+Both assertions have the common cardinality hypothesis $|\sigma|+|\kappa|\le g$; the auxiliary index type $\kappa$ is retained from the framework quantifier.
+See the [reading statement](../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L65-L67).
+The proof uses the earlier equivalence-extension and invariant-subspace inputs, w126738 and w955294, and the following elementary calculus.
+
+#### The calculus of bounded tests and coordinate embeddings
+
+In [P.M99259 13–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99259.lean#L13-L25), increasing a polynomial size parameter preserves both its degree condition and its exceptional-coefficient conditions.
+A boundedly generated evaluation ideal is therefore still boundedly generated at every larger parameter.
+The argument w020736.le explained above allows containment of an entire ideal to be tested on all of its bounded members.
+In contrast, w009786 uses only the degree condition: from arithmetic bounded generation one obtains degree generation, but the reverse implication is not part of this lemma.
+Increasing the parameter of a bounded-degree algebraic presentation retains its nonzero witness and its evaluation identity.
+Increasing the parameter of a bounded tuple retains both its coordinate count and its ideal-generation property.
+For a rational expression, monotonicity increases the bounds on the same numerator and denominator; it preserves the nonzero denominator and the equation relating the expression to the element.
+
+The comparison lemmas in [P.M99259 26–39](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99259.lean#L26-L39) use the relation $z\sim_h z'$ defined by agreement on the zeros of all $\mathcal B_h$ polynomials.
+The implication $z\sim_{h'} z'\Rightarrow z\sim_h z'$ for $h\le h'$ restricts the test family by the polynomial monotonicity lemma.
+Symmetry reverses each equivalence of vanishing conditions.
+Transitivity composes those equivalences for the same polynomial, including when the three tuples lie in different field extensions.
+For an $F$-algebra embedding $j:K\to K'$, evaluation at $j\circ z$ agrees with $j$ applied to evaluation at $z$.
+Since $j$ is injective, zero is preserved and reflected, giving w943200.map.
+Thus $z\sim_h j\circ z$ at every parameter.
+Invariance of a subset under $\sim_h$ likewise implies invariance under $\sim_{h'}$ for $h'\ge h$.
+These directions are important: increasing the parameter makes the equivalence stronger, not weaker.
+
+The separate predicate w997872 for an ideal $p$ and a tuple $z$ means
+$$
+p\subseteq I_F(z),\qquad
+\forall Q\in I_F(z),\quad \mathcal B_h(Q)\Rightarrow Q\in p.
+$$
+Weakening the parameter retains the first inclusion and weakens the quantifier in the second.
+If two tuples satisfy this predicate with the same $p$ and parameter, they are equivalent at that parameter by w997872.w942729.
+Indeed a bounded polynomial vanishing at the first tuple belongs to $p$ and therefore vanishes at the second; exchange the tuples for the reverse implication.
+Every tuple satisfies the predicate for its own evaluation ideal, as both inclusions are then reflexive.
+No equality of the full evaluation ideals of the two tuples is required.
+The proof of invariance of the zero set of a boundedly generated ideal, w020736.w309973, uses the same restriction to bounded tests.
+If $I\subseteq I_F(z)$ and $z\sim_h z'$, every size-$h$ member of $I$ vanishes at $z'$, and w020736.le gives $I\subseteq I_F(z')$.
+The valuation comparison predicate w734571 has a corresponding weakening lemma for pairs of bounded polynomials; it is not needed to compare coefficients in w082931.
+See [reading monotonicity and comparison lemmas](../Edition/P/AdditionalResults/B/BoundedPolynomialMonotonicity.lean#L19-L45).
+
+For the coefficient estimates in [P.M99259 41–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99259.lean#L41-L54), w431187 is the consequence of the earlier exceptional-number theorem that any integer $m$ with $|m|<h$ gives an exceptional scalar at $h$.
+The source starts with the certificate bound at $|m|+1$ and uses monotonicity.
+In particular $0$ is exceptional for $1\le h$ and $1$ for $2\le h$.
+For a monomial $cX^\nu$, assume $1\le h$, $c$ exceptional at $h$, and $\deg\nu\le h$.
+Its total degree is at most $\deg\nu$.
+At exponent $\nu$ its coefficient is $c$ and at every other exponent the coefficient is zero.
+This proves w229669, including the case $c=0$.
+Taking the zero exponent yields the bounded constant-polynomial lemma.
+Taking the appropriate single-variable exponent and coefficient one yields w913296.
+The latter requires $2\le h$; the proof does not assign size one to an algebraic-coefficient variable at every parameter.
+
+Renaming variables along an injection preserves the polynomial size at positive parameter, by w876644.
+For every target exponent there are two cases.
+If it is the image of an exponent $\nu$ under the variable injection, the coefficient of the renamed polynomial equals the old coefficient at $\nu$.
+Injectivity is used for this coefficient identity.
+If it is not an image, its coefficient is zero.
+The total degree cannot increase under renaming.
+The positive parameter ensures that the zero coefficients introduced in the second case satisfy the exceptional-number condition.
+This same-size conclusion is stronger than the general polynomial-closure estimate for arbitrary renamings, since noninjective renamings can add coefficients.
+Finally w858610 and w677186 express bounded polynomial evaluations and coordinates as bounded rational expressions, using the denominator one.
+See [reading constants, monomials and renaming](../Edition/P/AdditionalResults/B/BoundedPolynomialMonotonicity.lean#L47-L62).
+
+#### Finite sums of unit monomials
+
+The lemma w530893 in [P.M22779 12–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22779.lean#L12-L17) takes a finite index type $\tau$ and a family $M_i=X^{\nu_i}$ of coefficient-one monomials on $\sigma$.
+Assume $\deg M_i\le h$ for every $i$ and $|\tau|<h$.
+The total-degree bound for a finite sum gives $\deg(\sum_i M_i)\le h$.
+For any exponent $\alpha$, the coefficient of the sum is the integer
+$$
+n_\alpha=\big|\{i\in\tau:\nu_i=\alpha\}\big|.
+$$
+This follows by expanding coefficients of the sum and evaluating each coefficient of a monomial as a zero-one indicator.
+The coefficient computation does not require the exponents $\nu_i$ to be distinct.
+The inequality $0\le n_\alpha\le|\tau|<h$ puts this scalar in the exceptional set at $h$ by w431187.
+In particular it also covers exponents absent from the family, for which $n_\alpha=0$.
+The result is $\mathcal B_h(\sum_i M_i)$ with no invocation of the general sum-closure budget $U(1,h)$.
+This sharper conclusion is specific to a sum of unit monomials and its strict count bound.
+
+In w839670, [P.M22779 18–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22779.lean#L18-L21), take the index type Bool of cardinality two.
+The two monomials are one and $X_i$.
+Their degrees are bounded by $h$ when $3\le h$, and the strict inequality $2<h$ meets the count hypothesis.
+The preceding sum lemma gives $\mathcal B_h(X_i+1)$.
+The source will use this exact polynomial as the test preserving the coefficient $-1$, rather than normalize a coefficient by a new division operation.
+See [reading the monomial sum and linear test](../Edition/P/AdditionalResults/B/BoundedLinearRelationsAndEvaluations.lean#L18-L27).
+
+#### Invariance of the coefficient vectors of a vanishing combination
+
+In [P.M22779 23–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22779.lean#L23-L38), w309973 fixes $a\in K^\sigma$ and assumes that $I_F(a)$ is generated by its size-$h$ members.
+Let $M_i$ be unit monomials on $\sigma$ indexed by a finite type $\tau$, with
+$$
+\deg M_i<h,\qquad |\tau|+|\sigma|<h.
+$$
+For $c\in F^\tau$ write $R_c(X)=\sum_i c_iM_i(X)$.
+The set to be proved invariant at $U(9,h)$ is
+$$
+S=\{c\in F^\tau:R_c(a)=0\}.
+$$
+It is a subset of the coefficient space over $F$, even though $a$ itself is a tuple in the extension $K$.
+The extension theorem will be applied inside $F$, not inside the possibly non-algebraically-closed field $K$.
+
+Introduce the joint polynomial in coefficient variables $C_i$ and point variables $X_j$:
+$$
+R(C,X)=\sum_i C_i\,\operatorname{rename}_{\mathrm{inr}} M_i.
+$$
+The renaming places the original variables in the second block.
+Multiplication by $C_i$ increases the total degree by at most one.
+Each product is still a unit monomial, by the multiplication rule for monomials, since both coefficients are one.
+The hypotheses give degree at most $h$ and $|\tau|<h$.
+The sum lemma therefore proves $\mathcal B_h(R)$.
+The evaluation identity in line 28 is
+$$
+R(c,z)=R_c(z)\qquad(z\in F^\sigma).
+$$
+It follows from the rules for evaluation of sums, products, scalar multiples and renamed polynomials.
+The identity is valid for every choice of the coefficient tuple, including one with zero entries.
+
+Suppose $c\in S$ and $c\sim_{U(9,h)}c'$.
+We must prove $R_{c'}\in I_F(a)$.
+This ideal is prime as the kernel of evaluation into a field, and hence radical.
+By the Nullstellensatz over the algebraically closed field $F$, it suffices to prove that $R_{c'}$ vanishes at every $F$-valued common zero of $I_F(a)$.
+This step allows the argument to use point tuples over $F$ even when the original tuple $a$ is not over $F$.
+Fix such a zero $z\in F^\sigma$.
+Use the equivalence extension w126738 with the coefficient tuple $c'$ on the source side, the tuple $c$ on the target side, and the additional tuple $z$.
+The cardinality condition holds by the strict bound in the hypothesis.
+The source uses symmetry of the given equivalence.
+The extension supplies $w\in F^\sigma$ such that
+$$
+(c',z)\sim_h(c,w).
+$$
+There is no requirement that $w=z$, or that the original full evaluation ideals of $c,c'$ coincide.
+
+Let $Q\in I_F(a)$ satisfy $\mathcal B_h(Q)$.
+Rename its variables into the second block; the injection preserves $\mathcal B_h$ by w876644, and positivity of $h$ follows from the strict cardinality inequality.
+Since $z$ is a common zero of $I_F(a)$, this renamed polynomial vanishes at $(c',z)$.
+By equivalence it vanishes at $(c,w)$.
+The evaluation identity for renaming gives $Q(w)=0$.
+This proves membership in $I_F(w)$ for every bounded member of $I_F(a)$.
+The bounded-generation hypothesis and w020736.le give
+$$
+I_F(a)\subseteq I_F(w).
+$$
+As $c\in S$, the polynomial $R_c$ belongs to $I_F(a)$.
+The inclusion just proved implies $R_c(w)=0$.
+Crucially, $R_c$ need not itself have bounded coefficients: it is the joint polynomial $R(C,X)$ that is bounded.
+Thus $R(c,w)=0$ by its evaluation identity.
+Transfer this zero using the other direction of the bounded equivalence of joint tuples.
+We obtain $R(c',z)=0$ and therefore $R_{c'}(z)=0$.
+The argument works for every $z$ in the zero locus of $I_F(a)$.
+The radical equality puts $R_{c'}$ in $I_F(a)$, establishing membership of $c'$ in $S$.
+This is the full invariance assertion w673381 at $U(9,h)$.
+See [reading sectionDefect_of_kernelConsequences](../Edition/P/AdditionalResults/B/BoundedLinearRelationsAndEvaluations.lean#L29-L44).
+
+#### The two cardinality estimates
+
+The arithmetic allowance in [P.M22779 39–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22779.lean#L39-L46) is
+$$
+(g+1)^g+2g+9\le U(1,g).
+$$
+The proof v952775 uses the indexed tower rules at base $T(0,U(0,g))$.
+The parameter $g$ is bounded at every indexed level by monotonicity and the inequality $g\le T(0,U(0,g))$.
+The power rule is applied to the base $g+1$ and exponent $g$.
+The addition rules combine the resulting power with $g+g+9$; the resulting indexed bound is at level four.
+The conversion w839805 at $c=0$, tower index four, bounds it by $U(1,g)$.
+Write $h=U(1,g)$ for the remainder of the proof.
+In particular $h$ is positive, larger than $g+1$, and larger than the monomial count plus the tuple counts and the extra option indices below.
+These strict inequalities are obtained from the displayed allowance, not from assuming that $g$ itself is large.
+
+For v928440, suppose $P$ has total degree at most $g$ and $|\sigma|\le g$.
+Each exponent $\alpha$ in its support is sent to the function $\sigma\to\operatorname{Fin}(g+1)$ whose value at $i$ is $\alpha_i$.
+Indeed the exponent in the support is bounded by the degree in that variable, which is at most the total degree.
+Equality of the images implies equality of every coordinate of the exponents, hence equality of the finitely supported exponents and of the support elements.
+This defines an injection.
+The function space has cardinality $(g+1)^{|\sigma|}$, so
+$$
+|\operatorname{supp}P|\le(g+1)^{|\sigma|}\le(g+1)^g.
+$$
+The second inequality uses $|\sigma|\le g$ and positivity of $g+1$.
+The source counts possible exponent vectors in a box; it does not claim all vectors in that box have total degree at most $g$.
+The larger box is sufficient for the auxiliary-variable count.
+This bound also holds for the zero polynomial, whose support is empty.
+See [reading the growth and support estimates](../Edition/P/AdditionalResults/B/BoundedLinearRelationsAndEvaluations.lean#L45-L52).
+
+#### The generators of a linear relation space
+
+For the first branch of w082931 in [P.M22779 48–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22779.lean#L48-L59), assume the bounded tuple hypothesis at $g$.
+Let $V=\ker L_a$, where $L_a:F^\sigma\to K$ is the $F$-linear map $c\mapsto\sum_i c_i a_i$.
+Use the unit-monomial family $M_i=X_i$.
+For every $c$, evaluation of $\sum_i c_iX_i$ at $a$ is exactly $L_a(c)$ by the sum and scalar evaluation rules.
+Consequently membership in $V$ is the vanishing condition of w309973.
+The bounded-generation hypothesis increases from $g$ to $h$.
+The family has degree one and the two index blocks have combined count $2|\sigma|$.
+The allowance gives $1<h$ and $2|\sigma|<h$.
+Thus $V$ is invariant at $U(9,h)$.
+Apply the subspace clause of w955294 to $V$ over $F$ at that parameter.
+The framework's cardinality condition is satisfied because $|\sigma|+|\kappa|\le g\le h\le U(9,h)$.
+The field $F$ is algebraically closed, as required by the framework.
+The subspace theorem returns the equality
+$$
+V=\operatorname{span}_F
+\{c'\in V:\forall i,\ c'_i\text{ exceptional at }U(15,U(9,h))\}.
+$$
+This use of w955294 is its subspace clause, not its bound for the generators of vanishing ideals over an uncountable field.
+Using $U(a,U(b,g))=U(a+b,g)$ gives the coefficient budget $U(25,g)$.
+The source enlarges it to $U(30,g)$ through the two uniform-composition comparisons with inner budget $U(10,g)$.
+Monotonicity of exceptional coefficients gives inclusion of the smaller generating set in the one with the stated bound.
+Monotonicity of span therefore proves the first assertion for the given vector $c\in V$.
+The argument makes no boundedness claim about arbitrary scalar coefficients used in expressing $c$ as a linear combination.
+See [reading the linear relation clause](../Edition/P/AdditionalResults/B/BoundedLinearRelationsAndEvaluations.lean#L54-L65).
+
+#### Replacing polynomial coefficients while fixing the evaluated value
+
+For the second branch in [P.M22779 60–89](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22779.lean#L60-L89), let $b=P(a)$ and $S=\operatorname{supp}P$.
+The bounded-generation hypothesis now belongs to the evaluation ideal of $t=(b,a)$, indexed by $\operatorname{Option}(\sigma)$.
+It does not need to hold separately for $a$.
+Take a family of monomials indexed by $\operatorname{Option}(S)$:
+$$
+M_{\mathrm{none}}=X_{\mathrm{none}},\qquad
+M_{\mathrm{some}(\alpha)}
+=\operatorname{rename}_{\mathrm{some}}(X^\alpha).
+$$
+The first monomial records the evaluated value $b$.
+The second family contains only monomials from the original support, so no new exponent can be introduced later.
+They have coefficient one; the degree of the first is one and the degrees of the remaining monomials are at most $g$.
+Thus every degree is strictly less than $h$.
+The total of the two index-block sizes in w309973 is
+$$
+(|S|+1)+(|\sigma|+1)\le(g+1)^g+g+2<h.
+$$
+Together with the increased bounded-generation hypothesis this verifies the invariance lemma for the coefficient space of the family.
+
+For a coefficient vector $c:\operatorname{Option}(S)\to F$, define
+$$
+P_c(X)=\sum_{\alpha\in S}c_{\mathrm{some}(\alpha)}X^\alpha.
+$$
+The evaluation identity in lines 61–67 is
+$$
+\left(\sum_o c_o M_o\right)(t)=c_{\mathrm{none}}b+P_c(a).
+$$
+To see the identity as in the source, split the sum into its distinguished index and the sum over the support.
+The first term evaluates to $c_{\mathrm{none}}b$ by evaluation of the variable.
+In the second term, evaluation after renaming by some equals evaluation at $a$.
+Multiplying the unit monomial by its coefficient is exactly the monomial with that coefficient.
+The map rules for scalar multiples and finite sums give the remaining identity.
+Denote by $W$ the set of coefficient vectors for which this expression is zero.
+The invariance lemma just proved shows that $W$ is invariant at $U(9,h)$.
+
+Define the original coefficient vector $c^0$ by
+$$
+c^0_{\mathrm{none}}=-1,\qquad
+c^0_{\mathrm{some}(\alpha)}=P_\alpha.
+$$
+Expansion of $P$ over its support gives $P_{c^0}=P$.
+Hence $c^0_{\mathrm{none}}b+P_{c^0}(a)=-b+P(a)=0$.
+In particular $c^0\in W$ even though its coefficients may have no given arithmetic bound.
+Use the bounded-representative clause of w126738 over the algebraically closed field $F$, at parameter $H=U(9,h)$.
+Its cardinality condition is $|\operatorname{Option}(S)|+|\kappa|\le H$.
+The support count and $|\kappa|\le g$ imply this condition since $(g+1)^g+1+g<h\le H$.
+It gives $c\in F^{\operatorname{Option}(S)}$ such that
+$$
+c^0\sim_H c,\qquad
+c_o\text{ exceptional at }U(9,H)\quad\text{for all }o.
+$$
+The invariance of $W$ gives $c\in W$.
+At this point its defining relation is $c_{\mathrm{none}}b+P_c(a)=0$, but the coefficient $c_{\mathrm{none}}$ has not yet been identified.
+The representative must retain the special value $-1$ in order to give the exact evaluation rather than a scalar multiple.
+
+Apply the bounded test $X_{\mathrm{none}}+1$, whose size bound at $H$ follows from $3\le H$ and w839670.
+Its evaluation at $c^0$ is zero.
+Equivalence implies that its evaluation at $c$ is zero as well.
+This yields $c_{\mathrm{none}}=-1$ exactly.
+Consequently the relation defining membership of $c$ in $W$ becomes $-b+P_c(a)=0$.
+Thus $P_c(a)=P(a)$.
+The proof has not divided by $c_{\mathrm{none}}$, so there is no extra inverse or multiplication budget for the new coefficients.
+
+Finally calculate the coefficients of $P_c$ at every exponent $\nu$:
+$$
+(P_c)_\nu=
+\begin{cases}
+c_{\mathrm{some}(\langle\nu,\nu\in S\rangle)},&\nu\in S,\\
+0,&\nu\notin S.
+\end{cases}
+$$
+For $\nu\in S$, in the finite coefficient sum the summand indexed by the corresponding support element is the only possible nonzero term.
+Any different index has a different exponent because the support type is a subtype of the exponent type.
+For $\nu\notin S$, every summand has coefficient zero.
+This proves the identity cf in lines 80–83.
+If a member of $\operatorname{supp}P_c$ were not in $S$, this identity would force its coefficient to be zero, contradicting support membership.
+Therefore $\operatorname{supp}P_c\subseteq S$.
+The total degree of $P_c$ is at most that of $P$ by the support inclusion; in particular the original bound $g$ is retained, not merely the larger size bound.
+For an exponent in $S$, the coefficient of $P_c$ is exceptional at $U(9,H)=U(19,g)$.
+The two uniform-composition comparisons in the source enlarge this budget to $U(70,g)$.
+For every other exponent the coefficient is zero.
+The zero-coefficient lemma applies at $U(70,g)$ because the growth inequality $g+65536\le U(70,g)$ supplies its positivity.
+Combining the degree estimate and both coefficient cases proves $\mathcal B_{U(70,g)}(P_c)$.
+Take $P'=P_c$.
+Its support may shrink, which is allowed; no equality of coefficient vectors or of supports is asserted.
+If $P=0$, the support index set is empty and the same construction returns the empty sum, hence the zero polynomial.
+The source does not need a nonzero hypothesis on $P$ for this conclusion.
+See [reading the coefficient replacement clause](../Edition/P/AdditionalResults/B/BoundedLinearRelationsAndEvaluations.lean#L66-L96).
+In [P.M69090 43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69090.lean#L43-L43), w137093 assembles these two results by applying w082931 to w409865 and w842139, the already proved fibre-ideal/subspace and equivalence-extension inputs.
+
 ### Choosing bounded primitive elements in the two field models
 
 The primitive-sum step above uses [P.M19827 72–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L72-L118), original `v418731`. For a finite family $(c_l)_{l\in I}$ integral over a characteristic-zero field $k$, suppose each minimal polynomial has degree at most $g$. The proof constructs nonnegative integer coefficients $n_l\le g^{|I|}$ such that every $c_l$ lies in the field generated over $k$ by $\sum_l n_lc_l$.
