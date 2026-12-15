@@ -18,7 +18,7 @@ namespace RationalAbcReading.Elimination
 
 theorem sum_invariant_eq_sum_fixedPoints {p : ℕ} [Fact p.Prime]
     {G α R : Type} [Group G] [Fintype α] [MulAction G α]
-    [CommRing R] [CharP R p]
+    [CommRing R] [CharP R p] [Fintype (fixedPoints G α)]
     (hG : IsPGroup p G) (f : α → R)
     (hf : ∀ g : G, ∀ a : α, f (g • a) = f a) :
     ∑ a : α, f a = ∑ a : fixedPoints G α, f a.1 := by
