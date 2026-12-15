@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 03f7ecb9e9e981b3b6f134b7f61e53b5eae4d558
+          ref: 54ebbc2fda8a40667520607d854248baa306f41f
           persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
@@ -32,30 +32,30 @@ jobs:
           d=$(mktemp -d)
           for n in 10 11; do
             f="Arithmetic_part${n}of14.tar.gz"
-            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+            curl --fail --location --connect-timeout 60 --max-time 180 --retry 4 --retry-all-errors "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
           done
           grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
           (cd "$d" && sha256sum -c expected.sha256)
           python3 scripts/check_abc.py "$d"
   source:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 03f7ecb9e9e981b3b6f134b7f61e53b5eae4d558
+          ref: 54ebbc2fda8a40667520607d854248baa306f41f
           persist-credentials: false
       - run: python3 scripts/routes.py --update
       - run: git diff --exit-code -- Edition/STATUS.md
       - run: python3 scripts/edition.py --verify
       - run: python3 scripts/check.py
-      - name: Verify original archives and the two modules
+      - name: Verify original archives and five modules
         run: |
           set -eu
           d=$(mktemp -d)
           for n in 10 11; do
             f="Arithmetic_part${n}of14.tar.gz"
-            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+            curl --fail --location --connect-timeout 60 --max-time 180 --retry 4 --retry-all-errors "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
           done
           grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
           (cd "$d" && sha256sum -c expected.sha256)
