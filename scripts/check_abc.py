@@ -31,7 +31,10 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration, ``Elimination.construct_leading_coefficient_relation,
       ``Elimination.leading_coefficient_relation, ``Elimination.determinant_ideal_power_bound,
       ``Elimination.determinant_weight_bound, ``Elimination.reduce_ideal_powers,
-      ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.derivative_preserves_closed_support, ``Elimination.translation_on_complement,
+      ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
+      ``Elimination.power_bound_for_closed_support, ``Elimination.closed_support_power_bound,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
@@ -206,7 +209,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (7, 87), (89, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M00775", (6, 13), (15, 20), (22, 32), (34, 41), (85, 85), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -284,6 +287,29 @@ example : w805746 := ideal_power_descent
 example : v253241 := by
   rw [determinant_weight_type_eq]
   exact determinant_weight_bound
+
+example : @v696127 = @ClosedCoordinateSupport := rfl
+example : @w472901 = @HasSupportedWitness := rfl
+example : w794885 = DerivativePreservesClosedSupport := rfl
+example : w342158 = PowerBoundForClosedSupport := rfl
+example : w794885 := derivative_preserves_closed_support
+example : w479054 := by
+  intro p _ K _ r n S hS
+  obtain ⟨τ, hτ, hc⟩ := translation_on_complement p K r n S hS
+  exact ⟨τ, ⟨hτ.base, hτ.lead, hτ.total⟩, hc⟩
+
+example : w049882 := by
+  intro hdet hshift
+  apply power_bound_for_closed_support
+  · intro σ φ K _ _ _ _ w f τ U a γ g δ J hh hlt hc
+    exact hdet σ φ K w f τ U a γ g δ J
+      ⟨⟨hh.shift.base, hh.shift.lead, hh.shift.total⟩,
+        hh.fg, hh.weightBound, hh.lt, hh.box, hh.complementWitness⟩ hlt hc
+  · intro p _ K _ r n S hS
+    obtain ⟨τ, hτ, hc⟩ := hshift p K r n S hS
+    exact ⟨τ, ⟨hτ.base, hτ.lead, hτ.total⟩, hc⟩
+
+example : w342158 := closed_support_power_bound
 
 example : w181083 = LeadingCoefficientRelationFromReduction := by
   unfold w181083 LeadingCoefficientRelationFromReduction
