@@ -32,6 +32,7 @@ run_cmd do
       ``Elimination.finite_bounded_derivative_indices, ``Elimination.derivative_preserves_bounded_weight,
       ``Elimination.derivative_zero_above_weight, ``Elimination.boundedDerivative_apply,
       ``Elimination.boundedDerivative_pow_apply, ``Elimination.exists_bounded_weight,
+      ``Elimination.boundedOperatorValue_apply, ``Elimination.bounded_operator_representation,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
       ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
