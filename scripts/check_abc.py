@@ -25,6 +25,7 @@ run_cmd do
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.one_slot_grid_vanishing, ``Elimination.slice_commutes_with_translation,
       ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
+      ``Elimination.multislot_zero_criterion_of_one_slot, ``Elimination.multislot_zero_criterion,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
@@ -197,7 +198,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (58, 62), (70, 81), (90, 90), (108, 108)),
+        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (58, 62), (70, 81), (90, 91), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -215,8 +216,10 @@ example : @w379328 = @DerivativesInIdeal := rfl
 example : w247159 = IdealPowerDerivativeBound := rfl
 example : w144530 = ProductWeightExtremes := rfl
 example : @w357961.w560388.w846893.w518310 = @weightAbove := rfl
-example : @w357961.w560388.w846893.v159054 = @translateWitt := rfl
-example : @w357961.w560388.w846893.w084218 = @vanishingAt := rfl
+example (p : ℕ) (ι : Type) (dep : ι → ℕ) [hp : Fact p.Prime] (K : Type) [CommRing K] :
+    @w357961.w560388.w846893.v159054 p ι dep hp K _ = @translateWitt p hp ι dep K _ := rfl
+example (p : ℕ) (ι : Type) (dep : ι → ℕ) [hp : Fact p.Prime] (K : Type) [CommRing K] :
+    @w357961.w560388.w846893.w084218 p ι dep hp K _ = @vanishingAt p hp ι dep K _ := rfl
 example : w401401 = OneSlotGridVanishing := rfl
 example : w401401 := one_slot_grid_vanishing
 example : @w520191 = @slotEmbed := rfl
@@ -227,6 +230,9 @@ example : w756646 = GridZeroCriterion := rfl
 example : w470843 = LevelZeroReduction := rfl
 example : w180373 = OneSlotCriterionReduction := rfl
 example : w180373 := one_slot_zero_criterion_of_reduction
+example : w280465 = MultislotCriterionReduction := rfl
+example : w280465 := multislot_zero_criterion_of_one_slot
+example (reduce : w470843) (d : ℕ) : w756646 d := multislot_zero_criterion reduce d
 example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
 
 example : w898168 := polynomial_dependence

@@ -41,3 +41,12 @@ project-11	P.M93701	10	w439130.w846084.w168226	theorem	RationalAbcReading.Elimin
 project-11	P.M93701	30	w439130.w846084.w256765	theorem	RationalAbcReading.Elimination.pow_mem_weightAtMost	RationalAbc/Elimination/OneSlotCriterion.lean	99
 project-11	P.M93701	38	w439130.w846084.w820979	theorem	RationalAbcReading.Elimination.pow_mem_weightAbove	RationalAbc/Elimination/OneSlotCriterion.lean	108
 project-11	P.M93701	46	w439130.w846084.w518375	theorem	RationalAbcReading.Elimination.one_slot_zero_criterion_of_reduction	RationalAbc/Elimination/OneSlotCriterion.lean	117
+project-11	P.M00775	91	w439130.w846084.w280465	def	RationalAbcReading.Elimination.MultislotCriterionReduction	RationalAbc/Elimination/MultislotCriterion.lean	22
+project-11	P.M44118	249	w357961.w560388.w846893.w540329	theorem	RationalAbcReading.Elimination.translate_zero	RationalAbc/Elimination/MultislotCriterion.lean	30
+project-11	P.M44118	254	w357961.w560388.w846893.w150186	theorem	RationalAbcReading.Elimination.translate_add	RationalAbc/Elimination/MultislotCriterion.lean	39
+project-11	P.M44118	277	w357961.w560388.w846893.w663388	theorem	RationalAbcReading.Elimination.support_translate	RationalAbc/Elimination/MultislotCriterion.lean	61
+project-11	P.M58460	9	w439130.w846084.w923489	theorem	RationalAbcReading.Elimination.embed_injective	RationalAbc/Elimination/MultislotCriterion.lean	86
+project-11	P.M58460	17	w439130.w846084.w569072	theorem	RationalAbcReading.Elimination.slotDegree_embed	RationalAbc/Elimination/MultislotCriterion.lean	95
+project-11	P.M58460	33	w439130.w846084.w456614	theorem	RationalAbcReading.Elimination.slotDegree_off	RationalAbc/Elimination/MultislotCriterion.lean	112
+project-11	P.M58460	38	w439130.w846084.w792439	theorem	RationalAbcReading.Elimination.unit_weight_sum	RationalAbc/Elimination/MultislotCriterion.lean	118
+project-11	P.M58460	43	w439130.w846084.w614769	theorem	RationalAbcReading.Elimination.multislot_zero_criterion_of_one_slot	RationalAbc/Elimination/MultislotCriterion.lean	124

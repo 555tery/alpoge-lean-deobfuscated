@@ -14,6 +14,7 @@ import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.OneSlotGrid
 import RationalAbc.Elimination.SlotSlice
 import RationalAbc.Elimination.OneSlotCriterion
+import RationalAbc.Elimination.MultislotCriterion
 import RationalAbc.UniformTransfer
 
 /-!
