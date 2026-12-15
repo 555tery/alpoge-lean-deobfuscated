@@ -114,7 +114,7 @@ private def additionCarry (u : WittCoordIdx dep) :
     WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep :=
   expandAtSum p dep K (X u) - C (X u) - X u
 
--- Project 11 · P.M59446 · lines 22–30 · adapted
+-- Project 11 · P.M59446 · lines 21–29 · adapted
 private theorem additionCarry_supported (u : WittCoordIdx dep) :
     additionCarry (p := p) (K := K) u ∈
       MvPolynomial.supported (WittCoordinatePolynomial K dep) (lowerCoordinates u) := by
@@ -130,7 +130,7 @@ private theorem additionCarry_supported (u : WittCoordIdx dep) :
   · rw [Coord.coeff_lt_depth (hi.trans u.2)]
     exact Algebra.subset_adjoin ⟨_, ⟨rfl, hi⟩, rfl⟩
 
--- Project 11 · P.M59446 · lines 32–38
+-- Project 11 · P.M59446 · lines 31–37
 private theorem additionCarry_coeff_zero {u v : WittCoordIdx dep} (hv : v ∉ lowerCoordinates u) :
     (additionCarry (p := p) (K := K) u).coeff (single v 1) = 0 := by
   have h := additionCarry_supported (p := p) (K := K) u
@@ -138,7 +138,7 @@ private theorem additionCarry_coeff_zero {u v : WittCoordIdx dep} (hv : v ∉ lo
   exact hv (mem_supported.1 h ((mem_vars_iff_mem_support v).2
     ⟨_, MvPolynomial.mem_support_iff.2 h0, by simp⟩))
 
--- Project 11 · P.M59446 · lines 48–54
+-- Project 11 · P.M59446 · lines 46–52
 private theorem first_coeff_addition (u v : WittCoordIdx dep) :
     (expandAtSum p dep K (X u)).coeff (single v 1) =
       (if u = v then 1 else 0) + (additionCarry (p := p) (K := K) u).coeff (single v 1) := by
@@ -209,7 +209,7 @@ theorem first_derivative_triangular : FirstDerivativeTriangular p K dep := by
     simp [hne]
 
 -- Project 11 · P.M44118 · lines 340–356 · adapted
--- Supply the still-pending triangular coefficient identities explicitly.
+-- Keep the original coefficient identities explicit in this reusable lemma.
 theorem partial_zero_of_first_derivatives_zero
     (tri : FirstDerivativeTriangular p K dep) {l : ι} {Q : WittCoordinatePolynomial K dep}
     (h : ∀ v : WittCoordIdx dep, v.1.1 = l → wittDerivative p K (single v 1) Q = 0)
