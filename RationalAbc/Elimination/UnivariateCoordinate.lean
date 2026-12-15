@@ -1,5 +1,6 @@
 import RationalAbc.Certificates.Ideal
 import Mathlib.Algebra.MvPolynomial.Supported
+import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
