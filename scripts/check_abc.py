@@ -48,6 +48,8 @@ run_cmd do
       ``Elimination.remove_higher_coordinate_from_remaining, ``Elimination.remove_higher_coordinate_of_level_zero_derivative,
       ``Elimination.reduce_to_level_zero, ``Elimination.reduce_to_level_zero_of_derivative,
       ``Elimination.homogeneous_lift_from_level_zero,
+      ``Elimination.eliminate_over_algebraic_closure, ``Elimination.descend_elimination_to_base_field,
+      ``Elimination.elimination_of_level_zero_reduction, ``Elimination.elimination_of_nonzero_level_zero_derivative,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
@@ -222,7 +224,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (7, 87), (89, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 68), (85, 89), (108, 108)),
+        original(directory, "P.M00775", (6, 68), (83, 89), (93, 94), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -346,6 +348,13 @@ example : w263877 → w491570 := remove_higher_coordinate_of_level_zero_derivati
 example : w263877 → w470843 := reduce_to_level_zero_of_derivative
 example : w560482 = HomogeneousLiftFromLevelZero := rfl
 example : w560482 := homogeneous_lift_from_level_zero
+example : w561481 = EliminationOverAlgebraicClosure := rfl
+example : w906296 = EliminationOverClosureFromInputs := rfl
+example : w906296 := eliminate_over_algebraic_closure
+example : w815987 = EliminationFromAlgebraicClosure := rfl
+example : w815987 := descend_elimination_to_base_field
+example : w470843 → w711835 := elimination_of_level_zero_reduction
+example : w263877 → w711835 := elimination_of_nonzero_level_zero_derivative
 
 
 example : w181083 = LeadingCoefficientRelationFromReduction := by
