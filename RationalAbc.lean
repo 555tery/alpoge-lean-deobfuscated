@@ -15,6 +15,8 @@ import RationalAbc.Elimination.WittTranslationRepresentation
 import RationalAbc.Elimination.WittOriginalRepresentation
 import RationalAbc.Elimination.WittOperatorCoefficientLift
 import RationalAbc.Elimination.WittOriginalCharacterLift
+import RationalAbc.Elimination.StrictWittRegularFamily
+import RationalAbc.Elimination.WittOriginalRegularRepresentation
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
