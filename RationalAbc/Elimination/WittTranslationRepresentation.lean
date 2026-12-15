@@ -58,7 +58,7 @@ theorem eval_wittTranslation (x y : WittFamily p ι K)
 
 theorem wittTranslation_zero :
     wittTranslation (dep := dep) (0 : WittFamily p ι K) = AlgHom.id K _ := by
-  ext Q
+  refine DFunLike.ext _ _ fun Q => ?_
   apply witt_evaluation_ext (p := p)
   intro x
   rw [eval_wittTranslation, add_zero, AlgHom.id_apply]
@@ -66,7 +66,7 @@ theorem wittTranslation_zero :
 theorem wittTranslation_add (x y : WittFamily p ι K) :
     wittTranslation (dep := dep) (x + y) =
       (wittTranslation x).comp (wittTranslation y) := by
-  ext Q
+  refine DFunLike.ext _ _ fun Q => ?_
   apply witt_evaluation_ext (p := p)
   intro z
   rw [AlgHom.comp_apply, eval_wittTranslation, eval_wittTranslation,
