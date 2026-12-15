@@ -117,7 +117,7 @@ theorem remove_higher_coordinate : RemoveHigherCoordinateFromInputs := by
   have hFq : F ∈ q := by
     obtain ⟨a, ha⟩ := hFsupport
     have h := hFderivatives a ha 0 (by
-      rw [indexWeight_zero]
+      rw [Certificates.indexWeight_zero]
       exact div_nonneg (unitWeight_nonneg a) hp0.le)
     rwa [derivative_zero, Module.End.one_apply] at h
   obtain ⟨a, ha, hay⟩ : ∃ a ∈ F.support, a y ≠ 0 := by

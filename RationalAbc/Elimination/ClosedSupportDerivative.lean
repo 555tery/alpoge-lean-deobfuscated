@@ -1,4 +1,5 @@
 import RationalAbc.Auxiliary.Calculus
+import Mathlib.Algebra.MvPolynomial.Supported
 import RationalAbc.Weights.DegreeBound
 
 /-!
@@ -62,7 +63,7 @@ theorem carry_linear_coeff_zero {u v : WittCoordIdx dep} (hv : v ∉ earlierCoor
     additionCarry_mem u (MvPolynomial.supported (WittCoordinatePolynomial K dep) (earlierCoordinates u)).toSubring
       (fun t _ => Subalgebra.algebraMap_mem _ _) fun t ht => variable_mem_supported ht
   by_contra h0
-  exact hv (mem_supported.1 h ((mem_vars_iff_mem_support v).2 ⟨_, mem_support_iff.2 h0, by simp⟩))
+  exact hv (MvPolynomial.mem_supported.1 h ((mem_vars_iff_mem_support v).2 ⟨_, MvPolynomial.mem_support_iff.2 h0, by simp⟩))
 
 -- Project 11 · P.M59446 · lines 39–44
 theorem carry_coeff_supported (u : WittCoordIdx dep) (I : WittMultiIndex dep) :
