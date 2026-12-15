@@ -236,14 +236,31 @@ private theorem clear_localized_denominator (y : MvPolynomial φ (ComplementFrac
     exact ⟨d, hd, a * X (f v), by rw [map_mul, ha, localize_selected_variable, mul_assoc]⟩
 
 -- Project 11 · P.M90908 · lines 195–237
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 4000000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem descend_monic_relation (G : Set (MvPolynomial φ (Polynomial (MvPolynomial σ K))))
     (p : Polynomial (MvPolynomial φ (ComplementFractionField f K))) (hp : p.Monic)
     (hmem : (C p : MvPolynomial φ (Polynomial (MvPolynomial φ (ComplementFractionField f K)))) ∈ Ideal.span (localizeNested f '' G)) :
     ∃ M : Polynomial (MvPolynomial σ K), M.leadingCoeff ≠ 0 ∧ M.leadingCoeff ∈ supported K (Set.range f)ᶜ ∧
       (C M : MvPolynomial φ (Polynomial (MvPolynomial σ K))) ∈ Ideal.span G := by
-  obtain ⟨d, hd, x, hx, e⟩ := clear_ideal_denominator (localizeNested f) _
-    (clear_mvPolynomial_denominator _ _ (clear_polynomial_denominator _ _ (clear_localized_denominator f))) G hmem
+  let g : MvPolynomial σ K →+* MvPolynomial φ (ComplementFractionField f K) :=
+    (localizeComplement f (K := K)).toRingHom
+  let D : Submonoid (MvPolynomial σ K) := ComplementDenominators f K
+  have hBase : ∀ b : MvPolynomial φ (ComplementFractionField f K),
+      ∃ d ∈ D, ∃ a, g a = g d * b := clear_localized_denominator f
+  let Dp := D.map (Polynomial.C : MvPolynomial σ K →+* Polynomial (MvPolynomial σ K))
+  have hPoly : ∀ b : Polynomial (MvPolynomial φ (ComplementFractionField f K)),
+      ∃ d ∈ Dp, ∃ a, Polynomial.mapRingHom g a = Polynomial.mapRingHom g d * b :=
+    clear_polynomial_denominator g D hBase
+  let Dm := Dp.map (C : Polynomial (MvPolynomial σ K) →+* MvPolynomial φ (Polynomial (MvPolynomial σ K)))
+  have hNested : ∀ b : MvPolynomial φ (Polynomial (MvPolynomial φ (ComplementFractionField f K))),
+      ∃ d ∈ Dm, ∃ a, localizeNested f a = localizeNested f d * b := by
+    intro b
+    exact clear_mvPolynomial_denominator (ι := φ) (Polynomial.mapRingHom g) Dp hPoly b
+  obtain ⟨d, hd, x, hx, e⟩ := clear_ideal_denominator
+    (localizeNested f (K := K)) Dm hNested G hmem
+  change d ∈ (D.map (Polynomial.C : MvPolynomial σ K →+* Polynomial (MvPolynomial σ K))).map
+    (C : Polynomial (MvPolynomial σ K) →+* MvPolynomial φ (Polynomial (MvPolynomial σ K))) at hd
   obtain ⟨d₁, ⟨d₀, ⟨q, hq, rfl⟩, rfl⟩, rfl⟩ := hd
   set t := localizeComplement f (K := K) (rename Subtype.val q)
   have hlift : ∀ M : Polynomial (MvPolynomial σ K),
