@@ -145,8 +145,7 @@ run_cmd do
       ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
       ``Membership.digitWeight_eq,
       ``Elimination.grid_extension_of_vanishing_transport,
-      ``Elimination.first_derivative_level_power,
-      ``Elimination.eliminate_slot_partials,
+      ``Elimination.first_derivative_level_power, ``Elimination.eliminate_slot_partials,
       ``Elimination.nonzero_level_zero_derivative,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
@@ -1286,7 +1285,8 @@ def multislot_comparisons(directory):
 def omitted_coordinate_comparisons(directory):
     """Check the seven available P.M82888 readings after coordinate_definitions."""
     def at(first, last, proof):
-        text = original(directory, "P.M82888", (first, last)).strip()
+        text = original(directory, "P.M82888", (first, last)).strip().replace(
+            "w652669", "RationalAbcReading.Certificates.derivativeIdeal")
         head, sep, body = text.partition(" :=")
         if not sep or not head.startswith("theorem ") or body.strip() not in {"by", ""}:
             raise ValueError(f"Unexpected P.M82888 header at line {first}")
@@ -1305,7 +1305,6 @@ def omitted_coordinate_comparisons(directory):
         at(61, 62, "first_derivative_omitted_top_coordinate_zero (p := p) (y := y) hy h"),
         at(74, 75, "first_derivative_level_power (p := p) (K := K) l h0 i hi"),
         at(80, 81, "exists_last_nonzero_iterate (K := K) (T := T) hx hn"),
-        "abbrev w652669 := @RationalAbcReading.Certificates.derivativeIdeal",
         at(90, 93, "eliminate_slot_partials (p := p) (y := y) hy hQ hγ hs"),
         "end w357961.w560388.w846893.w846084\nend",
     ])

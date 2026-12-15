@@ -13,7 +13,7 @@ import Integration.RelativeLowerBound
 import Integration.LiftThresholdBounds
 import Integration.TranslatedSpan
 import Integration.GridShifts
-import P.M55470
+import Integration.CellTrace
 import Integration.RelativeUpperBound
 import P.M75652
 import Integration.LiftWordBounds
@@ -49,7 +49,8 @@ supply the two atomic bounds. Integration.CoordinateKernel and
 Integration.BoxKernel bound the length lost to one shift and to the
 product of all shifts. Integration.RelativeUpperBound and
 Integration.RelativeLowerBound turn the span and kernel estimates
-into bounds on relative length. Other inputs come from project 11.
+into bounds on relative length. Integration.CellTrace shows that the trace of a
+subspace split by the measurable cells is graded. Other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -63,7 +64,6 @@ open w439130.w873140 renaming
 open w439130.w873140 renaming
   w514697 → extendWithThresholds,          -- P.M86419, line 196
   w298438 → uniformLiftScale,              -- P.M75652, line 34
-  w150068 → traceOfCellSets,               -- P.M55470, line 64
   w825460 → assembleApproximateLifts,      -- P.M73290, line 232
   w662427 → constructCellRepresentation,   -- P.M72799, line 384
   w081014 → combineLocalBounds             -- P.M77216, line 86

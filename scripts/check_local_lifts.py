@@ -27,6 +27,7 @@ LOCAL_BOUNDS = (
     ("P.M43350", "BoxKernel"),
     ("P.M76110", "RelativeUpperBound"),
     ("P.M68730", "RelativeLowerBound"),
+    ("P.M55470", "CellTrace"),
 )
 
 
@@ -70,6 +71,34 @@ def projection_bound_source(text):
     return re.sub(pattern, "w843908_projection", text)
 
 
+def trace_dependencies(source):
+    """Recover the original subquotient and the induced cell projections for P.M55470."""
+    return [
+        # The valuation on a subquotient and the trace of a subspace.
+        source("P.M76425", (13, 18), (54, 55), close="end w924590\nend w357961"),
+        source("P.M87874", (10, 14), (22, 27), (66, 66), (68, 71), (91, 93)),
+        source("P.M31633", (10, 13), (40, 41), (47, 48), (54, 69), (76, 77), (80, 81),
+               (115, 122), (128, 134)),
+        source("P.M29268", (7, 13), (40, 79), close="end w357961.w179441"),
+        source("P.M24813", (9, 13), (28, 49), (56, 60), (128, 129), (167, 167),
+               (174, 179), (191, 194), (201, 203)),
+        source("P.M21307", (9, 26), (34, 35), (70, 70), close="end w357961.w179441"),
+        source("P.M53795", (11, 18), (59, 60), (63, 65), (92, 92), close="end w322504\nend w357961"),
+        source("P.M35010", (9, 30), close="end w219305\nend w357961"),
+        # An operator stabilizing both endpoints acts on the subquotient.
+        source("P.M10939", (10, 125)),
+        source("P.M32817", (9, 15), (157, 158), (163, 186)),
+        source("P.M79861", (8, 35), (50, 53), (60, 71), (74, 74),
+               close="end w357961.w560388.w779380.w769042"),
+        # The measurable cell algebra, its projections and the integer grid labels.
+        source("P.M07586", (7, 17), (29, 31), (36, 44), (54, 57), (92, 105), (168, 170)),
+        source("P.M54727", (8, 80)),
+        source("P.M09775", (10, 17), (68, 76), (80, 82)),
+        source("P.M31764", (8, 12), (65, 66), (83, 85), (89, 91), (101, 101), (165, 167)),
+        source("P.M17319", (11, 30), close="end w207321\nend w357961.w560388.w779380"),
+    ]
+
+
 def comparisons(directory):
     def source(module, *ranges, close=""):
         text = original(directory, module, *ranges)
@@ -82,7 +111,8 @@ def comparisons(directory):
         return f"-- {module}\nsection\n{text}\n{close}\nend"
 
     parts = [
-        "import Mathlib.Data.Matrix.ColumnRowPartitioned\nimport RationalAbc\nimport Lean\nnoncomputable section",
+        "import Mathlib.Data.Matrix.ColumnRowPartitioned\nimport Mathlib.MeasureTheory.Function.Floor\n"
+        "import RationalAbc\nimport Lean\nnoncomputable section",
         coordinate_definitions(directory),
         original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
     ]
@@ -97,8 +127,8 @@ def comparisons(directory):
                           "coefficient-projections.tsv", PROJECTION_MODULES)
     bounds = bound_pairs(lambda module: original(directory, module))
     parts.extend([
-        source("P.M96269", (9, 42), (66, 68), close="end w322504\nend w357961"),
-        source("P.M25147", (11, 27), (29, 35), (41, 46), (131, 131), close="end w420018\nend w357961"),
+        source("P.M96269", (9, 42), (51, 51), (66, 68), close="end w322504\nend w357961"),
+        source("P.M25147", (11, 27), (29, 35), (41, 46), (131, 134), close="end w420018\nend w357961"),
         source("P.M32817", (9, 123), close="end w420888\nend w357961.w560388.w779380"),
         "open w357961",
         source("P.M31764", (8, 40), (59, 59), (63, 82), (85, 85), (89, 90), (93, 95),
@@ -121,15 +151,14 @@ def comparisons(directory):
                close="end w357961.w560388.w779380.w602720"),
         source("P.M89801", (7, 44), (65, 67),
                close="end w079728\nend w357961.w560388.w779380.w602720"),
-        source("P.M87874", (10, 11), (68, 71), (91, 93)),
-        source("P.M07586", (7, 17), (54, 57), (92, 105), (168, 170)),
+        *trace_dependencies(source),
         # Images under sums, scalars and idempotents in the one-coordinate kernel proof.
         source("P.M18542", (10, 20), close="end v747052\nend w357961"),
         source("P.M50951", (7, 27), (37, 40), (56, 60), (81, 93), (99, 100), (110, 112)),
         source("P.M50206", (7, 37), (47, 53), (61, 66), (77, 77)),
         # Dual weight of a monomial at the constant vector 1.
         source("P.M19143", (10, 18), (102, 102)),
-        source("P.M57609", (3, 8), (27, 97), (104, 114), (130, 130)),
+        source("P.M57609", (3, 8), (17, 20), (27, 97), (104, 114), (130, 130)),
         source("P.M59360", (7, 10), (16, 22), (27, 30),
                close="end w357961.w560388.w846893.w458571"),
         *(source(module) for module, _ in LOCAL_BOUNDS),
@@ -165,6 +194,7 @@ run_cmd do
       ``RationalAbcReading.Original.boxKernelLowerBound,
       ``RationalAbcReading.Original.upperRelativeBound,
       ``RationalAbcReading.Original.lowerRelativeBound,
+      ``RationalAbcReading.Original.traceOfCellSets,
       ``RationalAbcReading.Original.liftWordBounds,
       ``RationalAbcReading.Original.lowWeightProjectionVanishes] do
     let axioms ← Lean.collectAxioms decl
@@ -189,7 +219,8 @@ def main():
     parser.add_argument("directory", type=Path, help="directory containing Arithmetic parts 10 and 11")
     args = parser.parse_args()
     code = comparisons(args.directory)
-    subprocess.run(["lake", "build", "RationalAbc", "Mathlib.Data.Matrix.ColumnRowPartitioned"],
+    subprocess.run(["lake", "build", "RationalAbc", "Mathlib.Data.Matrix.ColumnRowPartitioned",
+                    "Mathlib.MeasureTheory.Function.Floor"],
                    cwd=ROOT, check=True)
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
                    cwd=ROOT, check=True)

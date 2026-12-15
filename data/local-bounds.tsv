@@ -38,3 +38,10 @@ project-11	P.M76110	104	w439130.w873140.w468892	theorem	RationalAbcReading.Origi
 project-11	P.M68730	14	w439130.w873140.w337722	theorem	RationalAbcReading.Original.image_inf_le_image_preimage	Integration/RelativeLowerBound.lean	43
 project-11	P.M68730	19	w439130.w873140.w418289	theorem	RationalAbcReading.Original.length_sub_preimage_le_relative	Integration/RelativeLowerBound.lean	48
 project-11	P.M68730	32	w439130.w873140.w309904	theorem	RationalAbcReading.Original.lowerRelativeBound	Integration/RelativeLowerBound.lean	64
+project-11	P.M55470	13	w439130.w873140.w671544	def	RationalAbcReading.Original.samplesWithIndexIn	Integration/CellTrace.lean	52
+project-11	P.M55470	17	w439130.w873140.w813108	theorem	RationalAbcReading.Original.exists_nat_index	Integration/CellTrace.lean	59
+project-11	P.M55470	28	w439130.w873140.w980039	theorem	RationalAbcReading.Original.projection_preserves_pair	Integration/CellTrace.lean	73
+project-11	P.M55470	34	w439130.w873140.w949714	def	RationalAbcReading.Original.traceProjection	Integration/CellTrace.lean	80
+project-11	P.M55470	37	w439130.w873140.w794420	theorem	RationalAbcReading.Original.traceProjection_image	Integration/CellTrace.lean	86
+project-11	P.M55470	47	w439130.w873140.w248439	theorem	RationalAbcReading.Original.trace_stable	Integration/CellTrace.lean	100
+project-11	P.M55470	64	w439130.w873140.w150068	theorem	RationalAbcReading.Original.traceOfCellSets	Integration/CellTrace.lean	121

@@ -204,3 +204,38 @@ massLowerBound dep n a e − (leafCount K + 1) · 5b/σ.
 ```
 
 The exact hypotheses and conclusions are P.M57609 lines 82–90.
+
+## Tracing cells to the grid
+
+[CellTrace](CellTrace.lean) follows P.M55470. Let M be the cell of the
+outer region and K the cell of its discarded part. To trace a subspace S,
+intersect it with M, add K and pass to the quotient M/K.
+
+The [trace theorem](CellTrace.lean#L121) starts with a grading G on M/K.
+For each set H of grid indices, the span of its blocks is assumed to equal
+the trace of the cell labelled by H. The task is to show that the trace
+of S splits according to this grading.
+
+A measurable set E gives a projection e(E). It preserves M and K because
+both split over E and its complement. Its induced operator on M/K has
+image equal to the trace of the cell of E intersected with the outer
+region. The proof now has to identify this operator with a grid projection.
+
+For a sample with first coordinates x, the integer label at β is
+
+```text
+⌊(A + Δ) pᴰ⌋ − ⌊x(β) pᴰ⌋.
+```
+
+On the truncated strip, x(β) ≤ A + Δ, so all labels are natural numbers.
+Fix a grid index i. Take E to be the samples labelled i and F the samples
+with another natural label. A sample in the outer region outside E may
+have a negative label. In that case it belongs to the discarded region.
+Consequently the image for E lies in the i block, and the image for Eᶜ
+lies in the complementary blocks after passing to M/K.
+
+Write q for the induced projection of E and π for the grid projection
+at i. The complementary projections are 1 − q and 1 − π. The two image
+inclusions give π(1 − q) = 0 and (1 − π)q = 0. Hence π = πq = q.
+A subspace that splits over every measurable cell has trace stable
+under every π, which is the grading required by P.M57609 lines 17–20.
