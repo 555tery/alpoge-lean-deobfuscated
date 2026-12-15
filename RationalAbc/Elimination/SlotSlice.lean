@@ -146,8 +146,9 @@ private theorem translate_rename_slot (l : Fin d) (z : ℤ) (R : WittCoordinateP
       rw [WittVector.map_coeff]
       by_cases h : j < n
       · rw [Coord.coeff_lt_depth (show j < constantDepth 1 n u.1.1 from h),
-          Coord.coeff_lt_depth (show j < constantDepth d n l from h), rename_X]
-        rfl
+          Coord.coeff_lt_depth (show j < constantDepth d n l from h)]
+        exact rename_X (slotEmbed (n := n) l)
+          (Coord.index u.1.1 j (show j < constantDepth 1 n u.1.1 from h))
       · have h1 : (wittVariables p (constantDepth 1 n) K u.1.1).coeff j = 0 := by
           simp [wittVariables, constantDepth, h]
         have h2 : (wittVariables p (constantDepth d n) K l).coeff j = 0 := by
