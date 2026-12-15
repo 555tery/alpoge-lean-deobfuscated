@@ -23,7 +23,7 @@ run_cmd do
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.weighted_remainder_bound,
       ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
-      ``Elimination.finite_weight_sublevel,
+      ``Elimination.finite_weight_sublevel, ``Elimination.power_bound_for_closed_support,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
@@ -196,8 +196,8 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 46), (52, 60), (70, 76), (89, 90), (92, 95), (102, 102)),
+        original(directory, "P.M00775", (6, 13), (15, 16), (22, 32), (34, 41), (85, 85), (108, 108)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -221,6 +221,19 @@ example : w784897 := unique_box_remainder
 example : w708594 := weighted_remainder_bound
 example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
+example : @v696127 = @ClosedCoordinateSupport := rfl
+example : @w472901 = @HasSupportedWitness := rfl
+example : w342158 = PowerBoundForClosedSupport := rfl
+example : w049882 := by
+  intro hdet hshift
+  apply power_bound_for_closed_support
+  · intro σ φ K _ _ _ _ w f τ U a γ g δ J hh hlt hc
+    exact hdet σ φ K w f τ U a γ g δ J
+      ⟨⟨hh.shift.base, hh.shift.lead, hh.shift.total⟩,
+        hh.fg, hh.weightBound, hh.lt, hh.box, hh.complementWitness⟩ hlt hc
+  · intro p _ K _ r n S hS
+    obtain ⟨τ, hτ, hc⟩ := hshift p K r n S hS
+    exact ⟨τ, ⟨hτ.base, hτ.lead, hτ.total⟩, hc⟩
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
 end
