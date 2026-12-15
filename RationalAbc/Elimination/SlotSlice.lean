@@ -115,11 +115,8 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d n : ℕ}
 -- Project 11 · P.M36259 · lines 82–88
 private theorem translate_X_off_slot {l : Fin d} (z : ℤ) {v : WittCoordIdx (constantDepth d n)} (hOff : v.1.1 ≠ l) :
     translateWitt _ K (integerWittPoint p K (Pi.single l z)) (X v) = X v := by
-  rw [translateWitt, evalWitt_X, Pi.add_apply, mapFamily_apply, integerWittPoint, Pi.single_eq_of_ne hOff, Int.cast_zero, zero_add, wittVariables,
-    WittVector.coeff_mk]
-  split_ifs with h
-  · rfl
-  · exact absurd v.2 h
+  rw [translateWitt, evalWitt_X, Pi.add_apply, mapFamily_apply, integerWittPoint, Pi.single_eq_of_ne hOff, Int.cast_zero, map_zero, zero_add]
+  exact Coord.coeff_index v
 
 -- Project 11 · P.M36259 · lines 90–94
 private theorem translate_monomial_off_slot {l : Fin d} (z : ℤ) {e : WittMultiIndex (constantDepth d n)} (he : ∀ v ∈ e.support, v.1.1 ≠ l)
@@ -142,10 +139,10 @@ private theorem translate_rename_slot (l : Fin d) (z : ℤ) (R : WittCoordinateP
       rw [Pi.add_apply, Pi.add_apply, map_add, mapFamily_apply, mapFamily_apply, integerWittPoint, integerWittPoint, map_intCast, Pi.single_eq_same]
       congr 1
       refine WittVector.ext fun j => ?_
-      rw [WittVector.map_coeff, wittVariables, wittVariables, WittVector.coeff_mk, WittVector.coeff_mk]
-      split_ifs with h
-      · exact rename_X (slotEmbed l) _
-      · exact map_zero (rename (slotEmbed (n := n) l))
+      rw [WittVector.map_coeff]
+      by_cases h : j < n
+      · simp [wittVariables, constantDepth, h, slotEmbed]
+      · simp [wittVariables, constantDepth, h]
     exact (congrArg (fun w => WittVector.coeff w u.1.2) hw).symm.trans (WittVector.map_coeff _ _ _)
   exact DFunLike.congr_fun key R
 
