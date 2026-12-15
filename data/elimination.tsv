@@ -9,3 +9,12 @@ project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimin
 project-11	P.M90124	10	w439130.w846084.w635421	def	RationalAbcReading.Elimination.NestedWeightBound	RationalAbc/Elimination/WeightedRemainder.lean	25
 project-11	P.M90124	36	w439130.w846084.w708594	def	RationalAbcReading.Elimination.WeightedRemainderBound	RationalAbc/Elimination/WeightedRemainder.lean	30
 project-11	P.M37136	125	w439130.w846084.w934703	theorem	RationalAbcReading.Elimination.weighted_remainder_bound	RationalAbc/Elimination/WeightedRemainder.lean	176
+project-11	P.M00775	9	w439130.w846084.v696127	def	RationalAbcReading.Elimination.ClosedCoordinateSupport	RationalAbc/Elimination/RemoveHigherCoordinate.lean	30
+project-11	P.M00775	12	w439130.w846084.w472901	def	RationalAbcReading.Elimination.HasSupportedWitness	RationalAbc/Elimination/RemoveHigherCoordinate.lean	34
+project-11	P.M00775	18	w439130.w846084.w794885	def	RationalAbcReading.Elimination.DerivativePreservesClosedSupport	RationalAbc/Elimination/RemoveHigherCoordinate.lean	38
+project-11	P.M00775	28	w439130.w846084.w342158	def	RationalAbcReading.Elimination.PowerBoundForClosedSupport	RationalAbc/Elimination/RemoveHigherCoordinate.lean	43
+project-11	P.M00775	43	w439130.w846084.w457580	def	RationalAbcReading.Elimination.IrreducibleFactorCriterion	RationalAbc/Elimination/RemoveHigherCoordinate.lean	50
+project-11	P.M00775	48	w439130.w846084.w263877	def	RationalAbcReading.Elimination.NonzeroLevelZeroDerivative	RationalAbc/Elimination/RemoveHigherCoordinate.lean	56
+project-11	P.M00775	52	w439130.w846084.w491570	def	RationalAbcReading.Elimination.RemoveHigherCoordinate	RationalAbc/Elimination/RemoveHigherCoordinate.lean	61
+project-11	P.M00775	87	w439130.w846084.w196897	def	RationalAbcReading.Elimination.RemoveHigherCoordinateFromInputs	RationalAbc/Elimination/RemoveHigherCoordinate.lean	68
+project-11	P.M81542	37	w439130.w846084.w101763	theorem	RationalAbcReading.Elimination.remove_higher_coordinate	RationalAbc/Elimination/RemoveHigherCoordinate.lean	103
