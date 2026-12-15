@@ -429,6 +429,16 @@ end
     ])
 
 
+def ideal_power_reduction_original_checks(directory):
+    """Compare all P.M55705 declarations in a scoped archive replay."""
+    return "\n".join([
+        "section",
+        original(directory, "P.M55705", (3, 154)),
+        "end",
+        CHECK_PAIRS.replace("if let some n'", "if let Option.some n'").replace("PAIRS", "(`w439130.w846084.w722920, `RationalAbcReading.Elimination.monomialLinear),\n    (`w439130.w846084.w101011, `RationalAbcReading.Elimination.monomialLinear_apply),\n    (`w439130.w846084.w878860, `RationalAbcReading.Elimination.monomialLinear_mul),\n    (`w439130.w846084.w537901, `RationalAbcReading.Elimination.map_submodule_mul),\n    (`w439130.w846084.w765700, `RationalAbcReading.Elimination.map_submodule_pow),\n    (`w439130.w846084.w364564, `RationalAbcReading.Elimination.lower_powers_coeff_zero),\n    (`w439130.w846084.w358047, `RationalAbcReading.Elimination.reduce_ideal_powers)"),
+    ])
+
+
 def uniform_comparisons(directory):
     """Run after abc_certificate, reusing the integer height and Witt definitions."""
     # Turn the original pointwise theorem header into a proposition. Preserve
@@ -633,7 +643,7 @@ def comparisons(directory):
                       saturation_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory),
+                      elimination_comparisons(directory), ideal_power_reduction_original_checks(directory), uniform_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
 
 
