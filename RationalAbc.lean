@@ -8,6 +8,9 @@ import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.SingleCoordinateWitt
 import RationalAbc.Elimination.WittCharacterCoefficients
 import RationalAbc.Elimination.WittCharacterDerivative
+import RationalAbc.Elimination.WittCharacterCriterion
+import RationalAbc.Elimination.WittDerivativeBaseChange
+import RationalAbc.Elimination.WittCharacterSlotGrading
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
