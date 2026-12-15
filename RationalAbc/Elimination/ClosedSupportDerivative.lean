@@ -36,7 +36,7 @@ def additionCarry (u : WittCoordIdx dep) :
 
 -- Project 11 · P.M59446 · lines 17–19
 theorem variable_mem_supported {σ R : Type*} [CommRing R] {T : Set σ} {t : σ} (ht : t ∈ T) :
-    (X t : MvPolynomial σ R) ∈ supported R T :=
+    (X t : MvPolynomial σ R) ∈ MvPolynomial.supported R T :=
   Algebra.subset_adjoin ⟨t, ht, rfl⟩
 
 -- Project 11 · P.M59446 · lines 21–29 · adapted
@@ -49,7 +49,7 @@ theorem additionCarry_mem (u : WittCoordIdx dep)
       WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep) (wittVariables p dep K u.1.1))
     (b := wittVariables p dep (WittCoordinatePolynomial K dep) u.1.1)
     A u.1.2 (fun i hi => ?_) (fun i hi => ?_)
-  · rwa [WittVector.map_coeff, Coord.coeff_index, Coord.coeff_index, ← expand_X] at h
+  · rwa [WittVector.map_coeff, Coord.coeff_index, Coord.coeff_index, ← Auxiliary.expand_X] at h
   · rw [WittVector.map_coeff, Coord.coeff_lt_depth (hi.trans u.2)]
     exact hw _ ⟨rfl, hi⟩
   · rw [Coord.coeff_lt_depth (hi.trans u.2)]
@@ -58,17 +58,17 @@ theorem additionCarry_mem (u : WittCoordIdx dep)
 -- Project 11 · P.M59446 · lines 31–37
 theorem carry_linear_coeff_zero {u v : WittCoordIdx dep} (hv : v ∉ earlierCoordinates u) :
     (additionCarry p K u).coeff (Finsupp.single v 1) = 0 := by
-  have h : additionCarry p K u ∈ supported (WittCoordinatePolynomial K dep) (earlierCoordinates u) :=
-    additionCarry_mem u (supported (WittCoordinatePolynomial K dep) (earlierCoordinates u)).toSubring
+  have h : additionCarry p K u ∈ MvPolynomial.supported (WittCoordinatePolynomial K dep) (earlierCoordinates u) :=
+    additionCarry_mem u (MvPolynomial.supported (WittCoordinatePolynomial K dep) (earlierCoordinates u)).toSubring
       (fun t _ => Subalgebra.algebraMap_mem _ _) fun t ht => variable_mem_supported ht
   by_contra h0
   exact hv (mem_supported.1 h ((mem_vars_iff_mem_support v).2 ⟨_, mem_support_iff.2 h0, by simp⟩))
 
 -- Project 11 · P.M59446 · lines 39–44
 theorem carry_coeff_supported (u : WittCoordIdx dep) (I : WittMultiIndex dep) :
-    (additionCarry p K u).coeff I ∈ supported K (earlierCoordinates u) := by
+    (additionCarry p K u).coeff I ∈ MvPolynomial.supported K (earlierCoordinates u) := by
   obtain ⟨G, hG⟩ := additionCarry_mem (p := p) u
-    (MvPolynomial.map (σ := WittCoordIdx dep) (supported K (earlierCoordinates u)).toSubring.subtype).range
+    (MvPolynomial.map (σ := WittCoordIdx dep) (MvPolynomial.supported K (earlierCoordinates u)).toSubring.subtype).range
     (fun t ht => ⟨C ⟨X t, variable_mem_supported ht⟩, map_C _ _⟩) fun t _ => ⟨X t, map_X _ _⟩
   rw [← hG, coeff_map]
   exact (G.coeff I).2
@@ -93,13 +93,13 @@ def ClosedCoordinateSupport {r n : ℕ} (S : Set (WittCoordIdx (constantDepth r 
 def DerivativePreservesClosedSupport : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r n : ℕ)
     (S : Set (WittCoordIdx (constantDepth r n))), ClosedCoordinateSupport S →
-    ∀ I, ∀ F ∈ supported K S, wittDerivative p K I F ∈ supported K S
+    ∀ I, ∀ F ∈ MvPolynomial.supported K S, wittDerivative p K I F ∈ MvPolynomial.supported K S
 
 -- Project 11 · P.M44334 · lines 9–11
 private abbrev supportedCoefficients (K : Type) [Field K] {r n : ℕ}
     (S : Set (WittCoordIdx (constantDepth r n))) :
     Subalgebra K (WittCoordinatePolynomial (WittCoordinatePolynomial K (constantDepth r n)) (constantDepth r n)) :=
-  (MvPolynomial.mapAlgHom (σ := WittCoordIdx (constantDepth r n)) (supported K S).val).range
+  (MvPolynomial.mapAlgHom (σ := WittCoordIdx (constantDepth r n)) (MvPolynomial.supported K S).val).range
 
 -- Project 11 · P.M44334 · lines 13–24 · adapted
 private theorem expand_variable_supported (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
@@ -121,11 +121,11 @@ private theorem expand_variable_supported (p : ℕ) [Fact p.Prime] (K : Type) [F
 -- Project 11 · P.M44334 · lines 26–34 · adapted
 theorem derivative_preserves_closed_support : DerivativePreservesClosedSupport := by
   intro p _ K _ r n S hS I F hF
-  have hle : supported K S ≤ (supportedCoefficients K S).comap (expandAtSum p (constantDepth r n) K) :=
+  have hle : MvPolynomial.supported K S ≤ (supportedCoefficients K S).comap (expandAtSum p (constantDepth r n) K) :=
     Algebra.adjoin_le (by rintro _ ⟨u, hu, rfl⟩; exact expand_variable_supported p K hS hu)
   obtain ⟨G, hG⟩ := hle hF
-  have hG' : MvPolynomial.mapAlgHom (supported K S).val G = expandAtSum p (constantDepth r n) K F := hG
-  change ((expandAtSum p (constantDepth r n) K) F).coeff I ∈ supported K S
+  have hG' : MvPolynomial.mapAlgHom (MvPolynomial.supported K S).val G = expandAtSum p (constantDepth r n) K F := hG
+  change ((expandAtSum p (constantDepth r n) K) F).coeff I ∈ MvPolynomial.supported K S
   rw [← hG']
   simp [MvPolynomial.mapAlgHom]
 
