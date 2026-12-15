@@ -29,6 +29,8 @@ run_cmd do
       ``Elimination.coeff_prime_shift, ``Elimination.eval_above_depth,
       ``Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift,
       ``Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero,
+      ``Elimination.lift_finite_witt_coefficients, ``Elimination.commuting_witt_coefficients_lift,
+      ``Elimination.transport_witt_frobenius_shift,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
