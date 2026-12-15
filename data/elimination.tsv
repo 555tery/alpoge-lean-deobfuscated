@@ -6,3 +6,9 @@ project-11	P.M00775	34	w439130.w846084.w247159	def	RationalAbcReading.Eliminatio
 project-11	P.M17311	11	w439130.w846084.w630711	theorem	RationalAbcReading.Elimination.derivativesInIdeal_add	RationalAbc/Elimination/IdealPowerDerivative.lean	45
 project-11	P.M17311	16	w439130.w846084.w732395	theorem	RationalAbcReading.Elimination.derivativesInIdeal_mul	RationalAbc/Elimination/IdealPowerDerivative.lean	53
 project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimination.ideal_power_derivative_bound	RationalAbc/Elimination/IdealPowerDerivative.lean	68
+project-11	P.M72643	9	w439130.w846084.w048531	def	RationalAbcReading.Elimination.WeightedFiltration	RationalAbc/Elimination/WeightedFiltration.lean	32
+project-11	P.M72643	33	w439130.w846084.w781955	theorem	RationalAbcReading.Elimination.filtration_mono	RationalAbc/Elimination/WeightedFiltration.lean	61
+project-11	P.M72643	36	w439130.w846084.w475428	theorem	RationalAbcReading.Elimination.filtration_mul_le	RationalAbc/Elimination/WeightedFiltration.lean	65
+project-11	P.M72643	47	w439130.w846084.w938092	theorem	RationalAbcReading.Elimination.generators_le_filtration	RationalAbc/Elimination/WeightedFiltration.lean	77
+project-11	P.M72643	51	w439130.w846084.w418502	theorem	RationalAbcReading.Elimination.map_C_mem_filtration	RationalAbc/Elimination/WeightedFiltration.lean	82
+project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimination.monic_relation_of_filtration	RationalAbc/Elimination/WeightedFiltration.lean	273
