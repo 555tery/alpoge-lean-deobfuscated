@@ -1,5 +1,5 @@
 import RationalAbc.Elimination.SubspaceReduction
-import Mathlib.RingTheory.MvPolynomial.Noetherian
+import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.AlgebraMap
 
 /-!
