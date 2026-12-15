@@ -1572,6 +1572,347 @@ In P.M87110 445–510 (original `w277558`), extend this valuation to $L$ by the 
 
 The two branches use the same distinguished-variable degree hypothesis. Only the strict branch needs a nontrivial adapted valuation and the final lifting input. The proof supplies both from earlier theorems. Compare the [reading assembly](../Edition/P/UniformPoints/G/GeneralTypeSpecializationAssembly.lean#L11-L20) and the [reading specialization lemmas](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L427-L553).
 
+### The arithmetic degree and height companion for specialization
+
+The arithmetic assembly has a separate input w318483, proved by w617402 in
+[P.M73804 86–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L86-L118).
+It has two clauses: a scalar degree-and-height criterion for exceptional numbers, and a uniform field and height bound for the values of bounded algebraic presentations in the model.
+The field in the second clause must contain the evaluated values of *all* elements with such presentations, not just one chosen value.
+The proof combines the integer-polynomial root bounds with a local-to-global height argument.
+Write $F_0=\overline{\mathbb Q}$, $h(x)=\texttt{v154339}(x)$, and retain the source's tower functions $T$ and $U$.
+For an integer multivariate polynomial, the size bound at $g$ is the conjunction
+$$
+\deg P\le g,\qquad
+\sum_{\alpha\in\operatorname{supp}P}|P_\alpha|\le 2^g.
+$$
+It is this bound, rather than a bound on individual algebraic coefficients, that enters the evaluation argument.
+See [the reading companion statement](../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L72-L74).
+
+#### Local polynomial estimates
+
+The starting lemmas are in [P.M04486 8–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04486.lean#L8-L34).
+For a field $K$, an absolute value $v:K\to\mathbb R$, and a finite tuple $w=(w_l)$, define
+$$
+W_v(w)=\prod_l\max\{v(w_l),1\}.
+$$
+This is w382937, and w560330 gives $W_v(w)\ge1$, including for an empty tuple.
+It is a product of coordinate maxima, not the maximum of all coordinates.
+For $\alpha\in\operatorname{supp}P$, each exponent $\alpha_l$ is at most $\deg P$:
+the degree in the corresponding variable bounds the exponent, and the total degree bounds that degree.
+Consequently
+$$
+v(w^\alpha)=\prod_l v(w_l)^{\alpha_l}
+\le\prod_l\max\{v(w_l),1\}^{\deg P}
+=W_v(w)^{\deg P}.
+$$
+This is v454453.
+The estimate is deliberately uniform in the monomial; it does not replace the total-degree bound with an assumption of equal exponents.
+
+For a finite sum of terms of absolute value at most $C$, w223394 bounds its absolute value by the number of terms times $C$.
+The nonarchimedean variant w584844 gives the bound $C$ itself, by induction on the finite sum, assuming $C\ge0$.
+For an integer $m$, w213143 rewrites the absolute value of its image in $K$ as the absolute value of a sum of $|m|$ copies of $1$, using invariance under negation.
+The ordinary sum estimate gives $v(m)\le |m|$.
+For nonarchimedean $v$ it gives $v(m)\le1$, whether or not $m$ vanishes in $K$.
+There is no assumption of characteristic zero in this local step.
+
+Expand evaluation of an integer polynomial over its finite support.
+The ordinary estimate w501216 applies the triangle inequality to the expansion and the monomial bound to each summand:
+$$
+v(P(w))\le
+\left(\sum_{\alpha\in\operatorname{supp}P}|P_\alpha|\right)
+W_v(w)^{\deg P}.
+$$
+The nonarchimedean estimate w206100 applies the uniform bound on integer coefficients and the nonarchimedean sum estimate:
+$$
+v(P(w))\le W_v(w)^{\deg P}.
+$$
+In [P.M46121 13–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L13-L17), the two bounds are specialized to a size-$g$ polynomial, using monotonicity of powers of $W_v(w)\ge1$:
+$$
+\begin{aligned}
+v(P(w))&\le 2^g W_v(w)^g,\\
+v(P(w))&\le W_v(w)^g\qquad(v\text{ nonarchimedean}).
+\end{aligned}
+$$
+The absence of the factor $2^g$ in the second line is needed when taking products over all nonarchimedean places.
+See [reading local polynomial estimates](../Edition/P/AdditionalResults/L/LocalToGlobalPolynomialHeightBounds.lean#L13-L39) and [reading bounded evaluation](../Edition/P/AdditionalResults/A/AbsoluteHeightArithmeticBounds.lean#L18-L22).
+
+#### A root estimate retaining the leading coefficient
+
+In [P.M04486 35–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04486.lean#L35-L52), v485831 is stated for a univariate polynomial $p$ over $K$, a root $a$, a bound $B$ for all coefficient absolute values, and $N\ge1$.
+It also assumes that every sum indexed by $0\le i<\deg p$ whose terms have absolute value at most $C\ge0$ has absolute value at most $NC$.
+The conclusion is
+$$
+v(\operatorname{lc}p)\max\{v(a),1\}\le NB.
+$$
+The source does not assume the polynomial monic.
+If $v(a)\le1$, the left side equals $v(\operatorname{lc}p)$, and the coefficient bound suffices because $B\ge0$ and $N\ge1$.
+Otherwise write $n=\deg p$.
+The identity $p(a)=0$ gives
+$$
+p_n a^n=-\sum_{i<n}p_i a^i.
+$$
+The argument multiplies the lower-term sum by $a$.
+For every $i<n$, the factor $v(a)^{i+1}$ is at most $v(a)^n$ because $v(a)\ge1$.
+Each summand $p_i a^{i+1}$ therefore has absolute value at most $Bv(a)^n$.
+By the assumed sum estimate,
+$$
+v(p_n)v(a)^{n+1}\le NBv(a)^n.
+$$
+Cancel the positive factor $v(a)^n$ to obtain the desired estimate.
+This handles the large-root branch without dividing by the leading coefficient itself.
+For ordinary absolute values one can take $N\ge n$ using w223394.
+For a nonarchimedean absolute value one takes $N=1$ using w584844.
+The same polynomial and its same leading coefficient will be used at every place below.
+See [reading root bound](../Edition/P/AdditionalResults/L/LocalToGlobalPolynomialHeightBounds.lean#L40-L57).
+
+#### The local-to-global product
+
+The field now has admissible absolute values, as in
+[P.M04486 54–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04486.lean#L54-L95).
+The submonoid v869863 consists of real-valued families indexed by absolute values whose multiplicative support on the nonarchimedean subfamily is finite.
+The multiplicative support consists of indices where the value is not one.
+It is stable under multiplication, since the multiplicative support of a product is contained in the union of those of the factors.
+The map v780494 takes the product of the archimedean values, using the source's multiset of archimedean places, and the finite-support product of the nonarchimedean values.
+It is a monoid homomorphism:
+multiplicativity follows from the finite product formula for the archimedean multiset and the product rule for finite multiplicative supports.
+The multiplicity in the archimedean multiset is retained in $\operatorname{totalWeight}(K)$.
+
+The comparison w387185 takes two such families $f,g$ with $f(v)\ge0$.
+If
+$$
+f(v)\le Cg(v)\quad\text{for every }v,
+\qquad
+f(v)\le g(v)\quad\text{for nonarchimedean }v,
+$$
+then
+$$
+\operatorname{prod}(f)\le
+C^{\operatorname{totalWeight}(K)}\operatorname{prod}(g).
+$$
+The finite archimedean product contributes one factor of $C$ for each entry of the multiset.
+The nonarchimedean product contributes no such factor.
+The proof applies the product inequalities to the two families separately before multiplying them.
+This is why the sharper local nonarchimedean bound is essential.
+
+For $c\ne0$, the family $v\mapsto v(c)$ belongs to the submonoid by the finite-support property of admissible absolute values.
+The family $v\mapsto\max\{v(x),1\}$ also belongs to it: for $x=0$ it is constantly one, and otherwise its nonarchimedean multiplicative support is contained in that of $v(x)$.
+The product of the second family is the multiplicative affine height $\operatorname{mulHeight}_1(x)$.
+The product of the first family is one by the product formula.
+
+In v233583 let $a$ and $c\ne0$ be elements of the field and suppose for integers $e,k\ge0$ that
+$$
+\begin{aligned}
+v(c)\max\{v(a),1\}&\le 2^k W_v(w)^e&&\text{for all }v,\\
+v(c)\max\{v(a),1\}&\le W_v(w)^e&&\text{for nonarchimedean }v.
+\end{aligned}
+$$
+Use $f(v)=v(c)\max\{v(a),1\}$ and $g(v)=W_v(w)^e$ in w387185.
+The product of $f$ is $\operatorname{mulHeight}_1(a)$ by cancellation of the product of $v(c)$.
+The product of $g$ is $\left(\prod_l\operatorname{mulHeight}_1(w_l)\right)^e$ by multiplicativity.
+Hence
+$$
+\operatorname{mulHeight}_1(a)
+\le 2^{k\operatorname{totalWeight}(K)}
+\left(\prod_l\operatorname{mulHeight}_1(w_l)\right)^e.
+$$
+All multiplicative affine heights are strictly positive, so taking real logarithms is legitimate.
+The source uses $\log 2\le1$ to obtain
+$$
+\operatorname{logHeight}_1(a)
+\le k\operatorname{totalWeight}(K)
++e\sum_l\operatorname{logHeight}_1(w_l).
+$$
+The auxiliary $c$ disappears from the global inequality, but its nonvanishing is indispensable for the product formula.
+See [reading the product of local bounds](../Edition/P/AdditionalResults/L/LocalToGlobalPolynomialHeightBounds.lean#L59-L100).
+
+#### Normalization and the two evaluation estimates
+
+For a number field $K$ represented as a finite-dimensional subfield of the algebraic numbers, the normalization lemma w894305 in
+[P.M14619 9–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M14619.lean#L9-L11) is
+$$
+h(x)=\frac{\operatorname{logHeight}_1(x)}{[K:\mathbb Q]}.
+$$
+In w269440 of [P.M46121 20–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L20-L30) the field degree is positive, and the total weight equals the degree.
+Divide the preceding local-to-global inequality by that degree.
+This gives $h(a)\le k+e\sum_l h(w_l)$.
+The height bound for addition similarly divides the unnormalized height estimate by the degree and uses $\log 2\le1$.
+The multiplication and integer-power identities w221347 and w245741 use the normalization after adjoining the relevant algebraic numbers in a common number field.
+They give
+$$
+h(a+b)\le h(a)+h(b)+1,\qquad
+h(ab)\le h(a)+h(b),\qquad
+h(a^m)=|m|h(a)\quad(m\in\mathbb Z).
+$$
+The nonnegativity clause comes from the earlier scalar height theorem.
+See [reading normalization and arithmetic](../Edition/P/AdditionalResults/A/AbsoluteLogHeightBasics.lean#L14-L25).
+
+The lift in [P.M46121 32–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L32-L40) constructs one number field containing an element $a$ and every coordinate of $w$ by adjoining the tuple indexed by $\operatorname{Option}(\kappa)$.
+The extra index records $a$.
+Evaluation of an integer polynomial in the algebraic numbers agrees with evaluation in this field followed by its inclusion, since the two ring homomorphisms agree on integer constants and all variables.
+This is v159054.
+The identity permits the local estimates to be applied in a number field without changing the evaluated element.
+
+The assembly w514559 in [P.M46121 41–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L41-L73) proves the three-part height input w527224.
+For ordinary bounded polynomial evaluation, lift the parameters to their common number field, using $a=0$ in the auxiliary lift.
+Apply the local bounds to $b=P(w)$.
+The comparison with one also satisfies the same local inequalities, since $W_v(w)\ge1$ and $2^g\ge1$.
+Thus the local-to-global lemma applies with the nonzero multiplier $c=1$ and with $e=k=g$.
+Normalization and the evaluation identity give
+$$
+h(P(w))\le g\left(\sum_l h(w_l)+1\right).
+$$
+
+The root clause instead starts with a polynomial $P(Z)$ over the multivariate integer polynomial ring whose degree in $Z$ is at most $g$ and whose coefficients have the integer size bound at $g$.
+After evaluation of its coefficients at $w$, the resulting univariate polynomial is assumed nonzero and has root $a$.
+Lift $a,w$ into a common number field $K$.
+The specialized polynomial $p$ in $K[Z]$ is still nonzero:
+if it vanished, mapping it into the algebraic numbers would contradict the nonzero specialization hypothesis.
+Evaluation at the lift of $a$ is zero by injectivity of the field inclusion and the composition identity for polynomial evaluation.
+The degree satisfies $\deg p\le g\le 2^g$.
+The nonzero leading coefficient $c$ of $p$ is used in the local root estimate.
+For every absolute value the coefficients of $p$ are bounded by $2^g W_v(w)^g$.
+For the lower-term sum take $N=2^g$, which is at least the number of lower terms.
+The ordinary local root estimate gives
+$$
+v(c)\max\{v(a),1\}\le2^{2g}W_v(w)^g.
+$$
+At nonarchimedean places both the coefficient estimate and lower-term sum bound have no factor of $2^g$, so
+$$
+v(c)\max\{v(a),1\}\le W_v(w)^g.
+$$
+Apply the local-to-global lemma with $e=g$ and $k=2g$.
+After normalization the stronger estimate is $h(a)\le2g+g\sum_l h(w_l)$.
+The nonnegativity of every coordinate height allows the source to enlarge this to the stated bound
+$$
+h(a)\le(2g+2)\left(\sum_l h(w_l)+1\right).
+$$
+The root estimate does not require the specialized polynomial to be irreducible, and its degree may drop during specialization.
+Only nonvanishing of that specialization is needed.
+See [reading assembly](../Edition/P/AdditionalResults/A/AbsoluteHeightArithmeticBounds.lean#L25-L78) and [reading height statement](../Edition/P/AdditionalResults/E/EffectiveAlgebraicBoundStatements.lean#L22-L25).
+
+#### Specialized integer relations and a common field of roots
+
+Return to [P.M73804 17–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L17-L33).
+The lemma w446492 works over a tower of fields $k\subseteq F\subseteq L$ with $F/k$ finite-dimensional.
+If $c\in L$ satisfies a nonzero polynomial $q\in F[Z]$, then
+$$
+\deg\min_k(c)\le [F:k]\deg q.
+$$
+Indeed $c$ is algebraic and hence integral over $F$.
+The simple extension $F(c)$ is finite-dimensional over $F$.
+The degree of the minimal polynomial of its generator over $k$ is at most $[F(c):k]$.
+Injectivity of the inclusion of $F(c)$ into $L$ identifies this minimal polynomial with $\min_k(c)$.
+The degree formula for the tower and the equality $[F(c):F]=\deg\min_F(c)$ give the bound, since $\min_F(c)$ divides the nonzero relation $q$.
+The lemma w242273 instantiates the same result for an intermediate field of $L/k$.
+
+For the specialized relation lemmas in [P.M73804 34–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L34-L61), let $w$ be a tuple of algebraic numbers and assume that it is not exceptional at $g$ in the tuple sense w536890.
+In other words, there is no nonzero integer polynomial of size $g$ vanishing at $w$.
+For a nonzero integer relation $H(Z,Y)$ of size $g$, regard it as a univariate polynomial in the distinguished option variable $Z$ with coefficients in the integer polynomial ring in $Y$.
+The option-variable equivalence is an algebra equivalence.
+Its univariate degree is the degree of $H$ in the distinguished variable, at most its total degree.
+The coefficient-size lemma w122795 bounds each resulting polynomial coefficient by the same size $g$.
+Thus v057790 supplies exactly the bounded univariate-polynomial predicate needed in w514559.
+The leading coefficient before evaluating the parameter variables is nonzero because $H\ne0$.
+If the specialization of the univariate polynomial at $w$ were zero, evaluation of this leading coefficient would vanish.
+It would give a nonzero size-$g$ integer polynomial vanishing at $w$, contradicting the nonexceptionality assumption.
+This is nz.
+The argument establishes nonvanishing of the specialized relation, not necessarily preservation of its degree for arbitrary parameter tuples.
+
+Assume $|\tau|\le g$ for the parameter index set.
+The set of all size-$g$ integer polynomials on $\operatorname{Option}(\tau)$ is finite by the previously proved integer-polynomial count.
+Its cardinality is at most $T(8,g+|\tau|+1)$.
+The growth comparisons of w361913 give
+$$
+g+|\tau|+1\le T(2,g),\qquad
+T(8,g+|\tau|+1)\le T(11,g).
+$$
+For each of the finitely many polynomials, take the finite set of roots of its specialized univariate polynomial.
+Each root set has cardinality at most $g$ by the univariate degree bound.
+Here the source uses the polynomial-root multiset, and the zero polynomial has empty root multiset by convention; a nonzero relation witnessing membership is separately handled by nz.
+Take the union of these root sets and filter it by the actual bounded-presentation predicate w854558.
+A root of a nonzero size-$g$ relation belongs to this union by evaluation compatibility and nz.
+Conversely the filter requires exactly the desired bounded-presentation predicate.
+The resulting finite set $s$ satisfies
+$$
+a\in s\ \Longleftrightarrow\ \texttt{w854558}(g,w,a),
+\qquad
+|s|\le T(12,g).
+$$
+The count follows by multiplying the number of polynomials by the root bound $g$ and applying the indexed growth inequality.
+The construction supplies a single finite set containing every admissible value, not a bound on the number of roots of just one chosen relation.
+
+In v957260, [P.M73804 62–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L62-L73), suppose all $w_l$ are in a finite-dimensional intermediate field $F/\mathbb Q$.
+Lift the evaluated parameters to $F$.
+The specialized univariate relation over $F$ maps to the specialized polynomial over $F_0$ by composition of coefficient maps, verified on the integers and variables.
+It is nonzero because its image is nonzero by nz.
+Evaluation at the root is zero by the option-variable evaluation identity.
+Its degree is at most $g$.
+Applying w242273 yields $\deg\min_{\mathbb Q}(a)\le [F:\mathbb Q]g$ for every $a$ satisfying the bounded-presentation predicate.
+See [reading degree and specialized root estimates](../Edition/P/AdditionalResults/A/AlgebraicDegreeAndHeightEstimates.lean#L22-L78).
+
+#### The scalar criterion and the model companion
+
+The lemma w405061 in [P.M73804 74–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L74-L84) assumes $F/\mathbb Q$ finite with $[F:\mathbb Q]\le T(12,g)$, $a\in F$, and $h(a)\le g$.
+Normalize the height in $F$ using w894305.
+Since the field degree is positive, the hypothesis is equivalent to an upper bound $g[F:\mathbb Q]$ for the unnormalized affine log height.
+The earlier integer-polynomial certificate theorem w495262.v037707 then supplies a nonzero integer polynomial with the bounded degree and coefficient data and with root the lift of $a$ in $F$.
+Evaluation commutes with inclusion in $F_0$, so that certificate is also a certificate for $a$.
+Use w495262.w324344 to obtain the exceptional-number predicate and enlarge by the final tower comparison to $T(20,g)$.
+For the first clause of w617402, take $F=\mathbb Q(a)$.
+The minimal polynomial degree is its field degree, at most $g$, hence at most $T(12,g)$.
+Apply w405061 and the comparison $T(20,g)\le U(1,g)$.
+This proves
+$$
+\deg\min_{\mathbb Q}(a)\le g,\quad h(a)\le g
+\quad\Longrightarrow\quad
+\texttt{w536022}(U(1,g),a).
+$$
+
+For the second clause of w617402, fix the source model $M$ at size $G$ with $U(1,g)\le G$, and assume that each specialized parameter $w_t=M.\mathrm{val}(M.y_t)$ belongs to the exceptional field $F_g$.
+The earlier exceptional-field theorem supplies a number-field structure on $F_g$ and the degree bound $[F_g:\mathbb Q]\le T(15,g)$.
+If the number of parameter indices exceeds $g$, there are no bounded presentations at size $g$ by their cardinality requirement.
+In this branch the source simply takes $F_g$ as the output field, enlarges its degree bound to $U(2,g)$, and the universal assertion about presentations is vacuous.
+In the remaining branch $|\tau|\le g$.
+The model's genericity axiom excludes an exceptional integer relation at the model size $G$ on the specialized parameter tuple.
+An exceptional relation at size $g$ would also be exceptional at $G$ by monotonicity and $g\le U(1,g)\le G$.
+Hence the specialized tuple is not exceptional at $g$.
+Apply w361913 to it and obtain the finite set $s$ just constructed.
+
+For an element $a$ with a bounded algebraic presentation over $M.y$ at $g$, choose its original nonzero size-$g$ integer polynomial relation.
+The valuation/specialization input of the model ensures evaluation compatibility for this polynomial on the combined tuple $(a,M.y)$:
+$a$ and all parameter coordinates lie in the admissible domain required for the model evaluation law.
+The relation vanishes before applying $M.\mathrm{val}$, and the value of zero is zero.
+Therefore the very same nonzero integer polynomial gives a bounded relation on $(M.\mathrm{val}(a),w)$.
+This is the key implication in P.M73804 99–106.
+The proof does not treat the model evaluation as an unrestricted field homomorphism on every element of its ambient field.
+In particular $M.\mathrm{val}(a)\in s$.
+For every $z\in s$, v957260 over $F_g$ bounds its minimal polynomial degree by $T(15,g)g$.
+Its minimal polynomial over $\mathbb Q$ is nonzero because $z$ is algebraic.
+The compositum-degree lemma for the finite family $s$ gives
+$$
+[\mathbb Q(s):\mathbb Q]\le
+(T(15,g)g)^{|s|}\le T(18,g).
+$$
+The last inequality uses the count $|s|\le T(12,g)$ and the indexed growth estimate in line 109.
+Take the output height-elimination field $E$ to have underlying field $\mathbb Q(s)$ with the finite-dimensional structure supplied by algebraicity.
+The hierarchy comparison enlarges $T(18,g)$ to $U(2,g)$.
+It contains every admissible evaluated value by the membership assertion for $s$.
+
+For the height clause, return to the particular integer relation witnessing the specialized presentation.
+The option-variable lemma v057790 supplies its bounded univariate form and nz proves nonvanishing after evaluation at the specialized parameters.
+Its evaluation at $M.\mathrm{val}(a)$ is zero by the same relation.
+The root-height clause of w514559 therefore bounds the model height by
+$$
+M.\mathrm{ht}(a)\le(2g+2)
+\left(\sum_t M.\mathrm{ht}(M.y_t)+1\right).
+$$
+The source proves $2g+2\le T(2,g)\le U(1,g)$.
+All the heights in the sum are nonnegative, so increasing the factor preserves the inequality.
+This proves the companion height bound at $U(1,g)$ in the same common field of degree at most $U(2,g)$.
+Both conclusions retain the initial hypotheses on the model size and exceptional-field membership of its specialized parameters.
+See [reading the scalar and model companion](../Edition/P/AdditionalResults/A/AlgebraicDegreeAndHeightEstimates.lean#L79-L123).
+The assembly in P.M69090 45 invokes w617402 directly; the exceptional-field and height bounds used in the preceding argument have thus been proved quantitatively rather than assumed as a new principle.
+
 ### Specialization of the coefficient field and the Gauss valuation
 
 The strict-inclusion case uses the finitely generated $k_2$-subalgebra in [P.M87110 96–151](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87110.lean#L96-L151) (original `w150478`). The auxiliary field $k_2\subseteq F$ must satisfy a specific compatibility condition: for every $c\in k_2$ there must be parameter polynomials $r,s$ over $k$ with
