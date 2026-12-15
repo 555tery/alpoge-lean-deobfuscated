@@ -429,6 +429,16 @@ end
     ])
 
 
+def subspace_reduction_original_checks(directory):
+    """Replay the original subspace reduction solely for declaration comparison."""
+    return "\n".join([
+        "section",
+        original(directory, "P.M20280", (3, 294)),
+        "end",
+        CHECK_PAIRS.replace("if let some n'", "if let Option.some n'").replace("PAIRS", "(`w439130.w846084.w352789, `RationalAbcReading.Elimination.sup_pow_le),\n    (`w439130.w846084.w130040, `RationalAbcReading.Elimination.one_sup_pow_le),\n    (`w439130.w846084.w597251, `RationalAbcReading.Elimination.remove_unit_from_reduction),\n    (`w439130.w846084.w738208, `RationalAbcReading.Elimination.power_reduction_iterate),\n    (`w439130.w846084.w068804, `RationalAbcReading.Elimination.compose_power_reductions),\n    (`w439130.w846084.w641622, `RationalAbcReading.Elimination.prod_eq_multiset_prod),\n    (`w439130.w846084.w203549, `RationalAbcReading.Elimination.multiset_product_mem_pow),\n    (`w439130.w846084.w047463, `RationalAbcReading.Elimination.product_difference_mem),\n    (`w439130.w846084.w692925, `RationalAbcReading.Elimination.evaluation_difference_mem),\n    (`w439130.w846084.w056366, `RationalAbcReading.Elimination.reduce_dimension_once),\n    (`w439130.w846084.w609707, `RationalAbcReading.Elimination.reduce_dimension_iterate),\n    (`w439130.w846084.w464224, `RationalAbcReading.Elimination.reduce_subspace_preserving_image)"),
+    ])
+
+
 def uniform_comparisons(directory):
     """Run after abc_certificate, reusing the integer height and Witt definitions."""
     # Turn the original pointwise theorem header into a proposition. Preserve
@@ -633,7 +643,7 @@ def comparisons(directory):
                       saturation_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory),
+                      elimination_comparisons(directory), subspace_reduction_original_checks(directory), uniform_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
 
 

@@ -203,3 +203,16 @@ project-11	P.M21505	79	w357961.w560388.w846893.w769929.w026292	theorem	RationalA
 project-11	P.M62496	27	w357961.w560388.w846893.val	def	RationalAbcReading.Elimination.operatorValue	RationalAbc/Elimination/WittRepresentationConvolution.lean	204
 project-11	P.M62496	30	w357961.w560388.w846893.w710721	structure	RationalAbcReading.Elimination.WittOperatorRepresentation	RationalAbc/Elimination/WittRepresentationConvolution.lean	209
 project-11	P.M62496	37	w357961.w560388.w846893.w189907	def	RationalAbcReading.Elimination.operatorDegreeSpan	RationalAbc/Elimination/WittRepresentationConvolution.lean	323
+project-11	P.M20280	11	w439130.w846084.w352789	lemma	RationalAbcReading.Elimination.sup_pow_le	RationalAbc/Elimination/SubspaceReduction.lean	46
+project-11	P.M20280	28	w439130.w846084.w130040	lemma	RationalAbcReading.Elimination.one_sup_pow_le	RationalAbc/Elimination/SubspaceReduction.lean	64
+project-11	P.M20280	41	w439130.w846084.w597251	lemma	RationalAbcReading.Elimination.remove_unit_from_reduction	RationalAbc/Elimination/SubspaceReduction.lean	78
+project-11	P.M20280	57	w439130.w846084.w738208	lemma	RationalAbcReading.Elimination.power_reduction_iterate	RationalAbc/Elimination/SubspaceReduction.lean	95
+project-11	P.M20280	68	w439130.w846084.w068804	lemma	RationalAbcReading.Elimination.compose_power_reductions	RationalAbc/Elimination/SubspaceReduction.lean	107
+project-11	P.M20280	83	w439130.w846084.w641622	lemma	RationalAbcReading.Elimination.prod_eq_multiset_prod	RationalAbc/Elimination/SubspaceReduction.lean	123
+project-11	P.M20280	87	w439130.w846084.w203549	lemma	RationalAbcReading.Elimination.multiset_product_mem_pow	RationalAbc/Elimination/SubspaceReduction.lean	128
+project-11	P.M20280	97	w439130.w846084.w047463	lemma	RationalAbcReading.Elimination.product_difference_mem	RationalAbc/Elimination/SubspaceReduction.lean	139
+project-11	P.M20280	119	w439130.w846084.w692925	lemma	RationalAbcReading.Elimination.evaluation_difference_mem	RationalAbc/Elimination/SubspaceReduction.lean	162
+project-11	P.M20280	160	w439130.w846084.w056366	lemma	RationalAbcReading.Elimination.reduce_dimension_once	RationalAbc/Elimination/SubspaceReduction.lean	204
+project-11	P.M20280	270	w439130.w846084.w609707	lemma	RationalAbcReading.Elimination.reduce_dimension_iterate	RationalAbc/Elimination/SubspaceReduction.lean	315
+project-11	P.M20280	288	w439130.w846084.w464224	theorem	RationalAbcReading.Elimination.reduce_subspace_preserving_image	RationalAbc/Elimination/SubspaceReduction.lean	334
+project-11	P.M90124	20	w439130.w846084.w068381	def	RationalAbcReading.Elimination.SubspaceReduction	RationalAbc/Elimination/SubspaceReduction.lean	33
