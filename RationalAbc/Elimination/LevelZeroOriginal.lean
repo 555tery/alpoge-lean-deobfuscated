@@ -24,7 +24,7 @@ namespace RationalAbcReading.Elimination
 
 section FirstDerivatives
 
-variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K]
+variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
 
 -- Project 11 · P.M44118 · lines 294–309 · w794605
 theorem first_derivative_variable [DecidableEq ι] (v u : WittCoordIdx dep) :
@@ -64,7 +64,10 @@ theorem first_derivative_partial_sum [Finite ι] [DecidableEq ι] (v : WittCoord
   | C c =>
     have h0 : (0 : WittMultiIndex dep) ≠ Finsupp.single v 1 :=
       (Finsupp.single_ne_zero.2 one_ne_zero).symm
-    rw [wittDerivative_eq_coeff, algHom_C]
+    rw [wittDerivative_eq_coeff]
+    have hc : expandAtSum p dep K (C c) = C (C c) :=
+      (expandAtSum p dep K).commutes c
+    rw [hc]
     change (C (C c) : WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep).coeff _ = _
     simp [coeff_C, h0]
   | add Q R hQ hR => simp only [map_add, hQ, hR, mul_add, Finset.sum_add_distrib]
@@ -106,10 +109,10 @@ theorem partial_zero_of_first_derivatives_zero [Finite ι] [DecidableEq ι]
     · simp
 
 -- Project 11 · P.M82888 · w197727
-theorem first_derivative_level_power [Fintype ι] [DecidableEq ι] [CharP K p] [Infinite K]
+theorem first_derivative_level_power {L : Type} [Field L] [Fintype ι] [DecidableEq ι] [CharP L p] [Infinite L]
     (l : ι) (h0 : 0 < dep l) (i : ℕ) (hi : i < dep l) :
-    wittDerivative p K (Finsupp.single (⟨(l, 0), h0⟩ : WittCoordIdx dep) 1) ^ p ^ i =
-      wittDerivative p K (Finsupp.single (⟨(l, i), hi⟩ : WittCoordIdx dep) 1) := by
+    wittDerivative p L (Finsupp.single (⟨(l, 0), h0⟩ : WittCoordIdx dep) 1) ^ p ^ i =
+      wittDerivative p L (Finsupp.single (⟨(l, i), hi⟩ : WittCoordIdx dep) 1) := by
   induction i with
   | zero => rw [pow_zero, pow_one]
   | succ i ih => rw [pow_succ, pow_mul, ih (by omega), witt_derivative_prime_shift l i 1 hi]
