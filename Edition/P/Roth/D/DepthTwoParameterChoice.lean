@@ -39,14 +39,16 @@ theorem depth_two_parameter_choice : DepthTwoParameterChoice := by
   have hA4Le : A ^ 4 ≤ A ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have hA5Le : A ^ 5 ≤ A ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have hKAux4 : A ^ 3 + E ≤ A ^ 8 := by omega
-  have hk : truncatedAuxDegreeBound 2 d t = (factorGroupingRadius 2 d t ^ 2 + 1) * (rothIndexBound 2 d t + A ^ 8 + 1) + 2 * factorGroupingRadius 2 d t ^ 2 + 7 := by
+  have hk : truncatedAuxDegreeBound 2 d t = (factorGroupingRadius 2 d t ^ 2 + 1) * (rothIndexBound 2 d t +
+      A ^ 8 + 1) + 2 * factorGroupingRadius 2 d t ^ 2 + 7 := by
     subst hA; subst hν; rfl
   have hPowEight : A ^ 8 + 1 ≤ truncatedAuxDegreeBound 2 d t := by
     have : rothIndexBound 2 d t + A ^ 8 + 1 ≤ (factorGroupingRadius 2 d t ^ 2 + 1) * (rothIndexBound 2 d t + A ^ 8 + 1) :=
       Nat.le_mul_of_pos_left _ (by positivity)
     omega
   have hStepAux : (factorGroupingRadius 2 d t ^ 2 + 1) * (A ^ 3 + E) ≤ truncatedAuxDegreeBound 2 d t := by
-    have : (factorGroupingRadius 2 d t ^ 2 + 1) * (A ^ 3 + E) ≤ (factorGroupingRadius 2 d t ^ 2 + 1) * (rothIndexBound 2 d t + A ^ 8 + 1) :=
+    have : (factorGroupingRadius 2 d t ^ 2 + 1) * (A ^ 3 + E) ≤ (factorGroupingRadius 2 d t ^ 2 + 1) *
+        (rothIndexBound 2 d t + A ^ 8 + 1) :=
       Nat.mul_le_mul_left _ (by omega)
     omega
   have hParamLe3 : 2 * factorGroupingRadius 2 d t ^ 2 + 7 ≤ truncatedAuxDegreeBound 2 d t := by omega

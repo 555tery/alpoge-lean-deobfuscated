@@ -25,10 +25,12 @@ theorem upperScaleNN_le_two_mul {s : Sc} (h : 0 ≤ s.lam) (ht : 1 ≤ s.t) : (u
   rw [upperScaleNN, Real.coe_toNNReal', max_le_iff, upperWindow]
   exact ⟨by nlinarith, by positivity⟩
 
-theorem eventually_forward_sample_bounds {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ r : ℕ, (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
+theorem eventually_forward_sample_bounds {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ r : ℕ,
+    (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
     (r : ℝ) ≤ s.lam ^ 20 ∧ Real.log (2 * (s.floorJPower C₀ + 1) * (2 * r)) ≤ s.lam ∧ 80 * (r : ℝ) ^ 3 ≤ s.floorJPower C₀ + 1 ∧
       ∀ p : PowerOfTwoConstraints C₀ s.J, 16 * s.lam ^ 52 ≤ (p.1 : ℕ) ∧ 4 * (p.1 : ℕ) ≤ s.floorJPower C₀ + 1 := by
-  filter_upwards [eventually_le_lambda 1, eventually_mul_lambda_pow_le_J 80 60, eventually_mul_lambda_pow_le_J 16 52, eventually_mul_lambda_pow_le_J 8 20, eventually_le_J 8, eventually_mul_log_pow_le_lambda (3 * C₀ + 1) 1]
+  filter_upwards [eventually_le_lambda 1, eventually_mul_lambda_pow_le_J 80 60, eventually_mul_lambda_pow_le_J 16 52,
+      eventually_mul_lambda_pow_le_J 8 20, eventually_le_J 8, eventually_mul_log_pow_le_lambda (3 * C₀ + 1) 1]
     with s hl h₁ h₂ h₃ hIndexJ hLogBound28 r hr
   have pos : 0 < s.lam := one_pos.trans_le hl
   have J₁ : 1 ≤ s.J := by linarith

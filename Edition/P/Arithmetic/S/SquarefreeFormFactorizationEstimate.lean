@@ -30,7 +30,7 @@ import P.Arithmetic.S.ShearedFormHeightThresholdEstimates
 import P.Arithmetic.F.FactorizationFromBoundedRelationData
 import P.Arithmetic.H.HeightFromNormAndFinitePlaces
 
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open ArithmeticCore.F
 
 theorem factorization_statement2 : IntegralTupleConstruction factorizationConstant :=
@@ -40,4 +40,4 @@ theorem factorization_statement2 : IntegralTupleConstruction factorizationConsta
     (power_balancing_from_ideal_bounds minkowski_small_ideal_element log_house_properties2) eval_radical_le_loss_add_log_norm homogeneous_eval_log_house_bound sheared_form_reduction_of_bounds bounded_relations_of_shear_estimates
     sheared_constraint_vanishing shear_algebra sheared_error_bound_of_logHouse sheared_norm_bound_of_integral_size sheared_size_bounds_of_logHouse
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

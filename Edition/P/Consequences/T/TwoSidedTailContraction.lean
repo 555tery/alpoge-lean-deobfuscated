@@ -35,7 +35,8 @@ private lemma prob_le_add_of_imp_or (μ : FiniteDistribution Ω) (hμ : μ.IsPro
   exact add_le_add (prob_mono2 μ hμ fun ω h' => h'.1)
     (prob_mono2 μ hμ fun ω h' => (h ω h'.2).resolve_left h'.1)
 
-private lemma prob_eq_one_of_compl_nonpos (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (E : Ω → Prop) (h : μ.hProb2 (fun ω => ¬ E ω) ≤ 0) :
+private lemma prob_eq_one_of_compl_nonpos (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (E : Ω →
+    Prop) (h : μ.hProb2 (fun ω => ¬ E ω) ≤ 0) :
     μ.hProb2 E = 1 := by
   have h0 : 0 ≤ μ.hProb2 (fun ω => ¬ E ω) := prob_nonneg2 μ hμ _
   have hs : μ.hProb2 E + μ.hProb2 (fun ω => ¬ E ω) = 1 := by
@@ -158,7 +159,8 @@ private lemma conditional_tail_weight_eq_sum_signed_tails (μ : FiniteDistributi
   rw [Finset.sum_pair (by norm_num)]
   rfl
 
-private lemma signed_tail_probs_le_total_abs_tail_prob (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (h₁ : μ₁.IsProbability) (h₂ : μ₂.IsProbability) (X : Ω₁ → ℤ)
+private lemma signed_tail_probs_le_total_abs_tail_prob (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂)
+    (h₁ : μ₁.IsProbability) (h₂ : μ₂.IsProbability) (X : Ω₁ → ℤ)
     (Y : Ω₂ → ℤ) (s : ℤ) (hs : s = 1 ∨ s = -1) (t : ℤ) :
     ((μ₁.abelianProd μ₂).hProb2 (fun ω => s * X ω.1 < -t) ≤ totalAbsTailProb μ₁ μ₂ X Y t ∧
       (μ₁.abelianProd μ₂).hProb2 (fun ω => t < s * X ω.1) ≤ totalAbsTailProb μ₁ μ₂ X Y t) ∧
@@ -166,7 +168,8 @@ private lemma signed_tail_probs_le_total_abs_tail_prob (μ₁ : FiniteDistributi
       (μ₁.abelianProd μ₂).hProb2 (fun ω => t < s * Y ω.2) ≤ totalAbsTailProb μ₁ μ₂ X Y t) := by
   rw [DisjointDimensionProduct.prod_prob_fst μ₁ μ₂ h₂ (fun x => s * X x < -t), DisjointDimensionProduct.prod_prob_fst μ₁ μ₂ h₂
       (fun x => t < s * X x),
-    DisjointDimensionProduct.prod_prob_snd2 μ₁ μ₂ h₁ (fun y => s * Y y < -t), DisjointDimensionProduct.prod_prob_snd2 μ₁ μ₂ h₁ (fun y => t < s * Y y)]
+    DisjointDimensionProduct.prod_prob_snd2 μ₁ μ₂ h₁ (fun y => s * Y y < -t),
+        DisjointDimensionProduct.prod_prob_snd2 μ₁ μ₂ h₁ (fun y => t < s * Y y)]
   have a₁ := prob_nonneg2 μ₁ h₁ (fun x => (t : ℝ) < |(X x : ℝ)|)
   have a₂ := prob_nonneg2 μ₂ h₂ (fun y => (t : ℝ) < |(Y y : ℝ)|)
   have x₁ := prob_mono2 μ₁ h₁ (E := fun x => s * X x < -t) (F := fun x => (t : ℝ) < |(X x : ℝ)|)
@@ -180,7 +183,8 @@ private lemma signed_tail_probs_le_total_abs_tail_prob (μ₁ : FiniteDistributi
   unfold totalAbsTailProb
   exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
-private lemma signed_threshold_entropy_alternative_left (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ)
+private lemma signed_threshold_entropy_alternative_left (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ :
+    FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ)
     (mu : Ω₂ → β) (W : Ω₁ × Ω₂ → γ) (H : TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W) (s : ℤ) (hs : s = 1 ∨ s = -1) :
     (∀ (A : α → ℤ → Prop) (B : ℤ → Prop),
       (μ₁.abelianProd μ₂).hProb2 (fun ω => A (lam ω.1) (s * X ω.1) ∧ B (s * Y ω.2)) =
@@ -205,7 +209,8 @@ private lemma signed_threshold_entropy_alternative_left (ε : ℝ) (μ₁ : Fini
   · rw [DisjointDimensionProduct.condEntropy_prod_fst μ₁ μ₂ h₂ (fun x => ρ < ((s * X x : ℤ) : ℝ)) lam]
     exact hn₁ s ρ hs hρ
 
-private lemma signed_threshold_entropy_alternative_right (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ)
+private lemma signed_threshold_entropy_alternative_right (ε : ℝ) (μ₁ : FiniteDistribution Ω₁) (μ₂ :
+    FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ)
     (mu : Ω₂ → β) (W : Ω₁ × Ω₂ → γ) (H : TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W) (s : ℤ) (hs : s = 1 ∨ s = -1) :
     (∀ (A : β → ℤ → Prop) (B : ℤ → Prop),
       (μ₁.abelianProd μ₂).hProb2 (fun ω => A (mu ω.2) (s * Y ω.2) ∧ B (s * X ω.1)) =
@@ -232,7 +237,8 @@ private lemma signed_threshold_entropy_alternative_right (ε : ℝ) (μ₁ : Fin
   · rw [DisjointDimensionProduct.condEntropy_prod_snd μ₁ μ₂ h₁ (fun y => ρ < ((s * Y y : ℤ) : ℝ)) mu]
     exact hn₂ s ρ hs hρ
 
-private lemma signed_tail_contraction_left {ε θ : ℝ} (hD : OneSidedTailContraction ε θ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ)
+private lemma signed_tail_contraction_left {ε θ : ℝ} (hD : OneSidedTailContraction ε θ) (μ₁ : FiniteDistribution Ω₁)
+    (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ)
     (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β) (W : Ω₁ × Ω₂ → γ) (H : TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W) (s : ℤ)
     (hs : s = 1 ∨ s = -1) (r R : ℕ) (hR : 1 ≤ R) (hrR : (r : ℝ) ≤ θ * R) (ht : totalAbsTailProb μ₁ μ₂ X Y r ≤ θ) :
     tailFunctional μ₁ (fun x => s * X x) lam (4 * R) ≤
@@ -252,7 +258,8 @@ private lemma signed_tail_contraction_left {ε θ : ℝ} (hD : OneSidedTailContr
   have w₂ := DisjointDimensionProduct.tail_prob_le_tailFunctional μ₂ h₂ (fun y => s * Y y) mu R
   linarith
 
-private lemma signed_tail_contraction_right {ε θ : ℝ} (hD : OneSidedTailContraction ε θ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ)
+private lemma signed_tail_contraction_right {ε θ : ℝ} (hD : OneSidedTailContraction ε θ) (μ₁ : FiniteDistribution Ω₁)
+    (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ)
     (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β) (W : Ω₁ × Ω₂ → γ) (H : TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W) (s : ℤ)
     (hs : s = 1 ∨ s = -1) (r R : ℕ) (hR : 1 ≤ R) (hrR : (r : ℝ) ≤ θ * R) (ht : totalAbsTailProb μ₁ μ₂ X Y r ≤ θ) :
     tailFunctional μ₂ (fun y => s * Y y) mu (4 * R) ≤
@@ -272,7 +279,8 @@ private lemma signed_tail_contraction_right {ε θ : ℝ} (hD : OneSidedTailCont
   have w₂ := DisjointDimensionProduct.tail_prob_le_tailFunctional μ₁ h₁ (fun x => s * X x) lam R
   linarith
 
-private lemma signed_tail_contraction_zero_left {ε θ : ℝ} (hDataZ : OneSidedZeroTailContraction ε θ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ)
+private lemma signed_tail_contraction_zero_left {ε θ : ℝ} (hDataZ : OneSidedZeroTailContraction ε θ) (μ₁ :
+    FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ)
     (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β) (W : Ω₁ × Ω₂ → γ) (H : TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W) (s : ℤ)
     (hs : s = 1 ∨ s = -1) (ht : totalAbsTailProb μ₁ μ₂ X Y 0 ≤ θ) :
     tailFunctional μ₁ (fun x => s * X x) lam 0 ≤
@@ -291,7 +299,8 @@ private lemma signed_tail_contraction_zero_left {ε θ : ℝ} (hDataZ : OneSided
   have w₂ := DisjointDimensionProduct.tail_prob_le_tailFunctional μ₂ h₂ (fun y => s * Y y) mu 0
   linarith
 
-private lemma signed_tail_contraction_zero_right {ε θ : ℝ} (hDataZ : OneSidedZeroTailContraction ε θ) (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ)
+private lemma signed_tail_contraction_zero_right {ε θ : ℝ} (hDataZ : OneSidedZeroTailContraction ε θ) (μ₁ :
+    FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ)
     (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β) (W : Ω₁ × Ω₂ → γ) (H : TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W) (s : ℤ)
     (hs : s = 1 ∨ s = -1) (ht : totalAbsTailProb μ₁ μ₂ X Y 0 ≤ θ) :
     tailFunctional μ₂ (fun y => s * Y y) mu 0 ≤
@@ -331,7 +340,8 @@ private lemma prob_eq_zero_eq_one_of_tails_nonpos (μ : FiniteDistribution Ω) (
 
 theorem vanishing_and_two_sided_tail_decay (additionLawsExistIff : EntropyBasics) (ε : ℝ) (hε : 0 < ε) (θ : ℝ) (hθ : 0 < θ)
     (hFourAux4 : θ ≤ 1 / 4) (hW : LogLossBound ε θ) :
-    ∀ {Ω₁ Ω₂ α β γ : Type} (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
+    ∀ {Ω₁ Ω₂ α β γ : Type} (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ →
+        α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
       (W : Ω₁ × Ω₂ → γ),
     TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W →
     (totalAbsTailProb μ₁ μ₂ X Y 0 ≤ θ → (μ₁.abelianProd μ₂).hProb2 (fun ω => X ω.1 = 0 ∧ Y ω.2 = 0) = 1) ∧
@@ -374,7 +384,8 @@ theorem vanishing_and_two_sided_tail_decay (additionLawsExistIff : EntropyBasics
     have c₂ := tailFunctional_nonneg μ₁ h₁ (fun x => -1 * X x) lam R
     have d₁ := tailFunctional_nonneg μ₂ h₂ (fun y => 1 * Y y) mu R
     have d₂ := tailFunctional_nonneg μ₂ h₂ (fun y => -1 * Y y) mu R
-    rw [conditional_tail_weight_eq_sum_signed_tails, conditional_tail_weight_eq_sum_signed_tails, conditional_tail_weight_eq_sum_signed_tails, conditional_tail_weight_eq_sum_signed_tails]
+    rw [conditional_tail_weight_eq_sum_signed_tails, conditional_tail_weight_eq_sum_signed_tails,
+        conditional_tail_weight_eq_sum_signed_tails, conditional_tail_weight_eq_sum_signed_tails]
     linarith
 
 end ArithmeticResults.SumProduct2.ExplicitConstantsForm2

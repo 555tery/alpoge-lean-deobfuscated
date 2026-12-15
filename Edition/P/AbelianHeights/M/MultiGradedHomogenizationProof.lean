@@ -61,11 +61,11 @@ public theorem homogenization_properties_hold : homogenizationProperties := by
         ∏ b, y (o b) ^ D b := by
       rw [← Finset.prod_mul_distrib]
       exact Finset.prod_congr rfl fun b _ => by rw [← pow_add, Nat.sub_add_cancel (hD m hm b)]
-    have hDivEq2 : ∏ i, (y i / y (o (β i))) ^ m i =
+    have hProdEq : ∏ i, (y i / y (o (β i))) ^ m i =
         (∏ i, y i ^ m i) / ∏ b, y (o b) ^ groupDegree β b m := by
       simp only [div_pow, Finset.prod_div_distrib]
       rw [prod_pow_eq_prod_group_degree β (fun b => y (o b)) m]
-    rw [hDivEq2, ← hE]
+    rw [hProdEq, ← hE]
     field_simp
   · rw [homogenizeByGroups, map_sum, map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun m hm => ?_

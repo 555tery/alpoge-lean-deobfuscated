@@ -31,13 +31,16 @@ structure ReducedFourVertexData (D i : ℕ) (p : GadgetParams) (x w s : ℕ) whe
   G : Bool → (Fin 4 → BlockCoordinate x w → F) → LaurentPoly
   coordinate_rule : ∀ {ι : Type} [Nonempty ι] (c : Fin (x + 1)) v {θ : (ι → F) → Fin w → F} {X : (ι → F) → BlockCoordinate x w → F}
     {f : (ι → F) → BlockCoordinate c w → F} {t : (ι → F) → BlockCoordinate (x + 1 - c) w → F},
-    (∀ k, DependsOnOneCoord (θ · k)) → (∀ k, DependsOnOneCoord (X · k)) → (∀ k, DependsOnOneCoord (f · k)) → (∀ k, DependsOnOneCoord (t · k)) →
+    (∀ k, DependsOnOneCoord (θ · k)) → (∀ k, DependsOnOneCoord (X · k)) → (∀ k, DependsOnOneCoord (f · k)) →
+        (∀ k, DependsOnOneCoord (t · k)) →
     BoundedRepresentation D i s fun z => P c v (θ z) (X z) (f z) (t z)
-  polynomialBound : ∀ {ι : Type} b {X : (ι → F) → Fin 4 → BlockCoordinate x w → F}, (∀ v k, DependsOnOneCoord (X · v k)) → hasSizeBound s fun z => G b (X z)
+  polynomialBound : ∀ {ι : Type} b {X : (ι → F) → Fin 4 → BlockCoordinate x w → F}, (∀ v k, DependsOnOneCoord (X · v k)) →
+      hasSizeBound s fun z => G b (X z)
   degreeBound8 : ∀ b X, norm2 D (G b X) ≤ 2 ^ (2 * s)
   degree_blockSum_ge : ∀ X, IsSplitGadget D i p (X 0 = X 2 ∧ X 1 = X 3) fun st => st.elim (∑ c, hat P c X) (G · X)
 
-lemma ReducedFourVertexData.aux_branch_bounded (S : ReducedFourVertexData D i p x w s) {ι : Type} (b) {X : (ι → F) → Fin 4 → BlockCoordinate x w → F}
+lemma ReducedFourVertexData.aux_branch_bounded (S : ReducedFourVertexData D i p x w s) {ι : Type} (b) {X : (ι →
+    F) → Fin 4 → BlockCoordinate x w → F}
     (h : ∀ v k, DependsOnOneCoord (X · v k)) : BoundedRepresentation D i s fun z => S.G b (X z) :=
   ⟨S.polynomialBound b h, fun z => ⟨(S.degree_blockSum_ge (X z)).f670928 (some b), S.degreeBound8 ..⟩⟩
 
@@ -56,7 +59,8 @@ lemma sum_four_eq_sum_extend_zero {A A' B : Type} [Fintype A] [Fintype A'] [Fint
       (Function.extend e' c 0) (Function.extend e' d 0) := by
   have ex : ∀ {f : (B → F) → LaurentPoly}, ∑ y, f y ≠ 0 → ∃ y, f y ≠ 0 := fun h =>
     (exists_ne_zero_of_sum_ne_zero h).imp fun _ => And.right
-  refine (sum_eq_sum_extend_zero e _ fun a k q hq => ?_).trans (sum_congr rfl fun a _ => (sum_eq_sum_extend_zero e _ fun b k q hq => ?_).trans
+  refine (sum_eq_sum_extend_zero e _ fun a k q hq => ?_).trans (sum_congr rfl fun a _ =>
+      (sum_eq_sum_extend_zero e _ fun b k q hq => ?_).trans
     (sum_congr rfl fun b _ => (sum_eq_sum_extend_zero e' _ fun c k q hq => ?_).trans
     (sum_congr rfl fun c _ => sum_eq_sum_extend_zero e' _ fun d k q hq => ((h _ _ _ _ k).2 q hq).2)))
   · obtain ⟨b, k⟩ := ex k; obtain ⟨c, k⟩ := ex k; obtain ⟨d, k⟩ := ex k
@@ -107,7 +111,8 @@ theorem reduced_data_of_four_vertex_rep (h : HasFourVertexRepresentation D i p x
       A' c 0 θ (X 0) (u 0) (u 2) * A' c 1 θ (X 1) (u 0) (u 3) * A' c 2 θ (X 2) (u 1) (u 3) *
         A' c 3 θ (X 3) (u 1) (u 2) := fun u => by
     have k : ∀ v, (fun q : Bool × BlockCoordinate (x + 1) w => u (sharedEdgeIndex v q.1) q.2) =
-        fun q => cond q.1 (u (sharedEdgeIndex v true)) (u (sharedEdgeIndex v false)) q.2 := fun v => funext fun ⟨b, k⟩ => by cases b <;> rfl
+        fun q => cond q.1 (u (sharedEdgeIndex v true)) (u (sharedEdgeIndex v false)) q.2 := fun v =>
+            funext fun ⟨b, k⟩ => by cases b <;> rfl
     simp only [k, Fin.prod_univ_four]
     rfl
   simp only [e]

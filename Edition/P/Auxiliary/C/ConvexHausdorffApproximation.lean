@@ -33,14 +33,16 @@ private theorem convex_of_approx_by_convex {K : Set EuclideanPlane} (hK : IsClos
   rw [← add_mul, hab] at h3
   linarith
 
-theorem exists_ultralimit_convex {ι : Type} (𝒰 : Ultrafilter ι) {L : Set EuclideanPlane} (hL : IsCompact L) (setFamily : ι → Set EuclideanPlane)
+theorem exists_ultralimit_convex {ι : Type} (𝒰 : Ultrafilter ι) {L : Set EuclideanPlane} (hL : IsCompact L)
+    (setFamily : ι → Set EuclideanPlane)
     (h : ∀ i, (setFamily i).Nonempty ∧ IsCompact (setFamily i) ∧ Convex ℝ (setFamily i) ∧ setFamily i ⊆ L) :
     ∃ K : Set EuclideanPlane, (K.Nonempty ∧ IsCompact K ∧ Convex ℝ K ∧ K ⊆ L) ∧
       ∀ δ > 0, ∀ᶠ i in (𝒰 : Filter ι), ControlledApprox δ K (setFamily i) ∧ ControlledApprox δ (setFamily i) K := by
   let C : ι → NonemptyCompacts EuclideanPlane := fun i => ⟨⟨setFamily i, (h i).2.1⟩, (h i).1⟩
   obtain ⟨K, hKL, hlim⟩ := (NonemptyCompacts.isCompact_subsets_of_isCompact hL).ultrafilter_le_nhds (𝒰.map C)
     (by rw [Ultrafilter.coe_map, le_principal_iff, Filter.mem_map]; exact Eventually.of_forall fun i => (h i).2.2.2)
-  have hEventualMutualApprox : ∀ δ > 0, ∀ᶠ i in (𝒰 : Filter ι), ControlledApprox δ K (setFamily i) ∧ ControlledApprox δ (setFamily i) K := fun δ hδ => by
+  have hEventualMutualApprox : ∀ δ > 0, ∀ᶠ i in (𝒰 : Filter ι), ControlledApprox δ K (setFamily i) ∧
+      ControlledApprox δ (setFamily i) K := fun δ hδ => by
     filter_upwards [Metric.tendsto_nhds.1 (show Tendsto C 𝒰 (𝓝 K) from hlim) δ hδ] with i hi
     rw [NonemptyCompacts.dist_eq] at hi
     have hfin := Metric.hausdorffEDist_ne_top_of_nonempty_of_bounded (C i).nonempty K.nonempty
@@ -57,7 +59,8 @@ theorem exists_ultralimit_convex {ι : Type} (𝒰 : Ultrafilter ι) {L : Set Eu
 def contractToward (c : EuclideanPlane) (τ : ℝ) (p : EuclideanPlane) : EuclideanPlane := (1 - τ) • p + τ • c
 
 open Pointwise in
-theorem width_image_contractToward {K : Set EuclideanPlane} (hK : Bornology.IsBounded K) (hNonzero : K.Nonempty) (c : EuclideanPlane) {τ : ℝ} (hτ : τ ≤ 1) :
+theorem width_image_contractToward {K : Set EuclideanPlane} (hK : Bornology.IsBounded K) (hNonzero : K.Nonempty)
+    (c : EuclideanPlane) {τ : ℝ} (hτ : τ ≤ 1) :
     halfSupportIntegral2 (contractToward c τ '' K) = (1 - τ) * halfSupportIntegral2 K := by
   have e : contractToward c τ '' K = (1 - τ) • K + {τ • c} := by
     rw [Set.add_singleton, ← Set.image_smul, Set.image_image]
@@ -65,7 +68,8 @@ theorem width_image_contractToward {K : Set EuclideanPlane} (hK : Bornology.IsBo
   rw [e, halfPerimeter_add (hK.smul₀ _) Bornology.isBounded_singleton hNonzero.smul_set (Set.singleton_nonempty _),
     halfPerimeter_smul hK (sub_nonneg.2 hτ), halfPerimeter_singleton, add_zero]
 
-private theorem exists_finite_hull_nbhd {K : Set EuclideanPlane} (hNonzero : K.Nonempty) : ∃ (S : Set EuclideanPlane) (c : EuclideanPlane) (r : ℝ),
+private theorem exists_finite_hull_nbhd {K : Set EuclideanPlane} (hNonzero : K.Nonempty) : ∃ (S :
+    Set EuclideanPlane) (c : EuclideanPlane) (r : ℝ),
     S.Finite ∧ S ⊆ K ∧ c ∈ convexHull ℝ S ∧ 0 < r ∧
       ∀ p ∈ K, ∀ q ∈ K, ∀ t : ℝ, ‖t • (p - q)‖ < r → t • (p - q) + c ∈ convexHull ℝ S := by
   obtain ⟨S, hSK, hAffineSpan, hind⟩ := exists_affineIndependent ℝ EuclideanPlane K

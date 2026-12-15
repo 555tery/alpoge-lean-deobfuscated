@@ -14,7 +14,7 @@ public import P.Auxiliary.A.AuxiliarySummandsInConeDistanceBounds
 open Filter Topology Asymptotics MeasureTheory ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.RenamingInvariance
+namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.OffsetChoice
 open GrowthScale HeightModel AuxiliarySummandComparison
 
 variable {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ] (o : Fin R.n)
@@ -66,12 +66,12 @@ theorem sq_dist_auxiliary_sum_le (d : LinearComparisonData R 𝔭 r z X L Y hXAu
     rw [one_smul IntegerSequence L]
     exact W.combination_congr_of_equiv _ _ _ (fun _ => ⟨_, hsum⟩) (fun _ => hLocAdd) fun _ => (d.add_approx_linear_form V).symm
   rw [e] at h5
-  have hFiveBound := h5.trans (show 4 * ((o : ℕ) : ℝ) * √W.topGram ≤ 4 * R.n * √W.topGram by gcongr; exact o.2.le)
+  have hNormBound := h5.trans (show 4 * ((o : ℕ) : ℝ) * √W.topGram ≤ 4 * R.n * √W.topGram by gcongr; exact o.2.le)
   have p₁ : pairing2 (W.levelPoint o r (V + (1 : IntegerSequence) • X)) (W.levelPoint o r V) = 0 :=
     gram_levelPoints_eq_zero_of_ne W o (graded_pair_add_smul hGradedFamily4 d.exp d.ne hW) zero_ne_one r r
   have p₂ : pairing2 (W.levelPoint o r (V + (1 : IntegerSequence) • L)) (W.levelPoint o r V) = 0 :=
     gram_levelPoints_eq_zero_of_ne W o (graded_pair_add_smul fL d.exp d.ne hAddSmulLaw) zero_ne_one r r
-  have h4 := dist_sq_add_common_le W hWithinBounds3 (p₁.trans p₂.symm).le hFiveBound
+  have h4 := dist_sq_add_common_le W hWithinBounds3 (p₁.trans p₂.symm).le hNormBound
   rw [levelPoint_sum_shear W o hGradedFamily4 hW, levelPoint_sum_shear W o fL hAddSmulLaw, hcd] at h4
   have hn : norm2 (W.levelPoint o r V) ≤ r * √W.topGram := W.norm_singleLevel_le hV r
   have hz : √W.topGram ^ 2 = W.topGram := Real.sq_sqrt (scale_constant_nonneg W)
@@ -167,12 +167,12 @@ theorem sq_dist_levelPoints_le_of_compatible {P : ℕ → ℕ} (hP : ∀ᶠ i in
   refine (Real.le_sqrt dist_nonneg h0).1 (dist_le_of_auxiliary_sum_bound2 W o (withinBounds_fin_of_eventually hP) hg.1 h h₂ (mem_of_tower_constants hx) (mem_of_tower_constants hx)
     d.loc2 top.2 top.1 r fun V hV hi => Real.le_sqrt_of_sq_le ?_)
   refine sq_dist_auxiliary_sum_le W o d (withinBounds_fin_of_eventually hP) hg.1 hl hV hi ?_
-  have hPairRel : R.JointBoxLaw ![V, X] _ := box_pair_of_indep_family hV d.compare_of_coordinate_dependence hi 0 h
-  have weightedColumnBlocks : StructuralData R ![V + (1 : IntegerSequence) • X, V] :=
-    graded_pair_add_smul (.of_joint_box_law (box_family_pair_swap hPairRel)) d.exp d.ne (d.box_and_indep_add_smul hV hi).1
-  rw [one_smul] at weightedColumnBlocks ⊢
+  have hRel : R.JointBoxLaw ![V, X] _ := box_pair_of_indep_family hV d.compare_of_coordinate_dependence hi 0 h
+  have hPair : StructuralData R ![V + (1 : IntegerSequence) • X, V] :=
+    graded_pair_add_smul (.of_joint_box_law (box_family_pair_swap hRel)) d.exp d.ne (d.box_and_indep_add_smul hV hi).1
+  rw [one_smul] at hPair ⊢
   have clean : W.DefectVanishesOn (.fin P) (Set.range (W.K ![V + X, V])) :=
-    hg.2.1 _ _ hPairRel (Fin.forall_fin_two.2 ⟨top.1, mem_of_tower_constants hx⟩) (by simpa using d.hundred_le_lam)
-  exact clean _ (W.singleLevel_mem_range weightedColumnBlocks r 0) _ (W.singleLevel_mem_range weightedColumnBlocks r 1)
+    hg.2.1 _ _ hRel (Fin.forall_fin_two.2 ⟨top.1, mem_of_tower_constants hx⟩) (by simpa using d.hundred_le_lam)
+  exact clean _ (W.singleLevel_mem_range hPair r 0) _ (W.singleLevel_mem_range hPair r 1)
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.RenamingInvariance
+end AuxiliaryTheory.EffectiveMixedShimuraModelForm.OffsetChoice

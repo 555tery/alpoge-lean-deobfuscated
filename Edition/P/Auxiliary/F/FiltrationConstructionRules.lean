@@ -102,7 +102,8 @@ theorem valid_map_bounded {L' : Type*} [CompleteValuedLattice L'] {f : L → L'}
   · simpa only [ht, mass2] using hWitness ⊤ (x.step (-a)) le_top
 
 theorem valid_sup (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊔ y.step a := by
-  refine is_filtration_of_tail_bounds (x.anti.sup y.anti) (fun a => ?_) ((has_vanishing_tail_val_step x).add (has_vanishing_tail_val_step y)) (has_vanishing_tail_mass_sub_val x)
+  refine is_filtration_of_tail_bounds (x.anti.sup y.anti) (fun a => ?_) ((has_vanishing_tail_val_step x).add
+      (has_vanishing_tail_val_step y)) (has_vanishing_tail_mass_sub_val x)
     (.of_forall fun a => ?_) (.of_forall fun a => sub_le_sub_left (val_mono le_sup_left) _)
   · rw [step_eq_iInf_subtype y a, sup_iInf_directed (directed_ge_steps_below y a)]
     refine le_iInf fun c => ?_
@@ -113,7 +114,8 @@ theorem valid_sup (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊔ y.s
   · linarith [val_sup_add_val_inf2 (x.step a) (y.step a), val_nonneg (x.step a ⊓ y.step a)]
 
 theorem valid_inf (x y : Filtration2 L) : IsFiltration fun a => x.step a ⊓ y.step a := by
-  refine is_filtration_of_tail_bounds (x.anti.inf y.anti) (fun a => ?_) (has_vanishing_tail_val_step x) ((has_vanishing_tail_mass_sub_val x).add (has_vanishing_tail_mass_sub_val y))
+  refine is_filtration_of_tail_bounds (x.anti.inf y.anti) (fun a => ?_) (has_vanishing_tail_val_step x)
+      ((has_vanishing_tail_mass_sub_val x).add (has_vanishing_tail_mass_sub_val y))
     (.of_forall fun a => val_mono inf_le_left) (.of_forall fun a => ?_)
   · exact le_inf (le_pointInsertion x fun b hb => iInf₂_le_of_le b hb inf_le_left)
       (le_pointInsertion y fun b hb => iInf₂_le_of_le b hb inf_le_right)
@@ -167,7 +169,8 @@ theorem left_inf_bound_level_sets {φ : ℝ → ℝ} (mono : Monotone φ) (x : F
     obtain ⟨c, hc, hcb⟩ := not_bddBelow_iff.1 bdd b
     exact le_iSup₂_of_le c hc (x.anti hcb.le)
 
-theorem levelSets_lp {φ : ℝ → ℝ} (mono : Monotone φ) {C : ℝ} (card_weightLevel_sqrt_growth : ∀ a, |φ a| ≤ C * (1 + |a|)) (x : Filtration2 L) :
+theorem levelSets_lp {φ : ℝ → ℝ} (mono : Monotone φ) {C : ℝ} (card_weightLevel_sqrt_growth : ∀ a,
+    |φ a| ≤ C * (1 + |a|)) (x : Filtration2 L) :
     IsFiltration fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b := by
   have hC : 0 ≤ C := by simpa using (abs_nonneg _).trans (card_weightLevel_sqrt_growth 0)
   have hk : 0 < 2 * C + 1 := by linarith

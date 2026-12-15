@@ -10,7 +10,7 @@ public import P.AbelianHeights.G.GenericRegularityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open TensorProduct
 
@@ -136,4 +136,4 @@ theorem generic_regular_pair_of_flatness : GenericRegularPairOfFlatness := by
   simp only [smul_eq_mul, map_mul] at h
   exact h
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

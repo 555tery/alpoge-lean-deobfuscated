@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.E.Setup2
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
-theorem quadratic_error_le_sq_mul_div_pow (t X Y J c L : ℝ) (t1 : 1 ≤ t) (hX : 4 * t ^ 19 ≤ X) (hYNonneg : 0 ≤ Y) (hY : Y ≤ J)
+theorem quadratic_error_le_sq_mul_div_pow (t X Y J c L : ℝ) (t1 : 1 ≤ t) (hX : 4 * t ^ 19 ≤ X) (hNormNonneg8 : 0 ≤ Y) (hY : Y ≤ J)
     (hIndexJ : 8 * t ^ 31 ≤ J) (hc0 : 0 ≤ c) (hc : c ≤ t ^ 2) (hL : X ≤ L) :
     2 * t ^ 2 * (X * Y + 2 * c * (X * X * t ^ 10)) ≤ L ^ 2 * J / t ^ 17 := by
   have htPos2 : 0 < t := by linarith
@@ -19,7 +19,7 @@ theorem quadratic_error_le_sq_mul_div_pow (t X Y J c L : ℝ) (t1 : 1 ≤ t) (hX
   have hJNonneg : 0 ≤ J := le_trans (by positivity) hIndexJ
   rw [le_div_iff₀ hT17Pos]
   have a1 : 2 * t ^ 19 * X * Y ≤ X * X * J / 2 := by
-    have h1 : 2 * t ^ 19 * Y ≤ X / 2 * J := mul_le_mul (by linarith) hY hYNonneg (by linarith)
+    have h1 : 2 * t ^ 19 * Y ≤ X / 2 * J := mul_le_mul (by linarith) hY hNormNonneg8 (by linarith)
     nlinarith [mul_le_mul_of_nonneg_left h1 hXNonneg]
   have a2 : 4 * c * t ^ 29 * X * X ≤ X * X * J / 2 := by
     have h2 : 4 * c * t ^ 29 ≤ J / 2 := by
@@ -48,7 +48,7 @@ theorem scaled_pow_sum_le_mul_inv_pow_sum (t L : ℝ) (k : ℕ) (hTwentyLe : 20 
 
 theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := by
   intro hAdmissible hL2 hC fibreInterpInt hK A d n W 𝔖 h𝔖 hc
-  have hB := W.hGrowth3
+  have hB := W.special_linear
   have hTwentyLe : (20 : ℝ) ≤ W.t := by
     have h := hB.t_lower_bound.2.1
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
@@ -57,9 +57,9 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
   have t0 : 0 ≤ W.t := by linarith
   have t1 : 1 ≤ W.t := by linarith
   have tpos : 0 < W.t := by linarith
-  have tb : W.t ^ (10 * (W.b + 30)) ≤ W.J := hB.hTPowLargeLeJ
+  have tb : W.t ^ (10 * (W.b + 30)) ≤ W.J := hB.t_pow_le_j
   have hTPowLeJ : ∀ i : ℕ, i ≤ 500 → W.t ^ i ≤ W.J := fun i hi =>
-    (pow_le_pow_right₀ t1 (by have := hB.hTwentyLeB; omega)).trans tb
+    (pow_le_pow_right₀ t1 (by have := hB.twenty_le_b; omega)).trans tb
   have hJPos : 0 < W.J := by have := hB.powerBound3; linarith
   have hJ1 : 1 ≤ W.J := by have := hB.powerBound3; linarith
   have hJ361Sq : (361 : ℝ) ^ 2 ≤ W.J := by
@@ -122,13 +122,13 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
     hA := W.hA
     W := primeInterval W.J \ Ball
     pmin := ⌈W.J ^ 10⌉₊
-    linearTerm := 11 * W.t
+    logP2 := 11 * W.t
     hP := fun P hP => ⟨(hAdmSpec P (hsub P hP)).2.2.1, (hAdmSpec P (hsub P hP)).2.2.2⟩
     lam := (ceilLogPow W.b W.J : ℝ≥0)
     κ := ackermannBound2 W.J W.Λ
     κ₁ := linearBudget W.J W.Λ
     κ' := CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ
-    hKappaNonneg := le_trans (by positivity) hKW.1
+    kappa_nonneg3 := le_trans (by positivity) hKW.1
     firstStandardForm := W.gramScale
     ζ := W.ζ
     ζ' := W.ζ'
@@ -140,19 +140,19 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
     controlled_approx_of_same_point := by
       intro P hP
       exact (fibreInterpInt W P (hsub P hP)).2.2.1
-    rhoRight2 := W.updateWeightBound
-    finalCost := by
+    scaled_bound := W.updateWeightBound
+    covers4 := by
       intro P hP
       exact (hC W).1 P (hsub P hP)
     sizes := 𝔖
-    sqLe := fun z hz => le_trans (pow_nonneg t0 2) (h𝔖 z hz).1
-    rhoLeft := W.integerStepBound
+    sizes_nonneg := fun z hz => le_trans (pow_nonneg t0 2) (h𝔖 z hz).1
+    step_le := W.integerStepBound
     hL := W.sqrtSlack
-    errorRate := W.certificateErrorBound
+    bounds_spec := W.certificateErrorBound
     eL := W.approxErrorBound
-    piImage := W.J⁻¹ ^ 4
+    scale25 := W.J⁻¹ ^ 4
     lift := y
-    hSizesSpec := by
+    lift_spec3 := by
       intro z hz j
       obtain ⟨h1, h2, h3, -, h5⟩ := hBounds5 z j (h𝔖 z hz)
       refine ⟨h1, h2, h3, fun P hP => h5 P (hsub P hP) fun hMem => (Finset.mem_sdiff.1 hP).2 ?_⟩
@@ -161,22 +161,22 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
     Db := W.J ^ 3
     η := W.J⁻¹ ^ 2
     one_le := Nat.le_floor (by rw [Nat.cast_one]; exact Real.one_le_rpow hJ1 (by norm_num))
-    etaPos := pow_pos (inv_pos.2 hJPos) 2 }, ?_, rfl, rfl, rfl, rfl⟩
+    inv_sq_pos := pow_pos (inv_pos.2 hJPos) 2 }, ?_, rfl, rfl, rfl, rfl⟩
   refine
     { card := hcard
       joinShiftedUnit := fun P hP => ⟨(hAdmSpec P (hsub P hP)).1, (hAdmSpec P (hsub P hP)).2.1⟩
       pmin := Nat.le_ceil _
-      linearTerm := rfl
+      logP2 := rfl
       c₀ := hB.t_lower_bound.2.2
       lam := ?_
       ackermannBound2 := ?_
       firstStandardForm := ?_
-      rhoRight2 := ?_
-      rhoLeft := Nat.floor_le (pow_nonneg t0 _)
+      scaled_bound := ?_
+      step_le := Nat.floor_le (pow_nonneg t0 _)
       hL := rfl
-      errorRate := ?_
+      bounds_spec := ?_
       eL := ?_
-      piImage := ⟨by positivity, le_rfl⟩
+      scale25 := ⟨by positivity, le_rfl⟩
       sizes := h𝔖
       depth5 := rfl
       Db := rfl
@@ -208,7 +208,7 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
     rw [eA]
     refine ⟨by positivity, ?_⟩
     have hX : 4 * W.t ^ 19 ≤ W.t ^ W.b := by
-      have hTwentyPowLe : W.t ^ 20 ≤ W.t ^ W.b := pow_le_pow_right₀ t1 (by have := hB.hTwentyLeB; omega)
+      have hTwentyPowLe : W.t ^ 20 ≤ W.t ^ W.b := pow_le_pow_right₀ t1 (by have := hB.twenty_le_b; omega)
       have hT19Nonneg := pow_nonneg t0 19
       calc 4 * W.t ^ 19 ≤ 20 * W.t ^ 19 := by linarith
         _ ≤ W.t * W.t ^ 19 := mul_le_mul_of_nonneg_right hTwentyLe hT19Nonneg
@@ -221,12 +221,12 @@ theorem exists_frobeniusData_of_ingredients : FrobeniusDataOfScaleEstimates := b
         _ ≤ W.t * W.t ^ 31 := mul_le_mul_of_nonneg_right hTwentyLe h31
         _ = W.t ^ 32 := by ring
         _ ≤ W.J := h32
-    exact quadratic_error_le_sq_mul_div_pow W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ t1 hX (pow_nonneg t0 _) hB.hTPowCLeJ hEightT31LeJ c0 hB.t_lower_bound.2.2 hPowLeCeil
+    exact quadratic_error_le_sq_mul_div_pow W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ t1 hX (pow_nonneg t0 _) hB.t_pow_c_le hEightT31LeJ c0 hB.t_lower_bound.2.2 hPowLeCeil
   · show W.approxErrorBound ≤ ((ceilLogPow W.b W.J : ℝ≥0) : ℝ) * (4 / W.t ^ 3 + 1 / W.t ^ 5)
     rw [hl]
     unfold Setup2.approxErrorBound
-    have hFiveLeB : 5 ≤ W.b := by have := hB.hTwentyLeB; omega
-    refine scaled_pow_sum_le_mul_inv_pow_sum W.t _ (W.b - 5) hTwentyLe (by have := hB.hTwentyLeB; omega) ?_
+    have hFiveLeB : 5 ≤ W.b := by have := hB.twenty_le_b; omega
+    refine scaled_pow_sum_le_mul_inv_pow_sum W.t _ (W.b - 5) hTwentyLe (by have := hB.twenty_le_b; omega) ?_
     rw [← pow_add, Nat.sub_add_cancel hFiveLeB]
     exact hPowLeCeil
 

@@ -12,7 +12,7 @@ public import P.Arithmetic.E.ExtendedRelationLiftMembership
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.HasSmallRelation3
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget
 
 namespace ExtendedRelationSystem
 variable {α β σ φ ι : Type} {κ : ℕ}
@@ -84,9 +84,9 @@ end CoeffBound2
 
 theorem primary_injective : Function.Injective (to_combined_input (α := α) β σ κ) := fun _ _ h => Sum.inl_injective (Sum.inl_injective h)
 
-theorem relationPoly_polynomialBound {den : MvPolynomial α ℤ} {num : β → MvPolynomial α ℤ} (e : σ → α) {k E mul_c_one_eq_scaled_c Q : ℕ} {J : ℝ} (hIndexJ : 4 * Q ≤ J)
-    (hden : SmallHeight k (2 * Q + 1) J den) (hnum : ∀ l, SmallHeight k (2 * Q + 1) J (num l)) (hKAux3 : k + E + κ + 2 ≤ mul_c_one_eq_scaled_c) (i : RelationIndex5 β σ κ) :
-    SmallHeight mul_c_one_eq_scaled_c Q J (extendedRelation κ den num e E i) := by
+theorem relationPoly_polynomialBound {den : MvPolynomial α ℤ} {num : β → MvPolynomial α ℤ} (e : σ → α) {k E tolerance3 Q : ℕ} {J : ℝ} (hIndexJ : 4 * Q ≤ J)
+    (hden : SmallHeight k (2 * Q + 1) J den) (hnum : ∀ l, SmallHeight k (2 * Q + 1) J (num l)) (hKAux3 : k + E + κ + 2 ≤ tolerance3) (i : RelationIndex5 β σ κ) :
+    SmallHeight tolerance3 Q J (extendedRelation κ den num e E i) := by
   have one : 1 ≤ Real.exp (J / (2 * Q + 1)) :=
     Real.one_le_exp (div_nonneg (le_trans (by positivity) hIndexJ) (by positivity))
   have hBase5 : ∀ l : ExtendedVariable2 α β σ κ, CoeffBound2 1 (X l) := fun l => CoeffBound2.monomial_one2 _
@@ -121,9 +121,9 @@ def extendedAssignment (z : α ⊕ β → ℤ) (c : Fin 3 → ℤ) (t : DegreeEx
 def extendedWeight3 (τ : α ⊕ β → ℝ) (c c' : ℝ) : ExtendedVariable2 α β σ κ → ℝ :=
   Sum.elim τ (Sum.elim (fun _ => c) (Sum.elim (fun _ => c) (Sum.elim (fun _ => c) fun _ => c')))
 
-theorem master_bound_components {k κ E k' m C a mul_c_one_eq_scaled_c : ℕ} (hk : 0 < k) (h : refactorParamBound k κ E k' m C a ≤ mul_c_one_eq_scaled_c) :
-    k * k' + κ * k + E * (k ^ 2 + 2) + 4 ≤ mul_c_one_eq_scaled_c ∧ k + (k ^ 2 + 2) + C * (k * k' + κ * k + E * (k ^ 2 + 2) + 4) ≤ mul_c_one_eq_scaled_c ∧
-      4 * m ≤ mul_c_one_eq_scaled_c ∧ 2 * (k' + k * E + κ + 1) + 2 ≤ mul_c_one_eq_scaled_c ∧ a ≤ mul_c_one_eq_scaled_c ∧ k + E + κ + 2 ≤ mul_c_one_eq_scaled_c := by
+theorem master_bound_components {k κ E k' m C a tolerance3 : ℕ} (hk : 0 < k) (h : refactorParamBound k κ E k' m C a ≤ tolerance3) :
+    k * k' + κ * k + E * (k ^ 2 + 2) + 4 ≤ tolerance3 ∧ k + (k ^ 2 + 2) + C * (k * k' + κ * k + E * (k ^ 2 + 2) + 4) ≤ tolerance3 ∧
+      4 * m ≤ tolerance3 ∧ 2 * (k' + k * E + κ + 1) + 2 ≤ tolerance3 ∧ a ≤ tolerance3 ∧ k + E + κ + 2 ≤ tolerance3 := by
   rw [refactorParamBound] at h
   obtain ⟨S, hS⟩ : ∃ S, S = k * k' + κ * k + E * (k ^ 2 + 2) + 4 := ⟨_, rfl⟩
   have e : k * k' + κ * k + E * (k ^ 2 + 2) + k + 4 = S + k := by omega
@@ -162,23 +162,23 @@ theorem extensionCandidates_height_le {z : α ⊕ β → ℤ} {c : Fin 3 → ℤ
   rcases l with l | j | b | ⟨b, i⟩ | ⟨b, i⟩
   exacts [hz l, ⟨hc j, le_rfl⟩, ⟨ht b, le_rfl⟩, ⟨hw b i, le_rfl⟩, ⟨hy b i, hx⟩]
 
-theorem slot_heights_and_gaps [Fintype φ] (z : ι → ℤ) (lv : ι) (hLabelCoord : φ → ι) {mul_c_one_eq_scaled_c Q a : ℕ} {J : ℝ} {γ : ℕ → ℝ} (hIndexJ : 4 * Q ≤ J)
-    (h1 : 1 ≤ mul_c_one_eq_scaled_c) (ha : a ≤ mul_c_one_eq_scaled_c) (hWitness : 0 < z lv ∧ integerLogHeight (z lv) ≤ mul_c_one_eq_scaled_c * J) (hu : ∀ f, 0 < z (hLabelCoord f) ∧ integerLogHeight (z (hLabelCoord f)) ≤ mul_c_one_eq_scaled_c * J)
+theorem slot_heights_and_gaps [Fintype φ] (z : ι → ℤ) (lv : ι) (hLabelCoord : φ → ι) {tolerance3 Q a : ℕ} {J : ℝ} {γ : ℕ → ℝ} (hIndexJ : 4 * Q ≤ J)
+    (h1 : 1 ≤ tolerance3) (ha : a ≤ tolerance3) (hWitness : 0 < z lv ∧ integerLogHeight (z lv) ≤ tolerance3 * J) (hu : ∀ f, 0 < z (hLabelCoord f) ∧ integerLogHeight (z (hLabelCoord f)) ≤ tolerance3 * J)
     (hcop : Pairwise fun f f' => IsCoprime (z (hLabelCoord f)) (z (hLabelCoord f'))) (hγ : ∀ j, 0 ≤ γ j)
-    (hStepAux5 : γ 0 + 1 / mul_c_one_eq_scaled_c ≤ integerLogHeight (z lv) / J) (g1 : γ 1 + 1 / mul_c_one_eq_scaled_c ≤ a * ∑ f, integerLogHeight (z (hLabelCoord f)) / J) (g2 : γ 2 + 1 / mul_c_one_eq_scaled_c ≤ integerLogHeight (z lv) / J) :
-    ∀ j < 3, (∀ f, SmallHeight mul_c_one_eq_scaled_c Q J (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f) ∧ slot_optional_label_card_le 1 (fun _ => a) j f ≤ mul_c_one_eq_scaled_c ∧
-        0 < eval z (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f) ∧ integerLogHeight (eval z (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f)) ≤ mul_c_one_eq_scaled_c * J) ∧
+    (hStepAux5 : γ 0 + 1 / tolerance3 ≤ integerLogHeight (z lv) / J) (g1 : γ 1 + 1 / tolerance3 ≤ a * ∑ f, integerLogHeight (z (hLabelCoord f)) / J) (g2 : γ 2 + 1 / tolerance3 ≤ integerLogHeight (z lv) / J) :
+    ∀ j < 3, (∀ f, SmallHeight tolerance3 Q J (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f) ∧ slot_optional_label_card_le 1 (fun _ => a) j f ≤ tolerance3 ∧
+        0 < eval z (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f) ∧ integerLogHeight (eval z (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f)) ≤ tolerance3 * J) ∧
       Pairwise (fun f f' => IsCoprime (eval z (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f))
         (eval z (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f'))) ∧ 0 ≤ γ j ∧
-      γ j + 1 / mul_c_one_eq_scaled_c ≤ ∑ f, (slot_optional_label_card_le 1 (fun _ => a) j f : ℕ) * (integerLogHeight (eval z (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f)) / J) := by
+      γ j + 1 / tolerance3 ≤ ∑ f, (slot_optional_label_card_le 1 (fun _ => a) j f : ℕ) * (integerLogHeight (eval z (slot_optional_label_card_le (X lv) (fun f => X (hLabelCoord f)) j f)) / J) := by
   have hJ8 : 0 ≤ J := le_trans (by positivity) hIndexJ
-  have hMonomialBound2 : ∀ b : ι →₀ ℕ, (monomial b (1 : ℤ)).totalDegree ≤ 1 → SmallHeight mul_c_one_eq_scaled_c Q J (monomial b 1) := fun b hb =>
+  have hMonomialBound2 : ∀ b : ι →₀ ℕ, (monomial b (1 : ℤ)).totalDegree ≤ 1 → SmallHeight tolerance3 Q J (monomial b 1) := fun b hb =>
     CoeffBound2.hLift4 hIndexJ (hb.trans h1) ((CoeffBound2.monomial_one2 b).mono (by
       linarith [Real.one_le_exp (show 0 ≤ J / (2 * Q + 1) by positivity)]))
-  have hOneBound7 : SmallHeight mul_c_one_eq_scaled_c Q J (1 : MvPolynomial ι ℤ) := hMonomialBound2 0 (by simp)
-  have hXBound15 : ∀ l, SmallHeight mul_c_one_eq_scaled_c Q J (X l : MvPolynomial ι ℤ) := fun l => hMonomialBound2 _ (totalDegree_X l).le
+  have hOneBound7 : SmallHeight tolerance3 Q J (1 : MvPolynomial ι ℤ) := hMonomialBound2 0 (by simp)
+  have hXBound15 : ∀ l, SmallHeight tolerance3 Q J (X l : MvPolynomial ι ℤ) := fun l => hMonomialBound2 _ (totalDegree_X l).le
   have hLogHeightOne : integerLogHeight 1 = 0 := by simp [integerLogHeight]
-  have hWJNonneg : (0 : ℝ) ≤ mul_c_one_eq_scaled_c * J := by positivity
+  have hWJNonneg : (0 : ℝ) ≤ tolerance3 * J := by positivity
   intro j hj
   obtain rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 := by omega
   all_goals refine ⟨?_, ?_, hγ _, ?_⟩
@@ -231,7 +231,7 @@ end ExtendedRelationSystem
 open ExtendedRelationSystem DegreeOneLift
 
 theorem integral_main_assembly : IntegerRelationAssembly := by
-  intro hT h3 hB hGrowth3 hSelect α β σ φ _ _ _ _ _ n k t κ E k' m J₁ C₁ mul_c_one_eq_scaled_c baseBound7 heightScale _ _ hn hk hm hAlg hMinimal hCApplied hKAux3
+  intro hT h3 hB hGrowth3 hSelect α β σ φ _ _ _ _ _ n k t κ E k' m J₁ C₁ tolerance3 baseBound7 heightScale _ _ hn hk hm hAlg hMinimal hCApplied hKAux3
     J z den num e u τ γ M hIndexJ he hz hden hnum hdNonneg hrel hu hcop hγ hsum hM hLeJ hP
   by_contra hno
   obtain ⟨c1, c2, finiteness_branch_of_auxiliary_results, slotLabels, widthFactor, hPowerLower2⟩ := master_bound_components hk hKAux3
@@ -247,7 +247,7 @@ theorem integral_main_assembly : IntegerRelationAssembly := by
   have hJ8 : 0 < J := one_pos.trans_le hOneLeJ
   have hK6 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
   have m1 : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
-  have hKLe15 : (k : ℝ) ≤ mul_c_one_eq_scaled_c := Nat.cast_le.2 (by omega)
+  have hKLe15 : (k : ℝ) ≤ tolerance3 := Nat.cast_le.2 (by omega)
   have local_expansion_of_pointwise_membership : ∀ l, integerLogHeight (z l) ≤ k * J := fun l => (hz l).1.trans (mul_le_mul_of_nonneg_right (hz l).2.2 hJ8.le)
   have carryDifference : integerLogHeight (eval (z ∘ .inl) den) ≤ (k ^ 2 + 2) * J := by
     have := hSelect α den (z ∘ .inl) k J (k * J) hden.1 hJ8.le (by positivity) (fun b => le_trans
@@ -263,17 +263,17 @@ theorem integral_main_assembly : IntegerRelationAssembly := by
   generalize 1 + a' * eval (z ∘ .inl) den ^ E = v at v0 hGrowthLower2 hGrowthUpper2 hDetNe18 hAtomCount2 hRelationAux
   have vS : integerLogHeight v ≤ (k * k' + κ * k + E * (k ^ 2 + 2) + 4) * J := by
     linarith only [hGrowthUpper2, hOneLeJ, mul_le_mul_of_nonneg_left carryDifference (Nat.cast_nonneg (α := ℝ) E)]
-  have FrobeniusProjectiveFiltration : (k * k' + κ * k + E * (k ^ 2 + 2) + 4 : ℝ) * J ≤ mul_c_one_eq_scaled_c * J :=
+  have FrobeniusProjectiveFiltration : (k * k' + κ * k + E * (k ^ 2 + 2) + 4 : ℝ) * J ≤ tolerance3 * J :=
     mul_le_mul_of_nonneg_right (by exact_mod_cast c1) hJ8.le
-  have queryTagVar : integerLogHeight v ≤ mul_c_one_eq_scaled_c * J := vS.trans FrobeniusProjectiveFiltration
-  have hBSize : (k ^ 2 + 2 : ℝ) * J ≤ mul_c_one_eq_scaled_c * J :=
-    mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : k ^ 2 + 2 ≤ mul_c_one_eq_scaled_c)) hJ8.le
+  have queryTagVar : integerLogHeight v ≤ tolerance3 * J := vS.trans FrobeniusProjectiveFiltration
+  have hBSize : (k ^ 2 + 2 : ℝ) * J ≤ tolerance3 * J :=
+    mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : k ^ 2 + 2 ≤ tolerance3)) hJ8.le
   have hMul2 : 1 / (4 * (m : ℝ)) ≤ 1 := (div_le_one (by positivity)).2 (by linarith only [m1])
   have m0 : 0 ≤ 1 / (4 * (m : ℝ)) := by positivity
   have periodRelation : k * k' + 2 ≤ integerLogHeight v / J := (le_div_iff₀ hJ8).2 (by linarith only [hGrowthLower2, hSecondProduct])
-  have hLogDivLe : integerLogHeight v / J ≤ mul_c_one_eq_scaled_c := (div_le_iff₀ hJ8).2 queryTagVar
+  have hLogDivLe : integerLogHeight v / J ≤ tolerance3 := (div_le_iff₀ hJ8).2 queryTagVar
   have hKKNonneg : (0 : ℝ) ≤ k * k' := by positivity
-  have hInvLe9 : 1 / (mul_c_one_eq_scaled_c : ℝ) ≤ 1 / (4 * m) := one_div_le_one_div_of_le (by positivity) (by exact_mod_cast finiteness_branch_of_auxiliary_results)
+  have hInvLe9 : 1 / (tolerance3 : ℝ) ≤ 1 / (4 * m) := one_div_le_one_div_of_le (by positivity) (by exact_mod_cast finiteness_branch_of_auxiliary_results)
   have hFactorEq2 : (a : ℝ) * (1 / k) = k * t + 1 := by
     rw [ha]
     push_cast
@@ -288,7 +288,7 @@ theorem integral_main_assembly : IntegerRelationAssembly := by
       dsimp only
       split_ifs <;> positivity⟩
   obtain ⟨p, hp, hpM, hkp, hF⟩ := hCApplied J (extendedAssignment z ![eval (z ∘ .inl) den, a', v] t' w y) (extendedRelation κ den num e E)
-    (slot_optional_label_card_le (X (constVar 2)) fun f => X (to_combined_input β σ κ (u f))) (slot_optional_label_card_le 1 fun _ => a) (extendedWeight3 τ mul_c_one_eq_scaled_c γ₂) G
+    (slot_optional_label_card_le (X (constVar 2)) fun f => X (to_combined_input β σ κ (u f))) (slot_optional_label_card_le 1 fun _ => a) (extendedWeight3 τ tolerance3 γ₂) G
     (M * eval (z ∘ .inl) den * (Matrix.of y).det) (by linarith only [hIndexJ, p2, hStep16, hSucc])
     (extensionCandidates_height_le (fun l => ⟨(hz l).1, (hz l).2.2.trans hKLe15⟩)
       (Fin.forall_fin_succ.2 ⟨carryDifference.trans hBSize, Fin.forall_fin_two.2 ⟨hGrowthSpec2.trans (by linarith only [FrobeniusProjectiveFiltration, hDeltaLe4, hOneLeJ]), queryTagVar⟩⟩)
@@ -302,7 +302,7 @@ theorem integral_main_assembly : IntegerRelationAssembly := by
       (show _ ≤ integerLogHeight v / J by linarith only [G2, hGammaBound10, hInvLe9]))
     (mul_ne_zero (mul_ne_zero hM hdNonneg) hDetAux4)
     (by
-      have : (k + (k ^ 2 + 2) + C₁ * (k * k' + κ * k + E * (k ^ 2 + 2) + 4) : ℝ) * J ≤ mul_c_one_eq_scaled_c * J :=
+      have : (k + (k ^ 2 + 2) + C₁ * (k * k' + κ * k + E * (k ^ 2 + 2) + 4) : ℝ) * J ≤ tolerance3 * J :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast c2) hJ8.le
       linarith only [this, hLeJ, carryDifference, hDetNe18, height_mul_le4 (M * eval (z ∘ .inl) den) (Matrix.of y).det,
         height_mul_le4 M (eval (z ∘ .inl) den), mul_le_mul_of_nonneg_left vS (Nat.cast_nonneg (α := ℝ) C₁)])
@@ -313,7 +313,7 @@ theorem integral_main_assembly : IntegerRelationAssembly := by
     (Finset.sup_mono (support_map_subset _ _)).trans hF
   obtain ⟨𝒳, out⟩ := hAlg p (by omega) _ α β σ φ _ _ e u P le_rfl he (hDegreeUp hden.1) (fun l => hDegreeUp (hnum l).1)
     (denominatorPower_eval_ne_zero hn (hNonzeroMod _ ((dvd_mul_left _ _).mul_right _))) hBounds2
-  obtain ⟨h, h0, hh, hMeasureZero⟩ := extended_relation_membership hT h3 hB hn hk hden.1 out (τ := extendedWeight3 τ mul_c_one_eq_scaled_c γ₂) (γ := G)
+  obtain ⟨h, h0, hh, hMeasureZero⟩ := extended_relation_membership hT h3 hB hn hk hden.1 out (τ := extendedWeight3 τ tolerance3 γ₂) (γ := G)
     (fun l => (hz l).2) hγ hPWeight hG7 hOneLe11 (BoundedRepresentation 2) (fun _ _ => G2.ge) slotLabels
   rw [frobeniusLift_slot_pow] at hF
   refine h0 (eq_zero_of_det_ne_zero hh (hNonzeroMod _ (dvd_mul_left _ _)) fun b => ?_)
@@ -327,13 +327,13 @@ theorem integral_bound_from_inputs : IntegerStageFromLemmas := by
   obtain ⟨κ, E, k', hA⟩ := ht (k * (k * t + 1))
   refine ⟨κ, fun m => ?_⟩
   obtain ⟨J₁, C₁, _, _, hS⟩ := hMinimal hSM σ κ (m + 1) k m.succ_pos
-  obtain ⟨mul_c_one_eq_scaled_c, hKAux3⟩ : ∃ mul_c_one_eq_scaled_c, mul_c_one_eq_scaled_c = refactorParamBound k κ E k' (m + 1) C₁ (k * (k * t + 1)) + Fintype.card (ExtendedVariable2 α β σ κ) +
+  obtain ⟨tolerance3, hKAux3⟩ : ∃ tolerance3, tolerance3 = refactorParamBound k κ E k' (m + 1) C₁ (k * (k * t + 1)) + Fintype.card (ExtendedVariable2 α β σ κ) +
     Fintype.card (RelationIndex5 β σ κ) + Fintype.card (Option φ) + n + 3 := ⟨_, rfl⟩
-  have sq : mul_c_one_eq_scaled_c ≤ 4 * mul_c_one_eq_scaled_c ^ 2 := by nlinarith
-  obtain ⟨J₀, Q, hC⟩ := hCApplied (ExtendedVariable2 α β σ κ) (RelationIndex5 β σ κ) (Option φ) n 3 (4 * mul_c_one_eq_scaled_c ^ 2) (by omega) (by omega) (by omega) hn
+  have sq : tolerance3 ≤ 4 * tolerance3 ^ 2 := by nlinarith
+  obtain ⟨J₀, Q, hC⟩ := hCApplied (ExtendedVariable2 α β σ κ) (RelationIndex5 β σ κ) (Option φ) n 3 (4 * tolerance3 ^ 2) (by omega) (by omega) (by omega) hn
     (by omega) (by omega)
   refine ⟨J₀ + J₁ + k * Fintype.card α + 4 * Q + 1, 2 * Q + 1, fun J z den num e u τ γ M h1 h2 h4 h5 h6 h7 hAuxBound hGrowth hAux2 hEleven h12 h13 hFour hPowLe2 => ?_⟩
-  obtain ⟨H, H0, hBasis2, diagonalEqualizer, hVanish13⟩ := integral_main_assembly hT h3 hB hGrowth3 hSelect α β σ φ n k t κ E k' (m + 1) J₁ C₁ mul_c_one_eq_scaled_c J₀ Q hn hk m.succ_pos hA hS
+  obtain ⟨H, H0, hBasis2, diagonalEqualizer, hVanish13⟩ := integral_main_assembly hT h3 hB hGrowth3 hSelect α β σ φ n k t κ E k' (m + 1) J₁ C₁ tolerance3 J₀ Q hn hk m.succ_pos hA hS
     (rescaled_prime_selection_of_bound (by omega) hC) (by omega) J z den num e u τ γ M h1 h2 h4 h5 h6 h7 hAuxBound hGrowth hAux2 hEleven h12 h13 hFour hPowLe2
   exact ⟨H, H0, hBasis2, ⟨diagonalEqualizer.1, fun b => (mul_le_mul_of_nonneg_right (Nat.cast_le.2 m.le_succ) (integerLogHeight_nonneg _)).trans (diagonalEqualizer.2 b)⟩, hVanish13⟩
 

@@ -14,8 +14,8 @@ public import P.Vojta.D.DifferentialModelAssembly
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta ArithmeticCore.V.WittConstruction ArithmeticCore.V.FrameSpecialization
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
+open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta ArithmeticCore.V.WittConstruction ArithmeticCore.V.Derivations2
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 variable (a : ℕ) (G : ℕ → ℕ)

@@ -12,7 +12,8 @@ import P.Consequences.N.NormalizedHeightsAndPrimeSupport
 
 noncomputable section
 namespace ArithmeticResults.Curves2.DifferentialBasisExpansions
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 section ForGenericSequence
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]

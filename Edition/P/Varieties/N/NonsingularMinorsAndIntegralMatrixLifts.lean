@@ -6,7 +6,7 @@ invertible matrices with integral entries and inverse to the valuation subring.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.BoundedSpecializationLifts
+namespace ProjectiveVarieties2.ResidueLift
 open Set
 
 theorem exists_eval_det_ne_zero_of_indep {L R ι : Type} [Field L] [Fintype R] [DecidableEq R] (w : ι → R → L) (h : ∀ y : R → L, (∀ α, ∑ r, w α r * y r = 0) → y = 0) :
@@ -28,4 +28,4 @@ theorem lift {L : Type} [Field L] {N : ℕ} (O : ValuationSubring L) (g : GL (Fi
     Matrix.map_injective O.subtype_injective (Matrix.map_mul.trans (g.mul_inv.trans (Matrix.map_one _ rfl rfl).symm)),
     Matrix.map_injective O.subtype_injective (Matrix.map_mul.trans (g.inv_mul.trans (Matrix.map_one _ rfl rfl).symm))⟩, rfl⟩
 
-end ProjectiveVarieties2.BoundedSpecializationLifts
+end ProjectiveVarieties2.ResidueLift

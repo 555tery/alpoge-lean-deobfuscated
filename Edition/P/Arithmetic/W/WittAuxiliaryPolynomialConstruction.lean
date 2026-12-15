@@ -24,14 +24,14 @@ def hom (a N e : ℕ) (u : K[X][X]) : hInitialBound3 K :=
 def dehomogenizeAtOne (C0 : MvPolynomial (Fin 3) K) : K[X][X] := MvPolynomial.aeval ![C (X : K[X]), (X : K[X][X]), 1] C0
 def lead (p n : ℕ) (v : Fin 3) : hInitialBound3 K :=
   MvPolynomial.X (2, 0) ^ p * MvPolynomial.X (v, 1) - (n : hInitialBound3 K) * MvPolynomial.X (v, 0) ^ p * MvPolynomial.X (2, 1)
-def homogenizedWittRelation (p a N : ℕ) (q qs exists_subgroup_transfer_data : K[X][X]) : hInitialBound3 K :=
+def homogenizedWittRelation (p a N : ℕ) (q qs qDouble : K[X][X]) : hInitialBound3 K :=
   hom a N (2 * N * wittDen p a N) q + hom a N (2 * N * wittDen p a N - p * (2 * N * a + 1)) qs * lead p (2 * N * a) 1 +
-    hom a N (2 * N * wittDen p a N - p * (2 * N + 1)) exists_subgroup_transfer_data * lead p (2 * N) 0
+    hom a N (2 * N * wittDen p a N - p * (2 * N + 1)) qDouble * lead p (2 * N) 0
 def wittFirstCoordinatePolynomial (p a N : ℕ) (G : K[X][X]) (C0 : MvPolynomial (Fin 3) K) : hInitialBound3 K :=
   ∑ j, renameToZerothCoordinates K (MvPolynomial.pderiv j (weightedHomogenize a N G) ^ p) * MvPolynomial.X (j, 1) + renameToZerothCoordinates K C0
 structure WittCorrectionConditions (p a N : ℕ) (G : K[X][X]) (C0 : MvPolynomial (Fin 3) K) : Prop where
   hom : C0.IsWeightedHomogeneous (homogenizationWeights a N) (p * (2 * N * (a * N)))
-  hBSize : ∀ j, MvPolynomial.pderiv j C0 = MvPolynomial.pderiv j (weightedHomogenize a N G) ^ p * MvPolynomial.X j ^ (p - 1) -
+  hPderivC : ∀ j, MvPolynomial.pderiv j C0 = MvPolynomial.pderiv j (weightedHomogenize a N G) ^ p * MvPolynomial.X j ^ (p - 1) -
     weightedHomogenize a N G ^ (p - 1) * MvPolynomial.pderiv j (weightedHomogenize a N G)
 end
 
@@ -62,19 +62,19 @@ def PolynomialIdentities : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fiel
 
 def homogenizedAuxiliaryNonvanishing : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (a N : ℕ) (G b : K[X][X]) (Δ : K[X])
   (C0 : MvPolynomial (Fin 3) K), CurveDifferentialHypotheses p a N G b (dehomogenizeAtOne C0) Δ → WittCorrectionConditions p a N G C0 → 30 * a * N ^ 2 < p →
-  ∀ q qs exists_subgroup_transfer_data ρ R R' : K[X][X], Condition p a N Δ (k1_2 p N : ℤ) R R' → LaurentPoly a (D.wittDen p a N : ℕ) q →
-    LaurentPoly a ((D.wittDen p a N : ℤ) - (a + 1) * p) qs → LaurentPoly a ((D.wittDen p a N : ℤ) - 2 * p) exists_subgroup_transfer_data →
+  ∀ q qs qDouble ρ R R' : K[X][X], Condition p a N Δ (k1_2 p N : ℤ) R R' → LaurentPoly a (D.wittDen p a N : ℕ) q →
+    LaurentPoly a ((D.wittDen p a N : ℤ) - (a + 1) * p) qs → LaurentPoly a ((D.wittDen p a N : ℤ) - 2 * p) qDouble →
     LaurentPoly a (((p * Δ.natDegree : ℕ) : ℤ) + a * ((N : ℤ) - 1)) ρ → G ∣ C (Δ ^ p) * q - (R + dehomogenizeAtOne C0 * ρ) →
-    G ∣ C (Δ ^ p) * qs - derivative G ^ p * ρ → G ∣ C (Δ ^ p) * exists_subgroup_transfer_data - (R' + D.coeffwiseDerivative2 G ^ p * ρ) →
-    (homogenizedWittRelation p a N q qs exists_subgroup_transfer_data).IsWeightedHomogeneous (level2 (homogenizationWeights a N) p) (2 * N * wittDen p a N) ∧
-    hom a N (2 * N * Δ.natDegree) (C Δ) ^ p * homogenizedWittRelation p a N q qs exists_subgroup_transfer_data ∈
+    G ∣ C (Δ ^ p) * qs - derivative G ^ p * ρ → G ∣ C (Δ ^ p) * qDouble - (R' + D.coeffwiseDerivative2 G ^ p * ρ) →
+    (homogenizedWittRelation p a N q qs qDouble).IsWeightedHomogeneous (level2 (homogenizationWeights a N) p) (2 * N * wittDen p a N) ∧
+    hom a N (2 * N * Δ.natDegree) (C Δ) ^ p * homogenizedWittRelation p a N q qs qDouble ∈
       Ideal.span {MvPolynomial.X (2, 0) ^ (2 * N * wittDen p a N + 2 * N * k1_2 p N), renameToZerothCoordinates K (weightedHomogenize a N G), wittFirstCoordinatePolynomial p a N G C0} ∧
     ∀ ξ : Fin 3 × Fin 2 → K, MvPolynomial.eval ξ (renameToZerothCoordinates K (weightedHomogenize a N G)) = 0 → MvPolynomial.eval ξ (wittFirstCoordinatePolynomial p a N G C0) = 0 →
       ξ (2, 0) ≠ 0 →
       evalBivariate8 R (ξ (0, 0) / ξ (2, 0) ^ (2 * N)) (ξ (1, 0) / ξ (2, 0) ^ (2 * N * a)) +
         evalBivariate8 R' (ξ (0, 0) / ξ (2, 0) ^ (2 * N)) (ξ (1, 0) / ξ (2, 0) ^ (2 * N * a)) *
           (MvPolynomial.eval ξ (lead p (2 * N) 0) / ξ (2, 0) ^ (p * (2 * N + 1))) ≠ 0 →
-      MvPolynomial.eval ξ (homogenizedWittRelation p a N q qs exists_subgroup_transfer_data) ≠ 0
+      MvPolynomial.eval ξ (homogenizedWittRelation p a N q qs qDouble) ≠ 0
 
 def WeightedHomogeneousPowerDecomposition : Prop := ∀ (p : ℕ) (K : Type) [Field K] (a N T δ n : ℕ) (Δ : K[X]), Δ ≠ 0 → Δ.natDegree ≤ δ →
   (hom a N (2 * N * Δ.natDegree) (C Δ)).IsWeightedHomogeneous (level2 (homogenizationWeights a N) p) (2 * N * Δ.natDegree) ∧
@@ -89,21 +89,21 @@ def weightedHomogeneousRelationStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] 
   hWLowerBound.IsWeightedHomogeneous (level2 ω p) (p * (eg + ω 1)) → Q.IsWeightedHomogeneous (level2 ω p) D →
   leftKer.IsWeightedHomogeneous (level2 ω p) δ → leftKer ^ p * Q ∈ Ideal.span {MvPolynomial.X (2, 0) ^ (D + κ), w0, hWLowerBound} →
   e ≤ T * (D + κ) →
-  ∃ P A hCastNonneg2 hKPow : hInitialBound3 K, P.IsWeightedHomogeneous (level2 ω p) (T * D + 2 * p * eg) ∧
+  ∃ P A inverseEquations hKPow : hInitialBound3 K, P.IsWeightedHomogeneous (level2 ω p) (T * D + 2 * p * eg) ∧
     (∀ ξ : Fin 3 × Fin 2 → K, MvPolynomial.eval ξ w0 = 0 →
       MvPolynomial.eval ξ P = MvPolynomial.eval ξ (twistedDerivation p K w0) ^ (2 * p) * MvPolynomial.eval ξ Q ^ T) ∧
-    leftKer ^ (p * T) * P = A * MvPolynomial.X (2, 0) ^ e + hCastNonneg2 * w0 ^ p + hKPow * hWLowerBound ∧
+    leftKer ^ (p * T) * P = A * MvPolynomial.X (2, 0) ^ e + inverseEquations * w0 ^ p + hKPow * hWLowerBound ∧
     A.IsWeightedHomogeneous (level2 ω p) (p * T * δ + (T * D + 2 * p * eg) - e) ∧
-    hCastNonneg2.IsWeightedHomogeneous (level2 ω p) (p * T * δ + (T * D + 2 * p * eg) - p * (eg + ω 1)) ∧
+    inverseEquations.IsWeightedHomogeneous (level2 ω p) (p * T * δ + (T * D + 2 * p * eg) - p * (eg + ω 1)) ∧
     hKPow.IsWeightedHomogeneous (level2 ω p) (p * T * δ + (T * D + 2 * p * eg) - p * (eg + ω 1))
 
 def WittRelationSpanMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
-  (r : Fin 2 → WittVector p (CoordPolynomial K depthTwo)) (m : K) (P A hCastNonneg2 hKPow : CoordPolynomial K depthTwo) (e n c k : ℕ), m ≠ 0 →
+  (r : Fin 2 → WittVector p (CoordPolynomial K depthTwo)) (m : K) (P A inverseEquations hKPow : CoordPolynomial K depthTwo) (e n c k : ℕ), m ≠ 0 →
   (r 1).coeff 0 = MvPolynomial.C m -
     (MvPolynomial.X (boundedPolyCount_bound 3 0) * MvPolynomial.X (boundedPolyCount_bound 0 0) + MvPolynomial.X (boundedPolyCount_bound 4 0) * MvPolynomial.X (boundedPolyCount_bound 2 0)) →
-  P ∈ weightAtMost p depthTwo K 1 c → A ∈ weightAtMost p depthTwo K 1 c → hCastNonneg2 ∈ weightAtMost p depthTwo K 1 c → hKPow ∈ weightAtMost p depthTwo K 1 c →
+  P ∈ weightAtMost p depthTwo K 1 c → A ∈ weightAtMost p depthTwo K 1 c → inverseEquations ∈ weightAtMost p depthTwo K 1 c → hKPow ∈ weightAtMost p depthTwo K 1 c →
   MvPolynomial.X (boundedPolyCount_bound 2 0) ^ (p * e) * P =
-    A * wittFrobeniusSubstitution p depthTwo K (MvPolynomial.X 0) ^ (n + 1) + hCastNonneg2 * (r 0).coeff 0 ^ p + hKPow * (r 0).coeff 1 →
+    A * wittFrobeniusSubstitution p depthTwo K (MvPolynomial.X 0) ^ (n + 1) + inverseEquations * (r 0).coeff 0 ^ p + hKPow * (r 0).coeff 1 →
   1 ≤ k → 2 * (n + 1 + e) + c ≤ k →
   P ∈ (Submodule.span K {wittFrobeniusSubstitution p depthTwo K (MvPolynomial.X 0) ^ (n + 1)} ⊔ relationSpace p K 2 k r) * weightAtMost p depthTwo K 1 k
 

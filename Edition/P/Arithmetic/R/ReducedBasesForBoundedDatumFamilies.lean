@@ -41,7 +41,7 @@ theorem BoundedDatumFamily.exists_reduced_basis_family (hT : ChartTreeHypotheses
   have hcov : ∀ o, ∃ G G', (V.X o).IsFourCanonicalChart (V.e o) (V.exists_bounded_coeffs_det_ne_zero (s.σ.base 0)) G ∧
       (V.X o).IsFourCanonicalChart (V.e o) (V.exists_bounded_coeffs_det_ne_zero (s.σ.base 1)) G' ∧
       (V.X o).IsChartPairCover (V.e o) (V.exists_bounded_coeffs_det_ne_zero (s.σ.base 0)) (V.exists_bounded_coeffs_det_ne_zero (s.σ.base 1)) G G' := fun o =>
-    ⟨_, _, (V.C o).isChart_ev_range _, (V.C o).isChart_ev_range _, (V.C o).covers⟩
+    ⟨_, _, (V.C o).localCharts _, (V.C o).localCharts _, (V.C o).covers⟩
   have hdisc : ∀ o, (1 : ℝ) ≤ ((discr (V.X o).F).natAbs : ℝ) := fun o => by
     exact_mod_cast Int.natAbs_pos.2 (discr_ne_zero (V.X o).F)
   have hlog : ∀ o, Real.log ((discr (V.X o).F).natAbs : ℝ) ≤ 1 * max 1 (V.J o) := fun o => by
@@ -95,8 +95,8 @@ theorem BoundedDatumFamily.exists_reduced_basis_family (hT : ChartTreeHypotheses
             patchState := ∑ k, |C k|
             reduced := fun o k => ?_
             bounded := fun i => hBounded3 i.1 i.2
-            eventually_lam_pos := fun o i => ((hAux i.1 o).2 i.2).1
-            log_lam_le_T := fun o i => ?_ }, rfl⟩
+            coeffMem2 := fun o i => ((hAux i.1 o).2 i.2).1
+            valuePos := fun o i => ?_ }, rfl⟩
   · have hle : c k ≤ ∑ k, c k := Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ k)
     refine (hAux k o).1.mono_bound ?_ fun v x => FrameSystem.norm_nonneg2 x
     exact mul_le_mul (by exact_mod_cast hle) (pow_le_pow_right₀ (hdisc o) hle) (by positivity) (by positivity)

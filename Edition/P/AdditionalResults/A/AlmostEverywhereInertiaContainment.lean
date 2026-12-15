@@ -13,10 +13,10 @@ section
 variable {R M M' Γ : Type} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup M'] [Module R M']
   [Group Γ] {ρ : Representation R (absoluteGaloisGroup K) M} {ρ' : Representation R (absoluteGaloisGroup K) M'}
   {e : M →+ M' →+ Additive AlgNumbersˣ} {i : Γ →* absoluteGaloisGroup K}
-variable [NumberField K] [Finite M] {w : RulePiece K} {E : CoordinateRankEmbedding w}
+variable [NumberField K] [Finite M] {w : FinitePlace6 K} {E : CoordinateRankEmbedding w}
 
 theorem finite_places_inertia_not_le {N : Subgroup (absoluteGaloisGroup K)} (ho : ContainsFiniteStabilizer N) :
-    {w : RulePiece K | ∃ g, isInertiaAt w g ∧ g ∉ N}.Finite :=
+    {w : FinitePlace6 K | ∃ g, isInertiaAt w g ∧ g ∉ N}.Finite :=
   InertiaFiniteness.finite_places_inertia_not_le ho
 
 end

@@ -10,7 +10,7 @@ public import P.Arithmetic.Q.QuarticRootDifferenceHeightReductions
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound
+namespace ArithmeticCore.Heights6
 
 open StatementData ArithmeticCore.UniformDegreeBound2 IsDedekindDomain NumberField Real Module Height
 
@@ -41,4 +41,4 @@ def RootConfigurationArithmeticBounds : Prop :=
 
 def CubicCrossRatioHeightBound : Prop := QuarticDifferenceIdentities → RootConfigurationArithmeticBounds
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound
+end ArithmeticCore.Heights6

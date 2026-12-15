@@ -10,7 +10,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 open MvPolynomial
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 
@@ -118,4 +118,4 @@ theorem model_identities_of_relations : FrameIdentitiesSpecialize := by
   have := map_model_identities 𝓜 e ψ' hQ
   rwa [hc, hT, hΘ, hWitness] at this
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

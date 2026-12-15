@@ -60,7 +60,8 @@ theorem prod_add_sq_zero_mul {ι R : Type} [CommRing R] [DecidableEq ι] (e : R)
     linear_combination (q c * ∑ b ∈ s, q b * ∏ a ∈ s.erase b, p a) * he
 
 theorem constraintCoeffs_dualValuation {d : ℕ} {A : Type} [CommRing A] (z β : Fin d → A) :
-    Interpolation.constraintCoeffs (Interpolation.dualValuation z β) = Interpolation.dualValuation (Interpolation.constraintCoeffs z) (Interpolation.coefficientVariation z β) := by
+    Interpolation.constraintCoeffs (Interpolation.dualValuation z β) = Interpolation.dualValuation
+        (Interpolation.constraintCoeffs z) (Interpolation.coefficientVariation z β) := by
   set e : Polynomial (DualNumber A) := Polynomial.C (inr 1) with heDef2
   have he : e * e = 0 := by rw [heDef2, ← map_mul, inr_mul_inr, map_zero]
   have h1 : (∏ a, (Polynomial.X - Polynomial.C (z a))).map (inlHom A A) =
@@ -92,6 +93,7 @@ theorem constraintCoeffs_dualValuation {d : ℕ} {A : Type} [CommRing A] (z β :
 end DualNumberEvaluationIdentities
 
 theorem auxiliary_identities : Interpolation.DualNumberEvaluationIdentities := fun _ _ =>
-  ⟨fun _ _ y v f => DualNumberEvaluationIdentities.aeval_dual_valuation y v f, fun _ z β => DualNumberEvaluationIdentities.constraintCoeffs_dualValuation z β⟩
+  ⟨fun _ _ y v f => DualNumberEvaluationIdentities.aeval_dual_valuation y v f, fun _ z β =>
+      DualNumberEvaluationIdentities.constraintCoeffs_dualValuation z β⟩
 
 end ArithBounds.CountingFieldsBounds2.Interpolation

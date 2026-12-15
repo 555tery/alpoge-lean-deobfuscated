@@ -77,15 +77,15 @@ theorem prefixPartitionSum_fixedByPrefix (hL : Uniform2 L) : Invariant2 (reduce2
 variable [W.IsDense] {γ : ℕ → ℝ → ℝ≥0}
 
 theorem weightedDigitSum_succ (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hL : Uniform2 L) :
-    weighted_digit_sum_mem D (j + 1) γ L = D.fibre_interp_indicator_eq_box_add (γ j) (slotCompression p j ∘ L) ⊞₂ weighted_digit_sum_mem D j γ (reduce2 p j ∘ L) := by
+    weightedDigitConeSum D (j + 1) γ L = D.fibre_interp_indicator_eq_box_add (γ j) (slotCompression p j ∘ L) ⊞₂ weightedDigitConeSum D j γ (reduce2 p j ∘ L) := by
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat (DigitPartitionGeometry.nondegenerate_digit_family hL)
-  rw [weighted_digit_sum_mem, DigitPartitionGeometry.box_sum_range_succ flat fun i hi => mem _ ⟨i, hi⟩ (hγ i), box_comm]
+  rw [weightedDigitConeSum, DigitPartitionGeometry.box_sum_range_succ flat fun i hi => mem _ ⟨i, hi⟩ (hγ i), box_comm]
   refine congrArg _ (DigitPartitions.finsetBoxSum_congr fun i hi => congrArg _ (funext fun ω => ?_))
   exact (digit_reduce (Finset.mem_range.1 hi) j.le_succ _).symm
 
 theorem exists_opposite_orthogonal_on (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hL : Uniform2 L) {Θ : Type} (V : SampleDomain → Θ)
     (hV : Indep V (reduce2 p j ∘ L)) : ∃ targetFiltration, Filtration2.IsOpposite (prefixPartitionSum W (j + 1) L) targetFiltration ∧
-      Filtration2.CancelsOnSteps (prefixPartitionSum W (j + 1) L) targetFiltration (weighted_digit_sum_mem D j γ (reduce2 p j ∘ L)) ∧ ∀ y, Invariant2 V y → Filtration2.CancelsOnSteps (prefixPartitionSum W (j + 1) L) targetFiltration y := by
+      Filtration2.CancelsOnSteps (prefixPartitionSum W (j + 1) L) targetFiltration (weightedDigitConeSum D j γ (reduce2 p j ∘ L)) ∧ ∀ y, Invariant2 V y → Filtration2.CancelsOnSteps (prefixPartitionSum W (j + 1) L) targetFiltration y := by
   obtain ⟨e, he, ind⟩ := exists_nondegenerate_indep (ZMod p) (hV.2.1.pair2 hV.1)
   obtain ⟨g, move, keep⟩ := EquivariantIndependence.exists_renaming_of_fiberCount_eq (DigitPartitionGeometry.nondegenerate_slot_pair hL j.lt_succ_self) he (indep_last_digit_prefix hL) (EquivariantIndependence.indep_fst_of_indep_pair ind)
   have hL' := hL.rename2 g
@@ -99,15 +99,15 @@ theorem exists_opposite_orthogonal_on (hγ : ∀ i, isAdmissibleWeight p (γ i))
     rw [← prefix_partition_sum_equivariant _ g L hL, prefixPartitionSum_fixedByPrefix hL g keep]
   rw [hPrefixSumInvariant] at of_equiv2 hOpposite hCancel
   refine ⟨_, of_equiv2, ?_, fun y hy => hCancel y (hy.agreeOff off)⟩
-  have up : weighted_digit_sum_mem D j γ (reduce2 p j ∘ rename2 g L) = _ := weighted_digit_sum_up j.le_succ hγ hL'
+  have up : weightedDigitConeSum D j γ (reduce2 p j ∘ rename2 g L) = _ := weighted_digit_sum_up j.le_succ hγ hL'
   rw [← low, up]
   refine hOpposite _ fun i => ?_
   split_ifs
   exacts [hγ i, isAdmissibleWeight.const 0]
 
 theorem norm_prefix_stabilizerProj_le (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hL : Uniform2 L) {x : W.M.F} (hx : Invariant2 L x)
-    (controlled_approx_of_same_point : ControlledApprox (prefixPartitionSum W (j + 1) L) x (weighted_digit_sum_mem D (j + 1) γ L)) :
-    norm2 (stabilizerProj (reduce2 p j ∘ L) x) ≤ norm2 (weighted_digit_sum_mem D j γ (reduce2 p j ∘ L)) := by
+    (controlled_approx_of_same_point : ControlledApprox (prefixPartitionSum W (j + 1) L) x (weightedDigitConeSum D (j + 1) γ L)) :
+    norm2 (stabilizerProj (reduce2 p j ∘ L) x) ≤ norm2 (weightedDigitConeSum D j γ (reduce2 p j ∘ L)) := by
   have top := DigitPartitionGeometry.nondegenerate_slot_pair hL j.lt_succ_self
   rw [weightedDigitSum_succ hγ hL] at controlled_approx_of_same_point
   exact norm_projection_le_of_controlled_approx top (indep_last_digit_prefix hL) (prefixPartitionSum_fixedByPrefix hL) (hx.mono (determinedBy_prefix_last_digit L)) ((D.symmetric2 (hγ j)).outputNode _ top)

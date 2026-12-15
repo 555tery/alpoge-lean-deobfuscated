@@ -12,7 +12,7 @@ import P.Vojta.V.ValuationAdaptedLogJacobian
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.LogJacobianRatios
 
-open ArithmeticCore.V ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.Main7
 
 private def adjugateDerivation {M : Type} [Field M] [CharZero M] {s : ℕ} (D : Fin s → Derivation ℚ M M) (τ : Fin s → M)
     (b : Fin s) : Derivation ℚ M M :=

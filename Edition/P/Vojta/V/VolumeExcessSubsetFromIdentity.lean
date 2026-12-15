@@ -9,8 +9,8 @@ public import P.Vojta.E.ExplicitIntermediateStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.GaussianRayAgreement
+namespace ArithmeticCore.V.Main7.stages2
+open ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.GaussianRayAgreement
 
 private def identityExtension (X : GaussianRayAgreement) : GaussianRayAgreement.Extension3 X X where
   j := RingHom.id X.K
@@ -54,4 +54,4 @@ theorem volume_excess_subset_holds : SubsetBoundFromExtension := by
   exact tagCoordMap X X (identityExtension X) E Φ Φ' r r g g v v J le_rfl hX hX hΦ hPhiAux
     (fun f hf => hsub hf) hWitness hWitness (identity_extension_span X g r v hWitness)
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

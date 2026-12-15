@@ -16,7 +16,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2
 open MvPolynomial ArithmeticCore.V.Vojta exists_differential_basis_generators
 
-theorem exists_differential_basis_generators {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hFP : PolynomialDerivativeExpansion) (S : ProductCompatibility)
+theorem exists_differential_basis_generators {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (derivExpansion : PolynomialDerivativeExpansion) (S : ProductCompatibility)
     (hΛ : ∀ b, S.ω.Λ b = ∅) {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) (K : Type) [Field K] [Algebra S.k K]
     (o₁ : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K) (hgen : S.ω.IsGenericPoint2 o₁ ζ) {Ω : Type} [Field Ω]
     [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] {P : S.G.RationalPoint2 Ω}
@@ -62,7 +62,7 @@ theorem exists_differential_basis_generators {G : ℕ → ℕ} (hG : Good G) (hT
     IntermediateField.adjoin_le_iff.2 (by rintro _ ⟨x, rfl⟩; exact hHeightBound (some (Sum.inr x))) (heOmega i a)
   have hSpan : ∀ D' : Derivation S.E Ω Ω, (∀ x ∈ k', D' x = 0) → D' = ∑ s, S.logDerivative D' P (σ s) • D s :=
     fun D' h => hStepBound15 D' fun j => h _ (hHeightBound (some (Sum.inl j)))
-  obtain ⟨Φ, a', ha', hPhiSpec3⟩ := exists_generic_frame_over_adjoin S k' ξ hFP hΛ K o₁ ζ hgen Γ.renameToChartVariables Γ.has_transfer f hf D e σ hδ
+  obtain ⟨Φ, a', ha', hPhiSpec3⟩ := exists_generic_frame_over_adjoin S k' ξ derivExpansion hΛ K o₁ ζ hgen Γ.inChart Γ.has_transfer f hf D e σ hδ
     he hLogDerivativeEq hAuxiliary2 hSpan
   let K' := IntermediateField.adjoin k' (Set.range ξ)
   let compositeMap := adjoinedCoordinates S k' ξ

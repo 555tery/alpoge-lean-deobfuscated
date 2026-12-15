@@ -21,7 +21,7 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 structure InfiniteDepthScalingLaws : Prop where
   var : wittCoordinateLaws
-  toHeightEstimateModel2 : limitEstimateLaws
+  isWellFormed : limitEstimateLaws
   rep : DegreeCompatible.DegreeTransferLaws
   degree_compatibility_conclusions : DegreeCompatible.DegreeTransferConsequences
   fib : WindowWeightTheory.CoreTransvectionFiberLaws
@@ -94,61 +94,61 @@ def ParameterChoiceReduction : Prop := InfiniteDepthScalingLaws → sizeGridBoun
 def auxiliaryThresholdReduction : Prop := InfiniteDepthScalingLaws → auxiliaryThresholdBounds
 
 structure AuxiliaryParameterEstimates : Prop where
-  stepOne : SizeParameterReduction
+  frameReduction2 : SizeParameterReduction
   stepTwo : frameNumericsReduction
   stepThree : boundedRepresentationReduction
   stepFour : primePowerTransvectionReduction
   stepFive : shiftedTransvectionReduction
   bounded_filtration_laws : BaseLatticeReduction
-  firstConsequence : SetupLatticeReduction
+  valueRep : SetupLatticeReduction
   auxiliaryInput : gradedFamilyReduction
-  secondConsequence : CongruenceStepReduction
+  orderBound3 : CongruenceStepReduction
   sideInput : coordinateShearRenamingReduction
   stepInput : shearInvarianceReduction
-  stepConsequence : LatticeTransferReduction
-  extraInput : singleStepContractionStatement
-  combinedConsequence : ConsequencePairReduction
+  contractionLaws : LatticeTransferReduction
+  contraction3 : singleStepContractionStatement
+  integralRep2 : ConsequencePairReduction
   upperBound : upperLengthReduction
-  towerBound5 : ProjectionBoundReduction
-  initialInput : ChainLayoutExistence
-  initialAux : RectangleRepresentationReduction
-  hInitialConsequence : WeightBudgetReduction
-  initialStep : WeightDecompositionReduction
-  initialFirstConsequence : BoxApproxReduction
+  initialData10 : ProjectionBoundReduction
+  chainIndexLaws : ChainLayoutExistence
+  projection3 : RectangleRepresentationReduction
+  layeredWeight : WeightBudgetReduction
+  firstStep : WeightDecompositionReduction
+  productExpansion : BoxApproxReduction
   uniform_integral_group_laws : MatrixBoundReduction
-  initialExtraConsequence : ShearStepReduction
-  hLocalShift : ShearContractionReduction
-  stage_reduction : OffDiagonalReduction
-  secondaryConsequence : LatticeLipschitzReduction
-  hTop11 : FixedPointLatticeReduction
-  combinedInitialStep : InitialStageReduction
-  secondarySideConsequence : StageEstimateReduction
-  combinedInitialConsequence : ExceptionalPrimeReduction
-  combinedStepConsequence : PrimeExceptionReduction
-  initialSideConsequence : GrowthControlReduction
+  layeredContraction : ShearStepReduction
+  chainContraction : ShearContractionReduction
+  degreeBound26 : OffDiagonalReduction
+  towerHeight : LatticeLipschitzReduction
+  towerEstimate : FixedPointLatticeReduction
+  weightedLowerBound : InitialStageReduction
+  frameBound : StageEstimateReduction
+  towerComparison : ExceptionalPrimeReduction
+  shearDisplacement : PrimeExceptionReduction
+  independence2 : GrowthControlReduction
   independentInput : inverseRenamingNearFixedReduction
-  hPairedProcess : FrameExistenceReduction
-  auxiliaryStep : FrameLemmaReduction
-  hWeightedDegree2 : FullStageReduction
-  firstStepConsequence : NormBoundReduction
-  hFrameEvaluation : DescentStepReduction
-  linkedConsequence : WeightLowerBoundReduction
+  pairedProcess2 : FrameExistenceReduction
+  stabilizerLaws2 : FrameLemmaReduction
+  degreeLower : FullStageReduction
+  uniformInput : NormBoundReduction
+  frameExistence3 : DescentStepReduction
+  scaledReduction2 : WeightLowerBoundReduction
   jointInput : IntersectionBoundReduction
-  initialJointConsequence : DistanceCaseReduction
-  linkedStepConsequence : TotalVariationReduction
-  jointConclusion : AtomCountReduction
-  upperBoundConsequence : ScaledDistanceReduction
+  localLattice2 : DistanceCaseReduction
+  frameEvaluation : TotalVariationReduction
+  renamingControl : AtomCountReduction
+  towerBound8 : ScaledDistanceReduction
   corner : RectangleThresholdReduction
-  independentConsequence : WitnessExistenceReduction
-  jointStepConsequence : WitnessCaseReduction
+  pairComparison : WitnessExistenceReduction
+  stageLowerBound : WitnessCaseReduction
   congruence : MasterChainReduction
   liouville : LiouvilleReduction
   reduction : WeightedColumnReduction
-  first_ingredient : auxiliaryLawsStatement
-  second_ingredient : PrimeSelectionReduction2
+  atomBound : auxiliaryLawsStatement
+  evaluationInput : PrimeSelectionReduction2
   pairedConsequence : DistanceStepReduction
-  hCombinedIngredients : liouvilleChainImplication
-  hStageData : ParameterChoiceReduction
+  finalConclusion : liouvilleChainImplication
+  chartSize : ParameterChoiceReduction
   auxiliary_constant_growth_bounds : auxiliaryThresholdReduction
 
 end ArithmeticCore.E.InfiniteDepthScaling

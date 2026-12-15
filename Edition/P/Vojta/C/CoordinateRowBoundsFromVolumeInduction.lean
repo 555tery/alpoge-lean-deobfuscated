@@ -12,7 +12,7 @@ import P.Arithmetic.S.SpecializationBoundMonotonicity
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open ArithmeticCore.V.Vojta ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly.GaussianRayAgreement
 
 private theorem alg_of_size_ite_one_zero {τ K : Type} [CommRing K] (y : τ → K) {g : ℕ} (hg : 2 ≤ g) (p : Prop) [Decidable p] :
@@ -32,7 +32,7 @@ private theorem linear_independent_derivations (X : GaussianRayAgreement) : Line
   have h := congrArg (fun d : Derivation ℚ X.K X.K => d (X.T j)) hc
   simpa [X.dual] using h
 
-private theorem coordinate_derivations_involutive2 (expansion : AbcCriteria.ArithmeticFoundations.DerivationBasisExpansion) (X : GaussianRayAgreement) {g : ℕ} (hg : 2 ≤ g) :
+private theorem coordinate_derivations_involutive2 (expansion : AbcCriteria.Assumptions2.DerivationBasisExpansion) (X : GaussianRayAgreement) {g : ℕ} (hg : 2 ≤ g) :
     X.InvolutiveVerticalDerivations g X.D := by
   refine ⟨⟨X.vertical, linear_independent_derivations X, fun a i => ?_⟩, fun a b => ?_⟩
   · rw [X.dual]
@@ -114,4 +114,4 @@ theorem row_transform_of_volume_induction : CoordinateRowTransformBoundReduction
       rw [le_div_iff₀ (by positivity)]; linarith
     linarith
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

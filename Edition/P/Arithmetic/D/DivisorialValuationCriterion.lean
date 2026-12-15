@@ -28,7 +28,8 @@ theorem derivation_aeval_eq_sum_pderiv_mul2 [Fintype σ] [DecidableEq σ] (δ : 
   | mul_X p i hp =>
     simp [hp, add_mul, Finset.sum_add_distrib, Finset.mul_sum, pderiv_X, Pi.single_apply, apply_ite, mul_assoc]
 
-theorem exists_small_aeval_with_unit_pderiv {y : σ → K} (h : ContainsRationalsAndCoordinates O y) (d : ℕ) : ∀ P : MvPolynomial σ ℚ, P ≠ 0 → P.totalDegree < d →
+theorem exists_small_aeval_with_unit_pderiv {y : σ → K} (h : ContainsRationalsAndCoordinates O y) (d : ℕ) :
+    ∀ P : MvPolynomial σ ℚ, P ≠ 0 → P.totalDegree < d →
     O.valuation (aeval y P) < 1 → ∃ (Q : MvPolynomial σ ℚ) (j : σ), O.valuation (aeval y Q) < 1 ∧
       O.valuation (aeval y (pderiv j Q)) = 1 := by
   classical
@@ -59,7 +60,8 @@ theorem exists_small_aeval_with_unit_pderiv {y : σ → K} (h : ContainsRational
       rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl] at this
       omega
 
-theorem divisorial_of_derivation_stable {n : ℕ} (X : DifferentialField n) {O : ValuationSubring X.K} (h : ContainsRationalsAndCoordinates O X.τ) {φ : X.K} (hφ : φ ∉ O)
+theorem divisorial_of_derivation_stable {n : ℕ} (X : DifferentialField n) {O : ValuationSubring X.K} (h :
+    ContainsRationalsAndCoordinates O X.τ) {φ : X.K} (hφ : φ ∉ O)
     (bounded_images_form_sublattice : ∀ i, ∀ w ∈ O, X.D i w ∈ O) : IsDivisorial2 n O := by
   have le := fun {a : X.K} (ha : a ∈ O) => (O.valuation_le_one_iff a).2 ha
   obtain ⟨P, P₀, hP⟩ : ∃ P : MvPolynomial (Fin n) ℚ, P ≠ 0 ∧ O.valuation (aeval X.τ P) < 1 := by
@@ -67,10 +69,12 @@ theorem divisorial_of_derivation_stable {n : ℕ} (X : DifferentialField n) {O :
     have sub : ∀ a : Algebra.adjoin ℚ (Set.range X.τ), ∃ P : MvPolynomial (Fin n) ℚ, aeval X.τ P = a := fun a =>
       (Algebra.adjoin_range_eq_range_aeval ℚ X.τ).le a.2
     obtain ⟨c, hc⟩ := IsIntegrallyClosed.isIntegral_iff.1 (show IsIntegral O (a • φ) from
-      ⟨p.map ((algebraMap _ X.K).codRestrict O fun a => (sub a).elim fun P e => show a.1 ∈ O from e ▸ aeval_rat_mem_valuation_subring h P),
+      ⟨p.map ((algebraMap _ X.K).codRestrict O fun a => (sub a).elim fun P e =>
+          show a.1 ∈ O from e ▸ aeval_rat_mem_valuation_subring h P),
         monic.map _, by rw [Polynomial.eval₂_map]; exact root⟩)
     obtain ⟨P, e⟩ := sub a
-    refine ⟨P, fun z => a₀ (Subtype.ext (by rw [← e, z, map_zero]; rfl)), (le (aeval_rat_mem_valuation_subring h P)).lt_of_ne fun one => hφ ?_⟩
+    refine ⟨P, fun z => a₀ (Subtype.ext (by rw [← e, z, map_zero]; rfl)),
+        (le (aeval_rat_mem_valuation_subring h P)).lt_of_ne fun one => hφ ?_⟩
     have : (a : X.K) * φ ∈ O := (show (c : X.K) = a * φ from hc) ▸ c.2
     rwa [← O.valuation_le_one_iff, map_mul, ← e, one, one_mul, O.valuation_le_one_iff] at this
   obtain ⟨Q, j, small, unit⟩ := exists_small_aeval_with_unit_pderiv h _ P P₀ (Nat.lt_succ_self _) hP
@@ -123,7 +127,8 @@ theorem divisorial_valuation_criterion : DivisorialValuationCriterion := by
     rw [Derivation.leibniz, Derivation.leibniz_inv]
     exact S.add_mem (S.mul_mem (le hb) (S.mul_mem (S.neg_mem (S.pow_mem inv 2)) (le (shiftDerivation i s hs))))
       (S.mul_mem inv (le (shiftDerivation i b hb)))
-  have div := divisorial_of_derivation_stable X (O := O) ⟨fun q => le (A.algebraMap_mem q), fun i => le (mem i)⟩ hS bounded_images_form_sublattice
+  have div := divisorial_of_derivation_stable X (O := O) ⟨fun q => le (A.algebraMap_mem q), fun i =>
+      le (mem i)⟩ hS bounded_images_form_sublattice
   have units : ∀ u : Fin n → X.K, (∀ l, O.valuation (u l) = 1) → placeVolumeSum X.D u ∈ O := fun u hu => by
     rw [placeVolumeSum, Matrix.det_apply']
     refine sum_mem fun τ _ => mul_mem (intCast_mem _ _) (prod_mem fun l _ => ?_)

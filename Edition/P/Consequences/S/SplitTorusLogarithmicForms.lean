@@ -135,7 +135,7 @@ abbrev forms2 : importedLogForms (equations k t) where
     split_ifs
     exacts [isHomogeneous_X k _, isHomogeneous_X k _, (isHomogeneous_X k _).neg, isHomogeneous_zero _ _ _]
   unit _ _ _ x hx hi _ _ l _ := coord_ne_zero_of_equations hx (interior_iff_zero_coord_ne_zero.1 hi) l
-  radial2 _ _ _ x hx hi a b hb := by
+  linearRelation2 _ _ _ x hx hi a b hb := by
     have h0 := interior_iff_zero_coord_ne_zero.1 hi
     rw [log_value_eq_ratio_sub_ratio hx h0 a b hb, div_self (coord_ne_zero_of_equations hx h0 _), div_self h0, sub_self]
   glue _ _ _ x y hxy hi a b b' hb hb' := by
@@ -258,7 +258,7 @@ def groupLaw : (forms2 k t).importedGroupLaw where
       ring
     rw [h]
     exact (to_points_has_coords k _).smul (mul_ne_zero hc hd)
-  invariant L _ _ P Q x y z o o' oDoublePrime hP hQ hz hx hy hInput5 a D := by
+  invariant L _ _ P Q x y z o o' chartIdx hP hQ hz hx hy hInput5 a D := by
     obtain ⟨rfl, hx0, -⟩ := in_chart_iff.1 hx
     obtain ⟨rfl, hy0, -⟩ := in_chart_iff.1 hy
     obtain ⟨rfl, hZero, -⟩ := in_chart_iff.1 hInput5

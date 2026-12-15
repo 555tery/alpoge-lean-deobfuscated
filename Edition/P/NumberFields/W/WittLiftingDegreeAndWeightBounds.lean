@@ -25,7 +25,7 @@ theorem null_mono_stage {ι κ φ : Type} (p : ℕ) [Fact p.Prime] (K : Type) [F
 end WittNullSpaceDescentReduction
 
 theorem lifted_estimate_of_local_global : WittNullSpaceDescentReduction := by
-  intro local_bounds hGlobal ι κ _ _ n s k _ _ hn hnk hs τ γ u g p _ ρ E hτ hg hρ m z' hZBound hVanish2
+  intro localBounds hGlobal ι κ _ _ n s k _ _ hn hnk hs τ γ u g p _ ρ E hτ hg hρ m z' hZBound hVanish
   have key : ∀ j ≤ s, ∀ F ∈ wittNullSpace p n k ρ u g τ γ j,
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (fun l => m ^ ackermannBound2 n k τ l * z' (Sum.inl l)) F = 0 := by
     intro j
@@ -37,9 +37,9 @@ theorem lifted_estimate_of_local_global : WittNullSpaceDescentReduction := by
       intro hj F hF
       obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hF
       rw [map_add, ih (by omega) a ha, zero_add]
-      obtain ⟨hle, hMeasureZero⟩ := local_bounds ι κ n s k hn hnk hs τ γ u g p ρ E hτ hg hρ j (by omega) b hb
+      obtain ⟨hle, hBoundJ⟩ := localBounds ι κ n s k hn hnk hs τ γ u g p ρ E hτ hg hρ j (by omega) b hb
       exact hGlobal ι s n k hn τ p (levelExponent n k γ j) b hle m z' hZBound
-        (hVanish2 _ (WittNullSpaceDescentReduction.null_mono_stage p _ n (hSecondCoord k) _ _ _ _ (by omega : j + 1 ≤ s) hMeasureZero))
+        (hVanish _ (WittNullSpaceDescentReduction.null_mono_stage p _ n (hSecondCoord k) _ _ _ _ (by omega : j + 1 ≤ s) hBoundJ))
   exact key s le_rfl
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous
@@ -219,16 +219,16 @@ theorem assemble_local_lifting_bounds : NullSpaceTransferReduction := by
   have hk : 1 ≤ k := by omega
   have hp : ((p : ℝ) ^ (n - 1)) ≠ 0 := pow_ne_zero _
       (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)
-  obtain ⟨hTauMem2, gammaSize, evenPairIndex⟩ := hN ι n s k τ γ g hn slotLabels hτ hγ
+  obtain ⟨hBudgetSpec, hGammaSize, hEvenPair⟩ := hN ι n s k τ γ g hn slotLabels hτ hγ
   have law := hH ι Unit n s k hn τ p (PrimeCoordinates.PrimeFieldClosure p)
   have phi := hΦ ι Unit n s k hn τ p (PrimeCoordinates.PrimeFieldClosure p)
   have rel := hR ι κ n s k hn slotLabels τ u p ρ E hτ hρ
-  have sum_product_of_injective_placement := hP ι κ n s k hn slotLabels τ u g p ρ E hτ
-  have indicatorWeight3 := fun j : Fin s => hB ι κ n s k hn hk τ u p ρ E j
-  have hFourMulAddLe : 4 * (degreeBudget2 n k : ℝ) + 2 * k ≤ hSecondCoord k := by exact_mod_cast evenPairIndex
-  have hK6 : (0 : ℝ) ≤ k := Nat.cast_nonneg _
-  have hCastNonneg2 : (0 : ℝ) ≤ degreeBudget2 n k := Nat.cast_nonneg _
-  generalize scaledSubstitution (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k τ = Φ at phi rel sum_product_of_injective_placement ⊢
+  have hPSpec := hP ι κ n s k hn slotLabels τ u g p ρ E hτ
+  have hBSpec := fun j : Fin s => hB ι κ n s k hn hk τ u p ρ E j
+  have hBudgetReal : 4 * (degreeBudget2 n k : ℝ) + 2 * k ≤ hSecondCoord k := by exact_mod_cast hEvenPair
+  have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
+  have hBudgetNonneg : (0 : ℝ) ≤ degreeBudget2 n k := Nat.cast_nonneg _
+  generalize scaledSubstitution (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k τ = Φ at phi rel hPSpec ⊢
   have mul : ∀ {a b : ℕ} {F G : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ExtendedIndex2 ι Unit s => n},
       F ∈ weightAtMost p _ _ (extendedWeight n k τ) a →
       G ∈ weightAtMost p _ _ (extendedWeight n k τ) b → HeightNormalization p _ n k hn τ (a + b) (F * G) =
@@ -249,25 +249,25 @@ theorem assemble_local_lifting_bounds : NullSpaceTransferReduction := by
     have h2 := (phi A).2.2.1 _ _ hA (mem_weight_at_most_of_linear_bound (x := ((n + 1) * k ^ 2 : ℕ))
         (Nat.cast_nonneg _) le_rfl
       (fun l => by rw [Pi.one_apply, mul_one, zero_mul, add_zero]; exact Nat.cast_le.2
-                     (hTauMem2 l).2) hA hA)
+                     (hBudgetSpec l).2) hA hA)
     refine ⟨weightAtMost_mono5 ?_ h2.1, h2.2⟩
     push_cast
     linarith
   intro i
   induction i using Nat.strong_induction_on with
   | _ i ih =>
-  intro hi P hPrimePowLe
-  obtain ⟨d1, d2, d3⟩ := gammaSize i hi
-  have hDeriv2 : (n : ℝ) * k + levelExponent n k γ i ≤ degreeBudget2 n k := by exact_mod_cast d2
+  intro hi P hPMem
+  obtain ⟨d1, d2, d3⟩ := hGammaSize i hi
+  have hLevelLe : (n : ℝ) * k + levelExponent n k γ i ≤ degreeBudget2 n k := by exact_mod_cast d2
   have wt : Φ P ∈ weightAtMost p _ _ (extendedWeight n k τ) (levelExponent n k γ i) := by
-    refine weightAtMost_mono5 ?_ ((phi P).2.2.1 _ _ hPrimePowLe.1.1
+    refine weightAtMost_mono5 ?_ ((phi P).2.2.1 _ _ hPMem.1.1
         (mem_weight_at_most_of_linear_bound (Nat.cast_nonneg (stageCount n k)) zero_le_one
-      (fun l => by rw [Pi.one_apply, mul_one]; exact (hTauMem2 l).1) hPrimePowLe.1.2 hPrimePowLe.1.1)).1
+      (fun l => by rw [Pi.one_apply, mul_one]; exact (hBudgetSpec l).1) hPMem.1.2 hPMem.1.1)).1
     linarith
-  have hCofWeight := weightAtMost_mono5 hDeriv2 (dg (levelExponent n k γ i) (cof P hPrimePowLe.1.1).2)
+  have hDegBound := weightAtMost_mono5 hLevelLe (dg (levelExponent n k γ i) (cof P hPMem.1.1).2)
   refine ⟨wt, ?_⟩
   rw [null_succ]
-  refine Submodule.mem_sup_right ⟨⟨weightAtMost_mono5 (by linarith) hCofWeight, ?_⟩,
+  refine Submodule.mem_sup_right ⟨⟨weightAtMost_mono5 (by linarith) hDegBound, ?_⟩,
       (Submodule.mem_iInf _).2 fun f => ?_⟩
   · have h2 : HeightNormalization p _ n k hn τ (levelExponent n k γ i) (Φ P) ∈ weightAtMost p _ _ (extendedWeight n k τ) (levelExponent n k γ i) :=
       ((law 0 0 _ 0).2.2.2.2.2.2.2.1 _).2 fun a ha => le_of_eq
@@ -300,16 +300,16 @@ theorem assemble_local_lifting_bounds : NullSpaceTransferReduction := by
       map_add' := fun F G => (law _ 0 F G).2.2.1
       map_smul' := fun c F => (law _ 0 F F).2.2.2.1 c } : _ →ₗ[PrimeCoordinates.PrimeFieldClosure p] _) ∘ₗ Φ.toLinearMap),
           fun _ => Iff.rfl⟩
-  have hDegLe4 : g i ≤ k := (hγ i hi).1
-  have to_combined_input : ∀ j ≤ i, null p _ n k (wittRelationFamily4 p n ρ) τ γ (selectedFrobeniusPower p n u g) j * weightAtMost p _ _ 1 k ≤ Z := by
+  have hGLeK : g i ≤ k := (hγ i hi).1
+  have hNullBound : ∀ j ≤ i, null p _ n k (wittRelationFamily4 p n ρ) τ γ (selectedFrobeniusPower p n u g) j * weightAtMost p _ _ 1 k ≤ Z := by
     intro j hj
     induction j with
     | zero => exact (Submodule.bot_mul _).le.trans bot_le
-    | succ j hPrev =>
+    | succ j hPrevLe =>
       rw [null_succ, Submodule.sup_mul]
-      refine sup_le (hPrev (by omega)) (Submodule.mul_le.2 fun Q hQ A hA => (hZSpec _).2 ?_)
+      refine sup_le (hPrevLe (by omega)) (Submodule.mul_le.2 fun Q hQ A hA => (hZSpec _).2 ?_)
       obtain ⟨w, hw⟩ := ih j hj (by omega) Q hQ
-      have width_params_exist := level_exponent_add_cost_le_budget (n := n) hk (hγ j (by omega)).2.2
+      have hLevelStep := level_exponent_add_cost_le_budget (n := n) hk (hγ j (by omega)).2.2
       obtain ⟨b, hb⟩ : ∃ b, degreeBudget2 n k = levelExponent n k γ j + b := Nat.exists_eq_add_of_le (by omega)
       have hb' : (n : ℝ) * k + b ≤ 2 * degreeBudget2 n k := by
         exact_mod_cast (show n * k + b ≤ 2 * degreeBudget2 n k by omega)
@@ -318,39 +318,39 @@ theorem assemble_local_lifting_bounds : NullSpaceTransferReduction := by
       rw [map_mul, e]
       exact Submodule.mul_mem_mul (s2 (null_mono p _ n _ _ _ _ _ hj hw))
           (weightAtMost_mono5 hb' (dg b (cof A hA).2))
-  have hundred_le_lam : P ∈ Z := by
-    refine (?_ : _ ≤ Z) ((Submodule.mem_iInf _).1 hPrimePowLe.2 f)
+  have hPMemZ : P ∈ Z := by
+    refine (?_ : _ ≤ Z) ((Submodule.mem_iInf _).1 hPMem.2 f)
     rw [Submodule.sup_mul, Submodule.sup_mul]
-    refine sup_le (sup_le ?_ ?_) (to_combined_input i le_rfl) <;> refine Submodule.mul_le.2 fun c hc A hA => ?_
+    refine sup_le (sup_le ?_ ?_) (hNullBound i le_rfl) <;> refine Submodule.mul_le.2 fun c hc A hA => ?_
     · obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hc
       rw [smul_mul_assoc]
-      exact Z.smul_mem t ((hZSpec _).2 (mul_le_mul' s1 le_rfl (sum_product_of_injective_placement i hi hDegLe4 A hA).2))
+      exact Z.smul_mem t ((hZSpec _).2 (mul_le_mul' s1 le_rfl (hPSpec i hi hGLeK A hA).2))
     · exact (hZSpec _).2 (mul_le_mul' (le_sup_right.trans s1) le_rfl (rel c hc A hA).2)
   obtain ⟨a, ha⟩ : ∃ a, degreeBudget2 n k = levelExponent n k γ i + a := Nat.exists_eq_add_of_le (by omega)
   have ha' : (a : ℝ) ≤ degreeBudget2 n k := Nat.cast_le.2 (by omega)
-  have hgUpper : (g i : ℝ) ≤ k := Nat.cast_le.2 hDegLe4
+  have hGCastLe : (g i : ℝ) ≤ k := Nat.cast_le.2 hGLeK
   have e := mul wt (one_mem_weight_at_most6 (Nat.cast_nonneg a))
   have e1 : HeightNormalization (ι := ι) (φ := Unit) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ a 1 =
       pivotFrobeniusPow p _ n hn ^ a := by
     rw [pivotFrobeniusPow, ← pow_mul]
     exact (law 0 _ 0 0).2.1
   rw [← ha, mul_one, e1] at e
-  rw [hZSpec, e] at hundred_le_lam
-  obtain ⟨α, β, γ', hα, hβ, hγ', hBase4⟩ := (indicatorWeight3 ⟨i, hi⟩).2 a (g i)
-  have coordValue : selectedFrobeniusPower p n (unitSlotIndex (ι := ι) s) g i f = wittFrobeniusSubstitution p _ _ (X (hQBound8 ⟨i, hi⟩ () 0)) ^ g i := by
+  rw [hZSpec, e] at hPMemZ
+  obtain ⟨α, β, γ', hα, hβ, hγ', hDecomp⟩ := (hBSpec ⟨i, hi⟩).2 a (g i)
+  have hEvalPow : selectedFrobeniusPower p n (unitSlotIndex (ι := ι) s) g i f = wittFrobeniusSubstitution p _ _ (X (hQBound8 ⟨i, hi⟩ () 0)) ^ g i := by
     simp only [selectedFrobeniusPower, unitSlotIndex, ArithmeticCore.E.PositivelyHomogeneous.stageChoice2, hi, dite_true]
-  rw [← coordValue] at hBase4
-  have hb := (indicatorWeight3 ⟨i, hi⟩).1
-  generalize HeightNormalization p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (levelExponent n k γ i) (Φ P) = T at hundred_le_lam hCofWeight ⊢
-  rw [← mul_one T, hBase4, mul_add, mul_add, ← mul_assoc, mul_left_comm T, mul_left_comm T]
+  rw [← hEvalPow] at hDecomp
+  have hb := (hBSpec ⟨i, hi⟩).1
+  generalize HeightNormalization p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (levelExponent n k γ i) (Φ P) = T at hPMemZ hDegBound ⊢
+  rw [← mul_one T, hDecomp, mul_add, mul_add, ← mul_assoc, mul_left_comm T, mul_left_comm T]
   refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
-  · have := Submodule.mul_mem_mul hundred_le_lam hα
+  · have := Submodule.mul_mem_mul hPMemZ hα
     rw [mul_assoc S] at this
     exact mul_le_mul' le_rfl (weightAtMost_mul_le3.trans (weightAtMost_mono5 (by linarith))) this
   · exact Submodule.mul_mem_mul (s1 (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)))
-      (weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hCofWeight hβ))
+      (weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hDegBound hβ))
   · exact Submodule.mul_mem_mul (s1 (Submodule.mem_sup_right hb))
-        (weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hCofWeight hγ'))
+        (weightAtMost_mono5 (by linarith) (mul_mem_weightAtMost hDegBound hγ'))
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous
 
@@ -372,16 +372,16 @@ private theorem coeff_zero_pow_mem_relation_space3 {σ ι : Type} (p : ℕ) [Fac
     classical
     rw [X_pow_eq_monomial]
     simp [support_monomial]
-  have hdeg := indexWeight_single_eq_one (σ := σ) p m v rfl
+  have hMem := indexWeight_single_eq_one (σ := σ) p m v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
   · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    exact hdeg.ge
+    exact hMem.ge
   · refine (mem_weightAtMost_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    rw [hdeg]
+    rw [hMem]
     exact_mod_cast hk
   · simp only [AlgHom.toLinearMap_apply, map_pow, ev_X]
     rfl
@@ -396,13 +396,13 @@ private theorem auxiliary_relation_witt_eq {ι κ : Type} (n s k : ℕ) (τ : ι
 theorem auxiliary_relation_power_decomposition : BoundedSlotBezoutIdentity := by
   intro ι κ _ _ n s k hn hk τ u p _ ρ E j
   refine ⟨?_, fun a G => ?_⟩
-  · have hkAux : 1 ≤ hSecondCoord k := by
-      have hAuxBound := Nat.one_le_pow 8 k hk
+  · have hOneLe : 1 ≤ hSecondCoord k := by
+      have hOneLePow := Nat.one_le_pow 8 k hk
       unfold hSecondCoord
       omega
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     simpa only [Nat.add_sub_cancel] using
-      coeff_zero_pow_mem_relation_space3 p (PrimeCoordinates.PrimeFieldClosure p) m (hSecondCoord k) hkAux
+      coeff_zero_pow_mem_relation_space3 p (PrimeCoordinates.PrimeFieldClosure p) m (hSecondCoord k) hOneLe
           (wittRelationFamily4 p (m + 1) (extendedRelationPolys (m + 1) k τ E ρ u))
         (Sum.inr ((j, ()), 1))
   · rw [auxiliary_relation_witt_eq]

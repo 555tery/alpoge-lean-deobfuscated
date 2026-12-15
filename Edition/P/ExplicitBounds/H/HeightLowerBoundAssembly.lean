@@ -358,7 +358,8 @@ theorem height_lower_bound : HeightLowerBoundStatement2 := by
   · exact average_le_of_le _ fun g => hinf g C hC hTransferCondition
   · have hT : ∑ q ∈ S, o q * Real.log (q : ℕ) + o' =
         IdealPrimes.DeterminantPlaceSums.total_layout_size_le S
-            (fun q g => primeEmbeddingSum q g - largePrimeSum q g - primeValueM q g) (fun g => archEmbeddingSum g - K - m768693 g) / Nat.card
+            (fun q g => primeEmbeddingSum q g - largePrimeSum q g - primeValueM q g) (fun g =>
+                archEmbeddingSum g - K - m768693 g) / Nat.card
             (L ≃ₐ[ℚ] L) := by
       simp only [IdealPrimes.DeterminantPlaceSums.total_layout_size_le, o, o']
       rw [add_div, Finset.sum_div S]
@@ -366,7 +367,8 @@ theorem height_lower_bound : HeightLowerBoundStatement2 := by
       rw [ite_eq_left hq, div_mul_eq_mul_div, Finset.sum_mul]
     have hsplit : IdealPrimes.DeterminantPlaceSums.total_layout_size_le S
         (fun q g => primeEmbeddingSum q g - largePrimeSum q g - primeValueM q g) (fun g => archEmbeddingSum g - K - m768693 g) =
-        IdealPrimes.DeterminantPlaceSums.total_layout_size_le S primeEmbeddingSum archEmbeddingSum - ∑ q ∈ S, ∑ g, largePrimeSum q g * Real.log (q : ℕ) -
+        IdealPrimes.DeterminantPlaceSums.total_layout_size_le S primeEmbeddingSum archEmbeddingSum - ∑ q ∈ S,
+            ∑ g, largePrimeSum q g * Real.log (q : ℕ) -
             Nat.card (L ≃ₐ[ℚ] L) * K -
           IdealPrimes.DeterminantPlaceSums.total_layout_size_le S primeValueM m768693 := by
       simp only [IdealPrimes.DeterminantPlaceSums.total_layout_size_le, sub_mul, Finset.sum_sub_distrib, Finset.sum_const,

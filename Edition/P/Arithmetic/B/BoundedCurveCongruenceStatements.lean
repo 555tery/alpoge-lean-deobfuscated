@@ -25,18 +25,18 @@ def CurveDifferentialRankLowerBound : Prop := ∀ (K : Type) [Field K] [IsAlgClo
 
 def existsBoundedNondivisiblePair : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 12 * a * N ^ 2 < p →
-  ∃ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' ∧ Condition p a N ((k1_2 p N + 2 * a * N : ℕ) : ℤ) R R' ∧ ¬ G ∣ R'
+  ∃ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' ∧ Condition p a N ((k1_2 p N + 2 * a * N : ℕ) : ℤ) R R' ∧ ¬ G ∣ R'
 
 def existsPointwiseNonvanishingPair : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 12 * a * N ^ 2 < p →
   ∀ t0 s0 t1 : K, evalBivariate8 G t0 s0 = 0 → Δ.eval t0 ≠ 0 →
-    ∃ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' ∧ Condition p a N (k1_2 p N : ℤ) R R' ∧
+    ∃ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' ∧ Condition p a N (k1_2 p N : ℤ) R R' ∧
       evalBivariate8 R t0 s0 + evalBivariate8 R' t0 s0 * t1 ≠ 0
 
 def boundedCongruenceRepresentatives : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 12 * a * N ^ 2 < p →
-  ∀ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' → Condition p a N 0 R R' →
-    ∃ q' hqPrimeData hqPrimeSpec : K[X][X], DegreeCompatible p G b c Δ q' hqPrimeData hqPrimeSpec R R' ∧ LaurentPoly a (wittDen p a N : ℕ) q' ∧
-      LaurentPoly a ((wittDen p a N : ℤ) - (a + 1) * p) hqPrimeData ∧ LaurentPoly a ((wittDen p a N : ℤ) - 2 * p) hqPrimeSpec
+  ∀ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → Condition p a N 0 R R' →
+    ∃ q' hqPrimeData qThird : K[X][X], DegreeCompatible p G b c Δ q' hqPrimeData qThird R R' ∧ LaurentPoly a (wittDen p a N : ℕ) q' ∧
+      LaurentPoly a ((wittDen p a N : ℤ) - (a + 1) * p) hqPrimeData ∧ LaurentPoly a ((wittDen p a N : ℤ) - 2 * p) qThird
 
 end ArithmeticCore.D

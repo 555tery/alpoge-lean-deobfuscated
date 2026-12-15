@@ -23,7 +23,7 @@ public import P.Vojta.V.VolumeExcessRankReductionAssembly
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces.IsChartSolution
+namespace ArithmeticCore.V.Main7.stages2.IsChartSolution
 
 theorem pivot_normalization : PivotNormalizationStatement := pivot_normalization_holds
 
@@ -82,4 +82,4 @@ theorem all : PivotNormalizationStatement ∧
     small_combination_or_row_transform,
     volume_excess_rank_reduction_holds⟩
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces.IsChartSolution
+end ArithmeticCore.V.Main7.stages2.IsChartSolution

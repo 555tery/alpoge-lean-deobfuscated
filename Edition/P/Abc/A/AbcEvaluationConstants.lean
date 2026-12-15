@@ -38,7 +38,8 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.disjoint_prime_bound_holds {C :
     rw [Finset.sum_const_zero] at sum
     simp only [primeLogWeight]
     linarith
-  · have sum := IntegralEvaluation.val_sum_le_log_card d E ν hc hp hd hν _ fun _ => IntegralEvaluation.eval_volume_le_with_laurent d E hp hWitness h
+  · have sum := IntegralEvaluation.val_sum_le_log_card d E ν hc hp hd hν _ fun _ =>
+      IntegralEvaluation.eval_volume_le_with_laurent d E hp hWitness h
     rw [IntegralEvaluation.sum_restrictedVolume_sub_eq_correction d (IntegralEvaluation.supportFiltration_eval_boundedBy E hp)] at sum
     simp only [primeLogWeight]
     linarith
@@ -79,7 +80,8 @@ private theorem log_abs_u_le_height_add (hc : IsCoprime p.1 p.2) (hp : E.IsAdapt
   have hN : (0 : ℝ) < (max p.1.natAbs p.2.natAbs : ℕ) := by exact_mod_cast IntegralEvaluation.one_le_max_abs_of_coprime hc
   have hH : (0 : ℝ) < E.H := by exact_mod_cast one_le_height4 E v
   have le : |E.u v p| ≤ 2 * E.H * (max p.1.natAbs p.2.natAbs : ℕ) :=
-    abs_mul_add_mul_le (abs_mapped_lift_entry_le_height E v 0 0) (by rw [← Int.natCast_natAbs]; omega) (abs_mapped_lift_entry_le_height E v 0 1)
+    abs_mul_add_mul_le (abs_mapped_lift_entry_le_height E v 0 0) (by rw [← Int.natCast_natAbs]; omega)
+        (abs_mapped_lift_entry_le_height E v 0 1)
       (by rw [← Int.natCast_natAbs]; omega)
   rw [ht, add_comm, ← Real.log_mul (by positivity) hN.ne']
   exact Real.log_le_log (abs_pos.2 (Int.cast_ne_zero.2 (IntegralEvaluation.u_ne_zero_of_adapted E hp v)))
@@ -89,11 +91,13 @@ private theorem log_abs_u_le_height_add (hc : IsCoprime p.1 p.2) (hp : E.IsAdapt
 private theorem pairwise_exists_bounded_common_multiple (hc : IsCoprime p.1 p.2) : Pairwise fun v w => ∃ D : ℤ, D ≠ 0 ∧
     Real.log |(D : ℝ)| ≤ 2 * Real.log (2 * E.H) ∧ ∀ m, m ∣ E.u v p → m ∣ E.u w p → m ∣ D
         := fun v w h => by
-  have ne : E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0 ≠ 0 := fun e => E.pairwise_first_rows_independent h <| by
+  have ne : E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0 ≠ 0 := fun e =>
+      E.pairwise_first_rows_independent h <| by
     simp only [E.cast, intMatrixCast, Matrix.map_apply]
     exact_mod_cast sub_eq_zero.1 e
   have le : |E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0| ≤ (2 * E.H) ^ 2 := by
-    have := abs_mul_add_mul_le (abs_mapped_lift_entry_le_height E v 0 0) (abs_mapped_lift_entry_le_height E w 0 1) (abs_mapped_lift_entry_le_height E v 0 1)
+    have := abs_mul_add_mul_le (abs_mapped_lift_entry_le_height E v 0 0) (abs_mapped_lift_entry_le_height E w 0 1)
+        (abs_mapped_lift_entry_le_height E v 0 1)
       ((abs_neg _).trans_le (abs_mapped_lift_entry_le_height E w 0 0))
     rw [mul_neg, ← sub_eq_add_neg] at this
     nlinarith
@@ -229,11 +233,13 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C�
   have hLogTwoH := log_two_mul_nat_nonneg E.H
   have hProdLe : ∀ v, norm2 (E.z v).center2 * norm2 (E.eval2 (intPairToRat p)).center2 ≤ k * R ^ 2 := fun v => by
     have := mul_le_mul (IntegralEvaluation.norm_truncation_le (E.int v))
-        (IntegralEvaluation.norm_truncation_le (IntegralEvaluation.supportFiltration_eval_boundedBy E hp)) (normOf_nonneg _) (by positivity)
+        (IntegralEvaluation.norm_truncation_le (IntegralEvaluation.supportFiltration_eval_boundedBy E hp))
+            (normOf_nonneg _) (by positivity)
     rw [hR, degree2, Nat.cast_mul] at this
     linarith
   have hSumLe : ∑ v, ∑ ℓ ∈ 𝔓 v, A.localValuationPairing ℓ (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) ≤
-      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + 2 * (k ^ 3 * R ^ 2 * Real.log (2 * E.H)) := by
+      ∑ v, A.auxiliary_structure_of_components (E.u v p) (E.eval2 (intPairToRat p)) (E.z v) + 2 * (k ^ 3 *
+          R ^ 2 * Real.log (2 * E.H)) := by
     refine (Finset.sum_le_sum fun v _ => ((share v).2.2 _ _).trans (add_le_add_right
       (mul_le_mul_of_nonneg_left (hProdLe v) (by positivity)) _)).trans_eq ?_
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -261,7 +267,8 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C�
   · have := mid (fun _ => 0) _ (fun v => le_max_right _ 0) hLogDiffLe
     simp only [mul_zero, Finset.sum_const_zero, add_zero] at this
     linarith
-  · have auxiliary_structure_of_components := (le_abs_self _).trans (abs_valuationPairing_le (IntegralEvaluation.u_ne_zero_of_adapted E hp v)
+  · have auxiliary_structure_of_components := (le_abs_self _).trans (abs_valuationPairing_le
+      (IntegralEvaluation.u_ne_zero_of_adapted E hp v)
       (E.eval2 (intPairToRat p)) (E.z v))
     have err := combined_log_terms_le_bound (C := C) le_rfl le_rfl (by linarith) k R E.H
     have ResidueVector : (k : ℝ) ≤ k ^ 3 := by exact_mod_cast Nat.le_self_pow three_ne_zero k
@@ -285,7 +292,8 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C�
     have main := inf v₀ hWitness h
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
         ← Finset.sum_filter] at this
-    rw [show d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R = d.laurentVolumeCorrection _ _ E.degree2 (E.R v₀) by rw [degree2, hR]]
+    rw [show d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R =
+        d.laurentVolumeCorrection _ _ E.degree2 (E.R v₀) by rw [degree2, hR]]
     linarith
 
 

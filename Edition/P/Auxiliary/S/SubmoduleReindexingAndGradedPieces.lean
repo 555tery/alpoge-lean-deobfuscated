@@ -56,7 +56,8 @@ theorem comap_selection_eq_map_symm (e : ι ≃ κ) (A : M.Sub ι) : A.comap2 (s
   classical
   exact (map_eq_comap_of_inverse (selection_mul_selection_symm e.symm) (selection_mul_selection_symm e) A).symm
 
-theorem comap_selection_comap_symm (e : ι ≃ κ) (A : M.Sub ι) : (A.comap2 (selectionMatrix R e)).comap2 (selectionMatrix R e.symm) = A := by
+theorem comap_selection_comap_symm (e : ι ≃ κ) (A : M.Sub ι) : (A.comap2 (selectionMatrix R e)).comap2
+    (selectionMatrix R e.symm) = A := by
   classical rw [comap_comap2, selection_mul_selection_symm, comap_one]
 
 theorem comap_selection_le_iff (e : ι ≃ κ) {A B : M.Sub ι} : A.comap2 (selectionMatrix R e) ≤ B.comap2 (selectionMatrix R e) ↔ A ≤ B :=
@@ -73,7 +74,8 @@ theorem mem_reindex2 {e : ι ≃ κ} {A : M.Sub ι} {x} : x ∈ (reindex2 e A).1
 theorem mem_reindex_symm {e : ι ≃ κ} {A : M.Sub κ} {x} : x ∈ ((reindex2 e).symm A).1 ↔ (fun i => x (e.symm i)) ∈ A.1 :=
   mem_comap_reindex
 
-theorem rel_reindex (N : MeasuredSystem.{u} R) (e : ι ≃ κ) (A B : N.toSubmoduleModel.Sub ι) : N.rel (reindex2 e A) (reindex2 e B) = N.rel A B := by
+theorem rel_reindex (N : MeasuredSystem.{u} R) (e : ι ≃ κ) (A B : N.toSubmoduleModel.Sub ι) : N.rel (reindex2 e A)
+    (reindex2 e B) = N.rel A B := by
   classical
   change N.rel (A.comap2 (selectionMatrix R e)) (B.comap2 (selectionMatrix R e)) = _
   rw [comap_selection_eq_map_symm, comap_selection_eq_map_symm, N.rel_map_map_of_left_inverse (selection_mul_selection_symm e)]
@@ -91,13 +93,16 @@ theorem up_comap (t : Matrix ι' ι R) (A : M.Sub ι') : up ι (A.comap2 t) = (u
 theorem rel_up (N : MeasuredSystem.{u} R) (A B : N.toSubmoduleModel.Sub ι) : N.rel (up ι A) (up ι B) = N.rel A B := rel_reindex N _ A B
 
 def matrixBlock (Y : J → M.Sub ι) : M.Sub (ι × Unit × J) := reindex2 ((Equiv.refl ι).prodCongr (Equiv.punitProd J).symm) (Sub.stack Y)
-theorem mem_matrix_block_iff {Y : J → M.Sub ι} {x} : x ∈ (matrixBlock Y).1 ↔ ∀ j, (fun i => x (i, (), j)) ∈ (Y j).1 := mem_reindex2.trans mem_pi2
+theorem mem_matrix_block_iff {Y : J → M.Sub ι} {x} : x ∈ (matrixBlock Y).1 ↔ ∀ j, (fun i => x (i, (), j)) ∈ (Y j).1 :=
+    mem_reindex2.trans mem_pi2
 theorem matrix_block_mono {Y Z : J → M.Sub ι} (h : ∀ j, Y j ≤ Z j) : matrixBlock Y ≤ matrixBlock Z := (reindex2 _).monotone (pi_mono2 h)
-theorem matrixBlock_pow_eq_replicate_stack (U : J → M.Sub Unit) : (matrixBlock fun j => (U j).pow ι) = (Sub.stack U).rowProductSubmodule ι :=
+theorem matrixBlock_pow_eq_replicate_stack (U : J → M.Sub Unit) : (matrixBlock fun j => (U j).pow ι) =
+    (Sub.stack U).rowProductSubmodule ι :=
   Sub.ext fun x => by
     simp only [mem_matrix_block_iff, mem_step_iff_fixed, mem_product_iff, mem_pi2]
     exact forall_comm
-theorem rel_matrixBlock (N : MeasuredSystem.{u} R) (Y Z : J → N.toSubmoduleModel.Sub ι) : N.rel (matrixBlock Y) (matrixBlock Z) = ∑ j, N.rel (Y j) (Z j) := by
+theorem rel_matrixBlock (N : MeasuredSystem.{u} R) (Y Z : J → N.toSubmoduleModel.Sub ι) : N.rel (matrixBlock Y)
+    (matrixBlock Z) = ∑ j, N.rel (Y j) (Z j) := by
   rw [matrixBlock, matrixBlock, rel_reindex, N.rel_stack]
 theorem map_matrixBlock_le (t : Matrix ι' ι R) (Y : J → M.Sub ι) :
     (matrixBlock Y).map (kroneckerIdentity (Unit × J) t) ≤ matrixBlock fun j => (Y j).map t := by
@@ -119,13 +124,16 @@ theorem rel_gradedPiece_eq_sub_dim {N : FiniteRankModel.{u} R} (S : N.Sub ι) {a
 
 section SubmoduleSequence
 variable {A B : M.Sub κ} {hBA : B ≤ A}
-theorem quotient_embed_le_upper (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) : quotientEmbed S ≤ A.rowProductSubmodule ι := by
+theorem quotient_embed_le_upper (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) :
+    quotientEmbed S ≤ A.rowProductSubmodule ι := by
   rw [← quotientEmbed_top (hBA := hBA)]; exact quotientEmbed_le_iff.2 le_top
-theorem lower_le_quotient_embed (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) : B.rowProductSubmodule ι ≤ quotientEmbed S := by
+theorem lower_le_quotient_embed (S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι) :
+    B.rowProductSubmodule ι ≤ quotientEmbed S := by
   rw [← quotientEmbed_bot (hBA := hBA)]; exact quotientEmbed_le_iff.2 bot_le
 theorem quotient_embed_of_interval {X : M.Sub (ι × κ)} (h₁ : B.rowProductSubmodule ι ≤ X) (h₂ : X ≤ A.rowProductSubmodule ι) :
     quotientEmbed (quotientOf hBA X) = X := by rw [quotientEmbed_quotientOf, inf_eq_left.2 h₂, sup_eq_left.2 h₁]
-theorem mem_quotientEmbed_blockSum {S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι} {T : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι'} {x} :
+theorem mem_quotientEmbed_blockSum {S : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι} {T :
+    (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).Sub ι'} {x} :
     x ∈ (quotientEmbed (S.blockSum T)).1 ↔
       (fun p => x (.inl p.1, p.2)) ∈ (quotientEmbed S).1 ∧ (fun p => x (.inr p.1, p.2)) ∈ (quotientEmbed T).1 :=
   ⟨fun ⟨h, l, r⟩ => ⟨⟨fun i => h (.inl i), l⟩, fun i => h (.inr i), r⟩,

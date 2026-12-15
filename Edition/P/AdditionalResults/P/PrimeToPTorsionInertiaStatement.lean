@@ -15,7 +15,7 @@ def actsByResiduePower (e : Ω →+* PadicAlgCl p) (q : ℕ) (ψ : RingAut Ω) :
   ∀ z, ‖e z‖ ≤ 1 → ‖e (ψ z - z ^ q)‖ < 1
 
 def AbelianVariety3.InertiaFixesTorsion (A : AbelianVariety3 F) (i : F →+* Ω) (e : Ω →+* PadicAlgCl p) (N : ℕ) : Prop :=
-  ∀ ψ ∈ Invariant2 (Set.range i), actsByResiduePower e 1 ψ → ∀ P : A.AffineChartFieldMaps i, P ^ N = 1 → HasLabelSymmetry ψ P P
+  ∀ ψ ∈ Invariant2 (Set.range i), actsByResiduePower e 1 ψ → ∀ P : A.PointsOverEmbedding i, P ^ N = 1 → HasLabelSymmetry ψ P P
 
 end
 

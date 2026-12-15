@@ -10,8 +10,8 @@ public import P.Vojta.E.EffectiveAtlasAndHeightStatements
 @[expose] public section
 
 namespace ArithmeticCore.ProofSteps
-def weakAckermannBound : ℕ → ℕ := V.Vojta.jump2^[3] V.HeightBounds3.weakAckermannBound
-def heightThreshold5 : ℕ → ℕ := V.Vojta.jump2^[3] V.HeightBounds3.strongAckermannBound
+def weakAckermannBound : ℕ → ℕ := V.Vojta.jump2^[3] V.Main7.weakAckermannBound
+def heightThreshold5 : ℕ → ℕ := V.Vojta.jump2^[3] V.Main7.strongAckermannBound
 end ArithmeticCore.ProofSteps
 
 noncomputable section

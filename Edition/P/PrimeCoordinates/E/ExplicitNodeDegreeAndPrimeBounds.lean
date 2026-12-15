@@ -17,14 +17,17 @@ variable [ArithmeticCore.Scales.logT]
 open MetricCone
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
 theorem _root_.ArithmeticCore.Scales.eventually_generic_fiber_degree_le (hA : DegreeEstimates d C) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] : ∃ C' : ℕ, C' = 7 * c + 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) (R Q : ℕ),
+    [ArithmeticCore.Scales.Control (C : ℝ)] : ∃ C' : ℕ, C' = 7 * c + 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+        ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) (R Q : ℕ),
     1 ≤ Q → (∀ v, E.R v = R) → (∀ v, E.mappedLift v = !![1, ((v : ℕ) : ℤ); 0, 1]) → E.H = k → (k : ℝ) ≤ s.lam ^ c →
     (R : ℝ) ≤ s.lam ^ c → d.D (E.eval2 (intPairToRat (Q, 1))) ≤ ∑ v, d.D (E.z v) +
-      Real.log Q * (norm2 (E.eval2 (intPairToRat (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 - norm2 (E.eval2 (intPairToRat (Q, 1))).center2)) +
+      Real.log Q * (norm2 (E.eval2 (intPairToRat (Q, 1))).center2 * (∑ v, norm2 (E.z v).center2 -
+          norm2 (E.eval2 (intPairToRat (Q, 1))).center2)) +
       s.lam ^ C') := by
   refine ⟨7 * c + 1, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_le_lambda (8 * C) (ArithmeticCore.Scales.eight_mul_le_T C),
-    ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hC h1 k E R Q hQ hR hg hH hk hR'
+    ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million
+        (by norm_num))] with s hC h1 k E R Q hQ hR hg hH hk hR'
   refine (generic_fiber_degree_le_of_translations hA E hQ hR hg).trans (add_le_add_right ?_ _)
   have hl : 1 ≤ s.lam ^ c := one_le_pow₀ h1
   have := hA.nonneg
@@ -43,16 +46,20 @@ theorem _root_.ArithmeticCore.Scales.eventually_generic_fiber_degree_le (hA : De
 variable (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include h₀
 theorem _root_.ArithmeticCore.Scales.eventually_not_dvd_of_exp_bound (C₁ : ℝ)
-    [ArithmeticCore.Scales.Control (C₁ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ k Q : ℕ, 1 ≤ Q → (k : ℝ) ≤ s.lam → Real.log Q ≤ C₁ * s.J →
-    ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => ∀ v : Fin k, ¬ ((p.1.1 : ℕ) : ℤ) ∣ (Q : ℤ) + (v : ℕ) := by
+    [ArithmeticCore.Scales.Control (C₁ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ k Q : ℕ, 1 ≤ Q →
+        (k : ℝ) ≤ s.lam → Real.log Q ≤ C₁ * s.J →
+    ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => ∀ v : Fin k, ¬ ((p.1.1 : ℕ) :
+        ℤ) ∣ (Q : ℤ) + (v : ℕ) := by
   filter_upwards [ArithmeticCore.Scales.eventually_J_pow_nine_le_primeCount h₀,
     ArithmeticCore.Scales.eventually_le_J (2 * C₁ + 2) (ArithmeticCore.Scales.two_mul_add_two_le_T C₁),
-    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scale_pos] with s hn hC h2 ⟨ht, hLe3, hLamPowLeJ⟩ k Q hQ hk hLogBound28
   have hl : 0 < s.lam := by linarith
   have hOneLeJ : 1 ≤ s.J := by linarith
   have hQ' : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
-  have one : ∀ v : Fin k, ForMostGoodPrimes (s.invLambdaPow 2) fun p : PowerOfTwoConstraints C₀ s.J => ¬ ((p.1.1 : ℕ) : ℤ) ∣ (Q : ℤ) + (v : ℕ) := fun v => by
+  have one : ∀ v : Fin k, ForMostGoodPrimes (s.invLambdaPow 2) fun p : PowerOfTwoConstraints C₀ s.J =>
+      ¬ ((p.1.1 : ℕ) : ℤ) ∣ (Q : ℤ) + (v : ℕ) := fun v => by
     refine ForMostGoodPrimes.not_dvd_of_log_bound (by omega) ?_
     have hvLeJ : ((v : ℕ) : ℝ) ≤ s.J := (Nat.cast_le.2 v.2.le).trans (hk.trans hLamPowLeJ)
     have hvNonneg : (0 : ℝ) ≤ (v : ℕ) := Nat.cast_nonneg _

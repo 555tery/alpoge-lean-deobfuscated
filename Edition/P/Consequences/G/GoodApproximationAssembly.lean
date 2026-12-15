@@ -28,7 +28,8 @@ theorem constant_coeff_indep_of_det (H : IsAdmissibleData t N₀ m₀ c F) (ht :
   have h := (H.2.2 ψ hψ).2.2.2.2.2.2.2.1 ⟨ψ' * ψ⁻¹, hg⟩ 1 k 0
   simpa [Matrix.mul_assoc, nonsing_inv_mul _ hu] using h
 
-theorem order_dominance_of_aux (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO : jRamificationOrder) (hS : stabilizerCard)
+theorem order_dominance_of_aux (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO :
+    jRamificationOrder) (hS : stabilizerCard)
     (H : IsAdmissibleData t N₀ m₀ c F) (ht : t ≠ 0) (h : AuxiliaryData c m₀ N₀ t A r b β n m R) :
     analyticOrderDominance t R := by
   intro ψ ψ' τ₁ τ₂ hψ hψ' hX
@@ -53,7 +54,8 @@ theorem order_dominance_of_aux (hF : MatrixFourierIdentities) (hIndexJ : jSurjec
   · rw [(matrix_weight_nonneg_and_support H hψ (hs X hXs).1.1).2 hM]
     exact (matrix_weight_nonneg_and_support H hψ' (hs X hXs).1.1).1
 
-theorem good_approx_exists (hE : AuxiliaryFunctionExists) (hF : MatrixFourierIdentities) (hIndexJ : jSurjectiveOrbits) (hO : jRamificationOrder)
+theorem good_approx_exists (hE : AuxiliaryFunctionExists) (hF : MatrixFourierIdentities) (hIndexJ :
+    jSurjectiveOrbits) (hO : jRamificationOrder)
     (hSt : stabilizerCard) (hI : WeightedNormProductBound) (hL : BoundedLiftCountLowerBound) (hH : HeckeOrbitHeightSumBound)
     (hD : WeightedDivisorSumBound) (hS : jLogGrowth) : goodApproxExistence := by
   intro p _ t hp ht

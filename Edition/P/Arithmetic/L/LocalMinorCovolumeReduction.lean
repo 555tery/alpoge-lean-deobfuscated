@@ -29,8 +29,8 @@ theorem relative_index_ne_zero_of_le {G G' : AddSubgroup (Fin n → F)} (hle : G
     ((integralVectorSubgroup F n).addSubgroupOf G').index ≠ 0 :=
   fun h => hNonzero (AddSubgroup.relIndex_eq_zero_of_le_right hle h)
 
-theorem exp_neg_sum_le_local_index (hFiberCard : AdmissibleSetsAreSubgroups) (hfin : AdmissibleSubgroupIndexProperties)
-    (hSingle : SinglePlaceIndexLowerBound) (hLocalData2 : IndexProductBoundOnInsert) {M : Matrix ι (Fin n) F}
+theorem exp_neg_sum_le_local_index (hExistsBound5 : AdmissibleSetsAreSubgroups) (hfin : AdmissibleSubgroupIndexProperties)
+    (hLocalStep3 : SinglePlaceIndexLowerBound) (hCombine13 : IndexProductBoundOnInsert) {M : Matrix ι (Fin n) F}
     {Φ : FinitePlace F → Matrix ι ι F} {S : Finset (FinitePlace F)} (hst : isAdmissibleLocalData M Φ S)
     (hunit : ∀ k, Pi.single k 1 ∈ integralLattice2 M Φ) (G : AddSubgroup (Fin n → F))
     (hG : (G : Set (Fin n → F)) = integralLattice2 M Φ) (o : FinitePlace F → ℝ) :
@@ -48,13 +48,13 @@ theorem exp_neg_sum_le_local_index (hFiberCard : AdmissibleSetsAreSubgroups) (hf
     simpa using h1
   | insert w T hw ih =>
     intro ho G₃ hOneLeG
-    obtain ⟨G₁, hG₁⟩ := (hFiberCard F ι n M Φ T).2
-    obtain ⟨G₂, hG₂⟩ := (hFiberCard F ι n M Φ {w}).2
+    obtain ⟨G₁, hG₁⟩ := (hExistsBound5 F ι n M Φ T).2
+    obtain ⟨G₂, hG₂⟩ := (hExistsBound5 F ι n M Φ {w}).2
     have h₁ := ih (fun v hWitness => ho v (Finset.mem_insert_of_mem hWitness)) G₁ hG₁
-    have h₂ := hSingle F ι n M Φ G₂ w (o w) hG₂ hst.1 (hst.2 w).1 (place_entry_le_one_of_unit_mem hunit w)
+    have h₂ := hLocalStep3 F ι n M Φ G₂ w (o w) hG₂ hst.1 (hst.2 w).1 (place_entry_le_one_of_unit_mem hunit w)
       (ho w (Finset.mem_insert_self w T))
     obtain ⟨_, hle', hNonzero⟩ := hfin F ι n M Φ S (insert w T) G G₃ hst hunit hG hOneLeG
-    have h₃ := hLocalData2 F ι n M Φ T w G₁ G₂ G₃ hw (fun v _ => place_entry_le_one_of_unit_mem hunit v) hG₁ hG₂
+    have h₃ := hCombine13 F ι n M Φ T w G₁ G₂ G₃ hw (fun v _ => place_entry_le_one_of_unit_mem hunit v) hG₁ hG₂
       hOneLeG (relative_index_ne_zero_of_le hle' hNonzero)
     have h₃' : (((integralVectorSubgroup F n).addSubgroupOf G₁).index : ℝ) *
         ((integralVectorSubgroup F n).addSubgroupOf G₂).index ≤ ((integralVectorSubgroup F n).addSubgroupOf G₃).index := by
@@ -66,8 +66,8 @@ end LocalMinorCovolumeReduction
 
 open LocalMinorCovolumeReduction in
 theorem local_minor_covolume_reduction : LocalMinorCovolumeReduction := by
-  intro hden hFiberCard hfin hSingle hLocalData2 hcov F ι _ _ _ _ n M Φ S hst hunit T o ho
-  obtain ⟨⟨G, hG⟩, G', hG'⟩ := hFiberCard F ι n M Φ T
+  intro hden hExistsBound5 hfin hLocalStep3 hCombine13 hcov F ι _ _ _ _ n M Φ S hst hunit T o ho
+  obtain ⟨⟨G, hG⟩, G', hG'⟩ := hExistsBound5 F ι n M Φ T
   obtain ⟨N, hN, hIsIntegral3⟩ := hden F ι n M Φ S hst
   obtain ⟨hint, hle', hNonzero⟩ := hfin F ι n M Φ S T G G' hst hunit hG hG'
   obtain ⟨L, hdisc, hM4, hmem, hvol⟩ := hcov F n G N hN (hint.trans hle')
@@ -75,7 +75,7 @@ theorem local_minor_covolume_reduction : LocalMinorCovolumeReduction := by
   refine ⟨L, hdisc, hM4, fun y hy => ?_, ?_⟩
   · obtain ⟨z, hz, rfl⟩ := hmem y hy
     exact ⟨z, hG ▸ hz, rfl⟩
-  · have hloc := exp_neg_sum_le_local_index hFiberCard hfin hSingle hLocalData2 hst hunit G hG o T ho G' hG'
+  · have hloc := exp_neg_sum_le_local_index hExistsBound5 hfin hLocalStep3 hCombine13 hst hunit G hG o T ho G' hG'
     have hmono : (((integralVectorSubgroup F n).addSubgroupOf G').index : ℝ) ≤
         ((integralVectorSubgroup F n).addSubgroupOf G).index := by
       exact_mod_cast AddSubgroup.relIndex_le_of_le_right hle' hNonzero

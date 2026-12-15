@@ -125,7 +125,7 @@ theorem exists_isometry_action_hom : ∃ mv : Γ →* (T.X ≃ᵢ T.X), ∀ g n,
   exact ⟨MonoidHom.mk' e fun g h => IsometryEquiv.ext (a.actOnChains_mul g h), fun _ _ => rfl⟩
 end GroupAction2
 
-theorem exists_lifted_group_action (T : Closed2) {A : Type} (U : A → T.Sub Unit) (gen : T.toMeasuredLattice.GeneralPosition2 U)
+theorem exists_lifted_group_action (T : Closed2) {A : Type} (U : A → T.Sub Unit) (gen : T.toMeasuredLattice.GeneratesByApproximation U)
     {Γ : Type} [Group Γ] (ψ : Γ → A → A) (one : ∀ α, U (ψ 1 α) = U α)
     (mul : ∀ g h α, U (ψ (g * h) α) = U (ψ g (ψ h α)))
     (volume3 : ∀ g {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (α : κ → A), IsRightInvertible v →

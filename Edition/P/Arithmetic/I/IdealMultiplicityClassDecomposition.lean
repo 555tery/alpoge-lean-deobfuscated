@@ -10,7 +10,7 @@ namespace ArithmeticCore.F
 open NumberField UniqueFactorizationMonoid
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex weightLevelSet exists_root_of_pow_eq)
 
-namespace PowerDecomposition
+namespace MainTheorem4
 
 theorem ex_and_multiplicity_of_le_sq {r v : ℕ} (hWitness : 0 < v) (h : v ≤ r ^ 2) : ex r (weightLevelSet r v) = v ∧ exists_root_of_pow_eq r v = 1 := by
   have : (⟨v, Nat.lt_succ_of_le h⟩ : Fin (r ^ 2 + 1)) ≠ 0 := fun e => hWitness.ne' (congrArg Fin.val e)
@@ -87,9 +87,9 @@ theorem log_absNorm_class_part (r : ℕ) (I : Ideal (𝓞 F)) (j : Fin (r ^ 2 + 
   rw [multiplicityClassPart]
   exact log_absNorm_prod_pow _ _ fun P hP => absNorm_prime_ne_zero (Finset.mem_filter.1 hP).1
 
-end PowerDecomposition
+end MainTheorem4
 
-open PowerDecomposition in
+open MainTheorem4 in
 theorem power_factorization_log_bound : PowerFactorizationLogBound := by
   intro F _ _ r hr I hI
   have hr1 : 1 ≤ r := le_trans (by norm_num) hr
@@ -97,7 +97,7 @@ theorem power_factorization_log_bound : PowerFactorizationLogBound := by
   · rw [prod_class_parts_pow_eq]
     conv_rhs => rw [← prod_factors_pow_count hI]
     exact Finset.prod_dvd_prod_of_dvd _ _ fun P hP => pow_dvd_pow _ (ex_mul_multiplicity_le2 (count_pos_of_mem_factors hP))
-  · have hLogEq4 : Real.log (Ideal.absNorm I : ℝ) = ∑ P ∈ (normalizedFactors I).toFinset,
+  · have hLogNorm : Real.log (Ideal.absNorm I : ℝ) = ∑ P ∈ (normalizedFactors I).toFinset,
         ((normalizedFactors I).count P : ℝ) * Real.log (Ideal.absNorm P : ℝ) := by
       conv_lhs => rw [← prod_factors_pow_count hI]
       exact log_absNorm_prod_pow _ _ fun P hP => absNorm_prime_ne_zero hP
@@ -109,7 +109,7 @@ theorem power_factorization_log_bound : PowerFactorizationLogBound := by
         (fun P => weightLevelSet r ((normalizedFactors I).count P))]
       refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun P hP => ?_
       rw [(Finset.mem_filter.1 hP).2]
-    rw [hR, hLogEq4, logRadical, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    rw [hR, hLogNorm, logRadical, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun P hP => ?_
     have h1 := ex_sub_one_mul_multiplicity_lower_bound hr1 (count_pos_of_mem_factors hP)
     have h2 : 0 ≤ Real.log (Ideal.absNorm P : ℝ) := Real.log_natCast_nonneg _

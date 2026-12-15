@@ -27,7 +27,8 @@ theorem single_mem_toFamily {s : Finset ℕ} {l : ℕ} (h : l ∈ s) : single l 
   single_mem_supported R 1 h
 theorem toFamily_eq_span_single (s : Finset ℕ) : toFamily2 R s = span R ((fun l => single l (1 : R)) '' s) := supported_eq_span_single R _
 
-theorem map_mem_of_supportedOn (hg : finitaryLinearGroup.Support2 g d) {a : ℕ →₀ R} (ha : a ∈ toFamily2 R (Finset.range d)) : g.1 a ∈ toFamily2 R (Finset.range d) := by
+theorem map_mem_of_supportedOn (hg : finitaryLinearGroup.Support2 g d) {a : ℕ →₀ R} (ha : a ∈ toFamily2 R
+    (Finset.range d)) : g.1 a ∈ toFamily2 R (Finset.range d) := by
   have : (toFamily2 R (Finset.range d)).map g.1.toLinearMap ≤ toFamily2 R (Finset.range d) := by
     conv_lhs => rw [toFamily_eq_span_single, map_span]
     rw [span_le]
@@ -35,7 +36,8 @@ theorem map_mem_of_supportedOn (hg : finitaryLinearGroup.Support2 g d) {a : ℕ 
     exact survives_mem_subFamily.2 (hg.2 l (by simpa using hl))
   exact this ⟨a, ha, rfl⟩
 
-theorem apply_eq_self_of_tail_support (hg : finitaryLinearGroup.Support2 g d) {a : ℕ →₀ R} (ha : a ∈ supported R R {l | ¬l < d}) : g.1 a = a := by
+theorem apply_eq_self_of_tail_support (hg : finitaryLinearGroup.Support2 g d) {a : ℕ →₀ R} (ha :
+    a ∈ supported R R {l | ¬l < d}) : g.1 a = a := by
   rw [supported_eq_span_single] at ha
   refine LinearMap.eqOn_span (f := g.1.toLinearMap) (g := LinearMap.id) ?_ ha
   rintro _ ⟨l, hl, rfl⟩
@@ -57,7 +59,8 @@ theorem supportedOn_mono2 (hg : finitaryLinearGroup.Support2 g d) {d' : ℕ} (h 
   · exact (hg.2 l hd).trans (Finset.range_mono h)
   · rw [hg.1 l hd]
     exact survives_mem_subFamily.1 (single_mem_toFamily (Finset.mem_range.2 hl))
-theorem supportedOn_mul (hg : finitaryLinearGroup.Support2 g d) (hg' : finitaryLinearGroup.Support2 g' d) : finitaryLinearGroup.Support2 (g * g') d :=
+theorem supportedOn_mul (hg : finitaryLinearGroup.Support2 g d) (hg' : finitaryLinearGroup.Support2 g' d) :
+    finitaryLinearGroup.Support2 (g * g') d :=
   ⟨fun l hl => by rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hg'.1 l hl, hg.1 l hl],
     fun l hl => survives_mem_subFamily.1 (map_mem_of_supportedOn hg (survives_mem_subFamily.2 (hg'.2 l hl)))⟩
 theorem mem_of_map_mem_of_supportedOn (hg : finitaryLinearGroup.Support2 g d) {a : ℕ →₀ R} (ha : g.1 a ∈ toFamily2 R (Finset.range d)) :
@@ -70,7 +73,8 @@ theorem supportedOn_inv (hg : finitaryLinearGroup.Support2 g d) : finitaryLinear
   · conv_lhs => rw [← hg.1 l hl]
     exact g.1.symm_apply_apply _
   · exact (g.1.apply_symm_apply _).symm ▸ single_mem_toFamily (Finset.mem_range.2 hl)
-theorem map_range_eq_of_supportedOn (hg : finitaryLinearGroup.Support2 g d) : (toFamily2 R (Finset.range d)).map g.1.toLinearMap = toFamily2 R (Finset.range d) :=
+theorem map_range_eq_of_supportedOn (hg : finitaryLinearGroup.Support2 g d) :
+    (toFamily2 R (Finset.range d)).map g.1.toLinearMap = toFamily2 R (Finset.range d) :=
   le_antisymm (map_le_iff_le_comap.2 fun _ => map_mem_of_supportedOn hg) fun a ha =>
     ⟨g⁻¹.1 a, map_mem_of_supportedOn (supportedOn_inv hg) ha, g.1.apply_symm_apply a⟩
 
@@ -86,7 +90,8 @@ theorem supportedOn_dilatransvection {ψ : Module.Dual R (ℕ →₀ R)} {w : �
     rw [finitaryDilatransvection_apply]
     exact survives_mem_subFamily.1 (add_mem (single_mem_toFamily (Finset.mem_range.2 hl)) (smul_mem _ _ h₂))⟩
 
-theorem eq_sum_single_of_mem_range {a : ℕ →₀ R} (ha : a ∈ toFamily2 R (Finset.range d)) : a = ∑ β : Fin d, a β • single (β : ℕ) (1 : R) := by
+theorem eq_sum_single_of_mem_range {a : ℕ →₀ R} (ha : a ∈ toFamily2 R (Finset.range d)) : a = ∑ β : Fin d,
+    a β • single (β : ℕ) (1 : R) := by
   rw [Fin.sum_univ_eq_sum_range (fun β => a β • single β (1 : R)) d]
   conv_lhs => rw [← a.sum_single, a.sum_of_support_subset (survives_mem_subFamily.1 ha) _ fun i _ => single_zero i]
   simp
@@ -95,7 +100,8 @@ theorem isUnit_permuted_coordinate_matrix (hg : finitaryLinearGroup.Support2 g d
     IsUnit (Matrix.of fun α β : Fin d => g.1 (single (π α) 1) β) := by
   refine IsUnit.of_mul_eq_one (Matrix.of fun β α : Fin d => g⁻¹.1 (single β 1) (π α)) ?_
   ext α α'
-  have e := congrArg (fun x => g⁻¹.1 x (π α')) (eq_sum_single_of_mem_range (map_mem_of_supportedOn hg (single_mem_toFamily (Finset.mem_range.2 (π α).2))))
+  have e := congrArg (fun x => g⁻¹.1 x (π α')) (eq_sum_single_of_mem_range (map_mem_of_supportedOn hg
+      (single_mem_toFamily (Finset.mem_range.2 (π α).2))))
   simp only [map_sum, map_smul, coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul] at e
   rw [Matrix.mul_apply]
   simp only [Matrix.of_apply]
@@ -164,7 +170,8 @@ private theorem exists_independent_union_spanning {V : Type} [AddCommGroup V] [M
   exact disjoint_def.1 hd.2.2 x (h₀.ge ⟨h.le hx, h'.le (span_mono Set.sdiff_subset hx')⟩) hx'
 
 theorem exists_common_coordinate_change {S S' : Submodule F (ℕ →₀ F)} (h : S ≤ toFamily2 F (Finset.range d))
-    (h' : S' ≤ toFamily2 F (Finset.range d)) : ∃ (g : finitaryLinearGroup F) (s s' : Finset ℕ), finitaryLinearGroup.Support2 g d ∧ s ⊆ Finset.range d ∧
+    (h' : S' ≤ toFamily2 F (Finset.range d)) : ∃ (g : finitaryLinearGroup F) (s s' : Finset ℕ),
+        finitaryLinearGroup.Support2 g d ∧ s ⊆ Finset.range d ∧
       s' ⊆ Finset.range d ∧ S = (toFamily2 F s).map g.1.toLinearMap ∧ S' = (toFamily2 F s').map g.1.toLinearMap := by
   classical
   obtain ⟨t, t', ind, rfl, rfl⟩ := exists_independent_union_spanning S S'

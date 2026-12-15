@@ -12,7 +12,8 @@ noncomputable section
 namespace ArithmeticCore.PolynomialValues2
 open Polynomial
 
-private lemma squarefree_power_root_count_le_rpow (hR : SquarefreePowerRootCountBound) (hO : PrimeFactorExponentialBound) {f : ℤ[X]} {k : ℕ}
+private lemma squarefree_power_root_count_le_rpow (hR : SquarefreePowerRootCountBound) (hO :
+    PrimeFactorExponentialBound) {f : ℤ[X]} {k : ℕ}
     (hf : (f.map (Int.castRingHom ℚ)).Separable) (hr : 1 ≤ f.natDegree) (hk : 1 ≤ k) {ε : ℝ} (hε : 0 < ε) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ d : ℕ, Squarefree d → (rootCountMod2 f (d ^ k) : ℝ) ≤ K * (d : ℝ) ^ ε := by
   obtain ⟨C₀, hC₀⟩ := hR f k hf hr hk
@@ -87,8 +88,10 @@ private lemma mul_rpow_le_rpow_of_one_add_le {X a b : ℝ} (hX : 1 ≤ X) (h : 1
   calc X * X ^ a = X ^ (1 + a) := by rw [Real.rpow_add (by linarith), Real.rpow_one]
     _ ≤ X ^ b := Real.rpow_le_rpow_of_exponent_le hX h
 
-theorem power_free_asymptotic_of_bad_count2 : ∀ (hT : PowerFreeCountTruncationBound) (hL : LargePowerDivisorCountBound) (hS : MoebiusCountErrorBound) (hP : PeriodicDivisibilityCountBound)
-    (hR : SquarefreePowerRootCountBound) (hO : PrimeFactorExponentialBound) (hD : PowerFreeDensityTailBound) (hW : PowerSumTailBound), PowerFreeAsymptoticOfBadCount := by
+theorem power_free_asymptotic_of_bad_count2 : ∀ (hT : PowerFreeCountTruncationBound) (hL : LargePowerDivisorCountBound)
+    (hS : MoebiusCountErrorBound) (hP : PeriodicDivisibilityCountBound)
+    (hR : SquarefreePowerRootCountBound) (hO : PrimeFactorExponentialBound) (hD : PowerFreeDensityTailBound)
+        (hW : PowerSumTailBound), PowerFreeAsymptoticOfBadCount := by
   intro hT hL hS hP hR hO hD hW f k η hf hr hk hEta hEtaLe hBadCard
   obtain ⟨DeductionBoxBound, hCB⟩ := hBadCard
   obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ε = 1 / 100 := ⟨_, rfl⟩

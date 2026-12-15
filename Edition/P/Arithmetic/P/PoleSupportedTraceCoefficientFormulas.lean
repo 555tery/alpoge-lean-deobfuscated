@@ -39,12 +39,12 @@ theorem pole_supported_function_pow (t f : F) {n : ℕ} (hn : n ≠ 0) :
   funext P
   by_cases hP : P.1 t ≤ 1 <;> simp [archChart, hP, hn]
 
-theorem pole_functional_eq_neg_remainder_coeff {t : F} (ht : isSeparatingParameter k t) {f : F} {N B : k[X]}
+theorem pole_functional_eq_neg_remainder_coeff {t : F} (ht : IsSeparatingElement k t) {f : F} {N B : k[X]}
     (hB : B.Monic) (hf : Algebra.trace k⟮t⟯ F f =
       aeval (AdjoinSimple.gen k t) N / aeval (AdjoinSimple.gen k t) B) :
     residueSum k t (archChart t f) = -(N %ₘ B).coeff (B.natDegree - 1) := by
   classical
-  let _ : hasGraphSizeBound k k⟮t⟯ := simple_subfield_is_function_field ht
+  let _ : hasGraphSizeBound k k⟮t⟯ := functionField_adjoin_simple ht
   set ξ := AdjoinSimple.gen k t with hξ
   have top : k⟮ξ⟯ = ⊤ := (lift_inj _ _).1 (by rw [lift_adjoin_simple, lift_top]; rfl)
   obtain ⟨e, e1, e2⟩ := exists_equiv_places_of_generator top
@@ -60,27 +60,27 @@ theorem pole_functional_eq_neg_remainder_coeff {t : F} (ht : isSeparatingParamet
       simp only [hNonzero, iff_false, not_not]
       rw [← Place2.order_nonneg_iff_valuation_le_one2, h0, Finsupp.single_apply]
       split_ifs <;> omega
-  have hOver : ∀ Q : Place2 k F, (simpleSubfieldInclusion t).upper_companion Q = e none ↔ ¬ Q.1 t ≤ 1 := by
+  have hOver : ∀ Q : Place2 k F, (placeRestriction t).upper_companion Q = e none ↔ ¬ Q.1 t ≤ 1 := by
     intro Q
-    rw [← pole, ← (over_induced_place (simpleSubfieldInclusion t) Q ξ)]
+    rw [← pole, ← (over_induced_place (placeRestriction t) Q ξ)]
     rfl
-  have hsum := place_sum_over_base_fiber ht f (e none)
-  rw [hf, residue_div_eq_neg_remainder_coeff (adjoin_simple_gen_is_separating ht) e1 N hB] at hsum
+  have hsum := finsum_residue_over_place_eq ht f (e none)
+  rw [hf, residue_div_eq_neg_remainder_coeff (gen_isSeparating ht) e1 N hB] at hsum
   rw [← hsum, residueSum]
   refine finsum_congr fun Q => ?_
   rw [finsum_eq_if, archChart]
   by_cases h : Q.1 t ≤ 1
-  · have h' : ¬ (simpleSubfieldInclusion t).upper_companion Q = e none := fun e => (hOver Q).1 e h
+  · have h' : ¬ (placeRestriction t).upper_companion Q = e none := fun e => (hOver Q).1 e h
     simp only [h, h', ↓reduceIte]
-    simpa using residue_const_mul ht Q 0 0
+    simpa using residue_algebraMap_mul ht Q 0 0
   · simp only [h, (hOver Q).2 h, ↓reduceIte]
 
-theorem pole_functional_eq_neg_trace_coeff {x t : F} (hx : isSeparatingParameter k x) (ht : isSeparatingParameter k t) {f : F} {Q : k[X]}
+theorem pole_functional_eq_neg_trace_coeff {x t : F} (hx : IsSeparatingElement k x) (ht : IsSeparatingElement k t) {f : F} {Q : k[X]}
     (hf : Algebra.trace k⟮t⟯ F f = aeval (AdjoinSimple.gen k t) Q) (n : ℕ) :
-    residueSum k x (archChart t (f * (t ^ (n + 1))⁻¹ * derivWithRespectTo k x t)) = -Q.coeff n := by
-  have e1 : (archChart t (f * (t ^ (n + 1))⁻¹ * derivWithRespectTo k x t) : Place2 k F → F) =
-      derivWithRespectTo k x t • (archChart t (f * (t ^ (n + 1))⁻¹) : Place2 k F → F) := by
-    rw [smul_pole_supported_function, mul_comm (derivWithRespectTo k x t)]
+    residueSum k x (archChart t (f * (t ^ (n + 1))⁻¹ * derivativeWrt k x t)) = -Q.coeff n := by
+  have e1 : (archChart t (f * (t ^ (n + 1))⁻¹ * derivativeWrt k x t) : Place2 k F → F) =
+      derivativeWrt k x t • (archChart t (f * (t ^ (n + 1))⁻¹) : Place2 k F → F) := by
+    rw [smul_pole_supported_function, mul_comm (derivativeWrt k x t)]
   rw [e1, ← residueSum_change_parameter hx ht]
   have hB : ((X : k[X]) ^ (n + 1)).Monic := monic_X_pow _
   have tr : Algebra.trace k⟮t⟯ F (f * (t ^ (n + 1))⁻¹) =

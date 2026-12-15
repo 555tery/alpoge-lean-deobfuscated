@@ -147,7 +147,8 @@ private theorem imported_size_root_nonneg {ε K : ℝ} (hK : 1 ≤ K) (N : ℕ) 
   have : 0 ≤ K * (36 * (N : ℝ)) ^ (1 + ε) := mul_nonneg (by linarith) (by positivity)
   positivity
 
-private theorem level_and_l_value_numerator_bound (hSumMul : CentralValueNumeratorBound) (hFApplied : MinimalLevelOfFrickeEigenform) (rescaledSupportFiber : MinimalLevelDividesWeightedRadicalMul)
+private theorem level_and_l_value_numerator_bound (hSumMul : CentralValueNumeratorBound) (hFApplied :
+    MinimalLevelOfFrickeEigenform) (rescaledSupportFiber : MinimalLevelDividesWeightedRadicalMul)
     (hModularInput : CuspFormMellinContinuation) (hCoeffRel : WeierstrassLFunction) {ε K : ℝ} (hε : 0 < ε) (hEpsSmall : ε < 1 / 5)
     (hK : 1 ≤ K) (hParameterBounds3 : StatementData.AbcInequalityAt ε K) (W : WeierstrassCurve ℤ) (Λ : PeriodPair) (M : ℕ)
     (f : CuspForm (CongruenceSubgroup.Gamma0 M) 2) (w : ℤ) (σ : ℝ) (L : ℂ → ℂ) (hΔ : W.Δ ≠ 0)
@@ -193,7 +194,8 @@ theorem l_value_numerator_bounds_of_inputs : CentralValueBoundChain := by
   intro hSumMul hFApplied rescaledSupportFiber hModularInput hCoeffRel ε K hε hEpsSmall hK hParameterBounds3
   refine ⟨?_, fun n => ?_⟩
   · intro W Λ M f w σ L hΔ hMin2 hg₂ hg₃ hM hq hw hf hσ hLocal hLAux2 _ hLBound2
-    obtain ⟨G, -, hfr, hMN, hMainBound⟩ := level_and_l_value_numerator_bound hSumMul hFApplied rescaledSupportFiber hModularInput hCoeffRel hε hEpsSmall hK hParameterBounds3
+    obtain ⟨G, -, hfr, hMN, hMainBound⟩ := level_and_l_value_numerator_bound hSumMul hFApplied rescaledSupportFiber
+        hModularInput hCoeffRel hε hEpsSmall hK hParameterBounds3
       W Λ M f w σ L hΔ hMin2 hg₂ hg₃ hM hq hw hf hσ hLocal hLAux2 hLBound2
     obtain ⟨Ω, hOmegaPos, hBounded3⟩ := hMainBound _ (Or.inl ⟨hfr, rfl⟩)
     refine ⟨Ω, hOmegaPos, fun r hr => (hBounded3 r hr).trans ?_⟩
@@ -204,7 +206,8 @@ theorem l_value_numerator_bounds_of_inputs : CentralValueBoundChain := by
     simp only [Nat.factorial_zero, Nat.cast_one, pow_zero, zero_add, pow_one]
     exact quarter_pow_numerator_estimate ha0 hab (by positivity) (by positivity) hx hS
   · intro W Λ M f w σ L hΔ hMin2 hg₂ hg₃ hM hq hw hf hσ hLocal hLAux2 hDataZ hLBound2
-    obtain ⟨G, hGProperty2, -, hMN, hMainBound⟩ := level_and_l_value_numerator_bound hSumMul hFApplied rescaledSupportFiber hModularInput hCoeffRel hε hEpsSmall hK hParameterBounds3
+    obtain ⟨G, hGProperty2, -, hMN, hMainBound⟩ := level_and_l_value_numerator_bound hSumMul hFApplied
+        rescaledSupportFiber hModularInput hCoeffRel hε hEpsSmall hK hParameterBounds3
       W Λ M f w σ L hΔ hMin2 hg₂ hg₃ hM hq hw hf hσ hLocal hLAux2 hLBound2
     have hGZero2 : ∀ s : ℂ, 1 < s.re → G s ≠ 0 := fun s hs => by
       rw [← hGProperty2 s (by linarith)]

@@ -7,7 +7,7 @@ import P.NumberFields.W.WittPolynomialGridEvaluation
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.PrimeSelectionBound.PolynomialPullback
+namespace ArithmeticCore.NumberFields.PrimeSelectionBound.GridInterpolation
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 def composedWittFamily (p : ℕ) [Fact p.Prime] (n : ℕ) (K : Type) [CommRing K] {ι : Type} (dep : ι → ℕ) {d : ℕ}
@@ -32,4 +32,4 @@ def ComposeVanishingTransfer : Prop :=
     (∀ l, dep l ≤ n) → R ∈ translatedWeightAbove dep K (CoordinateFamily.iterateFrobenius2 (fun l => n - dep l) fun l => eval y (Ξ l)) 1 θ →
     ev K dep (composedWittFamily p n K dep Ξ) R ∈ translatedWeightAbove (fun _ : Fin d => n) K y 1 θ
 
-end ArithmeticCore.NumberFields.PrimeSelectionBound.PolynomialPullback
+end ArithmeticCore.NumberFields.PrimeSelectionBound.GridInterpolation

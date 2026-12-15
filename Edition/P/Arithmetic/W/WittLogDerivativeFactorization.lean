@@ -9,7 +9,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k]
 
@@ -60,4 +60,4 @@ theorem log_deriv_identity_of_coeff_formulas : coeffFormulasImplyLogDerivIdentit
   field_simp
   ring
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

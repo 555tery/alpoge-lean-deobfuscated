@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Finset Module Height
 open Polynomial.Bivariate (swap)
 open scoped Classical
@@ -58,13 +58,13 @@ theorem nonarch_poly_perturbation_holds : NonarchPolyPerturbation := by
   refine sum_induction _ (fun t => w t < w (G.eval x)) (fun a b ha hb => (w.add_le a b).trans_lt (max_lt ha hb))
     (by simpa using ternaryWittCoeff) fun j hj => ?_
   have k₁ : w (∏ k ∈ T.erase j, (f x - k) - ∏ k ∈ T.erase j, (x - k)) < ∏ k ∈ T.erase x, w (x - k) := by
-    by_cases hSpanMem2 : j = x
-    · rw [hSpanMem2]; exact abs_prod_sub_prod_lt_prod_abs w _ _ _ cl
-    · have hMax2 : x ∈ T.erase j := mem_erase.2 ⟨fun h => hSpanMem2 h.symm, hx⟩
-      have metric_and_inverse_scale_bounds : j ∈ T.erase x := mem_erase.2 ⟨hSpanMem2, hj⟩
+    by_cases hjNe4 : j = x
+    · rw [hjNe4]; exact abs_prod_sub_prod_lt_prod_abs w _ _ _ cl
+    · have hMax2 : x ∈ T.erase j := mem_erase.2 ⟨fun h => hjNe4 h.symm, hx⟩
+      have metric_and_inverse_scale_bounds : j ∈ T.erase x := mem_erase.2 ⟨hjNe4, hj⟩
       rw [prod_eq_zero (f := fun k => x - k) hMax2 (sub_self x), sub_zero, map_prod, ← mul_prod_erase _ _ hMax2,
         ← mul_prod_erase _ _ metric_and_inverse_scale_bounds, erase_right_comm]
-      refine mul_lt_mul_of_lt_of_le_of_nonneg_of_pos (hf x hx j hj fun h => hSpanMem2 h.symm)
+      refine mul_lt_mul_of_lt_of_le_of_nonneg_of_pos (hf x hx j hj fun h => hjNe4 h.symm)
         (prod_le_prod₀ (fun k _ => apply_nonneg w _) fun k hk => ?_) (apply_nonneg w _)
         (prod_pos fun k hk => pos k (mem_of_mem_erase hk))
       have := w.add_le (f x - k - (x - k)) (x - k)
@@ -203,4 +203,4 @@ theorem finite_place_log_sum_le_height : FinitePlaceLogSumHeightBound := by
   rw [sum_add_distrib] at this
   linarith
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

@@ -13,7 +13,7 @@ public import P.Arithmetic.D.DiscreteValuationForLogDerivativeEscape
 
 noncomputable section
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
-open MvPolynomial ArithmeticCore.EffectiveDerivationBounds.ChartExponents DivisorialValuationReduction
+open MvPolynomial ArithmeticCore.EffectiveDerivationBounds.PolynomialBounds11 DivisorialValuationReduction
 
 theorem derive_log_derivative_escape : DivisorialValuationReduction := by
   intro pole place comap K M ι _ _ _ _ _ _ n τ R D H ρ hτ hTauAux16 hKM hMReal hRData hDAux8 hEntropyBound2 hHNonneg hDProp hMulRho hρ

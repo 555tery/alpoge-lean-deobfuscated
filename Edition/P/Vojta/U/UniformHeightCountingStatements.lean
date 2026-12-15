@@ -19,7 +19,8 @@ def UniformHeightCountBound : Prop :=
     {z : F | logHeight₁ z ≤ B}.Finite ∧ {z : F | logHeight₁ z ≤ B}.ncard ≤ k
 
 def ReductionUsingUniformHeightCount : Prop :=
-  FgSubalgebraInPrincipalOpen → PrincipalOpenMonotone → AlgHomExtOnCoords → SpecializationBoundMonotone → TranscendenceBasisAlgebraic → HeightComparisonOnOpen → CoordHeightLeHeight →
+  FgSubalgebraInPrincipalOpen → PrincipalOpenMonotone → AlgHomExtOnCoords → SpecializationBoundMonotone →
+      TranscendenceBasisAlgebraic → HeightComparisonOnOpen → CoordHeightLeHeight →
     UniformHeightCountBound → UniformModelPairHeightConjecture → UniformBoundedConductorFiniteness
 
 end ArithmeticCore.V.Bounded2

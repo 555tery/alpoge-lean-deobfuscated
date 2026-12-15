@@ -12,7 +12,7 @@ public import P.Vojta.D.DerivativeSpanHeightsAndFirstIntegrals
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open Matrix Height ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open Fintype (card)
 
 private theorem val_coe {K F : Type} [Field K] [Field F] (z : ArithmeticCore.V.RationalPoint2 K F) (y : z.A) :
@@ -145,12 +145,12 @@ private theorem lift_weight_sum_le_fifth_weight (a : ℕ) : endpointCutWeight a 
 private theorem endpointCutWeight_mono (a : ℕ) {k k' : ℕ} (h : k ≤ k') : endpointCutWeight a k ≤ endpointCutWeight a k' :=
   Nat.pow_le_pow_right (by positivity) h
 
-private theorem weightedSimplex_mono (hWeight3 : GermBasicProperties) (𝒢 : Germ ℚ) {X L L' : ℕ} {f : 𝒢.K} (hX : 1 ≤ X)
+private theorem weightedSimplex_mono (hGerm10 : GermBasicProperties) (𝒢 : Germ ℚ) {X L L' : ℕ} {f : 𝒢.K} (hX : 1 ≤ X)
     (hL : L ≤ L') (h : 𝒢.weightedSimplex X L f) : 𝒢.weightedSimplex X L' f :=
-  (hWeight3 ℚ 𝒢 0 X L).1 X L' f hX le_rfl hL h
+  (hGerm10 ℚ 𝒢 0 X L).1 X L' f hX le_rfl hL h
 
-private theorem weighted_simplex_int_linear_comb (hWeight3 : GermBasicProperties) (𝒢 : Germ ℚ) {a X L : ℕ} {ι : Type} [Fintype ι]
-    (y : ι → 𝒢.K) (c : ι → ℤ) (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) (hcard : card ι ≤ 2 ^ a)
+private theorem weighted_simplex_int_linear_comb (hGerm10 : GermBasicProperties) (𝒢 : Germ ℚ) {a X L : ℕ} {ι : Type} [Fintype ι]
+    (y : ι → 𝒢.K) (c : ι → ℤ) (hs : 𝒢.s ≤ a) (haLeL2 : a ≤ L) (hX : 2 ≤ X) (hcard : card ι ≤ 2 ^ a)
     (hy : ∀ i, 𝒢.weightedSimplex X L (y i)) (hc : ∑ i, (c i).natAbs ≤ 2 ^ L) :
     𝒢.weightedSimplex X (L + endpointCutWeight a 1) (∑ i, y i * (c i : 𝒢.K)) := by
   have hS : Small2 X (size L) (∑ i, MvPolynomial.C (c i) * MvPolynomial.X i) := by
@@ -160,11 +160,11 @@ private theorem weighted_simplex_int_linear_comb (hWeight3 : GermBasicProperties
       rw [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X]
     · exact (coeff_l1_norm_sum_le4 _ _).trans ((Finset.sum_le_sum fun i _ => coeffL1Norm_C_mul_X_le i (c i)).trans
         (hc.trans (two_pow_le_pow_size le_rfl hX)))
-  have h := (hWeight3 ℚ 𝒢 a X L).2.2.2.1 ι y _ hs hLimitEq hX hcard hy hS
+  have h := (hGerm10 ℚ 𝒢 a X L).2.2.2.1 ι y _ hs haLeL2 hX hcard hy hS
   simpa [mul_comm] using h
 
-private theorem weighted_simplex_sum_mul_add_int (hWeight3 : GermBasicProperties) (𝒢 : Germ ℚ) {a X L : ℕ} {μ : Type} [Fintype μ]
-    (y z : μ → 𝒢.K) (c : ℤ) (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) (hcard : 2 * card μ ≤ 2 ^ a)
+private theorem weighted_simplex_sum_mul_add_int (hGerm10 : GermBasicProperties) (𝒢 : Germ ℚ) {a X L : ℕ} {μ : Type} [Fintype μ]
+    (y z : μ → 𝒢.K) (c : ℤ) (hs : 𝒢.s ≤ a) (haLeL2 : a ≤ L) (hX : 2 ≤ X) (hcard : 2 * card μ ≤ 2 ^ a)
     (hy : ∀ k, 𝒢.weightedSimplex X L (y k)) (hz : ∀ k, 𝒢.weightedSimplex X L (z k)) (hc : card μ + c.natAbs ≤ 2 ^ L) :
     𝒢.weightedSimplex X (L + endpointCutWeight a 1) (∑ k, y k * z k + c) := by
   have hS : Small2 X (size L) (∑ k, MvPolynomial.X (Sum.inl k) * MvPolynomial.X (Sum.inr k) +
@@ -180,12 +180,12 @@ private theorem weighted_simplex_sum_mul_add_int (hWeight3 : GermBasicProperties
       refine (Finset.sum_le_sum fun k _ => coeff_l1_norm_var_mul_var _ _).trans ?_
       simp
   have hyz : ∀ i, 𝒢.weightedSimplex X L (Sum.elim y z i) := fun i => by cases i <;> simp [hy, hz]
-  have h := (hWeight3 ℚ 𝒢 a X L).2.2.2.1 (μ ⊕ μ) (Sum.elim y z) _ hs hLimitEq hX
+  have h := (hGerm10 ℚ 𝒢 a X L).2.2.2.1 (μ ⊕ μ) (Sum.elim y z) _ hs haLeL2 hX
     (by simpa [Fintype.card_sum, two_mul] using hcard) hyz hS
   simpa using h
 
 theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
-  intro hWeight3 hHoms hConstruction6 hKernel4 𝒢 a X L j h κ ν _ _ v Ψ hRInput ha hj hGridBoundary hΨ hH
+  intro hGerm10 hHoms hConstruction6 hKernel4 𝒢 a X L j h κ ν _ _ v Ψ hRInput ha hj hGridBoundary hΨ hH
   obtain ⟨m, B, hIndepB4, hSpanEq17, hB8⟩ := hH
   have hPowBound8 : card ν ≤ card ν ^ 2 ∧ card ν ^ 2 ≤ card ν ^ 4 := by
     rcases Nat.eq_zero_or_pos (card ν) with h0 | h0
@@ -194,11 +194,11 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
   have hna : card ν ≤ a := by linarith [hPowBound8.1, hPowBound8.2]
   have haAux6 : a < 2 ^ a := Nat.lt_two_pow_self
   have hs : 𝒢.s ≤ a := hRInput.1
-  have hLimitEq : a ≤ L := hRInput.2.1
+  have haLeL2 : a ≤ L := hRInput.2.1
   have hX : 2 ≤ X := hRInput.2.2.1
   have hLogBound5 := lift_weight_sum_le_fifth_weight a
   have hRFour : 𝒢.Admissible4 a X L 4 :=
-    locallyRealizable_mono4 𝒢 hRInput hLimitEq (Nat.add_le_add_left (endpointCutWeight_mono a (by norm_num)) L)
+    locallyRealizable_mono4 𝒢 hRInput haLeL2 (Nat.add_le_add_left (endpointCutWeight_mono a (by norm_num)) L)
   have hRAux3 : 𝒢.Admissible4 a X (L + endpointCutWeight a 3 + endpointCutWeight a 1) 2 := locallyRealizable_mono4 𝒢 hRInput (by omega) (by omega)
   obtain ⟨hRSimplex2, m', ℓ, hlen, hKernelSpan, hli, hSpan⟩ := hKernel4 𝒢 a X L j κ ν v Ψ hRFour hna hj hGridBoundary hΨ
   have hmm : m' = m := by
@@ -251,7 +251,7 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
         _ ≤ 2 ^ (L + endpointCutWeight a 3) := Nat.pow_le_pow_right two_pos (by linarith [hPowBound8.1, hPowBound8.2])
     have hEntries : ∀ i k, 𝒢.weightedSimplex X (L + endpointCutWeight a 3 + endpointCutWeight a 1) ((R * Q.map ((↑) : ℤ → 𝒢.K)) i k) :=
       fun i k => by
-        have h1 := weighted_simplex_int_linear_comb hWeight3 𝒢 (R i) (fun l => Q l k) hs (by omega) hX hCongr2
+        have h1 := weighted_simplex_int_linear_comb hGerm10 𝒢 (R i) (fun l => Q l k) hs (by omega) hX hCongr2
           (fun l => hRSimplex i l) (hsum k)
         simpa [Matrix.mul_apply] using h1
     obtain ⟨-, hWeighted7, hMatrixSpec3⟩ :=
@@ -263,7 +263,7 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
       congr 1
       ext l k
       simp [val_int_cast2]
-    have hDetAux4 : IsUnit (R * Q.map ((↑) : ℤ → 𝒢.K)).det := by
+    have hDetUnit17 : IsUnit (R * Q.map ((↑) : ℤ → 𝒢.K)).det := by
       refine isUnit_iff_ne_zero.2 fun h0 => ?_
       have h1 := val_det5 𝒢.z _ hAddBound2
       rw [h0, val_zero2, hDetMap, hRT, Matrix.mul_assoc, Matrix.det_mul] at h1
@@ -273,7 +273,7 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
       rw [map_val_mul _ _ _ (fun i k => (hWeighted7 i k).1) hRA, hMatrixSpec3, hDetMap, hRT,
         Matrix.mul_assoc T B, Matrix.mul_inv_rev, Matrix.mul_assoc,
         Matrix.nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.2 hDetT)]
-    refine ⟨hDetAux4, fun i l => ⟨?_, congrFun (congrFun hMapIdentity2 i) l, fun c hc => ?_⟩⟩
+    refine ⟨hDetUnit17, fun i l => ⟨?_, congrFun (congrFun hMapIdentity2 i) l, fun c hc => ?_⟩⟩
     · rw [Matrix.mul_apply]
       exact Subring.sum_mem _ fun k _ => Subring.mul_mem _ (hWeighted7 i k).1 (hRA k l)
     · have hExpFactor : card (Fin m') + c.natAbs ≤ 2 ^ (L + endpointCutWeight a 3 + endpointCutWeight a 1 + endpointCutWeight a 2) := by
@@ -282,20 +282,20 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
           Nat.pow_le_pow_right two_pos (by omega)
         simp only [Fintype.card_fin]
         omega
-      have h1 := weighted_simplex_sum_mul_add_int hWeight3 𝒢 (fun k => (R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ i k)
+      have h1 := weighted_simplex_sum_mul_add_int hGerm10 𝒢 (fun k => (R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ i k)
         (fun k => R k l) c hs (by omega) hX
         (by simp only [Fintype.card_fin]; linarith [hPowBound8.1, hPowBound8.2]) (fun k => hWeighted7 i k)
-        (fun k => weightedSimplex_mono hWeight3 𝒢 (by omega) (by omega) (hRSimplex k l)) hExpFactor
+        (fun k => weightedSimplex_mono hGerm10 𝒢 (by omega) (by omega) (hRSimplex k l)) hExpFactor
       rw [Matrix.mul_apply]
-      exact weightedSimplex_mono hWeight3 𝒢 (by omega) (by omega) h1
+      exact weightedSimplex_mono hGerm10 𝒢 (by omega) (by omega) h1
   let e : 𝒬 × Fin m' × ν → ℚ := fun t => ((B * t.1.1.map ((↑) : ℤ → ℚ))⁻¹ * B) t.2.1 t.2.2
   let c : 𝒬 × Fin m' × ν → ℤ := fun t => if e t = 0 then 1 else 0
   let g : 𝒬 × Fin m' × ν → 𝒢.K :=
     fun t => ((R * t.1.1.map ((↑) : ℤ → 𝒢.K))⁻¹ * R) t.2.1 t.2.2 + c t
   have hValEq5 : ∀ t, 𝒢.z.val (g t) = if e t = 0 then 1 else e t := by
     intro t
-    obtain ⟨-, hEntryBound⟩ := key t.1.1 t.1.2
-    rw [val_add_int_cast_of_mem _ (hEntryBound _ _).1, (hEntryBound _ _).2.1]
+    obtain ⟨-, hSpec76⟩ := key t.1.1 t.1.2
+    rw [val_add_int_cast_of_mem _ (hSpec76 _ _).1, (hSpec76 _ _).2.1]
     change e t + ((c t : ℤ) : ℚ) = _
     by_cases he : e t = 0 <;> simp [c, he]
   have hc1 : ∀ t, (c t).natAbs ≤ 1 := fun t => by
@@ -322,7 +322,7 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
     · set t := (Fintype.equivFin (𝒬 × Fin m' × ν)).symm k
       exact ((relation3 t.1.1 t.1.2).2.2 t.2.1 t.2.2).trans (by linarith)
   · obtain ⟨Q, hQ, hPowNonnegQ, hQWitness3⟩ := hw w
-    obtain ⟨hDetAux4, hEntryBound⟩ := key Q hQ
+    obtain ⟨hDetUnit17, hSpec76⟩ := key Q hQ
     refine ⟨m', (R * Q.map ((↑) : ℤ → 𝒢.K))⁻¹ * R, Q, hmn, fun x hx => ?_, fun i => ?_,
       fun i l => ?_, hQWitness3⟩
     · rw [← hKernelSpan, Submodule.mem_span_range_iff_exists_fun] at hx
@@ -331,11 +331,11 @@ theorem assemble_germ_lift_step : BoundedReconstructionAssembly := by
         ext l
         simp [Matrix.vecMul, dotProduct, Finset.sum_apply, hRDef]
       rw [hd, Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, ← Matrix.mul_assoc R,
-        Matrix.mul_nonsing_inv_cancel_left _ _ hDetAux4]
+        Matrix.mul_nonsing_inv_cancel_left _ _ hDetUnit17]
     · rw [← hSpanEq17, Submodule.mem_span_range_iff_exists_fun]
       refine ⟨fun k => (B * Q.map ((↑) : ℤ → ℚ))⁻¹ i k, ?_⟩
       ext l
-      rw [Function.comp_apply, (hEntryBound i l).2.1]
+      rw [Function.comp_apply, (hSpec76 i l).2.1]
       simp [Matrix.mul_apply, Finset.sum_apply, Matrix.row]
     · refine ⟨Fintype.equivFin _ (⟨Q, hQ⟩, i, l), c (⟨Q, hQ⟩, i, l), by simp [g], ?_⟩
       rw [Function.comp_apply, Equiv.symm_apply_apply, hValEq5]

@@ -91,7 +91,8 @@ def expandedSystemSize (n : ℕ) : ℕ := (n + 3) * (n + 4) ^ (n + 3) + n + 4
 def nullstellensatzDegreeBound (q m : ℕ) : ℕ := q * m ^ 2 ^ q + 1
 def homogeneousHeightErrorFactor (q m : ℕ) : ℕ := (nullstellensatzDegreeBound q m + 1) ^ (2 * q)
 def liftedBound (e : ℕ → ℕ) (n : ℕ) : ℕ :=
-  (n + 1) * isolatedPointHeightFactor (iteratedTagCoordMap e (expandedSystemSize n) (expandedSystemSize n)) + expandedSystemSize n + 1 + 8 *
+  (n + 1) * isolatedPointHeightFactor (iteratedTagCoordMap e (expandedSystemSize n) (expandedSystemSize n)) +
+      expandedSystemSize n + 1 + 8 *
       (n + 1) ^ 3 +
     homogeneousHeightErrorFactor 3 (n + 2) * (n + 1)
 def lift (e : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (n d : ℕ) : ℕ := maxIteratedBound e B (expandedSystemSize n) d

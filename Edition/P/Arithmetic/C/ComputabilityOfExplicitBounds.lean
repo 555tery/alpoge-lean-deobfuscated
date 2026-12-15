@@ -75,15 +75,15 @@ private theorem computable_quartic_bound : Computable fun q : ℕ × ℕ × ℕ 
     (computable_nat_mul (computable_nat_mul computable_triple_third (computable_nat_add h2 computable_resultant_size_second)) (computable_nat_add (computable_nat_add (computable_nat_add computable_sextic_bound h2) computable_resultant_size_second) (computable_nat_const 3)))
 
 theorem combined_bound_computable : ThresholdComputabilityPreserved := by
-  intro countable_algebraicClosure_rat hcAux
+  intro hInputCondition hInputRelation
   have hr := computable_norm_coeff_bound
   have hm : Computable fun q : ℕ × ℕ × ℕ => combinedBound2 quadBound q.1 q.2.1 q.2.2 := by
     unfold combinedBound2
     exact computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_mul hr (computable_nat_add (computable_nat_add (computable_nat_const 1) computable_triple_second) computable_weighted_degree_bound)) (computable_nat_const 1)) computable_degree_bound_fn) computable_weighted_degree_bound
   have h1 : Computable fun q : ℕ × ℕ × ℕ =>
-      combinedConst (combinedBound2 quadBound) countable_algebraicClosure_rat q.1 q.2.1 q.2.2 := by
+      combinedConst (combinedBound2 quadBound) hInputCondition q.1 q.2.1 q.2.2 := by
     unfold combinedConst
-    exact computable_nat_add hm (computable_nat_mul hcAux (computable_nat_add hm (computable_nat_const 1)))
+    exact computable_nat_add hm (computable_nat_mul hInputRelation (computable_nat_add hm (computable_nat_const 1)))
   have hg : Computable fun q : ℕ × ℕ × ℕ => resultantHeightConstant quadBound q.1 q.2.1 q.2.2 := by
     unfold resultantHeightConstant
     exact computable_nat_mul (computable_nat_mul computable_triple_third (computable_nat_add (computable_nat_mul (computable_nat_const 2) computable_norm_degree_sum) (computable_nat_const 2)))

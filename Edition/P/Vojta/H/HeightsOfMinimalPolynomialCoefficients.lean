@@ -16,7 +16,7 @@ public import P.Arithmetic.F.FrameBoundsFromSplittingFields
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
+namespace ArithmeticCore.V.Main7.Compatibility
 open StatementData NumberField Height Polynomial Module
 
 private theorem ht_map_number_field {F₀ F : Type} [Field F₀] [NumberField F₀] [Field F] [NumberField F] (f : F₀ →+* F)
@@ -83,4 +83,4 @@ theorem minpoly_coefficient_height_bound : MinpolyCoefficientHeightBound := by
     _ ≤ finrank ℚ F * (ht x + 1) := by
       gcongr
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

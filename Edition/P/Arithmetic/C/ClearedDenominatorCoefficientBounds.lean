@@ -13,7 +13,7 @@ public import P.Arithmetic.C.CharacteristicPolynomialDegreeBounds
 
 noncomputable section
 namespace ArithmeticCore.One
-namespace SymbolDenominatorBounds
+namespace EffectiveBounds4
 open Polynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties
 
 variable {σ : Type}
@@ -84,7 +84,7 @@ theorem bounded_charpoly_coeff {n s : ℕ} (A : Matrix (Fin n) (Fin n) (MvPolyno
     · exact bounded_add2 (polynomial_bound_mono (by omega) (bounded_X _))
         (polynomial_bound_mono (by omega) (bounded_neg2 (bounded_rename25 (hA i j) _)))
     · rw [zero_add]; exact polynomial_bound_mono (by omega) (bounded_neg2 (bounded_rename25 (hA i j) _))
-  have hDetAux4 := bounded_det B hB
+  have hDetCondition := bounded_det B hB
   have hDetEqCharpoly : MvPolynomial.optionEquivLeft ℤ σ B.det = A.charpoly := by
     rw [AlgEquiv.map_det, Matrix.charpoly]
     congr 1
@@ -95,7 +95,7 @@ theorem bounded_charpoly_coeff {n s : ℕ} (A : Matrix (Fin n) (Fin n) (MvPolyno
       simp [B, Matrix.charmatrix_apply, option_equiv_left_rename_some2, MvPolynomial.optionEquivLeft_X_none]
     · change MvPolynomial.optionEquivLeft ℤ σ (B i j) = _
       simp [B, Matrix.charmatrix_apply, hij, option_equiv_left_rename_some2]
-  have h := (univariate_bound_option_equiv_left hDetAux4).2 k
+  have h := (univariate_bound_option_equiv_left hDetCondition).2 k
   rw [hDetEqCharpoly] at h
   simpa using h
 
@@ -119,17 +119,17 @@ theorem charpoly_smul_comp_c_mul_x {R n : Type} [CommRing R] [Fintype n] [Decida
   · simp [Matrix.charmatrix_apply, Matrix.diagonal_apply_ne _ hij, Matrix.smul_apply, C_mul]
 
 theorem scaled_bound_charpoly_coeff {n D y s : ℕ} (A : Matrix (Fin n) (Fin n) (MvPolynomial σ ℚ))
-    (gramMatrix : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ))
-    (hMatrixMap2 : gramMatrix.map (MvPolynomial.map (Int.castRingHom ℚ)) = (MvPolynomial.C ((D : ℚ) ^ y) : MvPolynomial σ ℚ) • A)
-    (hs : ∀ i j, ArithmeticCore.V.Vojta.Bounded2 s (gramMatrix i j)) (k : ℕ) :
+    (intMatrix2 : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ))
+    (hMatrixMap2 : intMatrix2.map (MvPolynomial.map (Int.castRingHom ℚ)) = (MvPolynomial.C ((D : ℚ) ^ y) : MvPolynomial σ ℚ) • A)
+    (hs : ∀ i j, ArithmeticCore.V.Vojta.Bounded2 s (intMatrix2 i j)) (k : ℕ) :
     ScaledBounded D (n * y) (D * y * n + n * (s + 2 + n)) (A.charpoly.coeff k) := by
   by_cases hk : n < k
-  · rw [coeff_eq_zero_of_natDegree_lt ((InvariantDegreeBounds.nat_degree_charpoly_le A).trans_lt hk)]
+  · rw [coeff_eq_zero_of_natDegree_lt ((DegreeBounds7.nat_degree_charpoly_le A).trans_lt hk)]
     exact scaled_bounded_zero _ _ _
   push Not at hk
-  refine ⟨MvPolynomial.C ((D : ℤ) ^ (y * k)) * gramMatrix.charpoly.coeff k, ?_,
+  refine ⟨MvPolynomial.C ((D : ℤ) ^ (y * k)) * intMatrix2.charpoly.coeff k, ?_,
     bounded_mul44 (bounded_C_nat_pow (by rw [← mul_assoc]; exact Nat.mul_le_mul_left _ hk))
-      (bounded_charpoly_coeff gramMatrix hs k)⟩
+      (bounded_charpoly_coeff intMatrix2 hs k)⟩
   have h1 := congrArg (fun p => p.coeff k) (charpoly_smul_comp_c_mul_x (MvPolynomial.C ((D : ℚ) ^ y) : MvPolynomial σ ℚ) A)
   simp only [coeff_comp_c_mul_x, coeff_C_mul, Fintype.card_fin] at h1
   rw [← hMatrixMap2, Matrix.charpoly_map, coeff_map] at h1
@@ -183,7 +183,7 @@ theorem scaled_bound_aux_charpoly_coeff_explicit {n D x s k : ℕ} (hD : (n + 1)
   set ι := MvPolynomial.map (σ := σ) (Int.castRingHom ℚ)
   have hh := scaled_bound_normalized_derivative_coeff hD hg hc
   choose H hH hErrorBound using hh
-  choose G hG hCoeffBound2 using hc
+  choose G hG hGDeg2 using hc
   let scaledMatrix : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ) := Matrix.of fun i j =>
     if j.1 + 1 = n then -H i else if i.1 = j.1 + 1 then MvPolynomial.C ((D : ℤ) ^ (x + 1)) else 0
   have hMapScaledMatrix : scaledMatrix.map ι = (MvPolynomial.C ((D : ℚ) ^ (x + 1)) : MvPolynomial σ ℚ) •
@@ -204,14 +204,14 @@ theorem scaled_bound_aux_charpoly_coeff_explicit {n D x s k : ℕ} (hD : (n + 1)
   have hMapMatrixPow : ∀ m, (scaledMatrix ^ m).map ι = (MvPolynomial.C ((D : ℚ) ^ (x + 1)) : MvPolynomial σ ℚ) ^ m •
       companionMatrix n (normalizedDerivative n g) ^ m := fun m => by
     rw [Matrix.map_pow, hMapScaledMatrix, _root_.smul_pow]
-  let gramMatrix : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ) := ∑ m ∈ Finset.range (n + 2),
+  let intMatrix2 : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ) := ∑ m ∈ Finset.range (n + 2),
     (MvPolynomial.C ((D : ℤ) ^ ((n + 1 - m) * (x + 1)) * ((m + k).choose k : ℤ)) * G (m + k)) • scaledMatrix ^ m
   have hlt : (hasseDeriv k g).natDegree < n + 2 :=
     (natDegree_hasseDeriv_le _ _).trans_lt (by omega)
-  have hMatrixMap2 : gramMatrix.map ι = (MvPolynomial.C ((D : ℚ) ^ (x + (n + 1) * (x + 1))) : MvPolynomial σ ℚ) •
+  have hMatrixMap2 : intMatrix2.map ι = (MvPolynomial.C ((D : ℚ) ^ (x + (n + 1) * (x + 1))) : MvPolynomial σ ℚ) •
       aeval (companionMatrix n (normalizedDerivative n g)) (hasseDeriv k g) := by
     refine Matrix.ext fun i j => ?_
-    simp only [gramMatrix]
+    simp only [intMatrix2]
     rw [Matrix.map_apply, Matrix.smul_apply, aeval_eq_sum_range' hlt, Matrix.sum_apply, Matrix.sum_apply,
       map_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun m hm => ?_
@@ -223,13 +223,13 @@ theorem scaled_bound_aux_charpoly_coeff_explicit {n D x s k : ℕ} (hD : (n + 1)
     simp only [ι, map_mul, map_pow, eq_intCast, Int.cast_natCast, map_natCast]
     ring
   have hMatrixCoeffBound : ∀ i j, ArithmeticCore.V.Vojta.Bounded2
-      (D * ((n + 1) * (x + 1)) + (2 * n + 1) + s + (n + 1) * (D + s + n) + (n + 2)) (gramMatrix i j) := by
+      (D * ((n + 1) * (x + 1)) + (2 * n + 1) + s + (n + 1) * (D + s + n) + (n + 2)) (intMatrix2 i j) := by
     intro i j
-    simp only [gramMatrix, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+    simp only [intMatrix2, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
     have := bounded_sum14 (Finset.range (n + 2)) _ fun m hm => polynomial_bound_mono (g' :=
       D * ((n + 1) * (x + 1)) + (2 * n + 1) + s + (n + 1) * (D + s + n)) ?_
       (bounded_mul44 (bounded_mul44 (bounded_mul44 (bounded_C_nat_pow (D := D) (y := (n + 1 - m) * (x + 1)) le_rfl)
-        (bounded_c_of_nat_abs_le (g := 2 * n + 1) (m := ((m + k).choose k : ℤ)) ?_)) (hCoeffBound2 (m + k)))
+        (bounded_c_of_nat_abs_le (g := 2 * n + 1) (m := ((m + k).choose k : ℤ)) ?_)) (hGDeg2 (m + k)))
         (bounded_matrix_pow_entry hEntryBound m i j))
     · simpa [map_mul, mul_assoc] using this
     · have hm' : m ≤ n + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
@@ -240,7 +240,7 @@ theorem scaled_bound_aux_charpoly_coeff_explicit {n D x s k : ℕ} (hD : (n + 1)
     · have hm' : m ≤ n + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
       rw [Int.natAbs_natCast]
       exact (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) (by omega))
-  have := scaled_bound_charpoly_coeff _ gramMatrix hMatrixMap2 hMatrixCoeffBound i
+  have := scaled_bound_charpoly_coeff _ intMatrix2 hMatrixMap2 hMatrixCoeffBound i
   simpa [hasseDerivativeCompanionCharpoly] using this
 
 theorem scaled_bound_aux_charpoly_coeff {n D x s k : ℕ} (hD0 : 0 < D) (hD : (n + 1) ∣ D) (hk : k ≤ n)
@@ -299,7 +299,7 @@ theorem exists_scaled_bound_of_mem_recursive_coeffs {D : ℕ} (hD0 : 0 < D) : �
     · have hk' : k ≤ n := Nat.lt_succ_iff.mp hk
       have hSuccLeD : n + 1 ≤ D := Nat.le_of_dvd hD0 hdvd
       obtain ⟨x', hx', h'⟩ := exists_scaled_bound_of_mem_recursive_coeffs hD0 n (n * (x + (n + 1) * (x + 1)))
-        (12 * n * (n + 1) * (s + D)) (hasseDerivativeCompanionCharpoly n k g) hFactorialDvdD (InvariantDegreeBounds.nat_degree_charpoly_le _)
+        (12 * n * (n + 1) * (s + D)) (hasseDerivativeCompanionCharpoly n k g) hFactorialDvdD (DegreeBounds7.nat_degree_charpoly_le _)
         (by
           have h3 : (n + 1) * (D * x) ≤ (n + 1) * s := Nat.mul_le_mul_left _ hxs
           have key : D * (x + (n + 1) * (x + 1)) ≤ 12 * (n + 1) * (s + D) := by nlinarith
@@ -317,5 +317,5 @@ theorem exists_scaled_bound_of_mem_recursive_coeffs {D : ℕ} (hD0 : 0 < D) : �
             Nat.mul_le_mul_left _ (by nlinarith)
           _ = _ := by ring
 
-end SymbolDenominatorBounds
+end EffectiveBounds4
 end ArithmeticCore.One

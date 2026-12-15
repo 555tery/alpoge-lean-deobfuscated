@@ -111,7 +111,7 @@ theorem log_error_bound {d B : ℕ} {C ℓ : ℝ} (hd : 0 < d) (hC : 0 ≤ C) (h
   have hB : (0 : ℝ) ≤ B := Nat.cast_nonneg _
   have h4 : u + ℓ ≤ u' * (1 + ℓ) := by nlinarith
   have h5 := mul_le_mul_of_nonneg_left h4 hB
-  have h6 := mul_le_mul_of_nonneg_left (show 1 ≤ u' * (1 + ℓ) by linarith) hC
+  have hMulLe67 := mul_le_mul_of_nonneg_left (show 1 ≤ u' * (1 + ℓ) by linarith) hC
   linarith
 
 theorem matching_bound_of_distance_bound (hT : ∀ m, CrossRatioDistanceBound m) {r : ℕ} (hr : 13 ≤ r) : GenericHeightDiscriminantBound r := by
@@ -149,8 +149,8 @@ theorem matching_bound_of_distance_bound (hT : ∀ m, CrossRatioDistanceBound m)
   generalize logHeight (halfVandermondeProduct (r := r) (y ∘ τ₁.symm)) = Y at h1 hHNonneg ⊢
   generalize (finrank ℚ K : ℝ) = d at h1 h2 hd ⊢
   have hC : (0 : ℝ) ≤ d * (32 * r ^ 4) := by positivity
-  have h6 : truncatedDistanceSum (cross_ratio (y ∘ τ₁.symm)) a b ≤ M / 2 + d * E₀ := by linarith
-  have h7 := mul_le_mul_of_nonneg_left h6 (show (0 : ℝ) ≤ r - 1 by linarith)
+  have hMulLe67 : truncatedDistanceSum (cross_ratio (y ∘ τ₁.symm)) a b ≤ M / 2 + d * E₀ := by linarith
+  have h7 := mul_le_mul_of_nonneg_left hMulLe67 (show (0 : ℝ) ≤ r - 1 by linarith)
   have hAuxBound := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h4 hd.le) (show (0 : ℝ) ≤ r - 1 by linarith)
   have hGrowth : 6 * Y ≤ (r - 1) * (13 / (2 * r) * Y) := by
     rw [← mul_assoc]

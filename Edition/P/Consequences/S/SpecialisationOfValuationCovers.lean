@@ -52,7 +52,8 @@ lemma exists_clear_inverse_denominators {α : Type} (S : Finset α) (q : MvPolyn
 section TransformedCoefficientSizeTransfer
 variable {α K L : Type} [Field K] [Field L] [Algebra E K] [Algebra E L] {ξ : α → K} {x : α → L}
 
-lemma ne_zero_iff_of_specialisation (h : SpecializesPolynomialRelations E ξ x) (hx : ∀ i, ξ i ≠ 0 → x i ≠ 0) (i : α) : ξ i ≠ 0 ↔ x i ≠ 0 :=
+lemma ne_zero_iff_of_specialisation (h : SpecializesPolynomialRelations E ξ x) (hx : ∀ i, ξ i ≠ 0 →
+    x i ≠ 0) (i : α) : ξ i ≠ 0 ↔ x i ≠ 0 :=
   ⟨hx i, fun hxi hξ => hxi (by simpa using h (X i) (by simpa using hξ))⟩
 
 lemma specialises_with_inverses2 [Finite α] (h : SpecializesPolynomialRelations E ξ x) (hx : ∀ i, ξ i ≠ 0 → x i ≠ 0) :
@@ -121,7 +122,8 @@ lemma exists_ratio_unit_identity {K : Type} [Field K] [Algebra E K] (Λ : Fin (r
     (o : Fin (r + 1)) (ch : Fin N × Fin (r + 1) → Fin (r + 1)) (ho : Λ o = ∅) (hXiBase : ξ (none, o) ≠ 0)
     (hch : ∀ k ∈ nonzeroEmptyBoundaryIndices Λ ξ, ξ (some k.1, ch k) ≠ 0) :
     ∃ c : Fin N × Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ (Fin N × Fin (r + 1))) E,
-      aeval (fun b => ξ (ratioNumeratorIndex (nonzeroEmptyBoundaryIndices Λ ξ) o b) / ξ (ratioDenominatorIndex (nonzeroEmptyBoundaryIndices Λ ξ) o ch b))
+      aeval (fun b => ξ (ratioNumeratorIndex (nonzeroEmptyBoundaryIndices Λ ξ) o b) / ξ (ratioDenominatorIndex
+          (nonzeroEmptyBoundaryIndices Λ ξ) o ch b))
         (1 - ∑ k, c k * activeRatioVariable (nonzeroEmptyBoundaryIndices Λ ξ) k) = 0 := by
   classical
   set S := nonzeroEmptyBoundaryIndices Λ ξ
@@ -187,7 +189,8 @@ lemma exists_coeffs_preventing_ratio_drop {K : Type} [Field K] [Algebra E K] (Λ
     refine ⟨Finset.univ.biUnion fun k => (c k).coeffs, fun x hs hx O hO _ hxo hl imported_bound_spec => ?_⟩
     have hrel := aeval_div_eq_zero_of_specialisation hs hx _ _ _ hc
     set S := nonzeroEmptyBoundaryIndices Λ ξ
-    set hCrossIntegral : Fin (r + 1) ⊕ (Fin N × Fin (r + 1)) → E := fun b => x (ratioNumeratorIndex S o b) / x (ratioDenominatorIndex S o ch b)
+    set hCrossIntegral : Fin (r + 1) ⊕ (Fin N × Fin (r + 1)) → E := fun b => x (ratioNumeratorIndex S o b) /
+        x (ratioDenominatorIndex S o ch b)
     have hS : ∀ k, k ∈ S → Λ k.2 = ∅ ∧ x (some k.1, k.2) ≠ 0 :=
       fun k hk => ⟨hk.1, (ne_zero_iff_of_specialisation hs hx _).1 hk.2⟩
     have hEvalMem3 : ∀ b, hCrossIntegral b ∈ O := by

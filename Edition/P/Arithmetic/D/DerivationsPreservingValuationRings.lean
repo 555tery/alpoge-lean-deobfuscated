@@ -16,12 +16,12 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
-variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel]
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
+variable [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField]
 
-omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
-theorem deriv_mem_of_mem_simple_adjoin {x : L} (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) (d : Derivation k L L)
+omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
+theorem deriv_mem_of_mem_simple_adjoin {x : L} (hx : Transcendental residueField6 (R.residueMap8 x)) (d : Derivation k L L)
     (hd : d x ∈ R.W) {c : L} (hc : c ∈ k⟮x⟯) (hW : c ∈ R.W) : d c ∈ R.W := by
   obtain ⟨a, b, hb, rfl⟩ := exists_integral_fraction_unit_denom hx hc hW
   have hxW : x ∈ R.W := mem_iff_valuation_le_one.mpr (valuation_eq_one_of_transcendental hx).le
@@ -33,14 +33,14 @@ theorem deriv_mem_of_mem_simple_adjoin {x : L} (hx : Transcendental hFirstCoord2
   exact mul_mem (pow_mem hInvBMem 2) (sub_mem (mul_mem (aeval_mem_and_reduce_aeval hxW b).1 (hd' a))
     (mul_mem (aeval_mem_and_reduce_aeval hxW a).1 (hd' b)))
 
-omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
-private theorem nat_cast_mem_and_reduce (m : ℕ) : (m : L) ∈ R.W ∧ R.localBallFamily (m : L) = m := by
+omit [IsAlgClosed k] [hasGraphSizeBound k L] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
+private theorem nat_cast_mem_and_reduce (m : ℕ) : (m : L) ∈ R.W ∧ R.residueMap8 (m : L) = m := by
   refine ⟨natCast_mem R.W m, ?_⟩
   rw [show (m : L) = ((m : R.W) : L) by simp, reduce_coe, map_natCast]
 
-omit [IsAlgClosed k] [IsAlgClosed hFirstCoord2] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] in
+omit [IsAlgClosed k] [IsAlgClosed residueField6] [hasGraphSizeBound residueField6 boundedField] in
 theorem IsFrame2.deriv_mem_of_power_frame {x y : L} {n : ℕ} (h : R.IsFrame2 x fun j : Fin n => y ^ (j : ℕ)) (hy : y ∈ R.W)
-    (hs : isSeparatingParameter hFirstCoord2 (R.localBallFamily x)) (d : Derivation k L L) (hd : d x ∈ R.W) {f : L} (hf : f ∈ R.W) :
+    (hs : IsSeparatingElement residueField6 (R.residueMap8 x)) (d : Derivation k L L) (hd : d x ∈ R.W) {f : L} (hf : f ∈ R.W) :
     d f ∈ R.W := by
   classical
   have hxScale := h.regular4.transcendental
@@ -60,16 +60,16 @@ theorem IsFrame2.deriv_mem_of_power_frame {x y : L} {n : ℕ} (h : R.IsFrame2 x 
       show (g j : L) * ((j : ℕ) : L) * y ^ ((j : ℕ) - 1) * d y = (g j : L) * (((j : ℕ) : L) * (y ^ ((j : ℕ) - 1) * d y))
         by ring]
     linear_combination e
-  set K := hFirstCoord2⟮R.localBallFamily x⟯
-  let gb : Fin n → K := fun j => ⟨R.localBallFamily (g j), reduce_mem_simple_field hxScale (g j).2⟩
-  have hgb : ∀ j, algebraMap K ExtendedLabel (gb j) = R.localBallFamily (g j) := fun _ => rfl
+  set K := residueField6⟮R.residueMap8 x⟯
+  let gb : Fin n → K := fun j => ⟨R.residueMap8 (g j), reduce_mem_simple_field hxScale (g j).2⟩
+  have hgb : ∀ j, algebraMap K boundedField (gb j) = R.residueMap8 (g j) := fun _ => rfl
   let G : K[X] := X ^ n - ∑ j : Fin n, C (gb j) * X ^ (j : ℕ)
   have hGAux2 : G.Monic := monic_X_pow_sub (degree_sum_fin_lt _)
   have hDegreeEq : G.natDegree ≤ n := natDegree_le_of_degree_le
     ((degree_sub_le _ _).trans (max_le (degree_X_pow_le n) (degree_sum_fin_lt _).le))
   have hRootSum : ∀ j : Fin n, (g j : L) * y ^ (j : ℕ) ∈ R.W := fun j => mul_mem (hMemW j) (hyAux8 j)
-  have hyEq3 : aeval (R.localBallFamily y) G = 0 := by
-    have h0 : R.localBallFamily (y ^ n - ∑ j : Fin n, (g j : L) * y ^ (j : ℕ)) = 0 := by
+  have hyEq3 : aeval (R.residueMap8 y) G = 0 := by
+    have h0 : R.residueMap8 (y ^ n - ∑ j : Fin n, (g j : L) * y ^ (j : ℕ)) = 0 := by
       rw [← hGTower, sub_self, reduce_zero2]
     rw [reduce_sub (hyAux8 n) (R.W.sum_mem fun j _ => hRootSum j), reduce_pow2,
       reduce_sum2 fun j _ => hRootSum j] at h0
@@ -78,30 +78,30 @@ theorem IsFrame2.deriv_mem_of_power_frame {x y : L} {n : ℕ} (h : R.IsFrame2 x 
     congr 1
     exact Finset.sum_congr rfl fun j _ => by rw [reduce_mul3 (hMemW j) (hyAux8 j), reduce_pow2]
   let b := Basis.mk h.linearIndependent h.span_eq_top.ge
-  have : FiniteDimensional K ExtendedLabel := Module.Finite.of_basis b
-  have hint : IsIntegral K (R.localBallFamily y) := .of_finite K _
-  have htop : K⟮R.localBallFamily y⟯ = ⊤ := by
+  have : FiniteDimensional K boundedField := Module.Finite.of_basis b
+  have hint : IsIntegral K (R.residueMap8 y) := .of_finite K _
+  have htop : K⟮R.residueMap8 y⟯ = ⊤ := by
     refine eq_top_iff.mpr fun z _ => ?_
-    have hle : Submodule.span K (Set.range fun j : Fin n => R.localBallFamily (y ^ (j : ℕ))) ≤
-        Subalgebra.toSubmodule (K⟮R.localBallFamily y⟯).toSubalgebra := by
+    have hle : Submodule.span K (Set.range fun j : Fin n => R.residueMap8 (y ^ (j : ℕ))) ≤
+        Subalgebra.toSubmodule (K⟮R.residueMap8 y⟯).toSubalgebra := by
       rw [Submodule.span_le]
       rintro _ ⟨j, rfl⟩
-      show R.localBallFamily (y ^ (j : ℕ)) ∈ K⟮R.localBallFamily y⟯
+      show R.residueMap8 (y ^ (j : ℕ)) ∈ K⟮R.residueMap8 y⟯
       rw [reduce_pow2]
       exact pow_mem (mem_adjoin_simple_self K _) _
     exact hle (h.span_eq_top ▸ Submodule.mem_top)
-  have hMin2 : (minpoly K (R.localBallFamily y)).natDegree = n := by
+  have hMin2 : (minpoly K (R.residueMap8 y)).natDegree = n := by
     rw [← adjoin.finrank hint, htop, finrank_top', finrank_eq_card_basis b, Fintype.card_fin]
-  have hGEq8 : G = minpoly K (R.localBallFamily y) :=
+  have hGEq8 : G = minpoly K (R.residueMap8 y) :=
     eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hGAux2 (minpoly.dvd K _ hyEq3) (hDegreeEq.trans hMin2.ge)
   have := hs.2
   have hsep : G.Separable := by
     rw [hGEq8]
-    exact Algebra.IsSeparable.isSeparable K (R.localBallFamily y)
-  have hDerivative : aeval (R.localBallFamily y) (derivative G) ≠ 0 := hsep.aeval_derivative_ne_zero hyEq3
+    exact Algebra.IsSeparable.isSeparable K (R.residueMap8 y)
+  have hDerivative : aeval (R.residueMap8 y) (derivative G) ≠ 0 := hsep.aeval_derivative_ne_zero hyEq3
   have hPointwise : ∀ j : Fin n, (g j : L) * ((j : ℕ) : L) * y ^ ((j : ℕ) - 1) ∈ R.W := fun j =>
     mul_mem (mul_mem (hMemW j) (nat_cast_mem_and_reduce _).1) (hyAux8 _)
-  have hUEval2 : R.localBallFamily u = aeval (R.localBallFamily y) (derivative G) := by
+  have hUEval2 : R.residueMap8 u = aeval (R.residueMap8 y) (derivative G) := by
     rw [hu, reduce_sub (mul_mem (nat_cast_mem_and_reduce n).1 (hyAux8 _)) (R.W.sum_mem fun j _ => hPointwise j),
       reduce_mul3 (nat_cast_mem_and_reduce n).1 (hyAux8 _), (nat_cast_mem_and_reduce n).2, reduce_pow2,
       reduce_sum2 fun j _ => hPointwise j]

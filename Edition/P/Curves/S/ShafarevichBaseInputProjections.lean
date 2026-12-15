@@ -186,7 +186,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
 
 theorem effective_height_results : ExplicitBoundsAndTwoVarietyInputs := slope_one_ingredients.top field_arithmetic_inputs
 
-theorem cmFieldPropertiesProof : CMFieldProperties2 := effective_height_results.cmFieldPropertiesProof
+theorem curveFieldComparison : CurveFunctionFieldComparison := effective_height_results.curveFieldComparison
 
 theorem curve_model_input : LocalExpansionsExist := effective_height_results.curve_model_input
 

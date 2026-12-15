@@ -10,7 +10,8 @@ public import P.Consequences.L.LocalBoundsPipelineStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
 
 private theorem exists_specialization_ne_zero2 {F K ι : Type} [Field F] [Field K] [Algebra F K]
     [Finite ι] (s : ι → K) (b : ι) (hb : s b ≠ 0) :

@@ -45,7 +45,7 @@ theorem recurrence_bound_computable (hPullZero : ExpPolySumUniquenessSpec)
     (hInitialStep3 : LastNonzeroZerosPeriodicReduction) (hAddStep : RecSeqTrailingZeroShiftSpec) (hFixedPt : SkolemPeriodicZeroBoundReduction)
     (hModular : SkolemBoundOfPeriodicZerosSpec) (hComp : SkolemBoundsComputableSpec) : SkolemBoundExistsFromAux := by
   rintro ⟨A, hCeilBound3, hA⟩ ⟨C, hCAux, hC⟩
-  exact ⟨finalZeroBound (fun n e d => A (n, e, d)) (fun n d => C (n, d)),
+  exact ⟨zeroSearchCutoff (fun n e d => A (n, e, d)) (fun n d => C (n, d)),
     (hComp (fun n e d => A (n, e, d)) (fun n d => C (n, d))
       (computable_curry_three hCeilBound3) (computable_curry_two hCAux)).2.2,
     recurrence_bound_with_modular hPullZero hPullAux hMain6 hRoot hEval18 hEvalConv hEvalAux22 hBetaPowLe2 hSplit4

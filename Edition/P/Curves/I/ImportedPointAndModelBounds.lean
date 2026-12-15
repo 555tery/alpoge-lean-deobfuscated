@@ -10,8 +10,8 @@ import P.Curves.S.ShafarevichBaseInputProjections
 namespace ArithmeticCore.SmoothCurveData
 open CurveBounds2
 
-theorem importedUniformMordellCount : ImportedUniformPoints ackermannBound4 := imported_uniform_points_of_count cmFieldPropertiesProof degree_bound2
+theorem importedUniformMordellCount : RationalPointBoundByGenusAndDegree sixteenJumpPointBound := imported_uniform_points_of_count curveFieldComparison point_bound_sixteen_jumps
 
-theorem importedUniformModelTheorem : importedUniformModel strongBound2 := many_points_model_of_input cmFieldPropertiesProof curve_model_height_bound_ack_eighteen
+theorem importedUniformModelTheorem : ManyPointsGiveBoundedModel manyPointsModelConstant := many_points_model_of_input curveFieldComparison curve_model_height_bound_ack_eighteen
 
 end ArithmeticCore.SmoothCurveData

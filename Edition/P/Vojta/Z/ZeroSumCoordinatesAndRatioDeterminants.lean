@@ -210,14 +210,14 @@ private theorem bounded_one_add_sum_X {σ ι : Type} [Fintype ι] (f : ι → σ
   refine ⟨(totalDegree_add _ _).trans (max_le (by rw [totalDegree_one]; omega) ?_), ?_⟩
   · exact (totalDegree_finsetSum _ _).trans
       (Finset.sup_le fun i _ => by rw [totalDegree_X]; omega)
-  · have hX : ∀ i, UniformSelection.HeightDescent.coeffNatAbsSum5 (X (f i) : MvPolynomial σ ℤ) = 1 := fun i =>
-      UniformSelection.HeightDescent.coeff_l1_norm_monomial _ _
-    change UniformSelection.HeightDescent.coeffNatAbsSum5 _ ≤ _
-    calc UniformSelection.HeightDescent.coeffNatAbsSum5 (1 + ∑ i, X (f i) : MvPolynomial σ ℤ)
-        ≤ UniformSelection.HeightDescent.coeffNatAbsSum5 (1 : MvPolynomial σ ℤ) +
-            ∑ i, UniformSelection.HeightDescent.coeffNatAbsSum5 (X (f i) : MvPolynomial σ ℤ) :=
-          (UniformSelection.HeightDescent.coeff_l1_norm_add_le _ _).trans (Nat.add_le_add_left (UniformSelection.HeightDescent.coeff_l1_norm_sum_le _ _) _)
-      _ = 1 + Fintype.card ι := by simp [hX, UniformSelection.HeightDescent.coeff_l1_norm_one]
+  · have hX : ∀ i, UniformSelection.PolyNorms.coeffNatAbsSum5 (X (f i) : MvPolynomial σ ℤ) = 1 := fun i =>
+      UniformSelection.PolyNorms.coeff_l1_norm_monomial _ _
+    change UniformSelection.PolyNorms.coeffNatAbsSum5 _ ≤ _
+    calc UniformSelection.PolyNorms.coeffNatAbsSum5 (1 + ∑ i, X (f i) : MvPolynomial σ ℤ)
+        ≤ UniformSelection.PolyNorms.coeffNatAbsSum5 (1 : MvPolynomial σ ℤ) +
+            ∑ i, UniformSelection.PolyNorms.coeffNatAbsSum5 (X (f i) : MvPolynomial σ ℤ) :=
+          (UniformSelection.PolyNorms.coeff_l1_norm_add_le _ _).trans (Nat.add_le_add_left (UniformSelection.PolyNorms.coeff_l1_norm_sum_le _ _) _)
+      _ = 1 + Fintype.card ι := by simp [hX, UniformSelection.PolyNorms.coeff_l1_norm_one]
       _ ≤ 2 ^ g := by have := Nat.lt_two_pow_self (n := g); omega
 
 private theorem bounded_zero_sum_polynomial {g : ℕ} (h : n + 1 ≤ g) (j : Fin (n + 2)) :
@@ -231,8 +231,8 @@ private theorem bounded_zero_sum_polynomial {g : ℕ} (h : n + 1 ≤ g) (j : Fin
       (by simpa using h)
     rw [zero_sum_coords_last]
     refine ⟨by rw [totalDegree_neg]; exact hb.1, ?_⟩
-    change UniformSelection.HeightDescent.coeffNatAbsSum5 _ ≤ _
-    rw [UniformSelection.HeightDescent.coeff_l1_norm_neg]
+    change UniformSelection.PolyNorms.coeffNatAbsSum5 _ ≤ _
+    rw [UniformSelection.PolyNorms.coeff_l1_norm_neg]
     exact hb.2
 
 private theorem exceptional_of_zero_sum_coord_eq_zero {F : Type} [Field F] {e : ℕ} (he : n + 1 ≤ e)
@@ -334,7 +334,7 @@ private theorem iSup_eq_at_max_coord_index (x : Fin n → F) (f : F → ℝ) :
 
 end Frames
 
-section KernelLocalData
+section NumberFieldCase
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -369,13 +369,13 @@ private theorem height_sub_prime_sum_le_ratio_bound (x : Fin n → F) (hx : ∀ 
   have hExceptionalPlace : ∀ w : FinitePlace F, (w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1) →
       w ∈ T := by
     intro w hw
-    by_contra hTEstimate
+    by_contra hPlace8
     rcases hw with h | ⟨i, h⟩
-    · have := hunit w hTEstimate (Fin.last _)
+    · have := hunit w hPlace8 (Fin.last _)
       rw [zero_sum_coords_last, map_neg_eq_map] at this
       exact h this
-    · exact h (by simpa using hunit w hTEstimate i.castSucc.succ)
-  have hCountable : ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
+    · exact h (by simpa using hunit w hPlace8 i.castSucc.succ)
+  have hFinsum2 : ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
       importedCharts.logNorm2 w =
         ∑ w ∈ T, if w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1 then importedCharts.logNorm2 w else 0 := by
     rw [← Finset.sum_filter]
@@ -401,7 +401,7 @@ private theorem height_sub_prime_sum_le_ratio_bound (x : Fin n → F) (hx : ∀ 
     simp only [hPosVal, hJAux3, mul_sub, Finset.sum_sub_distrib, iSup_eq_at_max_coord_index]
     linarith
   unfold placeLogSum
-  rw [hCountable, finsum_eq_sum_of_support_subset _ (s := T) ?_]
+  rw [hFinsum2, finsum_eq_sum_of_support_subset _ (s := T) ?_]
   · beta_reduce
     rw [Finset.sum_sub_distrib, hH, add_sub_assoc]
     gcongr with w
@@ -416,16 +416,16 @@ private theorem height_sub_prime_sum_le_ratio_bound (x : Fin n → F) (hx : ∀ 
       · exact Real.log_natCast_nonneg _
       · exact le_rfl
   · intro w hw
-    by_contra hTEstimate
+    by_contra hPlace8
     apply hw
     have hnot : ¬∃ s, w (extendedCoordinateRatio x (ratioIndicesAvoiding (maxCoordIndex x w) s)) ≠ 1 := by
       simp only [not_exists, not_not]
       intro s
-      simp only [extendedCoordinateRatio, map_div₀, hunit w hTEstimate, div_one]
-    simp only [hJAux3, hunit w hTEstimate, Real.log_one, Finset.sum_const_zero, sub_zero]
+      simp only [extendedCoordinateRatio, map_div₀, hunit w hPlace8, div_one]
+    simp only [hJAux3, hunit w hPlace8, Real.log_one, Finset.sum_const_zero, sub_zero]
     rw [ite_eq_right_of_eq_false _ _ (eq_false hnot), sub_zero]
 
-end KernelLocalData
+end NumberFieldCase
 
 theorem zero_sum_height_bound_of_ratios : TupleHeightOfQuotientJacobian := by
   intro G G' hL hQ g n hn F _ _ x
@@ -505,7 +505,7 @@ theorem zero_sum_height_bound_of_ratios : TupleHeightOfQuotientJacobian := by
       fin_cases j <;> simp
     rw [this]
     exact logHeight_comp_le _ _
-  have hCountable : 0 ≤ ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
+  have hFinsum2 : 0 ≤ ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
       importedCharts.logNorm2 w :=
     finsum_nonneg fun w => finsum_nonneg fun _ => Real.log_natCast_nonneg _
   have hD : 0 ≤ 1 + Real.log |(discr F : ℝ)| := by

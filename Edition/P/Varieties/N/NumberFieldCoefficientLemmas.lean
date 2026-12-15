@@ -30,7 +30,7 @@ theorem evalCoeffs {ι : Type} {z : ι → ℂ} {H : ℝ} (H1 : 1 ≤ H) (h : �
   rw [Finsupp.sum, ← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => (norm_pow _ _).trans_le (pow_le_pow_left₀ (norm_nonneg _) (h i) _)
 
-theorem tensorPow_regroup {K V J : Type} [Field K] [AddCommGroup V] [Module K V] [Finite J] (t : J → V) {n : ℕ} (h : finrank K (Submodule.span K (Set.range t)) ≤ n) :
+theorem exists_spanning_family_of_finrank_le2 {K V J : Type} [Field K] [AddCommGroup V] [Module K V] [Finite J] (t : J → V) {n : ℕ} (h : finrank K (Submodule.span K (Set.range t)) ≤ n) :
     ∃ g : Fin n → V, (∀ j, g j = 0 ∨ g j ∈ Set.range t) ∧ ∀ β, t β ∈ Submodule.span K (Set.range g) := by
   have := Module.Finite.span_of_finite K (Set.finite_range t)
   obtain ⟨f, f1, f2, -⟩ := Submodule.exists_fun_fin_finrank_span_eq K (Set.range t)

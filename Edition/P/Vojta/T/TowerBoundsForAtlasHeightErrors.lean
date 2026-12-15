@@ -18,26 +18,26 @@ private theorem exceptional_mono {e e' : ℕ} {σ F : Type} [CommRing F] {t : σ
   exact ⟨H, hH, ⟨hd.trans h, hc.trans (Nat.pow_le_pow_right (by norm_num) h)⟩, hz⟩
 
 private theorem atlas_height_estimate_mono {e e' : ℕ → ℕ → ℕ} {err err' : ℕ → ℕ → ℝ → ℝ} (h : AtlasHeightInequality e err)
-    (he : ∀ g d, e g d ≤ e' g d) (hSumLe : ∀ g d L, 1 ≤ d → 0 ≤ L → err g d L ≤ err' g d L) :
+    (he : ∀ g d, e g d ≤ e' g d) (hErrLe17 : ∀ g d L, 1 ≤ d → 0 ≤ L → err g d L ≤ err' g d L) :
     AtlasHeightInequality e' err' := by
   intro g k _ _ V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hA hm hσ ha F _ _ _ P hP
   rcases h g k V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hA hm hσ ha F P hP with hx | hb
   · exact Or.inl (exceptional_mono (he _ _) hx)
   · refine Or.inr fun c T D hh hc hD =>
-      (hb c T D hh hc hD).trans (add_le_add le_rfl (hSumLe _ _ _ ?_ ?_))
+      (hb c T D hh hc hD).trans (add_le_add le_rfl (hErrLe17 _ _ _ ?_ ?_))
     · exact Module.finrank_pos
     · apply Real.log_nonneg
       rw [← Int.cast_abs]
       exact_mod_cast Int.one_le_abs (discr_ne_zero F)
 
 private theorem indexed_atlas_height_estimate_mono {e e' : ℕ → ℕ → ℕ → ℕ} {err err' : ℕ → ℕ → ℕ → ℝ → ℝ} (h : ParameterizedAtlasPlaceBound e err)
-    (he : ∀ g j d, e g j d ≤ e' g j d) (hSumLe : ∀ g j d L, 1 ≤ d → 0 ≤ L → err g j d L ≤ err' g j d L) :
+    (he : ∀ g j d, e g j d ≤ e' g j d) (hErrLe17 : ∀ g j d L, 1 ≤ d → 0 ≤ L → err g j d L ≤ err' g j d L) :
     ParameterizedAtlasPlaceBound e' err' := by
   intro g j k _ _ V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hA hm hσ ha F _ _ _ P hP
   rcases h g j k V q s 𝒜 K A φ κ a m σ hS hK hφ hκ hA hm hσ ha F P hP with hx | hb
   · exact Or.inl (exceptional_mono (he _ _ _) hx)
   · refine Or.inr fun c T D hh hc hD =>
-      (hb c T D hh hc hD).trans (add_le_add le_rfl (hSumLe _ _ _ _ ?_ ?_))
+      (hb c T D hh hc hD).trans (add_le_add le_rfl (hErrLe17 _ _ _ _ ?_ ?_))
     · exact Module.finrank_pos
     · apply Real.log_nonneg
       rw [← Int.cast_abs]
@@ -95,9 +95,9 @@ private theorem sum_endpoint_cut_weights_le_quintic_bound {g b : ℕ} (h : g ≤
     rw [← mul_pow]; exact Nat.pow_le_pow_left hq 5
   have h4 : (1000 * (g + 1)) ^ 4 ≤ 1000 ^ 4 * p ^ 4 := by
     rw [← mul_pow]; exact Nat.pow_le_pow_left hq 4
-  have hPowerEstimate5 : p ^ 4 ≤ p ^ 5 := Nat.pow_le_pow_right hp (by norm_num)
-  have hCoeffLe5 : p ^ 3 ≤ p ^ 5 := Nat.pow_le_pow_right hp (by norm_num)
-  have hPowLe2 : p ≤ p ^ 5 := by simpa using Nat.pow_le_pow_right hp (show 1 ≤ 5 by norm_num)
+  have hP4Le : p ^ 4 ≤ p ^ 5 := Nat.pow_le_pow_right hp (by norm_num)
+  have hP3Le : p ^ 3 ≤ p ^ 5 := Nat.pow_le_pow_right hp (by norm_num)
+  have hPLe : p ≤ p ^ 5 := by simpa using Nat.pow_le_pow_right hp (show 1 ≤ 5 by norm_num)
   nlinarith
 
 private theorem tower_four_sum_le_three_pow {z z' x y j n : ℕ} (hz : 1 ≤ z) (hz' : 1 ≤ z') (he : z + z' = Nat.log 2 (j + 1) * x + y)
@@ -169,9 +169,9 @@ end FrameAndPositivityAssembly
 
 open FrameAndPositivityAssembly in
 theorem assemble_atlas_tower_bounds : FrameAndPositivityAssembly := by
-  intro hAD hDT hBC
+  intro hAD hMid hBC
   have h : ExplicitAtlasPlaceBound :=
-    indexed_atlas_height_estimate_mono (hAD (fun n β d => tangentMinorTowerBound (n + d) β) (fun n β d L => L + tangentMinorTowerBound (n + d) β) hDT)
+    indexed_atlas_height_estimate_mono (hAD (fun n β d => tangentMinorTowerBound (n + d) β) (fun n β d L => L + tangentMinorTowerBound (n + d) β) hMid)
       (fun g j d => (exceptional_and_error_le_of_sum_le (third_weight_tower_le_fourth g) (frame_error_sum_le_tower_bound g j d)).1)
       fun g j d L _ _ => (exceptional_and_error_le_of_sum_le (third_weight_tower_le_fourth g) (frame_error_sum_le_tower_bound g j d)).2 L
   refine ⟨h, atlas_height_estimate_mono h.diagonal_specialization (fun g d => ?_) fun g d _ _ _ =>

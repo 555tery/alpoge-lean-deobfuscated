@@ -78,8 +78,8 @@ theorem diagonal_pair_eq_six_transvections {ρ : Type} [Fintype ρ] [DecidableEq
     · by_cases hLEqY : l = y
       · rw [hLEqY]; simp [hxy, hWitness]
       · simp [Ne.symm hLEqX, Ne.symm hLEqY]
-  · by_cases hDistLe : r = y
-    · rw [hDistLe]
+  · by_cases hrEq4 : r = y
+    · rw [hrEq4]
       simp only [Matrix.transvection_mul_apply_same, Matrix.transvection_mul_apply_of_ne _ _ _ _ hxy,
         Matrix.transvection_mul_apply_of_ne _ _ _ _ hxy.symm, Matrix.one_apply, reciprocalPairEntries, Matrix.diagonal_apply]
       by_cases hLEqX : l = x
@@ -87,8 +87,8 @@ theorem diagonal_pair_eq_six_transvections {ρ : Type} [Fintype ρ] [DecidableEq
       · by_cases hLEqY : l = y
         · rw [hLEqY]; simp [hxy, hxy.symm]
         · simp [Ne.symm hLEqX, Ne.symm hLEqY]
-    · simp only [Matrix.transvection_mul_apply_of_ne _ _ _ _ hrx, Matrix.transvection_mul_apply_of_ne _ _ _ _ hDistLe,
-        reciprocalPairEntries, Matrix.diagonal_apply, Matrix.one_apply, hrx, hDistLe, ite_false]
+    · simp only [Matrix.transvection_mul_apply_of_ne _ _ _ _ hrx, Matrix.transvection_mul_apply_of_ne _ _ _ _ hrEq4,
+        reciprocalPairEntries, Matrix.diagonal_apply, Matrix.one_apply, hrx, hrEq4, ite_false]
 
 section CancelsOnSteps
 

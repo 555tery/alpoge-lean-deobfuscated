@@ -6,8 +6,8 @@ from the underlying language operations and primitive recursive encodings.
 import P.AdditionalResults.C.ComplexDefinabilityClosureAxioms
 
 set_option autoImplicit false
-namespace FieldClosureComparison.FormulaClosure
-open FieldClosureComparison.complementDigitSum FieldClosureComparison.complementDigitSum.NatCoded Function
+namespace Complexes.FormulaClosure
+open Complexes.FirstOrder3 Complexes.FirstOrder3.NatCoded Function
 
 theorem language_imp (L : DefinabilityLogic) {P Q : ℕ → (ℕ → ℂ) → Prop} (p : L.G P) (q : L.G Q) : L.G fun k t => P k t → Q k t := by
   simpa only [not_and, not_not] using L.not _ (L.and _ _ p (L.not _ q))
@@ -36,13 +36,13 @@ theorem isFormula_forall_vector3 (T : IsPrimrecBoundedIndex Γ ι) {P : ∀ a, (
   obtain ⟨P', g, e⟩ := h
   refine ⟨_, Γ.L.all _ b (language_imp _ (Γ.L.pow_bound_le_counting_bound _ b (language_imp _ (Γ.L.not _ (language_unpaired_primrec_rel _ pm)) (definable_coord_eq_zero _ (primrec_two_mul_add_one (Primrec.snd.comp Primrec.unpair)))) pb) g) pb, fun a => ?_⟩
   simp only [Nat.unpair_pair, interleave_odd, (t a).2]
-  refine ⟨fun h u u1 hLeMul3 => ?_, fun h x => (e ⟨a, x⟩).2 (h _ (fun n l => extend_apply' _ _ _ fun ⟨i, w⟩ => (w ▸ (t a).1 i).not_ge l) fun n _ w => extend_apply' _ _ _ w)⟩
+  refine ⟨fun h u u1 huBound => ?_, fun h x => (e ⟨a, x⟩).2 (h _ (fun n l => extend_apply' _ _ _ fun ⟨i, w⟩ => (w ▸ (t a).1 i).not_ge l) fun n _ w => extend_apply' _ _ _ w)⟩
   have : u = extend cd (fun i : ι a => u (cd i)) 0 := funext fun n => by
     by_cases w : ∃ i : ι a, cd i = n
     · obtain ⟨i, rfl⟩ := w
       rw [inj.extend_apply]
     · rw [extend_apply' _ _ _ w]
-      exact (lt_or_ge n _).elim (hLeMul3 n · w) (u1 n)
+      exact (lt_or_ge n _).elim (huBound n · w) (u1 n)
   rw [this]
   exact (e ⟨a, _⟩).1 (h _)
 theorem isFormula_coord_eq (T : IsPrimrecBoundedIndex Γ ι) {x : ∀ a, ι a → ℂ} (h : Vec2 Γ x) : IsFormula ((Γ.flattenMatrix ι).finiteIndex fun z => ι z.1) fun z => z.1.2 z.2 = x z.1.1 z.2 := by
@@ -65,4 +65,4 @@ theorem formula_closure_rules : FormulaClosure2 := ⟨fun Γ _ _ ⟨_, g, e⟩ =
     have T' : IsPrimrecBoundedIndex (Γ.flattenMatrix ι) fun z => ι z.1 := T.imp fun _ => Exists.imp fun _ u => ⟨u.1, u.2.1, fun z => u.2.2 z.1⟩
     simpa only [← funext_iff, forall_eq] using isFormula_forall_vector3 T (P := fun a y => (∀ i, y i = x a i) → P a y)
       (isFormula_imp3 (isFormula_forall_index4 T' (P := fun z i => z.2 i = x z.1 i) (isFormula_coord_eq T v)) h)⟩⟩⟩
-end FieldClosureComparison.FormulaClosure
+end Complexes.FormulaClosure

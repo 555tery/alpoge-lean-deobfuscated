@@ -9,7 +9,7 @@ import P.Arithmetic.S.StageChainSmallTangentRelations
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial squareThickening)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial squareThickening)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 def StageCriterionFromGeneratorSets : Prop := ∀ (K S φ : Type) [Field K] [CommRing S] [Algebra K S] (𝒪 𝓡 : Submodule K S)

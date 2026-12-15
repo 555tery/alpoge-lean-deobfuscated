@@ -14,7 +14,7 @@ namespace ArithmeticResults.CyclotomicHeightBounds
 
 open StatementData ArithmeticResults IsDedekindDomain NumberField Real Module
 
-section ValuationPowerRelation
+section FieldScaling
 
 variable {K : Type} [Field K] [NumberField K]
 
@@ -213,7 +213,7 @@ theorem orders_zero_of_six_mul_order_zero (v : HeightOneSpectrum (𝓞 K)) {p : 
   push_cast at a b c d h1 h2
   constructor <;> omega
 
-end ValuationPowerRelation
+end FieldScaling
 
 section Estimates25
 
@@ -354,7 +354,7 @@ theorem log_conductor_le_height_jInv (c₄ c₆ D y J : K) (k p : ℕ) (hp : p.P
 
 end Estimates25
 
-section RelativeHeightBounds
+section BadPrimes
 
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
 
@@ -483,6 +483,6 @@ theorem sum_primesAbove_eq_sum_fibers (S : Finset (HeightOneSpectrum (𝓞 F)))
     simp only [mem_primesAbove_iff, Finset.mem_singleton, exists_eq_left] at ha hb
     exact hab (HeightOneSpectrum.ext (ha.symm.trans hb))
 
-end RelativeHeightBounds
+end BadPrimes
 
 end ArithmeticResults.CyclotomicHeightBounds

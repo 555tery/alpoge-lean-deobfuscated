@@ -36,10 +36,10 @@ def GlobalTruncatedHeightBound (G : ℕ → ℕ) (e : ℕ → ℕ → ℕ → �
   ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F), (∀ i, P.pt ∈ (𝒜.U i).1) →
     P.pt ∉ K.support2 → P.pt ∉ D.support2 → P.pt ∉ A.support2 →
     Exceptional2 (G g) (P.value2 ∘ 𝒜.τ) ∨ Exceptional2 (e g j (finrank ℚ F)) (P.value2 ∘ 𝒜.τ) ∨
-    ∀ (lK2 onePlusLogAbsDiscriminant lA2 : V.LocalHeight2) (S : Finset (IndexSet k)) (N R : ℕ+), HasModulus2 𝒜 K κ lK2 (factorialPNat (G g)) N →
-      HasModulus2 𝒜 D h onePlusLogAbsDiscriminant (factorialPNat (G g)) N → HasModulus2 𝒜 A a lA2 (factorialPNat (G g)) N →
+    ∀ (lK2 onePlusLogAbsDiscriminant hLocPair8 : V.LocalHeight2) (S : Finset (IndexSet k)) (N R : ℕ+), HasModulus2 𝒜 K κ lK2 (factorialPNat (G g)) N →
+      HasModulus2 𝒜 D h onePlusLogAbsDiscriminant (factorialPNat (G g)) N → HasModulus2 𝒜 A a hLocPair8 (factorialPNat (G g)) N →
       (∀ v ∈ S, v.norm ((R : ℕ) : k) ≠ 1) →
-      lK2.height2 P + onePlusLogAbsDiscriminant.height2 P ≤ onePlusLogAbsDiscriminant.truncatedCount2 P S + 1 / (j + 1) * lA2.height2 P +
+      lK2.height2 P + onePlusLogAbsDiscriminant.height2 P ≤ onePlusLogAbsDiscriminant.truncatedCount2 P S + 1 / (j + 1) * hLocPair8.height2 P +
         err g j (finrank ℚ F) (Real.log |(discr F : ℝ)|) / finrank k F +
           finrank ℚ k * (8 * Real.log (N : ℕ) + 2 * Real.log (R : ℕ))
 
@@ -53,14 +53,14 @@ theorem bounded_fundamental_domain_modulus2 : ExistsWeilModulus := fun k _ _ V q
   rw [(B N N').2.1]
   exact le_mul_of_one_le_right pos.le (B N' N).1
 
-theorem transfer_truncated_sum_bound {α : Type} {b n factorialBoundedForms weightedDirectionalDerivative hFixPair lK2 onePlusLogAbsDiscriminant lA2 : α → ℝ} {B C E ε : ℝ} (q : α → Prop)
+theorem transfer_truncated_sum_bound {α : Type} {b n factorialBoundedForms weightedDirectionalDerivative hFixPair lK2 onePlusLogAbsDiscriminant hLocPair8 : α → ℝ} {B C E ε : ℝ} (q : α → Prop)
     (controlled_approx_of_same_point : ∀ l f : α → ℝ, f.support.Finite → (∀ w, |l w - f w| ≤ b w) → |∑ᶠ w, l w - ∑ᶠ w, f w| ≤ B)
     (hn : ∀ w, 0 ≤ n w) (h₀ : 0 ≤ ε) (h₁ : ε ≤ 1) (spreadPenalty : ∀ T : Finset α, (∀ w ∈ T, ¬ q w) → ∑ w ∈ T, n w ≤ C)
     (hK : factorialBoundedForms.support.Finite ∧ ∀ w, |lK2 w - factorialBoundedForms w| ≤ b w) (hD : weightedDirectionalDerivative.support.Finite ∧ ∀ w, |onePlusLogAbsDiscriminant w - weightedDirectionalDerivative w| ≤ b w)
-    (hA : hFixPair.support.Finite ∧ ∀ w, |lA2 w - hFixPair w| ≤ b w)
+    (hA : hFixPair.support.Finite ∧ ∀ w, |hLocPair8 w - hFixPair w| ≤ b w)
     (H : ∀ T : Finset α, ∑ᶠ w, factorialBoundedForms w + ∑ᶠ w, weightedDirectionalDerivative w ≤
       (∑ᶠ (w : α) (_ : w ∉ T), min (weightedDirectionalDerivative w) (n w)) + ∑ w ∈ T, n w + ε * ∑ᶠ w, hFixPair w + E) :
-    ∑ᶠ w, lK2 w + ∑ᶠ w, onePlusLogAbsDiscriminant w ≤ (∑ᶠ (w : α) (_ : q w), min (onePlusLogAbsDiscriminant w) (n w)) + ε * ∑ᶠ w, lA2 w + E + (4 * B + C) := by
+    ∑ᶠ w, lK2 w + ∑ᶠ w, onePlusLogAbsDiscriminant w ≤ (∑ᶠ (w : α) (_ : q w), min (onePlusLogAbsDiscriminant w) (n w)) + ε * ∑ᶠ w, hLocPair8 w + E + (4 * B + C) := by
   classical
   have main := H (hD.1.toFinset.filter fun w => ¬ q w)
   have target_matches : (∑ᶠ (w : α) (_ : w ∉ hD.1.toFinset.filter fun w => ¬ q w), min (weightedDirectionalDerivative w) (n w)) =
@@ -78,7 +78,7 @@ theorem transfer_truncated_sum_bound {α : Type} {b n factorialBoundedForms weig
   have D := abs_le.1 (controlled_approx_of_same_point _ _ hD.1 hD.2)
   have A := abs_le.1 (controlled_approx_of_same_point _ _ hA.1 hA.2)
   have T := spreadPenalty (hD.1.toFinset.filter fun w => ¬ q w) fun w hw => (Finset.mem_filter.1 hw).2
-  have A' : ε * (∑ᶠ w, hFixPair w - ∑ᶠ w, lA2 w) ≤ B :=
+  have A' : ε * (∑ᶠ w, hFixPair w - ∑ᶠ w, hLocPair8 w) ≤ B :=
     (mul_le_mul_of_nonneg_left (by linarith [A.1]) h₀).trans (mul_le_of_le_one_left (by linarith [A.1, A.2]) h₁)
   rw [target_matches] at main
   linarith [K.2, D.2, (abs_le.1 count).1]
@@ -113,7 +113,7 @@ theorem global_height_bound_of_local_bounds {G : ℕ → ℕ} {e : ℕ → ℕ �
   intro g j k _ _ V q s 𝒜 K D A φ κ h a m σ size h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ F _ _ _ P all hAdaptedP hValOne6 hOffRange
   refine (hWeightRelation2 g k V q s 𝒜 size F P all).imp_right fun small => ?_
   refine (bound g j k V q s 𝒜 K D A φ κ h a m σ size h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ F P all).imp_right ?_
-  intro H lK2 onePlusLogAbsDiscriminant lA2 S N R legendrePointEmbedding wittOrder iter_le_of_le_nine unit
+  intro H lK2 onePlusLogAbsDiscriminant hLocPair8 S N R legendrePointEmbedding wittOrder iter_le_of_le_nine unit
   choose c hc using AtlasMainInequalityReduction.exists_isMaximizingPair2 𝒜 P ⟨0, all 0⟩
   have close {E : V.Divisor2} {f : Fin (q + 1) → V.K} {l : V.LocalHeight2} (hl : HasModulus2 𝒜 E f l (factorialPNat (G g)) N)
       (off : P.pt ∉ E.support2) : (fun w : IndexSet F => -Real.log (w.norm (P.value2 (f (c w))))).support.Finite ∧
@@ -133,13 +133,13 @@ theorem global_height_bound_of_local_bounds {G : ℕ → ℕ} {e : ℕ → ℕ �
         (AtlasMainInequalityReduction.sum_log_bound_le rational_places_facts_hold R T))
     (close legendrePointEmbedding hAdaptedP) (close wittOrder hValOne6) (close iter_le_of_le_nine hOffRange) fun T => H c T hc
   have pos : (0 : ℝ) < finrank k F := Nat.cast_pos.2 finrank_pos
-  have expTower : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
+  have hFinrankMul : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
     rw [← Nat.cast_mul, finrank_mul_finrank]
   unfold Variety2.LocalHeight2.height2 Variety2.LocalHeight2.truncatedCount2
   rw [← add_div, div_le_iff₀ pos]
   refine main.trans_eq ?_
   generalize err g j (finrank ℚ F) _ = E
-  rw [expTower]
+  rw [hFinrankMul]
   field_simp
   ring
 

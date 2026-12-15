@@ -48,7 +48,7 @@ theorem exists_theta_fourth_power_expansion (h : CellAssignment Ω) : ∃ c : La
       ((Finset.sum_apply _ _ _).trans (Finset.sum_congr rfl fun b _ => theta_const_eq_translate h x b ▸ congrFun (hc b) x))
   · simpa [P, S, translateWitt, sym_zero_right, ex_zero, torsionPoint_eq_inv_smul] using (congrFun (hc b) 0).symm
 
-theorem algebraic_even_theta_of_level_two (h : CellAssignment Ω) {κ : ℂ} (kappa : κ ≠ 0) (alg : ∀ d : LayeredIndex ν 2, IsAlgebraic ℚ (thetaChar Ω (point2 d) / κ))
+theorem algebraic_even_theta_of_level_two (h : CellAssignment Ω) {κ : ℂ} (hKappaNe6 : κ ≠ 0) (alg : ∀ d : LayeredIndex ν 2, IsAlgebraic ℚ (thetaChar Ω (point2 d) / κ))
     (odd : ∀ b : LayeredIndex ν 2, thetaChar Ω (point2 b) = 0 → ∀ x, trivialAbelianVariety 2 Ω (-x) b = -trivialAbelianVariety 2 Ω x b) {M : ℕ} (M₀ : M ≠ 0) (hM : 2 ∣ M)
     (r : LayeredIndex ν M) : IsAlgebraic ℚ (thetaNullValue M Ω r / κ) := by
   obtain ⟨c, hc, hc'⟩ := exists_theta_fourth_power_expansion h
@@ -95,7 +95,7 @@ theorem siegel_scalar_diagonal [Finite ν] {τ : ℂ} (h : 0 < τ.im) : CellAssi
     rw [diagonal_map Complex.zero_im]
     exact posDef_diagonal_iff.2 fun _ => h⟩
 
-theorem prod_eventually_eq_hecke {τ : ℂ} (h : 0 < τ.im) : ∃ c : ℂ, c ≠ 0 ∧ ∀ a : V ν, thetaChar (diagonal fun _ => τ) a =
+theorem theta_diagonal_eq_const_mul_prod {τ : ℂ} (h : 0 < τ.im) : ∃ c : ℂ, c ≠ 0 ∧ ∀ a : V ν, thetaChar (diagonal fun _ => τ) a =
     c * ∏ i, thetaChar (diagonal fun _ : Unit => τ) (fun _ => a.1 i, fun _ => a.2 i) := by
   have h₁ := siegel_scalar_diagonal (ν := Unit) h
   have h₂ := siegel_scalar_diagonal (ν := ν) h
@@ -104,7 +104,7 @@ theorem prod_eventually_eq_hecke {τ : ℂ} (h : 0 < τ.im) : ∃ c : ℂ, c ≠
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
   have hs : ∀ a b, ∑ i, sym (T i a) (T i b) = sym a b := fun a b => by simp [T, sym, dotProduct]
-  obtain ⟨c, hc⟩ := h₂.unique2 (IsHolomorphicAtIdentity.abelianProd h₂ (k := 1) (fun _ => h₁) (fun _ => h₁.holomorphic) T
+  obtain ⟨c, hc⟩ := h₂.uniqueness2 (IsHolomorphicAtIdentity.abelianProd h₂ (k := 1) (fun _ => h₁) (fun _ => h₁.holomorphic) T
     (fun i => of fun _ => Pi.single i 1) (fun i a => by ext; simp [T, remaining_condition, hcLe2, mulVec])
     (by simpa using hs)) fun l => funext fun a => by
       have e : ∀ i, T i (localShiftPoint l) = localShiftPoint (fun _ => l.1 i, fun _ => l.2 i) := fun i => rfl

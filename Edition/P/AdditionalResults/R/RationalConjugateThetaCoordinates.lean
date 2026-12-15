@@ -8,9 +8,9 @@ import P.AdditionalResults.R.RationalLatticeLiftsAndThetaInvariance
 import P.AdditionalResults.A.AlgebraicThetaRealizationData
 import P.AdditionalResults.C.ConjugateThetaFunctionsAndLifts
 
-namespace BoundedRepresentation.J
+namespace Jacobian2.J
 
-open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T flagWeightsSatisfy Transcendence.K Filter Topology
+open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Torsion5 Transcendence.K Filter Topology
 open scoped ComplexOrder
 variable {g : ℕ} {Ω H : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {σ : RingAut ℂ} {M : ComplexSubfield}
   {e : AlgNumbers →+* ℂ} {A : Type} [AddCommGroup A] {K : AddSubgroup (V (Fin g))}
@@ -31,8 +31,8 @@ theorem exists_conjugate_theta_nonvanishing (s : CellAssignment Ω) (σ : RingAu
   have normExponent : ∀ {n : ℕ} (k : ℕ) {a}, n • a ∈ standardLattice2 g → (k * n) • a ∈ standardLattice2 g := fun k a e => by
     rw [mul_smul]
     exact nsmul_mem e k
-  obtain ⟨U₀, d₀, ⟨u1, -, hLeMul3⟩, hLeU⟩ := k (m * (4 * m)) (by positivity)
-  have e0 := (hLeMul3 a (by rw [mul_comm]; exact normExponent _ hm)).1
+  obtain ⟨U₀, d₀, ⟨u1, -, huMem14⟩, hMem118⟩ := k (m * (4 * m)) (by positivity)
+  have e0 := (huMem14 a (by rw [mul_comm]; exact normExponent _ hm)).1
   have ne : (d₀ • F) (U₀ a) ≠ 0 := e0 ▸ (map_ne_zero σ).2 a2
   refine ⟨Ω', d₀ • F, s', h.smul _, fun l hl x => by simp only [Pi.smul_apply, p l hl, smul_eq_mul]; ring,
     ⟨_, (IntegralBilinearForms.mem_lattice_iff_exists_shift.1 (u1 _ hm)).elim fun l e => ⟨m, l, m0, by
@@ -40,7 +40,7 @@ theorem exists_conjugate_theta_nonvanishing (s : CellAssignment Ω) (σ : RingAu
   obtain ⟨U, d, ⟨v1, v2, v3⟩, hInitialBound4⟩ := k (n * (m * (4 * m))) (by positivity)
   obtain ⟨c, rfl⟩ : ∃ c, a = (4 * m) • c := ⟨_, (nsmul_inv_smul_cancel (by omega) a).symm⟩
   rw [← mul_smul] at hm
-  have l1 := z (U c - U₀ c) (by simpa using sub_mem (hInitialBound4 c (normExponent n hm)) (hLeU c hm))
+  have l1 := z (U c - U₀ c) (by simpa using sub_mem (hInitialBound4 c (normExponent n hm)) (hMem118 c hm))
   have e1 := (v3 ((4 * m) • c) (normExponent n (by
     rw [smul_comm]; exact nsmul_mem hm _))).1
   obtain ⟨i, hi⟩ := sym_integral_on_lattice (u1 _ hm) l1
@@ -63,18 +63,18 @@ theorem exists_conjugate_theta_nonvanishing (s : CellAssignment Ω) (σ : RingAu
 theorem translate_eq_sign_mul_on_torsion (s : CellAssignment Ω) (p : ∀ l ∈ standardLattice2 g, ∀ x, F (x + 4 • l) = ex (4 * sym x l) * F x)
     {n : ℕ} (hn : n ≠ 0) {U} (h : IsThetaGaloisLift Ω σ F n U) {b} (hb : b ∈ standardLattice2 g) :
     ∃ ε : ℂ, ε ^ 2 = 1 ∧ ∀ x, n • x ∈ standardLattice2 g → translateWitt 1 b F x = ε * F x := by
-  obtain ⟨u1, hLeMul3, hLeU⟩ := h
-  obtain ⟨l, a1, l₂, a2, rfl⟩ := hLeMul3 b hb
+  obtain ⟨u1, huMem14, hMem118⟩ := h
+  obtain ⟨l, a1, l₂, a2, rfl⟩ := huMem14 b hb
   obtain ⟨k, rfl⟩ := IntegralBilinearForms.mem_lattice_iff_exists_shift.1 a1
   refine ⟨(-1) ^ (k.1 ⬝ᵥ k.2), by rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul]; simp,
     fun x hx => ?_⟩
-  obtain ⟨a, a3, l₁, hMulLeftLe, e⟩ := hLeMul3 _ hx
+  obtain ⟨a, a3, l₁, hMulLeftLe, e⟩ := huMem14 _ hx
   obtain ⟨a, rfl⟩ : ∃ c, a = n • c := ⟨_, (nsmul_inv_smul_cancel hn a).symm⟩
   obtain rfl : x = U a + 4 • l₁ := nsmul_right_injective hn (by
     simp only [e, smul_add, map_nsmul, smul_smul, mul_comm])
   have c1 := congrArg σ (congrFun (s.translate_lattice_thetaChar k) a)
-  rw [translateWitt, Pi.smul_apply, smul_eq_mul, map_mul, map_mul, Complex.ofReal_one, one_mul, (hLeU a a3).1,
-    (hLeU _ (nsmul_mem a1 n)).2 a a3, (hLeU _ (by
+  rw [translateWitt, Pi.smul_apply, smul_eq_mul, map_mul, map_mul, Complex.ofReal_one, one_mul, (hMem118 a a3).1,
+    (hMem118 _ (nsmul_mem a1 n)).2 a a3, (hMem118 _ (by
       rw [smul_add]; exact add_mem a3 (nsmul_mem a1 n))).1, map_add, map_zpow₀, map_neg,
     map_one] at c1
   have m := u1 _ a1
@@ -111,12 +111,12 @@ theorem exists_rational_conjugate_theta (h : CellAssignment Ω) (σ : RingAut �
       obtain ⟨ε, -, e2⟩ := translate_eq_sign_mul_on_torsion h p (by positivity) hU (cast_mem_lattice_iff.2 hb)
       rw [e2 x (by rw [mul_comm, mul_smul]; exact nsmul_mem hm _), mul_div_cancel_right₀ _ scaled_C_zero_add_beta_le_C_zero_aux]
       exact e2 y (by rw [mul_smul]; exact nsmul_mem hn _)
-  · obtain ⟨U, u1, -, hLeMul3⟩ := k N hN
+  · obtain ⟨U, u1, -, huMem14⟩ := k N hN
     obtain ⟨U', v1, v2⟩ := exists_rational_lattice_map u1
     have e : ∀ a b : RatCharSpace (Fin g), ((hyPolar a b : ℚ) : ℂ) = (sym (withTensor a) (withTensor b) : ℝ) := fun a b => by
       simp [sym, hyPolar, withTensor, dotProduct]
-    exact ⟨U', v2, fun a ha => ⟨v1 a ▸ (hLeMul3 _ (nsmul_cast_mem_lattice_iff.2 ha)).1, fun b hb => by
-      rw [e, e, v1, v1, (hLeMul3 _ (nsmul_cast_mem_lattice_iff.2 ha)).2 _ (nsmul_cast_mem_lattice_iff.2 hb)]⟩⟩
+    exact ⟨U', v2, fun a ha => ⟨v1 a ▸ (huMem14 _ (nsmul_cast_mem_lattice_iff.2 ha)).1, fun b hb => by
+      rw [e, e, v1, v1, (huMem14 _ (nsmul_cast_mem_lattice_iff.2 ha)).2 _ (nsmul_cast_mem_lattice_iff.2 hb)]⟩⟩
 
 theorem absolute_value_of_two_power_inertia {c E θ} {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace (Fin g) ⧸ intLattice (Fin g))} (h : termModel e Ω c E θ)
     (hc : c ≠ 0) (k : paddedTensor E θ Φ)
@@ -138,4 +138,4 @@ theorem absolute_value_of_two_power_inertia {c E θ} {Φ : absoluteGaloisGroup M
   rw [Pi.smul_apply, ← (q.2 a ha).1, h.exceptionRateNNReal, map_mul, hσ, smul_eq_mul,
     inv_mul_cancel_left₀ ((map_ne_zero σ).2 hc)]
 
-end BoundedRepresentation.J
+end Jacobian2.J

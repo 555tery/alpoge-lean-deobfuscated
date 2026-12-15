@@ -10,13 +10,13 @@ import P.Vojta.R.RationalTangentAndSpanningConditions
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2)
 open Fintype (card)
 
 def MonicRelationVanishingTransfer : Prop := ∀ (F γ ι K S : Type) [Field F] [Field K] [Algebra F K] [CommRing S] [Algebra F S]
   (c : γ → F) (T : ι → K) (Θ : K) (W P : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)), AlgebraicIndependent F T →
-  W.Monic → FrameSpecialization.IsMinimalForEvaluation (algebraMap F K ∘ c) T Θ W → evalCoeffPoly (algebraMap F K ∘ c) T Θ W = 0 →
+  W.Monic → Derivations2.IsMinimalForEvaluation (algebraMap F K ∘ c) T Θ W → evalCoeffPoly (algebraMap F K ∘ c) T Θ W = 0 →
   evalCoeffPoly (algebraMap F K ∘ c) T Θ P = 0 → ∀ (t : ι → S) (θ : S), evalCoeffPoly (algebraMap F S ∘ c) t θ W = 0 →
     evalCoeffPoly (algebraMap F S ∘ c) t θ P = 0
 
@@ -34,7 +34,7 @@ def SpecializedRelationHeightBound (G : ℕ → ℕ) : Prop := ∀ (F γ K : Typ
 def StandardOfGenericPoint : Prop := ∀ (F γ σ K : Type) [Field F] [Fintype γ] [Fintype σ] [DecidableEq σ] (s r : ℕ)
   [Field K] [Algebra F K] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → F)
   (e : Fin s ↪ σ) (x' : σ ⊕ Fin r → K) (outerShift : K), AlgebraicIndependent F (fun j => x' (.inl (e j))) →
-  FrameSpecialization.IsMinimalForEvaluation (algebraMap F K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.W →
+  Derivations2.IsMinimalForEvaluation (algebraMap F K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.W →
   evalCoeffPoly (algebraMap F K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.W = 0 →
   evalCoeffPoly (algebraMap F K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.B ≠ 0 →
   (∀ l, evalCoeffPoly (algebraMap F K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.B * x' l =

@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
-open Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FrameSpecialization ArithmeticCore.V.Vojta.PolynomialBoundProperties
+open Polynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Derivations2 ArithmeticCore.V.Vojta.PolynomialBoundProperties
 
 namespace BoundedInverseAtRoot
 
@@ -59,13 +59,13 @@ theorem bounded_adjugate_entry3 {g : ℕ} {τ : Type} [Fintype τ] [DecidableEq 
 variable {γ ι K : Type} [Field K]
 
 theorem nat_degree_ne_zero_of_monic_eval_zero {c : γ → K} {t : ι → K} {ϑ : K} {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)}
-    (hW : W.Monic) (hEvalW : evalCoeffPoly c t ϑ W = 0) : W.natDegree ≠ 0 := by
+    (hW : W.Monic) (hEvalZero52 : evalCoeffPoly c t ϑ W = 0) : W.natDegree ≠ 0 := by
   intro h
-  rw [eq_one_of_monic_natDegree_zero hW h] at hEvalW
-  simp [evalCoeffPoly] at hEvalW
+  rw [eq_one_of_monic_natDegree_zero hW h] at hEvalZero52
+  simp [evalCoeffPoly] at hEvalZero52
 
 theorem eval_params_vars_resultant_ne_zero {c : γ → K} {t : ι → K} {ϑ : K} {W b : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)}
-    (hW : W.Monic) (hEvalW : evalCoeffPoly c t ϑ W = 0) (hBelowFind : IsMinimalForEvaluation c t ϑ W) (hb : evalCoeffPoly c t ϑ b ≠ 0) :
+    (hW : W.Monic) (hEvalZero52 : evalCoeffPoly c t ϑ W = 0) (hBelowFind : IsMinimalForEvaluation c t ϑ W) (hb : evalCoeffPoly c t ϑ b ≠ 0) :
     evaluationHom2 c t (resultant W b W.natDegree b.natDegree) ≠ 0 := by
   set N := W.natDegree
   set n := b.natDegree
@@ -96,36 +96,36 @@ theorem eval_params_vars_resultant_ne_zero {c : γ → K} {t : ι → K} {ϑ : K
       exact B₁.equivFun.apply_symm_apply v
     rw [hv', hMulVecZero]
     rfl
-  have hPolyBound4 : W.map φ' * (Y.2 : Polynomial φ.range) + b.map φ' * (Y.1 : Polynomial φ.range) = 0 := by
+  have hLinComb : W.map φ' * (Y.2 : Polynomial φ.range) + b.map φ' * (Y.1 : Polynomial φ.range) = 0 := by
     simpa [L] using congrArg Subtype.val hY
-  have hRealization := congrArg (fun p => (p.map s).eval ϑ) hPolyBound4
+  have hEval := congrArg (fun p => (p.map s).eval ϑ) hLinComb
   simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_map, hCompEq, eval_add, eval_mul, eval_map,
-    Polynomial.map_zero, eval_zero] at hRealization
-  have hWEval : W.eval₂ φ ϑ = 0 := hEvalW
+    Polynomial.map_zero, eval_zero] at hEval
+  have hWEval : W.eval₂ φ ϑ = 0 := hEvalZero52
   have hb' : b.eval₂ φ ϑ ≠ 0 := hb
-  rw [hWEval, zero_mul, zero_add] at hRealization
+  rw [hWEval, zero_mul, zero_add] at hEval
   have hr : ((Y.1 : Polynomial φ.range).map s).eval ϑ = 0 := by
     rw [eval_map]
-    exact (mul_eq_zero.1 hRealization).resolve_left hb'
-  obtain ⟨a, ha, has_transfer⟩ := exists_support_eq_of_mem_lifts
+    exact (mul_eq_zero.1 hEval).resolve_left hb'
+  obtain ⟨a, ha, hSupport⟩ := exists_support_eq_of_mem_lifts
     (lifts_iff_coeff_lifts _ |>.2 fun k => φ.rangeRestrict_surjective _ : (Y.1 : Polynomial φ.range) ∈ lifts φ')
   have hDegLt : a.degree < W.degree := by
     have h1 : (Y.1 : Polynomial φ.range).degree < N := mem_degreeLT.1 Y.1.2
     rw [degree_eq_natDegree hW.ne_zero]
     unfold degree
-    rw [has_transfer]
+    rw [hSupport]
     exact h1
-  have heProp : evalCoeffPoly c t ϑ a = 0 := by
+  have hEvalZero : evalCoeffPoly c t ϑ a = 0 := by
     change a.eval₂ φ ϑ = 0
     rw [← eval_map, ← hCompEq, ← Polynomial.map_map, ha]
     exact hr
   have hY1Zero : (Y.1 : Polynomial φ.range) = 0 := by
     ext k
     rw [← ha, coeff_map, coeff_zero]
-    exact (hBelowFind a hDegLt heProp k).trans (ZeroMemClass.coe_zero _).symm
+    exact (hBelowFind a hDegLt hEvalZero k).trans (ZeroMemClass.coe_zero _).symm
   have hY2Zero : (Y.2 : Polynomial φ.range) = 0 := by
-    rw [hY1Zero, mul_zero, add_zero] at hPolyBound4
-    exact ((hW.map φ').mul_right_eq_zero_iff).1 hPolyBound4
+    rw [hY1Zero, mul_zero, add_zero] at hLinComb
+    exact ((hW.map φ').mul_right_eq_zero_iff).1 hLinComb
   apply hvNe
   have hYZero : Y = 0 := Prod.ext (Subtype.ext hY1Zero) (Subtype.ext hY2Zero)
   have : B₁.equivFun Y = v := B₁.equivFun.apply_symm_apply v
@@ -204,8 +204,8 @@ end BoundedInverseAtRoot
 
 open BoundedInverseAtRoot in
 theorem bounded_inverse_at_root_after_forward_step : BoundedInverseAtRootAfterForwardStep := by
-  intro a G G' hGrowth3 g K γ ι _ c t ϑ W b hW hNatDeg hbg hEvalW hBelowFind hb
-  have hN := nat_degree_ne_zero_of_monic_eval_zero hW hEvalW
+  intro a G G' hGrowth3 g K γ ι _ c t ϑ W b hW hNatDeg hbg hEvalZero52 hBelowFind hb
+  have hN := nat_degree_ne_zero_of_monic_eval_zero hW hEvalZero52
   obtain ⟨p, r, hr, hrc, hDvd⟩ := exists_resultant_identity_bounded_right hN hNatDeg.2 hbg.2
   have hs : W.natDegree + b.natDegree ≤ 2 * g := by
     have := hNatDeg.1
@@ -219,7 +219,7 @@ theorem bounded_inverse_at_root_after_forward_step : BoundedInverseAtRootAfterFo
     have h2 : 2 * g * (g + 2 * g) + 2 * g + 2 * g ≤ (g + 2) ^ 3 := by ring_nf; nlinarith
     omega
   refine ⟨resultant W b W.natDegree b.natDegree, r, ?_, ⟨?_, fun k => polynomial_bound_mono hsize (hrc k)⟩,
-    eval_params_vars_resultant_ne_zero hW hEvalW hBelowFind hb, ?_⟩
+    eval_params_vars_resultant_ne_zero hW hEvalZero52 hBelowFind hb, ?_⟩
   · refine polynomial_bound_mono (le_trans (by omega : s * (g + s) ≤ s * (g + s) + s + s) hsize) ?_
     unfold resultant
     simpa [s] using bounded_det _ (bounded_sylvester_entry (m := W.natDegree) (n := b.natDegree) hNatDeg.2 hbg.2)
@@ -228,8 +228,8 @@ theorem bounded_inverse_at_root_after_forward_step : BoundedInverseAtRootAfterFo
     omega
   · have h := congrArg (eval₂ (evaluationHom2 c t) ϑ) hDvd
     simp only [eval₂_add, eval₂_mul, eval₂_C] at h
-    unfold evalCoeffPoly at hEvalW ⊢
-    rw [hEvalW, zero_mul, zero_add] at h
+    unfold evalCoeffPoly at hEvalZero52 ⊢
+    rw [hEvalZero52, zero_mul, zero_add] at h
     rw [← h, mul_comm]
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds

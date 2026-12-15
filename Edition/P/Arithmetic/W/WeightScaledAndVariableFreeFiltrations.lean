@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WittGeometricInverseAndHomogenization
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+namespace ArithmeticCore.Gadget.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace BoundedWittInverseNumerator
@@ -64,4 +64,4 @@ theorem bounded_witt_inverse_numerator : BoundedWittInverseNumerator := by
   · intro u hu j hj
     exact ArithmeticCore.UniformSelection.IsSplitGadget.inverse_numerator_degree_bound (Φ := BoundedWittInverseNumerator.variableExclusionFiltration K dep u) (m + 1) (D := y) (fun i hi => hu i hi) j hj
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

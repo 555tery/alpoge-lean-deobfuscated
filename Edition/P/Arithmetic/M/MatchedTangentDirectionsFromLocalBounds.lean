@@ -53,12 +53,12 @@ theorem place_norm_zero (w : Option Nat.Primes) : placeNorm w 0 = 0 := by
   rcases w with _ | p <;> simp [placeNorm]
 
 theorem matched_generated_of_local_bounds (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) (V : Matrix σ (σ ⊕ Fin r) ℚ)
-    (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ) (hApprox : 𝓛.FieldInequalityAt x V A) (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ)
+    (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ) (hAdmissibleMatrix : 𝓛.FieldInequalityAt x V A) (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ)
     (hρ : ∀ i, 𝓛.ρ i = rename .inr (ρ i)) (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r)) (c : γ → ℚ) (ϑ : ℚ)
-    (hCoord : 𝒮.coord2 c (fun i => x (.inl (𝓛.e i))) ϑ = x)
+    (hRecon : 𝒮.coord2 c (fun i => x (.inl (𝓛.e i))) ϑ = x)
     (hA : ∀ j l, 𝒮.logDeriv4 c (fun i => x (.inl (𝓛.e i))) ϑ (Sum.elim 0 (Pi.single j 1)) l = A j l / x l)
     (z' : Fin (card σ) → γ → ℤ) (m₀ m₁ : ℕ) (h0 : 0 < m₀) (h1 : 0 < m₁) (Λ : ℝ) (hΛ : Real.log (m₀ * m₁) ≤ Λ)
-    (hSpan : 𝒮.TangentDirectionsSpan c (fun i => x (.inl (𝓛.e i))) ϑ fun b k => (z' b k : ℚ))
+    (hAdmissible51 : 𝒮.TangentDirectionsSpan c (fun i => x (.inl (𝓛.e i))) ϑ fun b k => (z' b k : ℚ))
     (hdir : ∀ b, 𝒮.isScaledTangentDirection ρ c (fun i => x (.inl (𝓛.e i))) ϑ (fun k => z' b k) ∧ ∀ w I v,
         𝒮.exists_eval_det_ne_zero_of_indep c (fun i => x (.inl (𝓛.e i))) ϑ I ≠ 0 →
         (∀ I', placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c (fun i => x (.inl (𝓛.e i))) ϑ I') ≤
@@ -70,7 +70,7 @@ theorem matched_generated_of_local_bounds (𝓛 : RationalPolynomialData σ r) (
       (Sum.elim (fun k => (z' b k : ℚ)) 0) l) Λ := by
   set t : Fin 𝓛.s → ℚ := fun i => x (.inl (𝓛.e i)) with ht
   choose L hL using fun l => exists_log_deriv_direction_eq_sum_mul2 𝒮 c t ϑ l
-  have hx := hApprox.ne_zero
+  have hx := hAdmissibleMatrix.ne_zero
   have hAFactor : ∀ j l, A j l = x l * L l (.inr j) := by
     intro j l
     have h := hA j l
@@ -96,17 +96,17 @@ theorem matched_generated_of_local_bounds (𝓛 : RationalPolynomialData σ r) (
   have hI₀ : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (fun i => .inl (𝓛.e i)) ≠ 0 := by
     have hIdentityMinor : A.submatrix id (fun i => .inl (𝓛.e i)) = 1 := by
       ext j i
-      simp [Matrix.one_apply, hApprox.hIdentityBlock]
+      simp [Matrix.one_apply, hAdmissibleMatrix.A_inl]
     rw [hMinorEq, hIdentityMinor, Matrix.det_one, mul_one]
     exact Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hx _)
-  refine ⟨fun b i => ?_, fun augmentedCoords => ?_, m₀, m₁, h0, h1, hΛ, fun w => ?_⟩
+  refine ⟨fun b i => ?_, fun hInput => ?_, m₀, m₁, h0, h1, hΛ, fun w => ?_⟩
   · have h := (hdir b).1 i
-    simp only [hCoord] at h
+    simp only [hRecon] at h
     rw [← h]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [hρ i, pderiv_rename Sum.inr_injective]
     simp [ArithmeticCore.V.evaluationHom2, eval₂_rename, aeval_def, algebraMap_int_eq]
-  · obtain ⟨y, y', hySpec⟩ := hSpan fun i => augmentedCoords i / x (.inl i)
+  · obtain ⟨y, y', hySpec⟩ := hAdmissible51 fun i => hInput i / x (.inl i)
     refine ⟨y, y', fun i => ?_⟩
     have h := hySpec i
     rw [hL, sum_elim_mul_eq_add, div_eq_iff (hx _)] at h
@@ -119,15 +119,15 @@ theorem matched_generated_of_local_bounds (𝓛 : RationalPolynomialData σ r) (
     · exact Finset.sum_congr rfl fun j _ => by ring
     · rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun b _ => by ring
-  · obtain ⟨I, -, hISpec2⟩ := Finset.exists_max_image Finset.univ (fun I => placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
+  · obtain ⟨I, -, hIMax⟩ := Finset.exists_max_image Finset.univ (fun I => placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I))
       ⟨_, Finset.mem_univ (fun i => Sum.inl (𝓛.e i))⟩
     have hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 := by
       intro hZeroTerm
-      have h := hISpec2 _ (Finset.mem_univ (fun i => .inl (𝓛.e i)))
+      have h := hIMax _ (Finset.mem_univ (fun i => .inl (𝓛.e i)))
       simp only [hZeroTerm, place_norm_zero] at h
       exact absurd h (not_le.2 (place_norm_pos_of_ne_zero3 w hI₀))
-    refine ⟨I, fun hDetAux4 => hI (by rw [hMinorEq, hDetAux4, mul_zero]), fun b y hZeroTerm l => ?_⟩
-    have key := (hdir b).2 w I y hI (fun I' => hISpec2 I' (Finset.mem_univ _)) (fun j => ?_) l
+    refine ⟨I, fun hZero => hI (by rw [hMinorEq, hZero, mul_zero]), fun b y hZeroTerm l => ?_⟩
+    have key := (hdir b).2 w I y hI (fun I' => hIMax I' (Finset.mem_univ _)) (fun j => ?_) l
     · simp only [Pi.add_apply] at key ⊢
       rwa [hsplit, mul_div_cancel_left₀ _ (hx l)]
     · have h := hZeroTerm j

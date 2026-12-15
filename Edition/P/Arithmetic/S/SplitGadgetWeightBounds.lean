@@ -12,7 +12,7 @@ public import P.Arithmetic.T.TaylorSpanAndHomogeneousAnnihilator
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.UniformSelection.Core
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.Core
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 

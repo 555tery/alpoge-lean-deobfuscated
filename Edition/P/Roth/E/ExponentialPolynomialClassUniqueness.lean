@@ -27,21 +27,21 @@ theorem polynomial_at_base_of_absent {s : ℕ} {β : Fin s → ℂ} (Q : Fin s �
 
 theorem sum_polynomial_at_base_eq_exp_sum {s : ℕ} (β : Fin s → ℂ) (Q : Fin s → ℂ[X]) (S : Finset ℂ)
     (hS : ∀ i, β i ∈ S) (m : ℕ) :
-    ∑ b ∈ S, (polynomialAtBase β Q b).eval (m : ℂ) * b ^ m = expPolySum2 β Q m := by
+    ∑ b ∈ S, (polynomialAtBase β Q b).eval (m : ℂ) * b ^ m = exponentialPolynomialValue β Q m := by
   classical
-  unfold polynomialAtBase expPolySum2
+  unfold polynomialAtBase exponentialPolynomialValue
   simp_rw [Polynomial.eval_finsetSum, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp_rw [apply_ite (Polynomial.eval (m : ℂ)), Polynomial.eval_zero, ite_mul, zero_mul]
   rw [Finset.sum_ite_eq, ite_eq_left (hS i)]
 
-theorem coefficients_zero_of_sum_zero (hIndependence : ExpPolyVanishingUnique) (S : Finset ℂ) (hS : (0 : ℂ) ∉ S)
+theorem coefficients_zero_of_sum_zero (hRecurrence5 : ExpPolyVanishingUnique) (S : Finset ℂ) (hS : (0 : ℂ) ∉ S)
     (R : ℂ → ℂ[X]) (h : ∀ m : ℕ, ∑ b ∈ S, (R b).eval (m : ℂ) * b ^ m = 0) :
     ∀ b ∈ S, R b = 0 := by
   intro b hb
   let e : S ≃ Fin S.card := S.equivFin
-  have key := hIndependence S.card (fun i => (e.symm i : ℂ)) (fun i => R (e.symm i))
+  have key := hRecurrence5 S.card (fun i => (e.symm i : ℂ)) (fun i => R (e.symm i))
     (Subtype.val_injective.comp e.symm.injective)
     (fun i hi => hS (by rw [← hi]; exact (e.symm i).2))
     (fun m => by
@@ -51,9 +51,9 @@ theorem coefficients_zero_of_sum_zero (hIndependence : ExpPolyVanishingUnique) (
       exact h m)
   simpa using key (e ⟨b, hb⟩)
 
-theorem exists_matching_class_term (hIndependence : ExpPolyVanishingUnique) {u : ℕ → ℤ} {L r s s' : ℕ}
+theorem exists_matching_class_term (hRecurrence5 : ExpPolyVanishingUnique) {u : ℕ → ℤ} {L r s s' : ℕ}
     {β : Fin s → ℂ} {Q : Fin s → ℂ[X]} {β' : Fin s' → ℂ} {Q' : Fin s' → ℂ[X]}
-    (h : IsClassForm2 u L r β Q) (h' : IsClassForm2 u L r β' Q') (i : Fin s) :
+    (h : ResidueClassExponentialForm u L r β Q) (h' : ResidueClassExponentialForm u L r β' Q') (i : Fin s) :
     ∃ j, β' j = β i ∧ Q' j = Q i := by
   classical
   let S : Finset ℂ := Finset.univ.image β ∪ Finset.univ.image β'
@@ -65,7 +65,7 @@ theorem exists_matching_class_term (hIndependence : ExpPolyVanishingUnique) {u :
     simp only [S, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, not_or,
       not_exists]
     exact ⟨h.2.1, h'.2.1⟩
-  have hz := coefficients_zero_of_sum_zero hIndependence S h0 (fun b => polynomialAtBase β Q b - polynomialAtBase β' Q' b)
+  have hz := coefficients_zero_of_sum_zero hRecurrence5 S h0 (fun b => polynomialAtBase β Q b - polynomialAtBase β' Q' b)
     (fun m => by
       simp_rw [Polynomial.eval_sub, sub_mul, Finset.sum_sub_distrib, sum_polynomial_at_base_eq_exp_sum β Q S hmem,
         sum_polynomial_at_base_eq_exp_sum β' Q' S hMem7, ← h.2.2.2 m, ← h'.2.2.2 m, sub_self])
@@ -79,10 +79,10 @@ theorem exists_matching_class_term (hIndependence : ExpPolyVanishingUnique) {u :
   · exact absurd (heq.symm.trans (polynomial_at_base_of_absent Q' hb)) (h.2.2.1 i)
 
 theorem transfer_class_form_bounds : CanonicityFromUniqueness := by
-  intro hIndependence hBAux k H a u hu r hr s β Q hEvalEq6
+  intro hRecurrence5 hBAux k H a u hu r hr s β Q hEvalEq6
   obtain ⟨s', β', Q', hValLe2, hdeg, hRoot5, hconj⟩ := hBAux k H a u hu r hr
-  have back : ∀ j, ∃ i, β i = β' j ∧ Q i = Q' j := exists_matching_class_term hIndependence hValLe2 hEvalEq6
-  choose f hf1 hf2 using exists_matching_class_term hIndependence hEvalEq6 hValLe2
+  have back : ∀ j, ∃ i, β i = β' j ∧ Q i = Q' j := exists_matching_class_term hRecurrence5 hValLe2 hEvalEq6
+  choose f hf1 hf2 using exists_matching_class_term hRecurrence5 hEvalEq6 hValLe2
   have finj : Function.Injective f := fun i i' hii => hEvalEq6.1 (by rw [← hf1 i, ← hf1 i', hii])
   refine ⟨?_, ⟨hEvalEq6.2.1, fun i j hij m hm => ?_⟩, fun i => ?_⟩
   · calc ∑ i, ((Q i).natDegree + 1)

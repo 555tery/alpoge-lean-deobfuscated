@@ -7,7 +7,7 @@ import P.Arithmetic.E.ExplicitJumpThresholdsForHeightBounds
 import P.Arithmetic.H.HeightBoundsFromEffectiveGate
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.HeightBoundAssembly
 
 theorem four_jump_auxiliary_bound_holds : FourJumpAuxiliaryBound := by
   intro A hA G' hG

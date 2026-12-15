@@ -14,7 +14,7 @@ import P.Arithmetic.P.PrimeSelectionInPowerIntervalsPart2
 open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.E.ScaleApproximation
+namespace ArithmeticCore.E.scaleParams
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
-end ArithmeticCore.E.ScaleApproximation
+end ArithmeticCore.E.scaleParams

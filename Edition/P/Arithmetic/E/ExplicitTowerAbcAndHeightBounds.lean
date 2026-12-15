@@ -16,7 +16,7 @@ open StatementData
 theorem tower_le_tower_of_le {h h' x y : ℕ} (hh : h ≤ h') (hx : x ≤ y) : expTower h x ≤ expTower h' y := by
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hh
   induction i with
-  | zero => exact E.TowerArith.tower_mono_input h hx
+  | zero => exact E.TowerArith.tower_mono10 h hx
   | succ i ih => exact (ih (Nat.le_add_right _ _)).trans Nat.lt_two_pow_self.le
 
 theorem tower_primrec2 (h : ℕ) : Primrec (expTower h) := by

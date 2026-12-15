@@ -193,17 +193,17 @@ end RestrictionOfScalars
 end Stable
 
 theorem exists_equivariant_scalar_extension : EquivariantScalarExtensionExistence := by
-  intro bounded_images_form_sublattice A 𝔽 _ _ ω
+  intro baseParam A 𝔽 _ _ ω
   let b : Basis (Fin (finrank ℚ 𝔽)) ℚ 𝔽 := Basis.localizationLocalization ℚ (nonZeroDivisors ℤ) 𝔽 ω
   have : Nonempty (Fin (finrank ℚ 𝔽)) := b.index_nonempty
-  obtain ⟨N, ⟨st⟩⟩ := bounded_images_form_sublattice 𝔽 _ b A.M
+  obtain ⟨N, ⟨st⟩⟩ := baseParam 𝔽 _ b A.M
   exact ⟨{ b := b
            b_eq := fun j => Basis.localizationLocalization_apply ℚ (nonZeroDivisors ℤ) 𝔽 ω j
            B := (RestrictionOfScalars.model_transport_data A st).transportModel
            st := st
            act := fun g _ _ S => st.embed_liftHom_apply (A.act.hom g) S
            ext := st.diagonalLift
-           ext_of_split := fun _ _ U => st.embed_extend U
+           st_ext := fun _ _ U => st.embed_extend U
            step := fun _ _ => rfl }⟩
 
 end ArithmeticCore.NumberFields
@@ -221,7 +221,7 @@ open AuxiliaryTheory NumberField Module
 
 universe u
 
-section UniformizationBounds
+section FieldRingLemmas
 variable {K G T : Type} [Field K] [CommRing G]
 
 private theorem span_character_evaluations_eq_top (s : Finset T) (χ : T → G →+* K) (hχ : Set.InjOn χ s) :
@@ -303,7 +303,7 @@ private theorem sum_rel_character_images_le (s : Finset T) (χ : T → G →+* K
         rw [map_stackMatrices_eq_stack s χ hχ R ρ hR hZ', map_stackMatrices_eq_stack s χ hχ R ρ hR hDataZ]
     _ ≤ M.rel Z' Z := MeasuredSystem.rel_map_le _ _ _ _
 
-end UniformizationBounds
+end FieldRingLemmas
 
 section Extension
 variable {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}

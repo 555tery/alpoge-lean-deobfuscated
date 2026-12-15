@@ -26,19 +26,19 @@ theorem computable_complexityBound {a N d : α → ℕ} (ha : Computable a) (hN 
   unfold scaledPrimeThreshold
   exact computable_nat_mul (computable_nat_mul (computable_nat_const 2) (computable_nat_add hd (computable_nat_const 1))) hP
 
-theorem computable_gramBoundConstant {B importedBlockSize : ℕ → ℕ} {hCompatR2 : ℕ → ℕ → ℕ → ℕ} (hB : Computable B) (hO : Computable importedBlockSize)
-    (hDAux3 : Computable (fun q : ℕ × ℕ × ℕ => hCompatR2 q.1 q.2.1 q.2.2))
+theorem computable_gramBoundConstant {B importedBlockSize : ℕ → ℕ} {coeffBound6 : ℕ → ℕ → ℕ → ℕ} (hB : Computable B) (hO : Computable importedBlockSize)
+    (hComputable9 : Computable (fun q : ℕ × ℕ × ℕ => coeffBound6 q.1 q.2.1 q.2.2))
     {a N d : α → ℕ} (ha : Computable a) (hN : Computable N) (hd : Computable d) :
-    Computable fun x => gramBoundConstant B importedBlockSize hCompatR2 (a x) (N x) (d x) := by
+    Computable fun x => HasBoundedAlgebraicRelation4 B importedBlockSize coeffBound6 (a x) (N x) (d x) := by
   have hs : Computable fun x => importedBlockSize (scaledPrimeThreshold (a x) (N x) (d x)) := hO.comp (computable_complexityBound ha hN hd)
   have hb : Computable fun x => B (importedBlockSize (scaledPrimeThreshold (a x) (N x) (d x))) := hB.comp hs
-  have hc : Computable fun x => hCompatR2 (a x) (N x) (d x) := hDAux3.comp (ha.pair (hN.pair hd))
-  unfold gramBoundConstant
+  have hc : Computable fun x => coeffBound6 (a x) (N x) (d x) := hComputable9.comp (ha.pair (hN.pair hd))
+  unfold HasBoundedAlgebraicRelation4
   exact computable_nat_mul hc (computable_nat_add (computable_nat_add hb (computable_nat_mul (computable_nat_add hb (computable_nat_const 1)) hs)) (computable_nat_const 1))
 
 end
 
-theorem gramBoundConstant_computable_holds : combinedParameterComputability := fun _ _ _ hB hO hDAux3 =>
-  computable_gramBoundConstant hB hO hDAux3 Computable.fst (Computable.fst.comp Computable.snd) (Computable.snd.comp Computable.snd)
+theorem gramBoundConstant_computable_holds : combinedParameterComputability := fun _ _ _ hB hO hComputable9 =>
+  computable_gramBoundConstant hB hO hComputable9 Computable.fst (Computable.fst.comp Computable.snd) (Computable.snd.comp Computable.snd)
 
 end ArithmeticCore.D

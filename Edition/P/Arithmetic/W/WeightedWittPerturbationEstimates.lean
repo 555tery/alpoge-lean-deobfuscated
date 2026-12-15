@@ -8,7 +8,7 @@ import P.Arithmetic.W.WittJetRescalingStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
 section Graded
@@ -131,21 +131,21 @@ private lemma mul_one_add_sub_self {A : Type} [CommRing A] (a W η : A) :
     a * W * (1 + η) - a = a * ((W - 1) + ((W - 1) * η + η)) := by ring
 
 private lemma weighted_perturbation_bound (hC : Closed2 (p := p) Φ ω) (hΦ : Monotone Φ) (hBase4 : (1 : S) ∈ Φ 0)
-    {Γ weightOffset shift9 : ℤ} (hω : ∀ v, ω v = p ^ v.1.2 * (Γ - 2 * v.1.2)) (hΓ : 0 ≤ Γ) (hSmulEq6 : shift9 ≤ 0)
-    (hXHeight : 0 ≤ Γ + shift9) {x : CoordinateFamily p ι S} {u₁ : WittVector p S}
-    (hx : ∀ l, weightedCoeffBound Φ ω weightOffset (WittVector.map C (x l))) (hu : weightedCoeffBound Φ ω shift9 (WittVector.map C u₁))
+    {Γ xWeight uWeight : ℤ} (hω : ∀ v, ω v = p ^ v.1.2 * (Γ - 2 * v.1.2)) (hΓ : 0 ≤ Γ) (huWeightNonpos : uWeight ≤ 0)
+    (hWeightNonneg17 : 0 ≤ Γ + uWeight) {x : CoordinateFamily p ι S} {u₁ : WittVector p S}
+    (hx : ∀ l, weightedCoeffBound Φ ω xWeight (WittVector.map C (x l))) (hu : weightedCoeffBound Φ ω uWeight (WittVector.map C u₁))
     (e : ι → ℤ) {δ : ℕ} (hδ : δ ≤ 1) (n : ℕ) (l : ι) :
-    weightedCoeffBound Φ ω (weightOffset + (Γ + shift9))
+    weightedCoeffBound Φ ω (xWeight + (Γ + uWeight))
       (rescaledWittFamily p m x u₁ e δ (n + 1) l - WittVector.map C (x l)) := by
   have hη : weightedCoeffBound Φ ω Γ (wittVariables p (fun _ : Option ι => m + 1) S (some l)) := weighted_coeff_bound_variable hBase4 hω _
-  have hh : weightedCoeffBound Φ ω (Γ + shift9) ((δ : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) *
+  have hh : weightedCoeffBound Φ ω (Γ + uWeight) ((δ : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1)) *
       WittVector.map C u₁ * wittVariables p (fun _ : Option ι => m + 1) S none) := by
     obtain rfl | rfl : δ = 0 ∨ δ = 1 := by omega
     · rw [Nat.cast_zero, zero_mul, zero_mul]
       exact weighted_coeff_bound_zero _
     · rw [Nat.cast_one, one_mul, add_comm]
       exact hC.2 _ _ _ _ hu (weighted_coeff_bound_variable hBase4 hω _)
-  have hW := hh.power_expression_bound hC hΦ hXHeight (e l) n
+  have hW := hh.power_expression_bound hC hΦ hWeightNonneg17 (e l) n
   rw [rescaledWittFamily, mul_one_add_sub_self]
   exact hC.2 _ _ _ _ (hx l) (hW.add hC ((hW.mul_of_nonneg2 hC hΦ hη hΓ).add hC
     (hη.mono hΦ (by linarith))))

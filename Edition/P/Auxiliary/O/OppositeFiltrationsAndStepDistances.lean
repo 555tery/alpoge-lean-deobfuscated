@@ -20,7 +20,8 @@ namespace Filtration2
 open MetricCone ValuedLattice
 variable {L : Type*} [CompleteValuedLattice L] {x x' n n' y : Filtration2 L} {S T : L}
 
-theorem IsOpposite.compatible_pairs_swap (hx : IsOpposite x x') (hn : IsOpposite n n') (h : CancelsOnSteps n n' x) (h' : CancelsOnSteps n n' x') :
+theorem IsOpposite.compatible_pairs_swap (hx : IsOpposite x x') (hn : IsOpposite n n') (h : CancelsOnSteps n n' x)
+    (h' : CancelsOnSteps n n' x') :
     CancelsOnSteps x x' n ∧ CancelsOnSteps x x' n' := by
   rw [hn.compatible_iff_inner_add_eq_zero, inner_comm x, inner_comm x] at h
   rw [hn.compatible_iff_inner_add_eq_zero, inner_comm x', inner_comm x'] at h'
@@ -30,7 +31,8 @@ theorem IsOpposite.compatible_pairs_swap (hx : IsOpposite x x') (hn : IsOpposite
 theorem IsOpposite.isCellSplit_sup_inf (h : IsOpposite x x') (hS : IsCellSplit x x' S) (hT : IsCellSplit x x' T) :
     IsCellSplit x x' (S ⊔ T) ∧ IsCellSplit x x' (S ⊓ T) := by
   unfold IsCellSplit at *
-  constructor <;> linarith [h.inner_add_inner_nonpos (indicator2 (S ⊔ T)), h.inner_add_inner_nonpos (indicator2 (S ⊓ T)), inner_indicator_supermodular x S T,
+  constructor <;> linarith [h.inner_add_inner_nonpos (indicator2 (S ⊔ T)), h.inner_add_inner_nonpos (indicator2 (S ⊓ T)),
+      inner_indicator_supermodular x S T,
     inner_indicator_supermodular x' S T]
 
 theorem isCellSplit_bot (x x' : Filtration2 L) : IsCellSplit x x' ⊥ := by simp [IsCellSplit, indicator_bot]
@@ -68,7 +70,8 @@ theorem IsOpposite.dist_eq2 (hx : IsOpposite x x') (hn : IsOpposite n n') (h : C
     dist x' n' = dist x n := by
   rw [hn.compatible_iff_inner_add_eq_zero] at h
   rw [hx.compatible_iff_inner_add_eq_zero, inner_comm n, inner_comm n] at h'
-  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner, (norm_inner_dist_of_box_eq_zero hx).1, (norm_inner_dist_of_box_eq_zero hn).1]
+  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_sq_eq_norm_sq_sub_inner, dist_sq_eq_norm_sq_sub_inner,
+      (norm_inner_dist_of_box_eq_zero hx).1, (norm_inner_dist_of_box_eq_zero hn).1]
   linarith
 
 theorem truncate_smul {c : ℝ≥0} (hc : c ≠ 0) (A : ℝ≥0) (x : Filtration2 L) : (c • x).truncate2 (c * A) = c • x.truncate2 A := by
@@ -121,7 +124,8 @@ theorem dist_le_truncation_errors {η : ℝ} (h : ∀ a, dist2 (x.step a) (y.ste
         (valDist_self _).trans_le ((valDist_nonneg _ _).trans (h a))]
   linarith [dist_triangle4 x (x.truncate2 A) (y.truncate2 A) y, dist_comm y (y.truncate2 A)]
 
-theorem dist_truncate_eq_of_measure_eq {L' : Type*} [CompleteValuedLattice L'] {y : Filtration2 L'} (h : x.extendedGroupLaw = y.extendedGroupLaw) (A : ℝ≥0) :
+theorem dist_truncate_eq_of_measure_eq {L' : Type*} [CompleteValuedLattice L'] {y : Filtration2 L'} (h :
+    x.extendedGroupLaw = y.extendedGroupLaw) (A : ℝ≥0) :
     dist x (x.truncate2 A) = dist y (y.truncate2 A) := by
   rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_truncate_sq, dist_truncate_sq, h]
 
@@ -130,7 +134,8 @@ variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀
 
 theorem inner_map_step_eq {V : Filtration2 L} (h : pairing2 (map2 f hWitness ht V) (map2 f hWitness ht y) ≤ pairing2 V y) (a : ℝ) :
     pairing2 (indicator2 (f (V.step a))) (map2 f hWitness ht y) = pairing2 (indicator2 (V.step a)) y := by
-  rw [← step_map f hWitness ht, inner_indicator_step_eq_integral, inner_indicator_step_eq_integral, joint_measure_map_of_inner_le f hWitness ht h]
+  rw [← step_map f hWitness ht, inner_indicator_step_eq_integral, inner_indicator_step_eq_integral,
+      joint_measure_map_of_inner_le f hWitness ht h]
 
 theorem inner_map_eq_of_steps_subset {V : Filtration2 L} (h : pairing2 (map2 f hWitness ht V) (map2 f hWitness ht y) ≤ pairing2 V y)
     (hx : ∀ a, x.step a = ⊤ ∨ x.step a = ⊥ ∨ ∃ b, x.step a = V.step b) :

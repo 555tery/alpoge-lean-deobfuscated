@@ -131,7 +131,8 @@ private lemma specialize_affine_add_eq_zero (hτ : Function.Injective τ) {x₁ 
 
 open Classical in
 private lemma torsion_coords_lift (hτ : Function.Injective τ) (p : ℕ) (hp : p.Prime)
-    (EffectiveAlgebra : WeierstrassCurve K) (hW : W.map τ = EffectiveAlgebra) (T : EffectiveAlgebra.toAffine.Point) (hValEq : addOrderOf T = p)
+    (EffectiveAlgebra : WeierstrassCurve K) (hW : W.map τ = EffectiveAlgebra) (T : EffectiveAlgebra.toAffine.Point)
+        (hValEq : addOrderOf T = p)
     (x y : ℕ → A)
     (hxy : ∀ k, 0 < k → k < p → ∃ h, k • T = Point.some (W' := EffectiveAlgebra.toAffine) (τ (x k)) (τ (y k)) h)
     (hΔ : IsUnit W.Δ)

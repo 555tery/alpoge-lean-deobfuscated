@@ -20,9 +20,9 @@ def RigidSubspaceHeightBound3 : Prop :=
 def SubspaceExceptionalAlternative (A : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ n R d t : ℕ, 2 ≤ n → ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-      (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T fI2 fF2 →
+      (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
     ∀ x : Fin n → K, x ≠ 0 →
-      lhs L T fI2 fF2 x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) → (A n R d t : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
+      lhs L T archIndex finiteIndex3 x ≤ relativeMultiplicativeHeight x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) → (A n R d t : ℝ) * subspaceHeightParameter L T < absoluteLogProjectiveHeight x →
       (∃ r, L r ≠ 0 ∧ L r ⬝ᵥ x = 0) ∨ ∃ U : Submodule K (Fin n → K), ImportedIsRigid L U ∧ x ∈ U
 
 def ExceptionalSubspaceFromMinima : Prop :=
@@ -35,7 +35,7 @@ def subspaceCountBound (n : ℕ) : ℕ := 4 ^ n * (n + 1) ^ 2
 theorem subspace_gap_split {A : ℕ → ℕ → ℕ → ℕ → ℕ} (hE : SubspaceExceptionalAlternative A)
     (hBalance : RigidSubspaceHeightBound3) (hN : SmallNormalToProperSubspace) (hDivAux : HeightAndSuccessiveMinimaProperties) :
     UniformSubspaceTwoConstantBound A subspaceCountBound := by
-  intro n R d t hn K _ _ hd L T fI2 fF2 hF x hx hl hA
+  intro n R d t hn K _ _ hd L T archIndex finiteIndex3 hF x hx hl hA
   have h7 : 0 ≤ listHeight2 L := (hDivAux.2.2.2.2.2.2.1 K n R L T).2.2.1
   have hB : (subspaceCountBound n : ℝ) = 4 ^ n * ((n : ℝ) + 1) ^ 2 := by
     unfold subspaceCountBound
@@ -43,7 +43,7 @@ theorem subspace_gap_split {A : ℕ → ℕ → ℕ → ℕ → ℕ} (hE : Subsp
     ring
   have hOneLeFourPow : (1 : ℝ) ≤ 4 ^ n := one_le_pow₀ (by norm_num)
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  rcases hE n R d t hn K hd L T fI2 fF2 hF x hx hl hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩
+  rcases hE n R d t hn K hd L T archIndex finiteIndex3 hF x hx hl hA with ⟨r, hr0, hr⟩ | ⟨U, hU, hxU⟩
   · refine ⟨L r, hr0, hr, ?_⟩
     obtain ⟨h1, h2⟩ := hDivAux.2.2.2.2.2.1 K n R L r hr0
     rw [hB]
@@ -62,28 +62,28 @@ theorem subspace_gap_split {A : ℕ → ℕ → ℕ → ℕ → ℕ} (hE : Subsp
           mul_le_mul_of_nonneg_left key (by positivity)
       _ = 4 ^ n * ((n : ℝ) + 1) ^ 2 * (1 + listHeight2 L) := by ring
 
-theorem subspace_gap_split_of_components {boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ}
-    {exponentFn : ℕ → ℕ} (hH : OrthogonalHeightBoundWith boundFn) (hLAux3 : WedgeHeightBoundReduction) (hGlobal : ExceptionalSubspaceFromMinima) (h₁ : SuccessiveMinimaExist)
+theorem subspace_gap_split_of_components {boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ}
+    {exponentFn : ℕ → ℕ} (hH : OrthogonalHeightBoundWith boundFun) (hLAux3 : WedgeHeightBoundReduction) (hGlobal : ExceptionalSubspaceFromMinima) (h₁ : SuccessiveMinimaExist)
     (h₃ : SuccessiveMinimaProductBound C₃) (h₄ : TriangularMinimaBasisBound degreeBound9) (hCB : CompoundMatrixIdentities) (hDAux6 : DeterminantMinProductBound)
     (hUProp : UltrametricDeterminantBound) (hWLe2 : ComplementaryWedgeNormal) (h₇ : MinimaGapImpliesWedgeRigidity C₇) (hBalance : RigidSubspaceHeightBound3)
     (hN : SmallNormalToProperSubspace) (hS : IntegralFormScalingBound Cₛ) (hP : IntegralVectorScalingBound exponentFn) (hDivAux : HeightAndSuccessiveMinimaProperties) :
-    UniformSubspaceTwoConstantBound (assembledSubspaceThreshold boundFn C₃ degreeBound9 C₇ Cₛ exponentFn) subspaceCountBound :=
-  subspace_gap_split (hGlobal _ C₃ C₇ Cₛ exponentFn h₁ h₃ h₇ hS hP (hLAux3 boundFn C₃ degreeBound9 hH h₃ h₄ hCB hDAux6 hUProp hWLe2))
+    UniformSubspaceTwoConstantBound (assembledSubspaceThreshold boundFun C₃ degreeBound9 C₇ Cₛ exponentFn) subspaceCountBound :=
+  subspace_gap_split (hGlobal _ C₃ C₇ Cₛ exponentFn h₁ h₃ h₇ hS hP (hLAux3 boundFun C₃ degreeBound9 hH h₃ h₄ hCB hDAux6 hUProp hWLe2))
     hBalance hN hDivAux
 
-theorem subspace_theorem_computable {boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ}
+theorem subspace_theorem_computable {boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ}
     {exponentFn : ℕ → ℕ}
-    (hGrowthComp : Computable fun p : ℕ × ℕ × ℕ × ℕ × ℕ => boundFn p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)
+    (hGrowthComp : Computable fun p : ℕ × ℕ × ℕ × ℕ × ℕ => boundFun p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)
     (c₃ : Computable fun p : ℕ × ℕ × ℕ => C₃ p.1 p.2.1 p.2.2)
     (hC3Comp : Computable fun p : ℕ × ℕ × ℕ => degreeBound9 p.1 p.2.1 p.2.2)
     (hC7Comp : Computable fun p : ℕ × ℕ × ℕ => C₇ p.1 p.2.1 p.2.2)
     (hCsComp : Computable fun p : ℕ × ℕ × ℕ => Cₛ p.1 p.2.1 p.2.2) (hExpComp : Computable exponentFn)
-    (hH : OrthogonalHeightBoundWith boundFn) (hLAux3 : WedgeHeightBoundReduction) (hGlobal : ExceptionalSubspaceFromMinima) (h₁ : SuccessiveMinimaExist)
+    (hH : OrthogonalHeightBoundWith boundFun) (hLAux3 : WedgeHeightBoundReduction) (hGlobal : ExceptionalSubspaceFromMinima) (h₁ : SuccessiveMinimaExist)
     (h₃ : SuccessiveMinimaProductBound C₃) (h₄ : TriangularMinimaBasisBound degreeBound9) (hCB : CompoundMatrixIdentities) (hDAux6 : DeterminantMinProductBound)
     (hUProp : UltrametricDeterminantBound) (hWLe2 : ComplementaryWedgeNormal) (h₇ : MinimaGapImpliesWedgeRigidity C₇) (hBalance : RigidSubspaceHeightBound3)
     (hN : SmallNormalToProperSubspace) (hS : IntegralFormScalingBound Cₛ) (hP : IntegralVectorScalingBound exponentFn) (hDivAux : HeightAndSuccessiveMinimaProperties) :
     SubspaceGapSplitEffective :=
-  ⟨fun p => assembledSubspaceThreshold boundFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2, subspaceCountBound,
+  ⟨fun p => assembledSubspaceThreshold boundFun C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2, subspaceCountBound,
     computable_subspace_constant hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),

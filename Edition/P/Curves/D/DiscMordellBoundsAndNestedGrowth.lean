@@ -10,7 +10,8 @@ noncomputable section
 namespace ArithmeticCore.SmoothCurveData
 open MilnorWood2 Module NumberField Polynomial
 
-theorem disc_mordell_of_line_and_divisor {G G' : ℕ → ℕ} (fin : BadLocusFinite) (cmFieldPropertiesProof : GenusZeroMonicModels) (le : ∀ s, G' s ≤ G s)
+theorem disc_mordell_of_line_and_divisor {G G' : ℕ → ℕ} (fin : BadLocusFinite) (cmFieldPropertiesProof :
+    GenusZeroMonicModels) (le : ∀ s, G' s ≤ G s)
     (lines : ∀ s : ℕ, ∀ n ≤ s, LineHeightWith2 n s (1 + 1 / (s + 1)) (1 + 1 / (s + 1)) (G s))
     (combinedStarData : ∀ s g n : ℕ, 0 < g → g + n ≤ s → PairHeightAt2 g n s (1 / (s + 1)) (G' s)) : DiscMordell2 G := by
   intro s F _ _ P deg sum
@@ -31,7 +32,8 @@ theorem disc_mordell_of_line_and_divisor {G G' : ℕ → ℕ} (fin : BadLocusFin
     exact ⟨E, _, ‹_›, _, χ, μ, ν, h₁, h₂, h₃, h₄, h₅,
       h₆.trans (mul_le_mul_of_nonneg_left (key _ (le s)) (Nat.cast_nonneg _))⟩
 
-theorem weil_bound_of_disc_mordell {G : ℕ → ℕ} (exists_linear_descent_of_rank_le : WeilOfDiscs2) (additional_joint_input_proof : DiscMordell2 G) : ModuliHeightConductorBound G := by
+theorem weil_bound_of_disc_mordell {G : ℕ → ℕ} (exists_linear_descent_of_rank_le : WeilOfDiscs2)
+    (additional_joint_input_proof : DiscMordell2 G) : ModuliHeightConductorBound G := by
   rintro γ n hn hyp h ⟨Φ, ν, ν', s, r, k, c, common_condition_proof, -, hk, exists_decomp2, all⟩
   obtain ⟨c', hc⟩ := exists_linear_descent_of_rank_le γ (n - 1) (by omega) Φ ν ν' s r k common_condition_proof hk exists_decomp2
   refine ⟨c + c', fun d F _ _ deg le P gen card => ?_⟩

@@ -20,23 +20,23 @@ private theorem bounded_of_le4 {σ : Type} {e e' : ℕ} (h : e ≤ e') {P : MvPo
 
 private theorem bounded_one {σ : Type} (e : ℕ) : Bounded2 e (1 : MvPolynomial σ ℤ) := by
   refine ⟨by simp, ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_one (σ := σ)
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_one (σ := σ)
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   rw [h]
   exact Nat.one_le_two_pow
 
 private theorem bounded_mul23 {σ : Type} {e e' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 e P)
     (hQ : Bounded2 e' Q) : Bounded2 (e + e') (P * Q) := by
   refine ⟨(totalDegree_mul P Q).trans (Nat.add_le_add hP.1 hQ.1), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_mul_le P Q
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_mul_le P Q
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   exact h.trans ((Nat.mul_le_mul hP.2 hQ.2).trans_eq (pow_add 2 e e').symm)
 
 private theorem bounded_pow {σ : Type} {e : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 e P) (k : ℕ) :
     Bounded2 (k * e) (P ^ k) := by
   refine ⟨(totalDegree_pow P k).trans (Nat.mul_le_mul_left k hP.1), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_pow_le P k
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_pow_le P k
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   refine h.trans ((Nat.pow_le_pow_left hP.2 k).trans_eq ?_)
   rw [← pow_mul, mul_comm]
 

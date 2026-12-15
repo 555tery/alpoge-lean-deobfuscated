@@ -49,7 +49,8 @@ def _root_.ArithmeticCore.V.Vojta.Gaussian2.ExplicitPlacewiseHeightBound : Prop 
 def _root_.ArithmeticCore.V.Vojta.Gaussian2.ExceptionalLift : Prop :=
   ∀ (S : CenteredGaussianCombinations.System) (lead : S.B → S.σ) (g : ℕ), S.IsLeadSection lead → card S.σ ≤ g →
     ∀ (F : Type) [Field F] (x : S.σ ⊕ S.ν → F), S.isNormalizedAt lead x →
-      (ArithmeticCore.V.Vojta.HasSmallPolynomialRelation g fun t : S.GridBoundary lead => x (.inl t)) → S.HasSmallPolynomialRelation (G g) x
+      (ArithmeticCore.V.Vojta.HasSmallPolynomialRelation g fun t : S.GridBoundary lead => x (.inl t)) →
+          S.HasSmallPolynomialRelation (G g) x
 
 def normalizedTangentHeightBound : Prop :=
   ∀ (S : CenteredGaussianCombinations.System) (lead : S.B → S.σ) (n : ℕ), S.IsLeadSection lead → card (S.σ ⊕ S.ν) ≤ n →
@@ -103,7 +104,8 @@ def boundedPeriodFrameConstruction : Prop :=
 def specializedPeriodHeightBound : Prop :=
   ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (m k N : ℕ) (f : Fin N → P.K)
     (𝒞 : ArithmeticCore.V.importedCharts.ChartPresentation P m k f) (p : Fin N → MvPolynomial (Fin (P.M + 1)) ℤ) (q : P.K),
-    ArithmeticCore.V.Vojta.Gaussian2.IsDualFrame P T → ArithmeticCore.V.Vojta.PairBounded2 g P T → ArithmeticCore.V.Vojta.PeriodRepresentationSized g 𝒞 →
+    ArithmeticCore.V.Vojta.Gaussian2.IsDualFrame P T → ArithmeticCore.V.Vojta.PairBounded2 g P T →
+        ArithmeticCore.V.Vojta.PeriodRepresentationSized g 𝒞 →
     (∀ i, ArithmeticCore.V.Vojta.Bounded2 g (p i)) →
     (∀ i, q * f i = aeval P.x (p i)) →
     ∀ (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F), ArithmeticCore.V.Vojta.Specialises2 P.x y →
@@ -130,7 +132,8 @@ def _root_.ArithmeticCore.V.Vojta.Derivative2.SpecialisationHeightBound : Prop :
 
 def _root_.ArithmeticCore.V.Vojta.Derivative2.ExceptionalOrHeightBound (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop :=
   ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (m : ℕ) (f : Fin (P.n + 1) → P.K)
-    (𝒞 : ArithmeticCore.V.importedCharts.ChartPresentation P m 0 f), ArithmeticCore.V.Vojta.PairBounded2 g P T → ArithmeticCore.V.Vojta.PeriodRepresentationSized g 𝒞 →
+    (𝒞 : ArithmeticCore.V.importedCharts.ChartPresentation P m 0 f), ArithmeticCore.V.Vojta.PairBounded2 g P T →
+        ArithmeticCore.V.Vojta.PeriodRepresentationSized g 𝒞 →
     (AlgebraicIndependent ℚ fun i : Fin P.n => f i.succ / f 0) →
     (∀ i, ArithmeticCore.V.Vojta.QuotOfSize2 g P.x (f i / f 0)) →
     ∀ (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F), ArithmeticCore.V.Vojta.Specialises2 P.x y →
@@ -140,7 +143,8 @@ def _root_.ArithmeticCore.V.Vojta.Derivative2.ExceptionalOrHeightBound (e : ℕ 
 
 def _root_.ArithmeticCore.V.Vojta.Derivative2.DiscriminantHeightBound3 (A e : ℕ → ℕ) : Prop :=
   ∀ (g : ℕ) (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (m : ℕ) (f : Fin (P.n + 1) → P.K)
-    (𝒞 : ArithmeticCore.V.importedCharts.ChartPresentation P m 0 f), ArithmeticCore.V.Vojta.PairBounded2 g P T → ArithmeticCore.V.Vojta.PeriodRepresentationSized g 𝒞 →
+    (𝒞 : ArithmeticCore.V.importedCharts.ChartPresentation P m 0 f), ArithmeticCore.V.Vojta.PairBounded2 g P T →
+        ArithmeticCore.V.Vojta.PeriodRepresentationSized g 𝒞 →
     (AlgebraicIndependent ℚ fun i : Fin P.n => f i.succ / f 0) →
     (∀ i, ArithmeticCore.V.Vojta.QuotOfSize2 g P.x (f i / f 0)) →
     ∀ (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F), ArithmeticCore.V.Vojta.Specialises2 P.x y →

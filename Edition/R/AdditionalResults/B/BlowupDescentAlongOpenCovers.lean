@@ -47,7 +47,7 @@ theorem isEffectiveCartierIdeal.comap_of_open_immersion {X U : Scheme.{u}}
   obtain ⟨V, g, hxV, hg, hgSpec2⟩ := hI (f.base x)
   have extended_coordinate_height_bounds : IsAffineOpen (V : X.Opens) := V.2
   obtain ⟨W, hxW, hPowerEstimate⟩ := exists_affineOpen_mem_le2 x (f ⁻¹ᵁ (V : X.Opens)) hxV
-  have hW7 : IsAffineOpen (W : U.Opens) := W.2
+  have hWAffine2 : IsAffineOpen (W : U.Opens) := W.2
   have hImageMem12 : f.base x ∈ (f ''ᵁ (W : U.Opens)) := ⟨x, hxW, rfl⟩
   obtain ⟨r, hr1, hR5⟩ := extended_coordinate_height_bounds.exists_basicOpen_le (⟨f.base x, hImageMem12⟩ : (f ''ᵁ (W : U.Opens))) hxV
   have hPreLe : f ⁻¹ᵁ (X.basicOpen r) ≤ (W : U.Opens) := by
@@ -61,7 +61,7 @@ theorem isEffectiveCartierIdeal.comap_of_open_immersion {X U : Scheme.{u}}
     exact inf_eq_right.mpr hPreLe
   have hAffineBasic : IsAffineOpen (f ⁻¹ᵁ (X.basicOpen r)) := by
     rw [← transcendence_basis_scaled_coords]
-    exact hW7.basicOpen _
+    exact hWAffine2.basicOpen _
   have hBasicRange : X.basicOpen r ≤ f.opensRange := by
     intro y hy
     obtain ⟨z, _, hz⟩ := hr1 hy
@@ -93,8 +93,8 @@ theorem isEffectiveCartierIdeal.of_open_cover {X : Scheme.{u}} (I : X.IdealSheaf
   intro x
   obtain ⟨i, u, hu⟩ := hcover x
   obtain ⟨W, s, hxW, hs, hWs⟩ := h i u
-  have hW7 : IsAffineOpen (W : (U i).Opens) := W.2
-  have hAffineOpen : IsAffineOpen (f i ''ᵁ (W : (U i).Opens)) := hW7.image_of_isOpenImmersion (f i)
+  have hWAffine2 : IsAffineOpen (W : (U i).Opens) := W.2
+  have hAffineOpen : IsAffineOpen (f i ''ᵁ (W : (U i).Opens)) := hWAffine2.image_of_isOpenImmersion (f i)
   have hpre : (f i) ⁻¹ᵁ (f i ''ᵁ (W : (U i).Opens)) = (W : (U i).Opens) :=
     Scheme.Hom.preimage_image_eq (f i) _
   have e : (W : (U i).Opens) ≤ (f i) ⁻¹ᵁ (f i ''ᵁ (W : (U i).Opens)) := hpre.ge
@@ -207,10 +207,10 @@ private theorem lift_unique_of_local_blowups {X X' T : Scheme.{u}} (π : X' ⟶ 
     rw [Category.assoc]; exact hCompare
   have hb' : (pullback.fst (a ≫ π) (f i) ≫ b) ≫ π = pullback.snd (a ≫ π) (f i) ≫ f i := by
     rw [Category.assoc, ← hab]; exact hCompare
-  have hChartInv : isEffectiveCartierIdeal ((I.comap (f i)).comap (pullback.snd (a ≫ π) (f i))) := by
+  have hCartier3 : isEffectiveCartierIdeal ((I.comap (f i)).comap (pullback.snd (a ≫ π) (f i))) := by
     rw [← Scheme.IdealSheafData.comap_comp, ← hCompare, Scheme.IdealSheafData.comap_comp]
     exact hc.comap_of_open_immersion _
-  have hAB := (h i).generic_point_ext hChartInv
+  have hAB := (h i).generic_point_ext hCartier3
     (pullback.lift_snd (pullback.fst (a ≫ π) (f i) ≫ a) (pullback.snd (a ≫ π) (f i)) ha')
     (pullback.lift_snd (pullback.fst (a ≫ π) (f i) ≫ b) (pullback.snd (a ≫ π) (f i)) hb')
   have h1 := pullback.lift_fst (pullback.fst (a ≫ π) (f i) ≫ a) (pullback.snd (a ≫ π) (f i)) ha'
@@ -237,7 +237,7 @@ theorem isBlowup.of_open_cover {X X' : Scheme.{u}} (π : X' ⟶ X)
       rw [hq]
       exact (h i).1
   · intro W g hg
-    have hChartInv : ∀ i, isEffectiveCartierIdeal ((I.comap (f i)).comap (pullback.snd g (f i))) := by
+    have hCartier3 : ∀ i, isEffectiveCartierIdeal ((I.comap (f i)).comap (pullback.snd g (f i))) := by
       intro i
       have hq : (I.comap (f i)).comap (pullback.snd g (f i))
           = (I.comap g).comap (pullback.fst g (f i)) := by
@@ -245,10 +245,10 @@ theorem isBlowup.of_open_cover {X X' : Scheme.{u}} (π : X' ⟶ X)
           pullback.condition]
       rw [hq]
       exact hg.comap_of_open_immersion _
-    choose k hkBound5 _ using fun i => (h i).2 (pullback g (f i)) (pullback.snd g (f i)) (hChartInv i)
+    choose k hKPos11 _ using fun i => (h i).2 (pullback g (f i)) (pullback.snd g (f i)) (hCartier3 i)
     have hPathCompat : ∀ i, k i ≫ pullback.fst π (f i) ≫ π = pullback.fst g (f i) ≫ g := by
       intro i
-      rw [pullback.condition, ← Category.assoc, hkBound5 i, ← pullback.condition]
+      rw [pullback.condition, ← Category.assoc, hKPos11 i, ← pullback.condition]
     have hGlue : ∀ i j, pullback.fst (pullback.fst g (f i)) (pullback.fst g (f j)) ≫
           (k i ≫ pullback.fst π (f i))
         = pullback.snd (pullback.fst g (f i)) (pullback.fst g (f j)) ≫

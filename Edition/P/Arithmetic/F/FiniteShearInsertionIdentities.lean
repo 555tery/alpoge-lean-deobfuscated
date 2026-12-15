@@ -49,8 +49,8 @@ theorem map_shear_insert_eq_row_comb [DecidableEq B] (top bot : B → σ) (hs : 
     congr 1
     refine Finset.sum_congr rfl fun β _ => ?_
     by_cases hβ : top β = α
-    · have hNonzero : β ≠ b := fun h => hα (h ▸ hβ.symm)
-      simp [hβ, hNonzero]
+    · have hBetaNeB : β ≠ b := fun h => hα (h ▸ hβ.symm)
+      simp [hβ, hBetaNeB]
     · simp [hβ]
 
 theorem coeff_restrict_univ [DecidableEq B] (c : B → ℤ) : (fun β => if β ∈ (Finset.univ : Finset B) then c β else 0) = c := by

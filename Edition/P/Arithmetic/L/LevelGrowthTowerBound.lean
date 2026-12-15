@@ -8,7 +8,8 @@ import P.Arithmetic.T.TowerParameterArithmetic
 
 noncomputable section
 namespace ArithmeticCore.ExplicitTowerBounds
-open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveTranscendence.TowerBounds4 TowerParameterBounds
+open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly
+    ArithmeticCore.EffectiveTranscendence.TowerBounds4 TowerParameterBounds
 
 namespace LevelGrowthBound
 
@@ -18,7 +19,8 @@ theorem pow_le_pow_tower_one (hP : 1 ≤ P) {y t : ℕ} (ha : a ≤ P ^ expTower
     a ^ k ≤ P ^ expTower 1 (y + t) :=
   (pow_le_pow_mul ha k).trans (Nat.pow_le_pow_right hP ((Nat.mul_le_mul_left _ hk).trans_eq (pow_add 2 y t).symm))
 
-theorem endpointCutWeight_bounds (g : ℕ) : 10 ^ 15 ≤ endpointCutWeight g 5 ∧ g + 1 ≤ endpointCutWeight g 5 ∧ endpointCutWeight g 3 ≤ endpointCutWeight g 5 ∧ endpointCutWeight g 4 ≤ endpointCutWeight g 5 := by
+theorem endpointCutWeight_bounds (g : ℕ) : 10 ^ 15 ≤ endpointCutWeight g 5 ∧ g + 1 ≤ endpointCutWeight g 5 ∧
+    endpointCutWeight g 3 ≤ endpointCutWeight g 5 ∧ endpointCutWeight g 4 ≤ endpointCutWeight g 5 := by
   unfold endpointCutWeight
   refine ⟨?_, le_trans (by omega) (Nat.le_self_pow (by norm_num) _), Nat.pow_le_pow_right (by omega) (by norm_num),
     Nat.pow_le_pow_right (by omega) (by norm_num)⟩
@@ -90,9 +92,11 @@ theorem level_growth_bound : ExplicitTowerBounds.LevelGrowthBound := by
       (hT (by omega)) (by omega) (by omega)
   have hEqAux2 : expTower 1 (W + 78) ≤ 2 ^ (2 * W) := Nat.pow_le_pow_right (n := 2) (by norm_num) (show W + 78 ≤ 2 * W by linarith)
   have hEstimate12 : expTower 4 slotLabels = expTower 3 (2 ^ slotLabels) := (tower_tower_eq_tower_add 1 slotLabels 3).symm
-  calc expTower 3 A + (expTower 3 finiteness_branch_of_auxiliary_results + expTower 4 slotLabels + 1) ≤ expTower 3 A + expTower 3 (finiteness_branch_of_auxiliary_results + 2 ^ slotLabels + 1 + 1) := by
+  calc expTower 3 A + (expTower 3 finiteness_branch_of_auxiliary_results + expTower 4 slotLabels + 1) ≤
+      expTower 3 A + expTower 3 (finiteness_branch_of_auxiliary_results + 2 ^ slotLabels + 1 + 1) := by
         rw [hEstimate12]
-        exact Nat.add_le_add_left (succ_le_tower_of_succ_le (tower_add_le 2 finiteness_branch_of_auxiliary_results (2 ^ slotLabels)) le_rfl) _
+        exact Nat.add_le_add_left (succ_le_tower_of_succ_le (tower_add_le 2 finiteness_branch_of_auxiliary_results
+            (2 ^ slotLabels)) le_rfl) _
     _ ≤ expTower 3 (A + (finiteness_branch_of_auxiliary_results + 2 ^ slotLabels + 1 + 1) + 1) := tower_add_le 2 _ _
     _ ≤ _ := tower_mono 3 (hs.trans (Nat.pow_le_pow_right (by omega) hEqAux2))
 

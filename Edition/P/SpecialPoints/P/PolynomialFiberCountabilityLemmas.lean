@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.JacobianAndLatticeBounds.PolynomialFiberBounds
+namespace PureShimuraBounds2.Closure3.ThetaConstants
 open MvPolynomial Filter Topology Metric Matrix
 
 theorem constantLift {E F : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] {β : E → F} {g : F → ℂ}
@@ -72,4 +72,4 @@ theorem exists_finite_linear_vanishing_test {X μ : Type} [Fintype μ] {S : X �
   simp only [e.injective.extend_apply] at this
   exact this
 
-end PureShimuraBounds2.JacobianAndLatticeBounds.PolynomialFiberBounds
+end PureShimuraBounds2.Closure3.ThetaConstants

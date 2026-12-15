@@ -17,7 +17,7 @@ import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.RingTheory.Valuation.Integral
 import P.ExplicitBounds.C.ComputabilityRulesAndIntegerEnumeration
 
-namespace ArithBounds.importedTwoVarietyStatement.ImportedEmbedding
+namespace ArithBounds.Embedding6.torsionInput
 
 open NumberField IsDedekindDomain WithZero
 
@@ -142,9 +142,9 @@ theorem exists_num_den_of_norm_le_one {z : k} (h : ‖ι z‖ ≤ 1) :
     ∃ n d : 𝓞 k, ‖ι d‖ = 1 ∧ z * d = n :=
   exists_num_den_of_valuation_le_one ι ((valuation_le_one_iff_norm_le_one4 ι).2 h)
 
-end ArithBounds.importedTwoVarietyStatement.ImportedEmbedding
+end ArithBounds.Embedding6.torsionInput
 
-namespace ArithBounds.importedTwoVarietyStatement.ImportedEmbedding
+namespace ArithBounds.Embedding6.torsionInput
 
 open NumberField Module
 
@@ -330,18 +330,18 @@ theorem exists_separating_integer_galois [IsGalois ℚ K] (ι τ : K →+* Padic
   set m := finrank ℚ K with hm
   have hm0 : m ≠ 0 := finrank_pos.ne'
   have hmp : m * p ≠ 0 := mul_ne_zero hm0 hp.out.ne_zero
-  have hComparison15 : (1 : ℝ) ≤ (m * p : ℕ) := by exact_mod_cast Nat.pos_of_ne_zero hmp
+  have hMpGe : (1 : ℝ) ≤ (m * p : ℕ) := by exact_mod_cast Nat.pos_of_ne_zero hmp
   let _ : Algebra K (PadicAlgCl p) := ι.toAlgebra
   have : IsScalarTower ℚ K (PadicAlgCl p) :=
     IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
   let σ : K ≃ₐ[ℚ] K := τ.toRatAlgHom.restrictNormal' K
   have hσ : ∀ z, ι (σ z) = τ z := fun z => τ.toRatAlgHom.restrictNormal_commutes K z
-  have hSigmaEq4 : σ ^ m = 1 := by rw [hm, ← IsGalois.card_aut_eq_finrank, pow_card_eq_one']
-  refine hNonzero (embeddings_eq_of_contracting_bound (c := ((m * p : ℕ) : ℝ)⁻¹) (inv_le_one_of_one_le₀ hComparison15)
+  have hSigmaPow : σ ^ m = 1 := by rw [hm, ← IsGalois.card_aut_eq_finrank, pow_card_eq_one']
+  refine hNonzero (embeddings_eq_of_contracting_bound (c := ((m * p : ℕ) : ℝ)⁻¹) (inv_le_one_of_one_le₀ hMpGe)
     (fun x => ?_) fun δ h0 h1 h2 x hx => ?_)
   · rw [← one_div, lt_div_iff₀' (by positivity)]
     exact not_le.1 fun h' => h ⟨x, h'⟩
-  have hδ : δ ≤ 1 := h1.le.trans (inv_le_one_of_one_le₀ hComparison15)
+  have hδ : δ ≤ 1 := h1.le.trans (inv_le_one_of_one_le₀ hMpGe)
   have h3 : ∀ i : ℕ, ‖ι ((σ ^ i) x) - ι x‖ ≤ δ := by
     intro i
     induction i with
@@ -354,7 +354,7 @@ theorem exists_separating_integer_galois [IsGalois ℚ K] (ι τ : K →+* Padic
   have h4 : ι T - τ T = 0 := by
     rw [hT, map_sum, map_sum, ← Finset.sum_sub_distrib]
     have := Finset.sum_range_sub' (fun i => ι ((σ ^ i) x)) m
-    simp only [hSigmaEq4, pow_zero, sub_self] at this
+    simp only [hSigmaPow, pow_zero, sub_self] at this
     rw [← this]
     exact Finset.sum_congr rfl fun i _ => by rw [← hσ, ← AlgEquiv.mul_apply, ← pow_succ']
   have h5 : ‖ι T - m * ι x‖ ≤ δ := by
@@ -378,11 +378,11 @@ theorem exists_separating_integer_galois [IsGalois ℚ K] (ι τ : K →+* Padic
   rw [hAuxBound, norm_neg, norm_mul, norm_prime_eq_inv3]
   gcongr
 
-end ArithBounds.importedTwoVarietyStatement.ImportedEmbedding
+end ArithBounds.Embedding6.torsionInput
 
 section
 open ArithBounds.EffectiveBounds
-namespace ArithBounds.importedTwoVarietyStatement.ImportedEmbedding
+namespace ArithBounds.Embedding6.torsionInput
 
 open NumberField IsDedekindDomain WithZero Module IntermediateField
 open scoped nonZeroDivisors
@@ -446,6 +446,6 @@ theorem prime_pow_discr_le_bound {k : Type} [Field k] [NumberField k] {n p : ℕ
   refine (Nat.pow_le_pow_left (Nat.mul_le_mul h1 hpn) _).trans
     (Nat.pow_le_pow_right (by positivity) (by gcongr))
 
-end ArithBounds.importedTwoVarietyStatement.ImportedEmbedding
+end ArithBounds.Embedding6.torsionInput
 
 end

@@ -25,7 +25,8 @@ theorem weight_eq_sum_fintype (w : CoordIndex dep → ℝ) (s : WittMultiIndex d
   simp
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
-theorem scaledWeight_add (ω : ι → ℝ) (s s' : WittMultiIndex dep) : dualIndexWeight p ω (s + s') = dualIndexWeight p ω s + dualIndexWeight p ω s' := map_add _ _ _
+theorem scaledWeight_add (ω : ι → ℝ) (s s' : WittMultiIndex dep) : dualIndexWeight p ω (s + s') =
+    dualIndexWeight p ω s + dualIndexWeight p ω s' := map_add _ _ _
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 theorem affineHeight_add (s s' : WittMultiIndex dep) : affineHeight2 p (s + s') = affineHeight2 p s + affineHeight2 p s' := map_add _ _ _
@@ -43,7 +44,8 @@ theorem indicatorWeight_nonneg (l l' : ι) : 0 ≤ indicatorWeight2 {l} l' := by
   rw [indicatorWeight_singleton]
   split_ifs <;> norm_num
 
-theorem inv_pow_le_scaledWeight_of_ne {s : WittMultiIndex dep} {β : CoordIndex dep} (h : s β ≠ 0) : 1 / (p : ℝ) ^ β.1.2 ≤ dualIndexWeight p (indicatorWeight2 {β.1.1}) s := by
+theorem inv_pow_le_scaledWeight_of_ne {s : WittMultiIndex dep} {β : CoordIndex dep} (h : s β ≠ 0) : 1 / (p :
+    ℝ) ^ β.1.2 ≤ dualIndexWeight p (indicatorWeight2 {β.1.1}) s := by
   have hp := prime_cast_pos (p := p)
   rw [dualIndexWeight, weight_eq_sum_fintype]
   refine le_trans ?_ (Finset.single_le_sum (f := fun γ : CoordIndex dep => s γ * (indicatorWeight2 {β.1.1} γ.1.1 / (p : ℝ) ^ γ.1.2))
@@ -52,7 +54,8 @@ theorem inv_pow_le_scaledWeight_of_ne {s : WittMultiIndex dep} {β : CoordIndex 
   exact le_mul_of_one_le_left (by positivity) (Nat.one_le_cast.2 (Nat.pos_of_ne_zero h))
 
 variable (p) in
-def HasUniformWeights (u : ι → ℕ) (s : WittMultiIndex dep) : Prop := ∀ l, dualIndexWeight p (indicatorWeight2 {l}) s = (u l : ℝ) * p / (p : ℝ) ^ dep l
+def HasUniformWeights (u : ι → ℕ) (s : WittMultiIndex dep) : Prop := ∀ l, dualIndexWeight p (indicatorWeight2 {l}) s =
+    (u l : ℝ) * p / (p : ℝ) ^ dep l
 
 variable (p) in
 def BalancedDegTwo (u : ι → ℕ) (s : WittMultiIndex dep) : Prop := HasUniformWeights p u s ∧ 2 ≤ s.degree
@@ -65,7 +68,8 @@ theorem balanced_additive : IsAdditiveRelation (HasUniformWeights p (dep := dep)
     ring
 
 omit [Fintype ι] in
-theorem HasUniformWeights.one_le_degree {u : ι → ℕ} {s : WittMultiIndex dep} (h : HasUniformWeights p u s) (hu : u ≠ 0) : 1 ≤ s.degree := by
+theorem HasUniformWeights.one_le_degree {u : ι → ℕ} {s : WittMultiIndex dep} (h : HasUniformWeights p u s) (hu :
+    u ≠ 0) : 1 ≤ s.degree := by
   have hp := prime_cast_pos (p := p)
   obtain ⟨l, hl⟩ := Function.ne_iff.1 hu
   rw [Nat.one_le_iff_ne_zero, Ne, Finsupp.degree_eq_zero_iff]
@@ -77,7 +81,8 @@ theorem HasUniformWeights.one_le_degree {u : ι → ℕ} {s : WittMultiIndex dep
   simp [dualIndexWeight] at h1
 
 omit [Fintype ι] in
-theorem balanced_add_degTwo (u u' : ι → ℕ) (s s' : WittMultiIndex dep) (hu : u ≠ 0) (hu' : u' ≠ 0) (h : HasUniformWeights p u s) (h' : HasUniformWeights p u' s') :
+theorem balanced_add_degTwo (u u' : ι → ℕ) (s s' : WittMultiIndex dep) (hu : u ≠ 0) (hu' : u' ≠ 0) (h :
+    HasUniformWeights p u s) (h' : HasUniformWeights p u' s') :
     BalancedDegTwo p (u + u') (s + s') :=
   ⟨balanced_additive.add _ _ _ _ h h', by
     rw [map_add]
@@ -103,10 +108,12 @@ theorem balanced_single_pow (β : CoordIndex dep) {k : ℕ} (hk : k ≤ β.1.2) 
     simp
 
 variable (p) in
-def SameWeightHeightLe (a s : WittMultiIndex dep) : Prop := (∀ l, dualIndexWeight p (indicatorWeight2 {l}) s = dualIndexWeight p (indicatorWeight2 {l}) a) ∧ affineHeight2 p a ≤ affineHeight2 p s
+def SameWeightHeightLe (a s : WittMultiIndex dep) : Prop := (∀ l, dualIndexWeight p (indicatorWeight2 {l}) s =
+    dualIndexWeight p (indicatorWeight2 {l}) a) ∧ affineHeight2 p a ≤ affineHeight2 p s
 
 variable (p) in
-def SameWeightHeightLt (a s : WittMultiIndex dep) : Prop := (∀ l, dualIndexWeight p (indicatorWeight2 {l}) s = dualIndexWeight p (indicatorWeight2 {l}) a) ∧ affineHeight2 p a < affineHeight2 p s
+def SameWeightHeightLt (a s : WittMultiIndex dep) : Prop := (∀ l, dualIndexWeight p (indicatorWeight2 {l}) s =
+    dualIndexWeight p (indicatorWeight2 {l}) a) ∧ affineHeight2 p a < affineHeight2 p s
 
 omit [Fact p.Prime] [Fintype ι] in
 theorem sameWeightHeightLe_additive : IsAdditiveRelation (SameWeightHeightLe p (dep := dep)) where
@@ -116,15 +123,18 @@ theorem sameWeightHeightLe_additive : IsAdditiveRelation (SameWeightHeightLe p (
     exact add_le_add h.2 h'.2⟩
 
 omit [Fact p.Prime] [Fintype ι] in
-theorem heightLt_add_heightLe (a b s s' : WittMultiIndex dep) (h : SameWeightHeightLt p a s) (h' : SameWeightHeightLe p b s') : SameWeightHeightLt p (a + b) (s + s') :=
+theorem heightLt_add_heightLe (a b s s' : WittMultiIndex dep) (h : SameWeightHeightLt p a s) (h' :
+    SameWeightHeightLe p b s') : SameWeightHeightLt p (a + b) (s + s') :=
   ⟨fun l => by rw [scaledWeight_add, scaledWeight_add, h.1, h'.1], by
     rw [affineHeight_add, affineHeight_add]
     exact add_lt_add_of_lt_of_le h.2 h'.2⟩
 
-theorem BalancedDegTwo.to_heightLt_single {β : CoordIndex dep} {s : WittMultiIndex dep} (h : BalancedDegTwo p (Pi.single β.1.1 (p ^ (dep β.1.1 - 1 - β.1.2))) s) :
+theorem BalancedDegTwo.to_heightLt_single {β : CoordIndex dep} {s : WittMultiIndex dep} (h : BalancedDegTwo p
+    (Pi.single β.1.1 (p ^ (dep β.1.1 - 1 - β.1.2))) s) :
     SameWeightHeightLt p (Finsupp.single β 1) s := by
   have hp := prime_cast_pos (p := p)
-  have hSingletonWeightEq : ∀ l, dualIndexWeight p (indicatorWeight2 {l}) s = dualIndexWeight p (indicatorWeight2 {l}) (Finsupp.single β 1) := fun l => by
+  have hSingletonWeightEq : ∀ l, dualIndexWeight p (indicatorWeight2 {l}) s = dualIndexWeight p (indicatorWeight2 {l})
+      (Finsupp.single β 1) := fun l => by
     have := balanced_single_pow (p := p) β le_rfl l
     rw [Nat.sub_self, pow_zero] at this
     rw [h.1 l, this]
@@ -170,7 +180,8 @@ theorem BalancedDegTwo.to_heightLt_single {β : CoordIndex dep} {s : WittMultiIn
     have : (0 : ℝ) < s γ := Nat.cast_pos.2 (Nat.pos_of_ne_zero hγ)
     gcongr
 
-theorem HasUniformWeights.prime_le_sum_shift_of_large {l : ι} {n : ℕ} {s : WittMultiIndex dep} (h : HasUniformWeights p (Pi.single l n) s) (hn : p ^ dep l ≤ n) (D : ℕ) :
+theorem HasUniformWeights.prime_le_sum_shift_of_large {l : ι} {n : ℕ} {s : WittMultiIndex dep} (h :
+    HasUniformWeights p (Pi.single l n) s) (hn : p ^ dep l ≤ n) (D : ℕ) :
     (p : ℝ) ≤ ∑ β, ((p ^ D * s β : ℕ) : ℝ) / (p : ℝ) ^ (D + β.1.2) := by
   have hp := prime_cast_pos (p := p)
   have h1 : (p : ℝ) ≤ dualIndexWeight p (indicatorWeight2 {l}) s := by

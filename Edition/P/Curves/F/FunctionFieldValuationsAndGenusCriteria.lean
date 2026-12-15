@@ -26,7 +26,7 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
 structure IsAffineDedekindModel (A : Subalgebra k K) : Prop where
   finiteType : Algebra.FiniteType k A
-  dedekind : IsDedekindDomain A
+  isDedekind : IsDedekindDomain A
   fraction : IsFractionRing A K
 
 def CoveringAffinePair (A B : Subalgebra k K) : Prop := IsAffineDedekindModel A ∧ IsAffineDedekindModel B ∧
@@ -104,9 +104,9 @@ def TraceDualityCriterion : Prop := ForAllPerfectFunctionFields fun k K _ _ _ =>
   (TraceIntegral k t s ↔ ∀ W : ValuationSubring K, Over k W → t ∈ W → s • D k K t ∈ formsOn2 k (W : Set K))
 
 def GenusAndRegularFormsDimension : Prop := ∀ (k K : Type) [Field k] [PerfectField k] [Field K] [Algebra k K],
-  (∀ g, HasRiemannRochGenus k K g ↔ IsFunctionField2 k K ∧ finrank k (regularDifferentials3 k K) = g) ∧ (IsFunctionField2 k K →
-    FiniteDimensional k (regularDifferentials3 k K) ∧ ∀ A B : Subalgebra k K, CoveringAffinePair A B →
-      FiniteDimensional k (H A B) ∧ finrank k (H A B) = finrank k (regularDifferentials3 k K))
+  (∀ g, HasRiemannRochGenus k K g ↔ IsFunctionField2 k K ∧ finrank k (regularFormsAtAllValuationRings k K) = g) ∧ (IsFunctionField2 k K →
+    FiniteDimensional k (regularFormsAtAllValuationRings k K) ∧ ∀ A B : Subalgebra k K, CoveringAffinePair A B →
+      FiniteDimensional k (H A B) ∧ finrank k (H A B) = finrank k (regularFormsAtAllValuationRings k K))
 
 def AffineDedekindModelSmoothness : Prop := ForAllPerfectFunctionFields fun k K _ _ _ => ∀ A : Subalgebra k K, IsAffineDedekindModel A → Algebra.Smooth k A ∧
   RingHom.Locally (RingHom.IsStandardSmoothOfRelativeDimension 1) (algebraMap k A)
@@ -144,9 +144,9 @@ def PoleSpaceDegreeBounds : Prop := ForAllPerfectFunctionFields fun k K _ _ _ =>
   FiniteDimensional k (polePowerSpace k ψ m) ∧ (0 < m → finrank k⟮ψ ^ m⟯ K = m * finrank k⟮ψ⟯ K) ∧
     ∀ φ ∈ polePowerSpace k ψ m, Transcendental k φ → finrank k⟮φ⟯ K ≤ m * finrank k⟮ψ⟯ K
 
-def RationalPlacesAndLaurentEmbeddings : Prop := ∀ (k K : Type) [Field k] [Field K] [Algebra k K], (∀ P ∈ slot_optional_label_card_le k K,
+def RationalPlacesAndLaurentEmbeddings : Prop := ∀ (k K : Type) [Field k] [Field K] [Algebra k K], (∀ P ∈ rationalValuationRings k K,
   IsDiscreteValuationRing P → ∃ j : K →ₐ[k] k⸨X⸩, (∃ t, (j t).order = 1) ∧ ∀ f, 0 ≤ (j f).order ↔ f ∈ P) ∧
-    ∀ j : K →ₐ[k] k⸨X⸩, ∃ P ∈ slot_optional_label_card_le k K, ∀ f, 0 ≤ (j f).order ↔ f ∈ P
+    ∀ j : K →ₐ[k] k⸨X⸩, ∃ P ∈ rationalValuationRings k K, ∀ f, 0 ≤ (j f).order ↔ f ∈ P
 
 def DegreeLe2 : Prop := ∀ (k K κ L : Type) [Field k] [Field K] [Algebra k K] [Field κ] [Field L] [Algebra κ L]
   (V : ValuationSubring K) (ρ : V →+* L) (φ : V), Function.Surjective ρ →
@@ -161,11 +161,11 @@ def AlgEquivInvariance : Prop := ∀ (k K K' : Type) [Field k] [Field K] [Field 
 def ValuationExtensionExists : Prop := ∀ (F K k L : Type) [Field F] [NumberField F] [Field K] [Field k] [Field L] [Algebra F K]
   [Algebra F k] [Algebra K L] [Algebra k L] [Algebra F L] [IsScalarTower F K L] [IsScalarTower F k L] [IsAlgClosure F k]
   (g : ℕ) (w : NumberField.FinitePlace F), adjoin k (Set.range (algebraMap K L)) = ⊤ → HasRiemannRochGenus F K g →
-  HasGoodGenusReduction K g w.1 → ∃ (hFirstCoord2 ExtendedLabel : Type) (_ : Field hFirstCoord2) (_ : Field ExtendedLabel) (_ : Algebra hFirstCoord2 ExtendedLabel) (_ : IsAlgClosed hFirstCoord2)
-    (W : ValuationSubring L) (ρ : W →+* ExtendedLabel) (τ : W.comap (algebraMap k L) →+* hFirstCoord2) (x : W), Function.Surjective ρ ∧
-    Function.Surjective τ ∧ (∀ a : W.comap (algebraMap k L), ρ ⟨algebraMap k L a, a.2⟩ = algebraMap hFirstCoord2 ExtendedLabel (τ a)) ∧
-    (∀ a, algebraMap F L a ∈ W ↔ w a ≤ 1) ∧ HasRiemannRochGenus hFirstCoord2 ExtendedLabel g ∧ x.1 ∈ (algebraMap K L).range ∧
-    Transcendental hFirstCoord2 (ρ x) ∧ finrank hFirstCoord2⟮ρ x⟯ ExtendedLabel = finrank k⟮x.1⟯ L ∧
-    adjoin hFirstCoord2 (ρ '' {f | f.1 ∈ (algebraMap K L).range}) = ⊤
+  HasGoodGenusReduction K g w.1 → ∃ (baseField16 bigField2 : Type) (_ : Field baseField16) (_ : Field bigField2) (_ : Algebra baseField16 bigField2) (_ : IsAlgClosed baseField16)
+    (W : ValuationSubring L) (ρ : W →+* bigField2) (τ : W.comap (algebraMap k L) →+* baseField16) (x : W), Function.Surjective ρ ∧
+    Function.Surjective τ ∧ (∀ a : W.comap (algebraMap k L), ρ ⟨algebraMap k L a, a.2⟩ = algebraMap baseField16 bigField2 (τ a)) ∧
+    (∀ a, algebraMap F L a ∈ W ↔ w a ≤ 1) ∧ HasRiemannRochGenus baseField16 bigField2 g ∧ x.1 ∈ (algebraMap K L).range ∧
+    Transcendental baseField16 (ρ x) ∧ finrank baseField16⟮ρ x⟯ bigField2 = finrank k⟮x.1⟯ L ∧
+    adjoin baseField16 (ρ '' {f | f.1 ∈ (algebraMap K L).range}) = ⊤
 
 end ArithmeticCore.SmoothCurveData

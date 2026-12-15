@@ -41,14 +41,17 @@ private theorem integral_mul_sum_sub_pow_eq_zero (j : σ) (n : ℕ) : ∫ ω, X 
   have hIndepExceptJ := hE.reindex3 (Subtype.val_injective (p := (· ≠ j)))
   have fix := D.fixed_weighted_support_sum (fun i : {i // i ≠ j} => hγ i) hIndepExceptJ
   have hSupportAtJ := D.gram_weighted_support_eq_zero (hγ j) hE (fun i : {i // i ≠ j} => i.2) fix
-  exact D.integral_weighted_rep_mul_eq_zero (hγ j) (hE.one2 j) hIndepExceptJ.1 fix fix hSupportAtJ hSupportAtJ (rep j) (D.rep_sum_except rep j)
+  exact D.integral_weighted_rep_mul_eq_zero (hγ j) (hE.one2 j) hIndepExceptJ.1 fix fix hSupportAtJ hSupportAtJ (rep j)
+      (D.rep_sum_except rep j)
     (D.rep_sum_except rep j) (F := fun q => q.1 ^ n) (by fun_prop)
-    ((D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).mul ((D.has_all_moments_sum_except hγ hE rep j).pow n)).integrable2
+    ((D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).mul ((D.has_all_moments_sum_except
+        hγ hE rep j).pow n)).integrable2
 
 private theorem integral_sq_mul_sum_sub_pow (hp : 3 ≤ p) (j : σ) (n : ℕ) : ∫ ω, X j ω ^ 2 * (∑ i, X i ω - X j ω) ^ n ∂ν =
     norm2 (D.fibre_interp_indicator_eq_box_add (γ j) (E j)) ^ 2 * ∫ ω, (∑ i, X i ω - X j ω) ^ n ∂ν := by
   have others := (D.has_all_moments_sum_except hγ hE rep j).pow n
-  exact Filtration2.Flat.integral_sq_mul_of_constant_tail_ratio (rep j) (D.rep_sum_except rep j) (fun a => D.weighted_tail_eq_val_mul_sq_norm (fun i : {i // i ≠ j} => hγ i)
+  exact Filtration2.Flat.integral_sq_mul_of_constant_tail_ratio (rep j) (D.rep_sum_except rep j) (fun a =>
+      D.weighted_tail_eq_val_mul_sq_norm (fun i : {i // i ≠ j} => hγ i)
     (hE.reindex3 (Equiv.optionSubtypeNe j).injective) a hp (hγ j)) (F := fun t => t ^ n) (by fun_prop)
     (((D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).pow 2).mul others).integrable2 others.integrable2
 
@@ -66,13 +69,16 @@ theorem integrable_pow_support_sum (n : ℕ) : Integrable (fun t : ℝ => t ^ n)
   exact (Filtration2.Flat.integrable_law_iff (rep_finset_box_sum _ rep) (by fun_prop)).2
     ((HasAllMoments.sum2 _ fun α _ => D.weighted_support_rep_has_all_moments (hγ α) (hE.one2 α) (rep α)).pow n).integrable2
 
-theorem sum_sq_norm_le_sq_norm_support_sum : ∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2 ≤ norm2 (D.weightedSupportSum γ E) ^ 2 := by
+theorem sum_sq_norm_le_sq_norm_support_sum : ∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2 ≤
+    norm2 (D.weightedSupportSum γ E) ^ 2 := by
   rw [← inner_self (D.weightedSupportSum γ E)]
   refine (Finset.sum_le_sum fun α _ => ?_).trans (sum_inner_le_inner_finset_box_sum _ _ _)
   rw [inner_comm, ← inner_self]
   refine le_trans ?_ (sum_inner_le_inner_finset_box_sum _ _ _)
-  exact Finset.single_le_sum (f := fun β => pairing2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) (D.fibre_interp_indicator_eq_box_add (γ β) (E β))) (fun β _ =>
-    gram_nonneg_of_le_self (D.symmetric2 (hγ α)) (D.le (hγ α) (hγ α) fun _ _ => le_rfl) (hE.one2 α) ((D.weighted_support_fixed_by_stabilizer (hγ β) hE β).fixed_by_finite_coord_stabilizer hE.1))
+  exact Finset.single_le_sum (f := fun β => pairing2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α))
+      (D.fibre_interp_indicator_eq_box_add (γ β) (E β))) (fun β _ =>
+    gram_nonneg_of_le_self (D.symmetric2 (hγ α)) (D.le (hγ α) (hγ α) fun _ _ => le_rfl) (hE.one2 α)
+        ((D.weighted_support_fixed_by_stabilizer (hγ β) hE β).fixed_by_finite_coord_stabilizer hE.1))
     (Finset.mem_univ α)
 
 omit [W.IsDense] [Fintype σ] [DecidableEq σ] hE in
@@ -83,7 +89,8 @@ private theorem weighted_support_law_eq (α : σ) {e e' : SampleDomain → ZMod 
 
 theorem even_moment_le_prime_power_error (hp : 3 ≤ p) (m N : ℕ) {t : ℝ} (ht : t = ((p : ℝ) ^ N)⁻¹) :
     ∫ s, s ^ (2 * m + 2) ∂(D.weightedSupportSum γ E).extendedGroupLaw ≤ (2 * m + 1) * ((1 + t) ^ (2 * m) *
-      ((∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2) * ∫ s, s ^ (2 * m) ∂(D.weightedSupportSum γ E).extendedGroupLaw) +
+      ((∑ α, norm2 (D.fibre_interp_indicator_eq_box_add (γ α) (E α)) ^ 2) * ∫ s,
+          s ^ (2 * m) ∂(D.weightedSupportSum γ E).extendedGroupLaw) +
         (t ^ 2 + t) ^ (2 * m) * ∑ α, ∫ s, s ^ (2 * m + 2) ∂(D.fibre_interp_indicator_eq_box_add (γ α) (E α)).extendedGroupLaw) := by
   have pos : 0 < p := (Fact.out : p.Prime).pos
   have tpos : 0 < t := by rw [ht]; positivity
@@ -107,12 +114,15 @@ theorem even_moment_le_prime_power_error (hp : 3 ≤ p) (m N : ℕ) {t : ℝ} (h
     simp only [(hx α ⟨γ α, hγ α⟩).2, D.weighted_support_comp_even_power (hγ α) (hIndepCopies.one2 _) hq, ← root]
     exact Φ.smul _ (rep_finset_box_sum _ fun l => rep ⟨α, l⟩)
   have moment : ∀ n : ℕ, ∫ s, s ^ n ∂(D.weightedSupportSum γ E).extendedGroupLaw = (t ^ 2) ^ n * ∫ ω, (∑ j, ω j) ^ n ∂ν := fun n => by
-    rw [← left, isoTransfer_preserves_total, ← isoTransfer_preserves_total ψ hψ, Filtration2.Flat.integral_law_eq_integral_comp right (by fun_prop), ← integral_const_mul]
+    rw [← left, isoTransfer_preserves_total, ← isoTransfer_preserves_total ψ hψ,
+        Filtration2.Flat.integral_law_eq_integral_comp right (by fun_prop), ← integral_const_mul]
     simp only [← Finset.mul_sum, mul_pow, Fintype.sum_sigma]
-  have hExtendedLawEq : ∀ j : Σ _ : σ, Fin q, (D.fibre_interp_indicator_eq_box_add (γ j.1) (E' j)).extendedGroupLaw = (D.fibre_interp_indicator_eq_box_add (γ j.1) (E j.1)).extendedGroupLaw := fun j =>
+  have hExtendedLawEq : ∀ j : Σ _ : σ, Fin q, (D.fibre_interp_indicator_eq_box_add (γ j.1) (E' j)).extendedGroupLaw =
+      (D.fibre_interp_indicator_eq_box_add (γ j.1) (E j.1)).extendedGroupLaw := fun j =>
     D.weighted_support_law_eq hγ j.1 (hIndepCopies.one2 j) (hE.one2 j.1)
   have main := D.even_moment_sum_le_with_error (fun j => hγ j.1) hIndepCopies rep hp tpos m
-  simp only [Filtration2.norm_sq_eq_integral_sq, hExtendedLawEq, Fintype.sum_sigma (fun j : Σ _ : σ, Fin q => ∫ s, _ ∂(D.fibre_interp_indicator_eq_box_add (γ j.1) (E j.1)).extendedGroupLaw),
+  simp only [Filtration2.norm_sq_eq_integral_sq, hExtendedLawEq, Fintype.sum_sigma (fun j : Σ _ : σ, Fin q =>
+      ∫ s, _ ∂(D.fibre_interp_indicator_eq_box_add (γ j.1) (E j.1)).extendedGroupLaw),
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum] at main
   rw [moment, moment]
   refine (mul_le_mul_of_nonneg_left main (by positivity)).trans_eq ?_

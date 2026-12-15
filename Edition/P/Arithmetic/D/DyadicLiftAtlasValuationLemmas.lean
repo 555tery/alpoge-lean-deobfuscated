@@ -422,13 +422,13 @@ theorem isApproximateSquareBasis_of_odd_order {p : ℕ} [Fact p.Prime] {F : Type
   set t := z - algebraMap _ F a with ht
   have hB := (directional_le_base_and_p_lt_one S d).1
   have exists_period_representation2 : secondaryOrder (0 : Γ) = 0 := by simp [secondaryOrder]
-  have hPos12 : t ≠ 0 := by
+  have hTNeZero : t ≠ 0 := by
     intro h0
     rw [h0, Valuation.map_zero, exists_period_representation2] at hodd
     obtain ⟨k, hk⟩ := hodd
     omega
-  have hwt : S.w d t ≠ 0 := (Valuation.ne_zero_iff _).2 hPos12
-  refine ⟨hPos12, ?_, ?_⟩
+  have hwt : S.w d t ≠ 0 := (Valuation.ne_zero_iff _).2 hTNeZero
+  refine ⟨hTNeZero, ?_, ?_⟩
   · intro x y
     by_cases hx : x = 0
     · subst hx; simp

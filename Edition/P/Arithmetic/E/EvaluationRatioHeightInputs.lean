@@ -27,17 +27,21 @@ def LocalLogDerivativeBounds : Prop := ∀ (k L F : Type) [Field k] [Field L] [A
       ∑ i, (∑ v, v.mult * Real.log (μ i v) + ∑ᶠ w, Real.log (ν i w)) / finrank ℚ F ≤ E
 
 open Classical in
-def EvaluationRatioCandidateSets : Prop := EvaluationRatioDerivativeProperties → ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
+def EvaluationRatioCandidateSets : Prop := EvaluationRatioDerivativeProperties → ∀ (k K : Type) [Field k]
+    [CharZero k] [Field K] [Algebra k K], IsCurveFunctionField k K →
   ∀ 𝓑 : IntegralBasisData k K, 𝓑.Smooth2 → ∀ (M : Type) [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M))
     (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2), o ∉ Set.range j → a₀ ≠ a₁ → ∀ (exceptionalSets : M → Finset P.L)
-    (candidates auxSet : Finset K), (∀ i, ∀ u ∈ exceptionalSets i, u ∈ P.sub2 (insert (.inr i) (Set.range Sum.inl)) ∧ P.pd (.inr i) u ≠ 0) →
+    (candidates auxSet : Finset K), (∀ i, ∀ u ∈ exceptionalSets i, u ∈ P.sub2 (insert (.inr i) (Set.range Sum.inl)) ∧
+        P.pd (.inr i) u ≠ 0) →
     (∀ u ∈ candidates, 𝓑.D u ≠ 0) → (∀ u ∈ auxSet, 𝓑.D u ≠ 0) → ∃ Ξ targetFiltration : M → Finset P.L,
       Basic2 (P.pd ∘ Sum.inr) Ξ ∧ Basic2 (P.pd ∘ Sum.inr) targetFiltration ∧
       (∀ i, exceptionalSets i ∪ (candidates ∪ auxSet).map ⟨P.x (.inr i), (P.x (.inr i)).injective⟩ ⊆ Ξ i ∩ targetFiltration i) ∧
       (∀ i l, l ≠ i → P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ Ξ i ∪ targetFiltration i) ∧
       ∀ i ∉ insert o (Set.range j), ratio_const_of_sq_eq P j o a₀ a₁ i ∈ Ξ i
 
-def EvaluationRatioHeightFromInputs : Prop := EvaluationRatioCandidateSets → LocalLogDerivativeBounds → WeightedMixedDifferenceBound → WeightedPositiveDifferenceBound → WeightedZeroSumLowerBound → NonarchimedeanDeterminantBound →
+def EvaluationRatioHeightFromInputs : Prop := EvaluationRatioCandidateSets → LocalLogDerivativeBounds →
+    WeightedMixedDifferenceBound → WeightedPositiveDifferenceBound → WeightedZeroSumLowerBound →
+    NonarchimedeanDeterminantBound →
   ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.LogProductFormula2 → EvaluationRatioHeightReduction
 
 end ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy

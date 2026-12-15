@@ -16,8 +16,10 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.EmbeddedRealization
 open FiniteRankModel SubmoduleModel
 
-variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ} {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c : ℕ}
-  {w : IntervalDimensionModel M j c} {s : B → ℕ} {C : GradedTranslationSpace w s} {r : ℝ} {Z : ScaledEmbedding C.𝕄 r} {a : GradedWittRepresentation Z.N j}
+variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ} {M : FiniteRankModel.{0}
+    (PrimeFieldClosure2 p)} {c : ℕ}
+  {w : IntervalDimensionModel M j c} {s : B → ℕ} {C : GradedTranslationSpace w s} {r : ℝ} {Z : ScaledEmbedding C.𝕄 r}
+      {a : GradedWittRepresentation Z.N j}
 
 namespace IsCompatibleLift
 variable (ha : IsCompatibleLift C Z a)
@@ -40,7 +42,8 @@ theorem lift_graded_le {t : ℕ} (ht : ∀ β, s β + c * p ^ j β ≤ t) (H : S
   refine mem_graded_of_proj_vanish a.G (v := y ()) fun d hd => Z.inj (funext fun I => ?_)
   have empty : {h | shiftedDegree I h = d} ∩ H = ∅ := Set.eq_empty_of_forall_notMem fun h ⟨e, hh⟩ =>
     hd ⟨h, hh, fun β => e ▸ ⟨(shifted_degree_bounds I h β).1, (shifted_degree_bounds I h β).2.trans (Nat.add_le_add_left (ht β) _)⟩⟩
-  rw [ha.repEquivariant, degree_matrix_apply_fiber, ← (mem_sub_iff w.G).1 ((Z.mem_lift _ y).1 hy I), set_proj_apply_set_proj, empty, set_proj_empty, map_zero]
+  rw [ha.repEquivariant, degree_matrix_apply_fiber, ← (mem_sub_iff w.G).1 ((Z.mem_lift _ y).1 hy I),
+      set_proj_apply_set_proj, empty, set_proj_empty, map_zero]
   rfl
 
 theorem move (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (d : B → ℕ) : (a.G.sub2 {d}).mapEnd (evaluate2 a.T ε) ≤

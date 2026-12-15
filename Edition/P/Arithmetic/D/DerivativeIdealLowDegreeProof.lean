@@ -30,7 +30,8 @@ theorem derivative_ideal_existence : DerivativeIdealLowDegree := by
     change ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ max N₁ (iteratedSquareBound S ((N₁ + 1) * N₁)) ∧ _
     by_cases h1 : ∀ l, dep l = 1
     · obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := exists_homogeneous_lift_depth_one h1 hQ hγ
-      exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hUpper8.trans_le hN)), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
+      exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hUpper8.trans_le hN)),
+          PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
     obtain ⟨l, hl⟩ := not_forall.1 h1
     have hTwoLeDepth : 2 ≤ dep l := by have := h0 l; omega
     obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ := descend_one_depth_step hTwoLeDepth hQ hγ hN ((le_max_left _ _).trans_lt hp)

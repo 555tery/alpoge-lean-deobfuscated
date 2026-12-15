@@ -17,11 +17,11 @@ namespace AuxiliaryTheory.PrimeCoordinates.DigitCombination
 open MetricCone
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
 
-inductive GeneralPosition2 (T : ∀ l : Λ, IntervalDimensionModel D n η l) (E : SampleDomain → ZMod (p ^ n)) : W.M.F → W.M.F → Prop
-  | jets (l : Λ) {j : ℕ} (hj : j ≤ n) : GeneralPosition2 T E ((T l).G j E) (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E)
-  | combined_hypotheses : GeneralPosition2 T E (complementWindowLevel D n η Λ E) (complementWindowLevel D n η Λ E)
-  | top : GeneralPosition2 T E (partitionValue W E) (partitionValue W E)
-def cone2 (T : ∀ l : Λ, IntervalDimensionModel D n η l) (E : SampleDomain → ZMod (p ^ n)) : Set W.M.F := {x | ∃ y, Span (GeneralPosition2 T E) x y}
+inductive TowerGeneratorRelation (T : ∀ l : Λ, IntervalDimensionModel D n η l) (E : SampleDomain → ZMod (p ^ n)) : W.M.F → W.M.F → Prop
+  | jets (l : Λ) {j : ℕ} (hj : j ≤ n) : TowerGeneratorRelation T E ((T l).G j E) (weightedDigitConeSum D n (prefixWindowWeight η l j) E)
+  | combined_hypotheses : TowerGeneratorRelation T E (complementWindowLevel D n η Λ E) (complementWindowLevel D n η Λ E)
+  | top : TowerGeneratorRelation T E (partitionValue W E) (partitionValue W E)
+def cone2 (T : ∀ l : Λ, IntervalDimensionModel D n η l) (E : SampleDomain → ZMod (p ^ n)) : Set W.M.F := {x | ∃ y, Span (TowerGeneratorRelation T E) x y}
 structure SeparatedWindows (p : ℕ) (η : ℝ) (Λ : Finset ℝ) : Prop where
   par : ∀ l ∈ Λ, Orthogonal2 p η l
   hDisjoint7 : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l'
@@ -29,8 +29,8 @@ structure SeparatedWindows (p : ℕ) (η : ℝ) (Λ : Finset ℝ) : Prop where
 variable (T : ∀ l : Λ, IntervalDimensionModel D n η l) (E : SampleDomain → ZMod (p ^ n))
 theorem generator_mem_cone2 (l : Λ) {j : ℕ} (hj : j ≤ n) : (T l).G j E ∈ cone2 T E := ⟨_, .gen (.jets l hj)⟩
 theorem top_mem2 : partitionValue W E ∈ cone2 T E := ⟨_, .gen .top⟩
-theorem span_weightedGeneratorSum (a : Λ × Fin n → ℝ≥0) : Span (GeneralPosition2 T E) (weightedGeneratorSum T a E)
-    (coneSum Finset.univ fun q => a q • weighted_digit_sum_mem D n (prefixWindowWeight η q.1 (q.2 + 1)) E) :=
+theorem span_weightedGeneratorSum (a : Λ × Fin n → ℝ≥0) : Span (TowerGeneratorRelation T E) (weightedGeneratorSum T a E)
+    (coneSum Finset.univ fun q => a q • weightedDigitConeSum D n (prefixWindowWeight η q.1 (q.2 + 1)) E) :=
   Span.coneSum fun q _ => .smul _ (.gen (.jets q.1 q.2.2))
 theorem convex_combination_mem_Icc (a : Λ × Fin n → ℝ≥0) : weightedGeneratorSum T a E ∈ cone2 T E := ⟨_, span_weightedGeneratorSum T E a⟩
 
@@ -38,7 +38,7 @@ variable [W.IsDense] {E} (hE : Uniform2 E)
 include hE
 omit T in
 theorem digit_combination_fixed_by_stabilizer : Invariant2 E (complementWindowLevel D n η Λ E) := (weighted_digit_sum_symmetric fun _ => complementWindow_admissible).eqv.perm_apply_eq_of_fixes_torsion hE
-theorem GeneralPosition2.perm_apply_eq_of_fixes_torsion {T : ∀ l : Λ, IntervalDimensionModel D n η l} {x y : W.M.F} (h : GeneralPosition2 T E x y) : Invariant2 E x := by
+theorem TowerGeneratorRelation.perm_apply_eq_of_fixes_torsion {T : ∀ l : Λ, IntervalDimensionModel D n η l} {x y : W.M.F} (h : TowerGeneratorRelation T E x y) : Invariant2 E x := by
   cases h with
   | jets l hj => exact ((T l).up_symmetric _ hj).eqv.perm_apply_eq_of_fixes_torsion hE
   | combined_hypotheses => exact digit_combination_fixed_by_stabilizer hE
@@ -55,8 +55,8 @@ theorem gram_generators_lower_bound (l : Λ) {j j' : ℕ} (hj : j ≤ j') (hj' :
 
 variable {T} (h : SeparatedWindows p η Λ)
 include h
-private theorem gram_digit_le_generator (l : Λ) {j : ℕ} (hj : j ≤ n) {x y : W.M.F} (hx : GeneralPosition2 T E x y) :
-    pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) y ≤ pairing2 ((T l).G j E) x := by
+private theorem gram_digit_le_generator (l : Λ) {j : ℕ} (hj : j ≤ n) {x y : W.M.F} (hx : TowerGeneratorRelation T E x y) :
+    pairing2 (weightedDigitConeSum D n (prefixWindowWeight η l j) E) y ≤ pairing2 ((T l).G j E) x := by
   have fix := hx.perm_apply_eq_of_fixes_torsion hE
   cases hx with
   | combined_hypotheses => exact (gram_lowWindow_complement hE l.2 hj).trans_le (gram_generator_nonneg T hE l hj fix)
@@ -69,7 +69,7 @@ private theorem gram_digit_le_generator (l : Λ) {j : ℕ} (hj : j ≤ n) {x y :
         exact (gram_lowWindow_nested hE (h.par l l.2) hLe12 hj).trans_le (gram_generators_lower_bound T hE l hLe12 hj)
     · exact (gram_translated_images hE h.hDisjoint7 l.2 l'.2 (Subtype.coe_ne_coe.2 e) hj j').trans_le (gram_generator_nonneg T hE l hj fix)
 
-private theorem gram_rel_mono {x y x' y' : W.M.F} (hx : GeneralPosition2 T E x y) (hx' : GeneralPosition2 T E x' y') : pairing2 y y' ≤ pairing2 x x' := by
+private theorem gram_rel_mono {x y x' y' : W.M.F} (hx : TowerGeneratorRelation T E x y) (hx' : TowerGeneratorRelation T E x' y') : pairing2 y y' ≤ pairing2 x x' := by
   cases hx with
   | jets l hj => exact gram_digit_le_generator hE h l hj hx'
   | combined_hypotheses =>
@@ -84,7 +84,7 @@ private theorem gram_rel_mono {x y x' y' : W.M.F} (hx : GeneralPosition2 T E x y
     | top => exact le_rfl
 
 variable (T) in
-theorem exists_controlled_span_data : ∃ targetFiltration, ControlledSpanData (prefixPartitionSum W n E) targetFiltration (digitSumSet D E) (GeneralPosition2 T E) ∧
+theorem exists_controlled_span_data : ∃ targetFiltration, ControlledSpanData (prefixPartitionSum W n E) targetFiltration (digitSumSet D E) (TowerGeneratorRelation T E) ∧
     ∀ u : W.M.F, GloballyFixed u → Filtration2.CancelsOnSteps (prefixPartitionSum W n E) targetFiltration u ∧ pairing2 (prefixPartitionSum W n E) u = 0 := by
   obtain ⟨E', -, ind⟩ := exists_nondegenerate_indep Unit hE.1
   obtain ⟨B, hB, -⟩ := hE.exists_representative_of_blocks ind.symm
@@ -134,7 +134,7 @@ theorem box_generators_complement_eq_top : coneSum Finset.univ (fun l => (T l).G
   exact .box (Span.coneSum fun l _ => .gen (.jets l le_rfl)) (.gen .combined_hypotheses)
 
 theorem weightedGeneratorSum_controlled (a : Λ × Fin n → ℝ≥0) : ControlledApprox (prefixPartitionSum W n E) (weightedGeneratorSum T a E)
-    (weighted_digit_sum_mem D n (fun i => ∑ q : Λ × Fin n, if i ≤ (q.2 : ℕ) then a q • windowIndicator η q.1 else 0) E) := by
+    (weightedDigitConeSum D n (fun i => ∑ q : Λ × Fin n, if i ≤ (q.2 : ℕ) then a q • windowIndicator η q.1 else 0) E) := by
   obtain ⟨_, G, -⟩ := exists_controlled_span_data T hE h
   have := G.controlledApprox (span_weightedGeneratorSum T E a)
   simp only [← weighted_digit_sum_smul hE (is_admissible_weight_prefix_window _ _)] at this

@@ -16,7 +16,7 @@ structure DegreeInequalities {F : Type} [Field F] [NumberField F] (C : SmoothCur
     (1 + ε) * ∑ᶠ l, cappedLocalBound C l * Real.log (Ideal.absNorm l.asIdeal) + A
   squareThickening : degree3 C 2 - degree3 C 1 ≤ (2 * g - 2 + ε) * Real.log |(discr F : ℝ)| +
     ∑ᶠ (l) (_ : nodeSupport2 C l ≠ 0), (localSpreadWeight C l + ε) * Real.log (Ideal.absNorm l.asIdeal) + A
-  importedHypersurfaceSzpiroProof : AmpleSingularMassSumBound C ((4 * g + 2 + ε) * (Real.log |(discr F : ℝ)| +
+  heightBound23 : AmpleSingularMassSumBound C ((4 * g + 2 + ε) * (Real.log |(discr F : ℝ)| +
     ∑ᶠ (l) (_ : nodeSupport2 C l ≠ 0), Real.log (Ideal.absNorm l.asIdeal)) + A)
   weighted_local_curve_bound : AmpleSingularMassSumBound C ((4 * g + 2 + ε) * Real.log |(discr F : ℝ)| +
     ∑ᶠ (l) (_ : nodeSupport2 C l ≠ 0), ((2 * g + 1) / (g - 1) * localSpreadWeight C l + ε) * Real.log (Ideal.absNorm l.asIdeal) + A)

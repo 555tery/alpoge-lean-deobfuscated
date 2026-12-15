@@ -107,7 +107,8 @@ theorem large_prime_local_bound_of_inputs : LargePrimeLocalBound := by
     unfold localOrderWeight at hg ⊢
     split_ifs at hg ⊢ with hc
     · obtain ⟨hSixP, hj0⟩ := hc
-      have hAux3 : projectiveVanishingOrder w (p : L) = 0 := order_eq_zero_of_valuation_eq_one2 w _ (valuation_p_eq_one_of_six_mul w p hSixP)
+      have hAux3 : projectiveVanishingOrder w (p : L) = 0 := order_eq_zero_of_valuation_eq_one2 w _
+          (valuation_p_eq_one_of_six_mul w p hSixP)
       have hMin2 : min 0 (projectiveVanishingOrder w j) = 0 := min_eq_left hj0
       have hPhiNonneg : 0 ≤ projectiveVanishingOrder w φ := by simpa [hMin2, hAux3] using hLow4 w
       have hWeightAux2 : k = 2 ∨ k = 10 ∧ (3 : ℤ) ∣ projectiveVanishingOrder w (algebraMap F L W.Δ) := by

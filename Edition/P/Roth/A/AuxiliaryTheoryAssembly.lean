@@ -39,11 +39,14 @@ theorem aux_construction_main : BinaryAuxiliaryAssembly := by
   obtain ⟨α, β, hAlphaBeta, hprim, hind⟩ := hInput p n d F (by omega) hF.1 ha0 hsq
   obtain ⟨Q, hQNonneg, hQ, hNuPos⟩ := hCount p α β hprim
   have hS : ∑ l : Fin 2, (binaryDepth n l - 1) ≤ 2 * (n - 1) := by simp [binaryDepth, Fin.sum_univ_two]
-  obtain ⟨f, δ, hfNeZero2, hfh, hδ, hProp2⟩ := hExists (2 * (n - 1)) e p (by omega) (PrimeCoordinates.PrimeFieldClosure p) (Fin 2) (binaryDepth n) Q e
+  obtain ⟨f, δ, hfNeZero2, hfh, hδ, hProp2⟩ := hExists (2 * (n - 1)) e p (by omega) (PrimeCoordinates.PrimeFieldClosure p)
+      (Fin 2) (binaryDepth n) Q e
     (fun _ => hn) hS hQNonneg hQ le_rfl
   refine ⟨wittFrobeniusSubstitution p _ _ (X 0 * X 1) ^ (2 * h), ?_, hEvalMem p n h F x y hn hpxy⟩
-  refine binary_constraint_bound_of_bezout hBridgeExists hn hfNeZero2 hfh (by omega) hKFive hQ hProp2 (fun I hI => ?_) hTauNonneg3 hTauLeOne
-  refine exists_binary_relation_space_reduction hSplit hDepthExpLower hDerivationAux hn (by omega) hF.1 hAlphaBeta hprim hind hQ hNuPos hPairwise (by omega) hκ hLamBound hs
+  refine binary_constraint_bound_of_bezout hBridgeExists hn hfNeZero2 hfh (by omega) hKFive hQ hProp2 (fun I hI =>
+      ?_) hTauNonneg3 hTauLeOne
+  refine exists_binary_relation_space_reduction hSplit hDepthExpLower hDerivationAux hn
+      (by omega) hF.1 hAlphaBeta hprim hind hQ hNuPos hPairwise (by omega) hκ hLamBound hs
     hsNonneg hTauNonneg3 hτ1 hTauLeOne hτ2 hTauUpper I ?_
   have h4 : ((t₀ + 2 * (2 * (n - 1)) : ℕ) : ℝ) ≤ ν := by exact_mod_cast (by omega : t₀ + 2 * (2 * (n - 1)) ≤ ν)
   push_cast at h4 hI ⊢

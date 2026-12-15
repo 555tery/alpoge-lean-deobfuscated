@@ -67,7 +67,7 @@ private theorem op_mono (B : ArithmeticModel2 A F) (ℓ : Nat.Primes) {ι κ : T
 
 private theorem op_zero_eq_bot (B : ArithmeticModel2 A F) (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ]
     (S : (B.pl ℓ).T.toSubmoduleModel.Sub ι) : B.op ℓ (0 : Matrix κ ι (𝓞 F)) S = ⊥ := by
-  have h := B.opIntMatrixCast ℓ (0 : Matrix κ ι ℤ) S
+  have h := B.op_intMatrix ℓ (0 : Matrix κ ι ℤ) S
   rw [SubmoduleModel.Sub.map_zero2] at h
   simpa [intMatrixCast] using h
 
@@ -98,7 +98,7 @@ theorem op_stable_pow_le (B : ArithmeticModel2 A F) (ℓ : Nat.Primes) {ι κ : 
   rw [Matrix.matrix_eq_sum_single t]
   refine (op_sum_le_sup B ℓ _ _ _).trans (Finset.sup_le fun k _ => ?_)
   refine (op_sum_le_sup B ℓ _ _ _).trans (Finset.sup_le fun i _ => ?_)
-  rw [single_eq_coordinate_product, B.op_mul, B.op_mul, B.opIntMatrixCast, B.opIntMatrixCast]
+  rw [single_eq_coordinate_product, B.op_mul, B.op_mul, B.op_intMatrix, B.op_intMatrix]
   have hMapPowLe : (n.pt.1.pow ι).map (coordinateMatrix ℤ fun _ : Unit => i) ≤ n.pt.1 := by
     simpa [SubmoduleModel.Sub.pow_unit] using SubmoduleModel.Sub.map_pow_le (coordinateMatrix ℤ fun _ : Unit => i) n.pt.1
   have hSubBound := (op_mono B ℓ _ hMapPowLe).trans (hn (t k i))
@@ -131,12 +131,12 @@ theorem isStable_nu (h : IntegralBasisChange2 (ω := ω) B) (ℓ : Nat.Primes) (
   set v := B.pl ℓ
   set t : Matrix Unit Unit (𝓞 F) := Matrix.of fun _ _ => a
   set P := h.pow ℓ
-  have hLubSpec := v.lubMapSpec y.center2 (Filtration2.finite_range_shift hy.1 _)
+  have hOpLe := v.lubMapSpec y.center2 (Filtration2.finite_range_shift hy.1 _)
   change B.op ℓ t (v.lubMap y.center2).pt.1 ≤ (v.lubMap y.center2).pt.1
   set N := (v.lubMap y.center2).pt.1
   have hS : ∀ S, B.op ℓ t (v.placeImage S) ≤ v.placeImage S := fun S => by
     rw [← B.embeddingEq ℓ S]
-    refine (B.opMatrixCompat ℓ t S).trans (B.placeImage ℓ |>.monotone ?_)
+    refine (B.op_sub ℓ t S).trans (B.placeImage ℓ |>.monotone ?_)
     have ht : toFieldMatrix t = (algebraMap (𝓞 F) F a) • (1 : Matrix Unit Unit F) := by
       ext i j; simp [t, toFieldMatrix]
     rw [ht]
@@ -146,9 +146,9 @@ theorem isStable_nu (h : IntegralBasisChange2 (ω := ω) B) (ℓ : Nat.Primes) (
     exact (A.pl ℓ).T.mapMem _ _ ((P.mem _).1 (v.pure S).1)
   have hX : ∀ β : ℝ, B.op ℓ t (v.T.scale2 (-β) (v.placeImage (y.center2.step β))) ≤ N := fun β => by
     rw [h.op_scaled_rel_le ℓ t (-β) (v.pure _).1]
-    exact ((v.T.shift_le_shift_iff (-β) (hC _) (v.pure _).1).2 (hS _)).trans (hLubSpec.1 ⟨β, rfl⟩)
+    exact ((v.T.shift_le_shift_iff (-β) (hC _) (v.pure _).1).2 (hS _)).trans (hOpLe.1 ⟨β, rfl⟩)
   rw [← (P.e Unit).le_iff_le, h.e_op]
-  have h1 := ((P.e Unit).isLUB_image' (s := Set.range _)).2 hLubSpec
+  have h1 := ((P.e Unit).isLUB_image' (s := Set.range _)).2 hOpLe
   have h2 := (SubmoduleModel.Sub.gc_map_comap2 (restrictScalarsMatrix ω t)).isLUB_l_image h1
   refine h2.2 ?_
   rintro _ ⟨_, ⟨_, ⟨β, rfl⟩, rfl⟩, rfl⟩

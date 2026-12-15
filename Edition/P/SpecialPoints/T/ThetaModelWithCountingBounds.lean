@@ -32,7 +32,8 @@ def ModelBound2 (ζ : ℂ) (C : ℕ → ℕ → ℕ) (κ : ℕ) : Prop :=
       FewOptimal2 L J₀ Γ θ K (C δ e * (D : ℝ) ^ (1 / (e : ℝ))) ((C δ 1 * D : ℝ) ^ κ) V
 
 def existsModelWithBounds : Prop := everyAtom fun {n} L J₀ M s => ∀ Γ, Index2 L J₀ Γ s → ∃ (r : ℕ) (θ : Fin r → Frame2 L J₀ → ℂ), ∃ ζ,
-  ProjectiveModel2 L J₀ θ (Γ ⊓ level2 L J₀ M) (ackermannBound2 s) ζ ∧ ModelBound2 L J₀ θ Γ ζ (SampleDomain n (ackermannBound2 (ackermannBound2 s))) (ackermannBound2 (ackermannBound2 s)) ∧
+  ProjectiveModel2 L J₀ θ (Γ ⊓ level2 L J₀ M) (ackermannBound2 s) ζ ∧ ModelBound2 L J₀ θ Γ ζ (SampleDomain n
+      (ackermannBound2 (ackermannBound2 s))) (ackermannBound2 (ackermannBound2 s)) ∧
     orbitClosureBounds L J₀ θ M fun ω => ackermannBound2 (ω + ackermannBound2 s)
 
 end PureShimuraBounds2

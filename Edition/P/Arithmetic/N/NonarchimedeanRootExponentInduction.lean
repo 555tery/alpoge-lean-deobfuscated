@@ -55,7 +55,8 @@ def rootExponentInductionStep : Prop := ∀ (L : Type) [Field L] [CharZero L] [I
   (N : ℝ) (ρ : L), q.Prime → n + 1 < q → IsNonarchimedean w → w (q : L) < 1 → 1 < N → w ρ ≤ 1 →
     rootExponentConclusion w q N ρ n → rootExponentConclusion w q N ρ (n + 1)
 
-def ValuationExponentPropagation : Prop := coprimeNatAbsValueOne → CoeffBoundOfCriticalPointsAwayFromOne → NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint →
+def ValuationExponentPropagation : Prop := coprimeNatAbsValueOne → CoeffBoundOfCriticalPointsAwayFromOne →
+    NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint →
     ExistenceOfHasseCenter →
   rootNormRationalExponent → weightedLogDerivCongruence → rootExponentInductionStep
 

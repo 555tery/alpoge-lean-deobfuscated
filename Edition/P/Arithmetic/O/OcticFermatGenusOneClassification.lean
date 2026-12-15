@@ -9,10 +9,14 @@ import P.Arithmetic.D.DiagonalOcticFinitenessReductions
 namespace ArithmeticCore.GaussNorm
 open ArithmeticCore.PadicCubicGrowth
 
-def LowGenusFermatClassification : Prop := ∀ (L : Type) [Field L] [Algebra ℂ L] (a : Fin 4 → L), IsCurveFunctionField ℂ L → genus2 ℂ L ≤ 1 →
+def LowGenusFermatClassification : Prop := ∀ (L : Type) [Field L] [Algebra ℂ L] (a : Fin 4 →
+    L), IsCurveFunctionField ℂ L → genus2 ℂ L ≤ 1 →
   a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8 → (¬ ∃ (g : L) (c : Fin 4 → ℂ), ∀ i, a i = algebraMap ℂ L (c i) * g) →
   a 0 ^ 8 = a 1 ^ 8 ∨ a 0 ^ 8 = a 2 ^ 8 ∨ a 0 ^ 8 + a 3 ^ 8 = 0 ∨ OctavicParametrization (pairing_radical_bound a)
 
-def FermatClassificationReduction : Prop := LowGenusModelExistence → TwoAdicDerivationAndComplexExistence → ExistsOcticWithUniqueSingularRoot.OcticMinorNonvanishingAndPlaceRegularity → ExistsOcticWithUniqueSingularRoot.RationalFieldDerivationExists → PairingCriterionOfMatchedBasic → LowGenusFermatClassification
+def FermatClassificationReduction : Prop := LowGenusModelExistence → TwoAdicDerivationAndComplexExistence →
+    ExistsOcticWithUniqueSingularRoot.OcticMinorNonvanishingAndPlaceRegularity →
+    ExistsOcticWithUniqueSingularRoot.RationalFieldDerivationExists → PairingCriterionOfMatchedBasic →
+    LowGenusFermatClassification
 
 end ArithmeticCore.GaussNorm

@@ -33,13 +33,15 @@ private def coeffwiseFiltration (Φ : WittAuxiliary.Filtration2 S) : WittAuxilia
     rw [coeff_mul]
     exact sum_mem fun x _ => Φ.mul (hf _) (hg _)
 
-private theorem coeffwiseFiltration_monotone {Φ : WittAuxiliary.Filtration2 S} (hm : Monotone Φ.F) : Monotone (coeffwiseFiltration (σ := σ)
+private theorem coeffwiseFiltration_monotone {Φ : WittAuxiliary.Filtration2 S} (hm : Monotone Φ.F) :
+    Monotone (coeffwiseFiltration (σ := σ)
     Φ).F :=
   fun _ _ h _ hf β => hm h (hf β)
 
 private theorem hasWittDegreeBound_map {p : ℕ} [Fact p.Prime] {Φ : WittAuxiliary.Filtration2 S} {γ : ℤ} {m : ℕ} {a : WittVector p
     S}
-    (ha : WittAuxiliary.HasWittDegreeBound Φ γ m a) : WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (σ := σ) Φ) γ m (WittVector.map (C : S →+*
+    (ha : WittAuxiliary.HasWittDegreeBound Φ γ m a) : WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (σ :=
+        σ) Φ) γ m (WittVector.map (C : S →+*
         MvPolynomial σ S) a) :=
   fun j hj β => by
     classical
@@ -123,7 +125,8 @@ def FrobeniusHomogeneousInDerivIdeal : Prop :=
       ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧
         δ ≤ (N₁ + 2 * m + 4) ^ (4 * m + 2) ∧ wittFrobeniusSubstitution p _ K h ∈ derivativeIdeal p (4 * m + 3) Q
 
-theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdeal) (hC : WittLinearCombinationInterpolation) (hR : SignedWittMinorProperties) (hE :
+theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdeal) (hC :
+    WittLinearCombinationInterpolation) (hR : SignedWittMinorProperties) (hE :
     BinaryCoefficientDerivativeIdentity) (hI :
     BinaryCoefficientWeightProperties) : SignedMinorReductionStatement := by
   intro p _ K _ _ _ ι _ _ N m degreeBound y hN hy hp P₀ γ hP0 hGammaAux hγ hGammaBound hNN j₁ j₂ hj
@@ -201,7 +204,8 @@ theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdea
   have hFirstReductionBound := hReductionBound j₁
   have htMemFiltration : t ∈ (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ).F ((N - 1 : ℕ) : ℤ) := by
     simpa using hFirstReductionBound 0 (Nat.zero_le _)
-  have hWittDegreeBound : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((m : ℤ) * ((N - 1 :
+  have hWittDegreeBound : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι =>
+      m + 1) K (m + 1) Finset.univ) ((m : ℤ) * ((N - 1 :
       ℕ) : ℤ)) m xiAux := by
     rw [hXi5, approxInverse]
     refine WittAuxiliary.HasWittDegreeBound.sum2 fun i hi => ?_
@@ -241,7 +245,8 @@ theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdea
     · have h0 : (0 : ℤ) ≤ ((N - 1 : ℕ) : ℤ) := by positivity
       have h1 : (0 : ℤ) ≤ (m : ℤ) := by positivity
       exact (hasWittDegreeBound_map (hEntryDegree j₂ hj.symm b)).mono hm' (by push_cast; nlinarith)
-    · exact (((hasWittDegreeBound_map hWittDegreeBound).mul (hEachWittDegreeBound j)).mul (hasWittDegreeBound_map (hEntryDegree j (hOtherIndicesNe j hjMem).1 b))).of_eq2 (by
+    · exact (((hasWittDegreeBound_map hWittDegreeBound).mul (hEachWittDegreeBound j)).mul (hasWittDegreeBound_map
+        (hEntryDegree j (hOtherIndicesNe j hjMem).1 b))).of_eq2 (by
         push_cast; ring)
   obtain ⟨hInputAux, hex⟩ := hI p K N m j₁ j₂ hj P₀
   obtain ⟨b₀, hbSpec, hbDegree, hPb⟩ := hex hP0
@@ -311,7 +316,8 @@ theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdea
       exact (Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (weightAtMost_mul_le2 _ _ hb)) h3
     exact hsub hgr
   have hFrobEvalEq : ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1) K h₀) =
-      aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
+      aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂),
+          wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
           j₁)] h₀ := by
     rw [ev_frobeniusLift2]
     refine congrArg (fun f => aeval f h₀) (funext fun l => ?_)
@@ -376,18 +382,22 @@ theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdea
     generalize (degreeBound + 2 * m + 4) ^ (4 * m + 2) = B at hδ₀ ⊢
     generalize (m + 1) * degreeBound = normProduct at hEBoundSpec ⊢
     omega
-  · have hFrobAeval : ∀ H : MvPolynomial (Fin 2) K, wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (aeval ![signedMinorPoly K y j₁, signedMinorPoly
+  · have hFrobAeval : ∀ H : MvPolynomial (Fin 2) K, wittFrobeniusSubstitution p (fun _ : ι =>
+      m + 1) K (aeval ![signedMinorPoly K y j₁, signedMinorPoly
       K y j₂] H) =
-        aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
+        aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁),
+            wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
             j₂)] H := by
       intro H
       rw [← AlgHom.comp_apply, comp_aeval]
       refine congrArg (fun f => aeval f H) (funext fun i => ?_)
       fin_cases i <;> simp
-    have hAevalFrobEq : aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly
+    have hAevalFrobEq : aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁),
+        wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly
         K y j₂)]
         (aeval ![(-X 1 : MvPolynomial (Fin 2) K), X 0] h₀) =
-        aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
+        aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂),
+            wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
             j₁)] h₀ := by
       rw [← AlgHom.comp_apply, comp_aeval]
       refine congrArg (fun f => aeval f h₀) (funext fun i => ?_)

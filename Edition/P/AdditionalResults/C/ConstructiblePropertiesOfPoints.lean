@@ -10,15 +10,15 @@ namespace Transcendence.K
 
 open MvPolynomial
 
-abbrev IsTranslationBound (A ι : Type) [CommRing A] : Type 1 :=
+abbrev FieldPredicate (A ι : Type) [CommRing A] : Type 1 :=
   ∀ (Ω : Type) [Field Ω], (A →+* Ω) → (ι → Ω) → Prop
 
-def IsConstructiblePredicate {A ι : Type} [CommRing A] (P : IsTranslationBound A ι) : Prop :=
+def IsConstructiblePredicate {A ι : Type} [CommRing A] (P : FieldPredicate A ι) : Prop :=
   ∃ C : Set (PrimeSpectrum (MvPolynomial ι A)), Topology.IsConstructible C ∧
     ∀ (Ω : Type) [Field Ω] [IsAlgClosed Ω] (e : A →+* Ω) (x : ι → Ω),
       P Ω e x ↔ (⟨RingHom.ker (eval₂Hom e x), RingHom.ker_isPrime _⟩ : PrimeSpectrum _) ∈ C
 
-variable {A A' ι κ : Type} [CommRing A] [CommRing A'] {P Q : IsTranslationBound A ι}
+variable {A A' ι κ : Type} [CommRing A] [CommRing A'] {P Q : FieldPredicate A ι}
 section
 open PrimeSpectrum TensorProduct
 
@@ -105,10 +105,10 @@ theorem IsConstructiblePredicate.not2 (h : IsConstructiblePredicate P) : IsConst
 
 theorem IsConstructiblePredicate.conj2 (h : IsConstructiblePredicate P) (k : IsConstructiblePredicate Q) : IsConstructiblePredicate fun Ω _ e x => P Ω e x ∧ Q Ω e x := by
   obtain ⟨C, h1, h2⟩ := h
-  obtain ⟨D, k1_2, k2⟩ := k
-  exact ⟨C ∩ D, h1.inter k1_2, fun Ω _ _ e x => and_congr (h2 Ω e x) (k2 Ω e x)⟩
+  obtain ⟨D, hDSet, hDIff⟩ := k
+  exact ⟨C ∩ D, h1.inter hDSet, fun Ω _ _ e x => and_congr (h2 Ω e x) (hDIff Ω e x)⟩
 
-theorem IsConstructiblePredicate.forall_finite {α : Type} [Finite α] {P : α → IsTranslationBound A ι} (h : ∀ a, IsConstructiblePredicate (P a)) :
+theorem IsConstructiblePredicate.forall_finite {α : Type} [Finite α] {P : α → FieldPredicate A ι} (h : ∀ a, IsConstructiblePredicate (P a)) :
     IsConstructiblePredicate fun Ω _ e x => ∀ a, P a Ω e x := by
   choose C h1 h2 using h
   exact ⟨⋂ a, C a, .iInter h1, fun Ω _ _ e x =>
@@ -150,7 +150,7 @@ theorem IsConstructiblePredicate.all [Finite κ]
   exact (IsConstructiblePredicate.ex (P := fun Ω _ e x y => ¬ P Ω e x y) h.not2).not2.congr fun _ _ _ _ _ => by simp
 
 theorem IsConstructiblePredicate.isConstructible_eq_zero [Finite κ] (s : κ → ι) :
-    IsConstructiblePredicate (fun _ _ _ x => (fun i => x (s i)) = 0 : IsTranslationBound A ι) := by
+    IsConstructiblePredicate (fun _ _ _ x => (fun i => x (s i)) = 0 : FieldPredicate A ι) := by
   exact (IsConstructiblePredicate.forall_finite fun i => IsConstructiblePredicate.eq (X (s i)) 0).congr fun _ _ _ _ _ => by simp [funext_iff]
 
 theorem IsConstructiblePredicate.hMemSet {J : Type} [Finite J] {d : J → Type} (S : Finset (MvPolynomial (Σ j, d j) A))

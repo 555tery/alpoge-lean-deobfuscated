@@ -67,7 +67,7 @@ theorem transfer_of_family_cover_count_product : labelHeightAlgebraicityStep := 
   have hIneq2 := add_one_cube_le_growth normSqSum
   have hAtomCount2 := hBounded3.1
   obtain ⟨D', hOrdLe, hD'⟩ := family γ Φ B s 𝓜 I g fiberSumTensor hcomp hBounded3 n hn
-  set scale2 : ℕ := D' * card Φ * g + 1 with hTensorPowDef
+  set scale2 : ℕ := D' * card Φ * g + 1 with hNDef7
   obtain ⟨e, heLeOne, he⟩ := hD' k scale2
   have hgm : g ≤ G (G g) := (hGrowthLe3 g).trans (hGrowthLe3 _)
   have hDLe8 : D' ≤ G (G g) := by
@@ -124,9 +124,9 @@ theorem transfer_of_family_cover_count_product : labelHeightAlgebraicityStep := 
       intro i f
       obtain ⟨R₀, hR0Mem, hRZeroRefines⟩ := hR₀ f.1 f.2
       exact (hA i).2 f.1 l D R₀ hR0Mem hRZeroRefines
-    choose R hBezout2 hTenBound using hR
+    choose R hQMem15 hRDeg using hR
     refine ⟨m, Q, A, R, h, hh, hWeight, hQSpec, fun i => ⟨mem_weight_at_most_of_le12 (hA i).1 ?_,
-      fun f => ⟨mem_weight_at_most_of_le12 (hBezout2 i f) ?_, formHeight2 p n c f (Q i) (R i f) (hTenBound i f)⟩⟩⟩ <;>
+      fun f => ⟨mem_weight_at_most_of_le12 (hQMem15 i f) ?_, formHeight2 p n c f (Q i) (R i f) (hRDeg i f)⟩⟩⟩ <;>
       exact Nat.cast_le.2 (le_max_left _ _)
   set g₂ := G (G b) with hG2_2
   have hbg2 : b ≤ g₂ := (hGrowthLe3 b).trans (hGrowthLe3 _)
@@ -202,7 +202,7 @@ theorem transfer_of_family_cover_count_product : labelHeightAlgebraicityStep := 
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hAux3 : (D' : ℝ) * card Φ * max C 0 + 1 ≤ scale2 := by
     have hCBound2 : max C 0 ≤ (g : ℝ) := max_le hC4 (Nat.cast_nonneg g)
-    rw [hTensorPowDef]
+    rw [hNDef7]
     push_cast
     gcongr
   have hJLe : 1 * J ≤ negativeLocalLogSum (fun f : 𝒞 => evalCoeffPoly c (Sum.elim t fun j => (u j : F)) ϑ (𝒜.β f) /

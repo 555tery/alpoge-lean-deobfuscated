@@ -23,17 +23,17 @@ theorem aeval_comp_ring_hom_int {σ A B : Type} [CommRing A] [CommRing B] (φ : 
 theorem alg_of_size_of_injective_map {τ A B : Type} [CommRing A] [CommRing B] {φ : A →+* B}
     (hφ : Function.Injective φ) {y : τ → A} {x : A} {g : ℕ} (h : AlgOfSize2 g (fun t => φ (y t)) (φ x)) :
     AlgOfSize2 g y x := by
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := h
-  refine ⟨H, hHNonneg, hErrorBound, hφ ?_⟩
+  obtain ⟨H, hHNe6, hHBound10, hH⟩ := h
+  refine ⟨H, hHNe6, hHBound10, hφ ?_⟩
   rw [map_zero, ← aeval_comp_ring_hom_int, ← hH]
   refine congrArg (fun v => aeval v H) (funext fun o => ?_)
   cases o <;> rfl
 
 theorem alg_of_size_map_of_exceptional_singleton {τ A B : Type} [CommRing A] [CommRing B] (φ : A →+* B) {x : A} {g : ℕ}
     (h : Exceptional2 g fun _ : Unit => x) (y : τ → B) : AlgOfSize2 g y (φ x) := by
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := h
-  refine ⟨rename (fun _ => none) H, fun h0 => hHNonneg (rename_injective _ (fun _ _ _ => rfl)
-    (h0.trans (map_zero _).symm)), hErrorBound.rename _, ?_⟩
+  obtain ⟨H, hHNe6, hHBound10, hH⟩ := h
+  refine ⟨rename (fun _ => none) H, fun h0 => hHNe6 (rename_injective _ (fun _ _ _ => rfl)
+    (h0.trans (map_zero _).symm)), hHBound10.rename _, ?_⟩
   rw [aeval_rename]
   have h1 := aeval_comp_ring_hom_int φ (fun _ : Unit => x) H
   rw [hH, map_zero] at h1
@@ -46,8 +46,8 @@ theorem alg_of_size_two_coord {τ K : Type} [CommRing K] (y : τ → K) (i : τ)
 
 theorem alg_of_size_comp_equiv {τ τ' K : Type} [CommRing K] (e : τ ≃ τ') {y : τ' → K} {a : K} {g : ℕ}
     (h : AlgOfSize2 g y a) : AlgOfSize2 g (y ∘ e) a := by
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := h
-  refine ⟨rename (Option.map e.symm) H, fun h0 => hHNonneg ?_, hErrorBound.rename _, ?_⟩
+  obtain ⟨H, hHNe6, hHBound10, hH⟩ := h
+  refine ⟨rename (Option.map e.symm) H, fun h0 => hHNe6 ?_, hHBound10.rename _, ?_⟩
   · exact rename_injective _ (Option.map_injective e.symm.injective) (h0.trans (map_zero _).symm)
   · rw [aeval_rename]
     refine (congrArg (fun v => aeval v H) ?_).trans hH

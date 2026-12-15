@@ -16,7 +16,7 @@ variable {g M : ℕ} {ξ : Sym2 (Fin g) ⊕ Fin g → ℂ}
 theorem theta_point_of_coords_add_smul (ξ v : Sym2 (Fin g) ⊕ Fin g → ℂ) (t : ℂ) :
     thetaPointOfCoords M (ξ + t • v) = thetaPointOfCoords M ξ + t • thetaPointOfCoords M v := by
   refine Prod.ext ?_ (funext fun i => ?_)
-  · change imported_bound_variant M (ξ ∘ .inl + t • v ∘ .inl) + _ = _
+  · change periodMatrixOfCoords M (ξ ∘ .inl + t • v ∘ .inl) + _ = _
     rw [period_matrix_add_smul]
     ext i j
     simp only [thetaPointOfCoords, Prod.fst_add, Prod.smul_fst, Matrix.add_apply, Matrix.smul_apply, diagonal_apply,
@@ -33,10 +33,10 @@ private noncomputable def thetaPointLinearMap (g M : ℕ) : (Sym2 (Fin g) ⊕ Fi
   map_add' ξ v := by simpa using theta_point_of_coords_add_smul ξ v 1
   map_smul' t v := by
     have h0 : thetaPointOfCoords M (0 : Sym2 (Fin g) ⊕ Fin g → ℂ) = 0 := by
-      ext <;> simp [thetaPointOfCoords, imported_bound_variant]
+      ext <;> simp [thetaPointOfCoords, periodMatrixOfCoords]
     simpa [h0] using theta_point_of_coords_add_smul (M := M) 0 v t
 
-private theorem siegel_iff_imaginary_form_pos :
+private theorem posDef_iff_quadForm_pos :
     CellAssignment (thetaPointOfCoords M ξ).1 ↔ ∀ x : Fin g → ℝ, x ≠ 0 → 0 < imaginaryQuadForm (thetaPointOfCoords M ξ).1 x := by
   refine ⟨fun h x hx => by simpa [imaginaryQuadForm] using h.2.dotProduct_mulVec_pos hx, fun h => ⟨theta_point_period_is_symm ξ, ?_⟩⟩
   refine PosDef.of_dotProduct_mulVec_pos ?_ fun x hx => by simpa [imaginaryQuadForm] using h x hx
@@ -49,7 +49,7 @@ private theorem imaginary_form_add_const (t : ℂ) (x : Fin g → ℝ) :
       (t.im * M ^ 2) • (of (fun _ _ => 1) + ((g : ℝ) + 3) • (1 : Matrix (Fin g) (Fin g) ℝ)) := by
     have hM : (M : ℂ) ^ 2 = (((M : ℝ) ^ 2 : ℝ) : ℂ) := by push_cast; rfl
     ext i j
-    simp only [thetaPointOfCoords, imported_bound_variant, map_apply, of_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+    simp only [thetaPointOfCoords, periodMatrixOfCoords, map_apply, of_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
       diagonal_apply, Function.comp_apply, smul_eq_mul, hM, Complex.add_im, Complex.im_ofReal_mul,
       Finset.sum_add_distrib]
     split_ifs
@@ -76,7 +76,7 @@ private theorem shifted_imaginary_form_add_const (t : ℂ) (x : Fin g → ℝ) :
 
 theorem coords_eq_zero_of_theta_point_zero (hM : M ≠ 0) (h : thetaPointOfCoords M ξ = 0) : ξ = 0 := by
   have h2 : ∀ i, ξ (.inr i) = 0 := fun i => by simpa [thetaPointOfCoords, hM] using congrFun (congrArg Prod.snd h) i
-  have h1 : imported_bound_variant M (ξ ∘ .inl) = 0 := by simpa [thetaPointOfCoords, h2] using congrArg Prod.fst h
+  have h1 : periodMatrixOfCoords M (ξ ∘ .inl) = 0 := by simpa [thetaPointOfCoords, h2] using congrArg Prod.fst h
   funext j
   rcases j with j | i
   · exact congrFun (eq_zero_of_period_matrix_eq_zero hM h1) j
@@ -88,7 +88,7 @@ theorem exists_theta_coords_of_is_symm (hM : M ≠ 0) {P : ThetaEvaluationPoint 
   refine ⟨Sum.elim η fun i => P.2 i / M ^ 2, ?_⟩
   simp only [thetaPointOfCoords, Sum.elim_comp_inl, Sum.elim_inr, mul_div_cancel₀ _ hM', hη, sub_add_cancel]
 
-theorem is_open_siegel_coords : IsOpen {ξ : Sym2 (Fin g) ⊕ Fin g → ℂ | CellAssignment (thetaPointOfCoords M ξ).1} := by
+theorem isOpen_posDef_coords : IsOpen {ξ : Sym2 (Fin g) ⊕ Fin g → ℂ | CellAssignment (thetaPointOfCoords M ξ).1} := by
   refine isOpen_iff_eventually.2 fun ξ h => ?_
   have hc : Continuous fun z : (Sym2 (Fin g) ⊕ Fin g → ℂ) × (Fin g → ℝ) => imaginaryQuadForm (thetaPointOfCoords M z.1).1 z.2 := by
     have h1 : Continuous fun z : (Sym2 (Fin g) ⊕ Fin g → ℂ) × (Fin g → ℝ) => (thetaPointOfCoords M z.1).1 :=
@@ -96,16 +96,16 @@ theorem is_open_siegel_coords : IsOpen {ξ : Sym2 (Fin g) ⊕ Fin g → ℂ | Ce
     exact continuous_snd.dotProduct ((h1.matrix_map Complex.continuous_im).matrix_mulVec continuous_snd)
   have h2 := (isCompact_sphere (0 : Fin g → ℝ) 1).eventually_forall_of_forall_eventually (x₀ := ξ)
     (P := fun η x => 0 < imaginaryQuadForm (thetaPointOfCoords M η).1 x) fun x hx =>
-      hc.continuousAt.eventually (lt_mem_nhds (siegel_iff_imaginary_form_pos.1 h x (by rintro rfl; simp at hx)))
+      hc.continuousAt.eventually (lt_mem_nhds (posDef_iff_quadForm_pos.1 h x (by rintro rfl; simp at hx)))
   filter_upwards [h2] with η hη
-  refine siegel_iff_imaginary_form_pos.2 fun x hx => ?_
-  have hrZeroCond : 0 < ‖x‖⁻¹ := inv_pos.2 (norm_pos_iff.2 hx)
+  refine posDef_iff_quadForm_pos.2 fun x hx => ?_
+  have hInvNormPos : 0 < ‖x‖⁻¹ := inv_pos.2 (norm_pos_iff.2 hx)
   have h3 := hη (‖x‖⁻¹ • x) (by simp [norm_smul, hx])
   simp only [imaginaryQuadForm, mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul] at h3
-  exact (mul_pos_iff_of_pos_left hrZeroCond).1 ((mul_pos_iff_of_pos_left hrZeroCond).1 h3)
+  exact (mul_pos_iff_of_pos_left hInvNormPos).1 ((mul_pos_iff_of_pos_left hInvNormPos).1 h3)
 
-theorem is_preconnected_siegel_coords : IsPreconnected {ξ : Sym2 (Fin g) ⊕ Fin g → ℂ | CellAssignment (thetaPointOfCoords M ξ).1} := by
-  refine Convex.isPreconnected fun ξ hξ η hη a b ha hb hab => siegel_iff_imaginary_form_pos.2 fun x hx => ?_
+theorem isPreconnected_posDef_coords : IsPreconnected {ξ : Sym2 (Fin g) ⊕ Fin g → ℂ | CellAssignment (thetaPointOfCoords M ξ).1} := by
+  refine Convex.isPreconnected fun ξ hξ η hη a b ha hb hab => posDef_iff_quadForm_pos.2 fun x hx => ?_
   have e : (thetaPointOfCoords M (a • ξ + b • η)).1.map Complex.im =
       a • (thetaPointOfCoords M ξ).1.map Complex.im + b • (thetaPointOfCoords M η).1.map Complex.im := by
     have e1 : thetaPointOfCoords M (a • ξ + b • η) = (a : ℂ) • thetaPointOfCoords M ξ + (b : ℂ) • thetaPointOfCoords M η := by
@@ -115,29 +115,29 @@ theorem is_preconnected_siegel_coords : IsPreconnected {ξ : Sym2 (Fin g) ⊕ Fi
     ext i j
     simp
   rw [imaginaryQuadForm, e, add_mulVec, smul_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, dotProduct_smul]
-  exact (convex_Ioi (0 : ℝ)) (siegel_iff_imaginary_form_pos.1 hξ x hx) (siegel_iff_imaginary_form_pos.1 hη x hx) ha hb hab
+  exact (convex_Ioi (0 : ℝ)) (posDef_iff_quadForm_pos.1 hξ x hx) (posDef_iff_quadForm_pos.1 hη x hx) ha hb hab
 
 theorem is_compact_theta_point_preimage (hM : M ≠ 0) {K : Set (ThetaEvaluationPoint g)} (hK : IsCompact K) :
     IsCompact {ξ | thetaPointOfCoords M ξ ∈ K} := by
   exact ((thetaPointLinearMap g M).isClosedEmbedding_of_injective
     (LinearMap.ker_eq_bot'.2 fun _ h => coords_eq_zero_of_theta_point_zero hM h)).isCompact_preimage hK
 
-theorem siegel_add_const_of_im_nonneg (h : CellAssignment (thetaPointOfCoords M ξ).1) {t : ℂ} (ht : 0 ≤ t.im) :
+theorem posDef_add_upper_half (h : CellAssignment (thetaPointOfCoords M ξ).1) {t : ℂ} (ht : 0 ≤ t.im) :
     CellAssignment (thetaPointOfCoords M fun j => ξ j + t).1 := by
-  refine siegel_iff_imaginary_form_pos.2 fun x hx => ?_
+  refine posDef_iff_quadForm_pos.2 fun x hx => ?_
   rw [imaginary_form_add_const]
   have h1 : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
-  exact add_pos_of_pos_of_nonneg (siegel_iff_imaginary_form_pos.1 h x hx) (by positivity)
+  exact add_pos_of_pos_of_nonneg (posDef_iff_quadForm_pos.1 h x hx) (by positivity)
 
-theorem ThetaPointLowerBound.signMatrix {R : ℕ} (hR : R ≠ 0) (h : ThetaPointLowerBound M R (thetaPointOfCoords M ξ)) : CellAssignment (thetaPointOfCoords M ξ).1 := by
+theorem ThetaPointLowerBound.isSiegel_of_lowerBound {R : ℕ} (hR : R ≠ 0) (h : ThetaPointLowerBound M R (thetaPointOfCoords M ξ)) : CellAssignment (thetaPointOfCoords M ξ).1 := by
   have hR' : (0 : ℝ) < 1 / R := one_div_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hR))
-  refine siegel_iff_imaginary_form_pos.2 fun x hx => lt_of_lt_of_le (mul_pos hR' ?_) (h.lowerBound8 x)
+  refine posDef_iff_quadForm_pos.2 fun x hx => lt_of_lt_of_le (mul_pos hR' ?_) (h.hReduced17 x)
   exact lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg (x i))
     fun e => hx (dotProduct_self_eq_zero.1 e.symm)
 
-theorem ThetaPointLowerBound.approximable_level_step_sub_inv {R : ℕ} (hR : R ≠ 0) {P : ThetaEvaluationPoint g} (h : ThetaPointLowerBound M R P) : ThetaPointLowerBound M (2 * R) P := by
+theorem ThetaPointLowerBound.double_radius {R : ℕ} (hR : R ≠ 0) {P : ThetaEvaluationPoint g} (h : ThetaPointLowerBound M R P) : ThetaPointLowerBound M (2 * R) P := by
   have hR' : (0 : ℝ) < R := Nat.cast_pos.2 (Nat.pos_of_ne_zero hR)
-  refine ⟨fun x => le_trans ?_ (h.lowerBound8 x), fun l => le_trans ?_ (h.le l)⟩
+  refine ⟨fun x => le_trans ?_ (h.hReduced17 x), fun l => le_trans ?_ (h.le l)⟩
   · have h1 : 0 ≤ x ⬝ᵥ x := Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
     push_cast
     gcongr
@@ -173,12 +173,12 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
     field_simp
     ring
   refine ⟨fun x => ?_, fun l => ?_⟩
-  · have h6 := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x)) (h1 x) le_rfl (by linarith [h1 x, h2 x])
-    have h7 : 1 / (R : ℝ) * (x ⬝ᵥ x) ≤ imaginaryQuadForm (thetaPointOfCoords M ξ).1 x := h.lowerBound8 x
+  · have hQuadBound := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x)) (h1 x) le_rfl (by linarith [h1 x, h2 x])
+    have h7 : 1 / (R : ℝ) * (x ⬝ᵥ x) ≤ imaginaryQuadForm (thetaPointOfCoords M ξ).1 x := h.hReduced17 x
     change _ ≤ imaginaryQuadForm _ x
     rw [imaginary_form_add_const]
     rw [one_div_mul_eq_div, hHalf2] at h7
-    rw [add_zero] at h6
+    rw [add_zero] at hQuadBound
     rw [one_div_mul_eq_div]
     push_cast
     linarith
@@ -188,11 +188,11 @@ theorem ThetaPointLowerBound.shift {R B : ℕ} (hR : R ≠ 0) (hB : M ^ 2 * (4 *
     have hAuxBound : 2 * ∑ i, x i ≤ x ⬝ᵥ x + g := by
       have : ∑ i, 2 * x i ≤ ∑ i, (x i * x i + 1) := Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (x i - 1)]
       simpa [← Finset.mul_sum, Finset.sum_add_distrib, dotProduct] using this
-    have h6 := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x) + 2 * ∑ i, x i) (h1 x) zero_le_one
+    have hQuadBound := h4 (q := (∑ i, x i) ^ 2 + (g + 3) * (x ⬝ᵥ x) + 2 * ∑ i, x i) (h1 x) zero_le_one
       (by linarith [h2 x, (Nat.cast_nonneg g : (0 : ℝ) ≤ g)])
     have hGrowth : 1 / (2 * (R : ℝ)) ≤ R := (div_le_one (by positivity)).2 (by linarith) |>.trans hR1
     rw [e, hHalf2] at h7
-    rw [add_div] at h6
+    rw [add_div] at hQuadBound
     rw [e, shifted_imaginary_form_add_const]
     push_cast
     linarith

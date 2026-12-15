@@ -52,7 +52,8 @@ theorem shifted_power_bound_of_integer_abc : ShiftedPowerBoundOfIntegerAbc := by
       a * b.natAbs * integerRadical ((a : ℤ) ^ n + b) := by
     refine (integer_radical_mul_le hMemRadical _ _).trans (Nat.mul_le_mul ((integer_radical_mul_le hMemRadical _ _).trans
       (Nat.mul_le_mul ?_ ?_)) ?_)
-    · exact (integer_radical_le_of_dvd hMemRadical (int_div_dvd_of_dvd hga) hPowBound8).trans (integer_radical_nat_pow_le hMemRadical (by omega) n)
+    · exact (integer_radical_le_of_dvd hMemRadical (int_div_dvd_of_dvd hga) hPowBound8).trans
+        (integer_radical_nat_pow_le hMemRadical (by omega) n)
     · refine (integer_radical_le_nat_abs hMemRadical ?_).trans
         (Nat.le_of_dvd (Int.natAbs_pos.mpr hb) (Int.natAbs_dvd_natAbs.mpr (int_div_dvd_of_dvd hgb)))
       exact fun h0 ↦ hb (by rw [← Int.ediv_mul_cancel hgb, h0, zero_mul])

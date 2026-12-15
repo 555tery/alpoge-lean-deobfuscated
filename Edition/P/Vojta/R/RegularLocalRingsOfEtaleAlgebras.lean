@@ -31,12 +31,12 @@ private theorem exists_prime_series_of_going_down (R S : Type*) [CommRing R] [Co
   | zero =>
       intro p hp Q hQ hle
       have : p.last.asIdeal.IsPrime := p.last.isPrime
-      obtain ⟨P, hPQ, hP, hUnderEq⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
-      exact ⟨RelSeries.singleton _ ⟨P, hP⟩, rfl, hPQ, hUnderEq⟩
+      obtain ⟨P, hPQ, hP, hLiesOver10⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
+      exact ⟨RelSeries.singleton _ ⟨P, hP⟩, rfl, hPQ, hLiesOver10⟩
   | succ n ih =>
       intro p hp Q hQ hle
       have : p.last.asIdeal.IsPrime := p.last.isPrime
-      obtain ⟨P, hPQ, hP, hUnderEq⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
+      obtain ⟨P, hPQ, hP, hLiesOver10⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
       have hlen : p.length ≠ 0 := by omega
       have hlt : p.eraseLast.last < p.last := p.eraseLast_last_rel_last hlen
       have hPenultimateLtLast : p.eraseLast.last.asIdeal < p.last.asIdeal :=
@@ -45,19 +45,19 @@ private theorem exists_prime_series_of_going_down (R S : Type*) [CommRing R] [Co
         have := RelSeries.eraseLast_length p
         omega
       have hle' : p.eraseLast.last.asIdeal ≤ Ideal.under R P := by
-        rw [hUnderEq]
+        rw [hLiesOver10]
         exact le_of_lt hPenultimateLtLast
       obtain ⟨q, hqLower, hTwoLe7, hq3⟩ := ih p.eraseLast hlen' P hP hle'
       have hNonzero : q.last.asIdeal ≠ P := by
         intro h
-        rw [h, hUnderEq] at hq3
+        rw [h, hLiesOver10] at hq3
         exact (ne_of_lt hPenultimateLtLast) hq3.symm
       have hrel : q.last < (⟨P, hP⟩ : PrimeSpectrum S) :=
         (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hTwoLe7 hNonzero)
       refine ⟨q.snoc ⟨P, hP⟩ hrel, ?_, ?_, ?_⟩
       · rw [RelSeries.snoc_length, hqLower]
       · rw [RelSeries.last_snoc]; exact hPQ
-      · rw [RelSeries.last_snoc]; exact hUnderEq
+      · rw [RelSeries.last_snoc]; exact hLiesOver10
 
 private theorem krull_dim_le_of_local_going_down (R S : Type*) [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [Algebra R S] [IsLocalHom (algebraMap R S)]

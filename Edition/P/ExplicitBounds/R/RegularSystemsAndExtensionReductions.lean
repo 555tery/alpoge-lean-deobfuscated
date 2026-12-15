@@ -54,7 +54,8 @@ def ExtensionOfRationalPair : Prop := ∀ (X : GaussianRayAgreement) (g : ℕ) (
 def RationalPairReduction : Prop := ∀ (X : GaussianRayAgreement) (g : ℕ) (τ : Type) [Fintype τ] (ω : τ → ℚ)
     (S : EffectiveChain.TwoStageSystem (Fin X.s ⊕ τ))
   (c : S.γ → ℚ), X.s + card τ ≤ g → S.isBounded2 g → RationalPairAbove X ω S c →
-    (HasSmallPolynomialRelation g (S.freeCoordinates c (Sum.elim (X.z.val ∘ X.T) ω)) → X.ExceptionalOrLowHeightRelation g (G g * (1 + ∑ k, ht (c
+    (HasSmallPolynomialRelation g (S.freeCoordinates c (Sum.elim (X.z.val ∘ X.T) ω)) →
+        X.ExceptionalOrLowHeightRelation g (G g * (1 + ∑ k, ht (c
         k))) ∨
       ∃ (S' : EffectiveChain.TwoStageSystem (Fin X.s ⊕ τ)) (c' : S'.γ → ℚ), S'.isBounded2 (G g) ∧
           RationalPairAbove X ω S' c' ∧
@@ -94,21 +95,28 @@ def _root_.ArithmeticCore.V.GaussianRayBounds.RationalExtensions.SpecializedRela
     hasSmallHeightRelation g r (X.z.val ∘ t) →
     hasSmallHeightRelation (G g) (G g * (1 + r + ∑ k, ht (X.z.val (X.c k)))) (X.z.val ∘ X.T)
 
-def UniversalAdmissiblePoint : Prop := ∃ X : GaussianRayAgreement, ∀ (G : ℕ → ℕ) (g : ℕ) (J : ℝ), G g ≤ J → X.AdmissibleSpecialization G g J
+def UniversalAdmissiblePoint : Prop := ∃ X : GaussianRayAgreement, ∀ (G : ℕ → ℕ) (g : ℕ) (J : ℝ), G g ≤ J →
+    X.AdmissibleSpecialization G g J
 
 def PairExtensionOfRegularLift : Prop := DualDerivationsExist3 → RegularSystemLift → EffectiveChain.Field.RegularSystemOfSpecialisation
     → ∀ G G', Lift G G' →
   IsBounded3.BoxEstimates G → ExtensionOfRationalPair G'
-def PairReductionOfVariableElimination : Prop := RegularSystemVariableElimination → ∀ G G', Lift G G' → ArithmeticCore.V.Vojta.QuotientHeightBound G →
+def PairReductionOfVariableElimination : Prop := RegularSystemVariableElimination → ∀ G G', Lift G G' →
+    ArithmeticCore.V.Vojta.QuotientHeightBound G →
     RationalPairReduction G'
-def ExtensionOrReductionAssembly : Prop := ∀ G G', IteratedLift 1 G G' → ExtensionOfRationalPair G → RationalPairReduction G → ExtensionOrSmallerPair G G'
-def RationalExtensionByDescent : Prop := ∀ G H G', IteratedLift 1 H G' → ExtensionOrSmallerPair G H → ArithmeticCore.V.GaussianRayBounds.BoundedRationalExtension G G'
+def ExtensionOrReductionAssembly : Prop := ∀ G G', IteratedLift 1 G G' → ExtensionOfRationalPair G →
+    RationalPairReduction G → ExtensionOrSmallerPair G G'
+def RationalExtensionByDescent : Prop := ∀ G H G', IteratedLift 1 H G' → ExtensionOrSmallerPair G H →
+    ArithmeticCore.V.GaussianRayBounds.BoundedRationalExtension G G'
 def KernelBoundOfHeightEstimate : Prop := ∀ G G', Lift G G' → ArithmeticCore.V.Vojta.QuotientHeightBound G →
   ArithmeticCore.V.GaussianRayBounds.RationalExtensions.BoundedKernelVector G'
-def CoordinateRelationOfKernelBound : Prop := ∀ G G', Lift G G' → ArithmeticCore.V.GaussianRayBounds.RationalExtensions.BoundedKernelVector G →
+def CoordinateRelationOfKernelBound : Prop := ∀ G G', Lift G G' →
+    ArithmeticCore.V.GaussianRayBounds.RationalExtensions.BoundedKernelVector G →
   ArithmeticCore.V.GaussianRayBounds.RationalExtensions.RegularCoordinateRelation G'
-def RelationTransferOfCoordinateBound : Prop := ArithmeticCore.V.Verification.DualDerivationsExist2 → RationalHeights.ArithmeticFoundations.DerivationBasisExpansion →
-  ∀ G G', Lift G G' → IsBounded3.BoxEstimates G → SpecializationHeightBounds G → ArithmeticCore.V.GaussianRayBounds.RationalExtensions.RegularCoordinateRelation G →
+def RelationTransferOfCoordinateBound : Prop := ArithmeticCore.V.Verification.DualDerivationsExist2 →
+    RationalHeights.ArithmeticFoundations.DerivationBasisExpansion →
+  ∀ G G', Lift G G' → IsBounded3.BoxEstimates G → SpecializationHeightBounds G →
+      ArithmeticCore.V.GaussianRayBounds.RationalExtensions.RegularCoordinateRelation G →
     ArithmeticCore.V.GaussianRayBounds.RationalExtensions.SpecializedRelationTransfer G'
 
 end ArithBounds.DifferentialSpecialization.RationalExtensions

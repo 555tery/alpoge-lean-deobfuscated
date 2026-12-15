@@ -23,7 +23,8 @@ def frameProximitySum {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FiniteP
 def SubspaceBound (n R d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (x : Fin n → K), x ≠ 0 →
-      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
+      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) →
+          (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
       ∀ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin R) (hSmulFixed5 : FinitePlace K → Fin n → Fin R),
         PlacewiseLinearIndependent L T matrixIndex2 hSmulFixed5 →
         frameProximitySum L T matrixIndex2 hSmulFixed5 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
@@ -37,7 +38,8 @@ def ComputableSubspaceBound : Prop :=
 def SplitSubspaceBound (n R d t A B : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (x : Fin n → K), x ≠ 0 →
-      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ B * (1 + listHeight2 L) → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
+      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ B * (1 + listHeight2 L) → y ⬝ᵥ x ≠ 0) →
+          (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
       ∀ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin R) (hSmulFixed5 : FinitePlace K → Fin n → Fin R),
         PlacewiseLinearIndependent L T matrixIndex2 hSmulFixed5 →
         frameProximitySum L T matrixIndex2 hSmulFixed5 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
@@ -65,7 +67,8 @@ def ZeroSumProximityBound (n d t A : ℕ) : Prop :=
     ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 → NoVanishingSubsum x →
       (A : ℝ) * hhNonneg2 (sumAndCoordinateForms (K := K) n) < absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) →
       ∀ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin (n + 1))
-        (hSmulFixed5 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 →
+        (hSmulFixed5 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent
+            (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 →
         frameProximitySum (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 (fun j : Fin n => x j.succ) ≤
           ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) +
             (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
@@ -85,12 +88,14 @@ def truncatedCountingSum {q : ℕ} (L : Fin q → Fin n → K) (x : Fin n → K)
 def TruncatedCountingBound (n q d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ L : Fin q → Fin n → K, FormsInGeneralPosition L → ∀ x : Fin n → K, x ≠ 0 →
-      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
+      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) →
+          (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
       ((q : ℝ) - n - 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x ≤ truncatedCountingSum L x
 
 def TruncatedCountingBoundExists : Prop := ∀ n q d t : ℕ, 2 ≤ n → ∃ A : ℕ, TruncatedCountingBound n q d t A
 def CubicBoundsWithThresholds (A : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n q d t : ℕ, 2 ≤ n → TruncatedCountingBound n q d t (A n q d t)
-def ComputableTruncatedCountingBound : Prop := ∃ A : ℕ × ℕ × ℕ × ℕ → ℕ, Computable A ∧ CubicBoundsWithThresholds fun n q d t => A (n, q, d, t)
+def ComputableTruncatedCountingBound : Prop := ∃ A : ℕ × ℕ × ℕ × ℕ → ℕ, Computable A ∧
+    CubicBoundsWithThresholds fun n q d t => A (n, q, d, t)
 
 def ZeroSumRadicalBound (n d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →

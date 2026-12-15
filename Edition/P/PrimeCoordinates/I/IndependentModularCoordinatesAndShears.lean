@@ -21,7 +21,8 @@ theorem coord_dependsOn_singleton (q l : ℕ) : DependsOn (coord2 q l) (({digitI
 
 def initialNodeLabel [NeZero q] (h : 2 ≤ q) (l : ℕ) : Fin (SizedIndex.size (digitIndex q l)) ≃ ZMod q :=
   (finCongr (Nat.sub_add_cancel h)).trans (finEquivZMod q)
-theorem coord_eq_digit_equiv [NeZero q] (h : 2 ≤ q) (l : ℕ) (ω : SampleDomain) : coord2 q l ω = initialNodeLabel h l (ω (digitIndex q l)) := rfl
+theorem coord_eq_digit_equiv [NeZero q] (h : 2 ≤ q) (l : ℕ) (ω : SampleDomain) : coord2 q l ω =
+    initialNodeLabel h l (ω (digitIndex q l)) := rfl
 
 theorem nondegenerate_coord [NeZero q] (h : 2 ≤ q) (l : ℕ) : Uniform2 (coord2 q l) :=
   (nondegenerate_coord_family h (σ := Unit) ⟨fun _ => l, fun _ _ _ => rfl⟩).comp (uniform_fibers_equiv (Equiv.funUnique Unit _))
@@ -33,19 +34,22 @@ section Shift
 variable [NeZero q] (h : 2 ≤ q) (firstIndex : ℕ) (q' secondIndex : ℕ)
 
 def shear (v : ℤ) (ω : SampleDomain) : SampleDomain :=
-  Function.update ω (digitIndex q firstIndex) ((initialNodeLabel h firstIndex).symm (coord2 q firstIndex ω - (v * (coord2 q' secondIndex ω).val : ℤ)))
+  Function.update ω (digitIndex q firstIndex) ((initialNodeLabel h firstIndex).symm (coord2 q firstIndex ω -
+      (v * (coord2 q' secondIndex ω).val : ℤ)))
 
 theorem coord_shear_target (v : ℤ) (ω : SampleDomain) :
     coord2 q firstIndex (shear h firstIndex q' secondIndex v ω) = coord2 q firstIndex ω - (v * (coord2 q' secondIndex ω).val : ℤ) := by
   rw [coord_eq_digit_equiv h, shear, Function.update_self, Equiv.apply_symm_apply]
-theorem shear_apply_of_ne (v : ℤ) (ω : SampleDomain) {n : CoordSlot} (hn : n ≠ digitIndex q firstIndex) : shear h firstIndex q' secondIndex v ω n = ω n :=
+theorem shear_apply_of_ne (v : ℤ) (ω : SampleDomain) {n : CoordSlot} (hn : n ≠ digitIndex q firstIndex) :
+    shear h firstIndex q' secondIndex v ω n = ω n :=
   Function.update_of_ne hn _ _
 theorem shear_zero (ω : SampleDomain) : shear h firstIndex q' secondIndex 0 ω = ω := by
   simp [shear, coord_eq_digit_equiv h]
 
 variable {firstIndex q' secondIndex} (ne : digitIndex q firstIndex ≠ digitIndex q' secondIndex)
 include ne
-theorem coord_shear_source (v : ℤ) (ω : SampleDomain) : coord2 q' secondIndex (shear h firstIndex q' secondIndex v ω) = coord2 q' secondIndex ω := by
+theorem coord_shear_source (v : ℤ) (ω : SampleDomain) : coord2 q' secondIndex (shear h firstIndex q' secondIndex v ω) =
+    coord2 q' secondIndex ω := by
   rw [coord2, shear_apply_of_ne _ _ _ _ _ _ ne.symm, coord2]
 theorem shear_shear (v v' : ℤ) (ω : SampleDomain) :
     shear h firstIndex q' secondIndex v (shear h firstIndex q' secondIndex v' ω) = shear h firstIndex q' secondIndex (v + v') ω := by

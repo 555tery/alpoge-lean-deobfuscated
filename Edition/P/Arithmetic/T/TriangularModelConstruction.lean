@@ -64,7 +64,8 @@ private theorem importedIsModel_empty_basis {M σ ι : Type} [Field M] [CharZero
     intro D r hr
     obtain ⟨q, rfl⟩ := Algebra.mem_bot.1 hr
     exact D.map_algebraMap q
-  refine ⟨Subalgebra.fg_bot, fun r hr => ?_, fun s hs _ => mem_bot_of_quot_of_size_of_is_empty hs, fun D _ => ⟨fun r hr => ?_, fun s hs => ?_⟩⟩
+  refine ⟨Subalgebra.fg_bot, fun r hr => ?_, fun s hs _ => mem_bot_of_quot_of_size_of_is_empty hs, fun D _ =>
+      ⟨fun r hr => ?_, fun s hs => ?_⟩⟩
   · obtain ⟨q, rfl⟩ := Algebra.mem_bot.1 hr
     simpa using hq q
   · rw [hD D r hr]

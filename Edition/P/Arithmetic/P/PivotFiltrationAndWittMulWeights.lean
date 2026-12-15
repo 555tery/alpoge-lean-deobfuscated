@@ -29,7 +29,8 @@ theorem indexWeight_mul_pow_eq_scaled (a : WittMultiIndex fun _ : ExtendedIndex2
     indexWeight p (extendedWeight (m + 1) k τ) a * (p : ℝ) ^ m = scaledCoordWeight p (m + 1) k τ a := by
   induction a using Finsupp.induction_linear with
   | zero => simp [indexWeight, scaledCoordWeight]
-  | add a b ha hb => rw [multiIndexWeight_add, add_mul, ha, hb, scaledCoordWeight, scaledCoordWeight, scaledCoordWeight, map_add, Nat.cast_add]
+  | add a b ha hb => rw [multiIndexWeight_add, add_mul, ha, hb, scaledCoordWeight, scaledCoordWeight,
+      scaledCoordWeight, map_add, Nat.cast_add]
   | single v c =>
     have e : extendedWeight (m + 1) k τ v.1.1 = extendedWeightNat (m + 1) k τ v.1.1 := by
       rcases v.1.1 with l | l | l <;> simp [extendedWeight, extendedWeightNat]
@@ -45,7 +46,8 @@ theorem mem_scaledWeightAtMost_iff {N : ℕ} {F : CoordPolynomial K fun _ : Exte
   show scaledCoordWeight p (m + 1) k τ a ≤ N ↔ indexWeight p _ a ≤ _
   rw [le_div_iff₀ hp, indexWeight_mul_pow_eq_scaled, Nat.cast_le]
 
-theorem dehomogenize_mem_scaledWeightAtMost {N : ℕ} {T : CoordPolynomial K fun _ : ExtendedIndex2 ι φ s => m + 1} (h : T ∈ scaledWeightExact p K (m + 1) k τ N) :
+theorem dehomogenize_mem_scaledWeightAtMost {N : ℕ} {T : CoordPolynomial K fun _ : ExtendedIndex2 ι φ s =>
+    m + 1} (h : T ∈ scaledWeightExact p K (m + 1) k τ N) :
     dehomogenize6 K (m + 1) m.succ_pos T ∈ scaledWeightAtMost p K (m + 1) k τ N := by
   classical
   have key := (WittAuxiliary.weightFiltration2 K fun v : CoordIndex (fun _ : ExtendedIndex2 ι φ s => m + 1) =>
@@ -68,11 +70,13 @@ variable [Fintype κ] [DecidableEq κ]
 
 def rightSummand (κ : Type) [Fintype κ] : Finset (κ ⊕ κ) := Finset.univ.map Function.Embedding.inr
 
-theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ => m + 1} (h : B ∈ weightAtLeast p _ K 1 1 ⊓ weightAtMost p _ K 1 x) :
+theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ =>
+    m + 1} (h : B ∈ weightAtLeast p _ K 1 1 ⊓ weightAtMost p _ K 1 x) :
     ev K _ (fun i => wittVariables p (fun _ : κ ⊕ κ => m + 1) K (.inl i) * wittVariables p (fun _ : κ ⊕ κ => m + 1) K
         (.inr i)) B ∈
       weightAtLeast p _ K (indicatorWeight2 (rightSummand κ)) 1 ⊓ weightAtMost p _ K 1 ((2 : ℕ) * x) := by
-  refine ⟨CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_, SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (fun i => ?_) h.2⟩
+  refine ⟨CoverStage.map_mem_of_support_monomials_mem2 _ fun a ha => ?_, SevenSlotEmbedding.ev_mem_degreeSubmodule
+      (fun _ => le_rfl) (fun i => ?_) h.2⟩
   · have hi : ∀ y : κ ⊕ κ, WittAuxiliary.HasWittDegreeBound (vanishingFiltration (fun _ : κ ⊕ κ => m + 1) K (m + 1) (rightSummand κ)
         (0 : CoordinateFamily p _ K))
         (if y ∈ rightSummand κ then -1 else 0) m (wittVariables p (fun _ : κ ⊕ κ => m + 1) K y) := fun y => by
@@ -89,7 +93,8 @@ theorem eval_pairProduct_mem_weights {x : ℝ} {B : CoordPolynomial K fun _ : κ
           (by simp)
 
 theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynomial K fun _ : ExtendedIndex2 ι φ s => m + 1)}
-    {r : CoordinateFamily p (RelationIndex κ φ s) (CoordPolynomial K fun _ : ExtendedIndex2 ι φ s => m + 1)} {e : κ → ℕ} {c : ℕ} (he : ∀ i, e i ≤ c)
+    {r : CoordinateFamily p (RelationIndex κ φ s) (CoordPolynomial K fun _ : ExtendedIndex2 ι φ s =>
+        m + 1)} {e : κ → ℕ} {c : ℕ} (he : ∀ i, e i ≤ c)
     (hb : ∀ i, ∀ j < m + 1, (b i).coeff j ∈ scaledWeightAtMost p K (m + 1) k τ (m * p ^ j) ⊓
       restrictSupport K {a : WittMultiIndex (fun _ : ExtendedIndex2 ι φ s => m + 1) | ∀ v, a v ≠ 0 → v.1.1 = pairGradingTwist ∧
           0 < v.1.2})
@@ -99,7 +104,8 @@ theorem exists_triangular_factorization {b : CoordinateFamily p κ (CoordPolynom
       ev K _ (Sum.elim b fun i => WittVector.map (dehomogenize6 K (m + 1) m.succ_pos).toRingHom
           (r (.inl i))) (monomial a 1) =
         dehomogenize6 K (m + 1) m.succ_pos (ev K _ r (monomial a' 1)) * β ∧
-      ev K _ r (monomial a' 1) ∈ scaledWeightExact p K (m + 1) k τ N ∧ indexWeight p 1 a' = indexWeight p (indicatorWeight2 (rightSummand κ)) a ∧
+      ev K _ r (monomial a' 1) ∈ scaledWeightExact p K (m + 1) k τ N ∧ indexWeight p 1 a' =
+          indexWeight p (indicatorWeight2 (rightSummand κ)) a ∧
       (N : ℝ) ≤ c * indexWeight p 1 a * (p : ℝ) ^ m ∧
       β ∈ weightAtMost p _ K (extendedWeight (m + 1) k τ) (m * indexWeight p 1 a) ∧ β ∈ weightAtMost p _ K 1 (m * indexWeight p 1 a) := by
   have hp : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.2 (Fact.out : p.Prime).pos) m
@@ -276,7 +282,8 @@ theorem pivotTail_hasDegreeBound (m : ℕ) : HasWittDegreeBound (pivotTailFiltra
   · exact zero_mem _
 
 theorem truncatedInversePow_hasDegreeBound (m levelStepCount : ℕ) :
-    HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) ((n - 1 : ℕ) : ℤ) m (truncatedInversePow p K n levelStepCount) := by
+    HasWittDegreeBound (pivotTailFiltration (ι := ι) (φ := φ) (s := s) p K n k τ) ((n - 1 : ℕ) :
+        ℤ) m (truncatedInversePow p K n levelStepCount) := by
   unfold truncatedInversePow
   refine HasWittDegreeBound.sum2 fun i hi => ?_
   have hi' : (i : ℤ) ≤ ((n - 1 : ℕ) : ℤ) := by

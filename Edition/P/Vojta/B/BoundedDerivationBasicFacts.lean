@@ -12,8 +12,8 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalPlaces
-open ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.Main7.stages2
+open ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria.Assumptions2
 open Fintype (card)
 
 private theorem algOfSize_mono6 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
@@ -274,4 +274,4 @@ theorem bounded_derivation_facts_holds : BoundedDerivationStatement := by
     fun c hc a => algOfSize_mono6 (le_lift_bounds hG g).2.1 (algOfSize_coeff_of_derivation_values X hV hC hS v hVanish c hc a),
     fun μ A hA hvAux7 => exists_derivation_kernel_basis X hV hG hL hC hS v hVanish μ A hA hvAux7⟩
 
-end ArithmeticCore.V.HeightBounds3.RationalPlaces
+end ArithmeticCore.V.Main7.stages2

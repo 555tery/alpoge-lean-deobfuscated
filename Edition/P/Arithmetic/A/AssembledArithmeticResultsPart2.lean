@@ -27,7 +27,7 @@ namespace ArithmeticCore.Complete2
 open ArithmeticCore.V.SchemeSetting2 Variety2
 
 theorem finite_atlas_existence : FiniteAtlasExistence :=
-  basicSubs.atlas readCoordinate.exists_relation_nonzero_residue basicSubs.embedCoordVars basicSubs.exists_regular_denominator (basicSubs.transcendenceBasis basicSubs.exists_regular_denominator)
+  basicSubs.atlas readCoordinate.primal basicSubs.embedCoordVars basicSubs.exists_regular_denominator (basicSubs.transcendenceBasis basicSubs.exists_regular_denominator)
 
 theorem dual_bound_exists : DualBasisAndAlgebraicRelations := basicSubs.dualBasis basicSubs.rank readCoordinate.basis readCoordinate.dual
 
@@ -73,15 +73,15 @@ theorem uniform_abc_of_sharp_atlas (G : ℕ → ℕ) (h : SharpAtlasInequality G
     basicSubs.rank readCoordinate.evaluation adjoin_bounded_values local_weil_equation_bound basicSubs.placeExtension _ explicit_inequalities_hold.2.2.2 G).1 h)
 
 theorem exists_canonical_ncd_ample_weil : ∃ (K D A : (toVariety3 projectiveLineModel).Divisor2)
-    (lK2 onePlusLogAbsDiscriminant lA2 : (toVariety3 projectiveLineModel).LocalHeight2), K.IsCanonical2 ∧ D.IsNormalCrossings2 ∧ A.IsBig2 ∧
+    (lK2 onePlusLogAbsDiscriminant hLocPair8 : (toVariety3 projectiveLineModel).LocalHeight2), K.IsCanonical2 ∧ D.IsNormalCrossings2 ∧ A.IsBig2 ∧
       D.support2 = (boundaryIdeal.support : Set projectiveLine) ∧ K.IsWeilFunction2 lK2 ∧ D.IsWeilFunction2 onePlusLogAbsDiscriminant ∧
-        A.IsWeilFunction2 lA2 := by
+        A.IsWeilFunction2 hLocPair8 := by
   obtain ⟨K, hK⟩ := (canonical_divisor_exists ℚ (toVariety3 projectiveLineModel)).2
   obtain ⟨D, -, hD, supp⟩ := normal_crossing_divisor_exists_holds ℚ (toVariety3 projectiveLineModel) _ projective_line_example_data.1
   obtain ⟨A, -, hA⟩ := hyperplane_divisor_isBig ℚ projectiveLineModel
   obtain ⟨lK2, wK⟩ := weil_function_exists ℚ _ K
   obtain ⟨onePlusLogAbsDiscriminant, hHeightLe8⟩ := weil_function_exists ℚ _ D
-  obtain ⟨lA2, wLift2⟩ := weil_function_exists ℚ _ A
-  exact ⟨K, D, A, lK2, onePlusLogAbsDiscriminant, lA2, hK, hD, hA, supp, wK, hHeightLe8, wLift2⟩
+  obtain ⟨hLocPair8, wLift2⟩ := weil_function_exists ℚ _ A
+  exact ⟨K, D, A, lK2, onePlusLogAbsDiscriminant, hLocPair8, hK, hD, hA, supp, wK, hHeightLe8, wLift2⟩
 
 end ArithmeticCore.Complete2

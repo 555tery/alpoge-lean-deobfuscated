@@ -11,9 +11,9 @@ public import P.Arithmetic.T.TaylorOperatorBoundStatements
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
-section IdealBounds
+section Weights3
 variable {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K] {ι : Type} {dep : ι → ℕ}
 
 theorem one_mem_weightAtMost_zero (ω : ι → ℝ) : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω 0 :=
@@ -92,7 +92,7 @@ def exactWeightFiltration (R : Type) [CommRing R] (dep : ι → ℕ) (c : ℝ) :
 theorem mem_exact_weight_filtration {R : Type} [CommRing R] {c : ℝ} {k : ℤ} {P : CoordPolynomial R dep} :
     P ∈ (exactWeightFiltration p R dep c).F k ↔ P ∈ exactWeight p dep R 1 (c * k) := Submodule.mem_toAddSubgroup _
 
-end IdealBounds
+end Weights3
 
 section Universal
 variable {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K] {ι κ : Type} {dep : ι → ℕ}
@@ -209,8 +209,8 @@ theorem witt_product_coeff_bound : HasWittProductCoeffBound := by
       (p : ℝ) ^ (j + 1) / (p : ℝ) ^ (m + 1) := by
     push_cast; ring
   rw [mem_exact_weight_filtration, e2] at h2
-  have hFirst := mem_coeffwise_weight_at_most.1 h1
-  rw [e1] at hFirst
-  exact eval_mem_exact_image_mul_weight r ω _ _ _ hFirst h2
+  have hApplied := mem_coeffwise_weight_at_most.1 h1
+  rw [e1] at hApplied
+  exact eval_mem_exact_image_mul_weight r ω _ _ _ hApplied h2
 
 end ArithmeticCore.UniformSelection.IsSplitGadget

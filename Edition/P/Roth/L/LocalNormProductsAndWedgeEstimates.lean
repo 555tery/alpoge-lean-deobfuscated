@@ -209,14 +209,16 @@ theorem compound_adjugate_mulVec_abs_bound {R : ℕ} {v : AbsoluteValue K ℝ} {
         rw [map_mul]
         refine mul_le_mul ?_ (hYBound I') (v.nonneg _) (mul_nonneg (hκ _) (pow_nonneg hc _))
         have := abs_det_le_of_entry_le_mul hWitness
-          (Matrix.of fun a b => L (f (fixedCardSubsetEnumeration n k J b)) (fixedCardSubsetEnumeration n k I' a)) (fun _ => c) (fun _ => 1)
+          (Matrix.of fun a b => L (f (fixedCardSubsetEnumeration n k J b)) (fixedCardSubsetEnumeration n k I' a))
+              (fun _ => c) (fun _ => 1)
           (fun _ => hc) (fun _ => zero_le_one) (fun a b => by simpa using hL _ _)
         simpa [selectedRowMinors, wedge2] using this)
     simpa [Fintype.card_fin, mul_assoc] using h
   set E := κ n.factorial * ((∏ r, α r) * ∏ c, β c) with hE
   have hENonneg : 0 ≤ E := mul_nonneg (hκ _) (mul_nonneg (Finset.prod_nonneg fun r _ => (hα r).le)
     (Finset.prod_nonneg fun c _ => (hβ c).le))
-  set boundConst := (κ k.factorial * E ^ k * ((∏ a, β (fixedCardSubsetEnumeration n k I a))⁻¹ * (∏ b, α (fixedCardSubsetEnumeration n k J₀ b))⁻¹)) *
+  set boundConst := (κ k.factorial * E ^ k * ((∏ a, β (fixedCardSubsetEnumeration n k I a))⁻¹ * (∏ b,
+      α (fixedCardSubsetEnumeration n k J₀ b))⁻¹)) *
     (κ (n.choose k) * (κ k.factorial * c ^ k) * Y) with hT0
   have hBoundNonneg : 0 ≤ boundConst :=
     mul_nonneg (mul_nonneg (mul_nonneg (hκ _) (pow_nonneg hENonneg _))

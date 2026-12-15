@@ -9,18 +9,18 @@ import P.ExplicitBounds.A.AffineChartsAndArithmeticPoints
 import P.ExplicitBounds.C.ComputabilityRulesAndIntegerEnumeration
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open NumberField CategoryTheory
 
-def Isomorphic2 {K : AlgebraicIntermediateField2} (A B : AbelianVariety5 K) : Prop :=
+def AreIsomorphic {K : AlgebraicIntermediateField2} (A B : AbelianVariety5 K) : Prop :=
   ∃ (f : A.X ≅ B.X) (φ : GeometricPoints2 A →+ GeometricPoints2 B), ∀ P,
     (φ P).toOverHom = P.toOverHom ≫ f.hom
 
-def GoodReductionFinitenessBound (g d n N : ℕ) : Prop :=
+def HasEquivalentPair (g d n N : ℕ) : Prop :=
   ∀ (K : AlgebraicIntermediateField2) [NumberField K] (A : Fin (N + 1) → AbelianVariety5 K),
   Module.finrank ℚ K ≤ d → (discr K).natAbs ≤ n → (∀ i, dimension6 (A i) = g) →
   (∀ i (w : Place4 K) (E : PadicEmbeddingAtPlace w), n < E.p → InertiaFixesTorsion2 (A i) w) → ∃ a b, a ≠ b ∧
-    Isomorphic2 (A a) (A b)
+    AreIsomorphic (A a) (A b)
 
-end PeriodLatticeRealization
+end Reduction24

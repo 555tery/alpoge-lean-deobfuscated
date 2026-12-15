@@ -121,7 +121,8 @@ def ReducedGaussianStepDistanceBound : Prop :=
 
 def LatticeReductionEstimates : Prop :=
   ShiftedRelationRange ∧ ShiftedRelationTriangle ∧ JoinDefectDegreeBounds ∧ ExpressionDegreeBound ∧
-    SummableExceptionalPrimeBound ∧ FiniteExceptionalPrimeBound ∧ ExpressionDefectPrimeBound ∧ ReductionJoinMeetBounds ∧ ExpressionReductionBound ∧
+    SummableExceptionalPrimeBound ∧ FiniteExceptionalPrimeBound ∧ ExpressionDefectPrimeBound ∧ ReductionJoinMeetBounds ∧
+        ExpressionReductionBound ∧
     ExpressionReductionPrimeBound ∧ GaussianTailLipschitz ∧ GaussianStepValue ∧ GaussianStepDistanceBound ∧
     ReducedGaussianStepDistanceBound
 

@@ -61,7 +61,8 @@ def BoundedWeightNormalHeightBound (growthFn : ℕ → ℕ → ℕ → ℕ → �
 def importedKappa30 (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
   growthFn N q d t u + (u + 1) + 6 * d ^ 2 * N ^ 2
 
-def NormalHeightFromBoundedWeights : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, BoundedWeightNormalHeightBound growthFn → IntegralNormalHeightBound (importedKappa30 growthFn)
+def NormalHeightFromBoundedWeights : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, BoundedWeightNormalHeightBound growthFn →
+    IntegralNormalHeightBound (importedKappa30 growthFn)
 
 def exponentDivisor {N : ℕ} (r : ℕ) (a : Fin N → ℕ) : ℕ :=
   if Finset.univ.sup a ≤ r ^ 2 then 1 else Finset.univ.sup a / r
@@ -78,7 +79,8 @@ def ExponentRescalingBounds : Prop :=
 def normalHeightTransferConstant (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
   growthFn N q d (2 * t + 1) u + 2 * (t + 1)
 
-def IntegralNormalHeightTransfer : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, IntegralNormalHeightBound growthFn → OrthogonalHeightBoundWith (normalHeightTransferConstant growthFn)
+def IntegralNormalHeightTransfer : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, IntegralNormalHeightBound growthFn →
+    OrthogonalHeightBoundWith (normalHeightTransferConstant growthFn)
 
 def WeightedExponentRescalingBound : Prop :=
   ∀ (N d r : ℕ) (l s₃ Δ J : ℝ) (ι : Type) [Fintype ι] (a : ι → Fin N → ℕ) (size2 : ι → ℝ), 2 ≤ r →

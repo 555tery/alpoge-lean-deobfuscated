@@ -9,7 +9,7 @@ public import P.Arithmetic.M.MovingCoordinateReductionStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace MovingCoordinatesActionFormula
@@ -33,4 +33,4 @@ theorem moving_coordinates_action_formula : MovingCoordinatesActionFormula := by
       MovingCoordinatesActionFormula.map_constant_witt_vector]
     ring
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

@@ -59,7 +59,8 @@ theorem one_le_vanishingOrder_natCast {n : ℕ} (hnNonneg : n ≠ 0) (hn : (n : 
   rw [← map_natCast (algebraMap (𝓞 F) F) n, HeightOneSpectrum.valuation_of_algebraMap]
   omega
 
-theorem vanishingOrder_sub_one_of_neg {x : F} (hx : projectiveVanishingOrder v x < 0) : projectiveVanishingOrder v (x - 1) = projectiveVanishingOrder v x := by
+theorem vanishingOrder_sub_one_of_neg {x : F} (hx : projectiveVanishingOrder v x < 0) : projectiveVanishingOrder v (x -
+    1) = projectiveVanishingOrder v x := by
   have hx0 : x ≠ 0 := by
     rintro rfl
     simp [projectiveVanishingOrder] at hx

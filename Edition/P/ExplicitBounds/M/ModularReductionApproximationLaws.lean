@@ -30,7 +30,8 @@ def ExistsModApproxFreshCoords : Prop := ∀ {σ : Type} [Fintype σ] [Decidable
     (∀ α, DependsOn (E α) ((I : Set CoordSlot) ∪ I')) ∧ NondegenerateModApprox q Z E π
 
 def ModApproxOfCoupled : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (q : ℕ) [NeZero q]
-  (Z Z' : σ → IntRandomVariable) (E : σ → SampleDomain → ZMod q) (p π : ℝ), NondegenerateModApprox q Z E p → FamilyDisagreementBound Z Z' π →
+  (Z Z' : σ → IntRandomVariable) (E : σ → SampleDomain → ZMod q) (p π : ℝ), NondegenerateModApprox q Z E p →
+      FamilyDisagreementBound Z Z' π →
   NondegenerateModApprox q Z' E (p + π)
 
 def ModApproxRename : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (q : ℕ) [NeZero q]
@@ -61,7 +62,8 @@ def ModApproxRestrict : Prop := ∀ {σ τ : Type} [Fintype σ] [DecidableEq σ]
   ∀ e : τ ↪ σ, NondegenerateModApprox q (Z ∘ e) (E ∘ e) p
 
 def ModApproxEntropyBound : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (q : ℕ) [NeZero q]
-  (Z : σ → IntRandomVariable) (E E' : σ → SampleDomain → ZMod q) (p p' : ℝ), NondegenerateModApprox q Z E p → NondegenerateModApprox q Z E' p' →
+  (Z : σ → IntRandomVariable) (E E' : σ → SampleDomain → ZMod q) (p p' : ℝ), NondegenerateModApprox q Z E p →
+      NondegenerateModApprox q Z E' p' →
   p + p' ≤ 1 / 2 → ∀ α,
   PrimeCoordinates.H (fun ω => E α ω - E' α ω) ≤ Real.binEntropy (p + p') + (p + p') * Real.log q
 

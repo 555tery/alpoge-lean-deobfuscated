@@ -43,7 +43,8 @@ theorem canonical_point_enumeration (N : Finset (OnePoint K)) : PointEnumeration
   mem v := ⟨fun h => ⟨N.equivFin ⟨v, h⟩, by simp⟩, by rintro ⟨i, rfl⟩; exact (N.equivFin.symm i).2⟩
 
 omit [Field K] in
-theorem PointEnumeration.sum_eq_sum_enum {N : Finset (OnePoint K)} {nd : Fin k → OnePoint K} (h : PointEnumeration N nd) (F : OnePoint K → ℝ) :
+theorem PointEnumeration.sum_eq_sum_enum {N : Finset (OnePoint K)} {nd : Fin k → OnePoint K} (h :
+    PointEnumeration N nd) (F : OnePoint K → ℝ) :
     ∑ v ∈ N, F v = ∑ i, F (nd i) :=
   (Finset.sum_bij (fun i _ => nd i) (fun i _ => (h.mem _).2 ⟨i, rfl⟩) (fun _ _ _ _ e => h.inj e)
     (fun v hVMem => by simpa using (h.mem v).1 hVMem) fun _ _ => rfl).symm
@@ -102,12 +103,15 @@ theorem familyScore_eq_integral (nd : Fin k → OnePoint K) (z : Fin k → M.F) 
   simp only [familyScore]
   rw [intervalIntegral.integral_sub (intervalIntegrable_sum_localPairing nd z 𝔟) intervalIntegrable_const,
     intervalIntegral.integral_finsetSum fun v _ => intervalIntegrable_localPairing 𝔟 (nd v) (z v)]
-  simp only [𝔟.localPairing_eq_integral_discretize (chartMatrix_det_ne_zero _) (z _), shiftDiscretize, intervalIntegral.integral_const, sub_zero, one_smul]
+  simp only [𝔟.localPairing_eq_integral_discretize (chartMatrix_det_ne_zero _) (z _), shiftDiscretize,
+      intervalIntegral.integral_const, sub_zero, one_smul]
 
 variable [Infinite K] {nd : Fin k → OnePoint K} {z : Fin k → M.F} {R : ℝ} {𝔟 otherFamily2 : SaturatedFamily M}
 
-theorem familyScore_add_le_join_inf (inj : Function.Injective nd) (hz : ∀ v, (z v).SupportedIn R) (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
-    familyScore nd z 𝔟 + familyScore nd z otherFamily2 ≤ familyScore nd z (𝔟.join2 otherFamily2) + familyScore nd z (𝔟.inf2 otherFamily2) := by
+theorem familyScore_add_le_join_inf (inj : Function.Injective nd) (hz : ∀ v, (z v).SupportedIn R) (h :
+    𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
+    familyScore nd z 𝔟 + familyScore nd z otherFamily2 ≤ familyScore nd z (𝔟.join2 otherFamily2) +
+        familyScore nd z (𝔟.inf2 otherFamily2) := by
   simp only [familyScore_eq_integral nd z,
     ← intervalIntegral.integral_add (intervalIntegrable_familyScore nd z _) (intervalIntegrable_familyScore nd z _)]
   refine intervalIntegral.integral_mono_on zero_le_one
@@ -116,7 +120,8 @@ theorem familyScore_add_le_join_inf (inj : Function.Injective nd) (hz : ∀ v, (
   simpa only [chartData_familyScore] using
     (chartData inj _ _ fun v => shiftDiscretize_boundedBy (hz v) hθ).familyScore_add_le_join_inf h h'
 
-theorem familyScore_le_pushforward {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M') (inj : Function.Injective nd) (hz : ∀ v, (z v).SupportedIn R)
+theorem familyScore_le_pushforward {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M')
+    (inj : Function.Injective nd) (hz : ∀ v, (z v).SupportedIn R)
     (hz' : ∀ v, (d.toFiltration3 (z v)).SupportedIn R) (h : 𝔟.HasFiniteDegree) :
     familyScore nd z 𝔟 ≤ familyScore nd (fun v => d.toFiltration3 (z v)) (𝔟.pushforward2 d) := by
   rw [familyScore_eq_integral, familyScore_eq_integral nd fun v => d.toFiltration3 (z v)]
@@ -145,20 +150,25 @@ theorem PointEnumeration.frobeniusFamilyScore_eq_div (hN : PointEnumeration N nd
   rw [frobeniusFamilyScore, familyScore, hN.sum_eq_sum_enum, sub_div, Finset.sum_div]
   rfl
 
-theorem frobeniusFamilyScore_supermodular (hz : ∀ v, (z v).SupportedIn R) (f : ℕ) (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
-    frobeniusFamilyScore Λ N z f 𝔟 + frobeniusFamilyScore Λ N z f otherFamily2 ≤ frobeniusFamilyScore Λ N z f (𝔟.join2 otherFamily2) + frobeniusFamilyScore Λ N z f (𝔟.inf2 otherFamily2) := by
+theorem frobeniusFamilyScore_supermodular (hz : ∀ v, (z v).SupportedIn R) (f : ℕ) (h : 𝔟.HasFiniteDegree) (h' :
+    otherFamily2.HasFiniteDegree) :
+    frobeniusFamilyScore Λ N z f 𝔟 + frobeniusFamilyScore Λ N z f otherFamily2 ≤ frobeniusFamilyScore Λ N z f
+        (𝔟.join2 otherFamily2) + frobeniusFamilyScore Λ N z f (𝔟.inf2 otherFamily2) := by
   simp only [(canonical_point_enumeration N).frobeniusFamilyScore_eq_div, ← add_div]
   exact div_le_div_of_nonneg_right (familyScore_add_le_join_inf ((frobeniusRoot_injective Λ f).comp (canonical_point_enumeration N).inj)
     (fun _ => (hz _).smul _) h h') (Λ.Q f).coe_nonneg
 
 omit [Infinite K] in
-theorem toFiltration_preserves_bound {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M') {y : M.F} (h : y.SupportedIn R) : (d.toFiltration3 y).SupportedIn R where
+theorem toFiltration_preserves_bound {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M')
+    {y : M.F} (h : y.SupportedIn R) : (d.toFiltration3 y).SupportedIn R where
   low a ha := (congrArg (d.inducedMap Unit) (h.low a ha)).trans (d.split_top Unit)
   high a ha := (congrArg (d.inducedMap Unit) (h.high a ha)).trans (Filtration2.map_bot_of_val_eq _ (d.rank_split_eq Unit))
 
-theorem frobeniusFamilyScore_le_pushforward {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M') (hz : ∀ v, (z v).SupportedIn R) (f : ℕ) (h : 𝔟.HasFiniteDegree) :
+theorem frobeniusFamilyScore_le_pushforward {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M')
+    (hz : ∀ v, (z v).SupportedIn R) (f : ℕ) (h : 𝔟.HasFiniteDegree) :
     frobeniusFamilyScore Λ N z f 𝔟 ≤ frobeniusFamilyScore Λ N (fun v => d.toFiltration3 (z v)) f (𝔟.pushforward2 d) := by
-  simp only [(canonical_point_enumeration N).frobeniusFamilyScore_eq_div, FiniteRankModel.DimensionPreservingMap.toFiltration3, ← Filtration2.map_smul2]
+  simp only [(canonical_point_enumeration N).frobeniusFamilyScore_eq_div,
+      FiniteRankModel.DimensionPreservingMap.toFiltration3, ← Filtration2.map_smul2]
   exact div_le_div_of_nonneg_right (familyScore_le_pushforward d ((frobeniusRoot_injective Λ f).comp (canonical_point_enumeration N).inj)
     (fun _ => (hz _).smul _) (fun _ => toFiltration_preserves_bound d ((hz _).smul _)) h) (Λ.Q f).coe_nonneg
 

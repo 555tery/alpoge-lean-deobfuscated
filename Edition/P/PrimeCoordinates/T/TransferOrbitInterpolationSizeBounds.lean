@@ -15,15 +15,21 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ForwardStep
 variable [ArithmeticCore.canTransfer.logT]
 theorem _root_.ArithmeticCore.canTransfer.eventually_sampling_size_bounds {C₀ : ℕ} (h₀ : 10 ≤ C₀)
-    [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ r : ℕ, (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
+    [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
+        ∀ r : ℕ, (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
     (r : ℝ) ≤ s.lam ^ 20 ∧ Real.log (2 * (s.floorJPower C₀ + 1) * (2 * r)) ≤ s.lam ∧ 80 * (r : ℝ) ^ 3 ≤ s.floorJPower C₀ + 1 ∧
       ∀ p : PowerOfTwoConstraints C₀ s.J, 16 * s.lam ^ 52 ≤ (p.1 : ℕ) ∧ 4 * (p.1 : ℕ) ≤ s.floorJPower C₀ + 1 := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_le_lambda 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 80 60 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 16 52 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 8 20 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 80 60 (ArithmeticCore.canTransfer.le_T_of_le_million
+        (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 16 52 (ArithmeticCore.canTransfer.le_T_of_le_million
+        (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 8 20 (ArithmeticCore.canTransfer.le_T_of_le_million
+        (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_J 8 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (3 * C₀ + 1) 1 (ArithmeticCore.canTransfer.three_mul_add_one_le_T (C₀ : ℝ)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))]
+    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (3 * C₀ +
+        1) 1 (ArithmeticCore.canTransfer.three_mul_add_one_le_T (C₀ : ℝ)) (ArithmeticCore.canTransfer.affineLineGrading
+        (by intro _ _; omega))]
     with s hl h₁ h₂ h₃ hIndexJ hLogBound28 r hr
   have pos : 0 < s.lam := one_pos.trans_le hl
   have J₁ : 1 ≤ s.J := by linarith

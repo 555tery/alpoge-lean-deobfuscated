@@ -78,6 +78,7 @@ theorem exists_prime_contraction_data : ∃ (u : HeightOneSpectrum (𝓞 K) → 
       ∑ q ∈ T, e q * f q ≤ finrank K' K :=
   ⟨contractPrime K' K, fun q => q.asIdeal.ramificationIdx (𝓞 K'), fun q => q.asIdeal.inertiaDeg (𝓞 K'),
     fun q => Ideal.ramificationIdx_pos q.asIdeal (𝓞 K'), fun q => Ideal.inertiaDeg_pos q.asIdeal (𝓞 K'),
-    valuation_order_algebraMap K' K, logNorm_eq_inertiaDeg_mul K' K, prime_contraction_surjective K' K, sum_ramification_inertia_le_finrank K' K⟩
+    valuation_order_algebraMap K' K, logNorm_eq_inertiaDeg_mul K' K, prime_contraction_surjective K' K,
+        sum_ramification_inertia_le_finrank K' K⟩
 
 end ArithmeticResults.SumProduct2.HeightAndValuationDescent.PrimeContraction

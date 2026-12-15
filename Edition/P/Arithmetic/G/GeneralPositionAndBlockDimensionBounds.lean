@@ -22,7 +22,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 variable (S : AffineWeightedSystem dep)
 
 theorem leading_dim_sub_inf_le_next {t t' : WittPolynomials.CoordIndex dep → ℕ} (ht : t ∈ gradedFamily (clippedFloor S) (2 * S.P.Δ) S.P.Δ)
-    (ht' : t' ∈ gradedFamily (clippedFloor S) (3 * S.P.Δ) S.P.Δ) : size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤ size2 (S.leadingCoefficientSpace t') := by
+    (ht' : t' ∈ gradedFamily (clippedFloor S) (3 * S.P.Δ) S.P.Δ) : size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel) ≤ size2 (S.leadingCoefficientSpace t') := by
   rw [quotient_mem_graded_family_iff (one_le_level_weight S)] at ht ht'
   have pos : ∀ β, 0 < clippedFloor S β := fun β => one_pos.trans_le (one_le_level_weight S β)
   have le : t ≤ t' := fun β => Nat.cast_le.1 ((div_le_div_iff_of_pos_right (pos β)).1
@@ -40,9 +40,9 @@ theorem sum_leading_dim_eq_graded_dim (a : ℝ) :
     ∑ t ∈ gradedFamily (clippedFloor S) a S.P.Δ, size2 (S.leadingCoefficientSpace t) = size2 (S.m.a.G.sub2 (layerBand S a)) := by
   simpa only [top_inf_eq] using (dim_inf_band_eq_sum (S := S) (a := a) (Z := ⊤) fun _ => le_top).symm
 
-theorem sum_leading_inf_dim_le : ∑ t ∈ gradedFamily (clippedFloor S) (2 * S.P.Δ) S.P.Δ, size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤
+theorem sum_leading_inf_dim_le : ∑ t ∈ gradedFamily (clippedFloor S) (2 * S.P.Δ) S.P.Δ, size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel) ≤
     5 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
-  simp only [inf_comm _ S.nsmul_eq_zero_of_mem_kernel]
+  simp only [inf_comm _ S.monomialActionKernel]
   rw [← dim_inf_band_eq_sum S.kernel_graded_of_intertwining]
   refine le_trans (dim_mono (inf_le_inf_left _ (S.m.a.G.sub_mono_on_support ?_))) S.kernel
   intro d hd _ β
@@ -65,7 +65,7 @@ theorem graded_family_card_lower {a : ℝ} (ha : 0 ≤ a) :
 
 theorem exists_good_leading_coefficient_index {η : ℝ} (hη : η = (13 * Fintype.card (WittPolynomials.CoordIndex dep) + 1) * S.P.ε) :
     ∃ t ∈ gradedFamily (clippedFloor S) (2 * S.P.Δ) S.P.Δ, |size2 (S.leadingCoefficientSpace t) - S.P.r / S.degreeScale| ≤ 5 * η * (S.P.r / S.degreeScale) ∧
-      size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) ≤ 5 * η * (S.P.r / S.degreeScale) := by
+      size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel) ≤ 5 * η * (S.P.r / S.degreeScale) := by
   have hΔ := S.eight_le_delta
   have hN := hundred_delta_le_N S
   have hb := hundred_card_eps_add_le_one S
@@ -79,7 +79,7 @@ theorem exists_good_leading_coefficient_index {η : ℝ} (hη : η = (13 * Finty
   have many : ∀ a, 0 ≤ a → (1 - η) * (S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep) * S.degreeScale) ≤ (gradedFamily (clippedFloor S) a S.P.Δ).card :=
     fun a ha => by linarith [graded_family_card_lower S ha, mul_le_mul_of_nonneg_right down hV.le]
   refine exists_close_with_small_error (T₂ := gradedFamily (clippedFloor S) (3 * S.P.Δ) S.P.Δ) (m := fun t => size2 (S.leadingCoefficientSpace t))
-    (k := fun t => size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) hV (div_pos S.ok.r_pos S.degreeScale_pos) (by linarith) (by linarith) hε
+    (k := fun t => size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel)) hV (div_pos S.ok.r_pos S.degreeScale_pos) (by linarith) (by linarith) hε
     (by linarith) (fun _ => dim_nonneg _) ?_ ?_ (many _ (by linarith)) ?_ ?_ ?_ fun _ ht _ ht' => leading_dim_sub_inf_le_next S ht ht'
   · exact Finset.card_pos.1 (Nat.cast_pos.1 ((mul_pos (by linarith) hV).trans_le (many _ (by linarith))))
   · linarith [graded_family_card_upper S (a := 2 * S.P.Δ) (by linarith), mul_le_mul_of_nonneg_right up hV.le]
@@ -95,7 +95,7 @@ end GeneralPositionEstimates
 
 theorem exists_general_position : generalPositionStatement := by
   intro ι _ _ dep S _
-  show ∃ t, S.GeneralPosition2 t (5 * (13 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) + 1))
+  show ∃ t, S.GoodDegreeBlock t (5 * (13 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) + 1))
   obtain ⟨t, ht, mass, ker⟩ := GeneralPositionEstimates.exists_good_leading_coefficient_index S rfl
   rw [GradedAveraging.quotient_mem_graded_family_iff (GradedAveraging.one_le_level_weight S)] at ht
   have back : S.degreeScale * (S.P.r / S.degreeScale) = S.P.r := mul_div_cancel₀ _ S.degreeScale_pos.ne'
@@ -108,10 +108,10 @@ theorem exists_general_position : generalPositionStatement := by
     exact mul_le_mul_of_nonneg_left mass S.degreeScale_pos.le
   · exact (mul_le_mul_of_nonneg_left ker S.degreeScale_pos.le).trans_eq bound
 
-section adjustedDegree
+section DependencyCounting
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
-theorem general_position_constant_nonneg {S : AffineWeightedSystem dep} {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GeneralPosition2 t C₀) : 0 ≤ C₀ :=
+theorem general_position_constant_nonneg {S : AffineWeightedSystem dep} {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GoodDegreeBlock t C₀) : 0 ≤ C₀ :=
   nonneg_of_mul_nonneg_left (nonneg_of_mul_nonneg_left ((abs_nonneg _).trans h.mass) S.ok.r_pos) S.ok.ε_pos
 
 theorem lift_dimension_bounds (S : AffineWeightedSystem dep) {Z : S.Ω.Sub Unit} (h : S.X.CoordPolynomial S.P ≤ Z) :
@@ -129,11 +129,11 @@ theorem lift_dimension_bounds (S : AffineWeightedSystem dep) {Z : S.Ω.Sub Unit}
 theorem relative_mass_eq_dim_sub (S : AffineWeightedSystem dep) : S.X.relativeMass S.P = size2 (S.X.M S.P) - size2 (S.X.CoordPolynomial S.P) := by
   rw [GeometricPoint2.relativeMass, ValuedLattice.rel, inf_eq_right.2 S.exceptional_le_main]
   rfl
-end adjustedDegree
+end DependencyCounting
 
 theorem total_dimension_of_period_count : totalDimensionFromPeriodCount := by
-  intro countDep ι _ _ dep C₀ S _ t ht
-  have count := countDep dep
+  intro hCount8 ι _ _ dep C₀ S _ t ht
+  have count := hCount8 dep
   have hC : 0 ≤ growthBound5 (Fintype.card (WittPolynomials.CoordIndex dep)) := by unfold growthBound5 hPairRel; positivity
   show |Fintype.card (LayeredIndex S.p dep S.P.N) * size2 (S.leadingCoefficientSpace t) - S.X.relativeMass S.P| ≤
     2 * (growthBound5 (Fintype.card (WittPolynomials.CoordIndex dep)) + (1 + growthBound5 (Fintype.card (WittPolynomials.CoordIndex dep))) * |C₀| +
@@ -169,8 +169,8 @@ theorem total_dimension_of_period_count : totalDimensionFromPeriodCount := by
   constructor <;> linarith
 
 theorem codimension_of_inner_count : codimensionFromInnerCount := by
-  intro countDep ι _ _ dep C₀ S _ t ht
-  have count := countDep dep
+  intro hCount8 ι _ _ dep C₀ S _ t ht
+  have count := hCount8 dep
   have hC : 0 ≤ growthTimesEightB (Fintype.card (WittPolynomials.CoordIndex dep)) := by unfold growthTimesEightB hPairRel; positivity
   show size2 (⊤ : S.m.N.Sub Unit) - size2 (((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix ⊔ S.m.lift (S.X.CoordPolynomial S.P) : S.m.N.Sub Unit) ≤
     (2 * (growthTimesEightB (Fintype.card (WittPolynomials.CoordIndex dep)) + 2 * |C₀| + 10 * Fintype.card (WittPolynomials.CoordIndex dep)) + 2) *
@@ -180,15 +180,15 @@ theorem codimension_of_inner_count : codimensionFromInnerCount := by
   have hC₀ := general_position_constant_nonneg ht
   have image := LatticePointCounting.lattice_count_dim_gap_add_le S t ht.high
   have top := (lift_dimension_bounds S (le_top (a := S.X.CoordPolynomial S.P))).2
-  have zerothCoordIndex := (lift_dimension_bounds S le_rfl).1
+  have hLift := (lift_dimension_bounds S le_rfl).1
   rw [S.m.lift_top, top_inf_eq] at top
-  rw [inf_eq_left.2 S.exceptional_le_main] at zerothCoordIndex
+  rw [inf_eq_left.2 S.exceptional_le_main] at hLift
   have l₂ := (abs_le.1 S.relativeMass_simplex_error).2
   have hPolyBound2 := LatticePointCounting.base_volume_mass_le_two_rel S
   have hε := S.ok.ε_pos
   have hr := S.ok.r_pos
-  have hDimDiffNonneg : 0 ≤ size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) := sub_nonneg.2 (dim_strictMono.monotone inf_le_left)
-  have mk : S.P.r - 2 * C₀ * S.P.ε * S.P.r ≤ S.degreeScale * (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) := by
+  have hDimDiffNonneg : 0 ≤ size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel) := sub_nonneg.2 (dim_strictMono.monotone inf_le_left)
+  have mk : S.P.r - 2 * C₀ * S.P.ε * S.P.r ≤ S.degreeScale * (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel)) := by
     linarith [(abs_le.1 ht.mass).1, ht.ker]
   rw [abs_of_nonneg hC₀]
   set V := volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N)
@@ -201,17 +201,17 @@ theorem codimension_of_inner_count : codimensionFromInnerCount := by
   linarith [relative_mass_eq_dim_sub S]
 
 theorem block_dimension_of_total_and_codim : blockDimensionFromTotalAndCodim := by
-  intro tot hConclusion ι _ _ dep C₀ S hS t ht Z hO hM
+  intro tot hTotal ι _ _ dep C₀ S hS t ht Z hO hM
   have hC₂ : 0 ≤ growthError (o097893 dep) C₀ := by unfold growthError growthTimesEightB hPairRel; positivity
   show |size2 (S.blockRelationSpace t Z) - (size2 Z - size2 (S.X.CoordPolynomial S.P))| ≤ (offsetError (o097893 dep) C₀ + growthError (o097893 dep) C₀ + 2) * S.P.ε * S.X.relativeMass S.P
   obtain ⟨t₁, t₂⟩ := abs_le.1 (tot dep C₀ S hS t ht)
-  have importedHeightGapProof := hConclusion dep C₀ S hS t ht
+  have hBound := hTotal dep C₀ S hS t ht
   have hRelation := LatticePointCounting.dim_sup_map_sub_eq S.monomialActionMatrix ((S.leadingCoefficientSpace t).pow _) (S.m.lift Z)
   have below := dim_strictMono.monotone (sup_le_sup_left (S.m.mono hO) (((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix))
   have above := dim_strictMono.monotone (le_top (a := ((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix ⊔ S.m.lift Z))
-  obtain ⟨u₁, secondVolume⟩ := lift_dimension_bounds S (le_top (a := S.X.CoordPolynomial S.P))
+  obtain ⟨u₁, hLift2⟩ := lift_dimension_bounds S (le_top (a := S.X.CoordPolynomial S.P))
   obtain ⟨z₁, z₂⟩ := lift_dimension_bounds S hO
-  rw [S.m.lift_top, top_inf_eq] at u₁ secondVolume
+  rw [S.m.lift_top, top_inf_eq] at u₁ hLift2
   rw [inf_eq_left.2 hM] at z₁ z₂
   rw [dim_pow] at hRelation
   have pos : 0 ≤ growthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P := mul_nonneg (mul_nonneg hC₂ S.ok.ε_pos.le) S.relativeMass_pos.le

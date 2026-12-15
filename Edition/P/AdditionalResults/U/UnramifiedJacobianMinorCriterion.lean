@@ -20,13 +20,13 @@ open MvPolynomial
 namespace CotangentLifting
 
 private theorem eq_of_formally_unramified_nilpotent {P L B C : Type*} [CommRing P] [CommRing L]
-    [CommRing B] [Ring C] {g : P →+* L} (hg : g.FormallyUnramified) {liftMap ψ₁ : L →+* B}
-    (h : liftMap.comp g = ψ₁.comp g) (f : B →+* C) (hf : IsNilpotent (RingHom.ker f))
-    (H : f.comp liftMap = f.comp ψ₁) : liftMap = ψ₁ := by
+    [CommRing B] [Ring C] {g : P →+* L} (hg : g.FormallyUnramified) {dualLift ψ₁ : L →+* B}
+    (h : dualLift.comp g = ψ₁.comp g) (f : B →+* C) (hf : IsNilpotent (RingHom.ker f))
+    (H : f.comp dualLift = f.comp ψ₁) : dualLift = ψ₁ := by
   let := g.toAlgebra
-  let := (liftMap.comp g).toAlgebra
+  let := (dualLift.comp g).toAlgebra
   have : Algebra.FormallyUnramified P L := hg
-  let φ₀ : L →ₐ[P] B := { liftMap with commutes' := fun _ ↦ rfl }
+  let φ₀ : L →ₐ[P] B := { dualLift with commutes' := fun _ ↦ rfl }
   let φ₁ : L →ₐ[P] B := { ψ₁ with commutes' := fun p ↦ (RingHom.congr_fun h p).symm }
   have e := Algebra.FormallyUnramified.ext' f hf φ₀ φ₁ fun x ↦ RingHom.congr_fun H x
   exact RingHom.ext fun x ↦ AlgHom.congr_fun e x
@@ -90,48 +90,48 @@ private theorem tangent_vector_eq_zero_of_unramified (I : Ideal (MvPolynomial V 
         rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun j _ ↦ by ring
   have hπ : ∀ G ∈ I, π G = 0 := fun G hG ↦ Ideal.algebraMap_residueField_eq_zero.mpr (hq hG)
-  have hChiVanish : ∀ G ∈ I, χ G = 0 := by
+  have hChiIdeal : ∀ G ∈ I, χ G = 0 := by
     intro G hG
     have hle : Ideal.span s ≤ RingHom.ker χ := Ideal.span_le.mpr fun G hG ↦ by
-      have hIdealMem : G ∈ I := by rw [← hs]; exact Ideal.subset_span hG
-      rw [SetLike.mem_coe, RingHom.mem_ker, hχ, hWitness G hG, hπ G hIdealMem]
+      have hGMemI : G ∈ I := by rw [← hs]; exact Ideal.subset_span hG
+      rw [SetLike.mem_coe, RingHom.mem_ker, hχ, hWitness G hG, hπ G hGMemI]
       simp
     exact hle (hs ▸ hG)
   let χ₀ : MvPolynomial V A →+* DualNumber q.ResidueField := (TrivSqZeroExt.inlHom q.ResidueField q.ResidueField).comp π
   have hChiZero2 : ∀ G ∈ I, χ₀ G = 0 := fun G hG ↦ by simp [χ₀, hπ G hG]
-  have hPiTrans : π t ≠ 0 := fun e ↦ ht (Ideal.algebraMap_residueField_eq_zero.mp e)
-  have hu : IsUnit (Ideal.Quotient.lift I χ hChiVanish (Ideal.Quotient.mk I t)) := by
+  have hPiNeZero : π t ≠ 0 := fun e ↦ ht (Ideal.algebraMap_residueField_eq_zero.mp e)
+  have hu : IsUnit (Ideal.Quotient.lift I χ hChiIdeal (Ideal.Quotient.mk I t)) := by
     rw [Ideal.Quotient.lift_mk, TrivSqZeroExt.isUnit_iff_isUnit_fst, hχ]
-    simpa using hPiTrans
-  have hAux4 : IsUnit (Ideal.Quotient.lift I χ₀ hChiZero2 (Ideal.Quotient.mk I t)) := by
+    simpa using hPiNeZero
+  have hLiftUnit : IsUnit (Ideal.Quotient.lift I χ₀ hChiZero2 (Ideal.Quotient.mk I t)) := by
     rw [Ideal.Quotient.lift_mk, TrivSqZeroExt.isUnit_iff_isUnit_fst]
-    simpa [χ₀] using hPiTrans
+    simpa [χ₀] using hPiNeZero
   let L := Localization.Away (Ideal.Quotient.mk I t)
   let ψ : L →+* DualNumber q.ResidueField := IsLocalization.Away.lift (Ideal.Quotient.mk I t) hu
-  let liftMap : L →+* DualNumber q.ResidueField := IsLocalization.Away.lift (Ideal.Quotient.mk I t) hAux4
+  let dualLift : L →+* DualNumber q.ResidueField := IsLocalization.Away.lift (Ideal.Quotient.mk I t) hLiftUnit
   have hψ : ∀ G, ψ (algebraMap _ L (Ideal.Quotient.mk I G)) = χ G := fun G ↦ by
     simp [ψ, IsLocalization.Away.lift_eq]
-  have hDet : ∀ G, liftMap (algebraMap _ L (Ideal.Quotient.mk I G)) = χ₀ G := fun G ↦ by
-    simp [liftMap, IsLocalization.Away.lift_eq]
-  have e := eq_of_formally_unramified_nilpotent h (liftMap := liftMap) (ψ₁ := ψ) ?_
+  have hLiftEval : ∀ G, dualLift (algebraMap _ L (Ideal.Quotient.mk I G)) = χ₀ G := fun G ↦ by
+    simp [dualLift, IsLocalization.Away.lift_eq]
+  have e := eq_of_formally_unramified_nilpotent h (dualLift := dualLift) (ψ₁ := ψ) ?_
     (TrivSqZeroExt.fstHom q.ResidueField q.ResidueField q.ResidueField).toRingHom (triv_sq_zero_ker_nilpotent _) ?_
   · funext j
     have := congrArg TrivSqZeroExt.snd
-      ((hDet (X (j : V))).symm.trans ((RingHom.congr_fun e _).trans (hψ (X (j : V)))))
-    have hwj := hw j
-    simp only [j.2, ↓reduceDIte] at hwj
+      ((hLiftEval (X (j : V))).symm.trans ((RingHom.congr_fun e _).trans (hψ (X (j : V)))))
+    have hWJ := hw j
+    simp only [j.2, ↓reduceDIte] at hWJ
     simp only [χ, χ₀, eval₂Hom_X', RingHom.comp_apply, TrivSqZeroExt.inlHom_apply,
-      TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inr, zero_add, hwj] at this
+      TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inr, zero_add, hWJ] at this
     simpa using this.symm
   · refine MvPolynomial.ringHom_ext (fun r ↦ ?_) (fun i ↦ ?_)
     · have hr : algebraMap A L r = algebraMap _ L (Ideal.Quotient.mk I (C r)) := by
         rw [IsScalarTower.algebraMap_apply A (MvPolynomial V A ⧸ I) L,
           ← Ideal.Quotient.mk_algebraMap, MvPolynomial.algebraMap_eq]
       simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_C]
-      rw [hr, hψ, hDet, hχ]
+      rw [hr, hψ, hLiftEval, hχ]
       simp [χ₀]
     · simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_X]
-      rw [hψ, hDet]
+      rw [hψ, hLiftEval]
       have hwi := hw i
       simp only [i.2, ↓reduceDIte] at hwi
       simp only [χ, χ₀, eval₂Hom_X', RingHom.comp_apply, TrivSqZeroExt.inlHom_apply, hwi,
@@ -139,7 +139,7 @@ private theorem tangent_vector_eq_zero_of_unramified (I : Ideal (MvPolynomial V 
   · refine IsLocalization.ringHom_ext (Submonoid.powers (Ideal.Quotient.mk I t)) ?_
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun G ↦ ?_)
     simp only [RingHom.comp_apply]
-    rw [hψ, hDet, hχ]
+    rw [hψ, hLiftEval, hχ]
     simp [χ₀]
 
 theorem exists_jacobian_minor_not_mem (I : Ideal (MvPolynomial V A)) (s : Set (MvPolynomial V A))
@@ -153,7 +153,7 @@ theorem exists_jacobian_minor_not_mem (I : Ideal (MvPolynomial V A)) (s : Set (M
       (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i)).det ∉ q := by
   set π := algebraMap (MvPolynomial V A) q.ResidueField
   let u : MvPolynomial V A → b → q.ResidueField := fun G j ↦ π (pderiv (j : V) G)
-  have hSpan : Submodule.span q.ResidueField (u '' s) = ⊤ := by
+  have hSpanTop : Submodule.span q.ResidueField (u '' s) = ⊤ := by
     by_contra hNonzero
     obtain ⟨f, hf, hf'⟩ :=
       Submodule.exists_dual_map_eq_bot_of_lt_top (lt_top_iff_ne_top.mpr hNonzero) inferInstance
@@ -171,20 +171,20 @@ theorem exists_jacobian_minor_not_mem (I : Ideal (MvPolynomial V A)) (s : Set (M
     congr 1
     ext k
     simp [Pi.single_apply, eq_comm]
-  obtain ⟨T, hTs, hSpan6, hLinearIndependent⟩ := exists_linearIndependent q.ResidueField (u '' s)
-  let B := Module.Basis.mk hLinearIndependent (by rw [Subtype.range_coe, hSpan6, hSpan])
+  obtain ⟨T, hTs, hSpanT, hLinIndepT⟩ := exists_linearIndependent q.ResidueField (u '' s)
+  let B := Module.Basis.mk hLinIndepT (by rw [Subtype.range_coe, hSpanT, hSpanTop])
   let e := (Pi.basisFun q.ResidueField b).indexEquiv B
   have hpre : ∀ i : b, ∃ G ∈ s, u G = (e i : b → q.ResidueField) := fun i ↦ hTs (e i).2
-  choose eqn hVPrimeSq hu using hpre
-  refine ⟨eqn, hVPrimeSq, fun hDetAux4 ↦ ?_⟩
+  choose eqn hEqnMem3 hu using hpre
+  refine ⟨eqn, hEqnMem3, fun hSquare ↦ ?_⟩
   have hli : LinearIndependent q.ResidueField (π.mapMatrix (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i))).row := by
-    have hAction4 : (π.mapMatrix (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i))).row =
+    have hRowEq : (π.mapMatrix (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i))).row =
         (↑) ∘ e := funext fun i ↦ hu i
-    rw [hAction4]
-    exact hLinearIndependent.comp e e.injective
+    rw [hRowEq]
+    exact hLinIndepT.comp e e.injective
   have hunit : IsUnit (π (Matrix.of fun i j : b ↦ pderiv (j : V) (eqn i)).det) := by
     rw [RingHom.map_det]
     exact (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_rows_iff_isUnit.mp hli)
-  exact hunit.ne_zero (Ideal.algebraMap_residueField_eq_zero.mpr hDetAux4)
+  exact hunit.ne_zero (Ideal.algebraMap_residueField_eq_zero.mpr hSquare)
 
 end CotangentLifting

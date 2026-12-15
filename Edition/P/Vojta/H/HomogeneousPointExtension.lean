@@ -62,7 +62,7 @@ theorem aeval_eq_zero_of_preserves_homogeneous (P : Pair) {F : Type} [Field F] [
 theorem exists_coordinate_fraction (P : Pair) (a : P.K) : ∃ p q : MvPolynomial (Fin (P.M + 1)) ℚ,
     aeval P.x q ≠ 0 ∧ a * aeval P.x q = aeval P.x p := by
   have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
-    rw [P.adjoin_eq_top]
+    rw [P.auxProof]
     exact IntermediateField.mem_top
   rw [IntermediateField.mem_adjoin_range_iff] at ha
   obtain ⟨r, s, rfl⟩ := ha

@@ -39,7 +39,7 @@ private noncomputable def projectiveLineVariety [IsIntegral projectiveLine] [IsP
   algebraMap_eq := rfl
   M := 1
   coord := lineCoords
-  coord_ne_zero5 i := by
+  coordNeZero i := by
     fin_cases i
     · simp [lineCoords]
     · simpa [lineCoords] using hNonzero

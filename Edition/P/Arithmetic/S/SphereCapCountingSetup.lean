@@ -68,11 +68,11 @@ def CapCountMono : Prop := ∀ K K' : ℕ → ℕ, (∀ n, K n ≤ K' n) → Int
 
 def CapCountFromLift : Prop := ∀ G G' : ℕ → ℕ, Lift G G' → UnrestrictedDenseHeightBound G → IntegralPointBound G → IntegerCapCountBound G'
 
-theorem cap_count_from_lift_of_inputs (divisors : Pair.DivisorCountBound3) (gradedRepresentative : CapColoringExists) (height_inequalities_hold_above : ExplicitCapBoundFromPrimitive)
+theorem cap_count_from_lift_of_inputs (divisors : Pair.DivisorCountBound3) (hPair6 : CapColoringExists) (height_inequalities_hold_above : ExplicitCapBoundFromPrimitive)
     (heightBound_of : IntegerCapBoundFromReal) (count : CellRestrictionPointBound) (vertical : TangentVectorsExist) (score : HeightScoreLowerBound)
     (assembled_and_closing_hold : NoPolynomialCurveOnFibre) (pow_mem_sup_span_of_approx : FibreDimLeOne) (unmatched_card_bound_of_mixing : PrimitiveCapAssembly) (le : CapConstantDominated)
     (mono : CapCountMono) : CapCountFromLift := fun G G' lift fibre saturated_of_lift_base =>
-  mono _ G' (le G G' lift) (integer_cap_bound_of_primitive divisors gradedRepresentative (capThreshold G)
+  mono _ G' (le G G' lift) (integer_cap_bound_of_primitive divisors hPair6 (capThreshold G)
     (unmatched_card_bound_of_mixing G lift.1 fibre saturated_of_lift_base count vertical score assembled_and_closing_hold pow_mem_sup_span_of_approx) height_inequalities_hold_above heightBound_of)
 
 end ArithmeticCore.IntegralPointCounting2.SphereCaps

@@ -11,14 +11,18 @@ public import P.Consequences.P.ParameterBoundsForDerivationEstimates
 
 noncomputable section
 namespace ArithmeticResults.Curves2.QuotientSizeBounds
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2 Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2 Finset
 
 set_option maxHeartbeats 2000000 in
 open Classical in
-theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 : PolynomialBoundProperties) (hgEq : EvaluationRatioDerivativeProperties) {G G' : ℕ → ℕ}
-    (hIndexJ : IteratedLift 1 G G') (hrep : FunctionArithmeticAndValueBounds G) {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
+theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 : PolynomialBoundProperties)
+    (hgEq : EvaluationRatioDerivativeProperties) {G G' : ℕ → ℕ}
+    (hIndexJ : IteratedLift 1 G G') (hrep : FunctionArithmeticAndValueBounds G) {F K : Type} [Field F]
+        [NumberField F] [Field K] [Algebra F K]
     {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]} {y : K} {g k : ℕ} {H₀ H : ℝ} {M : Type} [Fintype M] [DecidableEq M]
-    (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2) (hAtomCount2 : BoundedSmoothModel 𝓑 P₀ y g H₀)
+    (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2) (hAtomCount2 :
+        BoundedSmoothModel 𝓑 P₀ y g H₀)
     (hIterAux3 : H₀ ≤ H) (hM : Fintype.card M ≤ g) (ho : o ∉ Set.range j) (ha : a₀ ≠ a₁) (hg2 : 2 ≤ g)
     (hInitialHeightNonneg : 0 ≤ H₀) (hH : 0 ≤ H) (hgLe : g ≤ G^[99] g)
     {n₁ : ℕ} {Φ₁ : Fin n₁ → K} {offData : Finset P.L} {B₁ : Set (points2 F K)} (hn₁ : n₁ + offData.card ≤ G^[99] g)
@@ -40,7 +44,8 @@ theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 
     {exceptSet : K → Set (points2 F K)} (hBAux9 : ∀ f ∈ Λ, (exceptSet f).encard ≤ G (G^[99] g))
     {Ξ targetFiltration : M → Finset P.L} (hT : Basic2 (P.pd ∘ Sum.inr) Ξ) (hT' : Basic2 (P.pd ∘ Sum.inr) targetFiltration)
     (hdiff : ∀ i l, l ≠ i → P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ Ξ i ∪ targetFiltration i)
-    (otherObjective Ψ : Finset K) (hTransform2 : otherObjective = (candidates ∪ insert 𝓑.t coverSet) ∪ (candidates ∪ insert 𝓑.t coverSet).image 𝓑.D)
+    (otherObjective Ψ : Finset K) (hTransform2 : otherObjective = (candidates ∪ insert 𝓑.t coverSet) ∪
+        (candidates ∪ insert 𝓑.t coverSet).image 𝓑.D)
     (hΨ : Ψ = (Finset.univ.image 𝓑.s ∪ Finset.univ.image fun a => 𝓑.D (𝓑.s a)) ∪ otherObjective)
     (Φ : Fin (n₁ + n₂ + Ψ.card) → K) (hPhiSpec2 : ∀ f, Φ (Fin.castAdd Ψ.card (Fin.castAdd n₂ f)) = Φ₁ f)
     (hPhiMap4 : ∀ f, Φ (Fin.castAdd Ψ.card (Fin.natAdd n₁ f)) = Φ₂ f)
@@ -131,12 +136,14 @@ theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 
       · exact up (hDerivCompat4 f hu).2 (hGLeIter2.trans hIterLeShift)
           (affine_bound_le_nested (by positivity) hGSpec16 hTRpow hInitialHeightNonneg hIterAux3)
     · rcases hu with hu | hu
-      · exact up (derivative_compatible_and_value_bound hrep hAtomCount2 hgLe hHeightLeShortIter (hCandidatesMem u hu).2).1 (hGShortIterLe.trans hIterLeShift)
+      · exact up (derivative_compatible_and_value_bound hrep hAtomCount2 hgLe hHeightLeShortIter
+          (hCandidatesMem u hu).2).1 (hGShortIterLe.trans hIterLeShift)
           (nested_affine_bound (by positivity) hGShortIterLeReal (by positivity) hShortIterLeReal hInitialHeightNonneg hIterAux3)
       · rcases Finset.mem_insert.1 hu with rfl | hu
         · exact up (derivative_compatible_and_value_bound hrep hAtomCount2 le_rfl le_rfl hForms.1).1 (hGLeIter2.trans hIterLeShift)
             (affine_bound_le_nested (by positivity) hGSpec16 hTRpow hInitialHeightNonneg hIterAux3)
-        · exact up (derivative_compatible_and_value_bound hrep hAtomCount2 hgLeG hHeightLeG2 (hDerivCompat4 u hu).2).1 (hGGLeIter.trans hIterLeShift)
+        · exact up (derivative_compatible_and_value_bound hrep hAtomCount2 hgLeG hHeightLeG2 (hDerivCompat4 u hu).2).1
+            (hGGLeIter.trans hIterLeShift)
             (nested_affine_bound (by positivity) hGGLeReal (by positivity) hGSpec16 hInitialHeightNonneg hIterAux3)
   have hSMem6 : ∀ b, 𝓑.s b ∈ Ψ := fun b => by
     rw [hΨ]
@@ -258,10 +265,12 @@ theorem auxiliary_parameter_count_bound (hbl : GrowthClosureProperties) (hQuot3 
       induction f₁₂ using Fin.addCases with
       | left f₁ =>
         rw [hPhiSpec2]
-        exact degree_compatible_of_bounds (hΦ₁ f₁) (hShortIterLe.trans hIterLeShift) (affine_bound_le_nested (by positivity) hShortIterLeReal hTRpow hInitialHeightNonneg hIterAux3) hTwoSqLeGPrime hH
+        exact degree_compatible_of_bounds (hΦ₁ f₁) (hShortIterLe.trans hIterLeShift) (affine_bound_le_nested
+            (by positivity) hShortIterLeReal hTRpow hInitialHeightNonneg hIterAux3) hTwoSqLeGPrime hH
       | right f₂ =>
         rw [hPhiMap4]
-        exact degree_compatible_of_bounds (hΦ₂ f₂) hShortIterSumLe (affine_bound_le_nested (by positivity) hShortIterSumLeReal hTRpow hH le_rfl) hTwoSqLeGPrime hH
+        exact degree_compatible_of_bounds (hΦ₂ f₂) hShortIterSumLe (affine_bound_le_nested
+            (by positivity) hShortIterSumLeReal hTRpow hH le_rfl) hTwoSqLeGPrime hH
     | right f₃ =>
       have e : Φ (Fin.natAdd (n₁ + n₂) f₃) = (Ψ.equivFin.symm f₃ : K) := hFourLePhi f₃
       rw [e]

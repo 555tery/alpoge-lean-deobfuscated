@@ -12,7 +12,7 @@ public import P.Vojta.R.RootHeightBounds
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth
 open MvPolynomial StatementData ArithmeticCore.V.Vojta Height
 
 namespace SpecializedRootHeightBound
@@ -123,4 +123,4 @@ theorem specialized_root_height_bound : SpecializedRootHeightBound := by
   rw [heq]
   exact div_le_div_of_nonneg_right hLogHeightAlphaLe hd.le
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth

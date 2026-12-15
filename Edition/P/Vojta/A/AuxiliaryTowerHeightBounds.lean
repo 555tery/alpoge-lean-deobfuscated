@@ -46,7 +46,8 @@ def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVec
     IsUnit (evalParamsVars c' T 𝓜.dl) → evalCoeffPoly c' T Θ 𝓜.W = 0 →
     (∀ f, evalParamsVars c' T 𝓜.dl * v f = evalCoeffPoly c' T Θ (𝓜.el f)) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q =
-      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (κ.expTower 𝓜 v u) R
+      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
+          (κ.expTower 𝓜 v u) R
 end FrameExponentData
 
 def selectedPlaceHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (Φ : Type) [Fintype Φ] (v : Φ → F)

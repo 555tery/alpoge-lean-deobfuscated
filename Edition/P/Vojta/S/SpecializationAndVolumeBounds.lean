@@ -11,9 +11,9 @@ public import P.Vojta.R.RationalPlacesVolumeExcessReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open StatementData NumberField MvPolynomial Module Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.AbcCriteria
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor)
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor)
 open Fintype (card)
 
 def InvMemOfValNeZero {K F : Type} [Field K] [Field F] (z : RationalPoint2 K F) : Prop := ∀ f ∈ z.A, z.val f ≠ 0 → f⁻¹ ∈ z.A
@@ -170,11 +170,11 @@ def elevenJumpBound (B importedBlockSize : ℕ → ℕ) : ℕ → ℕ := jump2^[
 def ResidueBoundsFromBoxEstimates : Prop := ∀ G G', Lift G G' → Size2.BoxEstimates G → QuotientHeightBound G → PlaceResidueProperties G'
 def SymmetricTowerExcessBoundInductionStep : Prop := AdmissibleSpecializationTransfer → ∀ n G G₁ H G', TwoStageLift G G₁ H G' → PlaceResidueProperties G → SmallCombinationOrRowTransform G → TowerExcessComparison G →
   FirstIntegralCriterion G → FirstIntegralHeightBound G → RankReductionOfSmallCombination G H → SymmetricTowerExcessBoundBelowRank G n → SymmetricTowerExcessBoundBelowRank G' (n + 1)
-def CoordinateRowTransformBoundReduction : Prop := AdmissibleSpecializationTransfer → ArithmeticFoundations.DerivationBasisExpansion → ∀ n G G₁ H G', TwoStageLift G G₁ H G' → PlaceResidueProperties G →
+def CoordinateRowTransformBoundReduction : Prop := AdmissibleSpecializationTransfer → Assumptions2.DerivationBasisExpansion → ∀ n G G₁ H G', TwoStageLift G G₁ H G' → PlaceResidueProperties G →
   SmallCombinationOrRowTransform G → RankReductionOfSmallCombination G H → SymmetricTowerExcessBoundBelowRank G n → CoordinateRowTransformBound G' (· ≤ n)
 def CoordinateRowTransformBoundOfIteratedJump : Prop := AdmissibleSpecializationTransfer → ∀ G, Good G → Good (diagonalIteratedJump G) ∧ (∀ b, G b ≤ diagonalIteratedJump G b) ∧
   ((∀ n, CoordinateRowTransformBound (jump2^[4 * n + 4] G) (· ≤ n)) → HoldsAbove (diagonalIteratedJump G) fun G' => CoordinateRowTransformBound G' fun _ => True)
 def ImportedGrowthComputable : Prop := ∀ B importedBlockSize : ℕ → ℕ, Computable B → Computable importedBlockSize → Computable (elevenJumpBound B importedBlockSize)
 def DiscriminantPairBoundOfPeriodBound : Prop := ∀ e C, chartBoundsStatement e C → SharpDiscriminantPairHeightBound
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

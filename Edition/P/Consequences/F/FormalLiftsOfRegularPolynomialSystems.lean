@@ -59,9 +59,9 @@ theorem exists_formal_lift_of_regular_system {ι F : Type} [Fintype ι] [Field F
       rw [← heN, Equiv.symm_apply_apply]
     simp only [f]
     rw [hk, pderiv_rename e.symm.injective, pderiv_map, heval]
-  have hDetAux4 : (Matrix.of fun i j => eval z (pderiv (Sum.inr j) (f i))).det ≠ 0 := by
-    intro hDetAux4
-    obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
+  have hDetNeZero22 : (Matrix.of fun i j => eval z (pderiv (Sum.inr j) (f i))).det ≠ 0 := by
+    intro hDetNeZero22
+    obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetNeZero22
     let v : ι → F := fun l => if h : l ∈ T then 0 else u (hCancel3.symm ⟨l, h⟩)
     have hVZeroOnT : ∀ l ∈ T, v l = 0 := fun l hl => by simp [v, hl]
     have hvOnT : ∀ s, v (eT s) = 0 := fun s => hVZeroOnT _ (eT s).2
@@ -73,7 +73,7 @@ theorem exists_formal_lift_of_regular_system {ι F : Type} [Fintype ι] [Field F
       simp only [hEOverT, heN, hvOnT, hvCancel, zero_mul, Finset.sum_const_zero, zero_add]
       simpa [Matrix.mulVec, dotProduct, hentry, mul_comm] using h
     exact hu0 (funext fun k => by rw [← hvCancel, hinj v hVZeroOnT hsum]; rfl)
-  obtain ⟨φ, hPhiNonneg, hφ⟩ := exists_formal_implicit_series f z hz hDetAux4
+  obtain ⟨φ, hPhiNonneg, hφ⟩ := exists_formal_implicit_series f z hz hDetNeZero22
   set a := Sum.elim
     (fun s => algebraMap F (MvPowerSeries (Fin T.card) F) (z (.inl s)) + MvPowerSeries.X s) φ
   have hconst : ∀ s, MvPowerSeries.constantCoeff (a s) = z s := by
@@ -97,7 +97,7 @@ theorem exists_formal_lift_of_regular_system {ι F : Type} [Fintype ι] [Field F
 theorem formal_lift_specialises_and_independent {ι F : Type} [Field F] [CharZero F]
     (T : Finset ι) (ρ : ι → MvPolynomial ι ℤ) (x : ι → F) (w : ι → MvPowerSeries T F)
     (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hShiftEq16 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
     (hw : ∀ i ∉ T, aeval w (ρ i) = 0) :
     ArithmeticCore.V.Vojta.Specialises2 (fun l => algebraMap _ (FractionRing (MvPowerSeries T F)) (w l)) x ∧
       (∀ i ∉ T,
@@ -127,7 +127,7 @@ theorem formal_lift_specialises_and_independent {ι F : Type} [Field F] [CharZer
         algebraMap _ K (aeval (fun t : T => w t) P) :=
       (map_aeval_of_commutes3 (algebraMap _ K) (fun r => RingHom.map_rat_algebraMap _ r) _ P).symm
     rw [hAevalP, map_eq_zero_iff _ hinj] at hP
-    simp only [hTEstimate] at hP
+    simp only [hShiftEq16] at hP
     set Q : MvPolynomial T F := aeval (fun t : T => C (x t) + X t) P with hQDef
     have hQ : MvPolynomial.coeToMvPowerSeries.ringHom Q =
         aeval (fun t : T => algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t) P := by

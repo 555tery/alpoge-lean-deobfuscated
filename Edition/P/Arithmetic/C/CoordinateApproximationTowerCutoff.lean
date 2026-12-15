@@ -56,11 +56,11 @@ theorem scaled_exponent_le_two_pow {j a : ℕ} (ha : a ≤ 2 ^ j) : 200 * Prelim
 theorem scaled_growth_below {y j u a k : ℕ} (hy : 20 ≤ y) (ha : a ≤ 2 ^ j) (hu : 2 * j + 1 ≤ 2 ^ u) (hj : u + 2 * j ≤ y)
     (hk : ImportedBelow 0 y 0 k) : ImportedBelow 0 (y + 10 * j + 200) 0 (scaledGrowth a k) := by
   have n := @tower_bound_of_le_two_pow_twenty 0 y hy
-  have haAux6 : a ^ 2 ≤ 2 ^ (2 * j) := by rw [mul_comm, pow_mul]; exact Nat.pow_le_pow_left ha 2
+  have hASqLe : a ^ 2 ≤ 2 ^ (2 * j) := by rw [mul_comm, pow_mul]; exact Nat.pow_le_pow_left ha 2
   have h2 : ImportedBelow 0 u 0 (2 * a ^ 2) :=
     le_trans (show 2 * a ^ 2 ≤ 2 ^ (2 * j + 1) by rw [pow_add]; omega) (Nat.pow_le_pow_right two_pos hu)
   have K := ((n 20).mul (hk.pow 4)).mono (c' := 6) (by decide)
-  have D := comparison_constant_below (y := y + 6) (by omega) haAux6 (by omega) (below_absorb_offset (imported_below_pow_of_le_two_pow h2 haAux6) (by omega))
+  have D := comparison_constant_below (y := y + 6) (by omega) hASqLe (by omega) (below_absorb_offset (imported_below_pow_of_le_two_pow h2 hASqLe) (by omega))
     K.absorb_shift
   have m := ((below_absorb_offset (((n 2).mul hk).mono (c' := 2) (by decide)) (by omega)).mul D).mono (c' := 2) (by decide)
   have Q := ((below_absorb_offset (n 100) (by omega)).mul (m.pow 3)).mono (c' := 7) (by decide)
@@ -97,14 +97,14 @@ theorem required_degree_block_size_below {d r l x : ℕ} (hx : 20 ≤ x) (hl : l
   have small : ∀ {a : ℕ}, a ≤ x → ImportedBelow 0 x 0 a := fun h => tower_bound_of_le_two_pow (h.trans Nat.lt_two_pow_self.le)
   have n := @tower_bound_of_le_two_pow_twenty 0 x hx
   have M : ImportedBelow 0 x 0 (LocalCertificateExistence.basePowerFourBound l + 1) := tower_bound_of_le_two_pow hm
-  have rho_inv_mul_rho : 2 * LocalCertificateExistence.basePowerFourBound l ≤ 2 ^ (x + 1) := by rw [pow_add]; omega
+  have hTwoMulLe : 2 * LocalCertificateExistence.basePowerFourBound l ≤ 2 ^ (x + 1) := by rw [pow_add]; omega
   have T := (n 8).mul (M.pow 2)
   have N := ((n 2).mul (T.mul ((small hl).add (n (LocalCertificateExistence.growthBound5 + 2) (by decide))))).mono (c' := 10) (by decide)
   have up : ∀ {c z : ℕ}, ImportedBelow 0 x c z → c ≤ 20 → ImportedBelow 0 (x + (x + 1)) 0 z := fun h hc => below_absorb_offset h (by omega)
   have fac : ImportedBelow 0 (x + (x + 1)) 1 (2 * LocalCertificateExistence.basePowerFourBound l).factorial :=
-    (imported_below_pow_of_le_two_pow (tower_bound_of_le_two_pow rho_inv_mul_rho) rho_inv_mul_rho).of_le2 (Nat.factorial_le_pow _)
+    (imported_below_pow_of_le_two_pow (tower_bound_of_le_two_pow hTwoMulLe) hTwoMulLe).of_le2 (Nat.factorial_le_pow _)
   have κ : ImportedBelow 0 (x + (x + 1)) 20 (certificateSizeBound l + 1) :=
-    ((((up ((((n 2).mul M).add (n 2)).mul N) (by decide)).mul fac).mul (imported_below_pow_of_le_two_pow (N.add (n 1)) rho_inv_mul_rho)).add
+    ((((up ((((n 2).mul M).add (n 2)).mul N) (by decide)).mul fac).mul (imported_below_pow_of_le_two_pow (N.add (n 1)) hTwoMulLe)).add
       (up (n 1) (by decide))).mono (by decide)
   have P : ImportedBelow 0 (x + (x + 1)) 2 ((8 * d) ^ (d + 1)) :=
     imported_below_pow_of_le_two_pow ((n 8).mul (small (hd.trans hl)))
@@ -118,7 +118,7 @@ theorem height_conductor_cutoff_bound : HasUniformCoordinateApproximation.Cutoff
   intro d t
   have hs := (TowerConstants2.scaled_log_size_bounds d t).2.1
   have el : certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t = 8800 * (2 ^ d * (t + 2)) := by rw [certificateScaleIndex, LocalCertificateExistence.extendedOffset_eq_fifty_four]; ring
-  have invLogPow : exponentR d t = 88 * (2 ^ d * (t + 2)) := by rw [exponentR]; ring
+  have hConstEq : exponentR d t = 88 * (2 ^ d * (t + 2)) := by rw [exponentR]; ring
   have hP : 2 ^ d ≤ 2 ^ d * (t + 2) := Nat.le_mul_of_pos_right _ (by omega)
   have hdP : d < 2 ^ d := Nat.lt_two_pow_self
   obtain ⟨x, ex⟩ : ∃ x, x = certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t + 8 := ⟨_, rfl⟩
@@ -135,7 +135,7 @@ theorem height_conductor_cutoff_bound : HasUniformCoordinateApproximation.Cutoff
     (R.mul ((n 100).mul (((n 100).mul ((D.add (n 1)).pow 3)).add ((D.add (n 1)).mul (R.pow 4))))).mono (by decide)
   have X : stageHeightThreshold enlargeGrowth d t + 1 ≤ StatementData.expTower 2 (50 * x + 500 + 30) :=
     ((((C.add B).add ((B.add (n 1)).mul (below_absorb_offset Z (by omega)))).add (n 1)).add (n 1)).mono (c' := 30) (by decide)
-  have hRelBound : 5 * 10 ^ 5 * 2 ^ d * (t + 2) = 500000 * (2 ^ d * (t + 2)) := by ring
-  exact lt_of_lt_of_le (Nat.lt_succ_self _) (X.trans (tower_mono_input 2 (by rw [hRelBound]; omega)))
+  have hConstRing : 5 * 10 ^ 5 * 2 ^ d * (t + 2) = 500000 * (2 ^ d * (t + 2)) := by ring
+  exact lt_of_lt_of_le (Nat.lt_succ_self _) (X.trans (tower_mono10 2 (by rw [hConstRing]; omega)))
 
 end ArithmeticCore.HasUniformCoordinateApproximation

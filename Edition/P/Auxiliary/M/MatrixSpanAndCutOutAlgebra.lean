@@ -24,16 +24,20 @@ theorem mem_product_iff {p : Matrix κ μ ℚ} {K : κ → M.Sub Unit} {x} :
   rfl
 
 theorem cutOut_fromRows (p : Matrix κ μ ℚ) (p' : Matrix κ' μ ℚ) (K : κ → M.Sub Unit) (K' : κ' → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (fromRows p p') (Sum.elim K K') = importedIteratedJumpAckermannBound p K ⊓ importedIteratedJumpAckermannBound p' K' :=
+    importedIteratedJumpAckermannBound (fromRows p p') (Sum.elim K K') = importedIteratedJumpAckermannBound p K ⊓
+        importedIteratedJumpAckermannBound p' K' :=
   ext2 fun x => by simp only [mem_product_iff, Sub.mem_inf2, arithmeticAction_fromRows, Sum.forall, Sum.elim_inl, Sum.elim_inr]
 
 theorem cutOut_fromBlocks (p : Matrix κ μ ℚ) (p' : Matrix κ' μ' ℚ) (K : κ → M.Sub Unit) (K' : κ' → M.Sub Unit) :
-    importedIteratedJumpAckermannBound (fromBlocks p 0 0 p') (Sum.elim K K') = (importedIteratedJumpAckermannBound p K).blockSum (importedIteratedJumpAckermannBound p' K') :=
+    importedIteratedJumpAckermannBound (fromBlocks p 0 0 p') (Sum.elim K K') =
+        (importedIteratedJumpAckermannBound p K).blockSum (importedIteratedJumpAckermannBound p' K') :=
   ext2 fun x => by
-    simp only [mem_product_iff, mem_prod2, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, add_zero, zero_add, Sum.forall, Sum.elim_inl,
+    simp only [mem_product_iff, mem_prod2, arithmeticAction_fromBlocks, arithmeticAction_zero_apply, add_zero,
+        zero_add, Sum.forall, Sum.elim_inl,
       Sum.elim_inr]
 
-theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound p K = ⊤ := by simp [importedIteratedJumpAckermannBound]
+theorem cutOut_of_isEmpty [IsEmpty κ] (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : importedIteratedJumpAckermannBound p K =
+    ⊤ := by simp [importedIteratedJumpAckermannBound]
 
 theorem inf_pow_comap_eq_cutOut (m : Matrix μ' μ ℚ) (K : κ → M.Sub Unit) :
     ((univ.inf K).pow μ').comap2 m = importedIteratedJumpAckermannBound (m.submatrix Prod.fst id) (K ∘ (Prod.snd : μ' × κ → κ)) :=
@@ -89,7 +93,8 @@ theorem sup_pow_inf_comap_eq_map {ν ν' : Type} [Fintype ν] [Fintype ν'] (t :
     obtain ⟨hy, hy'⟩ := mem_prod2.1 hz₀
     refine ⟨mem_sup2.2 ⟨_, ⟨_, hy, rfl⟩, l, hl, by simp [arithmeticAction_fromCols]⟩, mem_comap2.2 <|
       mem_sup2.2 ⟨_, ⟨_, hy', rfl⟩, _, (L.pow κ).1.add_mem (mem_comap2.1 hz) (hMapMem hl), ?_⟩⟩
-    simp only [arithmeticAction_fromCols, arithmeticAction_mul_apply, arithmeticAction_neg_apply, arithmeticAction_zero_apply, map_add, add_zero]
+    simp only [arithmeticAction_fromCols, arithmeticAction_mul_apply, arithmeticAction_neg_apply,
+        arithmeticAction_zero_apply, map_add, add_zero]
     abel
 
 end AuxiliaryTheory.PlanarValuation.NormRealization

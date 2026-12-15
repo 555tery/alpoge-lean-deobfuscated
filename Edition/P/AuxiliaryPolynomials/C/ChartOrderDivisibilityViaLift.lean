@@ -154,7 +154,8 @@ private theorem map_liftHom_wittVar (l : Fin 3) (v : CoordIndex (constantDepth 3
 theorem map_liftHom_wittVar_one :
     WittVector.map (liftHom p m K : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial K (constantDepth 3 (m + 1)))
       (wittVariables p (constantDepth 3 (m + 1)) K 1) =
-      WittVector.teichmuller p (X (parameterCoord m)) * WittAuxiliary.oneUnitWitt p (wittVariables p (constantDepth 3 (m + 1)) K 1).coeff :=
+      WittVector.teichmuller p (X (parameterCoord m)) * WittAuxiliary.oneUnitWitt p (wittVariables p (constantDepth 3 (m +
+          1)) K 1).coeff :=
   map_liftHom_wittVar p m K 1 (parameterCoord m) rfl fun j hj => by
     rw [liftHom_X]
     split_ifs with h0 <;> simp [liftWeight, AdditionPullback.mkCoord, h0, parameterCoord, mul_comm]
@@ -208,7 +209,8 @@ theorem truncate_teichmuller_pow_mul [CharP K p] (e f : ℕ) (hef : e * f % p ^ 
     simp [WittAuxiliary.oneUnitWitt]
   have hPowEq : d ^ (e * f) = d := by
     simp only [d, ← map_pow]
-    rw [WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hcoeff, hef, ← WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hcoeff 1, pow_one]
+    rw [WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hcoeff, hef,
+        ← WittAuxiliary.WittChartRepresentation.truncate_pow_eq_pow_mod hcoeff 1, pow_one]
   calc _ = a ^ e * b * c ^ e * d := by simp only [a, b, c, d, map_mul, map_pow]; ring
     _ = a ^ e * b * c ^ e * d ^ (e * f) := by rw [hPowEq]
     _ = _ := by simp only [a, b, c, d, unitProduct, map_mul, map_pow]; ring
@@ -279,7 +281,8 @@ theorem chartSubst_mem_filtration (e f : ℕ) (v : CoordIndex (constantDepth 2 (
 theorem chart_eval_mem_filtration (e f g : ℕ) (Q : CoordPolynomial K (constantDepth 2 (m + 1))) (hQ : chartOrderBound p K m e g Q) :
     aeval (chartSubst p m K e f) (chart2 p K m e Q) ∈
       (WittAuxiliary.weightFiltration2 K (paramWeight p m)).F (-(g : ℤ)) := by
-  refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ (WittAuxiliary.weightFiltration_monotone _) (fun c => ?_) (chartWeight p m e) _ _ _
+  refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ (WittAuxiliary.weightFiltration_monotone _) (fun c =>
+      ?_) (chartWeight p m e) _ _ _
     (fun v _ => chartSubst_mem_filtration p m K e f v) (fun a ha => ?_)
   · simpa [MvPolynomial.algebraMap_eq] using WittAuxiliary.C_mem_weightFiltration (R := K) (paramWeight p m) c
   · have h := hQ a ha

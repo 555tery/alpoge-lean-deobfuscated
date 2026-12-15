@@ -9,7 +9,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField MvPolynomial
 
-section MatrixConstruction
+section Substitution2
 variable {R : Type} [CommRing R] {r : ℕ}
 
 private def degreeIdeal3 (R : Type) [CommRing R] (r m : ℕ) : Ideal (MvPolynomial (Fin r) R) where
@@ -115,7 +115,7 @@ private theorem pow_mem_and_sub_pow_mem_degree_ideal {a : ℕ} {x y : MvPolynomi
     (fun _ _ => hx) (fun _ _ => hxy)
   simpa [Finset.prod_const, Finset.sum_const, Finset.card_range] using h
 
-end MatrixConstruction
+end Substitution2
 
 section Taylor
 variable {F : Type} [Field F] {r : ℕ}
@@ -231,20 +231,20 @@ private theorem scaled_order_term_representable {s : Fin r → 𝓞 F} (hs : Fun
       (degree_ideal_antitone (by omega) (monomial_mem_order_ideal_degree ν _)))
 
 private theorem square_power_taylor_representable {s : Fin r → 𝓞 F} (hs : Function.Surjective (value2 s))
-    {detInfProd : MvPolynomial (Fin r) ℤ} {Q : Fin r → MvPolynomial (Fin r) ℤ}
-    (hQ : ∀ i, taylorExpansion s detInfProd * X i - taylorExpansion s (Q i) ∈ degreeIdeal3 (𝓞 F) r 2) (k : ℕ)
-    (η : MvPolynomial (Fin r) (𝓞 F)) : TaylorRepresentable s k (taylorExpansion s detInfProd ^ (k ^ 2) * η) := by
+    {denom3 : MvPolynomial (Fin r) ℤ} {Q : Fin r → MvPolynomial (Fin r) ℤ}
+    (hQ : ∀ i, taylorExpansion s denom3 * X i - taylorExpansion s (Q i) ∈ degreeIdeal3 (𝓞 F) r 2) (k : ℕ)
+    (η : MvPolynomial (Fin r) (𝓞 F)) : TaylorRepresentable s k (taylorExpansion s denom3 ^ (k ^ 2) * η) := by
   induction k with
   | zero => exact taylor_representable_of_mem_order s (mem_order_ideal_zero _)
   | succ k ih =>
     obtain ⟨P, hP⟩ := ih
     obtain ⟨Q', hQ'⟩ := scaled_order_term_representable hs hQ k hP
-    refine ⟨detInfProd ^ (2 * k + 1) * P + detInfProd ^ (k + 1) * Q', ?_⟩
+    refine ⟨denom3 ^ (2 * k + 1) * P + denom3 ^ (k + 1) * Q', ?_⟩
     rw [subst_taylor_add, ArithmeticCore.NumberFields.subst_taylor_mul, ArithmeticCore.NumberFields.subst_taylor_mul, subst_taylor_pow,
       subst_taylor_pow]
-    rw [show taylorExpansion s detInfProd ^ ((k + 1) ^ 2) * η -
-        (taylorExpansion s detInfProd ^ (2 * k + 1) * taylorExpansion s P + taylorExpansion s detInfProd ^ (k + 1) * taylorExpansion s Q') =
-        taylorExpansion s detInfProd ^ (k + 1) * (taylorExpansion s detInfProd ^ k * (taylorExpansion s detInfProd ^ (k ^ 2) * η -
+    rw [show taylorExpansion s denom3 ^ ((k + 1) ^ 2) * η -
+        (taylorExpansion s denom3 ^ (2 * k + 1) * taylorExpansion s P + taylorExpansion s denom3 ^ (k + 1) * taylorExpansion s Q') =
+        taylorExpansion s denom3 ^ (k + 1) * (taylorExpansion s denom3 ^ k * (taylorExpansion s denom3 ^ (k ^ 2) * η -
           taylorExpansion s P) - taylorExpansion s Q') by ring]
     exact Ideal.mul_mem_left _ _ hQ'
 
@@ -267,11 +267,11 @@ theorem taylor_generation_cubic_scaling : scaledJetSurjectivityStatement := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · exact ⟨0, fun μ hμ => absurd hμ (Nat.not_lt_zero _)⟩
   choose Q hQ using hδ
-  obtain ⟨detInfProd, hPolyDelta⟩ := exists_aeval_eq_of_value_surjective s hs δ
-  set d := taylorExpansion s detInfProd with hd
+  obtain ⟨denom3, hPolyDelta⟩ := exists_aeval_eq_of_value_surjective s hs δ
+  set d := taylorExpansion s denom3 with hd
   have hε : C δ - d ∈ degreeIdeal3 (𝓞 F) r 1 := by
     have h := sub_constant_mem_order_ideal_one (R := 𝓞 F) (r := r) (a := δ) (η := C δ) (by simp)
-    have h' := sub_constant_mem_order_ideal_one (R := 𝓞 F) (η := d) ((taylor_coeff_zero2 s detInfProd).trans hPolyDelta)
+    have h' := sub_constant_mem_order_ideal_one (R := 𝓞 F) (η := d) ((taylor_coeff_zero2 s denom3).trans hPolyDelta)
     simpa using Ideal.sub_mem _ h h'
   have hScaledVarSubMemOrderTwo : ∀ i, d * X i - taylorExpansion s (Q i) ∈ degreeIdeal3 (𝓞 F) r 2 := fun i => by
     have h1 := mul_mem_degree_ideal hε (variable_mem_order_ideal_one (R := 𝓞 F) i)
@@ -295,7 +295,7 @@ theorem taylor_generation_cubic_scaling : scaledJetSurjectivityStatement := by
     · have hkBound6 : m ^ 2 ≤ k := square_le_of_cube_lt_add hm (by omega)
       set c : MvPolynomial (Fin r) (𝓞 F) := ((m ^ 3).choose k : MvPolynomial (Fin r) (𝓞 F))
       have h := (square_power_taylor_representable hs hScaledVarSubMemOrderTwo m ((C δ - d) ^ (m ^ 3 - k) * c * η)).subst_taylor_mul
-        (detInfProd ^ (k - m ^ 2))
+        (denom3 ^ (k - m ^ 2))
       rw [subst_taylor_pow, ← hd] at h
       convert h using 1
       rw [← Nat.sub_add_cancel hkBound6, pow_add, Nat.add_sub_cancel]

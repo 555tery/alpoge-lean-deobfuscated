@@ -23,7 +23,8 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
       (∀ i, (α i).coeff 0 ≠ 0) ∧ ∀ i j, i ≠ j → (α i * β j - α j * β i).coeff 0 ≠ 0 := by
   classical
   have hφ : ∀ x : WittVector p (PrimeCoordinates.PrimeFieldClosure p), WittVector.constantCoeff x = x.coeff 0 := fun _ => rfl
-  have hφc : (WittVector.constantCoeff : WittVector p (PrimeCoordinates.PrimeFieldClosure p) →+* PrimeCoordinates.PrimeFieldClosure p).comp
+  have hφc : (WittVector.constantCoeff : WittVector p (PrimeCoordinates.PrimeFieldClosure p) →+*
+      PrimeCoordinates.PrimeFieldClosure p).comp
       (Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) = Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) :=
     RingHom.ext_int _ _
   have hc : (dehomogenize8 ℤ F).coeff d = evalBinary F 1 0 := by
@@ -32,10 +33,12 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
   have hunit : Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) (evalBinary F 1 0) ≠ 0 := by
     rw [eq_intCast, Ne, CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p]
     exact hp
-  obtain ⟨reducedPoly, hgMap⟩ : ∃ g : Polynomial (PrimeCoordinates.PrimeFieldClosure p), g = (dehomogenize8 ℤ F).map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) :=
+  obtain ⟨reducedPoly, hgMap⟩ : ∃ g : Polynomial (PrimeCoordinates.PrimeFieldClosure p), g =
+      (dehomogenize8 ℤ F).map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) :=
     ⟨_, rfl⟩
   have hMapFHomog : (MvPolynomial.map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) F).IsHomogeneous d := hF.map _
-  have hfNeZero : dehomogenize8 (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) F) = reducedPoly := by
+  have hfNeZero : dehomogenize8 (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom
+      (PrimeCoordinates.PrimeFieldClosure p)) F) = reducedPoly := by
     rw [dehomogenize_map2, hgMap]
   have hGSquarefree : Squarefree reducedPoly := by rw [← hfNeZero]; exact squarefree_dehomogenize hMapFHomog hsq
   have hGCoeffNe : reducedPoly.coeff d ≠ 0 := by rw [hgMap, Polynomial.coeff_map, hc]; exact hunit

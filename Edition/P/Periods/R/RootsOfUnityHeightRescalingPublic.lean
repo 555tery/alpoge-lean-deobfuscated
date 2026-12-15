@@ -8,11 +8,11 @@ import P.Periods.B.BihomogeneousThetaDeterminantSystem
 import P.Periods.T.ThetaDerivativesAndDivisionHeights
 
 open ArithBounds.NumberFieldHeights3 ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Complex ArithmeticCore.AbelianHeights2 BoundedFourierSystems Height Module
 
-theorem exists_extension_with_unit_roots {L ι : Type} [Field L] [NumberField L] [Finite ι] (i : L →+* ℂ) {φ : ι →
+theorem exists_extension_containing_rootsOfUnity {L ι : Type} [Field L] [NumberField L] [Finite ι] (i : L →+* ℂ) {φ : ι →
     ℂ} {n : ℕ}
     (hn : n ≠ 0) (h : ∀ b, φ b ^ n = 1) :
       ∃ (K : Type) (_ : Field K) (_ : NumberField K) (f : L →+* K) (j : K →+* ℂ)
@@ -32,7 +32,7 @@ theorem exists_extension_with_unit_roots {L ι : Type} [Field L] [NumberField L]
   rw [← v.map_pow, ← v.map_one]
   exact congrArg v (Subtype.ext (h b))
 
-theorem log_height_mul_roots_of_unity_eq {L K ι : Type} [Field L] [NumberField L] [Field K] [NumberField K]
+theorem logHeight_mul_unit_map {L K ι : Type} [Field L] [NumberField L] [Field K] [NumberField K]
     [Fintype ι]
     (f : L →+* K) {η : ι → K} (h : ∀ (v : AbsoluteValue K ℝ) b, v (η b) = 1) (y : ι → L) :
     logHeight (fun b => η b * f (y b)) = logHeight y / finrank ℚ L * finrank ℚ K := by
@@ -58,18 +58,18 @@ theorem bound_computable :
     fun_prop
   exact h₃ _ _ (h₂ _ _ .fst .snd) .fst
 
-theorem auxiliary_structure_of_components : ComputableBound := by
+theorem theta_height_bound : ComputableHeightConstant := by
   refine ⟨fun g N => logHeightComparisonConstant (combinedSystemBound (combinedDimensionLevelBound g N) 8 (4 * (g + 1)) (4 ^ g)),
     computable_log_height_comparison.comp bound_computable, fun g N hN h₄ => ?_⟩
   have hM : N ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hN).ne'
   obtain ⟨S, _, X, r, t, hA, hr, decay, exists_cubic_dominant, s, n, hX⟩ :=
-    exists_bihomogeneous_theta_system hN (even_iff_two_dvd.2 (Dvd.dvd.trans (by norm_num) h₄))
+    exists_theta_height_system hN (even_iff_two_dvd.2 (Dvd.dvd.trans (by norm_num) h₄))
   rintro L _ _ i Ω a y x w h ⟨α, -, hy⟩ ⟨β, -, hx⟩ ⟨γ, -, hw⟩
-  obtain ⟨χ, hχ, ne⟩ := exists_nonvanishing_quarter_cover theta_first_jet_translation_law exists_nonzero_theta_level_two hM h₄ h
+  obtain ⟨χ, hχ, ne⟩ := exists_nonvanishing_characteristics theta_first_jet_translation_law exists_nonzero_theta_level_two hM h₄ h
   obtain ⟨ξ, hξ, e₁, e₂, e₃⟩ := hX (Ω, periodMap Ω a) h
   obtain ⟨d, -, d₁, d₂⟩ := exists_theta_and_det_scale (N := N) h a
   obtain ⟨K, _, _, f, j, η, hf, hη, hWitness⟩ :=
-    exists_extension_with_unit_roots i (n := 2 * N ^ 2) (by positivity) (theta_phase_pow_eq_one2 (g := g) (M := N))
+    exists_extension_containing_rootsOfUnity i (n := 2 * N ^ 2) (by positivity) (characteristicPhase_pow_eq_one (g := g) (M := N))
   have card : Fintype.card (BoundedCoordinatePair (Fin g) 2) + 7 * 4 ^ g = 8 * 4 ^ g := by
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, ← mul_pow, Nat.reduceMul]
     omega
@@ -78,7 +78,7 @@ theorem auxiliary_structure_of_components : ComputableBound := by
     ((fun I => (∏ o, η (I o)) * f (w I)) ^ 4) s ξ hξ α (d * β) (n * (d ^ (g + 1) * γ) ^ 4)
     (e₁.trans (funext fun b => by
       have e : theta7 Ω (boundedToRealPair b) = α * i (y b) := congrFun hy b
-      simp only [theta_constant_eq_phase_mul_char h.1, e, Pi.smul_apply, Function.comp_apply, map_mul,
+      simp only [thetaValue_eq_phase_mul_theta h.1, e, Pi.smul_apply, Function.comp_apply, map_mul,
         hη, hf,
         smul_eq_mul]
       ring))
@@ -91,10 +91,10 @@ theorem auxiliary_structure_of_components : ComputableBound := by
         smul_eq_mul]
       ring))
     fun o => by
-      rw [e₁, theta_constant_eq_phase_mul_char h.1]
+      rw [e₁, thetaValue_eq_phase_mul_theta h.1]
       exact mul_ne_zero (exp_pi_i_ne_zero _) (ne o)
-  rw [logHeight_pow, log_height_mul_roots_of_unity_eq f hWitness, log_height_mul_roots_of_unity_eq f hWitness,
-    log_height_mul_roots_of_unity_eq f fun v I => by rw [map_prod, Finset.prod_eq_one fun o _ => hWitness v _]] at k
+  rw [logHeight_pow, logHeight_mul_unit_map f hWitness, logHeight_mul_unit_map f hWitness,
+    logHeight_mul_unit_map f fun v I => by rw [map_prod, Finset.prod_eq_one fun o _ => hWitness v _]] at k
   have h1 : (0 : ℝ) < finrank ℚ L := Nat.cast_pos.2 finrank_pos
   have h2 : (0 : ℝ) < finrank ℚ K := Nat.cast_pos.2 finrank_pos
   beta_reduce
@@ -114,4 +114,4 @@ theorem auxiliary_structure_of_components : ComputableBound := by
   refine le_of_mul_le_mul_left ?_ (show 0 < 4 * E by linarith)
   nlinarith [mul_nonneg h5 (zero_le_one.trans h4), mul_le_mul_of_nonneg_right h4 h6]
 
-end PeriodLatticeRealization
+end Reduction24

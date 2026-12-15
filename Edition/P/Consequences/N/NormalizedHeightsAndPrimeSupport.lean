@@ -125,10 +125,10 @@ private lemma exists_finite_place_nat_lt_one (p : ℕ) (hp : 2 ≤ p) :
   by_contra! h
   have h1 (w : FinitePlace F) : w (p : F) = 1 :=
     le_antisymm (by simpa using finite_place_intCast_le_one w p) (h w)
-  have hProdBound := prod_abs_eq_one (K := F) (x := (p : F)) (by exact_mod_cast (by omega : p ≠ 0))
-  rw [finprod_eq_one_of_forall_eq_one h1, mul_one] at hProdBound
+  have hProdAbsOne := prod_abs_eq_one (K := F) (x := (p : F)) (by exact_mod_cast (by omega : p ≠ 0))
+  rw [finprod_eq_one_of_forall_eq_one h1, mul_one] at hProdAbsOne
   simp only [InfinitePlace.map_natCast, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
-    at hProdBound
+    at hProdAbsOne
   have : (1 : ℝ) < (p : ℝ) ^ Module.finrank ℚ F :=
     one_lt_pow₀ (by exact_mod_cast hp) Module.finrank_pos.ne'
   linarith
@@ -184,11 +184,11 @@ private lemma mul_log_norm_le_posLog_inv {x : F} (hx : x ≠ 0) (v : HeightOneSp
     rw [toNNReal_exp_eq_zpow] at this
     have := NNReal.coe_le_coe.mpr this
     simpa [zpow_neg, zpow_natCast] using this
-  have hWeightBound : (0 : ℝ) < (Ideal.absNorm v.asIdeal : ℝ) ^ m := by positivity
-  have hControl4 : (Ideal.absNorm v.asIdeal : ℝ) ^ m ≤ (FinitePlace.mk v x)⁻¹ :=
-    (le_inv_comm₀ ha hWeightBound).mp hle
+  have hNormPowPos : (0 : ℝ) < (Ideal.absNorm v.asIdeal : ℝ) ^ m := by positivity
+  have hNormPowLe : (Ideal.absNorm v.asIdeal : ℝ) ^ m ≤ (FinitePlace.mk v x)⁻¹ :=
+    (le_inv_comm₀ ha hNormPowPos).mp hle
   rw [map_inv₀, ← Real.log_pow]
-  exact (Real.log_le_log hWeightBound hControl4).trans (le_max_right _ _)
+  exact (Real.log_le_log hNormPowPos hNormPowLe).trans (le_max_right _ _)
 
 private lemma sum_finite_posLog_le_logHeight (y : F) (hy : y ≠ 0) (T : Finset (HeightOneSpectrum (𝓞 F))) :
     ∑ v ∈ T, Real.posLog (FinitePlace.mk v y) ≤ Height.logHeight₁ y := by
@@ -201,7 +201,7 @@ private lemma sum_finite_posLog_le_logHeight (y : F) (hy : y ≠ 0) (T : Finset 
     right
     intro h1
     exact hWitness (by simp only [h1, Real.posLog_one])
-  have hFrameEstimate : ∑ᶠ w : FinitePlace F, Real.posLog (w y) =
+  have hFinsumEq : ∑ᶠ w : FinitePlace F, Real.posLog (w y) =
       ∑ v ∈ T ∪ hfin.toFinset, Real.posLog (FinitePlace.mk v y) := by
     rw [← finsum_comp_equiv FinitePlace.equivHeightOneSpectrum.symm]
     exact finsum_eq_sum_of_support_subset _ hsupp
@@ -210,7 +210,7 @@ private lemma sum_finite_posLog_le_logHeight (y : F) (hy : y ≠ 0) (T : Finset 
       ≤ ∑ v ∈ T ∪ hfin.toFinset, Real.posLog (FinitePlace.mk v y) :=
         Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
           fun _ _ _ ↦ Real.posLog_nonneg
-    _ = ∑ᶠ w : FinitePlace F, Real.posLog (w y) := hFrameEstimate.symm
+    _ = ∑ᶠ w : FinitePlace F, Real.posLog (w y) := hFinsumEq.symm
     _ ≤ _ := le_add_of_nonneg_left (Finset.sum_nonneg fun _ _ ↦
         mul_nonneg (Nat.cast_nonneg _) Real.posLog_nonneg)
 
@@ -228,7 +228,7 @@ theorem support_log_norm_le_twice_ht (x : F) : normalizedLogNormSum (valuationSu
   · simp [valuationSupport_zero, normalizedLogNormSum]
   set Z := (valuationSupport x).filter (fun v ↦ v.valuation F x < 1)
   set P := (valuationSupport x).filter (fun v ↦ ¬ v.valuation F x < 1)
-  have hDataZ : (1 : ℕ) * normalizedLogNormSum Z ≤ ht x := by
+  have hHeightGe : (1 : ℕ) * normalizedLogNormSum Z ≤ ht x := by
     refine mul_normalized_log_norm_le_ht hx Z 1 fun v hWitness ↦ ?_
     exact le_exp_neg_one_of_lt_one (by simpa using hx) (Finset.mem_filter.mp hWitness).2
   have hP : (1 : ℕ) * normalizedLogNormSum P ≤ ht x⁻¹ := by
@@ -242,7 +242,7 @@ theorem support_log_norm_le_twice_ht (x : F) : normalizedLogNormSum (valuationSu
   rw [ht_inv] at hP
   have hu := normalized_log_norm_union_le Z P
   rw [Finset.filter_union_filter_not_eq] at hu
-  push_cast at hDataZ hP
+  push_cast at hHeightGe hP
   linarith
 
 theorem IsSIntegral.of_pow2 {S : Finset (HeightOneSpectrum (𝓞 F))} {y : F} {n : ℕ} (hn : 0 < n)

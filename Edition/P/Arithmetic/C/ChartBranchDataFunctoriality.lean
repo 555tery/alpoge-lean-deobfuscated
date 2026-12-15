@@ -113,12 +113,12 @@ theorem exists_finite_subring_data : ∃ Z : Set R, Z.Finite ∧ ∀ A : Subring
     ∃ b' : ChartBranchData s A, b'.filtrationRingMap A.subtype = b := by
   refine ⟨Set.range b.core ∪ Set.range b.branch ∪
       Set.range (fun p : Σ k : PluricanonicalIndex s.σ.g, Fin (weightSpaceDimension s.σ.g k.1) × BivariateCoeffIndex (k.1 * s.σ.chartDegree2 ^ 2) =>
-        b.left p.1 p.2.1 p.2.2) ∪ {b.U, b.invU, b.q, b.quotOfSize_inv} ∪
-      ⋃ η, bivariateCoeffSet (b.deflatedFiber η) ∪ coeffRange (b.denom η) ∪ coeffRange (b.numerator4 η), ?_, fun A hA => ?_⟩
+        b.left p.1 p.2.1 p.2.2) ∪ {b.U, b.invU, b.q, b.scale33} ∪
+      ⋃ η, bivariateCoeffSet (b.numer3 η) ∪ coeffRange (b.denom η) ∪ coeffRange (b.numerator4 η), ?_, fun A hA => ?_⟩
   · exact ((((Set.finite_range _).union (Set.finite_range _)).union (Set.finite_range _)).union
       (Set.toFinite _)).union (Set.finite_iUnion fun η =>
         ((bivariate_coeff_set_finite _).union (coeff_set_finite _)).union (coeff_set_finite _))
-  choose cof hKappaBound using fun η => exists_bivariate_lift_of_coeff_subset (A := A) (q := b.deflatedFiber η) fun x hx =>
+  choose cof hKappaBound using fun η => exists_bivariate_lift_of_coeff_subset (A := A) (q := b.numer3 η) fun x hx =>
     hA (Or.inr (Set.mem_iUnion.2 ⟨η, Or.inl (Or.inl hx)⟩))
   choose den hden using fun η => exists_lift_of_coeffs_subset2 (A := A) (q := b.denom η) fun x hx =>
     hA (Or.inr (Set.mem_iUnion.2 ⟨η, Or.inl (Or.inr hx)⟩))
@@ -129,7 +129,7 @@ theorem exists_finite_subring_data : ∃ Z : Set R, Z.Finite ∧ ∀ A : Subring
     fun k a c => ⟨b.left k a c, hA (Or.inl (Or.inl (Or.inr ⟨⟨k, a, c⟩, rfl⟩)))⟩,
     ⟨b.U, hA (Or.inl (Or.inr (Or.inl rfl)))⟩, ⟨b.invU, hA (Or.inl (Or.inr (Or.inr (Or.inl rfl))))⟩,
     ⟨b.q, hA (Or.inl (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))⟩,
-    ⟨b.quotOfSize_inv, hA (Or.inl (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))⟩, cof, den, output, b.degree12⟩, ?_⟩
+    ⟨b.scale33, hA (Or.inl (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))⟩, cof, den, output, b.degree12⟩, ?_⟩
   simp only [filtrationRingMap, hKappaBound, hden, hwit]
   rfl
 
@@ -143,9 +143,9 @@ theorem line_data_generator_change_conditions (h : BranchSetup.BranchParameterCo
   · exact h.inverse _ _ (Ne.symm v.2.1)
 
 private theorem map_deflated_fiber_relation (η : s.LineIndex) :
-    (b.deflatedFiber η * (derivative (b.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * C (derivative (b.linePolynomial2 η))) -
+    (b.numer3 η * (derivative (b.equation2 (s.lineChart η)) ^ s.σ.chartDegree2 * C (derivative (b.linePolynomial2 η))) -
       C (C (b.lineScale η)) * b.auxiliaryNumerator2 η * C ((b.denom η).comp (b.coordPoly3 η))).map (mapRingHom f) =
-    (b.filtrationRingMap f).deflatedFiber η * (derivative ((b.filtrationRingMap f).equation2 (s.lineChart η)) ^ s.σ.chartDegree2 *
+    (b.filtrationRingMap f).numer3 η * (derivative ((b.filtrationRingMap f).equation2 (s.lineChart η)) ^ s.σ.chartDegree2 *
       C (derivative ((b.filtrationRingMap f).linePolynomial2 η))) - C (C ((b.filtrationRingMap f).lineScale η)) * (b.filtrationRingMap f).auxiliaryNumerator2 η *
       C (((b.filtrationRingMap f).denom η).comp ((b.filtrationRingMap f).coordPoly3 η)) := by
   simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C, coe_mapRingHom,
@@ -158,9 +158,9 @@ theorem Valid2.map (h : b.Valid2) : (b.filtrationRingMap f).Valid2 := by
     fun η => ?_⟩
   · change f b.U * f b.invU = 1
     rw [← map_mul, h.mulInvU, map_one]
-  · change f b.q * f b.quotOfSize_inv = 1
+  · change f b.q * f b.scale33 = 1
     rw [← map_mul, h.mulInvQ, map_one]
-  · have := Polynomial.map_dvd (mapRingHom f) (h.deflatedFiber η)
+  · have := Polynomial.map_dvd (mapRingHom f) (h.numer3 η)
     rw [map_deflated_fiber_relation, ← equation_map] at this
     exact this
 
@@ -193,7 +193,7 @@ theorem Valid2.of_jointly_injective_maps {Ω : Type*} {T : Ω → Type} [∀ o, 
   · exact hf.coeffProduct_eq_one_map fun o => (h o).nonzero η
   · refine hf.polynomial.dvd_of_monic (RectangleRepresentation.equation_monic _ _) fun o => ?_
     rw [map_deflated_fiber_relation, ← equation_map]
-    exact (h o).deflatedFiber η
+    exact (h o).numer3 η
 
 end ChartBranchData
 

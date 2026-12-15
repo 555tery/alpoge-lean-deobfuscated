@@ -129,8 +129,8 @@ theorem productCone [DecidableEq J] (h : MultiCone U f) :
     choose c hc using hc
     refine ⟨k, hk, ∏ j, c j, funext fun x => ?_⟩
     simp [hc, Finset.prod_mul_distrib]
-  theta_tangent_eq_zero_of_proportional := fun u hu t c hc => by
-    refine h.theta_tangent_eq_zero_of_proportional u hu t fun j => ?_
+  hFderivInj := fun u hu t c hc => by
+    refine h.hFderivInj u hu t fun j => ?_
     choose x hx using fun j => Function.ne_iff.1 (h.ne u hu j)
     set g : E → ℂ := fun u => ∏ k ∈ Finset.univ.erase j, f k u (x k) with hg
     have hg0 : g u ≠ 0 := Finset.prod_ne_zero_iff.2 fun k _ => hx k
@@ -226,7 +226,7 @@ theorem MultiCone.exists_defining_polynomials_of_auxiliary {K : Type} [Fintype K
         cases x with
         | inl j => exact h1 j
         | inr k => exact h2 k
-      theta_tangent_eq_zero_of_proportional := fun u hu t ht => h.theta_tangent_eq_zero_of_proportional u hu t fun k => ht (.inr k) }
+      hFderivInj := fun u hu t ht => h.hFderivInj u hu t fun k => ht (.inr k) }
   obtain ⟨S, hS⟩ := H.exists_defining_polynomials
   obtain ⟨S', hS'⟩ := VanishesOnScalings.elim S
   refine ⟨S', fun P hP => ?_⟩

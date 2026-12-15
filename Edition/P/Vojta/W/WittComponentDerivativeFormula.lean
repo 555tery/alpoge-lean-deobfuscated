@@ -13,7 +13,7 @@ import P.Vojta.W.WeightedPerturbationIdealsAndEvaluation
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 
 private theorem eval_two_add_single_of_sq_zero {R S σ : Type} [CommRing R] [CommRing S]
     [DecidableEq σ] (f : R →+* S) (x : σ → S) (l : σ) {d : S} (hd : d * d = 0)
@@ -167,16 +167,16 @@ theorem witt_family_coordinate_statement_holds : wittFamilyCoordinateStatement :
     simp only [evalWittPolynomial, coe_eval₂Hom]
     rw [eval₂_comp_left]
     congr 1
-  set hExponentPos := evalWittPolynomial p K x F
-  set hWLe3 := evalWittPolynomial p K x (pderiv l F)
-  have h6 : (evalWittPolynomial p K y F).coeff j =
-      dualInclusion (hExponentPos.coeff j) + DualNumber.eps * dualInclusion (hWLe3.coeff 0 ^ p ^ j) := by
+  set wittEval := evalWittPolynomial p K x F
+  set wittDerivEval := evalWittPolynomial p K x (pderiv l F)
+  have hWittCoeffEq : (evalWittPolynomial p K y F).coeff j =
+      dualInclusion (wittEval.coeff j) + DualNumber.eps * dualInclusion (wittDerivEval.coeff 0 ^ p ^ j) := by
     rw [h4, h5, h5, hd, WittVector.iterate_verschiebung_mul_left,
       (coeff_add_iterate_verschiebung4 _ _ j).2, WittVector.mul_coeff_zero,
       WittVector.teichmuller_coeff_zero, WittVector.iterate_frobenius_coeff,
       WittVector.map_coeff, WittVector.map_coeff, map_pow]
     rfl
-  have h7 := congrArg TrivSqZeroExt.snd (h1.symm.trans (h2.trans (h3.trans h6)))
+  have h7 := congrArg TrivSqZeroExt.snd (h1.symm.trans (h2.trans (h3.trans hWittCoeffEq)))
   simp only [hInvPos2, TrivSqZeroExt.inlAlgHom_apply, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl,
     TrivSqZeroExt.snd_mul, TrivSqZeroExt.fst_inl, DualNumber.fst_eps,
     DualNumber.snd_eps] at h7

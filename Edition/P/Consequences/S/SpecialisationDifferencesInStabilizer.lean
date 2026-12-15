@@ -104,7 +104,8 @@ theorem specialises_map_base_change {ω : importedLogForms ρ} {E K K' : Type} [
     P.Specialises2 E (G.map hρ (IsScalarTower.toAlgHom k E K') p) := by
   intro q e hq h0
   have hm := G.map_has_coords hρ (IsScalarTower.toAlgHom k E K') (importedLogForms.RationalPoint2.has_rep p)
-  obtain ⟨u, -, hrep⟩ := hm.exists_finite_approx_smul (importedLogForms.RationalPoint2.has_rep (G.map hρ (IsScalarTower.toAlgHom k E K') p))
+  obtain ⟨u, -, hrep⟩ := hm.exists_finite_approx_smul (importedLogForms.RationalPoint2.has_rep (G.map hρ
+      (IsScalarTower.toAlgHom k E K') p))
   rw [hrep, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hq]
   have : aeval (fun l => (IsScalarTower.toAlgHom k E K') (p.1.rep l)) q = algebraMap E K' (aeval p.1.rep q) :=
     SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId E K') _ q
@@ -199,7 +200,8 @@ theorem specialises_sub_const {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint
       rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
       rfl
     have hcLarge : S.ω.InChart2 b deltaBase := ⟨hDeltaAux7.1, Subtype.ext hDeltaAux7.2.1, fun i' => Subtype.val_injective
-      ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (F.val.restrictScalars S.k) deltaBase (S.ρ i')).symm.trans (hDeltaAux7.2.2 i'))⟩
+      ((SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (F.val.restrictScalars S.k) deltaBase
+          (S.ρ i')).symm.trans (hDeltaAux7.2.2 i'))⟩
     let W := SpecialisationsClosedUnderSubAdd.logFormValueMap (E := S.E) S.ω b deltaBase
     have hW : Function.Injective W := by
       rw [← LinearMap.ker_eq_bot, eq_bot_iff]
@@ -225,8 +227,10 @@ theorem specialises_sub_const {P : S.G.RationalPoint2 K} {δ : S.G.RationalPoint
       have thetaLevel : (fun a => algebraMap F M (W D a)) =
           (fun a => S.ω.value2 a o (fun l => i (ξ l)) D₂) - fun a => S.ω.value2 a o' (fun l => j (ζ l)) D₂ := by
         funext a
-        refine Eq.trans ?_ (S.G.invariant M _ _ _ _ δ' o o' b hQLower hQBound hDeltaBound5 hci hComposed hDeltaAux7 a (D₂.restrictScalars S.k))
-        simp only [W, SpecialisationsClosedUnderSubAdd.logFormValueMap, LinearMap.coe_mk, AddHom.coe_mk, importedLogForms.value2, map_sum, map_mul]
+        refine Eq.trans ?_ (S.G.invariant M _ _ _ _ δ' o o' b hQLower hQBound hDeltaBound5 hci hComposed hDeltaAux7 a
+            (D₂.restrictScalars S.k))
+        simp only [W, SpecialisationsClosedUnderSubAdd.logFormValueMap, LinearMap.coe_mk, AddHom.coe_mk,
+            importedLogForms.value2, map_sum, map_mul]
         refine Finset.sum_congr rfl fun l _ => ?_
         congr 1
         · exact (SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (F.val.restrictScalars S.k) deltaBase _).symm

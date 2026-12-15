@@ -21,33 +21,33 @@ private theorem sum_smul_derivations_apply2 (c : Fin n → K) (e : Fin n → Der
   rfl
 
 theorem derivation_eq_sum_basis2 {τ : Fin n → K} {shiftDerivation : Module.Basis (Fin n) K (Derivation ℚ K K)}
-    (hDerivative : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0) (D : Derivation ℚ K K) :
+    (hShiftDelta : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0) (D : Derivation ℚ K K) :
     D = ∑ j, D (τ j) • shiftDerivation j := by
   have key : ∀ a, shiftDerivation.repr D a = D (τ a) := by
     intro a
     conv_rhs => rw [← shiftDerivation.sum_repr D]
     rw [sum_smul_derivations_apply2]
-    simp [hDerivative]
+    simp [hShiftDelta]
   conv_lhs => rw [← shiftDerivation.sum_repr D]
   simp_rw [key]
 
 theorem jacobian_change_of_derivations {τ : Fin n → K} {shiftDerivation : Module.Basis (Fin n) K (Derivation ℚ K K)}
-    (hDerivative : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0) (d : Fin n → Derivation ℚ K K)
+    (hShiftDelta : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0) (d : Fin n → Derivation ℚ K K)
     (u : Fin n → K) :
     jacobianDet4 d u = jacobianDet4 (fun j => shiftDerivation j) u * (Matrix.of fun j l => d l (τ j)).det := by
   unfold jacobianDet4
   rw [← Matrix.det_mul]
   congr 1
   ext i l
-  rw [Matrix.mul_apply, Matrix.of_apply, derivation_eq_sum_basis2 hDerivative (d l), sum_smul_derivations_apply2]
+  rw [Matrix.mul_apply, Matrix.of_apply, derivation_eq_sum_basis2 hShiftDelta (d l), sum_smul_derivations_apply2]
   simp only [Matrix.of_apply, mul_comm]
 
 theorem jacobian_mul_transition_det_eq_one {τ : Fin n → K} {shiftDerivation : Module.Basis (Fin n) K (Derivation ℚ K K)}
-    (hDerivative : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0) (d : Fin n → Derivation ℚ K K)
+    (hShiftDelta : ∀ a b, shiftDerivation b (τ a) = if a = b then 1 else 0) (d : Fin n → Derivation ℚ K K)
     {y : Fin n → K}
     (hd : ∀ i l, d l (y i) = if i = l then 1 else 0) :
     jacobianDet4 (fun j => shiftDerivation j) y * (Matrix.of fun j l => d l (τ j)).det = 1 := by
-  rw [← jacobian_change_of_derivations hDerivative d y]
+  rw [← jacobian_change_of_derivations hShiftDelta d y]
   unfold jacobianDet4
   have h1 : (Matrix.of fun i l => d l (y i)) = (1 : Matrix (Fin n) (Fin n) K) := by
     ext i l

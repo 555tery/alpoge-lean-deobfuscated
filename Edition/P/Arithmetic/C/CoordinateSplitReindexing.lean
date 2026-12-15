@@ -8,7 +8,7 @@ import P.Arithmetic.W.WeightedMinorHeightReductions
 
 noncomputable section
 namespace ArithmeticCore.WeightedCopyFamily
-open NumberField Height MvPolynomial Module WeightedHeightBounds
+open NumberField Height MvPolynomial Module HeightFunctions
 
 private def split {τ : Type} [DecidableEq τ] (D : Finset τ) : {s // s ∉ D} ⊕ D ≃ τ where
   toFun := Sum.elim Subtype.val Subtype.val

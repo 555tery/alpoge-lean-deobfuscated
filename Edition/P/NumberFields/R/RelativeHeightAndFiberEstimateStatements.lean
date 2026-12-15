@@ -10,7 +10,8 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def RelativeHeightAwayBounds : Prop :=
   ∀ (A : LocalExpansionData) (q : Nat.Primes) (a : A.CoordPolynomial) (U U' : A.M.Sub Unit), a ≠ 0 →
@@ -22,8 +23,10 @@ def RelativeHeightAwayTriangle : Prop :=
 
 def RelativeHeightAwayJoinMeetBounds : Prop :=
   ∀ (A : LocalExpansionData) (q : Nat.Primes) (a : A.CoordPolynomial) (U U' V : A.M.Sub Unit), a ≠ 0 → A.Generated U → A.Generated U' →
-    A.B.relativeHeightAwayFrom q a (U ⊔ U') V ≤ A.B.relativeHeightAwayFrom q a U V + A.B.relativeHeightAwayFrom q a U' V + A.B.joinDefectAwayFrom q U U' ∧
-    A.B.relativeHeightAwayFrom q a V (U ⊓ U') ≤ A.B.relativeHeightAwayFrom q a V U + A.B.relativeHeightAwayFrom q a V U' + A.B.joinDefectAwayFrom q U U' ∧
+    A.B.relativeHeightAwayFrom q a (U ⊔ U') V ≤ A.B.relativeHeightAwayFrom q a U V + A.B.relativeHeightAwayFrom q a U' V +
+        A.B.joinDefectAwayFrom q U U' ∧
+    A.B.relativeHeightAwayFrom q a V (U ⊓ U') ≤ A.B.relativeHeightAwayFrom q a V U + A.B.relativeHeightAwayFrom q a V U' +
+        A.B.joinDefectAwayFrom q U U' ∧
     logNormAwayFrom q a * ValuedLattice.rel U U' - A.B.relativeHeightAwayFrom q a U U' ≤ A.B.joinDefectAwayFrom q U U'
 
 end ArithmeticCore.NumberFields.BoxEstimates
@@ -37,7 +40,8 @@ section
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def IntegralSupportDataExist : Prop :=
   ∀ (A : LocalExpansionData) (k R H : ℕ) (N : Fin k → ℤ) (z : Fin k → A.M.F), Function.Injective N →
@@ -45,7 +49,8 @@ def IntegralSupportDataExist : Prop :=
     (∀ v, A.isFiniteBasic (z v) ∧ LocalModels.IsIntegerStep (z v) R) → Nonempty (A.SaturatedFiltration k R H N z)
 
 def HeightSumEstimate : Prop :=
-  ∀ (A : LocalExpansionData) {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F} (C : A.SaturatedFiltration k R H N z) (s : A.CoordPolynomial),
+  ∀ (A : LocalExpansionData) {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F} (C : A.SaturatedFiltration k R H N z)
+      (s : A.CoordPolynomial),
       (∀ v, s ≠ N v) →
     A.AdmissibleData (k * R) (∑ v, A.D (z v) + 4 * (k * R : ℝ) ^ 2 * logHouse s + 2 * (k * R) * degreeErrorConstant A.F +
       boxErrorTerm 2000 k R H) (C.eval2 s)
@@ -53,7 +58,8 @@ def HeightSumEstimate : Prop :=
 def TowerExcessBound : Prop :=
   ∀ (A : LocalExpansionData) {k R H : ℕ} {N : Fin k → ℤ} {z : Fin k → A.M.F} (C : A.SaturatedFiltration k R H N z),
     ∃ (f : A.pairConsistencyIndicator → ℝ) (g : Nat.Primes → ℝ), A.ImportedBelow f g ∧
-    logWeightedSumBound g (2 * (k * R) * (∑ v, A.D (z v) + boxErrorTerm 2000 k R H)) ∧ ∀ (P : A.pairConsistencyIndicator) (s : A.CoordPolynomial),
+    logWeightedSumBound g (2 * (k * R) * (∑ v, A.D (z v) + boxErrorTerm 2000 k R H)) ∧
+        ∀ (P : A.pairConsistencyIndicator) (s : A.CoordPolynomial),
         2 * H < (P.1 : ℕ) →
       (∀ v, IsUnit (P.2 s - (N v : ResidueClosureWittVectors P.1))) → dist (A.restrictValue P (C.eval2 s))
         (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v))

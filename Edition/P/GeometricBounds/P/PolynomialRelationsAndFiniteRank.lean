@@ -19,14 +19,14 @@ section Abstract
 variable {L A : Type} [Field L] [CommRing A] [Algebra L A]
 
 private theorem poly_coeffs_zero_of_relation_dvd {a : ℕ} (y z : A) (F : MvPolynomial (Fin 2) L)
-    (hKer : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G)
+    (hMinimal23 : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G)
     (hFa : F.coeff (Finsupp.single 1 a) ≠ 0) (q : Fin a → Polynomial L)
     (hq : ∑ k, Polynomial.aeval y (q k) * z ^ (k : ℕ) = 0) : ∀ k, q k = 0 := by
   classical
   set G : MvPolynomial (Fin 2) L := ∑ k : Fin a, Polynomial.toMvPolynomial 0 (q k) * X 1 ^ (k : ℕ) with hGEq2
   have hG : aeval ![y, z] G = 0 := by
     simpa [G, map_sum, aeval_toMvPolynomial] using hq
-  obtain ⟨Q, hQ⟩ := hKer G hG
+  obtain ⟨Q, hQ⟩ := hMinimal23 G hG
   have hDegreeAux3 : ∀ p : Polynomial L, degreeOf 1 (Polynomial.toMvPolynomial (0 : Fin 2) p) = 0 := by
     intro p
     induction p using Polynomial.induction_on' with
@@ -88,7 +88,7 @@ private theorem poly_coeffs_zero_of_relation_dvd {a : ℕ} (y z : A) (F : MvPoly
   omega
 
 private theorem exists_polynomial_multiple_in_range {a : ℕ} (y z : A) (F : MvPolynomial (Fin 2) L)
-    (hKer : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G)
+    (hMinimal23 : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G)
     (hFa : F.coeff (Finsupp.single 1 a) ≠ 0) [IsDomain A] [Module.Finite (Algebra.adjoin L {y}) A]
     (hrank : Module.finrank (Algebra.adjoin L {y}) A = a) (x : A) :
     ∃ c : Polynomial L, c ≠ 0 ∧ Polynomial.aeval y c * x ∈ (aeval (R := L) ![y, z]).range := by
@@ -109,7 +109,7 @@ private theorem exists_polynomial_multiple_in_range {a : ℕ} (y z : A) (F : MvP
   by_cases h0 : c' none = 0
   · exfalso
     rw [h0, ZeroMemClass.coe_zero, zero_mul, zero_add] at hc'
-    have hq := poly_coeffs_zero_of_relation_dvd y z F hKer hFa (fun k => p (c' (some k))) (by simpa [hp] using hc')
+    have hq := poly_coeffs_zero_of_relation_dvd y z F hMinimal23 hFa (fun k => p (c' (some k))) (by simpa [hp] using hc')
     cases i with
     | none => exact hi h0
     | some k => exact hi (Subtype.ext (by rw [← hp (c' (some k)), hq k, map_zero]; rfl))
@@ -148,7 +148,7 @@ theorem pair_algebra_of_series_properties : PairAlgebraFromSeries := by
       fin_cases i <;> rfl
     rw [← Subalgebra.val_apply, comp_aeval_apply, e]
   have hF : aeval ![y, z] F = 0 := Subtype.ext (by rw [hVal2]; exact hrel.1)
-  have hKer : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G := fun G hG =>
+  have hMinimal23 : ∀ G : MvPolynomial (Fin 2) L, aeval ![y, z] G = 0 → F ∣ G := fun G hG =>
     ((hS.relation L a b y.1 z.1 ha hb hab hy hz).2.2.1 F G hrel (by rw [← hVal2, hG]; rfl))
   have hFa : F.coeff (Finsupp.single 1 a) ≠ 0 := by
     have h0 := hrel.2 (Finsupp.single 1 a)
@@ -169,7 +169,7 @@ theorem pair_algebra_of_series_properties : PairAlgebraFromSeries := by
     rw [← Subalgebra.fg_iff_finiteType, ((hS.hReduce L g C hWitness).2.2.2.1)]
     exact ⟨(Finset.Iic (4 * g + 1)).image C.f, by simp⟩
   have : IsNoetherianRing C.ring := Algebra.FiniteType.isNoetherianRing L C.ring
-  have hyTrans := exists_polynomial_multiple_in_range y z F hKer hFa hrank
+  have hyTrans := exists_polynomial_multiple_in_range y z F hMinimal23 hFa hrank
   have hyc : ∀ t : L, y ≠ algebraMap L C.ring t := by
     intro t h
     have h1 := congrArg (fun w : C.ring => w.1.coeff (-(a : ℤ))) h
@@ -178,8 +178,8 @@ theorem pair_algebra_of_series_properties : PairAlgebraFromSeries := by
     rw [algebraMap_eq_single_zero, HahnSeries.coeff_single_of_ne (by omega)] at h1
     exact one_ne_zero h1
   have hPoint4 := fun J hIndexJ => ProperIdealPoints.exists_point_ker_over_proper_ideal (L := L) (A := C.ring) J hIndexJ
-  refine ⟨FinitePlaneExtension.plane_relation_finite_extension y z F hKer hF hfin hPoint4, fun χ => ?_⟩
-  rw [PlaneDerivativeCriterion.pderiv_ne_zero_iff_local_divisibility y z F hKer hF χ]
+  refine ⟨FinitePlaneExtension.plane_relation_finite_extension y z F hMinimal23 hF hfin hPoint4, fun χ => ?_⟩
+  rw [PlaneDerivativeCriterion.pderiv_ne_zero_iff_local_divisibility y z F hMinimal23 hF χ]
   exact ⟨CoordinateDenominators.coordinate_denominator_criterion y z hyc hyTrans χ,
     FiniteCoordinatePoints.finite_coordinate_point_criterion y z hfin hPoint4 χ⟩
 

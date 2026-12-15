@@ -68,7 +68,7 @@ theorem wittVariables_filtered {ι : Type} (dep : ι → ℕ) (l : ι) (m : ℕ)
 
 end Grading
 
-section Consequences2
+section RingLemmas
 variable {S : Type} [CommRing S]
 
 theorem pow_mem_mul4 (Φ : WittAuxiliary.Filtration2 S) {x : S} {γ : ℤ} (hx : x ∈ Φ.F γ) (e : ℕ) :
@@ -90,7 +90,7 @@ theorem prod_pow_mem2 (Φ : WittAuxiliary.Filtration2 S) {σ : Type*} (s : Finse
     exact Φ.mul (pow_mem_mul4 Φ (h i (Finset.mem_insert_self _ _)) _)
       (ih fun l hl => h l (Finset.mem_insert_of_mem hl))
 
-end Consequences2
+end RingLemmas
 
 section BasicProperties2
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K]

@@ -87,7 +87,7 @@ theorem eval {T : Type} {U : T → N.toSubmoduleModel.Sub Unit} {U' : T → N'.t
 end Corresponds2
 
 theorem gen {T : Type} {U : T → N.toSubmoduleModel.Sub Unit} {U' : T → N'.toSubmoduleModel.Sub Unit} (hU : ∀ a, e.Corresponds2 (U a) (U' a))
-    (h : N.GeneralPosition2 U) : N'.GeneralPosition2 U' := by
+    (h : N.GeneratesByApproximation U) : N'.GeneratesByApproximation U' := by
   refine ⟨fun a => (hU a).mem_hom_iff_intertwines, fun ι _ S' hS' ε hε => ?_⟩
   let S := (e.e ι).symm ⟨S', hS'⟩
   have hS : e.Corresponds2 S.1 S' := ⟨S.2, congrArg Subtype.val ((e.e ι).apply_symm_apply ⟨S', hS'⟩)⟩

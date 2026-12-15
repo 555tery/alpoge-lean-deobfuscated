@@ -8,6 +8,7 @@ import P.NumberFields.J.JoinDefectAndIntervalRemovalStatements
 
 namespace ArithmeticCore.NumberFields.BoxEstimates.Box
 
-def GeneratedSubmoduleDefectConditions : Prop := JoinMeetEstimates.IndexWeightJoinMeetBound ∧ JoinMeetEstimates.WeightedJoinDefectSummability ∧ JoinMeetReductionDistanceBounds
+def GeneratedSubmoduleDefectConditions : Prop := JoinMeetEstimates.IndexWeightJoinMeetBound ∧
+    JoinMeetEstimates.WeightedJoinDefectSummability ∧ JoinMeetReductionDistanceBounds
 
 end ArithmeticCore.NumberFields.BoxEstimates.Box

@@ -196,7 +196,8 @@ private lemma torsion_slope_quadratic_of_wp_eq (L : PeriodPair) (p : ℕ) [Fact 
         Int.cast_neg, hOff2] at h1 h2
       linear_combination (-s * a₀ 1) * h1 + (s * a₀ 0) * h2 -
         (a₀ 0 ^ 2 - (e : ZMod p) * a₀ 0 * a₀ 1 + a₀ 1 ^ 2) * hs
-    · obtain ⟨s, hs, h1, h2⟩ := signed_coords_of_lattice_congruence L hp0 _ _ _ _ _ _ _ (conjugate_tau_mul_period_coords e hω hτ _ _) hFiberSum
+    · obtain ⟨s, hs, h1, h2⟩ := signed_coords_of_lattice_congruence L hp0 _ _ _ _ _ _ _
+        (conjugate_tau_mul_period_coords e hω hτ _ _) hFiberSum
       simp only [Int.cast_natCast, ZMod.natCast_zmod_val, Int.cast_sub, Int.cast_mul,
         Int.cast_neg, hOff2] at h1 h2
       linear_combination (s * a₀ 1) * h1 - (s * a₀ 0) * h2 -

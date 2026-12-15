@@ -29,23 +29,31 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount atomCount_map)
 
-def primeLatticeApproximation (T : RuleSystem) (s : CoordinateModels.InfiniteDepthScaling) (m Q : ℕ) (J : ℝ) (𝒲 : List (LatticeExpression (LiftedConstraints.FieldInequalityAt T))) : Prop :=
+def primeLatticeApproximation (T : RuleSystem) (s : CoordinateModels.InfiniteDepthScaling) (m Q : ℕ) (J :
+    ℝ) (𝒲 : List (LatticeExpression (LiftedConstraints.FieldInequalityAt T))) : Prop :=
   ∀ M : ℤ, M ≠ 0 → ArithmeticCore.integerLogHeight M ≤ m * J → ∃ q : ℕ, q.Prime ∧ ¬ (q : ℤ) ∣ M ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧
     ∀ y e, ArithmeticCore.E.AdmissibleCoordinates T Q J q y e →
-    ∃ L : LiftedConstraints.LatticeModel2 T s m (fun v l => ArithmeticCore.integerLogHeight (y v l) / J) (35 * m ^ 3) (1 / (1200 * (m : ℝ) ^ 6)),
-        ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W : PrimeCoordinates.ResidueClosureModel p) (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
-          (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)), ¬ (p : ℤ) ∣ q * M ∧ CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) ∧
+    ∃ L : LiftedConstraints.LatticeModel2 T s m (fun v l => ArithmeticCore.integerLogHeight (y v l) / J)
+        (35 * m ^ 3) (1 / (1200 * (m : ℝ) ^ 6)),
+        ∃ (p : ℕ) (_ : Fact p.Prime) (_ : NeZero p) (W : PrimeCoordinates.ResidueClosureModel p) (ζ :
+            EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ)
+          (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^ T.n)), ¬ (p : ℤ) ∣ q * M ∧
+              CoordinateModels.IsAdmissibleZeta ζ (σ ^ 2) ∧
           PrimeCoordinates.Uniform2 (fun ω α => E α ω) ∧ (m : ℝ) ≤ σ ∧ σ ^ 3 ≤ p ∧
           ∀ y' : T.V → T.ι → ℤ, (∀ v, ArithmeticCore.E.scaledCongruence q ((p : ℤ) ^ T.n) (y v) (e v) (y' v)) →
             L.approximatesStageValues T 𝒲 ζ σ E fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))
 
-variable {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m Q' : ℕ} {𝒲 : List (LatticeExpression (LiftedConstraints.FieldInequalityAt T))}
+variable {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling}
+    {m Q' : ℕ} {𝒲 : List (LatticeExpression (LiftedConstraints.FieldInequalityAt T))}
 
-theorem prime_approx_of_scale_hypotheses (K : ArithBounds.InfiniteDepthScaling.ScaleParameters d T.n) (hK : K.ScaleHypotheses2) (hT : LiftedConstraints.satisfiesStageHypotheses T s m) (hQ : K.Q = 100 * m ^ 3)
-    (hQ' : K.Q ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲, x.everyAtom (LiftedConstraints.FieldInequalityAt.withinBounds T m)) (hsum : (𝒲.map atomCount).sum ≤ 35 * m ^ 3) :
+theorem prime_approx_of_scale_hypotheses (K : ArithBounds.InfiniteDepthScaling.ScaleParameters d T.n) (hK :
+    K.ScaleHypotheses2) (hT : LiftedConstraints.satisfiesStageHypotheses T s m) (hQ : K.Q = 100 * m ^ 3)
+    (hQ' : K.Q ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲, x.everyAtom (LiftedConstraints.FieldInequalityAt.withinBounds T m))
+        (hsum : (𝒲.map atomCount).sum ≤ 35 * m ^ 3) :
     primeLatticeApproximation T s m Q' K.J 𝒲 := by
   have hN : K.NumericalBounds3 := hK.numerical_bounds
-  obtain ⟨hExplicitBound, hlen, -⟩ := ArithBounds.InfiniteDepthScaling.rule_system_scale_bounds (K := K) (standing_assumptions_of_compatible hT) hQ
+  obtain ⟨hExplicitBound, hlen, -⟩ := ArithBounds.InfiniteDepthScaling.rule_system_scale_bounds (K :=
+      K) (standing_assumptions_of_compatible hT) hQ
   have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.2 fun h0 => by
     have := hT.hOneLeMulN
     norm_num [h0] at this
@@ -63,11 +71,13 @@ theorem prime_approx_of_scale_hypotheses (K : ArithBounds.InfiniteDepthScaling.S
     haSpec r.ω (List.mem_map.2 ⟨r, hr, rfl⟩) fun l => (hy.wt r hr l).imp_right And.left
   refine ⟨toCompatLattice L, ?_⟩
   let g : LiftedConstraints.FieldInequalityAt T → G.StageDatum T.dep (T.ι → ℤ) :=
-    G.StageDatum.map fun v : LiftedConstraints.CoordinateFamily T => ArithBounds.InfiniteDepthScaling.scaleCoordinates a.q a.exponent2 y e v.1
+    G.StageDatum.map fun v : LiftedConstraints.CoordinateFamily T =>
+        ArithBounds.InfiniteDepthScaling.scaleCoordinates a.q a.exponent2 y e v.1
   have hMappedValid : ∀ x ∈ 𝒲.map (·.map g), x.everyAtom a.admissibleStage := by
     intro x hx
     obtain ⟨x₀, hx₀, rfl⟩ := List.mem_map.1 hx
-    exact LatticeExpression.everyAtom.compose_sum (q := fun i => a.admissibleStage (g i)) (fun i hi => (LatticeExpression.everyAtom_atom _ _).2 hi)
+    exact LatticeExpression.everyAtom.compose_sum (q := fun i => a.admissibleStage (g i)) (fun i hi =>
+        (LatticeExpression.everyAtom_atom _ _).2 hi)
       ((hw x₀ hx₀).mono fun i hi => ⟨hadm i.y.1, hi.1, hi.2.1⟩)
   have hMappedSumLe : ((𝒲.map (·.map g)).map atomCount).sum ≤ K.Q := by
     simp only [List.map_map, Function.comp_def, atomCount_map, hQ]
@@ -108,7 +118,8 @@ theorem prime_approx_of_scale_hypotheses (K : ArithBounds.InfiniteDepthScaling.S
       rw [← Nat.sub_add_cancel he, pow_add, mul_assoc, h₂, Nat.add_sub_cancel, mul_comm]
     have hfr : ∀ v, G.survives T.dep (fun l => ((y' v l : ℤ) : ZMod ((P : ℕ) ^ T.n)))
         (ArithBounds.InfiniteDepthScaling.shearAndScaleResidues a.q a.exponent2 0 E) =
-          ArithBounds.InfiniteDepthScaling.shearAndScaleResidues a.q a.exponent2 (ArithBounds.InfiniteDepthScaling.scaleCoordinates a.q a.exponent2 y e v) E :=
+          ArithBounds.InfiniteDepthScaling.shearAndScaleResidues a.q a.exponent2
+              (ArithBounds.InfiniteDepthScaling.scaleCoordinates a.q a.exponent2 y e v) E :=
       fun v => ArithBounds.InfiniteDepthScaling.survives_scaledShiftMod_zero a.exponent2 _ E hunit _ fun l =>
         hPowMulCongr (hle v l) (by rw [Nat.cast_pow]; exact hy' v l)
     have h3 : (6 : ℝ) / (K.Q : ℝ) ^ 4 ≤ 1 / (1200 * (m : ℝ) ^ 6) := by
@@ -121,7 +132,8 @@ theorem prime_approx_of_scale_hypotheses (K : ArithBounds.InfiniteDepthScaling.S
     have h2 : (x.map g).eval (fun i => a.residueStep i.y i.s i.t (i.β * K.levelScale) P E) =
         (x.map (G.StageDatum.map fun v : LiftedConstraints.CoordinateFamily T =>
             fun l => ((y' v.1 l : ℤ) : ZMod ((P : ℕ) ^ T.n)))).eval
-          (G.stageSubspace (K.level.frame2 P) (ArithBounds.InfiniteDepthScaling.shearAndScaleResidues a.q a.exponent2 0 E) K.levelScale) := by
+          (G.stageSubspace (K.level.frame2 P) (ArithBounds.InfiniteDepthScaling.shearAndScaleResidues a.q
+              a.exponent2 0 E) K.levelScale) := by
       rw [LatticeExpression.eval_map2, LatticeExpression.eval_map2]
       congr 1
       funext i
@@ -133,8 +145,10 @@ theorem prime_approx_of_scale_hypotheses (K : ArithBounds.InfiniteDepthScaling.S
         ValuedLattice.val ((x.map g).eval V.stageSubobject) := hL x
     rwa [hL', ← h2]
 
-theorem prime_approx_of_canonical_scale {S : ArithBounds.PrimeFrameData d T.n} {b C : ℕ} {J t : ℝ} (pre : ArithBounds.InfiniteDepthScaling.CanonicalScaleConditions S b C J t (100 * m ^ 3))
-    (hT : LiftedConstraints.satisfiesStageHypotheses T s m) (tol : (100 * m ^ 3) ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲, x.everyAtom (LiftedConstraints.FieldInequalityAt.withinBounds T m))
+theorem prime_approx_of_canonical_scale {S : ArithBounds.PrimeFrameData d T.n} {b C : ℕ} {J t : ℝ} (pre :
+    ArithBounds.InfiniteDepthScaling.CanonicalScaleConditions S b C J t (100 * m ^ 3))
+    (hT : LiftedConstraints.satisfiesStageHypotheses T s m) (tol : (100 * m ^ 3) ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲,
+        x.everyAtom (LiftedConstraints.FieldInequalityAt.withinBounds T m))
     (hsum : (𝒲.map atomCount).sum ≤ 35 * m ^ 3) : primeLatticeApproximation T s m Q' J 𝒲 :=
   prime_approx_of_scale_hypotheses (ArithBounds.InfiniteDepthScaling.canonicalParameters S b J t (100 * m ^ 3))
     ⟨pre.numerical_bounds, pre.weightedMass_scale_spec, pre.params_step_approx_spec, pre.params_height_approx_spec⟩

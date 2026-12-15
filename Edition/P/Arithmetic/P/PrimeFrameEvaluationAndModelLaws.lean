@@ -17,10 +17,10 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 def nearFixedUnderInverseRenaming : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (S : FrobeniusData d n) {dep : ι → ℕ}
   (F : IsPlaneNorm dep → IntegerObservable) (z : ι → ℤ) (g : finiteRenamingGroup) (y : A.M.F) (e p p' m : ℝ), (∀ α, Loc (F α)) → IsAdapted (renameFamily2 g F) (G.survives dep z F) p' →
   HasBoundedFibers.HasModApproxInvariantApprox S F y e (p + p') m → HasBoundedFibers.HasModApproxInvariantApprox S F (g⁻¹ • y) e p m
-def ScaledShearNondegeneracyAndTranslation : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (N q : ℕ) [NeZero N] (weights5 : ι → ℕ) (z : ι → ℤ)
+def ScaledShearNondegeneracyAndTranslation : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (N q : ℕ) [NeZero N] (SubmodulesInCoordinateSpan : ι → ℕ) (z : ι → ℤ)
   (E : IsPlaneNorm dep → SampleDomain → ZMod N), IsUnit (q : ZMod N) →
-  (Uniform2 (fun ω α => E α ω) → Uniform2 fun ω α => eventually_ne_zero_of_coord_one q weights5 z E α ω) ∧
-  ∀ y : ι → ZMod N, (∀ l, (q : ZMod N) ^ weights5 l * y l = z l) → G.survives dep y (eventually_ne_zero_of_coord_one q weights5 0 E) = eventually_ne_zero_of_coord_one q weights5 z E
+  (Uniform2 (fun ω α => E α ω) → Uniform2 fun ω α => linear_theta_comparison q SubmodulesInCoordinateSpan z E α ω) ∧
+  ∀ y : ι → ZMod N, (∀ l, (q : ZMod N) ^ SubmodulesInCoordinateSpan l * y l = z l) → G.survives dep y (linear_theta_comparison q SubmodulesInCoordinateSpan 0 E) = linear_theta_comparison q SubmodulesInCoordinateSpan z E
 def reductionStabilizerLaws : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), (∀ z s t b, a.IsStabilizerInvariant (a.exponent_arith_bound z s t b)) ∧
   ∀ {α : Type} (U : α → LocalSubmoduleFamily A n (IsPlaneNorm dep)) (x : LatticeExpression α), (∀ i, a.IsStabilizerInvariant (U i)) → a.IsStabilizerInvariant fun P E => x.eval fun i => U i P E
@@ -73,7 +73,7 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
   {a : LocalGeodesicModel K dep τ} (V : a.WeightedFiltrationData)
 def hasExpressionValueUpperBound : Prop := ∀ z (x : LatticeExpression (G.StageDatum dep (ι → ℤ))), a.IsAdmissibleExtension z → x.everyAtom a.withinBounds → atomCount x ≤ K.Q → a.latticeValue z (x.eval V.val) ≤ K.invLogPow 2 * K.J
 def hasStageValueLowerBound : Prop := ∀ z (x : G.StageDatum dep (ι → ℤ)), a.IsAdmissibleExtension z → a.withinBounds x →
-  x.y = z ∨ (x.y = 0 ∧ x.s ≤ x.t) ∨ (z = 0 ∧ HasBoundedPrimePowerFactorization K a.q a.weights5 x.y) → -(K.invLogPow 2 * K.J) ≤ a.latticeValue z (V.val x)
+  x.y = z ∨ (x.y = 0 ∧ x.s ≤ x.t) ∨ (z = 0 ∧ HasBoundedPrimePowerFactorization K a.q a.SubmodulesInCoordinateSpan x.y) → -(K.invLogPow 2 * K.J) ≤ a.latticeValue z (V.val x)
 def hasDepthOneCongruenceBound : Prop := ∀ (z : ι → ℤ) (l : ι) (u : ℕ) (g b : ℝ) (s : SignedDigitExpansion dep → ℝ≥0), a.IsAdmissibleExtension z → dep l = 1 → 0 < z l → (u : ℤ) ∣ z l →
   0 ≤ g → g ≤ K.Q → (∀ β, s β = if G.SignedDigitExpansion.slot β = l then 1 else 0) →
   Preliminaries.weightedShiftedRelation A u (g * K.sig) (V.val ⟨z, s, 0, b⟩) (V.val ⟨0, s, 0, b - g⟩) ≤ 3 * K.invLogPow 2 * K.J
@@ -100,21 +100,21 @@ def Liouville : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ}
 def FrobeniusPointReduction : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] {K : ValueContext d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
   (a : LocalGeodesicModel K dep τ), K.Admissible6 → RectangleRepresentation K dep τ → ∀ V : a.WeightedFiltrationData, approximatesStageValues V
 
-def rescaledVector {ι V : Type} (q : ℕ) (weights5 : ι → ℕ) (y : V → ι → ℤ) (e : V → ι → ℕ) (v : V) : ι → ℤ :=
-  fun l => y v l * (q : ℤ) ^ (weights5 l - e v l)
+def rescaledVector {ι V : Type} (q : ℕ) (SubmodulesInCoordinateSpan : ι → ℕ) (y : V → ι → ℤ) (e : V → ι → ℕ) (v : V) : ι → ℤ :=
+  fun l => y v l * (q : ℤ) ^ (SubmodulesInCoordinateSpan l - e v l)
 def ExpressionAtomBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} (T : RuleSystem) (K : ValueContext d T.n) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ),
   LiftedConstraints.satisfiesStageHypotheses T s m → K.Q = 100 * m ^ 3 → RectangleRepresentation K T.dep T.τ ∧ T.rules.length ≤ K.Q ∧
     ∀ r ∈ T.rules, (∀ l, r.ω l ≤ 1) ∧ ∀ f ∈ r.pl, T.dep f.ϖ = 1 ∧ 0 ≤ f.g * s.N ∧ f.g * s.N ≤ K.Q
 def EvaluationInput : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} (T : RuleSystem) {K : ValueContext d T.n} (a : LocalGeodesicModel K T.dep T.τ) (Q' : ℕ)
   (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ), K.Admissible6 → K.Q ^ 12 ≤ Q' → AdmissibleCoordinates T Q' K.J a.q y e →
-  (∀ v l, e v l ≤ a.weights5 l) ∧ (∀ v, a.IsAdmissibleExtension (rescaledVector a.q a.weights5 y e v)) ∧ rescaledVector a.q a.weights5 y e T.o = 0 ∧
-    ∀ v ∈ T.small, HasBoundedPrimePowerFactorization K a.q a.weights5 (rescaledVector a.q a.weights5 y e v)
+  (∀ v l, e v l ≤ a.SubmodulesInCoordinateSpan l) ∧ (∀ v, a.IsAdmissibleExtension (rescaledVector a.q a.SubmodulesInCoordinateSpan y e v)) ∧ rescaledVector a.q a.SubmodulesInCoordinateSpan y e T.o = 0 ∧
+    ∀ v ∈ T.small, HasBoundedPrimePowerFactorization K a.q a.SubmodulesInCoordinateSpan (rescaledVector a.q a.SubmodulesInCoordinateSpan y e v)
 def BoundedCoreSlope : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} (T : RuleSystem) {K : ValueContext d T.n} (a : LocalGeodesicModel K T.dep T.τ) (V : a.WeightedFiltrationData)
   (s : CoordinateModels.InfiniteDepthScaling) (m Q' : ℕ) (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ), K.Admissible6 → LiftedConstraints.satisfiesStageHypotheses T s m → K.Q = 100 * m ^ 3 →
   K.Q ^ 12 ≤ Q' → AdmissibleCoordinates T Q' K.J a.q y e → (∀ r ∈ T.rules, a.HasAlmostFixedWeightedPoint r.ω) → hasExpressionValueUpperBound V → hasStageValueLowerBound V → hasDepthOneCongruenceBound V → hasLiouvilleBound V →
   ∃ L : LiftedConstraints.LatticeModel2 T s m (fun v l => integerLogHeight (y v l) / K.J) (35 * m ^ 3) (1 / (1200 * (m : ℝ) ^ 6)),
     ∀ x : LatticeExpression (LiftedConstraints.FieldInequalityAt T), ValuedLattice.val (x.eval L.val) =
-      ValuedLattice.val ((x.map (G.StageDatum.map fun v : LiftedConstraints.CoordinateFamily T => rescaledVector a.q a.weights5 y e v.1)).eval V.val)
+      ValuedLattice.val ((x.map (G.StageDatum.map fun v : LiftedConstraints.CoordinateFamily T => rescaledVector a.q a.SubmodulesInCoordinateSpan y e v.1)).eval V.val)
 def BoundedSlopeConclusion : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} (T : RuleSystem) (K : ValueContext d T.n) (s : CoordinateModels.InfiniteDepthScaling) (m Q' : ℕ), K.Std →
   LiftedConstraints.satisfiesStageHypotheses T s m → K.Q = 100 * m ^ 3 → K.Q ^ 12 ≤ Q' → LiftedConstraints.liftedModelPrimeRealization T s m Q' K.J
 

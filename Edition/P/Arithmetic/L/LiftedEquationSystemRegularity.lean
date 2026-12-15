@@ -8,7 +8,7 @@ import P.Arithmetic.N.NamedPointAndTransferSpecifications
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 variable {F : Type} [Field F]
 
@@ -90,7 +90,7 @@ theorem lifted_equations_bounded_and_regular : LiftedEquationsBoundedAndRegular 
         rw [hF, Fintype.sum_sum_type] at this
         simpa [pderiv_rename Sum.inl_injective, aeval_rename, pderiv_inr_rename_inl_eq_zero] using this
     have h2 : v ∘ Sum.inr = 0 := by
-      have hDet := hA.hRoots
+      have hDet := hA.isGood2
       rw [jacobian5, AlgHom.map_det] at hDet
       by_contra hNonzero
       refine hDet (Matrix.exists_mulVec_eq_zero_iff.1 ⟨_, hNonzero, ?_⟩)

@@ -26,7 +26,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_inv_lambda_pow_boun
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone] with s hk ⟨_, _, pos, anti⟩
   exact ⟨pos _, by simpa using hk, by simpa [Sc.invLambdaPow] using anti (Nat.zero_le c)⟩
 private theorem _root_.ArithmeticCore.canTransfer.eventually_small_for_most_good_primes {C₀ : ℕ} (h₀ : 10 ≤ C₀) (b c : ℕ)
-    (hOffNe : b + 2 * c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ f : Nat.Primes → ℝ, (∀ P, 0 ≤ f P) →
+    (hExp3 : b + 2 * c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ f : Nat.Primes → ℝ, (∀ P, 0 ≤ f P) →
     (∀ T : Finset Nat.Primes, ∑ P ∈ T, f P * Real.log (P : ℕ) ≤ s.J ^ 6) →
     ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => s.lam ^ b * f p.1 ≤ s.invLambdaPow c ^ 2 := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_J_pow_nine_le_primeCount h₀,
@@ -34,7 +34,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_small_for_most_good
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (b + 2 * c) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_J 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_le_lambda 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s goodPrimeCount hc hb hIndexJ hl f h0 sum
-  clear hOffNe
+  clear hExp3
   rw [one_mul] at hc hb
   have hJPos : 0 < s.J := by linarith
   have invLambdaPow : s.invLambdaPow c = (s.lam ^ c)⁻¹ := inv_pow _ _
@@ -49,7 +49,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_small_for_most_good
 variable (hA : DegreeEstimates d C) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 include hA
 private theorem _root_.ArithmeticCore.canTransfer.eventually_exists_rat_approx_partition_path (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → norm2 (A.F x) ^ 2 ≤ s.t ^ 2 →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → norm2 (A.F x) ^ 2 ≤ s.t ^ 2 →
     ∃ w, IsRat d w (s.t ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_inv_lambda_pow_bounds 2 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
@@ -58,7 +58,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_exists_rat_approx_p
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (2 * C) 1 (ArithmeticCore.canTransfer.two_mul_le_T C) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_lambda 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
     with s clip ⟨δ₀, δ₁, δ₂⟩ ht hl hC hl₁ x hx norm
-  clear hOffNe
+  clear hExp3
   have hn : norm2 (A.F x) ≤ s.t := (pow_le_pow_iff_left₀ (normOf_nonneg _) (by linarith) two_ne_zero).1 norm
   obtain ⟨a, ha⟩ : ∃ a : ℝ≥0, (a : ℝ) = s.t ^ 2 - 1 := ⟨⟨_, by nlinarith⟩, rfl⟩
   have hScaledNormLeA : 10 * √s.t * norm2 (A.F x) ≤ a := by
@@ -82,16 +82,16 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_exists_rat_approx_p
   rw [pow_one] at hC ⊢
   linarith
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_approx_partitionElement (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {Γ : Type} (Z : SampleDomain → Γ), Loc Z → H Z ≤ s.t ^ 2 →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {Γ : Type} (Z : SampleDomain → Γ), Loc Z → H Z ≤ s.t ^ 2 →
     ∃ w, IsRat d w (s.t ^ 2) (s.lam ^ C') ∧ dist w (partitionValue A.toEquivariantModel Z) ≤ s.invLambdaPow c) :=
-  ⟨1, rfl, (ArithmeticCore.canTransfer.eventually_exists_rat_approx_partition_path hA c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))).mono fun _ h _ _ hDataZ hH => h _ (partitionPath_isAdapted hDataZ) ((normFromZero_partitionElement_sq hDataZ).trans_le hH)⟩
+  ⟨1, rfl, (ArithmeticCore.canTransfer.eventually_exists_rat_approx_partition_path hA c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))).mono fun _ h _ _ hMem hH => h _ (partitionPath_isAdapted hMem) ((normFromZero_partitionElement_sq hMem).trans_le hH)⟩
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_approx_indexElement (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ I : Finset CoordSlot, H (restrictTo I) ≤ s.t ^ 2 →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 4 * c + 5 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ I : Finset CoordSlot, H (restrictTo I) ≤ s.t ^ 2 →
     ∃ w, IsRat d w (s.t ^ 2) (s.lam ^ C') ∧ dist w (indexElement A.toEquivariantModel I) ≤ s.invLambdaPow c) :=
   ⟨1, rfl, (ArithmeticCore.canTransfer.eventually_exists_rat_approx_partition_path hA c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))).mono fun _ h I hH => h _ (negStep_top_adapted I) ((indexElement_moments_and_norm_sq I).2.trans_le hH)⟩
 include h₀
 private theorem _root_.ArithmeticCore.canTransfer.eventually_reduce_box_and_dist_bounds (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 3 * c + 4 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 3 * c + 4 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
     R ≤ s.lam ^ c → R' ≤ s.lam ^ c → B ≤ s.J ^ 3 → B' ≤ s.J ^ 3 → ∃ y' z' : A.M.F,
       dist y' y ≤ 2 * s.invLambdaPow (c + 1) ∧ dist z' z ≤ 2 * s.invLambdaPow (c + 1) ∧ A.isFiniteBasic (y' ⊞₂ z') ∧
       IsBoundedBy (y' ⊞₂ z') (R + R' + 4 * s.invLambdaPow (c + 1)) ∧ d.D (y' ⊞₂ z') ≤ B + B' + s.lam ^ (3 * c + 2) ∧
@@ -104,7 +104,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_reduce_box_and_dist
     ArithmeticCore.canTransfer.eventually_le_lambda (8 * C) (ArithmeticCore.canTransfer.eight_mul_le_T C),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (3 * c + 2) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_J 3 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s primeDensityFilter ⟨δ₀, δ₁, δ₂⟩ hl hC hLamPowLeJ hIndexJ y z R R' B B' hy hz hR hR' hB hB'
-  clear hOffNe
+  clear hExp3
   have one : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   obtain ⟨y', z', f, ny, nz, fin, range, height, f₀, sum, loc⟩ :=
     exists_approximants_reduction_bounds (S := 2 * s.lam ^ c) hA hy hz δ₀ (by linarith) (by linarith)
@@ -125,14 +125,14 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_reduce_box_and_dist
   exact ⟨(pow_le_pow_iff_left₀ dist_nonneg δ₀.le two_ne_zero).1 (sum.trans small),
     (pow_le_pow_iff_left₀ dist_nonneg (by positivity) two_ne_zero).1 (by nlinarith)⟩
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_approx_add_reduction (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 3 * c + 4 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 3 * c + 2 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 3 * c + 4 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 3 * c + 2 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (y z : A.M.F) (R R' B B' : ℝ), IsRat d y R B → IsRat d z R' B' →
     R ≤ s.lam ^ c → R' ≤ s.lam ^ c → B ≤ s.J ^ 3 → B' ≤ s.J ^ 3 →
     ∃ w, IsRat d w (R + R' + 1) (B + B' + s.lam ^ C') ∧ dist w (y ⊞₂ z) ≤ s.invLambdaPow c ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (A.restrictValue p.1 y ⊞₂ A.restrictValue p.1 z) ≤ s.invLambdaPow c) := by
   refine ⟨3 * c + 2, by omega, ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_reduce_box_and_dist_bounds hA h₀ c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_inv_lambda_pow_bounds 9 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s pair ⟨δ₀, δ₁, δ₂⟩ y z R R' B B' hy hz hR hR' hB hB'
-  clear hOffNe
+  clear hExp3
   obtain ⟨y', z', ny, nz, fin, range, height, primeDensityFilter⟩ := pair y z R R' B B' hy hz hR hR' hB hB'
   have controlled_approx_of_same_point := dist_box_eq_of_compatible y' z' y z
   obtain ⟨center2, mean⟩ := dist_truncation_le (mass_sub_eq_one A) (y' ⊞₂ z') (x := y ⊞₂ z)
@@ -146,19 +146,19 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_approx_add_reduction (c : �
     dist_triangle4 (A.restrictValue p.1 (y' ⊞₂ z').center2) (A.restrictValue p.1 (y' ⊞₂ z')) (A.restrictValue p.1 y' ⊞₂ A.restrictValue p.1 z')
       (A.restrictValue p.1 y ⊞₂ A.restrictValue p.1 z)]
 private theorem _root_.ArithmeticCore.canTransfer.exists_eventually_reduce_sum_approx (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 6 * c + 7 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 6 * c + 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ),
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 6 * c + 7 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 6 * c + 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ),
     (∀ i < N, IsRat d (u i) R B) → (N : ℝ) ≤ s.lam ^ c → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (N * (R + 1)) (N * (B + s.lam ^ C')) ∧ dist w (boxSum u N) ≤ N * s.invLambdaPow (2 * c + 1) ∧
       ForMostGoodPrimes (N * s.invLambdaPow (2 * c + 1)) fun p : PowerOfTwoConstraints C₀ s.J =>
         dist (A.restrictValue p.1 w) (boxSum (fun i => A.restrictValue p.1 (u i)) N) ≤ N * s.invLambdaPow (2 * c + 1)) := by
-  obtain ⟨C', hConstPos, box⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ (2 * c + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCPos6, box⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ (2 * c + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [box,
     ArithmeticCore.canTransfer.eventually_le_lambda 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 3 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 C' (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_J 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s box hl hc hC hIndexJ u N R B hu hN hR hB
-  clear hOffNe hConstPos
+  clear hExp3 hCPos6
   have one : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   have range : s.lam ^ c * (s.lam ^ c + 1) ≤ s.lam ^ (2 * c + 1) :=
     calc s.lam ^ c * (s.lam ^ c + 1) ≤ s.lam ^ c * (s.lam ^ c * s.lam) := by gcongr; nlinarith
@@ -192,17 +192,17 @@ private theorem _root_.ArithmeticCore.canTransfer.exists_eventually_reduce_sum_a
       linarith [hp.1, hp.2, dist_triangle (A.restrictValue p.1 w') (A.restrictValue p.1 w ⊞₂ A.restrictValue p.1 (u N))
         (boxSum (fun i => A.restrictValue p.1 (u i)) N ⊞₂ A.restrictValue p.1 (u N))]
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_approx_boxAverage (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 6 * c + 7 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 6 * c + 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ), 0 < N →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 6 * c + 7 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 6 * c + 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (u : ℕ → A.M.F) (N : ℕ) (R B : ℝ), 0 < N →
     (∀ i < N, IsRat d (u i) R B) → (N : ℝ) ≤ s.lam ^ c → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (boxAverage u N) ≤ s.invLambdaPow c ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (boxAverage (fun i => A.restrictValue p.1 (u i)) N) ≤ s.invLambdaPow c) := by
-  obtain ⟨C', hConstPos, sums2⟩ := ArithmeticCore.canTransfer.exists_eventually_reduce_sum_approx hA h₀ c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCPos6, hCBound⟩ := ArithmeticCore.canTransfer.exists_eventually_reduce_sum_approx hA h₀ c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
-  filter_upwards [sums2,
+  filter_upwards [hCBound,
     ArithmeticCore.canTransfer.eventually_lambda_power_absorption 1 c c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone] with s sums2 small ⟨_, _, pos, anti⟩ u N R B N₀ hu hN hR hB
-  clear hOffNe hConstPos
-  obtain ⟨w, rat, controlled_approx_of_same_point, primeDensityFilter⟩ := sums2 u N R B hu hN hR hB
+    ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone] with s hCBound small ⟨_, _, pos, anti⟩ u N R B N₀ hu hN hR hB
+  clear hExp3 hCPos6
+  obtain ⟨w, rat, controlled_approx_of_same_point, primeDensityFilter⟩ := hCBound u N R B hu hN hR hB
   have cancel : ∀ r : ℝ, (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * (N * r) = r := fun r => by
     rw [NNReal.coe_inv, NNReal.coe_natCast, inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 N₀.ne')]
   have mean : ∀ r : ℝ, r ≤ N * s.invLambdaPow (2 * c + 1) → (((N : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * r ≤ s.invLambdaPow c := fun r hr =>
@@ -214,18 +214,18 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_approx_boxAverage (c : ℕ)
   · rw [ArithmeticModel.reduce_smul]
     exact (MetricCone.dist_smul_smul _ _ _).trans_le (mean _ hp)
 theorem _root_.ArithmeticCore.canTransfer.dist_le_reduced_dist_mostPrimes (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 3 * c + 4 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (y z : A.M.F) (R B : ℝ), IsRat d y R B → IsRat d z R B →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 3 * c + 4 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (y z : A.M.F) (R B : ℝ), IsRat d y R B → IsRat d z R B →
     R ≤ s.lam ^ c → B ≤ s.J ^ 3 →
     ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist y z ≤ dist (A.restrictValue p.1 y) (A.restrictValue p.1 z) + s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_reduce_box_and_dist_bounds hA h₀ c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_inv_lambda_pow_bounds 9 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s pair ⟨δ₀, δ₁, _⟩ y z R B hy hz hR hB
-  clear hOffNe
+  clear hExp3
   obtain ⟨y', z', ny, nz, -, -, -, primeDensityFilter⟩ := pair y z R R B B hy hz hR hR hB hB
   refine primeDensityFilter.mono (by linarith) fun p hp => ?_
   linarith [hp.2, lipschitz_reduce p.1 y' y, lipschitz_reduce p.1 z' z, dist_triangle4_left y' z' y z,
     dist_triangle4_right (A.restrictValue p.1 y') (A.restrictValue p.1 z') (A.restrictValue p.1 y) (A.restrictValue p.1 z)]
 theorem _root_.ArithmeticCore.canTransfer.reduction_genericFiber_close (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 3 * c + 2 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k), (E.degree2 : ℝ) ≤ s.lam ^ c →
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 3 * c + 2 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k), (E.degree2 : ℝ) ≤ s.lam ^ c →
     Real.log (2 * E.H * E.degree2) ≤ s.lam ^ c → ∑ v, d.D (E.z v) ≤ s.J ^ 4 →
     ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ E' : LocalModels.Data2 (A.res p.1).M k, E.IsReduction p.1 E' →
       ∀ x : ℤ × ℤ, E'.IsAdapted (x.1, x.2) →
@@ -237,7 +237,7 @@ theorem _root_.ArithmeticCore.canTransfer.reduction_genericFiber_close (c : ℕ)
     ArithmeticCore.canTransfer.eventually_le_J 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone]
     with s primeDensityFilter hl hc hC hIndexJ ⟨_, _, pos, _⟩ k E hR hLogBound28 hD
-  clear hOffNe
+  clear hExp3
   obtain ⟨reductionData, hReductionSpec, sum, loc⟩ := hA.goodReduction E
   have C₀' := hA.nonneg
   have exponent_le_vanishing_bound : C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ s.J ^ 4 :=

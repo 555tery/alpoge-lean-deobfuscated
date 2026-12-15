@@ -204,7 +204,8 @@ private lemma poly_height_C_mul_sum_le [NumberField F] {ι : Type*} (T : Finset 
 
 theorem masked_pushforward_height_le [NumberField F] {N : ℕ} {G : MvPolynomial (Fin 3) F} (hH : G.IsHomogeneous N)
     {u v : ℕ}
-    (hu : u ≤ N) (hWitness : v ≤ N) : nestedCoeffHeightSum (normalizedShear G u v) ≤ 6 * (N + 1) ^ 6 * (1 + multivariateCoeffHeightSum G) := by
+    (hu : u ≤ N) (hWitness : v ≤ N) : nestedCoeffHeightSum (normalizedShear G u v) ≤ 6 * (N + 1) ^ 6 * (1 +
+        multivariateCoeffHeightSum G) := by
   classical
   set c : F := MvPolynomial.eval ![(u : F), 1, (v : F)] G with hc
   obtain ⟨T, hT⟩ : ∃ T : Finset ((Fin 3 →₀ ℕ) × ℕ × ℕ),

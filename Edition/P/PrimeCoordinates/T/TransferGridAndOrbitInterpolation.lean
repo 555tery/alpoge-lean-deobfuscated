@@ -21,10 +21,10 @@ variable [ArithmeticCore.canTransfer.logT]
 open MetricCone GenericFiberSampling
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {C₀ : ℕ}
 theorem _root_.ArithmeticCore.canTransfer.exists_eventually_forward_step_data (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : c + 2 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C₁ : ℕ, C₁ = c + 52 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (y G : A.M.F) (R D : ℝ),
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : c + 2 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C₁ : ℕ, C₁ = c + 52 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (y G : A.M.F) (R D : ℝ),
     IsRat d y R D → IsRat d G (s.t + 1) (s.lam ^ c) → R ≤ s.lam ^ 3 → D ≤ s.J →
     ∃ r z₀, GridApproximation d C₀ s y G R (D + s.lam ^ C₁) r z₀) := by
-  obtain ⟨C', hConstPos, box⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ 16 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCSpec, box⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ 16 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨c + C' + 2, by omega, ?_⟩
   filter_upwards [box,
     ArithmeticCore.canTransfer.eventually_le_log 5 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
@@ -34,7 +34,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_eventually_forward_step_data (h
     ArithmeticCore.canTransfer.eventually_le_J 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone]
     with s box ht hl hRange2 hIndexJ hJ₁ anti y G R D hy hG hR hD
-  clear hOffNe hConstPos
+  clear hExp3 hCSpec
   have l₁ : 1 ≤ s.lam := by linarith
   have ϱ := upperScaleNN_le_two_mul (zero_le_one.trans l₁) (by linarith)
   have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h
@@ -47,7 +47,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_eventually_forward_step_data (h
   have height : (upperScaleNN s.etaOfScale s.lam : ℝ) * s.lam ^ c ≤ 2 * s.lam ^ (c + 1) := by
     rw [pow_succ', ← mul_assoc]
     gcongr
-  obtain ⟨w, hw, controlled_approx_of_same_point, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN s.etaOfScale s.lam)) (hR.trans (hLamMono (by norm_num)))
+  obtain ⟨w, hw, hWBound, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN s.etaOfScale s.lam)) (hR.trans (hLamMono (by norm_num)))
     (range.trans (hLamMulLeCube.trans (hLamMono (by norm_num)))) (hD.trans hJLeCube) (height.trans (hIndexJ.trans hJLeCube))
   have pos : 0 < s.invLambdaPow 16 := anti.2.2.1 16
   have one : s.invLambdaPow 16 ≤ 1 := anti.2.2.2 (Nat.zero_le 16)

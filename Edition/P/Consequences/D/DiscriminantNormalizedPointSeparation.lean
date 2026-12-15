@@ -120,7 +120,7 @@ private lemma valuation_two_pow_mul_three_pow (hVSpec3 : v 2 = 1) (hVal : v 3 = 
 
 end MainProof2
 
-section SaturatedFiltration
+section CurveCells
 
 variable {K Γ : Type*} [Field K] [LinearOrderedCommGroupWithZero Γ] (v : Valuation K Γ)
 
@@ -168,7 +168,7 @@ private lemma normalized_x_sq_sub_c4_not_lt_one (W : WeierstrassCurve K) (hVSpec
   rw [← auxiliaryBlockCompatibility, normalized_valuation_unit_mul v _ 12 hConst3456, normalized_twelve_eq_one v _ hD rfl] at hC
   exact lt_irrefl _ hC
 
-end SaturatedFiltration
+end CurveCells
 
 section Slope
 

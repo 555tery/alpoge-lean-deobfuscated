@@ -915,7 +915,7 @@ theorem log_norm_mul_le_posLog_inv {F : Type} [Field F] [NumberField F] (v : Hei
 
 theorem mul_count_small_le_logHeight {F : Type} [Field F] [NumberField F] (R : HeightOneSpectrum (𝓞 F) → Prop)
     (α : F) (hα : α ≠ 0) (k : ℕ) :
-    k * count2 (fun v : HeightOneSpectrum (𝓞 F) =>
+    k * primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) =>
       R v ∧ v.valuation F α ≤ WithZero.exp (-(k : ℤ))) ≤ logHeight₁ α := by
   set g : HeightOneSpectrum (𝓞 F) → ℝ := fun v => Real.posLog (FinitePlace.mk v α⁻¹) with hg
   have hgNonneg : ∀ v, 0 ≤ g v := fun v => Real.posLog_nonneg
@@ -951,7 +951,7 @@ theorem mul_count_small_le_logHeight {F : Type} [Field F] [NumberField F] (R : H
   have hsfin := hFiniteSupport6.subset hsub
   have hsum : ∑ᶠ v, g v = ∑ v ∈ hFiniteSupport6.toFinset, g v :=
     finsum_eq_sum_of_support_subset g (by simp)
-  unfold count2
+  unfold primeLogNormSum
   rw [show (∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : R v ∧ v.valuation F α ≤ WithZero.exp (-(k : ℤ))),
       Real.log (Ideal.absNorm v.asIdeal)) =
       ∑ v ∈ hsfin.toFinset, Real.log (Ideal.absNorm v.asIdeal) from
@@ -974,9 +974,9 @@ theorem inv_le_exp_neg_one_iff (a : WithZero (Multiplicative ℤ)) (ha : a ≠ 0
 
 theorem count_mono_of_finite {F : Type} [Field F] [NumberField F]
     (P Q : HeightOneSpectrum (𝓞 F) → Prop) (hQ : {v | Q v}.Finite) (h : ∀ v, P v → Q v) :
-    count2 P ≤ count2 Q := by
+    primeLogNormSum P ≤ primeLogNormSum Q := by
   have hP : {v | P v}.Finite := hQ.subset fun v hWitness => h v hWitness
-  unfold count2
+  unfold primeLogNormSum
   change ∑ᶠ (v) (_ : v ∈ {v | P v}), Real.log (Ideal.absNorm v.asIdeal) ≤
     ∑ᶠ (v) (_ : v ∈ {v | Q v}), Real.log (Ideal.absNorm v.asIdeal)
   rw [finsum_mem_eq_finite_toFinset_sum _ hP, finsum_mem_eq_finite_toFinset_sum _ hQ]
@@ -986,20 +986,20 @@ theorem count_mono_of_finite {F : Type} [Field F] [NumberField F]
 
 theorem count_union_le {F : Type} [Field F] [NumberField F]
     (P Q : HeightOneSpectrum (𝓞 F) → Prop) (hP : {v | P v}.Finite) (hQ : {v | Q v}.Finite) :
-    count2 (fun v => P v ∨ Q v) ≤ count2 P + count2 Q := by
+    primeLogNormSum (fun v => P v ∨ Q v) ≤ primeLogNormSum P + primeLogNormSum Q := by
   have e := finsum_mem_union_inter (f := fun v : HeightOneSpectrum (𝓞 F) =>
     Real.log (Ideal.absNorm v.asIdeal)) hP hQ
   have h0 : 0 ≤ ∑ᶠ (v) (_ : v ∈ {v | P v} ∩ {v | Q v}), Real.log (Ideal.absNorm v.asIdeal) :=
     finsum_nonneg fun v => finsum_nonneg fun _ => Real.log_natCast_nonneg _
-  unfold count2
+  unfold primeLogNormSum
   exact (le_add_of_nonneg_right h0).trans e.le
 
 theorem count_finset_exists_le_sum {F : Type} [Field F] [NumberField F]
     (P : F → HeightOneSpectrum (𝓞 F) → Prop) (S : Finset F)
     (hP : ∀ q ∈ S, {v | P q v}.Finite) :
-    count2 (fun v => ∃ q ∈ S, P q v) ≤ ∑ q ∈ S, count2 (P q) := by
+    primeLogNormSum (fun v => ∃ q ∈ S, P q v) ≤ ∑ q ∈ S, primeLogNormSum (P q) := by
   induction S using Finset.induction_on with
-  | empty => unfold count2; simp
+  | empty => unfold primeLogNormSum; simp
   | insert a S ha ih =>
     have e : (fun v => ∃ q ∈ insert a S, P q v) = fun v => P a v ∨ ∃ q ∈ S, P q v := by
       funext v; simp only [Finset.exists_mem_insert]
@@ -1012,11 +1012,11 @@ theorem count_finset_exists_le_sum {F : Type} [Field F] [NumberField F]
 
 theorem count_poles_le_logHeight {F : Type} [Field F] [NumberField F]
     (R : HeightOneSpectrum (𝓞 F) → Prop) (q : F) :
-    count2 (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ 1 < v.valuation F q) ≤ logHeight₁ q := by
+    primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ 1 < v.valuation F q) ≤ logHeight₁ q := by
   by_cases hq : q = 0
   · subst hq
-    have h0 : count2 (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ 1 < v.valuation F (0 : F)) = 0 := by
-      unfold count2; simp
+    have h0 : primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ 1 < v.valuation F (0 : F)) = 0 := by
+      unfold primeLogNormSum; simp
     rw [h0, logHeight₁_eq_log_mulHeight₁]
     exact Real.log_nonneg (one_le_mulHeight₁ _)
   · have hH := mul_count_small_le_logHeight R q⁻¹ (inv_ne_zero hq) 1
@@ -1031,18 +1031,18 @@ theorem count_poles_le_logHeight {F : Type} [Field F] [NumberField F]
 
 theorem count_poles_and_ratio_gaps_le {F : Type} [Field F] [NumberField F] (R : HeightOneSpectrum (𝓞 F) → Prop)
     (S : Finset F) (s : Fin 4 → F) :
-    count2 (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ ∃ q ∈ S, 1 < v.valuation F q) ≤
+    primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ ∃ q ∈ S, 1 < v.valuation F q) ≤
       ∑ q ∈ S, logHeight₁ q ∧
-    ((∀ i, s i ≠ 0) → count2 (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ ∃ i j,
+    ((∀ i, s i ≠ 0) → primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ ∃ i j,
       (∀ k, v.valuation F (s k) ≤ v.valuation F (s j)) ∧ v.valuation F (s i / s j) < 1 ∧
         WithZero.exp (-7 : ℤ) < v.valuation F (s i / s j)) ≤ smallOrderCount s) := by
   refine ⟨?_, fun hs => ?_⟩
-  · calc count2 (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ ∃ q ∈ S, 1 < v.valuation F q)
-          = count2 (fun v : HeightOneSpectrum (𝓞 F) => ∃ q ∈ S, R v ∧ 1 < v.valuation F q) := by
+  · calc primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ ∃ q ∈ S, 1 < v.valuation F q)
+          = primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => ∃ q ∈ S, R v ∧ 1 < v.valuation F q) := by
             congr 1; funext v; apply propext; constructor
             · rintro ⟨hR, q, hq, h⟩; exact ⟨q, hq, hR, h⟩
             · rintro ⟨q, hq, hR, h⟩; exact ⟨hR, q, hq, h⟩
-      _ ≤ ∑ q ∈ S, count2 (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ 1 < v.valuation F q) :=
+      _ ≤ ∑ q ∈ S, primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => R v ∧ 1 < v.valuation F q) :=
             count_finset_exists_le_sum (fun q v => R v ∧ 1 < v.valuation F q) S fun q _ =>
               (HeightOneSpectrum.Support.finite (𝓞 F) q).subset fun v h => h.2
       _ ≤ ∑ q ∈ S, logHeight₁ q := Finset.sum_le_sum fun q _ => count_poles_le_logHeight R q
@@ -1060,9 +1060,9 @@ theorem count_poles_and_ratio_gaps_le {F : Type} [Field F] [NumberField F] (R : 
 
 theorem count_eq_finsum_indicator {F : Type} [Field F] [NumberField F] (R : HeightOneSpectrum (𝓞 F) → Prop)
     [DecidablePred R] :
-    count2 R = ∑ᶠ v : HeightOneSpectrum (𝓞 F),
+    primeLogNormSum R = ∑ᶠ v : HeightOneSpectrum (𝓞 F),
       if R v then Real.log (Ideal.absNorm v.asIdeal) else 0 := by
-  unfold count2
+  unfold primeLogNormSum
   exact finsum_congr fun v => finsum_eq_if
 
 theorem finite_poles_or_zeros {F : Type} [Field F] [NumberField F] (x z : F) (hz : z ≠ 0) :
@@ -1081,11 +1081,11 @@ theorem finite_poles_or_zeros {F : Type} [Field F] [NumberField F] (x z : F) (hz
 theorem count_poles_or_zeros_le_four_parts {F : Type} [Field F] [NumberField F] (x z : F) (hz : z ≠ 0)
     (Q₁ Q₂ Q₃ Q₄ : HeightOneSpectrum (𝓞 F) → Prop)
     (h : ∀ v, (1 < v.valuation F x ∨ v.valuation F z < 1) → Q₁ v ∨ Q₂ v ∨ Q₃ v ∨ Q₄ v) :
-    count2 (fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨ v.valuation F z < 1) ≤
-      count2 (fun v : HeightOneSpectrum (𝓞 F) => (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q₁ v) +
-      count2 (fun v : HeightOneSpectrum (𝓞 F) => (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q₂ v) +
-      count2 (fun v : HeightOneSpectrum (𝓞 F) => (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q₃ v) +
-      count2 (fun v : HeightOneSpectrum (𝓞 F) => (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q₄ v) := by
+    primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨ v.valuation F z < 1) ≤
+      primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q₁ v) +
+      primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q₂ v) +
+      primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q₃ v) +
+      primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => (1 < v.valuation F x ∨ v.valuation F z < 1) ∧ Q₄ v) := by
   classical
   have hfin := finite_poles_or_zeros x z hz
   simp only [count_eq_finsum_indicator]
@@ -1689,7 +1689,7 @@ theorem frame_bound_of_auxiliary_relations : FrameCountHeightInequality := by
       finrank ℚ F * ((quadraticDegreeBound n : ℝ) * (400 * (n + 1) * (auxDegreeBound3 n + 1) ^ 2) * (J + n)) := by
     have := mul_le_mul_of_nonneg_left hK (mul_nonneg hN (mul_nonneg hd.le hNotConstant))
     nlinarith
-  have key : (quadraticDegreeBound n : ℝ) * count2 (fun v : HeightOneSpectrum (𝓞 F) =>
+  have key : (quadraticDegreeBound n : ℝ) * primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) =>
       1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) + (quadraticDegreeBound n + 1) * logHeight₁ x ≤
       quadraticDegreeBound n * smallOrderCount s + quadraticDegreeBound n * f.natDegree * logHeight₁ x +
         finrank ℚ F * ((J + auxDegreeBound3 n) ^ 6) := by
@@ -1698,10 +1698,10 @@ theorem frame_bound_of_auxiliary_relations : FrameCountHeightInequality := by
   unfold ht
   apply le_of_mul_le_mul_right _ hd
   have e1 : ∀ t : ℝ, t / (finrank ℚ F : ℝ) * finrank ℚ F = t := fun t => div_mul_cancel₀ t hd.ne'
-  have e2 : ((quadraticDegreeBound n : ℝ) * count2 (fun v : HeightOneSpectrum (𝓞 F) =>
+  have e2 : ((quadraticDegreeBound n : ℝ) * primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) =>
       1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) / finrank ℚ F +
       (quadraticDegreeBound n + 1) * (logHeight₁ x / finrank ℚ F)) * finrank ℚ F =
-      quadraticDegreeBound n * count2 (fun v : HeightOneSpectrum (𝓞 F) =>
+      quadraticDegreeBound n * primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) =>
       1 < v.valuation F x ∨ v.valuation F (Polynomial.aeval x f) < 1) + (quadraticDegreeBound n + 1) * logHeight₁ x := by
     field_simp
   have e3 : ((quadraticDegreeBound n : ℝ) * smallOrderCount s / finrank ℚ F + (J + auxDegreeBound3 n) ^ 6 +

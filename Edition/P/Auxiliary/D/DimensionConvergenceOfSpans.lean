@@ -43,9 +43,11 @@ theorem tendsto_dim_span_of_tendsto {I : Type*} (l : Filter I) (M : I → Finite
     (y : ∀ i, A → (M i).F) (N : FiniteRankModel.{u} ℚ) (hN : N.mass2 = 1) (z : A → N.F) (Z : A → Prop) {a₀ : A} (h₀ : Z a₀)
     (hy : ∀ i a, Z a → y i a = 0) (hz : ∀ a, Z a → z a = 0) (hInPolar : ∀ a, ¬Z a → ∀ b, (z a).extendedGroupLaw {b} = 0)
     (h : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → A) (β : κ → ℝ),
-      HasStandardBasisColumns v → Tendsto (fun i => integratedStepDimension v (fun k => y i (a k)) β) l (𝓝 (integratedStepDimension v (fun k => z (a k)) β)))
+      HasStandardBasisColumns v → Tendsto (fun i => integratedStepDimension v (fun k =>
+          y i (a k)) β) l (𝓝 (integratedStepDimension v (fun k => z (a k)) β)))
     (v : Matrix ρ κ ℚ) (a : κ → Option (A × ℝ)) :
-    Tendsto (fun i => FiniteRankModel.size2 (M := M i) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun k => (a k).elim ⊤ (indexedStep (y i)))) l
+    Tendsto (fun i => FiniteRankModel.size2 (M := M i) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun k =>
+        (a k).elim ⊤ (indexedStep (y i)))) l
       (𝓝 (FiniteRankModel.size2 (M := N) (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun k => (a k).elim ⊤ (indexedStep z)))) := by
   obtain ⟨v', a', e⟩ := exists_integer_span_presentation.{u} Z v a
   rw [e N z hz]
@@ -57,10 +59,12 @@ theorem tendsto_dim_span_of_tendsto {I : Type*} (l : Filter I) (M : I → Finite
   rw [read z (hz a₀ h₀)]
   exact (h w _ β hw).congr fun i => by rw [read (y i) (hy i a₀ h₀)]
 
-theorem integral_stat_map_eq {K : Type} [Field K] {M N : FiniteRankModel.{u} K} {φ : M.toSubmoduleModel.Hom N.toSubmoduleModel} (hφ : FiniteRankModel.PreservesDim φ)
+theorem integral_stat_map_eq {K : Type} [Field K] {M N : FiniteRankModel.{u} K} {φ :
+    M.toSubmoduleModel.Hom N.toSubmoduleModel} (hφ : FiniteRankModel.PreservesDim φ)
     (v : Matrix ρ κ ℤ) (y : κ → M.F) (β : κ → ℝ) :
     integratedStepDimension v (fun k => FiniteRankModel.mapFiltration φ (hφ Unit) (y k)) β = integratedStepDimension v y β := by
   refine integral_congr_ae (.of_forall fun b => ?_)
-  simp only [normalizedStepDimension, columnSpan_eq_span_cast, SubmoduleModel.Sub.span_bounded_elements_eq_top, FiniteRankModel.isoTransfer_step, ← φ.app_vectorImage, ← φ.app_finset_sup, hφ ρ]
+  simp only [normalizedStepDimension, columnSpan_eq_span_cast, SubmoduleModel.Sub.span_bounded_elements_eq_top,
+      FiniteRankModel.isoTransfer_step, ← φ.app_vectorImage, ← φ.app_finset_sup, hφ ρ]
 
 end AuxiliaryTheory.GaussianLimits

@@ -27,7 +27,8 @@ def SUnitValueBoundFor (adm : ℕ → ℕ → ℝ → Prop) (C : ℕ → ℕ →
   ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d → ∀ κ : ℝ, adm n d κ →
     ∀ F : MvPolynomial (Fin 2) ℤ, SquarefreeHomogeneousForm d F → SUnitValueBound n d κ (1 / ((t : ℝ) + 1)) (C n d t) F
 
-def TruncatedRadicalComputableSimple : Prop := ∃ C : ℕ × ℕ × ℕ → ℕ, Computable C ∧ TruncatedRadicalBoundFor SimpleOrSqrtKappa fun n d t => C (n, d, t)
+def TruncatedRadicalComputableSimple : Prop := ∃ C : ℕ × ℕ × ℕ → ℕ, Computable C ∧
+    TruncatedRadicalBoundFor SimpleOrSqrtKappa fun n d t => C (n, d, t)
 
 def SUnitSplitComputableSimple : Prop := ∃ C : ℕ × ℕ × ℕ → ℕ, Computable C ∧ SUnitSplitBoundFor SimpleOrSqrtKappa fun n d t => C (n, d, t)
 
@@ -41,7 +42,8 @@ def KappaTwoSplitBoundWith (N C : ℕ → ℕ → ℕ) : Prop :=
   ∀ d t : ℕ, 3 ≤ d → ∀ F : MvPolynomial (Fin 2) ℤ, SquarefreeHomogeneousForm d F →
     SUnitSplitBound (N d t) d 2 (1 / (2 * ((t : ℝ) + 1))) (C d t) F
 
-theorem truncatedRadicalBoundWith_iff (C : ℕ → ℕ → ℕ → ℕ) : TruncatedRadicalBoundWith C ↔ TruncatedRadicalBoundFor ExtendedAdmissibleKappa C := Iff.rfl
+theorem truncatedRadicalBoundWith_iff (C : ℕ → ℕ → ℕ → ℕ) : TruncatedRadicalBoundWith C ↔
+    TruncatedRadicalBoundFor ExtendedAdmissibleKappa C := Iff.rfl
 
 theorem sUnitSplitBoundWith_iff (C : ℕ → ℕ → ℕ → ℕ) : SUnitSplitBoundWith C ↔ SUnitSplitBoundFor ExtendedAdmissibleKappa C := Iff.rfl
 

@@ -11,12 +11,12 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.PeriodMethod.WeightedInterpolation
 
-open MvPowerSeries CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z CyclicIsogenyBounds.PeriodMethod.LatticeCounting CyclicIsogenyBounds.PeriodMethod.MultiplicityGeometry
+open MvPowerSeries CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z CyclicIsogenyBounds.PeriodMethod.TaylorSeries2 CyclicIsogenyBounds.PeriodMethod.MultiplicityGeometry
 
 noncomputable section
 
 def reducedCoordinateMonomial (i : Fin 4) (k : ℕ) : ArithmeticCompatibleForms :=
-  if k % 2 = 0 then outsidePoint i ^ (k / 2) else outsidePoint i ^ ((k - 3) / 2) * conicParam i
+  if k % 2 = 0 then periodVariable i ^ (k / 2) else periodVariable i ^ ((k - 3) / 2) * conicParam i
 
 def reduce2 (J : Finset (Fin 4)) (K : ℕ) (n : ↥J → Fin (K + 1)) : ArithmeticCompatibleForms := ∏ i : ↥J, reducedCoordinateMonomial i (n i)
 
@@ -40,14 +40,14 @@ theorem monomial_eq_reduced_of_y_exp_le_one (J : Finset (Fin 4)) (K : ℕ) (a b 
     rw [(h.1 i hi).1, (h.1 i hi).2]
     simp [reducedCoordinateMonomial]
 
-theorem coordinate_cubic_nat_degree_lt_four {l : ℂ} (Λ : UnitSubobject l) (i : Fin 4) : (Λ.toPoint2 i).natDegree < 4 := by
-  have := shifted_cubic_degree_le_three (Λ.matrixBlock i) (alpha_vanishes_on_grade_two l)
-  rw [UnitSubobject.toPoint2]
+theorem coordinate_cubic_nat_degree_lt_four {l : ℂ} (Λ : PeriodData l) (i : Fin 4) : (Λ.toPoint2 i).natDegree < 4 := by
+  have := shifted_cubic_degree_le_three (Λ.matrixBlock i) (legendreA2Coeff l)
+  rw [PeriodData.toPoint2]
   omega
 
-theorem reduce {l : ℂ} (Λ : UnitSubobject l) (J : Finset (Fin 4)) (K : ℕ) {V : Type} [AddCommGroup V]
+theorem reduce {l : ℂ} (Λ : PeriodData l) (J : Finset (Fin 4)) (K : ℕ) {V : Type} [AddCommGroup V]
     [Module ℂ V] (Ψ : ArithmeticCompatibleForms →ₗ[ℂ] V)
-    (hΨ : ∀ q, ∀ i ∈ J, Ψ (q * (conicParam i ^ 2 - Polynomial.aeval (outsidePoint i) (Λ.toPoint2 i))) = 0) :
+    (hΨ : ∀ q, ∀ i ∈ J, Ψ (q * (conicParam i ^ 2 - Polynomial.aeval (periodVariable i) (Λ.toPoint2 i))) = 0) :
     ∀ a b, exponentsWithinWeightBound J K a b → Ψ (degree_le_of_bounded_shear a b) ∈ Submodule.span ℂ (Set.range fun n => Ψ (reduce2 J K n)) := by
   classical
   have main : ∀ N, ∀ a b, ∑ i, b i = N → exponentsWithinWeightBound J K a b →
@@ -61,12 +61,12 @@ theorem reduce {l : ℂ} (Λ : UnitSubobject l) (J : Finset (Fin 4)) (K : ℕ) {
         exact Submodule.subset_span ⟨_, rfl⟩
       · push Not at hb
         obtain ⟨i, hi⟩ := hb
-        have hiNotMem : i ∈ J := by
+        have hiMem : i ∈ J := by
           by_contra hn
           have := (h.1 i hn).2
           omega
         set b' : Fin 4 → ℕ := Function.update b i (b i - 2) with hb'
-        have hbSq : b = b' + Pi.single i 2 := by
+        have hbEq : b = b' + Pi.single i 2 := by
           funext j
           by_cases hj : j = i
           · subst hj
@@ -74,18 +74,18 @@ theorem reduce {l : ℂ} (Λ : UnitSubobject l) (J : Finset (Fin 4)) (K : ℕ) {
             omega
           · simp [hb', hj]
         have hsum : ∑ j, b j = ∑ j, b' j + 2 := by
-          rw [hbSq]
+          rw [hbEq]
           simp only [Pi.add_apply]
           rw [Finset.sum_add_distrib]
           simp
-        have hMon : degree_le_of_bounded_shear a b = degree_le_of_bounded_shear a b' * conicParam i ^ 2 := by
-          rw [hbSq, show a = a + 0 by simp, monomial_mul2, ← Pi.single_zero i, coordinate_monomial_single]
+        have hDegEq : degree_le_of_bounded_shear a b = degree_le_of_bounded_shear a b' * conicParam i ^ 2 := by
+          rw [hbEq, show a = a + 0 by simp, shear_add2, ← Pi.single_zero i, coordinate_monomial_single]
           simp
-        have hAuxBound6 : ∀ k : ℕ, k ≤ 3 → Ψ (degree_le_of_bounded_shear (a + Pi.single i k) b') ∈
+        have hPsiMem : ∀ k : ℕ, k ≤ 3 → Ψ (degree_le_of_bounded_shear (a + Pi.single i k) b') ∈
             Submodule.span ℂ (Set.range fun n => Ψ (reduce2 J K n)) := by
           intro k hk
           refine ih (∑ j, b' j) (by omega) _ _ rfl ⟨fun j hj => ?_, fun j => ?_⟩
-          · have hji : j ≠ i := fun e => hj (e ▸ hiNotMem)
+          · have hji : j ≠ i := fun e => hj (e ▸ hiMem)
             simp [hb', hji, (h.1 j hj).1, (h.1 j hj).2]
           · have := h.2 j
             by_cases hj : j = i
@@ -94,21 +94,21 @@ theorem reduce {l : ℂ} (Λ : UnitSubobject l) (J : Finset (Fin 4)) (K : ℕ) {
               omega
             · simp [hb', hj]
               omega
-        have hReduction := hΨ (degree_le_of_bounded_shear a b') i hiNotMem
-        rw [mul_sub, map_sub, sub_eq_zero] at hReduction
-        rw [hMon, hReduction, Polynomial.aeval_eq_sum_range' (coordinate_cubic_nat_degree_lt_four Λ i), Finset.mul_sum,
+        have hPsi := hΨ (degree_le_of_bounded_shear a b') i hiMem
+        rw [mul_sub, map_sub, sub_eq_zero] at hPsi
+        rw [hDegEq, hPsi, Polynomial.aeval_eq_sum_range' (coordinate_cubic_nat_degree_lt_four Λ i), Finset.mul_sum,
           map_sum]
         refine Submodule.sum_mem _ fun k hk => ?_
-        have hKCube : k ≤ 3 := by
+        have hkLeThree : k ≤ 3 := by
           have := Finset.mem_range.mp hk
           omega
         rw [mul_smul_comm, map_smul]
         refine Submodule.smul_mem _ _ ?_
-        have : degree_le_of_bounded_shear a b' * outsidePoint i ^ k = degree_le_of_bounded_shear (a + Pi.single i k) b' := by
-          rw [show b' = b' + 0 by simp, monomial_mul2, ← Pi.single_zero i, coordinate_monomial_single]
+        have : degree_le_of_bounded_shear a b' * periodVariable i ^ k = degree_le_of_bounded_shear (a + Pi.single i k) b' := by
+          rw [show b' = b' + 0 by simp, shear_add2, ← Pi.single_zero i, coordinate_monomial_single]
           simp
         rw [this]
-        exact hAuxBound6 k hKCube
+        exact hPsiMem k hkLeThree
   intro a b h
   exact main _ a b rfl h
 
@@ -135,8 +135,8 @@ theorem box_multi_index_injective {m : ℕ} (a : Fin m → ℕ) : Function.Injec
 theorem box_multi_index_weight_lt (σ T' k : ℕ) {m : ℕ} (hm : m ≤ 4) (hk : 1 ≤ k) (hT : 1 ≤ T')
     (ν : (j : Fin m) → Fin (weightedBoxSide σ T' k j)) :
     Finsupp.weight (wt σ T') (boxMultiIndex (weightedBoxSide σ T' k) ν) < 4 * k * T' := by
-  rw [weight_eq_sum_fintype]
-  have hPointwise : ∀ j : Fin m, boxMultiIndex (weightedBoxSide σ T' k) ν j * wt σ T' j ≤ k * T' - 1 := by
+  rw [weight_eq_sum5]
+  have hWeightLe : ∀ j : Fin m, boxMultiIndex (weightedBoxSide σ T' k) ν j * wt σ T' j ≤ k * T' - 1 := by
     intro j
     rw [box_multi_index_apply]
     have hν := (ν j).isLt
@@ -148,9 +148,9 @@ theorem box_multi_index_weight_lt (σ T' k : ℕ) {m : ℕ} (hm : m ≤ 4) (hk :
       calc (ν j : ℕ) * T' ≤ (k - 1) * T' := Nat.mul_le_mul_right _ this
         _ = k * T' - T' := by rw [Nat.sub_mul, one_mul]
         _ ≤ k * T' - 1 := by omega
-  have hs := Finset.sum_le_card_nsmul Finset.univ _ _ (fun j _ => hPointwise j)
+  have hs := Finset.sum_le_card_nsmul Finset.univ _ _ (fun j _ => hWeightLe j)
   rw [Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hs
-  have hkLeT : 1 ≤ k * T' := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
+  have hOneLeKT : 1 ≤ k * T' := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
   have : m * (k * T' - 1) ≤ 4 * (k * T' - 1) := Nat.mul_le_mul_right _ hm
   have e : 4 * k * T' = 4 * (k * T') := by ring
   rw [e]

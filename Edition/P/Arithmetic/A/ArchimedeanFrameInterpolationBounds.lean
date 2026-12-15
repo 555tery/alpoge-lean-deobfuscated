@@ -39,9 +39,9 @@ theorem LocalPolynomialData.SplittingData.norm_forms_le_of_frame_approx {δ k₁
     (hD : 𝒞.D ≠ 0) (hNoCurve : 2 * B + 2 * δ + 2 ≤ NE)
     (hbe : ∀ a, ‖τ (aeval (S.Θ a) 𝒞.be / (𝒞.D : L))‖ ≤ Real.exp B)
     (hy : ∀ j a, ‖τ (aeval (S.Θ a) (𝒞.y j) / (𝒞.D : L))‖ ≤ Real.exp B)
-    (hz : ∀ i σ, ‖τ (aeval (S.ρ i σ) (𝒞.traceOrthogonalCenter i) / (𝒞.D : L))‖ ≤ Real.exp B)
+    (hz : ∀ i σ, ‖τ (aeval (S.ρ i σ) (𝒞.extraSets i) / (𝒞.D : L))‖ ≤ Real.exp B)
     (hy0 : ∀ j, ‖τ (aeval (S.Θ a₀) (𝒞.y j) / (𝒞.D : L))‖ ≤ Real.exp h)
-    (hZNonneg3 : ∀ i, ‖τ (aeval (S.ρ i (S.s i a₀)) (𝒞.traceOrthogonalCenter i) / (𝒞.D : L))‖ ≤ Real.exp h)
+    (hZNonneg3 : ∀ i, ‖τ (aeval (S.ρ i (S.s i a₀)) (𝒞.extraSets i) / (𝒞.D : L))‖ ≤ Real.exp h)
     {θ e' : ζ → ℚ[X]} {e : ℚ[X]} {β : ℚ}
     (hβ : ‖τ (aeval (S.Θ a₀) 𝒞.be / (𝒞.D : L))‖ ≤ β)
     (hBetaLeB : Real.exp (-B) ≤ ‖τ (aeval (S.Θ a₀) 𝒞.be / (𝒞.D : L))‖)
@@ -64,7 +64,7 @@ theorem LocalPolynomialData.SplittingData.norm_forms_le_of_frame_approx {δ k₁
   have hAlgebraMapD : algebraMap ℚ L 𝒞.D = (𝒞.D : L) := eq_ratCast _ _
   have hEvalTheta : ∀ i σ, T.exceptionRateNNReal i σ = aeval (S.ρ i σ) (θ i) := fun i σ => by rw [(hi i σ).1, aeval_def]
   have hEvalEp : ∀ i σ, T.ep' i σ = aeval (S.ρ i σ) (e' i) := fun i σ => by rw [(hi i σ).2.1, aeval_def]
-  have hzBound3 : ∀ i σ, T.z i σ = aeval (S.ρ i σ) (𝒞.traceOrthogonalCenter i) / (𝒞.D : L) := fun i σ => by
+  have hzBound3 : ∀ i σ, T.z i σ = aeval (S.ρ i σ) (𝒞.extraSets i) / (𝒞.D : L) := fun i σ => by
     rw [eq_div_iff hD', mul_comm, ← hAlgebraMapD, (hi i σ).2.2, aeval_def]
   have hPairMaxEstimate : ∀ a, T.f670928 a = aeval (S.Θ a) e := fun a => by rw [(ha a).1, aeval_def]
   have hEvalBe : ∀ a, T.be a = aeval (S.Θ a) 𝒞.be / (𝒞.D : L) := fun a => by
@@ -118,28 +118,28 @@ theorem LocalPolynomialData.SplittingData.norm_forms_le_of_frame_approx {δ k₁
     norm_num at h; exact h
   have hTauBeta : ‖τ T.β‖ = β := by
     rw [hBetaT, eq_ratCast, map_ratCast, ← Complex.ofReal_ratCast, Complex.norm_real, Real.norm_of_nonneg hBetaPos3.le]
-  have hQLower2 : ∀ a, ‖τ (T.le_shifted_pow_of_exponent_le a)‖ * β = ‖τ (T.be a)‖ := by
+  have hQLower2 : ∀ a, ‖τ (T.coeff12 a)‖ * β = ‖τ (T.be a)‖ := by
     intro a
     have h := congrArg (fun x => ‖τ x‖) (hBoundsMid a)
     simp only [hvp, one_pow, mul_one, map_mul, norm_mul, hTauBeta] at h
     exact h
-  have hShiftedBound2 : ∀ a, ‖τ (T.le_shifted_pow_of_exponent_le a)‖ ≤ Real.exp (2 * B) := by
+  have hShiftedBound2 : ∀ a, ‖τ (T.coeff12 a)‖ ≤ Real.exp (2 * B) := by
     intro a
     have h1 := hQLower2 a
     rw [hEvalBe] at h1
     have h2 := hbe a
-    have hqPos2 := norm_nonneg (τ (T.le_shifted_pow_of_exponent_le a))
-    have : ‖τ (T.le_shifted_pow_of_exponent_le a)‖ * Real.exp (-B) ≤ Real.exp B :=
+    have hqPos2 := norm_nonneg (τ (T.coeff12 a))
+    have : ‖τ (T.coeff12 a)‖ * Real.exp (-B) ≤ Real.exp B :=
       (mul_le_mul_of_nonneg_left (hBetaLeB.trans hβ) hqPos2).trans (h1.le.trans h2)
     rw [show 2 * B = B + B by ring, Real.exp_add]
-    calc ‖τ (T.le_shifted_pow_of_exponent_le a)‖ = ‖τ (T.le_shifted_pow_of_exponent_le a)‖ * Real.exp (-B) * Real.exp B := by
+    calc ‖τ (T.coeff12 a)‖ = ‖τ (T.coeff12 a)‖ * Real.exp (-B) * Real.exp B := by
           rw [mul_assoc, mul_comm (Real.exp (-B)), hBLe2, mul_one]
       _ ≤ Real.exp B * Real.exp B := mul_le_mul_of_nonneg_right this (Real.exp_pos B).le
-  have hShiftedLeOne : ∀ a, S.inThetaConjugatePair a₀ τ a → ‖τ (T.le_shifted_pow_of_exponent_le a)‖ ≤ 1 := by
+  have hShiftedLeOne : ∀ a, S.inThetaConjugatePair a₀ τ a → ‖τ (T.coeff12 a)‖ ≤ 1 := by
     intro a hb
     have h1 := hQLower2 a
     rw [hEvalBe, norm_aeval_div_eq_of_eq_or_conj τ _ _ hb] at h1
-    exact le_of_mul_le_mul_right (by linarith : ‖τ (T.le_shifted_pow_of_exponent_le a)‖ * β ≤ 1 * β) hBetaPos3
+    exact le_of_mul_le_mul_right (by linarith : ‖τ (T.coeff12 a)‖ * β ≤ 1 * β) hBetaPos3
   set G := Real.exp (h + 2 * δ + 3) with hG
   have hGDivE : G = Real.exp h * Real.exp (2 * δ) * Real.exp 3 := by rw [hG, ← Real.exp_add, ← Real.exp_add]
   have hTwoLeE : 1 ≤ Real.exp (2 * δ) := Real.one_le_exp (by positivity)
@@ -156,7 +156,7 @@ theorem LocalPolynomialData.SplittingData.norm_forms_le_of_frame_approx {δ k₁
     have : 2 * Real.exp h ≤ 4 * 3 ^ δ * Real.exp h := mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos h).le
     linarith
   have hTwoLeG2 : (2 : ℝ) ≤ G := by linarith
-  have hYY : ∀ j a, ‖τ (T.coordFunction j a)‖ ≤ G := by
+  have hYY : ∀ j a, ‖τ (T.auxCoord2 j a)‖ ≤ G := by
     intro j a
     obtain ⟨w, hw, hw'⟩ := T.exists_coordFunction_factor j a
     rw [hw, map_mul, norm_mul, hPairMaxEstimate]
@@ -284,10 +284,10 @@ theorem archimedean_frame_with_explicit_bound (hA4 : archimedeanApproxInterpolan
     let v : ℚ[X] → L → ℝ := fun a x => ‖τ (aeval x a / (𝒞.D : L))‖
     (∀ a, ‖τ (S.Θ a)‖ ≤ Real.exp B ∧ v 𝒞.be (S.Θ a) ≤ Real.exp B ∧ (∀ j, v (𝒞.y j) (S.Θ a) ≤ Real.exp B) ∧
       ∀ a' ≠ a, Real.exp (-B) ≤ ‖τ (S.Θ a - S.Θ a')‖) →
-    (∀ i σ, ‖τ (S.ρ i σ)‖ ≤ Real.exp B ∧ v (𝒞.traceOrthogonalCenter i) (S.ρ i σ) ≤ Real.exp B ∧
+    (∀ i σ, ‖τ (S.ρ i σ)‖ ≤ Real.exp B ∧ v (𝒞.extraSets i) (S.ρ i σ) ≤ Real.exp B ∧
       ∀ σ' ≠ σ, Real.exp (-B) ≤ ‖τ (S.ρ i σ - S.ρ i σ')‖) →
     Real.exp (-B) ≤ v 𝒞.be (S.Θ a₀) → (∀ j, v (𝒞.y j) (S.Θ a₀) ≤ Real.exp h) →
-    (∀ i, v (𝒞.traceOrthogonalCenter i) (S.ρ i (S.s i a₀)) ≤ Real.exp h) →
+    (∀ i, v (𝒞.extraSets i) (S.ρ i (S.s i a₀)) ≤ Real.exp h) →
     ∃ θ e' e vp β, Small2 δ ((archimedeanFrameConstant δ k₂ c : ℕ) * (B + 1)) θ e' e vp β ∧ (S.fillSegmentVertices θ e' e vp β).GeneralPosition2 k₂ ∧
       (∀ T, (S.fillSegmentVertices θ e' e vp β).AdmissibleScale T → T.withinBounds k₁ k₂ → ∀ t ∈ T.forms2, ‖τ t‖ ≤ Real.exp ((archimedeanFrameConstant δ k₂ c : ℕ) * (h + 1))) ∧
       |(β : ℝ)| ≤ 2 * v 𝒞.be (S.Θ a₀) := by
@@ -307,9 +307,9 @@ theorem archimedean_frame_with_explicit_bound (hA4 : archimedeanApproxInterpolan
   have hkReal : (0 : ℝ) ≤ k₂ := Nat.cast_nonneg k₂
   have hInterpPoly : ∀ i, ∃ b : ℚ[X], b.degree < Fintype.card (E i) ∧ HasHeightBound b (2 + 6 * Fintype.card (E i) * (B + 2)) ∧
       ∀ σ, ‖τ (aeval (S.ρ i σ) b) - conjugateRankLabel (fun σ => τ (S.ρ i σ)) (τ (S.ρ i σ))‖ ≤ Real.exp (-2) := fun i =>
-    approximate_conjugation_equivariant hA4 (stepFiberOfSplit (𝒞.hMemSet i) (S.ρ i) (S.inj.2 i) (S.exists_iterated_contraction.2 i) (S.s i a₀)) τ B 2
+    approximate_conjugation_equivariant hA4 (stepFiberOfSplit (𝒞.secondaryRate i) (S.ρ i) (S.inj.2 i) (S.exists_iterated_contraction.2 i) (S.s i a₀)) τ B 2
       (conjugateRankLabel fun σ => τ (S.ρ i σ)) hB (by norm_num) (conjugateRankLabel_conj _)
-      (exists_conjugate_root_index τ (𝒞.hMemSet i) (S.ρ i) (S.exists_iterated_contraction.2 i))
+      (exists_conjugate_root_index τ (𝒞.secondaryRate i) (S.ρ i) (S.exists_iterated_contraction.2 i))
       (fun σ => ⟨(hρ i σ).1, (norm_conjugateRankLabel_le_card (fun σ => τ (S.ρ i σ)) σ).trans (by linarith [hNonemptyAux i])⟩)
       (fun σ σ' hNonzero => (hρ i σ).2.2 σ' (Ne.symm hNonzero))
   choose θ hDegreePull hDegI hSepAux3 using hInterpPoly
@@ -319,9 +319,9 @@ theorem archimedean_frame_with_explicit_bound (hA4 : archimedeanApproxInterpolan
       HasHeightBound b ((B + 2) + 6 * Fintype.card (E i) * (B + 2)) ∧
       ∀ σ, ‖τ (aeval (S.ρ i σ) b) - conjugatePairValue (τ (S.ρ i (S.s i a₀))) 1 (Real.exp (-B - 1)) (τ (S.ρ i σ))‖ ≤
         Real.exp (-(B + 2)) := fun i =>
-    approximate_conjugation_equivariant hA4 (stepFiberOfSplit (𝒞.hMemSet i) (S.ρ i) (S.inj.2 i) (S.exists_iterated_contraction.2 i) (S.s i a₀)) τ B (B + 2)
+    approximate_conjugation_equivariant hA4 (stepFiberOfSplit (𝒞.secondaryRate i) (S.ρ i) (S.inj.2 i) (S.exists_iterated_contraction.2 i) (S.s i a₀)) τ B (B + 2)
       (conjugatePairValue (τ (S.ρ i (S.s i a₀))) 1 (Real.exp (-B - 1))) hB (by linarith) (orbit_indicator_conj _ _ _)
-      (exists_conjugate_root_index τ (𝒞.hMemSet i) (S.ρ i) (S.exists_iterated_contraction.2 i))
+      (exists_conjugate_root_index τ (𝒞.secondaryRate i) (S.ρ i) (S.exists_iterated_contraction.2 i))
       (fun σ => ⟨(hρ i σ).1, (norm_orbit_indicator_le_one _ (by simp) hr1 _).trans (by linarith [hNonemptyAux i])⟩)
       (fun σ σ' hNonzero => (hρ i σ).2.2 σ' (Ne.symm hNonzero))
   choose e' hDegLtI hDegJ hEpCasesAux using hInterpPolyAux

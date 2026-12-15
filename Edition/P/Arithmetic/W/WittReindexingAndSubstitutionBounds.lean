@@ -8,7 +8,7 @@ import P.Arithmetic.D.DirectionalWittJetReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -67,55 +67,55 @@ private theorem eval_weight_interval_le_reindex (K : Type) [Field K] (n : ℕ) {
 section HasPointExpansion
 variable {K : Type} [Field K] [CharP K p] {n : ℕ} {η S : Type} [CommRing S] [Algebra K S]
 
-private theorem evaluatedFiltration_mul_le (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (a b : ℝ) :
+private theorem evaluatedFiltration_mul_le (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (a b : ℝ) :
     evalSpace p K n w a * evalSpace p K n w b ≤ evalSpace p K n w (a + b) :=
-  Submodule.mul_le.2 fun _ hy _ hz => (hSL p K n η S w).2.2.1 a b _ _ hy hz
+  Submodule.mul_le.2 fun _ hy _ hz => (hSLLe p K n η S w).2.2.1 a b _ _ hy hz
 
-private theorem mul_mem_mul_evaluatedFiltration (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S)
+private theorem mul_mem_mul_evaluatedFiltration (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S)
     (M : Submodule K S) {a b : ℝ} {y z : S} (hy : y ∈ M * evalSpace p K n w a)
     (hz : z ∈ evalSpace p K n w b) : z * y ∈ M * evalSpace p K n w (a + b) := by
   have h1 : z * y ∈ evalSpace p K n w b * (M * evalSpace p K n w a) := Submodule.mul_mem_mul hz hy
   rw [mul_left_comm] at h1
   have h2 : evalSpace p K n w b * evalSpace p K n w a ≤ evalSpace p K n w (a + b) := by
     rw [add_comm a b]
-    exact evaluatedFiltration_mul_le hSL w b a
+    exact evaluatedFiltration_mul_le hSLLe w b a
   exact mul_le_mul' le_rfl h2 h1
 
-private theorem mul_evaluated_filtration_mono (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S)
+private theorem mul_evaluated_filtration_mono (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S)
     {M M' : Submodule K S} {a b : ℝ} (hM : M ≤ M') (hab : a ≤ b) :
     M * evalSpace p K n w a ≤ M' * evalSpace p K n w b :=
-  mul_le_mul' hM ((hSL p K n η S w).1 hab)
+  mul_le_mul' hM ((hSLLe p K n η S w).1 hab)
 
-private theorem weightedSpanBound_mono5 (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {c c' : ℝ}
+private theorem weightedSpanBound_mono5 (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {c c' : ℝ}
     (hc : c ≤ c') {a : WittVector p S} (ha : WittWeightBound p K n w c a) : WittWeightBound p K n w c' a := by
   intro j hj
-  refine (hSL p K n η S w).1 ?_ (ha j hj)
+  refine (hSLLe p K n η S w).1 ?_ (ha j hj)
   gcongr
 
-private theorem weightedSpanBound_map_algebraMap (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (b : WittVector p K) :
+private theorem weightedSpanBound_map_algebraMap (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) (b : WittVector p K) :
     WittWeightBound p K n w 0 (WittVector.map (algebraMap K S) b) := by
   intro j _
   rw [WittVector.map_coeff, Algebra.algebraMap_eq_smul_one, zero_mul, zero_div]
-  exact Submodule.smul_mem _ _ (hSL p K n η S w).2.1
+  exact Submodule.smul_mem _ _ (hSLLe p K n η S w).2.1
 
-private theorem weightedSpanBound_pow3 (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {c : ℕ}
+private theorem weightedSpanBound_pow3 (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {c : ℕ}
     {a : WittVector p S} (ha : WittWeightBound p K n w c a) (e : ℕ) :
     WittWeightBound p K n w (e * c : ℕ) (a ^ e) := by
-  obtain ⟨-, -, -, -, hint, -, hmul, -⟩ := hSL p K n η S w
+  obtain ⟨-, -, -, -, hint, -, hmul, -⟩ := hSLLe p K n η S w
   induction e with
   | zero => simpa using hint 1
   | succ e ih =>
     rw [pow_succ, show (e + 1) * c = e * c + c by ring]
     exact hmul _ _ _ _ ih ha
 
-private theorem witt_span_bound_eval_polynomial (hSL : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {ι : Type}
+private theorem witt_span_bound_eval_polynomial (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) (w : η → WittVector p S) {ι : Type}
     {c d : ℕ} (x : ι → WittVector p S) (hx : ∀ l, WittWeightBound p K n w c (x l))
     (f : MvPolynomial ι (WittVector p K)) (hf : f.totalDegree ≤ d) :
     WittWeightBound p K n w (d * c : ℕ) (evalWittPolynomial p K x f) := by
   classical
-  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, -⟩ := hSL p K n η S w
+  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, -⟩ := hSLLe p K n η S w
   have hZeroTerm : WittWeightBound p K n w (d * c : ℕ) 0 :=
-    weightedSpanBound_mono5 hSL w (by positivity) (by simpa using hint 0)
+    weightedSpanBound_mono5 hSLLe w (by positivity) (by simpa using hint 0)
   rw [evalWittPolynomial, coe_eval₂Hom, eval₂_eq]
   refine Finset.sum_induction _ (WittWeightBound p K n w (d * c : ℕ)) (fun a b ha hb => (hAddRelation _ a b ha hb).1)
     hZeroTerm fun s hs => ?_
@@ -125,9 +125,9 @@ private theorem witt_span_bound_eval_polynomial (hSL : PeriodRepresentation.weig
     | empty => simpa using hint 1
     | insert a t ha ih =>
       rw [Finset.prod_insert ha, Finset.sum_insert ha, add_mul]
-      exact hmul _ _ _ _ (weightedSpanBound_pow3 hSL w (hx a) (s a)) ih
-  have h1 := hmul 0 _ _ _ (by simpa using weightedSpanBound_map_algebraMap hSL w (f.coeff s)) (key s.support)
-  refine weightedSpanBound_mono5 hSL w ?_ h1
+      exact hmul _ _ _ _ (weightedSpanBound_pow3 hSLLe w (hx a) (s a)) ih
+  have h1 := hmul 0 _ _ _ (by simpa using weightedSpanBound_map_algebraMap hSLLe w (f.coeff s)) (key s.support)
+  refine weightedSpanBound_mono5 hSLLe w ?_ h1
   have hs' : (∑ i ∈ s.support, s i) ≤ d := (le_totalDegree hs).trans hf
   have : (∑ i ∈ s.support, s i) * c ≤ d * c := Nat.mul_le_mul_right c hs'
   exact_mod_cast (by omega : 0 + (∑ i ∈ s.support, s i) * c ≤ d * c)
@@ -188,11 +188,11 @@ private theorem combined_cost_le_tenth_power (c k : ℕ) :
       _ = N ^ 10 := by ring
   omega
 
-private theorem substitution_index_trichotomy {q θ t k a b u i s : ℕ} (hq : 0 < q) (hStrictAtK : t ≤ k)
+private theorem substitution_index_trichotomy {q θ t k a b u i s : ℕ} (hq : 0 < q) (hTLeK : t ≤ k)
     (hab : a + b ≤ i + s + u)
     (hi : i < (θ + 1) * q) (hs : s + 3 * q ≤ t * q) :
     q ≤ u ∨ (b + q ≤ t * q ∧ a ≤ (θ + k + 1) * q) ∨ a < θ * q := by
-  have hk : t * q ≤ k * q := Nat.mul_le_mul_right q hStrictAtK
+  have hk : t * q ≤ k * q := Nat.mul_le_mul_right q hTLeK
   have e1 : (θ + 1) * q = θ * q + q := by ring
   have e2 : (θ + k + 1) * q = θ * q + k * q + q := by ring
   rw [e1] at hi
@@ -200,7 +200,7 @@ private theorem substitution_index_trichotomy {q θ t k a b u i s : ℕ} (hq : 0
   omega
 
 theorem witt_substitution_bound_reduction : DirectionalSegmentAssembly := by
-  intro hSL hB hT hS p _ m Γ θ t k c K S σ ν κ η _ _ _ _ _ _ _ _ _ _ ρ Q x g v A w 𝔅 I hΓ hk hStrictAtK
+  intro hSLLe hB hT hS p _ m Γ θ t k c K S σ ν κ η _ _ _ _ _ _ _ _ _ _ ρ Q x g v A w 𝔅 I hΓ hk hTLeK
     hρ hQ hxv hg affine_height_le_projection_add_const hOrdInjective hI hA
   have hPPowPos : 0 < p ^ m := pow_pos (Fact.out : p.Prime).pos m
   have hQPos3 : (0 : ℝ) < (p : ℝ) ^ m := by exact_mod_cast hPPowPos
@@ -208,14 +208,14 @@ theorem witt_substitution_bound_reduction : DirectionalSegmentAssembly := by
     coeff_eval_eq_sum_support]
   refine Submodule.sum_mem _ fun I' _ => ?_
   have hsub := hS p m Γ θ c k K S σ ν κ η ρ x v A w I' I hΓ hk hρ hxv hI
-  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, hSubstEq⟩ := hSL p K (m + 1) η S w
+  obtain ⟨-, -, -, -, hint, hAddRelation, hmul, hSubstEq⟩ := hSLLe p K (m + 1) η S w
   have hτ : ∀ i, WittWeightBound p K (m + 1) w ((k * c + c : ℕ) : ℝ) (derivJacobian p ρ x v A i) := by
     intro i
     unfold derivJacobian
     refine Finset.sum_induction _ (WittWeightBound p K (m + 1) w ((k * c + c : ℕ) : ℝ))
       (fun a b ha hb => (hAddRelation _ a b ha hb).1)
-      (weightedSpanBound_mono5 hSL w (by positivity) (by simpa using hint 0)) fun l _ => ?_
-    exact hmul (k * c) c _ _ (witt_span_bound_eval_polynomial hSL w x (fun l => (hxv l).1) _
+      (weightedSpanBound_mono5 hSLLe w (by positivity) (by simpa using hint 0)) fun l _ => ?_
+    exact hmul (k * c) c _ _ (witt_span_bound_eval_polynomial hSLLe w x (fun l => (hxv l).1) _
       ((totalDegree_pderiv_le8 _ _).trans (hρ i.1))) ((hxv l).2 i.2)
   have hWeightEq6 := twice_sum_slot_degree_le_index2 (p := p) hΓ I
   have hsplit := Finset.sum_compl_add_sum A (fun a => slotDegree p I a)
@@ -237,11 +237,11 @@ theorem witt_substitution_bound_reduction : DirectionalSegmentAssembly := by
     exact_mod_cast hNondegX2
   have hMemFiltration : e ∈ evalSpace p K (m + 1) w (((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) +
       (((c + k + 2) ^ 4 : ℕ) : ℝ)) := by
-    refine (mul_le_mul' ?_ le_rfl |>.trans (evaluatedFiltration_mul_le hSL w _ _)) he
+    refine (mul_le_mul' ?_ le_rfl |>.trans (evaluatedFiltration_mul_le hSLLe w _ _)) he
     exact (Submodule.map_mono inf_le_right).trans (hSubstEq _ _ _ _ hτ)
   have hUProp : ((k * c + c : ℕ) : ℝ) * ((U : ℝ) / (p : ℝ) ^ m) ≤ ((k * c + c : ℕ) : ℝ) * k :=
     mul_le_mul_of_nonneg_left hRatioLe6 (by positivity)
-  rcases substitution_index_trichotomy hPPowPos hStrictAtK hStepLe2 hI hA with h1 | ⟨h2, h3⟩ | h3
+  rcases substitution_index_trichotomy hPPowPos hTLeK hStepLe2 hI hA with h1 | ⟨h2, h3⟩ | h3
   ·
     have hIndexLe3 : index p m Γ I' ≤ (θ + k + 1) * p ^ m := by omega
     have hc := hB p m Γ θ c k ((θ + k + 1) * p ^ m) K S σ ν η ρ Q x g w I' hΓ hk hQ
@@ -262,24 +262,24 @@ theorem witt_substitution_bound_reduction : DirectionalSegmentAssembly := by
         unfold directionalDerivativeExactSpan positiveFilteredSpan
         exact eval_weight_interval_le_reindex K (m + 1) _ hinj (derivJacobian p ρ x v A) _
           (fun i => by simp [derivJacobian]) hOneBound4 hRatioLe6
-      exact mul_evaluated_filtration_mono hSL w hle le_rfl he
-    have := mul_mem_mul_evaluatedFiltration hSL w _ heBound2 hc
-    refine mul_evaluated_filtration_mono hSL w le_sup_right ?_ this
+      exact mul_evaluated_filtration_mono hSLLe w hle le_rfl he
+    have := mul_mem_mul_evaluatedFiltration hSLLe w _ heBound2 hc
+    refine mul_evaluated_filtration_mono hSLLe w le_sup_right ?_ this
     have h0 : (0 : ℝ) ≤ ((k * c + c : ℕ) : ℝ) * k := by positivity
     linarith
   ·
     have hc := hOrdInjective I' h3 h2
-    have := mul_mem_mul_evaluatedFiltration hSL w _ hc hMemFiltration
+    have := mul_mem_mul_evaluatedFiltration hSLLe w _ hc hMemFiltration
     rw [mul_comm e] at this
-    refine mul_evaluated_filtration_mono hSL w ?_ ?_ this
+    refine mul_evaluated_filtration_mono hSLLe w ?_ ?_ this
     · refine le_trans ?_ le_sup_right
       exact eval_weight_interval_le_reindex K (m + 1) (fun i : ν => (i, (none : Option A)))
         (fun i j h => (Prod.mk.inj h).1) _ _ (fun i => by simp) le_rfl le_rfl
     · linarith
   ·
     have hc := affine_height_le_projection_add_const I' h3
-    have := mul_mem_mul_evaluatedFiltration hSL w _ hc hMemFiltration
+    have := mul_mem_mul_evaluatedFiltration hSLLe w _ hc hMemFiltration
     rw [mul_comm e] at this
-    exact mul_evaluated_filtration_mono hSL w le_sup_left (by linarith) this
+    exact mul_evaluated_filtration_mono hSLLe w le_sup_left (by linarith) this
 
 end ArithmeticCore.FixedDegree2

@@ -46,13 +46,15 @@ variable {p K F} {D : Derivation K F F}
 def DirectionalValuationSystem.HasGaussParameterWithApproximation (S : DirectionalValuationSystem p K F D) : Prop :=
   ∃ s : F, (∀ P : Polynomial K, S.projectedUnitValuation (Polynomial.aeval s P) =
       P.support.sup fun n => S.projectedUnitValuation (algebraMap K F (P.coeff n))) ∧
-    ∀ g, g ≠ 0 → ∃ P Q : Polynomial K, S.projectedUnitValuation (g - Polynomial.aeval s P / Polynomial.aeval s Q) < S.projectedUnitValuation g
+    ∀ g, g ≠ 0 → ∃ P Q : Polynomial K, S.projectedUnitValuation (g - Polynomial.aeval s P / Polynomial.aeval s Q) <
+        S.projectedUnitValuation g
 
 def DirectionalValuationSystem.HasStableIntegralSubalgebra (S : DirectionalValuationSystem p K F D) (base : Set F) (d : S.Dir) : Prop :=
   ∃ R : Subalgebra K F, (∀ g ∈ base, g ∈ R ∧ g⁻¹ ∈ R) ∧
     ∀ g ∈ R, D g ∈ R ∧ S.δ d g ∈ R ∧ 0 ≤ secondaryOrder (S.w d g)
 
-def DirectionalValuationSystem.hasCompatibleOrderValuation (S : DirectionalValuationSystem p K F D) (pairing_radical_bound : Set F) (n : ℤ) (d : S.Dir) : Prop :=
+def DirectionalValuationSystem.hasCompatibleOrderValuation (S : DirectionalValuationSystem p K F D)
+    (pairing_radical_bound : Set F) (n : ℤ) (d : S.Dir) : Prop :=
   ∃ u : Valuation F Γ, (∀ g, size2 (u g) = 0) ∧ (∀ c : K, secondaryOrder (u (algebraMap K F c)) = 0) ∧
     (∀ g, D g ≠ 0 → (0 ≤ secondaryOrder (u g) → n ≤ secondaryOrder (u (D g))) ∧ n - 1 ≤ secondaryOrder (u (D g)) - secondaryOrder (u g)) ∧
     (∀ g, u (S.δ d g) ≤ u g) ∧
@@ -77,7 +79,8 @@ structure Complex (base : Set F) (pairing_radical_bound : (F → F) → Set F) w
 
 variable {p K F D}
 
-structure Complex.RootedPolynomialStructure {base : Set F} {pairing_radical_bound : (F → F) → Set F} (C : Complex p K F D base pairing_radical_bound)
+structure Complex.RootedPolynomialStructure {base : Set F} {pairing_radical_bound : (F → F) →
+    Set F} (C : Complex p K F D base pairing_radical_bound)
     (R : Subalgebra K F) where
   up : ∀ x, (C.S x).Dir
   height : C.V → ℕ

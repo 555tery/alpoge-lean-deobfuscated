@@ -53,7 +53,8 @@ private theorem IsSeparatingPlaneChart.exists_scaled_deriv_expansion {s : Fin 3 
   have h0 := h.toBasePointFreeGeneratingTriple.ne_zero_of_ne_zero.1
   have hq' := hq.mono (Nat.sub_le (m + G.natDegree) 1)
   refine ⟨q, hq', ?_⟩
-  rw [h.derivative_section_eq_homogeneous, mul_left_comm, he, hq.homogeneous_eval_eq_pow_mul_aeval_aeval h0, hq'.homogeneous_eval_eq_pow_mul_aeval_aeval h0, ← mul_assoc,
+  rw [h.derivative_section_eq_homogeneous, mul_left_comm, he, hq.homogeneous_eval_eq_pow_mul_aeval_aeval h0,
+      hq'.homogeneous_eval_eq_pow_mul_aeval_aeval h0, ← mul_assoc,
     ← pow_succ', Nat.sub_add_cancel (by omega)]
 
 private theorem exists_deriv_pow_decomposition {s s' : Fin 3 → L} {G G' : k[X][Y]}

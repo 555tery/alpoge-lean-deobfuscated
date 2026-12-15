@@ -94,7 +94,8 @@ theorem exists_homogeneous_sum_eq_monomial (f : κ → MvPolynomial ι L) {m : �
       not_le.1 (not_exists.1 h b)
     rw [hs, hd, Finset.sum_const, Finset.card_univ, smul_eq_mul] at this
     exact lt_irrefl _ this
-  obtain ⟨N, -, hN, mem⟩ := ArithmeticResults.LogCotangent2.CoefficientHeightEstimate.exists_X_pow_mem_span_of_only_zero f hm hf (fun x hx => by
+  obtain ⟨N, -, hN, mem⟩ := ArithmeticResults.LogCotangent2.CoefficientHeightEstimate.exists_X_pow_mem_span_of_only_zero
+      f hm hf (fun x hx => by
     have bij := IsAlgClosed.algebraMap_bijective_of_isIntegral (k := L) (K := AlgebraicClosure L)
     choose y hy using fun i => bij.2 (x i)
     have hxy : x = algebraMap L _ ∘ y := funext fun i => (hy i).symm

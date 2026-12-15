@@ -15,40 +15,40 @@ namespace ArithmeticCore.V.FourPointHypotheses
 open ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.ChartWeightLowerTailBound
 
 private theorem pow_mul_chart_lower_tail_le (p : ℕ) {s m l y t : ℕ} {x : ℝ≥0∞} (hx1 : x ≤ 1)
-    (hx : x ^ p ^ m = 2⁻¹) (general_type_specialization_of_inputs : y + 4 ≤ l) (i : Fin s) :
+    (hx : x ^ p ^ m = 2⁻¹) (hYAddLe : y + 4 ≤ l) (i : Fin s) :
     2 ^ t * chartWeightSeries p (m := m) x
-        (fun b => Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ m < l * p ^ m) ≤
+        (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ m < l * p ^ m) ≤
       2 ^ (t * (l - y - 3)) *
-        ∑' b : Fin s × Fin m →₀ ℕ, x ^ Finsupp.weight (fun v => chartVariableWeight p v + t * hHeightLe8 p i v) b := by
+        ∑' b : Fin s × Fin m →₀ ℕ, x ^ Finsupp.weight (fun v => chartVariableWeight p v + t * rowPrimePowerWeight p i v) b := by
   obtain ⟨k, rfl⟩ : ∃ k, l = y + 4 + k := ⟨l - (y + 4), by omega⟩
   unfold chartWeightSeries
   rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
   refine ENNReal.tsum_le_tsum fun b => ?_
   split_ifs with h
-  · have hw : Finsupp.weight (fun v => chartVariableWeight p v + t * hHeightLe8 p i v) b =
-        Finsupp.weight (chartVariableWeight p) b + t * Finsupp.weight (hHeightLe8 p i) b := by
+  · have hw : Finsupp.weight (fun v => chartVariableWeight p v + t * rowPrimePowerWeight p i v) b =
+        Finsupp.weight (chartVariableWeight p) b + t * Finsupp.weight (rowPrimePowerWeight p i) b := by
       simp only [weight_eq_sum4, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
       congr 1
       exact Finset.sum_congr rfl fun v _ => by ring
-    have hd : Finsupp.weight (hHeightLe8 p i) b ≤ k * p ^ m := by
-      have : Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ m < (y + 4) * p ^ m + k * p ^ m := by
+    have hd : Finsupp.weight (rowPrimePowerWeight p i) b ≤ k * p ^ m := by
+      have : Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ m < (y + 4) * p ^ m + k * p ^ m := by
         rw [← add_mul]; exact h
       omega
     have hIdxEq : y + 4 + k - y - 3 = k + 1 := by omega
-    have affine_height_le_projection_add_const : (1 : ℝ≥0∞) ≤ 2 ^ (t * k) * x ^ (t * Finsupp.weight (hHeightLe8 p i) b) := by
+    have affine_height_le_projection_add_const : (1 : ℝ≥0∞) ≤ 2 ^ (t * k) * x ^ (t * Finsupp.weight (rowPrimePowerWeight p i) b) := by
       calc (1 : ℝ≥0∞) = 2 ^ (t * k) * x ^ (t * (k * p ^ m)) := by
             rw [show t * (k * p ^ m) = p ^ m * (t * k) by ring, pow_mul x, hx, ← mul_pow,
               ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, one_pow]
-        _ ≤ 2 ^ (t * k) * x ^ (t * Finsupp.weight (hHeightLe8 p i) b) :=
+        _ ≤ 2 ^ (t * k) * x ^ (t * Finsupp.weight (rowPrimePowerWeight p i) b) :=
             mul_le_mul_of_nonneg_left
               (pow_le_pow_of_le_one zero_le hx1 (Nat.mul_le_mul_left t hd)) zero_le
     rw [hw, pow_add, hIdxEq, mul_add, mul_one, pow_add]
     calc (2 : ℝ≥0∞) ^ t * x ^ Finsupp.weight (chartVariableWeight p) b
         = 2 ^ t * x ^ Finsupp.weight (chartVariableWeight p) b * 1 := by rw [mul_one]
       _ ≤ 2 ^ t * x ^ Finsupp.weight (chartVariableWeight p) b *
-            (2 ^ (t * k) * x ^ (t * Finsupp.weight (hHeightLe8 p i) b)) := by gcongr
+            (2 ^ (t * k) * x ^ (t * Finsupp.weight (rowPrimePowerWeight p i) b)) := by gcongr
       _ = 2 ^ (t * k) * 2 ^ t *
-            (x ^ Finsupp.weight (chartVariableWeight p) b * x ^ (t * Finsupp.weight (hHeightLe8 p i) b)) := by ring
+            (x ^ Finsupp.weight (chartVariableWeight p) b * x ^ (t * Finsupp.weight (rowPrimePowerWeight p i) b)) := by ring
   · simp
 
 private theorem factorial_mul_prod_range_eq_factorial_add (t n : ℕ) :
@@ -64,7 +64,7 @@ private theorem factorial_mul_shifted_weight_series_le (p : ℕ) [Fact p.Prime] 
     {x : ℝ≥0∞}
     (hx1 : x < 1) (hx : x ^ p ^ (n + 1) = 2⁻¹) (i : Fin s) :
     ((n + t).factorial : ℝ≥0∞) *
-        ∑' b : Fin s × Fin (n + 1) →₀ ℕ, x ^ Finsupp.weight (fun v => chartVariableWeight p v + t * hHeightLe8 p i v) b ≤
+        ∑' b : Fin s × Fin (n + 1) →₀ ℕ, x ^ Finsupp.weight (fun v => chartVariableWeight p v + t * rowPrimePowerWeight p i v) b ≤
       4 * (t.factorial : ℝ≥0∞) * n.factorial *
         ∑' b : Fin s × Fin (n + 1) →₀ ℕ, x ^ Finsupp.weight (chartVariableWeight p) b := by
   rw [tsum_pow_weight_eq_prod_inv, tsum_pow_weight_eq_prod_inv]
@@ -72,12 +72,12 @@ private theorem factorial_mul_shifted_weight_series_le (p : ℕ) [Fact p.Prime] 
   have hf : ∀ v : Fin s × Fin (n + 1),
       (if v.1 = i ∧ (v.2 : ℕ) + 1 < n + 1 then
         (((v.2 : ℕ) + 1 + t : ℕ) : ℝ≥0∞) * x ^ (((v.2 : ℕ) + 1 + t) * p ^ ((v.2 : ℕ) + 1)) else 1) *
-        (1 - x ^ (chartVariableWeight p v + t * hHeightLe8 p i v))⁻¹ ≤
+        (1 - x ^ (chartVariableWeight p v + t * rowPrimePowerWeight p i v))⁻¹ ≤
       (if v.1 = i ∧ (v.2 : ℕ) + 1 < n + 1 then (((v.2 : ℕ) + 1 : ℕ) : ℝ≥0∞) else 1) *
         (1 - x ^ chartVariableWeight p v)⁻¹ := by
     intro v
     by_cases h : v.1 = i ∧ (v.2 : ℕ) + 1 < n + 1
-    · have hD : hHeightLe8 p i v = p ^ ((v.2 : ℕ) + 1) := ite_eq_left h.1
+    · have hD : rowPrimePowerWeight p i v = p ^ ((v.2 : ℕ) + 1) := ite_eq_left h.1
       have hW : chartVariableWeight p v = ((v.2 : ℕ) + 1) * p ^ ((v.2 : ℕ) + 1) := rfl
       have hq : 0 < p ^ ((v.2 : ℕ) + 1) := pow_pos (by omega) _
       have hg := WittAuxiliary.mul_pow_inv_one_sub_pow_le hx1 (α := ((v.2 : ℕ) + 1) * p ^ ((v.2 : ℕ) + 1))
@@ -119,7 +119,7 @@ private theorem factorial_mul_shifted_weight_series_le (p : ℕ) [Fact p.Prime] 
     calc (4⁻¹ : ℝ≥0∞) = x ^ (2 * p ^ (n + 1)) := by
           rw [mul_comm, pow_mul, hx, ← ENNReal.inv_pow]; norm_num
       _ ≤ x ^ E := pow_le_pow_of_le_one zero_le hx1.le hE
-  set G := ∏ v : Fin s × Fin (n + 1), (1 - x ^ (chartVariableWeight p v + t * hHeightLe8 p i v))⁻¹
+  set G := ∏ v : Fin s × Fin (n + 1), (1 - x ^ (chartVariableWeight p v + t * rowPrimePowerWeight p i v))⁻¹
   set P := ((∏ j ∈ Finset.range n, (j + 1 + t) : ℕ) : ℝ≥0∞)
   have hfac : ((n + t).factorial : ℝ≥0∞) = t.factorial * P := by
     rw [← factorial_mul_prod_range_eq_factorial_add t n, Nat.cast_mul]
@@ -132,7 +132,7 @@ private theorem factorial_mul_shifted_weight_series_le (p : ℕ) [Fact p.Prime] 
         gcongr
     _ = _ := by ring
 
-private theorem dyadic_pow_mul_factorials_le {n l y : ℕ} (hn : n + 1 = 2 ^ l) (general_type_specialization_of_inputs : y + 4 ≤ l) :
+private theorem dyadic_pow_mul_factorials_le {n l y : ℕ} (hn : n + 1 = 2 ^ l) (hYAddLe : y + 4 ≤ l) :
     2 ^ (2 ^ y * (l - y - 3)) * (2 ^ y).factorial * n.factorial ≤ 4 * (n + 2 ^ y).factorial := by
   have h1 : (2 ^ y).factorial ≤ 2 ^ (2 ^ y * y) := by
     calc (2 ^ y).factorial ≤ (2 ^ y) ^ 2 ^ y := Nat.factorial_le_pow _
@@ -154,12 +154,12 @@ private theorem dyadic_pow_mul_factorials_le {n l y : ℕ} (hn : n + 1 = 2 ^ l) 
 theorem chart_weight_double_exponential_lower_tail : ChartRowLowerTailBound := by
   unfold ChartRowLowerTailBound
   intro p _ s l x hp _ hx1 hx i y
-  rcases Nat.lt_or_ge l (y + 4) with general_type_specialization_of_inputs | general_type_specialization_of_inputs
+  rcases Nat.lt_or_ge l (y + 4) with hYAddLe | hYAddLe
   · have h0 : chartWeightSeries p (m := 2 ^ l) x
-        (fun b => Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) = 0 := by
+        (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) = 0 := by
       unfold chartWeightSeries
       refine ENNReal.tsum_eq_zero.2 fun b => ite_eq_right fun h => ?_
-      have : l * p ^ 2 ^ l ≤ (y + 4) * p ^ 2 ^ l := Nat.mul_le_mul_right _ general_type_specialization_of_inputs.le
+      have : l * p ^ 2 ^ l ≤ (y + 4) * p ^ 2 ^ l := Nat.mul_le_mul_right _ hYAddLe.le
       omega
     rw [h0, mul_zero]
     exact zero_le
@@ -167,21 +167,21 @@ theorem chart_weight_double_exponential_lower_tail : ChartRowLowerTailBound := b
       ∑' b : Fin s × Fin (2 ^ l) →₀ ℕ, x ^ Finsupp.weight (chartVariableWeight p) b := by
     simp [chartWeightSeries]
   rw [hDataZ]
-  have h1 := pow_mul_chart_lower_tail_le p (t := 2 ^ y) hx1.le hx general_type_specialization_of_inputs i
+  have h1 := pow_mul_chart_lower_tail_le p (t := 2 ^ y) hx1.le hx hYAddLe i
   refine h1.trans ?_
   have hPowYLePowL : 2 ^ y ≤ 2 ^ l := Nat.pow_le_pow_right (by norm_num) (by omega)
   obtain ⟨n, hn⟩ : ∃ n, 2 ^ l = n + 1 :=
     ⟨2 ^ l - 1, (Nat.succ_pred_eq_of_pos (Nat.two_pow_pos l)).symm⟩
   rw [hn] at hx hp hPowYLePowL ⊢
   have h2 := factorial_mul_shifted_weight_series_le p (t := 2 ^ y) (by omega) hx1 hx i
-  have h3 := dyadic_pow_mul_factorials_le hn.symm general_type_specialization_of_inputs
+  have h3 := dyadic_pow_mul_factorials_le hn.symm hYAddLe
   have hPowFactorialProductLe : (2 : ℝ≥0∞) ^ (2 ^ y * (l - y - 3)) * (2 ^ y).factorial * n.factorial ≤
       4 * ((n + 2 ^ y).factorial : ℝ≥0∞) := by exact_mod_cast h3
   have hF0 : ((n + 2 ^ y).factorial : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   have hFactorialNeTop : ((n + 2 ^ y).factorial : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
   rw [← ENNReal.mul_le_mul_iff_right hF0 hFactorialNeTop]
   set G := ∑' b : Fin s × Fin (n + 1) →₀ ℕ,
-    x ^ Finsupp.weight (fun v => chartVariableWeight p v + 2 ^ y * hHeightLe8 p i v) b
+    x ^ Finsupp.weight (fun v => chartVariableWeight p v + 2 ^ y * rowPrimePowerWeight p i v) b
   set Z := ∑' b : Fin s × Fin (n + 1) →₀ ℕ, x ^ Finsupp.weight (chartVariableWeight p) b
   calc ((n + 2 ^ y).factorial : ℝ≥0∞) * (2 ^ (2 ^ y * (l - y - 3)) * G)
       = 2 ^ (2 ^ y * (l - y - 3)) * (((n + 2 ^ y).factorial : ℝ≥0∞) * G) := by ring
@@ -243,28 +243,28 @@ private theorem tsum_half_pow_nat_abs_le (s k : ℕ) :
 
 private theorem chart_weight_series_bound_of_row_tails {s l : ℕ} {x Z : ℝ≥0∞}
     (hInd2 : ∀ (i : Fin s) (y : ℕ), 2 ^ (y / 2) *
-      chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤ 4 * Z)
+      chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤ 4 * Z)
     (k : ℕ) :
     ∑' w, x ^ w * ((∑ᶠ (e : Fin s → ℤ) (i₀ : Fin s),
         {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧
-          (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b}.ncard : ℕ) :
+          (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b}.ncard : ℕ) :
         ℝ≥0∞) ≤
       ((s * 4 * 8 ^ s : ℕ) : ℝ≥0∞) * 2⁻¹ ^ k * (Z * (1 - x)⁻¹) := by
   have hq : ∀ (e : Fin s → ℤ) (i₀ : Fin s), chartWeightSeries p (m := 2 ^ l) x
-      (fun b => (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b) ≤
+      (fun b => (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b) ≤
         4 * Z * 2⁻¹ ^ ((2 * k + ∑ i, (e i).natAbs) / 2) := by
     intro e i₀
     have h := le_mul_inv_two_pow (hInd2 i₀ (2 * k + ∑ i, (e i).natAbs))
     rwa [← add_assoc] at h
   calc _ ≤ ∑' w, x ^ w * ∑' e : Fin s → ℤ, ∑ i₀ : Fin s,
           count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧
-              (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b} := by
+              (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b} := by
         refine ENNReal.tsum_le_tsum fun w => mul_le_mul_left_ennreal ?_ _
         refine (coe_finsum_le_tsum _).trans (ENNReal.tsum_le_tsum fun e => ?_)
         rw [finsum_eq_sum_of_fintype, Nat.cast_sum]
         exact Finset.sum_le_sum fun i₀ _ => ncard_le_count _
     _ = ∑' e : Fin s → ℤ, ∑ i₀ : Fin s, chartWeightSeries p (m := 2 ^ l) x
-          (fun b => (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i₀) b) *
+          (fun b => (l + 2 * k + ∑ i, (e i).natAbs) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i₀) b) *
             (1 - x)⁻¹ := by
         simp only [← ENNReal.tsum_mul_left]
         rw [ENNReal.tsum_comm]
@@ -288,27 +288,27 @@ private theorem chart_weight_series_bound_of_row_tails {s l : ℕ} {x Z : ℝ≥
 
 private theorem chart_weight_series_bound_of_low_tails {s l y H : ℕ} {x Z : ℝ≥0∞}
     (affine_height_le_projection_add_const : ∀ i : Fin s, 2 ^ 2 ^ y * chartWeightSeries p (m := 2 ^ l) x
-      (fun b => Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤ 16 * Z) :
+      (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤ 16 * Z) :
     ∑' w, x ^ w * ((H * {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧
-        ∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l}.ncard : ℕ) : ℝ≥0∞) ≤
+        ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l}.ncard : ℕ) : ℝ≥0∞) ≤
       ((H * s * 16 : ℕ) : ℝ≥0∞) * 2⁻¹ ^ 2 ^ y * (Z * (1 - x)⁻¹) := by
   calc _ ≤ ∑' w, (H : ℝ≥0∞) * (x ^ w * count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ |
           Finsupp.weight (chartVariableWeight p) b ≤ w ∧
-            ∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l}) := by
+            ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l}) := by
         refine ENNReal.tsum_le_tsum fun w => ?_
         rw [Nat.cast_mul, mul_left_comm]
         gcongr
         exact ncard_le_count _
     _ = H * (chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ =>
-          ∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) * (1 - x)⁻¹) := by
+          ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l) * (1 - x)⁻¹) := by
         rw [ENNReal.tsum_mul_left, cumulative_count_series_eq]
     _ ≤ H * ((0 + ∑ _i : Fin s, 16 * Z * 2⁻¹ ^ 2 ^ y) * (1 - x)⁻¹) := by
         gcongr
         refine (chart_weight_series_le_of_cover p x
           (fun b : Fin s × Fin (2 ^ l) →₀ ℕ =>
-            ∃ i, Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l)
+            ∃ i, Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l)
           (fun _ => False)
-          (fun i b => Finsupp.weight (hHeightLe8 p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l)
+          (fun i b => Finsupp.weight (rowPrimePowerWeight p i) b + (y + 4) * p ^ 2 ^ l < l * p ^ 2 ^ l)
           fun b hb => Or.inr hb).trans ?_
         refine add_le_add (le_of_eq ?_) (Finset.sum_le_sum fun i _ => le_mul_inv_two_pow (affine_height_le_projection_add_const i))
         simp [chartWeightSeries]
@@ -320,24 +320,24 @@ private theorem chart_weight_series_bound_of_low_tails {s l y H : ℕ} {x Z : �
 private theorem chart_weight_series_bound_of_finite_total {s l : ℕ} {x Z : ℝ≥0∞}
     (hDataZ : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) = Z) (hExpZ : Z ≠ ⊤)
     (hInd2 : ∀ (i : Fin s) (y : ℕ), 2 ^ (y / 2) *
-      chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤ 4 * Z)
+      chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤ 4 * Z)
     (k : ℕ) (hk : s * 4 * 2 ≤ 2 ^ k) :
     2⁻¹ * (Z * (1 - x)⁻¹) ≤ ∑' w, x ^ w * (({b : Fin s × Fin (2 ^ l) →₀ ℕ |
       Finsupp.weight (chartVariableWeight p) b ≤ w ∧
-        ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 2 * k) * p ^ 2 ^ l}.ncard : ℕ) :
+        ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l}.ncard : ℕ) :
         ℝ≥0∞) := by
-  have hIndexJ : 2⁻¹ * Z ≤ chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ =>
-      ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 2 * k) * p ^ 2 ^ l) := by
+  have hHalfZLe : 2⁻¹ * Z ≤ chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ =>
+      ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l) := by
     have h1 := chart_weight_series_le_of_cover p x (fun _ => True)
-      (fun b : Fin s × Fin (2 ^ l) →₀ ℕ => ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 2 * k) * p ^ 2 ^ l)
-      (fun i b => (l + 2 * k) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) fun b _ => by
-        by_cases h : ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 2 * k) * p ^ 2 ^ l
+      (fun b : Fin s × Fin (2 ^ l) →₀ ℕ => ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l)
+      (fun i b => (l + 2 * k) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) fun b _ => by
+        by_cases h : ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l
         · exact Or.inl h
         · simp only [not_forall, not_le] at h
           exact Or.inr h
     rw [hDataZ] at h1
     have h2 : ∑ i : Fin s, chartWeightSeries p (m := 2 ^ l) x
-        (fun b => (l + 2 * k) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤ 2⁻¹ * Z := by
+        (fun b => (l + 2 * k) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤ 2⁻¹ * Z := by
       calc _ ≤ ∑ _i : Fin s, 4 * Z * 2⁻¹ ^ k := Finset.sum_le_sum fun i _ => by
               have h := le_mul_inv_two_pow (hInd2 i (2 * k))
               rwa [Nat.mul_div_cancel_left k two_pos] at h
@@ -350,16 +350,16 @@ private theorem chart_weight_series_bound_of_finite_total {s l : ℕ} {x Z : ℝ
               (dyadic_le_of_cross_mul_le (by rw [pow_one, one_mul]; exact hk)) _
         _ = 2⁻¹ * Z := by rw [Nat.cast_one, one_mul, pow_one]
     have h4 : 2⁻¹ * Z + 2⁻¹ * Z ≤ chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ =>
-        ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 2 * k) * p ^ 2 ^ l) + 2⁻¹ * Z := by
+        ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l) + 2⁻¹ * Z := by
       rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
       exact h1.trans (add_le_add le_rfl h2)
     exact ENNReal.le_of_add_le_add_right (ENNReal.mul_ne_top (by norm_num) hExpZ) h4
   calc 2⁻¹ * (Z * (1 - x)⁻¹) = 2⁻¹ * Z * (1 - x)⁻¹ := (mul_assoc _ _ _).symm
     _ ≤ chartWeightSeries p x (fun b : Fin s × Fin (2 ^ l) →₀ ℕ =>
-          ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 2 * k) * p ^ 2 ^ l) * (1 - x)⁻¹ :=
-        mul_le_mul_right_ennreal hIndexJ _
+          ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l) * (1 - x)⁻¹ :=
+        mul_le_mul_right_ennreal hHalfZLe _
     _ = ∑' w, x ^ w * count2 {b : Fin s × Fin (2 ^ l) →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w ∧
-          ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + 2 * k) * p ^ 2 ^ l} :=
+          ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + 2 * k) * p ^ 2 ^ l} :=
         (cumulative_count_series_eq p x _).symm
     _ = _ := by
         refine tsum_congr fun w => ?_
@@ -443,28 +443,28 @@ theorem positive_char_polynomial_statement : positiveCharPolynomialStatement := 
   obtain ⟨leftExponent, h12, a3, h3, rfl⟩ := Finset.mem_add.mp (support_mul _ _ ha)
   obtain ⟨a1, h1, a2, h2, rfl⟩ := Finset.mem_add.mp (support_mul _ _ h12)
   have hM1 := IsWeightedHomogeneous.prod (R := K) (w := w) Finset.univ
-    (fun i => X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b))
-    (fun i => (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) • w (zeroCoordIdx5 m (e.symm i)))
+    (fun i => X (zeroCoordIdx5 m (e.symm i)) ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b))
+    (fun i => (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i)))
     (fun i _ => (isWeightedHomogeneous_X K w _).pow _)
   have hM2 := IsWeightedHomogeneous.prod (R := K) (w := w) b.support
     (fun v => X (succCoordIdx m (e.symm v.1, v.2)) ^ b v)
     (fun v => b v • w (succCoordIdx m (e.symm v.1, v.2)))
     (fun v _ => (isWeightedHomogeneous_X K w _).pow _)
   have hFirstSupportBound := hM1 (mem_support_iff.mp h2)
-  have hPowBound := hM2 (mem_support_iff.mp h3)
-  have hSqrtLe4 : (∑ i, (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) • w (zeroCoordIdx5 m (e.symm i))) =
-      D * p ^ m - Finsupp.weight (hHeightLe8 p (e l)) b := by
-    have : ∀ i, (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) • w (zeroCoordIdx5 m (e.symm i)) =
-        if i = e l then D * p ^ m - Finsupp.weight (hHeightLe8 p i) b else 0 := by
+  have hM2Supp := hM2 (mem_support_iff.mp h3)
+  have hSqrtLe4 : (∑ i, (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i))) =
+      D * p ^ m - Finsupp.weight (rowPrimePowerWeight p (e l)) b := by
+    have : ∀ i, (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) • w (zeroCoordIdx5 m (e.symm i)) =
+        if i = e l then D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b else 0 := by
       intro i
       simp only [w, zeroCoordIdx5, pow_zero, smul_eq_mul, Equiv.symm_apply_eq]
       split_ifs <;> simp
     simp only [this, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   have hSupportWeightSumEq : (∑ v ∈ b.support, b v • w (succCoordIdx m (e.symm v.1, v.2))) =
-      Finsupp.weight (hHeightLe8 p (e l)) b := by
+      Finsupp.weight (rowPrimePowerWeight p (e l)) b := by
     rw [Finsupp.weight_apply, Finsupp.sum]
     refine Finset.sum_congr rfl fun v _ => ?_
-    simp only [w, succCoordIdx, hHeightLe8, Equiv.symm_apply_eq]
+    simp only [w, succCoordIdx, rowPrimePowerWeight, Equiv.symm_apply_eq]
   obtain ⟨a0, ha0, rfl⟩ := Finset.mem_image.mp
     ((support_rename_of_injective (p := q.coeff b) (f := fun i => zeroCoordIdx5 m (e.symm i)) (by
       intro i j hij
@@ -488,7 +488,7 @@ theorem positive_char_polynomial_statement : positiveCharPolynomialStatement := 
           split_ifs <;> simp
       _ ≤ p ^ m := hle
   have hbl := ht b hb (e l)
-  rw [map_add, map_add, hFirstSupportBound, hPowBound, hSqrtLe4, hSupportWeightSumEq]
+  rw [map_add, map_add, hFirstSupportBound, hM2Supp, hSqrtLe4, hSupportWeightSumEq]
   rw [add_mul, one_mul]
   omega
 

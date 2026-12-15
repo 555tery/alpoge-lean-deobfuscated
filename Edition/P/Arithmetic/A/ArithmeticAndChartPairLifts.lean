@@ -18,7 +18,8 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 variable {S : Type} [CommRing S] {G : ℕ → ℕ} (hG : Good G) {i b : ℕ} {s : WeightedBasisSetup} {ψ φ : Type} [Finite ψ] [Finite φ]
 include hG
 
-theorem RationalEquationData.PolynomialSizeBound.exists_small_lifting_set {t : RationalEquationData S} (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b)) :
+theorem RationalEquationData.PolynomialSizeBound.exists_small_lifting_set {t : RationalEquationData S} (ht :
+    t.PolynomialSizeBound (trivialSize S) (G^[i] b)) :
     ∃ Z : Set S, Z.encard ≤ (G^[i + 20] b : ℕ) ∧
       ∀ (R : Type) [CommRing R] (ν : RingSize2 R) (ρ : R →+* S), ν.HasSmallLifts ρ Z →
         ∃ t₀ : RationalEquationData R, t₀.filtrationRingMap ρ = t ∧ t₀.PolynomialSizeBound ν (G^[i + 5] b) := by
@@ -50,7 +51,8 @@ theorem RationalEquationData.PolynomialSizeBound.exists_small_lifting_set {t : R
     cases t
     simp only [RationalEquationData.filtrationRingMap, hnum, hden, hpc, hwc, hn, hw, ha, hχ, hl]
 
-theorem ChartPairTables.PolynomialSizeBound.exists_small_lifting_set {t : ChartPairTables s ψ φ S} (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b))
+theorem ChartPairTables.PolynomialSizeBound.exists_small_lifting_set {t : ChartPairTables s ψ φ S} (ht :
+    t.PolynomialSizeBound (trivialSize S) (G^[i] b))
     (hs : s.PolynomialSizeBound (G^[i] b)) (hψ : Nat.card ψ ≤ G^[i] b) (hφ : Nat.card φ ≤ G^[i] b) :
     ∃ Z : Set S, Z.encard ≤ (G^[i + 40] b : ℕ) ∧
       ∀ (R : Type) [CommRing R] (ν : RingSize2 R) (ρ : R →+* S), ν.HasSmallLifts ρ Z →
@@ -58,7 +60,8 @@ theorem ChartPairTables.PolynomialSizeBound.exists_small_lifting_set {t : ChartP
   obtain ⟨AlgebraicIntegers, hFamilyAux, hb⟩ := ChartBranchData.PolynomialSizeBound.exists_small_lifting_set hG ht.base hs
   obtain ⟨transport2, hZc, hc⟩ := ScaledChartTables.PolynomialSizeBound.exists_small_lifting_set hG ht.classes hs hφ
   choose ZilberPinkHolds2 hZNonneg2 hP using fun f => RationalEquationData.PolynomialSizeBound.exists_small_lifting_set hG (ht.pair f)
-  refine ⟨AlgebraicIntegers ∪ transport2 ∪ (⋃ f, ZilberPinkHolds2 f) ∪ Set.range (fun x : φ × Fin s.β.r × Fin s.β.r => t.part x.1 x.2.1 x.2.2) ∪
+  refine ⟨AlgebraicIntegers ∪ transport2 ∪ (⋃ f, ZilberPinkHolds2 f) ∪ Set.range (fun x : φ × Fin s.β.r × Fin s.β.r =>
+      t.part x.1 x.2.1 x.2.2) ∪
     Set.range (fun x : φ × Fin s.β.r × Fin s.β.r => t.complement2 x.1 x.2.1 x.2.2), ?_, fun R _ ν ρ h => ?_⟩
   · have hr : Nat.card (Fin s.β.r) ≤ G^[i] b := hG.natCard_fin_le_iterate hs.branch.values
     have hx : Nat.card (φ × Fin s.β.r × Fin s.β.r) ≤ G^[i + 32] b :=

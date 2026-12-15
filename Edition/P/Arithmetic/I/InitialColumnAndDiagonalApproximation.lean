@@ -15,7 +15,8 @@ open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow
 
 private theorem scale_bounds_of_depth_exp_lower [K : logT] {n a : ℕ} {s : Sc} [Scales.Control (n : ℝ)] (h : ScaleAssumptions n a s)
     (h6 : encoding_of_combined_input s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam) :
-    10 ^ 6 * ((n : ℝ) + 1) ≤ encoding_of_combined_input s ∧ 0 < firstErrorBound n a s ∧ encoding_of_combined_input s * firstErrorBound n a s ≤ 1 ∧ encoding_of_combined_input s ^ 6 ≤
+    10 ^ 6 * ((n : ℝ) + 1) ≤ encoding_of_combined_input s ∧ 0 < firstErrorBound n a s ∧
+        encoding_of_combined_input s * firstErrorBound n a s ≤ 1 ∧ encoding_of_combined_input s ^ 6 ≤
         firstErrorBound n a s * s.lam ∧
       tau2 n a s * encoding_of_combined_input s = firstErrorBound n a s * s.lam ∧ 1 ≤ s.lam ∧ s.lam ^ 6 ≤ s.J := by
   obtain ⟨hT, haLe4, hbe, -⟩ := h.ok
@@ -33,7 +34,8 @@ private theorem scale_bounds_of_depth_exp_lower [K : logT] {n a : ℕ} {s : Sc} 
     simpa using pow_le_pow_of_le_one (by positivity) hinv
         (show 1 ≤ (4 * a + 4) * (n + 1) + 1 by omega)
   have hte : encoding_of_combined_input s * firstErrorBound n a s ≤ 1 := by
-    calc encoding_of_combined_input s * firstErrorBound n a s ≤ encoding_of_combined_input s * (encoding_of_combined_input s)⁻¹ := mul_le_mul_of_nonneg_left he1 hTPos3.le
+    calc encoding_of_combined_input s * firstErrorBound n a s ≤ encoding_of_combined_input s *
+        (encoding_of_combined_input s)⁻¹ := mul_le_mul_of_nonneg_left he1 hTPos3.le
       _ = 1 := mul_inv_cancel₀ hTPos3.ne'
   have hFirstErrorLeOne : firstErrorBound n a s ≤ 1 := he1.trans hinv
   have hOneLeLam2 : 1 ≤ s.lam := (one_le_pow₀ hOneLeT4).trans haLe4
@@ -123,7 +125,8 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
           ForMostGoodPrimes.of_forall2 (by linarith) fun p E _ => ?_⟩⟩
     · simp only [(T.low p).zero, dist_self]
       exact h0
-    · rw [fixedProj, CompleteCATZeroSpace.proj_eq_self ((globally_fixed_closed_subcone (X := (𝒮 p).W.M.F)).1.closed_convex_nonempty globally_fixed_closed_subcone.2)
+    · rw [fixedProj, CompleteCATZeroSpace.proj_eq_self ((globally_fixed_closed_subcone (X :=
+        (𝒮 p).W.M.F)).1.closed_convex_nonempty globally_fixed_closed_subcone.2)
           (fun g => action_zero g)]
       exact (dist_self _).trans_le (by positivity)
     · calc dist (A.restrictValue p.1 0) ((𝒮 p).shiftIncrement ((fun _ => (0 : (𝒮 p).W.M.F)) (reduce2 p.1 0 ∘ E)))
@@ -148,7 +151,8 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     obtain ⟨hnum, -, -, hpn⟩ := hPrimeBounds hadm p
     have hp1 : (1 : ℝ) ≤ ((p.1 : ℕ) : ℝ) := by exact_mod_cast p.1.2.one_lt.le
     refine ⟨Locality.loc_restrict _, hx ▸ FiniteProbability.nondegenerate_coord (hTwoLeSize i) _,
-      (stabilizer_fixed_closed_subcone _).1.smul ρ _ ((hst.fix p).mono (SupportedStabilizerProjections.pair_index_mutual_dependence (Finset.subset_insert _ _))),
+      (stabilizer_fixed_closed_subcone _).1.smul ρ _ ((hst.fix p).mono
+          (SupportedStabilizerProjections.pair_index_mutual_dependence (Finset.subset_insert _ _))),
           ?_, ?_, ?_⟩
     · have := (pow_le_pow_right₀ hp1 hj).trans (hpn.trans (hmono (show 1 ≤ 2 * n + 50 by omega)))
       simp only [m]
@@ -182,7 +186,8 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     have h4 : (0 : ℝ) ≤ s.budget n 10 (2 * n + 50) := Nat.cast_nonneg _
     simp only [m]
     nlinarith
-  have hGood : ForMostGoodPrimes (2 * firstErrorBound n a s) fun p => dist (A.restrictValue p.1 (ρ • u)) ((𝒮 p).shiftIncrement (ρ • uo p)) ≤
+  have hGood : ForMostGoodPrimes (2 * firstErrorBound n a s) fun p => dist (A.restrictValue p.1 (ρ • u))
+      ((𝒮 p).shiftIncrement (ρ • uo p)) ≤
       ρ * tau2 n a s ∧
       ApproxPrimeShift (restrictTo (insert (c.name n) I)) x (ρ • uo p) j m s.J (4 * n * (6 * tau2 n a s)) ∧
       Lower (restrictTo (insert (c.name n) I)) x (ρ • uo p) (fun E => s.lambdaNNReal • (T.low p).G j E)
@@ -243,7 +248,8 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     (hHighLow : VarianceDistanceBound) :
     DiagonalApproximation := by
   intro K A d C n a s _ _ _ 𝒮 T hA adm j hj round V hVMem hV
-  have hs : ArithmeticCore.Scales.ScaleBounds3 s := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_bounds s adm.ok
+  have hs : ArithmeticCore.Scales.ScaleBounds3 s := ArithmeticCore.Scales.eventually_scale_iff.1
+      ArithmeticCore.Scales.eventually_scale_bounds s adm.ok
   obtain ⟨hScaleGeOne, hScaleStep, -, unit, hScaleRatio, hScaleTail, -, -⟩ := hScaleBounds adm
   obtain ⟨y, eqv, hRound, lifts⟩ := round
   have ht := hs.t
@@ -260,8 +266,10 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   have hErrLeOne : firstErrorBound n a s ≤ 1 := pow_le_one₀ (by positivity) hinv
   have hsq : firstErrorBound n a s ≤ √(encoding_of_combined_input s * firstErrorBound n a s) := Real.le_sqrt_of_sq_le (by nlinarith)
   have hPowLe : auxiliary_structure_of_components a s ^ j ≤ auxiliary_structure_of_components a s ^ n := pow_le_pow_right₀ hΘ hj
-  have hPowSqrtNonneg : 0 ≤ auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) := by positivity
-  have hPowSqrtLe : auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) * auxiliary_structure_of_components a s ≤ 1 := by
+  have hPowSqrtNonneg : 0 ≤ auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s *
+      firstErrorBound n a s) := by positivity
+  have hPowSqrtLe : auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s *
+      firstErrorBound n a s) * auxiliary_structure_of_components a s ≤ 1 := by
     rw [← unit, pow_succ]
     have := mul_le_mul_of_nonneg_right hPowLe (Real.sqrt_nonneg (encoding_of_combined_input s * firstErrorBound n a s))
     nlinarith
@@ -270,13 +278,17 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   have hMulInv : encoding_of_combined_input s ^ a * invLogPow s a = 1 := by
     rw [ArithmeticCore.Scales.invLogPow, ← mul_pow, mul_inv_cancel₀ (by linarith), one_pow]
   have hId : auxiliary_structure_of_components a s * invLogPow s a ^ 2 = encoding_of_combined_input s ^ 2 := by
-    calc auxiliary_structure_of_components a s * invLogPow s a ^ 2 = encoding_of_combined_input s ^ 2 * (encoding_of_combined_input s ^ a * invLogPow s a) ^ 2 := by rw [auxiliary_structure_of_components]; ring
+    calc auxiliary_structure_of_components a s * invLogPow s a ^ 2 = encoding_of_combined_input s ^ 2 *
+        (encoding_of_combined_input s ^ a * invLogPow s a) ^ 2 := by rw [auxiliary_structure_of_components]; ring
       _ = encoding_of_combined_input s ^ 2 := by rw [hMulInv]; ring
-  have hXE : auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) * 10000 ≤ invLogPow s a ^ 2 := by
-    have : auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) * encoding_of_combined_input s ^ 2 ≤ invLogPow s a ^ 2 := by
+  have hXE : auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) *
+      10000 ≤ invLogPow s a ^ 2 := by
+    have : auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) *
+        encoding_of_combined_input s ^ 2 ≤ invLogPow s a ^ 2 := by
       rw [← hId]; nlinarith
     nlinarith
-  have hErrLeSqrt : auxiliary_structure_of_components a s ^ j * firstErrorBound n a s ≤ auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) :=
+  have hErrLeSqrt : auxiliary_structure_of_components a s ^ j * firstErrorBound n a s ≤
+      auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) :=
     mul_le_mul_of_nonneg_left hsq (by positivity)
   have haLe4 : a + 1 ≤ K.al := by
     have := adm.exponent
@@ -292,9 +304,11 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     have := adm.exponent
     have := Nat.mul_le_mul (show 2 * a + 2 ≤ 12 * a + 12 by omega) (show j ≤ n + 1 by omega)
     omega
-  have key : ∀ p : PowerOfTwoConstraints 10 s.J, (ApproxLe (auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam)
+  have key : ∀ p : PowerOfTwoConstraints 10 s.J, (ApproxLe (auxiliary_structure_of_components a s ^ j *
+      √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam)
       (fun E => s.lambdaNNReal • (T.low p).G j E) (y p) ∧
-      (ApproxLe (auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam) (y p) fun E =>
+      (ApproxLe (auxiliary_structure_of_components a s ^ j * √(encoding_of_combined_input s * firstErrorBound n a s) *
+          s.lam) (y p) fun E =>
           s.lambdaNNReal • model_integral_le_pow (T.high p) (j - j) j E) ∧
       ∀ E, Uniform2 E → norm2 (fixedProj (y p E)) ≤ 2 * (auxiliary_structure_of_components a s ^ j * firstErrorBound n a s * s.lam)) →
       ∀ E, Uniform2 E → dist (y p E) (s.lambdaNNReal • (T.low p).G j E) ≤ 3 / 5 * invLogPow s a * s.lam := by
@@ -308,7 +322,8 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     have hn : (n : ℝ) + 1 ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.nat_succ_le_T n).trans adm.ok.1
     have hj' : (j : ℝ) ≤ n := by exact_mod_cast hj
     have hJEtaLe : (j : ℝ) * etaOfScale s ≤ 1 :=
-      calc (j : ℝ) * etaOfScale s ≤ encoding_of_combined_input s * (encoding_of_combined_input s)⁻¹ ^ 2 := mul_le_mul_of_nonneg_right (by linarith) hEtaNonneg2
+      calc (j : ℝ) * etaOfScale s ≤ encoding_of_combined_input s * (encoding_of_combined_input s)⁻¹ ^ 2 :=
+          mul_le_mul_of_nonneg_right (by linarith) hEtaNonneg2
         _ = (encoding_of_combined_input s)⁻¹ := by field_simp
         _ ≤ 1 := hinv
     have hPrime := hHighLow (T.high p) (T.low p) (hPrimeBounds adm p).2.2.1 (hPrimeBounds adm p).2.1
@@ -344,14 +359,17 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   have hLamLower : 0 < s.lam := by linarith [mul_pos (by linarith : (0 : ℝ) < encoding_of_combined_input s)
                                      (by linarith : (0 : ℝ) < encoding_of_combined_input s)]
   have hLamNeZero : s.lambdaNNReal ≠ 0 := fun e => by rw [e, NNReal.coe_zero] at hLevelParam; linarith
-  have hApproxSum : ArithmeticCore.Scales.GoodApprox 𝒮 (9 * auxiliary_structure_of_components a s ^ j * firstErrorBound n a s + 9 * auxiliary_structure_of_components a s ^ j * firstErrorBound n a s)
-      (auxiliary_structure_of_components a s ^ j * firstErrorBound n a s + 3 / 5 * invLogPow s a) (s.lambdaNNReal⁻¹ • u) (fun p => (𝒮 p).T.G j) V := by
+  have hApproxSum : ArithmeticCore.Scales.GoodApprox 𝒮 (9 * auxiliary_structure_of_components a s ^ j *
+      firstErrorBound n a s + 9 * auxiliary_structure_of_components a s ^ j * firstErrorBound n a s)
+      (auxiliary_structure_of_components a s ^ j * firstErrorBound n a s + 3 / 5 * invLogPow s a)
+          (s.lambdaNNReal⁻¹ • u) (fun p => (𝒮 p).T.G j) V := by
     refine ForMostGoodPrimes.mono (ForMostGoodPrimes.conj2 lift hRound) le_rfl ?_
     rintro p ⟨hp₁, hp₂⟩ E hE
     have h₁ := key p hp₂ _ (RowInterpolation.nondegenerate_reduce hj hE.1)
     rw [← (𝒮 p).dist_pushforward, ImportedHeightTransferSite.pushforward_smul] at h₁
     have h₂ := (dist_triangle _ _ _).trans (add_le_add (hp₁ E hE) h₁)
-    have h₃ := MetricCone.dist_smul_smul s.lambdaNNReal (A.restrictValue p.1 (s.lambdaNNReal⁻¹ • u)) ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E))
+    have h₃ := MetricCone.dist_smul_smul s.lambdaNNReal (A.restrictValue p.1 (s.lambdaNNReal⁻¹ • u))
+        ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E))
     rw [ArithmeticModel.reduce_smul, smul_smul, mul_inv_cancel₀ hLamNeZero, one_smul, hLevelParam, ← ArithmeticModel.reduce_smul,
         T.link p j] at h₃
     show dist _ ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E)) ≤ _
@@ -362,12 +380,14 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   obtain ⟨G, hG, hG2⟩ := ArithmeticCore.Scales.eventually_scale_iff.1
       (ArithmeticCore.Scales.eventually_approx_bounded_radius (n := n) hA (le_refl 10) 1
     (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))) s adm.ok 𝒮 _ _ _ _ _ _ V (fun p E hE =>
-      ⟨((𝒮 p).T.G_norm_sq_and_gaussian_moments _ hj E hE).2, ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_tower_norm_le_one n) s adm.ok
+      ⟨((𝒮 p).T.G_norm_sq_and_gaussian_moments _ hj E hE).2, ArithmeticCore.Scales.eventually_scale_iff.1
+          (ArithmeticCore.Scales.eventually_tower_norm_le_one n) s adm.ok
           (𝒮 p).T j hj E hE,
         (((𝒮 p).T.up_symmetric _ hj).outputNode E hE).mean2⟩) hVMem (by linarith) (by linarith)
             (hu.smul hA s.lambdaNNReal⁻¹) hApproxSum
   have hti : s.invLambdaPow 1 * (invLogPow s a * s.lam) = invLogPow s a := by
-    rw [show s.invLambdaPow 1 * (invLogPow s a * s.lam) = invLogPow s a * (s.lam * s.invLambdaPow 1) by ring, hs.lam_mul_exceptionRate_one, mul_one]
+    rw [show s.invLambdaPow 1 * (invLogPow s a * s.lam) = invLogPow s a * (s.lam * s.invLambdaPow 1) by ring,
+        hs.lam_mul_exceptionRate_one, mul_one]
   have hMulLe := mul_le_mul_of_nonneg_left hHundredLe (hs.exceptionRate_pos 1).le
   refine ⟨G, hG.mono le_rfl ?_, hG2.mono (by linarith) (by linarith)⟩
   rw [NNReal.coe_inv, hLevelParam]

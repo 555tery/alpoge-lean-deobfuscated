@@ -134,7 +134,7 @@ theorem isAlgebraic_ex_sym_of_isRat {a b : V n} (ha : IsRat a) (hb : IsRat b) (k
   generalize l.1 ⬝ᵥ l'.2 - l.2 ⬝ᵥ l'.1 = z at e
   have e' : (i : ℂ) * (j * sym a b) = z := by exact_mod_cast e
   have i0 : (i : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₁
-  have hInvJNonneg : (j : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₃
+  have hJCastNeZero : (j : ℂ) ≠ 0 := Nat.cast_ne_zero.2 h₃
   convert isAlgebraic_ex_rat (k * z / (i * j)) using 2
   push_cast
   rw [← e']
@@ -226,7 +226,7 @@ theorem projection_eq_smul_translate_theta [NeZero m] (h : CellAssignment Ω) (h
     congr 3
     push_cast
     ring
-  obtain ⟨c, hc⟩ := h.unique2 (h₁.translateWitt h (-point2 b)) fun l => by
+  obtain ⟨c, hc⟩ := h.uniqueness2 (h₁.translateWitt h (-point2 b)) fun l => by
     have e := congrArg (translateWitt 1 (-point2 b)) (h₂ l)
     rw [translate_translate2, translate_smul, translate_smul, ex_intCast, smul_comm, ← inv_smul_eq_iff₀ (ex_ne_zero _)] at e
     rw [← e, translate_translate2, add_comm, smul_smul, sym_antisymm (localShiftPoint l), sym_neg_left]
@@ -357,7 +357,7 @@ theorem CellAssignment.exists_scalar_transform (h : CellAssignment Ω) (h' : Cel
     ∃ c : ℂ, c ≠ 0 ∧ (∀ a, thetaChar Ω' (T a) = c * thetaChar Ω a) ∧ ∀ m : ℕ,
       (∀ l, ∃ l', T (localShiftPoint l) = localShiftPoint l + (2 * m ^ 2 : ℝ) • localShiftPoint l') →
         ∀ a, mul_vec_eq_of_cm_fixed_torsion m Ω' (T a) = c • mul_vec_eq_of_cm_fixed_torsion m Ω a := by
-  obtain ⟨c, hc⟩ := h.unique2 (isThetaType_theta_comp h h' T M hM hs) fun l => (hT l).elim fun _ => translate_theta_comp h' T hs
+  obtain ⟨c, hc⟩ := h.uniqueness2 (isThetaType_theta_comp h h' T M hM hs) fun l => (hT l).elim fun _ => translate_theta_comp h' T hs
   have k : ∀ a, thetaChar Ω' (T a) = c * thetaChar Ω a := congrFun hc
   refine ⟨c, fun e => theta_comp_ne_zero h' T hs (by rw [hc, e, zero_smul]), k, fun m hm a => funext fun b => ?_⟩
   obtain ⟨l, hl⟩ := hm (up b)

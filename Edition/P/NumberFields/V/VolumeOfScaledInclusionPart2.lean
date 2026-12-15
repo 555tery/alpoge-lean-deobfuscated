@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxiomsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 variable {A : LocalExpansionData} {ι κ : Type} [Fintype ι] [Fintype κ]
@@ -67,4 +67,4 @@ theorem volume_smul_of_axioms (smul : LocalDefectSmul) (split : LocalDefectSplit
     (zero A).1]
   ring
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

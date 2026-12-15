@@ -32,8 +32,8 @@ private theorem sym_pow_mul_shift_matrix {R : Type} [CommRing R] (g : Matrix (Fi
   exact congrArg (coeff · i) (by ring)
 
 theorem exists_coprime_eval_basis_change : EvalShiftChangeOfBasis := by
-  intro R _ s Q hsAux4
-  obtain ⟨u, v, huv⟩ := hsAux4
+  intro R _ s Q hExists
+  obtain ⟨u, v, huv⟩ := hExists
   refine ⟨fun e => symPowMatrix !![v, s; -u, Q] e, fun e => symPowMatrix !![Q, -s; u, v] e, fun e => ⟨?_, ?_, ?_⟩⟩
   · have hg : !![v, s; -u, Q] * !![Q, -s; u, v] = (1 : Matrix (Fin 2) (Fin 2) R) := by
       ext i j

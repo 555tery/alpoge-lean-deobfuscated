@@ -15,7 +15,7 @@ import P.AdditionalResults.R.ReducedSchemeMorphismGluing
 import P.AdditionalResults.G.GradingFromHomogeneousKernel
 import P.AdditionalResults.G.GaloisActionOnAlgebraicIntegers
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses MonoidalCategory CartesianMonoidalCategory
 section
@@ -80,7 +80,7 @@ theorem GaloisProjVariety.exists_abelian_variety_of_sub_law {k : ComplexSubfield
     · simpa using toMatrix3 g (g⁻¹ • a.1)
     · simpa using toMatrix3 g (g⁻¹ • a.2), by
     simpa [← smul_sub] using h.smul g (g⁻¹ • (a.1 - a.2))⟩
-  obtain ⟨s, hs⟩ := exists_complex_curve_evaluation c (combinedGeneratorSystem (X ⊗ X))
+  obtain ⟨s, hs⟩ := exists_hom_of_points c (combinedGeneratorSystem (X ⊗ X))
     (fun P => θ.symm (θ (P.1 ≫ fst X X) - θ (P.1 ≫ snd X X))) fun P =>
       (exists_local_subtraction_sections h₁ ![fst X X, snd X X] hJoint5 P.1).imp fun _ a => a.imp fun _ b => ⟨b.1, fun Q => b.2 Q.1⟩
   obtain ⟨z, hz⟩ := exists_rational_zero_point h₁ (h.ne 0) fun g => by simpa using toMatrix3 g 0
@@ -92,4 +92,4 @@ theorem GaloisProjVariety.exists_abelian_variety_of_sub_law {k : ComplexSubfield
   refine ((h₁ P).map c (g.1 : AlgNumbers →+* AlgNumbers)).smul.2 ⟨(Units.mk0 u u0)⁻¹, ?_⟩
   exact (eq_inv_smul_iff.2 hu.symm)
 
-end flagWeightsSatisfy
+end Torsion5

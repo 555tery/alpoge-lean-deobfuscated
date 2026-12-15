@@ -108,14 +108,14 @@ theorem form_minor_height_of_tangent_bound {G : ℕ → ℕ} (hFApplied : Tangen
     [Field k] [NumberField k] {θ : k} {r : ℕ} {Index3 : Type} [Fintype Index3]
     {ρ : Index3 → MvPolynomial (Fin (r + 1)) k} {deg : Index3 → ℕ} (hRhoHeight : ∀ i, (ρ i).IsHomogeneous (deg i))
     (ω : CotangentGenerators ρ) (hD : DataOfSize2 g θ ρ ω) {F : Type} [Field F] [NumberField F] [Algebra k F]
-    (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzEq : z o = 1) {ι : Type} [Fintype ι] [DecidableEq ι]
-    (T : Finset ι) (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : IsRegularSystemAt T residueMap x) (m : ℕ)
-    (hm : ∀ i ∉ T, Bounded2 m (residueMap i)) (hcard : Fintype.card ι ≤ m) (hgm : g ≤ m)
+    (z : Fin (r + 1) → F) (o : Fin (r + 1)) (hzOne2 : z o = 1) {ι : Type} [Fintype ι] [DecidableEq ι]
+    (T : Finset ι) (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : IsRegularSystemAt T polys5 x) (m : ℕ)
+    (hm : ∀ i ∉ T, Bounded2 m (polys5 i)) (hcard : Fintype.card ι ≤ m) (hgm : g ≤ m)
     (indexedWittVariables : Fin (r + 1) → ι) (thetaParam : ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (hxSpec9 : x thetaParam = algebraMap k F θ)
     (hcov : ∀ i, i = thetaParam ∨ ∃ l, i = indexedWittVariables l) (v : T → ι → F)
     (hv1 : ∀ s t : T, v s t = if s = t then 1 else 0)
-    (hWitness : ∀ s, ∀ i ∉ T, ∑ j, v s j * aeval x (pderiv j (residueMap i)) = 0)
-    (hVZero : ∀ s, ArithmeticCore.AmpleCotangent2.IsTangentData ρ z (fun l => v s (indexedWittVariables l))) {n : ℕ} (ν : Fin n ≃ T)
+    (hWitness : ∀ s, ∀ i ∉ T, ∑ j, v s j * aeval x (pderiv j (polys5 i)) = 0)
+    (hVZero : ∀ s, ArithmeticCore.Specialization16.IsTangentData ρ z (fun l => v s (indexedWittVariables l))) {n : ℕ} (ν : Fin n ≃ T)
     (I₀ : Fin n → Fin ω.g) (hI₀ : evaluatedCotangentMinor ω z o v indexedWittVariables ν I₀ ≠ 0)
     (hBelowFind : ¬ Exceptional2 (G (Vojta.boxParameterBound G m)) fun t : T => x t) :
     logHeight (evaluatedCotangentMinor ω z o v indexedWittVariables ν) ≤
@@ -131,9 +131,9 @@ theorem form_minor_height_of_tangent_bound {G : ℕ → ℕ} (hFApplied : Tangen
     have h2 := T.card_le_univ
     omega
   choose a ha using fun w : InfinitePlace F =>
-    exists_tangent_log_minor_bound hRhoHeight ω hD z o hzEq T x indexedWittVariables v hVZero ν I₀ hI₀ w.1
+    exists_tangent_log_minor_bound hRhoHeight ω hD z o hzOne2 T x indexedWittVariables v hVZero ν I₀ hI₀ w.1
   choose b hb using fun w : FinitePlace F =>
-    exists_tangent_log_minor_bound hRhoHeight ω hD z o hzEq T x indexedWittVariables v hVZero ν I₀ hI₀ w.1
+    exists_tangent_log_minor_bound hRhoHeight ω hD z o hzOne2 T x indexedWittVariables v hVZero ν I₀ hI₀ w.1
   have hna : ∀ w : FinitePlace F, IsNonarchimedean w.1 := fun w p q => FinitePlace.add_le w p q
   have hfin := finite_mul_support_max_one_finite_place (algebraMap k F θ)
   have hPIn := logHeight_le_of_local_place_bounds (evaluatedCotangentMinor ω z o v indexedWittVariables ν) I₀ hI₀
@@ -162,9 +162,9 @@ theorem form_minor_height_of_tangent_bound {G : ℕ → ℕ} (hFApplied : Tangen
     have h3 : m + 2 * m ^ 2 ≤ 3 * (m + 1) ^ 2 := by nlinarith
     calc Fintype.card ι + 2 * (r + 1) ^ 2 ≤ 8 * (m + 1) ^ 3 := by omega
       _ ≤ 8 * (m + 1) ^ 3 * (Vojta.tripleGrowthOfTower G m + 1) := Nat.le_mul_of_pos_right _ (by omega)
-  rcases hFApplied (Vojta.boxParameterBound G m) T (RatioExtensionIndex ι T r) (ratioExtensionEquations T residueMap indexedWittVariables z) hCardE
-      (fun i => (ratio_extension_equation_bounded T residueMap hm indexedWittVariables z i).mono hsize) F (ratioExtensionPoint T x z)
-      (ratioExtensionTangent T v indexedWittVariables z) (ratio_extension_is_tangent T residueMap x hx indexedWittVariables z hxc v hv1 hWitness) with hex | hfr
+  rcases hFApplied (Vojta.boxParameterBound G m) T (RatioExtensionIndex ι T r) (ratioExtensionEquations T polys5 indexedWittVariables z) hCardE
+      (fun i => (ratio_extension_equation_bounded T polys5 hm indexedWittVariables z i).mono hsize) F (ratioExtensionPoint T x z)
+      (ratioExtensionTangent T v indexedWittVariables z) (ratio_extension_is_tangent T polys5 x hx indexedWittVariables z hxc v hv1 hWitness) with hex | hfr
   · exact (hBelowFind hex).elim
   have hF := hfr a b (fun w => (ha w).1) (fun w => (hb w).1)
   have hE := sum_logHeight_chartCoords_le T x z indexedWittVariables thetaParam hxc hcov hr

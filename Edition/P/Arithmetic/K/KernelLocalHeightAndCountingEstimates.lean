@@ -6,7 +6,7 @@ identity matrix case of a kernel existence condition, and bounds a factorial exp
 import P.Arithmetic.S.StageChainSmallTangentRelations
 
 noncomputable section
-namespace ArithmeticCore.FixedDegree2.StageChainConstructionAssembly.KernelLocalData
+namespace ArithmeticCore.FixedDegree2.StageChainConstructionAssembly.NumberFieldCase
 open NumberField ArithmeticCore.V ArithmeticCore.UniformExplicitBoundsForm ArithmeticCore.FixedDegree2 Real
 
 section Sign
@@ -27,7 +27,7 @@ theorem abs_bounds_of_exponent_sign (w : AbsoluteValue F ℝ) {x u : F} (hx : x 
   · exact (one_le_zpow_of_nonpos₀ ha hu₁ (by omega)).trans h₂
 end Sign
 
-section KernelLocalData
+section NumberFieldCase
 variable {F : Type} [Field F] [NumberField F]
 theorem log_product_formula5 {x : F} (hx : x ≠ 0) :
     ∑ v : InfinitePlace F, (v.mult : ℝ) * log (v x) + ∑ᶠ w : FinitePlace F, log (w x) = 0 := by
@@ -101,7 +101,7 @@ theorem exists_bounded_vecMul_of_identity {s : ℕ} {x : Fin s ⊕ Fin 0 → F} 
   · simp [key l]
   · rw [key l, map_one]
     exact one_le_exp_iff.mpr hX
-end KernelLocalData
+end NumberFieldCase
 
 theorem extended_state_factor_count_le (K W n s : ℕ) (hn : n ≤ K) (hs : s ≤ n) (h1 : 1 ≤ n) (hW : (K + 1) ^ K ≤ W) :
     3 * 2 * (2 * W + 1) ^ n * n * n.factorial ^ (s + 1) ≤ (W + 2) ^ (4 * K) := by
@@ -132,4 +132,4 @@ theorem extended_state_factor_count_le (K W n s : ℕ) (hn : n ≤ K) (hs : s �
     _ = (W + 2) ^ (2 * n + 4) := by ring
     _ ≤ (W + 2) ^ (4 * K) := Nat.pow_le_pow_right (by omega) (by omega)
 
-end ArithmeticCore.FixedDegree2.StageChainConstructionAssembly.KernelLocalData
+end ArithmeticCore.FixedDegree2.StageChainConstructionAssembly.NumberFieldCase

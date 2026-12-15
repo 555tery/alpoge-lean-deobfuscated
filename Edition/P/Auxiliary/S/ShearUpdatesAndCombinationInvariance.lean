@@ -107,9 +107,11 @@ theorem nondegenerate_shear (s : ZMod p) : Uniform2 fun ω δ => joinedRays E α
   shear_eq_update_one_mul (E := E) s ▸ nondegenerate_update_unimodular hE hNonzero isUnit_one _
 
 theorem nondegenerate_double_shear {s t : ZMod p} (h : s ≠ t) : Uniform2 fun ω δ => doubleShear E α γ s t δ ω :=
-  double_shear_eq_update (E := E) hNonzero s t ▸ nondegenerate_update_unimodular (nondegenerate_shear hE hNonzero s) hNonzero.symm (is_unit_val_sub_of_ne h) _
+  double_shear_eq_update (E := E) hNonzero s t ▸ nondegenerate_update_unimodular (nondegenerate_shear hE
+      hNonzero s) hNonzero.symm (is_unit_val_sub_of_ne h) _
 
-variable {W : PrimeCoordinates.ResidueClosureModel p} {η : ℝ} {Λ : Finset ℝ} (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) {w : σ × Λ × Fin n → ℝ≥0}
+variable {W : PrimeCoordinates.ResidueClosureModel p} {η : ℝ} {Λ : Finset ℝ} (𝒥 :
+    PrimeCoordinates.CombinationSystem W n η Λ) {w : σ × Λ × Fin n → ℝ≥0}
 
 theorem comb_update_of_tail_le {β : ZMod (p ^ n)} (hβ : IsUnit β) (χ : ZMod (p ^ n))
     (h : ∀ l m, level2 (fun j => w (α, l, j)) m ≤ level2 (fun j => w (γ, l, j)) m) :
@@ -134,7 +136,8 @@ theorem comb_shear_of_tail_le (s : ZMod p) (h : ∀ l m, level2 (fun j => w (α,
 theorem comb_shear_eq_double_of_tail_ge {s t : ZMod p} (hst : s ≠ t)
     (h : ∀ l m, level2 (fun j => w (γ, l, j)) m ≤ level2 (fun j => w (α, l, j)) m) :
     𝒥.comb (joinedRays E α γ s) w = 𝒥.comb (doubleShear E α γ s t) w := by
-  rw [double_shear_eq_update hNonzero, comb_update_of_tail_le (nondegenerate_shear hE hNonzero s) hNonzero.symm 𝒥 (is_unit_val_sub_of_ne hst) _ h]
+  rw [double_shear_eq_update hNonzero, comb_update_of_tail_le (nondegenerate_shear hE hNonzero s) hNonzero.symm 𝒥
+      (is_unit_val_sub_of_ne hst) _ h]
 
 theorem comb_shear_eq_double_swap {s t : ZMod p} (hst : s ≠ t)
     (h : ∀ l m, level2 (fun j => w (γ, l, j)) m ≤ level2 (fun j => w (α, l, j)) m) :

@@ -9,7 +9,7 @@ public import P.Arithmetic.S.SquarefreeFormFactorizationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 
 open AuxiliaryTheory Polynomial
 
@@ -40,10 +40,10 @@ theorem dehomogenize_first_coeff_eq {G : MvPolynomial (Fin 2) R} (hG : G.IsHomog
   simp only [coeff_C_mul, coeff_X_pow]
   rw [Finset.sum_eq_single d]
   · simp
-  · intro b hb hBounded3
+  · intro b hb hContra6
     by_cases h1 : d 1 = b 1
     · exact absurd (binary_exponents_eq_of_sum_and_snd (by rw [exponents_add_eq_of_coeff_ne_zero hG
-        (MvPolynomial.mem_support_iff.1 hb), hd]) h1.symm) hBounded3
+        (MvPolynomial.mem_support_iff.1 hb), hd]) h1.symm) hContra6
     · simp [h1]
   · intro hd'
     simp [MvPolynomial.notMem_support_iff.1 hd']
@@ -62,9 +62,9 @@ theorem dehomogenize_top_coeff_eq_eval {G : MvPolynomial (Fin 2) R} (hG : G.IsHo
   simp only [Finsupp.single_eq_same] at h
   rw [h, evalBinaryForm, MvPolynomial.eval_eq', Finset.sum_eq_single (Finsupp.single 1 q)]
   · simp [Fin.prod_univ_two]
-  · intro b hb hBounded3
+  · intro b hb hContra6
     have hsum := exponents_add_eq_of_coeff_ne_zero hG (MvPolynomial.mem_support_iff.1 hb)
-    have h0 : b 0 ≠ 0 := fun h0 => hBounded3 (binary_exponents_eq_of_sum_and_snd (by simp; omega) (by simp; omega))
+    have h0 : b 0 ≠ 0 := fun h0 => hContra6 (binary_exponents_eq_of_sum_and_snd (by simp; omega) (by simp; omega))
     simp [Fin.prod_univ_two, zero_pow h0]
   · intro hd'
     simp [MvPolynomial.notMem_support_iff.1 hd']
@@ -203,9 +203,9 @@ theorem witt_form_splitting : WittFormSplitting := by
     exact hc this.symm
   have hL : ∀ v, ∃ ρ : WittVector p (PrimeCoordinates.PrimeFieldClosure p), f.eval ρ = 0 ∧ ρ.coeff 0 = a v := fun v =>
     exists_witt_root_of_simple_residue_root p f (by rw [hlead]; exact hg) (a v) (hRoots v) (hDerivNeZero v)
-  choose θ hThetaCoe haSpec2 using hL
-  have hCoeffEq : (fun v => (θ v).coeff 0) = a := funext haSpec2
-  have hThetaInj : Function.Injective θ := fun v v' h => ha (by rw [← haSpec2, ← haSpec2, h])
+  choose θ hThetaCoe hCoeffZero30 using hL
+  have hCoeffEq : (fun v => (θ v).coeff 0) = a := funext hCoeffZero30
+  have hThetaInj : Function.Injective θ := fun v v' h => ha (by rw [← hCoeffZero30, ← hCoeffZero30, h])
   refine ⟨θ, by rw [hCoeffEq]; exact ha, ?_⟩
   have hnd : (Finset.univ.val.map θ).Nodup := Multiset.Nodup.map hThetaInj Finset.univ.nodup
   have hle : Finset.univ.val.map θ ≤ f.roots := (Multiset.le_iff_subset hnd).2 fun x hx => by
@@ -223,4 +223,4 @@ theorem witt_form_splitting : WittFormSplitting := by
   rw [dehomogenize_linear_factor_prod, ← hF4]
   exact hfac
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

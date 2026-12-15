@@ -15,7 +15,8 @@ namespace AuxiliaryTheory.PlanarValuation.SchemeValueInequalities
 open PartitionTensorValues
 variable {ρ κ ρ' κ' : Type} {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ}
 
-theorem is_standard_sum3 [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex → Prop} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
+theorem is_standard_sum3 [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath BinaryIndex →
+    Prop} {s : Scheme2 BinaryIndex ρ κ} {s' : Scheme2 BinaryIndex ρ' κ'}
     (hs : s.IsStandard Q) (hs' : s'.IsStandard Q) : (s.sum2 s').IsStandard Q := by
   refine ⟨Sum.rec hs.1 hs'.1, Sum.rec (fun r => ?_) fun r => ?_⟩
   · obtain ⟨i, hi⟩ := hs.2 r
@@ -23,7 +24,8 @@ theorem is_standard_sum3 [DecidableEq ρ] [DecidableEq ρ'] {Q : PartitionPath B
   · obtain ⟨i, hi⟩ := hs'.2 r
     exact ⟨.inr i, by rintro (r' | r') <;> simp [Scheme2.sum2, Scheme2.glue2, hi]⟩
 
-theorem positive_labels_of_standard_local [DecidableEq ρ] [Nonempty ρ] {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) : ∀ e ∈ E, 0 < e :=
+theorem positive_labels_of_standard_local [DecidableEq ρ] [Nonempty ρ] {s : Scheme2 BinaryIndex ρ κ} (hs :
+    s.IsStandard (Local2 I E)) : ∀ e ∈ E, 0 < e :=
   let ⟨i, _⟩ := hs.2 (Classical.arbitrary ρ)
   (hs.1 i).2.2.1
 
@@ -36,7 +38,8 @@ theorem tendsto_fst_nat_cast_at_top : Tendsto (fun p : ℕ × ℕ => (p.1 : ℝ)
   tendsto_atTop.2 fun a => eventually_curry_iff.2
     ((tendsto_natCast_atTop_atTop.eventually_ge_atTop a).mono fun _ h => .of_forall fun _ => h)
 
-theorem limit_le_of_vanishing_errors {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f ingredientsUltrafilter (𝓝 a)) (hg : Tendsto g ingredientsUltrafilter (𝓝 b))
+theorem limit_le_of_vanishing_errors {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f ingredientsUltrafilter (𝓝 a))
+    (hg : Tendsto g ingredientsUltrafilter (𝓝 b))
     (K K' : ℝ) (h : ∀ᶠ p in slope_one_ingredients, f p ≤ g p + K * dyadicScale p.2 + K' / p.1) : a ≤ b := by
   have hU : (ingredientsUltrafilter : Filter (ℕ × ℕ)) ≤ slope_one_ingredients := Ultrafilter.of_le _
   have h1 := (hg.add ((tendsto_dyadic_scale_snd_zero.mono_left hU).const_mul K)).add
@@ -44,7 +47,8 @@ theorem limit_le_of_vanishing_errors {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf 
   rw [mul_zero, add_zero, add_zero] at h1
   exact le_of_tendsto_of_tendsto hf h1 (h.filter_mono hU)
 
-theorem limit_eq_of_eventually_eq {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f ingredientsUltrafilter (𝓝 a)) (hg : Tendsto g ingredientsUltrafilter (𝓝 b))
+theorem limit_eq_of_eventually_eq {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f ingredientsUltrafilter (𝓝 a)) (hg :
+    Tendsto g ingredientsUltrafilter (𝓝 b))
     (h : ∀ᶠ p in slope_one_ingredients, f p = g p) : a = b :=
   tendsto_nhds_unique_of_eventuallyEq hf hg (h.filter_mono (Ultrafilter.of_le _))
 
@@ -64,7 +68,8 @@ theorem exists_g_subset_variance_bound (hE : ∀ e ∈ E, 0 < e) : ∃ K : ℝ, 
   obtain ⟨n, e, he⟩ := exists_lp_isometry_of_opposite_pairs hE
   have : Nonempty (base_proof E) := ⟨⟨_, false_mem_nontrue_vertices⟩⟩
   exact ⟨e (Fin.last n), fun p =>
-    ((Φ.labelRestriction p _).trans (F.g_eq_half_support_integral _)).trans_le (half_support_nontrue_le hE p.2 (he.nonneg2 _) he.le_last_of_mem)⟩
+    ((Φ.labelRestriction p _).trans (F.g_eq_half_support_integral _)).trans_le (half_support_nontrue_le hE p.2
+        (he.nonneg2 _) he.le_last_of_mem)⟩
 
 private theorem exp_normalized_term_le {G L K b t c : ℝ} (hL : 0 < L) (hG : L ≤ G) (hK : K ≤ L) (hb : 1 ≤ b) (ht : |t| ≤ K) :
     Real.exp ((t / b + L * (Real.log b + c)) / G) ≤ Real.exp (L * c / G) * (b + t / G + K ^ 2 / (G * L)) := by

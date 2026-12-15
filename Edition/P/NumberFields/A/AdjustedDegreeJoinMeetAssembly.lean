@@ -24,11 +24,11 @@ theorem join_defect_away_nonneg_of_summable (A : LocalExpansionData) (q : Nat.Pr
 end AdjustedJoinMeetEstimates
 
 theorem adjusted_join_meet_bound_of_parts (deg : JoinMeetEstimates.IndexWeightJoinMeetBound) (summable : JoinMeetEstimates.WeightedJoinDefectSummability)
-    (log_count_bound : JoinMeetEstimates.LocalHeightJoinMeetBound) : ConstrainedValueJoinDefectBound := by
+    (hBoundInput5 : JoinMeetEstimates.LocalHeightJoinMeetBound) : ConstrainedValueJoinDefectBound := by
   intro A q n S T hS hT
   refine ⟨AdjustedJoinMeetEstimates.join_defect_away_nonneg_of_summable A q (summable A S T hS hT), ?_⟩
   have hDegreeBound := deg A S T hS hT
-  have hb := mul_le_mul_of_nonneg_left (log_count_bound A q S T n hS hT) (Real.log_natCast_nonneg (q : ℕ))
+  have hb := mul_le_mul_of_nonneg_left (hBoundInput5 A q S T n hS hT) (Real.log_natCast_nonneg (q : ℕ))
   unfold LocalExpansionData.constrainedValue ArithmeticModel2.joinDefectAwayFrom
   linarith [hb, hDegreeBound]
 

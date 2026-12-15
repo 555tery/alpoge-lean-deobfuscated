@@ -10,16 +10,16 @@ set_option autoImplicit false
 namespace ProjectiveVarieties2.K.DerivationConstants2
 open Set IntermediateField
 variable {k E : Type} [Field k] [Field E] [Algebra k E] {r : ℕ} (η : Fin r → Derivation k E E)
-def constantLift : IntermediateField k E where
+def constants6 : IntermediateField k E where
   carrier := {a | ∀ i, η i a = 0}
   mul_mem' a b i := by simp [a i, b i]
   add_mem' a b i := by simp [a i, b i]
   algebraMap_mem' c i := (η i).map_algebraMap c
   inv_mem' x a i := by simp [Derivation.leibniz_inv, a i]
-def coeffDerivation (i : Fin r) : Derivation (constantLift η) E E := Derivation.mk'
+def derivationOverConstants4 (i : Fin r) : Derivation (constants6 η) E E := Derivation.mk'
   { toFun := η i, map_add' := map_add _, map_smul' := fun c a => by simp [IntermediateField.smul_def, c.2 i] } (η i).leibniz
-theorem dependsOn {J : Type} [Fintype J] (b : J → E) (n : ℕ) : ∀ a : J → E, a ≠ 0 → (Function.support a).ncard ≤ n → (∀ w : List (Fin r), ∑ j, a j * w.foldr (fun i f => η i f) (b j) = 0) →
-    ¬ LinearIndependent (constantLift η) b := by
+theorem not_linearIndependent_of_wronskian_vanish {J : Type} [Fintype J] (b : J → E) (n : ℕ) : ∀ a : J → E, a ≠ 0 → (Function.support a).ncard ≤ n → (∀ w : List (Fin r), ∑ j, a j * w.foldr (fun i f => η i f) (b j) = 0) →
+    ¬ LinearIndependent (constants6 η) b := by
   induction n with
   | zero => exact fun a a0 l _ => absurd (Function.support_eq_empty_iff.1 ((ncard_eq_zero).1 (Nat.le_zero.1 l))) a0
   | succ n ih =>
@@ -32,35 +32,35 @@ theorem dependsOn {J : Type} [Fintype J] (b : J → E) (n : ℕ) : ∀ a : J →
     obtain ⟨i, c⟩ := not_forall.1 c
     refine ih _ c (Nat.le_of_lt_succ (lt_of_lt_of_le (ncard_lt_ncard (t := Function.support a) ⟨fun s y z => y (by simp [z]), fun y => y u (by simp [div_self u])⟩) l)) fun w => ?_
     simpa [Finset.sum_add_distrib, h (i :: w), show ∑ s, a s / a j * η i (w.foldr (fun i f => η i f) (b s)) = 0 from h (i :: w), mul_comm] using congrArg (η i) (h w)
-theorem degree_le_of_bounded_shear {K σ : Type} [Field K] [Algebra K E] [Fintype σ] {u : σ → E} (a : AlgebraicIndependent K u) : LinearIndependent K fun α : σ →₀ ℕ => ∏ i, u i ^ α i := by
+theorem linearIndependent_monomials_of_algIndep3 {K σ : Type} [Field K] [Algebra K E] [Fintype σ] {u : σ → E} (a : AlgebraicIndependent K u) : LinearIndependent K fun α : σ →₀ ℕ => ∏ i, u i ^ α i := by
   convert (MvPolynomial.basisMonomials σ K).linearIndependent.map' (MvPolynomial.aeval u).toLinearMap (LinearMap.ker_eq_bot.2 a) using 1
   ext α
   simp [MvPolynomial.aeval_monomial, Finsupp.prod_fintype]
-theorem haStep {K J : Type} [Field K] [Algebra K E] [Fintype J] (c : J → E) (δ : J → Derivation K E E) (x : E) : (∑ i, c i • δ i) x = ∑ i, c i * δ i x :=
+theorem sum_smul_derivation_apply10 {K J : Type} [Field K] [Algebra K E] [Fintype J] (c : J → E) (δ : J → Derivation K E E) (x : E) : (∑ i, c i • δ i) x = ∑ i, c i * δ i x :=
   (congrFun (map_sum (Derivation.coeFnAddMonoidHom (R := K) (A := E) (M := E)) (fun i => c i • δ i) _) x).trans (Finset.sum_apply _ _ _)
 theorem flat {u : Fin (r + 1) → E} {P : MvPolynomial (Fin (r + 1)) E} (n : P ≠ 0)
-    (h : ∀ w : List (Fin r), ∑ α : P.support, P.coeff α * w.foldr (fun i f => η i f) (∏ i, u i ^ α.1 i) = 0) : ¬ AlgebraicIndependent (constantLift η) u := fun a => by
+    (h : ∀ w : List (Fin r), ∑ α : P.support, P.coeff α * w.foldr (fun i f => η i f) (∏ i, u i ^ α.1 i) = 0) : ¬ AlgebraicIndependent (constants6 η) u := fun a => by
   obtain ⟨α, m⟩ := MvPolynomial.support_nonempty.2 n
-  exact dependsOn η _ _ (fun α : P.support => P.coeff α) (Function.ne_iff.2 ⟨⟨α, m⟩, MvPolynomial.mem_support_iff.1 m⟩) le_rfl h ((degree_le_of_bounded_shear a).comp _ Subtype.val_injective)
-theorem right_independent_of_basis_change {n : ℕ} {z : Fin n → E} (t : IsTranscendenceBasis k z) (l : LinearIndependent E η) (h : ∀ f : Fin (r + 1) → Fin n, ¬ AlgebraicIndependent (constantLift η) (z ∘ f))
-    (d : ∀ (S : Set E) (y : E), IsAlgebraic (adjoin (constantLift η) S) y → ∀ D : Derivation (constantLift η) E E, (∀ s ∈ S, D s = 0) → D y = 0) : ∃ y : Fin r → E, IsTranscendenceBasis (constantLift η) y := by
+  exact not_linearIndependent_of_wronskian_vanish η _ _ (fun α : P.support => P.coeff α) (Function.ne_iff.2 ⟨⟨α, m⟩, MvPolynomial.mem_support_iff.1 m⟩) le_rfl h ((linearIndependent_monomials_of_algIndep3 a).comp _ Subtype.val_injective)
+theorem exists_transcendenceBasis_over_constants {n : ℕ} {z : Fin n → E} (t : IsTranscendenceBasis k z) (l : LinearIndependent E η) (h : ∀ f : Fin (r + 1) → Fin n, ¬ AlgebraicIndependent (constants6 η) (z ∘ f))
+    (d : ∀ (S : Set E) (y : E), IsAlgebraic (adjoin (constants6 η) S) y → ∀ D : Derivation (constants6 η) E E, (∀ s ∈ S, D s = 0) → D y = 0) : ∃ y : Fin r → E, IsTranscendenceBasis (constants6 η) y := by
   have := t.isAlgebraic
-  have : Algebra.IsAlgebraic (Algebra.adjoin (constantLift η) (range z)) E := ⟨fun x => by
-    have l : Algebra.adjoin k (range z) ≤ (Algebra.adjoin (constantLift η) (range z)).restrictScalars k := Algebra.adjoin_le Algebra.subset_adjoin
+  have : Algebra.IsAlgebraic (Algebra.adjoin (constants6 η) (range z)) E := ⟨fun x => by
+    have l : Algebra.adjoin k (range z) ≤ (Algebra.adjoin (constants6 η) (range z)).restrictScalars k := Algebra.adjoin_le Algebra.subset_adjoin
     exact (this.isAlgebraic x).ringHom_of_comp_eq (Subalgebra.inclusion l).toRingHom (RingHom.id E) (Subalgebra.inclusion_injective l) rfl⟩
-  obtain ⟨s, s1, s2⟩ := exists_isTranscendenceBasis_subset (R := constantLift η) (range z)
+  obtain ⟨s, s1, s2⟩ := exists_isTranscendenceBasis_subset (R := constants6 η) (range z)
   have := ((finite_range z).subset s1).fintype
   refine ⟨_, s2.comp_equiv (Fintype.equivFinOfCardEq (le_antisymm (not_lt.1 fun c => ?_) ?_)).symm⟩
   · obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le ((Fintype.card_fin (r + 1)).trans_le c)
     choose f hf using fun i => s1 (e i).2
     exact h f ((funext hf : z ∘ f = Subtype.val ∘ e) ▸ s2.1.comp e e.injective)
   have : LinearIndependent E fun i (x : s) => η i x := Fintype.linearIndependent_iff.2 fun c e => Fintype.linearIndependent_iff.1 l c (Derivation.ext fun x =>
-    ((haStep c η x).trans (haStep c (coeffDerivation η) x).symm).trans (d _ x (s2.isAlgebraic_field.isAlgebraic x) _ (forall_mem_range.2 fun y => (haStep c (coeffDerivation η) y).trans ((Finset.sum_apply _ _ _).symm.trans (congrFun e y)))))
+    ((sum_smul_derivation_apply10 c η x).trans (sum_smul_derivation_apply10 c (derivationOverConstants4 η) x).symm).trans (d _ x (s2.isAlgebraic_field.isAlgebraic x) _ (forall_mem_range.2 fun y => (sum_smul_derivation_apply10 c (derivationOverConstants4 η) y).trans ((Finset.sum_apply _ _ _).symm.trans (congrFun e y)))))
   simpa using this.fintype_card_le_finrank
 section
 variable (k E) (Ω : Type) [Field Ω] [Algebra k Ω] [Algebra Ω E] [IsScalarTower k Ω E] [Algebra.EssFiniteType k E]
 omit [Algebra.EssFiniteType k E] in
-theorem indicator2 {σ ι : Type} {y : σ → E} (b : AlgebraicIndependent Ω y) {a : ι → Ω} (l : LinearIndependent k a) : LinearIndependent (Algebra.adjoin k (range y)) (algebraMap Ω E ∘ a) :=
+theorem linearIndependent_adjoin_of_algIndep2 {σ ι : Type} {y : σ → E} (b : AlgebraicIndependent Ω y) {a : ι → Ω} (l : LinearIndependent k a) : LinearIndependent (Algebra.adjoin k (range y)) (algebraMap Ω E ∘ a) :=
   linearIndependent_iff'.2 fun T g e i m => by
     choose P hP using fun i => (Algebra.adjoin_range_eq_range_aeval k y).le (g i).2
     replace hP : ∀ i, MvPolynomial.aeval y (P i) = g i := hP
@@ -82,7 +82,7 @@ theorem fin [Algebra.IsAlgebraic k Ω] : FiniteDimensional k Ω := by
   have : FiniteDimensional (adjoin k (range y)) E := Algebra.finite_of_essFiniteType_of_isAlgebraic
   have a := Module.Basis.ofVectorSpace k Ω
   have : LinearIndependent (adjoin k (range y)) (algebraMap Ω E ∘ a) := (LinearIndependent.iff_fractionRing (Algebra.adjoin k (range y)) _).1
-    (indicator2 k E Ω (b.1.extendScalars Ω) a.linearIndependent)
+    (linearIndependent_adjoin_of_algIndep2 k E Ω (b.1.extendScalars Ω) a.linearIndependent)
   have := this.finite
   exact .of_basis a
 variable {k E}

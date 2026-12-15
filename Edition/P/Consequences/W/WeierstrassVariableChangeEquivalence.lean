@@ -177,7 +177,8 @@ private lemma point_of_variable_change_surjective : Function.Surjective (pointOf
 theorem exists_variable_change_add_equiv : VariableChangePointEquivalence := by
   intro K _ W C
   classical
-  refine ⟨AddEquiv.ofBijective (variableChangePointHom W C) ⟨variable_change_point_injective W C, point_of_variable_change_surjective W C⟩, ?_⟩
+  refine ⟨AddEquiv.ofBijective (variableChangePointHom W C) ⟨variable_change_point_injective W C,
+      point_of_variable_change_surjective W C⟩, ?_⟩
   rintro (_ | ⟨x, y, h⟩) hP
   · exact absurd rfl hP
   · rfl

@@ -6,14 +6,14 @@ entries modulo d in a saturated star subalgebra, with explicit trace bounds.
 import P.AdditionalResults.H.HermitianTraceAndSimilitudeDefinitions
 import P.AdditionalResults.A.AdjointImageIndexAndResidueLifting
 
-namespace EndomorphismBounds
+namespace WeilHeight
 
 open Matrix Module
 
 variable {R : Type} [Ring R] [StarRing R] {ι : Type} [Fintype ι] [DecidableEq ι] {τ : R →+ ℤ} {N d d' : ℕ}
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem IsPositiveSubmultiplicativeTrace.nonneg2 (hτ : IsPositiveSubmultiplicativeTrace τ) (x : R) : 0 ≤ τ (star x * x) := by
+private theorem IsPositiveSubmultiplicativeTrace.trace_star_mul_self_nonneg (hτ : IsPositiveSubmultiplicativeTrace τ) (x : R) : 0 ≤ τ (star x * x) := by
   rcases eq_or_ne x 0 with rfl | hx
   · simp
   · exact (hτ.pos x hx).le
@@ -31,7 +31,7 @@ private theorem index_mul_vec_range_of_similitude [Module.Free ℤ R] [Module.Fi
       exact hx
     funext a
     by_contra h0
-    exact (hτ.pos _ h0).ne' ((Finset.sum_eq_zero_iff_of_nonneg fun b _ => hτ.nonneg2 (x b)).1 h1 a (Finset.mem_univ a))
+    exact (hτ.pos _ h0).ne' ((Finset.sum_eq_zero_iff_of_nonneg fun b _ => hτ.trace_star_mul_self_nonneg (x b)).1 h1 a (Finset.mem_univ a))
   have h := index_range_sq_of_adjoint_mul hB (U := .mk' (u *ᵥ ·) (mulVec_add u)) (U' := .mk' (uᴴ *ᵥ ·) (mulVec_add uᴴ))
     (fun x y => by
       change τ (star (u *ᵥ x) ⬝ᵥ y) = τ (star x ⬝ᵥ uᴴ *ᵥ y)
@@ -44,7 +44,7 @@ private theorem index_mul_vec_range_of_similitude [Module.Free ℤ R] [Module.Fi
   rw [hr, pow_mul] at h
   exact Nat.pow_left_injective two_ne_zero h
 
-private def evalGraphClosure (S : StarSubalgebra ℤ R) (β : Matrix ι ι R) (d : ℕ) : AddSubgroup (ι ⊕ ι → S) where
+private def congruenceGraphSubgroup (S : StarSubalgebra ℤ R) (β : Matrix ι ι R) (d : ℕ) : AddSubgroup (ι ⊕ ι → S) where
   carrier := {v | ∃ w : ι → R, ∀ i, (v (.inr i) : R) = ∑ j, β i j * v (.inl j) + d • w i}
   zero_mem' := ⟨0, fun i => by simp⟩
   add_mem' := fun ⟨w, hw⟩ ⟨w', hw'⟩ => ⟨w + w', fun i => by
@@ -54,7 +54,7 @@ private def evalGraphClosure (S : StarSubalgebra ℤ R) (β : Matrix ι ι R) (d
     simp only [Pi.neg_apply, NegMemClass.coe_neg, hw, mul_neg, Finset.sum_neg_distrib, smul_neg]
     abel⟩
 
-theorem IsGraphCongruenceSimilitude.exists_sub_smul_mem_of_covBy [Module.Free ℤ R] [Module.Finite ℤ R] (hτ : IsPositiveSubmultiplicativeTrace τ) (S : StarSubalgebra ℤ R)
+theorem IsGraphCongruenceSimilitude.exists_entry_sub_smul_mem [Module.Free ℤ R] [Module.Finite ℤ R] (hτ : IsPositiveSubmultiplicativeTrace τ) (S : StarSubalgebra ℤ R)
     (hS : ∀ x, d • x ∈ S → x ∈ S) (hd : d ≠ 0) (hd' : d' ≠ 0) (hc : d.Coprime d') {β : Matrix ι ι R}
     {u : Matrix (ι ⊕ ι) (ι ⊕ ι) R} (h : IsGraphCongruenceSimilitude β d d' u) (hu : ∀ i k, u i k ∈ S) (i k : ι) :
     ∃ y, β i k - d • y ∈ S := by
@@ -76,7 +76,7 @@ theorem IsGraphCongruenceSimilitude.exists_sub_smul_mem_of_covBy [Module.Free �
     change c.map (Int.castRingHom S) *ᵥ c'.map (Int.castRingHom S) *ᵥ v = v
     rw [mulVec_mulVec, ← Matrix.map_mul, mul_eq_one_comm.1 hcc, Matrix.map_one _ (map_zero _) (map_one _),
       one_mulVec]⟩
-  have hle : (AddMonoidHom.mk' (u' *ᵥ ·) (mulVec_add u')).range ≤ (evalGraphClosure S β d).comap K := by
+  have hle : (AddMonoidHom.mk' (u' *ᵥ ·) (mulVec_add u')).range ≤ (congruenceGraphSubgroup S β d).comap K := by
     rintro _ ⟨x, rfl⟩
     have hx : ∀ a, (K (u' *ᵥ x) a : R) = ∑ l, (c.map (Int.cast : ℤ → R) * u) a l * x l := fun a => by
       change ((c.map (Int.cast : ℤ → S) *ᵥ u' *ᵥ x) a : R) = _
@@ -91,7 +91,7 @@ theorem IsGraphCongruenceSimilitude.exists_sub_smul_mem_of_covBy [Module.Free �
     rw [Finset.sum_comm]
   have hi := AddSubgroup.index_dvd_of_le hle
   rw [AddSubgroup.index_comap_of_surjective _ hK, index_mul_vec_range_of_similitude hτ' (mul_ne_zero hd hd') hu'] at hi
-  obtain ⟨v, ⟨z, hz⟩, n, hn⟩ := exists_preimage_exactWeight (M := ι ⊕ ι → S) (P := ι → S)
+  obtain ⟨v, ⟨z, hz⟩, n, hn⟩ := exists_mem_proj_eq_add_smul (M := ι ⊕ ι → S) (P := ι → S)
     (by simp [finrank_pi_fintype, add_mul, two_mul]) hd hc hi
     (fun x => ⟨fun i => x (.inr i) - ∑ j, β i j * x (.inl j), fun i => by
       simp only [Pi.smul_apply, AddSubmonoidClass.coe_nsmul, mul_smul_comm, smul_sub, Finset.smul_sum,
@@ -121,6 +121,6 @@ theorem IsGraphCongruenceSimilitude.trace_star_mul_entry_le (hτ : IsPositiveSub
     have := congrArg τ (congrFun (congrFun h.1 k) k)
     rwa [mul_apply, map_sum, Matrix.smul_apply, one_apply_eq, map_nsmul, nsmul_eq_mul] at this
   rw [← h1]
-  exact Finset.single_le_sum (fun a _ => hτ.nonneg2 (u a k)) (Finset.mem_univ i)
+  exact Finset.single_le_sum (fun a _ => hτ.trace_star_mul_self_nonneg (u a k)) (Finset.mem_univ i)
 
-end EndomorphismBounds
+end WeilHeight

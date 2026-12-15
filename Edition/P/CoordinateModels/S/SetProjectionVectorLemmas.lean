@@ -33,7 +33,8 @@ theorem set_proj_empty : G.prob ∅ = 0 := by simp [respectsWeights.prob]
 
 theorem mem_graded_of_proj_vanish {s : Set ι} {v : M.toSubmoduleModel.W} (h : ∀ i, i ∉ s → (G.π i).1 v = 0) :
     (fun _ : Unit => v) ∈ (G.sub2 s).1 := by
-  have split : G.prob s + G.prob sᶜ = 1 := by rw [← G.setProj_union_of_disjoint disjoint_compl_right, Set.union_compl_self, G.setProj_univ]
+  have split : G.prob s + G.prob sᶜ = 1 := by rw [← G.setProj_union_of_disjoint disjoint_compl_right,
+      Set.union_compl_self, G.setProj_univ]
   have off : (G.prob sᶜ).1 v = 0 := by
     rw [respectsWeights.prob, Finsupp.sum, AddSubmonoidClass.coe_finsetSum, LinearMap.sum_apply]
     refine Finset.sum_eq_zero fun i _ => ?_
@@ -42,7 +43,8 @@ theorem mem_graded_of_proj_vanish {s : Set ι} {v : M.toSubmoduleModel.W} (h : �
   have sum : (G.prob s).1 v + (G.prob sᶜ).1 v = v := LinearMap.congr_fun (congrArg Subtype.val split) v
   rwa [off, add_zero, ← mem_sub_iff] at sum
 
-theorem apply_mem_graded_of_blocks {s s' : Set ι} {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : ∀ i ∈ s, ∀ i', i' ∉ s' → G.π i' * f * G.π i = 0)
+theorem apply_mem_graded_of_blocks {s s' : Set ι} {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : ∀ i ∈ s,
+    ∀ i', i' ∉ s' → G.π i' * f * G.π i = 0)
     {v : M.toSubmoduleModel.W} (hWitness : (fun _ : Unit => v) ∈ (G.sub2 s).1) : (fun _ : Unit => f.1 v) ∈ (G.sub2 s').1 := by
   refine G.endoMap_sub_le_sup (f := f) (fun i hi => ?_) ⟨_, hWitness, rfl⟩
   rintro _ ⟨_, ⟨u, -, rfl⟩, rfl⟩

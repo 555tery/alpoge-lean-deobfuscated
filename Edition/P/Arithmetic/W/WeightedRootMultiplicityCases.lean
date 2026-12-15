@@ -354,7 +354,8 @@ theorem weighted_root_multiplicity_cases : ExceptionalRootCases := by
   obtain ⟨M₁, hM₁⟩ := exists_second_exponent_of_edge_support (natTrailingDegree_mem_support_of_nonzero hE)
   obtain ⟨M₂, hM₂⟩ := exists_second_exponent_of_edge_support (natDegree_mem_support_of_nonzero hE)
   rw [hn] at hM₂
-  rcases weight_inequality_or_exceptional_cases hLamNonneg hOneLeLam hP hq hcop hk hBasicBound hDistLe5 projHeight_factorial hM₁ hM₂ with h | h | h | h | h
+  rcases weight_inequality_or_exceptional_cases hLamNonneg hOneLeLam hP hq hcop hk hBasicBound hDistLe5
+      projHeight_factorial hM₁ hM₂ with h | h | h | h | h
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
   · obtain ⟨h1, h2, h3⟩ := h

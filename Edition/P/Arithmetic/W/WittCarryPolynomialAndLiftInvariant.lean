@@ -130,7 +130,7 @@ theorem weighted_homogeneous_eval2 {σ R : Type} [CommRing R] {w : σ → ℕ}
   rw [c.as_sum, map_sum]
   apply IsWeightedHomogeneous.sum
   intro d hd
-  have hdeg : d 0 + d 1 = n := by
+  have hDegSum : d 0 + d 1 = n := by
     have := hc (mem_support_iff.mp hd)
     simpa [Finsupp.weight_apply, Finsupp.sum_fintype, Fin.sum_univ_two] using this
   rw [coe_eval₂Hom, eval₂_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _),
@@ -140,7 +140,7 @@ theorem weighted_homogeneous_eval2 {σ R : Type} [CommRing R] {w : σ → ℕ}
     exact isWeightedHomogeneous_C w _
   have key := hC.mul ((hg.pow (d 0)).mul (hh.pow (d 1)))
   have hw : 0 + (d 0 • e + d 1 • e) = n * e := by
-    rw [← hdeg]
+    rw [← hDegSum]
     simp only [smul_eq_mul, zero_add]
     ring
   rw [hw] at key
@@ -245,12 +245,12 @@ theorem WittLiftInvariant.mul {e₁ e₂ : ℕ} {g h : MvPolynomial (Fin 3) (Wit
   refine ⟨by rw [map_mul]; exact hg0.mul hhBase,
     MvPolynomial.map wittConstCoeff g ^ p * cRight + MvPolynomial.map wittConstCoeff h ^ p * C1, ?_, ?_, ?_, ?_⟩
   · have hGPowMul := (hg0.pow p).mul hhCoeff
-    have k2 := (hhBase.pow p).mul hgCoeff
-    have hWidthBound : p • e₁ + p * e₂ = p * (e₁ + e₂) := by rw [smul_eq_mul]; ring
-    have two_mul_dist_le_of_geodesics : p • e₂ + p * e₁ = p * (e₁ + e₂) := by rw [smul_eq_mul]; ring
-    rw [hWidthBound] at hGPowMul
-    rw [two_mul_dist_le_of_geodesics] at k2
-    exact hGPowMul.add k2
+    have hPowMul := (hhBase.pow p).mul hgCoeff
+    have hSmulAdd : p • e₁ + p * e₂ = p * (e₁ + e₂) := by rw [smul_eq_mul]; ring
+    have hSmulAddSwap : p • e₂ + p * e₁ = p * (e₁ + e₂) := by rw [smul_eq_mul]; ring
+    rw [hSmulAdd] at hGPowMul
+    rw [hSmulAddSwap] at hPowMul
+    exact hGPowMul.add hPowMul
   · rw [eval₂_mul, WittVector.mul_coeff_zero, hg1, hhFirst, map_mul, map_mul]
   · rw [eval₂_mul, witt_mul_coeff_one, hg1, hhFirst, hg2, hhSecond]
     simp only [map_mul, map_add, map_pow, Derivation.leibniz, smul_eq_mul, add_pow_char, mul_pow,
@@ -263,9 +263,9 @@ theorem WittLiftInvariant.mul {e₁ e₂ : ℕ} {g h : MvPolynomial (Fin 3) (Wit
     rw [map_mul (MvPolynomial.map wittConstCoeff)]
     simp only [map_add, Derivation.leibniz, smul_eq_mul, hz, hg3, hhThird, mul_zero, add_zero]
     rw [add_pow_char]
-    have hPowBound8 : ∀ x : MvPolynomial (Fin 3) K, x ^ p = x ^ (p - 1) * x := fun x => by
+    have hPowSplit : ∀ x : MvPolynomial (Fin 3) K, x ^ p = x ^ (p - 1) * x := fun x => by
       rw [← pow_succ, Nat.sub_add_cancel hp.out.one_le]
-    simp only [hPowBound8]
+    simp only [hPowSplit]
     ring
 
 theorem WittLiftInvariant.pow {e : ℕ} {g : MvPolynomial (Fin 3) (WittVector p K)} (hg : WittLiftInvariant p K a e g)

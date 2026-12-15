@@ -9,7 +9,7 @@ import P.Arithmetic.A.AuxiliaryPolynomialParameterBounds
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open MvPolynomial NumberField ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open MvPolynomial NumberField ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.Vojta (Bounded2)
 
 theorem exists_bounded_denominator_translate (additionLawsExistIff : heightScaleProperties) (cancel : largeNormTranslate) {G : ℕ → ℕ}
@@ -41,7 +41,7 @@ theorem exists_bounded_denominator_translate (additionLawsExistIff : heightScale
   obtain ⟨a, ha, hU⟩ := cancel F (evalParamsVars c (z ∘ Sum.inl) den) (J + 1) hP.hDenNeZero2 (by linarith)
   refine ⟨a, by linarith, by linarith, ?_⟩
   have h1 := (hl.2 1 (a * evalParamsVars c (z ∘ Sum.inl) den)).2.1
-  rw [ArithmeticCore.Variants2.PeriodBounds.AuxiliaryParameterEstimates.LogHouseEstimates.logHouse_one2 ArithmeticCore.V.QuotientAndDeterminantSizeBounds.period_height_bounds,
+  rw [ArithmeticCore.Variants2.Constants2.AuxiliaryParameterEstimates.LogHouseEstimates.logHouse_one2 ArithmeticCore.V.QuotientAndDeterminantSizeBounds.period_height_bounds,
     max_eq_right (hl.2 _ 0).2.2.2.1] at h1
   have h2 := (hl.2 a (evalParamsVars c (z ∘ Sum.inl) den)).1
   have h4 : ((G g : ℝ) * (g + 1) + 4) * J = G g * ((g + 1) * J) + 4 * J := by ring

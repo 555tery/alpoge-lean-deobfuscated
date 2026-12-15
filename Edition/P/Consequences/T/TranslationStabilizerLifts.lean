@@ -29,7 +29,8 @@ private theorem map_const3 (f : K →ₐ[S.E] L) (c : S.G.RationalPoint2 S.E) :
 private theorem map_id2 (P : S.G.RationalPoint2 K) : S.G.map S.homogeneous ((AlgHom.id S.E K).restrictScalars S.k) P = P :=
   RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ (RationalPoint2.has_rep P)) (RationalPoint2.has_rep P)
 
-theorem specialisations_add_const (P : S.G.RationalPoint2 K) (b : S.G.RationalPoint2 S.E) : S.specialisations (P + S.const K b) = b +ᵥ S.specialisations P := by
+theorem specialisations_add_const (P : S.G.RationalPoint2 K) (b : S.G.RationalPoint2 S.E) : S.specialisations (P +
+    S.const K b) = b +ᵥ S.specialisations P := by
   ext p
   rw [Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add]
   constructor
@@ -104,7 +105,8 @@ theorem mem_stabilizer_iff2 (P : S.G.RationalPoint2 K) (b : S.G.RationalPoint2 S
 theorem Generates2.exists_stabilizer_galois_action {P : S.G.RationalPoint2 K} (h : S.Generates2 P) :
     ∃ τ : Multiplicative (S.specialisationStabilizer P) →* (K ≃ₐ[S.E] K), ∀ b : S.specialisationStabilizer P,
       S.G.map S.homogeneous ((τ (.ofAdd b) : K →ₐ[S.E] K).restrictScalars S.k) P = P + S.const K b := by
-  have homogeneous_eq_span_variable_pow : ∀ b : S.specialisationStabilizer P, P.Specialises2 S.E (P + S.const K b) ∧ (P + S.const K b).Specialises2 S.E P := by
+  have homogeneous_eq_span_variable_pow : ∀ b : S.specialisationStabilizer P, P.Specialises2 S.E (P + S.const K b) ∧
+      (P + S.const K b).Specialises2 S.E P := by
     intro b
     have hl : S.specialisations (P + S.const K b) = S.specialisations P := by
       rw [specialisations_add_const]
@@ -114,7 +116,8 @@ theorem Generates2.exists_stabilizer_galois_action {P : S.G.RationalPoint2 K} (h
       exact fun q e hq h0 => h0
     · rw [← SpecialisationLemmas.locus_vanishing_iff_specialises, hl, SpecialisationLemmas.locus_vanishing_iff_specialises]
       exact fun q e hq h0 => h0
-  choose F hF using fun b => SpecialisationLemmas.Generates2.exists_algHom_of_mutual_specialisation S h (homogeneous_eq_span_variable_pow b).1 (homogeneous_eq_span_variable_pow b).2
+  choose F hF using fun b => SpecialisationLemmas.Generates2.exists_algHom_of_mutual_specialisation S h
+      (homogeneous_eq_span_variable_pow b).1 (homogeneous_eq_span_variable_pow b).2
   have hcomp : ∀ b c, (F b).comp (F c) = F (b + c) := fun b c => SpecialisationLemmas.Generates2.algHom_ext_of_map_eq S h (by
     have e : ((F b).comp (F c)).restrictScalars S.k = ((F b).restrictScalars S.k).comp ((F c).restrictScalars S.k) :=
       rfl

@@ -89,13 +89,15 @@ private theorem relative_height_smul {x : Fin n → K} {μ : K} (hμ : μ ≠ 0)
           ring
     _ = _ := by rw [hP, one_mul]
 
-private theorem affine_height_smul (x : Fin n → K) {μ : K} (hμ : μ ≠ 0) : absoluteLogProjectiveHeight (μ • x) = absoluteLogProjectiveHeight x := by
+private theorem affine_height_smul (x : Fin n → K) {μ : K} (hμ : μ ≠ 0) : absoluteLogProjectiveHeight (μ • x) =
+    absoluteLogProjectiveHeight x := by
   by_cases hx : x = 0
   · rw [hx, smul_zero]
   · unfold absoluteLogProjectiveHeight
     rw [relative_height_smul hμ hx]
 
-private theorem one_le_relative_height_of_coord_one (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ = 1) : 1 ≤ relativeMultiplicativeHeight x := by
+private theorem one_le_relative_height_of_coord_one (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ =
+    1) : 1 ≤ relativeMultiplicativeHeight x := by
   unfold relativeMultiplicativeHeight
   have hI : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w x := fun w => by
     simpa [h1] using infinite_place_coord_le_norm w x i₀

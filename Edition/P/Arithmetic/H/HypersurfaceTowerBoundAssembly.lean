@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.PointBounds2
 open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
 open ArithmeticCore.NumberFields
-open ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields.Constants2
 private theorem sum_natAbs_coeff_pderiv_le {ι : Type} (P : MvPolynomial ι ℤ) (i : ι) :
     ∑ a ∈ (pderiv i P).support, ((pderiv i P).coeff a).natAbs ≤
       P.totalDegree * ∑ a ∈ P.support, (P.coeff a).natAbs := by
@@ -121,10 +121,10 @@ private theorem cubic_le_polynomial_constant (u : ℕ) (hu : 1 ≤ u) :
   have h1 : 1 ≤ u ^ 3 := Nat.one_le_pow 3 u hu
   nlinarith
 
-private theorem iterate_baseGrowth_le_tower (hGrowthAux3 : GrowthIterationProperties) {u k : ℕ} (hk : u + 63 ≤ k) :
+private theorem iterate_baseGrowth_le_tower (growthProps2 : GrowthIterationProperties) {u k : ℕ} (hk : u + 63 ≤ k) :
     (baseGrowth 0)^[9] u ≤ expTower 3 k := by
   have h : (baseGrowth 0)^[9] u ≤ (u + 2) ^ 11 ^ 18 := by
-    simpa using (hGrowthAux3 0).2.1 9 u
+    simpa using (growthProps2 0).2.1 9 u
   refine h.trans ?_
   have hu2 : u + 2 ≤ 2 ^ (u + 1) := Nat.lt_two_pow_self
   have hElevenLe : 11 ^ 18 ≤ 2 ^ 63 := by norm_num
@@ -136,7 +136,7 @@ private theorem iterate_baseGrowth_le_tower (hGrowthAux3 : GrowthIterationProper
           _ = 2 ^ (u + 63) := by rw [pow_add]
           _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
 
-private theorem growth_sum_le_tower (hGrowthAux3 : GrowthIterationProperties) (g : ℕ) :
+private theorem growth_sum_le_tower (growthProps2 : GrowthIterationProperties) (g : ℕ) :
     2 * (expTower 3 (10 ^ 15 * ((4 * (g + 1) ^ 2 + 1) ^ 3 + 1) ^ 5) + 1 + (baseGrowth 0)^[9] (g + 1) + 1 +
       2 ^ (10 * (3 * g + 2) ^ 3)) ≤ expTower 3 (10 ^ 26 * (g + 1) ^ 30) := by
   have hA1 := polynomial_constant_bound (g + 1) (by omega)
@@ -148,7 +148,7 @@ private theorem growth_sum_le_tower (hGrowthAux3 : GrowthIterationProperties) (g
   generalize 10 ^ 15 * ((4 * (g + 1) ^ 2 + 1) ^ 3 + 1) ^ 5 = A at hA1 hAs ⊢
   generalize 10 ^ 26 * (g + 1) ^ 30 = B at hA1 ⊢
   generalize 10 * (3 * g + 2) ^ 3 = c at hC ⊢
-  have hIterLeTower : (baseGrowth 0)^[9] (g + 1) ≤ expTower 3 A := iterate_baseGrowth_le_tower hGrowthAux3 (by omega)
+  have hIterLeTower : (baseGrowth 0)^[9] (g + 1) ≤ expTower 3 A := iterate_baseGrowth_le_tower growthProps2 (by omega)
   have hCE : 2 ^ c ≤ expTower 3 A :=
     two_pow_le_tower_three ((show c ≤ A by omega).trans Nat.lt_two_pow_self.le)
   have hTowerMul16 : 16 * expTower 3 A ≤ expTower 3 B :=
@@ -170,18 +170,18 @@ private theorem two_mul_heightRecursion_add_le (hS : heightScaleProperties) (F :
     mul_le_mul_of_nonneg_right hcast (zero_le_one.trans h1)]
 
 theorem conductor_consequence_holds : ConductorConsequence := by
-  intro hS hGrowthAux3 hListSpec hquot hPartial hForms hframes g n N Φ hN hΦ hb hEvalSmul F _ _ x hx h0
+  intro hS growthProps2 hListSpec hquot hPartial hForms hframes g n N Φ hN hΦ hb hEvalSmul F _ _ x hx h0
   classical
   have hPhiNeZero : Φ ≠ 0 := by
     rintro rfl
     have := congrFun (hEvalSmul 1 fun i => by simp) none
     simp at this
   have hNLeG : N ≤ g := (hΦ.totalDegree hPhiNeZero).symm.le.trans hb.1
-  have hBaseGrowth : ForwardStep 0 (baseGrowth 0) (baseGrowth 0)^[9] := ⟨(hGrowthAux3 0).1, fun _ => le_rfl⟩
-  have hG : Monotone (baseGrowth 0)^[9] := (hGrowthAux3 0).1.1.iterate 9
+  have hBaseGrowth : ForwardStep 0 (baseGrowth 0) (baseGrowth 0)^[9] := ⟨(growthProps2 0).1, fun _ => le_rfl⟩
+  have hG : Monotone (baseGrowth 0)^[9] := (growthProps2 0).1.1.iterate 9
   have hgb := hPartial hS _ _ hG (hListSpec 0 _ _ hBaseGrowth) (hquot hS _ hframes) g n N Φ (by omega)
     hΦ hb F x hx h0
-  have hc := growth_sum_le_tower hGrowthAux3 g
+  have hc := growth_sum_le_tower growthProps2 g
   beta_reduce at hgb ⊢
   generalize expTower 3 (10 ^ 15 * ((4 * (g + 1) ^ 2 + 1) ^ 3 + 1) ^ 5) = E at hgb hc
   generalize (baseGrowth 0)^[9] (g + 1) = K at hgb hc

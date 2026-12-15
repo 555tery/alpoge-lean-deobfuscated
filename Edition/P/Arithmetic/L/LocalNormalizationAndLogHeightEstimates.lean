@@ -102,8 +102,10 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} {𝓛 : Ration
   (ε : Fin s ≃ σ) {x : σ ⊕ Fin r → F}
   {V : Matrix σ (σ ⊕ Fin r) F} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F} {ν : Matrix (Fin r') (σ ⊕ Fin r) F}
 
-theorem local_model_log_estimate (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (w : AbsoluteValue F ℝ) (integerShift : GaussianRayAgreement σ s 𝓛.s r) (u : Bool × Bool → Fˣ) (D l' : ℕ)
-    {W : ℕ} (coordinateSetoid : integerShift.IsAdmissible12 W) (hu : ∀ b, w (u (b, integerShift.real)) ≤ 1) (hw : if integerShift.real then w 2 = 2 else IsNonarchimedean w)
+theorem local_model_log_estimate (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (w : AbsoluteValue F ℝ) (integerShift :
+    GaussianRayAgreement σ s 𝓛.s r) (u : Bool × Bool → Fˣ) (D l' : ℕ)
+    {W : ℕ} (coordinateSetoid : integerShift.IsAdmissible12 W) (hu : ∀ b, w (u (b, integerShift.real)) ≤ 1) (hw :
+        if integerShift.real then w 2 = 2 else IsNonarchimedean w)
     (hk : integerShift.kind = 1 → w (integerShift.e integerShift.i₀) = 1 ∧ ∀ l, w (integerShift.e l) ≤ 1)
     (hx : ∀ l, w (x l / 1 * (u (false, integerShift.real) : F) ^ (-integerShift.e l)) ≤ 1 ∧
       w (1 / x l * (u (false, integerShift.real) : F) ^ (integerShift.e l + if integerShift.kind = 2 then 1 else 0)) ≤ 1)
@@ -116,9 +118,11 @@ theorem local_model_log_estimate (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) 
       log (w (differenceQuotient u κ.real (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l'))) + l' * O ≤
         D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, integerShift.real))) +
-          (integerShift.exists_prime_valuation_of_not_integral D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
+          (integerShift.exists_prime_valuation_of_not_integral D W - if integerShift.kind = 1 then (l' :
+              ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
   have x0 := hBound27.ne_zero
-  have hV : ∀ a b, (normalizedColumnExchange ε x V A ν).x (.inl (ε b)) * (normalizedColumnExchange ε x V A ν).V (.inl (ε b)) a = if a = b then 1 else 0 :=
+  have hV : ∀ a b, (normalizedColumnExchange ε x V A ν).x (.inl (ε b)) * (normalizedColumnExchange ε x V A ν).V
+      (.inl (ε b)) a = if a = b then 1 else 0 :=
     fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hBound27.dual _ _).trans (by simp))
   have base : integerShift.base_proof (normalizedColumnExchange ε x V A ν) ≠ 0 := by
     refine ne_of_eq_of_ne ?_ (mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) =>
@@ -129,7 +133,8 @@ theorem local_model_log_estimate (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) 
       (ν a + Matrix.vecMul c A) l / x l := fun a c l => by
     simp only [normalizedColumnExchange, Pi.add_apply, Matrix.vecMul, dotProduct, add_div, Finset.sum_div]
     exact congrArg _ (Finset.sum_congr rfl fun _ _ => by ring)
-  obtain ⟨τ, p0, he, C, hC, hρ⟩ := exists_permutation_of_gaussian_bounds w integerShift (normalizedColumnExchange ε x V A ν) ε (u (false, integerShift.real)).ne_zero (hu false)
+  obtain ⟨τ, p0, he, C, hC, hρ⟩ := exists_permutation_of_gaussian_bounds w integerShift
+      (normalizedColumnExchange ε x V A ν) ε (u (false, integerShift.real)).ne_zero (hu false)
     (hu true) hV hw hk hx base fun a c h l => by
       rw [col]
       exact hB.2 a c (fun j => (div_eq_zero_iff.1 ((col a c _).symm.trans (h j))).resolve_right (x0 _)) l
@@ -141,7 +146,8 @@ theorem local_model_log_estimate (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) 
     obtain ⟨ρ, ρ₁, ρ₂, hRhoBound⟩ := hρ (ε.symm a)
     refine ⟨ρ, ρ₁, ρ₂, fun l => (congrArg (fun y => w (y - _)) ?_).trans_le (hRhoBound l)⟩
     simp [Matrix.mul_apply, ← ε.sum_comp, Finset.sum_div, normalizedColumnExchange, mul_div_assoc]
-  have hKindEval : (GaussianRayAgreement.kindOneTerm {integerShift with τ := τ} (s + r) : ℝ) * l' = if integerShift.kind = 1 then (l' : ℝ) else 0 := by
+  have hKindEval : (GaussianRayAgreement.kindOneTerm {integerShift with τ := τ} (s + r) : ℝ) * l' =
+      if integerShift.kind = 1 then (l' : ℝ) else 0 := by
     simp [GaussianRayAgreement.kindOneTerm]
   have a₁ := w.pos (Finset.prod_ne_zero_iff.2 fun l (_ : l ∈ Finset.univ) => x0 l)
   have a₂ := w.pos (Finset.prod_ne_zero_iff.2 fun l (_ : l ∈ Finset.univ) => x0 (.inl l))
@@ -155,7 +161,8 @@ theorem local_model_log_estimate (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) 
   replace h₁ := (log_mul a₃.ne' a₂.ne').symm.trans (h₁.trans log_one)
   simp only [map_mul, map_zpow₀, map_one, log_one] at h₂
   rw [log_mul (by positivity) a₇.ne', log_mul (by positivity) a₄.ne', log_zpow] at h₂
-  change log (w ((∏ l, x l) ^ D * _ ^ l' / _ ^ l' * _ ^ (_ - (integerShift.exists_prime_valuation_of_not_integral D W : ℤ)) * _ ^ _)) + _ ≤ _
+  change log (w ((∏ l, x l) ^ D * _ ^ l' / _ ^ l' * _ ^ (_ - (integerShift.exists_prime_valuation_of_not_integral D W :
+      ℤ)) * _ ^ _)) + _ ≤ _
   rw [← hKindEval, map_mul, map_mul, map_div₀, map_mul, map_pow, map_pow, map_pow, map_zpow₀, map_zpow₀,
     log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity), log_div (by positivity) (by positivity),
     log_mul (by positivity) (by positivity), log_pow, log_pow, log_pow, log_zpow, log_zpow]

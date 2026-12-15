@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 theorem orbit_jacobian_subring_transfer : BlockOperationsPreserveSubring := by
   intro K L _ _ Γ d s ζ ζ' x x' g g' hζ hx
@@ -43,4 +43,4 @@ theorem orbit_jacobian_subring_transfer : BlockOperationsPreserveSubring := by
   simp only [jacobian5, Matrix.det_apply', Matrix.of_apply, Pi.smul_apply, smul_eq_mul, div_eq_mul_inv]
   exact sum _ fun π => mul (intCast_mem Γ _) (prod _ fun i => mul (mul (natCast_mem Γ _) (hH _)) (orbitDerivativeRow _ i))
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

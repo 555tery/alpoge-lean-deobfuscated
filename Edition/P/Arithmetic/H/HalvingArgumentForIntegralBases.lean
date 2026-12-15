@@ -70,13 +70,16 @@ theorem exists_basis_of_controlled_lattice (g d : ℕ) : ∃ C : ℝ, 0 < C ∧ 
   · have h1 : B₁ + 1 ≤ (2 * m + 8 + uniformThetaSelfBound + 1) * (B + X.size) := by
       simp only [B₁]
       nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * m + 8) (by linarith : (0 : ℝ) ≤ X.size)]
-    calc MinimalLieDomainGaloisTransport * (B₁ + 1) ≤ MinimalLieDomainGaloisTransport * ((2 * m + 8 + uniformThetaSelfBound + 1) * (B + X.size)) := mul_le_mul_of_nonneg_left h1 hCAux3
+    calc MinimalLieDomainGaloisTransport * (B₁ + 1) ≤ MinimalLieDomainGaloisTransport * ((2 * m + 8 +
+        uniformThetaSelfBound + 1) * (B + X.size)) := mul_le_mul_of_nonneg_left h1 hCAux3
       _ ≤ _ := by nlinarith
   · obtain ⟨hle, hLocalMax⟩ := hloc l hl
     exact local_integral_span_eq_of_clearing hSpan hle (fun c hc h hh => (X.place l hl).smul_mem_unitSublattice hc hh) hLocalMax
 
-theorem UniformSmallSizeEstimate.exists_basis_of_controlled_size (h : UniformSmallSizeEstimate) {g d : ℕ} (hg : 2 ≤ g) : ∃ (c : ℕ) (C : ℝ), 0 < C ∧
-    ∀ X : Datum3 g d, X.hasNoSmallResidueChars c → (∃ J e, X.IsIntegralSpanningBasis J e) → ∃ e, X.IsIntegralSpanningBasis (C * X.size) e := by
+theorem UniformSmallSizeEstimate.exists_basis_of_controlled_size (h : UniformSmallSizeEstimate) {g d : ℕ} (hg :
+    2 ≤ g) : ∃ (c : ℕ) (C : ℝ), 0 < C ∧
+    ∀ X : Datum3 g d, X.hasNoSmallResidueChars c → (∃ J e, X.IsIntegralSpanningBasis J e) →
+        ∃ e, X.IsIntegralSpanningBasis (C * X.size) e := by
   obtain ⟨C₀, hC₀, hMeasurable⟩ := exists_basis_of_controlled_lattice g d
   obtain ⟨c, ρ, hρ, hc⟩ := h g d hg (1 / (4 * C₀)) (by positivity)
   refine ⟨c, max (1 / ρ) (4 * C₀), by positivity, fun X hX ⟨J, e, he⟩ => ?_⟩

@@ -80,7 +80,8 @@ theorem prime_mul_frobenius_difference_quotient (Ψ : MvPolynomial (Fin 2) ℤ) 
   rw [← map_natCast (C : ℤ →+* MvPolynomial (Fin 2) ℤ) p, C_mul_monomial, Int.mul_ediv_cancel' (hdvd m)]
 
 theorem pderiv_reduced_frobenius_quotient (Ψ : MvPolynomial (Fin 2) ℤ) :
-    pderiv 0 (reducedFrobeniusQuotient p Ψ) = X 0 ^ (p - 1) * pderiv 0 (reducePolynomial p Ψ) ^ p - reducePolynomial p Ψ ^ (p - 1) * pderiv 0 (reducePolynomial p Ψ) := by
+    pderiv 0 (reducedFrobeniusQuotient p Ψ) = X 0 ^ (p - 1) * pderiv 0 (reducePolynomial p Ψ) ^ p -
+        reducePolynomial p Ψ ^ (p - 1) * pderiv 0 (reducePolynomial p Ψ) := by
   have hp0 : (p : MvPolynomial (Fin 2) ℤ) ≠ 0 := by
     rw [← map_natCast (C : ℤ →+* MvPolynomial (Fin 2) ℤ) p]
     exact fun h => (Fact.out : p.Prime).ne_zero (by exact_mod_cast (C_eq_zero.mp h))
@@ -118,7 +119,8 @@ theorem reduce_polynomial_isWeightedHomogeneous2 {a b d : ℕ} {Ψ : MvPolynomia
   exact hm rfl
 
 theorem euler_identity_frobenius {a b δ : ℕ} {Ψ : MvPolynomial (Fin 2) ℤ} (hΨ : IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) Ψ δ) :
-    (a : BivariatePolynomial p) * X 0 ^ p * pderiv 0 (reducePolynomial p Ψ) ^ p + (b : BivariatePolynomial p) * X 1 ^ p * pderiv 1 (reducePolynomial p Ψ) ^ p =
+    (a : BivariatePolynomial p) * X 0 ^ p * pderiv 0 (reducePolynomial p Ψ) ^ p + (b : BivariatePolynomial p) *
+        X 1 ^ p * pderiv 1 (reducePolynomial p Ψ) ^ p =
       (δ : BivariatePolynomial p) * reducePolynomial p Ψ ^ p := by
   have h := (reduce_polynomial_isWeightedHomogeneous2 (p := p) hΨ).sum_weight_X_mul_pderiv
   simp only [Fin.sum_univ_two, ArithmeticCore.Roth2.wt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
@@ -132,11 +134,13 @@ theorem twisted_derivative_formulas : AuxiliaryLinearDerivativeIdentities := by
   have hc := pderiv_reduced_frobenius_quotient (p := p) Ψ
   have hPowBound8 : reducePolynomial p Ψ ^ p = reducePolynomial p Ψ ^ (p - 1) * reducePolynomial p Ψ := by
     rw [← pow_succ, Nat.sub_add_cancel (Fact.out : p.Prime).one_le]
-  have hB : ∀ f : BivariatePolynomial p, pderiv 0 (C (b : ResidueFieldClosure p) * X 1 ^ p * f) = C (b : ResidueFieldClosure p) * X 1 ^ p * pderiv 0 f := by
+  have hB : ∀ f : BivariatePolynomial p, pderiv 0 (C (b : ResidueFieldClosure p) * X 1 ^ p * f) =
+      C (b : ResidueFieldClosure p) * X 1 ^ p * pderiv 0 f := by
     intro f
     simp only [Derivation.leibniz, pderiv_pow_prime_eq_zero, pderiv_C, smul_zero, add_zero, zero_add, smul_eq_mul]
     ring
-  have hA : ∀ f : BivariatePolynomial p, pderiv 0 (C (a : ResidueFieldClosure p) * X 0 ^ p * f) = C (a : ResidueFieldClosure p) * X 0 ^ p * pderiv 0 f := by
+  have hA : ∀ f : BivariatePolynomial p, pderiv 0 (C (a : ResidueFieldClosure p) * X 0 ^ p * f) =
+      C (a : ResidueFieldClosure p) * X 0 ^ p * pderiv 0 f := by
     intro f
     simp only [Derivation.leibniz, pderiv_pow_prime_eq_zero, pderiv_C, smul_zero, add_zero, zero_add, smul_eq_mul]
     ring
@@ -148,23 +152,29 @@ theorem twisted_derivative_formulas : AuxiliaryLinearDerivativeIdentities := by
     ring
   · set l' : BivariatePolynomial p := C (algebraMap (ZMod p) (ResidueFieldClosure p) l) with hl
     set m' : BivariatePolynomial p := C (algebraMap (ZMod p) (ResidueFieldClosure p) m) with hm
-    have hD : directionalAuxiliaryLinear p a b l m Ψ = Polynomial.C (l' * pderiv 0 (reducePolynomial p Ψ) ^ p + m' * pderiv 1 (reducePolynomial p Ψ) ^ p) *
+    have hD : directionalAuxiliaryLinear p a b l m Ψ = Polynomial.C (l' * pderiv 0 (reducePolynomial p Ψ) ^ p +
+        m' * pderiv 1 (reducePolynomial p Ψ) ^ p) *
         Polynomial.X + Polynomial.C (l' * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Ψ) -
           m' * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Ψ)) := by
-      simp only [directionalAuxiliaryLinear, firstAuxiliaryLinear, secondAuxiliaryLinear, Polynomial.C_add, Polynomial.C_mul, Polynomial.C_sub]
+      simp only [directionalAuxiliaryLinear, firstAuxiliaryLinear, secondAuxiliaryLinear, Polynomial.C_add,
+          Polynomial.C_mul, Polynomial.C_sub]
       ring
     have hu : pderiv 0 (l' * pderiv 0 (reducePolynomial p Ψ) ^ p + m' * pderiv 1 (reducePolynomial p Ψ) ^ p) = 0 := by
       simp only [map_add, Derivation.leibniz, pderiv_pow_prime_eq_zero, hl, hm, pderiv_C, smul_zero, add_zero]
-    have hWitness : pderiv 0 (l' * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Ψ) - m' * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Ψ)) =
-        l' * (C (b : ResidueFieldClosure p) * X 1 ^ p * pderiv 0 (reducedFrobeniusQuotient p Ψ)) - m' * (C (a : ResidueFieldClosure p) * X 0 ^ p * pderiv 0 (reducedFrobeniusQuotient p Ψ)) := by
+    have hWitness : pderiv 0 (l' * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Ψ) -
+        m' * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Ψ)) =
+        l' * (C (b : ResidueFieldClosure p) * X 1 ^ p * pderiv 0 (reducedFrobeniusQuotient p Ψ)) - m' * (C (a :
+            ResidueFieldClosure p) * X 0 ^ p * pderiv 0 (reducedFrobeniusQuotient p Ψ)) := by
       simp only [map_sub, Derivation.leibniz, hl, hm, pderiv_C, pderiv_pow_prime_eq_zero, smul_zero, add_zero, zero_add,
         smul_eq_mul]
       ring
-    have hE : C (a : ResidueFieldClosure p) * X 0 ^ p * pderiv 0 (reducePolynomial p Ψ) ^ p + C (b : ResidueFieldClosure p) * X 1 ^ p * pderiv 1 (reducePolynomial p Ψ) ^ p =
+    have hE : C (a : ResidueFieldClosure p) * X 0 ^ p * pderiv 0 (reducePolynomial p Ψ) ^ p + C (b :
+        ResidueFieldClosure p) * X 1 ^ p * pderiv 1 (reducePolynomial p Ψ) ^ p =
         C (δ : ResidueFieldClosure p) * reducePolynomial p Ψ ^ p := by
       simpa only [map_natCast] using euler_identity_frobenius (p := p) hΨ
     refine ⟨-(l' * (C (b : ResidueFieldClosure p) * X 1 ^ p) * pderiv 0 (reducePolynomial p Ψ)) +
-      m' * (C (a : ResidueFieldClosure p) * X 0 ^ p) * pderiv 0 (reducePolynomial p Ψ) - m' * X 0 ^ (p - 1) * C (δ : ResidueFieldClosure p) * reducePolynomial p Ψ, ?_⟩
+      m' * (C (a : ResidueFieldClosure p) * X 0 ^ p) * pderiv 0 (reducePolynomial p Ψ) - m' * X 0 ^ (p - 1) *
+          C (δ : ResidueFieldClosure p) * reducePolynomial p Ψ, ?_⟩
     rw [hD, twisted_derivative_linear, hu, hWitness, hc]
     simp only [map_zero, zero_mul, zero_add]
     congr 1

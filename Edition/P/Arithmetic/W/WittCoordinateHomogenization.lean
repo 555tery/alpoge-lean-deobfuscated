@@ -59,7 +59,8 @@ theorem coeff_zero_eval3 (c : γ → ℤ) (x : ι → WittVector p S) (F : MvPol
   map_specialized_eval2 WittVector.constantCoeff c x F
 
 theorem coeff_zero_eval_constraint (c : γ → ℤ) (x : ι → WittVector p S) (Θ : WittVector p S)
-    (a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) : (evalConstraintExpr c x Θ a).coeff 0 = evalConstraintExpr c (fun v => (x v).coeff 0) (Θ.coeff 0) a :=
+    (a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) : (evalConstraintExpr c x Θ a).coeff 0 = evalConstraintExpr c (fun v =>
+        (x v).coeff 0) (Θ.coeff 0) a :=
   map_eval_constraint_expr WittVector.constantCoeff c x Θ a
 
 theorem coeff_out_truncate_of_lt {n j : ℕ} (y : WittVector p S) (hj : j < n) :
@@ -197,7 +198,8 @@ theorem reduction_coord_weight_le (p : ℕ) [Fact p.Prime] (ω : (Φ ⊕ Unit �
     exact div_le_div_of_nonneg_right hA7 hpPow.le
 
 theorem homogenize_mem_weight_at_most3 (p : ℕ) [Fact p.Prime] (D κ : ℕ) (R : MvPolynomial (Φ ⊕ WittReductionVar s m) K)
-    (hD : WittAuxiliary.WeightedDegeneration (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) D R) (hκ : WittAuxiliary.WeightedDegeneration (Sum.elim 0 (wittReductionWeight p)) κ R)
+    (hD : WittAuxiliary.WeightedDegeneration (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) D R) (hκ :
+        WittAuxiliary.WeightedDegeneration (Sum.elim 0 (wittReductionWeight p)) κ R)
     (ω : (Φ ⊕ Unit ⊕ Fin s) ⊕ Option (Fin s) → ℝ) (a : ℝ) (hA7 : a ≤ 1) (hOmegaEval : ∀ y, ω (.inl y) = a)
     (hOmegaCoe : ∀ z, 0 ≤ ω (.inr z) ∧ ω (.inr z) ≤ 1) :
     homogenizeWittPolynomial D R ∈ weightAtMost p _ K ω ((a * D + κ) / (p : ℝ) ^ m) := by
@@ -254,9 +256,11 @@ theorem eq_mul_of_cleared_denominators {D dl Y y P el G : R} (hD : IsUnit D) (hd
     (hy : dl * y = D * P * el) (hG : dl * G = el) : Y = P * G :=
   (hD.mul hdl).mul_left_cancel (by linear_combination dl * hY + hy - D * P * hG)
 
-theorem scaled_inverse_pair_mul_eq_pow {D dl U t y Z z ParameterInputIndex IsSpecializationGraph hLinIndep4 rho11 : R} {a b f670928 en ε : ℕ} (hab : b + en = a + f670928 + ε)
+theorem scaled_inverse_pair_mul_eq_pow {D dl U t y Z z ParameterInputIndex IsSpecializationGraph hLinIndep4 rho11 :
+    R} {a b f670928 en ε : ℕ} (hab : b + en = a + f670928 + ε)
     (hD : IsUnit D) (hdl : IsUnit dl) (hU : IsUnit U) (hy : D * t = y) (h3 : dl * U ^ a * y = D * U ^ b * hLinIndep4)
-    (hz : D * Z = z) (h6 : dl * U ^ f670928 * z = D * U ^ en * rho11) (hIntegrable : dl * ParameterInputIndex = hLinIndep4) (hGf : dl * IsSpecializationGraph = rho11)
+    (hz : D * Z = z) (h6 : dl * U ^ f670928 * z = D * U ^ en * rho11) (hIntegrable : dl * ParameterInputIndex =
+        hLinIndep4) (hGf : dl * IsSpecializationGraph = rho11)
     (hinv : IsSpecializationGraph * ParameterInputIndex = 1) : t * Z = U ^ ε := by
   have e1 : U ^ a * t = U ^ b * ParameterInputIndex :=
     (hD.mul hdl).mul_left_cancel (by linear_combination dl * U ^ a * hy + h3 - D * U ^ b * hIntegrable)

@@ -76,7 +76,7 @@ structure ModelRealization where
   U : T → N.toSubmoduleModel.Sub Unit
   mono : Monotone U
   origin2 : ∀ φ, U (τ.sh (-φ) τ.o) = N.shiftedBase φ Unit
-  gen : N.GeneralPosition2 fun p : T × ℝ => U p.1 ⊔ N.shiftedBase p.2 Unit
+  gen : N.GeneratesByApproximation fun p : T × ℝ => U p.1 ⊔ N.shiftedBase p.2 Unit
   shift : ∀ ϑ φ l, (N.shift ϑ Unit ⟨_, gen.1 (l, φ)⟩).1 = U (τ.sh ϑ l) ⊔ N.shiftedBase (φ - ϑ) Unit
   value : ∀ φ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),
     N.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => U (l i)) ⊔ N.shiftedBase φ ρ) = τ.r φ v l - Fintype.card ρ * φ
@@ -88,7 +88,7 @@ structure Real where
   mono : Monotone U
   origin2 : U τ.o = C.o
   shift4 : ∀ ϑ l, U (τ.sh ϑ l) = C.scale2 (-ϑ) (U l)
-  gen : C.toMeasuredLattice.GeneralPosition2 fun p : T × ℝ => C.joinShiftedUnit p.2 (U p.1)
+  gen : C.toMeasuredLattice.GeneratesByApproximation fun p : T × ℝ => C.joinShiftedUnit p.2 (U p.1)
   value : ∀ φ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (l : κ → T),
     C.toMeasuredLattice.volume3 (C.joinShiftedUnit φ (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => U (l i))) = τ.r φ v l - Fintype.card ρ * φ
 

@@ -5,7 +5,7 @@ closure when projected images admit suitable hypersurface descriptions.
 
 import P.AdditionalResults.G.GenericFibresAndHypersurfaceClosure
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial
 
@@ -62,4 +62,4 @@ theorem mem_closure_of_projected_hypersurfaces {κ τ : Type} [Fintype κ] [Fint
   have e0 : l p = l q := congrFun e none
   simp [e0]
 
-end BoundedFourierSystems
+end HeightConstants

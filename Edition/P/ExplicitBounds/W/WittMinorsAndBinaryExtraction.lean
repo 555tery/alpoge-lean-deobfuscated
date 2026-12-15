@@ -71,7 +71,8 @@ def SignedWittMinorProperties : Prop :=
       ι] (N m : ℕ)
     (y : Fin (N - 1) → Fin N → ι), 2 ≤ N → Function.Injective (fun x : Fin (N - 1) × Fin N => y
         x.1 x.2) →
-    (∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m (wittVariables p (fun _ : ι => m
+    (∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m
+        (wittVariables p (fun _ : ι => m
         + 1) K l)) ∧
     (∀ j, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N - 1 : ℕ) : ℤ) m
         (signedWittMinor p K m y j)) ∧

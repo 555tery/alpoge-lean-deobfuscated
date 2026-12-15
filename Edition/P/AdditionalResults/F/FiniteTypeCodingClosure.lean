@@ -7,8 +7,8 @@ import P.AdditionalResults.C.ComplexDefinabilityClosureAxioms
 import P.AdditionalResults.P.PrimitiveRecursiveFiniteCodeRanges
 
 set_option autoImplicit false
-namespace FieldClosureComparison.FiniteTypeCoding
-open complementDigitSum
+namespace Complexes.FiniteTypeCoding
+open FirstOrder3
 
 theorem sort_closure_properties : IndexTypeClosure := by
   intro Γ ι _ κ _ n
@@ -22,4 +22,4 @@ theorem sort_closure_properties : IndexTypeClosure := by
     obtain ⟨g', p', q'⟩ := h'
     exact ⟨_, Primrec.eq.comp p p', fun a => by rw [← q, ← q']; exact NatCoded.inj.eq_iff.symm⟩
 
-end FieldClosureComparison.FiniteTypeCoding
+end Complexes.FiniteTypeCoding

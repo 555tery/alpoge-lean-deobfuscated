@@ -19,7 +19,8 @@ def teichmullerExponent (p : ℕ) {ι : Type} {dep : ι → ℕ} (s : ι → ℕ
 
 abbrev ScalingPolynomial (K : Type) [Field K] (m N : ℕ) : Type := Polynomial (CoordPolynomial K fun _ : Fin N => m + 1)
 
-abbrev ScalingCoordinatePolynomial (K : Type) [Field K] (m N : ℕ) : Type := CoordPolynomial (ScalingPolynomial K m N) fun _ : Fin N => m + 1
+abbrev ScalingCoordinatePolynomial (K : Type) [Field K] (m N : ℕ) : Type :=
+    CoordPolynomial (ScalingPolynomial K m N) fun _ : Fin N => m + 1
 
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
@@ -134,15 +135,18 @@ theorem matrix_derivative_slot_weight_bound : DerivativePreservesLowerWeight := 
   set baseVar : ScalingCoordinatePolynomial K m N := C Polynomial.X with hTMem
   set τ : WittVector p (ScalingCoordinatePolynomial K m N) := WittVector.teichmuller p baseVar with hτ
   set mappedFamily : CoordinateFamily p (Fin N) (ScalingCoordinatePolynomial K m N) :=
-    CoordinateFamily.map (ι₂ : ScalingPolynomial K m N →+* ScalingCoordinatePolynomial K m N) (singleSlotScaledVariables (p := p) (K := K) m N
+    CoordinateFamily.map (ι₂ : ScalingPolynomial K m N →+* ScalingCoordinatePolynomial K m N)
+        (singleSlotScaledVariables (p := p) (K := K) m N
         j) with hxE
   set wittMatrix : Matrix (Fin N) (Fin N) (WittVector p (ScalingCoordinatePolynomial K m N)) :=
     squareSite.map (WittVector.map (algebraMap K (ScalingCoordinatePolynomial K m N))) with hCBound2
-  set ε : CoordinateFamily p (Fin N) (ScalingCoordinatePolynomial K m N) := wittVariables p (fun _ : Fin N => m + 1) (ScalingPolynomial K m N) with hε
+  set ε : CoordinateFamily p (Fin N) (ScalingCoordinatePolynomial K m N) := wittVariables p (fun _ : Fin N =>
+      m + 1) (ScalingPolynomial K m N) with hε
   set ε' : Fin N → WittVector p (ScalingCoordinatePolynomial K m N) := Matrix.mulVec wittMatrix⁻¹ ε with hε'
   set η : CoordinateFamily p (Fin N) (ScalingCoordinatePolynomial K m N) := fun l => τ * ε l with hη
   set evalFamily : CoordinateFamily p (Fin N) (ScalingCoordinatePolynomial K m N) :=
-    CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) mappedFamily : (CoordPolynomial K fun _ : Fin N => m + 1) →+* ScalingCoordinatePolynomial K m N)
+    CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) mappedFamily : (CoordPolynomial K fun _ : Fin N =>
+        m + 1) →+* ScalingCoordinatePolynomial K m N)
       (matrixActionFamily p K m N squareSite) with hNormLe6
   set V : CoordinateFamily p (Fin N) (ScalingCoordinatePolynomial K m N) := fun l =>
     WittVector.map (ι₂ : ScalingPolynomial K m N →+* ScalingCoordinatePolynomial K m N)
@@ -167,7 +171,8 @@ theorem matrix_derivative_slot_weight_bound : DerivativePreservesLowerWeight := 
       rw [hε', Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunit, Matrix.one_mulVec]
     exact congrFun h i
   have hTruncateEq : ∀ i, WittVector.truncate (m + 1)
-      (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) W : (CoordPolynomial K fun _ : Fin N => m + 1) →+* ScalingCoordinatePolynomial K m N)
+      (CoordinateFamily.map (ev K (fun _ : Fin N => m + 1) W : (CoordPolynomial K fun _ : Fin N =>
+          m + 1) →+* ScalingCoordinatePolynomial K m N)
         (matrixActionFamily p K m N squareSite) i) = WittVector.truncate (m + 1) ((evalFamily + η) i) := by
     intro i
     rw [Pi.add_apply, map_add, hNormLe6, truncate_eval_matrix_family, truncate_eval_matrix_family, ← map_add]
@@ -212,7 +217,8 @@ theorem matrix_derivative_slot_weight_bound : DerivativePreservesLowerWeight := 
         1) J * ev K _ ε (monomial J 1) := by
       have h := eval_teichmuller_scaled_monomial2 (p := p) (K := K) baseVar (fun _ : Fin N => 1) ε J
       simpa only [pow_one] using h
-    rw [hNormLe6, ← ev_map_eq, hxE, ← ev_map_eq, hEtaMonomial, hε, eval_wittVariables_monomial_one, hIotaEqC, hTMem, ← C_pow, ← mul_assoc, ←
+    rw [hNormLe6, ← ev_map_eq, hxE, ← ev_map_eq, hEtaMonomial, hε, eval_wittVariables_monomial_one, hIotaEqC,
+        hTMem, ← C_pow, ← mul_assoc, ←
         C_mul,
       C_mul_monomial, mul_one]
   have hEvalAddCoeff : (ev K (fun _ : Fin N => m + 1) (evalFamily + η) P).coeff I =

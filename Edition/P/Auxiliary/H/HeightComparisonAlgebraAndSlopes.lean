@@ -50,8 +50,11 @@ theorem exists_power_series_correction (hn : 0 < R.n) {𝔭 : Place2} (hNonzero 
   intro z₀ dist3 m
   obtain ⟨F⟩ := S.exists_shearSupportWitness hDataZ hNonzero hz w (eventually_injective_int_cast k) a
   rw [sum_term_eq_triple_form] at hL ⊢
-  obtain ⟨x, y, hy, e, lower, upper, controlled_approx_of_same_point⟩ := S.coprime_combination_bound hn F hDataZ hNonzero k.succ_pos (eventually_injective_int_cast k) hw 𝔭.convolveMatrix (den 𝔭)
-    (numerator_denominator_bounds hWithinBounds3).1 (numerator_denominator_bounds hWithinBounds3).2 (eventually_coprime_avoid_nodes hWithinBounds3 k) hL
+  obtain ⟨x, y, hy, e, lower, upper, controlled_approx_of_same_point⟩ :=
+      S.coprime_combination_bound hn F hDataZ hNonzero k.succ_pos (eventually_injective_int_cast k) hw
+      𝔭.convolveMatrix (den 𝔭)
+    (numerator_denominator_bounds hWithinBounds3).1 (numerator_denominator_bounds hWithinBounds3).2
+        (eventually_coprime_avoid_nodes hWithinBounds3 k) hL
   have pos : (0 : ℝ) < k + 1 := by positivity
   have depth := (tendsto_log_div_J hWithinBounds3).2
   have additionLawsExistIff := S.additionLawsExistIff hWithinBounds3

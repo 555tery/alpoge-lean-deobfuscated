@@ -132,6 +132,7 @@ shifts any subset of the Witt coordinates.
 [Local division](RationalAbc/LocalEstimate/Division.md) uses a finite geometric sum to divide at a point.
 The same translation shows why replacing integer points by congruent representatives preserves the constraints.
 [Why common vanishing gives a span](RationalAbc/LocalEstimate/TranslatedSpan.md) shows how the local proof uses finite-dimensional duality and where the kernel enters.
+[Why the low-weight projections vanish](RationalAbc/LocalEstimate/Projection.md) follows the coefficient argument from the grid to the dual of the truncated space.
 
 Here $H$ bounds thresholds for input height and polynomial coefficients. It gives no upper bound on the selected prime.
 A coefficient $u$ must satisfy $Q\log\max(1,|u|)\le J$. Raising $Q$ makes this condition stronger.

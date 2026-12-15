@@ -49,7 +49,8 @@ theorem abs_sub_le_abs_add_abs (x y : ℝ) : |x - y| ≤ |x| + |y| := by
   constructor <;> linarith [neg_abs_le x, le_abs_self x, neg_abs_le y, le_abs_self y]
 
 
-theorem height_and_affine_offset_bounds (f H : BinaryPolynomial2) (k : ℕ) (hk : 1 ≤ k) (a b PrimeFieldClosure hKappa c0 e0 GateVarIndex : ℝ) (ha : 0 < a)
+theorem height_and_affine_offset_bounds (f H : BinaryPolynomial2) (k : ℕ) (hk : 1 ≤ k)
+    (a b PrimeFieldClosure hKappa c0 e0 GateVarIndex : ℝ) (ha : 0 < a)
     (hKappaPos : 0 < hKappa) (hc0 : 1 ≤ c0) (he0 : 0 < e0) (hCAux : 1 ≤ GateVarIndex)
     (hKBound5 : ∀ v : ℝ, 1 ≤ v → |aeval ![a * v + b, v] ((pderiv 0)^[k - 1] f)| ≤ PrimeFieldClosure * v ^ k)
     (hLow4 : ∀ u v : ℝ, |u - a * v| ≤ hKappa * v → c0 < v →
@@ -166,7 +167,9 @@ theorem quadratic_bound_of_cube_le_fourth {V F K : ℝ} (hF : 0 ≤ F) (h : V ^ 
     exact mul_le_mul (hMLe5.trans (le_self_pow₀ hM1 (by norm_num))) h2 (by positivity) (by positivity)
   linarith
 
-theorem dyadic_strip_count_three_quarters (f H : BinaryPolynomial2) (k : ℕ) (S : Set (ℚ × ℚ)) (a b PrimeFieldClosure hKappa e0 GateVarIndex CoordStepRel smallCols approxClosure K1 K2 ProductExpansionNormBounds A1 : ℝ)
+theorem dyadic_strip_count_three_quarters (f H : BinaryPolynomial2) (k : ℕ) (S : Set (ℚ × ℚ))
+    (a b PrimeFieldClosure hKappa e0 GateVarIndex CoordStepRel smallCols approxClosure K1 K2
+    ProductExpansionNormBounds A1 : ℝ)
     (e : ℕ) (hKappaPos : 0 < hKappa) (he0 : 0 < e0) (hCAux : 1 ≤ GateVarIndex) (hKOnePos : 0 ≤ K1) (hA1 : 0 < A1)
     (he1 : 1 ≤ e) (hESq : e ≤ 2) (hk : 1 ≤ k)
     (hK2 : K2 = GateVarIndex ^ (k - 1) * 2 ^ (k - 1) / e0) (hThree : ProductExpansionNormBounds = |PrimeFieldClosure| / e0)
@@ -183,7 +186,8 @@ theorem dyadic_strip_count_three_quarters (f H : BinaryPolynomial2) (k : ℕ) (S
       1 + B * (2 * (hKappa / 2) * B + (2 * (hKappa / 2) * B) ^ (1 / e : ℝ)) ≤ smallCols * N ^ (3 / 4 : ℝ))
     (hKeyIneq : ∀ (B N R : ℝ) (e : ℕ), 1 ≤ B → 1 ≤ N → N ≤ B ^ 3 → B ^ 3 ≤ K1 * N ^ 4 → 0 ≤ R →
       R ^ 4 = 2 * A1 * B → 1 ≤ e → e ≤ 2 →
-      1 + B * ((K2 * R * N / B ^ 2 + ProductExpansionNormBounds / B) + (K2 * R * N / B ^ 2 + ProductExpansionNormBounds / B) ^ (1 / e : ℝ)) ≤
+      1 + B * ((K2 * R * N / B ^ 2 + ProductExpansionNormBounds / B) + (K2 * R * N / B ^ 2 + ProductExpansionNormBounds /
+          B) ^ (1 / e : ℝ)) ≤
         approxClosure * N ^ (3 / 4 : ℝ))
     (N B : ℝ) (hN : 1 ≤ N) (hB : 1 ≤ B) (T : Finset (ℤ × ℤ))
     (hT : ∀ z ∈ T, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧ val H z ≠ 0 ∧ |(val f z : ℝ)| ≤ N ∧
@@ -311,14 +315,17 @@ theorem assemble_irrational_line_count : OddCaseAssembly := by
   obtain ⟨CoordStepRel, hCAux2⟩ := hIrrApprox a e hirr he
   have hA1 : 0 < 2 + a + hKappa := by positivity
   obtain ⟨smallCols, hCs⟩ := strip_bound_of_cube_le (hKappa / 2) (by positivity)
-  obtain ⟨approxClosure, hKeyIneq⟩ := strip_bound_of_le_cube ((GateVarIndex ^ k * 2 ^ k) ^ 4 * (2 + a + hKappa) / e0 ^ 4) (2 * (2 + a + hKappa))
+  obtain ⟨approxClosure, hKeyIneq⟩ := strip_bound_of_le_cube ((GateVarIndex ^ k * 2 ^ k) ^ 4 * (2 + a + hKappa) /
+      e0 ^ 4) (2 * (2 + a + hKappa))
     (GateVarIndex ^ (k - 1) * 2 ^ (k - 1) / e0) (|PrimeFieldClosure| / e0) (by positivity) (by positivity) (by positivity)
-  have hPoint4 := height_and_affine_offset_bounds f H k hk a b PrimeFieldClosure hKappa c0 e0 GateVarIndex ha hKappaPos hc0 he0 hCAux hKBound5 hLow4 hch
+  have hPoint4 := height_and_affine_offset_bounds f H k hk a b PrimeFieldClosure hKappa c0 e0 GateVarIndex ha
+      hKappaPos hc0 he0 hCAux hKBound5 hLow4 hch
   have hcb : 0 ≤ 2 * |b| / hKappa := by positivity
   refine ⟨hKappa / 2, c0 + 2 * |b| / hKappa, by positivity, by linarith, ?_⟩
   refine hDerivBound4 f H _ (1 / 4) (max (max 1 ((GateVarIndex ^ k * 2 ^ k) ^ 4 * (2 + a + hKappa) / e0 ^ 4))
     (max CoordStepRel 0 * max smallCols approxClosure)) 2 hH (by norm_num) ?_ ?_
-    (dyadic_strip_count_three_quarters f H k _ a b PrimeFieldClosure hKappa e0 GateVarIndex CoordStepRel smallCols approxClosure _ _ _ _ e hKappaPos he0 hCAux (by positivity) hA1 he1 hESq
+    (dyadic_strip_count_three_quarters f H k _ a b PrimeFieldClosure hKappa e0 GateVarIndex CoordStepRel
+        smallCols approxClosure _ _ _ _ e hKappaPos he0 hCAux (by positivity) hA1 he1 hESq
       hk rfl rfl hPoint4 hCAux2 hCs hKeyIneq)
   · intro z hz
     simp only [curveNeighborhood, Set.mem_ofPred_eq, Rat.cast_one, Real.rpow_one] at hz

@@ -9,8 +9,8 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.parametrizationPoles
-open Module StatementData Filter Matrix ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.Main9.parametrizationPoles
+open Module StatementData Filter Matrix ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2
 
 section Algebra
 variable {K : Type} [Field K] [CharZero K] {r : ℕ}
@@ -94,7 +94,7 @@ theorem abs_one_add_eq_one_of_lt_one {q : Nat.Primes} (hna : IsNonarchimedean (s
 
 theorem derivation_place_bound_of_inverse_transform {𝒮 : ProductCompatibility} (X : ScaledEmbedding 𝒮) (slot_optional_label_card_le : ProductFormulaProperties) (i : ℕ) (w : Option Nat.Primes)
     (Φ' : Finset X.K) (D : Derivation ℚ X.K X.K) (V V' : ℝ) (hV' : 0 ≤ V')
-    (hAux : ∀ g ∈ Φ', X.admissibleTermAssignment i w g →
+    (hAssignLe : ∀ g ∈ Φ', X.admissibleTermAssignment i w g →
       stageFactor w (𝒮.𝔸.val i (X.ι (D g))) * V ≤ stageFactor w (𝒮.𝔸.val i (X.ι g)) * V')
     (y : X.K) (hmem : y ≠ 0 → y ∈ Φ' ∧ (1 + y ≠ 0 → 1 + y ∈ Φ') ∧ (1 + y⁻¹ ≠ 0 → 1 + y⁻¹ ∈ Φ'))
     (h0 : 𝒮.𝔸.val i 0 = 0) (hm1 : 𝒮.𝔸.val i (-1) = -1)
@@ -129,12 +129,12 @@ theorem derivation_place_bound_of_inverse_transform {𝒮 : ProductCompatibility
         exact lt_irrefl _ hlt
       have hg : stageFactor (some q) (𝒮.𝔸.val i (X.ι (1 + y))) = 1 := by
         rw [hy1]; exact abs_one_add_eq_one_of_lt_one hna hlt
-      have hk := hAux (1 + y) (hOneAddMem hne1) (hAdmissibleOfOne _ hg)
+      have hk := hAssignLe (1 + y) (hOneAddMem hne1) (hAdmissibleOfOne _ hg)
       have hD : D (1 + y) = D y := by rw [map_add, Derivation.map_one_eq_zero, zero_add]
       rw [hD, hg, one_mul] at hk
       calc _ ≤ V' := hk
         _ ≤ _ := le_mul_of_one_le_left hV' (one_le_pow₀ hM)
-    · have hk := hAux y hyΦ (hAdmissibleOfOne _ (by rw [ht]; exact heq))
+    · have hk := hAssignLe y hyΦ (hAdmissibleOfOne _ (by rw [ht]; exact heq))
       rw [ht, heq, one_mul] at hk
       calc _ ≤ V' := hk
         _ ≤ _ := le_mul_of_one_le_left hV' (one_le_pow₀ hM)
@@ -151,17 +151,17 @@ theorem derivation_place_bound_of_inverse_transform {𝒮 : ProductCompatibility
         rw [map_inv₀]; exact inv_lt_one_of_one_lt₀ hgt
       have hg : stageFactor (some q) (𝒮.𝔸.val i (X.ι (1 + y⁻¹))) = 1 := by
         rw [hy2]; exact abs_one_add_eq_one_of_lt_one hna hinv
-      have hk := hAux (1 + y⁻¹) (h2Φ hne1) (hAdmissibleOfOne _ hg)
+      have hk := hAssignLe (1 + y⁻¹) (h2Φ hne1) (hAdmissibleOfOne _ hg)
       rw [hg, one_mul] at hk
       rw [hCubeBound3 hy, map_mul, AbsoluteValue.map_neg, map_pow, max_eq_right hgt.le, mul_assoc]
       exact mul_le_mul_of_nonneg_left hk (by positivity)
-  · have hk := hAux y hyΦ (fun q hq hqAux6 => absurd ⟨q, hq, hqAux6⟩ hw)
+  · have hk := hAssignLe y hyΦ (fun q hq hqAux6 => absurd ⟨q, hq, hqAux6⟩ hw)
     rw [ht] at hk
     calc _ ≤ stageFactor w t * V' := hk
       _ ≤ _ := mul_le_mul_of_nonneg_right (htBound.trans hM2) hV'
 
 
-theorem _root_.ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.place_bound_of_volume_limit : LocalDerivativeVolumeStep := by
+theorem _root_.ArithmeticCore.V.AbcCriteria.Main9.place_bound_of_volume_limit : LocalDerivativeVolumeStep := by
   intro values slot_optional_label_card_le limitData 𝒮 X Φ S r m v hΦ hWitness
   classical
   obtain ⟨hq, hneg, hinv, -, -, -, -, hDetAux4⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
@@ -282,7 +282,7 @@ theorem _root_.ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.place_bo
     rw [← hDetAux]; exact hle hFirstFamily hMemPPrime hAdmissible27
   refine ⟨hFirstFamily, fun k => ⟨(hAtZero3 k).2, hAdmissible27 k⟩, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hDetNe16), ?_⟩
   intro x hx hx1 a
-  have hAux : ∀ b : Fin r, ∀ g ∈ Φ', X.admissibleTermAssignment i w g →
+  have hAssignLe : ∀ b : Fin r, ∀ g ∈ Φ', X.admissibleTermAssignment i w g →
       stageFactor w (𝒮.𝔸.val i (X.ι (dualValuation v hFirstFamily b g))) * V ≤ stageFactor w (𝒮.𝔸.val i (X.ι g)) * V' := by
     intro b g hg hga
     have auxiliaryBlockCompatibility := congrArg (fun z => stageFactor w (𝒮.𝔸.val i (X.ι z))) (log_dual_apply_mul_det v hFirstFamily hDetNe16 b (hNeZero24 g hg))
@@ -313,7 +313,7 @@ theorem _root_.ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.place_bo
         rw [map_add, Derivation.map_one_eq_zero, zero_add, Derivation.leibniz_inv, smul_eq_mul]
         field_simp
       rw [hK, map_mul, map_neg, map_pow, hDEq2 hFirstFamily hMemP4 b _ hMemFilter]
-    have h := derivation_place_bound_of_inverse_transform X slot_optional_label_card_le i w Φ' (dualValuation v hFirstFamily b) V V' (hV.le.trans hVAux5) (hAux b) _ (hUnitMem2 _ hMemFilter) e0 hNegOne4
+    have h := derivation_place_bound_of_inverse_transform X slot_optional_label_card_le i w Φ' (dualValuation v hFirstFamily b) V V' (hV.le.trans hVAux5) (hAssignLe b) _ (hUnitMem2 _ hMemFilter) e0 hNegOne4
       (hScale8 _ hMemFilter).1 (hScale8 _ hMemFilter).2 hCubeBound3
     rw [div_mul_eq_mul_div, le_div_iff₀ hV]
     linarith
@@ -330,4 +330,4 @@ theorem _root_.ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.place_bo
       ≤ (V' / V) ^ 2 ^ m * V ^ 2 ^ m := mul_le_mul_of_nonneg_right h1 (by positivity)
     _ = V' ^ 2 ^ m := by rw [div_pow, div_mul_cancel₀ _ (by positivity)]
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.parametrizationPoles
+end ArithmeticCore.V.AbcCriteria.Main9.parametrizationPoles

@@ -16,7 +16,8 @@ namespace AuxiliaryTheory.SignedSumProduct.ReductionCalculus
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -86,7 +87,8 @@ variable [Fintype CodeBit] [Fintype Kv]
 
 lemma key_consistency_indicator_bound {ι : Type} (u : Bool → CodeBit ⊕ Option Kv → ι) :
     hasPlainSizeBound (10 ^ 6 * (card CodeBit + card Kv + 2)) fun x => indicator2 (IsKeyConsistent fun c i => x (u c i)) :=
-  congr_fun2 (of_size_le (conditional_rule _ _ _ _ (.coord3 (u true (.inr none))) (conditional_rule _ _ _ _ (.coord3 (u false (.inr none)))
+  congr_fun2 (of_size_le (conditional_rule _ _ _ _ (.coord3 (u true (.inr none))) (conditional_rule _ _ _ _
+      (.coord3 (u false (.inr none)))
     (reindex_vars (deduction_cost_bound (σ := 1) (by simp)) fun y : Bool × _ => u y.1 y.2))) (by simp; omega))
     fun x => by split_ifs <;> simp [IsKeyConsistent, Deduction2, *]
 
@@ -101,7 +103,8 @@ lemma sizeBound_adjacentConsistency : hasPlainSizeBound (10 ^ 7 * ((n + 1) * (ca
     (atom_relation (x p.succ (.inr none)) (u p.succ i) (u p.castSucc i) fun r u v => r ≠ 1 → u = v)
   have test := indicator_forall fun p : Fin n =>
     key_consistency_indicator_bound (ι := V ⊕ V) fun c i => cond c (.inl (p.succ, i)) (.inr (p.castSucc, i))
-  refine of_size_le (elim_unique_witness (indicator_and (indicator_and start step) test) (fun x y => x (lastActive x.curry y.1, y.2)) fun x u => ?_)
+  refine of_size_le (elim_unique_witness (indicator_and (indicator_and start step) test) (fun x y =>
+      x (lastActive x.curry y.1, y.2)) fun x u => ?_)
     (by simp [V]; nlinarith)
   have e : (u = fun y => x (lastActive x.curry y.1, y.2)) ↔ ∀ p, u.curry p = x.curry (lastActive x.curry p) := by
     simp [funext_iff, V]

@@ -42,7 +42,7 @@ theorem scaleParameter {ι κ : Type} [Fintype κ] {R : ℕ} (hR : 0 < R) {x u u
     · simp [hj]
   simpa [Pi.single_apply] using h _ he
 
-theorem mul_le_one_of_nonneg_right {a b : ℚ} (ha : a ≤ 1) (hNonneg6 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 := by
+theorem mul_le_one_of_nonneg_right {a b : ℚ} (ha : a ≤ 1) (hBNonneg19 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 := by
   nlinarith
 
 end CrossTermBoundReduction
@@ -66,7 +66,7 @@ theorem rational_places_assembly : CrossTermBoundReduction := by
   ·
     have hr : ∀ (v : ι → ℚ), WittCoeffFiltrationBound2 none 1 x v → ∀ l, |v l / x l| ≤ 1 := fun v hWitness l =>
       (placeNorm_none_le_iff _ 1).1 (by exact_mod_cast hWitness l)
-    have hBnd : ∀ i, |y i| ≤ 1 ∧ |y' i| ≤ 1 := fun i =>
+    have hAbsLe14 : ∀ i, |y i| ≤ 1 ∧ |y' i| ≤ 1 := fun i =>
       ⟨(placeNorm_none_le_iff _ 1).1 (by exact_mod_cast (hy i).1),
         (placeNorm_none_le_iff _ 1).1 (by exact_mod_cast (hy i).2)⟩
     have key : |∑ i, (y' i * (u (I i) / x (I i)) - y i * (u' (I i) / x (I i)))| ≤ 2 * card κ := by
@@ -79,14 +79,14 @@ theorem rational_places_assembly : CrossTermBoundReduction := by
             _ = |y' i| * |u (I i) / x (I i)| + |y i| * |u' (I i) / x (I i)| := by rw [abs_mul, abs_mul]
             _ ≤ 1 * 1 + 1 * 1 := by
               gcongr
-              exacts [(hBnd i).2, hr u hu _, (hBnd i).1, hr u' hu' _]
+              exacts [(hAbsLe14 i).2, hr u hu _, (hAbsLe14 i).1, hr u' hu' _]
             _ = 2 := by norm_num
         _ = 2 * card κ := by simp [mul_comm]
     have := (placeNorm_none_le_iff _ (2 * card κ)).2 key
     simpa using this
   ·
     have : Fact (q : ℕ).Prime := ⟨q.2⟩
-    have hBnd : ∀ i, padicNorm q (y i) ≤ 1 ∧ padicNorm q (y' i) ≤ 1 := fun i =>
+    have hAbsLe14 : ∀ i, padicNorm q (y i) ≤ 1 ∧ padicNorm q (y' i) ≤ 1 := fun i =>
       ⟨(placeNorm_some_le_iff q _ 1).1 (by exact_mod_cast (hy i).1),
         (placeNorm_some_le_iff q _ 1).1 (by exact_mod_cast (hy i).2)⟩
     have hgq : ∀ i, padicNorm q (g i) ≤ 1 := fun i => (placeNorm_some_le_iff q _ 1).1 (by exact_mod_cast hg i)
@@ -126,8 +126,8 @@ theorem rational_places_assembly : CrossTermBoundReduction := by
       have hT : padicNorm q (∑ i, (y' i * α i - y i * α' i)) ≤ 1 := by
         refine padicNorm.sum_le' (fun i _ => ?_) zero_le_one
         refine padicNorm.sub.trans (max_le ?_ ?_) <;> rw [padicNorm.mul]
-        · exact mul_le_one_of_nonneg_right (hBnd i).2 (padicNorm.nonneg _) (hα (I i))
-        · exact mul_le_one_of_nonneg_right (hBnd i).1 (padicNorm.nonneg _) (hα' (I i))
+        · exact mul_le_one_of_nonneg_right (hAbsLe14 i).2 (padicNorm.nonneg _) (hα (I i))
+        · exact mul_le_one_of_nonneg_right (hAbsLe14 i).1 (padicNorm.nonneg _) (hα' (I i))
       have hB : padicNorm q (c * ∑ i, e i * y' i - c' * ∑ i, e i * y i) ≤ 1 := by
         rcases hc e (fun i => hR' i) with ⟨h0, hAtZero⟩ | ⟨l, hxl, hul, hCoordSpec2⟩
         · simp [h0, hAtZero]
@@ -159,8 +159,8 @@ theorem rational_places_assembly : CrossTermBoundReduction := by
       have key : padicNorm q (∑ i, (y' i * (u (I i) / x (I i)) - y i * (u' (I i) / x (I i)))) ≤ (q : ℕ) := by
         refine padicNorm.sum_le' (fun i _ => ?_) hq
         refine padicNorm.sub.trans (max_le ?_ ?_) <;> rw [padicNorm.mul]
-        · simpa using mul_le_mul (hBnd i).2 (hr u hu (I i)) (padicNorm.nonneg _) zero_le_one
-        · simpa using mul_le_mul (hBnd i).1 (hr u' hu' (I i)) (padicNorm.nonneg _) zero_le_one
+        · simpa using mul_le_mul (hAbsLe14 i).2 (hr u hu (I i)) (padicNorm.nonneg _) zero_le_one
+        · simpa using mul_le_mul (hAbsLe14 i).1 (hr u' hu' (I i)) (padicNorm.nonneg _) zero_le_one
       have := (placeNorm_some_le_iff q _ _).2 key
       exact_mod_cast this
 

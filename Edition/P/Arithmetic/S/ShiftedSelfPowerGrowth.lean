@@ -6,7 +6,7 @@ iterated jumps by Ackermann values.
 import P.Vojta.A.AckermannBoundsForEffectiveGrowth
 import P.Vojta.G.GrowthIterationAndJumpClosure
 
-namespace ArithmeticCore.Effective.IntegralElementAbsoluteValueBound
+namespace ArithmeticCore.Effective.hIteration2
 open ArithmeticCore.V.Vojta
 
 def power2 (b : ℕ) : ℕ := (b + 2) ^ (b + 2)
@@ -18,4 +18,4 @@ theorem jump_iterate_mono (i b : ℕ) : jump2^[i] power2 b ≤ _root_.ack (4 + i
   add_comm b 5 ▸ (iterate_amplify_le_ack_iterate (fun b => (Nat.le_add_right _ _).trans (imported_base_le_ack_four_iterate b)) i b).trans
     (iterate_ack_le_ack_succ _ 5 b)
 
-end ArithmeticCore.Effective.IntegralElementAbsoluteValueBound
+end ArithmeticCore.Effective.hIteration2

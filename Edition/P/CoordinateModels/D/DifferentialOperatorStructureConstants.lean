@@ -24,7 +24,8 @@ theorem coeff_D_monomial_cast (I J L : WittMultiIndex dep) : (D p A J (monomial 
   rw [h, coeff_map]
   rfl
 
-theorem slotDegree_eq_of_structConst_ne [DecidableEq ι] {I J L : WittMultiIndex dep} (h : degree_scaleCols_le p I J L ≠ 0) : slotDegree p L = slotDegree p I + slotDegree p J := by
+theorem slotDegree_eq_of_structConst_ne [DecidableEq ι] {I J L : WittMultiIndex dep} (h : degree_scaleCols_le p I J L ≠
+    0) : slotDegree p L = slotDegree p I + slotDegree p J := by
   obtain ⟨b, hb, hw⟩ := slot_degree_of_mem_diff_support (p := p) (mem_support_iff.mpr h)
   have : b = L := by simpa [support_monomial] using hb
   rwa [this] at hw
@@ -49,7 +50,8 @@ section points
 variable {S : Type} [CommRing S] [Algebra A S]
 
 omit [Fact p.Prime] in
-theorem ev_eq_sum_monomials (z : CoordinateFamily p ι S) (Q : CoordPolynomial A dep) {s : Finset (WittMultiIndex dep)} (hs : Q.support ⊆ s) :
+theorem ev_eq_sum_monomials (z : CoordinateFamily p ι S) (Q : CoordPolynomial A dep) {s : Finset (WittMultiIndex dep)}
+    (hs : Q.support ⊆ s) :
     ev A dep z Q = ∑ I ∈ s, Q.coeff I • ev A dep z (monomial I 1) := by
   conv_lhs => rw [Q.as_sum]
   rw [Finset.sum_subset hs fun L _ hL => by rw [notMem_support_iff.mp hL, map_zero], map_sum]
@@ -68,10 +70,13 @@ theorem ev_zero (Q : CoordPolynomial A dep) : ev A dep (0 : CoordinateFamily p �
   exact h.symm
 
 theorem D_eq_C_mul_of_exponential {T : CoordPolynomial A dep}
-    (h : ∀ x y : CoordinateFamily p ι (CoordPolynomial (CoordPolynomial A dep) dep), ev A dep (x + y) T = ev A dep x T * ev A dep y T) (I : WittMultiIndex dep) :
+    (h : ∀ x y : CoordinateFamily p ι (CoordPolynomial (CoordPolynomial A dep) dep), ev A dep (x + y) T =
+        ev A dep x T * ev A dep y T) (I : WittMultiIndex dep) :
     D p A I T = C (T.coeff I) * T := by
-  have h1 : ev A dep (CoordinateFamily.map (C : CoordPolynomial A dep →+* CoordPolynomial (CoordPolynomial A dep) dep) (wittVariables p dep A)) T = C T := by
-    have := ev_map_eq (IsScalarTower.toAlgHom A (CoordPolynomial A dep) (CoordPolynomial (CoordPolynomial A dep) dep)) (wittVariables p dep A) T
+  have h1 : ev A dep (CoordinateFamily.map (C : CoordPolynomial A dep →+* CoordPolynomial (CoordPolynomial A dep) dep)
+      (wittVariables p dep A)) T = C T := by
+    have := ev_map_eq (IsScalarTower.toAlgHom A (CoordPolynomial A dep) (CoordPolynomial (CoordPolynomial A dep) dep))
+        (wittVariables p dep A) T
     rw [ev_witt_variables] at this
     exact this.symm
   have h2 : ev A dep (wittVariables p dep (CoordPolynomial A dep)) T = MvPolynomial.map C T := by
@@ -104,7 +109,8 @@ theorem mul_mem_of_span_mul {K E : Type} [CommRing K] [Ring E] [Algebra K E] {s 
   exact h a ha b hb
 
 theorem structConst_sum_mem [DecidableEq ι] {K E : Type} [CommRing K] [AddCommGroup E] [Module K E] {M : Submodule K E}
-    (I J : WittMultiIndex dep) (s : Finset (WittMultiIndex dep)) {t : WittMultiIndex dep → E} (h : ∀ L, slotDegree p L = slotDegree p I + slotDegree p J → t L ∈ M) :
+    (I J : WittMultiIndex dep) (s : Finset (WittMultiIndex dep)) {t : WittMultiIndex dep → E} (h : ∀ L,
+        slotDegree p L = slotDegree p I + slotDegree p J → t L ∈ M) :
     ∑ L ∈ s, degree_scaleCols_le p I J L • t L ∈ M := by
   refine M.sum_mem fun L _ => ?_
   by_cases h0 : degree_scaleCols_le p I J L = 0

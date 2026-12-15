@@ -16,15 +16,15 @@ open MvPolynomial nonzeroAnnihilatorOfDegreeBound
 
 private theorem count_mul_pow_lt_two_pow {g q E C parameterProductMaximum l b d J k K e Z D : ℕ} (hK : K = 16 * g ^ 3)
     (he : e = K * J + Z)
-    (hEBound : 1 ≤ E) (hE : E ≤ 2 ^ g) (hqLower : 1 ≤ q) (hq : q ≤ 2 ^ g) (hd : d ≤ g)
+    (hEPos13 : 1 ≤ E) (hE : E ≤ 2 ^ g) (hqLower : 1 ≤ q) (hq : q ≤ 2 ^ g) (hd : d ≤ g)
     (hD : D = E ^ (3 * K + 2) * (q ^ J) ^ K * (E ^ 4) ^ e)
     (hDataZ : parameterProductMaximum * l ^ ((b + 1) * g) * C ^ g * 2 ^ ((3 * K + 2) * g ^ 3) < Z)
     (hk : l ^ k ≤ l * (C * D ^ d)) :
     parameterProductMaximum * (l ^ (k + b)) ^ g < 2 ^ (e * (K + 1)) := by
   have hD1 : 1 ≤ D := by
     rw [hD]
-    exact Nat.mul_pos (Nat.mul_pos (pow_pos hEBound _) (pow_pos (pow_pos hqLower _) _))
-      (pow_pos (pow_pos hEBound _) _)
+    exact Nat.mul_pos (Nat.mul_pos (pow_pos hEPos13 _) (pow_pos (pow_pos hqLower _) _))
+      (pow_pos (pow_pos hEPos13 _) _)
   have hDT : D ≤ (2 ^ g) ^ (3 * K + 2 + J * K + 4 * e) := by
     calc D = E ^ (3 * K + 2) * (q ^ J) ^ K * (E ^ 4) ^ e := hD
       _ ≤ (2 ^ g) ^ (3 * K + 2) * ((2 ^ g) ^ J) ^ K * ((2 ^ g) ^ 4) ^ e := by gcongr

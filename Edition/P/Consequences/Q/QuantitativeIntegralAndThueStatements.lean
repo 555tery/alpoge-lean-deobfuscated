@@ -11,7 +11,8 @@ public import P.Consequences.U.UniformCurvePointCountSpecifications
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
 def rationalIntegralPointBoundWith (N : ℕ) : Prop := ∀ a b : ℤ, 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 →
   (∀ p : ℕ, p.Prime → 5 ≤ p → ¬ ((p : ℤ) ^ 4 ∣ a ∧ (p : ℤ) ^ 6 ∣ b)) →
@@ -34,7 +35,8 @@ def numberFieldThueBoundWith (G : ℕ → ℕ) : Prop := ∀ n, 4 ≤ n → ∀ 
   IsSquarefreeBinaryForm n φ → m ≠ 0 → {p : F × F | homogeneousEval n φ p.1 p.2 = m}.encard ≤ G (n + finrank ℚ F)
 
 def QuantitativeIntegralAndThueBounds : Prop := ∀ G G' : ℕ → ℕ, IteratedLift 1 G G' →
-  (UnrestrictedDenseHeightBound G → rationalIntegralPointBoundWith (G' 0) ∧ scalingHeightBoundWith G' ∧ UniformPrimitiveThueSolutionBound G') ∧
+  (UnrestrictedDenseHeightBound G → rationalIntegralPointBoundWith (G' 0) ∧ scalingHeightBoundWith G' ∧
+      UniformPrimitiveThueSolutionBound G') ∧
     (BoundedDegreeDenseHeightBound G → integralPointBoundWith G') ∧ (UniformAffineZeroCountBound G → numberFieldThueBoundWith G')
 
 def ExplicitWeightedMassHeightBounds : Prop := ∀ (F : Type) [Field F] [NumberField F] (a b x y : F),
@@ -61,15 +63,20 @@ def smallThueSolutionBoundWith (G : ℕ → ℕ) : Prop := ∀ n, 3 ≤ n → �
     (∀ p ∈ T, homogeneousEval n φ p.1 p.2 = m ∧ IsCoprime p.1 p.2) → G (n + r) < T.encard →
       ∃ p ∈ T, max |p.1| |p.2| ^ r ≤ G (n + r) * H ^ G (n + r) * |m|
 
-def LocalBoundsImplyExplicitSmallMass : Prop := EllipticLocalEstimates → WeightedMassHeightProperties → ExplicitWeightedMassHeightBounds → FibreImpliesExplicitSmallMass
-def LiftedRationalAndScalingBounds : Prop := WeightedMassHeightProperties → ExplicitWeightedMassHeightBounds → FibreImpliesExplicitSmallMass → ∀ G G' : ℕ → ℕ, Lift G G' →
+def LocalBoundsImplyExplicitSmallMass : Prop := EllipticLocalEstimates → WeightedMassHeightProperties →
+    ExplicitWeightedMassHeightBounds → FibreImpliesExplicitSmallMass
+def LiftedRationalAndScalingBounds : Prop := WeightedMassHeightProperties → ExplicitWeightedMassHeightBounds →
+    FibreImpliesExplicitSmallMass → ∀ G G' : ℕ → ℕ, Lift G G' →
   DiscriminantAndHeightCountBound G → UnrestrictedDenseHeightBound G → rationalIntegralPointBoundWith (G' 0) ∧ scalingHeightBoundWith G'
-def LiftedIntegralPointBound : Prop := WeightedMassHeightProperties → ExplicitWeightedMassHeightBounds → FibreImpliesExplicitSmallMass → ∀ G G' : ℕ → ℕ, Lift G G' →
+def LiftedIntegralPointBound : Prop := WeightedMassHeightProperties → ExplicitWeightedMassHeightBounds →
+    FibreImpliesExplicitSmallMass → ∀ G G' : ℕ → ℕ, Lift G G' →
   DiscriminantAndHeightCountBound G → BoundedDegreeDenseHeightBound G → integralPointBoundWith G'
 def LiftedBinaryFormGradientBounds : Prop := ∀ G G' : ℕ → ℕ, Lift G G' → binaryFormGradientBoundsWith G'
-def LiftedSmallThueSolutionBound : Prop := ∀ G G' : ℕ → ℕ, Lift G G' → binaryFormGradientBoundsWith G → UnrestrictedDenseHeightBound G → smallThueSolutionBoundWith G'
+def LiftedSmallThueSolutionBound : Prop := ∀ G G' : ℕ → ℕ, Lift G G' → binaryFormGradientBoundsWith G →
+    UnrestrictedDenseHeightBound G → smallThueSolutionBoundWith G'
 def LiftedPrimitiveThueBounds : Prop := ∀ G G' : ℕ → ℕ, Lift G G' → smallThueSolutionBoundWith G → UniformPrimitiveThueSolutionBound G'
-def LiftedNumberFieldThueBound : Prop := SuperellipticModelExistence → SuperellipticGenusLowerBound → ∀ G G' : ℕ → ℕ, Lift G G' → UniformAffineZeroCountBound G →
+def LiftedNumberFieldThueBound : Prop := SuperellipticModelExistence → SuperellipticGenusLowerBound → ∀ G G' : ℕ →
+    ℕ, Lift G G' → UniformAffineZeroCountBound G →
   numberFieldThueBoundWith G'
 
 end ArithmeticResults.Integral

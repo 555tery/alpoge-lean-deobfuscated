@@ -64,7 +64,8 @@ theorem trdeg_le_of_vanishing_imp {E K L n : Type} [Field E] [Field K] [Field L]
 theorem exists_common_derivation_extension {E K L M : Type} [Field E] [CharZero E] [Field K] [Field L] [Field M] [Algebra E K]
     [Algebra E L] [Algebra E M] (i : K →ₐ[E] M) (j : L →ₐ[E] M)
     (hi : Function.Injective (Algebra.TensorProduct.productMap i j)) (subgroupXPolynomial : Derivation E K K)
-    (coordinateChart : Derivation E L L) : ∃ D : Derivation E M M, (∀ a, D (i a) = i (subgroupXPolynomial a)) ∧ ∀ c, D (j c) = j (coordinateChart c) := by
+    (coordinateChart : Derivation E L L) : ∃ D : Derivation E M M, (∀ a, D (i a) = i (subgroupXPolynomial a)) ∧
+        ∀ c, D (j c) = j (coordinateChart c) := by
   classical
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis E K
   obtain ⟨s', hs'⟩ := exists_isTranscendenceBasis E L
@@ -154,7 +155,8 @@ theorem uses_steps_of_subgroup_condition : UsesStepsOfStabilizerClosure := by
     rw [IntermediateField.lift_adjoin, IntermediateField.lift_top, ← Set.range_comp]
     rfl
   obtain ⟨hSplit, shearedFiltration, point_count_hypotheses_is_formula⟩ := FieldDerivations.exists_finite_transcendence_basis (C := F) hxF
-  obtain ⟨exists_basis2, hDualBasis5⟩ := FieldDerivations.exists_dual_derivation_basis2 (C := F) (K := F) point_count_hypotheses_is_formula
+  obtain ⟨exists_basis2, hDualBasis5⟩ := FieldDerivations.exists_dual_derivation_basis2 (C := F) (K :=
+      F) point_count_hypotheses_is_formula
   have hNormBound2 : hSplit ≤ n := by
     have h1 := point_count_hypotheses_is_formula.cardinalMk_eq_trdeg
     rw [Cardinal.mk_fin] at h1
@@ -165,7 +167,8 @@ theorem uses_steps_of_subgroup_condition : UsesStepsOfStabilizerClosure := by
     have h2 : S.logDerivative D Q = fun a => S.ω.value2 a b (fun l => F.val (jInvariantFormula l)) D :=
       funext fun a => S.G.sum_term_eq_triple_form S.homogeneous a _ hQx hxc
     rw [h2, hw]
-    exact DifferencesInStabilizerOfSteps.logForm_mem_span_basis S.ω b jInvariantFormula point_count_hypotheses_is_formula (fun u => exists_basis2 u) hDualBasis5 F.val D
+    exact DifferencesInStabilizerOfSteps.logForm_mem_span_basis S.ω b jInvariantFormula point_count_hypotheses_is_formula
+        (fun u => exists_basis2 u) hDualBasis5 F.val D
   have hDerivCompat2 : ∀ (subgroupXPolynomial : Derivation S.E K K) (coordinateChart : Derivation S.E L L) (D : Derivation S.E M M),
       (∀ a, D (i a) = i (subgroupXPolynomial a)) → (∀ c, D (j c) = j (coordinateChart c)) →
       S.logDerivative D Q = fun a => i (S.logDerivative subgroupXPolynomial P a) + j (S.logDerivative coordinateChart δ a) := by

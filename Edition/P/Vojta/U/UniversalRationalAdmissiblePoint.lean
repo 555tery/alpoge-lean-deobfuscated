@@ -9,7 +9,7 @@ public import P.Vojta.R.RationalExtensionAndRelationReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.Main7.SubstMap
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field
 
 namespace ExistsUniversallyAdmissibleSpecialization
@@ -35,7 +35,7 @@ theorem rat_top_finitely_generated : (⊤ : IntermediateField base_proof ℚ).FG
 abbrev rationalDerivationFrame : DerivationFrame where
   K := ℚ
   κ := base_proof
-  fg2 := ⟨∅, by
+  finiteSet := ⟨∅, by
     show _ = IntermediateField.adjoin ℚ _
     rw [Finset.coe_empty, Set.range_eq_empty, IntermediateField.adjoin_empty]⟩
   fg := rat_top_finitely_generated
@@ -86,4 +86,4 @@ theorem universal_admissible_point : ExistsUniversallyAdmissibleSpecialization :
   ⟨chart2, fun _ g _ hIndexJ => ⟨size g, ⟨fun e => e.elim, fun i => i.elim0⟩, g, le_rfl, ⟨hIndexJ, fun e => e.elim⟩,
     not_exceptional_or_low_relation _ _⟩⟩
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

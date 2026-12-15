@@ -16,7 +16,7 @@ theorem estimate_from_local_unit_heights : EstimateFromLocalUnitHeights := by
   have h₂ : 2 * s + 2 ≤ G^[2] s := two_mul_add_two_le_iterate_two hG s
   have h₃ : G (G^[2] s) ≤ G' s := hL.le (hG.growth_le_step le_rfl) (by norm_num)
   obtain ⟨hP, hD⟩ := DifferentialField.to_pair_size_and_coordinate_conditions h₀ hx top hT (s := G^[2] s) ⟨hFrameCond.1.trans h₂, fun b => alg_of_size_mono2 h₂ (hFrameCond.2 b)⟩
-  have gen : HeightBounds3.ContainsAlgebraicElementsOfSize (G (G^[2] s)) (x ∘ T) (⟨z.A, z.φ⟩ : RationalPoint2 X.K E) := fun f hf =>
+  have gen : Main7.ContainsAlgebraicElementsOfSize (G (G^[2] s)) (x ∘ T) (⟨z.A, z.φ⟩ : RationalPoint2 X.K E) := fun f hf =>
     hz f (alg_of_size_mono2 h₃ (hT ▸ hf))
   have val := (values (G^[2] s) n X E z (hs.2.1.trans h₁) fun f hf => hz f (alg_of_size_mono2 h₃ hf)).2.1 b
   have inv : AlgOfSize2 s X.τ b → AlgOfSize2 (G^[2] s) (x ∘ T) b⁻¹ := fun hb => hT ▸ alg_of_size_mono2

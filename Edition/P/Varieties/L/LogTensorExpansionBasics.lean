@@ -31,7 +31,8 @@ theorem base_proof {ι κ : Type} [Fintype ι] [Fintype κ] (τ : ι → K) (π 
   have : adjoin k (range w) ≤ (algebraicClosure (adjoin k (range (w ∘ Sum.inl))) E).restrictScalars k := by
     rw [adjoin_le_iff]
     rintro _ ⟨i | i, rfl⟩
-    · exact mem_algebraicClosure_iff.2 (isAlgebraic_algebraMap (⟨w (.inl i), subset_adjoin _ _ ⟨i, rfl⟩⟩ : adjoin k (range (w ∘ Sum.inl))))
+    · exact mem_algebraicClosure_iff.2 (isAlgebraic_algebraMap (⟨w (.inl i), subset_adjoin _ _ ⟨i, rfl⟩⟩ :
+        adjoin k (range (w ∘ Sum.inl))))
     · have := alg i
       rw [← m] at this
       exact mem_algebraicClosure_iff.2 (IsAlgebraic.of_ringHom_of_comp_eq (equivMap (adjoin k (range (w ∘ Sum.inl))) E.val) E.val this

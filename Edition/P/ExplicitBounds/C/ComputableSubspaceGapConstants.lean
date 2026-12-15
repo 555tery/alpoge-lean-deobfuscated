@@ -83,7 +83,8 @@ theorem computable_imported_kappa37 {α : Type} [Primcodable α]
           (computable_nat_mul (computable_nat_factorial Computable.snd)
             (computable_nat_factorial (computable_nat_sub2 (hn.comp Computable.fst) Computable.snd))))
         (computable_nat_pow (hR.comp Computable.fst) (hn.comp Computable.fst)) (hd.comp Computable.fst)
-        (computable_nat_sub2 (computable_nat_mul (computable_nat_mul (computable_nat_const 2) (computable_nat_add (computable_nat_add (hn.comp Computable.fst) (hR.comp
+        (computable_nat_sub2 (computable_nat_mul (computable_nat_mul (computable_nat_const 2)
+            (computable_nat_add (computable_nat_add (hn.comp Computable.fst) (hR.comp
             Computable.fst))
           (computable_nat_const 1))) (computable_nat_add (hs.comp Computable.fst) (computable_nat_const 1))) (computable_nat_const 1))
         (hu.comp Computable.fst)
@@ -92,9 +93,13 @@ theorem computable_imported_kappa37 {α : Type} [Primcodable α]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Nat.choose_eq_factorial_div_factorial (Nat.le_of_lt (Finset.mem_range.1 hk))]
   unfold importedKappa37
-  exact computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_add (computable_nat_add (computable_nat_comp_three h₃ hn hR hd) (computable_nat_comp_three hExpComputable hn hR hd))
-    (computable_nat_const 1)) (computable_nat_pow (computable_nat_add (computable_nat_add hn hR) (computable_nat_const 2)) (computable_nat_const 2))) (computable_nat_add hd (computable_nat_const 1)))
-    (computable_nat_add (computable_nat_factorial hn) (computable_nat_const 1))) (computable_nat_add hs (computable_nat_const 1))) (computable_nat_add (computable_nat_const 1) hsum)
+  exact computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul
+      (computable_nat_add (computable_nat_add (computable_nat_comp_three h₃ hn hR hd)
+      (computable_nat_comp_three hExpComputable hn hR hd))
+    (computable_nat_const 1)) (computable_nat_pow (computable_nat_add (computable_nat_add hn hR)
+        (computable_nat_const 2)) (computable_nat_const 2))) (computable_nat_add hd (computable_nat_const 1)))
+    (computable_nat_add (computable_nat_factorial hn) (computable_nat_const 1))) (computable_nat_add hs
+        (computable_nat_const 1))) (computable_nat_add (computable_nat_const 1) hsum)
 
 theorem computable_bound_with_degree_bound {α : Type} [Primcodable α]
     (hGrowthComputable2 : Computable fun p : ℕ × ℕ × ℕ × ℕ × ℕ => growthFn p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2)
@@ -107,16 +112,26 @@ theorem computable_bound_with_degree_bound {α : Type} [Primcodable α]
     Computable fun a => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a) (d a) (t a) := by
   unfold assembledSubspaceThreshold exceptionalSubspaceThreshold
   have hG := computable_imported_kappa37 hGrowthComputable2 h₃ hExpComputable hn hR hd
-    (computable_nat_sub2 (computable_nat_mul (computable_nat_pow hn (computable_nat_const 2)) (computable_nat_add ht (computable_nat_const 1))) (computable_nat_const 1))
-    (computable_nat_sub2 (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 2) (computable_nat_pow hR hn)) (computable_nat_pow hn (computable_nat_const 2)))
-      (computable_nat_add (computable_nat_add hn hR) (computable_nat_const 1))) (computable_nat_add ht (computable_nat_const 1))) (computable_nat_const 1))
+    (computable_nat_sub2 (computable_nat_mul (computable_nat_pow hn (computable_nat_const 2))
+        (computable_nat_add ht (computable_nat_const 1))) (computable_nat_const 1))
+    (computable_nat_sub2 (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul
+        (computable_nat_const 2) (computable_nat_pow hR hn)) (computable_nat_pow hn (computable_nat_const 2)))
+      (computable_nat_add (computable_nat_add hn hR) (computable_nat_const 1))) (computable_nat_add ht
+          (computable_nat_const 1))) (computable_nat_const 1))
   exact computable_nat_add
-    (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 8) (computable_nat_pow hn (computable_nat_const 2))) (computable_nat_add ht (computable_nat_const 1)))
-      (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_add (computable_nat_add (computable_nat_add (computable_nat_comp_three h₃ hn hR hd) (computable_nat_comp_three h₇ hn hR hd))
-        (hDegreeComputable.comp hd)) (computable_nat_const 1)) (computable_nat_add (computable_nat_comp_three hSizeComputable hn hR hd) (computable_nat_const 1)))
-        (computable_nat_add (computable_nat_add hn hR) (computable_nat_const 1))) (computable_nat_add hd (computable_nat_const 1))) (computable_nat_add (computable_nat_pow hR hn) (computable_nat_const 1))))
+    (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 8)
+        (computable_nat_pow hn (computable_nat_const 2))) (computable_nat_add ht (computable_nat_const 1)))
+      (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_add
+          (computable_nat_add (computable_nat_add (computable_nat_comp_three h₃ hn hR hd)
+          (computable_nat_comp_three h₇ hn hR hd))
+        (hDegreeComputable.comp hd)) (computable_nat_const 1)) (computable_nat_add (computable_nat_comp_three
+            hSizeComputable hn hR hd) (computable_nat_const 1)))
+        (computable_nat_add (computable_nat_add hn hR) (computable_nat_const 1))) (computable_nat_add hd
+            (computable_nat_const 1))) (computable_nat_add (computable_nat_pow hR hn) (computable_nat_const 1))))
       (computable_nat_add hG (computable_nat_const 1)))
-    (computable_nat_mul (computable_nat_mul (computable_nat_pow (computable_nat_const 4) hn) hn) (computable_nat_add (computable_nat_add (computable_nat_mul (computable_nat_const 2) (computable_nat_comp_three hSizeComputable hn hR hd)) hn)
+    (computable_nat_mul (computable_nat_mul (computable_nat_pow (computable_nat_const 4) hn) hn)
+        (computable_nat_add (computable_nat_add (computable_nat_mul (computable_nat_const 2)
+        (computable_nat_comp_three hSizeComputable hn hR hd)) hn)
         (computable_nat_const 1)))
 
 theorem computable_bound_with_range_bound {α : Type} [Primcodable α]
@@ -131,12 +146,16 @@ theorem computable_bound_with_range_bound {α : Type} [Primcodable α]
   unfold totalBound2 rationalSubspaceConstant
   have hsum : Computable fun a => ∑ e ∈ Finset.range ((d a).factorial + 1),
       assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a * e) e (t a) := by
-    have hF : Computable fun p : α × ℕ => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n p.1) (R p.1 * p.2) p.2 (t p.1) :=
-      computable_bound_with_degree_bound hGrowthComputable2 h₃ hExpComputable h₇ hSizeComputable hDegreeComputable (hn.comp Computable.fst)
+    have hF : Computable fun p : α × ℕ => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n p.1)
+        (R p.1 * p.2) p.2 (t p.1) :=
+      computable_bound_with_degree_bound hGrowthComputable2 h₃ hExpComputable h₇ hSizeComputable hDegreeComputable
+          (hn.comp Computable.fst)
         (computable_nat_mul (hR.comp Computable.fst) Computable.snd) Computable.snd (ht.comp Computable.fst)
-    exact computable_nat_sum_range (F := fun a e => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a * e) e (t a))
+    exact computable_nat_sum_range (F := fun a e => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn
+        (n a) (R a * e) e (t a))
       (computable_nat_add (computable_nat_factorial hd) (computable_nat_const 1)) hF
-  exact computable_nat_add (computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_factorial hd) (computable_nat_add (hRangeBoundComputable.comp hd) (computable_nat_const 1))) hsum)
+  exact computable_nat_add (computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_factorial hd)
+      (computable_nat_add (hRangeBoundComputable.comp hd) (computable_nat_const 1))) hsum)
     (computable_nat_factorial hd)) (computable_nat_const 1)
 
 theorem explicit_bound_of_balance
@@ -175,7 +194,8 @@ theorem explicit_bound_of_range_estimates
         HeightInvariantUnderEmbedding)
     (hGH : HeightInvariantUnderAutomorphism) (hT : IntegerRelationFromFieldRelation) : IntegerSubspaceGapEffective :=
   ⟨fun p => totalBound2 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn shiftFn p.1 p.2.1 p.2.2.1 p.2.2.2,
-    computable_bound_with_range_bound hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp hRangeComputable2 Computable.fst (Computable.fst.comp Computable.snd)
+    computable_bound_with_range_bound hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp hRangeComputable2 Computable.fst
+        (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),
     totalBound_holds hH hWitness22 hClosure15 h₁ h₃ h₄ hCB hCover19 hSaturated3 hControl9 h₇ hNorm6 hN hS hP hQ hG hB hGH hT⟩

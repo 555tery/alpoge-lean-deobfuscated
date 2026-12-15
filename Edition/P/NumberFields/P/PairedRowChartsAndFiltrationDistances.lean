@@ -15,13 +15,13 @@ section Cone
 variable {X : Type*} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X]
 
 theorem dist_smul_add_nonpos_of_gram {h z V : X} {c : ℝ≥0} {κ : ℝ}
-    (hH3 : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z) (hRegularH : dist h V ≤ c * norm2 z)
+    (hGramLower7 : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z) (hDistLe35 : dist h V ≤ c * norm2 z)
     (hzV : pairing2 z V = 2 * norm2 z ^ 2 - κ) : dist h (c • z ⊞₂ V) ≤ 0 := by
   have hy := inner_box_left_of_compatible h (c • z) V
   rw [inner_smul_right2] at hy
   have hn := normOf_box_sq (c • z) V
   rw [normOf_smul, inner_smul_left2] at hn
-  have hsq : dist h V ^ 2 ≤ (c * norm2 z) ^ 2 := pow_le_pow_left₀ dist_nonneg hRegularH 2
+  have hsq : dist h V ^ 2 ≤ (c * norm2 z) ^ 2 := pow_le_pow_left₀ dist_nonneg hDistLe35 2
   rw [dist_sq_eq_norm_sq_sub_inner] at hsq
   have hd := dist_sq_eq_norm_sq_sub_inner h (c • z ⊞₂ V)
   have hc : (0 : ℝ) ≤ c := c.2
@@ -30,12 +30,12 @@ theorem dist_smul_add_nonpos_of_gram {h z V : X} {c : ℝ≥0} {κ : ℝ}
   nlinarith [dist_nonneg (x := h) (y := c • z ⊞₂ V)]
 
 theorem dist_two_smul_eq_sqrt_of_gram {z V : X} {κ : ℝ}
-    (hVAux5 : pairing2 V V + 4 * norm2 z ^ 2 - 4 * pairing2 z V = 2 * κ) :
+    (hGramIdentity : pairing2 V V + 4 * norm2 z ^ 2 - 4 * pairing2 z V = 2 * κ) :
     dist V ((2 : ℝ≥0) • z) = √(2 * κ) := by
   have hd := dist_sq_eq_norm_sq_sub_inner V ((2 : ℝ≥0) • z)
   rw [normOf_smul, inner_smul_right2, ← inner_self, inner_comm V z] at hd
   push_cast at hd
-  rw [← Real.sqrt_sq dist_nonneg, hd, ← hVAux5]
+  rw [← Real.sqrt_sq dist_nonneg, hd, ← hGramIdentity]
   ring_nf
 
 theorem dist_smul_add_le_dist_two_smul (z V : X) (c : ℝ≥0) :
@@ -44,14 +44,14 @@ theorem dist_smul_add_le_dist_two_smul (z V : X) (c : ℝ≥0) :
   simpa using dist_box_eq_of_compatible (c • z) V (c • z) ((2 : ℝ≥0) • z)
 
 theorem dist_smul_add_two_le_sqrt {h z V : X} {c : ℝ≥0} {κ : ℝ}
-    (hH3 : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z) (hRegularH : dist h V ≤ c * norm2 z)
-    (hzV : pairing2 z V = 2 * norm2 z ^ 2 - κ) (hVAux5 : pairing2 V V + 4 * norm2 z ^ 2 - 4 * pairing2 z V = 2 * κ) :
+    (hGramLower7 : (c + 2) * norm2 z ^ 2 - κ ≤ pairing2 h z) (hDistLe35 : dist h V ≤ c * norm2 z)
+    (hzV : pairing2 z V = 2 * norm2 z ^ 2 - κ) (hGramIdentity : pairing2 V V + 4 * norm2 z ^ 2 - 4 * pairing2 z V = 2 * κ) :
     dist h ((c + 2) • z) ≤ √(2 * κ) :=
   calc dist h ((c + 2) • z) ≤ dist h (c • z ⊞₂ V) + dist (c • z ⊞₂ V) ((c + 2) • z) :=
         dist_triangle _ _ _
     _ ≤ 0 + dist V ((2 : ℝ≥0) • z) :=
-        add_le_add (dist_smul_add_nonpos_of_gram hH3 hRegularH hzV) (dist_smul_add_le_dist_two_smul z V c)
-    _ = √(2 * κ) := by rw [zero_add, dist_two_smul_eq_sqrt_of_gram hVAux5]
+        add_le_add (dist_smul_add_nonpos_of_gram hGramLower7 hDistLe35 hzV) (dist_smul_add_le_dist_two_smul z V c)
+    _ = √(2 * κ) := by rw [zero_add, dist_two_smul_eq_sqrt_of_gram hGramIdentity]
 
 omit [CompleteCATZeroSpace X] in
 theorem dist_smul_self_of_le_one {c : ℝ≥0} (hc : c ≤ 1) (x : X) :
@@ -129,7 +129,7 @@ theorem row_shear_apply_off_top {top : B → σ} (bot : B → σ) (c : B → R) 
 omit [CommRing R] [Fintype B] [DecidableEq σ] in
 theorem ext_top_bot_and_complement {top bot : B → σ} {f g : σ → 𝒜 → R} (htop : ∀ β, f (top β) = g (top β))
     (hbot : ∀ β, f (bot β) = g (bot β))
-    (hOther : ∀ α, (∀ β, top β ≠ α) → (∀ β, bot β ≠ α) → f α = g α) : f = g := by
+    (hAgree8 : ∀ α, (∀ β, top β ≠ α) → (∀ β, bot β ≠ α) → f α = g α) : f = g := by
   funext α
   by_cases h : ∃ β, top β = α
   · obtain ⟨β, rfl⟩ := h
@@ -138,7 +138,7 @@ theorem ext_top_bot_and_complement {top bot : B → σ} {f g : σ → 𝒜 → R
   · obtain ⟨β, rfl⟩ := h'
     exact hbot β
   simp only [not_exists] at h h'
-  exact hOther α h h'
+  exact hAgree8 α h h'
 
 omit [Fintype B] [DecidableEq σ] in
 def bottomRowScale (bot : B → σ) (d : R) : σ → R := Function.extend bot (fun _ => d) 1

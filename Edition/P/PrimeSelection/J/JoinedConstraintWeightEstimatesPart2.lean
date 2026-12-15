@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
 open AuxiliaryTheory.CoordinateModels (LatticeExpression)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 respectsWeights four_point_height_bound coordLevel)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 respectsWeights coordinatesOverSlots coordLevel)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial dualIndexWeight dualWeightLE dualWeightGE indicatorWeight2)
 
 section CMFieldProperties2
@@ -92,8 +92,8 @@ private theorem map_sub_le_of_weight_shift [Fact p.Prime] [Fintype ι] [Decidabl
 
 private theorem weighted_coord_sum_indicator [Fintype ι] [DecidableEq ι] (T : Finset ι)
     (t : CoordIndex dep → ℕ) :
-    weightedCoordSum p (indicatorWeight2 T) t = ∑ β ∈ four_point_height_bound dep T, scaledCoord2 p t β := by
-  simp only [weightedCoordSum, indicatorWeight2, four_point_height_bound, Finset.sum_filter, ite_mul, one_mul, zero_mul]
+    weightedCoordSum p (indicatorWeight2 T) t = ∑ β ∈ coordinatesOverSlots dep T, scaledCoord2 p t β := by
+  simp only [weightedCoordSum, indicatorWeight2, coordinatesOverSlots, Finset.sum_filter, ite_mul, one_mul, zero_mul]
 
 private theorem scaled_exponent_nonneg (t : CoordIndex dep → ℕ) (β : CoordIndex dep) : 0 ≤ scaledCoord2 p t β := by
   unfold scaledCoord2
@@ -134,7 +134,7 @@ theorem upperRelativeBound : upperLengthReduction := by
     atom_le_eval_join_atoms S.Z.transportModel w ws T _
   have hLiftLe : S.Z.L.lift (S.X.CoordPolynomial P) ≤ evalSup := le_sup_right.trans (hTermsLe w List.mem_cons_self)
   set sz : Set (CoordIndex dep → ℕ) :=
-    {t | ∑ β ∈ four_point_height_bound dep T', (scaledCoord2 p t β - P.Δ + 6) ≤ x' * P.N} with hAtomCount2
+    {t | ∑ β ∈ coordinatesOverSlots dep T', (scaledCoord2 p t β - P.Δ + 6) ≤ x' * P.N} with hAtomCount2
   have hZeroTerm : (S.Z.G.sub2 sz).mapEnd (S.Z.ϱ 0) ≤ evalSup := by
     rw [map_zero, Sub.mapEnd_zero]
     exact bot_le
@@ -143,10 +143,10 @@ theorem upperRelativeBound : upperLengthReduction := by
     fun f g hf hg => by
     rw [map_add]
     exact (Sub.mapEnd_add_le _ _ _).trans (sup_le hf hg)
-  have hsub : four_point_height_bound dep T ⊆ four_point_height_bound dep T' := fun β hβ => by
-    simp only [four_point_height_bound, Finset.mem_filter] at hβ ⊢
+  have hsub : coordinatesOverSlots dep T ⊆ coordinatesOverSlots dep T' := fun β hβ => by
+    simp only [coordinatesOverSlots, Finset.mem_filter] at hβ ⊢
     exact ⟨hβ.1, hTT' hβ.2⟩
-  have hcard : ((four_point_height_bound dep T').card : ℝ) ≤ b := by
+  have hcard : ((coordinatesOverSlots dep T').card : ℝ) ≤ b := by
     rw [hb]
     exact_mod_cast Finset.card_le_univ _
   have hPhiBound : ∀ v ∈ w :: ws, ∀ φ ∈ dualWeightLE p dep (PrimeFieldClosure2 p) (indicatorWeight2 T) (x * P.N),
@@ -154,21 +154,21 @@ theorem upperRelativeBound : upperLengthReduction := by
     intro v hWitness φ hφ
     rw [map_mul, Sub.mapEnd_mul]
     refine (Sub.map_end_mono _ (map_sub_le_of_weight_shift shift S.Z.toGradedWittAction (indicatorWeight2 T) φ
-      (s' := {t | ∑ β ∈ four_point_height_bound dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ (x + x' + e) * P.N})
+      (s' := {t | ∑ β ∈ coordinatesOverSlots dep T, (scaledCoord2 p t β - P.Δ + 6) ≤ (x + x' + e) * P.N})
       ?_)).trans
       (le_sup_left.trans (hTermsLe v hWitness))
     intro c hc u t ht hut
     have hc' : dualIndexWeight p (indicatorWeight2 T) c ≤ x * P.N := ((MvPolynomial.mem_restrictSupport_iff _).1 hφ) hc
     rw [weighted_coord_sum_indicator, weighted_coord_sum_indicator] at hut
     have hmono :
-        ∑ β ∈ four_point_height_bound dep T, scaledCoord2 p t β ≤ ∑ β ∈ four_point_height_bound dep T', scaledCoord2 p t β :=
+        ∑ β ∈ coordinatesOverSlots dep T, scaledCoord2 p t β ≤ ∑ β ∈ coordinatesOverSlots dep T', scaledCoord2 p t β :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub fun β _ _ => scaled_exponent_nonneg t β
     rw [hAtomCount2] at ht
     simp only [Set.mem_ofPred_eq, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
       nsmul_eq_mul] at ht ⊢
-    have h1 : ((four_point_height_bound dep T').card : ℝ) * P.Δ ≤ b * P.Δ :=
+    have h1 : ((coordinatesOverSlots dep T').card : ℝ) * P.Δ ≤ b * P.Δ :=
       mul_le_mul_of_nonneg_right hcard (by linarith)
-    have h2 : 0 ≤ ((four_point_height_bound dep T).card : ℝ) * (P.Δ - 6) :=
+    have h2 : 0 ≤ ((coordinatesOverSlots dep T).card : ℝ) * (P.Δ - 6) :=
       mul_nonneg (Nat.cast_nonneg _) (by linarith)
     nlinarith
   have hChiBound : ∀ χ ∈ dualWeightGE p dep (PrimeFieldClosure2 p) 1 ((1 + e) * P.N),

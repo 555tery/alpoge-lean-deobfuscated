@@ -19,7 +19,7 @@ variable (S : ProductCompatibility)
 theorem aeval_rep_eq_zero_iff_of_homogeneous3 {L : Type} [Field L] [Algebra S.k L] [Algebra S.E L] {P : S.G.RationalPoint2 L}
     {x : Fin (S.r + 1) → L} (h : P.Has2 x) {q : MvPolynomial (Fin (S.r + 1)) S.E} {e : ℕ} (hq : q.IsHomogeneous e) :
     aeval P.1.rep q = 0 ↔ aeval x q = 0 := by
-  have := h.on_iff_fixed_by_preserving_maps (σ := fun _ : Unit => q) (fun _ => ⟨e, hq⟩)
+  have := h.isOn_iff_of_chart_coordinates (σ := fun _ : Unit => q) (fun _ => ⟨e, hq⟩)
   simpa [importedLogForms.RationalPoint2.On2] using this
 
 theorem coset_cover_of_generic_coordinates (hCAux7 : torsionCosetsDifferInStabilizer) (hPreserved : S.G.integralDivision) {ι' : Type}
@@ -65,8 +65,8 @@ theorem coset_cover_of_generic_coordinates (hCAux7 : torsionCosetsDifferInStabil
     intro b hb p hp
     have h := Set.vadd_mem_vadd_set (a := b) hp
     rwa [AddAction.mem_stabilizer_iff.1 hb, vadd_eq_add] at h
-  have hSigma13 : importedLogForms.RationalPoint2.On2 P₀ σ := (hP₀.on_iff_fixed_by_preserving_maps hσ).2 fun i => hmem (σ i) fun P x _ h2 h3 _ _ => by
-    have := (h3.on_iff_fixed_by_preserving_maps hσ).1 h2 i
+  have hSigma13 : importedLogForms.RationalPoint2.On2 P₀ σ := (hP₀.isOn_iff_of_chart_coordinates hσ).2 fun i => hmem (σ i) fun P x _ h2 h3 _ _ => by
+    have := (h3.isOn_iff_of_chart_coordinates hσ).1 h2 i
     rwa [MvPolynomial.aeval_def, Algebra.algebraMap_self] at this
   have hPtNe := hspec s₀ hs₀
   let H : AddSubgroup (S.G.RationalPoint2 S.E) :=

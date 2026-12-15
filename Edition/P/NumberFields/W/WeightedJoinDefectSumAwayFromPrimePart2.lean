@@ -8,7 +8,8 @@ import P.NumberFields.R.RelativeHeightAndJoinDefectEstimatesPart2
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.StrictMeasuredSystem
-open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates ArithmeticCore.NumberFields.BoxEstimates
+open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+    ArithmeticCore.NumberFields.BoxEstimates
 
 theorem away_bound_of_summable (h : JoinDefectSummable) : JoinDefectAwayBound := by
   intro A q U U' s hU hU' hq

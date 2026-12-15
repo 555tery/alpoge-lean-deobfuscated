@@ -279,8 +279,8 @@ theorem specialised_log_jacobian_estimate {G : ℕ → ℕ} (hL : Size2.BoxEstim
       show ν (z.val (shiftedChartRatio2 S θ lam y j b (τ i) (ε (τ i)))) = 1
       rw [val_shifted_chart_ratio2 S θ lam y hθ n shiftDerivation z hAnalyticAux hx j b _ _ hb]
       exact hunit _
-  choose basis4 hBeta3 hKBound11 using hinf
-  choose basis3 hBetaBound hKBound5 hNonzero hunit using hfin
+  choose basis4 hBeta3 hInfBound3 using hinf
+  choose basis3 hBetaBound hFinBound3 hNonzero hunit using hfin
   refine ⟨fun v => ⟨basis4 v, hBeta3 v⟩, fun ν => ⟨basis3 ν, hBetaBound ν⟩, ?_⟩
   have hCardCast := hcard
   simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] at hCardCast
@@ -310,13 +310,13 @@ theorem specialised_log_jacobian_estimate {G : ℕ → ℕ} (hL : Size2.BoxEstim
     (fun β i => z.val ((β : Fin T₀.card → gen (coordinateGenerators θ lam y)) i))
     (fun v => ⟨basis4 v, hBeta3 v⟩) (fun ν => ⟨basis3 ν, hBetaBound ν⟩)
     (fun v h0 => absurd ((InfinitePlace.pos_iff (w := v)).2 hs₀)
-      (not_lt.2 (by have h1 := hKBound11 v s₀; rw [show z.val (frameLogJacobian3 S θ lam y shiftDerivation (basis4 v)) = 0 from h0,
+      (not_lt.2 (by have h1 := hInfBound3 v s₀; rw [show z.val (frameLogJacobian3 S θ lam y shiftDerivation (basis4 v)) = 0 from h0,
         map_zero, mul_zero] at h1; exact h1)))
     (fun ν h0 => absurd ((FinitePlace.pos_iff (w := ν)).2 hs₀)
-      (not_lt.2 (by have h1 := hKBound5 ν s₀; rw [show z.val (frameLogJacobian3 S θ lam y shiftDerivation (basis3 ν)) = 0 from h0,
+      (not_lt.2 (by have h1 := hFinBound3 ν s₀; rw [show z.val (frameLogJacobian3 S θ lam y shiftDerivation (basis3 ν)) = 0 from h0,
         map_zero, mul_zero] at h1; exact h1)))
     (fun ν t => hNonzero ν t)
-    (fun v => (A : ℝ) * PB (fun x => v x) ^ T₀.card) hFirstFactorGeOne hKBound11 PrimeFieldClosure hSecondFactorGeOne hSupportFinite3 hKBound5
+    (fun v => (A : ℝ) * PB (fun x => v x) ^ T₀.card) hFirstFactorGeOne hInfBound3 PrimeFieldClosure hSecondFactorGeOne hSupportFinite3 hFinBound3
   have hbound' : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log ((A : ℝ) * PB (fun x => v x) ^ T₀.card) +
       ∑ᶠ ν : FinitePlace F, Real.log (PrimeFieldClosure ν) ≤ G^[20] (m + finrank ℚ F) := hbound
   have step : ∀ {a b c d u t : ℝ}, b + c ≤ t → d ≤ u → a + b + c + d ≤ a + u + t := by

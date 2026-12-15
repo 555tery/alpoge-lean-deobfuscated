@@ -14,14 +14,14 @@ namespace SupportingFramework
 def cone2 {ι : Type} (n₀ : ι → ℕ) (V : Finset (ι → ℕ)) : Set (ι → ℕ) :=
   {n | ∃ m : (ι → ℕ) → ℕ, ∀ i, n i = n₀ i + ∑ v ∈ V, m v * v i}
 
-def isProjectiveEmbedding {ι : Type} (S : Set (ι → ℕ)) : Prop :=
+def IsFiniteUnionOfSimpleCones {ι : Type} (S : Set (ι → ℕ)) : Prop :=
   ∃ T : Finset ((ι → ℕ) × Finset (ι → ℕ)),
     (∀ p ∈ T, ∀ v ∈ p.2, ∀ v' ∈ p.2, v ≠ v' → ∀ i, v i = 0 ∨ v' i = 0) ∧ S = ⋃ p ∈ T, cone2 p.1 p.2
 
 def PolyOrbitZeroSetSemilinear (k : Type) [Field k] : Prop := ∀ (ι : Type) [Fintype ι] (f : ι → Polynomial k) (x : ι → k)
   (W : Set (MvPolynomial ι k)), (∀ i, 2 ≤ (f i).natDegree) →
-  isProjectiveEmbedding {n : ι → ℕ | ∀ A ∈ W, MvPolynomial.eval (fun i => (fun a => (f i).eval a)^[n i] (x i)) A = 0}
+  IsFiniteUnionOfSimpleCones {n : ι → ℕ | ∀ A ∈ W, MvPolynomial.eval (fun i => (fun a => (f i).eval a)^[n i] (x i)) A = 0}
 
-def symplecticIndex : Prop := PolyOrbitZeroSetSemilinear (AlgebraicClosure ℚ)
+def AlgebraicClosureCase : Prop := PolyOrbitZeroSetSemilinear (AlgebraicClosure ℚ)
 
 end SupportingFramework

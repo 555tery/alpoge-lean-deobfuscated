@@ -33,10 +33,12 @@ def ratio_scalar_descends (v : Fin k) (p : K × K) : K := D.g v 0 0 * p.1 + D.g 
 def IsAdapted (p : K × K) : Prop := p ≠ 0 ∧ ∀ v, D.ratio_scalar_descends v p ≠ 0
 def product_le_sections (e : ℕ) : M.Sub (Fin e) :=
   ⨅ v, (productSub fun j : Fin e => (D.z v).step (D.R v - j)).map (symPowMatrix (D.g v) e)
-def product_le_shiftSpan (e e' : ℕ) : M.Sub (Fin e') := ⨆ i : Fin (e' - e + 1), (D.product_le_sections e).map (multMatrix (X ^ (i : ℕ)) e e')
+def product_le_shiftSpan (e e' : ℕ) : M.Sub (Fin e') := ⨆ i : Fin (e' - e + 1), (D.product_le_sections e).map
+    (multMatrix (X ^ (i : ℕ)) e e')
 def productPolynomial_mul : K[X] := ∏ v, linearForm (D.g v) 0 ^ (2 * D.R v)
 def product_le_saturatedFamily (e : ℕ) : StructuralData M := fun e' =>
-  (D.product_le_shiftSpan (min e (2 * D.degree2 + 1)) (e' + 2 * D.degree2)).comap2 (multMatrix D.productPolynomial_mul e' (e' + 2 * D.degree2))
+  (D.product_le_shiftSpan (min e (2 * D.degree2 + 1)) (e' + 2 * D.degree2)).comap2 (multMatrix D.productPolynomial_mul e'
+      (e' + 2 * D.degree2))
 def rho2 (e : ℕ) : ℝ := FiniteRankModel.size2 (D.product_le_sections e) - FiniteRankModel.size2 (D.product_le_sections (e - 1))
 def stepIndex (a : ℝ) : ℕ := ((D.degree2 : ℤ) - ⌈a⌉ + 1).toNat
 

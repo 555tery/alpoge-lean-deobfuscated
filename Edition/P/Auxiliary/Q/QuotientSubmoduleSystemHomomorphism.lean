@@ -110,7 +110,8 @@ theorem _root_.AuxiliaryTheory.SubmoduleOrderRealization.sup_eq_map_block_sum {W
 theorem phi_sup (A B : M.Sub ι) : P.φ (A ⊔ B) = P.φ A ⊔ P.φ B := by
   classical
   have e : A ⊔ B = (A.blockSum B).map (Matrix.fromCols (1 : Matrix ι ι R) 1) := Subtype.ext (sup_eq_map_block_sum A.1 B.1)
-  rw [e, phi_map, Sub.prod_eq_inf_comap, phi_inf, phi_comap, phi_comap, sup_eq_map_block_sum, arithmeticAction_selection, arithmeticAction_selection, blockSum]
+  rw [e, phi_map, Sub.prod_eq_inf_comap, phi_inf, phi_comap, phi_comap, sup_eq_map_block_sum, arithmeticAction_selection,
+      arithmeticAction_selection, blockSum]
 
 theorem isSubmoduleSystem : IsSubmoduleSystem R P.W fun α => Set.range fun A : M.Sub α => P.φ A where
   bot_mem _ _ := ⟨⊥, P.phi_bot⟩

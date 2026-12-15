@@ -17,7 +17,8 @@ open MetricCone CompleteCATZeroSpace PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p}
 
 open RowInterpolation in
-theorem nonempty_interval_dimension_model [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (T : OrderedLevels D η l) (n : ℕ) :
+theorem nonempty_interval_dimension_model [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h :
+    PrimeCoordinates.Orthogonal2 p η l) (T : OrderedLevels D η l) (n : ℕ) :
     ∃ T' : IntervalDimensionModel D n η l, ∀ j, T'.G j = (T.G j).up n := by
   choose O hG' hq controlled_approx_of_same_point using T.step
   have hG := T.good
@@ -32,7 +33,8 @@ theorem nonempty_interval_dimension_model [W.IsDense] {D : WeightedSupportSystem
     generator_unit_invariant j hj β E := up_unit_invariant hj (hG j).unit β
     generator_mono j j' := T.le_up_of_le h
     generator_le_smul_partition j hj := up_le_partition hj (hG j).symmetric2.eqv ((hG j).le_partition h)
-    gram_partition_generator j hj E hE := ⟨((hG j).up_properties h hj).2.2.2.2.1 E hE, (hG j).norm_sq_eq_weighted_step_sum h (nondegenerate_reduce hj hE)⟩
+    gram_partition_generator j hj E hE := ⟨((hG j).up_properties h hj).2.2.2.2.1 E hE,
+        (hG j).norm_sq_eq_weighted_step_sum h (nondegenerate_reduce hj hE)⟩
     generator_controlled_by_digit_sum j hj := ((hG j).up_properties h hj).2.2.2.2.2
     shiftAdd j hj L L' hL := by simpa only [one_smul] using lift_up_shift_add h (hG j) hj (hG' j) hL
     prepend_digit_symmetric j hj := symmetric_up2 hj (hf j).symmetric2

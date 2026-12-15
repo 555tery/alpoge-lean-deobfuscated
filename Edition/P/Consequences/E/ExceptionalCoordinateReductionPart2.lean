@@ -33,10 +33,10 @@ theorem regular_system_step_of_exceptional : RegularSystemStep := by
   obtain ⟨P, hP0, hPb, hPz⟩ := hX
   have hinj : Function.Injective (map (algebraMap ℤ F) : MvPolynomial U ℤ → MvPolynomial U F) :=
     map_injective _ (algebraMap ℤ F).injective_int
-  obtain ⟨l, j, hl, hEPrime⟩ := ArithmeticCore.V.Vojta.QuantitativeMatrixDescent.cut2 Z ℤ F U H z P hE
+  obtain ⟨l, j, hl, hLJ⟩ := ArithmeticCore.V.Vojta.QuantitativeMatrixDescent.cut2 Z ℤ F U H z P hE
     (fun h0 => hP0 (hinj (by rw [h0, map_zero]))) hPz
   have hg : g ≤ 2 ^ g * g := Nat.le_mul_of_pos_left g (Nat.two_pow_pos g)
-  refine ⟨j, j.2, _, fun i => ?_, hEPrime⟩
+  refine ⟨j, j.2, _, fun i => ?_, hLJ⟩
   by_cases hi : i = j
   · subst hi
     rw [Function.update_self]

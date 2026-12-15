@@ -225,7 +225,7 @@ lemma inertial_pow_leading_term {F : Type} [Field F] [Algebra F L] {σ : L ≃�
 
 end Local
 
-section SaturatedFiltration
+section CurveCells
 
 variable {L : Type} [Field L] (W : WeierstrassCurve L)
 
@@ -237,7 +237,7 @@ lemma transformed_weierstrass_equation2 {x y : L} (h : W.toAffine.Equation x y) 
     WeierstrassCurve.c₆]
   linear_combination 1728 * h
 
-end SaturatedFiltration
+end CurveCells
 
 section Doubling
 
@@ -283,7 +283,7 @@ lemma torsion_eq_zero_of_double_or_triple {p : ℕ} (hp : p.Prime) (hFifth : 5 �
 
 end Doubling
 
-section ValuationPowerRelation
+section FieldScaling
 
 variable {L : Type} [Field L] [NumberField L] (w : HeightOneSpectrum (𝓞 L))
 
@@ -331,7 +331,7 @@ lemma valuation_mul_sq_lt_of_cube_sixth {c X : L} {D : WithZero (Multiplicative 
     _ < D ^ 2 * D := mul_lt_mul_left_of_ne_zero5 (pow_ne_zero 2 hD) hX
     _ = D ^ 3 := (pow_succ D 2).symm
 
-end ValuationPowerRelation
+end FieldScaling
 
 section Exact
 

@@ -15,7 +15,8 @@ open scoped NNReal BigOperators
 noncomputable section
 
 namespace ArithmeticCore.E.ScaleApproximation
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 abbrev etaOfScale (t : ℝ) : ℝ := t⁻¹ ^ 2
 theorem eta_of_scale_bounds {t : ℝ} (h : 3 ≤ t) : 0 < etaOfScale t ∧ etaOfScale t < 1 / 4 := by
@@ -39,18 +40,23 @@ def GoodApprox (C : ℕ) (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → �
       dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
         2 * t⁻¹ ^ 5
 
-abbrev ackermannBound2 (t : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale t) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale t)
-abbrev linearBudget (t : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale t) l * PrimeCoordinates.dyadicScale (etaOfScale t)
+abbrev ackermannBound2 (t : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale t) l ^ 2 *
+    PrimeCoordinates.dyadicScale (etaOfScale t)
+abbrev linearBudget (t : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale t) l *
+    PrimeCoordinates.dyadicScale (etaOfScale t)
 
-structure ScaleHypotheses (b C : ℕ) (J t : ℝ) (Λ : Finset ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) : Prop where
+structure ScaleHypotheses (b C : ℕ) (J t : ℝ) (Λ : Finset ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p :=
+    P) (A.res P) n) : Prop where
   hLogLarge : 3 ≤ t
   mem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.upperWindow (etaOfScale t) l ≤ t ^ b
   card : (Λ.card : ℝ) ≤ 2 * t ^ 2
-  spanningFamily : ∃ 𝒥 : PrimeSchemeFamily A n J t Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P = @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
+  spanningFamily : ∃ 𝒥 : PrimeSchemeFamily A n J t Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P =
+      @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
     ∀ (l : Λ) (j : Fin n) (z : ℝ) (L : SampleDomain → ℤ), C * t ≤ z → z ≤ 2 * J → PrimeCoordinates.BoxLaw J z L →
       ∃ y badLocus, GoodApprox d 𝒥 C l j z L y badLocus
 
-structure ApproxCertificate (c : ℝ) (b C : ℕ) (J t κ : ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) (j : Fin n) (z : ℝ)
+structure ApproxCertificate (c : ℝ) (b C : ℕ) (J t κ : ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p :=
+    P) (A.res P) n) (j : Fin n) (z : ℝ)
     (L : SampleDomain → ℤ) (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ) : Prop where
   mean : |y.mean2| ≤ 4 * t ^ 2
   low_digit_sum_nonneg : ∀ P, 0 ≤ err P
@@ -79,13 +85,15 @@ theorem GoodApprox.reduce2 (h : GoodApprox d 𝒥 C l j z L y badLocus) (hL : Lo
   have hEDepends : DependsOn (E ()) (I : Set CoordSlot) := fun _ _ e => congrArg Prod.fst (hI e)
   have hLDepends : DependsOn L (I : Set CoordSlot) := fun _ _ e => congrArg Prod.snd (hI e)
   have dep : DependsOn (fun ω => E () ω ≠ L ω) (I : Set CoordSlot) := fun _ _ e => by simp only [hEDepends e, hLDepends e]
-  refine h.2.2.2.2.2.2 P h₁ h₂ hP (E ()) I hEUnit (PrimeCoordinates.dependsOn_iff_kerOn.1 hEDepends) (PrimeCoordinates.dependsOn_iff_kerOn.1 hLDepends) ?_
+  refine h.2.2.2.2.2.2 P h₁ h₂ hP (E ()) I hEUnit (PrimeCoordinates.dependsOn_iff_kerOn.1 hEDepends)
+      (PrimeCoordinates.dependsOn_iff_kerOn.1 hLDepends) ?_
   rw [← PrimeCoordinates.prob_eq_local dep]
   exact (ModularEquidistribution.prob_mono fun ω hω => ⟨(), hω⟩).trans hat
 
 theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) {b : ℕ} {ζ} (h : ScaleHypotheses d b C J t Λ ζ) (j : Fin n)
     (hz : C * t ≤ z) (hz' : z ≤ 2 * J) (size : PrimeCoordinates.BoxLaw J z L) : ∃ y badLocus err,
-      (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊t ^ (b + 5)⌋₊) ∧ ApproxCertificate d c b C J t (ackermannBound2 t Λ) ζ j z L y badLocus err := by
+      (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊t ^ (b + 5)⌋₊) ∧ ApproxCertificate d c b C J t
+          (ackermannBound2 t Λ) ζ j z L y badLocus err := by
   classical
   obtain ⟨ht, mem, card, 𝒥, hζ, h⟩ := h
   obtain ⟨hη, eta_le_one_div_fifty⟩ := eta_of_scale_bounds ht
@@ -96,7 +104,8 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
   choose y₀ badFamily lift using fun l => h l j z L hz hz' size
   choose y₁ fin component2 ht₁ controlled_approx_of_same_point using fun l : Λ =>
     exists_scaled_step_approx d (lift l).1 (lift l).bounded2 (PrimeCoordinates.lo (etaOfScale t) l).toNNReal
-  have coe : ∀ l : Λ, ((PrimeCoordinates.lo (etaOfScale t) l).toNNReal : ℝ) = PrimeCoordinates.lo (etaOfScale t) l := fun l => Real.coe_toNNReal _ (hΛ l l.2).1
+  have coe : ∀ l : Λ, ((PrimeCoordinates.lo (etaOfScale t) l).toNNReal : ℝ) = PrimeCoordinates.lo (etaOfScale t) l :=
+      fun l => Real.coe_toNNReal _ (hΛ l l.2).1
   simp only [coe] at component2 ht₁
   have t₀ : 0 < t := by linarith
   have hCardLambdaLe : ((Finset.univ : Finset Λ).card : ℝ) ≤ 2 * t ^ 2 := by simpa using card
@@ -117,7 +126,8 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
     rw [sum.mean]
     linarith [Finset.abs_sum_le_sum_abs (fun l => (y₁ l).mean2) Finset.univ, hSumLeCardBound zero_le_two one]
   ·
-    have one : ∀ l : Λ, d.D (y₁ l) - (1 + 3 / √t) * (j + 1) * (PrimeCoordinates.lo (etaOfScale t) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale t)) * z ≤
+    have one : ∀ l : Λ, d.D (y₁ l) - (1 + 3 / √t) * (j + 1) * (PrimeCoordinates.lo (etaOfScale t) l ^ 2 *
+        PrimeCoordinates.dyadicScale (etaOfScale t)) * z ≤
         t ^ b * t ^ C := fun l => by
       linarith [ht₁ l, mul_le_mul_of_nonneg_left (lift l).2.2.2.2.1 (hΛ l l.2).1,
         mul_le_mul_of_nonneg_right (hΛ l l.2).2 (pow_pos t₀ C).le]
@@ -143,7 +153,8 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
     have one : ∀ l : Λ, dist (A.restrictValue P (y₁ l)) ((𝒥 P h₁ h₂).comb E
         ((PrimeCoordinates.lo (etaOfScale t) l).toNNReal • fun q => if q.2 = (l, j) then (1 : ℝ≥0) else 0)) ≤
         2 + t ^ b * (2 * t⁻¹ ^ 5) := fun l => by
-      have round := ((ArithmeticModel.lipschitz_reduce P).dist_le_mul _ _).trans ((one_mul _).trans_le (controlled_approx_of_same_point l))
+      have round := ((ArithmeticModel.lipschitz_reduce P).dist_le_mul _ _).trans ((one_mul _).trans_le
+          (controlled_approx_of_same_point l))
       have red := (lift l).reduce2 hL h₁ h₂ (fun hb => hP (Finset.mem_biUnion.2 ⟨l, Finset.mem_univ l, hb⟩)) hE hat
       rw [(𝒥 P h₁ h₂).weighted_sum_smul E _ _ hE]
       rw [ArithmeticModel.reduce_smul] at round
@@ -160,8 +171,10 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
 open AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.FrameApproximation in
 theorem scale_estimates_of_approx_property {b : ℕ} {θ : ℝ} (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hb : 3 ≤ b) (ht : 3 ≤ t)
     (small : 3 * etaOfScale t < 1 - θ) (range : t ^ b ≤ J) (hIndexJ : 2 ≤ J)
-    (spanningFamily : ArithmeticCore.Scales.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥) n 10 2 b C J t) :
-    ∃ ζ ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n, ScaleHypotheses d b C J t (geometricGrid θ (etaOfScale t) (t ^ b)) ζ ∧
+    (spanningFamily : ArithmeticCore.Scales.hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => HasFrameApproximation (p :=
+        p) 𝒥) n 10 2 b C J t) :
+    ∃ ζ ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n, ScaleHypotheses d b C J t
+        (geometricGrid θ (etaOfScale t) (t ^ b)) ζ ∧
       ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →
         FrameApproximationData (etaOfScale t) (geometricGrid θ (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P) := by
   classical
@@ -177,7 +190,8 @@ theorem scale_estimates_of_approx_property {b : ℕ} {θ : ℝ} (h0 : 1 / 2 ≤ 
     nlinarith [pow_le_pow_right₀ (by linarith : 1 ≤ J) (by norm_num : 2 ≤ 10)]
   choose ζ' frameApproximation using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
     exists_frame_approx_of_density (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη eta_le_one_div_fifty hL small)
-      (scale_windows_subset_interior h0 h1 hη eta_le_one_div_fifty low (high.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη eta_le_one_div_fifty) (lam := (ceilLogPow b t))
+      (scale_windows_subset_interior h0 h1 hη eta_le_one_div_fifty low (high.trans h.1))
+          (scales_card_mul_variance_le_two h0 h1 hη eta_le_one_div_fifty) (lam := (ceilLogPow b t))
       fun l hl => (mem l hl).2.trans log_pow_le_ceil
   refine ⟨fun P => if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then schemeTensor (𝒥 P h.1 h.2) else fun _ _ => 0,
     fun P => if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then ζ' P h else fun _ _ => 0,

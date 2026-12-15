@@ -29,12 +29,12 @@ private theorem differential_order_le_degree_sub_one {U V : L} {G : k[X][Y]} (hL
   have hpos : 0 < P.ord2 (U - algebraMap k L (P.ev U)) := (P.order_pos_iff_valuation_lt_one hfNeZero2).2 hs
   have hle := order_sub_const_le_finrank hLabelBound.transcendental P (P.ev U)
   rw [← hLabelBound.natDegree_eq] at hle
-  have hValEq := (deriv_order_eq_order_sub_one P hfNeZero2 (Int.cast_ne_zero.2 hpos.ne')).2
+  have hValEq := (valuation_derivative_eq_sub_one P hfNeZero2 (Int.cast_ne_zero.2 hpos.ne')).2
   rw [map_sub, Derivation.map_algebraMap, sub_zero] at hValEq
   rw [differentialOrder, hValEq]
   omega
 
-private theorem mul_derivative_pow_mem_pole_space {U V : L} {G : k[X][Y]} (hLabelBound : IsPlaneModel U V G) (hsep : isSeparatingParameter k U)
+private theorem mul_derivative_pow_mem_pole_space {U V : L} {G : k[X][Y]} (hLabelBound : IsPlaneModel U V G) (hsep : IsSeparatingElement k U)
     (hd : TotalDegreeLE G.natDegree G) (hG : aevalAeval U V (derivative G) ≠ 0) {m : ℕ} (hm : 0 < m) {h : L}
     (hh : h ∈ pluricanonicalSpace k U m) :
     h * aevalAeval U V (derivative G) ^ (m * G.natDegree - 1) ∈
@@ -57,7 +57,7 @@ private theorem mul_derivative_pow_mem_pole_space {U V : L} {G : k[X][Y]} (hLabe
   have a1 := hReduction6 P
   have a2 := hGEstimate P
   simp only [Finsupp.coe_zero, Pi.zero_apply, Finsupp.coe_add, Pi.add_apply, Finsupp.smul_apply,
-    smul_eq_mul, principal_divisor_apply, differential_divisor_apply hsep] at a1 a2 ⊢
+    smul_eq_mul, principal_divisor_apply, differentialDivisor_apply hsep] at a1 a2 ⊢
   rw [P.order_mul3 hhNonneg2 (pow_ne_zero _ hG), ← zpow_natCast, P.order_zpow2]
   have hneg : (principalDivisorOfFunction k U)⁻ P = max (-P.ord2 U) 0 := by
     rw [← principal_divisor_apply (k := k)]
@@ -75,7 +75,7 @@ private theorem mul_derivative_pow_mem_pole_space {U V : L} {G : k[X][Y]} (hLabe
     have hGLe := valuation_aevalAeval_le_one P hU hV' (derivative G)
     have hOrder7 : 0 ≤ P.ord2 degreeFactor3 := (P.order_nonneg_iff_valuation_le_one2 _).2 hGLe
     by_cases hGood : P.1 degreeFactor3 = 1
-    · have h0 := IsRegularChartAt.differentialOrder_eq_zero ⟨hU, hGood⟩ hLabelBound.monic hLabelBound.aeval_eq_zero hLabelBound.adjoin_eq_top2
+    · have h0 := IsRegularChartAt.differentialOrder_eq_zero ⟨hU, hGood⟩ hLabelBound.monic hLabelBound.aeval_eq_zero hLabelBound.heightBound22
       rw [h0] at a1
       nlinarith [mul_nonneg hMBound hOrder7]
     · have hOneLe33 : 1 ≤ P.ord2 degreeFactor3 := (P.order_pos_iff_valuation_lt_one hG).2 (lt_of_le_of_ne hGLe hGood)
@@ -84,7 +84,7 @@ private theorem mul_derivative_pow_mem_pole_space {U V : L} {G : k[X][Y]} (hLabe
       nlinarith [mul_le_mul_of_nonneg_left hValLt5 hm0, mul_le_mul_of_nonneg_left hOneLe33 hMBound]
   · have hStrictUpper : P.ord2 U < 0 := lt_of_not_ge (mt (P.order_nonneg_iff_valuation_le_one2 U).1 hU)
     rw [max_eq_left (by omega)] at a2 ⊢
-    have hdx := (deriv_order_eq_order_sub_one P hUNeZero (Int.cast_ne_zero.2 hStrictUpper.ne)).2
+    have hdx := (valuation_derivative_eq_sub_one P hUNeZero (Int.cast_ne_zero.2 hStrictUpper.ne)).2
     change differentialOrder k U P = _ at hdx
     rw [hdx] at a1
     nlinarith [mul_nonneg hMBound a2, mul_nonneg hm0 (show (0 : ℤ) ≤ 1 - P.ord2 U by omega)]
@@ -122,7 +122,7 @@ private theorem eval_base_change (u v : X.K) (q : X.F[X][Y]) :
 private theorem IsFourCanonicalChart.plane_model_separating_and_degree_bound (h : X.IsFourCanonicalChart e la G) :
     IsPlaneModel (algebraMap X.K X.L (chartX (evalLinearTriple e la))) (algebraMap X.K X.L (chartY (evalLinearTriple e la)))
       (G.map (mapRingHom (algebraMap X.F X.closure2))) ∧
-    isSeparatingParameter X.closure2 (algebraMap X.K X.L (chartX (evalLinearTriple e la))) ∧
+    IsSeparatingElement X.closure2 (algebraMap X.K X.L (chartX (evalLinearTriple e la))) ∧
     TotalDegreeLE (G.map (mapRingHom (algebraMap X.F X.closure2))).natDegree
       (G.map (mapRingHom (algebraMap X.F X.closure2))) := by
   have h' : IsSeparatingPlaneChart _ _ _ := h
@@ -157,7 +157,7 @@ theorem IsFourCanonicalChart.exists_pluricanonical_numerator (hg : 2 ≤ g) (h :
   rw [hn] at hqBound hqBound2
   have hUpper13 : 1 ≤ k * n := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero hk.ne' (by omega))
   obtain ⟨N, hN, hNe⟩ := hLabelBound.exists_coeffs_over_base_field (F := X.F) hq
-    (w := s * aevalAeval u v (derivative G) ^ (k * n) / derivWithRespectTo X.F X.x u ^ k) (by
+    (w := s * aevalAeval u v (derivative G) ^ (k * n) / derivativeWrt X.F X.x u ^ k) (by
       obtain ⟨j, hj⟩ : ∃ j, k * n = j + 1 := ⟨k * n - 1, by omega⟩
       rw [← hqBound2, hyEq3, hj, Nat.add_sub_cancel, map_div₀, map_mul, map_pow, map_pow, hdu, pow_succ]
       ring)
@@ -198,10 +198,10 @@ private theorem IsFourCanonicalChart.order_bound_of_numerator_at_good_place (h :
   have hOpenInter := (P.order_nonneg_iff_valuation_le_one2 _).2 (valuation_aevalAeval_le_one P hP.1
     (valuation_root_le_one_of_monic P hLabelBound.monic hLabelBound.aeval_eq_zero hP.1)
     (N.map (mapRingHom (algebraMap X.F X.closure2))))
-  have hU := IsRegularChartAt.differentialOrder_eq_zero hP hLabelBound.monic hLabelBound.aeval_eq_zero hLabelBound.adjoin_eq_top2
-  have hAdd2 := congrArg (· P) (differential_divisor_change_variable hTranscendental2 hsep)
-  simp only [Finsupp.coe_add, Pi.add_apply, principal_divisor_apply, differential_divisor_apply hTranscendental2, differential_divisor_apply hsep, hU] at hAdd2
-  have hD : P.ord2 (derivWithRespectTo X.closure2 (algebraMap X.K X.L X.x) (algebraMap X.K X.L (chartX (evalLinearTriple e la)))) =
+  have hU := IsRegularChartAt.differentialOrder_eq_zero hP hLabelBound.monic hLabelBound.aeval_eq_zero hLabelBound.heightBound22
+  have hAdd2 := congrArg (· P) (differentialDivisor_change hTranscendental2 hsep)
+  simp only [Finsupp.coe_add, Pi.add_apply, principal_divisor_apply, differentialDivisor_apply hTranscendental2, differentialDivisor_apply hsep, hU] at hAdd2
+  have hD : P.ord2 (derivativeWrt X.closure2 (algebraMap X.K X.L X.x) (algebraMap X.K X.L (chartX (evalLinearTriple e la)))) =
       -differentialOrder X.closure2 (algebraMap X.K X.L X.x) P := by omega
   rw [hD] at o
   linarith
@@ -216,7 +216,7 @@ theorem mem_of_covering_chart_numerators (h : X.IsFourCanonicalChart e la G) (h'
   rw [mem_descended_pluricanonical_space, pluricanonicalSpace, mem_riemann_roch_iff_effective ((_root_.map_ne_zero _).2 hs), Finsupp.le_def]
   intro P
   simp only [Finsupp.coe_zero, Pi.zero_apply, Finsupp.coe_add, Pi.add_apply, Finsupp.smul_apply, smul_eq_mul,
-    principal_divisor_apply, differential_divisor_apply hTranscendental2]
+    principal_divisor_apply, differentialDivisor_apply hTranscendental2]
   rcases hcov P with hP | hP
   · exact h.order_bound_of_numerator_at_good_place hN hs hP
   · exact h'.order_bound_of_numerator_at_good_place hN' hs hP
@@ -226,7 +226,7 @@ theorem exists_smul_of_preserves_four_space (hg : 2 ≤ g) (he : Submodule.span 
     (hs₀ : s₀ ≠ 0) (h : ∀ a, s * (e a / s₀) ∈ X.indexedComponent 4) : ∃ t : X.F, s = t • s₀ := by
   have hSpan := span_basis_eq_pluricanonical (k := X.closure2) (L := X.L) X.transcendental he
   have hdeg : 2 * (genus2 X.closure2 X.L : ℤ) ≤ X.fourCanonicalDivisor.degree := by
-    rw [four_canonical_degree hg, X.genus_eq_sum_basis_degrees_sub_one]
+    rw [four_canonical_degree hg, X.genusEq]
     omega
   set f := s / s₀
   have hMulEvalBound : s = f * s₀ := (div_mul_cancel₀ s hs₀).symm

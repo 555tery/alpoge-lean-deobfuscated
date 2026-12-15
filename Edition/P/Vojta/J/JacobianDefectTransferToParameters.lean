@@ -72,7 +72,7 @@ end Subfield
 end ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.TransferCertificate
 
 namespace ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound
-open NumberField Filter TensorValuationExtension ArithmeticFoundations TransferCertificate
+open NumberField Filter TensorValuationExtension Assumptions2 TransferCertificate
 
 theorem compatibility_of_dual_and_embedding : JacobianDefectSumStep := by
   intro finite_dual_derivations_exist primeData gate 𝒮 X b t D hind hD 𝒯 hTSpec11 ε hε

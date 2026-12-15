@@ -43,7 +43,8 @@ def DerivativeVanishing : Prop := ∀ (S F N : Type) [CommRing S] [Field F] [Cha
     (∀ β' ∈ P.support, β.degree ≤ β'.degree) → φ (P.coeff β) = 0
 
 def BoundedMinimalSplitCoefficient : Prop := ∀ (ι : Type) [DecidableEq ι] (T : Finset ι) (W : MvPolynomial (Option ι) ℤ) (g : ℕ),
-  W ≠ 0 → Bounded2 g W → ∃ β : {i // i ∉ T} →₀ ℕ, (splitOptionPolynomial T W).coeff β ≠ 0 ∧ Bounded2 g ((splitOptionPolynomial T W).coeff β) ∧
+  W ≠ 0 → Bounded2 g W → ∃ β : {i // i ∉ T} →₀ ℕ, (splitOptionPolynomial T W).coeff β ≠ 0 ∧
+      Bounded2 g ((splitOptionPolynomial T W).coeff β) ∧
     ∀ β' ∈ (splitOptionPolynomial T W).support, β.degree ≤ β'.degree
 
 def SplitEvaluationAgreement : Prop := ∀ (ι : Type) [DecidableEq ι] (T : Finset ι) (ρ : ι → MvPolynomial ι ℤ)
@@ -51,7 +52,8 @@ def SplitEvaluationAgreement : Prop := ∀ (ι : Type) [DecidableEq ι] (T : Fin
   eval (fun j : {i // i ∉ T} => ρ j) (map (aeval fun o : Option T => o.elim h fun t => X (t : ι)).toRingHom (splitOptionPolynomial T W)) =
     aeval (fun o : Option ι => o.elim h fun i => if i ∈ T then X i else ρ i) W
 
-def LiftExtractionOfSplitDerivatives : Prop := RegularJacobianNonvanishing2 → JacobianDualDerivationsExist → DerivativeVanishing → BoundedMinimalSplitCoefficient →
+def LiftExtractionOfSplitDerivatives : Prop := RegularJacobianNonvanishing2 → JacobianDualDerivationsExist →
+    DerivativeVanishing → BoundedMinimalSplitCoefficient →
   SplitEvaluationAgreement → AlgebraicSizeOfRegularRelation
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2

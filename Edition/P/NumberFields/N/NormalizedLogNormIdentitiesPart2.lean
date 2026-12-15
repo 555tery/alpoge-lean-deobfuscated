@@ -44,12 +44,14 @@ theorem log_norm_properties : LogNormProperties := by
     exact div_nonneg hlo hd.le
   · rw [logNorm_eq_log_abs_norm_div_finrank x hx, div_le_iff₀ hd, mul_comm]
     exact hhi
-  · rw [logNorm_eq_log_abs_norm_div_finrank x hx, logNorm_eq_log_abs_norm_div_finrank y hy, logNorm_eq_log_abs_norm_div_finrank (x * y) (mul_ne_zero hx hy), ← add_div, map_mul,
+  · rw [logNorm_eq_log_abs_norm_div_finrank x hx, logNorm_eq_log_abs_norm_div_finrank y hy,
+      logNorm_eq_log_abs_norm_div_finrank (x * y) (mul_ne_zero hx hy), ← add_div, map_mul,
       Int.cast_mul, abs_mul, Real.log_mul]
     · exact abs_ne_zero.mpr (Int.cast_ne_zero.mpr (Algebra.norm_ne_zero_iff.mpr hx))
     · exact abs_ne_zero.mpr (Int.cast_ne_zero.mpr (Algebra.norm_ne_zero_iff.mpr hy))
   · intro k
-    rw [logNorm_eq_log_abs_norm_div_finrank x hx, logNorm_eq_log_abs_norm_div_finrank (x ^ k) (pow_ne_zero k hx), map_pow, Int.cast_pow, abs_pow, Real.log_pow,
+    rw [logNorm_eq_log_abs_norm_div_finrank x hx, logNorm_eq_log_abs_norm_div_finrank (x ^ k) (pow_ne_zero k hx),
+        map_pow, Int.cast_pow, abs_pow, Real.log_pow,
       mul_div_assoc]
 
 end ArithmeticCore.NumberFields.CoordDual.Data2

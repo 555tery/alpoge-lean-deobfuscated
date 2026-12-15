@@ -15,7 +15,8 @@ namespace HigherGenusCaseBound
 
 theorem primitive_curve_zero_card_le {U : ℕ → ℕ} (hU : HigherGenusRationalPointBound U) {n : ℕ} {K : Type} [Field K] [Algebra ℚ K]
     {P : Polynomial (Polynomial ℚ)} {t y : K} (hK : ArithmeticResults.Curves2.IsCurveFunctionField ℚ K)
-    (hg : 2 ≤ ArithmeticResults.Curves2.genus2 ℚ K) (hM : ArithmeticResults.Curves2.importedIsModel P t y) (hD : ArithmeticResults.Curves2.DegreeLe2 P n)
+    (hg : 2 ≤ ArithmeticResults.Curves2.genus2 ℚ K) (hM : ArithmeticResults.Curves2.importedIsModel P t y) (hD :
+        ArithmeticResults.Curves2.DegreeLe2 P n)
     (hP : P.IsPrimitive) (Z : Finset (ℚ × ℚ)) (hDataZ : ∀ p ∈ Z, P.evalEval p.1 p.2 = 0) : Z.card ≤ U n := by
   have hsub : (↑Z : Set (ℚ × ℚ)) ⊆ {p : ℚ × ℚ | P.evalEval p.1 p.2 = 0} := fun p hp => hDataZ p hp
   have h := (Set.encard_le_encard hsub).trans (hU n K P t y hK hg hM hD hP)

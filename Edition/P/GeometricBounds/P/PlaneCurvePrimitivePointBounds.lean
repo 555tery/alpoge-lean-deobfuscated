@@ -29,7 +29,8 @@ theorem log_height_le_log_of_coeff_bound {ι : Type} [Fintype ι] [Nonempty ι] 
     exact le_mul_of_one_le_left (abs_nonneg _) (Int.one_le_abs hd)
   exact_mod_cast this
 
-theorem point_bound_of_plane_curve_bound {δ r : ℕ} {ε B : ℝ} (three : 3 ≤ δ) (hr : 1 ≤ r) (hε : 0 ≤ ε) (h : PlaneCurveHeightBound δ r ε B) :
+theorem point_bound_of_plane_curve_bound {δ r : ℕ} {ε B : ℝ} (three : 3 ≤ δ) (hr : 1 ≤ r) (hε : 0 ≤ ε) (h :
+    PlaneCurveHeightBound δ r ε B) :
     PrimitivePointHeightBound δ ε (Real.exp B) := by
   intro G L x hG smooth hL one hx i
   have ne : map (Int.castRingHom ℚ) G ≠ 0 := fun e => by

@@ -130,7 +130,8 @@ theorem base_projection_le_apex {p : EuclideanPlane} {ϖ Y H : ℝ} (hH : 0 < H)
     rw [cos_pi_sub, sin_pi_sub, div_mul_eq_mul_div, div_le_iff₀' hH] at hMulCosLeSin
     linarith [mul_le_mul_of_nonpos_right hp.2.1 hc]
 
-theorem support_le_translated_union_of_zero (base : V → EuclideanPlane) (k : V' → EuclideanPlane) (t : EuclideanPlane) (h0 : ∃ i, k i = 0) (θ : ℝ) :
+theorem support_le_translated_union_of_zero (base : V → EuclideanPlane) (k : V' → EuclideanPlane) (t :
+    EuclideanPlane) (h0 : ∃ i, k i = 0) (θ : ℝ) :
     supportFunction (Set.range fun o : Option V => o.elim t base) θ ≤ supportFunction (Set.range (Sum.elim base fun i => t + k i)) θ := by
   obtain ⟨i, hi⟩ := h0
   refine range_support_le ?_
@@ -146,7 +147,8 @@ theorem support_add_le_translated_union [Nonempty V'] (base : V → EuclideanPla
     refine range_support_le ?_
     rintro (_ | v)
     exacts [le_rfl, h v]
-  have h2 : supportFunction (Set.range k) θ ≤ supportFunction (Set.range (Sum.elim base fun i => t + k i)) θ - directionalProjection θ t :=
+  have h2 : supportFunction (Set.range k) θ ≤ supportFunction (Set.range (Sum.elim base fun i =>
+      t + k i)) θ - directionalProjection θ t :=
     range_support_le fun i => by
       rw [le_sub_iff_add_le', ← directional_projection_add]
       exact projection_le_range_support (Sum.elim base fun i => t + k i) (.inr i) θ

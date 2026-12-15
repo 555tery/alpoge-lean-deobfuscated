@@ -19,13 +19,13 @@ theorem exists_integral_model_of_common_denominator {a N : ℕ} {G : (BinaryPoly
     (hAlphaBound7 : ∃ y : 𝓞 F, (y : F) = m * α ∧ ArithmeticCore.HeightElimination.logHouse y ≤ B)
     (hBetaY : ∃ y : 𝓞 F, (y : F) = m * β ∧ ArithmeticCore.HeightElimination.logHouse y ≤ B)
     (j : ℕ) (hj : Real.log (1 + j) ≤ ℓ) :
-    ∃ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (lamInt : MvPolynomial (Fin 2) (𝓞 F)),
+    ∃ (ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (auxPoly4 : MvPolynomial (Fin 2) (𝓞 F)),
       chartTransform ParameterInputIndex = G.map (shearScale (m : F) (j : F) : BinaryPolynomial F →+* BinaryPolynomial F) ∧
-      HomogeneousMonicForm a N ParameterInputIndex ∧ WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (lamInt.map (algebraMap (𝓞 F) F)) ∧
+      HomogeneousMonicForm a N ParameterInputIndex ∧ WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (β₁ : F) (auxPoly4.map (algebraMap (𝓞 F) F)) ∧
       (∀ i e, ArithmeticCore.HeightElimination.logHouse ((ParameterInputIndex.coeff i).coeff e) ≤ (a + 1) * (N + 1) * (1 + B + ℓ)) ∧
       (∀ i e, ArithmeticCore.HeightElimination.logHouse (((derivative ParameterInputIndex).coeff i).coeff e) ≤ (a + 1) * (N + 1) * (1 + B + ℓ) + N) ∧
       ArithmeticCore.HeightElimination.logHouse α₁ ≤ (a + 1) * (N + 1) * (1 + B + ℓ) ∧ ArithmeticCore.HeightElimination.logHouse β₁ ≤ (a + 1) * (N + 1) * (1 + B + ℓ) ∧
-      ∀ e, ArithmeticCore.HeightElimination.logHouse (lamInt.coeff e) ≤ (a + 1) * (N + 1) * (1 + B + ℓ) := by
+      ∀ e, ArithmeticCore.HeightElimination.logHouse (auxPoly4.coeff e) ≤ (a + 1) * (N + 1) * (1 + B + ℓ) := by
   classical
   set R := (algebraMap (𝓞 F) F).range with hRDef
   set M : ℝ := (a + 1) * (N + 1) * (1 + B + ℓ) with hMDef
@@ -77,13 +77,13 @@ theorem exists_integral_model_of_common_denominator {a N : ℕ} {G : (BinaryPoly
       exact Subring.zero_mem _
   obtain ⟨ParameterInputIndex, hGLift⟩ := (mem_lifts _).1 ((lifts_iff_coeff_lifts _).2 fun i => RingHom.mem_range.1 (hMapCoeffMem i))
   have hGLiftEq : chartTransform ParameterInputIndex = G.map (shearScale (m : F) (j : F) : BinaryPolynomial F →+* BinaryPolynomial F) := hGLift
-  obtain ⟨lamInt, hLeLam⟩ := RingHom.mem_range.1
+  obtain ⟨auxPoly4, hLeLam⟩ := RingHom.mem_range.1
     (shear_scale_integral_of_coeffs lam m j 2 (fun e _ => hScaledCoeffMem e) (fun e _ => by omega))
   obtain ⟨α₁, hα₁⟩ := RingHom.mem_range.1 (show (m : F) * (α + j * β) ∈ R by
     rw [show (m : F) * (α + j * β) = (m : F) * α + (j : F) * ((m : F) * β) by ring]
     exact R.add_mem ⟨hFirstComponent, hMulHeightEq⟩ (R.mul_mem (natCast_mem R j) ⟨betaOne, hYEq⟩))
   have hα₁' : ((α₁ : 𝓞 F) : F) = (m : F) * (α + j * β) := hα₁
-  have hData6 : WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (betaOne : F) (lamInt.map (algebraMap (𝓞 F) F)) := by
+  have hData6 : WeightedCurveData a N (chartTransform ParameterInputIndex) (α₁ : F) (betaOne : F) (auxPoly4.map (algebraMap (𝓞 F) F)) := by
     rw [hGLiftEq, hLeLam, hα₁', hYEq]
     exact shear_preserves_curve_data hD hLeading2 (j : F)
   have hFormInt : HomogeneousMonicForm a N ParameterInputIndex := form_bound_map_of_injective RingOfIntegers.coe_injective (WeightedMonicForm.toRingForm hData6.form)
@@ -124,10 +124,10 @@ theorem exists_integral_model_of_common_denominator {a N : ℕ} {G : (BinaryPoly
             exact zero_le_one
       rw [log_house_eq_zero_of_le_one hle]
       exact hMBound
-  have hLamCoeffAux : ∀ e, ArithmeticCore.HeightElimination.logHouse (lamInt.coeff e) ≤ M := by
+  have hLamCoeffAux : ∀ e, ArithmeticCore.HeightElimination.logHouse (auxPoly4.coeff e) ≤ M := by
     intro e
     unfold ArithmeticCore.HeightElimination.logHouse
-    have hce : ((lamInt.coeff e : 𝓞 F) : F) =
+    have hce : ((auxPoly4.coeff e : 𝓞 F) : F) =
         (MvPolynomial.C ((m : F) ^ 2) * shearScale (m : F) (j : F) lam).coeff e := by
       rw [← hLeLam, MvPolynomial.coeff_map]
     rw [hce]
@@ -184,6 +184,6 @@ theorem exists_integral_model_of_common_denominator {a N : ℕ} {G : (BinaryPoly
         rw [show ((0 : 𝓞 F) : F) = 0 by norm_cast, house_zero2]
       rw [h0, max_eq_left zero_le_one, Real.log_one]
       positivity
-  exact ⟨ParameterInputIndex, α₁, betaOne, lamInt, hGLiftEq, hFormInt, hData6, hCoeffBound2, hDBound6, hRootBound, hBetaBound, hLamCoeffAux⟩
+  exact ⟨ParameterInputIndex, α₁, betaOne, auxPoly4, hGLiftEq, hFormInt, hData6, hCoeffBound2, hDBound6, hRootBound, hBetaBound, hLamCoeffAux⟩
 
 end ArithmeticCore.NumberFields

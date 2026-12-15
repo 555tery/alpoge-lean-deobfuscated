@@ -34,7 +34,8 @@ theorem zero_coord_pow_pow_mem_exact_weight {l : L} {m : ℕ} (h : 0 < dep l) (h
     ring
   exact weightedHomog_pow_mem (e ▸ h1) j
 
-theorem mul_pow_mem_translatedWeightAbove [Fintype L] [DecidableEq L] (hω : ∀ l, 0 ≤ ω l) {y : CoordinateFamily p L K} {Q : CoordPolynomial K dep}
+theorem mul_pow_mem_translatedWeightAbove [Fintype L] [DecidableEq L] (hω : ∀ l, 0 ≤ ω l) {y : CoordinateFamily p L K}
+    {Q : CoordPolynomial K dep}
     (h : translateWitt dep K y Q ∈ weightAtLeast p dep K ω 1) {a : ℕ}
     {θ : ℝ} (hθ : θ < a) (R R' : CoordPolynomial K dep) : R * Q ^ a * R' ∈ translatedWeightAbove dep K y ω θ := by
   rw [mul_comm R, mul_assoc]

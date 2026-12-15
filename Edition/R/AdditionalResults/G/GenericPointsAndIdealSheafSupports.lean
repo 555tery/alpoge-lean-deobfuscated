@@ -12,12 +12,12 @@ theorem mem_closure_singleton_of_injective {A B : Type*} [TopologicalSpace A]
     {a b : A} (h : f b ∈ closure ({f a} : Set B)) : b ∈ closure ({a} : Set A) := by
   rw [mem_closure_iff]
   intro O hO hbO
-  obtain ⟨y, hyPreimage, hy⟩ := (mem_closure_iff.mp h) (f '' O) (hopen O hO) ⟨b, hbO, rfl⟩
-  obtain ⟨z, hEvalMem3, hz⟩ := hyPreimage
+  obtain ⟨y, hyO, hy⟩ := (mem_closure_iff.mp h) (f '' O) (hopen O hO) ⟨b, hbO, rfl⟩
+  obtain ⟨z, hzMem, hz⟩ := hyO
   rw [Set.mem_singleton_iff] at hy
   have hza : z = a := hinj (hz.trans hy)
-  have haMemO : a ∈ O := by rw [← hza]; exact hEvalMem3
-  exact ⟨a, haMemO, rfl⟩
+  have haO : a ∈ O := by rw [← hza]; exact hzMem
+  exact ⟨a, haO, rfl⟩
 
 end IsOpenMap
 
@@ -30,10 +30,10 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 theorem irreducible_inter_open {S U : Set X} (hS : IsIrreducible S) (hU : IsOpen U)
     (hNonzero : (S ∩ U).Nonempty) : IsIrreducible (S ∩ U) := by
   refine ⟨hNonzero, ?_⟩
-  rintro u v hu hWitness ⟨a, ⟨haS, haU⟩, hau⟩ ⟨b, ⟨hUniform, hBasicOpenLe⟩, hbv⟩
-  obtain ⟨c, hSRel, hc⟩ := hS.2 (U ∩ u) (U ∩ v) (hU.inter hu) (hU.inter hWitness)
-    ⟨a, haS, haU, hau⟩ ⟨b, hUniform, hBasicOpenLe, hbv⟩
-  exact ⟨c, ⟨hSRel, hc.1.1⟩, hc.1.2, hc.2.2⟩
+  rintro u v hu hWitness ⟨a, ⟨haS, haU⟩, hau⟩ ⟨b, ⟨hbS, hbU⟩, hbv⟩
+  obtain ⟨c, hMemU12, hc⟩ := hS.2 (U ∩ u) (U ∩ v) (hU.inter hu) (hU.inter hWitness)
+    ⟨a, haS, haU, hau⟩ ⟨b, hbS, hbU, hbv⟩
+  exact ⟨c, ⟨hMemU12, hc.1.1⟩, hc.1.2, hc.2.2⟩
 
 theorem closure_inter_open_eq_of_irreducible {S U : Set X} (hS : IsClosed S) (hirr : IsIrreducible S)
     (hU : IsOpen U) (hNonzero : (S ∩ U).Nonempty) : closure (S ∩ U) = S := by
@@ -42,21 +42,21 @@ theorem closure_inter_open_eq_of_irreducible {S U : Set X} (hS : IsClosed S) (hi
   · intro x hx
     rw [mem_closure_iff]
     intro o ho hxo
-    obtain ⟨c, hSRel, hc⟩ := hirr.2 o U ho hU ⟨x, hx, hxo⟩ hNonzero
-    exact ⟨c, hc.1, hSRel, hc.2⟩
+    obtain ⟨c, hMemU12, hc⟩ := hirr.2 o U ho hU ⟨x, hx, hxo⟩ hNonzero
+    exact ⟨c, hc.1, hMemU12, hc.2⟩
 
 theorem irreducible_preimage_of_embedding {f : Y → X} (hf : Topology.IsEmbedding f)
-    {T : Set X} (hT : IsIrreducible T) (hTRpow : T ⊆ Set.range f) :
+    {T : Set X} (hT : IsIrreducible T) (hSubsetRange4 : T ⊆ Set.range f) :
     IsIrreducible (f ⁻¹' T) := by
   obtain ⟨t, ht⟩ := hT.1
-  obtain ⟨y, rfl⟩ := hTRpow ht
+  obtain ⟨y, rfl⟩ := hSubsetRange4 ht
   refine ⟨⟨y, ht⟩, ?_⟩
-  rintro u v hu hWitness ⟨a, haSpec, hau⟩ ⟨b, hBetaT2, hbv⟩
+  rintro u v hu hWitness ⟨a, haSpec, hau⟩ ⟨b, hbSpec, hbv⟩
   obtain ⟨u', hu', rfl⟩ := hf.toIsInducing.isOpen_iff.mp hu
   obtain ⟨v', hv', rfl⟩ := hf.toIsInducing.isOpen_iff.mp hWitness
-  obtain ⟨c, hCLogT, hcu, hcSpec⟩ := hT.2 u' v' hu' hv' ⟨f a, haSpec, hau⟩ ⟨f b, hBetaT2, hbv⟩
-  obtain ⟨z, rfl⟩ := hTRpow hCLogT
-  exact ⟨z, hCLogT, hcu, hcSpec⟩
+  obtain ⟨c, hcT, hcu, hcV⟩ := hT.2 u' v' hu' hv' ⟨f a, haSpec, hau⟩ ⟨f b, hbSpec, hbv⟩
+  obtain ⟨z, rfl⟩ := hSubsetRange4 hcT
+  exact ⟨z, hcT, hcu, hcV⟩
 
 theorem generic_point_preimage_of_inducing {f : Y → X} (hf : Topology.IsInducing f)
     {ξ : X} {T : Set X} (h : IsGenericPoint ξ T) {y : Y} (hy : f y = ξ) :
@@ -72,10 +72,10 @@ theorem generic_point_image_closed_embedding {f : Y → X}
   have hyT : y ∈ T := IsGenericPoint.mem h
   show closure ({f y} : Set X) = f '' T
   apply Set.Subset.antisymm
-  · have hClosed4 : IsClosed (f '' T) := by
+  · have hImageClosed : IsClosed (f '' T) := by
       rw [← IsGenericPoint.def h]
       exact hf.isClosedMap _ isClosed_closure
-    exact hClosed4.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr ⟨y, hyT, rfl⟩)
+    exact hImageClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr ⟨y, hyT, rfl⟩)
   · have h2 : f '' closure ({y} : Set Y) ⊆ closure (f '' ({y} : Set Y)) :=
       image_closure_subset_closure_image hf.continuous
     rw [Set.image_singleton] at h2
@@ -109,8 +109,8 @@ theorem is_open_sUnion_of_disjoint_components {Z : Type*} [TopologicalSpace Z]
     apply Set.Subset.antisymm
     · rintro x ⟨S, hSC, hxS⟩
       have hx : x ∉ ⋃₀ (irreducibleComponents Z \ C) := by
-        rintro ⟨W, ⟨hW, hCharAux3⟩, hxW⟩
-        exact Set.disjoint_left.mp (hdisj S hSC W hW hCharAux3) hxS hxW
+        rintro ⟨W, ⟨hW, hWSub⟩, hxW⟩
+        exact Set.disjoint_left.mp (hdisj S hSC W hW hWSub) hxS hxW
       exact hx
     · intro x hx
       rw [Set.mem_compl_iff] at hx

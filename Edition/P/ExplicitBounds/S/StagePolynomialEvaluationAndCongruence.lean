@@ -121,7 +121,8 @@ theorem pointData_eq_on_baseSet (z : ι → ℤ) (ρ : κ → MvPolynomial ι �
   rcases l with m | c | ⟨j', f⟩ | ⟨j', m⟩ | u' <;> simp [PrimeDefectBounds.relationSlots] at hl <;> rfl
 
 theorem pointData_congruence_of_modEq (hn : 0 < n) {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ}
-    {y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ} (hy :
+    {y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) →
+        PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ} (hy :
         PrimeDefectBounds.TupleCongruent p n y' (PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u))
     {v w : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k)} {l : PrimeDefectBounds.PrimeDefects ι κ φ s}
     (h : PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u v l = PrimeDefectBounds.evaluationTuple (s := s) (k := k)

@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 open Fintype (card)
 
@@ -97,7 +97,7 @@ def FiniteGenericWittComponents : Prop := ∀ (γ Φ : Type) [Fintype γ] [Finty
       (Θ : ∀ i, WittVector p (Ω i)) (v : ∀ i, CoordinateFamily p Φ (Ω i)) (Γ : Fin m → MvPolynomial Φ (PrimeFieldClosure p)),
       (∀ i, IsWittPoint 𝓜 p c (T i) (Θ i) (v i) ∧ Function.Injective (ev (PrimeFieldClosure p) (fun _ : Fin s => n) (T i)) ∧
         (Γ i).totalDegree ≤ 2 * g ∧ ∀ j, aeval (fun f => (v j f).coeff 0) (Γ i) ≠ 0 ↔ i = j) ∧
-      ∀ (Ω' : Type) [Field Ω'] [Algebra (PrimeFieldClosure p) Ω'] T' thetaAux (v' : CoordinateFamily p Φ Ω'), IsWittPoint 𝓜 p c T' thetaAux v' →
+      ∀ (Ω' : Type) [Field Ω'] [Algebra (PrimeFieldClosure p) Ω'] T' thetaBase2 (v' : CoordinateFamily p Φ Ω'), IsWittPoint 𝓜 p c T' thetaBase2 v' →
         Function.Injective (ev (PrimeFieldClosure p) (fun _ : Fin s => n) T') →
         ∃ (i : Fin m) (χ : Ω i →ₐ[PrimeFieldClosure p] Ω'), ∀ f, ∀ j < n, χ ((v i f).coeff j) = (v' f).coeff j
 

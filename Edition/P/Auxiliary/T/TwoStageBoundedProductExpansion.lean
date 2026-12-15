@@ -27,9 +27,11 @@ lemma admissible_scale_of_u_le {p : GadgetParams} {h u u' σ : ℕ} (H : p.Admis
 lemma card_function_eq_pow (A B : Type) [Fintype A] [Fintype B] : card (A → B) = card B ^ card A := by
   convert Fintype.card_fun (α := A) (β := B)
 
-def boundedBranchTotals {PortIndex A : Type} [Fintype PortIndex] (n : A → Bool → ℕ) (σ : ℕ) (a : PortIndex → A) : Prop := ∀ c, ∑ t, n (a t) c ≤ σ
+def boundedBranchTotals {PortIndex A : Type} [Fintype PortIndex] (n : A → Bool → ℕ) (σ : ℕ) (a : PortIndex →
+    A) : Prop := ∀ c, ∑ t, n (a t) c ≤ σ
 
-lemma kernel_approx_two_stage_product {Frame2 : Frame} {h i c u m m' σ : ℕ} {p : GadgetParams} {Z AuxIndex2 PortIndex X A₁ A₂ : Type} [Fintype Z] [Fintype AuxIndex2]
+lemma kernel_approx_two_stage_product {Frame2 : Frame} {h i c u m m' σ : ℕ} {p : GadgetParams}
+    {Z AuxIndex2 PortIndex X A₁ A₂ : Type} [Fintype Z] [Fintype AuxIndex2]
     [Fintype PortIndex] [Fintype A₁] [Fintype A₂] {f : X → LaurentPoly} {F₁ : X → A₁ → LaurentPoly} {G : X × A₁ → A₂ → LaurentPoly}
     {n₁ : A₁ → Bool → ℕ} {n₂ : A₂ → Bool → ℕ} (E₁ : batchedBoxRep Frame2.D i p u m f F₁ fun _ => n₁)
     (E₂ : batchedBoxRep Frame2.D (i + 1) p u m (fun z : X × A₁ => F₁ z.1 z.2) G fun _ => n₂) (hF : Frame2.Flat i (i + 2) h)
@@ -41,8 +43,10 @@ lemma kernel_approx_two_stage_product {Frame2 : Frame} {h i c u m m' σ : ℕ} {
     rw [mul_add, mul_add, ← mul_assoc] at hc; omega
   have hFlatLeft : Frame2.Flat i (i + 1) h := hF.sub2 le_rfl (by omega) (by omega)
   have hFlatRight : Frame2.Flat (i + 1) (i + 1 + 1) h := hF.sub2 (by omega) (by omega) le_rfl
-  have R₁ := (batchedBoxRep.abelianProd fun t : PortIndex => expansion_precomp E₁ fun x => ρ x t).rw (h := h) (c := c) hFlatLeft (by omega) hp
-  have hn : ∀ _ : Z × AuxIndex2 × AuxIndex2, ∑ y₁ : PortIndex → A₁, norm2 Frame2.D (indicator2 (boundedBranchTotals n₁ σ y₁)) ≤ 2 ^ (card PortIndex * m') := fun _ => by
+  have R₁ := (batchedBoxRep.abelianProd fun t : PortIndex => expansion_precomp E₁ fun x => ρ x t).rw (h :=
+      h) (c := c) hFlatLeft (by omega) hp
+  have hn : ∀ _ : Z × AuxIndex2 × AuxIndex2, ∑ y₁ : PortIndex → A₁, norm2 Frame2.D (indicator2
+      (boundedBranchTotals n₁ σ y₁)) ≤ 2 ^ (card PortIndex * m') := fun _ => by
     refine (sum_le_card_nsmul _ _ 1 fun _ _ => norm_indicator_le_one _).trans ?_
     rw [card_univ, card_function_eq_pow, nsmul_one, mul_comm, pow_mul]
     exact_mod_cast Nat.pow_le_pow_left hA _

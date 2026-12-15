@@ -45,7 +45,8 @@ private lemma weierstrassProduct_along_line (p : ℕ) [Fact p.Prime] (Λ : Perio
     weightedWeierstrassPProductSum Λ c (![Λ.ω₁ / 2, Λ.ω₂ / 2] + t • ![1, a]) = ∑ m, c m *
       (Λ.weierstrassP (t + halfPeriodAddTorsionLift Λ ![1, 0] (m 0)) *
         Λ.weierstrassP (a * t + halfPeriodAddTorsionLift Λ ![0, 1] (m 1))) := by
-  simp only [weightedWeierstrassPProductSum, Fin.prod_univ_two, halfPeriodAddTorsionLift, torsionPoint_e1_eq_half_omega1, torsionPoint_e2_eq_half_omega2]
+  simp only [weightedWeierstrassPProductSum, Fin.prod_univ_two, halfPeriodAddTorsionLift, torsionPoint_e1_eq_half_omega1,
+      torsionPoint_e2_eq_half_omega2]
   refine Finset.sum_congr rfl fun m _ => ?_
   congr 1
   congr 1 <;> congr 1 <;> simp <;> ring

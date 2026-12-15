@@ -44,14 +44,14 @@ private theorem aeval_aeval_sum_elim_C {n κ E A : Type} [CommRing E] [CommRing 
   funext j
   rcases j with l | i <;> simp
 
-theorem exists_bounded_point_aeval_ne_zero {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hG3 : BoundedSpecialisation2 G) (S : ProductCompatibility) {g m : ℕ}
+theorem exists_bounded_point_aeval_ne_zero {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (specialisation2 : BoundedSpecialisation2 G) (S : ProductCompatibility) {g m : ℕ}
     (hgm : g ≤ m) (hr : S.r + 1 ≤ m) {K₀ : Type} [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀]
-    [IsScalarTower S.k S.E K₀] {Z : S.G.RationalPoint2 K₀} {pt0 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀}
-    {T₀ : Finset (Fin (S.r + 1))} (hDataZ : S.PointOfSize g Z pt0 ζ T₀) {κ : Type} (c : κ → S.E)
+    [IsScalarTower S.k S.E K₀] {Z : S.G.RationalPoint2 K₀} {chartIndex4 : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K₀}
+    {T₀ : Finset (Fin (S.r + 1))} (hDataZ : S.PointOfSize g Z chartIndex4 ζ T₀) {κ : Type} (c : κ → S.E)
     (hc : ∀ i, Exceptional2 m fun _ : Unit => c i)
     (F : MvPolynomial (Fin (S.r + 1) ⊕ κ) ℤ) (hF : Bounded2 m F)
     (hF0 : aeval (Sum.elim ζ fun i => algebraMap S.E K₀ (c i)) F ≠ 0) :
-    ∃ (q : S.G.RationalPoint2 S.E) (x : Fin (S.r + 1) → S.E), S.ω.InChart2 pt0 x ∧ q.Has2 x ∧
+    ∃ (q : S.G.RationalPoint2 S.E) (x : Fin (S.r + 1) → S.E), S.ω.InChart2 chartIndex4 x ∧ q.Has2 x ∧
       (∀ l, Exceptional2 (G^[6] m) fun _ : Unit => x l) ∧ aeval (Sum.elim x c) F ≠ 0 := by
   classical
   have : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
@@ -88,7 +88,7 @@ theorem exists_bounded_point_aeval_ne_zero {G : ℕ → ℕ} (hG : Good G) (hT :
       ((Nat.pow_le_pow_right (by omega : 0 < m + 2) (by omega : 2 ≤ m + 2)).trans (hG.2 m))
     simp only [Fintype.card_empty, Fintype.card_coe, Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
     omega
-  obtain ⟨a, ha0, haDegreeBound, ha⟩ := hG3 (G m) (AlgebraicClosure K₀) S.E Empty T₀ (Fin (S.r + 1) ⊕ Unit)
+  obtain ⟨a, ha0, haDegreeBound, ha⟩ := specialisation2 (G m) (AlgebraicClosure K₀) S.E Empty T₀ (Fin (S.r + 1) ⊕ Unit)
     (fun i => i.elim) t w hcard hind hRangeAux hw
   obtain ⟨cg, hcg, hEvalNeZero17⟩ := ProductCompatibility.exists_small_nat_nonvanishing ha0 haDegreeBound
   obtain ⟨w', hWitness12, homogeneous_eq_span_variable_pow⟩ := ha (G (G m)) cg (hG.1 (hGAux2 m)) hcg hEvalNeZero17
@@ -100,8 +100,8 @@ theorem exists_bounded_point_aeval_ne_zero {G : ℕ → ℕ} (hG : Good G) (hT :
     rw [aeval_rename] at h
     exact h
   obtain ⟨hΛ, hMkEq2, hρ⟩ := hDataZ.1
-  have hxo : w' (Sum.inl pt0) = 1 := by
-    have h := hspec (X (Sum.inl pt0) - 1) (by simp [v, hMkEq2])
+  have hxo : w' (Sum.inl chartIndex4) = 1 := by
+    have h := hspec (X (Sum.inl chartIndex4) - 1) (by simp [v, hMkEq2])
     rw [map_sub, aeval_X, map_one] at h
     exact sub_eq_zero.1 h
   have hRhoEvalZero : ∀ i, aeval (fun l => w' (Sum.inl l)) (S.ρ i) = 0 := fun i => by
@@ -111,7 +111,7 @@ theorem exists_bounded_point_aeval_ne_zero {G : ℕ → ℕ} (hG : Good G) (hT :
     rw [aeval_rename, aeval_map_algebraMap] at h
     exact h
   obtain ⟨q, hq⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hRhoEvalZero
-    ⟨pt0, hΛ, show w' (Sum.inl pt0) ≠ 0 by rw [hxo]; exact one_ne_zero⟩
+    ⟨chartIndex4, hΛ, show w' (Sum.inl chartIndex4) ≠ 0 by rw [hxo]; exact one_ne_zero⟩
   refine ⟨q, fun l => w' (Sum.inl l), ⟨hΛ, hxo, hRhoEvalZero⟩, hq, fun l => ?_, ?_⟩
   · have h3 : G^[3] m ≤ G^[6] m := Function.monotone_iterate_of_id_le hGAux2 (by norm_num) m
     exact (BoundedTranslatesFromSpecialisation.exceptional_of_algOfSize_empty (hWitness12 (Sum.inl l))).mono h3

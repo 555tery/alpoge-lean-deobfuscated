@@ -67,7 +67,8 @@ private theorem map_rat_linearSubst (a b c e : ℤ) (F : MvPolynomial (Fin 2) �
   | mul_X p i hp => simp only [map_mul, aeval_X, map_X, hp, hvw]
 
 theorem linearSubst_preserves_of_unimodular {d : ℕ} {a b c e : ℤ} {F : MvPolynomial (Fin 2) ℤ}
-    (hDetUnit5 : a * e - b * c = 1 ∨ a * e - b * c = -1) (hF : SquarefreeHomogeneousForm d F) : SquarefreeHomogeneousForm d (linearSubst2 a
+    (hDetUnit5 : a * e - b * c = 1 ∨ a * e - b * c = -1) (hF : SquarefreeHomogeneousForm d F) :
+        SquarefreeHomogeneousForm d (linearSubst2 a
         b c e F) := by
   refine ⟨?_, ?_⟩
   · have hWitness : ∀ i, (substImages a b c e i).IsHomogeneous 1 := by
@@ -137,7 +138,8 @@ private theorem coeffNorm_eq_sum_of_subset {p : MvPolynomial (Fin 2) ℤ} {S : F
   rw [MvPolynomial.notMem_support_iff] at hm
   simp [hm]
 
-private theorem coeffNorm_add_le (p q : MvPolynomial (Fin 2) ℤ) : binaryPolyCoeffL1Norm (p + q) ≤ binaryPolyCoeffL1Norm p + binaryPolyCoeffL1Norm q := by
+private theorem coeffNorm_add_le (p q : MvPolynomial (Fin 2) ℤ) : binaryPolyCoeffL1Norm (p + q) ≤
+    binaryPolyCoeffL1Norm p + binaryPolyCoeffL1Norm q := by
   rw [coeffNorm_eq_sum_of_subset (MvPolynomial.support_add : (p + q).support ⊆ p.support ∪ q.support),
     coeffNorm_eq_sum_of_subset (Finset.subset_union_left : p.support ⊆ p.support ∪ q.support),
     coeffNorm_eq_sum_of_subset (Finset.subset_union_right : q.support ⊆ p.support ∪ q.support),
@@ -159,7 +161,8 @@ private theorem coeffNorm_monomial_le2 (s : Fin 2 →₀ ℕ) (c : ℤ) : binary
   rw [coeffNorm_eq_sum_of_subset MvPolynomial.support_monomial_subset]
   simp
 
-private theorem coeffNorm_mul_le (p q : MvPolynomial (Fin 2) ℤ) : binaryPolyCoeffL1Norm (p * q) ≤ binaryPolyCoeffL1Norm p * binaryPolyCoeffL1Norm q := by
+private theorem coeffNorm_mul_le (p q : MvPolynomial (Fin 2) ℤ) : binaryPolyCoeffL1Norm (p * q) ≤
+    binaryPolyCoeffL1Norm p * binaryPolyCoeffL1Norm q := by
   have hpq : p * q = ∑ i ∈ p.support, ∑ j ∈ q.support, monomial (i + j) (p.coeff i * q.coeff j) :=
       by
     conv_lhs => rw [p.as_sum, q.as_sum]
@@ -196,7 +199,8 @@ private theorem coeffNorm_prod_le {ι : Type*} (s : Finset ι) (f : ι → MvPol
     rw [Finset.prod_insert hi, Finset.prod_insert hi]
     exact (coeffNorm_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (coeffNorm_nonneg _))
 
-private theorem coeffNorm_C_mul_le (c : ℤ) (p : MvPolynomial (Fin 2) ℤ) : binaryPolyCoeffL1Norm (C c * p) ≤ |(c : ℝ)| * binaryPolyCoeffL1Norm p
+private theorem coeffNorm_C_mul_le (c : ℤ) (p : MvPolynomial (Fin 2) ℤ) : binaryPolyCoeffL1Norm (C c * p) ≤ |(c :
+    ℝ)| * binaryPolyCoeffL1Norm p
     :=
   (coeffNorm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (by rw [C_apply]; exact coeffNorm_monomial_le2 _ _)
       (coeffNorm_nonneg _))

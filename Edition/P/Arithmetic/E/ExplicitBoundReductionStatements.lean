@@ -20,13 +20,15 @@ namespace ArithmeticCore.UniformDegreeBound2.ExplicitInequalities2
 open ArithmeticCore.UniformDegreeBound2
 
 def UniformPointBoundReduction : Prop :=
-  CountInvariantUnderConjugation → ExistsMinimalConjugate → CoefficientsDescendToSubfield → DescendedMapExists → BoundTransfersFromSubfield → DescendedMapIsMatched →
+  CountInvariantUnderConjugation → ExistsMinimalConjugate → CoefficientsDescendToSubfield → DescendedMapExists →
+      BoundTransfersFromSubfield → DescendedMapIsMatched →
     MatchedGeneratedCountReduction
 
 def NormalizedPointBoundTransfer : Prop := CountInvariantUnderConjugation → ExistsMinimalConjugate → MinimalMapCountReduction
 
 def DiscriminantBoundReduction : Prop :=
-  BoundedGeneratingSubset → BoundedPrimitiveCombination → FieldDiscriminantLePowerDiscriminant → PowerDiscriminantHeightBound → GeneratorDiscriminantBound sexticDegreeBound
+  BoundedGeneratingSubset → BoundedPrimitiveCombination → FieldDiscriminantLePowerDiscriminant →
+      PowerDiscriminantHeightBound → GeneratorDiscriminantBound sexticDegreeBound
 
 def ExportedConstPrimrec : Prop := Primrec sexticDegreeBound
 

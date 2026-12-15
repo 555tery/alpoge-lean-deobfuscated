@@ -15,7 +15,8 @@ open scoped Classical
 
 variable {p : ℕ} [Fact p.Prime] {J : Matrix (Fin 2) (Fin 2) (ZMod p)}
 
-theorem IsAnisotropicTraceless.sq_eq_neg_det_smul (hIndexJ : IsAnisotropicTraceless J) : J * J = (-J.det) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) := by
+theorem IsAnisotropicTraceless.sq_eq_neg_det_smul (hIndexJ : IsAnisotropicTraceless J) : J * J = (-J.det) • (1 :
+    Matrix (Fin 2) (Fin 2) (ZMod p)) := by
   have ht : J 0 0 + J 1 1 = 0 := by simpa [Matrix.trace_fin_two] using hIndexJ.1
   ext i j
   fin_cases i <;> fin_cases j <;>

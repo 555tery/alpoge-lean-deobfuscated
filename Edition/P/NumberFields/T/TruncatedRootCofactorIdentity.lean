@@ -7,14 +7,16 @@ import P.NumberFields.L.LocalWittApproximationConditions
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
+    ArithmeticCore.NumberFields
 
 namespace TruncatedRootCofactorIdentity
 
 theorem evalAuxiliaryBinaryForm_eq_linear_mul_cofactor (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m q : ℕ) (g₀ : WittVector p K)
     (θ : Fin q → WittVector p K) (v : Fin q) :
     evalAuxiliaryBinaryForm p K r m (C g₀ * ∏ u, (X 1 - C (θ u) * X 0)) =
-      (wittVariables p (auxVarDepth r m) K Constraint.numeratorVar - WittVector.map C (θ v) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar) *
+      (wittVariables p (auxVarDepth r m) K Constraint.numeratorVar - WittVector.map C (θ v) * wittVariables p
+          (auxVarDepth r m) K Constraint.denominatorVar) *
         rootCofactor p K r m g₀ θ v := by
   simp only [evalAuxiliaryBinaryForm, rootCofactor, eval₂_mul, eval₂_C, eval₂_prod, eval₂_sub, eval₂_X, wittVariablePair,
     Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -25,7 +27,8 @@ end TruncatedRootCofactorIdentity
 
 theorem cofactor_truncation_identity : TruncatedRootCofactorIdentity := by
   intro p _ K _ r m q g₀ θ v w h
-  rw [TruncatedRootCofactorIdentity.evalAuxiliaryBinaryForm_eq_linear_mul_cofactor, mul_assoc, map_add, map_mul _ (_ - _), h, ← map_mul, ← map_add]
+  rw [TruncatedRootCofactorIdentity.evalAuxiliaryBinaryForm_eq_linear_mul_cofactor, mul_assoc, map_add,
+      map_mul _ (_ - _), h, ← map_mul, ← map_add]
   generalize (WittVector.teichmuller p ((rootCofactor p K r m g₀ θ v).coeff 0 ^ (m + 1)) :
     WittVector p (CoordPolynomial K (auxVarDepth r m))) = t
   generalize wittVariables p (auxVarDepth r m) K Constraint.numeratorVar = b

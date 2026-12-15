@@ -13,7 +13,8 @@ theorem countable_finiteness_statement_holds : CountableFinitenessStatement := b
   obtain ⟨G, uniformizer6, DominatesAckIterates⟩ := DominatesAckIterates
   obtain ⟨W, scaledBound3, hL⟩ := L
   obtain ⟨B, modelInst, powerFourBound, hB⟩ := scaledBound3
-  have hT : IsDefinableValue (Γ.discriminant_estimates_le_bound fun _ => Unit) fun _ x => x.2 () := (D.var (Γ := Γ) fun _ => Unit).pullback4 (Hom.identity4 (Γ.discriminant_estimates_le_bound fun _ => Unit)) fun _ => ()
+  have hT : IsDefinableValue (Γ.discriminant_estimates_le_bound fun _ => Unit) fun _ x => x.2 () := (D.var (Γ :=
+      Γ) fun _ => Unit).pullback4 (Hom.identity4 (Γ.discriminant_estimates_le_bound fun _ => Unit)) fun _ => ()
   obtain ⟨c, hScaledBound, hc⟩ := hR _ (Hom.adjoinProj Γ fun _ => Unit) _ hT
   refine ⟨fun π => B (G (c π)), (ShiftChainCondition.of_computable modelInst).comp (uniformizer6.comp hScaledBound), fun π x hCount => ?_⟩
   obtain ⟨R', ⟨E, v, hE, hRE⟩, hR'⟩ := hc π
@@ -22,7 +23,8 @@ theorem countable_finiteness_statement_holds : CountableFinitenessStatement := b
     | none => none
     | some (Sum.inl _) => some (i + 1)
     | some (Sum.inr _) => some 0
-  obtain ⟨E', hEPrime, hO⟩ := DominatesAckIterates.order ℕ (fun z => HasAuxiliarySolution E fun i => (w i).elim 0 z) (fun k => min k (c π)) (c π)
+  obtain ⟨E', hEPrime, hO⟩ := DominatesAckIterates.order ℕ (fun z => HasAuxiliarySolution E fun i =>
+      (w i).elim 0 z) (fun k => min k (c π)) (c π)
     ⟨E, w, hE, fun _ => Iff.rfl⟩ fun k => min_le_right k (c π)
   let x' : ℕ → ℂ := fun k => match v k with
     | some (Sum.inl u) => y u

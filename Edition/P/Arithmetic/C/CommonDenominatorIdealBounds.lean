@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V.QuotientClosure NumberField Module StatementData
 
 namespace DenominatorIdealFromSmallHeight
@@ -123,4 +123,4 @@ theorem denominator_ideal_of_common_bound : DenominatorIdealFromSmallHeight := b
     show (N : F) * algebraMap (𝓞 F) F t = N * (algebraMap (𝓞 F) F s * z i)
     linear_combination -h
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

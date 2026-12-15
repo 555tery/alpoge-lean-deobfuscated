@@ -9,7 +9,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -58,4 +58,4 @@ theorem polynomial_level_filtration_axioms : polynomialLevelAxioms := by
       refine Finset.sum_eq_zero fun x hx => coeff_mul_eq_zero_of_sum_lt hG hH ?_
       rwa [Finset.HasAntidiagonal.mem_antidiagonal.mp hx]
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

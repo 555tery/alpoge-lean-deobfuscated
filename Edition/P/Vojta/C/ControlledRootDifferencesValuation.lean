@@ -61,19 +61,19 @@ private theorem mem_H_of_controlled_unit_perturbation {N : ℕ} {𝒲 : Valuatio
     rw [h, map_zero] at hu
     exact zero_ne_one hu
   have huH := (𝒲.unit _ hu).1
-  rcases hq with hq | ⟨hCoeffAbs, -⟩
+  rcases hq with hq | ⟨hMemW10, -⟩
   · exact absurd hq (mul_ne_zero hρ hu0)
-  · have := (𝒲.mul _ hCoeffAbs _ (𝒲.inv _ huH)).1
+  · have := (𝒲.mul _ hMemW10 _ (𝒲.inv _ huH)).1
     rwa [mul_inv_cancel_right₀ hu0] at this
 
 private theorem valuation_twisted_deriv_lt_one (hL : ControlledApproxClosureStatement) {N : ℕ} {𝒲 : ValuationCharData O N}
     {D : Derivation ℚ Ω Ω} {ρ σ η : Ω} (hρ : ρ ≠ 0) (hMemH3 : ρ ∈ 𝒲.H)
-    (hMapStandard : O.valuation (D ρ / ρ) ≤ 1) (hσ : O.valuation σ ≤ 1) (hη : O.valuation η < 1)
+    (hDivMem4 : O.valuation (D ρ / ρ) ≤ 1) (hσ : O.valuation σ ≤ 1) (hη : O.valuation η < 1)
     (hLowerBound21 : O.valuation (D η) < 1) (hq : 𝒲.ControlledApprox D (ρ * (σ + η))) :
     O.valuation (D σ + σ * (D ρ / ρ - 𝒲.ch ρ)) < 1 := by
   have hd : O.valuation (D ρ / ρ - 𝒲.ch ρ) ≤ 1 := by
     have hc : O.valuation (𝒲.ch ρ) ≤ 1 := (O.valuation_le_one_iff _).2 (𝒲.integral ρ hMemH3)
-    exact (O.valuation.map_sub _ _).trans (max_le hMapStandard hc)
+    exact (O.valuation.map_sub _ _).trans (max_le hDivMem4 hc)
   have hu : O.valuation (σ + η) ≤ 1 := (O.valuation.map_add _ _).trans (max_le hσ hη.le)
   have key : D σ + σ * (D ρ / ρ - 𝒲.ch ρ) =
       (D (σ + η) + (σ + η) * (D ρ / ρ - 𝒲.ch ρ)) - D η - η * (D ρ / ρ - 𝒲.ch ρ) := by
@@ -82,13 +82,13 @@ private theorem valuation_twisted_deriv_lt_one (hL : ControlledApproxClosureStat
   rw [key]
   refine valuation_sub_lt_one4 (valuation_sub_lt_one4 ?_ hLowerBound21) (valuation_mul_lt_one_of_lt_le hη hd)
   generalize σ + η = u at hu hq
-  rcases hq with hq | ⟨hCoeffAbs, hqBound⟩
+  rcases hq with hq | ⟨hMemW10, hValLt12⟩
   · have hu0 : u = 0 := (mul_eq_zero.1 hq).resolve_left hρ
     rw [hu0, map_zero, zero_mul, add_zero, map_zero]
     exact zero_lt_one
-  · have hu0 : u ≠ 0 := right_ne_zero_of_mul fun h => 𝒲.ne_zero (h ▸ hCoeffAbs)
+  · have hu0 : u ≠ 0 := right_ne_zero_of_mul fun h => 𝒲.ne_zero (h ▸ hMemW10)
     have huH : u ∈ 𝒲.H := by
-      have := (𝒲.mul _ hCoeffAbs _ (𝒲.inv _ hMemH3)).1
+      have := (𝒲.mul _ hMemW10 _ (𝒲.inv _ hMemH3)).1
       rwa [mul_comm ρ u, mul_inv_cancel_right₀ hρ] at this
     have hch := (𝒲.mul u huH ρ hMemH3).2
     have h3 := (hL Ω O N 𝒲 D).2.2.1 u huH ((O.valuation_le_one_iff _).1 hu)
@@ -103,18 +103,18 @@ private theorem valuation_twisted_deriv_lt_one (hL : ControlledApproxClosureStat
     rw [hRatioLe5]
     refine O.valuation.map_add_lt h3 ?_
     rw [mul_comm]
-    exact valuation_mul_lt_one_of_lt_le (O.valuation.map_add_lt hqBound hch) hu
+    exact valuation_mul_lt_one_of_lt_le (O.valuation.map_add_lt hValLt12 hch) hu
 
 private theorem exists_cluster_sum_expansion (hL : ControlledApproxClosureStatement) (hE : RootProductDifferentialCongruence) {N n m : ℕ}
     (𝒲 : ValuationCharData O N) (D : Derivation ℚ Ω Ω) {a ρ : Ω} {x : Fin n → Ω} {U : Finset (Fin n)}
     {l : Fin n} (ha : a ≠ 0) (hρ : ρ ≠ 0) (hna : 𝒲.ControlledApprox D a) (hw : 𝒲.ControlledApprox D (splitPolyHasseDerivEval a x m l))
     (hU : ∀ k, k ∈ U ↔ O.valuation (x l - x k) ≤ O.valuation ρ) (hcard : U.card = m + 1)
-    (hIdentity : ∀ k ∉ U, 𝒲.ControlledApprox D (x l - x k)) (hMapStandard : D ρ / ρ ∈ O)
+    (hOutside5 : ∀ k ∉ U, 𝒲.ControlledApprox D (x l - x k)) (hDivMem4 : D ρ / ρ ∈ O)
     (hD : ∀ k, D (x l - x k) / (x l - x k) ∈ O) :
     ∃ η, O.valuation η < 1 ∧ O.valuation (D η) < 1 ∧
       𝒲.ControlledApprox D (ρ * (∑ k ∈ U, (x l - x k) / ρ + η)) := by
   obtain ⟨h1, h2⟩ := hE Ω O n m a ρ x U l ha hρ hU hcard
-  refine ⟨_, h1, h2 D hMapStandard hD, ?_⟩
+  refine ⟨_, h1, h2 D hDivMem4 hD, ?_⟩
   have hSignAux : ∀ k ∈ Uᶜ, x l - x k ≠ 0 := by
     intro k hk h
     have := (hU k).not.1 (Finset.mem_compl.1 hk)
@@ -125,7 +125,7 @@ private theorem exists_cluster_sum_expansion (hL : ControlledApproxClosureStatem
     fun y y' hy hy' => ((hL Ω O N 𝒲 D).1 y y' hy hy').1
   have hP : 𝒲.ControlledApprox D (a * ∏ k ∈ Uᶜ, (x l - x k)) :=
     hmul _ _ hna (Finset.prod_induction _ _ hmul (controlledApprox_one 𝒲 D)
-      fun k hk => hIdentity k (Finset.mem_compl.1 hk))
+      fun k hk => hOutside5 k (Finset.mem_compl.1 hk))
   have hq : 𝒲.ControlledApprox D (splitPolyHasseDerivEval a x m l * (a * ∏ k ∈ Uᶜ, (x l - x k))⁻¹) :=
     hmul _ _ hw ((hL Ω O N 𝒲 D).1 _ _ hP hP).2.1
   convert hq using 1
@@ -176,7 +176,7 @@ private theorem controlled_root_differences (hL : ControlledApproxClosureStateme
   have hCardLe44 : U.card ≤ n := (Finset.card_le_univ U).trans_eq (Fintype.card_fin n)
   obtain ⟨m, hm⟩ : ∃ m, U.card = m + 1 := ⟨U.card - 1, by omega⟩
   have hmn : m < n := by omega
-  have hIdentity : ∀ l, (∀ k', k' ∈ U ↔ O.valuation (x l - x k') ≤ O.valuation (x i - x k)) →
+  have hOutside5 : ∀ l, (∀ k', k' ∈ U ↔ O.valuation (x l - x k') ≤ O.valuation (x i - x k)) →
       ∀ k' ∉ U, 𝒲.ControlledApprox D (x l - x k') :=
     fun l hl k' hk' => hPowLe l k' (not_le.1 fun h => hk' ((hl k').2 h))
   have hSigmaLe5 : ∀ l, (∀ k', k' ∈ U ↔ O.valuation (x l - x k') ≤ O.valuation (x i - x k)) →
@@ -189,9 +189,9 @@ private theorem controlled_root_differences (hL : ControlledApproxClosureStateme
           mul_le_mul_right ((hl k').1 hk') _
       _ = 1 := inv_mul_cancel₀ (valuation_ne_zero3 hρ)
   obtain ⟨hEtaNe, hEventually3, hApprox1_2, hq5⟩ := exists_cluster_sum_expansion hL hE 𝒲 D ha hρ hna (hw ⟨m, hmn⟩ i) hNondegI hm
-    (hIdentity i hNondegI) (hD i k) (hD i)
+    (hOutside5 i hNondegI) (hD i k) (hD i)
   obtain ⟨hEta6, hEtaBound14, hApprox2_2, hFilter⟩ := exists_cluster_sum_expansion hL hE 𝒲 D ha hρ hna (hw ⟨m, hmn⟩ k) hNondegX2 hm
-    (hIdentity k hNondegX2) (hD i k) (hD k)
+    (hOutside5 k hNondegX2) (hD i k) (hD k)
   have hdiff : ∑ l ∈ U, (x i - x l) / (x i - x k) - ∑ l ∈ U, (x k - x l) / (x i - x k) =
       (U.card : Ω) := by
     rw [← Finset.sum_sub_distrib, Finset.card_eq_sum_ones, Nat.cast_sum, Nat.cast_one]
@@ -206,9 +206,9 @@ private theorem controlled_root_differences (hL : ControlledApproxClosureStateme
         exact absurd this (lt_irrefl 1)
       · exact mem_H_of_controlled_unit_perturbation hρ hk hEtaBound14 hFilter
     · exact mem_H_of_controlled_unit_perturbation hρ hi hEventually3 hq5
-  have hMapStandard := (O.valuation_le_one_iff _).2 (hD i k)
-  have hsub := valuation_sub_lt_one4 (valuation_twisted_deriv_lt_one hL hρ hMemH3 hMapStandard (hSigmaLe5 i hNondegI) hEventually3 hApprox1_2 hq5)
-    (valuation_twisted_deriv_lt_one hL hρ hMemH3 hMapStandard (hSigmaLe5 k hNondegX2) hEtaBound14 hApprox2_2 hFilter)
+  have hDivMem4 := (O.valuation_le_one_iff _).2 (hD i k)
+  have hsub := valuation_sub_lt_one4 (valuation_twisted_deriv_lt_one hL hρ hMemH3 hDivMem4 (hSigmaLe5 i hNondegI) hEventually3 hApprox1_2 hq5)
+    (valuation_twisted_deriv_lt_one hL hρ hMemH3 hDivMem4 (hSigmaLe5 k hNondegX2) hEtaBound14 hApprox2_2 hFilter)
   have e : ∀ s t d : Ω, D s + s * d - (D t + t * d) = D (s - t) + (s - t) * d := by
     intro s t d
     rw [map_sub]

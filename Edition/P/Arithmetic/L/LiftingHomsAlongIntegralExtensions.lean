@@ -36,7 +36,7 @@ theorem exists_ring_hom_extension_of_integral2 {A B Ω : Type*} [CommRing A] [Co
   let : Algebra (A ⧸ p) Ω := φ'.toAlgebra
   have hRS : Module.IsTorsionFree (A ⧸ p) (B ⧸ Q) :=
     Module.isTorsionFree_iff_algebraMap_injective.2 (Ideal.quotientMap_injective)
-  have hRAux10 : Module.IsTorsionFree (A ⧸ p) Ω :=
+  have hTorsionFree : Module.IsTorsionFree (A ⧸ p) Ω :=
     Module.isTorsionFree_iff_algebraMap_injective.2 hφ'
   let f : B ⧸ Q →ₐ[A ⧸ p] Ω := IsAlgClosed.lift
   refine ⟨f.toRingHom.comp (Ideal.Quotient.mk Q), RingHom.ext fun a => ?_⟩

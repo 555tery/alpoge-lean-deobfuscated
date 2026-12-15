@@ -52,10 +52,10 @@ theorem theta_identities_of_differentiability : identitiesFromDifferentiability 
       fun t : ℂ => weightedThetaSeries M 1 (τ + t • symmetricDirection p) c :=
     funext fun t => thetaConstant_eq_weighted_one M _ c
   have hd := (hreg g M 1 c).2.2.2 τ hτ (symmetricDirection p)
-  have hNonzero : (2 * (Real.pi : ℂ) * I) ≠ 0 := by
+  have hTwoPiINe : (2 * (Real.pi : ℂ) * I) ≠ 0 := by
     simp [Real.pi_ne_zero, I_ne_zero]
   unfold normalizedThetaDerivative
   rw [hThetaLine, hd.deriv, one_mul, directionQuadratic_symmetricDirection, weightedThetaSeries_C_mul,
-    mul_div_cancel_left₀ _ hNonzero]
+    mul_div_cancel_left₀ _ hTwoPiINe]
 
 end ArithmeticCore.AbelianHeights2

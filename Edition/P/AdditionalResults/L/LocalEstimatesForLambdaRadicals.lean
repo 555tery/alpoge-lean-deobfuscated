@@ -117,7 +117,7 @@ open NumberField IsDedekindDomain
 
 noncomputable section
 
-theorem log_ideal_absNorm_nonneg {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) :
+theorem log_absNorm_nonneg7 {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) :
     0 ≤ Real.log (Ideal.absNorm v.asIdeal : ℝ) := by
   apply Real.log_nonneg
   have : Ideal.absNorm v.asIdeal ≠ 0 :=
@@ -195,7 +195,7 @@ theorem radical_le_of_three_local_bounds (F : Type) [Field F] [NumberField F] (t
       apply Finset.sum_le_sum
       intro v hWitness
       have hb := valuation_trichotomy_of_nonunit v t (hValNeOne v (Finset.mem_filter.mp hWitness).1)
-      have h0 := log_ideal_absNorm_nonneg v
+      have h0 := log_absNorm_nonneg7 v
       rcases hb with h | h | h
       · simp only [h, if_true]
         split_ifs <;> linarith
@@ -281,7 +281,7 @@ theorem affine_height_inv {F : Type} [Field F] [NumberField F] (x : F) : affineH
 
 theorem lambda_radical_of_local_sum_bound
     (hCopyBound : ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ)
-      (T : CoordinateFamily W), ProductCompatibility W N T → ∀ (fr : Frame W) (s : Finset (HeightOneSpectrum (𝓞 (PrimeFieldClosure2 W)))),
+      (T : CoordinateFamily W), AdmissibleSetup W N T → ∀ (fr : Frame W) (s : Finset (HeightOneSpectrum (𝓞 (PrimeFieldClosure2 W)))),
         (∀ v ∈ s, (((2 * N : ℕ) : ℕ) : 𝓞 (PrimeFieldClosure2 W)) ∉ v.asIdeal ∧ v.valuation (PrimeFieldClosure2 W) fr.lambdaInSplittingField < 1) →
           ∑ v ∈ s, Real.log (Ideal.absNorm v.asIdeal : ℝ) ≤
             8 * (N : ℝ) ^ (-(1 / 6 : ℝ)) * (Module.finrank ℚ (PrimeFieldClosure2 W) : ℝ) *
@@ -374,7 +374,7 @@ theorem adic_abs_nat_eq_one_of_not_mem (v : HeightOneSpectrum (𝓞 F)) (m : ℕ
   rw [NumberField.HeightOneSpectrum.adicAbv_def, h1, map_one]
   rfl
 
-theorem fiber_card_le_of_second_derivative (s : Finset (HeightOneSpectrum (𝓞 F))) (γ : F) (hγ : γ ≠ 0) (c : ℝ)
+theorem sum_log_absNorm_le2 (s : Finset (HeightOneSpectrum (𝓞 F))) (γ : F) (hγ : γ ≠ 0) (c : ℝ)
     (hc : 0 < c) (h : ∀ v ∈ s, Core.adicAbs2 v γ ≤ (Ideal.absNorm v.asIdeal : ℝ) ^ (-c)) :
     ∑ v ∈ s, Real.log (Ideal.absNorm v.asIdeal : ℝ) ≤
       (1 / c) * ((Module.finrank ℚ F : ℝ) * affineHeight2 γ) := by
@@ -418,7 +418,7 @@ theorem sum_log_norm_le_of_cover (s : Finset (HeightOneSpectrum (𝓞 F))) (D : 
     obtain ⟨a, ha, hPa⟩ := hP v hWitness
     have hnn : ∀ b ∈ D, 0 ≤ (if P v b then Real.log (Ideal.absNorm v.asIdeal : ℝ) else 0) := by
       intro b _; split_ifs
-      · exact log_ideal_absNorm_nonneg v
+      · exact log_absNorm_nonneg7 v
       · exact le_refl 0
     have := Finset.single_le_sum hnn ha
     simp only [hPa, if_true] at this
@@ -445,8 +445,8 @@ theorem divisors_card_le_four_mul_sixth_sq (N : ℕ) (hN : 0 < N) :
   exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) this
 
 theorem local_sum_bound_of_divisor_witness
-    (hAlphaExists : ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ)
-      (T : CoordinateFamily W), ProductCompatibility W N T → ∀ fr : Frame W, ∀ v : HeightOneSpectrum (𝓞 (PrimeFieldClosure2 W)),
+    (hEllipticInput : ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ)
+      (T : CoordinateFamily W), AdmissibleSetup W N T → ∀ fr : Frame W, ∀ v : HeightOneSpectrum (𝓞 (PrimeFieldClosure2 W)),
         Core.adicAbs2 v (2 * (N : PrimeFieldClosure2 W)) = 1 → Core.adicAbs2 v fr.lambdaInSplittingField < 1 →
         ∃ α : ℕ, α ∣ N ∧ ∃ hγ : V.indicatorWeight fr.lam (fr.natSmulCancels N T α) ∈ PrimeFieldClosure2 W,
           V.indicatorWeight fr.lam (fr.natSmulCancels N T α) ≠ 0 ∧
@@ -454,7 +454,7 @@ theorem local_sum_bound_of_divisor_witness
               (Ideal.absNorm v.asIdeal : ℝ) ^ (-(Real.sqrt N / 2)) ∧
             affineHeight2 (V.indicatorWeight fr.lam (fr.natSmulCancels N T α)) ≤ 2 * affineHeight2 fr.lam + 20 * Real.log (2 * N))
     (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic] (N : ℕ)
-    (T : CoordinateFamily W) (hS : ProductCompatibility W N T) (fr : Frame W) (s : Finset (HeightOneSpectrum (𝓞 (PrimeFieldClosure2 W))))
+    (T : CoordinateFamily W) (hS : AdmissibleSetup W N T) (fr : Frame W) (s : Finset (HeightOneSpectrum (𝓞 (PrimeFieldClosure2 W))))
     (hs : ∀ v ∈ s, (((2 * N : ℕ) : ℕ) : 𝓞 (PrimeFieldClosure2 W)) ∉ v.asIdeal ∧ v.valuation (PrimeFieldClosure2 W) fr.lambdaInSplittingField < 1) :
     ∑ v ∈ s, Real.log (Ideal.absNorm v.asIdeal : ℝ) ≤
       8 * (N : ℝ) ^ (-(1 / 6 : ℝ)) * (Module.finrank ℚ (PrimeFieldClosure2 W) : ℝ) *
@@ -485,7 +485,7 @@ theorem local_sum_bound_of_divisor_witness
       have := adic_abs_nat_eq_one_of_not_mem v (2 * N) (hs v hWitness).1
       push_cast at this
       exact this
-    obtain ⟨α, hAlphaProp, hAlphaEq⟩ := hAlphaExists K W N T hS fr v hValTwoN (adic_abs_lt_one_of_valuation_lt v (hs v hWitness).2)
+    obtain ⟨α, hAlphaProp, hAlphaEq⟩ := hEllipticInput K W N T hS fr v hValTwoN (adic_abs_lt_one_of_valuation_lt v (hs v hWitness).2)
     exact ⟨α, Nat.mem_divisors.mpr ⟨hAlphaProp, hN.ne'⟩, hAlphaProp, hAlphaEq⟩
   have hDivisorSum : ∀ a ∈ N.divisors,
       ∑ v ∈ s.filter (fun v => P v a), Real.log (Ideal.absNorm v.asIdeal : ℝ) ≤ X := by
@@ -495,7 +495,7 @@ theorem local_sum_bound_of_divisor_witness
       obtain ⟨_, hγ, hGammaCond, _, hh⟩ := (Finset.mem_filter.mp hFilterMem).2
       have hElemNe : (⟨V.indicatorWeight fr.lam (fr.natSmulCancels N T a), hγ⟩ : PrimeFieldClosure2 W) ≠ 0 := by
         intro h; apply hGammaCond; exact congrArg Subtype.val h
-      have hfb := fiber_card_le_of_second_derivative (s.filter (fun v => P v a)) ⟨V.indicatorWeight fr.lam (fr.natSmulCancels N T a), hγ⟩ hElemNe
+      have hfb := sum_log_absNorm_le2 (s.filter (fun v => P v a)) ⟨V.indicatorWeight fr.lam (fr.natSmulCancels N T a), hγ⟩ hElemNe
         (u ^ 3 / 2) (by positivity) (by
           intro v hWitness
           obtain ⟨_, hγ', _, hb, _⟩ := (Finset.mem_filter.mp hWitness).2
@@ -528,7 +528,7 @@ theorem local_sum_bound_of_divisor_witness
   refine le_trans hg ?_
   have hXNonneg : 0 ≤ X := by
     have := hDivisorSum 1 (Nat.mem_divisors.mpr ⟨one_dvd N, hN.ne'⟩)
-    exact le_trans (Finset.sum_nonneg (fun v _ => log_ideal_absNorm_nonneg v)) this
+    exact le_trans (Finset.sum_nonneg (fun v _ => log_absNorm_nonneg7 v)) this
   calc (N.divisors.card : ℝ) * X ≤ 4 * u ^ 2 * X := mul_le_mul_of_nonneg_right ht hXNonneg
     _ = 8 * (N : ℝ) ^ (-(1 / 6 : ℝ)) * (Module.finrank ℚ (PrimeFieldClosure2 W) : ℝ) * Y := by
       rw [hneg, hX]

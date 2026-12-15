@@ -19,9 +19,11 @@ namespace ArithBounds.ProjectiveEstimates.LevelBounds
 open ProjectiveEstimates.OrderedLevels
 
 theorem model_ingredients_of_model (model : encodingReduction) : ProofComponents :=
-  ⟨leadPermutationStatement_holds, leading_minor_elimination, chartSelection_holds, auxiliary_section_construction, model, section_bound_of_addition_laws⟩
+  ⟨leadPermutationStatement_holds, leading_minor_elimination, chartSelection_holds, auxiliary_section_construction,
+      model, section_bound_of_addition_laws⟩
 
-theorem construction_bound_of_closure : Construction6.SumProductStateReduction2 Construction6.SumProductStateReduction2.stateReductionBound :=
+theorem construction_bound_of_closure : Construction6.SumProductStateReduction2
+    Construction6.SumProductStateReduction2.stateReductionBound :=
     fun _ _ _ _ _ _ S hd hX hdb hrel =>
   Construction6.SumProductStateReduction2.nonempty_reduced_state_of_small_relation Construction6.small_polynomial_calculus Construction6.integral_size_closure
       Construction6.specialization_exists Construction6.root_size_bound Construction6.root_lifts

@@ -14,13 +14,13 @@ open MvPolynomial
 
 variable {k : Type} [Field k] {r n : ℕ}
 
-def IsCommonZero (ρ : Fin n → MvPolynomial (Fin (r + 1)) k) {E : Type} [Field E] [Algebra k E] (y : Fin (r + 1) → E) :
+def IsNonzeroCommonZero (ρ : Fin n → MvPolynomial (Fin (r + 1)) k) {E : Type} [Field E] [Algebra k E] (y : Fin (r + 1) → E) :
     Prop :=
   y ≠ 0 ∧ ∀ i, aeval y (ρ i) = 0
 
 def IsConstrainedCommonZero (ρ : Fin n → MvPolynomial (Fin (r + 1)) k) (S : Set (MvPolynomial (Fin (r + 1)) k)) {E : Type} [Field E]
     [Algebra k E] (y : Fin (r + 1) → E) : Prop :=
-  IsCommonZero ρ y ∧ ∀ p ∈ S, aeval y p = 0
+  IsNonzeroCommonZero ρ y ∧ ∀ p ∈ S, aeval y p = 0
 
 def IsIrreducibleZeroLocus (ρ : Fin n → MvPolynomial (Fin (r + 1)) k) (S : Set (MvPolynomial (Fin (r + 1)) k)) (E : Type)
     [Field E] [Algebra k E] : Prop :=

@@ -11,7 +11,8 @@ public import P.Arithmetic.R.RadicalBoundReductionStatements
 namespace ArithmeticCore.PolynomialValues2.ExplicitInequalities2
 open Polynomial ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2
 
-theorem homogenized_radical_bound_of_estimates (hE : ExponentialRadicalBoundFromFormHeight) (hL : LowDegreeRadicalBound) (hP : ExponentialHeightThreePowerBound) :
+theorem homogenized_radical_bound_of_estimates (hE : ExponentialRadicalBoundFromFormHeight) (hL :
+    LowDegreeRadicalBound) (hP : ExponentialHeightThreePowerBound) :
     HomogeneousRadicalFromFormHeight := by
   intro T hT f hsep H n hH a b hab hNonzero
   have hMemRadical : (0 : ℝ) ≤ (StatementData.abcRadical (b * ArithmeticResults.homogenizedEval2 f a b).natAbs : ℝ) := Nat.cast_nonneg _
@@ -25,7 +26,8 @@ theorem homogenized_radical_bound_of_estimates (hE : ExponentialRadicalBoundFrom
             (StatementData.abcRadical (b * ArithmeticResults.homogenizedEval2 f a b).natAbs : ℝ) := le_mul_of_one_le_left hMemRadical hK
   · calc max |(a : ℝ)| |(b : ℝ)| ^ ((f.natDegree : ℝ) - 1 - 1 / ((n : ℝ) + 1))
         ≤ Real.exp (((f.natDegree : ℝ) - 1 - 1 / ((n : ℝ) + 1)) * T (f.natDegree + 1) n * (1 + Real.log H)) *
-            (StatementData.abcRadical (b * ArithmeticResults.homogenizedEval2 f a b).natAbs : ℝ) := hE T hT f hsep hd H n hH a b hab hNonzero
+            (StatementData.abcRadical (b * ArithmeticResults.homogenizedEval2 f a b).natAbs : ℝ) :=
+                hE T hT f hsep hd H n hH a b hab hNonzero
       _ ≤ (polyRadicalConstant T f.natDegree H n : ℝ) *
             (StatementData.abcRadical (b * ArithmeticResults.homogenizedEval2 f a b).natAbs : ℝ) :=
         mul_le_mul_of_nonneg_right (hP f.natDegree H (T (f.natDegree + 1) n) n) hMemRadical

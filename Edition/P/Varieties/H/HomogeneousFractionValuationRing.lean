@@ -11,7 +11,7 @@ noncomputable section
 namespace ProjectiveVarieties2.B.hMulLe17
 open MvPolynomial
 variable {σ A R : Type} [CommRing A] [Field R] (ev : MvPolynomial σ A →+* R) {P : Ideal (MvPolynomial σ A)}
-theorem transfer_scaled_valuation_bound (pr : P.IsPrime) (h0 : ∀ f m, f.IsHomogeneous m → ev f = 0 → f ∈ P) :
+theorem exists_homogeneous_localization_subring (pr : P.IsPrime) (h0 : ∀ f m, f.IsHomogeneous m → ev f = 0 → f ∈ P) :
     ∃ S : Subring R, ∀ w, w ∈ S ↔ ∃ (f g : MvPolynomial σ A) (m : ℕ), f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ g ∉ P ∧ w = ev f / ev g := by
   have o : (1 : MvPolynomial σ A) ∉ P := (Ideal.ne_top_iff_one _).1 pr.ne_top
   refine ⟨{ carrier := {w | ∃ (f g : MvPolynomial σ A) (m : ℕ), f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ g ∉ P ∧ w = ev f / ev g}
@@ -27,7 +27,7 @@ theorem transfer_scaled_valuation_bound (pr : P.IsPrime) (h0 : ∀ f m, f.IsHomo
     exact ⟨-f, g, m, a.neg, b, c, by rw [map_neg, neg_div]⟩
 theorem all {K : Type} [Field K] [Algebra K R] (hK : ∀ c : K, ∃ a b : A, algebraMap K R c = ev (C a) / ev (C b)) (top : IntermediateField.adjoin K {w | ∃ i j, w = ev (X i) / ev (X j)} = ⊤) (w : R) :
     ∃ (f g : MvPolynomial σ A) (m : ℕ), f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ ev g ≠ 0 ∧ w = ev f / ev g := by
-  obtain ⟨S, hS⟩ := transfer_scaled_valuation_bound ev (RingHom.ker_isPrime ev) fun _ _ _ h => h
+  obtain ⟨S, hS⟩ := exists_homogeneous_localization_subring ev (RingHom.ker_isPrime ev) fun _ _ _ h => h
   have k : ∀ f g m, f.IsHomogeneous m → g.IsHomogeneous m → ev f / ev g ∈ S := fun f g m a b => by
     by_cases z : ev g = 0
     · rw [z, div_zero]
@@ -42,50 +42,50 @@ theorem all {K : Type} [Field K] [Algebra K R] (hK : ∀ c : K, ∃ a b : A, alg
   | inv _ _ h =>
     obtain ⟨f, g, m, a, b, -, rfl⟩ := (hS _).1 h
     exact inv_div (ev f) (ev g) ▸ k g f m b a
-theorem coneMetricMatrix (pr : P.IsPrime) (h0 : ∀ f m, f.IsHomogeneous m → ev f = 0 → f ∈ P) {π : A} {p : R} (hp : ev (C π) = p) (p0 : p ≠ 0) (isPolynomial_pullback : C π ∈ P) {l : σ} (hXBound : X l ∉ P)
+theorem exists_valuation_of_homogeneous_prime (pr : P.IsPrime) (h0 : ∀ f m, f.IsHomogeneous m → ev f = 0 → f ∈ P) {π : A} {p : R} (hp : ev (C π) = p) (p0 : p ≠ 0) (hConstMem5 : C π ∈ P) {l : σ} (hVarNotMem : X l ∉ P)
     (ord : ∀ f m, f.IsHomogeneous m → ev f ≠ 0 → ∃ (k e : ℕ) (f₀ : MvPolynomial σ A), f₀.IsHomogeneous (e + m) ∧ f₀ ∉ P ∧ ev (X l) ^ e * ev f = p ^ k * ev f₀)
     (al : ∀ w, ∃ (f g : MvPolynomial σ A) (m : ℕ), f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ ev g ≠ 0 ∧ w = ev f / ev g) : ∃ V : ValuationSubring R, IsDiscreteValuationRing V ∧
       (p ≠ 0 ∧ V.valuation p < 1 ∧ ∀ a, V.valuation a < 1 → V.valuation a ≤ V.valuation p) ∧
       (∀ f g m, f.IsHomogeneous m → g.IsHomogeneous m → g ∉ P → ev f / ev g ∈ V ∧ (V.valuation (ev f / ev g) < 1 ↔ f ∈ P)) ∧
       ∀ w ∈ V, ∃ (f g : MvPolynomial σ A) (m : ℕ), f.IsHomogeneous m ∧ g.IsHomogeneous m ∧ g ∉ P ∧ w = ev f / ev g := by
-  obtain ⟨S, hS⟩ := transfer_scaled_valuation_bound ev pr h0
+  obtain ⟨S, hS⟩ := exists_homogeneous_localization_subring ev pr h0
   have o : (1 : MvPolynomial σ A) ∉ P := (Ideal.ne_top_iff_one _).1 pr.ne_top
   have e1 : ev (C π) / ev 1 = p := by rw [map_one, div_one, hp]
   have pS : p ∈ S := (hS _).2 ⟨_, _, 0, isHomogeneous_C _ π, isHomogeneous_one _ _, o, e1.symm⟩
-  have x0 := mt (h0 _ 1 (isHomogeneous_X _ l)) hXBound
-  have binaryEquiv : ∀ w ≠ 0, ∃ (k : ℕ) (u : R), u ∈ S ∧ u⁻¹ ∈ S ∧ (w = p ^ k * u ∨ w⁻¹ = p ^ (k + 1) * u) := fun w w0 => by
-    obtain ⟨f, g, m, a, b, hStepAux5, rfl⟩ := al w
-    have hAtZero3 := (div_ne_zero_iff.1 w0).1
-    obtain ⟨k, e, F, a1, a2, a3⟩ := ord f m a hAtZero3
-    obtain ⟨k', e', G, b1, b2, first_index_card_le_two_pow_T⟩ := ord g m b hStepAux5
-    have n : ∀ {s H}, H ∉ P → X l ^ s * H ∉ P := fun c h => (pr.mem_or_mem h).elim (fun h => hXBound (pr.mem_of_pow_mem _ h)) c
+  have x0 := mt (h0 _ 1 (isHomogeneous_X _ l)) hVarNotMem
+  have hValDecomp : ∀ w ≠ 0, ∃ (k : ℕ) (u : R), u ∈ S ∧ u⁻¹ ∈ S ∧ (w = p ^ k * u ∨ w⁻¹ = p ^ (k + 1) * u) := fun w hwNe => by
+    obtain ⟨f, g, m, a, b, hNotMem, rfl⟩ := al w
+    have hfNe := (div_ne_zero_iff.1 hwNe).1
+    obtain ⟨k, e, F, a1, a2, a3⟩ := ord f m a hfNe
+    obtain ⟨k', e', G, hScaledLe, hTagCap, hFirstCard⟩ := ord g m b hNotMem
+    have n : ∀ {s H}, H ∉ P → X l ^ s * H ∉ P := fun c h => (pr.mem_or_mem h).elim (fun h => hVarNotMem (pr.mem_of_pow_mem _ h)) c
     have c1 := (isHomogeneous_X_pow l e').mul a1
-    have c2 : (X l ^ e * G).IsHomogeneous (e' + (e + m)) := add_left_comm e e' m ▸ (isHomogeneous_X_pow l e).mul b1
-    have u1 := (hS _).2 ⟨_, _, _, c1, c2, n b2, rfl⟩
-    have hLeMul3 := (hS _).2 ⟨_, _, _, c2, c1, n a2, rfl⟩
-    have hFirstFamily := mt (h0 F _ a1) a2
-    have hG7 := mt (h0 G _ b1) b2
-    rw [← eq_inv_mul_iff_mul_eq₀ (pow_ne_zero _ x0)] at a3 first_index_card_le_two_pow_T
+    have c2 : (X l ^ e * G).IsHomogeneous (e' + (e + m)) := add_left_comm e e' m ▸ (isHomogeneous_X_pow l e).mul hScaledLe
+    have u1 := (hS _).2 ⟨_, _, _, c1, c2, n hTagCap, rfl⟩
+    have hMem := (hS _).2 ⟨_, _, _, c2, c1, n a2, rfl⟩
+    have hFNotMem := mt (h0 F _ a1) a2
+    have hGNotMem := mt (h0 G _ hScaledLe) hTagCap
+    rw [← eq_inv_mul_iff_mul_eq₀ (pow_ne_zero _ x0)] at a3 hFirstCard
     rcases le_or_gt k' k with h | h
     · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le h
       refine ⟨t, _, u1, by rwa [inv_div], .inl ?_⟩
-      rw [a3, first_index_card_le_two_pow_T, map_mul, map_mul, map_pow, map_pow]
+      rw [a3, hFirstCard, map_mul, map_mul, map_pow, map_pow]
       field_simp
       ring
     · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_lt h
-      refine ⟨t, _, hLeMul3, by rwa [inv_div], .inr ?_⟩
-      rw [a3, first_index_card_le_two_pow_T, map_mul, map_mul, map_pow, map_pow]
+      refine ⟨t, _, hMem, by rwa [inv_div], .inr ?_⟩
+      rw [a3, hFirstCard, map_mul, map_mul, map_pow, map_pow]
       field_simp
       ring
   obtain ⟨V, hV⟩ : ∃ V : ValuationSubring R, ∀ w, w ∈ V ↔ w ∈ S := ⟨⟨S, fun w => by
     by_cases z : w = 0
     · exact .inl (z ▸ S.zero_mem)
-    · obtain ⟨k, u, a, -, h | h⟩ := binaryEquiv w z
+    · obtain ⟨k, u, a, -, h | h⟩ := hValDecomp w z
       · exact .inl (by rw [h]; exact S.mul_mem (S.pow_mem pS _) a)
       · exact .inr (by rw [h]; exact S.mul_mem (S.pow_mem pS _) a)⟩, fun _ => Iff.rfl⟩
-  simp only [← hV] at hS pS binaryEquiv
+  simp only [← hV] at hS pS hValDecomp
   have lt : ∀ w, V.valuation w < 1 ↔ w = 0 ∨ w⁻¹ ∉ V := fun w => V.mem_nonunits_iff.symm.trans V.mem_nonunits_iff_or
-  have evalCoeffs : ∀ f g m, f.IsHomogeneous m → g.IsHomogeneous m → g ∉ P → ev f / ev g ∈ V ∧ (V.valuation (ev f / ev g) < 1 ↔ f ∈ P) := fun f g m a b c => by
+  have hValCrit : ∀ f g m, f.IsHomogeneous m → g.IsHomogeneous m → g ∉ P → ev f / ev g ∈ V ∧ (V.valuation (ev f / ev g) < 1 ↔ f ∈ P) := fun f g m a b c => by
     refine ⟨(hS _).2 ⟨f, g, m, a, b, c, rfl⟩, (lt _).trans ⟨fun h => by_contra fun n => h.elim (div_ne_zero (mt (h0 f m a) n) (mt (h0 g m b) c))
       fun h => h ((hS _).2 ⟨g, f, m, b, a, n, inv_div _ _⟩), fun h => or_iff_not_imp_left.2 fun z i => ?_⟩⟩
     obtain ⟨f', g', m', a', b', c', e⟩ := (hS _).1 i
@@ -93,8 +93,8 @@ theorem coneMetricMatrix (pr : P.IsPrime) (h0 : ∀ f m, f.IsHomogeneous m → e
     have := P.add_mem (h0 _ _ ((b.mul b').sub (a.mul a')) (by rw [map_sub, map_mul, map_mul, e, sub_self])) (P.mul_mem_right f' h)
     rw [sub_add_cancel] at this
     exact (pr.mem_or_mem this).elim c c'
-  have p1 : V.valuation p < 1 := e1 ▸ (evalCoeffs _ _ 0 (isHomogeneous_C _ π) (isHomogeneous_one _ _) o).2.2 isPolynomial_pullback
-  have fac : ∀ w ∈ V, w ≠ 0 → ∃ (k : ℕ) (u : R), u ∈ V ∧ u⁻¹ ∈ V ∧ w = p ^ k * u := fun w m z => (binaryEquiv w z).imp fun k h => h.imp fun u h => ⟨h.1, h.2.1, h.2.2.resolve_right fun e =>
+  have p1 : V.valuation p < 1 := e1 ▸ (hValCrit _ _ 0 (isHomogeneous_C _ π) (isHomogeneous_one _ _) o).2.2 hConstMem5
+  have fac : ∀ w ∈ V, w ≠ 0 → ∃ (k : ℕ) (u : R), u ∈ V ∧ u⁻¹ ∈ V ∧ w = p ^ k * u := fun w m z => (hValDecomp w z).imp fun k h => h.imp fun u h => ⟨h.1, h.2.1, h.2.2.resolve_right fun e =>
     ((lt p).1 p1).resolve_left p0 (by
       rw [show p⁻¹ = w * (p ^ k * u) from inv_eq_of_mul_eq_one_right (by rw [mul_left_comm, ← mul_assoc p, ← pow_succ', ← e, mul_inv_cancel₀ z])]
       exact mul_mem m (mul_mem (pow_mem pS k) h.1))⟩
@@ -110,7 +110,7 @@ theorem coneMetricMatrix (pr : P.IsPrime) (h0 : ∀ f m, f.IsHomogeneous m → e
     (le_antisymm (fun (a : V) h => by
       obtain ⟨c, e⟩ := (V.valuation_le_iff _ _).1 (un a ((V.valuation_lt_one_iff a).1 h))
       exact Ideal.mem_span_singleton'.2 ⟨c, Subtype.ext e⟩)
-      ((Ideal.span_singleton_le_iff_mem _).2 ((V.valuation_lt_one_iff _).2 p1))), fun {a} z => ?_⟩, ⟨p0, p1, un⟩, evalCoeffs, fun w => (hS w).1⟩
+      ((Ideal.span_singleton_le_iff_mem _).2 ((V.valuation_lt_one_iff _).2 p1))), fun {a} z => ?_⟩, ⟨p0, p1, un⟩, hValCrit, fun w => (hS w).1⟩
   have a0 : a.1 ≠ 0 := fun e => z (Subtype.ext e)
   obtain ⟨k, u, b, c, e⟩ := fac a a.2 a0
   have u0 : u ≠ 0 := right_ne_zero_of_mul (e ▸ a0)

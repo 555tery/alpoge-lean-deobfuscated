@@ -12,7 +12,7 @@ public import P.Arithmetic.U.UniformArithmeticBoundTransfers
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.Approximation3
-open MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.UniformCountConsequences
+open MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Height4
 
 namespace ModelHeightBounds3
 

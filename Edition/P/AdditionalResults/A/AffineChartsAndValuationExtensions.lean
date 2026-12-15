@@ -75,13 +75,13 @@ structure CoordinateChart {M : Type} [CommRing M] (s : X ⟶ Spec (.of M)) where
   [ring : CommRing R]
   [alg : Algebra M R]
   ι : Spec (.of R) ⟶ X
-  [theta_tangent_eq_zero_of_proportional : IsOpenImmersion ι]
+  [hFderivInj : IsOpenImmersion ι]
   comp : ι ≫ s = specMapOfRingHom (algebraMap M R)
   n : ℕ
   x : Fin n → R
   gen : Algebra.adjoin M (Set.range x) = ⊤
 
-attribute [instance] CoordinateChart.ring CoordinateChart.alg CoordinateChart.theta_tangent_eq_zero_of_proportional
+attribute [instance] CoordinateChart.ring CoordinateChart.alg CoordinateChart.hFderivInj
 
 theorem exists_finite_affine_chart_cover {M : Type} [CommRing M] (s : X ⟶ Spec (.of M)) [IsProper s] :
     ∃ (J : Type) (_ : Finite J) (C : J → CoordinateChart s), ∀ y, ∃ j, y ∈ Set.range (C j).ι := by

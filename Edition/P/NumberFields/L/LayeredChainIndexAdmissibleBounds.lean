@@ -62,7 +62,7 @@ theorem chainIndex_ne_inr_true2 (β β' : SignedDigitExpansion dep) : ∀ i, cha
   | 0 => by simp [chainIndex]
   | _ + 1 => by simp [chainIndex]
 
-theorem budget_chainIndex (β : SignedDigitExpansion dep) : ∀ i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.zInW + i * K.L
+theorem budget_chainIndex (β : SignedDigitExpansion dep) : ∀ i, i ≤ K.Q ^ 13 + 1 → budget K dep (chainIndex K dep β i) = K.kernelMap + i * K.L
   | 0, _ => by simp [chainIndex, budget]
   | i + 1, hi => by
     rw [chainIndex_succ_of_le β (Nat.le_of_succ_le_succ hi)]
@@ -93,7 +93,7 @@ theorem scaled_coord_weight_eq_prefix_weight {o : ℕ} (ho : o < n) (i : ℕ) : 
 
 theorem interlacing_scaled_coord_weight_succ (hS : RectangleRepresentation K dep τ) (β : SignedDigitExpansion dep) (i : ℕ) :
     InterlacingTails (scaledCoordWeight (n := n) (G.SignedDigitExpansion.depth3 β) (i + 1)) (scaledCoordWeight (G.SignedDigitExpansion.depth3 β) i) := by
-  have ho : G.SignedDigitExpansion.depth3 β < n := lt_of_lt_of_le β.2 (hS.depBounds2 (G.SignedDigitExpansion.slot β)).2
+  have ho : G.SignedDigitExpansion.depth3 β < n := lt_of_lt_of_le β.2 (hS.dep_bounds (G.SignedDigitExpansion.slot β)).2
   rw [scaled_coord_weight_eq_prefix_weight ho, scaled_coord_weight_eq_prefix_weight ho]
   exact staircase_succ_dominated _ i
 
@@ -207,21 +207,21 @@ theorem mul_three_pow_le_pow_of_le (hN : K.Admissible6) {c : ℕ} (hc : c ≤ 2 
     _ = (K.Q : ℝ) ^ 28 := by ring
 
 theorem of_admissible (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) : LayeredChainIndexLaws K dep τ where
-  mem_ker_of_span _ := tagged_rows_bounds (hS.tau _)
-  chainIndex_injective_on_le _ _ _ _ hi hi' h := chainIndex_inj_of_le hi hi' h
-  chainIndexNeTrue β β' i := chainIndex_ne_inr_true2 β β' i
-  chainIndexInl x := chainIndex_succ_of_le x.1 (Nat.le_of_lt_succ x.2.2)
-  budgetChainIndex β i hi := budget_chainIndex β i hi
-  actionChainIndex β i j hi := action_chainIndex hS.tau β i j hi
-  prodABaseFalse β j := prodA_base_proof hS.tau β j
+  hRowBounds _ := tagged_rows_bounds (hS.tau _)
+  hInj33 _ _ _ _ hi hi' h := chainIndex_inj_of_le hi hi' h
+  hChainNe β β' i := chainIndex_ne_inr_true2 β β' i
+  hTop13 x := chainIndex_succ_of_le x.1 (Nat.le_of_lt_succ x.2.2)
+  valueAt β i hi := budget_chainIndex β i hi
+  hWeight17 β i j hi := action_chainIndex hS.tau β i j hi
+  hBaseEq7 β j := prodA_base_proof hS.tau β j
   compat7 β i := interlacing_scaled_coord_weight_succ hS β i
   kind := ⟨fun _ i => by cases i <;> rfl, fun
     | (β, false) => by
       change IndexIntegrality.int (chainIndex K dep β (slotExponent K τ (G.SignedDigitExpansion.slot β))) = false
       cases slotExponent K τ (G.SignedDigitExpansion.slot β) <;> rfl
     | (_, true) => rfl⟩
-  three_injective := base_proof_injective hS.tau
-  extendSpec ω := extended_endpoint_weight_spec ω
+  injective9 := base_proof_injective hS.tau
+  weightSpec3 ω := extended_endpoint_weight_spec ω
   card := by
     obtain ⟨h1, h2, h3⟩ := index_card_bounds_of_rectangle hN hS
     have hPowLe : 2 * K.Q ^ 14 ≤ K.Q ^ 15 := by
@@ -232,16 +232,16 @@ theorem of_admissible (hN : K.Admissible6) (hS : RectangleRepresentation K dep �
     have hzs := hN.xs2
     have hRatioNonneg : 0 ≤ K.J / (K.Q : ℝ) ^ 12 := div_nonneg hN.j_pos.le (hN.prime_pow_real_pos 12).le
     have hxr : 0 ≤ 2 * K.x * K.r := mul_nonneg (mul_nonneg zero_le_two hN.xs2.2.2.2.2.2) (Nat.cast_nonneg _)
-    have hW : K.hXAux ≤ K.zInW := by linarith [hzs.1, hzs.2.2.2.1]
+    have hW : K.hXAux ≤ K.kernelMap := by linarith [hzs.1, hzs.2.2.2.1]
     match x with
     | .inl y =>
       have hy : (y.2 : ℕ) + 1 ≤ K.Q ^ 13 + 1 := Nat.succ_le_of_lt y.2.2
       refine ⟨⟨_, hy, rfl⟩, ?_⟩
-      show K.hXAux ≤ K.zInW + (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L
+      show K.hXAux ≤ K.kernelMap + (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L
       have : 0 ≤ (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.L := mul_nonneg (Nat.cast_nonneg _) hN.L_pos.le
       linarith
     | .inr (_, false) =>
-      exact ⟨⟨0, Nat.zero_le _, (by simp : K.zInW = K.zInW + (0 : ℕ) * K.L)⟩, hW⟩
+      exact ⟨⟨0, Nat.zero_le _, (by simp : K.kernelMap = K.kernelMap + (0 : ℕ) * K.L)⟩, hW⟩
     | .inr (_, true) => exact ⟨rfl, le_refl _⟩
   sum := by
     obtain ⟨hI, hY, hOmega⟩ := index_card_bounds_of_rectangle hN hS

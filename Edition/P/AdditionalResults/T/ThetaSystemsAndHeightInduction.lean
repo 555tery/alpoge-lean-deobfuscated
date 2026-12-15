@@ -9,7 +9,7 @@ import P.AdditionalResults.S.SmallRelationHeightBounds
 
 namespace IteratedDegreeBounds
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} {n r : ℕ} {F : Type} [Field F] [NumberField F]
   {Z ι σ : Type} [Fintype Z] [Fintype ι] [Fintype σ] [DecidableEq σ] {f : σ → ι} {R : ι →
@@ -37,9 +37,9 @@ private theorem nondegenerate_erase_update2 [DecidableEq Z] {A : Finset Z} {G : 
     · by_cases ht : t = s
       · exact ht ▸ (mul_eq_zero.1 h2).resolve_right hs
       · exact h1 t ht
-    · have hlAux : l ∉ A := by simpa using hl
-      rw [← update_of_ne (fun     h : l = s => hlAux (h ▸ s.2)) (rename Subtype.val G') G]
-      exact hw l (by simp [hlAux])
+    · have hlNotMem : l ∉ A := by simpa using hl
+      rw [← update_of_ne (fun     h : l = s => hlNotMem (h ▸ s.2)) (rename Subtype.val G') G]
+      exact hw l (by simp [hlNotMem])
 
 private theorem height_bound_induction (h : EliminationBound e C) (hf : Injective f) {P : Set (ι →
     F)} {η μ : ℝ} (hμ : 0 ≤ μ)
@@ -62,26 +62,26 @@ private theorem height_bound_induction (h : EliminationBound e C) (hf : Injectiv
   have hs : n ≤ exists_power_series_correction e n := le_iterate_correction e 1 n
   by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧
     stableLead (z ∘ Subtype.val) H = 0
-  · obtain ⟨H, h0, hH, hZero⟩ := hc
+  · obtain ⟨H, h0, hH, hSum21⟩ := hc
     obtain ⟨G₀, h1, h2, h3⟩ := exists_small_relation_of_specialize_zero h0
       (by simpa using small_rename_of_injective (β' :=
-        fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hZero
-    obtain ⟨G', h4, h5, s, h6⟩ := exists_small_relation_nonsingular h1 h2 h3
+        fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
+    obtain ⟨G', h4, h5, s, hCont20⟩ := exists_small_relation_nonsingular h1 h2 h3
     refine ih (exists_power_series_correction e n) _ _ (by
       have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
-      (fun b hb => structure_constant_bound_mono (hR b hb) hs) (fun i hi => ?_) (nondegenerate_erase_update2 hz h5 h6) hT
+      (fun b hb => structure_constant_bound_mono (hR b hb) hs) (fun i hi => ?_) (nondegenerate_erase_update2 hz h5 hCont20) hT
     by_cases his : i = s
     · rw [his, update_self]
       exact small_rename_of_injective (fun _ => ()) (fun _ => rfl) Subtype.val_injective
         (structure_constant_bound_mono h4 ((Nat.le_add_left _ _).trans (Nat.le_add_right _ _)))
     · rw [update_of_ne his]
       exact structure_constant_bound_mono (hG i (by simpa [his] using hi)) hs
-  have hLinearEq : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
+  have hCardLe : Fintype.card A ≤ Fintype.card Z := Fintype.card_subtype_le _
   obtain ⟨S, hS, hmem⟩ := exists_finset_small_polys (ι := A ⊕ Fin r × σ) (n := n) (by
     rw [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    exact (add_le_add hLinearEq (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn)
+    exact (add_le_add hCardLe (Nat.mul_le_mul_left r (Fintype.card_le_of_injective f hf))).trans hn)
       (e n)
-  obtain ⟨x, hx, hNonzero⟩ :=
+  obtain ⟨x, hx, hxSpec⟩ :=
     hd ((S.filter fun H => H ≠ 0 ∧ Small2 glue2 (e n) H).image (stableLead (z ∘ Subtype.val)))
     (by
       refine (Finset.sum_le_card_nsmul _ _ (e n) (Finset.forall_mem_image.2 fun H hH =>
@@ -92,9 +92,9 @@ private theorem height_bound_induction (h : EliminationBound e C) (hf : Injectiv
       exact Nat.le_add_left _ _)
     (Finset.forall_mem_image.2 fun H hH => have := (Finset.mem_filter.1 hH).2
       ⟨fun h0 => hc ⟨H, this.1, this.2, h0⟩, IsBlockHomogeneous.stableLead _ this.2.1⟩)
-  obtain ⟨H, h0, hH, hZero⟩ | ⟨v, hWitness, hI⟩ := relation_or_minor_height_bound h hf Subtype.val_injective hn
+  obtain ⟨H, h0, hH, hSum21⟩ | ⟨v, hWitness, hI⟩ := relation_or_minor_height_bound h hf Subtype.val_injective hn
     (fun i hi => hG i (by simpa using hi)) hR hz fun j => (hP _ (hx j)).1
-  · exact absurd hZero (hNonzero _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2,
+  · exact absurd hSum21 (hxSpec _ (Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hmem H hH.2.1 hH.2.2,
       h0, hH⟩)))
   have h1 : r * η + Fintype.card σ * ∑ j, logHeight (x j) ≤ ∑ j, logHeight (restrictedTuple (v j)) := by
     simpa [Finset.sum_add_distrib, Finset.mul_sum] using
@@ -108,11 +108,11 @@ private theorem height_bound_induction (h : EliminationBound e C) (hf : Injectiv
       mul_nonneg h3 (Nat.cast_nonneg (α := ℝ) n)]
   have h5 : 0 ≤ 1 + Real.log |(discr F : ℝ)| :=
     add_nonneg zero_le_one (Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F)))
-  have h6 : C n (finrank ℚ F) ≤ ∑ m ∈ Finset.range T, C m (finrank ℚ F) :=
+  have hCont20 : C n (finrank ℚ F) ≤ ∑ m ∈ Finset.range T, C m (finrank ℚ F) :=
     Finset.single_le_sum (f := fun m => C m (finrank ℚ F)) (fun _ _ => Nat.zero_le _)
       (Finset.mem_range.2 (lt_of_lt_of_le (by unfold exists_power_series_correction; omega) hT'))
-  nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 h6) h5,
-    mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hLinearEq) h3]
+  nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCont20) h5,
+    mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCardLe) h3]
 
 theorem height_bound_of_dense_points (h : EliminationBound e C) (hf : Injective f)
     (hn : Fintype.card Z + r * Fintype.card ι ≤ n) (hr : r ≤ n)
@@ -133,84 +133,84 @@ end IteratedDegreeBounds
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix NumberField
 
 section
 variable {g : ℕ} (Ω : Matrix (Fin g) (Fin g) ℂ) (L : AddSubgroup (RationalCoordinatePair (Fin g)))
 
-def IsLatticeSection (q : ℕ) (F : RealCoordinatePair (Fin g) → ℂ) : Prop :=
+def IsPeriodicThetaForm (q : ℕ) (F : RealCoordinatePair (Fin g) → ℂ) : Prop :=
   IsThetaForm Ω q F ∧ ∀ l ∈ L, twisted_translate q (rationalToRealPair l) F = F
 
-noncomputable def uniformCoordIndex (r : ℕ) (t : RationalCoordinatePair (Fin g)) (a : RealCoordinatePair (Fin g)) : ℂ :=
+noncomputable def coordinate10 (r : ℕ) (t : RationalCoordinatePair (Fin g)) (a : RealCoordinatePair (Fin g)) : ℂ :=
   twisted_translate 1 (rationalToRealPair t) (theta7 Ω) ((r : ℝ) • a)
 
 variable {L}
 
-def HasLabelSymmetry (u : AddMonoid.End (RationalCoordinatePair (Fin g) ⧸ L)) (n : ℕ) (a a' : RationalCoordinatePair (Fin g)) : Prop :=
+def MapsDivided (u : AddMonoid.End (RationalCoordinatePair (Fin g) ⧸ L)) (n : ℕ) (a a' : RationalCoordinatePair (Fin g)) : Prop :=
   u ((n : ℚ)⁻¹ • a : RationalCoordinatePair (Fin g)) = ((n : ℚ)⁻¹ • a' : RationalCoordinatePair (Fin g))
 
-def ConjugateOnRationalClasses (σ : RingAut ℂ) (u : AddMonoid.End (RationalCoordinatePair (Fin g) ⧸ L))
+def GaloisCompatible (σ : RingAut ℂ) (u : AddMonoid.End (RationalCoordinatePair (Fin g) ⧸ L))
     (F F' : RealCoordinatePair (Fin g) → ℂ) : Prop :=
-  ∀ a, ∃ n ≠ 0, ∀ a', HasLabelSymmetry u n a a' → σ (F (rationalToRealPair a)) = F' (rationalToRealPair a')
+  ∀ a, ∃ n ≠ 0, ∀ a', MapsDivided u n a a' → σ (F (rationalToRealPair a)) = F' (rationalToRealPair a')
 
 end
 
-structure ArithmeticThetaSystem (g k : ℕ) (Γ : Subgroup (RingAut ℂ)) where
+structure GaloisThetaSystem (g k : ℕ) (Γ : Subgroup (RingAut ℂ)) where
   Ω : Matrix (Fin g) (Fin g) ℂ
   lattice : AddSubgroup (RationalCoordinatePair (Fin g))
   action : Γ →* AddMonoid.End (RationalCoordinatePair (Fin g) ⧸ lattice)
-  siegelProof : IsPeriodMatrix Ω
+  isPeriodMatrix : IsPeriodMatrix Ω
   ne_zero : k ≠ 0
   le : lattice ≤ integerLattice2 _
   exponent : ∀ l ∈ integerLattice2 _, k • l ∈ lattice
-  pairing : ∀ (σ : Γ) a b, ∃ n ≠ 0, ∀ a' b', HasLabelSymmetry (action σ) n a a' → HasLabelSymmetry (action σ) n b b' →
+  pairing : ∀ (σ : Γ) a b, ∃ n ≠ 0, ∀ a' b', MapsDivided (action σ) n a a' → MapsDivided (action σ) n b b' →
     σ.1 (expPiI (rationalSymplecticPairing a b : ℚ)) = expPiI (rationalSymplecticPairing a' b' : ℚ)
-  conjugate : ∀ σ : Γ, ∃ r ≠ 0, ∃ F ≠ 0, ∃ F', IsLatticeSection Ω lattice (r ^ 2) F ∧
-    IsLatticeSection Ω lattice (r ^ 2) F' ∧
-    ConjugateOnRationalClasses σ.1 (action σ) F F'
+  conjugate : ∀ σ : Γ, ∃ r ≠ 0, ∃ F ≠ 0, ∃ F', IsPeriodicThetaForm Ω lattice (r ^ 2) F ∧
+    IsPeriodicThetaForm Ω lattice (r ^ 2) F' ∧
+    GaloisCompatible σ.1 (action σ) F F'
 
-namespace ArithmeticThetaSystem
+namespace GaloisThetaSystem
 
-variable {g k : ℕ} {Γ : Subgroup (RingAut ℂ)} (X : ArithmeticThetaSystem g k Γ)
+variable {g k : ℕ} {Γ : Subgroup (RingAut ℂ)} (X : GaloisThetaSystem g k Γ)
 
-def fix_target_keys : Set (RationalCoordinatePair (Fin g) ⧸ X.lattice) := {y | ∀ σ, X.action σ y = y}
+def fixedPoints2 : Set (RationalCoordinatePair (Fin g) ⧸ X.lattice) := {y | ∀ σ, X.action σ y = y}
 
-def SeparatesFibers (r : ℕ) : Prop := ∀ F, IsLatticeSection X.Ω X.lattice (r ^ 2) F →
-  (∀ a : RationalCoordinatePair (Fin g), (a : RationalCoordinatePair (Fin g) ⧸ X.lattice) ∈ X.fix_target_keys →
+def VanishingOnFixedImpliesZero2 (r : ℕ) : Prop := ∀ F, IsPeriodicThetaForm X.Ω X.lattice (r ^ 2) F →
+  (∀ a : RationalCoordinatePair (Fin g), (a : RationalCoordinatePair (Fin g) ⧸ X.lattice) ∈ X.fixedPoints2 →
     F (rationalToRealPair a) = 0) → F = 0
 
-structure CompatibleProjection (p : RationalCoordinatePair (Fin g) →ₗ[ℚ] RationalCoordinatePair (Fin g)) (c : ℕ) : Prop where
+structure IsAdmissibleProjector (p : RationalCoordinatePair (Fin g) →ₗ[ℚ] RationalCoordinatePair (Fin g)) (c : ℕ) : Prop where
   linear : ∃ N : Matrix (Fin g) (Fin g) ℂ, ∀ a,
     periodMap X.Ω (rationalToRealPair (p a)) = N *ᵥ periodMap X.Ω (rationalToRealPair a)
   adjoint : ∀ a b, rationalSymplecticPairing (p a) b = rationalSymplecticPairing a (p b)
   idempotent : ∀ a, p (p a) = p a
   proper : p ≠ LinearMap.id
   denominator : ∀ l ∈ X.lattice, c • p l ∈ X.lattice
-  bounded_images_form_sublattice : ∀ σ a, ∃ a', X.action σ (p a) = p a'
+  hFixed67 : ∀ σ a, ∃ a', X.action σ (p a) = p a'
 
-end ArithmeticThetaSystem
+end GaloisThetaSystem
 
-def TorsionReductionToThetaSystems : Prop :=
+def HasComputableTorsionCover : Prop :=
   ∃ D : ℕ → ℕ, Computable D ∧ ∀ (t : ℕ) (K : AlgebraicIntermediateField2) [NumberField K] (A : AbelianVariety5 K),
-  dimension6 A + Module.finrank ℚ K ≤ t → ∃ (Γ : _) (X : ArithmeticThetaSystem (8 * dimension6 A) 1 Γ),
+  dimension6 A + Module.finrank ℚ K ≤ t → ∃ (Γ : _) (X : GaloisThetaSystem (8 * dimension6 A) 1 Γ),
     Γ.index ≠ 0 ∧ Γ.index ≤ D t ∧
     {P : GeometricPoints2 A | IsOfFinAddOrder P ∧ ∀ s : absoluteFixingGroup2 K,
-      s • P = P}.encard ≤ X.fix_target_keys.encard
+      s • P = P}.encard ≤ X.fixedPoints2.encard
 
-def FullGroupFixedClassReduction : Prop := ∀ g Γ (X : ArithmeticThetaSystem g 1 Γ), Γ.index ≠ 0 →
-  ∃ Y : ArithmeticThetaSystem (g * Γ.index) 1 ⊤, X.fix_target_keys.encard ≤ Y.fix_target_keys.encard
+def FullGroupFixedClassReduction : Prop := ∀ g Γ (X : GaloisThetaSystem g 1 Γ), Γ.index ≠ 0 →
+  ∃ Y : GaloisThetaSystem (g * Γ.index) 1 ⊤, X.fixedPoints2.encard ≤ Y.fixedPoints2.encard
 
-def BaseSupportedEliminationPower : Prop :=
-  ∃ H : ℕ → ℕ, Computable H ∧ ∀ g k r t Γ (X : ArithmeticThetaSystem g k Γ), g + k + r ≤ t → r ≠ 0 →
-  Even r → ¬ X.SeparatesFibers r → ∃ p, X.CompatibleProjection p (H t).factorial ∧
-    ∀ y ∈ X.fix_target_keys, ∃ a, (H t).factorial • y = (p a : RationalCoordinatePair (Fin g))
+def HasComputableSeparationBound : Prop :=
+  ∃ H : ℕ → ℕ, Computable H ∧ ∀ g k r t Γ (X : GaloisThetaSystem g k Γ), g + k + r ≤ t → r ≠ 0 →
+  Even r → ¬ X.VanishingOnFixedImpliesZero2 r → ∃ p, X.IsAdmissibleProjector p (H t).factorial ∧
+    ∀ y ∈ X.fixedPoints2, ∃ a, (H t).factorial • y = (p a : RationalCoordinatePair (Fin g))
 
-def ProjectionDimensionReduction : Prop := ∀ g k c Γ (X : ArithmeticThetaSystem g k Γ) p, c ≠ 0 → X.CompatibleProjection p c →
-  ∃ g' < g, ∃ Y : ArithmeticThetaSystem g' (k * k * c) Γ,
-    {y ∈ X.fix_target_keys | ∃ a, y = (p a : RationalCoordinatePair (Fin g))}.encard ≤ Y.fix_target_keys.encard
+def ReducesDimension : Prop := ∀ g k c Γ (X : GaloisThetaSystem g k Γ) p, c ≠ 0 → X.IsAdmissibleProjector p c →
+  ∃ g' < g, ∃ Y : GaloisThetaSystem g' (k * k * c) Γ,
+    {y ∈ X.fixedPoints2 | ∃ a, y = (p a : RationalCoordinatePair (Fin g))}.encard ≤ Y.fixedPoints2.encard
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

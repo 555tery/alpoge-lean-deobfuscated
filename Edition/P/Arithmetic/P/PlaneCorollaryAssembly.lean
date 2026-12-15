@@ -57,7 +57,8 @@ theorem plane_corollary_assembly : PlaneCorollaryOfDegreePointBound := by
   intro hU hG hS hF n d
   obtain ⟨γ, hγ⟩ := hG n
   have hb : ∀ g : ℕ, ∃ b : ℕ, 2 ≤ g → ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
-      ∀ (K : Type) [Field K] [Algebra F K], IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g → (points2 F K).encard ≤ b := fun g =>
+      ∀ (K : Type) [Field K] [Algebra F K], IsCurveFunctionField F K → ArithmeticResults.Curves2.genus2 F K = g →
+          (points2 F K).encard ≤ b := fun g =>
     if h : 2 ≤ g then (hU g h d).imp fun _ hB _ => hB else ⟨0, fun h' => absurd h' h⟩
   choose b hb using hb
   refine ⟨(Finset.Icc 2 γ).sup b + n ^ 2 * (2 * n - 1), fun F _ _ hd K _ _ G t y hC hg hM hD hP => ?_⟩

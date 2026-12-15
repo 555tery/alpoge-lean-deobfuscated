@@ -51,18 +51,18 @@ theorem charpoly_eval_eq_zero_of_eigenvector {K ι : Type} [Field K] [Fintype ι
 theorem bounded_add2 {σ : Type} {g : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g Q) :
     Bounded2 (g + 1) (P + Q) := by
   refine ⟨(totalDegree_add P Q).trans (max_le (hP.1.trans (Nat.le_succ g)) (hQ.1.trans (Nat.le_succ g))), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_add_le P Q
-  have h' : ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 P + ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 Q ≤ 2 ^ (g + 1) := by
+  have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_add_le P Q
+  have h' : ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 P + ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 Q ≤ 2 ^ (g + 1) := by
     have := Nat.add_le_add hP.2 hQ.2
     rw [pow_succ]
-    unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5
+    unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5
     omega
   exact h.trans h'
 
 theorem bounded_mul26 {σ : Type} {g g' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g' Q) :
     Bounded2 (g + g') (P * Q) := by
   refine ⟨(totalDegree_mul P Q).trans (Nat.add_le_add hP.1 hQ.1), ?_⟩
-  refine (ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_mul_le P Q).trans ?_
+  refine (ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_mul_le P Q).trans ?_
   rw [pow_add]
   exact Nat.mul_le_mul hP.2 hQ.2
 
@@ -84,8 +84,8 @@ theorem bounded_companion_entry {σ : Type} {n : ℕ} (q : Polynomial (MvPolynom
   split_ifs
   · exact bounded_one n
   · refine ⟨by rw [totalDegree_neg]; exact (hq k).1, ?_⟩
-    have h := ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_neg (q.coeff k)
-    unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+    have h := ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_neg (q.coeff k)
+    unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
     rw [h]
     exact (hq k).2
   · exact bounded_zero n
@@ -131,7 +131,7 @@ theorem kronecker_product_mul_vec_eigenvector {R K ι κ : Type} [CommRing R] [F
 end MonicRootAddMulBound
 
 theorem monic_root_add_mul_bound : MonicRootAddMulBound := by
-  intro τ K _ y n V W α β hV hW hVn hWAux3 hα hβ
+  intro τ K _ y n V W α β hV hW hVn hWn hα hβ
   classical
   have hpos : ∀ q : Polynomial (MvPolynomial τ ℤ), q.Monic → ∀ x : K, q.eval₂ (aeval y).toRingHom x = 0 →
       0 < q.natDegree := by
@@ -149,7 +149,7 @@ theorem monic_root_add_mul_bound : MonicRootAddMulBound := by
     fun i => by rw [MonicRootAddMulBound.companion_row_sum_eq_pow_succ _ V hV α hα i, pow_succ']
   have h₂ : ∀ j, ∑ k, (aeval y).toRingHom (MonicRootAddMulBound.companionMatrix W j k) * β ^ (k : ℕ) = β * β ^ (j : ℕ) :=
     fun j => by rw [MonicRootAddMulBound.companion_row_sum_eq_pow_succ _ W hW β hβ j, pow_succ']
-  have hRoot5 : ∀ (M : Matrix (Fin V.natDegree × Fin W.natDegree) (Fin V.natDegree × Fin W.natDegree)
+  have hMatrixProperty : ∀ (M : Matrix (Fin V.natDegree × Fin W.natDegree) (Fin V.natDegree × Fin W.natDegree)
       (MvPolynomial τ ℤ)) (μ : K),
       (M.map (aeval y).toRingHom).mulVec (fun p => α ^ (p.1 : ℕ) * β ^ (p.2 : ℕ)) =
         μ • (fun p => α ^ (p.1 : ℕ) * β ^ (p.2 : ℕ)) →
@@ -158,7 +158,7 @@ theorem monic_root_add_mul_bound : MonicRootAddMulBound := by
     rw [Matrix.charpoly_reindex, ← Polynomial.eval_map, ← Matrix.charpoly_map]
     exact MonicRootAddMulBound.charpoly_eval_eq_zero_of_eigenvector _ _ hu μ hM
   have hC₁ := MonicRootAddMulBound.bounded_companion_entry V hVn.2
-  have hC₂ := MonicRootAddMulBound.bounded_companion_entry W hWAux3.2
+  have hC₂ := MonicRootAddMulBound.bounded_companion_entry W hWn.2
   have hz := MonicRootAddMulBound.bounded_zero (σ := τ) n
   refine ⟨V.natDegree * W.natDegree,
     Matrix.reindex finProdFinEquiv finProdFinEquiv
@@ -166,10 +166,10 @@ theorem monic_root_add_mul_bound : MonicRootAddMulBound := by
     Matrix.reindex finProdFinEquiv finProdFinEquiv
       (MonicRootAddMulBound.kroneckerProduct (MonicRootAddMulBound.companionMatrix V) (MonicRootAddMulBound.companionMatrix W)),
     ?_, fun i j => ⟨?_, ?_⟩,
-    hRoot5 _ _ (MonicRootAddMulBound.kronecker_sum_mul_vec_eigenvector _ _ _ _ _ α β h₁ h₂),
-    hRoot5 _ _ (MonicRootAddMulBound.kronecker_product_mul_vec_eigenvector _ _ _ _ _ α β h₁ h₂)⟩
+    hMatrixProperty _ _ (MonicRootAddMulBound.kronecker_sum_mul_vec_eigenvector _ _ _ _ _ α β h₁ h₂),
+    hMatrixProperty _ _ (MonicRootAddMulBound.kronecker_product_mul_vec_eigenvector _ _ _ _ _ α β h₁ h₂)⟩
   · rw [pow_two]
-    exact Nat.mul_le_mul hVn.1 hWAux3.1
+    exact Nat.mul_le_mul hVn.1 hWn.1
   · simp only [Matrix.reindex_apply, Matrix.submatrix_apply, MonicRootAddMulBound.kroneckerSum]
     refine MonicRootAddMulBound.bounded_mono92 (g := n + 1) (by omega) (MonicRootAddMulBound.bounded_add2 ?_ ?_)
     · split_ifs

@@ -64,82 +64,82 @@ theorem transvection_survives_eq_update_zero {ι : Type} [DecidableEq ι] {dep :
 end DepthOneShear
 
 theorem masterChain_holds : MasterChainReduction := by
-  intro infinite_depth_scaling_laws initialInput hInitialConsequence bounded_filtration_laws firstConsequence stepConsequence hWeightedDegree2 linkedConsequence initialJointConsequence linkedStepConsequence
-  intro A d n ι _ _ K dep τ a exists_universal_exponential shape V z l u g b s hz hOneLe hz4 hu hg0 hUnitEval hs
-  have hN : K.Admissible6 := exists_universal_exponential.num
-  obtain ⟨b₀, hDigit, hDigitWeight, hDigitUnique⟩ := DepthOneShear.exists_unique_slot_of_depth_one hOneLe
-  have hsb : ∀ β, s β = if β = b₀ then 1 else 0 := by
+  intro infiniteDepthScalingLaws initialInput hInitialConsequence boundedFiltrationLaws firstConsequence stepConsequence linkedInput linkedConsequence initialJointConsequence linkedStepConsequence
+  intro A d n ι _ _ K dep τ a hN2 shape V z l u g b s hz hDepthPos hZCoord hu hg0 hGLeQ hs
+  have hN : K.Admissible6 := hN2.num
+  obtain ⟨b₀, hDigitIndex, hDigitSign, hDigitUnique⟩ := DepthOneShear.exists_unique_slot_of_depth_one hDepthPos
+  have hIndicatorEq : ∀ β, s β = if β = b₀ then 1 else 0 := by
     intro β
     rw [hs β]
     by_cases hβ : β = b₀
     · subst hβ
-      simp [hDigit]
-    · have hBetaAux4 : G.SignedDigitExpansion.slot β ≠ l := fun h => hβ (hDigitUnique β h)
-      simp [hβ, hBetaAux4]
+      simp [hDigitIndex]
+    · have hIndexNe : G.SignedDigitExpansion.slot β ≠ l := fun h => hβ (hDigitUnique β h)
+      simp [hβ, hIndexNe]
   have hwk : ∀ β, s β ≤ 1 ∧ (0 : SignedDigitExpansion dep → ℝ≥0) β ≤ 1 := by
     intro β
-    rw [hsb β]
+    rw [hIndicatorEq β]
     constructor
     · split_ifs <;> simp
     · simp
-  have hZeroAdmissible : hasNormalizedWeights s (0 : SignedDigitExpansion dep → ℝ≥0) := ⟨hwk, b₀, Or.inl (by rw [hsb b₀, if_pos rfl]; norm_num)⟩
-  have mk := bounded_filtration_laws K hN
+  have hStrictWeight : hasNormalizedWeights s (0 : SignedDigitExpansion dep → ℝ≥0) := ⟨hwk, b₀, Or.inl (by rw [hIndicatorEq b₀, if_pos rfl]; norm_num)⟩
+  have mk := boundedFiltrationLaws K hN
   have rk := firstConsequence K hN (IsPlaneNorm dep)
-  have progression2 := initialInput K dep τ hN shape
-  have exists_gl_conj_of_reindex := hInitialConsequence K dep τ hN shape
-  obtain ⟨-, -, box_approx_rename, -, disagreement_map, -⟩ := infinite_depth_scaling_laws.var
-  obtain ⟨e1, e2, -⟩ := infinite_depth_scaling_laws.steps
-  have both_finiteness_of_orthogonality := infinite_depth_scaling_laws.exact.both_finiteness_of_orthogonality
-  obtain ⟨hSubseq, hrp, hD, -, -⟩ := V.rep s 0 hwk
-  have hIL : InterlacingTails (fun j : Fin n => G.wt dep s 0 ((b₀, false), j))
+  have hInitialInput := initialInput K dep τ hN shape
+  have hInitialConsequenceAt := hInitialConsequence K dep τ hN shape
+  obtain ⟨-, -, box_approx_rename, -, disagreement_map, -⟩ := infiniteDepthScalingLaws.var
+  obtain ⟨e1, e2, -⟩ := infiniteDepthScalingLaws.steps
+  have both_finiteness_of_orthogonality := infiniteDepthScalingLaws.exact.both_finiteness_of_orthogonality
+  obtain ⟨representative, hrp, hD, -, -⟩ := V.rep s 0 hwk
+  have hFalseWeightCondition : InterlacingTails (fun j : Fin n => G.wt dep s 0 ((b₀, false), j))
       (fun j : Fin n => G.wt dep s 0 ((b₀, true), j)) := by
     have e₁ : (fun j : Fin n => G.wt dep s 0 ((b₀, false), j)) = scaledCoordWeight (G.SignedDigitExpansion.depth3 b₀) (0 + 1) := by
       funext j
-      simp [G.wt, scaledCoordWeight, hDigitWeight, hsb]
+      simp [G.wt, scaledCoordWeight, hDigitSign, hIndicatorEq]
     have e₀ : (fun j : Fin n => G.wt dep s 0 ((b₀, true), j)) = scaledCoordWeight (G.SignedDigitExpansion.depth3 b₀) 0 := by
       funext j
-      simp [G.wt, scaledCoordWeight, hDigitWeight]
+      simp [G.wt, scaledCoordWeight, hDigitSign]
     rw [e₁, e₀]
-    exact progression2.compat7 b₀ 0
+    exact hInitialInput.hStepRel2 b₀ 0
   have hsum : ∑ x, (G.wt (n := n) dep s 0 x : ℝ) ≤ (K.Q : ℝ) ^ 28 := by
-    have h₁ := (exists_gl_conj_of_reindex.digitWeightEstimate 1 s 0 hwk).2
+    have h₁ := (hInitialConsequenceAt.weight_bounds 1 s 0 hwk).2
     have h₂ := hN.hundred_mul_q_pow_le_of_lt_real (i := 1) (j := 28) (by norm_num)
     have h₃ := hN.qpow_pos
     rw [pow_one] at h₂
     linarith
-  have hReduction : K.TransvectionHypotheses (renameFamily2 (a.mv z) a.F) a.finiteBlockFiltration (b₀, false) (b₀, true) (G.wt dep s 0) (a.mv z • V.x s 0) :=
+  have hDigitPairCondition : K.TransvectionHypotheses (renameFamily2 (a.mv z) a.F) a.finiteBlockFiltration (b₀, false) (b₀, true) (G.wt dep s 0) (a.mv z • V.x s 0) :=
     { hCoordFamily := box_approx_rename a.F a.finiteBlockFiltration 0 a.hCoordFamily (a.mv z)
       hundred_le_lam := fun δ => (a.size δ).2
-      card := progression2.card.2.2
+      card := hInitialInput.card.2.2
       ne := by simp
       importedHeightGapProof := a.importedHeightGapProof b₀
-      hCardBound4 := (mk.mv (a.mv z) (V.x s 0) (V.fin s 0)).2.2.2.1 hSubseq
+      hCardBound4 := (mk.mv (a.mv z) (V.x s 0) (V.fin s 0)).2.2.2.1 representative
       shifted_power_root_bound := rk.mv a.F _ _ _ _ _ (a.mv z) a.hCoordFamily.1 hrp
-      interleave2 := hIL
+      isPairCompatible := hFalseWeightCondition
       sum := hsum }
-  obtain ⟨h, hrep, hcon⟩ := exists_universal_exponential.con _ _ _ _ _ _ hReduction
+  obtain ⟨h, hrep, hcon⟩ := hN2.con _ _ _ _ _ _ hDigitPairCondition
   have hq : (0 : ℝ) < ((a.q : ℕ) : ℝ) := by exact_mod_cast a.q.2.pos
-  have hzLeExp : ((z l : ℤ) : ℝ) ≤ Real.exp (3 * K.J) := by
+  have hZCoordLeExp : ((z l : ℤ) : ℝ) ≤ Real.exp (3 * K.J) := by
     have h₁ := hz l
-    have h₂ : ((a.q : ℕ) : ℝ) ^ a.weights5 l = Real.exp (a.weights5 l * Real.log (a.q : ℕ)) := by
+    have h₂ : ((a.q : ℕ) : ℝ) ^ a.SubmodulesInCoordinateSpan l = Real.exp (a.SubmodulesInCoordinateSpan l * Real.log (a.q : ℕ)) := by
       rw [← Real.log_pow, Real.exp_log (pow_pos hq _)]
-    have h₃ : a.weights5 l * Real.log (a.q : ℕ) ≤ 2 * K.J := (a.hMax2 l).2
+    have h₃ : a.SubmodulesInCoordinateSpan l * Real.log (a.q : ℕ) ≤ 2 * K.J := (a.hMax2 l).2
     have h₄ : K.J / (K.Q : ℝ) ^ 12 ≤ K.J := div_le_self hN.j_pos.le (hN.one_le_lam_pow 12)
     calc ((z l : ℤ) : ℝ) ≤ |((z l : ℤ) : ℝ)| := le_abs_self _
-      _ ≤ ((a.q : ℕ) : ℝ) ^ a.weights5 l * Real.exp (K.J / (K.Q : ℝ) ^ 12) := h₁
-      _ = Real.exp (a.weights5 l * Real.log (a.q : ℕ) + K.J / (K.Q : ℝ) ^ 12) := by rw [h₂, Real.exp_add]
+      _ ≤ ((a.q : ℕ) : ℝ) ^ a.SubmodulesInCoordinateSpan l * Real.exp (K.J / (K.Q : ℝ) ^ 12) := h₁
+      _ = Real.exp (a.SubmodulesInCoordinateSpan l * Real.log (a.q : ℕ) + K.J / (K.Q : ℝ) ^ 12) := by rw [h₂, Real.exp_add]
       _ ≤ Real.exp (3 * K.J) := Real.exp_le_exp.2 (by linarith)
-  obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℕ, (s₀ : ℤ) = z l := ⟨(z l).toNat, Int.toNat_of_nonneg hz4.le⟩
+  obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℕ, (s₀ : ℤ) = z l := ⟨(z l).toNat, Int.toNat_of_nonneg hZCoord.le⟩
   have hS0Pos : 0 < s₀ := by omega
   have hDvd : u ∣ s₀ := by
     rw [← hs₀] at hu
     exact Int.natCast_dvd_natCast.mp hu
-  have hS0Eq2 : (s₀ : ℝ) = ((z l : ℤ) : ℝ) := by
+  have hCastSEqZ : (s₀ : ℝ) = ((z l : ℤ) : ℝ) := by
     rw [← hs₀]
     simp
-  have hsZeroLeExp : (s₀ : ℝ) ≤ Real.exp (3 * K.J) := hS0Eq2 ▸ hzLeExp
+  have hSLeExp : (s₀ : ℝ) ≤ Real.exp (3 * K.J) := hCastSEqZ ▸ hZCoordLeExp
   have hLogNonneg30 : 0 ≤ Real.log u := Real.log_natCast_nonneg u
-  have hLogLower : Real.log u ≤ 3 * K.J := by
+  have hLogULe : Real.log u ≤ 3 * K.J := by
     rcases Nat.eq_zero_or_pos u with hu0 | hu0
     · rw [hu0, Nat.cast_zero, Real.log_zero]
       linarith [hN.j_pos]
@@ -147,81 +147,81 @@ theorem masterChain_holds : MasterChainReduction := by
       rw [Real.log_le_iff_le_exp (by exact_mod_cast hu0)]
       linarith
   have hTwoLeKk : 2 ≤ K.k := hN.nodes.1
-  have hkPos : 0 < K.k := by omega
-  have hCast : (0 : ℝ) < K.k := by exact_mod_cast hkPos
-  obtain ⟨hC₁, hC₂, hConstPos2, -⟩ := hN.ceil_inv_log_pow_four_bounds
-  have hPhiNonneg : 0 ≤ g * K.sig := mul_nonneg hg0 hN.sig_pos.le
-  have hOneLeErrorFour : 1 ≤ K.invLogPow 4 := hN.one_le_inv_log_pow_of_le_sixty (by norm_num)
-  have hkErrorLeFiftyTwo : (K.k : ℝ) * (2 * K.invLogPow 60) ≤ K.k * K.invLogPow 52 := by
+  have hKPos : 0 < K.k := by omega
+  have hCastKPos : (0 : ℝ) < K.k := by exact_mod_cast hKPos
+  obtain ⟨hC₁, hC₂, hThirdBound, -⟩ := hN.ceil_inv_log_pow_four_bounds
+  have hGSigNonneg : 0 ≤ g * K.sig := mul_nonneg hg0 hN.sig_pos.le
+  have hOneLeInvLogPowFour : 1 ≤ K.invLogPow 4 := hN.one_le_inv_log_pow_of_le_sixty (by norm_num)
+  have hDoubleLeInvLogPowFiftyTwo : (K.k : ℝ) * (2 * K.invLogPow 60) ≤ K.k * K.invLogPow 52 := by
     have h₁ := hN.hundred_mul_inv_log_pow_le_of_lt (i := 59) (j := 60) (by norm_num)
     have h₂ := hN.errorBound_antitone (i := 52) (j := 59) (by norm_num)
     have h₃ := hN.errorBound_pos 60
-    exact mul_le_mul_of_nonneg_left (by linarith) hCast.le
-  have hErrorEstimate : (K.k : ℝ) * (2 * K.invLogPow 60) ≤ K.k * K.invLogPow 50 := by
+    exact mul_le_mul_of_nonneg_left (by linarith) hCastKPos.le
+  have hDoubleLeInvLogPowFifty : (K.k : ℝ) * (2 * K.invLogPow 60) ≤ K.k * K.invLogPow 50 := by
     have h₁ := hN.errorBound_antitone (i := 50) (j := 52) (by norm_num)
-    have h₂ := mul_le_mul_of_nonneg_left h₁ hCast.le
+    have h₂ := mul_le_mul_of_nonneg_left h₁ hCastKPos.le
     linarith
-  have hQTen : 2 ≤ K.Q ^ 10 := by
+  have hTwoLeQPowTen : 2 ≤ K.Q ^ 10 := by
     have := hN.hundred_mul_q_pow_le_of_lt (i := 0) (j := 10) (by norm_num)
     simp at this
     omega
-  have hNinthIter : 3 + (2 + 2) ≤ K.Q ^ 9 ∧ (2 + 2) + 3 ≤ K.Q ^ 9 := by
+  have hSumsLeQPowNine : 3 + (2 + 2) ≤ K.Q ^ 9 ∧ (2 + 2) + 3 ≤ K.Q ^ 9 := by
     have := hN.hundred_mul_q_pow_le_of_lt (i := 0) (j := 9) (by norm_num)
     simp at this
     omega
-  obtain ⟨c, hc₁, hc₂, hcLarge⟩ := hcon s₀ u ⌈g * K.sig⌉₊ (K.k * ⌈K.invLogPow 4⌉₊)
-    ((K.k : ℤ) * V.level2 s 0 b - ((K.k * ⌈K.invLogPow 4⌉₊ : ℕ) : ℤ)) hS0Pos hDvd (Nat.mul_pos hkPos hConstPos2)
-  have hcOneAux : (K.k : ℤ) * V.level2 s 0 b - (K.k : ℤ) * (⌈K.invLogPow 4⌉₊ : ℤ) < c := by
+  obtain ⟨c, hc₁, hc₂, hCCondition⟩ := hcon s₀ u ⌈g * K.sig⌉₊ (K.k * ⌈K.invLogPow 4⌉₊)
+    ((K.k : ℤ) * V.level2 s 0 b - ((K.k * ⌈K.invLogPow 4⌉₊ : ℕ) : ℤ)) hS0Pos hDvd (Nat.mul_pos hKPos hThirdBound)
+  have hIntLowerLtC : (K.k : ℤ) * V.level2 s 0 b - (K.k : ℤ) * (⌈K.invLogPow 4⌉₊ : ℤ) < c := by
     push_cast at hc₁
     linarith
-  have hC2Le2 : c ≤ (K.k : ℤ) * V.level2 s 0 b := by
+  have hCLeIntUpper : c ≤ (K.k : ℤ) * V.level2 s 0 b := by
     push_cast at hc₂
     linarith
-  have hcLower : (K.k : ℝ) * (V.level2 s 0 b : ℝ) - (K.k : ℝ) * (⌈K.invLogPow 4⌉₊ : ℝ) < c := by exact_mod_cast hcOneAux
-  have hcLe : (c : ℝ) ≤ (K.k : ℝ) * (V.level2 s 0 b : ℝ) := by exact_mod_cast hC2Le2
-  have hValBound : -(⌈K.invLogPow 4⌉₊ : ℝ) ≤ (c : ℝ) / K.k - V.level2 s 0 b ∧ (c : ℝ) / K.k - V.level2 s 0 b ≤ 0 := by
+  have hRealLowerLtC : (K.k : ℝ) * (V.level2 s 0 b : ℝ) - (K.k : ℝ) * (⌈K.invLogPow 4⌉₊ : ℝ) < c := by exact_mod_cast hIntLowerLtC
+  have hCLeRealUpper : (c : ℝ) ≤ (K.k : ℝ) * (V.level2 s 0 b : ℝ) := by exact_mod_cast hCLeIntUpper
+  have hQuotientSubBounds : -(⌈K.invLogPow 4⌉₊ : ℝ) ≤ (c : ℝ) / K.k - V.level2 s 0 b ∧ (c : ℝ) / K.k - V.level2 s 0 b ≤ 0 := by
     have e : (c : ℝ) / K.k - V.level2 s 0 b = ((c : ℝ) - K.k * V.level2 s 0 b) / K.k := by
       field_simp
     rw [e]
     constructor
-    · rw [le_div_iff₀ hCast]
+    · rw [le_div_iff₀ hCastKPos]
       linarith
-    · rw [div_le_iff₀ hCast]
+    · rw [div_le_iff₀ hCastKPos]
       linarith
-  have hApproxBound8 : |(c : ℝ) / K.k - V.level2 s 0 b| ≤ 2 * K.invLogPow 4 := by
+  have hAbsQuotientSubLe : |(c : ℝ) / K.k - V.level2 s 0 b| ≤ 2 * K.invLogPow 4 := by
     rw [abs_le]
-    constructor <;> linarith [hValBound.1, hValBound.2]
+    constructor <;> linarith [hQuotientSubBounds.1, hQuotientSubBounds.2]
   have hw₁ := V.joinShiftedUnit s 0 b
   have hw₂ := V.joinShiftedUnit s 0 (b - g)
   have hG₁ : g * K.sig ≤ (⌈g * K.sig⌉₊ : ℝ) := Nat.le_ceil _
-  have hG₂ : (⌈g * K.sig⌉₊ : ℝ) < g * K.sig + 1 := Nat.ceil_lt_add_one hPhiNonneg
-  have hCastMul : (((c - (⌈g * K.sig⌉₊ : ℤ) * (K.k : ℤ) : ℤ)) : ℝ) = (c : ℝ) - (⌈g * K.sig⌉₊ : ℝ) * (K.k : ℝ) := by
+  have hG₂ : (⌈g * K.sig⌉₊ : ℝ) < g * K.sig + 1 := Nat.ceil_lt_add_one hGSigNonneg
+  have hCastShiftedC : (((c - (⌈g * K.sig⌉₊ : ℤ) * (K.k : ℤ) : ℤ)) : ℝ) = (c : ℝ) - (⌈g * K.sig⌉₊ : ℝ) * (K.k : ℝ) := by
     push_cast
     ring
-  have hShiftedApprox3 : |(((c - (⌈g * K.sig⌉₊ : ℤ) * (K.k : ℤ) : ℤ)) : ℝ) / K.k - V.level2 s 0 (b - g)| ≤ 5 * K.invLogPow 4 := by
+  have hShiftedQuotientError : |(((c - (⌈g * K.sig⌉₊ : ℤ) * (K.k : ℤ) : ℤ)) : ℝ) / K.k - V.level2 s 0 (b - g)| ≤ 5 * K.invLogPow 4 := by
     have e : (((c - (⌈g * K.sig⌉₊ : ℤ) * (K.k : ℤ) : ℤ)) : ℝ) / K.k = (c : ℝ) / K.k - ⌈g * K.sig⌉₊ := by
-      rw [hCastMul]
+      rw [hCastShiftedC]
       field_simp
     rw [e, abs_le]
     have hb : (b - g) * K.sig = b * K.sig - g * K.sig := by ring
-    constructor <;> linarith [hValBound.1, hValBound.2, hw₁.1, hw₁.2, hw₂.1, hw₂.2]
-  have hInitialNetwork := hrep 0 (by rw [Nat.cast_zero]; exact (Real.exp_pos _).le)
-  rw [Nat.cast_zero, neg_zero, DepthOneShear.transvection_elem_one_zero] at hInitialNetwork
-  have hOffZero : K.WittRepresentable (G.survives dep z a.F) ((K.k : ℝ≥0) • G.wt dep s 0) (h 0) (K.k * K.invLogPow 52) 90 2 :=
-    rk.mono _ _ _ _ _ _ _ _ _ (rk.off _ _ _ _ _ 97 _ (a.hAdapted9 z hz) hInitialNetwork) hkErrorLeFiftyTwo (by norm_num) le_rfl
-  have hInvSmul := rk.mv _ _ _ _ _ _ (a.mv z)⁻¹ hReduction.hCoordFamily.1 hInitialNetwork
-  rw [DepthOneShear.rename_inv_rename2] at hInvSmul
-  have hHL := hWeightedDegree2 a hN shape K.k s 0 ((a.mv z)⁻¹ • h 0) hkPos hwk
-    (rk.mono _ _ _ _ _ _ _ _ _ hInvSmul hErrorEstimate (by norm_num) hQTen)
-  rw [(mk.mv (a.mv z)⁻¹ (h 0) hInitialNetwork.1.1).1] at hHL
-  rw [(mk.mv (a.mv z) (V.x s 0) (V.fin s 0)).1] at hcLarge
+    constructor <;> linarith [hQuotientSubBounds.1, hQuotientSubBounds.2, hw₁.1, hw₁.2, hw₂.1, hw₂.2]
+  have hRepZero := hrep 0 (by rw [Nat.cast_zero]; exact (Real.exp_pos _).le)
+  rw [Nat.cast_zero, neg_zero, DepthOneShear.transvection_elem_one_zero] at hRepZero
+  have hZeroRepBound : K.WittRepresentable (G.survives dep z a.F) ((K.k : ℝ≥0) • G.wt dep s 0) (h 0) (K.k * K.invLogPow 52) 90 2 :=
+    rk.mono _ _ _ _ _ _ _ _ _ (rk.off _ _ _ _ _ 97 _ (a.hAdapted9 z hz) hRepZero) hDoubleLeInvLogPowFiftyTwo (by norm_num) le_rfl
+  have hInverseMove := rk.mv _ _ _ _ _ _ (a.mv z)⁻¹ hDigitPairCondition.hCoordFamily.1 hRepZero
+  rw [DepthOneShear.rename_inv_rename2] at hInverseMove
+  have hHL := linkedInput a hN shape K.k s 0 ((a.mv z)⁻¹ • h 0) hKPos hwk
+    (rk.mono _ _ _ _ _ _ _ _ _ hInverseMove hDoubleLeInvLogPowFifty (by norm_num) hTwoLeQPowTen)
+  rw [(mk.mv (a.mv z)⁻¹ (h 0) hRepZero.1.1).1] at hHL
+  rw [(mk.mv (a.mv z) (V.x s 0) (V.fin s 0)).1] at hCCondition
   have hTransvectionAdapted : IsAdapted (transvectionElem (renameFamily2 (a.mv z) a.F) (b₀, false) (b₀, true) 1 (-(s₀ : ℤ)))
       (transvectionElem (G.survives dep z a.F) (b₀, false) (b₀, true) 1 (-(s₀ : ℤ))) K.π := by
     rw [DepthOneShear.row_comb_eq_pointwise_update, DepthOneShear.row_comb_eq_pointwise_update]
     exact disagreement_map _ _ _ (a.hAdapted9 z hz)
       (fun x v => if x = (b₀, false) then 1 * v (b₀, false) + -(s₀ : ℤ) * v (b₀, true) else v x)
-  have hOffShift := rk.off _ _ _ _ _ 97 _ hTransvectionAdapted (hrep s₀ hsZeroLeExp)
-  rw [hs₀, DepthOneShear.transvection_survives_eq_update_zero a.F z l b₀ hDigit hDigitUnique] at hOffShift
+  have hOffsetBound := rk.off _ _ _ _ _ 97 _ hTransvectionAdapted (hrep s₀ hSLeExp)
+  rw [hs₀, DepthOneShear.transvection_survives_eq_update_zero a.F z l b₀ hDigitIndex hDigitUnique] at hOffsetBound
   have hSOrZero : ∀ β, s β ≤ (0 : SignedDigitExpansion dep → ℝ≥0) β ∨ Function.update z l 0 (G.SignedDigitExpansion.slot β) = 0 := by
     intro β
     by_cases hβ : G.SignedDigitExpansion.slot β = l
@@ -231,57 +231,57 @@ theorem masterChain_holds : MasterChainReduction := by
     · left
       rw [hs β, if_neg hβ]
       simp
-  have hNetwork : K.WittRepresentable (G.survives dep (0 : ι → ℤ) a.F) ((K.k : ℝ≥0) • G.wt dep s 0) (h s₀) (K.k * (2 * K.invLogPow 60)) 97 2 := by
+  have hShiftedRepBound : K.WittRepresentable (G.survives dep (0 : ι → ℤ) a.F) ((K.k : ℝ≥0) • G.wt dep s 0) (h s₀) (K.k * (2 * K.invLogPow 60)) 97 2 := by
     rw [stepConsequence K a.F (0 : ι → ℤ) s 0 _ _ _ _ _ (fun _ => Or.inr rfl)]
-    rwa [stepConsequence K a.F (Function.update z l 0) s 0 _ _ _ _ _ hSOrZero] at hOffShift
-  have ts₁ := linkedConsequence a hN shape K.k 2 z s 0 (h 0) c (V.level2 s 0 b) (2 * K.invLogPow 4) hkPos hZeroAdmissible hOffZero hApproxBound8
+    rwa [stepConsequence K a.F (Function.update z l 0) s 0 _ _ _ _ _ hSOrZero] at hOffsetBound
+  have ts₁ := linkedConsequence a hN shape K.k 2 z s 0 (h 0) c (V.level2 s 0 b) (2 * K.invLogPow 4) hKPos hStrictWeight hZeroRepBound hAbsQuotientSubLe
   have ts₂ := linkedConsequence a hN shape K.k 2 0 s 0 (h s₀) (c - (⌈g * K.sig⌉₊ : ℤ) * (K.k : ℤ)) (V.level2 s 0 (b - g))
-    (5 * K.invLogPow 4) hkPos hZeroAdmissible (rk.mono _ _ _ _ _ _ _ _ _ hNetwork hkErrorLeFiftyTwo (by norm_num) le_rfl) hShiftedApprox3
-  rw [hCastMul] at ts₂
-  have hZeroValid : a.IsAdmissibleExtension 0 := fun l' => by
+    (5 * K.invLogPow 4) hKPos hStrictWeight (rk.mono _ _ _ _ _ _ _ _ _ hShiftedRepBound hDoubleLeInvLogPowFiftyTwo (by norm_num) le_rfl) hShiftedQuotientError
+  rw [hCastShiftedC] at ts₂
+  have hZeroAdmissible2 : a.IsAdmissibleExtension 0 := fun l' => by
     simp only [Pi.zero_apply, Int.cast_zero, abs_zero]
     positivity
-  have hzSpec2 := ((linkedStepConsequence a hN shape V).2 ⟨z, s, 0, b⟩ ⟨hz, hZeroAdmissible⟩).1
-  have hZeroSpec := ((linkedStepConsequence a hN shape V).2 ⟨0, s, 0, b - g⟩ ⟨hZeroValid, hZeroAdmissible⟩).1
-  have dA := (initialJointConsequence a hN shape).2 _ _ (a.exponent_arith_bound z s 0 (V.level2 s 0 b)) _ _ _ _ hzSpec2 ts₁ hNinthIter.1
-  have hMAux := (initialJointConsequence a hN shape).2 _ _ (a.exponent_arith_bound 0 s 0 (V.level2 s 0 (b - g))) _ _ _ _ ts₂ hZeroSpec hNinthIter.2
-  have hMBound := (e1 A u (⌈g * K.sig⌉₊ : ℝ) ((h 0).step c)
+  have hLinkedAtZ := ((linkedStepConsequence a hN shape V).2 ⟨z, s, 0, b⟩ ⟨hz, hStrictWeight⟩).1
+  have hLinkedAtZero := ((linkedStepConsequence a hN shape V).2 ⟨0, s, 0, b - g⟩ ⟨hZeroAdmissible2, hStrictWeight⟩).1
+  have dA := (initialJointConsequence a hN shape).2 _ _ (a.exponent_arith_bound z s 0 (V.level2 s 0 b)) _ _ _ _ hLinkedAtZ ts₁ hSumsLeQPowNine.1
+  have hJointAtShift := (initialJointConsequence a hN shape).2 _ _ (a.exponent_arith_bound 0 s 0 (V.level2 s 0 (b - g))) _ _ _ _ ts₂ hLinkedAtZero hSumsLeQPowNine.2
+  have hStepEstimate := (e1 A u (⌈g * K.sig⌉₊ : ℝ) ((h 0).step c)
     ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (Nat.cast_nonneg _)).1
   have hmid : Preliminaries.weightedShiftedRelation A u (⌈g * K.sig⌉₊ : ℝ) ((h 0).step c)
       ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) ≤ 5 * K.invLogPow 5 * K.J := by
-    have hProdBound : K.invLogPow 4 * K.invLogPow 5 = K.invLogPow 9 * K.lam := by
+    have hInvLogPowProduct : K.invLogPow 4 * K.invLogPow 5 = K.invLogPow 9 * K.lam := by
       rw [ValueContext.Admissible6.inv_log_pow_mul_inv_log_pow]
-    have hPowerBound3 : K.J ≤ K.k * K.invLogPow 9 * K.lam * K.J := by
-      have h₁ : (1 : ℝ) ≤ K.k := by exact_mod_cast hkPos
+    have hJLeScaledJ : K.J ≤ K.k * K.invLogPow 9 * K.lam * K.J := by
+      have h₁ : (1 : ℝ) ≤ K.k := by exact_mod_cast hKPos
       have h₂ : (1 : ℝ) ≤ K.k * K.invLogPow 9 * K.lam :=
         one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le h₁ (hN.one_le_inv_log_pow_of_le_sixty (by norm_num)))
           hN.eventually_one_le_lam
       exact le_mul_of_one_le_left hN.j_pos.le h₂
-    have hScaleSixty : (K.k : ℝ) * (K.invLogPow 60 * K.lam * K.J) ≤ K.k * (K.invLogPow 9 * K.lam * K.J) := by
+    have hScaledInvLogPowLe : (K.k : ℝ) * (K.invLogPow 60 * K.lam * K.J) ≤ K.k * (K.invLogPow 9 * K.lam * K.J) := by
       have h₁ := hN.errorBound_antitone (i := 9) (j := 60) (by norm_num)
       have h₂ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h₁ hN.eventually_lam_pos.le) hN.j_pos.le
-      exact mul_le_mul_of_nonneg_left h₂ hCast.le
-    have hAuxiliary2 := mul_le_mul_of_nonneg_left hD hCast.le
-    have hL := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC₁ hCast.le) hMBound
-    push_cast at hcLarge
+      exact mul_le_mul_of_nonneg_left h₂ hCastKPos.le
+    have hScaledDBound := mul_le_mul_of_nonneg_left hD hCastKPos.le
+    have hL := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC₁ hCastKPos.le) hStepEstimate
+    push_cast at hCCondition
     have key : (K.k : ℝ) * K.invLogPow 4 * Preliminaries.weightedShiftedRelation A u (⌈g * K.sig⌉₊ : ℝ) ((h 0).step c)
         ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) ≤ (K.k : ℝ) * K.invLogPow 4 * (5 * K.invLogPow 5 * K.J) := by
       have e : (K.k : ℝ) * K.invLogPow 4 * (5 * K.invLogPow 5 * K.J) = 5 * (K.k * K.invLogPow 9 * K.lam * K.J) := by
-        rw [show (K.k : ℝ) * K.invLogPow 4 * (5 * K.invLogPow 5 * K.J) = 5 * (K.k * (K.invLogPow 4 * K.invLogPow 5) * K.J) by ring, hProdBound]
+        rw [show (K.k : ℝ) * K.invLogPow 4 * (5 * K.invLogPow 5 * K.J) = 5 * (K.k * (K.invLogPow 4 * K.invLogPow 5) * K.J) by ring, hInvLogPowProduct]
         ring
       rw [e]
       linarith
-    exact le_of_mul_le_mul_left key (mul_pos hCast (hN.errorBound_pos 4))
-  have hmono := (both_finiteness_of_orthogonality A d a.q _ _ ts₁.1 ts₂.1).1 u (g * K.sig) _ hPhiNonneg hG₁
-  have hSum3 : K.sig ≤ K.lam := by linarith [hN.sig_bounds_in_terms_of_lam.2, hN.eventually_lam_pos]
-  have hPhiMap : g * K.sig ≤ K.Q * K.lam := mul_le_mul hUnitEval hSum3 hN.sig_pos.le hN.qpow_pos.le
+    exact le_of_mul_le_mul_left key (mul_pos hCastKPos (hN.errorBound_pos 4))
+  have hmono := (both_finiteness_of_orthogonality A d a.q _ _ ts₁.1 ts₂.1).1 u (g * K.sig) _ hGSigNonneg hG₁
+  have hSigLeLam : K.sig ≤ K.lam := by linarith [hN.sig_bounds_in_terms_of_lam.2, hN.eventually_lam_pos]
+  have hGSigLeQLam : g * K.sig ≤ K.Q * K.lam := mul_le_mul hGLeQ hSigLeLam hN.sig_pos.le hN.qpow_pos.le
   have hw : (1 : ℝ) / (K.Q : ℝ) ^ 32 ≤ 1 / (K.Q : ℝ) ^ 4 / 100 := by
     have := hN.hundred_mul_div_pow_le_of_lt (x := 1) zero_le_one (i := 4) (j := 32) (by norm_num)
     linarith
   have hw' : (1 : ℝ) / (K.Q : ℝ) ^ 60 ≤ 1 / (K.Q : ℝ) ^ 4 / 100 := by
     have := hN.hundred_mul_div_pow_le_of_lt (x := 1) zero_le_one (i := 4) (j := 60) (by norm_num)
     linarith
-  have hLowerBound := hN.eventually_lam_pos.ne'
+  have hLamNeZero := hN.eventually_lam_pos.ne'
   have hq4 := (hN.prime_pow_real_pos 4).ne'
   have hq3 := (hN.prime_pow_real_pos 3).ne'
   have hr₁ : 2 * (2 * K.invLogPow 4) / K.lam = 4 * (1 / (K.Q : ℝ) ^ 4) := by
@@ -294,8 +294,8 @@ theorem masterChain_holds : MasterChainReduction := by
     ring
   have hd : ValuedLattice.dist2 (V.val ⟨z, s, 0, b⟩) ((h 0).step c) + ValuedLattice.dist2 ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩) ≤ 30 * (1 / (K.Q : ℝ) ^ 4) := by
     rw [hr₁] at dA
-    rw [hr₂] at hMAux
-    refine (add_le_add dA hMAux).trans ?_
+    rw [hr₂] at hJointAtShift
+    refine (add_le_add dA hJointAtShift).trans ?_
     have hw0 : (0 : ℝ) ≤ 1 / (K.Q : ℝ) ^ 4 := by positivity
     linarith
   have hd₁ : ValuedLattice.rel (V.val ⟨z, s, 0, b⟩) ((h 0).step c) ≤ ValuedLattice.dist2 (V.val ⟨z, s, 0, b⟩) ((h 0).step c) := by
@@ -306,13 +306,13 @@ theorem masterChain_holds : MasterChainReduction := by
     linarith [ValuedLattice.rel_nonneg (V.val ⟨0, s, 0, b - g⟩) ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k))]
   have hrel : ValuedLattice.rel (V.val ⟨z, s, 0, b⟩) ((h 0).step c) + ValuedLattice.rel ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩) ≤ 30 * (1 / (K.Q : ℝ) ^ 4) := by
     linarith
-  have hPolyRel : 0 ≤ ValuedLattice.rel (V.val ⟨z, s, 0, b⟩) ((h 0).step c) + ValuedLattice.rel ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩) :=
+  have hRelSumNonneg : 0 ≤ ValuedLattice.rel (V.val ⟨z, s, 0, b⟩) ((h 0).step c) + ValuedLattice.rel ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩) :=
     add_nonneg (ValuedLattice.rel_nonneg _ _) (ValuedLattice.rel_nonneg _ _)
-  have hEndpoint : Real.log u * (g * K.sig) * (ValuedLattice.rel (V.val ⟨z, s, 0, b⟩) ((h 0).step c) + ValuedLattice.rel ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩)) ≤
+  have hWeightedRelSumLe : Real.log u * (g * K.sig) * (ValuedLattice.rel (V.val ⟨z, s, 0, b⟩) ((h 0).step c) + ValuedLattice.rel ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩)) ≤
       90 * K.invLogPow 3 * K.J := by
     have h₁ : Real.log u * (g * K.sig) ≤ 3 * K.J * (K.Q * K.lam) :=
-      mul_le_mul hLogLower hPhiMap hPhiNonneg (by linarith [hN.j_pos])
-    have h₂ := mul_le_mul h₁ hrel hPolyRel
+      mul_le_mul hLogULe hGSigLeQLam hGSigNonneg (by linarith [hN.j_pos])
+    have h₂ := mul_le_mul h₁ hrel hRelSumNonneg
       (by have := hN.j_pos; have := hN.qpow_pos; have := hN.eventually_lam_pos; positivity)
     have e : 3 * K.J * (K.Q * K.lam) * (30 * (1 / (K.Q : ℝ) ^ 4)) = 90 * K.invLogPow 3 * K.J := by
       rw [ValueContext.Admissible6.inv_log_pow_eq_div]
@@ -326,14 +326,14 @@ theorem masterChain_holds : MasterChainReduction := by
     linarith
   calc Preliminaries.weightedShiftedRelation A u (g * K.sig) (V.val ⟨z, s, 0, b⟩) (V.val ⟨0, s, 0, b - g⟩)
       ≤ Preliminaries.weightedShiftedRelation A u (g * K.sig) (V.val ⟨z, s, 0, b⟩) ((h 0).step c) + Preliminaries.weightedShiftedRelation A u (g * K.sig) ((h 0).step c) (V.val ⟨0, s, 0, b - g⟩) :=
-        e2 A u (g * K.sig) _ _ _ hPhiNonneg
+        e2 A u (g * K.sig) _ _ _ hGSigNonneg
     _ ≤ Preliminaries.weightedShiftedRelation A u (g * K.sig) (V.val ⟨z, s, 0, b⟩) ((h 0).step c) +
         (Preliminaries.weightedShiftedRelation A u (g * K.sig) ((h 0).step c) ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) + Preliminaries.weightedShiftedRelation A u (g * K.sig) ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩)) :=
-        add_le_add le_rfl (e2 A u (g * K.sig) _ _ _ hPhiNonneg)
+        add_le_add le_rfl (e2 A u (g * K.sig) _ _ _ hGSigNonneg)
     _ ≤ Real.log u * (g * K.sig) * ValuedLattice.rel (V.val ⟨z, s, 0, b⟩) ((h 0).step c) +
         (5 * K.invLogPow 5 * K.J + Real.log u * (g * K.sig) * ValuedLattice.rel ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩)) :=
-        add_le_add (e1 A u (g * K.sig) _ _ hPhiNonneg).2
-          (add_le_add (hmono.trans hmid) (e1 A u (g * K.sig) _ _ hPhiNonneg).2)
+        add_le_add (e1 A u (g * K.sig) _ _ hGSigNonneg).2
+          (add_le_add (hmono.trans hmid) (e1 A u (g * K.sig) _ _ hGSigNonneg).2)
     _ = Real.log u * (g * K.sig) * (ValuedLattice.rel (V.val ⟨z, s, 0, b⟩) ((h 0).step c) + ValuedLattice.rel ((h s₀).step ((c : ℝ) - ⌈g * K.sig⌉₊ * K.k)) (V.val ⟨0, s, 0, b - g⟩)) +
         5 * K.invLogPow 5 * K.J := by ring
     _ ≤ 90 * K.invLogPow 3 * K.J + 5 * K.invLogPow 5 * K.J := by linarith

@@ -165,11 +165,11 @@ private lemma finsum_places_eq_infinite_add_finite {F : Type} [Field F] [NumberF
 
 private lemma rational_pair_above_scale_map (Q : System) {E E₁ : Type} [Field E] [Field E₁] (ρ : E →+* E₁) (x' : Fin Q.N → E)
     {ν : E₁} (hν : ν ≠ 0)
-    (hForms : Q.forms2 (Q.scale_transfer_props ν (ρ ∘ x')) = (fun z => (z.1, Q.scale_transfer_props ν (ρ ∘ z.2))) '' Q.forms2 x')
+    (hImageEq26 : Q.forms2 (Q.scale_transfer_props ν (ρ ∘ x')) = (fun z => (z.1, Q.scale_transfer_props ν (ρ ∘ z.2))) '' Q.forms2 x')
     (v : AbsoluteValue E ℝ) (w : AbsoluteValue E₁ ℝ) (hmono : ∀ y y', v y ≤ v y' → w (ρ y) ≤ w (ρ y')) {c : E}
     (h : Q.RationalPairAbove x' v c) : Q.RationalPairAbove (Q.scale_transfer_props ν (ρ ∘ x')) w (ν * ρ c) := by
   obtain ⟨hc, z, hz, hle⟩ := h
-  refine ⟨mul_ne_zero hν ((map_ne_zero ρ).2 hc), (z.1, Q.scale_transfer_props ν (ρ ∘ z.2)), hForms ▸ ⟨z, hz, rfl⟩, fun p hp => ?_⟩
+  refine ⟨mul_ne_zero hν ((map_ne_zero ρ).2 hc), (z.1, Q.scale_transfer_props ν (ρ ∘ z.2)), hImageEq26 ▸ ⟨z, hz, rfl⟩, fun p hp => ?_⟩
   simp only [System.scale_transfer_props, Function.comp_apply]
   rw [map_mul, map_zpow₀, mul_zpow, map_mul, map_zpow₀ w ν, ← map_zpow₀ ρ]
   exact mul_le_mul_of_nonneg_left (hmono _ _ (hle p hp)) (zpow_nonneg (apply_nonneg w ν) _)
@@ -179,7 +179,7 @@ theorem height_descent_from_place_facts : HeightDescentFromPlaceFacts := by
   obtain ⟨hPoint4, hSplit7, E₁, _, _, _, _, _, _, ν, hν, hx⟩ := hM
   obtain ⟨a, b, ha, hb, hbf, hsum⟩ := hS
   refine ⟨E₁, inferInstance, inferInstance, inferInstance, ?_⟩
-  have hForms := ((hSL Q E E₁ (algebraMap E E₁) x' ν hQ hPoint4 hν).2.2 hSplit7).2.1
+  have hImageEq26 := ((hSL Q E E₁ (algebraMap E E₁) x' ν hQ hPoint4 hν).2.2 hSplit7).2.1
   rw [hx]
   have hMapSpec8 : ∀ w : FinitePlace E₁, w ν ≠ 0 := fun w => (map_ne_zero w).2 hν
   have hNuAux3 : ∀ w : InfinitePlace E₁, w ν ≠ 0 := fun w => (map_ne_zero w).2 hν
@@ -191,10 +191,10 @@ theorem height_descent_from_place_facts : HeightDescentFromPlaceFacts := by
   obtain ⟨hFrameEstimate, hSumAux14⟩ := finsum_finite_places_pullback (E₁ := E₁) _ hLogSupportFinite
   refine ⟨fun w => ν * algebraMap E E₁ (a (w.comap (algebraMap E E₁))),
     fun w => ν * algebraMap E E₁ (b (finitePlaceUnder E w)), fun w => ?_, fun w => ?_, ?_, ?_⟩
-  · refine rational_pair_above_scale_map Q _ x' hν hForms _ _ (fun y y' hy => ?_) (ha _)
+  · refine rational_pair_above_scale_map Q _ x' hν hImageEq26 _ _ (fun y y' hy => ?_) (ha _)
     show w (algebraMap E E₁ y) ≤ w (algebraMap E E₁ y')
     rwa [← InfinitePlace.comap_apply, ← InfinitePlace.comap_apply]
-  · refine rational_pair_above_scale_map Q _ x' hν hForms _ _ (fun y y' hy => ?_) (hb _)
+  · refine rational_pair_above_scale_map Q _ x' hν hImageEq26 _ _ (fun y y' hy => ?_) (hb _)
     show w _ ≤ w _
     rw [finite_place_map_eq_restrict_pow, finite_place_map_eq_restrict_pow]
     exact pow_le_pow_left₀ (apply_nonneg _ _) hy _

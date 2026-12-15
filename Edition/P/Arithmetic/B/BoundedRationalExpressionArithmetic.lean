@@ -38,21 +38,21 @@ theorem natCast {N : ℕ} (hN : N ≤ n) : HasBoundedRationalExpression2 F J x y
   rwa [map_natCast] at this
 
 theorem neg2 (h : HasBoundedRationalExpression2 F J x y n w) : HasBoundedRationalExpression2 F J x y n (-w) := by
-  obtain ⟨P, Q, hP, hQ, hQNonneg, hw⟩ := h
-  refine ⟨-P, Q, by rwa [RingSize2.bounded_neg3], hQ, hQNonneg, ?_⟩
+  obtain ⟨P, Q, hP, hQ, hNonneg60, hw⟩ := h
+  refine ⟨-P, Q, by rwa [RingSize2.bounded_neg3], hQ, hNonneg60, ?_⟩
   rw [map_neg, ← hw, neg_mul]
 
 theorem inv2 (h : HasBoundedRationalExpression2 F J x y n w) : HasBoundedRationalExpression2 F J x y n w⁻¹ := by
   by_cases hw0 : w = 0
   · rw [hw0, inv_zero]
     exact topPath
-  · obtain ⟨P, Q, hP, hQ, hQNonneg, hw⟩ := h
-    have hP0 : aevalAeval x y P ≠ 0 := hw ▸ mul_ne_zero hw0 hQNonneg
+  · obtain ⟨P, Q, hP, hQ, hNonneg60, hw⟩ := h
+    have hP0 : aevalAeval x y P ≠ 0 := hw ▸ mul_ne_zero hw0 hNonneg60
     exact ⟨Q, P, hQ, hP, hP0, by rw [← hw, ← mul_assoc, inv_mul_cancel₀ hw0, one_mul]⟩
 
 private theorem add_size_bound {m m' : ℕ} (h : HasBoundedRationalExpression2 F J x y m w) (h' : HasBoundedRationalExpression2 F J x y m' w') :
     HasBoundedRationalExpression2 F J x y (m + m' + 1) (w + w') := by
-  obtain ⟨P, Q, hP, hQ, hQNonneg, hw⟩ := h
+  obtain ⟨P, Q, hP, hQ, hNonneg60, hw⟩ := h
   obtain ⟨P', Q', hP', hQ', hQMapNe2, hw'⟩ := h'
   refine ⟨P * Q' + P' * Q, Q * Q', ?_, ?_, ?_, ?_⟩
   · have h0 : (scaledHeightSize F J).importedPlaneHeightTheorem.size (P * Q' + P' * Q) ≤
@@ -64,19 +64,19 @@ private theorem add_size_bound {m m' : ℕ} (h : HasBoundedRationalExpression2 F
   · have := (scaledHeightSize F J).importedPlaneHeightTheorem.bounded_mul5 Q Q'
     omega
   · rw [map_mul]
-    exact mul_ne_zero hQNonneg hQMapNe2
+    exact mul_ne_zero hNonneg60 hQMapNe2
   · rw [map_add, map_mul, map_mul, map_mul, ← hw, ← hw']
     ring
 
 private theorem mul9 {m m' : ℕ} (h : HasBoundedRationalExpression2 F J x y m w) (h' : HasBoundedRationalExpression2 F J x y m' w') :
     HasBoundedRationalExpression2 F J x y (m + m') (w * w') := by
-  obtain ⟨P, Q, hP, hQ, hQNonneg, hw⟩ := h
+  obtain ⟨P, Q, hP, hQ, hNonneg60, hw⟩ := h
   obtain ⟨P', Q', hP', hQ', hQMapNe2, hw'⟩ := h'
   refine ⟨P * P', Q * Q', ?_, ?_, ?_, ?_⟩
   · exact ((scaledHeightSize F J).importedPlaneHeightTheorem.bounded_mul5 P P').trans (by omega)
   · exact ((scaledHeightSize F J).importedPlaneHeightTheorem.bounded_mul5 Q Q').trans (by omega)
   · rw [map_mul]
-    exact mul_ne_zero hQNonneg hQMapNe2
+    exact mul_ne_zero hNonneg60 hQMapNe2
   · rw [map_mul, map_mul, ← hw, ← hw']
     ring
 

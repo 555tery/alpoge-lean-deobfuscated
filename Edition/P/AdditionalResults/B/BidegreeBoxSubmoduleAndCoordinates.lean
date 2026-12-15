@@ -157,9 +157,9 @@ noncomputable def polyOfCoeffs11 (s : Finset (ℕ × ℕ)) (f : ℕ × ℕ → L
 
 theorem bicoeff_monomial (b : ℕ × ℕ) (a : L) (i j : ℕ) :
     bicoeff (monomial b.2 (monomial b.1 a)) i j = if b = (i, j) then a else 0 := by
-  obtain ⟨b1, b2⟩ := b
+  obtain ⟨hScaledNOneLe, hANOneLe⟩ := b
   unfold bicoeff
-  by_cases h2 : b2 = j <;> by_cases h1 : b1 = i <;> simp [coeff_monomial, h1, h2]
+  by_cases h2 : hANOneLe = j <;> by_cases h1 : hScaledNOneLe = i <;> simp [coeff_monomial, h1, h2]
 
 theorem bicoeff_polyOfCoeffs (s : Finset (ℕ × ℕ)) (f : ℕ × ℕ → L) (i j : ℕ) :
     bicoeff (polyOfCoeffs11 s f) i j = if (i, j) ∈ s then f (i, j) else 0 := by
@@ -269,9 +269,9 @@ theorem span_product_basis_eq_box {ι ι' : Type*} (g : ι → L[X]) (g' : ι' �
   rw [hS, hg, hg']
   apply le_antisymm
   · rw [Submodule.map₂_le]
-    intro u hu v hWitness
+    intro u hu v hv
     have := mul_mem_box (C_mem_box_natDegree (natDegree_le_of_mem_degreeLT hu))
-      (mapC_mem_box_of_le (natDegree_le_of_mem_degreeLT hWitness))
+      (mapC_mem_box_of_le (natDegree_le_of_mem_degreeLT hv))
     show C u * v.map C ∈ box p q
     simpa using this
   · intro G hG
@@ -295,12 +295,12 @@ theorem eval_map_eq_eval_eval (x y : L) (G : L[X][X]) :
   | add p q hp hq => simp [Polynomial.map_add, evalEval_add, hp, hq]
   | monomial n a => simp [Polynomial.evalEval, eval_monomial]
 
-theorem eq_zero_of_vanish_on_grid {p q : ℕ} {G : L[X][X]} (hG : G ∈ box p q) (xs cutAtSix : Finset L)
-    (hx : p + 1 ≤ xs.card) (hy : q + 1 ≤ cutAtSix.card)
-    (h : ∀ x ∈ xs, ∀ y ∈ cutAtSix, G.evalEval x y = 0) : G = 0 := by
+theorem eq_zero_of_vanish_on_grid {p q : ℕ} {G : L[X][X]} (hG : G ∈ box p q) (xs ys : Finset L)
+    (hx : p + 1 ≤ xs.card) (hy : q + 1 ≤ ys.card)
+    (h : ∀ x ∈ xs, ∀ y ∈ ys, G.evalEval x y = 0) : G = 0 := by
   have hcol : ∀ x ∈ xs, G.map (evalRingHom x) = 0 := by
     intro x hx
-    apply eq_zero_of_natDegree_lt_card_of_eval_eq_zero' _ cutAtSix
+    apply eq_zero_of_natDegree_lt_card_of_eval_eq_zero' _ ys
     · intro y hy
       rw [eval_map_eq_eval_eval]
       exact h x hx y hy
@@ -314,7 +314,7 @@ theorem eq_zero_of_vanish_on_grid {p q : ℕ} {G : L[X][X]} (hG : G ∈ box p q)
     · exact (xDegree_le_iff.mp hG.1 j).trans_lt (by omega)
   simp [hj]
 
-theorem map_eval_ne_zero {m : ℕ} {SampleDomain : L[X][X]} (hMeas3 : IsAdmissibleCurve m SampleDomain) (x : L) :
+theorem map_eval_ne_zero {m : ℕ} {SampleDomain : L[X][X]} (hPointProp : IsAdmissibleCurve m SampleDomain) (x : L) :
     SampleDomain.map (evalRingHom x) ≠ 0 := by
   intro h0
   have hdvd : C (X - C x) ∣ SampleDomain := by
@@ -324,41 +324,41 @@ theorem map_eval_ne_zero {m : ℕ} {SampleDomain : L[X][X]} (hMeas3 : IsAdmissib
     rw [coeff_map, coe_evalRingHom] at this
     exact dvd_iff_isRoot.mpr this
   obtain ⟨r, hr⟩ := hdvd
-  rcases hMeas3.1.isUnit_or_isUnit hr with hu | hu
+  rcases hPointProp.1.isUnit_or_isUnit hr with hu | hu
   · exact not_isUnit_X_sub_C x (isUnit_C.mp hu)
-  · have h1 := hMeas3.2.2.2.1
+  · have h1 := hPointProp.2.2.2.1
     have : yDegree SampleDomain = 0 := by
       unfold yDegree
       rw [hr, natDegree_mul (C_ne_zero.mpr (X_sub_C_ne_zero x)) hu.ne_zero, natDegree_C,
         natDegree_eq_zero_of_isUnit hu]
     omega
 
-theorem card_fibre_le_yDegree {m : ℕ} {SampleDomain : L[X][X]} (hMeas3 : IsAdmissibleCurve m SampleDomain) (x : L) (cutAtSix : Finset L)
-    (h : ∀ y ∈ cutAtSix, (x, y) ∈ zeroLocus3 SampleDomain) : cutAtSix.card ≤ yDegree SampleDomain := by
-  have hP := map_eval_ne_zero hMeas3 x
-  have hsub : cutAtSix.val ⊆ (SampleDomain.map (evalRingHom x)).roots := by
+theorem card_fibre_le_yDegree {m : ℕ} {SampleDomain : L[X][X]} (hPointProp : IsAdmissibleCurve m SampleDomain) (x : L) (ys : Finset L)
+    (h : ∀ y ∈ ys, (x, y) ∈ zeroLocus3 SampleDomain) : ys.card ≤ yDegree SampleDomain := by
+  have hP := map_eval_ne_zero hPointProp x
+  have hsub : ys.val ⊆ (SampleDomain.map (evalRingHom x)).roots := by
     intro y hy
     rw [mem_roots hP, IsRoot.def, eval_map_eq_eval_eval]
     exact h y hy
   exact (card_le_degree_of_subset_roots hsub).trans natDegree_map_le
 
-theorem card_horizontal_le_xDegree {m : ℕ} {SampleDomain : L[X][X]} (hMeas3 : IsAdmissibleCurve m SampleDomain) (y : L) (xs : Finset L)
+theorem card_horizontal_le_xDegree {m : ℕ} {SampleDomain : L[X][X]} (hPointProp : IsAdmissibleCurve m SampleDomain) (y : L) (xs : Finset L)
     (h : ∀ x ∈ xs, (x, y) ∈ zeroLocus3 SampleDomain) : xs.card ≤ degreeInX SampleDomain := by
-  have := card_fibre_le_yDegree (isCurve_swap_iff.mpr hMeas3) y xs (fun x hx => by
+  have := card_fibre_le_yDegree (isCurve_swap_iff.mpr hPointProp) y xs (fun x hx => by
     rw [mem_zeroLocus_swap_iff]
     exact h x hx)
   rwa [yDegree_swap] at this
 
-theorem finite_vertical_fiber {m : ℕ} {SampleDomain : L[X][X]} (hMeas3 : IsAdmissibleCurve m SampleDomain) (x : L) :
+theorem finite_vertical_fiber {m : ℕ} {SampleDomain : L[X][X]} (hPointProp : IsAdmissibleCurve m SampleDomain) (x : L) :
     {y : L | (x, y) ∈ zeroLocus3 SampleDomain}.Finite := by
   classical
   apply ((SampleDomain.map (evalRingHom x)).roots.toFinset.finite_toSet).subset
   intro y hy
   simp only [Finset.mem_coe, Multiset.mem_toFinset]
-  rw [mem_roots (map_eval_ne_zero hMeas3 x), IsRoot.def, eval_map_eq_eval_eval]
+  rw [mem_roots (map_eval_ne_zero hPointProp x), IsRoot.def, eval_map_eq_eval_eval]
   exact hy
 
-theorem exists_cofactor_mem_box {SampleDomain G : L[X][X]} (hMeas3 : SampleDomain ≠ 0) {p q : ℕ} (hG : G ∈ box p q)
+theorem exists_cofactor_mem_box {SampleDomain G : L[X][X]} (hPointProp : SampleDomain ≠ 0) {p q : ℕ} (hG : G ∈ box p q)
     (h : SampleDomain ∣ G) : ∃ R ∈ box (p - degreeInX SampleDomain) (q - yDegree SampleDomain), G = SampleDomain * R := by
   obtain ⟨R, rfl⟩ := h
   by_cases hR : R = 0
@@ -366,11 +366,11 @@ theorem exists_cofactor_mem_box {SampleDomain G : L[X][X]} (hMeas3 : SampleDomai
     exact ⟨0, ⟨by simp [degreeInX], by simp [yDegree]⟩, by simp⟩
   · refine ⟨R, ⟨?_, ?_⟩, rfl⟩
     · have := hG.1
-      rw [xDegree_mul hMeas3 hR] at this
+      rw [xDegree_mul hPointProp hR] at this
       show degreeInX R ≤ p - degreeInX SampleDomain
       omega
     · have := hG.2
-      rw [yDegree_mul hMeas3 hR] at this
+      rw [yDegree_mul hPointProp hR] at this
       show yDegree R ≤ q - yDegree SampleDomain
       omega
 

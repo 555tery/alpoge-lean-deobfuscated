@@ -31,11 +31,11 @@ def HasInfinitesimalDecomposition (c' : Fin (ambientDimension r t + 1) → Fin (
       ∑ m, aeval ξ (P m) * compositeMap m +
         ∑ j, algebraMap k R (κ j) * ((U j : DualNumber R).snd * (((U j)⁻¹ : (DualNumber R)ˣ) : DualNumber R).fst)
 
-theorem diagonal_weight_coord_ne_zero (hT : ∀ j, T.IsChart2 j) (hRhoBound2 : Homogeneous2 ρ') (hC : D.LiftSurjective ρ') {L : Type} [Field L]
+theorem diagonal_weight_coord_ne_zero (hT : ∀ j, T.degreeBound30 j) (hHomog25 : Homogeneous2 ρ') (hC : D.LiftSurjective ρ') {L : Type} [Field L]
     [Algebra k L] {x : Fin (ambientDimension r t + 1) → L} (hx : ∀ i, aeval x (ρ' i) = 0) {b₀ : Fin (r + 1)}
     (hb₀ : x (coord2 r t b₀ b₀ none) ≠ 0) {c : Fin (ambientDimension r t + 1)} (hc : x c ≠ 0)
     (ε : Option (Fin t × Bool)) : x (coord2 r t (index r t c).2.1 (index r t c).2.1 ε) ≠ 0 := by
-  obtain ⟨ξ, u, h1, hRhoPos, hxs⟩ := D.exists_coordinate_realization hRhoBound2 hC hx hb₀
+  obtain ⟨ξ, u, h1, hRhoPos, hxs⟩ := D.exists_coordinate_realization hHomog25 hC hx hb₀
   have key : ∀ m, x m ≠ 0 ↔ D.liftedCoords3 b₀ ξ u m ≠ 0 := fun m => by
     rw [← congrFun hxs m, Pi.smul_apply, smul_eq_mul, mul_ne_zero_iff, and_iff_right (inv_ne_zero hb₀)]
   have hc' : x (coord2 r t (index r t c).1 (index r t c).2.1 (index r t c).2.2) ≠ 0 := by
@@ -44,12 +44,12 @@ theorem diagonal_weight_coord_ne_zero (hT : ∀ j, T.IsChart2 j) (hRhoBound2 : H
   rw [key, D.restrict_coordinates_ne_zero_iff hT u h1 hRhoPos] at hc' ⊢
   exact ⟨hc'.2, hc'.2⟩
 
-theorem tangent_value_of_decomposition (hT : ∀ j, T.IsChart2 j) (hRhoBound2 : Homogeneous2 ρ') (hC : D.LiftSurjective ρ') {M : ℕ}
+theorem tangent_value_of_decomposition (hT : ∀ j, T.degreeBound30 j) (hHomog25 : Homogeneous2 ρ') (hC : D.LiftSurjective ρ') {M : ℕ}
     {c' : Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) → Fin (ambientDimension r t + 1) →
       MvPolynomial (Fin (ambientDimension r t + 1)) k} (hhom : ∀ a b l, (c' a b l).IsHomogeneous M)
-    (hMemRadical : ∀ a b, ∑ l, c' a b l * X l = 0) {a : Fin (ambientDimension r t + 1)} {l : Fin (r + 1)}
+    (hRelation47 : ∀ a b, ∑ l, c' a b l * X l = 0) {a : Fin (ambientDimension r t + 1)} {l : Fin (r + 1)}
     {P : Fin (r + 1) → MvPolynomial (Fin (r + 1)) k} {κ : Fin t → k} (hValLt4 : D.HasInfinitesimalDecomposition c' a l P κ) {L : Type}
-    [Field L] [Algebra k L] {x y : Fin (ambientDimension r t + 1) → L} (hxy : ArithmeticCore.AmpleCotangent2.IsTangentData ρ' x y)
+    [Field L] [Algebra k L] {x y : Fin (ambientDimension r t + 1) → L} (hxy : ArithmeticCore.Specialization16.IsTangentData ρ' x y)
     (hl : x (coord2 r t l l none) ≠ 0) {b : Fin (r + 1)} {ε : Option (Fin t × Bool)} (hc : x (coord2 r t b l ε) ≠ 0) :
     logValue2 M (c' a (coord2 r t l l none)) ∅ (coord2 r t l l none) x y =
       ∑ m, aeval (fun m => x (coord2 r t b m ε) / x (coord2 r t b l ε)) (P m) *
@@ -80,7 +80,7 @@ theorem tangent_value_of_decomposition (hT : ∀ j, T.IsChart2 j) (hRhoBound2 : 
     · simp only [snd_add, snd_inl, snd_inr, zero_add, snd_one]
       ring
   have hWRho : ∀ i, aeval W (ρ' i) = 0 := fun i => by
-    obtain ⟨d, hd⟩ := hRhoBound2 i
+    obtain ⟨d, hd⟩ := hHomog25 i
     rw [CotangentRealizationReduction.aeval_smul_of_homogeneous hd, hDataZ, mul_zero]
   obtain ⟨Ξ, U, hXi10, hUnits, hValid3⟩ := hC (DualNumber L) l W hAux6 hWRho
   have hXiSpec : Ξ = fun m => inl (Ξ m).fst + inr (Ξ m).snd := funext fun m => by ext <;> simp
@@ -96,7 +96,7 @@ theorem tangent_value_of_decomposition (hT : ∀ j, T.IsChart2 j) (hRhoBound2 : 
   beta_reduce at key
   rw [← hXiSpec, ← hValid3] at key
   simp only [hW, fst_add, fst_inl, fst_inr, add_zero, snd_add, snd_inl, snd_inr, zero_add] at key
-  rw [← CotangentRealizationReduction.normalized_sum_eq_logValue (hhom a _) (hMemRadical a _) hl]
+  rw [← CotangentRealizationReduction.normalized_sum_eq_logValue (hhom a _) (hRelation47 a _) hl]
   refine key.trans ?_
   have hsu : IsUnit s := (Units.mkOfMulEqOne s (Z (coord2 r t l l none)) (by simpa [W] using hAux6)).isUnit
   have hSetAux3 : ∀ m, Z (coord2 r t b m ε) = Ξ m * Z (coord2 r t b l ε) := fun m => hsu.mul_left_cancel (by

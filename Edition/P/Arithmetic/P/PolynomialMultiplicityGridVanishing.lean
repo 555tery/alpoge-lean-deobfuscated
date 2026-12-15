@@ -50,10 +50,10 @@ private theorem coeffSlice_taylor {n : ℕ} (β : Fin n →₀ ℕ) (c : K)
   | monomial j r =>
     rw [coeffSlice_monomial, Polynomial.taylor_monomial, Polynomial.taylor_monomial]
     ext k
-    have hPowBound8 : (Polynomial.X + Polynomial.C (C c) : Polynomial (MvPolynomial (Fin n) K)) ^ j =
+    have hBinom : (Polynomial.X + Polynomial.C (C c) : Polynomial (MvPolynomial (Fin n) K)) ^ j =
         ((Polynomial.X + Polynomial.C c) ^ j).map (C : K →+* MvPolynomial (Fin n) K) := by
       simp [Polynomial.map_pow]
-    rw [coeffSlice_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_C_mul, hPowBound8,
+    rw [coeffSlice_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_C_mul, hBinom,
       Polynomial.coeff_map, mul_comm, MvPolynomial.coeff_C_mul, mul_comm]
 
 private theorem finSuccEquiv_shift_cons {n : ℕ} (f : MvPolynomial (Fin (n + 1)) K) (c : K)
@@ -103,9 +103,9 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
     have hP : P ≠ 0 := fun h => hf ((finSuccEquiv K n).injective (by rw [map_zero]; exact h))
     set e := P.natDegree with he
     have hg : P.coeff e ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hP
-    have hControl4 : (P.coeff e).totalDegree + e ≤ f.totalDegree :=
+    have hDegLe : (P.coeff e).totalDegree + e ≤ f.totalDegree :=
       totalDegree_coeff_finSuccEquiv_add_le f e hg
-    have hAPos : 0 < A.card := by
+    have hCardPos : 0 < A.card := by
       rcases Nat.eq_zero_or_pos A.card with h | h
       · simp [h] at hdt
       · exact h
@@ -132,12 +132,12 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
         have := hcoeff e
         rw [h0, Polynomial.coeff_zero] at this
         exact (mem_support_iff.mp hβ) this.symm
-      have hDegBound : h.natDegree ≤ e := by
+      have hDegLe2 : h.natDegree ≤ e := by
         rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
         intro N hN
         rw [hcoeff, Polynomial.coeff_eq_zero_of_natDegree_lt (by exact_mod_cast hN), map_zero]
         rfl
-      have hMult : ∀ c ∈ A, t - s ≤ h.rootMultiplicity c := by
+      have hRootMult : ∀ c ∈ A, t - s ≤ h.rootMultiplicity c := by
         intro c hc
         rw [Polynomial.rootMultiplicity_eq_natTrailingDegree, ← Polynomial.taylor_apply]
         refine Polynomial.le_natTrailingDegree ((Polynomial.taylor_eq_zero _ _).not.mpr hNonzero) ?_
@@ -145,12 +145,12 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
         rw [hh, ← coeffSlice_taylor, coeffSlice_coeff, hQ, ← finSuccEquiv_shift_cons,
           finSuccEquiv_coeff_coeff]
         by_contra hkReal
-        have hPoint4 : ∀ l, (Fin.cons c a : Fin (n + 1) → K) l ∈ A := by
+        have hConsMem : ∀ l, (Fin.cons c a : Fin (n + 1) → K) l ∈ A := by
           intro l
           induction l using Fin.cases with
           | zero => simpa using hc
           | succ j => simpa using ha j
-        have := hOrdInjective _ hPoint4 (Finsupp.cons k β) (mem_support_iff.mpr hkReal)
+        have := hOrdInjective _ hConsMem (Finsupp.cons k β) (mem_support_iff.mpr hkReal)
         rw [degree_cons] at this
         omega
       have hroots : (t - s) • A.val ≤ h.roots := by
@@ -160,12 +160,12 @@ private theorem eq_zero_of_shifted_support_high (A : Finset K) (n : ℕ) : ∀ (
         rw [Multiset.count_nsmul, Polynomial.count_roots]
         by_cases hc : c ∈ A
         · rw [Multiset.count_eq_one_of_mem A.nodup hc, mul_one]
-          exact hMult c hc
+          exact hRootMult c hc
         · rw [Multiset.count_eq_zero.mpr hc, mul_zero]
           exact Nat.zero_le _
       have hcard := (Multiset.card_le_card hroots).trans (Polynomial.card_roots' h)
       rw [Multiset.card_nsmul, Finset.card_val] at hcard
-      have hle : t - s ≤ q := (Nat.le_div_iff_mul_le hAPos).mpr (by omega)
+      have hle : t - s ≤ q := (Nat.le_div_iff_mul_le hCardPos).mpr (by omega)
       omega
 
 theorem shifted_vanishing_theorem : ShiftedGridVanishingCriterion := by

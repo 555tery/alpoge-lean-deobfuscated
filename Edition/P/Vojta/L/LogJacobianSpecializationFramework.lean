@@ -27,7 +27,8 @@ end Defs
 def DualDerivationsExist2 : Prop := ∀ (K : Type) [Field K] [CharZero K] (κ : IntermediateField ℚ K) (ι : Type) [DecidableEq ι]
   (T : ι → K), IsTranscendenceBasis κ T → ∃ D : ι → Derivation ℚ K K, IsDualDerivationFamily κ D T
 
-def DerivationBasisExtensionality : Prop := ∀ (K : Type) [Field K] [CharZero K] (κ : IntermediateField ℚ K) (L : Type) [Field L] [CharZero L]
+def DerivationBasisExtensionality : Prop := ∀ (K : Type) [Field K] [CharZero K] (κ : IntermediateField ℚ K) (L :
+    Type) [Field L] [CharZero L]
   [Algebra K L] (ι : Type) (T : ι → K), IsTranscendenceBasis κ T → ∀ d : Derivation ℚ K L, (∀ x ∈ κ, d x = 0) →
   (∀ i, d (T i) = 0) → d = 0
 
@@ -91,16 +92,20 @@ def LogJacobianSpecializationBound : Prop := ∀ (K : Type) [Field K] [CharZero 
         (x : K) = ψ * ι (logJacobian2 shiftDerivation (u a)) ∧ (y : K) = logJacobian2 D (ι ∘ u a ∘ B) ∧ φ y ≠ 0 ∧
         w (φ x) ≤ N * m * w (φ y) ∧ (IsNonarchimedean w → w (φ x) ≤ m * w (φ y))
 
-def SeparatingValuationFromLocalBounds : Prop := DualDerivationsExist2 → LocalLogDerivativeBound → IntegralNormalization2 → PoleValuationExistence → SeparatingLogValuation
+def SeparatingValuationFromLocalBounds : Prop := DualDerivationsExist2 → LocalLogDerivativeBound →
+    IntegralNormalization2 → PoleValuationExistence → SeparatingLogValuation
 
 def RatioIntegralityFromValuations : Prop := SeparatingLogValuation → LogJacobianRatioIntegrality
 
 def ContractionFromDualDerivations : Prop := DualDerivationsExist2 → DerivationBasisExtensionality → JacobianContractionBound
 
-def SpecializationBoundFromMinors : Prop := DerivationBasisExtensionality → LogJacobianRatioIntegrality → NonzeroLogJacobianMinor → JacobianContractionBound → IntegralSpecializationBound → LogJacobianSpecializationBound
+def SpecializationBoundFromMinors : Prop := DerivationBasisExtensionality → LogJacobianRatioIntegrality →
+    NonzeroLogJacobianMinor → JacobianContractionBound → IntegralSpecializationBound → LogJacobianSpecializationBound
 
-theorem assemble_log_jacobian_bounds (dual : DualDerivationsExist2) (ext : DerivationBasisExtensionality) (loc : LocalLogDerivativeBound) (norm : IntegralNormalization2)
-    (pole : PoleValuationExistence) (minor : NonzeroLogJacobianMinor) (root : IntegralSpecializationBound) (place : SeparatingValuationFromLocalBounds) (hIntersection : RatioIntegralityFromValuations)
+theorem assemble_log_jacobian_bounds (dual : DualDerivationsExist2) (ext : DerivationBasisExtensionality) (loc :
+    LocalLogDerivativeBound) (norm : IntegralNormalization2)
+    (pole : PoleValuationExistence) (minor : NonzeroLogJacobianMinor) (root : IntegralSpecializationBound)
+        (place : SeparatingValuationFromLocalBounds) (hIntersection : RatioIntegralityFromValuations)
     (contraction : ContractionFromDualDerivations) (frames : SpecializationBoundFromMinors) : LogJacobianSpecializationBound :=
   frames ext (hIntersection (place dual loc norm pole)) minor (contraction dual ext) root
 

@@ -8,7 +8,8 @@ import P.Arithmetic.F.FixedDegreeStageInterpolationFramework
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2.FilteredSpanReindexMono
-open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.FixedDegree2
+open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
+    ArithmeticCore.FixedDegree2
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -48,7 +49,8 @@ theorem filtered_span_reindex_mono : FilteredSpanReindexMono := by
   intro p _ K S κ κ' _ _ _ n k k' r e hk y hy
   obtain ⟨P, hP, rfl⟩ := Submodule.mem_map.1 hy
   refine Submodule.mem_map.2 ⟨rename (FilteredSpanReindexMono.reindexWittCoord3 n e) P,
-    ⟨FilteredSpanReindexMono.rename_mem_weight_at_least4 e hP.1, FilteredSpanReindexMono.rename_mem_weight_at_most_of_le e (Nat.cast_le.2 hk) hP.2⟩, ?_⟩
+    ⟨FilteredSpanReindexMono.rename_mem_weight_at_least4 e hP.1, FilteredSpanReindexMono.rename_mem_weight_at_most_of_le e
+        (Nat.cast_le.2 hk) hP.2⟩, ?_⟩
   show aeval _ (rename _ P) = aeval _ P
   rw [aeval_rename]
   rfl

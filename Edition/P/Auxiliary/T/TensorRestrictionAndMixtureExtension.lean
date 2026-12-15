@@ -32,7 +32,8 @@ theorem exists_mixture_extension {Z Ω : Type} [Fintype Ω] (w : Ω → ℝ) (hw
     ∃ G : TensorValuation (P ⊕ Z), G.comap2 Sum.inl = F ∧
       ∀ x : LabeledTensor (P ⊕ Z), G.val x ≤ ∑ ω, w ω * (F.comap2 (Sum.elim id (σ ω))).val x := by
   rcases isEmpty_or_nonempty P with hP | hP
-  exacts [TensorValuationExtension.exists_firstMoment_extension_empty F σ hw1, TensorValuationExtension.exists_firstMoment_extension_nonempty F σ hw hw1]
+  exacts [TensorValuationExtension.exists_firstMoment_extension_empty F σ hw1,
+      TensorValuationExtension.exists_firstMoment_extension_nonempty F σ hw hw1]
 
 theorem isBetweenAt_of_affine (T : (∀ v, X v) → ℚ) (y y' m : V → P) {r : ℝ} (hr : r ∈ Set.Icc (0 : ℝ) 1)
     (h : ∀ v, F.d (y v) (m v) = r * F.d (y v) (y' v) ∧ F.d (m v) (y' v) = (1 - r) * F.d (y v) (y' v)) :

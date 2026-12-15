@@ -29,7 +29,7 @@ structure LocalFrame (R η ζ A : Type) (E : ζ → Type) where
   z : ∀ i, E i → R
   f670928 : A → R
   be : A → R
-  le_shifted_pow_of_exponent_le : A → R
+  coeff12 : A → R
   y : η → A → R
   ia : ζ → A → R
   ib : ζ → A → R
@@ -45,19 +45,19 @@ def g' (i : ζ) (σ : E i) : R := ∏ σ' ∈ Finset.univ.erase σ, (T.exception
 
 def interpolationNumerator (i : ζ) (a : E i → R) : R[X] := ∑ σ, C (a σ) * ∏ σ' ∈ Finset.univ.erase σ, (X - C (T.exceptionRateNNReal i σ'))
 
-def coordFunction : Fin 3 ⊕ η ⊕ Fin 3 × ζ → A → R := fun j a => T.f670928 a *
-  j.elim ![1, T.vp, T.le_shifted_pow_of_exponent_le a] (Sum.elim (T.y · a) fun v => ![T.exceptionRateNNReal v.2 (T.s v.2 a), T.ia v.2 a, T.ib v.2 a] v.1)
+def auxCoord2 : Fin 3 ⊕ η ⊕ Fin 3 × ζ → A → R := fun j a => T.f670928 a *
+  j.elim ![1, T.vp, T.coeff12 a] (Sum.elim (T.y · a) fun v => ![T.exceptionRateNNReal v.2 (T.s v.2 a), T.ia v.2 a, T.ib v.2 a] v.1)
 
 def withinBounds (k₁ k₂ : ℕ) : Prop :=
   (∀ i a, T.ia i a * T.g' i (T.s i a) = T.vp ∧ T.ib i a * (T.ep' i (T.s i a) * T.g' i (T.s i a)) = T.vp) ∧
-    (∀ a, T.le_shifted_pow_of_exponent_le a * T.β * T.vp ^ (k₁ + 1) = T.be a) ∧ T.binaryEncode * ∑ a, T.f670928 a ^ k₂ = T.vp
+    (∀ a, T.coeff12 a * T.β * T.vp ^ (k₁ + 1) = T.be a) ∧ T.binaryEncode * ∑ a, T.f670928 a ^ k₂ = T.vp
 
 def forms2 : Set R :=
   {t | t = T.binaryEncode ∨
     (∃ i k, t = (∏ σ, (X - C (T.exceptionRateNNReal i σ))).coeff k ∨ t = (T.interpolationNumerator i (T.ep' i)).coeff k ∨
       t = (T.interpolationNumerator i (T.ep' i * T.z i)).coeff k) ∨
-    (∃ j k, t = (∏ a, (X - C (T.coordFunction j a))).coeff k) ∨
-    ∃ μ : Fin 3 ⊕ η ⊕ Fin 3 × ζ → ℕ, (∀ j, μ j < Fintype.card A) ∧ t = ∑ a, ∏ j, T.coordFunction j a ^ μ j}
+    (∃ j k, t = (∏ a, (X - C (T.auxCoord2 j a))).coeff k) ∨
+    ∃ μ : Fin 3 ⊕ η ⊕ Fin 3 × ζ → ℕ, (∀ j, μ j < Fintype.card A) ∧ t = ∑ a, ∏ j, T.auxCoord2 j a ^ μ j}
 end LocalFrame
 
 def lagrangeEvalStatement : Prop :=
@@ -66,11 +66,11 @@ def lagrangeEvalStatement : Prop :=
       a i * ∏ σ' ∈ Finset.univ.erase i, (θ i - θ σ')
 
 def filtrationPowerSumStatement : Prop :=
-  ∀ (K S : Type) [Field K] [CommRing S] [Algebra K S] (KernelContext : ℕ → Submodule K S) (η ι : Type) [Fintype η] [Fintype ι]
-    (y : η → ι → S), Monotone KernelContext → (1 : S) ∈ KernelContext 0 → (∀ a b, KernelContext a * KernelContext b ≤ KernelContext (a + b)) →
-    (∀ a k, (∏ i, (X - C (y a i))).coeff k ∈ KernelContext 1) →
-    (∀ μ : η → ℕ, (∀ a, μ a < Fintype.card ι) → ∑ i, ∏ a, y a i ^ μ a ∈ KernelContext 1) →
-    ∀ (b : S) (k : ℕ) (μ : η → ℕ), b ∈ KernelContext k → ∑ i, b * ∏ a, y a i ^ μ a ∈ KernelContext (k + ∑ a, μ a + 1)
+  ∀ (K S : Type) [Field K] [CommRing S] [Algebra K S] (filtration10 : ℕ → Submodule K S) (η ι : Type) [Fintype η] [Fintype ι]
+    (y : η → ι → S), Monotone filtration10 → (1 : S) ∈ filtration10 0 → (∀ a b, filtration10 a * filtration10 b ≤ filtration10 (a + b)) →
+    (∀ a k, (∏ i, (X - C (y a i))).coeff k ∈ filtration10 1) →
+    (∀ μ : η → ℕ, (∀ a, μ a < Fintype.card ι) → ∑ i, ∏ a, y a i ^ μ a ∈ filtration10 1) →
+    ∀ (b : S) (k : ℕ) (μ : η → ℕ), b ∈ filtration10 k → ∑ i, b * ∏ a, y a i ^ μ a ∈ filtration10 (k + ∑ a, μ a + 1)
 
 def k2 (c integerShift k : ℕ) : ℕ := 2 * c * (k + integerShift) + 1
 

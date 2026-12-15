@@ -42,12 +42,12 @@ theorem small (algebraic_height_properties : algebraicHeightProperties) (t : 2 �
   rw [updateRow_apply, Pi.single_apply]
   split_ifs
   exacts [by simpa using of_int_cast_abs_le (K := ℂ) (c := 1) (by rw [abs_one]; omega) (one_le_two.trans t'), bounded_zero3 (one_le_two.trans t'), g x y]
-theorem flat (he : polynomialMatrixDegreeBounds) (algebraic_height_properties : algebraicHeightProperties) : valuationIntegralMatrixLifting := fun σ μ ν _ _ R M g c c' h p pp l V hWitness => by
+theorem flat (he : polynomialMatrixDegreeBounds) (algebraic_height_properties : algebraicHeightProperties) : valuationIntegralMatrixLifting := fun σ μ ν _ _ R M g c c' h p pp l V hV2 => by
   have g' : 65536 ≤ R := g
   have d1 : R + 1 < A 1 (R + 1) := lt_ack_right 6 _
   have d2 : scale2^[20] (scale2 (A 1 (R + 1))) ≤ A 3 R := (iterate_le_A_one_of_large (k := 21) (R := A 1 (R + 1)) (le_trans (by omega) d1.le)).trans
     (ack_mono_right 6 (ack_mono_right 6 (lt_ack_right 6 R)))
-  have hV : ∀ z, flagWeightsSatisfy (scale2^[20] (scale2 (A 1 (R + 1)))) z → z ∈ V := fun z a => (algebraic_height_properties _ z a).2.2.2.2.2.1 p pp (d2.trans_lt l) V hWitness
+  have hV : ∀ z, flagWeightsSatisfy (scale2^[20] (scale2 (A 1 (R + 1)))) z → z ∈ V := fun z a => (algebraic_height_properties _ z a).2.2.2.2.2.1 p pp (d2.trans_lt l) V hV2
   replace he := fun N d => (he (IsLocalRing.ResidueField V) (Option σ) μ ν (R + 1) N (g'.trans R.le_succ)
     (by rw [Fintype.card_option]; omega) (by omega) d).1
   generalize A 1 (R + 1) = D at d1 hV he
@@ -56,7 +56,7 @@ theorem flat (he : polynomialMatrixDegreeBounds) (algebraic_height_properties : 
     hV _ (alg_bound_mono ((hN i j).2 m) (r.trans (ground_le_iterated_scale 20 _)))⟩) (fun N d => he N fun i j => (d i j).trans R.le_succ) fun v v1 v2 => ?_
   obtain ⟨s, s1, s2⟩ := box (K := ℂ) (Option σ) D
   obtain ⟨v, rfl⟩ := exists_supportPoly_eq fun j => s2 _ (v1 j)
-  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := small algebraic_height_properties (T := coeffMatrix5 N s) (by omega) (by
+  obtain ⟨w, hWidthBound, hTwoMulDist⟩ := small algebraic_height_properties (T := coeffMatrix5 N s) (by omega) (by
     rw [Fintype.card_prod, Fintype.card_coe, scale2, pow_succ' _ (D + 1)]
     rw [Fintype.card_option] at s1
     exact Nat.mul_le_mul (by omega) (s1.trans ((Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega)))))
@@ -65,6 +65,6 @@ theorem flat (he : polynomialMatrixDegreeBounds) (algebraic_height_properties : 
       rw [coeffMatrix5, of_apply, coeff_mul_monomial', mul_one]
       split_ifs
       exacts [(hN _ _).2 _, bounded_zero3 (by omega)]) r) hV v fun i => coeffMatrix_mulVec_apply v i ▸ v2 _ _
-  exact ⟨_, coeffMatrix_mulVec_eq_iff.1 hWidthBound, (coeffwise_supportPoly_iff (P := (V.valuation · < 1)) (by simp)).2 two_mul_dist_le_of_geodesics⟩
+  exact ⟨_, coeffMatrix_mulVec_eq_iff.1 hWidthBound, (coeffwise_supportPoly_iff (P := (V.valuation · < 1)) (by simp)).2 hTwoMulDist⟩
 
 end PureShimuraBounds2.K.TriBits

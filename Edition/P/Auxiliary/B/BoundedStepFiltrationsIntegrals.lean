@@ -112,14 +112,16 @@ theorem IsBoundedStep.state_comparison_of_same_subset (h : IsBoundedStep x.step)
   rw [h.integral_rel_inf h₀] at pos
   have diff : ∫ p, (max (p.1 - p.2) 0 - max (-(p.1 - p.2)) 0) ∂jointMeasure x 0 = x.mean2 := by
     simp only [max_zero_sub_max_neg_zero_eq_self]
-    rw [integral_sub (integrable_fst x 0) (integrable_snd x 0), ← degree_eq_integral_fst, ← degree_eq_integral_snd, first_moment_eq_zero2, sub_zero]
+    rw [integral_sub (integrable_fst x 0) (integrable_snd x 0), ← degree_eq_integral_fst, ← degree_eq_integral_snd,
+        first_moment_eq_zero2, sub_zero]
   have hNegDiffPosIntegrable : Integrable (fun p : ℝ × ℝ => max (-(p.1 - p.2)) 0) (jointMeasure x 0) := int.neg.pos_part
   rw [integral_sub int.pos_part hNegDiffPosIntegrable, pos] at diff
   simp only [Prod.fst_swap, Prod.snd_swap, inf_comm ((0 : Filtration2 L).step _)] at neg
   simp only [neg_sub, neg] at diff
   linarith
 
-theorem IsBoundedStep.integrableOn_pair (hx : IsBoundedStep x.step) (hy : IsBoundedStep y.step) : IntegrableOn (shiftOverlap x y) (Ioi 0) := by
+theorem IsBoundedStep.integrableOn_pair (hx : IsBoundedStep x.step) (hy : IsBoundedStep y.step) :
+    IntegrableOn (shiftOverlap x y) (Ioi 0) := by
   obtain ⟨R, hR, low, high⟩ := hx.exists_radius
   obtain ⟨R', hR', hLowMul, hUpper9⟩ := hy.exists_radius
   have hXSupported : SupportedIn x (R + R') := ⟨fun a ha => low a (by linarith), fun a ha => high a (by linarith)⟩

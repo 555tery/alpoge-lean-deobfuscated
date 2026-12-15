@@ -23,12 +23,14 @@ def inverseTorusTranslate (i a b : ℕ) (s : ZMod (p ^ (m + 1))) (D : ℕ) (t : 
   unitAction2 ((X.coordGrading a).tor p D t)⁻¹ • X.ζ (twistedBlock i a b s)
 def ComplementaryUnitApprox (i a b : ℕ) : Prop :=
   UniformGeometricApprox p (ι := {q : (PrimeFieldClosure p)ˣ × (PrimeFieldClosure p)ˣ // (q.1 : PrimeFieldClosure p) + q.2 = 1})
-    (fun D q => X.a (transvectionElem a (basisVector b)) • X.inverseTorusTranslate i a b (-1) D q.1.1) fun D q => X.inverseTorusTranslate i a b 1 D q.1.2
+    (fun D q => X.a (transvectionElem a (basisVector b)) • X.inverseTorusTranslate i a b (-1) D q.1.1) fun D q =>
+        X.inverseTorusTranslate i a b 1 D q.1.2
 
 theorem level_zero_unit_block_compatible {a b : ℕ} (h : a ≠ b) {s : ZMod (p ^ (m + 1))} (hs : IsUnit s) :
     X.levelCompatible (Finsupp.single a 1) (twistedBlock 0 a b s) := by
   obtain ⟨u, rfl⟩ := hs
-  have one : X.levelCompatible (Finsupp.single a 1) (twistedBlock 0 a b 1) := ⟨1, .of_forall fun D _ => TwistedBlockOrbits.primeFiltrationFamily_constrainedValue X h D⟩
+  have one : X.levelCompatible (Finsupp.single a 1) (twistedBlock 0 a b 1) := ⟨1, .of_forall fun D _ =>
+      TwistedBlockOrbits.primeFiltrationFamily_constrainedValue X h D⟩
   have hMapOne := one.map (scaleCoordinate_preserves_grading u b _) (.inl (TwistedBlockOrbits.slopeBlock_fg 0 1))
   rwa [TwistedBlockOrbits.scaleCoordinate_twistedBlock h, one_mul] at hMapOne
 theorem complementaryUnitApprox_zero {a b : ℕ} (h : a ≠ b) : X.ComplementaryUnitApprox 0 a b :=

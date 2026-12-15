@@ -11,7 +11,7 @@ public import P.Arithmetic.T.TangentHeightFromConjugateRootBounds
 
 noncomputable section
 namespace ArithmeticCore.One
-open Polynomial ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial ArithmeticCore.UniformSelection.PolyNorms
 
 namespace RootSeriesFactorizationReduction
 

@@ -47,60 +47,60 @@ end WittNullSpaceVanishingFromStageBounds
 
 open WittNullSpaceVanishingFromStageBounds in
 theorem witt_null_space_vanishing_from_stage_bounds : WittNullSpaceVanishingFromStageBounds := by
-  intro h1 hOneAux3 hloc h2 hGrowth hAux2 hEleven ι κ _ _ n s k hι hκ hnNonneg hnk hsk p _ z ρ pl g τ γ x N dp dq hρ hp hN hNCubeLe
-    hDeg5 hGap2 hRuleCount hConstantCase2 F hF
+  intro h1 hOneAux hloc h2 hGrowth hAux hEleven ι κ _ _ n s k hι hκ hKillingNonneg hnk hsk p _ z ρ pl g τ γ x N dp dq hρ hp hN hNCubeLe
+    hDimPos hGap2 hRuleCount hConstantCase2 F hF
   by_contra hNonzero
-  obtain ⟨i, hi, G, hG, hGNonneg⟩ := exists_stage_eval_ne_zero_of_null p _ τ γ _ z s F hF hNonzero
+  obtain ⟨i, hi, G, hG, hGSpec⟩ := exists_stage_eval_ne_zero_of_null p _ τ γ _ z s F hF hNonzero
   have hs : 0 < s := by omega
   have hk : 1 ≤ k := by omega
-  obtain ⟨hCount6, hθ, -, hSizeAux12, -, hSizeBound21, -⟩ := hEleven k s hk hsk
+  obtain ⟨witness, hθ, -, hThetaSpec, -, hThetaAux, -⟩ := hEleven k s hk hsk
   have hNPos : 0 < N := lt_of_lt_of_le (imported_constant_size_pos k) hN
   let i' : Fin s := ⟨i, hi⟩
   let L : Fin s := ⟨s - 1, by omega⟩
-  have hiBound : i' ≤ L := Fin.le_iff_val_le_val.2 (by simp only [i', L]; omega)
-  set conicParam := vertexWittFamily (s := s) (k := k) n z ρ pl with hyv
-  have hGrowthEstimate2 := hGrowth ι κ n s k hι hκ hnNonneg hnk hsk p z ρ pl g τ γ x N hConstantCase2 (fun c => (hρ c).1) hp hN hNCubeLe
+  have hiLeL : i' ≤ L := Fin.le_iff_val_le_val.2 (by simp only [i', L]; omega)
+  set depthVal := vertexWittFamily (s := s) (k := k) n z ρ pl with hyv
+  have hGrowthApplied := hGrowth ι κ n s k hι hκ hKillingNonneg hnk hsk p z ρ pl g τ γ x N hConstantCase2 (fun c => (hρ c).1) hp hN hNCubeLe
     i' (fun _ => G) (fun _ => hG)
-  have hRealization : ev (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ Unit n s) (conicParam (.inr (.inl L)))
+  have hEvalAt : ev (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ Unit n s) (depthVal (.inr (.inl L)))
       (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := Unit) (s := s) p n G) ≠ 0 := by
     rw [map_prod]
     simp only [hyv, ev_vertex_witt_family z ρ pl L G]
     rw [Finset.prod_const]
-    exact pow_ne_zero _ hGNonneg
-  have hE := hOneAux3 p (coordinateDepth ι κ Unit n s) N conicParam (.inr (.inl L)) (errorThreshold2 k s) (leftConstraintExpr κ n x i')
-    (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := Unit) (s := s) p n G) hRealization hθ
-    (fun R hR => hGrowthEstimate2 R
+    exact pow_ne_zero _ hGSpec
+  have hE := hOneAux p (coordinateDepth ι κ Unit n s) N depthVal (.inr (.inl L)) (errorThreshold2 k s) (leftConstraintExpr κ n x i')
+    (∏ _a : Fin (hInCone k s (i' + 1) N), copyIndex (κ := κ) (φ := Unit) (s := s) p n G) hEvalAt hθ
+    (fun R hR => hGrowthApplied R
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := Unit) κ i') hNPos.le (complex_equality_le_stage_error hθ _) hR).1
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := Unit) κ i') hNPos.le (complex_equality_le_tail_offset_bound k s _) hR).2)
   have hL : (LatticeExpression.atom (Constraint.t (.inr (.inl L)) Finset.univ (errorThreshold2 k s)) :
       LatticeExpression (Constraint (AuxiliaryBounds ι κ Unit s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = stageConstraint κ n L := by
     simp only [stageConstraint, L, stageSet_last_eq_univ hs]
   rw [hL] at hE
-  have hAuxEstimate6 := hAux2 h1 hloc h2 hEleven ι κ n s k hι hκ hnNonneg hnk hsk p z ρ pl x N dp dq hρ hp hN hNCubeLe
-    hDeg5 hGap2 hRuleCount i'
-  have hUpper4 : expressionSubspace p (coordinateDepth ι κ Unit n s) N conicParam (stageConstraint κ n i') ≤ expressionSubspace p (coordinateDepth ι κ Unit n s) N conicParam (stageConstraint κ n L) := by
+  have hAuxApplied := hAux h1 hloc h2 hEleven ι κ n s k hι hκ hKillingNonneg hnk hsk p z ρ pl x N dp dq hρ hp hN hNCubeLe
+    hDimPos hGap2 hRuleCount i'
+  have hDepthLe : expressionSubspace p (coordinateDepth ι κ Unit n s) N depthVal (stageConstraint κ n i') ≤ expressionSubspace p (coordinateDepth ι κ Unit n s) N depthVal (stageConstraint κ n L) := by
     have hsub : stageSlots2 (ι := ι) (φ := Unit) κ i' ⊆ stageSlots2 (ι := ι) (φ := Unit) κ L := by
       rw [show stageSlots2 (ι := ι) (φ := Unit) κ L = Finset.univ from stageSet_last_eq_univ hs]; exact Finset.subset_univ _
-    have hc := hloc p (coordinateDepth ι κ Unit n s) (conicParam (.inr (.inl i'))) (conicParam (.inr (.inl L)))
+    have hc := hloc p (coordinateDepth ι κ Unit n s) (depthVal (.inr (.inl i'))) (depthVal (.inr (.inl L)))
       (stageSlots2 (ι := ι) (φ := Unit) κ i') (stageSlots2 (ι := ι) (φ := Unit) κ L) (errorThreshold2 k s * N)
-      (fun l hl j _ => by rw [hyv, vertex_witt_family_eq_on_earlier_slots z ρ pl i' L hiBound l hl]) hsub
+      (fun l hl j _ => by rw [hyv, vertex_witt_family_eq_on_earlier_slots z ρ pl i' L hiLeL l hl]) hsub
     exact Submodule.comap_mono hc
-  have hOneLe2 := h1 p (coordinateDepth ι κ Unit n s) N conicParam (stageConstraint κ n L) (stageConstraint κ n i') (leftConstraintExpr κ n x i')
-  have hZeroTerm := hOneLe2.2.2.2.2.1 hUpper4
-  have hTriangle := hOneLe2.2.2.2.2.2.1
+  have hMonotone := h1 p (coordinateDepth ι κ Unit n s) N depthVal (stageConstraint κ n L) (stageConstraint κ n i') (leftConstraintExpr κ n x i')
+  have hAppliedBound := hMonotone.2.2.2.2.1 hDepthLe
+  have hNextBound := hMonotone.2.2.2.2.2.1
   have hcard := card_coordIndex_le (ι := ι) (κ := κ) (φ := Unit) hι hκ (by simp only [Fintype.card_unit]; omega) hnk hsk
   have hb : (Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) : ℝ) ≤ N :=
-    (Nat.cast_le.2 (hcard.trans hSizeBound21)).trans hN
+    (Nat.cast_le.2 (hcard.trans hThetaAux)).trans hN
   have hR := scaled_dual_finrank_le_weight_lt (p := p) (dep := coordinateDepth ι κ Unit n s) (K := PrimeCoordinates.PrimeFieldClosure p) hθ hNPos hb
   have hD := finrank_truncatedDual_pos p (coordinateDepth ι κ Unit n s) hNPos
-  have hLow4 : (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) ≤
+  have hCardPowLe : (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) ≤
       (Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (weightBelow p (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) 1 (errorThreshold2 k s * N)) : ℝ) /
         Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) N) :=
     (le_div_iff₀ (by exact_mod_cast hD)).2 hR
-  have hThetaLe : errorThreshold2 k s / 2 ≤ 1 := by linarith [complex_equality_le_tail_offset_bound k s 0]
-  have hPowBound8 : (errorThreshold2 k s / 2) ^ ((4 * k ^ 2 + 2 * k + 1) * k) ≤ (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) :=
-    pow_le_pow_of_le_one (by positivity) hThetaLe hcard
-  have hRatio7 : baseSet2 k s (i' : ℕ) / (importedConstantSizeC k : ℝ) ≤ baseSet2 k s s / (importedConstantSizeC k : ℝ) :=
+  have hHalfLeOne : errorThreshold2 k s / 2 ≤ 1 := by linarith [complex_equality_le_tail_offset_bound k s 0]
+  have hPowLeCardPow : (errorThreshold2 k s / 2) ^ ((4 * k ^ 2 + 2 * k + 1) * k) ≤ (errorThreshold2 k s / 2) ^ Fintype.card (CoordIndex (coordinateDepth ι κ Unit n s)) :=
+    pow_le_pow_of_le_one (by positivity) hHalfLeOne hcard
+  have hStageRatioLe : baseSet2 k s (i' : ℕ) / (importedConstantSizeC k : ℝ) ≤ baseSet2 k s s / (importedConstantSizeC k : ℝ) :=
     div_le_div_of_nonneg_right (stageGrowth_mono (by simp only [i']; omega)) (imported_constant_size_pos k).le
   linarith
 

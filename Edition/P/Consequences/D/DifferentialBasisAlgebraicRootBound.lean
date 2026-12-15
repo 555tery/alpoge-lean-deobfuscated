@@ -27,9 +27,9 @@ private theorem algOfSize_algebraMap_of_exceptional {E L τ : Type} [CommRing E]
 theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hRS : AlgebraicRootSizeBound G) {S : ProductCompatibility} {g : ℕ} {θ : S.k}
     (hS : S.DataAndLawsOfSize g θ) {Ω C : Type} [Field Ω] [CharZero Ω] [Algebra S.k Ω] [Algebra S.E Ω]
     [IsScalarTower S.k S.E Ω] [Field C] [Algebra C Ω] {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)}
-    {ξ : Fin (S.r + 1) → Ω} (Γ : S.DifferentialBasisData g θ P o ξ C) {s : S.G.RationalPoint2 S.E} {cutAtSix : Fin (S.r + 1) → S.E}
-    (hs : s.Has2 cutAtSix) (hBoundE2 : ∀ l, Exceptional2 (G^[4] g) fun _ : Unit => cutAtSix l) {pt0 : Fin (S.r + 1)}
-    {x : Fin (S.r + 1) → Ω} (hx : (P - S.const Ω s).Has2 x) (hxo : x pt0 = 1)
+    {ξ : Fin (S.r + 1) → Ω} (Γ : S.DifferentialBasisData g θ P o ξ C) {s : S.G.RationalPoint2 S.E} {gens8 : Fin (S.r + 1) → S.E}
+    (hs : s.Has2 gens8) (hBoundE2 : ∀ l, Exceptional2 (G^[4] g) fun _ : Unit => gens8 l) {chartIndex4 : Fin (S.r + 1)}
+    {x : Fin (S.r + 1) → Ω} (hx : (P - S.const Ω s).Has2 x) (hxo : x chartIndex4 = 1)
     (R : Polynomial (MvPolynomial (Fin (S.r + 1)) ℤ)) (hR : UnivariateCoefficientBound (G^[2] g) R)
     (hSizePos2 : aeval x R.leadingCoeff ≠ 0) {z : Ω} (hz : R.eval₂ (aeval x).toRingHom z = 0)
     (hzC : IsAlgebraic (gen fun i => algebraMap C Ω (Γ.u i)) z) :
@@ -48,22 +48,22 @@ theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hG : Good G) (hT : Q
     (fun l => (Γ.size l).mono (hg 4)) fun l => by
       simpa using algOfSize_algebraMap_of_exceptional (L := Ω) (hBoundE2 l) v
   obtain ⟨c, hc, hxw⟩ := hw.exists_finite_approx_smul hx
-  have hw0 : w pt0 ≠ 0 := by
+  have hw0 : w chartIndex4 ≠ 0 := by
     intro h0
-    have := congrFun hxw pt0
+    have := congrFun hxw chartIndex4
     simp [h0, hxo] at this
-  have hxl : ∀ l, x l = w l / w pt0 := by
+  have hxl : ∀ l, x l = w l / w chartIndex4 := by
     intro l
     have h1 := congrFun hxw l
-    have h2 := congrFun hxw pt0
+    have h2 := congrFun hxw chartIndex4
     simp only [Pi.smul_apply, smul_eq_mul, hxo] at h1 h2
     rw [h1, eq_div_iff hw0]
     linear_combination (-(w l)) * h2
   have hOneLe31 : 1 ≤ G^[5] g := (by omega : 1 ≤ g).trans (hg 5)
   have hxs : ∀ l, AlgOfSize2 (G^[6] g) v (x l) := by
     intro l
-    have := ProductCompatibility.alg_of_size_aeval_div_aeval hwAux7 hWitness w hws (a := X l) (b := X pt0) ((bounded_X l).mono hOneLe31)
-      ((bounded_X pt0).mono hOneLe31) (by simpa using hw0)
+    have := ProductCompatibility.alg_of_size_aeval_div_aeval hwAux7 hWitness w hws (a := X l) (b := X chartIndex4) ((bounded_X l).mono hOneLe31)
+      ((bounded_X chartIndex4).mono hOneLe31) (by simpa using hw0)
     rw [hxl l, show G^[6] g = G (G^[5] g) from Function.iterate_succ_apply' G 5 g]
     simpa using this
   have hcoeff : ∀ k, AlgOfSize2 (G^[7] g) v (aeval x (R.coeff k)) := by

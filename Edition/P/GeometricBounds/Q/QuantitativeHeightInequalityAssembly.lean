@@ -41,7 +41,7 @@ import P.Arithmetic.S.SizeBoundedIntegralityTransfer
 import P.Arithmetic.T.TrailingCoefficientValuationCriterion
 
 namespace ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.ProofSteps
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.ProofSteps
 
 theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (additionLawsExistIff : HoldsAbove G^[99 ^ 0] Size2.BoxEstimates) : QuantitativeInputs (jump2 G) := by
   have h₁ := h₀.jump2
@@ -54,7 +54,7 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
   have isAscending := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.heightTransfer_holds _ _ h (additionLawsExistIff.at h₀ 0)
   have m768693 := h₀.holds_above_succ_of_lift 0 fun _ h => HeightTransfer2.minpoly_size_of_box_estimates _ _ h (additionLawsExistIff.at h₀ 0)
   have fa := h₀.holds_above_succ_of_lift 1 fun _ h => HeightTransfer2.bounded_factorization_of_root_bound _ _ h (additionLawsExistIff.at h₀ 1) (isAscending.at h₀ 1)
-  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.hAlgebraic2 hNormLeR _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
+  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.logDeriv6 hNormLeR _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
   have stateLabels := h₀.holds_above_succ_of_lift 2 fun _ h => l.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
   have normExponent := h₀.holds_above_succ_of_lift 0 fun _ h => Field.generator_bound_holds _ _ h (additionLawsExistIff.at h₀ 0)
   have re := h₀.holds_above_succ_of_lift 0 fun _ h => change_of_transcendence_basis transcendence_basis_alg_size _ _ h (additionLawsExistIff.at h₀ 0)
@@ -74,7 +74,7 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
       ((additionLawsExistIff.next h₀).at h₁ 0) ((isAscending.next h₀).at h₁ 0) ((m768693.next h₀).at h₁ 0),
     h₁.holds_above_jump_of_iterated_lift fun _ h => l.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((stateLabels.next h₀).at h₁ 0)⟩
 
-theorem height_inequalities_hold_above (p : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (s : Preliminaries) (sums2 : ArithmeticModel.FinitePlaceFacts) (localPairScore : Curves2.pairScoreBounds)
+theorem height_inequalities_hold_above (p : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (s : Preliminaries) (hFacts : ArithmeticModel.FinitePlaceFacts) (localPairScore : Curves2.pairScoreBounds)
     (lower : Curves2.badPlaceSumBound) (forms2 : LogWronskianValuationBound) {G₀ G : ℕ → ℕ} (h₀ : Good G) (hDomination : ∀ b, G₀ b ≤ G b) :
     (ProofSteps.chartBoundsStatement G₀ → HoldsAbove (jump2^[11] G) (UniformBoundsAtReciprocalSucc AllUniformBounds)) ∧
       (LogarithmicPeriodBounds G₀ → HoldsAbove (jump2^[11] G) (UniformBoundsAtReciprocalSucc fun d _ => NormalizedDifferenceHeightBound d)) := by
@@ -87,7 +87,7 @@ theorem height_inequalities_hold_above (p : CombinedExplicitBoundsForm.Auxiliary
   have h₈ := h₄.jump2.jump2.jump2.jump2
   have up := fun b => (((h₄.le_jump b).trans (h₄.jump2.le_jump b)).trans (h₄.jump2.jump2.le_jump b)).trans
     (h₄.jump2.jump2.jump2.le_jump b)
-  have polyOfCoeffs := uniform_count_consequences_of_inputs t p sums2 h₈ (fun b => (le b).trans (up b)) up (auxiliary_form_exists_of_inputs t p forms2)
+  have polyOfCoeffs := uniform_count_consequences_of_inputs t p hFacts h₈ (fun b => (le b).trans (up b)) up (auxiliary_form_exists_of_inputs t p forms2)
   exact ⟨fun v => arithmetic_consequence_after_jump s localPairScore lower h₈.jump2.jump2 (polyOfCoeffs.1 v),
     fun v _ h => polyOfCoeffs.2 v _ fun b => (h₈.jump2.jump2.iterate_le_of_le_ninety_nine (by norm_num) b).trans (h b)⟩
 

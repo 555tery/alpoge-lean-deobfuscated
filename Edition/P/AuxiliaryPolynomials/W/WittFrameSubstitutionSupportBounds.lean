@@ -22,7 +22,8 @@ private theorem variable_coeff_mem_level_filtration (g : ℕ → ℤ) {u : Coord
 private theorem action_coeff_mem_scaled_filtration [Fact p.Prime]
     (B' : Matrix (Fin 2) (Fin 2) (WittVector p K)) (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ) (γ : ℤ)
     (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)), u v = γ * (p : ℤ) ^ v.1.2) (v : CoordIndex (constantDepth 2 (m + 1))) :
-    (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K) v.1.1).coeff v.1.2 ∈ (WittAuxiliary.weightFiltration2 K u).F (u v) := by
+    (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K) v.1.1).coeff v.1.2 ∈
+        (WittAuxiliary.weightFiltration2 K u).F (u v) := by
   rw [hu v]
   exact WittAuxiliary.HasWittDegreeBound.act2 (fun c => WittAuxiliary.C_mem_weightFiltration u c) B'
     (fun l j hj => variable_coeff_mem_level_filtration (fun j => γ * (p : ℤ) ^ j) hu l hj) v.1.1 v.1.2
@@ -31,8 +32,10 @@ private theorem action_coeff_mem_scaled_filtration [Fact p.Prime]
 private theorem action_coeff_mem_level_filtration [Fact p.Prime] [CharP K p]
     (B' : Matrix (Fin 2) (Fin 2) (WittVector p K)) (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ)
     (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)), u v = v.1.2 * (p : ℤ) ^ v.1.2) (v : CoordIndex (constantDepth 2 (m + 1))) :
-    (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K) v.1.1).coeff v.1.2 ∈ (WittAuxiliary.weightFiltration2 K u).F (u v) := by
-  have h := WittAuxiliary.WittFilteredShifted.act2 (S := CoordPolynomial K (constantDepth 2 (m + 1))) (γ := 0) (WittAuxiliary.weightFiltration_monotone u)
+    (WittAuxiliary.act2 B' (wittVariables p (constantDepth 2 (m + 1)) K) v.1.1).coeff v.1.2 ∈
+        (WittAuxiliary.weightFiltration2 K u).F (u v) := by
+  have h := WittAuxiliary.WittFilteredShifted.act2 (S := CoordPolynomial K (constantDepth 2 (m + 1))) (γ :=
+      0) (WittAuxiliary.weightFiltration_monotone u)
     (fun c => WittAuxiliary.C_mem_weightFiltration u c) B'
     (fun l j hj => by simpa only [zero_add] using
       variable_coeff_mem_level_filtration          (p := p) (fun j : ℕ => (j : ℤ) * (p : ℤ) ^ j) hu l hj) v.1.1 v.1.2

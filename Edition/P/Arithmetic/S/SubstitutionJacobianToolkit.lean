@@ -12,7 +12,7 @@ section
 noncomputable section
 namespace ArithmeticCore.One
 open MvPolynomial AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.PeriodRepresentation
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open ArithmeticCore.V.WittConstruction (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
@@ -277,7 +277,7 @@ section
 noncomputable section
 namespace ArithmeticCore.One
 open MvPolynomial AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.PeriodRepresentation
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open ArithmeticCore.V.WittConstruction (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (evalWittPolynomial)
@@ -325,7 +325,7 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
     hParam _ _ _ _ _ (vanishes_on_ideal_comp cc (vanishes_on_ideal_comp φ hc)) (is_point_map cc hSatisfies)
   simp only [GaussianRayData.map, ← name cc] at a₂ a₃ a₅ a₇ b₁ b₃ b₄ hFirstGroupBound b₆ hSecondGroupBound b₈ hSecondGroupFinal
   set x : CoordinateFamily p (σ ⊕ Fin r) Ω := fun l => (𝒩.name.x l).elim 0 v
-  have hSubstEval : ∀ P, evalWittPolynomial p (PrimeFieldClosure p) x (subst (c ∘ j) P) = evalParamsVars (φ ∘ c ∘ j) x P := eval_subst_eq_eval_params_vars φ _ x
+  have hEvalSubst : ∀ P, evalWittPolynomial p (PrimeFieldClosure p) x (subst (c ∘ j) P) = evalParamsVars (φ ∘ c ∘ j) x P := eval_subst_eq_eval_params_vars φ _ x
   obtain ⟨Q, hQ⟩ := hAux p (PrimeFieldClosure p) σ (Fin r) (fun i => subst (c ∘ j) (𝓛.ρ i)) K δ l y
       (by simpa using hr) hCardSumLeK
     (fun i => by
@@ -341,7 +341,7 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
   have hSlMapped := hSl p (2 ^ l) (PrimeFieldClosure p) Ω _ _ (Finset.univ.map (𝓛.e.trans Function.Embedding.inl))
     (fun i => subst (c ∘ j) (P i)) x (fun l k => (x l).coeff 0 * cc ((𝒩.name.A l k).elim 0 v))
     (by
-      rintro (i | i) hi k _ <;> rw [hSubstEval] <;> refine congrArg (WittVector.coeff · k) ?_
+      rintro (i | i) hi k _ <;> rw [hEvalSubst] <;> refine congrArg (WittVector.coeff · k) ?_
       exacts [(eval_params_vars_rename_inl _ _ _).trans (a₅ i (mem i hi)), (a₃ i).1])
     (by
       have e : ∀ P, aeval (fun l => (x l).coeff 0) (subst (WittVector.constantCoeff ∘ c ∘ j) P) =
@@ -378,7 +378,7 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
       rw [ev, aeval_rename, aeval_rename, e]
       exact h)
     (by
-      simp only [pderiv_subst, hSubstEval]
+      simp only [pderiv_subst, hEvalSubst]
       rintro (i | i) hi k
       · exact (Finset.sum_congr rfl fun l _ => congrArg (· * _) (map_eval_params_vars cc _ _ _)).trans
           ((directional_derivative_rename_inl _ _ _ _).trans (b₈ k i (mem i hi)))
@@ -386,14 +386,14 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
             (hSecondGroupBound k i))
   obtain ⟨Q', hQPrime, hQPrimeAux, hR⟩ := hT p (2 ^ l) (PrimeFieldClosure p) Ω σ _ r' r D W l' _ Q x
       (fun l k => cc ((𝒩.name.A l k).elim 0 v))
-    (fun q => (𝒩.name.ν q.1 q.2).elim 0 v) hQ (fun i => (hSubstEval _).trans (a₃ i).1)
+    (fun q => (𝒩.name.ν q.1 q.2).elim 0 v) hQ (fun i => (hEvalSubst _).trans (a₃ i).1)
     (by
       refine ne_of_eq_of_ne ?_ b₄.ne_zero
       exact (eval₂_comp_left cc φ x _).trans
           ((eval_dependent_jacobian_det_subst _ _ _ _).trans (eval_dependent_jacobian_det_subst (RingHom.id Ω) _ _ _).symm))
     (fun l => (b₁ l).ne_zero) hSlMapped
     (fun i a => by
-      simp only [pderiv_subst, hSubstEval, mul_assoc]
+      simp only [pderiv_subst, hEvalSubst, mul_assoc]
       exact (map_sum cc _ _).symm.trans ((congrArg cc (a₇ a i)).trans (map_zero cc)))
     (exists_combination_of_coefficients hSecondGroupFinal)
   obtain ⟨-, -, -, gen, -, -, -, sub⟩ := hS p (PrimeFieldClosure p) (2 ^ l + 1) Φ Ω v
@@ -421,7 +421,7 @@ theorem generic_auxiliary_existence_of_inputs : GenericAuxiliaryExistenceFromInp
       fun Ω' _ _ _ _ u => ?_⟩
   · have := (Finset.sum_le_card_nsmul _ _ W fun l _ => L₁ l).trans (Nat.mul_le_mul_right W hCardSumLeK)
     linarith
-  clear hSlMapped hR hQ gen sub ins a₂ a₃ a₅ a₇ a₈ b₁ b₃ b₄ hFirstGroupBound b₆ hSecondGroupBound b₈ hSecondGroupFinal mem hSubstEval hinj hy hl
+  clear hSlMapped hR hQ gen sub ins a₂ a₃ a₅ a₇ a₈ b₁ b₃ b₄ hFirstGroupBound b₆ hSecondGroupBound b₈ hSecondGroupFinal mem hEvalSubst hinj hy hl
       hAux hSl hT
   have : CharP Ω' p := charP_of_injective_algebraMap (algebraMap (PrimeFieldClosure p) Ω').injective p
   let χ := WittVector.map (p := p) (algebraMap Ω Ω')

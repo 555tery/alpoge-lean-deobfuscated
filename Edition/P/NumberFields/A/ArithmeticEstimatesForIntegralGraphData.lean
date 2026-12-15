@@ -108,7 +108,7 @@ structure IntegralGraphData {F : Type} [Field F] [NumberField F] (q r K : ℕ) (
   auxiliary_structure_of_components : K * logNorm2 (z (.inl 0)) + ((1 - 2 / (r : ℝ)) * logNorm2
       (shearedFormValue j G z) - N - logApproximationFactor F) ≤
     logNorm2 (z (.inl 7))
-  houseBound : logHouse (z (.inl 7)) ≤ K * logHouse (z (.inl 0)) + logNorm2
+  logHouseBound2 : logHouse (z (.inl 7)) ≤ K * logHouse (z (.inl 0)) + logNorm2
       (shearedFormValue j G z) + r ^ 4 * logApproximationFactor F
   sizes : logHouse (z (.inl 4)) ≤ logHouse (z (.inl 7)) + logApproximationFactor F ∧ logHouse (z (.inl 5)) ≤
       logHouse (z (.inl 2)) + 3 * logApproximationFactor F ∧
@@ -294,17 +294,17 @@ theorem shear_threshold_of_constant_bounds (hC : NumberFieldConstantBounds) : Sh
   intro F _ _ q r H hr hH
   obtain ⟨hD, -, -, hE, hLogBound28⟩ := hC F
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
-  have hLogD : 0 ≤ 1 + Real.log (finrank ℚ F) := by linarith [Real.log_nonneg hd]
+  have hLogNonneg : 0 ≤ 1 + Real.log (finrank ℚ F) := by linarith [Real.log_nonneg hd]
   have hq : 0 ≤ 2 + Real.log ((q : ℝ) + 1) := by
     linarith [Real.log_nonneg (show (1 : ℝ) ≤
         q + 1 by linarith [(Nat.cast_nonneg q : (0 : ℝ) ≤ q)])]
   have hB := ShearThresholdBound.two_add_log_le_scaled_fifth_power q r hr
-  have pathRayCut : (1 + Real.log (finrank ℚ F)) * (2 + Real.log ((q : ℝ) + 1)) ≤
+  have hLogMul : (1 + Real.log (finrank ℚ F)) * (2 + Real.log ((q : ℝ) + 1)) ≤
       fieldComplexity F * (2 + Real.log ((q : ℝ) + 1)) := by
     unfold fieldComplexity
     apply mul_le_mul_of_nonneg_right _ hq
     nlinarith
-  have hEstimate21 : fieldComplexity F * (2 + Real.log ((q : ℝ) + 1)) ≤
+  have hMulLe : fieldComplexity F * (2 + Real.log ((q : ℝ) + 1)) ≤
       fieldComplexity F * (100 * ((q : ℝ) + r) ^ 5) :=
     mul_le_mul_of_nonneg_left hB (by linarith)
   have hP : 0 ≤ 100 * ((q : ℝ) + r) ^ 5 := by positivity
@@ -312,7 +312,7 @@ theorem shear_threshold_of_constant_bounds (hC : NumberFieldConstantBounds) : Sh
     unfold heightThreshold7
     rw [show (1 + Real.log (finrank ℚ F) + logRootDiscriminant F) = fieldComplexity F from rfl]
     nlinarith
-  exact (hLogBound28 q).trans (pathRayCut.trans (hEstimate21.trans step3))
+  exact (hLogBound28 q).trans (hLogMul.trans (hMulLe.trans step3))
 
 end ArithmeticCore.NumberFields.CoordDual.Data2
 

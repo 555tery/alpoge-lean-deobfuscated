@@ -14,7 +14,8 @@ namespace ArithmeticCore.NumberFields.ExplicitAbc
 open E SquarefreeHomogeneousForm SquarefreeHomogeneousForm.GrowthParameters
 def projectiveExponent (n : ℕ) : ℕ := 12000 * n * (E.PrimeLifting.levelParameter2 n * 530) ^ 2
 def stageCoefficient (n m : ℕ) : ℕ := (200 * m ^ 3) ^ projectiveExponent n
-def comparisonCoefficient (n a k : ℕ) : ℕ := stageCoefficient n (2 * k * UniformDimensionBounds.importedComparisonConstant (a ^ 2) a (20 * k ^ 4))
+def comparisonCoefficient (n a k : ℕ) : ℕ := stageCoefficient n (2 * k * UniformDimensionBounds.importedComparisonConstant
+    (a ^ 2) a (20 * k ^ 4))
 def amplifiedCoefficient (n : ℕ) (F : ℕ → ℕ → ℕ) (a k : ℕ) : ℕ :=
   (F (5 * a ^ 2) (AbcCriteria.amplificationFactor a a n k) + 1) * AbcCriteria.amplificationFactor a a n k
 def nonzeroVanishingCoefficient (n a : ℕ) : ℕ → ℕ := rescaledRuleBound
@@ -56,7 +57,8 @@ def lengthBoundHolds (E n a : ℕ) (B : ℕ → ℕ) : Prop :=
     Fintype.card T.ι ≤ a → importedProjectiveLevelBound E (B T.k) F ≤ J → ruleApproximationStatement F T (B T.k) J
 
 theorem imported_projective_level_bound_properties (E : ℕ) (F : Type) [Field F] [NumberField F] : 0 ≤ logRootDiscriminant F ∧
-    (∀ C C' : ℕ, C ≤ C' → importedProjectiveLevelBound E C F ≤ importedProjectiveLevelBound E C' F) ∧ (∀ C : ℕ, (C : ℝ) ≤ importedProjectiveLevelBound E C F) ∧
+    (∀ C C' : ℕ, C ≤ C' → importedProjectiveLevelBound E C F ≤ importedProjectiveLevelBound E C' F) ∧
+        (∀ C : ℕ, (C : ℝ) ≤ importedProjectiveLevelBound E C F) ∧
     (∀ C c : ℕ, c ≤ E → C * ((1 + Real.log (finrank ℚ F)) ^ c + logRootDiscriminant F) ≤ importedProjectiveLevelBound E C F) ∧
     ∀ C : ℕ, 0 ≤ importedProjectiveLevelBound E C F := by
   have hD : 0 ≤ logRootDiscriminant F := div_nonneg (Real.log_nonneg (by

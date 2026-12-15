@@ -12,7 +12,8 @@ section
 
 noncomputable section
 namespace ArithBounds.CountingFieldsBounds2.FieldCountReductions
-open ArithmeticCore ArithmeticCore.Variants2 ArithmeticCore.Variants2.ExplicitConstants2 ArithmeticCore.Variants2.ExplicitConstants2.Torsion2 NumberField Module
+open ArithmeticCore ArithmeticCore.Variants2 ArithmeticCore.Variants2.ExplicitConstants2
+    ArithmeticCore.Variants2.ExplicitConstants2.Torsion2 NumberField Module
 
 def BoundedFieldGeneration (c : ℕ → ℕ) : Prop :=
   ∀ n : ℕ, ∀ (K : Type) [Field K] [NumberField K] (σ : K →+* ℂ)

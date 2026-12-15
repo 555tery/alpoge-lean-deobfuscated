@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent.QuantitativeMatrixDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms.QuantitativeMatrixDescent
 open MvPolynomial
 
 def shearMatrix {s : ℕ} (e : Fin s → ℕ) (P : IntegerPolynomialRing (s + 1)) : Polynomial (IntegerPolynomialRing s) :=
@@ -271,4 +271,4 @@ theorem small_shear_and_degree_le (hSC : SmallPolynomialProperties) {X b s : ℕ
       ((total_degree_aeval_linear_le _ (total_degree_shear_subst_le_one e) P).trans hP.1)
   exact ⟨⟨hIndexWeightEq.trans (Nat.le_add_right _ _), fun k => small_fin_succ_equiv_coeff hsub k⟩, hIndexWeightEq⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent.QuantitativeMatrixDescent
+end ArithmeticCore.UniformSelection.PolyNorms.QuantitativeMatrixDescent

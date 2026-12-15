@@ -18,7 +18,8 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 variable {hT : ChartTreeHypotheses} {s : WeightedBasisSetup} {d : ℕ} {Ω : Type}
 
-theorem ReducedBasisFamily.exists_small_size_imp_scale_lower_bound (hPAux2 : LocalLogSumBound) (hs : s.Admissible5) (V : ReducedBasisFamily hT s d Ω)
+theorem ReducedBasisFamily.exists_small_size_imp_scale_lower_bound (hPAux2 : LocalLogSumBound) (hs :
+    s.Admissible5) (V : ReducedBasisFamily hT s d Ω)
     {δ : ℝ} (hδ : 0 < δ) : ∃ ρ > (0 : ℝ), ∀ o, (V.X o).size ≤ ρ * V.J o →
       ∀ a, Real.exp (-(δ * V.J o)) ≤ V.lam o ⟨PluricanonicalIndex.fourfoldDegree s.σ.g s.σ.two_le, a⟩ := by
   classical

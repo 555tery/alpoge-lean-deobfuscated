@@ -11,7 +11,8 @@ namespace ArithBounds.SubspaceTheorem2
 open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open _root_.NumberField ArithmeticCore
 
-theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBounds) (hTS : WeightedExponentRescalingBound) : FinitePlaceAuxiliaryExistence importedKappa26 := by
+theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBounds) (hTS :
+    WeightedExponentRescalingBound) : FinitePlaceAuxiliaryExistence importedKappa26 := by
   classical
   intro N q d t u hN F _ _ hd B _hB T fF y _hy a J hJ hValAux hValCondition hValEq hSubseq hSeqBound hBound
   have hN1 : 1 ≤ N := by omega
@@ -77,7 +78,8 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
     mul_le_mul_of_nonneg_left (by rw [hH]; linarith) (Nat.cast_nonneg _)
   have hJNonneg : 0 ≤ J := le_trans (mul_nonneg (Nat.cast_nonneg _) (by linarith)) hBound
   have hNatBounds : ∀ X Y : ℕ, X ≤ 2 + importedKappa20 N q t * d + (d + 2) * importedKappa15 N q t * importedKappa20 N q t +
-      importedKappa15 N q t * importedKappa20 N q t * d + importedKappa20 N q t + importedKappa5 N t * importedKappa20 N q t * d + importedKappa5 N t * d →
+      importedKappa15 N q t * importedKappa20 N q t * d + importedKappa20 N q t + importedKappa5 N t *
+          importedKappa20 N q t * d + importedKappa5 N t * d →
       Y ≤ N + 1 → importedKappa3 d * X + Y ≤ importedKappa26 N q d t u := by
     intro X Y hX hY
     unfold importedKappa26
@@ -86,7 +88,8 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
   have hKappaBound : ∀ X Y : ℕ, importedKappa3 d * X + Y ≤ importedKappa26 N q d t u →
       (X : ℝ) * discLogBound F d + Y * matrixDiscriminantHeight B ≤ (importedKappa26 N q d t u : ℝ) * matrixDiscriminantHeight B := by
     intro X Y h
-    have h1 : ((importedKappa3 d * X + Y : ℕ) : ℝ) * matrixDiscriminantHeight B ≤ (importedKappa26 N q d t u : ℝ) * matrixDiscriminantHeight B :=
+    have h1 : ((importedKappa3 d * X + Y : ℕ) : ℝ) * matrixDiscriminantHeight B ≤ (importedKappa26 N q d t u :
+        ℝ) * matrixDiscriminantHeight B :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast h) (by linarith)
     have h2 : (X : ℝ) * discLogBound F d ≤ X * (importedKappa3 d * matrixDiscriminantHeight B) := mul_le_mul_of_nonneg_left hSLe
         (Nat.cast_nonneg _)
@@ -134,7 +137,8 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
       rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
     rw [← h2]
     exact_mod_cast h1
-  have hUpperUnitBound : ∀ g, HeightElimination.logHouse (upperUnit g) ≤ discLogBound F d + Real.log (Ideal.absNorm (groupedPrimeIdealProduct N q t hN1 T fF a
+  have hUpperUnitBound : ∀ g, HeightElimination.logHouse (upperUnit g) ≤ discLogBound F d + Real.log (Ideal.absNorm
+      (groupedPrimeIdealProduct N q t hN1 T fF a
       g)) / d := by
     intro g
     have hR1 : 1 ≤ Real.exp (discLogBound F d) * (Ideal.absNorm (groupedPrimeIdealProduct N q t hN1 T fF a g) : ℝ) ^ ((1
@@ -158,7 +162,8 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
     have h1 : (∑ g, Real.log (Ideal.absNorm (groupedPrimeIdealProduct N q t hN1 T fF a g))) / d ≤ 6 * N * J := by
       rw [div_le_iff₀ (by positivity)]
       linarith [hSumLogAbsNormBound]
-    calc ∑ g, HeightElimination.logHouse (upperUnit g) ≤ ∑ g, (discLogBound F d + Real.log (Ideal.absNorm (groupedPrimeIdealProduct N q t hN1 T fF a
+    calc ∑ g, HeightElimination.logHouse (upperUnit g) ≤ ∑ g, (discLogBound F d + Real.log (Ideal.absNorm
+        (groupedPrimeIdealProduct N q t hN1 T fF a
            g)) / d) :=
           Finset.sum_le_sum fun g _ => hUpperUnitBound g
       _ = importedKappa20 N q t * discLogBound F d + (∑ g, Real.log (Ideal.absNorm (groupedPrimeIdealProduct N q t hN1 T fF a
@@ -253,7 +258,8 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
     obtain ⟨z, hZMem, hZNotMem⟩ := SetLike.not_le_iff_exists.mp hnot
     apply place_le_of_mul_mem_span v z _ _ hZNotMem
     have e1 : ∀ g', Ideal.span {upperUnit g' ^ multiIndexProductExponent N q t g'} =
-        groupedPrimeIdealProduct N q t hN1 T fF a g' ^ multiIndexProductExponent N q t g' * m g' ^ multiIndexProductExponent N q t g' := by
+        groupedPrimeIdealProduct N q t hN1 T fF a g' ^ multiIndexProductExponent N q t g' *
+            m g' ^ multiIndexProductExponent N q t g' := by
       intro g'
       rw [← Ideal.span_singleton_pow, hm g', mul_pow]
     have hSpanDvd2 : Ideal.span {∏ g' ∈ Finset.univ.erase (finitePlaceGroup N q t hN1 fF a v), upperUnit g' ^
@@ -277,7 +283,8 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
             push_cast
             rfl
     exact Ideal.dvd_iff_le.mp hSpanDvd2 (Ideal.mul_mem_mul hZMem (Ideal.mem_span_singleton_self _))
-  obtain ⟨A, hASpec, hABound⟩ := hExistsMultiplier d F hd (MatrixMultiIndex N q (importedKappa5 N t)) (fun g => upperUnit g ^ multiIndexProductExponent N q t g)
+  obtain ⟨A, hASpec, hABound⟩ := hExistsMultiplier d F hd (MatrixMultiIndex N q (importedKappa5 N t)) (fun g =>
+      upperUnit g ^ multiIndexProductExponent N q t g)
     (M ^ importedKappa15 N q t) (fun g => pow_ne_zero _ (hUpperUnitNeZero2 g)) (pow_ne_zero _ hMPos.ne') hW
 
   have hHeightNonneg : ∀ g, 0 ≤ HeightElimination.logHouse (upperUnit g) := fun g => logHouse_nonneg3 (upperUnit g)
@@ -297,14 +304,17 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
   have hAUpperBound : ∀ g, HeightElimination.logHouse (A g) ≤ importedKappa21 N q d t * J := by
     intro g
     have h1 := hABound g
-    have hV : ∑ g', HeightElimination.logHouse (upperUnit g' ^ multiIndexProductExponent N q t g') ≤ importedKappa15 N q t * (importedKappa20 N q t * discLogBound F d + 6
+    have hV : ∑ g', HeightElimination.logHouse (upperUnit g' ^ multiIndexProductExponent N q t g') ≤
+        importedKappa15 N q t * (importedKappa20 N q t * discLogBound F d + 6
         * N * J) := by
-      calc ∑ g', HeightElimination.logHouse (upperUnit g' ^ multiIndexProductExponent N q t g') ≤ ∑ g', (importedKappa15 N q t : ℝ) * HeightElimination.logHouse (upperUnit g') :=
+      calc ∑ g', HeightElimination.logHouse (upperUnit g' ^ multiIndexProductExponent N q t g') ≤ ∑ g',
+          (importedKappa15 N q t : ℝ) * HeightElimination.logHouse (upperUnit g') :=
             Finset.sum_le_sum fun g' _ => (logHouse_pow_le3 _ _).trans
               (mul_le_mul_of_nonneg_right (by exact_mod_cast group_exponent_le_kappa15 N q t g') (hHeightNonneg g'))
         _ = importedKappa15 N q t * ∑ g', HeightElimination.logHouse (upperUnit g') := by rw [Finset.mul_sum]
         _ ≤ _ := mul_le_mul_of_nonneg_left hSumUpperUnitBound (Nat.cast_nonneg _)
-    have hx : ArithmeticCore.integerLogHeight (M ^ importedKappa15 N q t) ≤ importedKappa15 N q t * (importedKappa20 N q t * d * discLogBound F d) := by
+    have hx : ArithmeticCore.integerLogHeight (M ^ importedKappa15 N q t) ≤ importedKappa15 N q t *
+        (importedKappa20 N q t * d * discLogBound F d) := by
       have hOneLeMPow : (1 : ℝ) ≤ ((M ^ importedKappa15 N q t : ℤ) : ℝ) := by push_cast; exact one_le_pow₀ hM1
       unfold ArithmeticCore.integerLogHeight
       rw [abs_of_pos (by linarith), max_eq_right hOneLeMPow]
@@ -423,7 +433,8 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
       mul_le_mul (by linarith) (hHeightBound g) (hHeightNonneg g) (by positivity)
     have hKappaMulBound := mul_le_mul_of_nonneg_left hScaledUpperUnitBound (Nat.cast_nonneg (importedKappa5 N t))
     have hNLeMul : (N : ℝ) ≤ N * matrixDiscriminantHeight B := le_mul_of_one_le_right (by positivity) hOneLeH
-    have h4 := hKappaBound (importedKappa5 N t * importedKappa20 N q t * d + importedKappa5 N t * d) (N + 1) (hNatBounds _ _ (by omega) (by
+    have h4 := hKappaBound (importedKappa5 N t * importedKappa20 N q t * d + importedKappa5 N t * d) (N + 1)
+        (hNatBounds _ _ (by omega) (by
         omega))
     push_cast at h4
     have h5 : ((3 + 6 * N * importedKappa5 N t * d : ℕ) : ℝ) * J ≤ importedKappa21 N q d t * J :=
@@ -472,10 +483,12 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
       refine Finset.sum_congr rfl fun v hWitness => ?_
       have h2 := hValAux v hWitness
       rw [Nat.cast_sub (by omega), Nat.cast_one]
-    have hExponentEqMax : ∀ v, (multiIndexProductExponent N q t (finitePlaceGroup N q t hN1 fF a v) : ℝ) = max 0 ((importedKappa9 N q t : ℝ) *
+    have hExponentEqMax : ∀ v, (multiIndexProductExponent N q t (finitePlaceGroup N q t hN1 fF a v) : ℝ) =
+        max 0 ((importedKappa9 N q t : ℝ) *
         (((∑ i, reducedExponent (importedKappa4 N t) (a v) i : ℕ) : ℝ) - 1) - importedKappa8 N q) := fun v =>
       cast_mul_pred_sub_eq_max (importedKappa9 N q t) (∑ i, reducedExponent (importedKappa4 N t) (a v) i) (importedKappa8 N q)
-    have hWeightedLogNormSum2 : ∑ g, (multiIndexProductExponent N q t g : ℝ) * Real.log (Ideal.absNorm (groupedPrimeIdealProduct N q t hN1 T fF a
+    have hWeightedLogNormSum2 : ∑ g, (multiIndexProductExponent N q t g : ℝ) * Real.log (Ideal.absNorm
+        (groupedPrimeIdealProduct N q t hN1 T fF a
         g)) = ∑ v ∈ T,
         max 0 ((importedKappa9 N q t : ℝ) * (((∑ i, reducedExponent (importedKappa4 N t) (a v) i : ℕ) : ℝ) - 1) - importedKappa8 N q) *
           (exponentDivisor (importedKappa4 N t) (a v) : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := by
@@ -493,7 +506,8 @@ theorem auxiliary_data_of_height_and_sum (hExistsMultiplier : BezoutWithHeightBo
               Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := Finset.sum_fiberwise T
                   (finitePlaceGroup N q t hN1 fF a) _
         _ = _ := Finset.sum_congr rfl fun v _ => by rw [hExponentEqMax v]
-    have hWeightedLogNormSum : ∑ g, (multiIndexProductExponent N q t g : ℝ) * Real.log (Ideal.absNorm (groupedPrimeIdealProduct N q t hN1 T fF a
+    have hWeightedLogNormSum : ∑ g, (multiIndexProductExponent N q t g : ℝ) * Real.log (Ideal.absNorm
+        (groupedPrimeIdealProduct N q t hN1 T fF a
         g)) ≤
         ∑ g, (multiIndexProductExponent N q t g : ℝ) * Real.log |(Algebra.norm ℤ (upperUnit g) : ℝ)| := by
       refine Finset.sum_le_sum fun g _ => mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)

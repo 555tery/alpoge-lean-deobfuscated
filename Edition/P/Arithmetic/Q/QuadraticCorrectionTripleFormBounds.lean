@@ -79,7 +79,8 @@ theorem tripleForm_mul_left_sub_le (h2 : (2 : F) ≠ 0)
   · exact valuation_mul_le_mul2 w (val_mul_div_two_le_two w h2 hLeOne hLeOne) (valuation_mul_le_mul2 w hb hb)
   · exact valuation_mul_le_mul2 w hLeOne (valuation_mul_le_mul2 w (w.map_add_le hIndexJ hJ') hb)
   · exact valuation_mul_le_mul2 w hR1 (valuation_mul_le_mul2 w hb hb)
-  · simpa only [one_mul] using valuation_mul_le_mul2 w le_rfl (valuation_mul_le_mul2 w (valuation_q_div_sq_le_one w δ q hF hh) (valuation_mul_le_mul2 w ha ha'))
+  · simpa only [one_mul] using valuation_mul_le_mul2 w le_rfl (valuation_mul_le_mul2 w
+      (valuation_q_div_sq_le_one w δ q hF hh) (valuation_mul_le_mul2 w ha ha'))
 
 theorem triple_form_neg_one_error (h2 : (2 : F) ≠ 0)
     (hAdd2 : ∀ a b, w (δ (a + b) - δ a - δ b) ≤ w 2 * max (w a) (w b))
@@ -183,7 +184,8 @@ theorem quadratic_symbol_bounds : QuadraticSymbolBounds := by
   have hmul : ∀ a b, w (δ (a * b) - a * δ b - b * δ a) ≤ w 2 * (w a * w b) := fun a b => by
     have := hA.mul a b; rwa [Nat.cast_ofNat] at this
   exact ⟨quadratic_symbol_bounds.tripleForm_mul_left_sub_le D w δ q hLeftNeZero hmul hF hg hh hg',
-    quadratic_symbol_bounds.triple_form_neg_one_error D w δ q hLeftNeZero hAdd2 hmul hF hh, quadratic_symbol_bounds.triple_form_diagonal_error D w δ q hF hh,
+    quadratic_symbol_bounds.triple_form_neg_one_error D w δ q hLeftNeZero hAdd2 hmul hF hh,
+        quadratic_symbol_bounds.triple_form_diagonal_error D w δ q hF hh,
     fun hLower hH => quadratic_symbol_bounds.triple_form_one_add_error D w δ q hLeftNeZero hAdd2 hmul hF hg hh hLower hH⟩
 
 end ArithmeticCore.DiophantineExamples

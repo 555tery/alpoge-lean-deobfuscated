@@ -44,7 +44,8 @@ private theorem memLp_clipped_floor (hf : Measurable f) (R : ℕ) : MemLp (fun �
   exact_mod_cast this
 
 theorem rep_normalize_trunc {x : M.F} (hx : Φ.Rep f x) (R : ℕ) : Φ.Rep (fun ω => clippedFloor2 R (f ω)) (normalizeTrunc R x) := by
-  refine rep_of_superlevel_steps ((measurable_clipped_floor R).comp (Φ.measurable_coe_real hx)) (memLp_clipped_floor (Φ.measurable_coe_real hx) R) fun a => ?_
+  refine rep_of_superlevel_steps ((measurable_clipped_floor R).comp (Φ.measurable_coe_real hx))
+      (memLp_clipped_floor (Φ.measurable_coe_real hx) R) fun a => ?_
   have mem : ∀ ω, ω ∈ (fun ω => (clippedFloor2 R (f ω) : ℝ)) ⁻¹' Ici a ↔
       (⌈a⌉ : ℝ) ≤ -R ∨ (⌈a⌉ : ℝ) ≤ R ∧ ⌈a⌉ ≤ f ω := fun ω => by
     rw [mem_preimage, mem_Ici, ← Int.ceil_le, le_clipped_floor_iff]
@@ -59,11 +60,13 @@ structure GradingRep (Φ : Filtration2.Flat (M.Sub Unit) ν) (c : LocalModels.Ce
   z : ∀ t : ℝ, Φ.consistentBlockSum {ω | t ≤ μ ω} (c.z.step t)
   z' : ∀ t : ℝ, Φ.consistentBlockSum {ω | t ≤ -μ ω} (c.z'.step t)
 
-theorem IsRoundedCell.grading_rep {n n' : M.F} {κ : ℝ≥0} {θ : ℝ} {R : ℕ} {c : LocalModels.CellDecomposition M} (h : IsRoundedCell n n' κ θ R c) (hn : Φ.Rep f n)
+theorem IsRoundedCell.grading_rep {n n' : M.F} {κ : ℝ≥0} {θ : ℝ} {R : ℕ} {c : LocalModels.CellDecomposition M}
+    (h : IsRoundedCell n n' κ θ R c) (hn : Φ.Rep f n)
     (hn' : Φ.Rep (fun ω => -f ω) n') : GradingRep Φ c fun ω => clippedFloor2 R (κ * f ω + θ) := by
   have hz : Φ.Rep (fun ω => clippedFloor2 R (κ * f ω + θ)) c.z := h.z ▸ rep_normalize_trunc (translate2 (Φ.smul κ hn) θ) R
   obtain ⟨y, hy⟩ := Φ.ex (Φ.measurable_coe_real hz).neg (Φ.memLp hz).neg
-  exact ⟨consistentBlockSum_superlevel hz, h.zPrime_eq_of_isOpposite (Filtration2.Flat.of_equiv2 hz hy) (Filtration2.Flat.eval_pairing_cancels hn hn' hy) ▸ consistentBlockSum_superlevel hy⟩
+  exact ⟨consistentBlockSum_superlevel hz, h.zPrime_eq_of_isOpposite (Filtration2.Flat.of_equiv2 hz hy)
+      (Filtration2.Flat.eval_pairing_cancels hn hn' hy) ▸ consistentBlockSum_superlevel hy⟩
 
 variable {e c c' : LocalModels.CellDecomposition M} {μ φ ψ : Ω → ℤ}
 theorem GradingRep.gradedPiece (h : GradingRep Φ e μ) (m : ℤ) : Φ.consistentBlockSum {ω | μ ω = m} (gradedPiece e m) :=
@@ -75,10 +78,12 @@ theorem GradingRep.shift (h : GradingRep Φ c φ) (k : ℤ) : GradingRep Φ (shi
     fun t => (h.z' (t - -k)).congr (Set.ext fun ω => by simp only [mem_ofPred_eq, Int.cast_add]; constructor <;>
       (intro; linarith))⟩
 
-theorem GluedAlongPieces.grading_rep {cs : ℤ → LocalModels.CellDecomposition M} (h : GluedAlongPieces e c cs) (he : GradingRep Φ e μ) (hμ : ∀ ω, μ ω ∈ pieceRange e) {φ : ℤ → Ω → ℤ}
+theorem GluedAlongPieces.grading_rep {cs : ℤ → LocalModels.CellDecomposition M} (h : GluedAlongPieces e c cs)
+    (he : GradingRep Φ e μ) (hμ : ∀ ω, μ ω ∈ pieceRange e) {φ : ℤ → Ω → ℤ}
     (hcs : ∀ m, GradingRep Φ (cs m) (φ m)) : GradingRep Φ c fun ω => φ (μ ω) ω := by
   have glue : ∀ {S : M.Sub Unit} {T : ℤ → M.Sub Unit} {E : ℤ → Set Ω}, Filtration2.IsCellSplit e.z e.z' S →
-      (∀ m, S ⊓ gradedPiece e m = T m ⊓ gradedPiece e m) → (∀ m, Φ.consistentBlockSum (E m) (T m)) → Φ.consistentBlockSum {ω | ω ∈ E (μ ω)} S :=
+      (∀ m, S ⊓ gradedPiece e m = T m ⊓ gradedPiece e m) → (∀ m, Φ.consistentBlockSum (E m) (T m)) →
+          Φ.consistentBlockSum {ω | ω ∈ E (μ ω)} S :=
     fun {S T E} hS eq hE => by
       rw [eq_sup_inf_pieces hS]
       simp only [eq]
@@ -87,7 +92,8 @@ theorem GluedAlongPieces.grading_rep {cs : ℤ → LocalModels.CellDecomposition
   exact ⟨fun t => glue (h.eval_pairing_cancels.1 t) (fun m => (h.eq m t).1) fun m => (hcs m).z t,
     fun t => glue (h.eval_pairing_cancels.2 t) (fun m => (h.eq m t).2) fun m => (hcs m).z' t⟩
 
-theorem GradingRep.dist_jet_step_le_of_agree_off [Infinite K] {Λ : FrobeniusData K} (h : GradingRep Φ c φ) (h' : GradingRep Φ c' ψ) {B : Set Ω} (hB : MeasurableSet B)
+theorem GradingRep.dist_jet_step_le_of_agree_off [Infinite K] {Λ : FrobeniusData K} (h : GradingRep Φ c φ) (h' :
+    GradingRep Φ c' ψ) {B : Set Ω} (hB : MeasurableSet B)
     (eq : ∀ ω ∉ B, φ ω = ψ ω) (ξ : ProjectiveFiltration Λ M) (j : ℕ) (s : OnePoint K) (a : ℝ) :
     ValuedLattice.dist2 ((ξ.gradedJetSpace j s c).step a) ((ξ.gradedJetSpace j s c').step a) ≤ 4 * ν.real B := by
   obtain ⟨S, hS⟩ := Φ.exists_consistentBlockSum hB

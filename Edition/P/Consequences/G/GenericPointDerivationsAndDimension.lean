@@ -48,7 +48,8 @@ theorem adjoin_generic_point_eq_top : IntermediateField.adjoin k (Set.range (gen
   exact div_mem (hmem a) (hmem b)
 
 private theorem exists_derivation_of_tangent_vector [CharZero k] {L : Type} [Field L] [Algebra k L]
-    [Algebra (MvPolynomial (Fin (r + 1)) k ⧸ J) L] [IsScalarTower k (MvPolynomial (Fin (r + 1)) k ⧸ J) L] [IsFractionRing (MvPolynomial (Fin (r + 1)) k ⧸ J) L]
+    [Algebra (MvPolynomial (Fin (r + 1)) k ⧸ J) L] [IsScalarTower k (MvPolynomial (Fin (r + 1)) k ⧸ J) L]
+        [IsFractionRing (MvPolynomial (Fin (r + 1)) k ⧸ J) L]
     (x : Fin (r + 1) → L) (hxl : ∀ l, x l = algebraMap _ L (Ideal.Quotient.mk J (X l))) (φ : Fin (r + 1) → L)
     (h : ∀ s ∈ J, ∑ l, aeval x (pderiv l s) * φ l = 0) :
     ∃ D : Derivation k L L, ∀ l, D (x l) = φ l := by

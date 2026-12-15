@@ -20,8 +20,8 @@ variable {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableE
 omit [DecidableEq ι] in
 private theorem base_slots_separated_by_points (hR : LayeredChainIndexLaws K dep τ) :
     SeparatedByPoints (fun β : SignedDigitExpansion dep => base_proof K dep τ (β, false)) fun β => (Sum.inr (β, true) : LayeredIndex K dep) := by
-  refine ⟨fun β β' h => congrArg Prod.fst (hR.three_injective h), fun β β' => ?_⟩
-  exact hR.chainIndexNeTrue β β' _
+  refine ⟨fun β β' h => congrArg Prod.fst (hR.injective9 h), fun β β' => ?_⟩
+  exact hR.hChainNe β β' _
 
 omit [DecidableEq ι] in
 private theorem shift_eq_of_slot_at_top (hR : LayeredChainIndexLaws K dep τ) (ω : ι → ℝ≥0) (β : SignedDigitExpansion dep)
@@ -29,10 +29,10 @@ private theorem shift_eq_of_slot_at_top (hR : LayeredChainIndexLaws K dep τ) (�
     (fun j => (prodA K dep τ + rightLayerWeights K dep τ ω) (base_proof K dep τ (β, false), j)) =
       fun j => (prodA K dep τ + rightLayerWeights K dep τ ω) (Sum.inr (β, true), j) := by
   funext j
-  have h₁ : rightLayerWeights K dep τ ω (base_proof K dep τ (β, false), j) = 0 := (hR.extendSpec ω).1 (β, false) j
+  have h₁ : rightLayerWeights K dep τ ω (base_proof K dep τ (β, false), j) = 0 := (hR.weightSpec3 ω).1 (β, false) j
   change prodA K dep τ (base_proof K dep τ (β, false), j) + rightLayerWeights K dep τ ω (base_proof K dep τ (β, false), j) =
     0 + exceptionRateNNReal K dep τ ω ((β, true), j)
-  rw [h₁, hR.prodABaseFalse β j]
+  rw [h₁, hR.hBaseEq7 β j]
   simp [exceptionRateNNReal, h, h']
 
 theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
@@ -52,7 +52,7 @@ theorem tower_point_shear_reduction : shearDisplacementBoundReduction := by
     fun β => ⟨hR.kind.2 (β, false), rfl⟩
   have hBaseNetwork : K.WittRepresentable R.Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ + rightLayerWeights K dep τ ω) (R.y₀ ⊞₂ R.Θ ω)
       (K.invLogPow 60 + K.invLogPow 60 + 1) 100 (1 + 1 + 1) :=
-    L.box _ _ _ _ _ _ _ _ _ R.initial2 (R.extend4 ω) h2
+    L.box _ _ _ _ _ _ _ _ _ R.extension9 (R.consistency ω) h2
   have hModifiedNetwork : K.WittRepresentable R.Z (addRowsWithCoefficients top bot (fun _ => (0 : A.CoordPolynomial)) (K.importedIteratedJumpAckermannBound _)) (prodA K dep τ + rightLayerWeights K dep τ ω)
       (R.y₀ ⊞₂ R.Θ ω) (K.invLogPow 60 + K.invLogPow 60 + 1) (99 + 1) (1 + 1 + 1) :=
     (L.shearMatrix top bot _ _ _ _ _ _ hsep fun _ => Or.inl rfl).2 hBaseNetwork

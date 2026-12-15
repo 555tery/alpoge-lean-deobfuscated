@@ -132,7 +132,8 @@ theorem poly_values_sqrt_count (SL : PolyDerivLowerCount) (g : ℚ[X]) (hg : 2 �
     _ ≤ max C 0 * (K * N ^ (1 / 2 : ℝ)) := mul_le_mul_of_nonneg_left hsum (le_max_right _ _)
     _ = max C 0 * K * N ^ (1 / 2 : ℝ) := by ring
 
-theorem sqrt_count_nonrational_curve (DeductionBoxBound : IntegralPointBoundOffPolynomialCurves) (HasPermutationExpansion : CurveHeightBound) (f G : BinaryPolynomial2) (hG : Irreducible G)
+theorem sqrt_count_nonrational_curve (DeductionBoxBound : IntegralPointBoundOffPolynomialCurves)
+    (HasPermutationExpansion : CurveHeightBound) (f G : BinaryPolynomial2) (hG : Irreducible G)
     (hno : ¬ ∃ p q : ℚ[X], (0 < p.natDegree ∨ 0 < q.natDegree) ∧ MvPolynomial.aeval ![p, q] G = 0) :
     ∃ C : ℝ, ∀ N : ℝ, 1 ≤ N → ∀ T : Finset ℚ,
       (∀ r ∈ T, |(r : ℝ)| ≤ N ∧ ∃ z : ℤ × ℤ, val G z = 0 ∧ val f z = r) →
@@ -277,7 +278,9 @@ theorem sqrt_count_param_curve (SL : PolyDerivLowerCount) (f G : BinaryPolynomia
       nth_rewrite 1 [Polynomial.eq_C_of_natDegree_eq_zero h0]
       exact Polynomial.eval_C
 
-theorem exists_curve_value_count_bound (DeductionBoxBound : IntegralPointBoundOffPolynomialCurves) (SL : PolyDerivLowerCount) (geomProduct : RationalCurveParam) (HasPermutationExpansion : CurveHeightBound) (f G : BinaryPolynomial2)
+theorem exists_curve_value_count_bound (DeductionBoxBound : IntegralPointBoundOffPolynomialCurves) (SL :
+    PolyDerivLowerCount) (geomProduct : RationalCurveParam) (HasPermutationExpansion : CurveHeightBound) (f G :
+    BinaryPolynomial2)
     (hG : Irreducible G) :
     ∃ L : Finset (ℚ[X] × ℚ[X]), (∀ l ∈ L, MvPolynomial.aeval ![l.1, l.2] f = Polynomial.X) ∧
       ∃ C : ℝ, CurveValueCountBound f G L C := by

@@ -9,7 +9,7 @@ import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
 
 namespace ThetaArithmetic
 
-open AbelianVarietyArithmetic Height flagWeightsSatisfy Transcendence.K Matrix CategoryTheory MonObj
+open AbelianVarietyArithmetic Height Torsion5 Transcendence.K Matrix CategoryTheory MonObj
 section
 variable {n : Type} [Fintype n] [DecidableEq n]
 

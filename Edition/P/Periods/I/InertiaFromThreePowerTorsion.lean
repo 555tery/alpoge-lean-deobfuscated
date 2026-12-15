@@ -8,22 +8,22 @@ import P.Periods.T.ThetaSectionValuesAtRationalPoints
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
+namespace Reduction24
 
 variable {K : AlgebraicIntermediateField2} [NumberField K] {A : AbelianVariety5 K} {e : AlgebraicClosureRat →+* ℂ} {g k : ℕ}
 
 omit [NumberField K] in
-theorem UniformizationData.IsAffinePairCover.exists_cover_kernel_in_nine_lattice {F : UniformizationData A e g} {X : PeriodRepresentation g k _ _}
-    (cover : F.IsAffinePairCover X) :
-    ∃ Y : PeriodRepresentation g (k * 9) _ _, F.IsAffinePairCover Y ∧ ∀ a, Y.map a = 0 → ∃ l,
+theorem AnalyticUniformization2.CoversSystem.exists_cover_kernel_in_nine_lattice {F : AnalyticUniformization2 A e g} {X : GaloisThetaSystem2 g k _ _}
+    (cover : F.CoversSystem X) :
+    ∃ Y : GaloisThetaSystem2 g (k * 9) _ _, F.CoversSystem Y ∧ ∀ a, Y.map a = 0 → ∃ l,
       a = (9 : ℝ) • integerToRealPair l := by
   obtain ⟨⟨N, N₀, map⟩, act⟩ := cover
   let j := X.map.comp (DistribSMul.toAddMonoidHom (RealCoordinatePair (Fin g)) ((9 : ℕ) : ℝ)⁻¹)
   have up {a} (h : j a = 0) : X.map a = 0 := by
-    rw [← nsmul_inv_cast_smul (n := 9) (by decide) a, map_nsmul]
+    rw [← nsmul_inv_smul2 (n := 9) (by decide) a, map_nsmul]
     exact smul_eq_zero_of_right 9 h
-  refine ⟨⟨X.Ω, j, X.action, X.siegelProof, mul_ne_zero X.ne_zero (by
+  refine ⟨⟨X.Ω, j, X.action, X.isPeriodMatrix, mul_ne_zero X.ne_zero (by
     decide), fun y => (X.surjective y).elim fun a h =>
     ⟨((9 : ℕ) : ℝ) • a, (congrArg X.map (inv_smul_smul₀ (by simp) a)).trans h⟩, fun a h =>
       X.integral a (up h),
@@ -38,17 +38,17 @@ theorem UniformizationData.IsAffinePairCover.exists_cover_kernel_in_nine_lattice
     act⟩, fun a h => (X.integral _ h).imp fun l q => ((congrArg ((9 : ℝ) • ·) q).symm.trans (by
       simp)).symm⟩
   · change ((9 : ℕ) : ℝ)⁻¹ • (k * 9) • integerToRealPair l = _
-    rw [smul_comm, mul_smul, nsmul_inv_cast_smul (by decide)]
-  · obtain ⟨P, hP⟩ := X.siegelProof.exists_period_map_equiv
+    rw [smul_comm, mul_smul, nsmul_inv_smul2 (by decide)]
+  · obtain ⟨P, hP⟩ := X.isPeriodMatrix.exists_period_map_equiv
     change N.mulVec (periodMap X.Ω (((9 : ℕ) : ℝ)⁻¹ • a)) = ((9 : ℂ)⁻¹ • N).mulVec
       (periodMap X.Ω a)
     rw [← hP, map_smul, Matrix.smul_mulVec, ← Complex.coe_smul, Matrix.mulVec_smul]
     simp
 
-theorem isBalancedMap.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermediateField} {ε C Γ} [AddCommGroup C] {X : PeriodRepresentation g (k * 9) C Γ}
+theorem IsPadicMaximizer.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermediateField} {ε C Γ} [AddCommGroup C] {X : GaloisThetaSystem2 g (k * 9) C Γ}
     {Y : AlgebraicThetaModel M e ε (Fin g)}
-    {p : ℕ} [Fact p.Prime] {ι : AlgebraicClosureRat →+* PadicAlgCl p} {a₀} (h : isBalancedMap ι Y.θ a₀) (t : p ≠ 3)
-      (hOmegaPos : Y.Ω = X.Ω)
+    {p : ℕ} [Fact p.Prime] {ι : AlgebraicClosureRat →+* PadicAlgCl p} {a₀} (h : IsPadicMaximizer ι Y.θ a₀) (t : p ≠ 3)
+      (hPeriod12 : Y.Ω = X.Ω)
     (nine : ∀ a, X.map a = 0 → ∃ l, a = (9 : ℝ) • integerToRealPair l) {σ : Γ} {γ : RingAut AlgebraicClosureRat}
       (hσ : ∀ z, σ.1 (e z) = e (γ z))
     (f : IsResiduePowerAction2 ι 1 γ) (fix : ∀ (i : ℕ) y, 3 ^ i • y = 0 → X.action σ y = y) {n : ℕ}
@@ -58,8 +58,8 @@ theorem isBalancedMap.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermedia
     ‖ι (rationalThetaCoordinates 9 ε Y.θ ((16 * n) • a) b - 1 * rationalThetaCoordinates 9 ε Y.θ ((16 * n) • a') b)‖ < ‖ι
       (Y.θ a₀)‖ := by
   have pos := norm_pos_iff.2 ((map_ne_zero ι).2 h.1)
-  have c₀ : Y.c ≠ 0 := (exists_nonzero_half_theta_translate Y.hFinMod 0).elim fun _ => left_ne_zero_of_mul
-  have one := HasJacobianPowerIdentity.padic_norm_character_eq_one (ε := ι) (HasJacobianPowerIdentity.quartic_laws_of_complex_realization Y.hFinMod)
+  have c₀ : Y.c ≠ 0 := (exists_nonzero_half_theta_translate Y.thetaRelation 0).elim fun _ => left_ne_zero_of_mul
+  have one := oddChar.padic_norm_character_eq_one (ε := ι) (oddChar.quartic_laws_of_complex_realization Y.thetaRelation)
   have eigenvector_eq_zero (m : ℕ) (x : RationalCoordinatePair (Fin g)) : rationalToRealPair (m • x) = m • rationalToRealPair x :=
     map_nsmul (AddMonoidHom.mk' rationalToRealPair real_pair_cast_add) m x
   have k₀ : 0 < 16 * k :=
@@ -70,7 +70,7 @@ theorem isBalancedMap.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermedia
   have hb : boundedToRealPair b' = boundedToRealPair b := by
     have : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (left_ne_zero_of_mul X.ne_zero)
     ext <;> simp only [boundedToRealPair, b'] <;> push_cast <;> field_simp
-  have tb : X.val_translate b' = twisted_translate 1 (rationalToRealPair (boundedToRationalPair b))
+  have tb : X.translatedTheta b' = twisted_translate 1 (rationalToRealPair (boundedToRationalPair b))
     (theta7 X.Ω) := by
     rw [show rationalToRealPair (boundedToRationalPair b) = boundedToRealPair b by
       ext <;> simp [boundedToRealPair, rationalToRealPair, boundedToRationalPair], ← hb]
@@ -81,16 +81,16 @@ theorem isBalancedMap.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermedia
       symplectic_smul_left, symplectic_smul_right, symplectic_lattice_pair]
     push_cast
     ring
-  obtain ⟨κ, exceptionRateNNReal⟩ : ∃ κ, ∀ x, κ * theta7 X.Ω (rationalToRealPair x) = e (Y.θ x / Y.θ a₀) :=
+  obtain ⟨κ, hFourier⟩ : ∃ κ, ∀ x, κ * theta7 X.Ω (rationalToRealPair x) = e (Y.θ x / Y.θ a₀) :=
     ⟨(Y.c * e (Y.θ a₀))⁻¹, fun x => by
-    rw [← hOmegaPos, Y.hFinMod.exceptionRateNNReal, map_div₀, inv_mul_eq_div, mul_div_mul_left _ _ c₀]⟩
+    rw [← hPeriod12, Y.thetaRelation.hFourier, map_div₀, inv_mul_eq_div, mul_div_mul_left _ _ c₀]⟩
   have le (x) : ‖ι (Y.θ x / Y.θ a₀)‖ ≤ 1 := by
     rw [map_div₀, norm_div]
     exact (div_le_one pos).2 (h.2 x).1
   let v (x) := ε (rationalSymplecticPairing (boundedToRationalPair b) x) * (Y.θ (x + boundedToRationalPair b) / Y.θ a₀)
-  have v₁ (x) : κ * X.val_translate b' (rationalToRealPair x) = e (v x) := by
-    rw [tb, twisted_translate, mul_left_comm, ← real_pair_cast_add, exceptionRateNNReal, symplectic_real_pair_cast,
-      map_mul, Y.hFinMod.ex]
+  have v₁ (x) : κ * X.translatedTheta b' (rationalToRealPair x) = e (v x) := by
+    rw [tb, twisted_translate, mul_left_comm, ← real_pair_cast_add, hFourier, symplectic_real_pair_cast,
+      map_mul, Y.thetaRelation.ex]
     simp
   have v₂ (x) : ‖ι (γ (v x) - v x)‖ < 1 := by
     simpa only [pow_one] using f (v x) (by
@@ -99,7 +99,7 @@ theorem isBalancedMap.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermedia
   have value (m : ℕ) (x x' : RationalCoordinatePair (Fin g)) (m₀ : m ≠ 0)
     (hx : X.map (m ^ 2 • rationalToRealPair x) = 0)
       (u : X.action σ (X.map (rationalToRealPair x)) = X.map (rationalToRealPair x')) :
-        (σ.1 κ • G + -κ • X.val_translate b') (rationalToRealPair ((16 * m) • x')) =
+        (σ.1 κ • G + -κ • X.translatedTheta b') (rationalToRealPair ((16 * m) • x')) =
         e (γ (v ((16 * m) • x)) - v ((16 * m) • x')) := by
     rw [map_sub, ← hσ, ← v₁, ← v₁, map_mul, eigenvector_eq_zero _ x, law m _ _ m₀ hx u, ← eigenvector_eq_zero]
     simp [sub_eq_add_neg]
@@ -124,36 +124,36 @@ theorem isBalancedMap.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermedia
           simpa using mul_lt_one_of_nonneg_of_lt_one_right u (norm_nonneg _) w, map_mul e x y⟩ }
   have three : ‖(3 : PadicAlgCl p)‖ = 1 :=
     padic_norm_nat_eq_one_of_not_dvd2 (mt (Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).1 t)
-  have theta : X.IsLatticeTheta (σ.1 κ • G + -κ • X.val_translate b') := by
+  have theta : X.IsThetaForm3 (σ.1 κ • G + -κ • X.translatedTheta b') := by
     have u := hG.smul (σ.1 κ)
     have w := (X.is_lattice_theta_translate_value b').smul (-κ)
     exact ⟨u.1.add w.1, fun l o => funext fun x =>
       (mul_add _ _ _).trans (congrArg₂ (· + ·) (congrFun (u.2 l o) x) (congrFun (w.2 l o) x))⟩
   obtain ⟨q, small, hq⟩ :=
-    theta.isSection2.mem_of_three_power_torsion_values (P := P) (κ := κ) X.siegelProof (Even.mul_right (by decide) _)
-    (mul_ne_zero (by decide) X.ne_zero) (fun q => ⟨ε q, (one q).le, Y.hFinMod.ex q⟩)
+    theta.toSection2.mem_of_torsion (P := P) (κ := κ) X.isPeriodMatrix (Even.mul_right (by decide) _)
+    (mul_ne_zero (by decide) X.ne_zero) (fun q => ⟨ε q, (one q).le, Y.thetaRelation.ex q⟩)
     ⟨3⁻¹, by simp [map_ofNat, three], by simp [map_ofNat]⟩ (fun x hx => by
       obtain ⟨x, rfl⟩ := exists_rational_pair_of_torsion hx
-      exact ⟨_, le x, (exceptionRateNNReal x).symm⟩) (fun x hx => by
+      exact ⟨_, le x, (hFourier x).symm⟩) (fun x hx => by
       obtain ⟨x, rfl⟩ := exists_rational_pair_of_torsion hx
       obtain ⟨y, y₁, y₂⟩ := (h.2 x).2
       obtain ⟨l, hl⟩ := mem_lattice_iff_real_int_pair.1 y₁
       refine ⟨l, _, ⟨Y.θ a₀ / Y.θ (x + y), by simp [y₂, pos.ne'], rfl⟩, ?_⟩
-      rw [torsion_of_smooth_case, ← hl, eigenvector_eq_zero, smul_comm, nsmul_inv_cast_smul (by decide), ← real_pair_cast_add, exceptionRateNNReal,
+      rw [scaledLatticePoint, ← hl, eigenvector_eq_zero, smul_comm, nsmul_inv_smul2 (by decide), ← real_pair_cast_add, hFourier,
         ← map_mul, div_mul_div_cancel₀
         fun o => pos.ne' (by simpa [o] using y₂.symm), div_self h.1, map_one]) (fun i l => by
       have m₀ : 3 ^ i ≠ 0 := by positivity
       obtain ⟨x, hx⟩ :=
-        exists_rational_pair_of_torsion (x := (k * 9) • torsion_of_smooth_case ((3 ^ i) ^ 2) l) ⟨(3 ^ i) ^ 2,
+        exists_rational_pair_of_torsion (x := (k * 9) • scaledLatticePoint ((3 ^ i) ^ 2) l) ⟨(3 ^ i) ^ 2,
         ((k * 9 : ℕ) : ℤ) • l,
-        by positivity, by rw [smul_comm, torsion_of_smooth_case, smul_inv_smul₀ (by
+        by positivity, by rw [smul_comm, scaledLatticePoint, smul_inv_smul₀ (by
           positivity), lattice_cast_zsmul, Int.cast_natCast,
           Nat.cast_smul_eq_nsmul]⟩
       have o : X.map ((3 ^ i) ^ 2 • rationalToRealPair x) = 0 := by
-        rw [hx, smul_comm, torsion_of_smooth_case, nsmul_inv_cast_smul (by positivity), X.exponent]
+        rw [hx, smul_comm, scaledLatticePoint, nsmul_inv_smul2 (by positivity), X.exponent]
       refine ⟨_, v₂ _, (value _ x x m₀ o (fix (i * 2) _ (by
         rw [pow_mul, ← map_nsmul, o]))).symm.trans (congrArg _ ?_)⟩
-      simp only [eigenvector_eq_zero, hx, torsion_of_smooth_case, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
+      simp only [eigenvector_eq_zero, hx, scaledLatticePoint, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
       congr 1
       push_cast
       field_simp) (a := rationalToRealPair ((16 * (9 * n)) • a')) (by
@@ -162,7 +162,7 @@ theorem isBalancedMap.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermedia
         rw [Nat.cast_smul_eq_nsmul, ← eigenvector_eq_zero,
           (mem_lattice_iff_real_int_pair.1 hm).choose_spec]⟩)
   rw [value _ a a' (by
-    positivity) (PeriodRepresentation.map_nsmul_eq_zero_of_dvd ha (pow_dvd_pow_of_dvd (dvd_mul_left n 9) 2)) move,
+    positivity) (GaloisThetaSystem2.map_nsmul_eq_zero_of_dvd ha (pow_dvd_pow_of_dvd (dvd_mul_left n 9) 2)) move,
     e.injective.eq_iff, mul_left_comm, mul_smul, mul_smul 9] at hq
   have := (add q (-_)).trans_lt (max_lt small (by
     rw [map_neg, norm_neg]; exact v₂ (9 • (16 * n) • a)))
@@ -170,31 +170,31 @@ theorem isBalancedMap.norm_level_nine_sub_lt_of_inertia {M : AlgebraicIntermedia
   rw [← div_lt_one pos, ← norm_div, ← map_div₀, one_mul, sub_div]
   simpa only [rationalThetaCoordinates, mul_div_assoc] using this
 
-theorem UniformizationData.IsAffinePairCover.inertia_fixed_of_three_power_fixed {F : UniformizationData A e g} {X : PeriodRepresentation g k _ _}
-    (cover : F.IsAffinePairCover X) {p : ℕ}
+theorem AnalyticUniformization2.CoversSystem.inertia_fixed_of_three_power_fixed {F : AnalyticUniformization2 A e g} {X : GaloisThetaSystem2 g k _ _}
+    (cover : F.CoversSystem X) {p : ℕ}
     [Fact p.Prime] {ι : AlgebraicClosureRat →+* PadicAlgCl p} (t : p ≠ 3)
     (h : ∀ γ : absoluteFixingGroup2 K, IsResiduePowerAction2 ι 1 γ.1 → ∀ (j : ℕ) (P : GeometricPoints2 A),
       3 ^ j • P = 0 → γ • P = P) {γ : absoluteFixingGroup2 K}
     (f : IsResiduePowerAction2 ι 1 γ.1) {N : ℕ} {P : GeometricPoints2 A} (n : ¬ p ∣ N) (o : N • P = 0) :
       γ • P = P := by
   obtain ⟨X, cover, nine⟩ := cover.exists_cover_kernel_in_nine_lattice
-  obtain ⟨ε, hε⟩ := HasJacobianPowerIdentity.exists_algebraic_exp_pi_i_lift e
+  obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
   obtain ⟨T, T₀, map⟩ := cover.1
-  obtain ⟨M, _, Y, π, b, hOmegaPos, hπ⟩ :=
-    LevelBounds.exists_model_of_period_uniformization (A := LevelBounds.toVariety4 A) (j := X.map) ⟨F.dim_eq, X.siegelProof,
+  obtain ⟨M, _, Y, π, b, hPeriod12, hπ⟩ :=
+    Abelian2.exists_model_of_period_uniformization (A := Abelian2.toVariety4 A) (j := X.map) ⟨F.dim_eq, X.isPeriodMatrix,
     ⟨fun a z => mem_lattice_iff_eq_int_pair.2
     (X.integral a z), _, X.ne_zero, fun l hl => (mem_lattice_iff_eq_int_pair.1 hl).elim fun a q =>
       q ▸ X.exponent a⟩, _, F.parameter, F.exp,
-      T, ⟨F.expCompat.1, F.expCompat.2, F.expCompat.3, F.expCompat.4⟩, T₀, map⟩ hε
+      T, ⟨F.exponential.1, F.exponential.2, F.exponential.3, F.exponential.4⟩, T₀, map⟩ hε
   obtain ⟨m, m₀, hm⟩ := b.ker.2
-  obtain ⟨a₀, -, bal⟩ := exists_scaled_integral_pair (X := Y) (ι := ι) t fun τ f j y o => by
+  obtain ⟨a₀, -, bal⟩ := exists_padic_maximizer (X := Y) (ι := ι) t fun τ f j y o => by
     obtain ⟨s, m, q, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd m₀ 3 (by decide)
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
     refine sub_eq_zero.1 (eq_zero_of_coprime_nsmul_eq_zero ((Nat.prime_three.coprime_iff_not_dvd.2 q).pow_left j)
       ?_ ?_)
     · rw [smul_sub, ← map_nsmul, o, map_zero, sub_zero]
     rw [smul_sub, ← map_nsmul, sub_eq_zero]
-    refine b.is_galois_of_algebraic_alg_closed τ (restrict2 b.le τ) rfl (m • a) (m • a) (h (restrict2 b.le τ) f (s + j) _
+    refine b.is_galois_of_algebraic_alg_closed τ (transfer15 b.le τ) rfl (m • a) (m • a) (h (transfer15 b.le τ) f (s + j) _
       ((π.map_nsmul _ _).symm.trans ?_))
     rw [pow_add, mul_smul, smul_comm _ m, ← mul_smul]
     exact hm _ ((QuotientAddGroup.eq_zero_iff (3 ^ j • a)).1 o)
@@ -204,44 +204,44 @@ theorem UniformizationData.IsAffinePairCover.inertia_fixed_of_three_power_fixed 
     rw [hσ, γ.2 z hz]⟩
   have act := cover.action_exp_eq_galois_smul (σ := s) hσ
   have inj : Function.Injective (Points4.mapPoints A (i := algebraMap K AlgebraicClosureRat) e rfl) :=
-    map_points_injective_of_fields (LevelBounds.toVariety4 A) e rfl
-  refine fixes_torsion_of_bounded_difference (A := LevelBounds.toVariety4 A) (γ := γ) (mul_ne_zero m₀ (by
+    map_points_injective_of_fields (Abelian2.toVariety4 A) e rfl
+  refine fixes_torsion_of_bounded_difference (A := Abelian2.toVariety4 A) (γ := γ) (mul_ne_zero m₀ (by
     decide : 16 ≠ 0)) (fun N P n o => ?_) N P n o
   have N₀ : N ≠ 0 := fun c => n (c ▸ dvd_zero _)
   obtain ⟨Q, rfl⟩ : ∃ Q, N • Q = P :=
-    (geometric_division_and_torsion K (LevelBounds.toVariety4 A) N N₀).1 P
+    (geometric_division_and_torsion K (Abelian2.toVariety4 A) N N₀).1 P
   rw [← mul_smul] at o
   let δ : absoluteFixingGroup K := γ
   have o' : (N * N) • δ • Q = 0 := by rw [smul_comm, o, smul_zero]
-  obtain ⟨a', ha'⟩ := b.jet_block_map_eq_top _ (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨_, by positivity, o'⟩)
-  obtain ⟨a, rfl⟩ := b.jet_block_map_eq_top Q (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨_, by positivity, o⟩)
-  have := hm _ (neg_mem (bal.sub_mem_lattice t n (b.ker.1 (show π _ = 0 by
+  obtain ⟨a', ha'⟩ := b.hSurj28 _ (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨_, by positivity, o'⟩)
+  obtain ⟨a, rfl⟩ := b.hSurj28 Q (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨_, by positivity, o⟩)
+  have := hm _ (neg_mem (bal.sub_mem_lattice_of_close t n (b.ker.1 (show π _ = 0 by
     rw [← smul_sub, smul_smul, mul_left_comm, mul_smul, map_nsmul, map_nsmul, map_sub, smul_sub, o,
       ha', o', sub_zero,
-      smul_zero])) (bal.norm_level_nine_sub_lt_of_inertia t hOmegaPos nine (σ := s) hσ f (fun i y z => by
+      smul_zero])) (bal.norm_level_nine_sub_lt_of_inertia t hPeriod12 nine (σ := s) hσ f (fun i y z => by
         obtain ⟨R, rfl⟩ :=
-          complex_torsion_lifts_to_geometric (A := LevelBounds.toVariety4 A)
+          complex_torsion_lifts_to_geometric (A := Abelian2.toVariety4 A)
           (algebraically_closed_torsion_of_geom geometric_division_and_torsion) rfl (by
             positivity) z
         exact (act R).trans
           (congrArg _ (h γ f i R (inj ((map_nsmul _ _ _).trans (z.trans (map_zero _).symm))))))
       N₀ (a := a) (a' :=
         a') ((map_nsmul _ _ _).trans ((congrArg _ (hπ a).symm).trans
-        (((Points2.mapPoints (LevelBounds.toVariety4 A) e
+        (((Points2.mapPoints (Abelian2.toVariety4 A) e
         rfl).map_nsmul _ _).symm.trans (by rw [pow_two, o, map_zero]; rfl))))
       ((congrArg _ (hπ a).symm).trans ((act (π a)).trans ((congrArg _ ha'.symm).trans (hπ a')))))))
   change _ • (δ • _ - _) = 0
   rwa [neg_sub, ← smul_sub, mul_smul, ← mul_smul m, map_nsmul, map_nsmul, map_sub, ha', smul_sub N,
     ← smul_comm δ] at this
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+open ArithBounds.AbelianVariety2 ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
+namespace Reduction24
 
 private theorem eq_zero_of_coprime_three_relation {G : Type} [AddCommGroup G] (U : AddMonoid.End G) {c : ℕ}
     (h : ¬ 3 ∣ c) {D : G}
@@ -308,11 +308,11 @@ theorem fix_three_power_of_fix_three {G : Type} [AddCommGroup G] (div : ∀ n : 
 section Model
 open Matrix Module
 
-theorem IsBalancedAtLevelNine.of_proportional {g p : ℕ} [Fact p.Prime] {ι : RationalAlgebraicClosure →+* PadicAlgCl p}
+theorem IsPadicDominant.isBalancedAtLevelNine_of_smul {g p : ℕ} [Fact p.Prime] {ι : RationalAlgebraicClosure →+* PadicAlgCl p}
     {e : RationalAlgebraicClosure →+* ℂ} {c c' : ℂ}
     {y y' : BoundedCoordinatePair (Fin g) 9 → RationalAlgebraicClosure} (z : c ≠ 0) (h : ∀ a, c * e (y a) = c' * e (y' a))
-      (r : IsBalancedAtLevelNine ι y) :
-    IsBalancedAtLevelNine ι y' := by
+      (r : IsPadicDominant ι y) :
+    IsPadicDominant ι y' := by
   intro a b
   obtain ⟨a₀, ha⟩ := Finite.exists_max fun a => ‖ι (y a)‖
   obtain ⟨b', t, q, ne, le⟩ := r a₀ b
@@ -325,7 +325,7 @@ variable {K M : AlgebraicIntermediateField} [NumberField K] [NumberField M] {A :
     [Fact p.Prime] {ι : RationalAlgebraicClosure →+* PadicAlgCl p}
 
 omit [NumberField K] in
-theorem inertia_fixed_iff_three_and_balanced (b : LevelBounds.IsCompatibleTorsionModel A X π) (t : p ≠ 3)
+theorem inertia_fixes_torsion_iff_three_torsion (b : Abelian2.IsCompatibleTorsionModel A X π) (t : p ≠ 3)
     (all : (∀ γ : absoluteFixingGroup K, IsResiduePowerAction ι 1 γ.1 → ∀ (j : ℕ) (P : AlgebraicPoints2 A),
       3 ^ j • P = 0 → γ • P = P) →
       ∀ γ : absoluteFixingGroup K, IsResiduePowerAction ι 1 γ.1 → ∀ (N : ℕ) (P : AlgebraicPoints2 A), ¬ p ∣ N →
@@ -333,32 +333,32 @@ theorem inertia_fixed_iff_three_and_balanced (b : LevelBounds.IsCompatibleTorsio
     (∀ γ : absoluteFixingGroup K, IsResiduePowerAction ι 1 γ.1 → ∀ (N : ℕ) (P : AlgebraicPoints2 A), ¬ p ∣ N →
       N • P = 0 → γ • P = P) ↔
       (∀ γ : absoluteFixingGroup K, IsResiduePowerAction ι 1 γ.1 → ∀ P : AlgebraicPoints2 A, 3 • P = 0 →
-        γ • P = P) ∧ ∃ a₀, isBalancedMap ι X.θ a₀ := by
+        γ • P = P) ∧ ∃ a₀, IsPadicMaximizer ι X.θ a₀ := by
   have pp : p.Prime := Fact.out
   have odd (j : ℕ) : ¬ p ∣ 3 ^ j := fun d =>
     t ((Nat.prime_dvd_prime_iff_eq pp Nat.prime_three).1 (pp.dvd_of_dvd_pow d))
   obtain ⟨m, m₀, hm⟩ := b.ker.2
   refine ⟨fun h => ⟨fun γ f P => h γ f _ P (odd 1),
-    (exists_scaled_integral_pair t fun τ f j y o => ?_).imp fun _ k => k.2⟩, fun ⟨three, a₀, u⟩ =>
+    (exists_padic_maximizer t fun τ f j y o => ?_).imp fun _ k => k.2⟩, fun ⟨three, a₀, u⟩ =>
       all fun γ f => ?_⟩
   · obtain ⟨s, m, q, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd m₀ p pp.ne_one
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
     refine sub_eq_zero.1 (eq_zero_of_coprime_nsmul_eq_zero ((pp.coprime_iff_not_dvd.2 (odd j)).pow_left s) ?_ ?_)
     · rw [smul_sub, ← map_nsmul, sub_eq_zero]
-      refine b.is_galois_of_algebraic_alg_closed τ (restrict2 b.le τ) rfl (p ^ s • a) (p ^ s • a)
-        (h (restrict2 b.le τ) f (m * 3 ^ j) _ (fun r => (pp.dvd_mul.1 r).elim q (odd j)) ?_)
+      refine b.is_galois_of_algebraic_alg_closed τ (transfer15 b.le τ) rfl (p ^ s • a) (p ^ s • a)
+        (h (transfer15 b.le τ) f (m * 3 ^ j) _ (fun r => (pp.dvd_mul.1 r).elim q (odd j)) ?_)
       rw [← map_nsmul, smul_comm, mul_smul, ← mul_smul]
       exact hm _ ((QuotientAddGroup.eq_zero_iff (3 ^ j • a)).1 o)
     · rw [smul_sub, ← map_nsmul, o, map_zero, sub_zero]
   classical
-  obtain ⟨S, hS⟩ := X.mollify.cont 162 (by norm_num)
+  obtain ⟨S, hS⟩ := X.thetaData2.cont 162 (by norm_num)
   let β := finBasis ℚ M
   obtain ⟨k, k₀, hk⟩ := exists_pow_fixing_finset γ.1 (S ∪ Finset.univ.image fun i => (β i : RationalAlgebraicClosure))
   have mem : ∀ z ∈ M, (γ ^ k).1 z = z :=
     fun z hz => LinearMap.congr_fun (β.ext (f₁ := ((γ ^ k).1.toRingHom.toRatAlgHom.comp
     M.val).toLinearMap) (f₂ := M.val.toLinearMap) fun i => hk _ (by simp)) ⟨z, hz⟩
   have f' : IsResiduePowerAction ι 1 (γ ^ k).1 := by
-    simpa only [one_pow] using HasJacobianPowerIdentity.residue_power_action_pow f k
+    simpa only [one_pow] using oddChar.residue_power_action_pow f k
   refine fix_three_power_of_fix_three (fun n z => (geometric_division_and_torsion K A n z).1)
     (DistribMulAction.toAddMonoidEnd _ _ γ)
     (three γ f) k₀ fun j P o => ?_
@@ -366,62 +366,62 @@ theorem inertia_fixed_iff_three_and_balanced (b : LevelBounds.IsCompatibleTorsio
   refine fixes_torsion_of_bounded_difference m₀ (fun N P n o => ?_) _ P (odd j) o
   have N₀ : 0 < N := Nat.pos_of_ne_zero fun c => n (c ▸ dvd_zero _)
   obtain ⟨a', ha'⟩ :=
-    b.jet_block_map_eq_top (γ ^ k • P) (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨N, N₀, by
+    b.hSurj28 (γ ^ k • P) (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨N, N₀, by
       rw [smul_comm, o, smul_zero]⟩)
-  obtain ⟨a, rfl⟩ := b.jet_block_map_eq_top P (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨N, N₀, o⟩)
+  obtain ⟨a, rfl⟩ := b.hSurj28 P (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨N, N₀, o⟩)
   rw [← ha', ← map_sub, ← map_nsmul]
   exact hm _ (QuotientAddGroup.eq_iff_sub_mem.1
     ((b.is_galois_of_algebraic_alg_closed ⟨_, mem⟩ (γ ^ k) rfl a a' ha'.symm).symm.trans
-    (u.FixesTorsion t (τ := ⟨_, mem⟩) f' (hS ⟨_, mem⟩ fun z hz => hk z (by simp [hz])) n a
+    (u.fixesTorsion_of_coprime2 t (τ := ⟨_, mem⟩) f' (hS ⟨_, mem⟩ fun z hz => hk z (by simp [hz])) n a
       ((QuotientAddGroup.eq_zero_iff (N • a)).2 (b.ker.1 ((map_nsmul π N a).trans o))))))
 
 end Model
 
 variable {K : AlgebraicIntermediateField2} [NumberField K] {A : AbelianVariety5 K} {e : AlgebraicClosureRat →+* ℂ} {g k : ℕ}
 
-theorem UniformizationData.good_reduction_iff_level_nine (F : UniformizationData A e g) {Ω} {y : BoundedCoordinatePair (Fin g) 9 →
+theorem AnalyticUniformization2.inertiaFixesTorsion_iff2 (F : AnalyticUniformization2 A e g) {Ω} {y : BoundedCoordinatePair (Fin g) 9 →
     AlgebraicClosureRat} (k₀ : k ≠ 0)
-    (cover : isEverywhereRegular F.exp.ker Ω k) (rep : matchesClassValue e y (thetaNullValue 9 Ω)) (independence : HasCompatiblePeriodRepresentations A)
+    (cover : IsCommensuratePeriodLattice F.exp.ker Ω k) (rep : RepresentsPoint3 e y (thetaNullValue 9 Ω)) (hLattice15 : HasThetaPresentation A)
       {w : Place4 K}
-    (t : ¬ dividesInteger w 3) : InertiaFixesTorsion2 A w ↔ ∀ E : PadicEmbeddingAtPlace w, IsBalancedAtLevelNine E.e y ∧
+    (t : ¬ dividesInteger w 3) : InertiaFixesTorsion2 A w ↔ ∀ E : PadicEmbeddingAtPlace w, IsPadicDominant E.e y ∧
       ∀ s : absoluteFixingGroup2 K, IsResiduePowerAction2 E.e 1 s.1 →
       ∀ P : GeometricPoints2 A, 3 • P = 0 → s • P = P := by
   obtain ⟨s, N, N₀, low, up⟩ := cover
   obtain ⟨κ, kappa, hy⟩ := rep
-  obtain ⟨_, Y, hY⟩ := independence e g F
-  obtain ⟨ε, hε⟩ := HasJacobianPowerIdentity.exists_algebraic_exp_pi_i_lift e
+  obtain ⟨_, Y, hY⟩ := hLattice15 e g F
+  obtain ⟨ε, hε⟩ := oddChar.exists_algebraic_exp_pi_i_lift e
   obtain ⟨P, hP⟩ := s.exists_period_map_equiv
-  let j : RealCoordinatePair (Fin g) →+ LevelBounds.ComplexPoints2 (LevelBounds.toVariety4 A) e :=
+  let j : RealCoordinatePair (Fin g) →+ Abelian2.ComplexPoints2 (Abelian2.toVariety4 A) e :=
     (F.exp.comp N.mulVecLin.toAddMonoidHom).comp P.toLinearEquiv.toAddMonoidHom
   have hj (a) : j a = F.exp (N.mulVec (periodMap Ω a)) := by rw [← hP]; rfl
   obtain ⟨M, _, X, π, b, rfl, -⟩ :=
-    LevelBounds.exists_model_of_period_uniformization (A := LevelBounds.toVariety4 A) (j := j) ⟨F.dim_eq, s,
+    Abelian2.exists_model_of_period_uniformization (A := Abelian2.toVariety4 A) (j := j) ⟨F.dim_eq, s,
       ⟨fun a z => by
       obtain ⟨l, q⟩ := low _ ((hj a).symm.trans z)
       exact mem_lattice_iff_eq_int_pair.2 ⟨_, P.injective (by
-        rw [hP]; exact q.symm.trans (LevelBounds.period_map_integer_eq_from_cols _
+        rw [hP]; exact q.symm.trans (Abelian2.period_map_integer_eq_from_cols _
           l).symm)⟩, k, k₀, fun l hl => by
       obtain ⟨a, rfl⟩ := mem_lattice_iff_eq_int_pair.1 hl
       rw [map_nsmul, hj]
       exact (F.exp.map_nsmul _ _).symm.trans (up _ ⟨Sum.elim a.1 a.2,
-        (LevelBounds.period_map_integer_eq_from_cols _ _).symm⟩)⟩,
-    _, F.parameter, F.exp, N, ⟨F.expCompat.1, F.expCompat.2, F.expCompat.3, F.expCompat.4⟩, N₀, hj⟩ hε
+        (Abelian2.period_map_integer_eq_from_cols _ _).symm⟩)⟩,
+    _, F.parameter, F.exp, N, ⟨F.exponential.1, F.exponential.2, F.exponential.3, F.exponential.4⟩, N₀, hj⟩ hε
   have point (c : BoundedCoordinatePair (Fin g) 9) :
     rationalToRealPair (boundedToRationalPair c) = boundedToRealPair c := by
       ext <;> simp [boundedToRealPair, rationalToRealPair, boundedToRationalPair]
   have value (c) : κ * e (y c) = X.c * e (X.θ (boundedToRationalPair c)) :=
-    (congrFun hy c).symm.trans (point c ▸ X.hFinMod.exceptionRateNNReal (boundedToRationalPair c) :)
-  have c₀ : X.c ≠ 0 := (exists_nonzero_half_theta_translate X.hFinMod 0).elim fun _ => left_ne_zero_of_mul
+    (congrFun hy c).symm.trans (point c ▸ X.thetaRelation.hFourier (boundedToRationalPair c) :)
+  have c₀ : X.c ≠ 0 := (exists_nonzero_half_theta_translate X.thetaRelation 0).elim fun _ => left_ne_zero_of_mul
   have coordWeight (E : PadicEmbeddingAtPlace w) (m : ℕ) : dividesInteger w m ↔ E.p ∣ m :=
     (PadicEmbeddingAbove.factor_membership_iff_prime_dvd ⟨E.p, E.e, E.above⟩ _).trans Int.natCast_dvd_natCast
   have ne (E : PadicEmbeddingAtPlace w) : E.p ≠ 3 := fun q => t ((coordWeight E 3).2 q.dvd)
-  have key (E : PadicEmbeddingAtPlace w) := inertia_fixed_iff_three_and_balanced (ι := E.e) b (ne E) fun h γ f N P n o =>
+  have key (E : PadicEmbeddingAtPlace w) := inertia_fixes_torsion_iff_three_torsion (ι := E.e) b (ne E) fun h γ f N P n o =>
     hY.inertia_fixed_of_three_power_fixed (ne E) h f n o
   refine ⟨fun h E => ?_, fun h γ ⟨E, f⟩ m R o => (key E).2 ⟨(h E).2, (balanced_iff_balanced_at_level_nine (ne E)).2
-    ((h E).1.of_proportional kappa value)⟩ γ f m R fun d => o ((coordWeight E m).2 d)⟩
+    ((h E).1.isBalancedAtLevelNine_of_smul kappa value)⟩ γ f m R fun d => o ((coordWeight E m).2 d)⟩
   obtain ⟨three, maxCoordIndex⟩ := (key E).1 fun γ f m R o => h γ ⟨E, f⟩ m R fun d => o ((coordWeight E m).1 d)
-  exact ⟨((balanced_iff_balanced_at_level_nine (ne E)).1 maxCoordIndex).of_proportional c₀ fun a => (value a).symm, three⟩
+  exact ⟨((balanced_iff_balanced_at_level_nine (ne E)).1 maxCoordIndex).isBalancedAtLevelNine_of_smul c₀ fun a => (value a).symm, three⟩
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

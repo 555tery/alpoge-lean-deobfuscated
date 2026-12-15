@@ -9,7 +9,7 @@ public import P.AbelianHeights.P.PDerivationChartStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 private theorem IsPDerivation.map_intCast_eq_zero {p : ℕ} {B A : Type} [CommRing B] [CommRing A]
     {ρ : B →+* A} {h : B → A} (hh : IsPDerivation p ρ 0 h) (n : ℤ) : h n = 0 := by
@@ -41,4 +41,4 @@ theorem frame_twisted_derivation_relation : JacobianDeltaCorrectionReduction := 
     simp only [JacobianCoordinates.correctedDelta, JacobianCoordinates.partialFrobenius, map_sub, map_mul, map_pow, map_sum]
     linear_combination key + hsum
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

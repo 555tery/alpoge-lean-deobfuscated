@@ -9,7 +9,8 @@ set_option autoImplicit false
 namespace CanonicalHeights2.P.AbsoluteProjectiveHeight
 open Height Module
 
-theorem log_height_torsion_mul {F ι : Type} [Field F] [AdmissibleAbsValues F] (ζ x : ι → F) (h : ∀ i, IsOfFinOrder (ζ i)) : logHeight (fun i => ζ i * x i) = logHeight x := by
+theorem log_height_torsion_mul {F ι : Type} [Field F] [AdmissibleAbsValues F] (ζ x : ι → F) (h : ∀ i,
+    IsOfFinOrder (ζ i)) : logHeight (fun i => ζ i * x i) = logHeight x := by
   have v1 : ∀ (v : AbsoluteValue F ℝ) i, v (ζ i * x i) = v (x i) := fun v i => by
     obtain ⟨n, n0, e⟩ := (h i).exists_pow_eq_one
     rw [map_mul, (pow_eq_one_iff_of_nonneg (v.nonneg _) n0.ne').1 (by rw [← map_pow, e, map_one]), one_mul]
@@ -21,9 +22,12 @@ theorem log_height_torsion_mul {F ι : Type} [Field F] [AdmissibleAbsValues F] (
 
 variable {Ω : Type} [Field Ω] [CharZero Ω] [Algebra.IsAlgebraic ℚ Ω]
 
-theorem exists_number_field_lift {α : Type} [Finite α] (z : α → Ω) : ∃ (F : Type) (_ : Field F) (_ : NumberField F) (i : F →+* Ω) (y : α → F), i ∘ y = z := by
-  have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ (Set.range z)) := IntermediateField.finiteDimensional_adjoin fun a _ => (Algebra.IsAlgebraic.isAlgebraic a).isIntegral
-  exact ⟨IntermediateField.adjoin ℚ (Set.range z), inferInstance, .of_module_finite ℚ _, algebraMap _ _, fun a => ⟨z a, IntermediateField.subset_adjoin _ _ ⟨a, rfl⟩⟩, rfl⟩
+theorem exists_number_field_lift {α : Type} [Finite α] (z : α → Ω) : ∃ (F : Type) (_ : Field F) (_ :
+    NumberField F) (i : F →+* Ω) (y : α → F), i ∘ y = z := by
+  have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ (Set.range z)) :=
+      IntermediateField.finiteDimensional_adjoin fun a _ => (Algebra.IsAlgebraic.isAlgebraic a).isIntegral
+  exact ⟨IntermediateField.adjoin ℚ (Set.range z), inferInstance, .of_module_finite ℚ _, algebraMap _ _, fun a =>
+      ⟨z a, IntermediateField.subset_adjoin _ _ ⟨a, rfl⟩⟩, rfl⟩
 
 theorem exists_common_number_field_lift {α β : Type} [Finite α] [Finite β] (z : α → Ω) (w : β → Ω) :
     ∃ (F : Type) (_ : Field F) (_ : NumberField F) (i : F →+* Ω) (x : α → F) (y : β → F), i ∘ x = z ∧ i ∘ y = w := by
@@ -43,7 +47,8 @@ theorem height_nonneg6 : 0 ≤ h x := by
 theorem height_smul_of_ne_zero {c : Ω} (n : c ≠ 0) : h (c • x) = h x := by
   obtain ⟨F, _, _, i, x, d, rfl, e⟩ := exists_common_number_field_lift x fun _ : Unit => c
   obtain rfl : i (d ()) = c := congrFun e ()
-  rw [show i (d ()) • i ∘ x = i ∘ (d () • x) from funext fun a => (map_mul i _ _).symm, he, he, logHeight_smul_eq_logHeight x ((map_ne_zero i).1 n)]
+  rw [show i (d ()) • i ∘ x = i ∘ (d () • x) from funext fun a => (map_mul i _ _).symm, he, he,
+      logHeight_smul_eq_logHeight x ((map_ne_zero i).1 n)]
 
 theorem height_comp_ring_hom (s : Ω →+* Ω) : h (s ∘ x) = h x := by
   obtain ⟨F, _, _, i, x, rfl⟩ := exists_number_field_lift x
@@ -51,12 +56,14 @@ theorem height_comp_ring_hom (s : Ω →+* Ω) : h (s ∘ x) = h x := by
 
 theorem height_tensor_eq_add (a : x ≠ 0) (b : y ≠ 0) : h (fun p : ι × κ => x p.1 * y p.2) = h x + h y := by
   obtain ⟨F, _, _, i, x, y, rfl, rfl⟩ := exists_common_number_field_lift x y
-  rw [he, he, ← add_div, ← logHeight_fun_mul_eq (fun z => a (funext fun j => by simp [z])) fun z => b (funext fun j => by simp [z]), ← he _ F i]
+  rw [he, he, ← add_div, ← logHeight_fun_mul_eq (fun z => a (funext fun j => by simp [z])) fun z =>
+      b (funext fun j => by simp [z]), ← he _ F i]
   exact congrArg h (funext fun p => (map_mul i _ _).symm)
 
 theorem height_monomials_eq_mul (e : ℕ) : h (fun w : Fin e → ι => ∏ s, x (w s)) = e * h x := by
   obtain ⟨F, _, _, i, x, rfl⟩ := exists_number_field_lift x
-  rw [show (fun w : Fin e → ι => ∏ s, (i ∘ x) (w s)) = i ∘ fun w => ∏ s, x (w s) from funext fun w => (map_prod i _ _).symm, he, he, ← mul_div_assoc]
+  rw [show (fun w : Fin e → ι => ∏ s, (i ∘ x) (w s)) = i ∘ fun w => ∏ s, x (w s) from funext fun w =>
+      (map_prod i _ _).symm, he, he, ← mul_div_assoc]
   congr 1
   rcases eq_or_ne x 0 with rfl | n
   · rw [logHeight_zero, mul_zero]
@@ -74,7 +81,8 @@ theorem height_le_of_zero_or_torsion_mul (k : ∀ j, y j = 0 ∨ ∃ i ζ, IsOfF
     log_height_torsion_mul _ _ fun j => (Function.Injective.isOfFinOrder_iff (f := i.toMonoidHom) i.injective).1 (f j)]
   exact div_le_div_of_nonneg_right ((logHeight_comp_le o _).trans_eq (logHeight_sumElim_zero_eq x)) (Nat.cast_nonneg _)
 
-theorem hJT : h (fun o : Option (ι ⊕ κ) => o.elim 1 (Sum.elim x y)) ≤ h (fun o : Option ι => o.elim 1 x) + h fun o : Option κ => o.elim 1 y := by
+theorem hJT : h (fun o : Option (ι ⊕ κ) => o.elim 1 (Sum.elim x y)) ≤ h (fun o : Option ι =>
+    o.elim 1 x) + h fun o : Option κ => o.elim 1 y := by
   rw [← height_tensor_eq_add he _ _ (fun z => one_ne_zero (congrFun z none)) fun z => one_ne_zero (congrFun z none)]
   refine height_le_of_zero_or_torsion_mul he _ _ fun o => .inr ?_
   rcases o with _ | a | a
@@ -85,7 +93,8 @@ theorem height_matrix_mul_vec_le (a : κ × ι → Ω) : h (fun j => ∑ i, a (j
   have p : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
   have := logHeight_linearMap_apply_le a x
   rw [NumberField.totalWeight_eq_finrank, Nat.card_eq_fintype_card] at this
-  rw [show (fun j => ∑ l, (i ∘ a) (j, l) * (i ∘ x) l) = i ∘ fun j => ∑ l, a (j, l) * x l from funext fun j => by simp, he, he, he, ← add_div, div_add' _ _ _ p.ne']
+  rw [show (fun j => ∑ l, (i ∘ a) (j, l) * (i ∘ x) l) = i ∘ fun j => ∑ l, a (j, l) * x l from funext fun j => by simp,
+      he, he, he, ← add_div, div_add' _ _ _ p.ne']
   exact div_le_div_of_nonneg_right (by linarith) p.le
 
 end CanonicalHeights2.P.AbsoluteProjectiveHeight

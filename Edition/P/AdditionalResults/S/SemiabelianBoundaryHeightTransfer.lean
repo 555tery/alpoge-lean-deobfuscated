@@ -14,7 +14,7 @@ namespace AbelianHeightBoundTransfer
 
 variable {K : Ground2} {G : AbelianGroupModel K} {r n : ℕ} {ρ : Fin n → MvPolynomial (Fin (r + 1)) K}
 
-theorem boundary_count_eq_boundary_norm_sum {ω : importedLogForms ρ} {c : G.importedCharts (r + 1)} (h : ∀ o, ω.Λ o = ∅ ↔ c.IsChart2 o)
+theorem boundary_count_eq_boundary_norm_sum {ω : importedLogForms ρ} {c : G.importedCharts (r + 1)} (h : ∀ o, ω.Λ o = ∅ ↔ c.degreeBound30 o)
     {F : Type} [Field F] [NumberField F] (z : Fin (r + 1) → F) : ω.boundaryCount2 z = c.boundaryLogNormSum z := by
   simp only [importedLogForms.boundaryCount2, importedCharts.boundaryLogNormSum, h]
 
@@ -32,7 +32,7 @@ theorem abelian_height_bound_of_log_bound : AbelianHeightBoundTransfer := by
   haveI : IsScalarTower K F Algebraic2 := IsScalarTower.of_algebraMap_eq fun _ => rfl
   haveI : IsAlgClosure F Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) F⟩
   rcases h F Algebraic2 z (e (.ofMul P)) ((he P _).2 hz) ((hσ P).1 hP) with ⟨H', hH, hb⟩ | hz'
-  · refine .inl ⟨renameWittVariables e H', ?_, fun b hb' => ?_⟩
+  · refine .inl ⟨comapAdditiveEquiv e H', ?_, fun b hb' => ?_⟩
     · exact Infinite.of_injective (β := H') (fun h => ⟨(e.symm h.1).toMul, by simp [mem_pulled_back_subgroup_iff, h.2]⟩)
         fun h h' e' => Subtype.ext (e.symm.injective (by simpa using congrArg (fun x => Additive.ofMul x.1) e'))
     · rw [hσ, ofMul_mul, map_add]

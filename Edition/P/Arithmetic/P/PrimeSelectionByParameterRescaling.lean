@@ -50,21 +50,21 @@ theorem null_mono_of_rescale (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι �
 
 theorem rescaled_prime_selection_of_bound {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k J₀ Q : ℕ} (hk : 0 < k)
     (h : PrimeSelectionBound ι κ φ n s (4 * k ^ 2) J₀ Q) : RescaledPrimeSelectionBound ι κ φ n s k J₀ Q := by
-  intro J z ρ u g τ γ M hIndexJ hz hρ hu hM hLeJ
-  have k1_2 : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
+  intro J z ρ u g τ γ M hJ hz hρ hu hM hScaleCondition
+  have hOneLeK : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
   have hc : (0 : ℝ) < 4 * k := by positivity
-  have hJNonneg : 0 ≤ J := (Nat.cast_nonneg J₀).trans hIndexJ
-  have hKLe : k ≤ 4 * k ^ 2 := by nlinarith
-  have hJLe : J ≤ 4 * k * J := by nlinarith
-  have hLift4 : ∀ {F : MvPolynomial ι ℤ}, SmallHeight k Q J F → SmallHeight (4 * k ^ 2) Q (4 * k * J) F := fun hF =>
-    ⟨hF.1.trans hKLe, fun a => (hF.2 a).trans hJLe⟩
-  obtain ⟨p, hp, hpM, hkp, hF⟩ := h (4 * k * J) z ρ u g (fun l => τ l / (4 * k)) (fun j => γ j / (4 * k)) M
-    (hIndexJ.trans hJLe)
+  have hJNonneg : 0 ≤ J := (Nat.cast_nonneg J₀).trans hJ
+  have hkLeFourKSq : k ≤ 4 * k ^ 2 := by nlinarith
+  have hJLeFourKJ : J ≤ 4 * k * J := by nlinarith
+  have hEnlargePolyBound : ∀ {F : MvPolynomial ι ℤ}, SmallHeight k Q J F → SmallHeight (4 * k ^ 2) Q (4 * k * J) F := fun hF =>
+    ⟨hF.1.trans hkLeFourKSq, fun a => (hF.2 a).trans hJLeFourKJ⟩
+  obtain ⟨p, hp, hpAux, hkp, hF⟩ := h (4 * k * J) z ρ u g (fun l => τ l / (4 * k)) (fun j => γ j / (4 * k)) M
+    (hJ.trans hJLeFourKJ)
     (fun l => ⟨(hz l).1.trans_eq (by field_simp), by rw [div_le_iff₀ hc]; linarith [(hz l).2]⟩)
-    (fun i => ⟨hLift4 (hρ i).1, (hρ i).2⟩)
+    (fun i => ⟨hEnlargePolyBound (hρ i).1, (hρ i).2⟩)
     (fun j hj => by
       obtain ⟨h₁, h₂, h₃, h₄⟩ := hu j hj
-      refine ⟨fun f => ⟨hLift4 (h₁ f).1, (h₁ f).2.1.trans hKLe, (h₁ f).2.2.1, by linarith [(h₁ f).2.2.2]⟩, h₂,
+      refine ⟨fun f => ⟨hEnlargePolyBound (h₁ f).1, (h₁ f).2.1.trans hkLeFourKSq, (h₁ f).2.2.1, by linarith [(h₁ f).2.2.2]⟩, h₂,
         div_nonneg h₃ hc.le, ?_⟩
       have e₁ : γ j / (4 * k) + 1 / ((4 * k ^ 2 : ℕ) : ℝ) = (γ j + 1 / k) / (4 * k) := by
         push_cast
@@ -75,7 +75,7 @@ theorem rescaled_prime_selection_of_bound {ι κ φ : Type} [Fintype ι] [Fintyp
         exact Finset.sum_congr rfl fun f _ => by rw [mul_comm (4 * (k : ℝ)) J, ← div_div, mul_div_assoc]
       rw [e₁, e₂]
       exact div_le_div_of_nonneg_right h₄ hc.le)
-    hM (hLeJ.trans (mul_le_mul (Nat.cast_le.2 hKLe) hJLe hJNonneg (Nat.cast_nonneg _)))
-  exact ⟨p, hp, hpM, hKLe.trans_lt hkp, fun F hF' => hF F (null_mono_of_rescale p _ n hKLe hc _ τ γ _ s hF')⟩
+    hM (hScaleCondition.trans (mul_le_mul (Nat.cast_le.2 hkLeFourKSq) hJLeFourKJ hJNonneg (Nat.cast_nonneg _)))
+  exact ⟨p, hp, hpAux, hkLeFourKSq.trans_lt hkp, fun F hF' => hF F (null_mono_of_rescale p _ n hkLeFourKSq hc _ τ γ _ s hF')⟩
 
 end ArithmeticCore.UniformSelection.Core

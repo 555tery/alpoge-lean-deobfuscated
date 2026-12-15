@@ -11,10 +11,10 @@ import P.ExplicitBounds.S.SymplecticLatticesAndThetaActions
 section
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix CategoryTheory AlgebraicGeometry
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K M : AlgebraicIntermediateField} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ → RationalAlgebraicClosure} {g : ℕ}
 
@@ -37,22 +37,22 @@ structure IsCompatibleTorsionModel (A : AbelianVariety4 K) (X : AlgebraicThetaMo
     (π : RationalCoordinatePair (Fin g) →+ AlgebraicPoints2 A) : Prop where
   le : K ≤ M
   ker : π.ker ≤ integerLattice2 _ ∧ ∃ m : ℕ, m ≠ 0 ∧ ∀ l ∈ integerLattice2 _, π (m • l) = 0
-  jet_block_map_eq_top : ∀ P, IsOfFinAddOrder P → P ∈ π.range
+  hSurj28 : ∀ P, IsOfFinAddOrder P → P ∈ π.range
   is_galois_of_algebraic_alg_closed : ∀ (γ : absoluteFixingGroup M) (σ : absoluteFixingGroup K), σ.1 = γ.1 → ∀ a a' : RationalCoordinatePair (Fin g),
     σ • π a = π a' → X.Φ γ a = a'
   hAnalytic2 : ∃ j, IsPeriodUniformization A X.Ω j ∧ ∀ a, Points2.mapPoints A e rfl (π a) = j (rationalToRealPair a)
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 end
 
 section
-open ArithBounds.IsArithmeticSubgroup ArithBounds.importedTwoVarietyStatement
+open ArithBounds.IsArithmeticSubgroup ArithBounds.Embedding6
 open Matrix Filter Topology CategoryTheory AlgebraicGeometry
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K F M M' : AlgebraicIntermediateField} {A : AbelianVariety4 K} {B : AbelianVariety4 F} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g g' : ℕ}
@@ -60,17 +60,17 @@ variable {K F M M' : AlgebraicIntermediateField} {A : AbelianVariety4 K} {B : Ab
 
 abbrev toVariety4 (A : AbelianVariety5 K) : AbelianVariety4 K := ⟨A.X, A.grp, A.proper, A.integral⟩
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Filter Topology CategoryTheory AlgebraicGeometry
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K F M M' : AlgebraicIntermediateField} {A : AbelianVariety4 K} {B : AbelianVariety4 F} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g g' : ℕ}
@@ -86,7 +86,7 @@ theorem exists_nsmul_image_eq_zero (h : IsCompatibleTorsionModel A X π) (a) :
   obtain ⟨n, n0, l⟩ := exists_nsmul_mem_lattice a
   exact ⟨m * n, mul_ne_zero m0 n0, by rw [← map_nsmul, mul_smul, k _ l]⟩
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
@@ -97,10 +97,10 @@ end
 section
 
 section
-open ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Filter Topology CategoryTheory AlgebraicGeometry
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K F M M' : AlgebraicIntermediateField} {A : AbelianVariety4 K} {B : AbelianVariety4 F} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g g' : ℕ}
@@ -216,9 +216,9 @@ private theorem glue_of_dominant_agreement {W Z S T : Scheme.{0}} [AlgebraicGeom
     (C : W.OpenCover)
     (ρ : ∀ i, C.X i ⟶ Z) {p : Z ⟶ S} [AlgebraicGeometry.IsSeparated p] {q : W ⟶ S}
     (w : ∀ i, ρ i ≫ p = C.f i ≫ q) {ξ : T ⟶ W} [IsDominant ξ] {y : T ⟶ Z} (ζ : ∀ i, T ⟶ C.X i)
-    (hOneLeZ2 : ∀ i, ζ i ≫ C.f i = ξ) (topGram : ∀ i, ζ i ≫ ρ i = y) :
+    (hOneLeZ2 : ∀ i, ζ i ≫ C.f i = ξ) (hMulVec8 : ∀ i, ζ i ≫ ρ i = y) :
     ∃ G : W ⟶ Z, G ≫ p = q ∧ ∀ i, C.f i ≫ G = ρ i := by
-  have exists_gl_conj_of_reindex := C.ι_glueMorphisms ρ fun P P' => by
+  have hGlueIota := C.ι_glueMorphisms ρ fun P P' => by
     have := isReduced_of_isOpenImmersion (pullback.fst (C.f P) (C.f P') ≫ C.f P)
     have e := (hOneLeZ2 P).trans (hOneLeZ2 P').symm
     have : IsDominant (pullback.lift _ _ e ≫ pullback.fst (C.f P) (C.f P') ≫ C.f P) := by
@@ -227,8 +227,8 @@ private theorem glue_of_dominant_agreement {W Z S T : Scheme.{0}} [AlgebraicGeom
       (pullback.fst (C.f P) (C.f P') ≫ C.f P)
     refine ext_of_isDominant_of_isSeparated p ?_ (pullback.lift _ _ e) ?_
     · rw [Category.assoc, Category.assoc, w, w, pullback.condition_assoc]
-    · rw [pullback.lift_fst_assoc, pullback.lift_snd_assoc, topGram, topGram]
-  exact ⟨_, C.hom_ext _ _ fun P => by rw [reassoc_of% exists_gl_conj_of_reindex P, w], exists_gl_conj_of_reindex⟩
+    · rw [pullback.lift_fst_assoc, pullback.lift_snd_assoc, hMulVec8, hMulVec8]
+  exact ⟨_, C.hom_ext _ _ fun P => by rw [reassoc_of% hGlueIota P, w], hGlueIota⟩
 
 def constantGeometricPoint {T : Scheme.{0}} (t : T ⟶ Spec (.of RationalAlgebraicClosure)) (P : AlgebraicPoints2 A) :
     Over.mk (t ≫ specMap3 (algebraMap K RationalAlgebraicClosure)) ⟶ A.X :=
@@ -357,17 +357,17 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
   let C : (geometricBaseChange A).OpenCover := Scheme.Cover.mkOfCovers (AlgebraicPoints2 A) (fun _ => U)
     (fun P => U.ι ≫ translationByPoint (P - P₀)) (fun x => by
       by_contra c
-      obtain ⟨z, hOneLeZ2, topGram⟩ := nonempty_inter_closedPoints
+      obtain ⟨z, hOneLeZ2, hMulVec8⟩ := nonempty_inter_closedPoints
         (Z := (⋃ P, Set.range (U.ι ≫ translationByPoint (P - P₀)))ᶜ) ⟨x, by simpa using c⟩
         (isOpen_iUnion fun P => IsOpenImmersion.isOpen_range _).isClosed_compl.isLocallyClosed
       obtain ⟨P, hP⟩ := exists_local_point_of_base_map (id_comp_algebraMap K)
-        ((pointOfClosedPoint_comp (pullback.snd _ _ : geometricBaseChange A ⟶ _) z topGram).trans
+        ((pointOfClosedPoint_comp (pullback.snd _ _ : geometricBaseChange A ⟶ _) z hMulVec8).trans
           (specMap_id RationalAlgebraicClosure).symm)
       refine hOneLeZ2 (Set.mem_iUnion.2 ⟨P, s (IsLocalRing.closedPoint RationalAlgebraicClosure), ?_⟩)
       refine (Scheme.Hom.comp_apply _ _ _).symm.trans ?_
       rw [st, ← hP]
       exact pointOfClosedPoint_apply ..) fun _ => inferInstance
-  choose ζ hOneLeZ2 topGram using fun P : AlgebraicPoints2 A => show ∃ ζ : Spec (.of ℂ) ⟶ U,
+  choose ζ hOneLeZ2 hMulVec8 using fun P : AlgebraicPoints2 A => show ∃ ζ : Spec (.of ℂ) ⟶ U,
       ζ ≫ U.ι ≫ translationByPoint (P - P₀) = baseChangePoint e rfl Q ∧ ζ ≫ (r * constantGeometricPoint t (φ P - R₀)).left =
         (f Q + f (Points2.mapPoints A e rfl P₀) - Points2.mapPoints B e rfl R₀).toSchemeHom by
     obtain ⟨σ, hσ⟩ := one_le_second_constant (baseChangePoint e rfl Q ≫ translationByPoint (P₀ - P)) inferInstance
@@ -384,7 +384,7 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
     glue_of_dominant_agreement C (fun P => (r * constantGeometricPoint t (φ P - R₀)).left) (p := B.X.hom)
     (q := pullback.snd _ _ ≫ specMap3 (algebraMap F RationalAlgebraicClosure)) (fun P => (Over.w _).trans (by
       change (U.ι ≫ _) ≫ _ = (U.ι ≫ translationByPoint _) ≫ _
-      rw [Category.assoc, Category.assoc, translation_comp_snd_assoc])) ζ hOneLeZ2 topGram
+      rw [Category.assoc, Category.assoc, translation_comp_snd_assoc])) ζ hOneLeZ2 hMulVec8
   refine ⟨G, g1, fun P q hFirstProduct hSecondProduct => ?_⟩
   obtain rfl : q = s ≫ U.ι ≫ translationByPoint (P - P₀) := (pullback.hom_ext (by rw [hFirstProduct, quotient_local_point_fst])
     (by rw [hSecondProduct, quotient_local_point_snd, specMap_id])).trans (st P).symm
@@ -396,17 +396,17 @@ theorem exists_algebraic_hom_of_equivariance (f : ComplexPoints2 A e →+ Comple
 
 end
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 
 end
 
 section
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement ArithBounds.CoordinateBoundParameters
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6 ArithBounds.CoordinateBoundParameters
 open Matrix Filter Topology CategoryTheory AlgebraicGeometry
 noncomputable section
-namespace ArithBounds.AbelianVariety2.LevelBounds
+namespace ArithBounds.AbelianVariety2.Abelian2
 
 variable {K F M M' : AlgebraicIntermediateField} {A : AbelianVariety4 K} {B : AbelianVariety4 F} {e : RationalAlgebraicClosure →+* ℂ} {ε : ℚ →
     RationalAlgebraicClosure} {g g' : ℕ}
@@ -443,7 +443,7 @@ theorem algebraic_hom_eq_zero_of_torsion {φ : AlgebraicPoints2 A →+ Algebraic
   rw [← extended_hom_on_geometric_points k rfl rfl, ← hx, hIndexJ, ← mulVecLin_apply, l]
   simp
 
-end ArithBounds.AbelianVariety2.LevelBounds
+end ArithBounds.AbelianVariety2.Abelian2
 
 end
 

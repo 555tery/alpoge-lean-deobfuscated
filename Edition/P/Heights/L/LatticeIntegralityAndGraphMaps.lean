@@ -71,18 +71,18 @@ theorem exists_fin_append_linear_equiv (g g' : ℕ) : ∃ A : ((Fin g → ℂ) �
 
 theorem evalGraphClosure {g g' : ℕ} {G ι ι' : Type} [AddCommGroup G] [Fintype ι] [Fintype ι'] {Λ : AddSubgroup (Fin g → ℂ)} {Λ' : AddSubgroup (Fin g' → ℂ)}
     {u : AddSubgroup ((Fin g → ℂ) × G)} {u' : AddSubgroup ((Fin g' → ℂ) × G)} (b : Basis ι ℝ (Fin g → ℂ)) (hb : ∀ z, z ∈ Λ ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b.repr z i)
-    (b' : Basis ι' ℝ (Fin g' → ℂ)) (hb' : ∀ z, z ∈ Λ' ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b'.repr z i) (on : ∀ a, ∃ z, (z, a) ∈ u) (hGenerated : ∀ a, ∃ z, (z, a) ∈ u')
+    (b' : Basis ι' ℝ (Fin g' → ℂ)) (hb' : ∀ z, z ∈ Λ' ↔ ∀ i, ∃ n : ℤ, (n : ℝ) = b'.repr z i) (on : ∀ a, ∃ z, (z, a) ∈ u) (hOnRight2 : ∀ a, ∃ z, (z, a) ∈ u')
     (k : ∀ z, (z, 0) ∈ u ↔ z ∈ Λ) (k' : (∀ z, (z, 0) ∈ u' ↔ z ∈ Λ') ∧ ∀ a, (0, a) ∈ u' → a = 0) (tor : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ' → ∃ a, (z, a) ∈ u')
-    {Λ₂ : AddSubgroup (Fin (g + g') → ℂ)} {secondVolume : AddSubgroup ((Fin (g + g') → ℂ) × G × G)}
-    (hp : ∀ z z', (Fin.append z z' ∈ Λ₂ ↔ z ∈ Λ ∧ z' ∈ Λ') ∧ ∀ p, (Fin.append z z', p) ∈ secondVolume ↔ (z, p.1) ∈ u ∧ (z', p.2) ∈ u') (Γ : AddSubgroup G)
-    (Y : AddSubgroup (G × G)) (hDependsY : ∀ a ∈ Γ, (a, a) ∈ Y) (hCompat9 : ∀ c, (0, c) ∈ Y → IsOfFinAddOrder c → c = 0) (U : Submodule ℂ (Fin (g + g') → ℂ)) {n : ℕ}
-    (n0 : n ≠ 0) (rat : ∀ z ∈ U, z ∈ span ℝ (U ∩ Λ₂ : Set _)) (hU : ∀ z p, (z, p) ∈ secondVolume → z ∈ U → p ∈ Y)
-    (hΓ : ∀ z, ∀ a ∈ Γ, (z, (a, a)) ∈ secondVolume → ∃ l ∈ Λ₂, n • z - l ∈ U)
+    {Λ₂ : AddSubgroup (Fin (g + g') → ℂ)} {graphSubgroup : AddSubgroup ((Fin (g + g') → ℂ) × G × G)}
+    (hp : ∀ z z', (Fin.append z z' ∈ Λ₂ ↔ z ∈ Λ ∧ z' ∈ Λ') ∧ ∀ p, (Fin.append z z', p) ∈ graphSubgroup ↔ (z, p.1) ∈ u ∧ (z', p.2) ∈ u') (Γ : AddSubgroup G)
+    (Y : AddSubgroup (G × G)) (hDiagMem3 : ∀ a ∈ Γ, (a, a) ∈ Y) (hTorsionFree2 : ∀ c, (0, c) ∈ Y → IsOfFinAddOrder c → c = 0) (U : Submodule ℂ (Fin (g + g') → ℂ)) {n : ℕ}
+    (n0 : n ≠ 0) (rat : ∀ z ∈ U, z ∈ span ℝ (U ∩ Λ₂ : Set _)) (hU : ∀ z p, (z, p) ∈ graphSubgroup → z ∈ U → p ∈ Y)
+    (hΓ : ∀ z, ∀ a ∈ Γ, (z, (a, a)) ∈ graphSubgroup → ∃ l ∈ Λ₂, n • z - l ∈ U)
     (sub : ∀ V : Submodule ℂ (Fin g → ℂ), (∀ z ∈ V, z ∈ span ℝ (V ∩ Λ : Set _)) → (∀ a ∈ Γ, ∃ z, ∃ l ∈ Λ, (z, a) ∈ u ∧ n • z - l ∈ V) → V = ⊤) :
     ∃ N : Matrix (Fin g') (Fin g) ℂ, (∀ l ∈ Λ, N *ᵥ l ∈ Λ') ∧ ∀ z, ∀ a ∈ Γ, (z, a) ∈ u → (N *ᵥ z, a) ∈ u' := by
   obtain ⟨A, hA⟩ := exists_fin_append_linear_equiv g g'
   obtain ⟨V, hV⟩ : ∃ V : Submodule ℂ ((Fin g → ℂ) × (Fin g' → ℂ)), ∀ w, w ∈ V ↔ A w ∈ U := ⟨U.comap A.toLinearMap, fun _ => Iff.rfl⟩
-  have mem_roots_map_of_eval_eq_zero : ∀ w ∈ V, w ∈ span ℝ {w | w ∈ V ∧ w.1 ∈ Λ ∧ w.2 ∈ Λ'} := fun w m => by
+  have hSpanMem : ∀ w ∈ V, w ∈ span ℝ {w | w ∈ V ∧ w.1 ∈ Λ ∧ w.2 ∈ Λ'} := fun w m => by
     have := apply_mem_span_image_of_mem_span (A.symm.toLinearMap.restrictScalars ℝ) (rat _ ((hV w).1 m))
     refine span_mono ?_ ((A.symm_apply_apply w).subst (motive := (· ∈ _)) this)
     rintro _ ⟨z, q, rfl⟩
@@ -92,12 +92,12 @@ theorem evalGraphClosure {g g' : ℕ} {G ι ι' : Type} [AddCommGroup G] [Fintyp
     obtain ⟨c, t⟩ := tor _ m m0 r
     have s : (w, a + c) ∈ u' := by simpa using u'.add_mem q t
     have y := Y.sub_mem (hU _ (a, a + c) (((hp z w).2 _).2 ⟨p, s⟩) (hA (z, w) ▸ (hV _).1 v)) d
-    rwa [hCompat9 c (by simpa using y) (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, Nat.pos_of_ne_zero m0,
+    rwa [hTorsionFree2 c (by simpa using y) (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, Nat.pos_of_ne_zero m0,
       k'.2 _ (by simpa using u'.sub_mem (u'.nsmul_mem t m) ((k'.1 _).2 r))⟩), add_zero] at s
-  obtain ⟨one_le_I_one, three_le_two_pow_I_one⟩ := lattice_preserving_and_vertical_kernel_eq_zero b hb b' hb' (V.restrictScalars ℝ) mem_roots_map_of_eval_eq_zero fun l m z v j hInvJNonneg r =>
-    (k'.1 z).1 (kill l 0 ((k l).2 m) Y.zero_mem 0 z u'.zero_mem v j hInvJNonneg (by rwa [sub_zero]))
+  obtain ⟨hHeightLeft, hHeightRight⟩ := lattice_preserving_and_vertical_kernel_eq_zero b hb b' hb' (V.restrictScalars ℝ) hSpanMem fun l m z v j hArg r =>
+    (k'.1 z).1 (kill l 0 ((k l).2 m) Y.zero_mem 0 z u'.zero_mem v j hArg (by rwa [sub_zero]))
   have dg : ∀ z, ∀ a ∈ Γ, (z, a) ∈ u → ∃ z', (z', a) ∈ u' ∧ ∃ l ∈ Λ, ∃ l' ∈ Λ', (n • z - l, n • z' - l') ∈ V := fun z a m p => by
-    obtain ⟨z', q⟩ := hGenerated a
+    obtain ⟨z', q⟩ := hOnRight2 a
     obtain ⟨l, r, s⟩ := hΓ _ a m (((hp z z').2 (a, a)).2 ⟨p, q⟩)
     obtain ⟨l, rfl⟩ := A.surjective l
     have r' := (hp _ _).1.1 (hA l ▸ r)
@@ -105,21 +105,21 @@ theorem evalGraphClosure {g g' : ℕ} {G ι ι' : Type} [AddCommGroup G] [Fintyp
     rwa [map_sub, map_nsmul, hA (z, z')]
   have top := sub (V.map (LinearMap.fst ℂ _ _)) (by
     rintro _ ⟨w, m, rfl⟩
-    refine span_mono ?_ (apply_mem_span_image_of_mem_span (LinearMap.fst ℝ _ _) (mem_roots_map_of_eval_eq_zero w m))
+    refine span_mono ?_ (apply_mem_span_image_of_mem_span (LinearMap.fst ℝ _ _) (hSpanMem w m))
     rintro _ ⟨v, q, rfl⟩
     exact ⟨⟨v, q.1, rfl⟩, q.2.1⟩) fun a m => by
     obtain ⟨z, p⟩ := on a
     obtain ⟨_, -, l, r, _, -, s⟩ := dg z a m p
     exact ⟨z, l, r, p, _, s, rfl⟩
-  obtain ⟨f, rfl⟩ := V.exists_eq_graph ⟨fun v w e => Subtype.ext (Prod.ext e (sub_eq_zero.1 (three_le_two_pow_I_one _ (by
+  obtain ⟨f, rfl⟩ := V.exists_eq_graph ⟨fun v w e => Subtype.ext (Prod.ext e (sub_eq_zero.1 (hHeightRight _ (by
     have := V.sub_mem v.2 w.2
     rwa [Prod.sub_def, show v.1.1 - w.1.1 = 0 from sub_eq_zero.2 e] at this)))), fun z => let ⟨w, m, e⟩ := top.ge (mem_top (x := z)); ⟨⟨w, m⟩, e⟩⟩
   refine ⟨LinearMap.toMatrix' f, fun l m => ?_, fun z a m p => ?_⟩ <;> rw [LinearMap.toMatrix'_mulVec]
-  · exact one_le_I_one l m _ rfl
+  · exact hHeightLeft l m _ rfl
   · obtain ⟨z', q, l, r, l', r', s⟩ := dg z a m p
-    refine kill z a p (hDependsY a m) z' _ q rfl n n0 ?_
+    refine kill z a p (hDiagMem3 a m) z' _ q rfl n n0 ?_
     have e : n • z' - l' = n • f z - f l := (show _ = f _ from s).trans (by rw [map_sub, map_nsmul])
     rw [show n • (f z - z') = f l - l' by rw [smul_sub, sub_eq_iff_eq_add.1 e]; abel]
-    exact Λ'.sub_mem (one_le_I_one l r _ rfl) r'
+    exact Λ'.sub_mem (hHeightLeft l r _ rfl) r'
 
 end CanonicalHeights2.P.LatticeGraphMaps

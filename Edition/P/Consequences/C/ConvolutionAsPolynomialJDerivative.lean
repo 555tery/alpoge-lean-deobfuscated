@@ -230,8 +230,11 @@ private lemma convolution_constant_term_zero (lam : (ℕ × Matrix (Fin 2) (Fin 
     rw [hs, Rat.cast_mul, ← hr, functionalBasisCoefficient]
   rw [← hl, hLamBound P hmem, Rat.cast_zero]
 
-theorem exists_polynomial_j_deriv_coeffs (hGen4 : jSurjectiveOrbits) {a : ℕ → ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) (lam : (ℕ × Matrix (Fin 2) (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
-    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ} (hF : IsBoundedDenominatorMatrixForm F)
+theorem exists_polynomial_j_deriv_coeffs (hGen4 : jSurjectiveOrbits) {a : ℕ →
+    ℤ} (ha : HasShiftedQExpansion2 1 1 modularJ (fun k => (a k : ℂ))) (ha0 : a 0 = 1) (lam : (ℕ × Matrix (Fin 2)
+    (Fin 2) (ZMod p) →₀ ℚ) →ₗ[ℚ] ℚ) (hLamBound : ∀ P ∈ matrixPrincipalPartSpan p ⊔ matrixIndexRelationSpan p, lam P = 0)
+    {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A : ℕ} {c : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) →
+        ℂ} (hF : IsBoundedDenominatorMatrixForm F)
     (hc : HasMatrixLaurentExpansion F A c) :
     ∃ (P : Polynomial ℂ) (b : ℕ → ℂ), HasShiftedQExpansion2 1 P.natDegree (fun τ => P.eval (modularJ τ)) b ∧
       ∀ n : ℤ, matrixPairingCoefficient A c (functionalBasisCoefficient lam) n =

@@ -30,7 +30,8 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : Degree
         (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
     (v : A.M.F) (R B : ℝ), IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (subgroupProj S v) ≤ 2 * s.invLambdaPow c ∧
-      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤
+      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J =>
+          dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤
           2 * s.invLambdaPow c) := by
   obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.Scales.exists_rat_approx_boxAverage hA h₀ (5 * c + 2)
       (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))

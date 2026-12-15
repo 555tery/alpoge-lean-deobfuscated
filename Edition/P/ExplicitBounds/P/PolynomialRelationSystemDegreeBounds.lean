@@ -118,8 +118,10 @@ theorem recursive_exponent_monotone (N q d t u : ℕ) : Monotone (presentationAc
   refine monotone_nat_of_le_succ fun j => ?_
   rcases j with _ | j
   · simp [presentationAccumulatedDegree]
-  · show presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u (j + 1) + presentationHomogeneousDegreeBound N q d t +
-      (d - 1) * (4 * (presentationAccumulatedDegree N q d t u (j + 1) + presentationHomogeneousDegreeBound N q d t) + 2 + presentationRecurrenceOffset N q d t u)
+  · show presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u (j + 1) +
+      presentationHomogeneousDegreeBound N q d t +
+      (d - 1) * (4 * (presentationAccumulatedDegree N q d t u (j + 1) + presentationHomogeneousDegreeBound N q d t) +
+          2 + presentationRecurrenceOffset N q d t u)
     omega
 
 theorem exists_common_eighth_power_bound (N q d t u : ℕ) : ∃ S : ℕ, auxiliaryBound N q d t u = S ^ 8 ∧ 10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤ S ∧
@@ -157,7 +159,8 @@ theorem relation_system_size_bounds : PresentationSizeBounds := by
     omega
   · rcases j with _ | j
     · simp only [presentationExponentSequence]; omega
-    · have hj' : presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u d := recursive_exponent_monotone N q d t u (by omega)
+    · have hj' : presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u d :=
+        recursive_exponent_monotone N q d t u (by omega)
       have : presentationExponentSequence N q d t u (j + 1) ≤ presentationStepExponent N q d t u (d + 1) := by
         simp only [presentationExponentSequence, presentationStepExponent, Nat.add_sub_cancel, show j + 2 - 1 = j + 1 by omega]; omega
       omega

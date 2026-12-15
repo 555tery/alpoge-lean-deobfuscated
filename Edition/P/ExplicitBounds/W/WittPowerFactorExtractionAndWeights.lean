@@ -67,7 +67,8 @@ private theorem ev_mem_scaled_weight_at_most {ι' : Type} [Fintype ι'] [Decidab
   have hmem : ev K (fun _ : ι => m + 1) z Q ∈
       (weightFiltration p (fun _ : ι' => m + 1) K (m + 1) Finset.univ).F ((c : ℤ) * ⌊γ * (p : ℝ) ^ m⌋) := by
     show aeval (fun v : CoordIndex (fun _ : ι => m + 1) => (z v.1.1).coeff v.1.2) Q ∈ _
-    refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ SevenSlotEmbedding.filtration_mono (fun c' => SevenSlotEmbedding.algebraMap_mem_weightFiltration_zero c')
+    refine WittAuxiliary.Filtration2.aeval_mem_of_weight_le _ SevenSlotEmbedding.filtration_mono (fun c' =>
+        SevenSlotEmbedding.algebraMap_mem_weightFiltration_zero c')
       (fun v : CoordIndex (fun _ : ι => m + 1) => (c : ℤ) * (scaledCoordWeight p (m + 1) Finset.univ v : ℤ)) _ _ Q
       (fun v _ => ?_) (fun a ha => ?_)
     · have h := hz v.1.1 v.1.2 (Nat.le_of_lt_succ v.2)

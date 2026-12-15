@@ -7,7 +7,7 @@ import P.NumberFields.M.MatrixAndSectionDegreeEstimates
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace EvaluationGraphDegreeBound
@@ -43,4 +43,4 @@ theorem evaluation_graph_degree_bound : EvaluationGraphDegreeBound := by
   push_cast at hCut cut
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

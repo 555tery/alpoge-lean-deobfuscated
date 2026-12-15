@@ -12,7 +12,7 @@ section
 open ArithBounds.HolomorphicDivision
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -137,17 +137,17 @@ theorem hasDerivAt_mul_cube_zero {θ : ℂ → RationalCoordinatePair (Fin g) �
     ![(2 : ℚ) • x + (3 / 2 : ℚ) • e, (1 / 2 : ℚ) • e, (1 / 2 : ℚ) • e, (1 / 2 : ℚ) • e]
   have m : ∀ i (b : BoundedCoordinatePair (Fin g) 2),
     2 ^ (j + 2) • (a i + boundedToRationalPair b) ∈ integerLattice2 _ := fun i b => by
-    have k1_2 : 2 ^ (j + 2) • boundedToRationalPair b ∈ integerLattice2 _ := by
+    have hEval65 : 2 ^ (j + 2) • boundedToRationalPair b ∈ integerLattice2 _ := by
       rw [pow_succ, mul_smul]; exact nsmul_mem (nsmul_rationalPoint_mem_lattice b) _
-    have k2 : 2 ^ (j + 2) • (1 / 2 : ℚ) • e ∈ integerLattice2 _ := by
+    have hApplied8 : 2 ^ (j + 2) • (1 / 2 : ℚ) • e ∈ integerLattice2 _ := by
       convert nsmul_mem he (2 ^ j) using 1
       simp only [← Nat.cast_smul_eq_nsmul ℚ]; push_cast; module
     rw [smul_add]
-    refine add_mem ?_ k1_2
+    refine add_mem ?_ hEval65
     fin_cases i
-    · convert add_mem hx (nsmul_mem k2 3) using 1
+    · convert add_mem hx (nsmul_mem hApplied8 3) using 1
       simp only [← Nat.cast_smul_eq_nsmul ℚ, a]; simp; module
-    all_goals exact k2
+    all_goals exact hApplied8
   have d : HasDerivAt (fun s => ((2 : ℂ) ^ g)⁻¹ * ∑ b : BoundedCoordinatePair (Fin g) 2,
     expPiI (rationalSymplecticPairing (boundedToRationalPair b) (∑ j, a j) : ℚ) *
       ∏ i, θ s (a i + boundedToRationalPair b)) 0 0 := by
@@ -160,10 +160,10 @@ theorem hasDerivAt_mul_cube_zero {θ : ℂ → RationalCoordinatePair (Fin g) �
   have e0 : a 0 - (2 : ℚ)⁻¹ • ∑ j, a j = x := by simp [a, Fin.sum_univ_four]; module
   have e1 : (1 / 2 : ℚ) • e - (2 : ℚ)⁻¹ • ∑ j, a j = -(x + e) := by
     simp [a, Fin.sum_univ_four]; module
-  rw [← hs.exists_torsion_shift_prod_norm_le a, Fin.prod_univ_four, e0]
+  rw [← hs.hSixProd a, Fin.prod_univ_four, e0]
   change _ = _ * (_ * (_ * θ s ((1 / 2 : ℚ) • e - _) * θ s ((1 / 2 : ℚ) • e - _) * θ s
     ((1 / 2 : ℚ) • e - _)))
-  rw [e1, hs.twistMatrix.even, Fintype.card_fin]
+  rw [e1, hs.hThetaRel2.even, Fintype.card_fin]
   field_simp
 
 theorem deriv_zero_of_quarter_point_deriv_zero {θ : ℂ → RationalCoordinatePair (Fin g) → ℂ} (t : ∀ᶠ s in nhds 0,
@@ -189,15 +189,15 @@ theorem deriv_zero_of_quarter_point_deriv_zero {θ : ℂ → RationalCoordinateP
         have : 4 * θ 0 (x + e) ^ 3 * deriv (θ · (x + e)) 0 = 0 := by
           refine Eq.trans ?_ u1; push_cast; ring
         simpa [ne] using this
-      have hLeMul3 := (((a x).hasDerivAt.mul ((a (x + e)).hasDerivAt.fun_pow 3))).unique d2
-      have topGram : deriv (θ · x) 0 = 0 := by simpa [hOneLeZ2, ne] using hLeMul3
-      exact (a x).hasDerivAt.congr_deriv topGram
+      have hDerivUnique := (((a x).hasDerivAt.mul ((a (x + e)).hasDerivAt.fun_pow 3))).unique d2
+      have hDerivZero : deriv (θ · x) 0 = 0 := by simpa [hOneLeZ2, ne] using hDerivUnique
+      exact (a x).hasDerivAt.congr_deriv hDerivZero
   rintro x ⟨j, hj⟩
   refine (key j x ?_).deriv
   rw [pow_add, mul_comm, mul_smul]
   exact nsmul_mem hj _
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -206,7 +206,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -254,11 +254,11 @@ theorem norm_thetaChar_le_thetaNull (z : r ≠ 0) (s : IsPeriodMatrix Ω) {a : R
 
 theorem exists_max_norm_thetaChar (s : IsPeriodMatrix Ω) :
     ∃ x, 1 ≤ ‖theta7 Ω x‖ ∧ ∀ y, ‖theta7 Ω y‖ ≤ ‖theta7 Ω x‖ := by
-  obtain ⟨K, k1_2, k2⟩ := exists_compact_lattice_representatives (n := Fin g)
-  obtain ⟨x, -, hx⟩ := k1_2.exists_isMaxOn ((k2 0).imp fun _ h => h.1)
+  obtain ⟨K, hEval65, hApplied8⟩ := exists_compact_lattice_representatives (n := Fin g)
+  obtain ⟨x, -, hx⟩ := hEval65.exists_isMaxOn ((hApplied8 0).imp fun _ h => h.1)
     s.theta_is_theta_form.continuous2.norm.continuousOn
   have all : ∀ y, ‖theta7 Ω y‖ ≤ ‖theta7 Ω x‖ := fun y => by
-    obtain ⟨u, hu, l, rfl⟩ := k2 y
+    obtain ⟨u, hu, l, rfl⟩ := hApplied8 y
     rw [norm_thetaChar_add_integer s]
     exact hx hu
   refine ⟨x, ?_, all⟩
@@ -276,7 +276,7 @@ theorem exists_max_norm_thetaChar (s : IsPeriodMatrix Ω) :
 theorem one_le_pow_mul_norm_thetaNull (d : 2 ∣ r) (z : r ≠ 0) (s : IsPeriodMatrix Ω) :
     1 ≤ 2 ^ g * ‖thetaValueVector r Ω‖ := by
   obtain ⟨x, x1, hx⟩ := exists_max_norm_thetaChar s
-  obtain ⟨c, hc⟩ := (theta_satisfies_addition_law s two_ne_zero).exists_torsion_shift_prod_norm_le
+  obtain ⟨c, hc⟩ := (theta_satisfies_addition_law s two_ne_zero).hSixProd
   have hPos13 := norm_nonneg (thetaValueVector r Ω)
   set N := ‖thetaValueVector r Ω‖ with hN
   set S := ‖theta7 Ω x‖
@@ -314,7 +314,7 @@ theorem one_le_pow_mul_norm_thetaNull (d : 2 ∣ r) (z : r ≠ 0) (s : IsPeriodM
   have : N ^ 3 ≤ N := pow_le_of_le_one hPos13 this (by norm_num)
   nlinarith
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -324,7 +324,7 @@ section
 open ArithBounds.HolomorphicDivision
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -344,7 +344,7 @@ theorem thetaChar_satisfies_relations (s : IsPeriodMatrix Ω) (c : ℂ) :
     simp only [Finset.prod_mul_distrib, Finset.prod_const, mul_left_comm _ (c ^ _),
       ← Finset.mul_sum, this]
   refine ⟨⟨t.add, t.one, fun a => congrArg _ (t.even a), fun a l h => ?_, 0, fun a => ?_⟩, k⟩
-  · exact (congrArg _ (t.remaining_condition a l h)).trans (mul_left_comm _ _ _)
+  · exact (congrArg _ (t.hPeriodic18 a l h)).trans (mul_left_comm _ _ _)
   · simpa only [Pi.zero_apply, zero_add, Nat.cast_ofNat] using k a
 
 theorem thetaChar_nonvanishing_shift (s : IsPeriodMatrix Ω) {c : ℂ} (h : c ≠ 0) :
@@ -442,7 +442,7 @@ theorem fderiv_thetaMap_injective (d : 4 ∣ r) (z : r ≠ 0) {u : ScalarSymmetr
   rw [D_one_pos, add_zero] at this
   exact Prod.ext ((mul_eq_zero.1 this).resolve_right ha) t2
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 

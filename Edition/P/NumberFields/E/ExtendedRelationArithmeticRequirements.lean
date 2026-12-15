@@ -68,8 +68,8 @@ def bezoutSlotCoordinateBounds : Prop := HouseAndLogNormLaws → ∀ (F : Type) 
       weightDenominator k * J
 
 def extendedRelationDegreeHeightBounds : Prop := ∀ (F : Type) [Field F] [NumberField F] (ι κ : Type) (n s k : ℕ), 0 < n → n ≤ k →
-  ∀ (heightScale Q' : ℕ) (J : ℝ) (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (τ : ι → ℝ), 0 < J → Q' + 1 ≤ heightScale →
-    (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) → (∀ i, hasDegreeAndHeightBound k heightScale J (ρ i)) →
+  ∀ (count6 Q' : ℕ) (J : ℝ) (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (τ : ι → ℝ), 0 < J → Q' + 1 ≤ count6 →
+    (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) → (∀ i, hasDegreeAndHeightBound k count6 J (ρ i)) →
   ∀ i : RelationIndex κ Unit s, hasDegreeAndHeightBound (hSecondCoord k) Q' (weightDenominator k * J) (extendedRelationPolys n k τ (relationWeightSup n k τ ρ) ρ u i)
 
 def extendedRelationVanishing : Prop := ∀ (F : Type) [Field F] [NumberField F] (ι κ : Type) (n s k : ℕ)

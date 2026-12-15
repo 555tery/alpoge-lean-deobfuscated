@@ -52,7 +52,7 @@ theorem coordinate_values_mem : F.liftCoord ∈ adeleSpace k K := F.liftMemLevel
 
 def liftFunctional (h : K) : k := residueSum k M.base_proof (h • F.liftCoord)
 
-variable (hx : isSeparatingParameter k M.base_proof)
+variable (hx : IsSeparatingElement k M.base_proof)
 include hx
 
 omit [CharP K p] in
@@ -91,15 +91,15 @@ theorem lift_functional_independent (F' : RegularLiftFamily M E) {h : K} (hh : h
     ← residueSum_sub hx (Submodule.smul_mem _ h F.coordinate_values_mem) (Submodule.smul_mem _ h F'.coordinate_values_mem),
     residueSum_of_mem_divisorSpace hx hmem]
 
-theorem lift_functional_change_parameter {h : K} (hh : h ∈ pluricanonicalSpace k M.base_proof (p + 1)) {u : A} (hu : isSeparatingParameter k (M.red u))
+theorem lift_functional_change_parameter {h : K} (hh : h ∈ pluricanonicalSpace k M.base_proof (p + 1)) {u : A} (hu : IsSeparatingElement k (M.red u))
     {ψ : Place2 k K → M.Lift} (hψ : ∀ P, M.IsLocallyBoundedLift E P (ψ P)) (hfin : {P | (ψ P).secondCoordinate u ≠ 0}.Finite) :
     F.liftFunctional h =
-      residueSum k (M.red u) ((h / derivWithRespectTo k M.base_proof (M.red u) ^ (p + 1)) • fun P => (ψ P).secondCoordinate u) := by
-  have hu' : derivWithRespectTo k M.base_proof (M.red u) ≠ 0 := (separating_iff_deriv_ne_zero hx).1 hu
-  have hd : derivWithRespectTo k M.base_proof M.base_proof = 1 := deriv_self_of_separating hx
+      residueSum k (M.red u) ((h / derivativeWrt k M.base_proof (M.red u) ^ (p + 1)) • fun P => (ψ P).secondCoordinate u) := by
+  have hu' : derivativeWrt k M.base_proof (M.red u) ≠ 0 := (isSeparating_iff_derivative_ne_zero hx).1 hu
+  have hd : derivativeWrt k M.base_proof M.base_proof = 1 := derivative_self hx
   obtain ⟨evalHom2, hKer4⟩ := M.exists_lift_second_coord_zero hu'
   have key : ∀ P, (ψ P).secondCoordinate u =
-      derivWithRespectTo k M.base_proof (M.red u) ^ p * ((ψ P).secondCoordinate M.coord - evalHom2.secondCoordinate M.coord) := fun P => by
+      derivativeWrt k M.base_proof (M.red u) ^ p * ((ψ P).secondCoordinate M.coord - evalHom2.secondCoordinate M.coord) := fun P => by
     have := M.second_coord_sub_eq_coord_factor hd evalHom2 (ψ P) u
     rwa [hKer4, sub_zero] at this
   have hFinite : {P : Place2 k K | ¬P.1 ((ψ P).secondCoordinate M.coord - evalHom2.secondCoordinate M.coord) ≤ 1}.Finite := by
@@ -111,7 +111,7 @@ theorem lift_functional_change_parameter {h : K} (hh : h ∈ pluricanonicalSpace
     funext P
     simp⟩
   rw [F.lift_functional_independent hx hc G hh, residueSum_change_parameter hx hu]
-  have hFun : derivWithRespectTo k M.base_proof (M.red u) • (h / derivWithRespectTo k M.base_proof (M.red u) ^ (p + 1)) •
+  have hFun : derivativeWrt k M.base_proof (M.red u) • (h / derivativeWrt k M.base_proof (M.red u) ^ (p + 1)) •
       (fun P => (ψ P).secondCoordinate u) = h • G.liftCoord - fun _ => h * evalHom2.secondCoordinate M.coord := by
     funext P
     simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, key P, liftCoord, G]

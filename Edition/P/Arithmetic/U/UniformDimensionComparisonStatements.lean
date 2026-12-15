@@ -25,7 +25,7 @@ def simplexVolumeGrowthBounds : Prop := ∀ (B : Type) [Fintype B], ∀ N s : �
       volume.real (weightedSimplex τ (c + s) (N + s)) ≤ volume.real (weightedSimplex τ c N) + hPairRel (Fintype.card B) * (s / N) * volume.real (simplex B N)
 
 def generalPositionExistence : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ),
-  uniformSystemBound dep (coe_coeff_ne_zero (o097893 dep)) 1 fun S C => ∃ t, S.GeneralPosition2 t C
+  uniformSystemBound dep (coe_coeff_ne_zero (o097893 dep)) 1 fun S C => ∃ t, S.GoodDegreeBlock t C
 
 def periodPointCountBounds : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (S : AffineWeightedSystem dep),
   S.degreeScale * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤
@@ -46,21 +46,21 @@ def weightedRegionGrowthBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableE
     WeightedRegionComparison.weightedVolume S τ c S.P.N + eightBTimesGrowth (o097893 dep) * S.P.ε * S.X.relativeMass S.P
 
 def weightedCountDimensionBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ) (S : AffineWeightedSystem dep) t,
-  S.GeneralPosition2 t C₀ → ∀ (τ : WittPolynomials.CoordIndex dep → ℝ) (c c' : ℝ), WeightedRegionComparison.LaurentPoly τ →
+  S.GoodDegreeBlock t C₀ → ∀ (τ : WittPolynomials.CoordIndex dep → ℝ) (c c' : ℝ), WeightedRegionComparison.LaurentPoly τ →
   c + Fintype.card (WittPolynomials.CoordIndex dep) ≤ c' + 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ →
   WeightedRegionComparison.left_independent_input_proof S τ c * size2 (S.leadingCoefficientSpace t) ≤ WeightedRegionComparison.weightedVolume S τ c' S.P.N + weightedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P
 
 def totalDimensionEstimate : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
-  uniformSystemBound dep (offsetError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ →
+  uniformSystemBound dep (offsetError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GoodDegreeBlock t C₀ →
     |Fintype.card (LayeredIndex S.p dep S.P.N) * size2 (S.leadingCoefficientSpace t) - S.X.relativeMass S.P| ≤ C * S.P.ε * S.X.relativeMass S.P
 
 def liftedSpanCodimensionBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
-  uniformSystemBound dep (growthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ →
+  uniformSystemBound dep (growthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GoodDegreeBlock t C₀ →
     size2 (⊤ : S.m.N.Sub Unit) - size2 (((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix ⊔ S.m.lift (S.X.CoordPolynomial S.P) : S.m.N.Sub Unit) ≤
       C * S.P.ε * S.X.relativeMass S.P
 
 def blockDimensionBound {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ C ε₀ : ℝ) : Prop :=
-  uniformSystemBound dep C ε₀ fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ Z, S.X.CoordPolynomial S.P ≤ Z → Z ≤ S.X.M S.P →
+  uniformSystemBound dep C ε₀ fun S C => ∀ t, S.GoodDegreeBlock t C₀ → ∀ Z, S.X.CoordPolynomial S.P ≤ Z → Z ≤ S.X.M S.P →
     |size2 (S.blockRelationSpace t Z) - (size2 Z - size2 (S.X.CoordPolynomial S.P))| ≤ C * S.P.ε * S.X.relativeMass S.P
 
 def uniformBlockDimensionEstimate : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
@@ -68,12 +68,12 @@ def uniformBlockDimensionEstimate : Prop := ∀ {ι : Type} [Fintype ι] [Decida
 
 def growthPairDistanceBound : Prop :=
   ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
-  uniformSystemBound dep (expandedGrowthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ z T θ, (four_point_height_bound dep T).Nonempty →
+  uniformSystemBound dep (expandedGrowthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GoodDegreeBlock t C₀ → ∀ z T θ, (coordinatesOverSlots dep T).Nonempty →
     ValuedLattice.dist2 (S.blockRelationSpace t (S.translatedThresholdSub z T θ)) (S.partner t (S.translatedWeightAnnihilator z T θ)) ≤ C * S.P.ε * S.X.relativeMass S.P
 
 def offsetPairDistanceBound : Prop :=
   ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
-  uniformSystemBound dep (expandedOffsetError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ (ω : ι → ℝ≥0) γ, (∀ l, ω l ≤ 1) →
+  uniformSystemBound dep (expandedOffsetError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GoodDegreeBlock t C₀ → ∀ (ω : ι → ℝ≥0) γ, (∀ l, ω l ≤ 1) →
     (∃ β : WittPolynomials.CoordIndex dep, 1 / 2 ≤ ω β.1.1) →
     ValuedLattice.dist2 (S.blockRelationSpace t (S.weightedThresholdSub ω γ)) (S.partner t (S.lowerWeightAnnihilator ω γ)) ≤ C * S.P.ε * S.X.relativeMass S.P
 

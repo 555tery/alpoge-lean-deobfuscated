@@ -9,8 +9,8 @@ import P.NumberFields.S.SplitBinaryGraphWitnessConditions
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm (rootAuxiliaryProductSpace initialNumeratorDegree numeratorPower annihilatingPolynomialDegreeBound stageThreshold)
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (RootConstraintClosedUnderWeightedComponents)
+open ArithmeticCore.Gadget (rootAuxiliaryProductSpace initialNumeratorDegree numeratorPower annihilatingPolynomialDegreeBound stageThreshold)
+open ArithmeticCore.Gadget.MonicPolynomialData (RootConstraintClosedUnderWeightedComponents)
 
 def stageSubmodule3 (p : ℕ) [Fact p.Prime] (q s l m κ r k : ℕ) {n : ℕ} (g₀ : ResidueClosureWittVectors p) (θ : Fin n → ResidueClosureWittVectors p) (s₀ n₀ M : ResidueClosureWittVectors p)
     (τ : Constraint r → ℝ) : ℕ → Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)) :=

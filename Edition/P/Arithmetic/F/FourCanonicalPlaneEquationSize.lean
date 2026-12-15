@@ -22,7 +22,8 @@ variable (hG : Good G) (hg : 2 ≤ g) (hgb : g ≤ G^[i] b) (hd : d ≤ G^[i] b)
   (hE : X.IsFourCanonicalChart e la E)
 include hG hg hgb hd hc he hE
 
-theorem IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E ≤ G^[i + 30] b := by
+theorem IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq :
+    (scaledHeightSize X.F J).importedPlaneHeightTheorem.size E ≤ G^[i + 30] b := by
   have hP := hE.plane_model
   have hs0 : evalLinearTriple e la 0 ≠ 0 := hE.ne_zero_of_ne_zero.1
   have hEstimate20 : E.natDegree = 8 * g - 8 := hE.natDegree_eq3 hg
@@ -35,8 +36,10 @@ theorem IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq : (scaledHeig
     rw [← hdeg]
     refine degree_sub_lt_left (by rw [hdeg, degree_X_pow]) hP.monic.ne_zero ?_
     rw [hP.monic.leadingCoeff, leadingCoeff_X_pow]
-  have hHeightLe2_2 : TotalDegreeLE (8 * g - 8) (E - Y ^ (8 * g - 8)) := hDegree.sub2 (((total_degree_le_Y (R := X.F)).pow _).mono (by simp))
-  have heq : homogeneousEval4 (8 * g - 8) (E - Y ^ (8 * g - 8)) (evalLinearTriple e la 0) (evalLinearTriple e la 1) (evalLinearTriple e la 2) =
+  have hHeightLe2_2 : TotalDegreeLE (8 * g - 8) (E - Y ^ (8 * g - 8)) := hDegree.sub2 (((total_degree_le_Y (R :=
+      X.F)).pow _).mono (by simp))
+  have heq : homogeneousEval4 (8 * g - 8) (E - Y ^ (8 * g - 8)) (evalLinearTriple e la 0) (evalLinearTriple e la 1)
+      (evalLinearTriple e la 2) =
       (-1 : X.F) • evalLinearTriple e la 2 ^ (8 * g - 8) := by
     have h0 := hP.aeval_eq_zero
     simp only [chartX, chartY] at h0
@@ -50,14 +53,16 @@ theorem IsFourCanonicalChart.lower_bound_projectiveStarNorm_hat_sq : (scaledHeig
   have hBase4 : (scaledHeightSize X.F J).size (-1 : X.F) ≤ G^[i + 4] b :=
     (scaledHeightSize X.F J).size_neg_le_iterate hG ((scaledHeightSize X.F J).one_le_bound3 hG)
   have hEvalEq6 : HasBoundedHomogeneousExpansion X.F J e (8 * g - 8) (G^[i + 5] b)
-      (homogeneousEval4 (8 * g - 8) (E - Y ^ (8 * g - 8)) (evalLinearTriple e la 0) (evalLinearTriple e la 1) (evalLinearTriple e la 2)) := by
+      (homogeneousEval4 (8 * g - 8) (E - Y ^ (8 * g - 8)) (evalLinearTriple e la 0) (evalLinearTriple e la 1)
+          (evalLinearTriple e la 2)) := by
     rw [heq]
     exact ((hLin2.pow _).smul hBase4).mono (hG.val_add_le le_rfl hPowBound8)
   have hq : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size (E - Y ^ (8 * g - 8)) ≤ G^[i + 5 + 20] b :=
     IsFourCanonicalChart.size_le_of_bounded_expansion (i := i + 5) hG hg (hG.up hgb (by omega)) (hG.up hd (by omega))
       (hG.up hc (by omega)) he hE hqBound hHeightLe2_2 hEvalEq6
   have hY : (scaledHeightSize X.F J).importedPlaneHeightTheorem.size ((Y : X.F[X][Y]) ^ (8 * g - 8)) ≤ G^[i + 5] b :=
-    (scaledHeightSize X.F J).importedPlaneHeightTheorem.twice_pow_le hG ((scaledHeightSize X.F J).doubleCoverPoly.polySize_X_le_iterate hG (i := i + 3) (b := b))
+    (scaledHeightSize X.F J).importedPlaneHeightTheorem.twice_pow_le hG ((scaledHeightSize X.F
+        J).doubleCoverPoly.polySize_X_le_iterate hG (i := i + 3) (b := b))
       (hG.up hn (by omega))
   have hsum := (scaledHeightSize X.F J).importedPlaneHeightTheorem.val_add_le hG hq (hG.up hY (show i + 5 ≤ i + 5 + 20 by omega))
   rw [sub_add_cancel] at hsum

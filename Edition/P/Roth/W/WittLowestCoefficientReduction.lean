@@ -14,7 +14,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 theorem witt_constant_coeff_eq_lowest_reduction : FirstWittCoordinateFormula := by
   intro p _ Φ
-  have hu : ∀ i : Fin 2, WittVector.constantCoeff (wittVariables p binaryDepthTwo (ResidueFieldClosure p) i) = X (depthTwoCoordIdx i 0) := fun i => by
+  have hu : ∀ i : Fin 2, WittVector.constantCoeff (wittVariables p binaryDepthTwo (ResidueFieldClosure p) i) =
+      X (depthTwoCoordIdx i 0) := fun i => by
     show (wittVariables p binaryDepthTwo (ResidueFieldClosure p) i).coeff 0 = _
     simp [wittVariables, WittVector.coeff_mk, depthTwoCoordIdx]
   show WittVector.constantCoeff (aeval (wittVariables p binaryDepthTwo (ResidueFieldClosure p)) Φ) = lo p (reducePolynomial p Φ)

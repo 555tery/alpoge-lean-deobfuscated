@@ -66,7 +66,8 @@ theorem exists_abc_constant_le_discriminantBound : ∃ c : ℝ, 0 ≤ c ∧ Heig
       exact_mod_cast Nat.one_le_two_pow
     · rw [discriminantBound, ← hA, Nat.cast_pow, Nat.cast_mul, Nat.cast_natAbs, Int.cast_abs]
 
-theorem abc_input_consequence (h : IsogenyOfHeightRadicalAndTorsion) : LargePrimeTorsionMapCriterion := fun F _ _ W₁ W₂ p h₁ h₂ hp hB hC =>
+theorem abc_input_consequence (h : IsogenyOfHeightRadicalAndTorsion) : LargePrimeTorsionMapCriterion :=
+    fun F _ _ W₁ W₂ p h₁ h₂ hp hB hC =>
   have ⟨c, hc, habc, hle⟩ := exists_abc_constant_le_discriminantBound F
   h F _ c (by norm_num) (by norm_num) hc habc W₁ W₂ p h₁ h₂ hp (hle.trans_lt (Nat.cast_lt.2 hB)) hC
 

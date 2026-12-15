@@ -13,7 +13,7 @@ public import P.Arithmetic.H.HeightConductorEliminationFramework
 
 noncomputable section
 namespace ArithmeticCore.V.QuotientClosure
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 def specialize {γ α R : Type} [CommRing R] (c : γ → R) (f : MvPolynomial (γ ⊕ α) ℤ) : MvPolynomial α R :=
@@ -48,7 +48,7 @@ structure BoundedRationalSpecialization {γ α β F : Type} [Field F] [NumberFie
   discr : onePlusLogAbsDiscriminant F ≤ ρ * J
   small : ∀ g, logHouse (c g) ≤ ρ * J
   size : ∀ l, logHouse (z l) ≤ τ l * J ∧ τ l ≤ k
-  hDenNeZero2 : evaluationHom2 c (z ∘ .inl) den ≠ 0
+  hDenom6 : evaluationHom2 c (z ∘ .inl) den ≠ 0
   rel : ∀ l, evaluationHom2 c (z ∘ .inl) den * z (.inr l) = evaluationHom2 c (z ∘ .inl) (num l)
   modulus : M ≠ 0 ∧ integerLogHeight M ≤ k * J
 
@@ -232,10 +232,10 @@ def latticeArithmeticReduction : Prop := HouseBoundsStatement → UniformSelecti
 theorem independent_sections_of_period_inputs (jump_iterate_property : QuantitativeInputs) (main : weightedCopyAmplificationReduction) (lattice : UniformSelection.Core.latticeIndependence) (additionLawsExistIff : HouseBoundsStatement)
     (modelExists : idealElementPlaceUpperBounds) (integers : integerEstimateReduction) (transferCert : latticeArithmeticReduction) (wide : weightedWittVanishingReduction)
     (sectionFamily_exists : IsGrowthBound) (algebra : wittDeterminantVanishingReduction) (slope_one_ingredients : auxiliaryParameterReduction) (decomposition2 : weightedCopyRelationReduction) (merge : latticeConvolutionReduction)
-    (jacobianMatrix : linearPeriodEncodingExists) (input : periodWeightedCopyReduction) (combine4 : linearPeriodBoundReduction) : TrivialCaseReduction := fun argument =>
+    (jacobianMatrix : linearPeriodEncodingExists) (input : periodWeightedCopyReduction) (diagonalStep : linearPeriodBoundReduction) : TrivialCaseReduction := fun argument =>
   let ⟨hIndependent2, bound, denominator⟩ := integers additionLawsExistIff
   let ⟨residue, short⟩ := transferCert additionLawsExistIff lattice
-  combine4 additionLawsExistIff (decomposition2 additionLawsExistIff (main jump_iterate_property) bound
+  diagonalStep additionLawsExistIff (decomposition2 additionLawsExistIff (main jump_iterate_property) bound
       (slope_one_ingredients additionLawsExistIff (wide additionLawsExistIff argument) (algebra jump_iterate_property sectionFamily_exists) short bound (hIndependent2 modelExists)))
     (merge additionLawsExistIff (hIndependent2 modelExists) residue denominator) jacobianMatrix (input jump_iterate_property bound) denominator bound
 

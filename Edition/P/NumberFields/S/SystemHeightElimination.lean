@@ -7,8 +7,8 @@ import P.NumberFields.E.ExplicitHeightReductionStatements
 import P.Vojta.B.BlockScalingAndNormalization
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.CenteredGaussianCombinations
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.CenteredGaussianCombinations
 
 namespace EliminationOfSystemHeight
 
@@ -61,18 +61,18 @@ private theorem system_height_bound_of_leads (S : System) {ε : ℝ} (hε : 0 < 
   set c : S.B → F := fun b => (x (.inl (lead b)))⁻¹ with hcEq8
   have hc : ∀ b, c b ≠ 0 := fun b => inv_ne_zero (hz _)
   choose k hk using S.homogeneous
-  have hDerivative : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
+  have hPderivScale : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
       (c (S.β l))⁻¹ * (blockPowerProduct c (k i) * aeval x (pderiv l (S.ρ i))) := fun i l =>
     (eq_inv_mul_iff_mul_eq₀ (hc _)).mpr (aeval_pderiv_block_scale (hk i) c x l)
   obtain ⟨h1, h2, h3, h4⟩ := hx
-  have hStage2 : S.satisfiesStageHypotheses (fun l => c (S.β l) * x l) (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) := by
+  have hScaledSol : S.satisfiesStageHypotheses (fun l => c (S.β l) * x l) (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) := by
     refine ⟨fun i => ?_, ?_, fun s t => ?_, fun s i => ?_⟩
     · rw [aeval_block_smul_of_weighted_homogeneous (hk i), h1, mul_zero]
     · have hM : (Matrix.of fun i j => aeval (fun l => c (S.β l) * x l) (pderiv (.inr j) (S.ρ i))) =
           Matrix.diagonal (fun i => blockPowerProduct c (k i)) * (Matrix.of fun i j => aeval x (pderiv (.inr j) (S.ρ i))) *
             Matrix.diagonal (fun j => (c (S.β (.inr j)))⁻¹) := by
         ext i j
-        simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hDerivative]
+        simp only [Matrix.of_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, hPderivScale]
         ring
       rw [hM, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_diagonal]
       exact mul_ne_zero (mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => block_power_product_ne_zero hc _) h2)
@@ -84,23 +84,23 @@ private theorem system_height_bound_of_leads (S : System) {ε : ℝ} (hε : 0 < 
         simp [hc]
       · simp
     · beta_reduce
-      have hPointwise : ∀ l, c (S.β l) / c (S.β (.inl s)) * v s l * aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
+      have hTermScale : ∀ l, c (S.β l) / c (S.β (.inl s)) * v s l * aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
           ((c (S.β (.inl s)))⁻¹ * blockPowerProduct c (k i)) * (v s l * aeval x (pderiv l (S.ρ i))) := fun l => by
-        rw [hDerivative]
+        rw [hPderivScale]
         have := hc (S.β l)
         field_simp
-      rw [Finset.sum_congr rfl fun l _ => hPointwise l, ← Finset.mul_sum, h4, mul_zero]
-  have hGSize : S.isNormalized lead (fun l => c (S.β l) * x l) := by
+      rw [Finset.sum_congr rfl fun l _ => hTermScale l, ← Finset.mul_sum, h4, mul_zero]
+  have hLeadScaled : S.isNormalized lead (fun l => c (S.β l) * x l) := by
     refine ⟨fun s => mul_ne_zero (hc _) (hz s), fun s => ?_⟩
     simp only [hL s, hcEq8]
     exact inv_mul_cancel₀ (hz _)
-  rcases hB _ _ hStage2 hGSize with hE | hle
-  · obtain ⟨H, hHNonneg, hHs, hEstimate11⟩ := hE
-    refine Or.inl ⟨H, hHNonneg, hHs, ?_⟩
-    obtain ⟨hSecondCoord, hkAux⟩ := hHs.1
-    have hs := aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hkAux c (x ∘ Sum.inl)
-    have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H = blockPowerProduct c hSecondCoord * aeval (x ∘ Sum.inl) H := hs
-    rw [hEstimate11] at hs'
+  rcases hB _ _ hScaledSol hLeadScaled with hE | hle
+  · obtain ⟨H, hHProp, hHs, hHLast⟩ := hE
+    refine Or.inl ⟨H, hHProp, hHs, ?_⟩
+    obtain ⟨hHsLeft, hHsRight⟩ := hHs.1
+    have hs := aeval_block_smul_of_weighted_homogeneous (β := S.β ∘ Sum.inl) hHsRight c (x ∘ Sum.inl)
+    have hs' : aeval ((fun l => c (S.β l) * x l) ∘ Sum.inl) H = blockPowerProduct c hHsLeft * aeval (x ∘ Sum.inl) H := hs
+    rw [hHLast] at hs'
     exact (mul_eq_zero.mp hs'.symm).resolve_left (block_power_product_ne_zero hc _)
   · right
     have hP : S.restrictedTuple (fun s l => c (S.β l) / c (S.β (.inl s)) * v s l) = S.restrictedTuple v := by
@@ -132,10 +132,10 @@ open EliminationOfSystemHeight in
 theorem elimination_of_system_height : EliminationOfSystemHeight := by
   intro hT G G' hL hN n σ ν B _ _ _ _ _ _ β ρ hn hρ F _ _ x v hx
   let S : System := { σ := σ, ν := ν, B := B, β := β, ρ := ρ, homogeneous := fun i => (hρ i).1 }
-  have hPhiAux2 : 0 ≤ (finrank ℚ F : ℝ) * parameterBound4 (G n) F :=
+  have hProdNonneg : 0 ≤ (finrank ℚ F : ℝ) * parameterBound4 (G n) F :=
     mul_nonneg (Nat.cast_nonneg _) ((Nat.cast_nonneg _).trans ((hT F).2.2.1 _))
   have hB : systemHeightBound S (1 / (n + 1)) (G n) F (finrank ℚ F * parameterBound4 (G n) F) :=
-    system_height_bound_of_leads S (by positivity) ((Nat.one_le_pow _ _ (by omega)).trans (hL.1.2 n)) F hPhiAux2
+    system_height_bound_of_leads S (by positivity) ((Nat.one_le_pow _ _ (by omega)).trans (hL.1.2 n)) F hProdNonneg
       fun lead hlead x v hx hnorm => hN S lead n hlead hn hρ F x v hx hnorm
   rcases hB x v hx with ⟨H, hH, hs, hx0⟩ | hle
   · exact Or.inl ⟨H, hH, small_mono8 (le_of_lift hL n) hs, hx0⟩
@@ -144,4 +144,4 @@ theorem elimination_of_system_height : EliminationOfSystemHeight := by
     gcongr
     exact (hT F).2.1 _ _ (le_of_lift hL n)
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

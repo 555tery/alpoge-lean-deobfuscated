@@ -114,7 +114,7 @@ theorem translate_X_pow_weighted (j : J) (k : ℕ) :
 theorem translate_monomial_weighted (β : J →₀ ℕ) {a : L} {α : M → ℤ} {ρ : ℝ}
     (ha : a ∈ S.V (α + β.sum fun j k => k • wt j) ρ) :
     WeightedCoefficients S' (wt j₀) (translateVariable j₀ (MvPolynomial.monomial β a)) α ρ := by
-  have hProdBound : ∀ s : Finset J, WeightedCoefficients S' (wt j₀)
+  have hProdWeight : ∀ s : Finset J, WeightedCoefficients S' (wt j₀)
       (translateVariable j₀ (∏ j ∈ s, MvPolynomial.X j ^ β j)) (-(∑ j ∈ s, β j • wt j)) 0 := by
     intro s
     induction s using Finset.induction_on with
@@ -131,7 +131,7 @@ theorem translate_monomial_weighted (β : J →₀ ℕ) {a : L} {α : M → ℤ}
       convert this using 1
       · abel
       · simp
-  have := weighted_coefficients_mul S' (wt j₀) (translate_C_weighted S wt S' hS' j₀ ha) (hProdBound β.support)
+  have := weighted_coefficients_mul S' (wt j₀) (translate_C_weighted S wt S' hS' j₀ ha) (hProdWeight β.support)
   have e1 : (α + β.sum fun j k => k • wt j) + -∑ j ∈ β.support, β j • wt j = α := by
     rw [Finsupp.sum]
     abel
@@ -268,7 +268,7 @@ theorem aeval_translate_of_invariant (H : MvPolynomial σ L) (w : σ → L)
     MvPolynomial.aeval (fun a => z a + t * algebraMap L Ω (w a)) H = MvPolynomial.aeval z H := by
   set p := MvPolynomial.aeval
     (fun a => Polynomial.C (z a) + Polynomial.C (algebraMap L Ω (w a)) * Polynomial.X) H with hp
-  have hRoot5 : ∀ s : L, (p - Polynomial.C (MvPolynomial.aeval z H)).IsRoot (algebraMap L Ω s) := by
+  have hIsRoot : ∀ s : L, (p - Polynomial.C (MvPolynomial.aeval z H)).IsRoot (algebraMap L Ω s) := by
     intro s
     rw [Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_C, hp, eval_line_substitution, sub_eq_zero]
     conv_rhs => rw [← hw s]
@@ -281,7 +281,7 @@ theorem aeval_translate_of_invariant (H : MvPolynomial σ L) (w : σ → L)
     apply Polynomial.eq_zero_of_infinite_isRoot
     refine Set.Infinite.mono ?_ (Set.infinite_range_of_injective (algebraMap L Ω).injective)
     rintro _ ⟨s, rfl⟩
-    exact hRoot5 s
+    exact hIsRoot s
   have := congrArg (Polynomial.eval t) h0
   rwa [Polynomial.eval_sub, Polynomial.eval_C, hp, eval_line_substitution, Polynomial.eval_zero, sub_eq_zero] at this
 
@@ -315,7 +315,7 @@ theorem mem_of_mem_span_base_change [Fintype σ] [DecidableEq σ] (W : Submodule
     (hWitness : (fun a => algebraMap L Ω (v a)) ∈
       Submodule.span Ω ((fun w a => algebraMap L Ω (w a)) '' (W : Set (σ → L)))) : v ∈ W := by
   by_contra hnot
-  obtain ⟨f, hfv, hResult3⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hnot inferInstance
+  obtain ⟨f, hfv, hMapBot⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hnot inferInstance
   let ψ : (σ → Ω) →ₗ[Ω] Ω :=
     ∑ a, algebraMap L Ω (f fun b => if a = b then 1 else 0) • LinearMap.proj a
   have hψ : ∀ x : σ → L, ψ (fun a => algebraMap L Ω (x a)) = algebraMap L Ω (f x) := by
@@ -327,7 +327,7 @@ theorem mem_of_mem_span_base_change [Fintype σ] [DecidableEq σ] (W : Submodule
     rintro _ ⟨w, hw, rfl⟩
     rw [SetLike.mem_coe, LinearMap.mem_ker, hψ]
     have hw' : f w ∈ W.map f := Submodule.mem_map_of_mem hw
-    rw [hResult3, Submodule.mem_bot] at hw'
+    rw [hMapBot, Submodule.mem_bot] at hw'
     rw [hw', map_zero]
   have h := hle hWitness
   rw [LinearMap.mem_ker, hψ] at h
@@ -385,62 +385,62 @@ theorem extend_weighted_system_by_vector (hD : FilteredDeterminantBound) (hP : W
       · subst h
         simpa using S.one_mem
       · exact zero_mem _
-  let jetNorm : Fin ℋ.card → MvPolynomial (Fin g) L := fun i => (ℋ.equivFin.symm i : MvPolynomial (Fin g) L)
-  have hHeightAux17 : ∀ i, jetNorm i ∈ ℋ := fun i => (ℋ.equivFin.symm i).2
-  have hsurj : ∀ H ∈ ℋ, ∃ i, jetNorm i = H := fun H hH => ⟨ℋ.equivFin ⟨H, hH⟩, by simp [jetNorm]⟩
-  have hZeroTerm : ∀ y : Fin g → AlgebraicClosure L,
-      (∀ i, MvPolynomial.aeval y (jetNorm i) = 0) ↔ y ∈ ArithmeticCore.forAllCurveFunctionFields.scalarExtensionSubspace (AlgebraicClosure L) W := by
+  let polyFamily : Fin ℋ.card → MvPolynomial (Fin g) L := fun i => (ℋ.equivFin.symm i : MvPolynomial (Fin g) L)
+  have hFamilyMem : ∀ i, polyFamily i ∈ ℋ := fun i => (ℋ.equivFin.symm i).2
+  have hsurj : ∀ H ∈ ℋ, ∃ i, polyFamily i = H := fun H hH => ⟨ℋ.equivFin ⟨H, hH⟩, by simp [polyFamily]⟩
+  have hZeroIff : ∀ y : Fin g → AlgebraicClosure L,
+      (∀ i, MvPolynomial.aeval y (polyFamily i) = 0) ↔ y ∈ ArithmeticCore.forAllCurveFunctionFields.scalarExtensionSubspace (AlgebraicClosure L) W := by
     intro y
     refine ⟨fun h => hs.zeros y fun H hH => ?_, fun h i => ?_⟩
     · obtain ⟨i, rfl⟩ := hsurj H hH
       exact h i
-    · exact aeval_eq_zero_of_mem_invariant_span hn W (jetNorm i) (hs.homogeneous _ (hHeightAux17 i)) (hs.invariant _ (hHeightAux17 i)) h
-  obtain ⟨i₁, hv₁⟩ : ∃ i, MvPolynomial.eval v (jetNorm i) ≠ 0 := by
+    · exact aeval_eq_zero_of_mem_invariant_span hn W (polyFamily i) (hs.homogeneous _ (hFamilyMem i)) (hs.invariant _ (hFamilyMem i)) h
+  obtain ⟨i₁, hv₁⟩ : ∃ i, MvPolynomial.eval v (polyFamily i) ≠ 0 := by
     by_contra hcon
     simp only [ne_eq, not_exists, not_not] at hcon
-    refine hWitness (mem_of_mem_span_base_change (Ω := AlgebraicClosure L) W v ((hZeroTerm _).mp fun i => ?_))
+    refine hWitness (mem_of_mem_span_base_change (Ω := AlgebraicClosure L) W v ((hZeroIff _).mp fun i => ?_))
     have e : ∀ P : MvPolynomial (Fin g) L, MvPolynomial.aeval (fun a => algebraMap L (AlgebraicClosure L) (v a)) P
         = algebraMap L (AlgebraicClosure L) (MvPolynomial.eval v P) := by
       intro P
       induction P using MvPolynomial.induction_on <;> simp_all
     rw [e, hcon i, map_zero]
   let H₂ : Fin (n * ℋ.card) → MvPolynomial (Fin g) L := fun κ =>
-    ∑ j : Fin ℋ.card, (((κ : ℕ) + 1 : ℕ) : L) ^ ((j : ℕ) + 1) • jetNorm j
+    ∑ j : Fin ℋ.card, (((κ : ℕ) + 1 : ℕ) : L) ^ ((j : ℕ) + 1) • polyFamily j
   have hH₂ : ∀ κ, (H₂ κ).IsHomogeneous n := fun κ =>
     MvPolynomial.IsHomogeneous.sum _ _ _ fun j _ => by
       rw [MvPolynomial.smul_eq_C_mul]
-      exact (hs.homogeneous _ (hHeightAux17 j)).C_mul _
-  have hEvalEq6 : ∀ κ, ArithmeticCore.forAllCurveFunctionFields.eliminationResultants n v (jetNorm i₁) jetNorm κ = ArithmeticCore.forAllCurveFunctionFields.directionalResultant n v (jetNorm i₁) (H₂ κ) :=
+      exact (hs.homogeneous _ (hFamilyMem j)).C_mul _
+  have hJetEq : ∀ κ, ArithmeticCore.forAllCurveFunctionFields.eliminationResultants n v (polyFamily i₁) polyFamily κ = ArithmeticCore.forAllCurveFunctionFields.directionalResultant n v (polyFamily i₁) (H₂ κ) :=
     fun κ => rfl
-  refine ⟨Finset.univ.image (ArithmeticCore.forAllCurveFunctionFields.eliminationResultants n v (jetNorm i₁) jetNorm), ⟨?_, ?_, ?_⟩, ?_⟩
+  refine ⟨Finset.univ.image (ArithmeticCore.forAllCurveFunctionFields.eliminationResultants n v (polyFamily i₁) polyFamily), ⟨?_, ?_, ?_⟩, ?_⟩
   · intro G hG
     obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hG
-    rw [hEvalEq6, sq]
-    exact hh L g n v _ _ (hs.homogeneous _ (hHeightAux17 i₁)) (hH₂ κ)
+    rw [hJetEq, sq]
+    exact hh L g n v _ _ (hs.homogeneous _ (hFamilyMem i₁)) (hH₂ κ)
   · intro G hG w hw
     obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hG
     obtain ⟨w₀, hw₀, z, hz', rfl⟩ := Submodule.mem_sup.mp hw
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz'
-    have hinv := hi L g n v _ _ (hs.homogeneous _ (hHeightAux17 i₁)) (hH₂ κ)
+    have hinv := hi L g n v _ _ (hs.homogeneous _ (hFamilyMem i₁)) (hH₂ κ)
     have ti₂ : ArithmeticCore.forAllCurveFunctionFields.IsTranslationInvariant (H₂ κ) w₀ := by
       unfold ArithmeticCore.forAllCurveFunctionFields.IsTranslationInvariant
       simp only [H₂, map_sum, map_smul]
-      exact Finset.sum_congr rfl fun j _ => by rw [hs.invariant _ (hHeightAux17 j) w₀ hw₀]
-    rw [hEvalEq6]
-    exact translation_invariant_add (hinv.2 w₀ (hs.invariant _ (hHeightAux17 i₁) w₀ hw₀) ti₂) (hinv.1 c)
+      exact Finset.sum_congr rfl fun j _ => by rw [hs.invariant _ (hFamilyMem j) w₀ hw₀]
+    rw [hJetEq]
+    exact translation_invariant_add (hinv.2 w₀ (hs.invariant _ (hFamilyMem i₁) w₀ hw₀) ti₂) (hinv.1 c)
   · intro y hy
-    exact (hz L (AlgebraicClosure L) g n ℋ.card jetNorm W v i₁ (fun j => hs.homogeneous _ (hHeightAux17 j)) hZeroTerm hv₁ y).mp
+    exact (hz L (AlgebraicClosure L) g n ℋ.card polyFamily W v i₁ (fun j => hs.homogeneous _ (hFamilyMem j)) hZeroIff hv₁ y).mp
       fun κ => hy _ (Finset.mem_image_of_mem _ (Finset.mem_univ κ))
   · intro M J _ S wt u j α ρ hu hAtomCount2 G hG
     obtain ⟨κ, -, rfl⟩ := Finset.mem_image.mp hG
     obtain ⟨S', hS'⟩ := hP L M S J wt
-    have h₁ := translate_polynomial_weighted S wt S' hS' j (hAtomCount2 _ (hHeightAux17 i₁))
+    have h₁ := translate_polynomial_weighted S wt S' hS' j (hAtomCount2 _ (hFamilyMem i₁))
     have h₂ : WeightedCoefficients S' (wt j) (translateVariable j (segmentPoint u (H₂ κ))) α ρ := by
       refine translate_polynomial_weighted S wt S' hS' j ((hS' _ _ _).mp ?_)
       simp only [H₂, segmentPoint, map_sum, map_smul]
-      exact Submodule.sum_mem _ fun i _ => nat_cast_pow_smul_mem S' _ _ ((hS' _ _ _).mpr (hAtomCount2 _ (hHeightAux17 i)))
+      exact Submodule.sum_mem _ fun i _ => nat_cast_pow_smul_mem S' _ _ ((hS' _ _ _).mpr (hAtomCount2 _ (hFamilyMem i)))
     have hres := resultant_mem_of_weighted_coefficients S' (wt j) hD n h₁ h₂
-    rw [← segmentPoint_directional_resultant u v j hu, ← hEvalEq6] at hres
+    rw [← segmentPoint_directional_resultant u v j hu, ← hJetEq] at hres
     exact (hS' _ _ _).mp hres
 
 section Transport
@@ -476,10 +476,10 @@ theorem homogeneous_system_rename_equiv [DecidableEq (MvPolynomial B L)] {W : Su
       intro H hH
       rw [← MvPolynomial.aeval_rename]
       exact hy _ (Finset.mem_image_of_mem _ hH)
-    have hMapEq12 := Submodule.mem_map_of_mem
+    have hMemMap := Submodule.mem_map_of_mem
       (f := LinearMap.funLeft (AlgebraicClosure L) (AlgebraicClosure L) e.symm) hy'
-    rw [Submodule.map_span] at hMapEq12
-    convert Submodule.span_mono ?_ hMapEq12 using 1
+    rw [Submodule.map_span] at hMemMap
+    convert Submodule.span_mono ?_ hMemMap using 1
     · funext b
       simp
     · rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩
@@ -495,13 +495,13 @@ theorem weighted_subspace_extension (hh : ArithmeticCore.forAllCurveFunctionFiel
   classical
   let e := Fintype.equivFin A
   let φ : (A → L) →ₗ[L] (Fin (Fintype.card A) → L) := LinearMap.funLeft L L e.symm
-  have hPhiEq2 : φ v ∉ W.map φ := by
+  have hNotMem : φ v ∉ W.map φ := by
     rintro ⟨w, hw, hwv⟩
-    have hwEqV : w = v := funext fun a => by simpa [φ] using congrFun hwv (e a)
-    exact hWitness (hwEqV ▸ hw)
-  obtain ⟨resultantFamily, hsF, hsSpec5⟩ := EliminationFromFiltrationBounds.extend_weighted_system_by_vector hD hP hh hi hz L _ (W.map φ) n
-    (ℋ.image (MvPolynomial.rename e)) (φ v) (EliminationFromFiltrationBounds.homogeneous_system_rename_equiv e hs) hPhiEq2
-  refine ⟨resultantFamily.image (MvPolynomial.rename e.symm), ?_, ?_⟩
+    have hWEq : w = v := funext fun a => by simpa [φ] using congrFun hwv (e a)
+    exact hWitness (hWEq ▸ hw)
+  obtain ⟨finSet, hsF, hsSpec5⟩ := EliminationFromFiltrationBounds.extend_weighted_system_by_vector hD hP hh hi hz L _ (W.map φ) n
+    (ℋ.image (MvPolynomial.rename e)) (φ v) (EliminationFromFiltrationBounds.homogeneous_system_rename_equiv e hs) hNotMem
+  refine ⟨finSet.image (MvPolynomial.rename e.symm), ?_, ?_⟩
   · have hcomp : (LinearMap.funLeft L L e.symm.symm).comp φ = LinearMap.id :=
       LinearMap.ext fun x => funext fun a => by simp [φ]
     have hW : (W.map φ ⊔ Submodule.span L {φ v}).map (LinearMap.funLeft L L e.symm.symm) =
@@ -511,13 +511,13 @@ theorem weighted_subspace_extension (hh : ArithmeticCore.forAllCurveFunctionFiel
     rw [← hW]
     exact EliminationFromFiltrationBounds.homogeneous_system_rename_equiv e.symm hsF
   · intro M J _ S wt u j α ρ hu hAtomCount2 G hG
-    obtain ⟨PartialHomomorphisms, hGBound2, rfl⟩ := Finset.mem_image.mp hG
+    obtain ⟨gPre, hGMem, rfl⟩ := Finset.mem_image.mp hG
     rw [EliminationFromFiltrationBounds.segmentPoint_rename]
-    refine hsSpec5 M J S wt (fun j => u j ∘ e.symm) j α ρ (by rw [hu]; rfl) ?_ PartialHomomorphisms hGBound2
+    refine hsSpec5 M J S wt (fun j => u j ∘ e.symm) j α ρ (by rw [hu]; rfl) ?_ gPre hGMem
     intro H hH
-    obtain ⟨H₀, hHeightEq, rfl⟩ := Finset.mem_image.mp hH
+    obtain ⟨H₀, hH0Mem, rfl⟩ := Finset.mem_image.mp hH
     rw [EliminationFromFiltrationBounds.segmentPoint_rename]
-    convert hAtomCount2 H₀ hHeightEq using 3
+    convert hAtomCount2 H₀ hH0Mem using 3
     funext a
     simp
 

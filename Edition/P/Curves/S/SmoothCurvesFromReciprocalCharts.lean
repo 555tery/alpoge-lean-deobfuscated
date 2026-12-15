@@ -47,7 +47,7 @@ theorem contDiff_mollify {R K : Type} [CommRing R] [Field K] [Algebra R K] {φ :
       rw [← IsOpenImmersion.isoOfRangeEq_inv_fac G.a (Scheme.Opens.ι _) (by simp),
         Category.assoc]
       refine IsZariskiLocalAtSource.comp (P := @SmoothOfRelativeDimension 1) ?_ _
-      rw [G.entry_bound]
+      rw [G.leftComp]
       exact (HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 1)).mpr ha
 
 theorem field {F K : Type} [Field F] [Field K] [Algebra F K] {φ : K} (G : Auxiliary3 F φ)
@@ -78,7 +78,7 @@ theorem field {F K : Type} [Field F] [Field K] [Algebra F K] {φ : K} (G : Auxil
     simp only [ψ]
     rw [TopCat.Presheaf.germ_stalkSpecializes_assoc, Scheme.Hom.germ_stalkMap]
     change _ ≫ (G.a ≫ G.t).appTop ≫ _ = _
-    rw [G.entry_bound]
+    rw [G.leftComp]
     change (Scheme.ΓSpecIso (.of F)).inv ≫
       (Spec.map (CommRingCat.ofHom (algebraMap F (integralClosureAdjoin F φ)))).appTop ≫
       (Spec (.of (integralClosureAdjoin F φ))).presheaf.germ ⊤ gp (by simp) = _

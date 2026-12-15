@@ -7,7 +7,8 @@ import P.Arithmetic.S.SmallTangentAndLogSumStatements
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.UniformExplicitBoundsForm
+open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
+    ArithmeticCore.NumberFields ArithmeticCore.UniformExplicitBoundsForm
 open StatementData (ht)
 
 namespace LargeCoordinateOfNoSmallTangent

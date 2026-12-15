@@ -10,7 +10,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core MvPolynomial IntermediateField
 
 def IsFunctionalGraph {K S : Type} [CommRing K] [CommRing S] (Γ : Subring (K × S)) : Prop := ∀ c, ((0 : K), c) ∈ Γ → c = 0
@@ -92,4 +92,4 @@ def ModelLiftOfBoundedGaloisField : Prop := BoundedGaloisFieldExists → ModelLi
 
 def SpecializationReduction2 : Prop := DerivationChainRule → BlockOperationsPreserveSubring → BlockDerivativeAndJacobian → NonzeroMinorOfSpanningRows → GoodSpecializationExists
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

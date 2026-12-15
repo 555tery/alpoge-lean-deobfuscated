@@ -31,7 +31,8 @@ private theorem aeval_smul_of_isHomogeneous3 {R S σ : Type} [CommSemiring R] [C
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
   ring
 
-private theorem aeval_rep_eq_zero_iff_of_isHomogeneous4 {E L : Type} [Field E] [Field L] [Algebra k L] [Algebra E L] {P : ω.RationalPoint2 L}
+private theorem aeval_rep_eq_zero_iff_of_isHomogeneous4 {E L : Type} [Field E] [Field L] [Algebra k L]
+    [Algebra E L] {P : ω.RationalPoint2 L}
     {x : Fin (r + 1) → L} (h : P.Has2 x) {q : MvPolynomial (Fin (r + 1)) E} {e : ℕ} (hq : q.IsHomogeneous e) :
     aeval P.1.rep q = 0 ↔ aeval x q = 0 := by
   obtain ⟨u, hu, hx⟩ := importedLogForms.RationalPoint2.Has2.exists_finite_approx_smul h (importedLogForms.RationalPoint2.has_rep P)

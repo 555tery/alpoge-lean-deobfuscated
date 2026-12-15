@@ -95,7 +95,8 @@ theorem generic_relation_from_elimination : GenericRelationFromElimination := by
     · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
         (by omega) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_rename (hρ i) _)
   have hh : Bounded2 (G g) h := by
-    refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_ (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_sum
+    refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_
+        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_sum
         Finset.univ _ fun l _ =>
         DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _)
             (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _))

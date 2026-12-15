@@ -86,7 +86,7 @@ theorem log_jacobian_comparison_of_chain_rule : LogJacobianComparisonStatement :
       X.vertical a _ (hS.base ▸ IntermediateField.subset_adjoin ℚ _ ⟨k, rfl⟩)
     simp only [Sum.elim_inl, Sum.elim_inr, hc0, mul_zero, Finset.sum_const_zero, zero_add] at h
     exact h.symm
-  obtain ⟨auxiliaryBlockCompatibility, hZeroTerm⟩ := FrameSpecialization.logDerivDet_exchange_relation X.D η η' i₀ hη hHalf heq _ chain
+  obtain ⟨auxiliaryBlockCompatibility, hZeroTerm⟩ := Derivations2.logDerivDet_exchange_relation X.D η η' i₀ hη hHalf heq _ chain
   have hnone : aeval (Sum.elim c z) (pderiv (.inr none) P) ≠ 0 := fun h0 => hj (hZeroTerm h0 j)
   have hsome : aeval (Sum.elim c z) (pderiv (.inr (some i₀)) P) ≠ 0 := by
     intro h0

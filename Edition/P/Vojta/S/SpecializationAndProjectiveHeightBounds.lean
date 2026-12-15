@@ -114,7 +114,7 @@ theorem log_abs_discr_nonneg36 (F : Type) [Field F] [NumberField F] : 0 ≤ Real
 
 theorem normalized_height_le_of_sum_bound {m k g g₁ R : ℕ} {hp hf H S FS d L E C : ℝ} (hd : 1 ≤ d) (hH : 0 ≤ H) (hL : 0 ≤ L) (hR : 0 < R)
     (hE : 0 ≤ E) (hpf : hp ≤ hf) (hsum : hf ≤ k * H + FS + m * S + (m + 2) * d * Real.log R)
-    (hFAux : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + E * (1 + L))) (hm : m * (g + 1) ≤ g₁ + 1)
+    (hSumBound40 : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + E * (1 + L))) (hm : m * (g + 1) ≤ g₁ + 1)
     (hC : m * E + (m + 2) * R ≤ C) :
     hp / d ≤ m * (S / d) + (k + 1 / (g + 1) : ℝ) * (H / d) + C * (1 + L) := by
   have hdPos : 0 < d := by linarith
@@ -154,7 +154,7 @@ variable {G G' : ℕ → ℕ}
 
 theorem lift_growth_and_weighted_sum_bounds (hL : Lift G G') (g : ℕ) :
     G (G g) ≤ G' g ∧ G (G (G g + G (G g))) ≤ G' g ∧
-      (∀ m R down2, m ≤ g → R ≤ G g → m * G (G g + down2) + (m + 2) * R ≤ G' (g + down2)) ∧
+      (∀ m R gap2, m ≤ g → R ≤ G g → m * G (G g + gap2) + (m + 2) * R ≤ G' (g + gap2)) ∧
       ∀ m, m ≤ g → m * (g + 1) ≤ G g + 1 := by
   have hG := hL.1
   have top : ∀ i b, i ≤ 99 → G^[i] b ≤ G' b := fun i b hi => (growth_iterate_mono_index7 hG hi b).trans (hL.2 b)
@@ -162,15 +162,15 @@ theorem lift_growth_and_weighted_sum_bounds (hL : Lift G G') (g : ℕ) :
   · have h1 : G g ≤ G^[2] g := growth_iterate_mono_index7 hG (i := 1) (j := 2) (by norm_num) g
     have h2 : G g + G (G g) ≤ G^[3] g := (add_mul_le_growth_iterate_succ2 hG h1 le_rfl).1
     exact (growth_le_step hG (growth_le_step hG h2)).trans (top 5 g (by norm_num))
-  · intro m R down2 hm hR
-    set b := g + down2
-    have hg : g ≤ G^[0] b := Nat.le_add_right g down2
-    have hdn : down2 ≤ G^[1] b := (Nat.le_add_left down2 g).trans (growth_iterate_mono_index7 hG (Nat.zero_le 1) b)
+  · intro m R gap2 hm hR
+    set b := g + gap2
+    have hg : g ≤ G^[0] b := Nat.le_add_right g gap2
+    have hdn : gap2 ≤ G^[1] b := (Nat.le_add_left gap2 g).trans (growth_iterate_mono_index7 hG (Nat.zero_le 1) b)
     have hGOne : G g ≤ G^[1] b := growth_le_step hG hg
-    have h2 : G g + down2 ≤ G^[2] b := (add_mul_le_growth_iterate_succ2 hG hGOne hdn).1
-    have h3 : G (G g + down2) ≤ G^[3] b := growth_le_step hG h2
+    have h2 : G g + gap2 ≤ G^[2] b := (add_mul_le_growth_iterate_succ2 hG hGOne hdn).1
+    have h3 : G (G g + gap2) ≤ G^[3] b := growth_le_step hG h2
     have hmLeIter : m ≤ G^[3] b := (hm.trans hg).trans (growth_iterate_mono_index7 hG (Nat.zero_le 3) b)
-    have h4 : m * G (G g + down2) ≤ G^[4] b := (add_mul_le_growth_iterate_succ2 hG hmLeIter h3).2
+    have h4 : m * G (G g + gap2) ≤ G^[4] b := (add_mul_le_growth_iterate_succ2 hG hmLeIter h3).2
     have hmAddTwoLe : m + 2 ≤ G^[1] b := (Nat.add_le_add_right (hm.trans hg) 2).trans (add_two_le_growth hG b)
     have h5 : (m + 2) * R ≤ G^[4] b :=
       (add_mul_le_growth_iterate_succ2 hG hmAddTwoLe (hR.trans hGOne)).2.trans (growth_iterate_mono_index7 hG (by norm_num) b)
@@ -182,7 +182,7 @@ theorem lift_growth_and_weighted_sum_bounds (hL : Lift G G') (g : ℕ) :
 
 end Bounds
 
-theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (hCount4 : TruncatedCountProperties) {g : ℕ} {P : Pair} {m k N : ℕ}
+theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (heightFacts2 : TruncatedCountProperties) {g : ℕ} {P : Pair} {m k N : ℕ}
     {f : Fin N → P.K} {p : Fin N → MvPolynomial (Fin (P.M + 1)) ℤ} {q : P.K} (hf : f = 0)
     (hpq : ∀ i, q * f i = aeval P.x (p i)) (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F)
     (hy : Specialises2 P.x y) :
@@ -192,7 +192,7 @@ theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (hCount4 : Trunca
     funext i
     exact hy _ (by rw [← hpq i, hf, Pi.zero_apply, mul_zero])
   rw [hEvalZero, logHeight_zero, zero_div]
-  have := (hCount4 P F y).2.1
+  have := (heightFacts2 P F y).2.1
   have := logHeight_nonneg y
   have := log_abs_discr_nonneg36 F
   positivity

@@ -16,17 +16,21 @@ open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow
 section AuxiliaryProperties
 variable {n : ℕ} {q : ℕ → ℕ}
 
-private theorem digitIndex_ne_of_modulus_ne {q q' l l' : ℕ} (h : 2 ≤ q) (h' : 2 ≤ q') (hNonzero : q ≠ q') : digitIndex q l ≠ digitIndex q' l' := fun e => by
+private theorem digitIndex_ne_of_modulus_ne {q q' l l' : ℕ} (h : 2 ≤ q) (h' : 2 ≤ q') (hNonzero : q ≠ q') :
+    digitIndex q l ≠ digitIndex q' l' := fun e => by
   have := congrArg Prod.fst e
   simp only [digitIndex] at this
   omega
 
 private def chainOfIndices (hq : ∀ i, 2 ≤ q i) (hNonzero : ∀ i < n, q i ≠ q (i + 1)) (idx : ℕ → ℕ) : ImportedChain n q where
   idx := idx
-  box i := Classical.choose (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
-  top_and_neg_decomposition i := Classical.choose_spec (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
+  box i := Classical.choose (exists_box_of_distinct_indices (hq i) (hq (i + 1)) (digitIndex_ne_of_modulus_ne (l :=
+      idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
+  top_and_neg_decomposition i := Classical.choose_spec (exists_box_of_distinct_indices (hq i) (hq (i + 1))
+      (digitIndex_ne_of_modulus_ne (l := idx i) (l' := idx (i + 1)) (hq i) (hq (i + 1)) (hNonzero i i.2)))
 
-private theorem exists_chain_fresh_last_name (hq : ∀ i, 2 ≤ q i) (hNonzero : ∀ i < n, q i ≠ q (i + 1)) (c : ImportedChain n q) (I : Finset CoordSlot) :
+private theorem exists_chain_fresh_last_name (hq : ∀ i, 2 ≤ q i) (hNonzero : ∀ i < n, q i ≠ q (i + 1)) (c :
+    ImportedChain n q) (I : Finset CoordSlot) :
     ∃ c' : ImportedChain n q, (∀ i < n, c'.idx i = c.idx i) ∧ c'.name n ∉ I := by
   obtain ⟨l, hl⟩ := exists_coord_index_outside (q n) I
   refine ⟨chainOfIndices hq hNonzero fun i => if i < n then c.idx i else l, fun i hi => by simp [chainOfIndices, hi], ?_⟩
@@ -40,10 +44,12 @@ private theorem chain_coords_determinedBy_restriction {c : ImportedChain n q} {I
 end AuxiliaryProperties
 
 section SumProduct3
-variable [logT] {A : ArithmeticModel} {d : DegreeTheory A} {n a : ℕ} {s : Sc} {𝒮 : ArithmeticCore.Scales.StructuralData A n 10 s} {T : PairedLevelSystems a 𝒮}
+variable [logT] {A : ArithmeticModel} {d : DegreeTheory A} {n a : ℕ} {s : Sc} {𝒮 :
+    ArithmeticCore.Scales.StructuralData A n 10 s} {T : PairedLevelSystems a 𝒮}
   {c c' : ImportedChain n (size n s)} {I : Finset CoordSlot} {u : A.M.F} {uo : ∀ p, (𝒮 p).W.M.F} {R B ς e δ : ℝ}
 
-private theorem sum_product_state_mono (h : SumProductState d T c I u uo R B ς e δ) {R' B' largerSigma e' δ' : ℝ} (hR : R ≤ R') (hB : B ≤ B')
+private theorem sum_product_state_mono (h : SumProductState d T c I u uo R B ς e δ) {R' B' largerSigma e' δ' :
+    ℝ} (hR : R ≤ R') (hB : B ≤ B')
     (hSigmaLe : ς ≤ largerSigma) (he : e ≤ e') (hδ : δ ≤ δ') : SumProductState d T c I u uo R' B' largerSigma e' δ' :=
   ⟨h.rat.mono hR hB, h.mem, h.fix, h.good.mono hSigmaLe fun _ hp => ⟨hp.1.trans he, fun E hE hI => (hp.2 E hE hI).trans hδ⟩⟩
 
@@ -61,7 +67,8 @@ private theorem sumProductState_congr_indices (h : SumProductState d T c I u uo 
 
 private def iterationState (d : DegreeTheory A) (T : PairedLevelSystems a 𝒮) (k : ℕ) : Prop :=
   ∃ (c : ImportedChain n (size n s)) (I : Finset CoordSlot) (u : A.M.F) (uo : ∀ p, (𝒮 p).W.M.F),
-    SumProductState d T c I u uo (s.lam * encoding_of_combined_input s ^ 2 + 4 * k) (s.lam ^ 2 + k * s.lam ^ 4) (2 * k * s.invLambdaPow 3) (1 + 5 * k) (2 * k) ∧
+    SumProductState d T c I u uo (s.lam * encoding_of_combined_input s ^ 2 + 4 * k) (s.lam ^ 2 + k * s.lam ^ 4)
+        (2 * k * s.invLambdaPow 3) (1 + 5 * k) (2 * k) ∧
     c.name n ∉ I ∧ norm2 u ^ 2 + k * (tau2 n a s ^ 2 / 2) ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2
 end SumProduct3
 
@@ -117,7 +124,8 @@ private theorem of_bounded_successor_iteration {P : ℕ → Prop} {G : Prop} (M 
     | succ m ih => intro k hk hlt; exact (hs k hk).elim id fun h => ih (k + 1) h (by omega)
   exact key (M + 1) 0 h0 (by omega)
 
-theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds) (hInitialTransfer : InitialChainTransfer)
+theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds)
+    (hInitialTransfer : InitialChainTransfer)
     (hEnergyStep : EnergyStep) : ApproximateFixedPoint := by
   intro K A d C n a s _ _ _ 𝒮 T hd hadm
   obtain ⟨-, -, h6, -, -, -, hPolyWitness, hScaleAux⟩ := hScaleBounds hadm
@@ -193,7 +201,9 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
     · refine (hw.smul hd ℓ).mono ?_ ?_ <;> push_cast <;> nlinarith [ℓ.2]
     · rw [smul_comm, (partitionElement_fixedByStabilizer hLocZ).mono (chain_coords_determinedBy_restriction mem₁) g hg]
     · refine ForMostGoodPrimes.of_forall2 (by simp) fun p => ⟨?_, ?_⟩
-      · rw [ArithmeticModel.reduce_smul, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_partitionElement _ hLocZ, ← reduce_partitionElement p.1 hLocZ, MetricCone.dist_smul_smul]
+      · rw [ArithmeticModel.reduce_smul, ImportedHeightTransferSite.pushforward_smul,
+          ImportedHeightTransferSite.pushforward_partitionElement _ hLocZ, ← reduce_partitionElement p.1 hLocZ,
+          MetricCone.dist_smul_smul]
         have h1 := (lipschitz_reduce p.1 w _).trans hWitnessSpec
         have h2 : s.lam * s.invLambdaPow 1 = 1 := by
           rw [Sc.invLambdaPow, pow_one, mul_inv_cancel₀ (by linarith)]
@@ -216,14 +226,18 @@ theorem find_approximate_fixed_point (hPrimeBounds : PrimeParameterBounds) (hSca
       linarith
   have bound : ∀ k, iterationState d T k → 50 * firstErrorBound n a s ^ 2 * k ≤ encoding_of_combined_input s ^ 4 := by
     rintro k ⟨c, I, u, uo, -, -, hN⟩
-    have h1 : (k : ℝ) * (tau2 n a s ^ 2 / 2) * (100 * encoding_of_combined_input s ^ 2) ≤ (s.lam * encoding_of_combined_input s / 10) ^ 2 * (100 * encoding_of_combined_input s ^ 2) :=
+    have h1 : (k : ℝ) * (tau2 n a s ^ 2 / 2) * (100 * encoding_of_combined_input s ^ 2) ≤ (s.lam *
+        encoding_of_combined_input s / 10) ^ 2 * (100 * encoding_of_combined_input s ^ 2) :=
       mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg (norm2 u)]) (by positivity)
-    have h2 : (k : ℝ) * (tau2 n a s ^ 2 / 2) * (100 * encoding_of_combined_input s ^ 2) = 50 * firstErrorBound n a s ^ 2 * k * s.lam ^ 2 := by
+    have h2 : (k : ℝ) * (tau2 n a s ^ 2 / 2) * (100 * encoding_of_combined_input s ^ 2) =
+        50 * firstErrorBound n a s ^ 2 * k * s.lam ^ 2 := by
       rw [hTauDef]; field_simp; ring
-    have h3 : (s.lam * encoding_of_combined_input s / 10) ^ 2 * (100 * encoding_of_combined_input s ^ 2) = encoding_of_combined_input s ^ 4 * s.lam ^ 2 := by ring
+    have h3 : (s.lam * encoding_of_combined_input s / 10) ^ 2 * (100 * encoding_of_combined_input s ^ 2) =
+        encoding_of_combined_input s ^ 4 * s.lam ^ 2 := by ring
     rw [h2, h3] at h1
     exact le_of_mul_le_mul_right h1 (pow_pos (by linarith) 2)
-  refine of_bounded_successor_iteration ⌊encoding_of_combined_input s ^ 4 / (50 * firstErrorBound n a s ^ 2)⌋₊ start (fun k hk => Nat.le_floor ?_) fun k hk => ?_
+  refine of_bounded_successor_iteration ⌊encoding_of_combined_input s ^ 4 / (50 * firstErrorBound n a s ^ 2)⌋₊ start
+      (fun k hk => Nat.le_floor ?_) fun k hk => ?_
   · rw [le_div_iff₀ (by positivity)]
     linarith [bound k hk]
   obtain ⟨c, I, u, uo, hS, hDisjoint, hN⟩ := hk

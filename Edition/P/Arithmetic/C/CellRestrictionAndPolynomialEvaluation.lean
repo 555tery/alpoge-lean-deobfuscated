@@ -93,7 +93,8 @@ theorem cell_restriction_reduction : CellRestrictionReduction := by
         ((hρ i).1.trans (Nat.le_add_left _ _)))
       rintro (j | l) <;> simp [totalDegree_C, totalDegree_X]
   have hPeriod : ∀ y ∈ T.image e, (∀ i, |(y i : ℝ)| ≤ B) ∧
-      (∀ F ∈ restrictedCellEquations ρ z H, aeval (fun i => (y i : ℚ)) F = 0) ∧ ¬ LiesOnPolynomialCurve (restrictedCellEquations ρ z H) y := by
+      (∀ F ∈ restrictedCellEquations ρ z H, aeval (fun i => (y i : ℚ)) F = 0) ∧
+          ¬ LiesOnPolynomialCurve (restrictedCellEquations ρ z H) y := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
     refine ⟨fun m => hsize x hx _, fun F hF => ?_, hno x hx (hHT x hx)⟩

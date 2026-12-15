@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SquarefreeFormHeightAssemblyInputs
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open AuxiliaryTheory MvPolynomial
 open AuxiliaryTheory.CoordinateModels.PrimeFactorGroups (ex)
 
@@ -65,7 +65,7 @@ theorem algebraic_dependence_degree : ConstraintPolynomialDegreeBound := by
   have hS := sum_log_groups_mul_ex_le hr
   have hS' : ∑ j, (ex r j - 1) ≤ r ^ 4 :=
     (Finset.sum_le_sum fun j _ => Nat.sub_le (ex r j) 1).trans hS
-  have hrFourth : r + 1 ≤ r ^ 4 + 1 := by
+  have hSuccLeFourthPowSucc : r + 1 ≤ r ^ 4 + 1 := by
     have : r ≤ r ^ 4 := Nat.le_self_pow (by norm_num) r
     omega
   have h2 : 2 ≤ r ^ 4 := le_trans hr (Nat.le_self_pow (by norm_num) r)
@@ -99,4 +99,4 @@ theorem algebraic_dependence_degree : ConstraintPolynomialDegreeBound := by
     · exact (totalDegree_X_mul_X_le_two _ _).trans (by omega)
     · exact (totalDegree_X_mul_X_le_two _ _).trans (by omega)
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

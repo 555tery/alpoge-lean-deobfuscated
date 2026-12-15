@@ -10,7 +10,7 @@ open scoped ENNReal
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory SubmoduleModel
 
-section Analytic2
+section MatrixRing
 variable {R : Type} [CommRing R] {n : Type} [Fintype n] [DecidableEq n] {ι κ μ : Type}
 
 omit [Fintype n] in
@@ -39,7 +39,7 @@ theorem powerMatrix_one [DecidableEq ι] : powerMatrix n (1 : Matrix ι ι R) = 
 theorem powerMatrix_mul_eq_one [Fintype κ] [DecidableEq ι] {s : Matrix ι κ R} {t : Matrix κ ι R} (h : s * t = 1) :
     powerMatrix n s * powerMatrix n t = 1 := by
   rw [← powerMatrix_mul, h, powerMatrix_one]
-end Analytic2
+end MatrixRing
 
 section Flat
 variable {R : Type} [CommRing R] {M : SubmoduleModel R} {n : Type} [Fintype n] {ι κ : Type} [Fintype ι] [Fintype κ]

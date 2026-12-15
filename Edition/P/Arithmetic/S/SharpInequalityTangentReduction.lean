@@ -18,7 +18,7 @@ def StatementData.explicitTowerBound : Prop := ∀ d n : ℕ,
   SharpInequalityAt2 d (1 / (n + 1)) (expTower 3 ((d + 3).factorial ^ (80 * (d + 1)) * (n + 2) ^ (d + 1)) : ℕ)
 
 namespace ArithmeticCore.One
-open MvPolynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 def scaledDependentCoord {X b s r d : ℕ} {a : Fin d → ℚ} (S : SumProductState X b s r a) (i : Fin r) : ℚ :=
   S.scale * ∑ l, (S.left (.inr i) l : ℚ) * a l

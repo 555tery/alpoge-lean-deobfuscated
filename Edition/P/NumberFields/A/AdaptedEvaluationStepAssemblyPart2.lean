@@ -7,7 +7,7 @@ import P.NumberFields.A.AdaptedEvaluationTowerBoundsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace AdaptedEvalStepInequality
@@ -78,4 +78,4 @@ theorem eval_step_of_shift_and_local_defect : ∀ (_ : ShiftDegreeUpperBound) (_
   rw [sections_inf_eval_ker_eq_shift A E hp, map_sections_eq_generic_fiber_step A E hp]
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

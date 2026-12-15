@@ -322,7 +322,7 @@ private theorem forward_step_forty_cube_le {a : ℕ} {G G' : ℕ → ℕ} (h : F
     _ ≤ G^[9] g := hGLeIterate
     _ ≤ G' g := h.2 g
 
-theorem ArithmeticBoundInputs.base_of_substitution_and_derivatives : holdsAfterForwardStep LevelDownwardClosureBound := by
+theorem ArithmeticBoundInputs.main_statement_holds2 : holdsAfterForwardStep LevelDownwardClosureBound := by
   intro a G G' hG γ σ ν ζ φ _ _ 𝒜 M g τ hg h𝒜 hτ
   obtain ⟨hD, hW, hz, hβ⟩ := base_proof_preserves_bound 𝒜 M τ (by omega) h𝒜 hτ
   have hE := forward_step_forty_cube_le hG g

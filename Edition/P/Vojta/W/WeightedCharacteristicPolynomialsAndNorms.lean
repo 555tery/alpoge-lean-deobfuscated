@@ -274,12 +274,12 @@ theorem localizedPolynomial_monic : (localizedPolynomial2 𝓜 hn c).Monic :=
 theorem exists_witt_point_over_adjoinRoot {I : Ideal (MvPolynomial γ ℤ)} (hM : ModelRelationsHold 𝓜 I) (hc : VanishesOnIdeal
     I c) :
     ∃ (coordinateFamily2 : CoordinateFamily p (Fin s) (AdjoinRoot (localizedPolynomial2 𝓜 hn c)))
-      (hThetaLe2 : WittVector p (AdjoinRoot (localizedPolynomial2 𝓜 hn c))) (valuation_eq_one_iff_unit : CoordinateFamily p Φ (AdjoinRoot
+      (wittVec : WittVector p (AdjoinRoot (localizedPolynomial2 𝓜 hn c))) (wittFamily4 : CoordinateFamily p Φ (AdjoinRoot
                (localizedPolynomial2 𝓜 hn c))),
-      IsPoint2 𝓜 (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) _) (c g)) coordinateFamily2 hThetaLe2 valuation_eq_one_iff_unit ∧
+      IsPoint2 𝓜 (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) _) (c g)) coordinateFamily2 wittVec wittFamily4 ∧
       (∀ P, ev (PrimeFieldClosure p) (fun _ : Fin s => n) coordinateFamily2 P =
         algebraMap _ _ (algebraMap _ (Localization.Away (residueCoordHom p n hn c 𝓜.dl)) P)) ∧
-      hThetaLe2.coeff 0 = AdjoinRoot.root _ := by
+      wittVec.coeff 0 = AdjoinRoot.root _ := by
   classical
   rcases subsingleton_or_nontrivial (AdjoinRoot (localizedPolynomial2 𝓜 hn c)) with hA | hA
   · have : Subsingleton (WittVector p (AdjoinRoot (localizedPolynomial2 𝓜 hn c))) :=
@@ -334,7 +334,7 @@ theorem exists_witt_point_over_adjoinRoot {I : Ideal (MvPolynomial γ ℤ)} (hM 
     rw [← evalCoeffPoly_map]
     exact hMappedRelation.1
   let g : Polynomial (WittVector p A) := 𝓜.W.map (evaluationHom2 c' coordinateFamily2)
-  obtain ⟨hThetaLe2, hElemProp, hElemSpec⟩ := PolynomialRootLifting.polynomial_root_lifting p A 1 g θ one_pos
+  obtain ⟨wittVec, hElemProp, hElemSpec⟩ := PolynomialRootLifting.polynomial_root_lifting p A 1 g θ one_pos
     (fun j hj => by
       obtain rfl : j = 0 := by omega
       rw [Polynomial.eval_map, WittVector.zero_coeff]
@@ -356,7 +356,7 @@ theorem exists_witt_point_over_adjoinRoot {I : Ideal (MvPolynomial γ ℤ)} (hM 
     (by simpa [Polynomial.derivative_mul] using hDCoeffZeroUnit)
   have hDMulYOne : D * y = 1 := by
     simpa [sub_eq_zero] using hy
-  refine ⟨coordinateFamily2, hThetaLe2, fun f => y * evalCoeffPoly c' coordinateFamily2 hThetaLe2 (𝓜.el f),
+  refine ⟨coordinateFamily2, wittVec, fun f => y * evalCoeffPoly c' coordinateFamily2 wittVec (𝓜.el f),
     ⟨⟨⟨D, y, hDMulYOne, by rw [mul_comm]; exact hDMulYOne⟩, rfl⟩,
       (by rw [evalCoeffPoly, ← Polynomial.eval_map]; exact hElemProp),
       fun f => by rw [← mul_assoc, hDMulYOne, one_mul]⟩, hEvalEqAlgebraMap, ?_⟩

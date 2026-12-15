@@ -60,14 +60,14 @@ private theorem iterated_row_deriv_mem_span [Fintype κ] (u w : κ → Derivatio
         (Submodule.span ℚ {y | ∃ pointPairs : List κ, pointPairs.length = (a :: ℓ).length ∧
           y = iteratedDeriv2 w pointPairs ∘ Ψ}).comap L := by
       rw [Submodule.span_le]
-      rintro _ ⟨pointPairs, hEllSpec, rfl⟩
+      rintro _ ⟨pointPairs, hFormMem3, rfl⟩
       have hsum : L (iteratedDeriv2 w pointPairs ∘ Ψ) = ∑ b, F a b • (iteratedDeriv2 w (b :: pointPairs) ∘ Ψ) := by
         funext l
         simp only [hL, hu, derivation_finset_sum_apply3, Derivation.smul_apply, Finset.sum_apply, Pi.smul_apply,
           Function.comp_apply, iterDeriv_cons]
       rw [SetLike.mem_coe, Submodule.mem_comap, hsum]
       exact Submodule.sum_mem _ fun b _ =>
-        Submodule.smul_mem _ _ (Submodule.subset_span ⟨b :: pointPairs, by simp [hEllSpec], rfl⟩)
+        Submodule.smul_mem _ _ (Submodule.subset_span ⟨b :: pointPairs, by simp [hFormMem3], rfl⟩)
     exact key ih
 
 end Calculus
@@ -88,14 +88,14 @@ private theorem val_mul22 {x y : K} (hx : x ∈ z.A) (hy : y ∈ z.A) :
   rw [val_eq_of_mem3 z (mul_mem hx hy), val_eq_of_mem3 z hx, val_eq_of_mem3 z hy, ← map_mul]
   rfl
 
-private theorem ratCast_mem_and_val_eq2 [CharZero K] (hz : ArithmeticCore.V.HeightBounds3.InvMemOfValNeZero z) (q : ℚ) :
+private theorem ratCast_mem_and_val_eq2 [CharZero K] (hz : ArithmeticCore.V.Main7.InvMemOfValNeZero z) (q : ℚ) :
     (q : K) ∈ z.A ∧ z.val (q : K) = q := by
   have hd : ((q.den : ℕ) : K) ∈ z.A := natCast_mem _ _
-  have hDiff5 : z.val ((q.den : ℕ) : K) = q.den := by
+  have hValDen : z.val ((q.den : ℕ) : K) = q.den := by
     rw [val_eq_of_mem3 z hd]
     have : (⟨((q.den : ℕ) : K), hd⟩ : z.A) = ((q.den : ℕ) : z.A) := rfl
     rw [this, map_natCast]
-  have hinv : ((q.den : ℕ) : K)⁻¹ ∈ z.A := hz _ hd (by rw [hDiff5]; exact_mod_cast q.den_ne_zero)
+  have hinv : ((q.den : ℕ) : K)⁻¹ ∈ z.A := hz _ hd (by rw [hValDen]; exact_mod_cast q.den_ne_zero)
   have hn : ((q.num : ℤ) : K) ∈ z.A := intCast_mem _ _
   have hq : (q : K) = (q.num : K) * ((q.den : ℕ) : K)⁻¹ := by rw [Rat.cast_def, div_eq_mul_inv]
   have hmem : (q : K) ∈ z.A := hq ▸ mul_mem hn hinv
@@ -104,14 +104,14 @@ private theorem ratCast_mem_and_val_eq2 [CharZero K] (hz : ArithmeticCore.V.Heig
     rw [val_eq_of_mem3 z hn]
     have : (⟨((q.num : ℤ) : K), hn⟩ : z.A) = ((q.num : ℤ) : z.A) := rfl
     rw [this, map_intCast]
-  have hProdBound : (q : K) * ((q.den : ℕ) : K) = ((q.num : ℤ) : K) := by
+  have hMulDen : (q : K) * ((q.den : ℕ) : K) = ((q.num : ℤ) : K) := by
     exact_mod_cast Rat.mul_den_eq_num q
   have h := val_mul22 z hmem hd
-  rw [hProdBound, hnum, hDiff5] at h
+  rw [hMulDen, hnum, hValDen] at h
   have hden : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_ne_zero
   rw [eq_div_iff hden |>.mpr h.symm, Rat.num_div_den]
 
-private theorem val_mem_span_of_mem_span [CharZero K] (hz : ArithmeticCore.V.HeightBounds3.InvMemOfValNeZero z) (S : Set (ν → K))
+private theorem val_mem_span_of_mem_span [CharZero K] (hz : ArithmeticCore.V.Main7.InvMemOfValNeZero z) (S : Set (ν → K))
     (hS : ∀ y ∈ S, ∀ l, y l ∈ z.A)
     {y : ν → K} (hy : y ∈ Submodule.span ℚ S) :
     (∀ l, y l ∈ z.A) ∧ z.val ∘ y ∈ Submodule.span ℚ ((fun x => z.val ∘ x) '' S) := by
@@ -131,16 +131,16 @@ private theorem val_mem_span_of_mem_span [CharZero K] (hz : ArithmeticCore.V.Hei
     simp only [Function.comp_apply, Pi.add_apply]
     exact val_add10 z (hx.1 l) (hy.1 l)
   | smul q x _ hx =>
-    obtain ⟨hq, hvAux⟩ := ratCast_mem_and_val_eq2 z hz q
+    obtain ⟨hq, hqSpec⟩ := ratCast_mem_and_val_eq2 z hz q
     refine ⟨fun l => ?_, ?_⟩
     · rw [Pi.smul_apply, Rat.smul_def]
       exact mul_mem hq (hx.1 l)
     · convert Submodule.smul_mem _ q hx.2 using 1
       funext l
       simp only [Function.comp_apply, Pi.smul_apply, Rat.smul_def, smul_eq_mul]
-      rw [val_mul22 z hq (hx.1 l), hvAux]
+      rw [val_mul22 z hq (hx.1 l), hqSpec]
 
-private theorem specialized_row_deriv_span_le {κ : Type} [CharZero K] [Fintype κ] (hz : ArithmeticCore.V.HeightBounds3.InvMemOfValNeZero z)
+private theorem specialized_row_deriv_span_le {κ : Type} [CharZero K] [Fintype κ] (hz : ArithmeticCore.V.Main7.InvMemOfValNeZero z)
     (u w : κ → Derivation ℚ K K) (F : Matrix κ κ ℚ) (hu : ∀ i, u i = ∑ b, F i b • w b) (Ψ : ν → K)
     (k : ℕ)
     (hA : ∀ ℓ : List κ, ℓ.length < k → ∀ l, iteratedDeriv2 w ℓ (Ψ l) ∈ z.A) :
@@ -148,8 +148,8 @@ private theorem specialized_row_deriv_span_le {κ : Type} [CharZero K] [Fintype 
       Submodule.span ℚ {x | ∃ ℓ : List κ, ℓ.length < k ∧ x = z.val ∘ iteratedDeriv2 u ℓ ∘ Ψ} ≤
         Submodule.span ℚ {x | ∃ ℓ : List κ, ℓ.length < k ∧ x = z.val ∘ iteratedDeriv2 w ℓ ∘ Ψ} := by
   have hS : ∀ y ∈ {y | ∃ pointPairs : List κ, pointPairs.length < k ∧ y = iteratedDeriv2 w pointPairs ∘ Ψ}, ∀ l, y l ∈ z.A := by
-    rintro _ ⟨pointPairs, hEllSpec, rfl⟩ l
-    exact hA pointPairs hEllSpec l
+    rintro _ ⟨pointPairs, hFormMem3, rfl⟩ l
+    exact hA pointPairs hFormMem3 l
   have hmem : ∀ ℓ : List κ, ℓ.length < k →
       iteratedDeriv2 u ℓ ∘ Ψ ∈
         Submodule.span ℚ {y | ∃ pointPairs : List κ, pointPairs.length < k ∧ y = iteratedDeriv2 w pointPairs ∘ Ψ} :=
@@ -160,8 +160,8 @@ private theorem specialized_row_deriv_span_le {κ : Type} [CharZero K] [Fintype 
   rw [Submodule.span_le]
   rintro _ ⟨ℓ, hℓ, rfl⟩
   refine Submodule.span_mono ?_ (val_mem_span_of_mem_span z hz _ hS (hmem ℓ hℓ)).2
-  rintro _ ⟨y, ⟨pointPairs, hEllSpec, rfl⟩, rfl⟩
-  exact ⟨pointPairs, hEllSpec, rfl⟩
+  rintro _ ⟨y, ⟨pointPairs, hFormMem3, rfl⟩, rfl⟩
+  exact ⟨pointPairs, hFormMem3, rfl⟩
 
 end Values
 
@@ -194,33 +194,33 @@ private theorem sum_length_lower_bound_of_perm_inj {κ : Type} [Fintype κ] {m :
     _ ≤ _ := h1.trans h2
 
 theorem derivative_span_height_assembly : DerivativeSpanHeightAssembly := by
-  intro hF3 hStep12 𝒢 j ι κ ν _ _ _ _ f v Ψ ε hf hΨ hC hε hcomm hψ hSB
+  intro hAux hExtractBasis 𝒢 j ι κ ν _ _ _ _ f v Ψ ε hf hΨ hC hε hcomm hψ hSB
   obtain ⟨E, hE, hball⟩ := hSB
-  obtain ⟨ratIntegersEquivInt, hEApply2⟩ : ∃ ratIntegersEquivInt : κ → Derivation ℚ 𝒢.K 𝒢.K, ∀ i, ratIntegersEquivInt i = ∑ b, E i b • v b :=
+  obtain ⟨vNew, hDerivDef⟩ : ∃ vNew : κ → Derivation ℚ 𝒢.K 𝒢.K, ∀ i, vNew i = ∑ b, E i b • v b :=
     ⟨_, fun _ => rfl⟩
-  have hcast : (fun i => ∑ b, (E i b : 𝒢.K) • v b) = ratIntegersEquivInt := by
+  have hcast : (fun i => ∑ b, (E i b : 𝒢.K) • v b) = vNew := by
     funext i
-    rw [hEApply2]
+    rw [hDerivDef]
     refine Finset.sum_congr rfl fun b _ => ?_
     ext y
     simp [Derivation.smul_apply, Rat.smul_def]
   have hinv : E⁻¹ * E = 1 := Matrix.nonsing_inv_mul E (isUnit_iff_ne_zero.2 hE)
-  have hvBound : ∀ b, v b = ∑ i, E⁻¹ b i • ratIntegersEquivInt i := by
+  have hInvDeriv : ∀ b, v b = ∑ i, E⁻¹ b i • vNew i := by
     intro b
-    simp only [hEApply2, Finset.smul_sum, smul_smul]
+    simp only [hDerivDef, Finset.smul_sum, smul_smul]
     rw [Finset.sum_comm]
     simp only [← Finset.sum_smul, ← Matrix.mul_apply, hinv, Matrix.one_apply, ite_smul, one_smul,
       zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   have hS : ∀ k ≤ j + 1, 𝒢.specializedDerivativeSpan v Ψ k =
-      Submodule.span ℚ {x | ∃ ℓ : List κ, ℓ.length < k ∧ x = 𝒢.z.val ∘ iteratedDeriv2 ratIntegersEquivInt ℓ ∘ Ψ} := by
+      Submodule.span ℚ {x | ∃ ℓ : List κ, ℓ.length < k ∧ x = 𝒢.z.val ∘ iteratedDeriv2 vNew ℓ ∘ Ψ} := by
     intro k hk
-    have hPowEstimate : ∀ ℓ : List κ, ℓ.length < k → ∀ l, iteratedDeriv2 v ℓ (Ψ l) ∈ 𝒢.z.A :=
+    have hIterDerivMem : ∀ ℓ : List κ, ℓ.length < k → ∀ l, iteratedDeriv2 v ℓ (Ψ l) ∈ 𝒢.z.A :=
       fun ℓ h l => hΨ ℓ (by omega) l
-    have h1 := specialized_row_deriv_span_le 𝒢.z 𝒢.isLocal ratIntegersEquivInt v E hEApply2 Ψ k hPowEstimate
-    have h2 := (specialized_row_deriv_span_le 𝒢.z 𝒢.isLocal v ratIntegersEquivInt E⁻¹ hvBound Ψ k h1.1).2
+    have h1 := specialized_row_deriv_span_le 𝒢.z 𝒢.isLocal vNew v E hDerivDef Ψ k hIterDerivMem
+    have h2 := (specialized_row_deriv_span_le 𝒢.z 𝒢.isLocal v vNew E⁻¹ hInvDeriv Ψ k h1.1).2
     exact le_antisymm h2 h1.2
-  have hCompat : ∀ k, (fun ℓ : List κ => 𝒢.z.val ∘ iteratedDeriv2 ratIntegersEquivInt ℓ ∘ Ψ) '' {t' | t'.length < k} =
-      {y | ∃ ℓ : List κ, ℓ.length < k ∧ y = 𝒢.z.val ∘ iteratedDeriv2 ratIntegersEquivInt ℓ ∘ Ψ} := by
+  have hImageEq : ∀ k, (fun ℓ : List κ => 𝒢.z.val ∘ iteratedDeriv2 vNew ℓ ∘ Ψ) '' {t' | t'.length < k} =
+      {y | ∃ ℓ : List κ, ℓ.length < k ∧ y = 𝒢.z.val ∘ iteratedDeriv2 vNew ℓ ∘ Ψ} := by
     intro k
     ext y
     constructor
@@ -233,26 +233,26 @@ theorem derivative_span_height_assembly : DerivativeSpanHeightAssembly := by
     · exact absurd (funext fun l => isEmptyElim l) hψ
     · exact Fintype.card_pos
   have hδ : (0 : ℝ) < card ν * ε := mul_pos (by exact_mod_cast hν) hε
-  obtain ⟨m, t, -, hli, hSpan, hMin2⟩ := hStep12 ν (List κ) (fun ℓ => 𝒢.z.val ∘ iteratedDeriv2 ratIntegersEquivInt ℓ ∘ Ψ)
+  obtain ⟨m, t, -, hli, hSpan, hBasisSpec⟩ := hExtractBasis ν (List κ) (fun ℓ => 𝒢.z.val ∘ iteratedDeriv2 vNew ℓ ∘ Ψ)
     List.length (j + 1) (𝒢.z.val ∘ Ψ) (card ν * ε) hψ hδ (fun w M hM ℓ hℓ => by
-      obtain ⟨y, hy, hyb⟩ := hF3 𝒢 j ι κ ν f v Ψ E w ε M hf hΨ hC hε.le (hball w) hM ℓ (by omega)
-      rw [hcast, hS _ (by omega), ← hCompat] at hy
+      obtain ⟨y, hy, hyb⟩ := hAux 𝒢 j ι κ ν f v Ψ E w ε M hf hΨ hC hε.le (hball w) hM ℓ (by omega)
+      rw [hcast, hS _ (by omega), ← hImageEq] at hy
       exact ⟨y, hy, hyb⟩)
-  have hSpanEq : Submodule.span ℚ (Set.range ((fun ℓ => 𝒢.z.val ∘ iteratedDeriv2 ratIntegersEquivInt ℓ ∘ Ψ) ∘ t)) =
+  have hSpanEq : Submodule.span ℚ (Set.range ((fun ℓ => 𝒢.z.val ∘ iteratedDeriv2 vNew ℓ ∘ Ψ) ∘ t)) =
       𝒢.specializedDerivativeSpan v Ψ (j + 1) := by
-    rw [hSpan, hCompat, hS _ le_rfl]
+    rw [hSpan, hImageEq, hS _ le_rfl]
   have hm : Module.finrank ℚ (𝒢.specializedDerivativeSpan v Ψ (j + 1)) = m := by
     rw [← hSpanEq, finrank_span_eq_card hli, Fintype.card_fin]
-  have hCommute7 : ∀ a b g, ratIntegersEquivInt a (ratIntegersEquivInt b g) = ratIntegersEquivInt b (ratIntegersEquivInt a g) := rational_row_derivations_commute ratIntegersEquivInt v E hEApply2 hcomm
+  have hDerivComm : ∀ a b g, vNew a (vNew b g) = vNew b (vNew a g) := rational_row_derivations_commute vNew v E hDerivDef hcomm
   have ht : ∀ i k, (t i).Perm (t k) → i = k := by
     intro i k hik
     refine hli.injective ?_
     funext l
     simp only [Function.comp_apply]
-    rw [iterated_deriv_eq_of_perm ratIntegersEquivInt hCommute7 hik]
+    rw [iterated_deriv_eq_of_perm vNew hDerivComm hik]
   dsimp only
   rw [hm]
   exact ⟨∑ i, (t i).length, sum_length_lower_bound_of_perm_inj t ht, m,
-    Matrix.of ((fun ℓ => 𝒢.z.val ∘ iteratedDeriv2 ratIntegersEquivInt ℓ ∘ Ψ) ∘ t), hli, hSpanEq, hMin2⟩
+    Matrix.of ((fun ℓ => 𝒢.z.val ∘ iteratedDeriv2 vNew ℓ ∘ Ψ) ∘ t), hli, hSpanEq, hBasisSpec⟩
 
 end ArithmeticCore.V.AtlasAssembly

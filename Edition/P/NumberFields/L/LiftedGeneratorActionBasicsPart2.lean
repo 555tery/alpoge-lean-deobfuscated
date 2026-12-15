@@ -15,7 +15,8 @@ namespace LiftedActionBasicProperties
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
 
 theorem liftedGeneratorAction_eq_linearCombination (g : LinearGroup p m) (v : WittCoordinates3 p) :
-    liftedGeneratorAction g v = Finsupp.linearCombination (ResidueClosureWittVectors p) (fun l => liftLevelVector (g.1 (basisVector l))) v :=
+    liftedGeneratorAction g v = Finsupp.linearCombination (ResidueClosureWittVectors p) (fun l =>
+        liftLevelVector (g.1 (basisVector l))) v :=
   (Finsupp.linearCombination_apply _ _).symm
 
 theorem liftedGeneratorAction_apply_eq_zero (g : LinearGroup p m) (v : WittCoordinates3 p) (i : ℕ)
@@ -54,7 +55,8 @@ theorem reduceMod_smul_liftLevelVector (x : ResidueClosureWittVectors p) (a : Le
   show WittVector.constantCoeff (x * ((a i).val : ResidueClosureWittVectors p)) = WittVector.constantCoeff x * residueCastHom p m (a i)
   rw [map_mul, constantCoeff_val_cast]
 
-theorem reduce_coordinates_lifted_generator_action (g : LinearGroup p m) (v : WittCoordinates3 p) : reduceCoordinates2 (liftedGeneratorAction g v) = reduce g (reduceCoordinates2 v) := by
+theorem reduce_coordinates_lifted_generator_action (g : LinearGroup p m) (v : WittCoordinates3 p) :
+    reduceCoordinates2 (liftedGeneratorAction g v) = reduce g (reduceCoordinates2 v) := by
   induction v using Finsupp.induction_linear with
   | zero => simp [liftedGeneratorAction_eq_linearCombination]
   | add v w hWitness hw =>
@@ -83,13 +85,15 @@ theorem reduce_injective (g : LinearGroup p m) : Function.Injective (reduce g) :
       rfl
     have hSingle : reduce g (Finsupp.single l b) = b • (g.1 (basisVector l)).mapRange (residueCastHom p m) (map_zero _) :=
       Finsupp.linearCombination_single _ _ _
-    rw [LinearMap.comp_apply, hSingle, map_smul, reduce_mapRange, hInvApply, Finsupp.mapRange_single, map_one, Finsupp.smul_single_one, LinearMap.id_apply]
+    rw [LinearMap.comp_apply, hSingle, map_smul, reduce_mapRange, hInvApply, Finsupp.mapRange_single, map_one,
+        Finsupp.smul_single_one, LinearMap.id_apply]
   exact Function.LeftInverse.injective (g := reduce g⁻¹) fun w => LinearMap.congr_fun hinv w
 
 theorem isUnit_iff_constantCoeff_ne_zero (x : ResidueClosureWittVectors p) : IsUnit x ↔ WittVector.constantCoeff x ≠ 0 :=
   ⟨fun h => (h.map _).ne_zero, fun h => WittVector.isUnit_of_coeff_zero_ne_zero x (by simpa using h)⟩
 
-theorem is_primitive_lifted_generator_action (g : LinearGroup p m) {v : WittCoordinates3 p} (hWitness : v.IsPrimitive3) : (liftedGeneratorAction g v).IsPrimitive3 := by
+theorem is_primitive_lifted_generator_action (g : LinearGroup p m) {v : WittCoordinates3 p} (hWitness :
+    v.IsPrimitive3) : (liftedGeneratorAction g v).IsPrimitive3 := by
   obtain ⟨l, hl⟩ := hWitness
   have hNonzero : reduceCoordinates2 v ≠ 0 := fun h =>
     (isUnit_iff_constantCoeff_ne_zero _).1 hl (by simpa [reduceCoordinates2] using DFunLike.congr_fun h l)

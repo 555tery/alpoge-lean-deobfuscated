@@ -225,7 +225,7 @@ private theorem homogeneous_eval_mem_equations_succ {δ : 𝓞 F} (hδ : δ ≠ 
     {t : MvPolynomial (Fin r) ℤ} (ht : t ∉ evaluationIdeal s)
     (htf : ∀ P ∈ evaluationIdeal s, t * P ∈ Ideal.span (Set.range f)) (n : ℕ)
     (W : MvPolynomial (Fin r) (MvPolynomial (Fin r) ℤ)) (hW : ∀ d, W.coeff d ≠ 0 → d.degree = n)
-    (hWAux2 : fieldTaylorHom s (aeval f W) ∈ idealOfVars (Fin r) F ^ (n + 1)) :
+    (hSubstMem : fieldTaylorHom s (aeval f W) ∈ idealOfVars (Fin r) F ^ (n + 1)) :
     aeval f W ∈ evaluationIdeal s ^ (n + 1) := by
   classical
   obtain ⟨σ, hSigma, hSigmaSpec⟩ := exists_left_inverse_linear_taylor_parts s hδ hdiff hf ht htf
@@ -249,7 +249,7 @@ private theorem homogeneous_eval_mem_equations_succ {δ : 𝓞 F} (hδ : δ ≠ 
     rw [zero_add, ← Finsupp.degree_eq_sum, hCoeff] at h
     exact h.2
   have hV : aeval (linearTaylorPart s ∘ f) V ∈ idealOfVars (Fin r) F ^ (n + 1) := by
-    have := Ideal.sub_mem _ hWAux2 hDiffMem2
+    have := Ideal.sub_mem _ hSubstMem hDiffMem2
     rwa [sub_sub_cancel] at this
   have hSigmaV : σ (aeval (linearTaylorPart s ∘ f) V) = V := by
     rw [← AlgHom.comp_apply, comp_aeval]
@@ -283,7 +283,7 @@ private theorem mul_pow_mem_equations_succ {δ : 𝓞 F} (hδ : δ ≠ 0)
     {t : MvPolynomial (Fin r) ℤ} (ht : t ∉ evaluationIdeal s)
     (htf : ∀ P ∈ evaluationIdeal s, t * P ∈ Ideal.span (Set.range f)) (n : ℕ)
     {P : MvPolynomial (Fin r) ℤ} (hP : P ∈ evaluationIdeal s ^ n)
-    (hPAux : fieldTaylorHom s P ∈ idealOfVars (Fin r) F ^ (n + 1)) :
+    (hSubstPow : fieldTaylorHom s P ∈ idealOfVars (Fin r) F ^ (n + 1)) :
     t ^ n * P ∈ evaluationIdeal s ^ (n + 1) := by
   classical
   let ψ : MvPolynomial (Fin r) (MvPolynomial (Fin r) ℤ) →ₐ[MvPolynomial (Fin r) ℤ]
@@ -329,7 +329,7 @@ private theorem mul_pow_mem_equations_succ {δ : 𝓞 F} (hδ : δ ≠ 0)
   have hShiftMem : fieldTaylorHom s (ψ W') ∈ idealOfVars (Fin r) F ^ (n + 1) := by
     have e : ψ W' = t ^ n * P - ψ (W - W') := by rw [← hWEq, hsplit, add_sub_cancel_right]
     rw [e, map_sub, map_mul]
-    exact Ideal.sub_mem _ (Ideal.mul_mem_left _ _ hPAux) (taylor_mem_vars_pow_of_equations_pow s hPsiDiff)
+    exact Ideal.sub_mem _ (Ideal.mul_mem_left _ _ hSubstPow) (taylor_mem_vars_pow_of_equations_pow s hPsiDiff)
   rw [← hWEq, hsplit]
   exact Ideal.add_mem _ (homogeneous_eval_mem_equations_succ s hδ hdiff hf ht htf n W' hHomog hShiftMem) hPsiDiff
 
@@ -341,7 +341,7 @@ theorem taylor_vanishing_of_generator_property : taylorVanishingReduction := by
   | zero => simp
   | succ n ih =>
     have hPMemPow : P ∈ evaluationIdeal s ^ n := ih P fun μ hμ => hP μ (by omega)
-    have hPAux := taylor_mem_vars_pow_of_congr_zero s hP
+    have hSubstPow := taylor_mem_vars_pow_of_congr_zero s hP
     by_contra hnot
     have hColonNe : (evaluationIdeal s ^ (n + 1)).colon {P} ≠ ⊤ := by
       intro h
@@ -352,7 +352,7 @@ theorem taylor_vanishing_of_generator_property : taylorVanishingReduction := by
     obtain ⟨M, hM, hMax⟩ := Ideal.exists_le_maximal _ hColonNe
     by_cases hIM : evaluationIdeal s ≤ M
     · obtain ⟨f, hf, t, hT, htf⟩ := hAux F r s M hsurj hM hIM
-      have hmem := mul_pow_mem_equations_succ s hδ hdiff hf (fun h => hT (hIM h)) htf n hPMemPow hPAux
+      have hmem := mul_pow_mem_equations_succ s hδ hdiff hf (fun h => hT (hIM h)) htf n hPMemPow hSubstPow
       have : t ^ n ∈ M := hMax (Submodule.mem_colon_singleton.2 (by rwa [smul_eq_mul]))
       exact hT (hM.isPrime.mem_of_pow_mem n this)
     · obtain ⟨u, hu, huNotMem⟩ := Set.not_subset.1 hIM

@@ -41,13 +41,15 @@ theorem normalized_scaling_prime_pow (n : ℕ) {μ : ℝ} (h : μ ∈ Set.Ico (1
     exact h.2
   rw [fractionalScale, floor, zpow_natCast, mul_div_cancel_left₀ _ (pow_pos pos n).ne']
 
-theorem isAdmissibleWeight.fractionalScale {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) {c : ℝ} (hc : 0 < c) : isAdmissibleWeight p (γ ∘ fractionalScale p c) :=
+theorem isAdmissibleWeight.fractionalScale {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) {c : ℝ} (hc : 0 < c) :
+    isAdmissibleWeight p (γ ∘ fractionalScale p c) :=
   ⟨h.1.comp (measurable_normalized_scaling c), h.2.mono (by
     rintro _ ⟨μ, hμ, rfl⟩
     exact ⟨_, normalized_scaling_mem_of_mul_pos (mul_pos hc (one_pos.trans_le hμ.1)), rfl⟩)⟩
 
 omit [Fact p.Prime] in
-theorem isAdmissibleWeight.exists_uniform_bound {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) : ∃ ϱ : ℝ≥0, ∀ μ ∈ Set.Ico (1 : ℝ) p, γ μ ≤ ϱ :=
+theorem isAdmissibleWeight.exists_uniform_bound {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) : ∃ ϱ : ℝ≥0,
+    ∀ μ ∈ Set.Ico (1 : ℝ) p, γ μ ≤ ϱ :=
   h.2.imp fun _ hGammaLe10 μ hμ => hGammaLe10 ⟨μ, hμ, rfl⟩
 
 omit [Fact p.Prime] in

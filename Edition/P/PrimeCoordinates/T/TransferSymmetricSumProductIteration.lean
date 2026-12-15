@@ -40,12 +40,12 @@ theorem _root_.ArithmeticCore.canTransfer.remaining_condition
     (by linarith), controlled_approx_of_same_point⟩
 include hA
 theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : 9 * b + 18 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = 12 * b + 21 ∧ (∀ c : ℕ, 2 * c + 900 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = 2 * c + 899 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ),
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : 9 * b + 18 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = 12 * b + 21 ∧ (∀ c : ℕ, 2 * c + 900 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = 2 * c + 899 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (j : ℕ),
     j < n → ∀ (B : BudgetBox s n C₀ j) (G : A.M.F), OffCoordinateLift d 𝒮 B G (s.invLogPow a) (s.lam ^ c) →
     ∃ y, SumProductState d 𝒮 B y (s.lam ^ 3) (s.lam ^ C') (s.invLogPow b) ∧ HasLabelSymmetry B y G (s.invLogPow b) (3 * (s.invLogPow b * s.lam) + 1))) := by
-  obtain ⟨a₁, hConstPos, hBase4⟩ := ArithmeticCore.canTransfer.one2 (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨a₂, hConstantPos, hStepDistLe⟩ := ArithmeticCore.canTransfer.exists_energy_decrement (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  refine ⟨a₁ + a₂, by omega, fun c hOffNe => ?_⟩
+  obtain ⟨a₁, hCPos6, hBase4⟩ := ArithmeticCore.canTransfer.one2 (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨a₂, hcNe6, hStepDistLe⟩ := ArithmeticCore.canTransfer.exists_energy_decrement (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  refine ⟨a₁ + a₂, by omega, fun c hExp3 => ?_⟩
   obtain ⟨C₁, hFirstConstant, hBase4⟩ := hBase4 c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   obtain ⟨C₂, hSecondConstant, hStepDistLe⟩ := hStepDistLe c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C₁ + C₂ + 2, by omega, ?_⟩
@@ -55,7 +55,7 @@ theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 1 (2 * b + 3) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (C₁ + C₂ + 2) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))]
     with s hs hBase4 hStepDistLe hLamLowerBound hIndexJ 𝒮 j hj B G hG
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos hFirstConstant hSecondConstant
+  clear hAlpha8 hExp3 hCPos6 hcNe6 hFirstConstant hSecondConstant
   set ε := s.invLogPow (b + (2 * b + 3)) with hε
   have hl := hs.eventually_lam_pos
   have ht := hs.t
@@ -110,11 +110,11 @@ theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
       linarith [mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show 2 * b < b + (2 * b + 3) by omega)) (sq_nonneg s.lam),
         mul_pos hε0 (pow_pos hl 2)]
 theorem _root_.ArithmeticCore.canTransfer.eq_zero_of_zsmul_eq_zero {j : ℕ} (hj : j < n) (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : 9 * a' + 27 ≤ ArithmeticCore.canTransfer.logT.al) :
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : 9 * a' + 27 ≤ ArithmeticCore.canTransfer.logT.al) :
     ∃ a : ℕ, a = 13 * a' + 34 ∧ (∀ c : ℕ, 2 * c + 900 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = 2 * c + 899 ∧ (ArithmeticCore.canTransfer.HasBoundedInputLifts d n C₀ j a c → ArithmeticCore.canTransfer.ExplicitAbc d n C₀ j a' C')) := by
-  obtain ⟨a, hConstPos, hLe10⟩ := ArithmeticCore.canTransfer.iterate (n := n) hA h₀ (a' + 1) a'.succ_pos (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  refine ⟨a + (a' + 1), by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C', hConstantPos, hLe10⟩ := hLe10 c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨a, hCPos6, hLe10⟩ := ArithmeticCore.canTransfer.iterate (n := n) hA h₀ (a' + 1) a'.succ_pos (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  refine ⟨a + (a' + 1), by omega, fun c hExp3 => ?_⟩
+  obtain ⟨C', hcNe6, hLe10⟩ := hLe10 c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, fun h => ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     ArithmeticCore.canTransfer.offCoordinateLift_of_bounded_lifts (n := n) h₀ h,
@@ -122,7 +122,7 @@ theorem _root_.ArithmeticCore.canTransfer.eq_zero_of_zsmul_eq_zero {j : ℕ} (hj
     ArithmeticCore.canTransfer.remaining_condition (d := d) (n := n) h₀,
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))]
     with s hs hcZero hLe10 hper one 𝒮
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos
+  clear hAlpha8 hExp3 hCPos6 hcNe6
   obtain ⟨B, G, hG⟩ := hcZero 𝒮
   obtain ⟨y, hy, move⟩ := hLe10 𝒮 j hj B G (offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega)))
   have small := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hs.eventually_lam_pos.le

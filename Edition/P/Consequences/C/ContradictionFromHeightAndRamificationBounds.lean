@@ -19,6 +19,7 @@ theorem false_of_large_prime_height_bounds {p A d h P R D : ℝ} (hd : 1 ≤ d) 
     (hRam : R ≤ log (6 * p) + d * P + 2 * d ^ 2 * log p +
       10 ^ 33 * d ^ 6 * (h + log p ^ 3) / p ^ (1 / 4 : ℝ))
     (hUpperEstimate : P ≤ 2 / (p + 1) * h + 80) (himage : p ≤ 10 ^ 700 * (d + h) ^ 120) : False :=
-  false_of_height_and_image_bounds hd hA hp hh (height_le_of_ramification_estimates hd hA hp hh hHeightBound4 hdisc hRam hUpperEstimate) himage
+  false_of_height_and_image_bounds hd hA hp hh (height_le_of_ramification_estimates hd hA hp hh hHeightBound4
+      hdisc hRam hUpperEstimate) himage
 
 end ArithmeticResults.DegreeTheory

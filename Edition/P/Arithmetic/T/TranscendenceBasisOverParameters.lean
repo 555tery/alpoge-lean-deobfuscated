@@ -15,7 +15,8 @@ namespace ParameterBaseExtension
 
 variable {K : Type} [Field K] [CharZero K]
 
-theorem is_algebraic_of_intermediate_field_subset {E : Type} [Field E] [Algebra E K] (A : IntermediateField ℚ K) (B : IntermediateField E K)
+theorem is_algebraic_of_intermediate_field_subset {E : Type} [Field E] [Algebra E K] (A : IntermediateField ℚ K)
+    (B : IntermediateField E K)
     (h : ∀ a ∈ A, a ∈ B) {x : K} (hx : IsAlgebraic A x) : IsAlgebraic B x := by
   let _ : Algebra A B := RingHom.toAlgebra
     { toFun := fun a => ⟨a, h _ a.2⟩

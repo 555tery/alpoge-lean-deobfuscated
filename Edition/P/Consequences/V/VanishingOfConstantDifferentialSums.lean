@@ -23,7 +23,7 @@ private theorem valuation_inv_mul_euler_deriv_lt_one (alg : ArithmeticCore.V.Ten
     (hm : m ∈ O) (halg : IsAlgebraic E⟮τ⟯ m) : O.valuation (τ⁻¹ * auxHeight2 m) < 1 := by
   obtain ⟨candidates, hXiSpec, himp⟩ := alg M O (fun q => by rw [← map_ratCast (algebraMap E M)]; exact hE q)
     (E⟮τ⟯.restrictScalars ℚ) m halg
-  have hlog : ArithmeticCore.V.TensorValuationExtension.LogDerivBounded O False auxHeight2 m := himp False auxHeight2 fun z hz =>
+  have hModelFalse : ArithmeticCore.V.TensorValuationExtension.LogDerivBounded O False auxHeight2 m := himp False auxHeight2 fun z hz =>
     ⟨(O.valuation_le_one_iff _).2
       (log_derivative_mem_of_mem_adjoin hE hσ hτ auxHeight2 hD0 hDTau2 ((mem_restrictScalars ℚ).1 (hXiSpec z hz))),
       False.elim⟩
@@ -31,7 +31,7 @@ private theorem valuation_inv_mul_euler_deriv_lt_one (alg : ArithmeticCore.V.Ten
   · simp [hm0]
   have hd : τ⁻¹ * auxHeight2 m = τ⁻¹ * (auxHeight2 m / m * m) := by rw [div_mul_cancel₀ _ hm0]
   rw [hd, map_mul, map_mul]
-  have h1 := hlog.1
+  have h1 := hModelFalse.1
   have h2 := (O.valuation_le_one_iff _).2 hm
   calc _ ≤ O.valuation τ⁻¹ * (1 * 1) := by gcongr
     _ < 1 := by simpa using hσ
@@ -83,9 +83,9 @@ private theorem extend_endo_euler_derivation [CharZero E] [CharZero M] (ιM : Po
     change auxHeight2 (Ψ (f : K)) = ιM PowerSeries.X * (Ψ ((⟨_, hDAux7 f f.2⟩ : Q) : K) * _)
     rw [extend_endo_apply_subring, extend_endo_apply_subring, hDAux6, eulerDeriv_apply, hDerivative, map_mul, map_mul]
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := Q) u
-  have hNonneg6 : algebraMap Q K b ≠ 0 :=
+  have hBNe : algebraMap Q K b ≠ 0 :=
     IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
-  have hPsiAux14 : Ψ (algebraMap Q K b) ≠ 0 := (map_ne_zero Ψ).2 hNonneg6
+  have hPsiBNe : Ψ (algebraMap Q K b) ≠ 0 := (map_ne_zero Ψ).2 hBNe
   rw [map_div₀ Ψ, Derivation.leibniz_div, 𝓑.D.leibniz_div]
   simp only [smul_eq_mul, map_mul, map_sub, map_pow, map_inv₀]
   rw [hQ a, hQ b]
@@ -102,49 +102,49 @@ private theorem extend_endo_is_algebraic [Algebra F E] (ιM : PowerSeries E →�
   set τ := ιM PowerSeries.X
   set A : IntermediateField E M := E⟮τ⟯
   have hτ := transcendental_map_power_series_x E ιM hι
-  have hApprox : IsAlgebraic A (Ψ 𝓑.t) := by
-    obtain ⟨W, hWNeZero, hW⟩ := halg
-    let liftHom5 : E[X] →+* A := (aeval (AdjoinSimple.gen E τ)).toRingHom
-    have hφA : ∀ p, algebraMap A M (liftHom5 p) = aeval τ p := fun p => by
+  have hPsiTAlg : IsAlgebraic A (Ψ 𝓑.t) := by
+    obtain ⟨W, hWNe, hW⟩ := halg
+    let liftHom : E[X] →+* A := (aeval (AdjoinSimple.gen E τ)).toRingHom
+    have hφA : ∀ p, algebraMap A M (liftHom p) = aeval τ p := fun p => by
       change algebraMap A M (aeval (AdjoinSimple.gen E τ) p) = _
       rw [← aeval_algebraMap_apply, AdjoinSimple.algebraMap_gen]
-    have hMapInjective3 : Function.Injective liftHom5 := fun p p' h => by
+    have hLiftInj : Function.Injective liftHom := fun p p' h => by
       apply transcendental_iff_injective.1 hτ
       have := congrArg (algebraMap A M) h
       rwa [hφA, hφA] at this
-    have hcomp : (algebraMap A M).comp liftHom5 =
+    have hcomp : (algebraMap A M).comp liftHom =
         (ιM : PowerSeries E →+* M).comp Polynomial.coeToPowerSeries.ringHom := by
       refine RingHom.ext fun p => ?_
-      change algebraMap A M (liftHom5 p) = ιM (p : PowerSeries E)
+      change algebraMap A M (liftHom p) = ιM (p : PowerSeries E)
       rw [hφA, map_coe_polynomial_eq_aeval E ιM p]
-    refine ⟨W.map liftHom5, (Polynomial.map_ne_zero_iff hMapInjective3).2 hWNeZero, ?_⟩
+    refine ⟨W.map liftHom, (Polynomial.map_ne_zero_iff hLiftInj).2 hWNe, ?_⟩
     have h0 := congrArg (ιM : PowerSeries E →+* M) hW
     rw [Polynomial.hom_eval₂, map_zero, ← hcomp, ← eval₂_map] at h0
     rw [show Ψ 𝓑.t = ιM (φ ⟨_, hLocalAux4⟩) from extend_endo_apply_subring ιM hι φ hinj ⟨_, hLocalAux4⟩, aeval_def]
     exact h0
   let C : IntermediateField A M := algebraicClosure A M
   have hCE : ∀ e : E, algebraMap E M e ∈ C := fun e => C.algebraMap_mem ⟨_, A.algebraMap_mem e⟩
-  have hkSqMul : Ψ 𝓑.t ∈ C := mem_algebraicClosure_iff.2 hApprox
-  have hDegZero : ∀ p : F[X], Ψ (aeval 𝓑.t p) ∈ C := fun p => by
+  have hPsiTMem : Ψ 𝓑.t ∈ C := mem_algebraicClosure_iff.2 hPsiTAlg
+  have hPsiAevalMem : ∀ p : F[X], Ψ (aeval 𝓑.t p) ∈ C := fun p => by
     induction p using Polynomial.induction_on' with
     | add p p' hp hp' => rw [map_add, map_add]; exact C.add_mem hp hp'
     | monomial n a =>
       rw [aeval_monomial, map_mul, map_pow, extend_endo_algebra_map ιM hι φ hinj hc]
-      exact C.mul_mem (hCE _) (pow_mem hkSqMul n)
+      exact C.mul_mem (hCE _) (pow_mem hPsiTMem n)
   have hCF : ∀ r : F⟮𝓑.t⟯, Ψ (algebraMap F⟮𝓑.t⟯ K r) ∈ C := fun r => by
     obtain ⟨p, p', hr⟩ := (IntermediateField.mem_adjoin_simple_iff (F := F) _).1 r.2
     change Ψ (r : K) ∈ C
     rw [hr, map_div₀]
-    exact C.div_mem (hDegZero p) (hDegZero p')
+    exact C.div_mem (hPsiAevalMem p) (hPsiAevalMem p')
   have : FiniteDimensional F⟮𝓑.t⟯ K := Module.Finite.of_basis 𝓑.ω
   obtain ⟨p, hp0, hpu⟩ := Algebra.IsAlgebraic.isAlgebraic (R := F⟮𝓑.t⟯) u
   let phiAux : F⟮𝓑.t⟯ →+* C := (Ψ.comp (algebraMap F⟮𝓑.t⟯ K)).codRestrict C hCF
-  have hCData : IsAlgebraic C (Ψ u) := by
+  have hPsiUAlg : IsAlgebraic C (Ψ u) := by
     refine ⟨p.map phiAux, (Polynomial.map_ne_zero_iff phiAux.injective).2 hp0, ?_⟩
     rw [aeval_def, eval₂_map]
     have : (algebraMap C M).comp phiAux = Ψ.comp (algebraMap F⟮𝓑.t⟯ K) := rfl
     rw [this, ← Polynomial.hom_eval₂, ← aeval_def, hpu, map_zero]
-  exact hCData.restrictScalars A
+  exact hPsiUAlg.restrictScalars A
 
 private theorem valuation_bound_for_embedded_diff [CharZero E] [CharZero M] [IsAlgClosed M] [Algebra F E]
     (alg : ArithmeticCore.V.TensorValuationExtension.AlgebraicLogDerivativeControl) (ιM : PowerSeries E →ₐ[E] M) (hι : Function.Injective ιM)
@@ -161,30 +161,30 @@ private theorem valuation_bound_for_embedded_diff [CharZero E] [CharZero M] [IsA
   set Ψ := powerSeriesFieldEmbedding ιM hι φ hinj
   set τ := ιM PowerSeries.X
   set w := ιM (PowerSeries.derivative (R := E) (φ ⟨_, hLocalAux4⟩))
-  have hTauNonneg : τ ≠ 0 := fun h => PowerSeries.X_ne_zero (hι (h.trans (map_zero ιM).symm))
+  have hTauNe : τ ≠ 0 := fun h => PowerSeries.X_ne_zero (hι (h.trans (map_zero ιM).symm))
   have hD : ∀ r, auxHeight2 (ιM r) = τ * ιM (PowerSeries.derivative (R := E) r) := fun r => by
     rw [hDAux6, eulerDeriv_apply, map_mul]
   have hD0 : ∀ a : E, auxHeight2 (algebraMap E M a) = 0 := fun a => by
     rw [← ιM.commutes, hD, Derivation.map_algebraMap, map_zero, mul_zero]
   have hDTau2 : auxHeight2 τ = τ := by rw [hD, PowerSeries.derivative_X, map_one, mul_one]
-  have hUpper : ∀ u : K, Ψ u ∈ O → O.valuation (Ψ (𝓑.D u) * w) < 1 := fun u hu => by
-    have h := valuation_inv_mul_euler_deriv_lt_one alg auxHeight2 hEMaps hTauNonneg hσ hD0 hDTau2 hu
+  have hValLtOne : ∀ u : K, Ψ u ∈ O → O.valuation (Ψ (𝓑.D u) * w) < 1 := fun u hu => by
+    have h := valuation_inv_mul_euler_deriv_lt_one alg auxHeight2 hEMaps hTauNe hσ hD0 hDTau2 hu
       (extend_endo_is_algebraic 𝓑 ιM hι φ hinj hLocalAux4 hc halg u)
     rwa [extend_endo_euler_derivation 𝓑 ιM hι auxHeight2 hDAux6 φ hinj hLocalAux4 hDAux7 hDerivative u, ← mul_assoc,
-      inv_mul_cancel₀ hTauNonneg, one_mul] at h
+      inv_mul_cancel₀ hTauNe, one_mul] at h
   have hk : ∀ c : F, algebraMap F K c ∈ O.comap Ψ := fun c => by
     rw [ValuationSubring.mem_comap, extend_endo_algebra_map ιM hι φ hinj hc]
     exact hEMaps _
   simp only [IsRegularDifferentialCoeff, regularDifferentials, Submodule.mem_iInf] at hreg
-  have hSpan := hreg (O.comap Ψ) hk
+  have hRegComap := hreg (O.comap Ψ) hk
   let lam : Ω[K⁄F] →ₗ[K] K := 𝓑.D.liftKaehlerDifferential
-  have hLamBound : lam (s • KaehlerDifferential.D F K 𝓑.t) = s := by simp [lam, 𝓑.hTrans4]
-  have hPsi11 : Ψ s = ιM (φ ⟨s, hsAux4⟩) := extend_endo_apply_subring ιM hι φ hinj ⟨s, hsAux4⟩
+  have hLamApply : lam (s • KaehlerDifferential.D F K 𝓑.t) = s := by simp [lam, 𝓑.hTrans4]
+  have hPsiSEq : Ψ s = ιM (φ ⟨s, hsAux4⟩) := extend_endo_apply_subring ιM hι φ hinj ⟨s, hsAux4⟩
   suffices h : ∀ ω ∈ Submodule.span F
       {r | ∃ c ∈ O.comap Ψ, ∃ u ∈ O.comap Ψ, r = c • KaehlerDifferential.D F K u},
       O.valuation (Ψ (lam ω) * w) < 1 by
-    have := h _ hSpan
-    rwa [hLamBound, hPsi11, ← map_mul] at this
+    have := h _ hRegComap
+    rwa [hLamApply, hPsiSEq, ← map_mul] at this
   intro ω hω
   induction hω using Submodule.span_induction with
   | mem z hz =>
@@ -193,7 +193,7 @@ private theorem valuation_bound_for_embedded_diff [CharZero E] [CharZero M] [IsA
     rw [e1, map_mul Ψ, mul_assoc, map_mul]
     have h1 := (O.valuation_le_one_iff _).2 (ValuationSubring.mem_comap.1 hc')
     calc _ ≤ 1 * O.valuation (Ψ (𝓑.D u) * w) := by gcongr
-      _ < 1 := by simpa using hUpper u (ValuationSubring.mem_comap.1 hu)
+      _ < 1 := by simpa using hValLtOne u (ValuationSubring.mem_comap.1 hu)
   | zero => simp
   | add z₁ z₂ _ _ h₁ h₂ =>
     rw [map_add, map_add, add_mul]
@@ -208,7 +208,7 @@ private theorem valuation_bound_for_embedded_diff [CharZero E] [CharZero M] [IsA
 end Term
 
 theorem constant_differential_sums_eq_zero : AlgebraicDifferentialSumVanishing := by
-  intro alg F K _ _ _ _ 𝓑 E _ _ _ _ q ψ v ht hs hD hOff2 hc hDerivative hinj halg hsum
+  intro alg F K _ _ _ _ 𝓑 E _ _ _ _ q ψ v ht hs hD hPsiHyp hc hDerivative hinj halg hsum
   obtain ⟨M, _, _, _, _, ιM, auxHeight2, hι, hDAux6⟩ := exists_algClosed_embedding_with_deriv E
   obtain ⟨O, hEMaps, hσ⟩ := exists_valuation_subring_at_infinity (transcendental_map_power_series_x E ιM hι)
   funext b
@@ -220,7 +220,7 @@ theorem constant_differential_sums_eq_zero : AlgebraicDifferentialSumVanishing :
     by_cases hw : PowerSeries.derivative (R := E) (ψ j ⟨_, ht j⟩) = 0
     · simp [hw]
     · exact valuation_bound_for_embedded_diff 𝓑 alg ιM hι auxHeight2 hDAux6 hEMaps hσ (ψ j) (hinj j hw) (ht j) (hD j) (hc j)
-        (hDerivative j) (halg j) (hs j b) (hOff2 b)
+        (hDerivative j) (halg j) (hs j b) (hPsiHyp b)
   have hlt : O.valuation (ιM (PowerSeries.C (v b))) < 1 := by
     rw [← hsum b, map_sum]
     exact Valuation.map_sum_lt _ one_ne_zero fun j _ => key j

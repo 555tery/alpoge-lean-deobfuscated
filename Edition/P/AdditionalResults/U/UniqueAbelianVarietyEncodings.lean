@@ -9,9 +9,9 @@ namespace AbelianVarietyEnumeration
 
 open NumberField Module
 
-abbrev EnumerationProcedure := ∀ {n}, (Fin n → Matrix (Fin n) (Fin n) ℤ) → (Fin n → ℚ) → ℕ → Finset (SearchProcedure2 (Fin n → ℚ))
+abbrev EnumerationProcedure := ∀ {n}, (Fin n → Matrix (Fin n) (Fin n) ℤ) → (Fin n → ℚ) → ℕ → Finset (EquationEncoding (Fin n → ℚ))
 
-def IsComputableEnumeration (Φ : EnumerationProcedure) : Prop := ∃ F : (ℕ × List (List (List ℤ))) × List ℚ × ℕ → List (SearchProcedure2 (List ℚ)),
+def IsComputableEnumeration (Φ : EnumerationProcedure) : Prop := ∃ F : (ℕ × List (List (List ℤ))) × List ℚ × ℕ → List (EquationEncoding (List ℚ)),
   Computable F ∧ ∀ n T δ b x, x ∈ F ((n, .ofFn fun i => .ofFn fun j => .ofFn (T i j)), .ofFn δ, b) ↔
     ∃ y ∈ Φ (n := n) T δ b, (y.1.map .ofFn, y.2.map (·.map (Prod.map .ofFn id))) = x
 

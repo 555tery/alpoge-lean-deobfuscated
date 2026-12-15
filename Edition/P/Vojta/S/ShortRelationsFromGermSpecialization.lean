@@ -44,10 +44,10 @@ private theorem twice_enlarged_level_le_weight_mul (A L : ℕ) (hL : 0 < L) : L 
   unfold endpointCutWeight
   set c := 1000 * (A + 1)
   have hc : 1000 ≤ c := by omega
-  have hAuxBound : 3 ≤ c ^ 8 := le_trans (by omega) (Nat.le_self_pow (by norm_num) c |>.trans' hc)
-  have hGrowth : c ^ 9 = c * c ^ 8 := by ring
-  rw [pow_one, hGrowth]
-  have : c * 3 ≤ c * c ^ 8 := Nat.mul_le_mul le_rfl hAuxBound
+  have hThreeLe : 3 ≤ c ^ 8 := le_trans (by omega) (Nat.le_self_pow (by norm_num) c |>.trans' hc)
+  have hPowNine : c ^ 9 = c * c ^ 8 := by ring
+  rw [pow_one, hPowNine]
+  have : c * 3 ≤ c * c ^ 8 := Nat.mul_le_mul le_rfl hThreeLe
   nlinarith
 
 private theorem admissible_at_enlarged_level (hR : GermBasicProperties) (𝒢 : Germ ℚ) (a β X L : ℕ) (J : ℝ)
@@ -63,12 +63,12 @@ private theorem admissible_at_enlarged_level (hR : GermBasicProperties) (𝒢 : 
     _ = endpointCutWeight (towerBudget a β) 9 * convolveMatrix (a ^ 2 + 1) (towerBudget a β) * L := by ring
 
 theorem short_relation_of_specialization : RecursiveStepGapBound := by
-  intro hR hF 𝒢 a β X L N J f₀ ha hs hD rescaledSupportFiber hHoms
+  intro hR hF 𝒢 a β X L N J f₀ ha hs hD hHypA hHypB
   have hk := short_factor_le_parameter a β
-  have hkReal : 0 < 2 ^ (β + 2) * a ^ 2 * (a ^ 2 + 4) ^ 2 := by positivity
+  have hBoundPos : 0 < 2 ^ (β + 2) * a ^ 2 * (a ^ 2 + 4) ^ 2 := by positivity
   have h := hF 𝒢 (a ^ 2) (towerBudget a β) (2 ^ (β + 2) * a ^ 2 * (a ^ 2 + 4) ^ 2) X
-    (L + endpointCutWeight (towerBudget a β) 1 + endpointCutWeight (towerBudget a β) 1) J (Fin N) f₀ hs hkReal hk (admissible_at_enlarged_level hR 𝒢 a β X L J hD)
-    rescaledSupportFiber hHoms
+    (L + endpointCutWeight (towerBudget a β) 1 + endpointCutWeight (towerBudget a β) 1) J (Fin N) f₀ hs hBoundPos hk (admissible_at_enlarged_level hR 𝒢 a β X L J hD)
+    hHypA hHypB
   convert h using 2
   have ha' : (0 : ℝ) < a := by exact_mod_cast ha
   push_cast

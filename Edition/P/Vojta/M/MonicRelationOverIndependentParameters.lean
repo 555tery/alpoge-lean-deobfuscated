@@ -26,7 +26,7 @@ private theorem eval2_option_equiv_left_eq_aeval (z : ι → K) (x : K) (P : MvP
     cases o <;> simp [optionEquivLeft_X_none, optionEquivLeft_X_some]
 
 theorem exists_bounded_monic_relation : MonicRelationDegreeBound := by
-  intro κ K ι _ _ _ _ z x g P hz hx hP hdeg hPx
+  intro κ K ι _ _ _ _ z x g P hz hx hP hDegreeBound hPx
   let : Algebra (MvPolynomial ι κ) K := (aeval z).toRingHom.toAlgebra
   have hinj : Function.Injective (algebraMap (MvPolynomial ι κ) K) :=
     algebraicIndependent_iff_injective_aeval.1 hz
@@ -47,16 +47,16 @@ theorem exists_bounded_monic_relation : MonicRelationDegreeBound := by
   have hPFactor : P = e.symm W * e.symm Q := by
     apply e.injective
     simp [hQ]
-  have hWNeZero : e.symm W ≠ 0 := fun h => hP (by rw [hPFactor, h, zero_mul])
-  have hQNonneg : e.symm Q ≠ 0 := fun h => hP (by rw [hPFactor, h, mul_zero])
-  have hTotalDegLe : (e.symm W).totalDegree ≤ g := by
-    have := totalDegree_mul_of_isDomain hWNeZero hQNonneg
+  have hWSymmNeZero : e.symm W ≠ 0 := fun h => hP (by rw [hPFactor, h, zero_mul])
+  have hQSymmNeZero : e.symm Q ≠ 0 := fun h => hP (by rw [hPFactor, h, mul_zero])
+  have hWSymmDegreeLe : (e.symm W).totalDegree ≤ g := by
+    have := totalDegree_mul_of_isDomain hWSymmNeZero hQSymmNeZero
     rw [← hPFactor] at this
     omega
   refine ⟨W, minpoly.monic hint, ?_, fun k => ?_, minpoly.aeval _ x⟩
   · have := natDegree_optionEquivLeft κ (e.symm W)
     rw [AlgEquiv.apply_symm_apply] at this
-    exact this ▸ (degreeOf_le_totalDegree _ _).trans hTotalDegLe
-  · simpa [e] using (totalDegree_coeff_optionEquivLeft_le κ ι (e.symm W) k).trans hTotalDegLe
+    exact this ▸ (degreeOf_le_totalDegree _ _).trans hWSymmDegreeLe
+  · simpa [e] using (totalDegree_coeff_optionEquivLeft_le κ ι (e.symm W) k).trans hWSymmDegreeLe
 
 end ArithmeticCore.V.Vojta.Size2

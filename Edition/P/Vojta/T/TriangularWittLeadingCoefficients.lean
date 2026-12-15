@@ -193,7 +193,8 @@ theorem triangular_derivative_family_holds : Basic2 := by
       if d = I then P.coeff d * d.prod fun v k => (a v.1.1 v.1.1 ^ p ^ v.1.2) ^ k else 0 := by
     intro d hd
     rw [← mul_one (P.coeff d), ← C_mul_monomial, map_mul, hC, coeff_C_mul,
-      (has_leading_monomial_map_monomial _ (ratio_scalar_descends p m a) _ hX d).coeff_of_weight_ge _ (hle d hd), mul_one, mul_ite, mul_zero]
+      (has_leading_monomial_map_monomial _ (ratio_scalar_descends p m a) _ hX d).coeff_of_weight_ge _ (hle d hd),
+          mul_one, mul_ite, mul_zero]
   conv_lhs => rw [as_sum P]
   rw [map_sum, coeff_sum, Finset.sum_congr rfl hMonomialCoeffEq, Finset.sum_ite_eq', prod_diagonal_pow_eq_prod_slot_degree]
   split_ifs with h

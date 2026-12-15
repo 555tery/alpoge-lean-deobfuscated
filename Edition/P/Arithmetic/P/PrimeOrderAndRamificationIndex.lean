@@ -47,7 +47,8 @@ theorem prime_order_eq_ramification_index : PrimeOrderRamificationIndex := by
     simp
   have hpAux5 : (p : F) = algebraMap (𝓞 F) F (p : 𝓞 F) := by simp
   rw [hpAux5, valuationOrder_eq_count_factors v hp0, ← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hSpan,
-    Ideal.IsDedekindDomain.ramificationIdx'_eq_normalizedFactors_count (by rw [hMapEq12]; simpa [Ideal.span_singleton_eq_bot] using hp0) v.isPrime v.ne_bot,
+    Ideal.IsDedekindDomain.ramificationIdx'_eq_normalizedFactors_count (by rw [hMapEq12]; simpa
+        [Ideal.span_singleton_eq_bot] using hp0) v.isPrime v.ne_bot,
     hMapEq12, Ideal.count_associates_factors_eq ?_ v.isPrime v.ne_bot]
   · simpa [Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot] using hp0
 

@@ -8,8 +8,10 @@ import P.Vojta.D.DegreeOneGateConsequences
 
 namespace ArithmeticCore
 
-theorem sharp_discriminant_pair_height_bound : StatementData.SharpDiscriminantPairHeightBound := V.AbcCriteria.sharp_pair_bound_of_degree_one_gate (V.binomialRowFactor.mono (Set.subset_univ _))
+theorem sharp_discriminant_pair_height_bound : StatementData.SharpDiscriminantPairHeightBound :=
+    V.AbcCriteria.sharp_pair_bound_of_degree_one_gate (V.binomialRowFactor.mono (Set.subset_univ _))
 
-theorem uniform_number_field_abc : StatementData.UniformNumberFieldAbc := V.importedCharts.combined_consequences.2 sharp_discriminant_pair_height_bound
+theorem uniform_number_field_abc : StatementData.UniformNumberFieldAbc :=
+    V.importedCharts.combined_consequences.2 sharp_discriminant_pair_height_bound
 
 end ArithmeticCore

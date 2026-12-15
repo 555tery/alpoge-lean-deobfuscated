@@ -307,41 +307,41 @@ private lemma log_two_mul_sq_mul_pow_le {n : ℕ} (hn : 0 < n) :
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have h2 : Real.log 2 < 1 := by have := Real.log_two_lt_d9; norm_num at this ⊢; linarith
   have h2' : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hLogN2 : Real.log n ≤ n / 2 - 1 + Real.log 2 := by
+  have hLogLe : Real.log n ≤ n / 2 - 1 + Real.log 2 := by
     have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < n / 2 by positivity)
     rw [Real.log_div hn'.ne' (by norm_num)] at h
     linarith
-  have hExp : Real.log (2 * n * n * 2 ^ n) =
+  have hLogExpand : Real.log (2 * n * n * 2 ^ n) =
       Real.log 2 + Real.log n + Real.log n + n * Real.log 2 := by
     rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) hn'.ne',
       Real.log_mul (by norm_num) hn'.ne', Real.log_pow]
-  rw [hExp]
+  rw [hLogExpand]
   nlinarith
 
 theorem discriminant_log_quadratic_bound : DiscriminantErrorBound := by
   intro F _ _ n m hn hnm
   set d : ℝ := ((finrank ℚ F : ℕ) : ℝ) with hdDef
-  set onePlusLogAbsDiscriminant : ℝ := Real.log |(NumberField.discr F : ℝ)| with hLD
+  set logDisc : ℝ := Real.log |(NumberField.discr F : ℝ)| with hLD
   have hd : (1 : ℝ) ≤ d := by
     have : 0 < finrank ℚ F := finrank_pos
     rw [hdDef]; exact_mod_cast this
-  have hLogDegree : 0 ≤ Real.log d := Real.log_nonneg hd
-  have hD : 0 ≤ onePlusLogAbsDiscriminant := log_abs_discr_nonneg37 F
+  have hLogDNonneg : 0 ≤ Real.log d := Real.log_nonneg hd
+  have hD : 0 ≤ logDisc := log_abs_discr_nonneg37 F
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hnm' : (n : ℝ) ≤ m := by exact_mod_cast hnm
-  have hProduct3 := log_two_mul_sq_mul_pow_le hn
+  have hBase := log_two_mul_sq_mul_pow_le hn
   have hK : (n : ℝ) * Real.log (2 * n * n * 2 ^ n) ≤ 2 * ((m : ℝ) + 1) ^ 2 := by
     have : (n : ℝ) * Real.log (2 * n * n * 2 ^ n) ≤ n * (2 * n + 1) :=
-      mul_le_mul_of_nonneg_left hProduct3 (by linarith)
+      mul_le_mul_of_nonneg_left hBase (by linarith)
     nlinarith
-  have hA : (n : ℝ) / 2 * onePlusLogAbsDiscriminant ≤ 2 * ((m : ℝ) + 1) ^ 2 * onePlusLogAbsDiscriminant :=
+  have hA : (n : ℝ) / 2 * logDisc ≤ 2 * ((m : ℝ) + 1) ^ 2 * logDisc :=
     mul_le_mul_of_nonneg_right (by nlinarith) hD
   have hB : d * ((n : ℝ) * Real.log (2 * n * n * 2 ^ n)) ≤ d * (2 * ((m : ℝ) + 1) ^ 2) :=
     mul_le_mul_of_nonneg_left hK (by linarith)
   have hC : 0 ≤ 2 * ((m : ℝ) + 1) ^ 2 * (d * Real.log d) := by positivity
   have hrhs : d * (2 * ((m : ℝ) + 1) ^ 2 * ArithmeticCore.NumberFields.fieldConstant2 F) =
       d * (2 * ((m : ℝ) + 1) ^ 2) + 2 * ((m : ℝ) + 1) ^ 2 * (d * Real.log d) +
-        2 * ((m : ℝ) + 1) ^ 2 * onePlusLogAbsDiscriminant := by
+        2 * ((m : ℝ) + 1) ^ 2 * logDisc := by
     simp only [ArithmeticCore.NumberFields.fieldConstant2, ArithmeticCore.NumberFields.logRootDiscriminant]
     rw [← hdDef, ← hLD]
     field_simp
@@ -373,8 +373,8 @@ theorem relative_index_ne_zero_of_le {G G' : AddSubgroup (Fin n → F)} (hle : G
     ((integralVectorSubgroup F n).addSubgroupOf G').index ≠ 0 :=
   fun h => hNonzero (AddSubgroup.relIndex_eq_zero_of_le_right hle h)
 
-theorem exp_neg_sum_le_local_index (hFiberCard : AdmissibleSetsAreSubgroups) (hfin : AdmissibleSubgroupIndexProperties)
-    (hSingle : SinglePlaceIndexLowerBound) (hLocalData2 : IndexProductBoundOnInsert) {M : Matrix ι (Fin n) F}
+theorem exp_neg_sum_le_local_index (hExistsBound5 : AdmissibleSetsAreSubgroups) (hfin : AdmissibleSubgroupIndexProperties)
+    (hLocalStep3 : SinglePlaceIndexLowerBound) (hCombine13 : IndexProductBoundOnInsert) {M : Matrix ι (Fin n) F}
     {Φ : FinitePlace F → Matrix ι ι F} {S : Finset (FinitePlace F)} (hst : isAdmissibleLocalData M Φ S)
     (hunit : ∀ k, Pi.single k 1 ∈ integralLattice2 M Φ) (G : AddSubgroup (Fin n → F))
     (hG : (G : Set (Fin n → F)) = integralLattice2 M Φ) (o : FinitePlace F → ℝ) :
@@ -392,13 +392,13 @@ theorem exp_neg_sum_le_local_index (hFiberCard : AdmissibleSetsAreSubgroups) (hf
     simpa using h1
   | insert w T hw ih =>
     intro ho G₃ hOneLeG
-    obtain ⟨G₁, hG₁⟩ := (hFiberCard F ι n M Φ T).2
-    obtain ⟨G₂, hG₂⟩ := (hFiberCard F ι n M Φ {w}).2
+    obtain ⟨G₁, hG₁⟩ := (hExistsBound5 F ι n M Φ T).2
+    obtain ⟨G₂, hG₂⟩ := (hExistsBound5 F ι n M Φ {w}).2
     have h₁ := ih (fun v hWitness => ho v (Finset.mem_insert_of_mem hWitness)) G₁ hG₁
-    have h₂ := hSingle F ι n M Φ G₂ w (o w) hG₂ hst.1 (hst.2 w).1 (place_entry_le_one_of_unit_mem hunit w)
+    have h₂ := hLocalStep3 F ι n M Φ G₂ w (o w) hG₂ hst.1 (hst.2 w).1 (place_entry_le_one_of_unit_mem hunit w)
       (ho w (Finset.mem_insert_self w T))
     obtain ⟨_, hle', hNonzero⟩ := hfin F ι n M Φ S (insert w T) G G₃ hst hunit hG hOneLeG
-    have h₃ := hLocalData2 F ι n M Φ T w G₁ G₂ G₃ hw (fun v _ => place_entry_le_one_of_unit_mem hunit v) hG₁ hG₂
+    have h₃ := hCombine13 F ι n M Φ T w G₁ G₂ G₃ hw (fun v _ => place_entry_le_one_of_unit_mem hunit v) hG₁ hG₂
       hOneLeG (relative_index_ne_zero_of_le hle' hNonzero)
     have h₃' : (((integralVectorSubgroup F n).addSubgroupOf G₁).index : ℝ) *
         ((integralVectorSubgroup F n).addSubgroupOf G₂).index ≤ ((integralVectorSubgroup F n).addSubgroupOf G₃).index := by
@@ -410,8 +410,8 @@ end LocalMinorCovolumeReduction
 
 open LocalMinorCovolumeReduction in
 theorem local_minor_covolume_reduction : LocalMinorCovolumeReduction := by
-  intro hden hFiberCard hfin hSingle hLocalData2 hcov F ι _ _ _ _ n M Φ S hst hunit T o ho
-  obtain ⟨⟨G, hG⟩, G', hG'⟩ := hFiberCard F ι n M Φ T
+  intro hden hExistsBound5 hfin hLocalStep3 hCombine13 hcov F ι _ _ _ _ n M Φ S hst hunit T o ho
+  obtain ⟨⟨G, hG⟩, G', hG'⟩ := hExistsBound5 F ι n M Φ T
   obtain ⟨N, hN, hIsIntegral3⟩ := hden F ι n M Φ S hst
   obtain ⟨hint, hle', hNonzero⟩ := hfin F ι n M Φ S T G G' hst hunit hG hG'
   obtain ⟨L, hdisc, hM4, hmem, hvol⟩ := hcov F n G N hN (hint.trans hle')
@@ -419,7 +419,7 @@ theorem local_minor_covolume_reduction : LocalMinorCovolumeReduction := by
   refine ⟨L, hdisc, hM4, fun y hy => ?_, ?_⟩
   · obtain ⟨z, hz, rfl⟩ := hmem y hy
     exact ⟨z, hG ▸ hz, rfl⟩
-  · have hloc := exp_neg_sum_le_local_index hFiberCard hfin hSingle hLocalData2 hst hunit G hG o T ho G' hG'
+  · have hloc := exp_neg_sum_le_local_index hExistsBound5 hfin hLocalStep3 hCombine13 hst hunit G hG o T ho G' hG'
     have hmono : (((integralVectorSubgroup F n).addSubgroupOf G').index : ℝ) ≤
         ((integralVectorSubgroup F n).addSubgroupOf G).index := by
       exact_mod_cast AddSubgroup.relIndex_le_of_le_right hle' hNonzero

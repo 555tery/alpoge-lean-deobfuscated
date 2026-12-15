@@ -55,19 +55,19 @@ theorem exists_adjusted_length_with_bounds {r K k l y : ℕ} (hr : 0 < r) (hK : 
 
 theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := by
   classical
-  rintro additionLawsExistIff hCBound hSections a G G' ⟨baseGrowth, up⟩ hM hF σ _ _ r 𝓛 K k δ l y g Q x V A J Λ hr hs hk hK hδ hy hl ha hg hApprox
-    ⟨γ', _, c', r', ν, hComm2, hc', hr', hq, hN⟩ hIndexJ hH hTrace4
-  obtain ⟨mono, hGrowth, add, -⟩ := (additionLawsExistIff a).2.2 G baseGrowth
+  rintro hAdditionLaws hCBound hSections a G G' ⟨baseGrowth, up⟩ hM hF σ _ _ r 𝓛 K k δ l y g Q x V A J Λ hr hs hk hK hδ hy hl ha hg hApprox
+    ⟨γ', _, c', r', ν, hDegBound24, hc', hr', hq, hN⟩ hIndexJ hH hTrace4
+  obtain ⟨mono, hGrowth, add, -⟩ := (hAdditionLaws a).2.2 G baseGrowth
   obtain ⟨l', e₁, e₂, e₃, e₄⟩ := exists_adjusted_length_with_bounds hr (by omega : r ≤ K) hk hl
   have lt : l < 2 ^ l := Nat.lt_two_pow_self
   rw [pow_succ] at ha
   have sec := fun γ Φ ψ 𝓜 𝒩 j I => hSections σ γ Φ ψ (Fintype.card σ) r r' K δ l y l' 𝓛 𝓜 𝒩 j I hr hK hy e₁
-  have hLeMul2 : l + 10 * K + 10 ≤ K * 2 ^ l * (l + 10 * K + 10) := Nat.le_mul_of_pos_left _ (Nat.mul_pos (by omega) (by omega))
+  have hSumLeScaledSum : l + 10 * K + 10 ≤ K * 2 ^ l * (l + 10 * K + 10) := Nat.le_mul_of_pos_left _ (Nat.mul_pos (by omega) (by omega))
   have hLeCube : K * 2 ^ l * (l + 10 * K + 10) ≤ a ^ 3 := by
     rw [pow_succ, sq]
     exact Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega)) (by omega)
-  generalize K * 2 ^ l * (l + 10 * K + 10) = W at sec hLeMul2 hLeCube
-  generalize l + 10 * K + 10 = D at sec hLeMul2 e₂ e₃
+  generalize K * 2 ^ l * (l + 10 * K + 10) = W at sec hSumLeScaledSum hLeCube
+  generalize l + 10 * K + 10 = D at sec hSumLeScaledSum e₂ e₃
   have pa : ∀ e ≤ 100, a ^ e ≤ G^[1] g := fun e he => hGrowth 0 g a e (by omega) (he.trans (Nat.pow_le_pow_left (by omega : 10 ≤ a + 10) 2))
   have K1 : K ≤ G^[1] g := le_trans (by rw [pow_one]; omega) (pa 1 (by norm_num))
   have hWLe : W ≤ G^[1] g := hLeCube.trans (pa 3 (by norm_num))
@@ -93,18 +93,18 @@ theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := 
       ((pow_add _ _ _).ge.trans (Nat.pow_le_pow_right (by omega) (by omega))))
   have hQLePow : Q + 2 ≤ (Q + 2) ^ g₃ := Nat.le_self_pow (by omega) _
   have HJ : 𝓛.height2 + Λ ≤ J := by simpa using hTBound 1 (Nat.mul_pos (by omega) (by omega))
-  have hJ8 : 0 ≤ J := by linarith
-  obtain ⟨u, kappa, κ₁, u₁, secondVolume, u₃, u₄, u₅⟩ := hCBound σ r r' _ K k D W l' 𝓛 (Fintype.equivFin σ).symm x V A ν J Λ hr hK hk e₂ hLeMul2 e₃
+  have hJNonneg : 0 ≤ J := by linarith
+  obtain ⟨u, hUSpec, κ₁, u₁, hUBound, u₃, u₄, u₅⟩ := hCBound σ r r' _ K k D W l' 𝓛 (Fintype.equivFin σ).symm x V A ν J Λ hr hK hk e₂ hSumLeScaledSum e₃
     hApprox hN ((mul_le_mul_of_nonneg_left H1 (Nat.cast_nonneg _)).trans
       (hTBound _ (le_trans (by rw [mul_assoc, mul_comm (K + 1)]; omega) (Nat.le_mul_of_pos_left _ (by omega))))) hH hTrace4
-  rcases hM σ γ' _ r r' δ g D W l' 𝓛 (Fintype.equivFin σ).symm c' x V A ν Λ hs (by omega) hr' e₂ hLeMul2 hLeCube hg hComm2 hc' hδ hApprox hN hq
+  rcases hM σ γ' _ r r' δ g D W l' 𝓛 (Fintype.equivFin σ).symm c' x V A ν Λ hs (by omega) hr' e₂ hSumLeScaledSum hLeCube hg hDegBound24 hc' hδ hApprox hN hq
     with h | ⟨γ, Φ, ψ, _, _, _, 𝓜, I, c, j, 𝒩, ϑ, v, val, size, sat, hc, eventually_sizeParams_of_large_radius, pt, hWitness, hz, all⟩
   · refine has_small_aux_polynomial_mono h (by omega) ((le_div_iff₀' (by positivity)).2 ?_)
     have := hTBound ((Q + 1) * G g) (Nat.mul_le_mul (by omega) (by omega))
     push_cast at this
     linarith
-  choose f₀ hf₀ using fun w => all _ (secondVolume _ (.inl ⟨w, rfl⟩))
-  choose f₁ hf₁ using fun w => all _ (secondVolume _ (.inr ⟨w, rfl⟩))
+  choose f₀ hf₀ using fun w => all _ (hUBound _ (.inl ⟨w, rfl⟩))
+  choose f₁ hf₁ using fun w => all _ (hUBound _ (.inr ⟨w, rfl⟩))
   obtain ⟨-, -, rep⟩ := eventually_sizeParams_of_large_radius ℚ c _ ϑ v sat pt
   rw [hz] at rep
   have hRepBound := fun f i => ((rep f).2.2 i).eval_laurent_term_eq_difference_quotient u (GaussianRayAgreement.den_ne_zero2 (rep f).1 hApprox.ne_zero i)
@@ -121,7 +121,7 @@ theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := 
     ⟨hValueBounds.1.trans le, fun i => hBoundedMono (hValueBounds.2 i)⟩, fun f => ⟨(hFamilyValueBounds f).1.trans le, fun i => hBoundedMono ((hFamilyValueBounds f).2 i)⟩, fun b => hBoundedMono (hValueMem b)⟩
     ⟨size.1.trans le, fun f i => ⟨(size.2 f i).1.trans le, fun b μ h => ((size.2 f i).2 b μ h).trans le⟩⟩ hs (Nat.succ_pos _)
     (fun p _ hp c hc Ω _ _ T Θ v h₁ h₂ => ?_) ℚ (by rw [Module.finrank_self]; omega) J c _ ϑ v u f₀ f₁ ?_ (fun i => ?_) sat pt
-    (fun f => (hWitness f).trans ?_) (fun b => (u₁ b).trans (mul_le_mul_of_nonneg_right ?_ hJ8)) (fun w i => ?_) (fun w i => ?_) ?_)
+    (fun f => (hWitness f).trans ?_) (fun b => (u₁ b).trans (mul_le_mul_of_nonneg_right ?_ hJNonneg)) (fun w i => ?_) (fun w i => ?_) ?_)
     (by omega) le_rfl
   · obtain ⟨P, P₁, P₂, P₃⟩ := sec γ Φ ψ 𝓜 𝒩 j I eventually_sizeParams_of_large_radius p (by omega) c hc Ω T Θ v h₁ h₂
     exact ⟨P, deg P₁, P₂, fun f => let ⟨R, R₁, R₂⟩ := P₃ f; ⟨R, deg R₁, R₂⟩⟩
@@ -135,12 +135,12 @@ theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := 
     exact (mul_le_mul_of_nonneg_left (hc i) (by positivity)).trans (by rwa [← mul_assoc])
   · have h₁ : ∑ l, StatementData.ht (x l) ≤ K * J := by simpa [StatementData.ht] using hH
     have h₂ : (G g * (K + 1) : ℝ) ≤ g₂ := by exact_mod_cast (by linarith : G g * (K + 1) ≤ g₂)
-    linarith [mul_le_mul_of_nonneg_left (add_le_add HJ h₁) (Nat.cast_nonneg (α := ℝ) (G g)), mul_le_mul_of_nonneg_right h₂ hJ8]
+    linarith [mul_le_mul_of_nonneg_left (add_le_add HJ h₁) (Nat.cast_nonneg (α := ℝ) (G g)), mul_le_mul_of_nonneg_right h₂ hJNonneg]
   · exact_mod_cast (by omega : 4 * K + 1 ≤ g₂)
   · exact (congrArg w (hRepBound _ i)).trans_le (hf₀ w ▸ u₃ w i)
   · exact (congrArg w (hRepBound _ i)).trans_le (hf₁ w ▸ u₄ w i)
   · have e : ∀ f, 𝒩.classes.auxiliary_structure_of_components v u f = _ := auxiliary_structure_of_components
     have h : J ≤ negativeLocalLogSum (𝒩.classes.auxiliary_structure_of_components v u) f₀ f₁ := by simpa only [negativeLocalLogSum, e, hf₀, hf₁] using u₅
-    exact h.trans (le_mul_of_one_le_left (hJ8.trans h) (Nat.one_le_cast.2 (by omega)))
+    exact h.trans (le_mul_of_one_le_left (hJNonneg.trans h) (Nat.one_le_cast.2 (by omega)))
 
 end ArithmeticCore.One

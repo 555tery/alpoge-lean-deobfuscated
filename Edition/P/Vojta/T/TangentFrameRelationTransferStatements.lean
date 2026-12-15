@@ -11,7 +11,7 @@ public import P.Vojta.G.GermSizeAndExtensionStatements
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Matrix Height ArithmeticCore.V.AbcCriteria
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 open Fintype (card)
 
 def GermDerivationEvaluation : Prop := GermBasicProperties → PerturbationStabilityStatement → HasTranscendenceBound → ∀ (𝒢 : Germ ℚ) (a X L : ℕ)

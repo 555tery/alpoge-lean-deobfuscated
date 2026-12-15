@@ -64,7 +64,7 @@ theorem radical_bound_of_pole_orders : PoleRadicalFromHeightFormulas := by
   have hp' : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   have hq : 0 < (p : ℝ) ^ 2 - 1 := by nlinarith
   set N : HeightOneSpectrum (𝓞 F) → ℝ := fun v => log (Ideal.absNorm v.asIdeal)
-  have hNBound : ∀ v, 0 ≤ N v := fun v => Real.log_natCast_nonneg _
+  have hNNonneg : ∀ v, 0 ≤ N v := fun v => Real.log_natCast_nonneg _
   set s := (hfEq.union hfp).toFinset
   have hsj : ∀ v, v ∉ s → projectiveVanishingOrder v j = 0 := fun v hWitness => by
     by_contra h; exact hWitness (by simp [s, h])
@@ -102,7 +102,7 @@ theorem radical_bound_of_pole_orders : PoleRadicalFromHeightFormulas := by
             12 * (projectiveVanishingOrder v (p : F) : ℝ) / ((p : ℝ) ^ 2 - 1)) * N v := by
           refine Finset.sum_le_sum fun v _ => ?_
           have := mul_le_mul_of_nonneg_right
-            (indicator_neg_le_max_div hp.two_le (projective_vanishing_order_nat_cast_nonneg v p) (hj v)) (hNBound v)
+            (indicator_neg_le_max_div hp.two_le (projective_vanishing_order_nat_cast_nonneg v p) (hj v)) (hNNonneg v)
           split_ifs at this ⊢ <;> linarith
       _ = (∑ v ∈ s, max (-(projectiveVanishingOrder v j : ℝ)) 0 * N v) / p +
             12 * (∑ v ∈ s, (projectiveVanishingOrder v (p : F) : ℝ) * N v) / ((p : ℝ) ^ 2 - 1) := by

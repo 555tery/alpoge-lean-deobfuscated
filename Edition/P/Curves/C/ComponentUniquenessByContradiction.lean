@@ -49,10 +49,12 @@ theorem components_agree_by_contradiction : ValuationUniquenessOfReducedBounds :
   have hle := hScoreBound M (Z.S ⊕ Z'.S) sumFamily2 IsQuadraticBound Af t (fun i => (hGerm3 i).1) hinj ht atomEval
     (fun i => (hGerm3 i).2)
   rw [Fintype.sum_sum_type] at hle
-  have s1 : (∑ q : Z.S, valuationQuotientDimension M.residueField4 (IsQuadraticBound (Sum.inl q)) ((sumFamily2 (Sum.inl q)).ρ (atomEval (Sum.inl q))))
+  have s1 : (∑ q : Z.S, valuationQuotientDimension M.residueField4 (IsQuadraticBound (Sum.inl q))
+      ((sumFamily2 (Sum.inl q)).ρ (atomEval (Sum.inl q))))
       = ∑ Q ∈ Z.S, valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)) :=
     Finset.sum_coe_sort Z.S (fun Q => valuationQuotientDimension M.residueField4 Q (Γ.ρ (Z.t Q)))
-  have s2 : (∑ q : Z'.S, valuationQuotientDimension M.residueField4 (IsQuadraticBound (Sum.inr q)) ((sumFamily2 (Sum.inr q)).ρ (atomEval (Sum.inr q))))
+  have s2 : (∑ q : Z'.S, valuationQuotientDimension M.residueField4 (IsQuadraticBound (Sum.inr q))
+      ((sumFamily2 (Sum.inr q)).ρ (atomEval (Sum.inr q))))
       = ∑ Q ∈ Z'.S, valuationQuotientDimension M.residueField4 Q (Γ'.ρ (Z'.t Q)) :=
     Finset.sum_coe_sort Z'.S (fun Q => valuationQuotientDimension M.residueField4 Q (Γ'.ρ (Z'.t Q)))
   rw [s1, s2, h1, h2] at hle

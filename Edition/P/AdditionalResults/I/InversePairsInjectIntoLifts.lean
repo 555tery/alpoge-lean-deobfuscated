@@ -13,9 +13,9 @@ namespace SL2LiftCounting
 theorem sum_inversePairCount_le_count {p : ℕ} (g : Matrix (Fin 2) (Fin 2) (ZMod p)) (hg : g.det = 1)
     (hc₀ : IsUnit (g 1 0)) {T : ℕ} (s : Finset ℕ)
     (hs : ∀ c ∈ s, 2 ≤ c ∧ c ≤ T ∧ (c : ZMod p) = g 1 0) :
-    ∑ c ∈ s, inversePairCount p c (g 0 0) (g 1 1) ≤ count2 p g T := by
+    ∑ c ∈ s, inversePairCount p c (g 0 0) (g 1 1) ≤ boundedLiftCount2 p g T := by
   classical
-  unfold count2 inversePairCount
+  unfold boundedLiftCount2 inversePairCount
   rw [← Finset.card_sigma]
   refine Finset.card_le_card_of_injOn
     (fun x => ![![(x.2.1 : ℤ), ((x.2.1 * x.2.2 - 1) / x.1 : ℕ)], ![(x.1 : ℤ), (x.2.2 : ℤ)]]) ?_ ?_

@@ -28,8 +28,10 @@ def ExceptionalPrimeDenominatorRadical : Prop :=
       logDenominatorRadical (jInv2 W) ≤ 2 / (p + 1) * ht (jInv2 W) + log p ^ 2
 
 def ExceptionalPrimeHeightRadicalReduction : Prop :=
-  GeometricTorsionProductIdentity → GLTwoSubgroupDichotomy → PrimeToPSubgroupClassification → TorsionLineInertiaOrderBound → InertiaActionOfDiscriminantOrder →
-    NumberFieldHeights → StableLinePairHeightOrAuxiliary → ExceptionalGroupHeightOrAuxiliary → heightOrRadicalBound → ExceptionalPrimeDenominatorRadical →
+  GeometricTorsionProductIdentity → GLTwoSubgroupDichotomy → PrimeToPSubgroupClassification →
+      TorsionLineInertiaOrderBound → InertiaActionOfDiscriminantOrder →
+    NumberFieldHeights → StableLinePairHeightOrAuxiliary → ExceptionalGroupHeightOrAuxiliary → heightOrRadicalBound →
+        ExceptionalPrimeDenominatorRadical →
       ExceptionalPrimeHeightOrRadical
 
 end ArithmeticResults

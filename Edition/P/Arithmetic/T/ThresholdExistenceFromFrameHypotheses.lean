@@ -18,11 +18,11 @@ theorem thresholds_of_instance_condition (h : ∀ T : RuleSystem, T.WellFormed �
     intro i
     have hi : ¬ T.IsGradeExposed i i := fun hh => hNonzero ⟨i, i, hh⟩
     simp only [RuleSystem.IsGradeExposed, not_forall, exists_prop] at hi
-    obtain ⟨J, hIndexJ, y, hy, M, hM, hLogHeight2, hc⟩ := hi
-    exact ⟨J, y, M, hIndexJ, hy, hM, hLogHeight2, hc⟩
-  choose J y M hIndexJ using key
-  obtain ⟨i, hi⟩ := h T hT J y M fun i => ⟨(hIndexJ i).1, (hIndexJ i).2.1, (hIndexJ i).2.2.1, (hIndexJ i).2.2.2.1⟩
-  exact (hIndexJ i).2.2.2.2 hi
+    obtain ⟨J, hJ, y, hy, M, hM, hMSpec, hc⟩ := hi
+    exact ⟨J, y, M, hJ, hy, hM, hMSpec, hc⟩
+  choose J y M hJ using key
+  obtain ⟨i, hi⟩ := h T hT J y M fun i => ⟨(hJ i).1, (hJ i).2.1, (hJ i).2.2.1, (hJ i).2.2.2.1⟩
+  exact (hJ i).2.2.2.2 hi
 
 theorem thresholds_of_lattice_inputs (hD : StageDimensionComparison CoordinateModels.frameSpreadPredicate) (hL : InfiniteDepthModelExistence CoordinateModels.frameSpreadPredicate) (hA : LimitComparisonOfStageComparison CoordinateModels.frameSpreadPredicate)
     (hR : RuleEvaluationBound CoordinateModels.frameSpreadPredicate) (hB : RuleTransferOfLatticeEstimates CoordinateModels.frameSpreadPredicate) : gradeExposedConj :=

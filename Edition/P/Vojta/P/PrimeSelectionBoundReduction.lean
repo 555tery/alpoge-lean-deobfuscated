@@ -36,11 +36,11 @@ theorem null_mono_of_le {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ φ 
 
 theorem prime_selection_bound_of_le {d : ℕ} {ι κ : Type} [Fintype ι] [Fintype κ] {n s k k' J₀ Q : ℕ} (hk : 0 < k)
     (hKLe : k ≤ k') (h : NumberFieldPrimeSelectionBound d ι κ n s k' J₀ Q) : NumberFieldPrimeSelectionBound d ι κ n s k J₀ Q := by
-  intro F _ _ hF J z ρ u g τ γ M hIndexJ hD hz hρ hu hM hMk
+  intro F _ _ hF J z ρ u g τ γ M hkLe hD hz hρ hu hM hMk
   have hk' : (k : ℝ) ≤ k' := Nat.cast_le.2 hKLe
-  have hJNonneg : 0 ≤ J := le_trans (Nat.cast_nonneg _) hIndexJ
+  have hJNonneg : 0 ≤ J := le_trans (Nat.cast_nonneg _) hkLe
   have hinv : 1 / (k' : ℝ) ≤ 1 / k := one_div_le_one_div_of_le (Nat.cast_pos.2 hk) hk'
-  obtain ⟨p, hp, σ, h1, h2, h3, h4⟩ := h F hF J z ρ u g τ γ M hIndexJ hD hz
+  obtain ⟨p, hp, σ, h1, h2, h3, h4⟩ := h F hF J z ρ u g τ γ M hkLe hD hz
     (fun i => ⟨(hρ i).1.trans hKLe, (hρ i).2⟩)
     (fun j hj => ⟨(hu j hj).1.trans hKLe, (hu j hj).2.1, (hu j hj).2.2.1,
       le_trans (by linarith) (hu j hj).2.2.2⟩)
@@ -51,19 +51,19 @@ theorem prime_selection_bound_of_reduction {importedConstantSizeC importedBlockS
     PrimeSelectionBoundExists := by
   intro d ι κ _ _ n s k hn hk
   obtain ⟨m, hm⟩ : ∃ m, m = max k (max (Fintype.card ι) (max (Fintype.card κ) (max d (max n s)))) := ⟨_, rfl⟩
-  have hkm2 : k ≤ m := by omega
-  have hCardIota2 : Fintype.card ι ≤ m := by omega
-  have hMulBound8 : Fintype.card κ ≤ m := by omega
+  have hkLeM : k ≤ m := by omega
+  have hCardIota : Fintype.card ι ≤ m := by omega
+  have hCardKappa : Fintype.card κ ≤ m := by omega
   have hdm : d ≤ m := by omega
   have hnm : n ≤ m := by omega
-  have hOff2 : s ≤ m := by omega
+  have hsLeM : s ≤ m := by omega
   have hsq : m * m ≤ importedBlockSize m := by rw [← sq]; exact hO.1 m
-  have hAux30 : m ≤ importedBlockSize m := le_trans (Nat.le_mul_of_pos_left m (by omega)) hsq
+  have hmLe : m ≤ importedBlockSize m := le_trans (Nat.le_mul_of_pos_left m (by omega)) hsq
   obtain ⟨𝒯, hT, h⟩ := hC (ι × Fin d) (κ × Fin d) Unit n s (importedBlockSize m)
-    (by rw [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul hCardIota2 hdm).trans hsq)
-    (by rw [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul hMulBound8 hdm).trans hsq)
-    (by rw [Fintype.card_unit]; omega) hn (hnm.trans hAux30) (hOff2.trans hAux30)
+    (by rw [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul hCardIota hdm).trans hsq)
+    (by rw [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul hCardKappa hdm).trans hsq)
+    (by rw [Fintype.card_unit]; omega) hn (hnm.trans hmLe) (hsLeM.trans hmLe)
   obtain ⟨J₀, Q, hH⟩ := exists_common_grade_exposure hM 𝒯 fun T hT' => (hT T hT').1
-  exact ⟨_, _, prime_selection_bound_of_le hk hkm2 (hO.2 d ι κ n s m _ _ hCardIota2 hMulBound8 hdm hn hnm hOff2 (h J₀ Q hH))⟩
+  exact ⟨_, _, prime_selection_bound_of_le hk hkLeM (hO.2 d ι κ n s m _ _ hCardIota hCardKappa hdm hn hnm hsLeM (h J₀ Q hH))⟩
 
 end ArithmeticCore.V.PrimeSelectionBound

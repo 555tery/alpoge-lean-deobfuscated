@@ -12,7 +12,7 @@ public import P.Vojta.L.LogHeightSubadditivity
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 open ArithmeticCore.V.Vojta.PolynomialBoundProperties
 open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5)
 
@@ -59,7 +59,7 @@ theorem independent_specialization_step : EffectiveTranscendence.IndependentSpec
   have hG := hS.1
   set r : Fin P.n → P.K := fun i => f i.succ / f 0 with hrDef2
   have law := hG.field P.K P.n (P.x ∘ T) hT.1 hT.2.1
-  have am := hG.arithmetic ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
+  have am := hG.independence3 ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
   have hle : ∀ i, i ≤ 99 → G^[i] g ≤ G' g := fun i hi => hS.le hi le_rfl
   have hgi : ∀ i, g ≤ G^[i] g := fun i => hG.le_growth_iterate i g
   have hgLe : g ≤ G g := by simpa using hgi 1

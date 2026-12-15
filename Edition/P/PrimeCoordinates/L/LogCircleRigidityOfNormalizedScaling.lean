@@ -58,11 +58,14 @@ theorem log_mem_fundamental_interval {μ : ℝ} (h : μ ∈ Set.Ico (1 : ℝ) p)
   ⟨Real.log_nonneg h.1, by rw [zero_add]; exact Real.log_lt_log (one_pos.trans_le h.1) h.2⟩
 theorem expCircleRep_logCircle {μ : ℝ} (h : μ ∈ Set.Ico (1 : ℝ) p) : expCircleRep p (logCircle p μ) = μ :=
   (congrArg Real.exp (AddCircle.equivIco_coe_of_mem (log_mem_fundamental_interval h))).trans (Real.exp_log (one_pos.trans_le h.1))
-theorem map_expCircleRep_map_logCircle {m : Measure ℝ} (h : m (Set.Ico 1 (p : ℝ))ᶜ = 0) : (m.map (logCircle p)).map (expCircleRep p) = m := by
+theorem map_expCircleRep_map_logCircle {m : Measure ℝ} (h : m (Set.Ico 1 (p : ℝ))ᶜ =
+    0) : (m.map (logCircle p)).map (expCircleRep p) = m := by
   rw [Measure.map_map measurable_expCircleRep measurable_logCircle]
   exact (Measure.map_congr (Filter.mem_of_superset h fun _ => expCircleRep_logCircle)).trans Measure.map_id
-theorem logCircle_normalized_scaling {c μ : ℝ} (hc : 0 < c) (h : 0 < μ) : logCircle p (fractionalScale p c μ) = logCircle p c + logCircle p μ := by
-  rw [logCircle, logCircle, logCircle, log_normalized_scaling (mul_pos hc h), Real.log_mul hc.ne' h.ne', AddCircle.coe_sub, AddCircle.coe_add,
+theorem logCircle_normalized_scaling {c μ : ℝ} (hc : 0 < c) (h : 0 < μ) : logCircle p (fractionalScale p c μ) =
+    logCircle p c + logCircle p μ := by
+  rw [logCircle, logCircle, logCircle, log_normalized_scaling (mul_pos hc h), Real.log_mul hc.ne' h.ne',
+      AddCircle.coe_sub, AddCircle.coe_add,
     ← zsmul_eq_mul, AddCircle.coe_zsmul, AddCircle.coe_period, smul_zero, sub_zero]
 
 theorem map_logMeasure_log : (logMeasure p).map Real.log = volume.restrict (Set.Ico 0 (0 + Real.log p)) := by
@@ -115,7 +118,8 @@ theorem dense_zsmul_logCircle_sqrt_two (h3 : 3 ≤ p) : DenseRange fun n : ℤ =
 
 theorem eq_logMeasure_of_sqrt_two_invariant (h3 : 3 ≤ p) (m : Measure ℝ) [IsFiniteMeasure m] (h0 : m (Set.Ico 1 (p : ℝ))ᶜ = 0)
     (h1 : m.real Set.univ = Real.log p) (h : m.map (fractionalScale p √2) = m) : m = logMeasure p := by
-  rw [← map_expCircleRep_map_logCircle h0, ← map_expCircleRep_map_logCircle (logMeasure_compl_Ico_eq_zero (p := p)), map_logMeasure_logCircle]
+  rw [← map_expCircleRep_map_logCircle h0, ← map_expCircleRep_map_logCircle (logMeasure_compl_Ico_eq_zero (p :=
+      p)), map_logMeasure_logCircle]
   refine congrArg _ (eq_volume_of_dense_rotation_invariant (dense_zsmul_logCircle_sqrt_two h3) _ ?_ ?_)
   · conv_rhs => rw [← h]
     rw [Measure.map_map (by fun_prop) measurable_logCircle, Measure.map_map measurable_logCircle (measurable_normalized_scaling _)]

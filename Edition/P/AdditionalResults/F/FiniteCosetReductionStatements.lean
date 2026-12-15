@@ -22,7 +22,7 @@ def FiniteCosetsFromDivisionStatement : Prop :=
   SemiabelianExtensionModel → TorusExtensionModelExistence → ImportedGroupLawExistence → ProjectiveChartRealization → projModelIntegralDivision →
     ArithmeticResults.LogCotangent2.finiteCosetIntersection → AbelianGroupModel.finiteCosetIntersection
 
-def TorsionCosetsFromFiniteCosets : Prop := AbelianGroupModel.finiteCosetIntersection → periodicPointsOnCurveStatement
+def TorsionCosetsFromFiniteCosets : Prop := AbelianGroupModel.finiteCosetIntersection → TorsionClosedFinite
 
 end AbelianGroupModel
 end AbelianSetting2

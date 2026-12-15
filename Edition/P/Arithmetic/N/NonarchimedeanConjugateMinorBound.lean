@@ -51,24 +51,24 @@ end NonarchimedeanMinorBound
 
 open NonarchimedeanMinorBound in
 theorem nonarchimedean_minor_bound_holds : NonarchimedeanMinorBound := by
-  intro hDet6 hB k F L ι _ _ _ _ _ _ _ _ d s e x₀ v x V ψ transferCost W w P m C hG hVectorCard hW hψ hSubobject
-  obtain ⟨-, -, -, -, hCSpec2, hTranslate2⟩ := hG
-  have hentry : ∀ b a, P a (residueRatio x₀ ((C * v) b)) ≤ Real.exp (transferCost (P a)) * min (P a x₀) (P a (1 - x₀)) := by
+  intro hInput hB k F L ι _ _ _ _ _ _ _ _ d s e x₀ v x V ψ hTransferCost W w P m C hG hVectorCard hW hψ hSubobject
+  obtain ⟨-, -, -, -, hFifth, hSixth⟩ := hG
+  have hentry : ∀ b a, P a (residueRatio x₀ ((C * v) b)) ≤ Real.exp (hTransferCost (P a)) * min (P a x₀) (P a (1 - x₀)) := by
     intro b a
-    obtain ⟨c, hc, hClosed4⟩ := hSubobject b
+    obtain ⟨c, hc, hCProp⟩ := hSubobject b
     refine hVectorCard (P a) w ((C * v) b) c e (lies_over_of_composed_place hB (ψ a) W w (P a) (m a) hW (hψ a)) (fun t => ?_) hc ?_
-    · obtain ⟨γ, hγ⟩ := hCSpec2 fun b' => t * C b b'
+    · obtain ⟨γ, hγ⟩ := hFifth fun b' => t * C b b'
       exact ⟨γ, by rwa [smul_matrix_mul_row_eq_sum]⟩
-    · intro f hf hfNeZero2
-      obtain ⟨l, hxl, hVl⟩ := hTranslate2 f hf hfNeZero2
+    · intro f hf hFProp
+      obtain ⟨l, hxl, hVl⟩ := hSixth f hf hFProp
       have h1 : (C * V) b l / x l = directionalLogDeriv (lmulCharpolyCoeffs k d x₀) ((C * v) b) f := by
         rw [matrix_mul_entry_div_eq_sum, logDerivDirection_matrix_mul]
         simp only [hVl]
-      have h2 := hClosed4 l
+      have h2 := hCProp l
       rwa [h1, hxl] at h2
   have hna : IsNonarchimedean W.val := fun y z => W.add_le y z
-  refine hDet6 L W.val s (Matrix.of fun b a => ψ a (residueRatio x₀ ((C * v) b)))
-    (fun a => (Real.exp (transferCost (P a)) * min (P a x₀) (P a (1 - x₀))) ^ m a) hna fun b a => ?_
+  refine hInput L W.val s (Matrix.of fun b a => ψ a (residueRatio x₀ ((C * v) b)))
+    (fun a => (Real.exp (hTransferCost (P a)) * min (P a x₀) (P a (1 - x₀))) ^ m a) hna fun b a => ?_
   change W (ψ a (residueRatio x₀ ((C * v) b))) ≤ _
   rw [hψ]
   exact pow_le_pow_left₀ (apply_nonneg _ _) (hentry b a) (m a)

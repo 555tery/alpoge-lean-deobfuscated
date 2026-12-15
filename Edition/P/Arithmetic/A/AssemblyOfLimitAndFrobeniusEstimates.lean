@@ -11,14 +11,14 @@ namespace ArithmeticCore.E
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
 
 theorem plain_limit_data_of_lifts_and_growth (hE : plainLimitDataFromFrameLifts) (hL : frameLiftsFromParameters) (hA : growthBoundsFromScaleThreshold) : plainLimitDataAboveThreshold := by
-  intro A d c₀ M hc hM n J hIndexJ
-  obtain ⟨h0, h1, h2, h3⟩ := hA M n J hIndexJ
+  intro A d c₀ M hc hM n J hJSpec
+  obtain ⟨h0, h1, h2, h3⟩ := hA M n J hJSpec
   have m1 : n ≤ hWMeasurable M n := le_trans (le_max_left n 10) (le_max_left _ _)
   have hMeasureEq2 : 10 ≤ hWMeasurable M n := le_trans (le_max_right n 10) (le_max_left _ _)
-  have hBound2_2 : M ≤ hWMeasurable M n := le_max_right _ _
-  have hMul2 : (2 : ℝ) ≤ (hWMeasurable M n : ℝ) := by exact_mod_cast (show 2 ≤ hWMeasurable M n by omega)
-  have hStep : c₀ ≤ (hWMeasurable M n : ℝ) := hM.trans (by exact_mod_cast hBound2_2)
-  have lifts := hL d c₀ hc n 10 (hWMeasurable M n) (exponentialParameterOffset M n) (hEq7 n) 2 J le_rfl m1 hMeasureEq2 hMul2 hStep le_rfl le_rfl h1 h2
+  have hMLe20 : M ≤ hWMeasurable M n := le_max_right _ _
+  have hTwoLe25 : (2 : ℝ) ≤ (hWMeasurable M n : ℝ) := by exact_mod_cast (show 2 ≤ hWMeasurable M n by omega)
+  have hCLe24 : c₀ ≤ (hWMeasurable M n : ℝ) := hM.trans (by exact_mod_cast hMLe20)
+  have lifts := hL d c₀ hc n 10 (hWMeasurable M n) (exponentialParameterOffset M n) (hEq7 n) 2 J le_rfl m1 hMeasureEq2 hTwoLe25 hCLe24 le_rfl le_rfl h1 h2
   obtain ⟨W, hW, hb, hC, hc'⟩ := hE d c₀ n (exponentialParameterOffset M n) (parameterProductMaximum M n) J hc (h3 c₀ hM) lifts
   refine ⟨W, hW, hc', hb, hC, ?_⟩
   show ten_pow_eight_le_T ≤ Real.log W.J
@@ -29,11 +29,11 @@ theorem good_system_of_prime_estimates (h : FrobeniusDataOfScaleEstimates) (i : 
     (w : primeCountLowerBound) (l : CenteredCoordApproxCertificateExistence) (c : fiberIdentityGramEstimate) : FrobeniusDataOfPrescribedSizes :=
   h (i w) (ii l) (hIntermediateInput c) lift2 k
 
-theorem assemble_limit_estimate_laws (b1 : linearApproachMonotonicity) (b2 : linearApproachProduct) (first_index_card_le_two_pow_T : linearApproachSum) (first_construction_cost_le_size : linearApproachPower) (first_size_le_two_pow_T : linearApproachSquareRoot) (hFirstBound : linearApproachNatCast) (hSecondBound : linearApproachFiniteSum)
-    (m1 : mostPrimesMonotonicity) (hMeasureEq2 : mostPrimesConjunction) (hBound2_2 : mostPrimesFiniteIntersection) (hMul2 : mostPrimesExistence) (hStep : mostPrimesOfUniversal) (hKeyAux : mostPrimesOfLogWeightedBound)
-    (hMemPow : mostPrimesUnitCriterion) (hWLowerBound : plainLimitDataFromFrameLifts) (two_mul_dist_le_of_geodesics : frameLiftsFromParameters) (hMul7 : growthBoundsFromScaleThreshold) (relativeMass : FrobeniusDataOfScaleEstimates) (l1 : CenteredCoordApproxCertificateExistence)
-    (routing_lower_bound : fiberIdentityGramEstimate) (routing_index_count_le_two_pow_T : primeCountLowerBound) (routing_cost_le_q_mul_overflow : AckermannAndIntervalFirstMomentBounds) (e1 : primeCountToIntervalSelection) (e2 : CoordApproximationOfCertificate) (hExpEqPow2 : GramBoundsOfFiberIdentityEstimate) (hPenaltyBound : PrimeIntervalZetaLaws)
+theorem assemble_limit_estimate_laws (b1 : linearApproachMonotonicity) (b2 : linearApproachProduct) (first_index_card_le_two_pow_T : linearApproachSum) (first_construction_cost_le_size : linearApproachPower) (hSqrt2 : linearApproachSquareRoot) (hNatCast5 : linearApproachNatCast) (hFiniteSum2 : linearApproachFiniteSum)
+    (m1 : mostPrimesMonotonicity) (hMeasureEq2 : mostPrimesConjunction) (hMLe20 : mostPrimesFiniteIntersection) (hTwoLe25 : mostPrimesExistence) (hCLe24 : mostPrimesOfUniversal) (hLogWeighted : mostPrimesOfLogWeightedBound)
+    (hUnitCriterion : mostPrimesUnitCriterion) (hWLowerBound : plainLimitDataFromFrameLifts) (two_mul_dist_le_of_geodesics : frameLiftsFromParameters) (hFrameData4 : growthBoundsFromScaleThreshold) (relativeMass : FrobeniusDataOfScaleEstimates) (l1 : CenteredCoordApproxCertificateExistence)
+    (routing_lower_bound : fiberIdentityGramEstimate) (hPrimeCount2 : primeCountLowerBound) (hScaleMoment : AckermannAndIntervalFirstMomentBounds) (e1 : primeCountToIntervalSelection) (e2 : CoordApproximationOfCertificate) (hExpEqPow2 : GramBoundsOfFiberIdentityEstimate) (hPenaltyBound : PrimeIntervalZetaLaws)
     (exists_bezout_on_zero_locus : frobeniusParameterErrorBounds) : limitEstimateLaws :=
-  ⟨b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, first_size_le_two_pow_T, hFirstBound, hSecondBound, m1, hMeasureEq2, hBound2_2, hMul2, hStep, hKeyAux, hMemPow, plain_limit_data_of_lifts_and_growth hWLowerBound two_mul_dist_le_of_geodesics hMul7, good_system_of_prime_estimates relativeMass e1 e2 hExpEqPow2 hPenaltyBound routing_cost_le_q_mul_overflow routing_index_count_le_two_pow_T l1 routing_lower_bound, exists_bezout_on_zero_locus⟩
+  ⟨b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, hSqrt2, hNatCast5, hFiniteSum2, m1, hMeasureEq2, hMLe20, hTwoLe25, hCLe24, hLogWeighted, hUnitCriterion, plain_limit_data_of_lifts_and_growth hWLowerBound two_mul_dist_le_of_geodesics hFrameData4, good_system_of_prime_estimates relativeMass e1 e2 hExpEqPow2 hPenaltyBound hScaleMoment hPrimeCount2 l1 routing_lower_bound, exists_bezout_on_zero_locus⟩
 
 end ArithmeticCore.E

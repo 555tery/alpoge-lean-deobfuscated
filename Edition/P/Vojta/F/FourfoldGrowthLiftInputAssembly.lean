@@ -13,7 +13,7 @@ public import P.Arithmetic.F.FieldHeightTangentAssembly
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field
 
 theorem inputs_of_fourfold_lift (gate : ModelRelationOfPrimeSelection) : InputsOfFourfoldLift := by
@@ -36,8 +36,8 @@ theorem inputs_of_fourfold_lift (gate : ModelRelationOfPrimeSelection) : InputsO
   have ge := h₀.holds_above_succ_of_lift 0 fun _ h => generator_bound_holds _ _ h (la.at h₀ 0)
   have ex := h₀.holds_above_succ_of_lift 0 fun _ h => log_jacobian_comparison_of_chain_rule _ _ h (la.at h₀ 0)
   have normExponent := h₀.holds_above_succ_of_lift 1 fun _ h =>
-    model_construction_of_field_estimates FrameSpecialization.independent_relations_specialize FrameSpecialization.frame_relations_specialize FrameSpecialization.model_identities_of_relations
-      (exchange_tree_of_column_exchange FrameSpecialization.nonsingular_column_exchange) _ _ h (la.at h₀ 1) (de.at h₀ 1) (ge.at h₀ 1) (ex.at h₀ 1)
+    model_construction_of_field_estimates Derivations2.independent_relations_specialize Derivations2.frame_relations_specialize Derivations2.model_identities_of_relations
+      (exchange_tree_of_column_exchange Derivations2.nonsingular_column_exchange) _ _ h (la.at h₀ 1) (de.at h₀ 1) (ge.at h₀ 1) (ex.at h₀ 1)
   have ga := h₀.holds_above_succ_of_lift 2 fun _ h => chart_transfer_of_model_and_gate _ _ h (la.at h₀ 2) (normExponent.at h₀ 2) (sizeLogCost.at h₀ 2)
   have isAscending := h₀.holds_above_succ_of_lift 0 fun _ h => label_height_of_monic_relation _ _ h (la.at h₀ 0)
   have co := h₀.holds_above_succ_of_lift 1 fun _ h =>
@@ -49,4 +49,4 @@ theorem inputs_of_fourfold_lift (gate : ModelRelationOfPrimeSelection) : InputsO
   exact ⟨(la.next h₀) _ hG.2, (cr.next h₀) _ hG.2, (he.next h₀) _ hG.2, (ta.next h₀) _ hG.2, (ga.next h₀) _ hG.2,
     (co.next h₀) _ hG.2, (isAscending.next h₀) _ hG.2, (polyOfCoeffs.next h₀) _ hG.2, (limitForm.next h₀) _ hG.2, (quarterMin.next h₀) _ hG.2⟩
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

@@ -18,8 +18,10 @@ namespace AuxiliaryTheory.PlanarValuation
 variable {B Z W V Z₀ W₀ : Type} {X X₀ : V → Type} [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W]
   [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [Fintype Z₀] [Fintype W₀] [∀ v, Fintype (X₀ v)]
 
-theorem graded_action_add_val_le (F : Flat) [Nonempty V] {D : PlanarGrowthData B} {ε γ₀ G Φ : ℝ} (hD : D.Good ε γ₀) (T : StructuralData B Z W V X)
-    (T₀ : StructuralData B Z₀ W₀ V X₀) (h0 : T₀ ≠ 0) (y : V → EuclideanPlane) (hG : Flat.halfSupportIntegral (D.extendedPositions y) ≤ G) (t : Decoration D Z W)
+theorem graded_action_add_val_le (F : Flat) [Nonempty V] {D : PlanarGrowthData B} {ε γ₀ G Φ : ℝ} (hD :
+    D.Good ε γ₀) (T : StructuralData B Z W V X)
+    (T₀ : StructuralData B Z₀ W₀ V X₀) (h0 : T₀ ≠ 0) (y : V → EuclideanPlane) (hG : Flat.halfSupportIntegral
+        (D.extendedPositions y) ≤ G) (t : Decoration D Z W)
     (hact : t.weightedLabelSum T ≠ 0)
     (hΦ : HasLabelCostBound F.toTensorValuation (T.tensor2 T₀) y D.node D.pos Φ fun b => halfSupportIntegral2 (D.nodePoints b))
     (hs : ∀ i, G * Real.log (Fintype.card Z₀) ≤ t.componentEntropy i) :

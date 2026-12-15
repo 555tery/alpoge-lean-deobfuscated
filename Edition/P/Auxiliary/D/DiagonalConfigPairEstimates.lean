@@ -24,7 +24,8 @@ theorem ex_le_exp_value (a : WeightedTensor) : a.ex F G ≤ Real.exp (a.eval3 F 
   exacts [(Real.exp_pos _).le, le_rfl]
 
 theorem scale_param_ex_le_exp {V : Type} [Fintype V] [DecidableEq V] (M : Type) [Fintype M] [Nonempty M] (y : V → EuclideanPlane)
-    (hG : 0 < G) {v : ℝ} (hWitness : halfSupportIntegral y ≤ v) : (WeightedTensor.scaleParameter M y).ex F G ≤ Real.exp (v * Real.log (Fintype.card M) / G) := by
+    (hG : 0 < G) {v : ℝ} (hWitness : halfSupportIntegral y ≤ v) : (WeightedTensor.scaleParameter M y).ex F G ≤
+        Real.exp (v * Real.log (Fintype.card M) / G) := by
   refine (ex_le_exp_value F _).trans ?_
   rw [WeightedTensor.value_diagonal]
   have := Real.log_natCast_nonneg (Fintype.card M)
@@ -41,7 +42,8 @@ theorem pair_T_eq_sum (t u : Compatibility A) (z : ∀ v, (pair2 s t u).X v) :
   simp only [pair2, WeightedTensor.up, contract2, ite_mul, zero_mul, one_mul]
   exact sum_congr rfl fun ω _ => by convert Fintype.sum_ite_eq ω _
 
-theorem pair_energy_eq_of_zero_weights {t u : Compatibility A} (ht : ∀ l x, t.wt l x = 0) (hu : ∀ l x, u.wt l x = 0) (z : ∀ v, (pair2 s t u).X v) :
+theorem pair_energy_eq_of_zero_weights {t u : Compatibility A} (ht : ∀ l x, t.wt l x = 0) (hu : ∀ l x, u.wt l x =
+    0) (z : ∀ v, (pair2 s t u).X v) :
     (pair2 s t u).UpperStack z = t.w0 + u.w0 - s * Real.log (Fintype.card A) := by
   have : ∑ v, (pair2 s t u).wt v (z v) = 0 := sum_eq_zero fun v _ => by
     rcases v with l | l
@@ -66,7 +68,8 @@ theorem diagonal_config_deterministic (M : Type) [Fintype M] {Q : Type} [Fintype
 
 private theorem pair_diagonal_refines_scale_param {M Q Q' : Type} [Fintype M] [Fintype Q] [Fintype Q'] (q : Q → ℝ) (q' : Q' → ℝ)
     (c c' : ℝ) : (pair2 s (fiberSumTensor M q c) (fiberSumTensor M q' c')).Reaches
-      ((WeightedTensor.scaleParameter M (pair2 s (fiberSumTensor M q c) (fiberSumTensor M q' c')).y).up (c + c' - s * Real.log (Fintype.card M))) := by
+      ((WeightedTensor.scaleParameter M (pair2 s (fiberSumTensor M q c) (fiberSumTensor M q' c')).y).up (c +
+          c' - s * Real.log (Fintype.card M))) := by
   classical
   refine WeightedTensor.Reaches.of_local_factorization id (fun _ => rfl) (fun _ _ => 1) (Sum.rec (fun _ => id) fun _ => id) (fun z => ?_)
     fun z _ => ?_
@@ -81,7 +84,8 @@ private theorem pair_diagonal_refines_scale_param {M Q Q' : Type} [Fintype M] [F
         exacts [congrFun H.1 l, congrFun H.2 l]
       exact ((congrArg₂ (· * ·) (ite_eq_left H.1) (ite_eq_left H.2)).trans (mul_one 1)).trans
         (ite_eq_left fun u v => (all u).trans (all v).symm).symm
-    · refine (mul_eq_zero.2 ((not_and_or.1 H).imp ((diagonal_config_deterministic M q c).zero _ _) ((diagonal_config_deterministic M q' c').zero _ _))).trans
+    · refine (mul_eq_zero.2 ((not_and_or.1 H).imp ((diagonal_config_deterministic M q c).zero _ _)
+        ((diagonal_config_deterministic M q' c').zero _ _))).trans
         (ite_eq_right fun H' => H ?_).symm
       exact ⟨funext fun l => H' (.inl l) (.inl none), funext fun l => H' (.inr l) (.inl none)⟩
   · rw [pair_energy_eq_of_zero_weights (fun _ _ => rfl) fun _ _ => rfl]
@@ -142,7 +146,8 @@ def syncConfig (M : Type) [Fintype M] {Q : Type} [Fintype Q] (q : Q → Euclidea
   wt _ _ := 0
   w0 := c
 
-private theorem half_support_integral_shift_le {V : Type} [Fintype V] (y : V → EuclideanPlane) (c : EuclideanPlane) {R : ℝ} (hR : 0 ≤ R) (h : ∀ v, ‖y v‖ ≤ R) :
+private theorem half_support_integral_shift_le {V : Type} [Fintype V] (y : V → EuclideanPlane) (c :
+    EuclideanPlane) {R : ℝ} (hR : 0 ≤ R) (h : ∀ v, ‖y v‖ ≤ R) :
     halfSupportIntegral (fun v => y v + c) ≤ Real.pi * R := by
   have := halfSupport_le_of_close y (fun _ => 0) hR fun v => by simpa using h v
   rwa [halfSupport_const, zero_add, ← halfSupport_translate y c] at this
@@ -158,7 +163,8 @@ theorem sync_pair_ex_le_exp {M Q : Type} [Fintype M] [Nonempty M] [Fintype Q] {q
   have h : (pair2 s (syncConfig M q c) (syncConfig M q c)).Reaches
       (((WeightedTensor.scaleParameter M fun l => (syncConfig M q c).d l + !₂[0, s]).mul
         (WeightedTensor.scaleParameter M fun l => (syncConfig M q c).d l + 0)).up (2 * c)) := by
-    refine WeightedTensor.Reaches.of_local_factorization id ?_ (fun _ _ => 1) (Sum.rec (fun _ => id) fun _ => id) (fun z => ?_) fun z _ => ?_
+    refine WeightedTensor.Reaches.of_local_factorization id ?_ (fun _ _ => 1) (Sum.rec (fun _ => id) fun _ =>
+        id) (fun z => ?_) fun z _ => ?_
     · rintro (l | l)
       exacts [rfl, add_zero _]
     · rw [prod_const_one, one_mul, pair_T_eq_sum, Fintype.sum_unique]

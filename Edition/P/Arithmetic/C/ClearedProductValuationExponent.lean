@@ -11,11 +11,11 @@ namespace ArithmeticCore.Complete2.BoundedFunctionsDimReduction
 
 theorem valuation_bound_cleared_product {k K ι : Type} [Field k] [Field K] [Algebra k K] [Finite ι] {n : ℕ}
     {τ : Fin n → K} {b : ι → K} {c e : ℕ} {q f x : K} (hq : IsValuativelyBounded k τ c q)
-    (hqb : ∀ i, IsValuativelyBounded k τ c (q * b i)) (hEvalQ2 : IsValuativelyBounded k τ c (q * x))
+    (hqb : ∀ i, IsValuativelyBounded k τ c (q * b i)) (hQXBounded : IsValuativelyBounded k τ c (q * x))
     (hf : IsValuativelyBounded k b e f) : IsValuativelyBounded k τ (c * (e + 1)) (q ^ (e + 1) * f * x) := by
   intro O hk B hB hτ
   have hq' := hq O hk B hB hτ
-  have hEvalAux9 := hEvalQ2 O hk B hB hτ
+  have hEvalAux9 := hQXBounded O hk B hB hτ
   obtain ⟨B', hOneLeProd5, hValLe13, hBoundAux11⟩ : ∃ B', 1 ≤ B' ∧ (∀ i, O.valuation (b i) ≤ B') ∧
       O.valuation q * B' ≤ B ^ c := by
     rcases isEmpty_or_nonempty ι with hι | hι

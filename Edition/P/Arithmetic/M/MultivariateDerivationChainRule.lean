@@ -9,7 +9,7 @@ public import P.Arithmetic.I.IntegralSizeAndDerivationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open MvPolynomial
 
 theorem derivation_chain_rule : DerivationChainRule := by
@@ -33,4 +33,4 @@ theorem derivation_chain_rule : DerivationChainRule := by
     simp [Derivation.leibniz]
     ring
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

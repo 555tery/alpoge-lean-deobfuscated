@@ -33,7 +33,8 @@ def CoprimeSumMinimalCurveBound : Prop :=
         (1 / 2 * log (1152 * π) + η / (6 * (2 + η)) / 2 - 1 / 2 -
           1 / 2 * log (η / (6 * (2 + η)))))
 
-def MinimalCurveBoundOfPeriodBounds : Prop := MinimalAbcCurveBounds → ComplexPeriodLowerBound → ComplexPeriodUpperBound2 → CoprimeSumMinimalCurveBound
+def MinimalCurveBoundOfPeriodBounds : Prop := MinimalAbcCurveBounds → ComplexPeriodLowerBound →
+    ComplexPeriodUpperBound2 → CoprimeSumMinimalCurveBound
 
 def NaturalInequalityOfMinimalCurveBound : Prop := CoprimeSumMinimalCurveBound → NaturalInequalityOfFifthPrimary
 

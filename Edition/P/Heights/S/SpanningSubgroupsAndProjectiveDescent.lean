@@ -7,7 +7,7 @@ hypothesis.
 import Mathlib
 set_option autoImplicit false
 
-namespace CanonicalHeights2.P.HasBoundedAnnihilatingPolynomial
+namespace CanonicalHeights2.P.ThetaRelation
 open Set
 theorem localShiftPoint {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {Λ : AddSubgroup E} (h : Submodule.span ℝ (Λ : Set E) = ⊤) :
     (∃ C, IsCompact C ∧ ∀ z, ∃ w ∈ C, z - w ∈ Λ) ∧ Dense {z : E | ∃ n : ℕ, n ≠ 0 ∧ n • z ∈ Λ} := by
@@ -53,4 +53,4 @@ theorem embed2 {k I : Type} [Field k] {e : k →+* ℂ} (fix : ∀ x : ℂ, (∀
     rw [map_div₀, q i, q j, mul_div_mul_left _ _ (left_ne_zero_of_mul ((q j).symm.trans_ne ((map_ne_zero σ).2 n)))]).choose_spec
   refine ⟨x j, η, funext fun i => ?_⟩
   rw [Pi.smul_apply, Function.comp_apply, hη, one_pow, pow_one, smul_eq_mul, mul_div_cancel₀ _ n]
-end CanonicalHeights2.P.HasBoundedAnnihilatingPolynomial
+end CanonicalHeights2.P.ThetaRelation

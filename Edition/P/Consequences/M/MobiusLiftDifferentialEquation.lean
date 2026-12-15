@@ -151,10 +151,10 @@ theorem lift_residual_vanishes_of_mobius {j₀ : ℂ} {ψ : ℂ → ℂ} {τ₀ 
   have hGramUpper : IsOpen {w : ℂ | 0 < w.im} := isOpen_lt continuous_const Complex.continuous_im
   have hcd : (c : ℂ) * τ₀ + d ≠ 0 := by
     intro h
-    have hMapAux4 := congrArg Complex.im h
+    have hImEq := congrArg Complex.im h
     have hTailBound := congrArg Complex.re h
     simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im,
-      Complex.add_re, Complex.mul_re, Complex.zero_im, Complex.zero_re] at hMapAux4 hTailBound
+      Complex.add_re, Complex.mul_re, Complex.zero_im, Complex.zero_re] at hImEq hTailBound
     have hc : (c : ℝ) = 0 := by
       have : (c : ℝ) * τ₀.im = 0 := by linarith
       exact (mul_eq_zero.mp this).resolve_right hTauHalf.ne'

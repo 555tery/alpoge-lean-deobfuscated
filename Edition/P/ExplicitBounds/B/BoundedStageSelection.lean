@@ -96,7 +96,8 @@ theorem TowerIndex.exists_bounded_stage_with_log_bounds (γ Φ B : Type) (s : �
   have hρ : 0 < w (u j : F) := w.pos_iff.2 (Units.ne_zero _)
   have hExistsAdmissible : (∀ i, w (v (𝓜.fr β i)) = 1) → ∃ κ : TowerIndex Φ B s, κ.IsAdmissible5 l c W A ∧
       (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧
-      Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f)) := by
+      Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) +
+          D * Real.log (w (v f)) := by
     intro hξ
     refine ⟨⟨β, f, j, 0, 0, 0⟩, ⟨fun i => by simp, Or.inl ⟨rfl, rfl, rfl⟩⟩,
       TowerIndex.abs_tower_le_one 𝓜 _ w v u hWitness hf hu (fun i => by simp [hξ])

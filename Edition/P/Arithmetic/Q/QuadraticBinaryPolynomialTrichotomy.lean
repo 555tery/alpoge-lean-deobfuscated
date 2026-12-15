@@ -100,7 +100,8 @@ lemma degreeOf_linear_in_x_le_one (p q : BinaryPolynomial2) (hp : p.degreeOf 0 =
   refine (degreeOf_add_le _ _ _).trans (max_le ((degreeOf_mul_le _ _ _).trans ?_) (by omega))
   simp [hp]
 
-lemma lineFamily_of_rational_root {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} (hf : f.totalDegree ≤ 2) (hS : ContainsVerticalConeTails S) (w : ℚ)
+lemma lineFamily_of_rational_root {f : BinaryPolynomial2} {S : Set (ℚ × ℚ)} (hf : f.totalDegree ≤ 2) (hS :
+    ContainsVerticalConeTails S) (w : ℚ)
     (hw : binaryCoeff f 2 0 * w ^ 2 + binaryCoeff f 1 1 * w + binaryCoeff f 0 2 = 0) : HasLinearRayFamily f S := by
   refine ⟨shearSwapEquiv w, 0, by simp [shear_transport_apply], ?_, ?_⟩
   · have heq : shearSwapEquiv w f = X 0 * (C (2 * binaryCoeff f 2 0 * w + binaryCoeff f 1 1) * X 1 +

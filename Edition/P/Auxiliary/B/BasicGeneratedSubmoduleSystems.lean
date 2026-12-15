@@ -44,10 +44,12 @@ private theorem basicGenerated_stack_inf_comap (hU : ∀ j, U j ∈ B ∨ U j = 
   exact sum ▸ BasicGenerated.ker t (fun i => U i.2) fun i => hU i.2
 
 private theorem multiplicative_of_basicGenerated {ι κ : Type} [Fintype ι] [Fintype κ] {T : M.Sub κ}
-    (h : ∀ {ρ : Type} [Fintype ρ] (S : M.Sub ρ), BasicGenerated B ρ S → TensorDimension.TensorDimMultiplicative T S) {S : M.Sub ι} (hS : SubmoduleModel.Generated B ι S) :
+    (h : ∀ {ρ : Type} [Fintype ρ] (S : M.Sub ρ), BasicGenerated B ρ S → TensorDimension.TensorDimMultiplicative T S)
+        {S : M.Sub ι} (hS : SubmoduleModel.Generated B ι S) :
     TensorDimension.TensorDimMultiplicative T S := by
   obtain ⟨n, m, U, k, p, hU, rfl⟩ := hS.exists_gaussian_dim
-  exact TensorDimension.multiplicative_map_inf_kernel (fun t => h _ (basicGenerated_stack_map hU t)) (fun t => h _ (basicGenerated_stack_inf_comap hU t)) k p
+  exact TensorDimension.multiplicative_map_inf_kernel (fun t => h _ (basicGenerated_stack_map hU t)) (fun t =>
+      h _ (basicGenerated_stack_inf_comap hU t)) k p
 
 end
 
@@ -55,8 +57,10 @@ theorem dim_mul_of_basicGenerated {M : FiniteRankModel.{0} ℚ} (B B' : Set (M.S
     (h : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (S : M.Sub ι) (T : M.Sub κ), BasicGenerated B ι S → BasicGenerated B' κ T →
       FiniteRankModel.size2 (M := M) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T)
     {ι κ : Type} [Fintype ι] [Fintype κ] (S : M.Sub ι) (T : M.Sub κ) (hS : SubmoduleModel.Generated B ι S)
-    (hT : SubmoduleModel.Generated B' κ T) : FiniteRankModel.size2 (M := M) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
-  have left : ∀ {ρ : Type} [Fintype ρ] (T : M.Sub ρ), BasicGenerated B' ρ T → TensorDimension.TensorDimMultiplicative S T := fun T hT => by
+    (hT : SubmoduleModel.Generated B' κ T) : FiniteRankModel.size2 (M := M) (S.vectorTimesRow T) =
+        FiniteRankModel.size2 S * FiniteRankModel.size2 T := by
+  have left : ∀ {ρ : Type} [Fintype ρ] (T : M.Sub ρ), BasicGenerated B' ρ T →
+      TensorDimension.TensorDimMultiplicative S T := fun T hT => by
     have : TensorDimension.TensorDimMultiplicative T S := multiplicative_of_basicGenerated (fun A hA => h A T hA hT) hS
     rw [TensorDimension.TensorDimMultiplicative, TensorDimension.dim_tensor_comm, this, mul_comm]
   rw [TensorDimension.dim_tensor_comm, multiplicative_of_basicGenerated left hT, mul_comm]

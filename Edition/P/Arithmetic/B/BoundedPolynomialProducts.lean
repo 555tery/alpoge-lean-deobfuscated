@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PolynomialSizeEstimateStatements
 
 noncomputable section
 
-namespace ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+namespace ArithmeticCore.Heights6.ExplicitInequalities2.Sized2
 
 open MvPolynomial
 
@@ -33,10 +33,10 @@ theorem bounded_mul44 (hM : CoeffAbsSumSubmultiplicative) {σ : Type} {P Q : MvP
   refine ⟨(totalDegree_mul P Q).trans (Nat.add_le_add hP.1 hQ.1), ?_⟩
   have hPQ : coeffAbsSum (P * Q) ≤ coeffAbsSum P * coeffAbsSum Q := hM P Q
   have hP2 : coeffAbsSum P ≤ 2 ^ g := hP.2
-  have hQBound : coeffAbsSum Q ≤ 2 ^ h := hQ.2
+  have hQCoeff : coeffAbsSum Q ≤ 2 ^ h := hQ.2
   show coeffAbsSum (P * Q) ≤ 2 ^ (g + h)
   rw [pow_add]
-  exact hPQ.trans (Nat.mul_le_mul hP2 hQBound)
+  exact hPQ.trans (Nat.mul_le_mul hP2 hQCoeff)
 
 end ProductBoundFromSubmultiplicativity
 
@@ -51,4 +51,4 @@ theorem bounded_prod_of_submultiplicative : CoeffAbsSumSubmultiplicative → Bou
     exact bounded_mul44 hM (hs i (Finset.mem_insert_self i s))
       (ih fun j hj => hs j (Finset.mem_insert_of_mem hj))
 
-end ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+end ArithmeticCore.Heights6.ExplicitInequalities2.Sized2

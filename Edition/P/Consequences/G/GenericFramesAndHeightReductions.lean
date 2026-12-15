@@ -15,13 +15,13 @@ open NumberField Height Module MvPolynomial GeneratedCotangent2 ArithmeticCore.V
 
 structure importedLogForms.GenericFrame {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
     (ω : importedLogForms ρ) {K : Type} [Field K] [Algebra k K] (o : Fin (r + 1)) (ξ : Fin (r + 1) → K) where
-  renameToChartVariables : ω.InChart2 o ξ
+  inChart : ω.InChart2 o ξ
   adjoin : IntermediateField.adjoin k (Set.range ξ) = ⊤
   n : ℕ
   D : Basis (Fin n) K (Derivation k K K)
   e : Fin n → Fin ω.g → k
   independent : LinearIndependent k e
-  wordTerm_eq_sum_extensions : ∀ i a, ω.value2 a o ξ (D i) = algebraMap k K (e i a)
+  coeffEq : ∀ i a, ω.value2 a o ξ (D i) = algebraMap k K (e i a)
   regular : ∀ b, ω.Λ b = ∅ → ∀ i l, D i (ξ l / ξ b) ∈ Algebra.adjoin k (Set.range fun j => ξ j / ξ b)
 
 def importedLogForms.Small2 {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k} (ω : importedLogForms ρ)

@@ -17,18 +17,18 @@ theorem dichotomy_of_imp {P P' : (s : ℕ) → (Fin s → ℂ) → (Fin s → �
     hD k H a u hu r hr s β Q hf hs (hPP' s β Q hP)⟩
 
 theorem stable_or_oscillating_of_degree_zero {s : ℕ} {β : Fin s → ℂ}
-    {Q : Fin s → ℂ[X]} (he : dominantDegree2 β Q = 0) : IsStableClass2 β Q ∨ IsOscillatingClass2 β Q := by
+    {Q : Fin s → ℂ[X]} (he : maximalDominantDegree β Q = 0) : IsStableClass2 β Q ∨ IsOscillatingClass2 β Q := by
   by_cases hL : ∃ m, dominantLead2 β Q m < 0
   · exact Or.inr hL
   · left
     push_neg at hL
-    have hdeg : ∀ i ∈ dominantIndices2 β, (Q i).natDegree = 0 := fun i hi => by
-      have h1 : (Q i).natDegree ≤ dominantDegree2 β Q :=
+    have hdeg : ∀ i ∈ maximalModulusIndices β, (Q i).natDegree = 0 := fun i hi => by
+      have h1 : (Q i).natDegree ≤ maximalDominantDegree β Q :=
         Finset.le_sup (f := fun i => (Q i).natDegree) hi
       omega
     refine ⟨0, fun x _ m => ?_⟩
-    have hSlice : dominantPart2 β Q x m = dominantLead2 β Q m := by
-      unfold dominantPart2 dominantLead2
+    have hSlice : realDominantPart β Q x m = dominantLead2 β Q m := by
+      unfold realDominantPart dominantLead2
       rw [he]
       congr 1
       refine Finset.sum_congr rfl fun i hi => ?_
@@ -39,18 +39,18 @@ theorem stable_or_oscillating_of_degree_zero {s : ℕ} {β : Fin s → ℂ}
 
 theorem main_classification_assembly (hIndependence : ExpPolyVanishingUnique) (hBAux : ClassFormDecompositionExists)
     (aux_of_independence : CanonicityFromUniqueness) (hRoot : RealDominantRootExists) (hPairing2 : ComplexDominantRootExists)
-    (count_of_root_and_pairing : CriticalCountFromCanonical) (hThreshold6 : SignThresholdEffective2)
+    (count_of_root_and_pairing : CriticalCountFromCanonical) (hThreshold6 : ComputableSignAgreementThreshold)
     (hThreshold4 : StableThresholdEffective) (hSignAux2 : OscillatingWindowEffective) (hCubeStep2 : CriticalNegativeEffective)
     (hAdmissible2 : TameDichotomyAssembly) (hInput15 : DichotomyImpliesDecision)
     (listHeight2 : ListRecurrenceIsRecurrence) :
-    ClassFormExists2 ∧ ClassFormCount2 ∧ SignThresholdEffective2 ∧ PositivityStableOrOscillating2 ∧
-      PositivitySimpleDominant2 ∧ PositivityTame2 ∧ PositivityOrderFive2 := by
+    ClassFormExists2 ∧ ClassMultiplicityBound ∧ ComputableSignAgreementThreshold ∧ PositivityStableOrOscillating2 ∧
+      DominantDegreeZeroDecisions ∧ PositivityTame2 ∧ NonnegativityUpToOrderFive := by
   have hIndepAux11 : ClassFormCanonical := aux_of_independence hIndependence hBAux
   have hCount4 : LowMultiplicityDichotomy := count_of_root_and_pairing hIndepAux11 hRoot hPairing2
   have hT : ClassDichotomyEffective2 fun _ β Q => IsTameClass2 β Q := hAdmissible2 hCount4 hThreshold4 hSignAux2 hCubeStep2
   have hSL : ClassDichotomyEffective2 fun _ β Q => IsStableClass2 β Q ∨ IsOscillatingClass2 β Q :=
     dichotomy_of_imp (fun _ _ _ h => h.elim Or.inl fun h => Or.inr (Or.inl h)) hT
-  have hSumHeight : ClassDichotomyEffective2 fun _ β Q => dominantDegree2 β Q = 0 :=
+  have hSumHeight : ClassDichotomyEffective2 fun _ β Q => maximalDominantDegree β Q = 0 :=
     dichotomy_of_imp (fun _ _ _ h => stable_or_oscillating_of_degree_zero h) hSL
   refine ⟨?_, ?_, hThreshold6, ⟨hSL, hInput15 _ hSL⟩, hInput15 _ hSumHeight, ⟨hT, hInput15 _ hT⟩, ?_⟩
   · intro k H a u hu r hr
@@ -61,12 +61,12 @@ theorem main_classification_assembly (hIndependence : ExpPolyVanishingUnique) (h
   · obtain ⟨f, hf, hfc⟩ := (hInput15 _ hT).1
     obtain ⟨g, hg, hSign5⟩ := (hInput15 _ hT).2
     refine ⟨f, g, hf, hg, fun a init hl h5 => ?_⟩
-    have hClosed4 : ClassesSatisfy2 (fun _ β Q => IsTameClass2 β Q) a.length (listRecurrence2 a init) := by
+    have hClosed4 : AllNonemptyClassesSatisfy (fun _ β Q => IsTameClass2 β Q) a.length (forwardListRecurrenceTerm a init) := by
       intro r hr s β Q hEvalEq6 _
       right; right; left
       have hc := (hIndepAux11 _ _ _ _ (listHeight2 a init hl) r hr s β Q hEvalEq6).1
-      have hsub : dominantCount2 β Q ≤ ∑ i, ((Q i).natDegree + 1) := by
-        unfold dominantCount2 dominantIndices2
+      have hsub : dominantMultiplicitySum β Q ≤ ∑ i, ((Q i).natDegree + 1) := by
+        unfold dominantMultiplicitySum maximalModulusIndices
         exact Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
       omega
     exact ⟨hfc a init hl hClosed4, hSign5 a init hl hClosed4⟩

@@ -10,8 +10,8 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.sourceSiegel
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+namespace ArithmeticCore.V.AbcCriteria.Main9.sourceSiegel
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2 ArithmeticCore.V.AbcCriteria.Main9
 
 theorem rat_ht_eq_log_max_num_den2 (q : ℚ) : ht q = Real.log (max q.num.natAbs q.den : ℕ) := by
   unfold ht; rw [Module.finrank_self, Nat.cast_one, div_one, Rat.logHeight₁_eq_log_max]
@@ -273,10 +273,10 @@ theorem nonempty_lift_int (values : PlaceResidueProperties) (𝒮 : ProductCompa
     simp_rw [h5, h2]
     exact h3.2.1 e
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.sourceSiegel
+end ArithmeticCore.V.AbcCriteria.Main9.sourceSiegel
 
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
-open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.RationalPlaces ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.sourceSiegel
+namespace ArithmeticCore.V.AbcCriteria.Main9
+open Module StatementData Filter ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.stages2 ArithmeticCore.V.AbcCriteria.Main9.sourceSiegel
 
 theorem lift_residue_condition : SiegelVanishingStep := by
   intro values _ degree 𝒮 X r v t A hVanish hcomm
@@ -421,4 +421,4 @@ theorem lift_residue_condition : SiegelVanishingStep := by
     Finset.sum_congr rfl fun b _ => by rw [he b]]
   exact hyComb e
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

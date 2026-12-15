@@ -10,7 +10,7 @@ import P.Arithmetic.N.NullStageVanishingAssembly
 namespace ArithmeticCore.ConstantTuple2.Sized2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials
 
-section exists_pow_valuation_eq_inv_pow
+section AuxLemmas6
 variable {a : ℕ}
 
 theorem scaled_sq_mul_three_pow_lt {c : ℕ} (hc : c ≤ 3000) : c * (a * a) * 3 ^ (a * a) < 3 ^ (a ^ 2 + a + 8) := by
@@ -40,7 +40,7 @@ theorem dimension_exponent_lt_three_pow (ha : 1 ≤ a) :
   have h₃ : a * a ≤ a * a * a := Nat.le_mul_of_pos_right _ ha
   have h₄ : a * a * a ≤ a * a * a * a := Nat.le_mul_of_pos_right _ ha
   nlinarith
-end exists_pow_valuation_eq_inv_pow
+end AuxLemmas6
 
 section powers
 variable {a k s : ℕ}
@@ -77,7 +77,7 @@ theorem le_right {d n : ℕ} (hk : 1 ≤ k) (hs : s ≤ a) (hd : d ≤ a) (hn : 
   exact (h₁.trans (recursive_bound_statement_holds.2 _ _)).trans (Nat.pow_le_pow_left h₂ _)
 
 theorem stage_growth_factor_self_le_pow (hk : 1 ≤ k) (hs : s ≤ a) : baseSet2 k s s ≤ ((2 * k + 2 : ℕ) : ℝ) ^ (4 * (a + 1) + (4 * a + 11)) := by
-  have hCast : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkOneLe : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have he : (k : ℝ) ^ 2 / (3 * hEvalAux7 k) = 4 * (k : ℝ) ^ 4 := by unfold hEvalAux7; field_simp; ring
   have hc : growthScale k s 1 * hEvalAux7 k = 20 * (k : ℝ) ^ 2 * errorThreshold2 k s := by unfold errorThreshold2; field_simp
   have q := quartic_sum_le_two_mul_add_two_pow_four k
@@ -140,7 +140,7 @@ theorem amplification_scale_bounds : AmplifiedScaleBounds := by
       (Nat.mul_le_mul_right _ (by norm_num)).trans (hFourMulBound.trans (up (by omega)))
     exact_mod_cast h3
   · exact lt_of_lt_of_le (by omega) (hg2.trans (up (by omega)))
-  · have hCast : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  · have hkOneLe : (1 : ℝ) ≤ k := by exact_mod_cast hk
     have hLogProductLe := Real.log_le_sub_one_of_pos
       (show (0 : ℝ) < ((hRename2 (Fintype.card ι) n k s : ℝ) + 2) * (k + 1) by positivity)
     have heq : hEvalAux7 k / k * (Size2.sz k : ℝ) = (Size2.sz k : ℝ) / (12 * (k : ℝ) ^ 3) := by unfold hEvalAux7; field_simp

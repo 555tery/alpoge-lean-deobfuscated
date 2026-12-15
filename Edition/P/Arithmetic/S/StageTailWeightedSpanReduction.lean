@@ -49,8 +49,8 @@ theorem stage_tail_bound_reduction : StageTailBoundReduction := by
   set ν := P.auxiliary z (j + 1) with hν
   change M * ν = 1 at hM1
   change ν * M = 1 at hM2
-  set a := M * P.auxiliary z j with haDef
-  have hcol : ν * a = P.auxiliary z j := by rw [haDef, ← Matrix.mul_assoc, hM2, Matrix.one_mul]
+  set a := M * P.auxiliary z j with haEq8
+  have hcol : ν * a = P.auxiliary z j := by rw [haEq8, ← Matrix.mul_assoc, hM2, Matrix.one_mul]
   have hZeroTerm : ∀ c : ℕ, WittWeightBound p K (m + 1) w c (0 : WittVector p S) := fun c => by
     have h0 := hint 0
     rw [Int.cast_zero] at h0
@@ -73,7 +73,7 @@ theorem stage_tail_bound_reduction : StageTailBoundReduction := by
     exact hmul g g _ _ (hx l).1 hfr
   have ha : ∀ i k, WittWeightBound p K (m + 1) w ((g + 2) ^ 3 + (g + g) : ℕ) (a i k) := by
     intro i l
-    rw [haDef, Matrix.mul_apply]
+    rw [haEq8, Matrix.mul_apply]
     exact hsum _ _ fun l' => hmul _ _ _ _ (hMs i l') (hEntryBound l' l)
   set A : Finset (Fin (s + r)) := (Finset.univ.filter fun i : Fin (s + r) => j ≤ i.val)ᶜ with hA
   have hpat : ∀ i k, i ∉ A → k ∈ A → a i k = 0 := by
@@ -84,7 +84,7 @@ theorem stage_tail_bound_reduction : StageTailBoundReduction := by
       have c1 : (k : ℕ) < j ∧ (k : ℕ) < s := ⟨hk, by omega⟩
       have c2 : (k : ℕ) < j + 1 ∧ (k : ℕ) < s := ⟨by omega, by omega⟩
       simp only [hν, Wiring.auxiliary, Wiring.eventual_base_mem, c1, c2, and_self, dite_true]
-    have h : a i k = (M * ν) i k := by simp only [haDef, Matrix.mul_apply, hNuEq5]
+    have h : a i k = (M * ν) i k := by simp only [haEq8, Matrix.mul_apply, hNuEq5]
     rw [h, hM1, Matrix.one_apply_ne]
     intro hik
     subst hik
@@ -93,9 +93,9 @@ theorem stage_tail_bound_reduction : StageTailBoundReduction := by
       ∑ i : Fin (s + r) with j ≤ i.val, slotDegree p I i + P.y j * p ^ m < (s + r - j) * T * p ^ m →
       P.IsStageIndex p m T (j + 1) I := by
     intro I hd
-    by_cases hStep14 : ∃ k, T * p ^ m ≤ slotDegree p I k
-    · exact Or.inl hStep14
-    push Not at hStep14
+    by_cases hSlotLarge : ∃ k, T * p ^ m ≤ slotDegree p I k
+    · exact Or.inl hSlotLarge
+    push Not at hSlotLarge
     by_cases hb : ∑ k : Fin (s + r) with j + 1 ≤ k.val, slotDegree p I k + P.y (j + 1) * p ^ m <
         (s + r - (j + 1)) * T * p ^ m
     · exact Or.inr (Or.inl hb)
@@ -107,13 +107,13 @@ theorem stage_tail_bound_reduction : StageTailBoundReduction := by
       ring
     rw [hN] at hd
     have hd' : slotDegree p I ⟨j, hJLt2⟩ + P.y j * p ^ m ≤ T * p ^ m + P.y (j + 1) * p ^ m := by omega
-    have hnum := hC.DegreeEstimates3.2.2.2.2.2.1 ⟨j, hJLt2⟩ hj₁ hjs
+    have hnum := hC.shapeSpec.2.2.2.2.2.1 ⟨j, hJLt2⟩ hj₁ hjs
     simp only at hnum
     set σ := P.σ (j + 1)
     have hmem : (⟨j, hJLt2⟩ : Fin (s + r)) ∈ Finset.univ := Finset.mem_univ _
     have hE : ∑ k ∈ Finset.univ.erase ⟨j, hJLt2⟩, σ k * slotDegree p I k ≤
         ∑ k ∈ Finset.univ.erase ⟨j, hJLt2⟩, σ k * (T * p ^ m) :=
-      Finset.sum_le_sum fun k _ => Nat.mul_le_mul_left _ (hStep14 k).le
+      Finset.sum_le_sum fun k _ => Nat.mul_le_mul_left _ (hSlotLarge k).le
     have hS1 := (Finset.add_sum_erase Finset.univ (fun k => σ k * slotDegree p I k) hmem).symm
     have hS2 : (∑ k, σ k) * (T * p ^ m) = σ ⟨j, hJLt2⟩ * (T * p ^ m) +
         ∑ k ∈ Finset.univ.erase ⟨j, hJLt2⟩, σ k * (T * p ^ m) := by

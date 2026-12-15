@@ -41,21 +41,21 @@ theorem quot_of_size_zero (g : ℕ) : QuotOfSize2 g w (0 : K) := by
 theorem quot_of_size_mul {g g' : ℕ} {x y : K} (hx : QuotOfSize2 g w x) (hy : QuotOfSize2 g' w y) :
     QuotOfSize2 (g + g') w (x * y) := by
   obtain ⟨a, b, ha, hb, hNonneg6, hab⟩ := hx
-  obtain ⟨a', b', ha', hb', hEvalBNe2, hab'⟩ := hy
+  obtain ⟨a', b', ha', hb', hDegEq16, hab'⟩ := hy
   refine ⟨a * a', b * b', PolynomialBoundProperties.bounded_mul44 ha ha', PolynomialBoundProperties.bounded_mul44 hb hb', ?_, ?_⟩
-  · rw [map_mul]; exact mul_ne_zero hNonneg6 hEvalBNe2
+  · rw [map_mul]; exact mul_ne_zero hNonneg6 hDegEq16
   · rw [map_mul, map_mul, ← hab, ← hab']; ring
 
 theorem quot_of_size_add {g g' : ℕ} {x y : K} (hx : QuotOfSize2 g w x) (hy : QuotOfSize2 g' w y) :
     QuotOfSize2 (g + g' + 1) w (x + y) := by
   obtain ⟨a, b, ha, hb, hNonneg6, hab⟩ := hx
-  obtain ⟨a', b', ha', hb', hEvalBNe2, hab'⟩ := hy
+  obtain ⟨a', b', ha', hb', hDegEq16, hab'⟩ := hy
   have h1 := PolynomialBoundProperties.bounded_mul44 ha hb'
   have h2 := PolynomialBoundProperties.bounded_mul44 ha' hb
   rw [add_comm g' g] at h2
   refine ⟨a * b' + a' * b, b * b', PolynomialBoundProperties.bounded_add2 h1 h2,
     PolynomialBoundProperties.polynomial_bound_mono (Nat.le_succ _) (PolynomialBoundProperties.bounded_mul44 hb hb'), ?_, ?_⟩
-  · rw [map_mul]; exact mul_ne_zero hNonneg6 hEvalBNe2
+  · rw [map_mul]; exact mul_ne_zero hNonneg6 hDegEq16
   · rw [map_mul, map_add, map_mul, map_mul, ← hab, ← hab']; ring
 
 theorem quot_of_size_neg {g : ℕ} {x : K} (hx : QuotOfSize2 g w x) : QuotOfSize2 g w (-x) := by
@@ -69,8 +69,8 @@ theorem quot_of_size_sub {g g' : ℕ} {x y : K} (hx : QuotOfSize2 g w x) (hy : Q
 theorem quot_of_size_div {g g' : ℕ} {x y : K} (hx : QuotOfSize2 g w x) (hy : QuotOfSize2 g' w y) (hy0 : y ≠ 0) :
     QuotOfSize2 (g + g') w (x / y) := by
   obtain ⟨a, b, ha, hb, hNonneg6, hab⟩ := hx
-  obtain ⟨a', b', ha', hb', hEvalBNe2, hab'⟩ := hy
-  have ha0 : aeval w a' ≠ 0 := by rw [← hab']; exact mul_ne_zero hEvalBNe2 hy0
+  obtain ⟨a', b', ha', hb', hDegEq16, hab'⟩ := hy
+  have ha0 : aeval w a' ≠ 0 := by rw [← hab']; exact mul_ne_zero hDegEq16 hy0
   refine ⟨a * b', b * a', PolynomialBoundProperties.bounded_mul44 ha hb', PolynomialBoundProperties.bounded_mul44 hb ha', ?_, ?_⟩
   · rw [map_mul]; exact mul_ne_zero hNonneg6 ha0
   · rw [map_mul, map_mul, ← hab, ← hab']; field_simp
@@ -149,23 +149,23 @@ omit [Fintype σ] [DecidableEq σ] in
 theorem quot_of_size_residue_ratio (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → K) (t : Fin s → K) (ϑ : K) (z : γ ⊕ Fin s → K)
     (φ : γ ⊕ Fin s → τ) (hφ : w ∘ φ = Sum.elim c t) {g₀ : ℕ} (hz : ∀ k, QuotOfSize2 1 w (z k))
     (hTheta13 : QuotOfSize2 g₀ w ϑ) {f : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)} (hf : UnivariateCoefficientBound g₀ f)
-    (hW : UnivariateCoefficientBound g₀ 𝒮.W) (hWNeZero : ArithmeticCore.V.evalCoeffPoly c t ϑ (Polynomial.derivative 𝒮.W) ≠ 0) :
+    (hW : UnivariateCoefficientBound g₀ 𝒮.W) (hDerivNe15 : ArithmeticCore.V.evalCoeffPoly c t ϑ (Polynomial.derivative 𝒮.W) ≠ 0) :
     QuotOfSize2 (2 * ((card γ + s) * ((2 * g₀ + 1) ^ 3 + 2)) + 2 * (2 * g₀ + 1) ^ 3 + 1) w
       (𝒮.residueRatio c t ϑ z f) := by
   set H := (2 * g₀ + 1) ^ 3 with hH
-  have hThetaAux9 : QuotOfSize2 (2 * g₀) w ϑ := quot_of_size_mono (by omega) hTheta13
+  have hGDouble : QuotOfSize2 (2 * g₀) w ϑ := quot_of_size_mono (by omega) hTheta13
   have hd : ∀ h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ), UnivariateCoefficientBound g₀ h →
       QuotOfSize2 ((card γ + s) * (H + 2)) w
         (∑ k, z k * ArithmeticCore.V.evalCoeffPoly c t ϑ (h.sum fun n b => Polynomial.monomial n (pderiv k b))) := by
     intro h hh
     have := quot_of_size_sum (g := 1 + H) Finset.univ _ fun k _ =>
-      quot_of_size_mul (hz k) (quot_of_size_eval_coeff_poly c t φ hφ hThetaAux9 (univariate_bound_coeffwise_pderiv k hh))
+      quot_of_size_mul (hz k) (quot_of_size_eval_coeff_poly c t φ hφ hGDouble (univariate_bound_coeffwise_pderiv k hh))
     rw [Finset.card_univ, Fintype.card_sum, Fintype.card_fin] at this
     exact quot_of_size_mono (le_of_eq (by ring)) this
   have hE : ∀ h : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ), UnivariateCoefficientBound g₀ h →
       QuotOfSize2 H w (ArithmeticCore.V.evalCoeffPoly c t ϑ (Polynomial.derivative h)) := fun h hh =>
-    quot_of_size_eval_coeff_poly c t φ hφ hThetaAux9 (univariate_coefficient_bound_derivative4 hh)
-  have key := quot_of_size_sub (hd f hf) (quot_of_size_div (quot_of_size_mul (hE f hf) (hd _ hW)) (hE _ hW) hWNeZero)
+    quot_of_size_eval_coeff_poly c t φ hφ hGDouble (univariate_coefficient_bound_derivative4 hh)
+  have key := quot_of_size_sub (hd f hf) (quot_of_size_div (quot_of_size_mul (hE f hf) (hd _ hW)) (hE _ hW) hDerivNe15)
   exact quot_of_size_mono (le_of_eq (by ring)) key
 
 omit [Fintype σ] [DecidableEq σ] in
@@ -178,20 +178,20 @@ theorem quot_of_size_scaled_log_deriv {τ : Type} (𝒮 : ScaledEmbedding γ s (
     rintro (k | k)
     · simpa [← congrFun hζ k] using quot_of_size_coord (w := w) (ζ k)
     · exact quot_of_size_zero 1
-  have hCoord := hreg.2.2 l
-  unfold ScaledEmbedding.coord2 at hCoord
-  have hNonneg : ArithmeticCore.V.evalCoeffPoly c t ϑ (𝒮.A l) ≠ 0 := by
-    intro h; rw [h, zero_div] at hCoord; exact hCoord rfl
+  have hRegL := hreg.2.2 l
+  unfold ScaledEmbedding.coord2 at hRegL
+  have hNeZero : ArithmeticCore.V.evalCoeffPoly c t ϑ (𝒮.A l) ≠ 0 := by
+    intro h; rw [h, zero_div] at hRegL; exact hRegL rfl
   have hB0 : ArithmeticCore.V.evalCoeffPoly c t ϑ 𝒮.B ≠ 0 := by
-    intro h; rw [h, div_zero] at hCoord; exact hCoord rfl
-  have hEA := quot_of_size_mono (Nat.pow_le_pow_left (by omega : g₀ + 1 ≤ 2 * g₀ + 1) 3)
+    intro h; rw [h, div_zero] at hRegL; exact hRegL rfl
+  have hPowLe := quot_of_size_mono (Nat.pow_le_pow_left (by omega : g₀ + 1 ≤ 2 * g₀ + 1) 3)
     (quot_of_size_eval_coeff_poly c t φ hφ hTheta13 hA)
-  have hTowerMono := quot_of_size_mono (Nat.pow_le_pow_left (by omega : g₀ + 1 ≤ 2 * g₀ + 1) 3)
+  have hPowLe2 := quot_of_size_mono (Nat.pow_le_pow_left (by omega : g₀ + 1 ≤ 2 * g₀ + 1) 3)
     (quot_of_size_eval_coeff_poly c t φ hφ hTheta13 hB)
   have hsA := quot_of_size_residue_ratio 𝒮 c t ϑ _ φ hφ hz hTheta13 hA hW hreg.2.1
   have hsB := quot_of_size_residue_ratio 𝒮 c t ϑ _ φ hφ hz hTheta13 hB hW hreg.2.1
   have key := quot_of_size_mul (quot_of_size_coord (w := w) i)
-    (quot_of_size_sub (quot_of_size_div hsA hEA hNonneg) (quot_of_size_div hsB hTowerMono hB0))
+    (quot_of_size_sub (quot_of_size_div hsA hPowLe hNeZero) (quot_of_size_div hsB hPowLe2 hB0))
   refine quot_of_size_mono ?_ key
   have h1 : (2 * g₀ + 1) ^ 3 ≤ (2 * g₀ + 2) ^ 3 := Nat.pow_le_pow_left (by omega) 3
   have h2 : 8 ≤ (2 * g₀ + 2) ^ 3 := by

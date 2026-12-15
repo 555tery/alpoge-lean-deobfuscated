@@ -12,9 +12,9 @@ public import P.Arithmetic.C.CommonZeroHeightBoundAssembly
 
 @[expose] public section
 
-namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth
 
-theorem siegel_vanishing_step : ArithmeticCore.Nullstellensatz2.ConstructibleImpliesSmallSolution :=
+theorem siegel_vanishing_step : ArithmeticCore.HeightGrowth.ConstructibleImpliesSmallSolution :=
   fun hR => common_zero_height_of_certificates (coordinate_certificates_of_step (coordinate_alternative_of_certificate hR)) specialized_root_height_bound
 
-end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.Nullstellensatz2
+end ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.HeightGrowth

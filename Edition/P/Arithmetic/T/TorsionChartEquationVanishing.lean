@@ -8,7 +8,7 @@ import P.Arithmetic.P.PairedTorsionEvaluationConditions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformExplicitBoundsForm
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 namespace TorsionChartEquationsVanish
 

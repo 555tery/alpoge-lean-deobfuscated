@@ -108,9 +108,9 @@ private theorem carry_term_mem_weighted_submodule (hs : SecondWittCoordinateForm
     {a b c d : ℝ} (hn : n.coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 a fun v => o v 5)
     (hn₁ : n.coeff 1 ∈ monomialWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 a fun _ => 0)
     (hY : Y.coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 b fun v => o v 3)
-    (hYSpec2 : Y.coeff 1 ∈ monomialWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 b fun _ => 0)
+    (hYCoeff2 : Y.coeff 1 ∈ monomialWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 b fun _ => 0)
     (hE : E.coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 c fun v => o v 4)
-    (hWithin : E.coeff 1 ∈ monomialWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 c fun _ => 0)
+    (hECoeff : E.coeff 1 ∈ monomialWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 c fun _ => 0)
     (hL : L.coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 1 d fun v => o v 2)
     (hM : M.coeff 0 ∈ scaledWeightSpan p (lossWeight r) f.tripleForm f.formWeight o 2 d fun v => o v 1)
     (hom : ((e : ℝ) + 1) * a = k * b + (e + 1) * c)
@@ -118,7 +118,7 @@ private theorem carry_term_mem_weighted_submodule (hs : SecondWittCoordinateForm
     M.coeff 0 ^ p * (L.coeff 0 ^ p) ^ (e + 1) * (n ^ (e + 1)).coeff 1 -
         (M.coeff 0 ^ p) ^ (e + 2) * (Y ^ k * E ^ (e + 1)).coeff 1 +
         M.coeff 0 ^ p * aeval ![(n ^ (e + 1)).coeff 0 * L.coeff 0 ^ (e + 1),
-          -((Y ^ k * E ^ (e + 1)).coeff 0 * M.coeff 0 ^ (e + 1))] (floorMismatchSet p) ∈
+          -((Y ^ k * E ^ (e + 1)).coeff 0 * M.coeff 0 ^ (e + 1))] (teichmullerSumCoeffOne p) ∈
       monomialWeightSpan p (lossWeight r) f.tripleForm f.formWeight o (k + 3 * (e + 1) + 2) ((e + 1) * a + (e + 2) * d)
         fun v => (e + 1) * o v 5 + e * o v 2 + G v := by
   have e₀ : (0 : ℝ) ≤ e := Nat.cast_nonneg _
@@ -130,10 +130,10 @@ private theorem carry_term_mem_weighted_submodule (hs : SecondWittCoordinateForm
       (pow_coeff_one_mem_weightSpan hs hp hn hn₁ (e + 1))) ?_ ?_ fun v => ?_ <;> push_cast
     exacts [by linarith, by linarith, by linarith [(hg v).auxiliary_structure_of_components.2.2.1]]
   · refine mem_weightSpan_mono (mul_mem_weightSpan (pow_mem_weightSpan (lift_mem_C hM) (e + 2)) (mul_mem_weightSpan (lift_mem_C (pow_mem_scaledWeightSpan hY k))
-      (pow_coeff_one_mem_weightSpan hs hp hE hWithin (e + 1)))) ?_ ?_ fun v => ?_ <;> push_cast
+      (pow_coeff_one_mem_weightSpan hs hp hE hECoeff (e + 1)))) ?_ ?_ fun v => ?_ <;> push_cast
     exacts [by linarith, by linarith, by linarith [(hg v).auxiliary_structure_of_components.2.1, rel v]]
   · refine mem_weightSpan_mono (mul_mem_weightSpan (pow_mem_weightSpan (lift_mem_C hM) (e + 2)) (mul_mem_weightSpan (lift_mem_C (pow_mem_scaledWeightSpan hE (e + 1)))
-      (pow_coeff_one_mem_weightSpan hs hp hY hYSpec2 k))) ?_ ?_ fun v => ?_ <;> push_cast
+      (pow_coeff_one_mem_weightSpan hs hp hY hYCoeff2 k))) ?_ ?_ fun v => ?_ <;> push_cast
     exacts [by linarith, by linarith, by linarith [(hg v).auxiliary_structure_of_components.1, rel v]]
   · refine mem_weightSpan_mono (mul_mem_weightSpan (lift_mem_C hM) (scaledWeightSpan_pow_p_le (aeval_homogeneous_mem_pow (hs p hp).1
       (mem_scaledWeightSpan_mono (mul_mem_add_bounds (pow_mem_scaledWeightSpan hn (e + 1)) (pow_mem_scaledWeightSpan hL (e + 1))) ?_ ?_ fun v => ?_)

@@ -12,9 +12,11 @@ public import P.Consequences.I.IteratedGrowthComplexityBound
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
-theorem large_mass_points_encard_le (importedMixedShimuraHeightsProof : ExplicitWeightedMassHeightBounds) (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (hG : Good G)
+theorem large_mass_points_encard_le (importedMixedShimuraHeightsProof : ExplicitWeightedMassHeightBounds) (sum :
+    FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (hG : Good G)
     (facts : DiscriminantAndHeightCountBound G) (fibre : BoundedDegreeDenseHeightBound G) (d H : ℕ) {K : Type} [Field K] [NumberField K]
     (a b c : K) (S : Set K) (T : Set (K × K)) (W : ℝ) (hd : finrank ℚ K ≤ d) (hc : c ≠ 0) (hcHAux : ht c ≤ H)
     (hΔ : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) (hS : IntermediateField.adjoin ℚ S = ⊤) (hW : 0 ≤ W)

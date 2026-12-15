@@ -51,7 +51,8 @@ theorem comp_clippedFloor_eq_normalizeTrunc {δ : ℝ≥0} (hδ : (0 : ℝ) < δ
   have ceil : ∀ b, a ≤ clippedFloor δ θ R b ↔ ((⌈a⌉ : ℤ) : ℝ) ≤ clippedFloor δ θ R b := fun b => by
     rw [clippedFloor, Int.cast_le, Int.ceil_le]
   have ne : δ⁻¹ ≠ 0 := inv_ne_zero (NNReal.coe_pos.1 hδ).ne'
-  simp only [Filtration2.step_comp, normalizeTrunc, Filtration2.step_discretize, Filtration2.step_truncate, Filtration2.step_translate, Filtration2.smul_step_of_ne_zero ne, sub_zero,
+  simp only [Filtration2.step_comp, normalizeTrunc, Filtration2.step_discretize, Filtration2.step_truncate,
+      Filtration2.step_translate, Filtration2.smul_step_of_ne_zero ne, sub_zero,
     div_one, one_mul, zero_add, Set.mem_ofPred_eq, ceil, le_clippedFloor_iff hδ, NNReal.coe_natCast, NNReal.coe_inv,
     div_inv_eq_mul]
   norm_cast

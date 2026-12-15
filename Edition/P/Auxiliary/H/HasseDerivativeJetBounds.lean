@@ -75,14 +75,16 @@ variable (D : Data2 M k) (hk : 2 ≤ k) {v₀ : Fin k} (h₀ : D.g v₀ 0 0 = 0)
 include hk h₀
 
 theorem productSections_map_le (j e : ℕ) :
-    (D.product_le_sections e).map (coeffMatrix (scaledHasseDeriv D v₀ j) e (e + j * (k - 2))) ≤ D.product_le_sections (e + j * (k - 2)) := by
+    (D.product_le_sections e).map (coeffMatrix (scaledHasseDeriv D v₀ j) e (e + j * (k - 2))) ≤
+        D.product_le_sections (e + j * (k - 2)) := by
   rw [productSections_eq_iInf, productSections_eq_iInf]
   refine le_iInf fun v => (SubmoduleModel.Sub.map_mono2 _ (iInf_le _ v)).trans (map_transformed_family_le_of_factor _ (D.det v) _ id
     (fun i r h => (D.z v).anti (sub_le_sub_left (Nat.cast_le.2 h) _)) fun i hi => ?_)
   rcases eq_or_ne v v₀ with rfl | hWitness
   · refine ⟨scaledHasseDeriv D v j (linearForm (D.g v) 1 ^ (e - 1 - i)),
       (degree_scaledHasseDeriv_lt D hk v j (degree_second_form_pow_lt _ hi)).trans_le (Nat.cast_le.2 (by simp only [id]; omega)), ?_⟩
-    rw [right_independent_of_basis_change, linearForm, h₀, C_0, zero_mul, zero_add, ← C_pow, id, ← smul_eq_C_mul, map_smul, smul_eq_C_mul, C_pow]
+    rw [right_independent_of_basis_change, linearForm, h₀, C_0, zero_mul, zero_add, ← C_pow, id, ← smul_eq_C_mul,
+        map_smul, smul_eq_C_mul, C_pow]
   · have ha : D.g v 0 0 ≠ 0 := fun h => D.pairwise_first_rows_independent hWitness (by rw [h, h₀, zero_mul, mul_zero])
     obtain ⟨f, hf⟩ : linearForm (D.g v) 0 ^ i ∣ scaledHasseDeriv D v₀ j (right_independent_of_basis_change (D.g v) e i) :=
       (linear_pow_dvd_hasseDeriv _ _ i j _).trans (mul_dvd_mul_right
@@ -90,7 +92,8 @@ theorem productSections_map_le (j e : ℕ) :
     refine ⟨f, degree_lt_of_nonzero_natDegree_lt fun hNonzero => ?_, hf⟩
     have deg : (linearForm (D.g v) 0).natDegree = 1 := natDegree_linear ha
     have hl : linearForm (D.g v) 0 ^ i ≠ 0 := pow_ne_zero i (by rintro h; simp [h] at deg)
-    have := (natDegree_lt_iff_degree_lt (hf ▸ mul_ne_zero hl hNonzero)).2 (degree_scaledHasseDeriv_lt D hk v₀ j (degree_transformed_monomial_lt (D.g v) hi))
+    have := (natDegree_lt_iff_degree_lt (hf ▸ mul_ne_zero hl hNonzero)).2 (degree_scaledHasseDeriv_lt D hk v₀ j
+        (degree_transformed_monomial_lt (D.g v) hi))
     rw [hf, natDegree_mul hl hNonzero, natDegree_pow, deg] at this
     simp only [id]
     omega
@@ -159,9 +162,11 @@ theorem jets_step_le_vertical (D : Data2 M k) (hk : 2 ≤ k) {v₀ : Fin k} (h�
     exact zero_mem _
   have mono : Monotone fun j : ℕ => (D.product_le_sections (D.stepIndex β + j * (k - 2))).map (evalRow (0, 1) _) := fun i j h =>
     D.eval_sections_monotone hoff.1 (Nat.add_le_add_left (Nat.mul_le_mul_right _ h) _)
-  refine (SubmoduleModel.Sub.map_mono2 _ (shiftSpan_le_transformed D hg h₁ mono (Nat.le_add_right _ q) (sections_le_step_sum_of_identity D hk h₀ hoff _))).trans
+  refine (SubmoduleModel.Sub.map_mono2 _ (shiftSpan_le_transformed D hg h₁ mono (Nat.le_add_right _ q)
+      (sections_le_step_sum_of_identity D hk h₀ hoff _))).trans
     ((transformed_map_le hg _ (Nat.le_add_left q _)).trans (sigmaTensor_mono fun j => ?_))
-  rw [Data2.supportFiltration_eval_step, D.eval_generatedFamily_off_support _ hoff, ← stepIndex_totalRadius_sub D h, Nat.cast_mul, Nat.cast_sub hk, Nat.cast_ofNat]
+  rw [Data2.supportFiltration_eval_step, D.eval_generatedFamily_off_support _ hoff, ← stepIndex_totalRadius_sub D h,
+      Nat.cast_mul, Nat.cast_sub hk, Nat.cast_ofNat]
 
 theorem jets_step_le_kernel (D : Data2 M k) (hk : 2 ≤ k) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
     (hoff : D.IsAdapted (kernelVector g)) (β : ℝ) (q : ℕ) : (D.supportFiltration.step β).jets g q ≤
@@ -179,7 +184,8 @@ theorem jets_step_le_kernel (D : Data2 M k) (hk : 2 ≤ k) {g : Matrix (Fin 2) (
       simp only [row] at e
       rw [Matrix.det_fin_two]
       linear_combination e))
-  let E : Data2 M k := ⟨fun v => D.g v * γ, fun v => by rw [Matrix.det_mul]; exact mul_ne_zero (D.det v) hγ, pairwise_first_rows_independent,
+  let E : Data2 M k := ⟨fun v => D.g v * γ, fun v => by rw [Matrix.det_mul]; exact mul_ne_zero (D.det v) hγ,
+      pairwise_first_rows_independent,
     D.z, D.R, D.int⟩
   have fib : E.supportFiltration.eval2 (0, 1) = D.supportFiltration.eval2 (kernelVector g) := by
     rw [support_genericFiber_changeCoordinates D E γ hγ (fun _ => rfl) rfl]

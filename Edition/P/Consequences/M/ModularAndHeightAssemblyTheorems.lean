@@ -50,11 +50,11 @@ theorem modular_height_bound_assembly (hDLe2 : DegreeBoundOfPeriodsAndPetersson)
 
 theorem curve_size_radical_assembly (hNorm7 : LevelDegreeBoundOfAuxiliaryBounds)
     (hPeriodMultiplier : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant) (hCuspFormSize : PeterssonBoundWithConstant explicitPeterssonConstant)
-    (hSizeAux5 : ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) →
+    (hInput48 : ∀ K : ℕ → ℕ, (∀ n : ℕ, AbcInequalityAt (1 / ((n : ℝ) + 1)) (K n)) →
       CurveSizeRadicalBound (sizeConstant2 K))
     (hIntegralScale : WeierstrassLFunction) (hCoeff : WeierstrassCoefficientBound) (hFormulaAux : weightedRadicalDividesLevel)
     (hScoreBound : fiberDegreeCovolumeBound) (hCases4 : PeriodCovolumeLowerBound) : NaturalAbcImpliesLevelDegreeBound := fun K hK =>
-  hNorm7 _ _ _ hIntegralScale hCoeff hFormulaAux hPeriodMultiplier hScoreBound hCuspFormSize hCases4 (hSizeAux5 K hK)
+  hNorm7 _ _ _ hIntegralScale hCoeff hFormulaAux hPeriodMultiplier hScoreBound hCuspFormSize hCases4 (hInput48 K hK)
 
 theorem derivative_coefficient_bound_assembly (hSectionsEq : InvGammaGrowthStatement) (hProj7 : CuspDecayStatement)
     (hStripGrowth2 : LFunctionGrowthStatement) (relativeDegreeError : NearOneBoundStatement) (hFricke : NearOneLevelStatement)

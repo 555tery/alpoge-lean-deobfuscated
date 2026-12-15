@@ -9,8 +9,8 @@ import P.Arithmetic.W.WeightedComponentsOfRootConstraints
 noncomputable section
 namespace ArithmeticCore.Flat.One
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (frobeniusWeight2)
+open ArithmeticCore.Gadget
+open ArithmeticCore.Gadget.MonicPolynomialData (frobeniusWeight2)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 open RootConstraintExpansion in

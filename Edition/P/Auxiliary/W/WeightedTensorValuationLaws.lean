@@ -31,7 +31,8 @@ theorem weighted_val_le_of_degeneration {S : (∀ v, X v) → ℚ} {T : (∀ v, 
     (h : DegeneratesWith A e S T)
     (h0 : S ≠ 0) {ws : ∀ v, X v → ℝ} {wt : ∀ v, Y v → ℝ}
     (hw : ∀ (x : ∀ v, X v) (z : ∀ v, Y v), T z ≠ 0 → (∀ v, A v (x v) (z v) ≠ 0) → ∑ v, ws v (x v) ≤ ∑ v, wt v (z v)) :
-    (ofFlat F y).weightedValue S ws ≤ (ofFlat F y).weightedValue T wt := MultiplicitySlices.weighted_val_le_of_degeneration F y A e h h0 hw
+    (ofFlat F y).weightedValue S ws ≤ (ofFlat F y).weightedValue T wt :=
+        MultiplicitySlices.weighted_val_le_of_degeneration F y A e h h0 hw
 
 theorem log_sum_exp_le_weighted_val_tagged {M : Type} [Fintype M] [DecidableEq M] (T : M → (∀ v, X v) → ℚ) (y : V → P) (S : Finset V)
     (hT : ∀ m, T m ≠ 0) (hg : 0 < F.g fun v : S => y v) (m₀ : M) (wt : ∀ v, X v × M → ℝ) :
@@ -84,8 +85,10 @@ theorem weighted_val_translate {T : (∀ v, X v) → ℚ} (y : V → EuclideanPl
     F.val_translate (mkLabeled R y) c
   simp only [WeightedValuationBounds.weightedValue, ofFlat_val, h]
 
-theorem weighted_val_nonneg_smul (hF : F.PositivelyHomogeneous) {T : (∀ v, X v) → ℚ} (y : V → EuclideanPlane) (wt : ∀ v, X v → ℝ) {t : ℝ} (ht : 0 ≤ t) :
-    (ofFlat F.toTensorValuation fun v => t • y v).weightedValue T (fun v a => t * wt v a) = t * (ofFlat F.toTensorValuation y).weightedValue T wt := by
+theorem weighted_val_nonneg_smul (hF : F.PositivelyHomogeneous) {T : (∀ v, X v) → ℚ} (y : V →
+    EuclideanPlane) (wt : ∀ v, X v → ℝ) {t : ℝ} (ht : 0 ≤ t) :
+    (ofFlat F.toTensorValuation fun v => t • y v).weightedValue T (fun v a => t * wt v a) =
+        t * (ofFlat F.toTensorValuation y).weightedValue T wt := by
   have h (n : ℕ) (τ : ∀ v, X v → ℕ) (R : (∀ v, Fin n → X v) → ℚ) :
       (F.val (mkLabeled R fun v => t • y v) + frequencyWeight (fun v a => t * wt v a) τ) / n =
         t * ((F.val (mkLabeled R y) + frequencyWeight wt τ) / n) := by

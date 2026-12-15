@@ -13,7 +13,7 @@ public import P.Arithmetic.S.SmallPolynomialClosureEstimates
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Matrix
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 SmallPolynomialProperties coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 SmallPolynomialProperties coeffNatAbsSum5)
 open Fintype (card)
 
 theorem size_mono10 {L L' : ℕ} (h : L ≤ L') : size L ≤ size L' :=
@@ -73,14 +73,14 @@ theorem small_X2 {σ : Type} {N : ℕ} (hN : 1 ≤ N) (i : σ) :
     Small2 N 1 (MvPolynomial.X i : MvPolynomial σ ℤ) := by
   refine ⟨by simp [totalDegree_X], ?_⟩
   rw [show (MvPolynomial.X i : MvPolynomial σ ℤ) = monomial (Finsupp.single i 1) 1 from rfl,
-    ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial]
+    ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]
   simpa using hN
 
 theorem small_C {σ : Type} {N b : ℕ} (hb : 1 ≤ b) (n : ℤ) (hn : n.natAbs ≤ N) :
     Small2 N b (C n : MvPolynomial σ ℤ) := by
   refine ⟨by rw [totalDegree_C]; exact Nat.zero_le _, ?_⟩
   rw [show (C n : MvPolynomial σ ℤ) = monomial 0 n from rfl,
-    ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial]
+    ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]
   exact hn.trans (by simpa using Nat.le_self_pow (by omega) N)
 
 section Point
@@ -210,51 +210,51 @@ theorem small_size_of_small_two {σ : Type} {N L : ℕ} (hN : 1 ≤ N) (P : MvPo
     (hP : Small2 N 2 P) : Small2 N (size L) P :=
   small_mono10 hN le_rfl (two_le_size3 L) hP
 
-section PolynomialDecomposition
+section GermSection
 variable {F : Type} [Field F] (𝒢 : Germ F) {a X L : ℕ}
-  (hPolyBound4 : ∀ (ι : Type) [Fintype ι] (y : ι → 𝒢.K) (P : MvPolynomial ι ℤ), 𝒢.s ≤ a → a ≤ L → 2 ≤ X →
+  (hIndep74 : ∀ (ι : Type) [Fintype ι] (y : ι → 𝒢.K) (P : MvPolynomial ι ℤ), 𝒢.s ≤ a → a ≤ L → 2 ≤ X →
     card ι ≤ 2 ^ a → (∀ l, 𝒢.weightedSimplex X L (y l)) → Small2 X (size L) P →
       𝒢.weightedSimplex X (L + endpointCutWeight a 1) (aeval y P))
-include hPolyBound4
+include hIndep74
 
-theorem weighted_add (hs : 𝒢.s ≤ a) (ha : 0 < a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
+theorem weighted_add (hs : 𝒢.s ≤ a) (ha : 0 < a) (hStage9 : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
     (hf : 𝒢.weightedSimplex X L f) (hg : 𝒢.weightedSimplex X L g) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (f + g) := by
-  have hS := ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure2
-  have h := hPolyBound4 (Fin 2) ![f, g] (MvPolynomial.X 0 + MvPolynomial.X 1) hs hLimitEq hX
+  have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
+  have h := hIndep74 (Fin 2) ![f, g] (MvPolynomial.X 0 + MvPolynomial.X 1) hs hStage9 hX
     (by rw [Fintype.card_fin]; simpa using Nat.pow_le_pow_right (show 0 < 2 by norm_num) ha)
     (fun l => by fin_cases l <;> simpa) (small_size_of_small_two (by omega) _
       ((hS (Fin 2) X 1 1 _ _ hX).2.2.1 (small_X2 (by omega) 0) (small_X2 (by omega) 1)))
   simpa using h
 
-theorem weightedSimplex_mul (hs : 𝒢.s ≤ a) (ha : 0 < a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
+theorem weightedSimplex_mul (hs : 𝒢.s ≤ a) (ha : 0 < a) (hStage9 : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
     (hf : 𝒢.weightedSimplex X L f) (hg : 𝒢.weightedSimplex X L g) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (f * g) := by
-  have hS := ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure2
-  have h := hPolyBound4 (Fin 2) ![f, g] (MvPolynomial.X 0 * MvPolynomial.X 1) hs hLimitEq hX
+  have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
+  have h := hIndep74 (Fin 2) ![f, g] (MvPolynomial.X 0 * MvPolynomial.X 1) hs hStage9 hX
     (by rw [Fintype.card_fin]; simpa using Nat.pow_le_pow_right (show 0 < 2 by norm_num) ha)
     (fun l => by fin_cases l <;> simpa) (small_size_of_small_two (by omega) _
       ((hS (Fin 2) X 1 1 _ _ hX).2.2.2.1 (small_X2 (by omega) 0) (small_X2 (by omega) 1)))
   simpa using h
 
-theorem weighted_neg (hs : 𝒢.s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) {f : 𝒢.K} (hf : 𝒢.weightedSimplex X L f) :
+theorem weighted_neg (hs : 𝒢.s ≤ a) (hStage9 : a ≤ L) (hX : 2 ≤ X) {f : 𝒢.K} (hf : 𝒢.weightedSimplex X L f) :
     𝒢.weightedSimplex X (L + endpointCutWeight a 1) (-f) := by
-  have hS := ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure2
-  have h := hPolyBound4 (Fin 1) ![f] (-MvPolynomial.X 0) hs hLimitEq hX
+  have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
+  have h := hIndep74 (Fin 1) ![f] (-MvPolynomial.X 0) hs hStage9 hX
     (by rw [Fintype.card_fin]; exact Nat.one_le_two_pow)
     (fun l => by fin_cases l; simpa)
     (small_mono10 (by omega) le_rfl (by have := two_le_size3 L; omega)
       ((hS (Fin 1) X 1 1 (MvPolynomial.X 0) 0 hX).2.1 (small_X2 (by omega) 0)))
   simpa using h
 
-theorem weighted_sub (hs : 𝒢.s ≤ a) (ha : 0 < a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
+theorem weighted_sub (hs : 𝒢.s ≤ a) (ha : 0 < a) (hStage9 : a ≤ L) (hX : 2 ≤ X) {f g : 𝒢.K}
     (hf : 𝒢.weightedSimplex X L f) (hg : 𝒢.weightedSimplex X L g) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (f - g) := by
-  have hS := ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure2
-  have h := hPolyBound4 (Fin 2) ![f, g] (MvPolynomial.X 0 + -MvPolynomial.X 1) hs hLimitEq hX
+  have hS := ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure2
+  have h := hIndep74 (Fin 2) ![f, g] (MvPolynomial.X 0 + -MvPolynomial.X 1) hs hStage9 hX
     (by rw [Fintype.card_fin]; simpa using Nat.pow_le_pow_right (show 0 < 2 by norm_num) ha)
     (fun l => by fin_cases l <;> simpa) (small_size_of_small_two (by omega) _
       ((hS (Fin 2) X 1 1 _ _ hX).2.2.1 (small_X2 (by omega) 0)
         ((hS (Fin 2) X 1 1 (MvPolynomial.X 1) 0 hX).2.1 (small_X2 (by omega) 1))))
   simpa [sub_eq_add_neg] using h
 
-end PolynomialDecomposition
+end GermSection
 
 end ArithmeticCore.V.AtlasAssembly

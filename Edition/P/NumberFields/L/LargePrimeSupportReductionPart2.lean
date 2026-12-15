@@ -7,7 +7,7 @@ import P.NumberFields.G.GenericFiberReductionEstimatesPart2
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace LargePrimeReductionAndInjectivity
@@ -47,4 +47,4 @@ theorem reduction_exists_and_cast_injective : LargePrimeReductionAndInjectivity 
     push_cast
     exact sub_eq_zero.2 e.symm
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

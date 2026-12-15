@@ -74,12 +74,15 @@ def SecondaryConstantsComputable : Prop :=
 
 def FirstPrimaryOfHallInputs : Prop := AbcBoundImpliesGcdScaledBound → GcdScaledAbcImpliesHallPowerBound → NaturalAbcImpliesFirstPrimary
 
-def SecondPrimaryOfRadicalInputs : Prop := AbcBoundImpliesGcdScaledBound → GcdScaledAbcImpliesRadicalPowerBound → NaturalAbcImpliesSecondPrimary
+def SecondPrimaryOfRadicalInputs : Prop := AbcBoundImpliesGcdScaledBound → GcdScaledAbcImpliesRadicalPowerBound →
+    NaturalAbcImpliesSecondPrimary
 
 def ThirdPrimaryOfInvariantInputs : Prop :=
-  AbcBoundImpliesGcdScaledBound → GcdScaledAbcImpliesRadicalPowerBound → MinimalModelCommonScaleBound → RadicalPowerImpliesInvariantPower → NaturalAbcImpliesThirdPrimary
+  AbcBoundImpliesGcdScaledBound → GcdScaledAbcImpliesRadicalPowerBound → MinimalModelCommonScaleBound →
+      RadicalPowerImpliesInvariantPower → NaturalAbcImpliesThirdPrimary
 
-def ThirdPrimaryImpliesAltAndFourth : Prop := NaturalAbcImpliesThirdPrimary → NaturalAbcImpliesThirdPrimaryAlt ∧ NaturalAbcImpliesFourthPrimary
+def ThirdPrimaryImpliesAltAndFourth : Prop := NaturalAbcImpliesThirdPrimary → NaturalAbcImpliesThirdPrimaryAlt ∧
+    NaturalAbcImpliesFourthPrimary
 
 def FifthPrimaryOfFaltingsBound : Prop := ExplicitAbcFaltingsBound → NaturalAbcImpliesFifthPrimary
 
@@ -94,10 +97,12 @@ def ThirdPrimaryImpliesSeventhWithDivisorBound : Prop :=
   ExplicitDivisorCountBound2 → NaturalAbcImpliesThirdPrimary → NaturalAbcImpliesSeventhPrimary
 
 def SecondarySharpOfUniformInputs : Prop :=
-  UniformAbcImpliesJointEstimate → LocalRadicalOrderBound → GlobalInvariantHeightComparisons → ExceptionalJDiscriminantBound → UniformAbcImpliesSecondarySharp
+  UniformAbcImpliesJointEstimate → LocalRadicalOrderBound → GlobalInvariantHeightComparisons →
+      ExceptionalJDiscriminantBound → UniformAbcImpliesSecondarySharp
 
 def FieldSzpiroAndJOfSharpInputs : Prop :=
-  SharpAbcImpliesJointEstimate → LocalRadicalOrderBound → GlobalInvariantHeightComparisons → ExceptionalJDiscriminantBound → SharpAbcImpliesFieldSzpiroAndJ
+  SharpAbcImpliesJointEstimate → LocalRadicalOrderBound → GlobalInvariantHeightComparisons →
+      ExceptionalJDiscriminantBound → SharpAbcImpliesFieldSzpiroAndJ
 
 def SecondaryAltOfHeightComparisons : Prop := PointwiseAbcCurveHeightBound → FaltingsHeightUpperComparison → UniformAbcImpliesSecondaryAlt
 

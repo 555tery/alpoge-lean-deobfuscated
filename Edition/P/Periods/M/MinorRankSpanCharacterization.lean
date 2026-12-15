@@ -6,7 +6,7 @@ conditions.
 
 import P.Periods.M.MinorRankAndOrthogonalAnnihilators
 
-namespace PeriodLatticeRealization.PeriodEncodingEnumeration
+namespace Reduction24.PeriodEncodingEnumeration
 
 open Submodule Module
 
@@ -15,7 +15,7 @@ variable {R F α α' β : Type} [CommRing R] [DecidableEq R] [Field F] [Fintype 
   (h : Function.Injective φ) {A : α → β → R} {A' : α' → β → R}
 include h
 
-theorem minor_rank_eq_finrank_mapped_span (A : α → β → R) :
+theorem minorRank_eq_finrank_span (A : α → β → R) :
     minorRank2 A = finrank F (span F (Set.range fun a => φ ∘ A a)) := by
   classical
   exact (minor_rank_map_of_injective h A).symm.trans (minor_rank_eq_finrank_row_span _)
@@ -24,7 +24,7 @@ theorem minor_ranks_iff_mapped_spans_eq : (minorRank2 (Sum.elim A A') = minorRan
     span F (Set.range fun a => φ ∘ A a) = span F (Set.range fun a => φ ∘ A' a) := by
   have e : (Set.range fun a => φ ∘ Sum.elim A A' a) =
       (Set.range fun a => φ ∘ A a) ∪ Set.range fun a => φ ∘ A' a := Sum.range_eq _
-  simp only [minor_rank_eq_finrank_mapped_span h]
+  simp only [minorRank_eq_finrank_span h]
   rw [e, span_union]
   refine ⟨fun ⟨h₁, h₂⟩ => ?_, fun k => by rw [k, sup_idem]; exact ⟨rfl, rfl⟩⟩
   exact (eq_of_le_of_finrank_eq le_sup_left h₁.symm).trans
@@ -38,7 +38,7 @@ theorem orthogonal_ranks_iff_span_eq_kernel :
   have mem : ∀ v, v ∈ LinearMap.ker N.mulVecLin ↔ ∀ a', ∑ b, v b * φ (A' a' b) = 0 := fun v => by
     simp [N, funext_iff, Matrix.mulVec, dotProduct, mul_comm]
   have null : minorRank2 A' + finrank F (LinearMap.ker N.mulVecLin) = Fintype.card β := by
-    rw [minor_rank_eq_finrank_mapped_span h, ← Module.finrank_fintype_fun_eq_card F,
+    rw [minorRank_eq_finrank_span h, ← Module.finrank_fintype_fun_eq_card F,
       ← N.mulVecLin.finrank_range_add_finrank_ker]
     exact congrArg (· + _) N.rank_eq_finrank_span_row.symm
   have le : (∀ a a', ∑ b, A a b * A' a' b = 0) ↔
@@ -47,7 +47,7 @@ theorem orthogonal_ranks_iff_span_eq_kernel :
       ← map_sum,
       map_eq_zero_iff φ h]
   simp only [← mem]
-  rw [le, minor_rank_eq_finrank_mapped_span h A, ← SetLike.ext_iff]
+  rw [le, minorRank_eq_finrank_span h A, ← SetLike.ext_iff]
   exact ⟨fun k => (eq_of_le_of_finrank_eq k.1 (by omega)).symm, fun k => ⟨k.ge, by rw [← k]; omega⟩⟩
 
-end PeriodLatticeRealization.PeriodEncodingEnumeration
+end Reduction24.PeriodEncodingEnumeration

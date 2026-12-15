@@ -10,10 +10,12 @@ import P.Arithmetic.M.ModularShearAndScalingSurjectivity
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.IsAdmissibleZeta
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E.DegreeCompatible
+    ArithmeticCore.E.IsAdmissibleZeta
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
-theorem rename_conjugate_rename {Γ : Type} (g h : finiteRenamingGroup) (X : SampleDomain → Γ) : rename2 (g * h * g⁻¹) (rename2 g X) = rename2 g (rename2 h X) := by
+theorem rename_conjugate_rename {Γ : Type} (g h : finiteRenamingGroup) (X : SampleDomain →
+    Γ) : rename2 (g * h * g⁻¹) (rename2 g X) = rename2 g (rename2 h X) := by
   funext ω
   show X (g.1.symm ((g * h * g⁻¹).1.symm ω)) = X (h.1.symm (g.1.symm ω))
   congr 1
@@ -41,7 +43,8 @@ theorem renaming_result_of_scaling_laws : inverseRenamingNearFixedReduction := b
       ring
     · show (1 : ZMod ((P : ℕ) ^ n)) * ((F (β, true) ω : ℤ) : ZMod ((P : ℕ) ^ n)) = ((F (β, true) ω : ℤ) : ZMod ((P : ℕ) ^ n))
       exact one_mul _
-  obtain ⟨w, hw, hd⟩ := hP P hPBound hPSpec _ (hVarSpec _ (G.survives dep z F) (fun α => rename2 g (E α)) (p + p') F Φ hRenamedScaleBound hΦ hcast)
+  obtain ⟨w, hw, hd⟩ := hP P hPBound hPSpec _ (hVarSpec _ (G.survives dep z F) (fun α =>
+      rename2 g (E α)) (p + p') F Φ hRenamedScaleBound hΦ hcast)
   refine ⟨g⁻¹ • w, fun h hh => ?_, ?_⟩
   · have hk : (g * h * g⁻¹) • w = w := by
       refine hw _ fun β => ?_

@@ -51,7 +51,8 @@ theorem valuation_ratCast_eq_pow_padicValRat {w : pairConsistencyIndicator L} {q
 end ArithmeticCore.UniformSelection.Loc
 
 open NumberField IsDedekindDomain ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Loc in
-theorem ArithmeticCore.UniformSelection.Loc.valuation_bound_iff_padicVal : ArithmeticCore.UniformSelection.Loc.valuationBoundIffPadicVal := by
+theorem ArithmeticCore.UniformSelection.Loc.valuation_bound_iff_padicVal :
+    ArithmeticCore.UniformSelection.Loc.valuationBoundIffPadicVal := by
   unfold ArithmeticCore.UniformSelection.Loc.valuationBoundIffPadicVal ArithmeticCore.UniformSelection.Loc.ValuationAtMostPow
   intro L _ _ w q N r hw hr
   have hqPos2 : (q : L) ≠ 0 := Nat.cast_ne_zero.2 hw.1.ne_zero

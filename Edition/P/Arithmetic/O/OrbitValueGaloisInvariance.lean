@@ -8,7 +8,7 @@ public import P.Arithmetic.H.HeightDescentFramework
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 theorem perm_pow_factorial_eq_one2 {d : ℕ} (π : Equiv.Perm (Fin d)) : π ^ d.factorial = 1 := by
   have h := pow_card_eq_one (G := Equiv.Perm (Fin d)) (x := π)
@@ -42,15 +42,15 @@ theorem weighted_orbit_sum_eigenidentity {L : Type} [Field L] [NumberField L] {d
 
 theorem orbit_value_invariance : OrbitValueInvariance := by
   intro L _ _ d ζ x γ b hζ hPointwise2 hγ
-  have hsum := weighted_orbit_sum_eigenidentity ζ x γ b.perm b.coord b.start (b.normalizeTransport : ℕ) hζ hγ
+  have hsum := weighted_orbit_sum_eigenidentity ζ x γ b.perm b.coord b.start (b.permIndex2 : ℕ) hζ hγ
   have hb : b.base_proof ζ x = (∑ j ∈ Finset.range d.factorial,
-      ζ ^ (j * (b.normalizeTransport : ℕ)) * coordinateTransform2 b.coord (x ((b.perm ^ j) b.start))) +
+      ζ ^ (j * (b.permIndex2 : ℕ)) * coordinateTransform2 b.coord (x ((b.perm ^ j) b.start))) +
       (if b.shift then 1 else 0) := rfl
   cases hs : b.shift
   · simp only [OrbitIndex.val, hb, hs, Bool.false_eq_true, if_false, add_zero, map_pow]
-    conv_rhs => rw [← hsum, mul_pow, ← pow_mul, mul_comm (b.normalizeTransport : ℕ), pow_mul, hζ.pow_eq_one, one_pow,
+    conv_rhs => rw [← hsum, mul_pow, ← pow_mul, mul_comm (b.permIndex2 : ℕ), pow_mul, hζ.pow_eq_one, one_pow,
       one_mul]
-  · have hk : (b.normalizeTransport : ℕ) = 0 := hPointwise2 hs
+  · have hk : (b.permIndex2 : ℕ) = 0 := hPointwise2 hs
     rw [hk, pow_zero, one_mul] at hsum
     simp only [OrbitIndex.val, hb, hs, if_true, map_pow, map_add, map_one, hk, hsum]
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

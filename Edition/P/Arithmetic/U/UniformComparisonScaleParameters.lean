@@ -21,7 +21,8 @@ def combinedError (b : ℕ) (C₀ : ℝ) : ℝ := offsetError b C₀ + growthErr
 def expandedGrowthError (b : ℕ) (C₀ : ℝ) : ℝ := combinedError b C₀ + 20 * b + eightBTimesGrowth b + weightedGrowthError b C₀ + 4 * |C₀|
 def expandedOffsetError (b : ℕ) (C₀ : ℝ) : ℝ := combinedError b C₀ + 20 * b + offsetError b C₀ + weightedGrowthError b C₀
 def errorConstant (b : ℕ) : ℝ :=
-  6 * max (max (max (expandedGrowthError b (coe_coeff_ne_zero b)) (expandedOffsetError b (coe_coeff_ne_zero b))) (combinedError b (coe_coeff_ne_zero b))) (offsetError b (coe_coeff_ne_zero b))
+  6 * max (max (max (expandedGrowthError b (coe_coeff_ne_zero b)) (expandedOffsetError b (coe_coeff_ne_zero b)))
+      (combinedError b (coe_coeff_ne_zero b))) (offsetError b (coe_coeff_ne_zero b))
 
 def comparisonTolerance (b k : ℕ) : ℝ := min 1 (min (1 / (100 * ((b : ℝ) + 1))) ((1 / (k : ℝ)) / (errorConstant b * k + 1)))
 

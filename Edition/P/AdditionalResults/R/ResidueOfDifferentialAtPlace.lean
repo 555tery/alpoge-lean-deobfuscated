@@ -18,15 +18,15 @@ namespace FunctionFields
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-def uniformizerTail (P : Place2 k F) (g : F) : ℕ → F
+def laurentDigitSeq (P : Place2 k F) (g : F) : ℕ → F
   | 0 => g
-  | n + 1 => (uniformizerTail P g n - algebraMap k F (P.ev (uniformizerTail P g n))) / P.u
+  | n + 1 => (laurentDigitSeq P g n - algebraMap k F (P.ev (laurentDigitSeq P g n))) / P.u
 
-def laurentResidue (P : Place2 k F) (g : F) : k :=
+def localResidue (P : Place2 k F) (g : F) : k :=
   let N : ℕ := (-P.ord2 g).toNat + 1
-  P.ev (uniformizerTail P (g * P.u ^ N) (N - 1))
+  P.ev (laurentDigitSeq P (g * P.u ^ N) (N - 1))
 
 variable (k) in
-def localBallFamily (x : F) (P : Place2 k F) (h : F) : k := laurentResidue P (h * derivWithRespectTo k P.u x)
+def residueMap8 (x : F) (P : Place2 k F) (h : F) : k := localResidue P (h * derivativeWrt k P.u x)
 
 end FunctionFields

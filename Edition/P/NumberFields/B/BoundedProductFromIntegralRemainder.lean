@@ -33,7 +33,8 @@ theorem logHouse_le_log_add_log {x : 𝓞 F} {C K : ℝ} (hC : 1 ≤ C) (hK : 1 
   exact Real.log_le_log (by positivity)
     (max_le (by nlinarith) (house_le_of_places_le2 _ (by positivity) h))
 
-theorem log_mu_le_log_approximation_factor (hμ : 2 ≤ idealApproximationConstant F) : Real.log (idealApproximationConstant F) ≤ logApproximationFactor F :=
+theorem log_mu_le_log_approximation_factor (hμ : 2 ≤ idealApproximationConstant F) :
+    Real.log (idealApproximationConstant F) ≤ logApproximationFactor F :=
   Real.log_le_log (by linarith) (by linarith)
 
 omit [NumberField F] in
@@ -86,7 +87,8 @@ theorem product_relation_of_remainder (hR : boundedIntegralRemainder) (hC : Numb
         le_mul_of_one_le_right (by positivity) hb1
       have hMaxLe : max 1 (house (β : F)) ≤ max 1 (house (s₀ : F)) * max 1 (house (β : F)) :=
         le_mul_of_one_le_left (by positivity) hs1
-      have hConstMulLe : idealApproximationConstant F * w (β : F) ≤ idealApproximationConstant F * (max 1 (house (s₀ : F)) * max 1 (house (β : F))) :=
+      have hConstMulLe : idealApproximationConstant F * w (β : F) ≤ idealApproximationConstant F * (max 1 (house (s₀ :
+          F)) * max 1 (house (β : F))) :=
         mul_le_mul_of_nonneg_left (hb.trans hMaxLe) (by linarith)
       have hOneLeProd : 1 ≤ max 1 (house (s₀ : F)) * max 1 (house (β : F)) := hs1.trans m1
       nlinarith

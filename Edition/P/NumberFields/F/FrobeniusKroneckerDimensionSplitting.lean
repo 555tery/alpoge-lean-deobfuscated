@@ -110,11 +110,11 @@ private theorem not_dvd_absNorm_of_coprime {J : Ideal (𝓞 𝔽)} (hJNonneg : J
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_mul, map_natCast, ← nsmul_eq_mul, ← hx,
         addOrderOf_nsmul_eq_zero]
   have h1 : (1 : 𝓞 𝔽) ∈ J ⊔ Ideal.span {(P : 𝓞 𝔽)} := hIndexJ ▸ Submodule.mem_top
-  obtain ⟨j, hj, z, hz, hzAux3⟩ := Submodule.mem_sup.mp h1
+  obtain ⟨j, hj, z, hz, hSumEq⟩ := Submodule.mem_sup.mp h1
   obtain ⟨w, rfl⟩ := Ideal.mem_span_singleton'.mp hz
   have hy : y ∈ J := by
     have : y = y * j + (P * y) * w := by
-      calc y = y * (j + w * P) := by rw [hzAux3, mul_one]
+      calc y = y * (j + w * P) := by rw [hSumEq, mul_one]
         _ = y * j + (P * y) * w := by ring
     rw [this]
     exact J.add_mem (J.mul_mem_left y hj) (J.mul_mem_right w hPy)
@@ -144,7 +144,7 @@ private theorem span_prime_ne_bot_ne_top :
 private theorem exists_elem_same_padicVal_norm {I : Ideal (𝓞 𝔽)} (hI : I ≠ ⊥) :
     ∃ x ∈ I, x ≠ 0 ∧
       padicValNat P (Ideal.absNorm (Ideal.span {x})) = padicValNat P (Ideal.absNorm I) := by
-  obtain ⟨hPb, hPAux⟩ := span_prime_ne_bot_ne_top (𝔽 := 𝔽) P
+  obtain ⟨hPb, hPSpec⟩ := span_prime_ne_bot_ne_top (𝔽 := 𝔽) P
   have hIP : I * Ideal.span {(P : 𝓞 𝔽)} ≠ 0 := mul_ne_zero hI hPb
   obtain ⟨x, hx⟩ := IsDedekindDomain.exists_sup_span_eq Ideal.mul_le_left hIP
   have hxI : Ideal.span {x} ≤ I := hx ▸ le_sup_right
@@ -154,21 +154,21 @@ private theorem exists_elem_same_padicVal_norm {I : Ideal (𝓞 𝔽)} (hI : I �
     rw [Ideal.mul_sup, ← hL, hx, Ideal.mul_top]
   have hx0 : x ≠ 0 := by
     rintro rfl
-    have hLBound : L = ⊥ := by
+    have hLBot : L = ⊥ := by
       rw [Set.singleton_zero, Ideal.span_zero] at hL
       exact (mul_eq_zero.mp hL.symm).resolve_left hI
-    rw [hLBound, sup_bot_eq] at hcop
-    exact hPAux hcop
-  have hLBound : L ≠ ⊥ := by
+    rw [hLBot, sup_bot_eq] at hcop
+    exact hPSpec hcop
+  have hLBot : L ≠ ⊥ := by
     rintro rfl
     rw [Ideal.mul_bot, Ideal.span_singleton_eq_bot] at hL
     exact hx0 hL
   refine ⟨x, hxI (Ideal.mem_span_singleton_self x), hx0, ?_⟩
   have hnI : Ideal.absNorm I ≠ 0 := fun h => hI (Ideal.absNorm_eq_zero_iff.mp h)
-  have hnBound : Ideal.absNorm L ≠ 0 := fun h => hLBound (Ideal.absNorm_eq_zero_iff.mp h)
+  have hNormNe : Ideal.absNorm L ≠ 0 := fun h => hLBot (Ideal.absNorm_eq_zero_iff.mp h)
   have hnd : ¬ P ∣ Ideal.absNorm L :=
-    not_dvd_absNorm_of_coprime P hLBound (by rw [sup_comm]; exact hcop)
-  rw [hL, map_mul, padicValNat.mul hnI hnBound, padicValNat.eq_zero_of_not_dvd hnd, add_zero]
+    not_dvd_absNorm_of_coprime P hLBot (by rw [sup_comm]; exact hcop)
+  rw [hL, map_mul, padicValNat.mul hnI hNormNe, padicValNat.eq_zero_of_not_dvd hnd, add_zero]
 
 theorem exists_uniformizer_and_annihilator (τ : 𝓞 𝔽 →+* K) {f : ℕ} (hf : Nat.card (𝓞 𝔽 ⧸ RingHom.ker τ) = P ^ f)
     (hP : (P : 𝓞 𝔽) ∉ RingHom.ker τ ^ 2) :
@@ -176,10 +176,10 @@ theorem exists_uniformizer_and_annihilator (τ : 𝓞 𝔽 →+* K) {f : ℕ} (h
       padicValInt P (Algebra.norm ℤ b) + f ≤ finrank ℚ 𝔽 ∧
       ∀ c ∈ RingHom.ker τ, b * c ∈ Ideal.span {(P : 𝓞 𝔽)} := by
   obtain ⟨hPb, -⟩ := span_prime_ne_bot_ne_top (𝔽 := 𝔽) P
-  have hPMem : (P : 𝓞 𝔽) ∈ RingHom.ker τ := by
+  have hPKer : (P : 𝓞 𝔽) ∈ RingHom.ker τ := by
     rw [RingHom.mem_ker, map_natCast, CharP.cast_eq_zero]
-  have hle : Ideal.span {(P : 𝓞 𝔽)} ≤ RingHom.ker τ := (Ideal.span_singleton_le_iff_mem _).mpr hPMem
-  have hKerAux : RingHom.ker τ ≠ ⊥ := fun h => hPb (le_bot_iff.mp (h ▸ hle))
+  have hle : Ideal.span {(P : 𝓞 𝔽)} ≤ RingHom.ker τ := (Ideal.span_singleton_le_iff_mem _).mpr hPKer
+  have hKerNe : RingHom.ker τ ≠ ⊥ := fun h => hPb (le_bot_iff.mp (h ▸ hle))
   have hnorm : Ideal.absNorm (RingHom.ker τ) = P ^ f := by
     rw [Ideal.absNorm_apply, Submodule.cardQuot_apply, hf]
   have hWitness : ∀ x : 𝓞 𝔽, padicValInt P (Algebra.norm ℤ x) =
@@ -187,19 +187,19 @@ theorem exists_uniformizer_and_annihilator (τ : 𝓞 𝔽 →+* K) {f : ℕ} (h
     intro x
     rw [Ideal.absNorm_span_singleton]
     rfl
-  obtain ⟨a, ha, ha0, hav⟩ := exists_elem_same_padicVal_norm P hKerAux
+  obtain ⟨a, ha, ha0, hav⟩ := exists_elem_same_padicVal_norm P hKerNe
   obtain ⟨J, hIndexJ⟩ := Ideal.dvd_iff_le.mpr hle
   have hJNonneg : J ≠ ⊥ := by
     rintro rfl
     rw [Ideal.mul_bot] at hIndexJ
     exact hPb hIndexJ
-  obtain ⟨b, hb, hNonneg6, hbv⟩ := exists_elem_same_padicVal_norm P hJNonneg
-  refine ⟨a, b, ha0, hNonneg6, (RingHom.mem_ker).mp ha, ?_, ?_, ?_⟩
+  obtain ⟨b, hb, hbNonzero, hbv⟩ := exists_elem_same_padicVal_norm P hJNonneg
+  refine ⟨a, b, ha0, hbNonzero, (RingHom.mem_ker).mp ha, ?_, ?_, ?_⟩
   · rw [hWitness, hav, hnorm, padicValNat.prime_pow]
-  · have hCtl : Ideal.absNorm J ≠ 0 := fun h => hJNonneg (Ideal.absNorm_eq_zero_iff.mp h)
-    have hDegree := congrArg (padicValNat P) (absNorm_span_prime_eq (𝔽 := 𝔽) P)
-    rw [hIndexJ, map_mul, hnorm, padicValNat.mul (pow_ne_zero _ (Fact.out : P.Prime).ne_zero) hCtl,
-      padicValNat.prime_pow, padicValNat.prime_pow] at hDegree
+  · have hJNormNe : Ideal.absNorm J ≠ 0 := fun h => hJNonneg (Ideal.absNorm_eq_zero_iff.mp h)
+    have hValEq := congrArg (padicValNat P) (absNorm_span_prime_eq (𝔽 := 𝔽) P)
+    rw [hIndexJ, map_mul, hnorm, padicValNat.mul (pow_ne_zero _ (Fact.out : P.Prime).ne_zero) hJNormNe,
+      padicValNat.prime_pow, padicValNat.prime_pow] at hValEq
     rw [hWitness, hbv]
     omega
   · intro c hc
@@ -336,7 +336,7 @@ theorem BoundedTensorSublattice.mul {X : M.Sub (ι × n)} {T T' : Matrix n n K} 
   rw [BoundedTensorSublattice, one_kronecker_mul, ← SubmoduleModel.Sub.map_map2]
   exact (SubmoduleModel.Sub.map_mono2 _ h').trans h
 
-section EigenspaceStatement
+section Kronecker3
 variable {f : ℕ} (V : Matrix (Fin f) n K)
 
 theorem vandermonde_mul_one [DecidableEq n] : V * (1 : Matrix n n K) =
@@ -358,7 +358,7 @@ theorem intertwine_smul (s : K) {A : Matrix n n K} {a : Fin f → K} (hA : V * A
   ext i j
   by_cases h : i = j <;> simp [h]
 
-end EigenspaceStatement
+end Kronecker3
 
 variable {R : Type} (ρ : R → Matrix n n K) {f : ℕ} (V : Matrix (Fin f) n K) (χ : Fin f → R → K)
   (c : Fin f → Fin f → R)
@@ -376,15 +376,15 @@ theorem exists_diagonal_projector [DecidableEq n] (X : M.Sub (ι × n)) (hX : �
     induction s using Finset.induction_on with
     | empty => exact ⟨1, boundedTensor_one X, by simp⟩
     | insert j s hj ih =>
-      obtain ⟨D, hD, hVBound⟩ := ih
+      obtain ⟨D, hD, hDLe24⟩ := ih
       have h1 := intertwine_add V (hχ (c i j)) (intertwine_smul V (-χ j (c i j)) (vandermonde_mul_one V))
-      have h2 := intertwine_mul V (intertwine_smul V (χ i (c i j) - χ j (c i j))⁻¹ h1) hVBound
+      have h2 := intertwine_mul V (intertwine_smul V (χ i (c i j) - χ j (c i j))⁻¹ h1) hDLe24
       refine ⟨_, (((hX _).add ((boundedTensor_one X).smul _)).smul _).mul hD, h2.trans ?_⟩
       congr 2
       funext k
       rw [Finset.prod_insert hj]
-  obtain ⟨D, hD, hVBound⟩ := key (Finset.univ.erase i)
-  refine ⟨D, hD, hVBound.trans ?_⟩
+  obtain ⟨D, hD, hDLe24⟩ := key (Finset.univ.erase i)
+  refine ⟨D, hD, hDLe24.trans ?_⟩
   congr 2
   funext k
   by_cases hk : k = i
@@ -422,7 +422,7 @@ theorem map_kronecker_eq_stack [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀ r
   · intro z hz
     have hz' := fun i => SubmoduleModel.Sub.mem_pi2.1 hz i
     choose y hy hyz using hz'
-    choose D hD hVBound using exists_diagonal_projector ρ V χ c X hX hχ hc
+    choose D hD hDLe24 using exists_diagonal_projector ρ V χ c X hX hχ hc
     refine ⟨∑ i, act2 M.W ((1 : Matrix ι ι K) ⊗ₖ D i) (y i),
       Submodule.sum_mem _ fun i _ => hD i ⟨y i, hy i, rfl⟩, ?_⟩
     funext ⟨k, j⟩
@@ -434,7 +434,7 @@ theorem map_kronecker_eq_stack [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀ r
       have row : (diagonal (Pi.single i (1 : K)) * V) j = fun l =>
           (Pi.single i (1 : K) : Fin f → K) j * V j l :=
         funext fun l => diagonal_mul _ _ _ _
-      rw [← arithmeticAction_mul_apply, ← one_kronecker_mul, hVBound i, kronecker_action_apply, row, blockDiagonalMatrix_smul, arithmeticAction_smul_apply,
+      rw [← arithmeticAction_mul_apply, ← one_kronecker_mul, hDLe24 i, kronecker_action_apply, row, blockDiagonalMatrix_smul, arithmeticAction_smul_apply,
           Pi.smul_apply]
     simp only [e]
     rw [Finset.sum_eq_single j (fun i _ hi => by rw [Pi.single_eq_of_ne' hi, zero_smul]) (by simp),

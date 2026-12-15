@@ -36,69 +36,69 @@ theorem totalDegree_det_le3 {k σ ι : Type} [Field k] [Fintype ι] [DecidableEq
   exact (totalDegree_finset_prod _ _).trans (Finset.sum_le_card_nsmul _ _ g fun i _ => h _ _)
 theorem mem_span_bounded_repr {k σ S : Type} [Field k] [CharZero k] [Fintype σ] [Nonempty σ] {b R : ℕ} {h : ℕ → ℕ} (H : TwistedTorsionFiberOfHeightBounds k b h) [CommRing S]
     [IsDomain S] [Algebra (MvPolynomial σ k) S] (pb : PowerBasis (MvPolynomial σ k) S) {q} (hq : minpoly (MvPolynomial σ k) pb.gen = q)
-    (r1 : b ≤ R)    (r2 : Fintype.card σ ≤ R) (hImageEq2 : q.natDegree ≤ R) (evalFour : ∀ i, (q.coeff i).totalDegree ≤ R) (P : S → Prop) (hP : ∀ s, P s ↔ IsIntegral S
+    (r1 : b ≤ R)    (r2 : Fintype.card σ ≤ R) (hPowLe45 : q.natDegree ≤ R) (hDegreeLe11 : ∀ i, (q.coeff i).totalDegree ≤ R) (P : S → Prop) (hP : ∀ s, P s ↔ IsIntegral S
       (algebraMap S (FractionRing S) s / algebraMap S _ (q.derivative.aeval pb.gen))) (s : S) (hs : P s) :
     s ∈ Submodule.span (MvPolynomial σ k) {s | P s ∧ ∀ i, (pb.basis.repr s i).totalDegree ≤ rowSchedule h R} := by
   classical
   have := Module.Free.of_basis pb.basis
   have := pb.finite
   have := IsNoetherianRing.of_finite (MvPolynomial σ k) S
-  have complexDimension2 : pb.dim ≤ R := by rwa [← pb.natDegree_minpoly, hq]
+  have hDimLe : pb.dim ≤ R := by rwa [← pb.natDegree_minpoly, hq]
   obtain ⟨π, hπ⟩ : ∃ π : MvPolynomial (Option σ) k →+* S, ∀ p, π p = (optionEquivLeft k σ p).aeval pb.gen :=
     ⟨(Polynomial.aeval pb.gen).toRingHom.comp (optionEquivLeft k σ).toRingHom, fun _ => rfl⟩
-  have normalize_permutation_endpoints : ∀ p, π ((optionEquivLeft k σ).symm p) = p.aeval pb.gen := fun p => by rw [hπ, AlgEquiv.apply_symm_apply]
-  have projectiveNumerator : π (X none) = pb.gen := by rw [hπ, optionEquivLeft_X_none, Polynomial.aeval_X]
-  have coordWeight := minpoly.isIntegrallyClosed_dvd_iff pb.isIntegral_gen
+  have hPiSymm : ∀ p, π ((optionEquivLeft k σ).symm p) = p.aeval pb.gen := fun p => by rw [hπ, AlgEquiv.apply_symm_apply]
+  have hPiX : π (X none) = pb.gen := by rw [hπ, optionEquivLeft_X_none, Polynomial.aeval_X]
+  have hMinpolyDvd := minpoly.isIntegrallyClosed_dvd_iff pb.isIntegral_gen
   have h2 := (minpoly.natDegree_pos pb.isIntegral_gen).ne'
-  rw [hq] at coordWeight h2
-  have pathValue : Function.Surjective π := fun s => (pb.exists_eq_aeval' s).elim fun p e => ⟨_, (normalize_permutation_endpoints p).trans e.symm⟩
+  rw [hq] at hMinpolyDvd h2
+  have hPiSurj : Function.Surjective π := fun s => (pb.exists_eq_aeval' s).elim fun p e => ⟨_, (hPiSymm p).trans e.symm⟩
   have hReprDegreeBound : ∀ g p, p.totalDegree ≤ g → ∀ (j : Fin pb.dim) i, (pb.basis.repr (π p * pb.basis j) i).totalDegree ≤ g + R + (g + R) * R :=
     fun g p l j i => by
-      rw [pb.basis_eq_pow, ← projectiveNumerator, ← map_pow, ← map_mul, hπ]
-      exact reduce2 pb (by rwa [hq]) ((totalDegree_mul _ _).trans (add_le_add l ((totalDegree_X_pow _ _).le.trans (j.2.le.trans complexDimension2)))) i
-  have e1 := up (p := q.derivative) ((Polynomial.natDegree_derivative_le q).trans ((Nat.sub_le _ _).trans hImageEq2)) fun i => by
+      rw [pb.basis_eq_pow, ← hPiX, ← map_pow, ← map_mul, hπ]
+      exact reduce2 pb (by rwa [hq]) ((totalDegree_mul _ _).trans (add_le_add l ((totalDegree_X_pow _ _).le.trans (j.2.le.trans hDimLe)))) i
+  have e1 := up (p := q.derivative) ((Polynomial.natDegree_derivative_le q).trans ((Nat.sub_le _ _).trans hPowLe45)) fun i => by
     rw [Polynomial.coeff_derivative, ← Nat.cast_succ, ← map_natCast C]
-    exact (totalDegree_mul _ _).trans (by simpa only [totalDegree_C, add_zero] using evalFour _)
+    exact (totalDegree_mul _ _).trans (by simpa only [totalDegree_C, add_zero] using hDegreeLe11 _)
   have n0 : q.derivative.aeval pb.gen ≠ 0 := fun z => h2 (Polynomial.derivative_eq_zero.1
-    (Polynomial.eq_zero_of_dvd_of_natDegree_lt ((coordWeight _).1 z) (Polynomial.natDegree_derivative_lt h2)))
-  have hNormalize := normalize_permutation_endpoints q.derivative
-  rw [← hNormalize] at hP n0
-  generalize (optionEquivLeft k σ).symm q.derivative = e at e1 hNormalize hP n0
-  obtain ⟨D_one_pos, D2⟩ := norm2 pb.basis n0
+    (Polynomial.eq_zero_of_dvd_of_natDegree_lt ((hMinpolyDvd _).1 z) (Polynomial.natDegree_derivative_lt h2)))
+  have hDeriv := hPiSymm q.derivative
+  rw [← hDeriv] at hP n0
+  generalize (optionEquivLeft k σ).symm q.derivative = e at e1 hDeriv hP n0
+  obtain ⟨hBasisBound, D2⟩ := norm2 pb.basis n0
   have D1 := (totalDegree_det_le3 (M := Algebra.leftMulMatrix pb.basis (π e)) (g := 3 * R + 3 * R * R) fun i j => by
     rw [Algebra.leftMulMatrix_eq_repr_mul]
-    exact (hReprDegreeBound _ e e1 j i).trans (le_of_eq (by ring))).trans (Nat.mul_le_mul_right _ ((Fintype.card_fin _).le.trans complexDimension2))
-  generalize (Algebra.leftMulMatrix pb.basis (π e)).det = D at D_one_pos D1 D2
-  obtain ⟨τ, ψ, c, normExponent, hμ⟩ := exists_monic_after_coordinate_change D_one_pos
-  have ThetaBoundsFromHalfPeriods : C c * D ≠ 0 := fun z => normExponent.ne_zero (by rw [z, map_zero])
-  obtain ⟨d, m, sq, d1, d2⟩ := exists_squarefree_dvd_pow_of_ne_zero ThetaBoundsFromHalfPeriods
+    exact (hReprDegreeBound _ e e1 j i).trans (le_of_eq (by ring))).trans (Nat.mul_le_mul_right _ ((Fintype.card_fin _).le.trans hDimLe))
+  generalize (Algebra.leftMulMatrix pb.basis (π e)).det = D at hBasisBound D1 D2
+  obtain ⟨τ, ψ, c, normExponent, hμ⟩ := exists_monic_after_coordinate_change hBasisBound
+  have hCDNe : C c * D ≠ 0 := fun z => normExponent.ne_zero (by rw [z, map_zero])
+  obtain ⟨d, m, sq, d1, d2⟩ := exists_squarefree_dvd_pow_of_ne_zero hCDNe
   have r := gatherAt pb ψ normExponent (hμ.trans D1) sq.isRadical d1 d2 sq.ne_zero (𝒟 := π e) (by rwa [hq]) (by rw [map_mul]; exact D2.mul_left _)
   rw [show algebraMap _ S d = π (rename some d) by rw [hπ, optionEquivLeft_rename_some3, Polynomial.aeval_C]] at r
-  have twice_combined_width_bound := (totalDegree_rename_le some d).trans ((totalDegree_le_of_dvd_of_isDomain d1 ThetaBoundsFromHalfPeriods).trans ((totalDegree_mul _ _).trans
+  have hDegLe := (totalDegree_rename_le some d).trans ((totalDegree_le_of_dvd_of_isDomain d1 hCDNe).trans ((totalDegree_mul _ _).trans
     (add_le_add (totalDegree_C c).le D1)))
-  have G := (boundedGenerated_integralClosure_ideal π (g₀ := R * (3 * R + 3 * R * R) + 2 * R + 1) H pathValue (q := (optionEquivLeft k σ).symm q) (fun p => by
-      rw [← map_dvd_iff (optionEquivLeft k σ), AlgEquiv.apply_symm_apply, hπ, coordWeight]) r (by have := up hImageEq2 evalFour; omega) (by omega) (by omega)
+  have G := (boundedGenerated_integralClosure_ideal π (g₀ := R * (3 * R + 3 * R * R) + 2 * R + 1) H hPiSurj (q := (optionEquivLeft k σ).symm q) (fun p => by
+      rw [← map_dvd_iff (optionEquivLeft k σ), AlgEquiv.apply_symm_apply, hπ, hMinpolyDvd]) r (by have := up hPowLe45 hDegreeLe11; omega) (by omega) (by omega)
     (by rw [Fintype.card_option]; omega)).mono (Function.monotone_iterate_of_id_le (f := intStep h) (fun g => Nat.le_add_left _ _)
-      (Nat.mul_le_mul_left 2 (Nat.mul_le_mul_right _ complexDimension2)) _)
-  have complexInvariant_minPrime : ∀ p, p ∈ genericFiberMap π e (integralClosure S (FractionRing S)).toSubmodule ↔ P (π p) := fun p => by
+      (Nat.mul_le_mul_left 2 (Nat.mul_le_mul_right _ hDimLe)) _)
+  have hMemIff : ∀ p, p ∈ genericFiberMap π e (integralClosure S (FractionRing S)).toSubmodule ↔ P (π p) := fun p => by
     rw [hP, div_eq_mul_inv, ← Algebra.smul_def]; rfl
-  obtain ⟨p, rfl⟩ := pathValue s
+  obtain ⟨p, rfl⟩ := hPiSurj s
   rw [← mul_one (π p)]
   refine Submodule.span_induction (p := fun p _ => ∀ w, π p * w ∈ _) (fun p a w => ?_) (by simp)
     (fun _ _ _ _ a b w => by rw [map_add, add_mul]; exact add_mem (a w) (b w))
-    (fun c p _ a w => by rw [smul_eq_mul, map_mul, mul_comm (π c), mul_assoc]; exact a _) (G ((complexInvariant_minPrime p).2 hs)) 1
+    (fun c p _ a w => by rw [smul_eq_mul, map_mul, mul_comm (π c), mul_assoc]; exact a _) (G ((hMemIff p).2 hs)) 1
   rw [← pb.basis.sum_repr w, Finset.mul_sum]
   simp only [mul_smul_comm]
   refine sum_mem fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span
     ⟨?_, fun i => (hReprDegreeBound _ p a.2 j i).trans ((add_comm _ _).trans (mul_add_one _ R).symm).le⟩)
-  obtain ⟨v, hWitness⟩ := pathValue (pb.basis j)
-  rw [← hWitness, ← map_mul]
-  exact (complexInvariant_minPrime _).1 (Ideal.mul_mem_right _ _ a.1)
+  obtain ⟨v, hv⟩ := hPiSurj (pb.basis j)
+  rw [← hv, ← map_mul]
+  exact (hMemIff _).1 (Ideal.mul_mem_right _ _ a.1)
 
 theorem integral_numerators_span_bounded_degree {k σ L : Type} [Field k] [CharZero k] [Fintype σ] {b R : ℕ} {h : ℕ → ℕ} (H : TwistedTorsionFiberOfHeightBounds k b h) [Field L]
     [Algebra (MvPolynomial σ k) L] (η : L) (q : Polynomial (MvPolynomial σ k)) (r1 : b ≤ R) (r2 : Fintype.card σ ≤ R)
-    (i : Function.Injective (algebraMap (MvPolynomial σ k) L)) (m : q.Monic) (ir : Irreducible q) (hImageEq2 : q.natDegree ≤ R)
-    (evalFour : ∀ i, (q.coeff i).totalDegree ≤ R) (z : q.aeval η = 0) (g : Fin q.natDegree → MvPolynomial σ k)
+    (i : Function.Injective (algebraMap (MvPolynomial σ k) L)) (m : q.Monic) (ir : Irreducible q) (hPowLe45 : q.natDegree ≤ R)
+    (hDegreeLe11 : ∀ i, (q.coeff i).totalDegree ≤ R) (z : q.aeval η = 0) (g : Fin q.natDegree → MvPolynomial σ k)
     (hg : IsIntegral (MvPolynomial σ k) ((∑ i, g i • η ^ (i : ℕ)) / q.derivative.aeval η)) :
     g ∈ Submodule.span (MvPolynomial σ k) {g | IsIntegral (MvPolynomial σ k) ((∑ i : Fin q.natDegree, g i • η ^ (i : ℕ)) /
       q.derivative.aeval η) ∧ ∀ i, (g i).totalDegree ≤ rowSchedule h R} := by
@@ -112,12 +112,12 @@ theorem integral_numerators_span_bounded_degree {k σ L : Type} [Field k] [CharZ
   have hq : minpoly _ pb.gen = q := hqMem3 m ir (AdjoinRoot.aeval_eq q ▸ AdjoinRoot.mk_self)
   have z' := (congrArg (Polynomial.aeval η) hq).trans z
   let f := pb.lift η z'
-  have bounds_pull : Function.Injective f := (injective_iff_map_eq_zero _).2 fun s e => by
+  have hfInj : Function.Injective f := (injective_iff_map_eq_zero _).2 fun s e => by
     obtain ⟨p, rfl⟩ := pb.exists_eq_aeval' s
     rw [pb.lift_aeval, minpoly.isIntegrallyClosed_dvd_iff ⟨q, m, z⟩, hqMem3 m ir z] at e
     rwa [minpoly.isIntegrallyClosed_dvd_iff pb.isIntegral_gen, hq]
-  let φ := IsFractionRing.liftAlgHom (K := FractionRing (AdjoinRoot q)) bounds_pull
-  have e : ∀ s, φ (algebraMap (AdjoinRoot q) _ s) = f s := fun s => IsFractionRing.lift_algebraMap (g := f.toRingHom) bounds_pull s
+  let φ := IsFractionRing.liftAlgHom (K := FractionRing (AdjoinRoot q)) hfInj
+  have e : ∀ s, φ (algebraMap (AdjoinRoot q) _ s) = f s := fun s => IsFractionRing.lift_algebraMap (g := f.toRingHom) hfInj s
   have e1 : ∀ s, f s = ∑ i, pb.basis.equivFun s i • η ^ (i : ℕ) := fun s => by
     conv_lhs => rw [← pb.basis.sum_equivFun s]
     simp only [map_sum, map_smul, pb.basis_eq_pow, map_pow, f, pb.lift_gen]
@@ -125,7 +125,7 @@ theorem integral_numerators_span_bounded_degree {k σ L : Type} [Field k] [CharZ
   refine (Submodule.span_le (p := Submodule.comap pb.basis.equivFun.toLinearMap (Submodule.span _ {g | IsIntegral
     (MvPolynomial σ k) ((∑ i, g i • η ^ (i : Fin pb.dim).1) / q.derivative.aeval η) ∧ ∀ i, (g i).totalDegree ≤ rowSchedule h R}))).2 (fun s a => by
     exact Submodule.mem_comap.2 (Submodule.subset_span ⟨a.1, a.2⟩))
-    (mem_span_bounded_repr H pb hq r1 r2 hImageEq2 evalFour (fun s => IsIntegral (MvPolynomial σ k) ((∑ i, pb.basis.equivFun s i • η ^ (i : ℕ)) /
+    (mem_span_bounded_repr H pb hq r1 r2 hPowLe45 hDegreeLe11 (fun s => IsIntegral (MvPolynomial σ k) ((∑ i, pb.basis.equivFun s i • η ^ (i : ℕ)) /
       q.derivative.aeval η)) (fun s => ?_) s hg)
   rw [← e1, ← pb.lift_aeval η z', ← e, ← e, ← map_div₀, isIntegral_algHom_iff φ φ.toRingHom.injective]
   exact ⟨fun a => a.tower_top, isIntegral_trans _⟩

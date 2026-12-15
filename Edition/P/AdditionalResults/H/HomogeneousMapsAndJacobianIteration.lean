@@ -21,7 +21,7 @@ structure HomogeneousSelfMap (k : Type) [Field k] (N : ℕ) where
   hom : ∀ i, (F i).IsHomogeneous d
   hSolutions : ∀ y : Fin (N + 1) → k, (∀ i, eval y (F i) = 0) → y = 0
 
-section Approximation3
+section MvPolyField
 variable {k σ : Type} [Field k] {A B : MvPolynomial σ k}
 theorem aeval_smul_of_homogeneous2 {L : Type} [CommRing L] [Algebra k L] {m : ℕ} (h : A.IsHomogeneous m) (c : L) (y : σ → L) :
     aeval (c • y) A = c ^ m * aeval y A := by
@@ -65,7 +65,7 @@ theorem CoordDual.of_dvd3 (hB : CoordDual B) (h : A ∣ B) : CoordDual A := by
   rw [h1, Polynomial.natDegree_monomial_eq _ hB.1] at h3
   rw [h1, Polynomial.natTrailingDegree_monomial hB.1] at h4
   have h5 := Polynomial.natTrailingDegree_le_natDegree (homogeneousComponentSeries A)
-  have h6 := Polynomial.natTrailingDegree_le_natDegree (homogeneousComponentSeries D)
+  have hBLe14 := Polynomial.natTrailingDegree_le_natDegree (homogeneousComponentSeries D)
   have h7 : (∑ i ∈ Finset.range (A.totalDegree + 1), homogeneousComponent i A).IsHomogeneous
       (homogeneousComponentSeries A).natDegree := IsHomogeneous.sum _ _ _ fun i _ => by
     rcases lt_trichotomy i (homogeneousComponentSeries A).natDegree with hi | rfl | hi
@@ -104,8 +104,8 @@ theorem prime_sq_dvd_of_dvd_pderivs_aux [CharZero k] {Q : MvPolynomial σ k} (hQ
     have hFour2 : (pderiv c Q).totalDegree = m.sum fun _ e => e := h4
     have h5 := mem_support_iff.1 hm
     rw [coeff_pderiv] at h5
-    have h6 := le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul h5))
-    rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl] at h6
+    have hBLe14 := le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul h5))
+    rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl] at hBLe14
     omega
   have h2 : Q = C (Q.coeff 0) := by
     ext m
@@ -283,7 +283,7 @@ theorem exists_homogeneous_power_identity [IsAlgClosed k] [Finite σ] {ι : Type
   rw [map_mul, component_series_of_homogeneous (hG i), ← mul_assoc, Polynomial.coeff_mul_X_pow, Polynomial.coeff_mul_C,
     coeff_component_series]
 
-end Approximation3
+end MvPolyField
 
 namespace HomogeneousSelfMap
 variable {k : Type} [Field k] {N : ℕ} (f g : HomogeneousSelfMap k N)

@@ -21,6 +21,6 @@ theorem million_tower_abc_of_preliminary (hL : PreliminaryApproximation.primeCom
 theorem explicit_bounds_of_preliminary (hL : PreliminaryApproximation.primeCombinationLiftStatement) : StatementData.AbcTripleTowerMillion ∧ StatementData.HeightDoubleTowerHalfMillion :=
   ⟨million_tower_abc_of_preliminary hL, fun d t F _ _ hF x h0 h1 => (height_conductor_of_preliminary hL d t F hF x h0 h1).trans
     (add_le_add le_rfl (mul_le_mul_of_nonneg_right (Nat.cast_le.2 ((height_conductor_cutoff_bound d t).le.trans
-      (E.TowerArith.tower_mono_input 2 (Nat.sub_le _ 1)))) (zero_le_one.trans (HeightElimination.one_le_lD2 F))))⟩
+      (E.TowerArith.tower_mono10 2 (Nat.sub_le _ 1)))) (zero_le_one.trans (HeightElimination.one_le_lD2 F))))⟩
 
 end ArithmeticCore.HasUniformCoordinateApproximation

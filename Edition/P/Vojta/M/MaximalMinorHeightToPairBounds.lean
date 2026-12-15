@@ -147,7 +147,7 @@ private theorem witt_substitution_entry_abs_le {ν : Type} [Fintype ν] {m : ℕ
   push_cast at h'
   exact h'
 
-private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ} (hTrans : VandermondeTwistNonsingular)
+private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ} (hWitt2 : VandermondeTwistNonsingular)
     (e : ν ≃ Fin (card ν)) (p : ℕ) [Fact p.Prime] (hp : card ν ^ 2 < p)
     (B : Matrix (Fin m) ν ℚ) (I : Fin m → ν) (hI : (B.submatrix id I).det ≠ 0)
     (hint : ∀ a l, padicNorm p (((B.submatrix id I)⁻¹ * B) a l) ≤ 1) :
@@ -182,7 +182,7 @@ private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ
     rw [ZMod.natCast_eq_zero_iff] at h
     have := Nat.le_of_dvd hc0 h
     omega
-  obtain ⟨i, hi, hDetAux4⟩ := hTrans (ZMod p) m (card ν) _ hLin2 hc
+  obtain ⟨i, hi, hProp11⟩ := hWitt2 (ZMod p) m (card ν) _ hLin2 hc
   refine ⟨i, hi, ?_⟩
   let embMat : Matrix ν (Fin m) ℚ := (wittSubstitutionMatrix (m := m) e i).map ((↑) : ℤ → ℚ)
   let M' : Matrix (Fin m) (Fin m) ℤ_[p] := C' * (wittSubstitutionMatrix (m := m) e i).map ((↑) : ℤ → ℤ_[p])
@@ -198,7 +198,7 @@ private theorem exists_padic_witt_substitution {ν : Type} [Fintype ν] {m : ℕ
   have hunit : IsUnit M'.det := by
     have h0 : PadicInt.toZMod M'.det ≠ 0 := by
       rw [RingHom.map_det, RingHom.mapMatrix_apply, ← hFrob]
-      exact hDetAux4
+      exact hProp11
     by_contra hUnit
     apply h0
     have hmem : M'.det ∈ IsLocalRing.maximalIdeal ℤ_[p] := (IsLocalRing.mem_maximalIdeal _).mpr hUnit
@@ -277,13 +277,13 @@ private theorem log_substitution_cost_le_cubic (m n : ℕ) (hm : m ≤ n) :
   nlinarith
 
 theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
-  intro hPL hSubsetF hTrans ν _ m B hB
+  intro hPL hSubsetF hWitt2 ν _ m B hB
   classical
   have hm : m ≤ card ν := by
     have := hB.fintype_card_le_finrank
     simpa [Module.finrank_fintype_fun_eq_card] using this
-  choose I hISpec4 hIdealLe2 using fun w : Option Nat.Primes =>
-    hSubsetF ℚ ν (Fin m) (RationalPlaces.stageFactor w) (fun _ => 1) B (fun _ => one_ne_zero) hB
+  choose I hISpec4 hBoundAt5 using fun w : Option Nat.Primes =>
+    hSubsetF ℚ ν (Fin m) (stages2.stageFactor w) (fun _ => 1) B (fun _ => one_ne_zero) hB
   have hLogBound28 : ∀ w, ratioMinorMatrix (fun _ : ν => (1 : ℚ)) B (I w) = B.submatrix id (I w) := by
     intro w
     ext a b
@@ -291,7 +291,7 @@ theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
   have hDetAux2 : ∀ w, (B.submatrix id (I w)).det ≠ 0 := fun w => by simpa [hLogBound28] using hISpec4 w
   have hEntryLe : ∀ w a l, placeNorm w (((B.submatrix id (I w))⁻¹ * B) a l) ≤ 1 := by
     intro w a l
-    have := hIdealLe2 w a l
+    have := hBoundAt5 w a l
     simp only [hLogBound28, div_one] at this
     rwa [hPL.1] at this
   let e : ν ≃ Fin (card ν) := Fintype.equivFin ν
@@ -351,8 +351,8 @@ theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
           add_le_add (Finset.card_image_le.trans (by simp)) (Finset.card_image_le.trans (by simp))
       _ = 2 * card ν ^ 2 + 2 := by ring
   · intro Q hQ
-    obtain ⟨hQ, hDetAux4⟩ := Finset.mem_filter.mp hQ
-    exact ⟨hbound Q hQ, hDetAux4, hHeightBound4 Q hQ⟩
+    obtain ⟨hQ, hProp11⟩ := Finset.mem_filter.mp hQ
+    exact ⟨hbound Q hQ, hProp11, hHeightBound4 Q hQ⟩
   · have hCoord : ∀ k ≤ card ν ^ 2, ∃ Q ∈ (coord ∪ power).filter
         (fun Q => (B * Q.map ((↑) : ℤ → ℚ)).det ≠ 0),
         (∀ i l, placeNorm (primeAux k) (((B * Q.map ((↑) : ℤ → ℚ))⁻¹ * B) i l) ≤ 1) ∧
@@ -373,21 +373,21 @@ theorem height_to_pair_bound_step2 : HeightToPairBoundStep := by
     rcases w with _ | q
     · have := hCoord 0 (Nat.zero_le _)
       simpa [primeAux, Nat.not_prime_zero] using this
-    · by_cases hBranchBound : (q : ℕ) ≤ card ν ^ 2
+    · by_cases hQLe22 : (q : ℕ) ≤ card ν ^ 2
       · have hw : primeAux q = some q := by
           simp only [primeAux, q.2, dite_true]
           exact congrArg some (Subtype.ext rfl)
-        have := hCoord q hBranchBound
+        have := hCoord q hQLe22
         rw [hw] at this
         exact this
       · have : Fact (q : ℕ).Prime := ⟨q.2⟩
-        obtain ⟨i, hi, hDetAux4, hint⟩ := exists_padic_witt_substitution hTrans e (q : ℕ) (by omega) B (I (some q))
+        obtain ⟨i, hi, hProp11, hint⟩ := exists_padic_witt_substitution hWitt2 e (q : ℕ) (by omega) B (I (some q))
           (hDetAux2 _) fun a l => by
             have := hEntryLe (some q) a l
             simp only [placeNorm, Option.elim] at this
             exact_mod_cast this
         refine ⟨wittSubstitutionMatrix e i, Finset.mem_filter.mpr ⟨Finset.mem_union_right _
-          (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (Nat.lt_succ_of_le hi), rfl⟩), hDetAux4⟩,
+          (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr (Nat.lt_succ_of_le hi), rfl⟩), hProp11⟩,
           fun a l => ?_, fun h => absurd h (by simp)⟩
         simp only [placeNorm, Option.elim]
         exact_mod_cast hint a l

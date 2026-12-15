@@ -27,11 +27,11 @@ theorem smooth_of_derivation_stable_ideals {k P C ι : Type*} [CommRing k] [Comm
     IsScalarTower.of_algebraMap_eq fun p ↦ (φ.commutes p).symm
   have : Algebra.Smooth P (MvPolynomial (Fin n) P) := {}
   have hφ' : Function.Surjective (algebraMap (MvPolynomial (Fin n) P) C) := hφ
-  choose E' hChartInv hFirstEst2 using fun i ↦ exists_coeff_derivation_lift φ hφ (D i) (E i) (hE i)
+  choose E' hAdjoinMem8 hFirstEst2 using fun i ↦ exists_coeff_derivation_lift φ hφ (D i) (E i) (hE i)
   set I := RingHom.ker (algebraMap (MvPolynomial (Fin n) P) C)
   set J₀ := cotangentLiftingIdeal P I
   have hJ₀ : ∀ i, ∀ s ∈ J₀, E' i s ∈ J₀ := fun i s hs ↦
-    derivation_mem_cotangentLiftingIdeal (E' i) (fun p ↦ ⟨D i p, (hChartInv i p).symm⟩)
+    derivation_mem_cotangentLiftingIdeal (E' i) (fun p ↦ ⟨D i p, (hAdjoinMem8 i p).symm⟩)
       (fun f hf ↦ by
         change φ (E' i f) = 0
         rw [hFirstEst2, show φ f = 0 from hf, map_zero])

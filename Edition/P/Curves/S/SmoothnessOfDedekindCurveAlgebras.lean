@@ -184,7 +184,7 @@ end dedekind_curve_algebra_smoothness
 
 theorem dedekind_curve_algebra_smoothness : SmoothChartsOfLocalData := by
   intro hsep _ _ k K _ _ _ _ hBase4 A hA
-  have := hA.dedekind
+  have := hA.isDedekind
   have := hA.finiteType
   have := hA.fraction
   obtain ⟨-, ⟨t, ht⟩, hbij⟩ := hsep k K hBase4

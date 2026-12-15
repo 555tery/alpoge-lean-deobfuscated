@@ -12,7 +12,7 @@ namespace ArithmeticCore.V.SchemeSetting2
 
 open AlgebraicGeometry NumberField MvPolynomial
 
-section SystemBoundWithLead
+section AuxSection5
 
 variable {σ R A : Type*} [CommRing R] [CommRing A]
 
@@ -50,7 +50,7 @@ private theorem eval_homogenizeAt_scaled (φ : R →+* A) (p : MvPolynomial σ R
   rw [monomial_eval_mul_scalar, hz, mul_one, hs]
   ring
 
-end SystemBoundWithLead
+end AuxSection5
 
 namespace SmoothProjModel
 
@@ -119,9 +119,9 @@ theorem nonvanishing_form_off_support : NonvanishingFormOffSupport := by
     have hFun : (fun i => V.coord i / V.coord b) =
         fun i => V.coord b₀ / V.coord b * (V.coord i / V.coord b₀) := by
       funext i
-      field_simp [V.coord_ne_zero5 b, V.coord_ne_zero5 b₀]
+      field_simp [V.coordNeZero b, V.coordNeZero b₀]
     rw [aeval_def, eval₂_map, hFun, eval_homogenizeAt_scaled _ _ _ hm _ _
-      (div_self (V.coord_ne_zero5 b₀)), ← eval₂_map, ← aeval_def, hQ, map_mul, aeval_C, hP]
+      (div_self (V.coordNeZero b₀)), ← eval₂_map, ← aeval_def, hQ, map_mul, aeval_C, hP]
   have hG : (homogenizeAt2 Q b₀ (n + 1)).IsHomogeneous (n + 1) :=
     homogenizeAt_isHomogeneous Q b₀ (Nat.le_succ n)
   have hBetaRegular : ∀ b z, z ∈ (V.chart2 b).1 → IsRegularAt2 z betaImage := fun b z hz => by
@@ -152,11 +152,11 @@ theorem nonvanishing_form_off_support : NonvanishingFormOffSupport := by
           have h1 : algebraMap _ V.K cs * algebraMap _ V.K d = 1 := by
             rw [← map_mul, hd, map_one]
           rw [hcs] at h1
-          rw [eq_div_iff (V.coord_ne_zero5 b₀)]
-          field_simp [V.coord_ne_zero5 b, V.coord_ne_zero5 b₀] at h1
+          rw [eq_div_iff (V.coordNeZero b₀)]
+          field_simp [V.coordNeZero b, V.coordNeZero b₀] at h1
           linear_combination h1
         rw [map_mul, he, hd']
-        field_simp [V.coord_ne_zero5 b, V.coord_ne_zero5 b₀]
+        field_simp [V.coordNeZero b, V.coordNeZero b₀]
       obtain ⟨c₂, hc₂⟩ :=
         V.regularAt_aeval_coord_ratios b ((homogenizeAt2 Q b₀ n).map (algebraMap (𝓞 k) k)) hzb
       refine ⟨cs * c₂, Ideal.mul_mem_right _ _ hcsMemMaximalIdeal, ?_⟩
@@ -165,7 +165,7 @@ theorem nonvanishing_form_off_support : NonvanishingFormOffSupport := by
   · obtain ⟨cs, hcs⟩ := (V.mem_chart_iff2 b x).1 hxb b₀
     obtain ⟨cβ, hBetaStep2⟩ := hBetaRegular b x hxb
     have hus : IsUnit cs := isUnit_of_regularAt_inv hcs
-      (div_ne_zero (V.coord_ne_zero5 b₀) (V.coord_ne_zero5 b)) (by
+      (div_ne_zero (V.coordNeZero b₀) (V.coordNeZero b)) (by
         rw [inv_div]; exact (V.mem_chart_iff2 b₀ x).1 hx₀ b)
     have hUnitInv2 : IsUnit cβ := isUnit_of_regularAt_inv hBetaStep2 hBetaImageNeZero (by
       simpa [aeval_C, hAlgMapNeZero, map_inv₀] using

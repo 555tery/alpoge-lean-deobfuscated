@@ -134,12 +134,12 @@ theorem dist_sq_box_of_indep {Δ : Type} {Z : SampleDomain → Δ} (ind : Indep 
     (combination_inFixedPolar_fixed T h hE a).2 (combination_inFixedPolar_fixed T h hE b).2 hy hy').1
 
 private theorem exists_controlledApprox_digitSum (hp : 3 ≤ p) (a : σ × Λ × Fin n → ℝ≥0) : ∃ (Ξ : W.M.F) (γ : σ → ℕ → ℝ → ℝ≥0),
-    (∀ α i, isAdmissibleWeight p (γ α i)) ∧ ControlledApprox Ξ (trivial_of_quartic_vanish T E a) (coneSum Finset.univ fun α => weighted_digit_sum_mem D n (γ α) (E α)) := by
+    (∀ α i, isAdmissibleWeight p (γ α i)) ∧ ControlledApprox Ξ (trivial_of_quartic_vanish T E a) (coneSum Finset.univ fun α => weightedDigitConeSum D n (γ α) (E α)) := by
   have exists_uniform_multiplier_of_lifts := (nondegenerate_family_iff.1 hE).1
   cases n with
   | zero =>
     refine ⟨0, 0, fun _ _ => zero_weight_admissible, controlled_approx_zero_iff.2 (finsetBoxSum_congr fun α _ => ?_)⟩
-    rw [weightedGeneratorSum, weighted_digit_sum_mem, Finset.univ_eq_empty, finsetBoxSum_empty, Finset.range_zero, finsetBoxSum_empty]
+    rw [weightedGeneratorSum, weightedDigitConeSum, Finset.univ_eq_empty, finsetBoxSum_empty, Finset.range_zero, finsetBoxSum_empty]
   | succ m =>
     have one : ∀ α, ratio_scalar_descends ((1 : Matrix σ σ (ZMod (p ^ (m + 1)))) α) E = E α := fun α => funext fun ω => by
       simp [ratio_scalar_descends, Matrix.one_apply]
@@ -165,7 +165,7 @@ theorem combination_hasGaussianMoments (hp : 3 ≤ p) (a : σ × Λ × Fin n →
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat (E := fun q : σ × Fin n => slotCompression p q.2 ∘ E q.1) digits
   have sub := D.gaussian_moments_and_box hp (E := fun q : σ × Fin n => slotCompression p q.2 ∘ E q.1) digits (fun q => γ q.1 q.2) fun q => hγ _ _
   rw [flat.finsetBoxSum_prod fun q => mem _ q (hγ _ _)] at sub
-  rw [finsetBoxSum_congr (u := fun α => weighted_digit_sum_mem D n (γ α) (E α)) fun α _ =>
+  rw [finsetBoxSum_congr (u := fun α => weightedDigitConeSum D n (γ α) (E α)) fun α _ =>
     flat.finsetBoxSum_range fun i hi => mem _ (α, ⟨i, hi⟩) (hγ α i)] at hXiSpec
   rwa [HasGaussianMoments, hXiSpec.extendedGroupLaw.1, hXiSpec.extendedGroupLaw.2.1]
 

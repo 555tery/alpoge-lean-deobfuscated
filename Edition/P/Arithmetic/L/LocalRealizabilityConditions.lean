@@ -25,7 +25,8 @@ def twoPowNeg (q : ℝ) : ℝ := (2 : ℝ) ^ (-q)
 variable {K}
 def ComplexExists (D : Derivation K F F) : Prop :=
   ∀ (base : Set F) (pairing_radical_bound : (F → F) → Set F), base.Finite → (∀ δ, (pairing_radical_bound δ).Finite) →
-    ∃ C : Complex 2 K F D base pairing_radical_bound, Nonempty (Core C) ∧ (∀ x, DiophantineExamples.HasAdaptedDerivativeParameter (C.S x) ∅ ∧ isNormCompatible K (C.S x).projectedUnitValuation) ∧
+    ∃ C : Complex 2 K F D base pairing_radical_bound, Nonempty (Core C) ∧ (∀ x,
+        DiophantineExamples.HasAdaptedDerivativeParameter (C.S x) ∅ ∧ isNormCompatible K (C.S x).projectedUnitValuation) ∧
       (∀ g ∈ base, ∀ h ∈ base, ∀ w ∈ gaussValuations K (g / h), ∃ x, (C.S x).projectedUnitValuation.IsEquiv w) ∧
       ∀ e e', C.Edge e e' → ∀ g ∈ pairing_radical_bound ((C.S e.1).δ e.2), ∀ c : K, (C.S e.1).w e.2 g ≤ 1 →
         (C.S e.1).w e.2 (g - ι c) < 1 → (C.S e'.1).w e'.2 (g - ι c) < 1
@@ -54,7 +55,8 @@ variable (K t)
 structure Spec : Prop where
   val : ∀ k g r u (b c : K), g ∈ degreeBounded K t k → 0 ≤ r → Le K t g r → IsGeometricValuation K u → u (t - ι b) < 1 → ‖b‖ ≤ 1 →
     u (g - ι c) < 1 → ‖c‖ ≤ r
-  residue_structure : ∀ k g, g ∈ degreeBounded K t k → ¬ StrictLe K t g 1 → ∃ (u : Valuation F Γ) (b c : K), IsGeometricValuation K u ∧ u (t - ι b) < 1 ∧
+  residue_structure : ∀ k g, g ∈ degreeBounded K t k → ¬ StrictLe K t g 1 → ∃ (u : Valuation F Γ) (b c : K),
+      IsGeometricValuation K u ∧ u (t - ι b) < 1 ∧
     ‖b‖ ≤ 1 ∧ u (g - ι c) < 1 ∧ 1 ≤ ‖c‖
   opt : ∀ k n (f : Fin n → F) g, g ∈ degreeBounded K t k → (∀ i, f i ∈ degreeBounded K t k ∧ Le K t (f i) 1) →
     (∀ c : Fin n → K, StrictLe K t (∑ i, ι (c i) * f i) 1 → ∀ i, ‖c i‖ < 1) →
@@ -75,8 +77,10 @@ structure BaseHypotheses : Prop where
   ne : la ≠ 0
   le : ∀ i j, Le K (a 1) (a i) 1 ∧ Le K (a 1) (normalizedDigitCombo D a la i j) 1
   speed : StrictLe K (a 1) (normalizedDigitCombo D a la 0 2 - a 0 * a 2) 1
-def ResidueApproxStatement : Prop := ∀ (G : Set (ℕ × F)) (μ : ℝ) (κ π : K) (hyPos one_le_y : F), G.Finite → twoPowNeg (1 / 4) ≤ μ → μ ≤ 1 →
-  Le K (a 1) (secondMinusOne a) μ → Le K (a 1) (diffZeroOne a) μ → ‖2 * κ‖ * μ ^ 2 < ‖π‖ → hyPos ∈ degreeBounded K (a 1) 3 → one_le_y ∈ degreeBounded K (a 1) 3 →
+def ResidueApproxStatement : Prop := ∀ (G : Set (ℕ × F)) (μ : ℝ) (κ π : K) (hyPos one_le_y : F), G.Finite →
+    twoPowNeg (1 / 4) ≤ μ → μ ≤ 1 →
+  Le K (a 1) (secondMinusOne a) μ → Le K (a 1) (diffZeroOne a) μ → ‖2 * κ‖ * μ ^ 2 < ‖π‖ →
+      hyPos ∈ degreeBounded K (a 1) 3 → one_le_y ∈ degreeBounded K (a 1) 3 →
   Le K (a 1) (ι κ * quarticRelation a ^ 2 * normalizedDigitCombo D a la 0 2 / 2 - a 1 ^ 7 * hyPos - one_le_y) ‖π‖ →
   ∃ Φ : Frame D (a 1), Φ.IsAdapted3 G ∧ ∃ y y', Φ.Good 3 y ∧ Φ.Good 3 y' ∧ ∀ x, (Φ.S x).projectedUnitValuation
     ((ι κ * quarticRelation a ^ 2 * normalizedDigitCombo D a la 0 2 / 2 - a 1 ^ 7 * hyPos - one_le_y) / ι π - a 1 ^ 7 * y x - y' x) < 1
@@ -87,7 +91,8 @@ def LinearApprox (v : K) : Prop :=
   StrictLe K (a 1) (secondMinusOne a - ι v * (1 + a 1)) ‖v‖ ∧ StrictLe K (a 1) (diffZeroOne a - ι v * (1 + a 1)) ‖v‖
 def ExistsBalancedUnit : Prop := ∃ v : K, ‖v‖ = 1 ∧ ‖v - 1‖ = 1 ∧ LinearApprox K a v
 def SignedSumProduct : Prop := StrictLe K (a 1) (secondMinusOne a) 1 ∧ StrictLe K (a 1) (diffZeroOne a) 1
-def ExistsResidueValuation : Prop := ∃ (u : Valuation F Γ) (c : K), IsGeometricValuation K u ∧ u (a 0) < 1 ∧ u (a 1 - ι c) < 1 ∧ twoPowNeg (1 / 4) ≤ ‖c‖ ∧ ‖c‖ ≤ 1
+def ExistsResidueValuation : Prop := ∃ (u : Valuation F Γ) (c : K), IsGeometricValuation K u ∧ u (a 0) < 1 ∧
+    u (a 1 - ι c) < 1 ∧ twoPowNeg (1 / 4) ≤ ‖c‖ ∧ ‖c‖ ≤ 1
 def SmallDeviations : Prop := Le K (a 1) (secondMinusOne a) (twoPowNeg (1 / 4)) ∧ Le K (a 1) (diffZeroOne a) (twoPowNeg (1 / 4))
 def QuadraticDescentData : Prop := ∃ (α v₁ v₂ ρ : K) (s : F), α ^ 4 = 2 ∧ ‖α‖ < ‖v₁‖ ∧ ‖v₁‖ < 1 ∧ ‖v₁ - v₂‖ ≤ ‖ρ‖ ∧
   ρ ^ 2 = α * v₁ * (1 + v₂) ∧ secondMinusOne a = ι v₁ * a 1 + ι v₂ + ι ρ * s ∧ StrictLe K (a 1) (s ^ 2 - a 1) 1 ∧

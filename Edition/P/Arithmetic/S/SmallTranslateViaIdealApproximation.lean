@@ -11,7 +11,7 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat
 open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields Module
-open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.BoundedFactorization (place_le_house house_le_of_forall_place_le4 log_house_le_log_of_house_le)
+open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.MainProof3 (place_le_house house_le_of_forall_place_le4 log_house_le_log_of_house_le)
 
 namespace SmallTranslateMultiplier
 
@@ -42,7 +42,7 @@ theorem translate_reduction : TranslateReduction := by
   set I : FractionalIdeal (nonZeroDivisors (𝓞 F)) F :=
     FractionalIdeal.spanSingleton (nonZeroDivisors (𝓞 F)) (u : F) with hI
   have hI0 : I ≠ 0 := by rw [hI, Ne, FractionalIdeal.spanSingleton_eq_zero_iff]; exact hu'
-  have hMult : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
+  have hSumMult : (∑ w : InfinitePlace F, (w.mult : ℝ)) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hS : ∑ w : InfinitePlace F, (w.mult : ℝ) * s w ≤ Fintype.card Φ * (finrank ℚ F * b) := by
     simp only [hsDef, Finset.mul_sum]
@@ -58,7 +58,7 @@ theorem translate_reduction : TranslateReduction := by
       rw [Real.exp_nat_mul]
     have hLin2 : ∑ w : InfinitePlace F, (w.mult : ℝ) * (A - s w) =
         finrank ℚ F * A - ∑ w : InfinitePlace F, (w.mult : ℝ) * s w := by
-      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hMult]
+      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hSumMult]
     rw [e, hExp, hLin2]
     calc ∏ w : InfinitePlace F, w (u : F) ^ w.mult ≤ ∏ w : InfinitePlace F, Real.exp (logHouse u) ^ w.mult := by
           refine Finset.prod_le_prod₀ (fun w _ => pow_nonneg (AbsoluteValue.nonneg _ _) _) fun w _ => ?_

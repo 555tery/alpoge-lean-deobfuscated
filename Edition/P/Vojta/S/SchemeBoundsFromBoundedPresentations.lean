@@ -128,7 +128,7 @@ theorem scheme_bound_of_bounded_presentation : LogFormHeightSpecialization := by
   obtain ⟨p, hp⟩ := hrAux3 Φ⁻¹ (Set.mem_insert _ _)
   obtain ⟨w, c, hw, hc, ⟨j, hj⟩, hyc⟩ := id hy
   have inj := IsFractionRing.injective (V.X.presheaf.stalk P.pt) V.K
-  have hc₀ : algebraMap _ V.K (c 0) ≠ 0 := fun h => V.coord_ne_zero5 0 (by rw [hc 0, h, zero_smul])
+  have hc₀ : algebraMap _ V.K (c 0) ≠ 0 := fun h => V.coordNeZero 0 (by rw [hc 0, h, zero_smul])
   have hcs : ∀ i, c i = s i * c 0 := fun i => inj (by
     rw [map_mul, hs i]
     change _ = V.coord i / V.coord 0 * _

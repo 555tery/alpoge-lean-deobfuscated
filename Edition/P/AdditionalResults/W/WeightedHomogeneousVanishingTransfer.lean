@@ -6,9 +6,9 @@ among Zariski-dense families.
 
 import P.AdditionalResults.B.BlockHomogeneityAndDerivations
 
-namespace IteratedDegreeBounds
+namespace Bound3
 
-open WeightedHeightBounds MvPolynomial NumberField Height Module Function Set
+open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
 variable {ι B K : Type} [DecidableEq B] [Field K] {r : ℕ}
 
@@ -108,4 +108,4 @@ theorem IsBlockHomogeneous.exists_nonvanishing_point_nonzero [Infinite K] {A : T
   · choose a ha using hx
     simpa only [ha] using hNonzero a
 
-end IteratedDegreeBounds
+end Bound3

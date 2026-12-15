@@ -10,7 +10,7 @@ import P.AdditionalResults.C.ComplexTorusEmbeddingProperties
 import P.AdditionalResults.S.SchemeSectionEvalAndCoords
 import P.AdditionalResults.G.GeometricBaseChangePointLifts
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses
 variable {K F : ComplexSubfield} {A : AbelianVariety3 K} {B : AbelianVariety3 F} {ι κ : Type} [Finite ι] [Finite κ]
@@ -130,7 +130,7 @@ theorem AdditionRelationLift.eval2_add_triple_zero_finite {I : Type} [Finite I] 
     · have := MonObj.comp_mul (overHomOfComp t ha s hs) a b
       rw [h1, h2] at this
       exact congrArg CommaMorphism.left this
-  choose j hFirstCond hSum8 hCubic using hy
+  choose j hMem144 hSum8 hEq70 using hy
   obtain ⟨z, hz⟩ := exists_section_of_mv_polynomial (V := ⨅ i, f i ⁻¹ᵁ c.U (j i)) c t f j (fun i => iInf_le _ i) p
   have z0 : z = 0 := section_eq_zero_of_ev_eq_zero t fun s hs hV => by
     have hs' : s ≫ t = specMap2 (RingHom.id AlgNumbers) := hs.trans (specMap_id2 AlgNumbers).symm
@@ -155,14 +155,14 @@ theorem AdditionRelationLift.eval2_add_triple_zero_finite {I : Type} [Finite I] 
     (Over.OverMorphism.ext ((pullback.lift_fst_assoc _ _ _ _).trans (point_lift_fst _ _ _)))
     (Over.OverMorphism.ext ((pullback.lift_snd_assoc _ _ _ _).trans (point_lift_fst _ _ _)))
   have hV : ⊤ ≤ s ⁻¹ᵁ ⨅ i, f i ⁻¹ᵁ c.U (j i) := fun w hw => by
-    have : ∀ i, s w ∈ f i ⁻¹ᵁ c.U (j i) := fun i => (k i ▸ hFirstCond i) hw
+    have : ∀ i, s w ∈ f i ⁻¹ᵁ c.U (j i) := fun i => (k i ▸ hMem144 i) hw
     change s w ∈ ((⨅ i, f i ⁻¹ᵁ c.U (j i) : (pullback u u).Opens) : Set _)
     rw [TopologicalSpace.Opens.coe_iInf]
     exact Set.mem_iInter.2 this
   have v := hz R e s hs hV
   rw [z0, ev_eq_eval_hom hV, map_zero] at v
   simp only [k] at v
-  rw [show (fun s : Σ _ : Fin 3, I => y s.1 s.2) = _ from funext fun s => hCubic s.1 s.2,
+  rw [show (fun s : Σ _ : Fin 3, I => y s.1 s.2) = _ from funext fun s => hEq70 s.1 s.2,
     scale_transfer_props e hp fun i => y i (j i), ← v, mul_zero]
 
 theorem eval2_add_triple_zero (c : ProjectiveCoordCover A.X ι) {x : GeometricPoint2 A → ι → AlgNumbers} (hx : ∀ P, c.FieldInequalityAt P.exists_morphism_of_point_map (x P))
@@ -173,4 +173,4 @@ theorem eval2_add_triple_zero (c : ProjectiveCoordCover A.X ι) {x : GeometricPo
     (hy : ∀ j, c.FieldInequalityAt (![P, Q, P + Q] j).exists_morphism_of_point_map (y j)) : eval₂ e (fun s => y s.1 s.2) p = 0 :=
   eval2_add_triple_zero_finite c hx hp h R e P Q hy
 
-end flagWeightsSatisfy
+end Torsion5

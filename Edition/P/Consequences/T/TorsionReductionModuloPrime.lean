@@ -18,19 +18,19 @@ theorem card_toFinset_le_of_encard_le {Γ : Type} {s : Set Γ} (hs : s.Finite) {
   exact_mod_cast h
 
 theorem scaled_mem_of_galois_fixed_torsion {S : ProductCompatibility} {O : ValuationSubring S.E} (R : PolynomialRetraction S O)
-    (hunit : O.valuation (R.n : S.E) = 1) (p : ℕ) (hp : p.Prime) (hvAux6 : O.valuation (p : S.E) < 1)
+    (hunit : O.valuation (R.n : S.E) = 1) (p : ℕ) (hp : p.Prime) (hValLt17 : O.valuation (p : S.E) < 1)
     (I : Set (S.E ≃ₐ[S.k] S.E))
     (hI : ∀ τ ∈ I, (∀ l m, τ ((R.f l).coeff m) = (R.f l).coeff m) ∧ ∀ l, τ (R.e l) = R.e l)
-    (hFew : finiteValueGroupSegment O p I) (w : S.G.RationalPoint2 S.E) (a : ℕ) (hG : w ∈ R.G₀) (hw : R.Small2 w)
+    (hSegment2 : finiteValueGroupSegment O p I) (w : S.G.RationalPoint2 S.E) (a : ℕ) (hG : w ∈ R.G₀) (hw : R.Small2 w)
         (hpa : p ^ a • w = 0)
-    (hτ : ∀ τ ∈ I, S.act2 τ w - w ∈ R.S₀) : (R.n * p ^ hFew.toFinset.card) • w ∈ R.S₀ := by
+    (hτ : ∀ τ ∈ I, S.act2 τ w - w ∈ R.S₀) : (R.n * p ^ hSegment2.toFinset.card) • w ∈ R.S₀ := by
   classical
   have : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
   have hpn : ¬ p ∣ R.n := by
     rintro ⟨t, ht⟩
     have h : O.valuation (R.n : S.E) < 1 := by
       rw [ht, Nat.cast_mul, map_mul]
-      exact lt_of_le_of_lt (mul_le_of_le_one_right' (valuation_nat_cast_le_one3 O t)) hvAux6
+      exact lt_of_le_of_lt (mul_le_of_le_one_right' (valuation_nat_cast_le_one3 O t)) hValLt17
     rw [hunit] at h
     exact lt_irrefl _ h
   set X : ℕ → S.G.RationalPoint2 S.E := fun i => p ^ i • w with hLiftEq
@@ -62,7 +62,7 @@ theorem scaled_mem_of_galois_fixed_torsion {S : ProductCompatibility} {O : Valua
   have hStrict3 : ∀ i, V i < 1 := fun i => lt_of_le_of_lt (R.importedHeightGap_le_size (hXs i) (hXG i)) (hXs i).size_lt_one2
   have hDecomp : ∀ i, V i ≠ 0 → V (i + 1) < V i := fun i h0 =>
     lt_of_le_of_lt (hStep17 i) (by
-      simpa using mul_lt_mul_of_pos_right (max_lt hvAux6 (hStrict3 i)) (zero_lt_iff.2 h0))
+      simpa using mul_lt_mul_of_pos_right (max_lt hValLt17 (hStrict3 i)) (zero_lt_iff.2 h0))
   have hz : ∀ i, V i = 0 → V (i + 1) = 0 := fun i h0 =>
     le_antisymm (by simpa [h0] using hStep17 i) zero_le
   have productConfig : ∀ i, a ≤ i → V i = 0 := fun i hi => by
@@ -95,8 +95,8 @@ theorem scaled_mem_of_galois_fixed_torsion {S : ProductCompatibility} {O : Valua
   have hmem : ∀ i, V i ≠ 0 → V i ∈ {γ | O.valuation (p : S.E) ≤ γ ∧ γ ≤ 1 ∧
       ∃ a, (∀ τ ∈ I, τ a = a) ∧ O.valuation a = γ} := fun i h0 =>
     ⟨hLow4 i h0, (hStrict3 i).le, R.exists_fixedPoint_of_bounded_orbit I hI (hXs i) (hXG i) (hActionMem i)⟩
-  have hK := eq_zero_of_finite_strict_descent V _ hFew hmem hDecomp hz
-  set K := hFew.toFinset.card
+  have hK := eq_zero_of_finite_strict_descent V _ hSegment2 hmem hDecomp hz
+  set K := hSegment2.toFinset.card
   have hps := R.retract_small_and_size_le (hXs K) (hXG K)
   have h0 : R.energy (X K) = 0 := GaussianRayAgreement.Small2.eq_zero_of_size_eq_zero _ hps.1 hK
   have h := (R.retract_has_and_sub_nsmul_mem (hXs K) (hXG K)).2

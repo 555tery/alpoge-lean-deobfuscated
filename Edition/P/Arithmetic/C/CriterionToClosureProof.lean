@@ -137,7 +137,7 @@ theorem is_algebraic_aeval_option_elim {y : γ → M} {x : M} (hx : IsAlgebraic 
         (⟨y i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ : Algebra.adjoin ℚ (Set.range y))
 
 theorem twice_quadratic_add_two_le_growth {a : ℕ} {G : ℕ → ℕ} (hT : ShiftChainCondition a G) (g : ℕ) : 2 * (g * g + g) + 2 ≤ G g := by
-  refine le_trans ?_ ((Nat.pow_le_pow_left (by omega : g + 2 ≤ a + g + 2) 4).trans (hT.tagCoordMap g))
+  refine le_trans ?_ ((Nat.pow_le_pow_left (by omega : g + 2 ≤ a + g + 2) 4).trans (hT.pow_four_le g))
   have h : (g + 2) ^ 4 = (g + 2) ^ 2 * (g + 2) ^ 2 := by ring
   have h2 : 2 ≤ (g + 2) ^ 2 := le_trans (by omega : 2 ≤ g + 2) (Nat.le_self_pow (by norm_num) _)
   have h3 : 2 * (g * g + g) + 2 ≤ (g + 2) ^ 2 * 2 := by
@@ -221,7 +221,7 @@ theorem criterion_to_closure_step2 : CriterionToClosureStep := by
         cases o <;> rfl
       rw [aeval_rename, hcomp]
       exact hHx
-    have am := hT.arithmetic ⟨M, Fin n, t, ht.1⟩ g x x hxt hxt
+    have am := hT.independence3 ⟨M, Fin n, t, ht.1⟩ g x x hxt hxt
     have hwt : ∀ l, AlgOfSize2 (G g) t ((fun o : Option γ => o.elim x y) l) := by
       rintro (_ | i)
       · exact alg_of_size_mono2 (hT.le_growth_iterate 1 g) hxt

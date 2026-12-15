@@ -33,10 +33,12 @@ theorem ResidueClosureWittVectors.mem_span_prime_iff_coeff_zero_eq_zero (P : Nat
     · rw [pow_succ, mul_comm _ ((P : ℕ) : ResidueClosureWittVectors P), mul_assoc]
       exact dvd_mul_right _ _
 
-theorem ResidueClosureWittVectors.isUnit_iff_coeff_zero_ne_zero (P : Nat.Primes) (x : ResidueClosureWittVectors P) : IsUnit x ↔ x.coeff 0 ≠ 0 :=
+theorem ResidueClosureWittVectors.isUnit_iff_coeff_zero_ne_zero (P : Nat.Primes) (x : ResidueClosureWittVectors P) :
+    IsUnit x ↔ x.coeff 0 ≠ 0 :=
   ⟨ResidueClosureWittVectors.coeff_zero_ne_zero_of_isUnit P, WittVector.isUnit_of_coeff_zero_ne_zero x⟩
 
-theorem ResidueClosureWittVectors.eq_zero_of_all_prime_powers_dvd (P : Nat.Primes) (x : ResidueClosureWittVectors P) (h : ∀ k : ℕ, ((P : ℕ) : ResidueClosureWittVectors P) ^ k ∣ x) :
+theorem ResidueClosureWittVectors.eq_zero_of_all_prime_powers_dvd (P : Nat.Primes) (x : ResidueClosureWittVectors P)
+    (h : ∀ k : ℕ, ((P : ℕ) : ResidueClosureWittVectors P) ^ k ∣ x) :
     x = 0 := by
   by_contra h0
   obtain ⟨m, b, hb⟩ := WittVector.exists_eq_pow_p_mul' x h0

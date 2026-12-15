@@ -39,7 +39,8 @@ def pow (x : Fin Q.N → L) (p : Fin Q.N) : L := if 0 < Q.wt p then x p ^ (Q.W /
 
 def IsPoint2 (x : Fin Q.N → L) : Prop := (∀ i, aeval x (Q.eqn i) = 0) ∧ ∃ l, aeval x (Q.δ Q.base l) ≠ 0
 
-def IsGlobalSection (x : Fin Q.N → L) (S : Fin Q.r) (b : Fin Q.N ⊕ Fin Q.A → L) : Prop := ∀ i, aeval (Sum.elim x b) (Q.presentedSubmodule S i) = 0
+def IsGlobalSection (x : Fin Q.N → L) (S : Fin Q.r) (b : Fin Q.N ⊕ Fin Q.A → L) : Prop :=
+    ∀ i, aeval (Sum.elim x b) (Q.presentedSubmodule S i) = 0
 
 def forms2 (x : Fin Q.N → L) : Set (Fin Q.r × (Fin Q.N → L)) := {z | ∃ b, Q.IsGlobalSection x z.1 (Sum.elim z.2 b)}
 
@@ -59,7 +60,8 @@ structure BoxEstimates : Prop where
   weights : 0 < Q.W ∧ (∀ p, Q.wt p ≠ 0 → Q.wt p ∣ Q.W) ∧ ∀ p ∈ Q.additional_joint_input_proof, 0 < Q.wt p
   point : ∀ (L : Type) [Field L] [CharZero L] (x : Fin Q.N → L), Q.IsPoint2 x → (Q.base, x) ∈ Q.forms2 x ∧
     (∀ p, Q.wt p ≤ 0 → x p = 0 ∨ Q.wt p = 0 ∧ x p = 1) ∧ (∀ z ∈ Q.forms2 x, ∃ p ∈ Q.additional_joint_input_proof, z.2 p ≠ 0) ∧
-      ∀ μ ≠ (0 : L), Q.IsPoint2 (Q.scale_transfer_props μ x) ∧ ∀ z ∈ Q.forms2 x, (z.1, Q.scale_transfer_props μ z.2) ∈ Q.forms2 (Q.scale_transfer_props μ x)
+      ∀ μ ≠ (0 : L), Q.IsPoint2 (Q.scale_transfer_props μ x) ∧ ∀ z ∈ Q.forms2 x, (z.1,
+          Q.scale_transfer_props μ z.2) ∈ Q.forms2 (Q.scale_transfer_props μ x)
   pullback_unique : ∀ (L : Type) [Field L] [CharZero L] (x : Fin Q.N → L) S b, Q.IsPoint2 x → Q.IsGlobalSection x S b →
     ∀ v : Fin Q.N ⊕ Fin Q.A → L, (∀ i, ∑ l, v l * aeval (Sum.elim x b) (pderiv (Sum.inr l) (Q.presentedSubmodule S i)) = 0) → v = 0
   unit : ∀ (L : Type) [Field L] [CharZero L] (x : Fin Q.N → L) (O : ValuationSubring L), Q.IsPoint2 x →
@@ -81,7 +83,8 @@ def Approximation3 : Prop := ∀ (K L : Type) [Field K] [CharZero K] [Field L] [
 
 def HasGoodReductionOutside {F : Type} [Field F] [NumberField F] (x : Fin Q.N → F) (S : Set (FinitePlace F)) : Prop :=
   ∀ (E : Type) [Field E] [NumberField E] [Algebra F E] [IsGalois F E], Q.IsSplitAlong (algebraMap F E ∘ x) →
-    ∀ v ∉ ArithmeticModel.four_point_height_bound E S, v (Q.W : E) = 1 → ∃ μ ≠ (0 : F), ∃ z ∈ Q.forms2 (algebraMap F E ∘ Q.scale_transfer_props μ x),
+    ∀ v ∉ ArithmeticModel.four_point_height_bound E S, v (Q.W : E) = 1 → ∃ μ ≠ (0 : F),
+        ∃ z ∈ Q.forms2 (algebraMap F E ∘ Q.scale_transfer_props μ x),
       (∀ p, v (z.2 p) ≤ 1) ∧ (∃ l, v (aeval z.2 (Q.δ z.1 l)) = 1) ∧
         ∀ a ∈ IntermediateField.adjoin F (Set.range z.2), ∃ b : F, v a = v (algebraMap F E b)
 

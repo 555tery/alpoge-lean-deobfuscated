@@ -14,7 +14,7 @@ namespace ArithmeticResults.LogCotangent2.FramePeriodReduction
 open MvPolynomial ArithmeticCore.V.Vojta
 
 theorem alg_of_size_of_polynomial_root {G : ℕ → ℕ} (hT : QuantitativeInputs G) (E : IndependentParameterField) (g : ℕ) (R : Polynomial E.K) (x : E.K) (hR : R ≠ 0) (hIndexWeightEq : R.natDegree ≤ g)
-    (hCoeffBound : ∀ i, AlgOfSize2 g E.y (R.coeff i)) (hx : R.eval x = 0) : AlgOfSize2 (G (2 * g + 2)) E.y x := by
+    (hCoeffAlg : ∀ i, AlgOfSize2 g E.y (R.coeff i)) (hx : R.eval x = 0) : AlgOfSize2 (G (2 * g + 2)) E.y x := by
   classical
   have hGSize : Size2.SpecialisationVanishingBound G := hT.1.2.2.2.2.2.2.2.2.1
   let y' : Option E.τ → (RatFunc E.K) := fun o => o.elim RatFunc.X fun j => algebraMap E.K (RatFunc E.K) (E.y j)
@@ -73,9 +73,9 @@ theorem alg_of_size_of_polynomial_root {G : ℕ → ℕ} (hT : QuantitativeInput
     · refine ⟨X none - X (some o), fun h0 => ?_, BoundedSpecialisation.bounded_mono91 (by omega) (AlgebraicRootSizeReduction.bounded_X_sub_X _ _), ?_⟩
       · exact absurd (X_injective (sub_eq_zero.1 h0)) (by simp)
       · simp [w, E']
-    · obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hCoeffBound (i : ℕ)
-      refine ⟨rename (Option.map some) H, fun h0 => hHNonneg (rename_injective _ (Option.map_injective (Option.some_injective _))
-        (h0.trans (map_zero _).symm)), BoundedSpecialisation.bounded_mono91 (by omega) (AlgebraicRootSizeReduction.bounded_rename7 hErrorBound _), ?_⟩
+    · obtain ⟨H, hHNe5, hHBound9, hHx⟩ := hCoeffAlg (i : ℕ)
+      refine ⟨rename (Option.map some) H, fun h0 => hHNe5 (rename_injective _ (Option.map_injective (Option.some_injective _))
+        (h0.trans (map_zero _).symm)), BoundedSpecialisation.bounded_mono91 (by omega) (AlgebraicRootSizeReduction.bounded_rename7 hHBound9 _), ?_⟩
       rw [aeval_rename]
       have e : ((fun o : Option (Option E.τ) => o.elim (w (Sum.inr i)) E'.y) ∘ Option.map some) =
           fun o : Option E.τ => (algebraMap E.K (RatFunc E.K) (o.elim (R.coeff i) E.y) : E'.K) := by
@@ -90,7 +90,7 @@ theorem alg_of_size_of_polynomial_root {G : ℕ → ℕ} (hT : QuantitativeInput
         (AlgebraicRootSizeReduction.bounded_mul46 (BoundedSpecialisation.bounded_X _) (AlgebraicRootSizeReduction.bounded_pow (BoundedSpecialisation.bounded_X _) _))
     rw [Finset.card_univ, Fintype.card_fin] at this
     exact BoundedSpecialisation.bounded_mono91 (by omega) this
-  obtain ⟨H, hHNonneg, hErrorBound, hHs⟩ := hGSize E' (2 * g + 2) _ w Sum.inl h rfl hsize hh hNonzero
+  obtain ⟨H, hHNe5, hHBound9, hHs⟩ := hGSize E' (2 * g + 2) _ w Sum.inl h rfl hsize hh hNonzero
   have hspec : Specialises2 w w' := by
     intro f hf
     rw [key] at hf
@@ -99,6 +99,6 @@ theorem alg_of_size_of_polynomial_root {G : ℕ → ℕ} (hT : QuantitativeInput
   have hZeroTerm : aeval w' h = 0 := by
     rw [hw', BoundedSpecialisation.aeval_comp_ringHom_int, hAevalEq3]
     simpa using hx
-  exact ⟨H, hHNonneg, hErrorBound, hHs E.K w' hspec hZeroTerm⟩
+  exact ⟨H, hHNe5, hHBound9, hHs E.K w' hspec hZeroTerm⟩
 
 end ArithmeticResults.LogCotangent2.FramePeriodReduction

@@ -22,13 +22,15 @@ theorem ici_mem_nat_hyperfilter (n : ℕ) : Set.Ici n ∈ hyperfilter ℕ := Nat
 section DimensionPreservingMap
 variable {O : ℕ → AdmissibleData K G} (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a)
 def ultrafilterProd {n m : ℕ} (h : n ≤ m) : EquivariantDimensionMap (O n).a (O m).a :=
-  Nat.leRec (motive := fun m _ => EquivariantDimensionMap (O n).a (O m).a) (EquivariantEmbedding.refl2 _).pushforward2 (fun k _ D => D.trans (d k)) h
+  Nat.leRec (motive := fun m _ => EquivariantDimensionMap (O n).a (O m).a) (EquivariantEmbedding.refl2 _).pushforward2
+      (fun k _ D => D.trans (d k)) h
 theorem transitionMap_refl_apply (n : ℕ) (x) : (ultrafilterProd d (le_refl n)).toFiltration3 x = x := by
   rw [ultrafilterProd, Nat.leRec_self]; rfl
 theorem transitionMap_succ_right_apply {n m : ℕ} (h : n ≤ m) (x) :
     (ultrafilterProd d (h.trans m.le_succ)).toFiltration3 x = (d m).toFiltration3 ((ultrafilterProd d h).toFiltration3 x) := by
   rw [ultrafilterProd, Nat.leRec_succ (h1 := h)]; rfl
-theorem compatible_seq_eq_transitionMap {n : ℕ} {x : ∀ m, (O m).M.F} (hx : ∀ m ≥ n, x (m + 1) = (d m).toFiltration3 (x m)) {m : ℕ} (h : n ≤ m) :
+theorem compatible_seq_eq_transitionMap {n : ℕ} {x : ∀ m, (O m).M.F} (hx : ∀ m ≥ n, x (m + 1) =
+    (d m).toFiltration3 (x m)) {m : ℕ} (h : n ≤ m) :
     x m = (ultrafilterProd d h).toFiltration3 (x n) := by
   induction m, h using Nat.le_induction with
   | base => rw [transitionMap_refl_apply]
@@ -41,7 +43,8 @@ theorem transitionMap_succ_left_apply {n m : ℕ} (h : n + 1 ≤ m) (x) :
 end DimensionPreservingMap
 
 theorem exists_maximizing_filtration (O : ℕ → AdmissibleData K G) (d : ∀ n, EquivariantDimensionMap (O n).a (O (n + 1)).a) :
-    ∃ (Ω : AdmissibleData K G) (l : ∀ n, EquivariantDimensionMap (O n).a Ω.a), (∀ n x, (l (n + 1)).toFiltration3 ((d n).toFiltration3 x) = (l n).toFiltration3 x) ∧
+    ∃ (Ω : AdmissibleData K G) (l : ∀ n, EquivariantDimensionMap (O n).a Ω.a), (∀ n x,
+        (l (n + 1)).toFiltration3 ((d n).toFiltration3 x) = (l n).toFiltration3 x) ∧
       ∀ (n : ℕ) (x y : ∀ m, (O m).M.F) (t : ℝ),
         (∀ m ≥ n, x (m + 1) = (d m).toFiltration3 (x m) ∧ y (m + 1) = (d m).toFiltration3 (y m) ∧ pairing2 (x m) (y m) = t) →
         pairing2 ((l n).toFiltration3 (x n)) ((l n).toFiltration3 (y n)) = t := by
@@ -76,8 +79,10 @@ theorem exists_colimit_ext (S : ℕ → admissibleDefect K G) (E : ∀ n, Ext (S
       ∀ ι [Fintype ι] A, (l (n + 1)).i'.hom.app ι ((E n).i'.hom.app ι A) = (l n).i'.hom.app ι A := by
   obtain ⟨P, ⟨U⟩⟩ := exists_equivariant_ultraproduct (hyperfilter ℕ) fun m => (S m).src
   obtain ⟨P', ⟨U'⟩⟩ := exists_equivariant_ultraproduct (hyperfilter ℕ) fun m => (S m).tgt
-  obtain ⟨D, inducedMap, toFiltration3⟩ := U.toDimensionUltraproduct.exists_induced_dimension_map (fun m => (S m).src.one) U'.toDimensionUltraproduct fun m => (S m).d.toDimensionPreservingMap
-  have hEquivariant : ∀ g ι [Fintype ι] A, D.inducedMap ι ((P.a.hom g).app ι A) = (P'.a.hom g).app ι (D.inducedMap ι A) := fun g ι _ A => by
+  obtain ⟨D, inducedMap, toFiltration3⟩ := U.toDimensionUltraproduct.exists_induced_dimension_map (fun m =>
+      (S m).src.one) U'.toDimensionUltraproduct fun m => (S m).d.toDimensionPreservingMap
+  have hEquivariant : ∀ g ι [Fintype ι] A, D.inducedMap ι ((P.a.hom g).app ι A) = (P'.a.hom g).app ι (D.inducedMap ι A) :=
+      fun g ι _ A => by
     obtain ⟨A, rfl⟩ := U.surj ι A
     simp only [U.act, U'.act, inducedMap, EquivariantDimensionMap.hEquivariant]
   choose j app lim using fun n => U.exists_equivariant_embedding (ici_mem_nat_hyperfilter n) fun m (h : n ≤ m) => (iteratedExt E h).i

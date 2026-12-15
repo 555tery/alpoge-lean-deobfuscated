@@ -47,15 +47,15 @@ def LatticeInvariantScaling : Prop :=
     L'.g₂ = s⁻¹ ^ 4 * L.g₂ ∧ L'.g₃ = s⁻¹ ^ 6 * L.g₃
 
 def ReducedPeriodBasisExists : Prop :=
-  ∀ L : PeriodPair, ∃ L' : PeriodPair, L'.lattice = L.lattice ∧ LatticeBasisCoordinateBound L'
+  ∀ L : PeriodPair, ∃ L' : PeriodPair, L'.lattice = L.lattice ∧ IsReduced3 L'
 
 def hNeg : Prop :=
-  ∀ g2 hComp10 : ℂ, g2 ^ 3 ≠ 27 * hComp10 ^ 2 → ∃ L : PeriodPair, L.g₂ = g2 ∧ L.g₃ = hComp10 ∧ LatticeBasisCoordinateBound L
+  ∀ g2 hComp10 : ℂ, g2 ^ 3 ≠ 27 * hComp10 ^ 2 → ∃ L : PeriodPair, L.g₂ = g2 ∧ L.g₃ = hComp10 ∧ IsReduced3 L
 
 def LegendrePeriodPairExists : Prop :=
-  ∀ l : ℂ, l ≠ 0 → l ≠ 1 → ∃ L : PeriodPair, LatticeBasisCoordinateBound L ∧ ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l
+  ∀ l : ℂ, l ≠ 0 → l ≠ 1 → ∃ L : PeriodPair, IsReduced3 L ∧ ad_cube_zero_real_cast L (legendreA2Coeff l) = f l
 
-def hSq2 : Prop :=
+def MatrixInvDetDerivative : Prop :=
   ∀ (L : PeriodPair) (c : ℂ),
     (∀ a b : ℂ, uniformizationPoint2 L c (shiftedWeierstrassCurve L c) (a + b) = uniformizationPoint2 L c (shiftedWeierstrassCurve L c) a + uniformizationPoint2 L c (shiftedWeierstrassCurve L c) b) ∧
     (∀ z : ℂ, uniformizationPoint2 L c (shiftedWeierstrassCurve L c) z = 0 ↔ z ∈ L.lattice) ∧
@@ -78,27 +78,27 @@ def WeierstrassPSurjectivity : Prop :=
   ∀ (L : PeriodPair) (x0 : ℂ), ∃ z : ℂ, z ∉ L.lattice ∧ PeriodPair.weierstrassP L z = x0
 
 def FiniteKernelAndQuotientXFormula : Prop :=
-  ∀ (l : ℂ) (L L' : PeriodPair), ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l → L.lattice ≤ L'.lattice →
-    Finite (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)) ∧
+  ∀ (l : ℂ) (L L' : PeriodPair), ad_cube_zero_real_cast L (legendreA2Coeff l) = f l → L.lattice ≤ L'.lattice →
+    Finite (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)) ∧
       ∀ z : ℂ, z ∉ L'.lattice →
-        PeriodPair.weierstrassP L' z - alpha_vanishes_on_grade_two l / 3 =
-          RatFunc.eval (RingHom.id ℂ) (hxPowPos L (alpha_vanishes_on_grade_two l) z) (V.shiftedX l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)))
+        PeriodPair.weierstrassP L' z - legendreA2Coeff l / 3 =
+          RatFunc.eval (RingHom.id ℂ) (hxPowPos L (legendreA2Coeff l) z) (V.translationSum l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)))
 
 def QuotientYDerivativeFormula : Prop :=
-  ∀ (l : ℂ) (L L' : PeriodPair), ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l → L.lattice ≤ L'.lattice →
+  ∀ (l : ℂ) (L L' : PeriodPair), ad_cube_zero_real_cast L (legendreA2Coeff l) = f l → L.lattice ≤ L'.lattice →
     ∀ z : ℂ, z ∉ L'.lattice →
       weierstrassY2 L' z = weierstrassY2 L z *
-        RatFunc.eval (RingHom.id ℂ) (hxPowPos L (alpha_vanishes_on_grade_two l) z) (ratFuncDerivative (V.shiftedX l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l))))
+        RatFunc.eval (RingHom.id ℂ) (hxPowPos L (legendreA2Coeff l) z) (ratFuncDerivative (V.translationSum l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l))))
 
 def QuotientCubicIdentity : Prop :=
-  ∀ (l : ℂ) (L L' : PeriodPair), ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l → L.lattice ≤ L'.lattice →
-    ad_cube_zero_real_cast L' (alpha_vanishes_on_grade_two l) = g l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l))
+  ∀ (l : ℂ) (L L' : PeriodPair), ad_cube_zero_real_cast L (legendreA2Coeff l) = f l → L.lattice ≤ L'.lattice →
+    ad_cube_zero_real_cast L' (legendreA2Coeff l) = g l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l))
 
 def SubgroupSizeEqualsAbsDet : Prop :=
-  ∀ (l : ℂ) (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ), ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l →
+  ∀ (l : ℂ) (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ), ad_cube_zero_real_cast L (legendreA2Coeff l) = f l →
     L.ω₁ = (M 0 0 : ℂ) * L'.ω₁ + (M 0 1 : ℂ) * L'.ω₂ →
     L.ω₂ = (M 1 0 : ℂ) * L'.ω₁ + (M 1 1 : ℂ) * L'.ω₂ →
-      ord2 l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)) = M.det.natAbs
+      legendreSubgroupCard l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)) = M.det.natAbs
 
 def PrimitiveMatrixOfLargeOrder : Prop :=
   ∀ (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ),
@@ -107,39 +107,39 @@ def PrimitiveMatrixOfLargeOrder : Prop :=
     (∃ w ∈ L'.lattice, ∀ k : ℕ, 0 < k → (k : ℂ) * w ∈ L.lattice → M.det.natAbs ≤ k) →
       ∀ k : ℕ, (∀ i j, (k : ℤ) ∣ M i j) → k = 1
 
-def ScaledFormElimination : Prop := FiniteKernelAndQuotientXFormula ∧ QuotientYDerivativeFormula ∧ QuotientCubicIdentity ∧ SubgroupSizeEqualsAbsDet ∧ PrimitiveMatrixOfLargeOrder
+def AllStatements : Prop := FiniteKernelAndQuotientXFormula ∧ QuotientYDerivativeFormula ∧ QuotientCubicIdentity ∧ SubgroupSizeEqualsAbsDet ∧ PrimitiveMatrixOfLargeOrder
 
 def LatticeMultiplierIntegrality : Prop :=
   ∀ (L : PeriodPair) (β : ℂ), (∀ z ∈ L.lattice, β * z ∈ L.lattice) → IsIntegral ℤ β
 
 def LatticeMultiplierRationalEndomorphism : Prop :=
-  ∀ (l : ℂ) (L : PeriodPair), ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l → ∀ β : ℂ, β ≠ 0 →
+  ∀ (l : ℂ) (L : PeriodPair), ad_cube_zero_real_cast L (legendreA2Coeff l) = f l → ∀ β : ℂ, β ≠ 0 →
     (∀ z ∈ L.lattice, β * z ∈ L.lattice) →
-    ∃ φ : (CellSide l).toAffine.Point →+ (CellSide l).toAffine.Point,
-      (∀ z : ℂ, φ (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z) = uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) (β * z)) ∧
+    ∃ φ : (legendreCurveAt l).toAffine.Point →+ (legendreCurveAt l).toAffine.Point,
+      (∀ z : ℂ, φ (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z) = uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) (β * z)) ∧
       ∃ a b : ℂ[X], b ≠ 0 ∧
-        ∀ (x y : ℂ) (h : (CellSide l).toAffine.Nonsingular x y), b.eval x ≠ 0 →
-          ∃ (y' : ℂ) (h' : (CellSide l).toAffine.Nonsingular (a.eval x / b.eval x) y'),
+        ∀ (x y : ℂ) (h : (legendreCurveAt l).toAffine.Nonsingular x y), b.eval x ≠ 0 →
+          ∃ (y' : ℂ) (h' : (legendreCurveAt l).toAffine.Nonsingular (a.eval x / b.eval x) y'),
             φ (.some x y h) = .some (a.eval x / b.eval x) y' h'
 
 def LegendreTorsionCoordinatesAlgebraic : Prop :=
-  ∀ (l : ℂ), IsAlgebraic ℚ l → ∀ (x y : ℂ) (h : (CellSide l).toAffine.Nonsingular x y),
-    addOrderOf (Point.some x y h : (CellSide l).toAffine.Point) ≠ 0 →
+  ∀ (l : ℂ), IsAlgebraic ℚ l → ∀ (x y : ℂ) (h : (legendreCurveAt l).toAffine.Nonsingular x y),
+    addOrderOf (Point.some x y h : (legendreCurveAt l).toAffine.Point) ≠ 0 →
       IsAlgebraic ℚ x ∧ IsAlgebraic ℚ y
 
-def JacobianValuationBounds2 : Prop :=
+def IsogenyStatement : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic]
     (l : AlgebraicClosure K), HasLegendreParameter W l →
-    ∀ (ι : AlgebraicClosure K →+* ℂ) (L : PeriodPair), ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two (ι l)) = f (ι l) →
+    ∀ (ι : AlgebraicClosure K →+* ℂ) (L : PeriodPair), ad_cube_zero_real_cast L (legendreA2Coeff (ι l)) = f (ι l) →
     ∀ β : ℂ, (∀ z ∈ L.lattice, β * z ∈ L.lattice) → (∀ n : ℤ, β ≠ n) → HasNonScalarRationalEndomorphism W
 
-theorem shifted_curve_eq_legendre_curve (L : PeriodPair) (l : ℂ) (h : ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l) :
-    shiftedWeierstrassCurve L (alpha_vanishes_on_grade_two l) = CellSide l := by
+theorem shifted_curve_eq_legendre_curve (L : PeriodPair) (l : ℂ) (h : ad_cube_zero_real_cast L (legendreA2Coeff l) = f l) :
+    shiftedWeierstrassCurve L (legendreA2Coeff l) = legendreCurveAt l := by
   have h0 := congrArg (Polynomial.eval 0) h
   have h1 := congrArg (Polynomial.eval 1) h
   have hm := congrArg (Polynomial.eval (-1)) h
-  simp only [ad_cube_zero_real_cast, f, alpha_vanishes_on_grade_two, eval_sub, eval_mul, eval_pow, eval_add, eval_X, eval_C, eval_one] at h0 h1 hm
-  simp only [shiftedWeierstrassCurve, CellSide, alpha_vanishes_on_grade_two, WeierstrassCurve.mk.injEq, true_and]
+  simp only [ad_cube_zero_real_cast, f, legendreA2Coeff, eval_sub, eval_mul, eval_pow, eval_add, eval_X, eval_C, eval_one] at h0 h1 hm
+  simp only [shiftedWeierstrassCurve, legendreCurveAt, legendreA2Coeff, WeierstrassCurve.mk.injEq, true_and]
   refine ⟨?_, ?_⟩
   · linear_combination (h1 - hm) / 2
   · linear_combination h0

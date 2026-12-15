@@ -48,7 +48,8 @@ theorem pencil_polynomial_admissible (hSource5 : AuxiliaryLinearDerivativeIdenti
   have hReduceLogDeriv : reducePolynomial p (weightedBinomial a b x) =
       C (((x 1 : ℤ) : ResidueFieldClosure p) ^ a) * X 0 ^ b - C (((x 0 : ℤ) : ResidueFieldClosure p) ^ b) * X 1 ^ a := by
     simp [reducePolynomial, weightedBinomial]
-  have hpd : pderiv 0 (reducePolynomial p (weightedBinomial a b x)) = C ((b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a) * X 0 ^ (b - 1) := by
+  have hpd : pderiv 0 (reducePolynomial p (weightedBinomial a b x)) = C ((b : ResidueFieldClosure p) * ((x 1 :
+      ℤ) : ResidueFieldClosure p) ^ a) * X 0 ^ (b - 1) := by
     rw [hReduceLogDeriv, map_sub, pderiv_C_mul, pderiv_C_mul, Derivation.leibniz_pow, Derivation.leibniz_pow,
       pderiv_X_self, pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0)]
     simp only [smul_zero, mul_zero, sub_zero, nsmul_eq_mul, smul_eq_mul, mul_one, map_mul, map_natCast]
@@ -65,12 +66,15 @@ theorem pencil_polynomial_admissible (hSource5 : AuxiliaryLinearDerivativeIdenti
     rcases prime_X_zero.irreducible.isUnit_or_isUnit he with hd | hu
     · exact hd
     · exact absurd (dvd_trans ⟨↑hu.unit⁻¹, by rw [he, mul_assoc, IsUnit.mul_val_inv, mul_one]⟩ hDerivAux) hX
-  have hRelPrimeConst : IsRelPrime (C ((b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a) : BivariatePolynomial p) (reducePolynomial p (weightedBinomial a b x)) :=
+  have hRelPrimeConst : IsRelPrime (C ((b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a) :
+      BivariatePolynomial p) (reducePolynomial p (weightedBinomial a b x)) :=
     fun d hd _ => isUnit_of_dvd_unit hd ((Ne.isUnit hc).map C)
   refine ⟨(C ((b : ResidueFieldClosure p) * ((x 1 : ℤ) : ResidueFieldClosure p) ^ a) * X 0 ^ (b - 1)) ^ p,
     C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p (weightedBinomial a b x),
-    -(C (b : ResidueFieldClosure p) * X 1 ^ p * pderiv 0 (reducePolynomial p (weightedBinomial a b x))), p • ((b - 1) • ArithmeticCore.Roth2.wt a b 0), ?_,
-    (C_mul_isWeightedHomogeneous2 _ ((isWeightedHomogeneous_X (ResidueFieldClosure p) (ArithmeticCore.Roth2.wt a b) 0).pow (b - 1))).pow p,
+    -(C (b : ResidueFieldClosure p) * X 1 ^ p * pderiv 0 (reducePolynomial p (weightedBinomial a b x))),
+        p • ((b - 1) • ArithmeticCore.Roth2.wt a b 0), ?_,
+    (C_mul_isWeightedHomogeneous2 _ ((isWeightedHomogeneous_X (ResidueFieldClosure p)
+        (ArithmeticCore.Roth2.wt a b) 0).pow (b - 1))).pow p,
     (hRelPrimeConst.mul_left hRelPrimeX.pow_left).pow_left, ?_⟩
   · rw [firstAuxiliaryLinear, hpd]
   · rw [(hSource5 p a b 0 (weightedBinomial a b x)).1, ← map_neg]

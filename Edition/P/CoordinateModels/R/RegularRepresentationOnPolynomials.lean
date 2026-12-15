@@ -17,7 +17,8 @@ open MvPolynomial
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K]
 
 omit [Fact p.Prime] in
-theorem eq_of_ev_eq_infinite [Infinite K] {P Q : CoordPolynomial K dep} (h : ∀ y : CoordinateFamily p ι K, ev K dep y P = ev K dep y Q) : P = Q := by
+theorem eq_of_ev_eq_infinite [Infinite K] {P Q : CoordPolynomial K dep} (h : ∀ y : CoordinateFamily p ι K,
+    ev K dep y P = ev K dep y Q) : P = Q := by
   refine MvPolynomial.funext fun x => ?_
   let y : CoordinateFamily p ι K := fun l => WittVector.mk p fun j => if h : j < dep l then x ⟨(l, j), h⟩ else 0
   have hy : ev K dep y = aeval x := by
@@ -31,7 +32,8 @@ theorem eq_of_ev_eq_infinite [Infinite K] {P Q : CoordPolynomial K dep} (h : ∀
 section rep
 variable {E : Type} [Ring E] [Algebra K E] {t : WittMultiIndex dep →₀ E}
 
-def right_base_of_compatible_forms (t : WittMultiIndex dep →₀ E) (φ : Module.Dual K E) : CoordPolynomial K dep := ∑ I ∈ t.support, monomial I (φ (t I))
+def right_base_of_compatible_forms (t : WittMultiIndex dep →₀ E) (φ : Module.Dual K E) : CoordPolynomial K dep :=
+    ∑ I ∈ t.support, monomial I (φ (t I))
 
 theorem dualPoly_coeff (φ : Module.Dual K E) (I : WittMultiIndex dep) : (right_base_of_compatible_forms t φ).coeff I = φ (t I) := by
   classical
@@ -46,7 +48,8 @@ theorem dualPoly_support_subset (φ : Module.Dual K E) : (right_base_of_compatib
   exact Finsupp.mem_support_iff.mpr fun h => hI (by rw [h, map_zero])
 
 omit [Fact p.Prime] in
-theorem ev_dualPoly (φ : Module.Dual K E) (y : CoordinateFamily p ι K) : ev K dep y (right_base_of_compatible_forms t φ) = φ (val t y) := by
+theorem ev_dualPoly (φ : Module.Dual K E) (y : CoordinateFamily p ι K) : ev K dep y (right_base_of_compatible_forms t φ) =
+    φ (val t y) := by
   rw [ev_eq_sum_monomials y _ (dualPoly_support_subset φ), val, Finsupp.sum, map_sum]
   exact Finset.sum_congr rfl fun I _ => by rw [dualPoly_coeff, map_smul, smul_eq_mul, smul_eq_mul, mul_comm]
 
@@ -82,7 +85,8 @@ theorem D_dualPoly (h : IsWittRepresentation p K t) (φ : Module.Dual K E) (J : 
     rw [← coeff_translate_witt, translate_dualPoly h, dualPoly_coeff, ev_dualPoly]
     rfl
 
-theorem mul_eq_sum_proj_mul (h : IsWittRepresentation p K t) (I J : WittMultiIndex dep) : t I * t J = ∑ L ∈ t.support, degree_scaleCols_le p I J L • t L := by
+theorem mul_eq_sum_proj_mul (h : IsWittRepresentation p K t) (I J : WittMultiIndex dep) : t I * t J =
+    ∑ L ∈ t.support, degree_scaleCols_le p I J L • t L := by
   rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff K]
   intro φ
   have h1 := coeff_D_eq_sum (p := p) I J (right_base_of_compatible_forms t φ) (dualPoly_support_subset φ)
@@ -107,13 +111,15 @@ theorem D_mem_weightBelow {γ : ℝ} {Q : CoordPolynomial K dep} (I : WittMultiI
   have := mem_weight_lt_iff.mp h b hb
   linarith
 
-theorem D_mem_truncatedSpace {N : ℝ} (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) (h : Q ∈ truncatedSpace p dep K N) : D p K I Q ∈ truncatedSpace p dep K N := by
+theorem D_mem_truncatedSpace {N : ℝ} (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) (h :
+    Q ∈ truncatedSpace p dep K N) : D p K I Q ∈ truncatedSpace p dep K N := by
   refine mem_weight_lt_iff.mpr fun a ha => ?_
   have h1 := mem_weight_lt_iff.mp (D_mem_weightBelow I h) a ha
   have h2 : 0 ≤ indexWeight p 1 I := indexWeight_nonneg (fun _ => zero_le_one) I
   linarith
 
-theorem D_eq_zero_of_high_weight {N : ℝ} {I : WittMultiIndex dep} (hI : N < indexWeight p 1 I) {Q : CoordPolynomial K dep} (h : Q ∈ truncatedSpace p dep K N) :
+theorem D_eq_zero_of_high_weight {N : ℝ} {I : WittMultiIndex dep} (hI : N < indexWeight p 1 I) {Q :
+    CoordPolynomial K dep} (h : Q ∈ truncatedSpace p dep K N) :
     D p K I Q = 0 := by
   rw [← support_eq_empty, Finset.eq_empty_iff_forall_notMem]
   intro a ha
@@ -128,7 +134,8 @@ def reg2 (N : ℝ) : WittMultiIndex dep →₀ Module.End K (truncatedSpace p de
       by_contra hlt
       exact hI (LinearMap.ext fun Q => Subtype.ext (D_eq_zero_of_high_weight (not_le.mp hlt) Q.2))
 
-theorem reg_apply {N : ℝ} (I : WittMultiIndex dep) (Q : truncatedSpace p dep K N) : (reg2 p dep K N I Q : CoordPolynomial K dep) = D p K I Q := rfl
+theorem reg_apply {N : ℝ} (I : WittMultiIndex dep) (Q : truncatedSpace p dep K N) : (reg2 p dep K N I Q :
+    CoordPolynomial K dep) = D p K I Q := rfl
 
 theorem reg_pow_apply {N : ℝ} (I : WittMultiIndex dep) (k : ℕ) (Q : truncatedSpace p dep K N) :
     ((reg2 p dep K N I ^ k) Q : CoordPolynomial K dep) = (D p K I ^ k) Q := by
@@ -148,7 +155,8 @@ theorem val_reg_apply {N : ℝ} (y : CoordinateFamily p ι K) (Q : truncatedSpac
 
 theorem reg_isRepresentation (N : ℝ) : IsWittRepresentation p K (reg2 p dep K N) where
   zero := LinearMap.ext fun Q => Subtype.ext (by rw [reg_apply, D_zero]; rfl)
-  add y y' := LinearMap.ext fun Q => Subtype.ext (by rw [Module.End.mul_apply, val_reg_apply, val_reg_apply, val_reg_apply, translate_witt_add])
+  add y y' := LinearMap.ext fun Q => Subtype.ext (by rw [Module.End.mul_apply, val_reg_apply, val_reg_apply,
+      val_reg_apply, translate_witt_add])
 
 omit [Fintype ι] [DecidableEq ι] [Fact p.Prime] in
 theorem exists_truncatedSpace_mem (Q : CoordPolynomial K dep) : ∃ N : ℝ, Q ∈ truncatedSpace p dep K N := by

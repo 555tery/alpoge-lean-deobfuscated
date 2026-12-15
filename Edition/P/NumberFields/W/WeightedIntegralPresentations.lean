@@ -10,11 +10,11 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open NumberField Module
 
-section TranscendenceBasisAlgSize
+section NumberFieldLemmas
 variable (F : Type) [Field F] [NumberField F]
 def dual_core_variant : ℕ := Nat.clog 2 (finrank ℚ F) + 2
 def logApproximationScale : ℝ := Real.log (3 * idealApproximationConstant F) + logRootDiscriminant F
-end TranscendenceBasisAlgSize
+end NumberFieldLemmas
 
 def value2 {R : Type} [CommRing R] {r : ℕ} (s : Fin r → R) (c : Finset (Fin r) → ℤ) : R := ∑ J, (c J : R) * squarefreeMonomialDerivative s ∅ J
 

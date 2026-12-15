@@ -92,7 +92,8 @@ private theorem twistedWittCoeff_mem_weight {R : Type} [CommRing R] {s m : ℕ}
       (twistedWitt p (X : RelVarIndex s m → MvPolynomial (RelVarIndex s m) R)
         (e v.1 % (p : ℤ) ^ m).toNat v.1) := by
     simpa only [twistedWitt, add_zero] using
-      WittFilteredShifted.mul hm (WittFilteredShifted.pow hm (witt_filtered_shifted_of_option p none) _) (witt_filtered_shifted_of_option p (some v.1))
+      WittFilteredShifted.mul hm (WittFilteredShifted.pow hm (witt_filtered_shifted_of_option p none) _)
+          (witt_filtered_shifted_of_option p (some v.1))
   refine hm (le_of_eq ?_) (h ((v.2 : ℕ) + 1) (by omega))
   simp only [chartLevelWeight]
   push_cast
@@ -100,7 +101,8 @@ private theorem twistedWittCoeff_mem_weight {R : Type} [CommRing R] {s m : ℕ}
 
 private theorem aeval_twisted_weight_bound (K : Type) [Field K] [CharP K p] {R : Type} [CommRing R]
     [Algebra K R] {s m W : ℕ} (e : Fin s → ℤ) (q : WittChartPoly R s m)
-    (hq : WeightedDegeneration (chartLevelWeight p) W q) : WeightedDegeneration (relVarWeight p) W (aeval (twistedWittCoeff p R e) q) := by
+    (hq : WeightedDegeneration (chartLevelWeight p) W q) : WeightedDegeneration (relVarWeight p) W (aeval
+        (twistedWittCoeff p R e) q) := by
   rcases subsingleton_or_nontrivial R with hR | hR
   · intro b hb
     exact absurd (Subsingleton.elim _ _) (mem_support_iff.mp hb)
@@ -159,7 +161,8 @@ private theorem relVarSubst_mem_weight {R : Type} [CommRing R] {s m : ℕ} (v : 
 
 private theorem homogenizedReduction_weight_bound (K : Type) [Field K] [CharP K p] {R : Type} [CommRing R]
     [Algebra K R] {s m W : ℕ} (e : Fin s → ℤ) (q : WittChartPoly R s m)
-    (hq : WeightedDegeneration (chartLevelWeight p) W q) : WeightedDegeneration (wittVarWeight p) (2 * W) (homogenizedReduction p R W e q) := by
+    (hq : WeightedDegeneration (chartLevelWeight p) W q) : WeightedDegeneration (wittVarWeight p) (2 * W)
+        (homogenizedReduction p R W e q) := by
   classical
   rw [← mem_iff_weighted_degeneration]
   refine AddSubgroup.sum_mem _ fun b hb => ?_

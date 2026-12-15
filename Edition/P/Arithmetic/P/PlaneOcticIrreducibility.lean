@@ -11,7 +11,8 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
+    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 namespace plane_octic_irreducible
 
@@ -201,7 +202,8 @@ lemma octic_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) {L : 
   rw [e, ← map_plane_octic_form3] at h
   exact (map_eq_zero_iff φ φ.injective).1 h
 
-lemma factor_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) (hPeriod4 : CurveFunctionFieldLift) [CharZero K] [IsAlgClosed K]
+lemma factor_vanishes_on_curve_image (hRightInvertible : IsRightInvertible) (hPeriod4 : CurveFunctionFieldLift)
+    [CharZero K] [IsAlgClosed K]
     {f g : MvPolynomial (Fin 3) K} (hfg : planeOcticPoly K = f * g) :
     (∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) f = 0) ∨
       (∀ P ∈ hScale11 K, MvPolynomial.eval (curveParamPoint P.1 P.2) g = 0) := by
@@ -402,6 +404,7 @@ end plane_octic_irreducible
 
 theorem plane_octic_irreducible : OcticGeometryFromParametrization := by
   intro hRightInvertible hPeriod4 K _ _ _
-  exact ⟨plane_octic_irreducible.planeOcticPoly_irreducible hRightInvertible hPeriod4, plane_octic_irreducible.coordinate_slices_injective⟩
+  exact ⟨plane_octic_irreducible.planeOcticPoly_irreducible hRightInvertible hPeriod4,
+      plane_octic_irreducible.coordinate_slices_injective⟩
 
 end ArithmeticCore.PlaneOctic2

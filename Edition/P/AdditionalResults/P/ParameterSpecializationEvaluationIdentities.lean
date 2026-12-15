@@ -7,7 +7,7 @@ homomorphisms, sum reassociation and lifts into algebraic closures.
 import Mathlib
 set_option autoImplicit false
 
-namespace SupplementaryConsequences.C.MonomialChartRefinement
+namespace SupplementaryConsequences.C.Construction16
 open MvPolynomial
 variable {σ τ τ' γ Ω : Type} [Field Ω]
 
@@ -62,4 +62,4 @@ theorem map_presented_submodule {γ γ' ι ι' Ω : Type} [Field Ω] (R : MvPoly
 theorem aeval_rename_inl3 {γ ι Ω : Type} [Field Ω] (R : MvPolynomial γ ℤ) (c : γ → Ω) (z : ι → Ω) :
     aeval (Sum.elim c z) (rename Sum.inl R) = aeval c R := aeval_rename_of_comp (fun _ => rfl) _
 
-end SupplementaryConsequences.C.MonomialChartRefinement
+end SupplementaryConsequences.C.Construction16

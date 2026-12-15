@@ -9,7 +9,7 @@ public import P.Arithmetic.R.RootConstraintReductionConditions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace RootAuxiliaryFromConstraintsAndElimination2
@@ -43,4 +43,4 @@ theorem bounded_conclusion_of_root_stability : ∀ (_ : RootConstraintDerivative
     exact RootAuxiliaryFromConstraintsAndElimination2.twice_succ_mul_le_eight_mul_sq hIc)
   simpa using hDEstimate
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

@@ -144,8 +144,8 @@ theorem map_specialise_option {k k' : Type} [Field k] [Field k'] (f : k →+* k'
   | mul_X p i hp => cases i <;> simp [hp]
 
 theorem proximity_bound_of_empty_boundary {G G' G'' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') (hJ' : IteratedLift 1 G' G'') (hT : QuantitativeInputs G)
-    (hFP : PolynomialDerivativeExpansion) (hGEstimate : BoundedGenericLift G G') (hGAux3 : BoundedUniversalPoint G) (hGEstimate2 : BoundedDifferentialBasis G)
-    (hApproximation : BoundedIntegralApproximation G) (hTH : SpecialisedCoordinateHeightBound G) (hDE : BoundedSpecialisationLifting G) (hPBound2 : HomogeneousLocalHeightBound G) (S : ProductCompatibility)
+    (derivExpansion : PolynomialDerivativeExpansion) (hGEstimate : BoundedGenericLift G G') (hUnivPoint : BoundedUniversalPoint G) (hGEstimate2 : BoundedDifferentialBasis G)
+    (hIntApprox : BoundedIntegralApproximation G) (hSpecHeight : SpecialisedCoordinateHeightBound G) (hDE : BoundedSpecialisationLifting G) (hPBound2 : HomogeneousLocalHeightBound G) (S : ProductCompatibility)
     (hΛ : ∀ b, S.ω.Λ b = ∅) {g : ℕ} {θ : S.k} (hS : S.DataAndLawsOfSize g θ) (K : Type) [Field K] [Algebra S.k K]
     (o₁ : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K) (hgen : S.ω.IsGenericPoint2 o₁ ζ) {ι' : Type} [Fintype ι']
     {σ : ι' → MvPolynomial (Fin (S.r + 1)) S.k} {e : ℕ} (hσ : ∀ i, (σ i).IsHomogeneous e)
@@ -173,7 +173,7 @@ theorem proximity_bound_of_empty_boundary {G G' G'' : ℕ → ℕ} (hIndexJ : It
   have hS3 : S.DataAndLawsOfSize m θ := dataAndLawsOfSize_mono2 hgm hS
   obtain ⟨C, ⟨Γ⟩⟩ := hGEstimate2 S m θ hS3 Ω hasCubeInputSize o ξ T ⟨hξ, hHasXi, hbasis.1, hLinIndep11⟩ hbasis
   obtain ⟨γ, _, k', K', _, _, _, _, _, f, c, j₀, combined, φ, Φ, U, T', carryDigits, hjZero, hPhiXiEq, hPhiFNe, hSizeBound39, hGenMem4, hcases⟩ :=
-    exists_differential_basis_generators hG hT hFP S hΛ (dataAndLawsOfSize_mono2 (hlt m).le hS3) K o₁ ζ hgen Γ
+    exists_differential_basis_generators hG hT derivExpansion S hΛ (dataAndLawsOfSize_mono2 (hlt m).le hS3) K o₁ ζ hgen Γ
   set g₁ := G^[3] (G m) with hg₁
   have hgOneEq : g₁ = G^[4] m := (Function.iterate_succ_apply G 3 m).symm
   obtain ⟨hgLeG1, hGg1Le, hchain⟩ := proximity_growth_bounds hIndexJ hJ' hgm (d := finrank ℚ F) hmLe5
@@ -217,15 +217,15 @@ theorem proximity_bound_of_empty_boundary {G G' G'' : ℕ → ℕ} (hIndexJ : It
       · rw [show φ (w (Sum.inl j)) = _ from h]
         exact (Γ.lamSpec i b).2
     · exact ⟨X (some l), 1, bounded_X _ hm1, bounded_one, by simp, by simp [w, hPhiXiEq, W]⟩
-  choose auxWidth hDegBound7 hqa hqb hqNe2 hqEq using hquot
-  set pushForward : γ ⊕ Fin (S.r + 1) → F := fun q => aeval jInvariantFormula (auxWidth q) / aeval jInvariantFormula (hDegBound7 q) with hQuotDef
-  have hDenomNe4 : ∀ q, aeval jInvariantFormula (hDegBound7 q) ≠ 0 := fun q =>
-    hNonvanish6 _ ((hqb q).mono (hIterate 1 50 m m (by norm_num) le_rfl)) (hqNe2 q)
+  choose numPoly2 denPoly2 hqa hqb hqNonvanish hNumBound2 using hquot
+  set pushForward : γ ⊕ Fin (S.r + 1) → F := fun q => aeval jInvariantFormula (numPoly2 q) / aeval jInvariantFormula (denPoly2 q) with hQuotDef
+  have hDenomNe4 : ∀ q, aeval jInvariantFormula (denPoly2 q) ≠ 0 := fun q =>
+    hNonvanish6 _ ((hqb q).mono (hIterate 1 50 m m (by norm_num) le_rfl)) (hqNonvanish q)
   have hcons : ∀ q (t : MvPolynomial (Option (Fin (S.r + 1))) ℤ), φ (w q) = aeval W t → pushForward q = aeval jInvariantFormula t := by
     intro q t ht
-    have h0 := hSpecialises7 (hDegBound7 q * t - auxWidth q) (by rw [map_sub, map_mul, ← ht, hqEq, sub_self])
+    have h0 := hSpecialises7 (denPoly2 q * t - numPoly2 q) (by rw [map_sub, map_mul, ← ht, hNumBound2, sub_self])
     rw [map_sub, map_mul, sub_eq_zero] at h0
-    show aeval jInvariantFormula (auxWidth q) / aeval jInvariantFormula (hDegBound7 q) = aeval jInvariantFormula t
+    show aeval jInvariantFormula (numPoly2 q) / aeval jInvariantFormula (denPoly2 q) = aeval jInvariantFormula t
     rw [← h0, mul_div_cancel_left₀ _ (hDenomNe4 q)]
   have hRhoBound2 : Homogeneous2 fun i => map f (S.ρ i) := fun i => by
     obtain ⟨e', hOneLeE4⟩ := S.homogeneous i
@@ -264,15 +264,15 @@ theorem proximity_bound_of_empty_boundary {G G' G'' : ℕ → ℕ} (hIndexJ : It
     have b2 := (hsum 7 m _ _ b1 a3).1
     exact (hsum 8 m _ _ b2 b2).2.2.2.2.2.trans (hIterate 9 50 m m (by norm_num) le_rfl)
   have hQuotNe : aeval pushForward h ≠ 0 := by
-    have h1 := CosetListReduction.specialise_quotients_aeval_ne_zero hG hM W extPoint hActionAux auxWidth hDegBound7 (fun j => ⟨hqa j, hqb j⟩)
-      (fun q => φ (w q)) hqNe2 hqEq h hBoundAux5 hφw
-    have e : (fun j => aeval extPoint (auxWidth j) / aeval extPoint (hDegBound7 j)) = fun j => algebraMap F S.E (pushForward j) := by
+    have h1 := CosetListReduction.specialise_quotients_aeval_ne_zero hG hM W extPoint hActionAux numPoly2 denPoly2 (fun j => ⟨hqa j, hqb j⟩)
+      (fun q => φ (w q)) hqNonvanish hNumBound2 h hBoundAux5 hφw
+    have e : (fun j => aeval extPoint (numPoly2 j) / aeval extPoint (denPoly2 j)) = fun j => algebraMap F S.E (pushForward j) := by
       funext j
       simp only [pushForward, hAevalExt, map_div₀]
     rw [e, ← map_aeval3 (algebraMap F S.E) pushForward h] at h1
     exact fun h0 => h1 (by rw [h0, map_zero])
-  obtain ⟨A, ψ, -, hwAux5, -, -, hPowerIdentity, -⟩ := CosetListReduction.exists_specialisation_of_roots W extPoint hWx auxWidth hDegBound7
-    (fun q => φ (w q)) (fun q => by rw [hAevalExt]; exact (map_ne_zero _).2 (hDenomNe4 q)) hqEq (Empty.elim : Empty → Ω)
+  obtain ⟨A, ψ, -, hwAux5, -, -, hPowerIdentity, -⟩ := CosetListReduction.exists_specialisation_of_roots W extPoint hWx numPoly2 denPoly2
+    (fun q => φ (w q)) (fun q => by rw [hAevalExt]; exact (map_ne_zero _).2 (hDenomNe4 q)) hNumBound2 (Empty.elim : Empty → Ω)
     (Empty.elim : Empty → Polynomial (MvPolynomial (γ ⊕ Fin (S.r + 1)) ℤ)) (fun l => l.elim) (fun l => l.elim)
   have hSpecQuot : Specialises2 w pushForward := by
     have h1 := CosetListReduction.specialises_of_common_coordinates A ψ (fun q => φ (w q)) hwAux5 pushForward fun q => by
@@ -323,8 +323,8 @@ theorem proximity_bound_of_empty_boundary {G G' G'' : ℕ → ℕ} (hIndexJ : It
     refine ⟨rename (fun o : Option (Fin (S.r + 1)) => o.elim (Sum.inl j₀) Sum.inr) q, (hBetaAux18.rename _).mono hgLeG1, ?_⟩
     rw [← hq, map_specialise_option, aeval_rename, GeneratedCotangent2.specialise2]
     exact congrArg (fun v => aeval v q) (funext fun o => by cases o <;> simp [hjZero])
-  have hExpandEq := importedLogForms.baseChangeChartProperty hFP S.homogeneous S.ω S.G S.spanning S.closed K o₁ ζ hgen hΛ f o combined
-    Φ.renameToChartVariables
+  have hExpandEq := importedLogForms.baseChangeChartProperty derivExpansion S.homogeneous S.ω S.G S.spanning S.closed K o₁ ζ hgen hΛ f o combined
+    Φ.inChart
   have hOpenInter := importedLogForms.valuation_witness_of_nonzero_eval hRhoBound2 Φ hLambdaBound (fun i => ⟨e, (hσ i).map f⟩) hExistsNe3
   have key := hPBound2 g₁ γ k' c S.r S.ι (fun i => map f (S.ρ i)) hRhoBound2 (S.ω.baseChange2 f) K' o combined Φ U T' carryDigits hExpandEq ι'
     (fun i => map f (σ i)) e (fun i => (hσ i).map f) (hcard.trans hgLeG1) hTransfer26 hOpenInter F z' hExpansion V
@@ -338,8 +338,8 @@ theorem proximity_bound_of_empty_boundary {G G' G'' : ℕ → ℕ} (hIndexJ : It
       (G^[30] (m + finrank ℚ F) : ℝ) * (1 + Real.log |(discr F : ℝ)|) := by
     intro j
     rw [show algebraMap k' K' (c j) = w (Sum.inl j) from rfl, hVal2]
-    exact specialised_quotient_height_bound hG hT hGAux3 hApproximation hTH S hΛ hS3 K o₁ ζ hgen Γ F x hSpecialises7 hNonvanish6 (φ (w (Sum.inl j))) (hcases j)
-      (auxWidth _) (hDegBound7 _) ((hqa _).mono hLeGFifth) ((hqb _).mono hLeGFifth) (hqNe2 _) (hqEq _)
+    exact specialised_quotient_height_bound hG hT hUnivPoint hIntApprox hSpecHeight S hΛ hS3 K o₁ ζ hgen Γ F x hSpecialises7 hNonvanish6 (φ (w (Sum.inl j))) (hcases j)
+      (numPoly2 _) (denPoly2 _) ((hqa _).mono hLeGFifth) ((hqb _).mono hLeGFifth) (hqNonvanish _) (hNumBound2 _)
   set d := finrank ℚ F with hd
   set BoxInputIndex := 1 + Real.log |(discr F : ℝ)| with hLocalBound
   set B := (G^[30] (m + d) : ℝ) with hBDef
@@ -374,7 +374,7 @@ end EmptyBoundaryProximityReduction
 
 open EmptyBoundaryProximityReduction in
 theorem empty_boundary_proximity_reduction : EmptyBoundaryProximityReduction := by
-  intro hFP G G' G'' hIndexJ hJ' hT hGEstimate hGAux3 hGEstimate2 hApproximation hTH hDE hPBound2 g k _ _ θ r ι _ ρ hρ ω G₀ homogeneous_eq_span_variable_pow hClosed4 hΛ hsize hDistEq K _ _ o
+  intro derivExpansion G G' G'' hIndexJ hJ' hT hGEstimate hUnivPoint hGEstimate2 hIntApprox hSpecHeight hDE hPBound2 g k _ _ θ r ι _ ρ hρ ω G₀ homogeneous_eq_span_variable_pow hClosed4 hΛ hsize hDistEq K _ _ o
     ζ hgen ι' _ σ e hσ hcard hSigmaAux5 F _ _ _ z hZNonneg3 hzρ hOLtFSigma V
   haveI : Module.Finite k F := Module.Finite.of_restrictScalars_finite ℚ k F
   haveI : IsAlgClosure k (AlgebraicClosure F) := IsAlgClosure.ofAlgebraic k F (AlgebraicClosure F)
@@ -400,7 +400,7 @@ theorem empty_boundary_proximity_reduction : EmptyBoundaryProximityReduction := 
   have hSigmaX : ∃ i, aeval x (σ i) ≠ 0 := by
     obtain ⟨i, hi⟩ := hOLtFSigma
     exact ⟨i, by rw [hxs (hσ i)]; exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hb)) hi⟩
-  exact proximity_bound_of_empty_boundary hIndexJ hJ' hT hFP hGEstimate hGAux3 hGEstimate2 hApproximation hTH hDE hPBound2
+  exact proximity_bound_of_empty_boundary hIndexJ hJ' hT derivExpansion hGEstimate hUnivPoint hGEstimate2 hIntApprox hSpecHeight hDE hPBound2
     ⟨k, r, ι, ρ, hρ, ω, G₀, homogeneous_eq_span_variable_pow, hClosed4, AlgebraicClosure F⟩ hΛ ⟨inferInstance, hsize, hDistEq⟩ K o ζ hgen hσ hcard hSigmaAux5 F
     x hx hSigmaX V
 

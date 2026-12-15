@@ -12,10 +12,12 @@ import P.Consequences.G.GoodApproximationAssembly
 
 namespace ArithmeticCore.EllipticCurves.UniformityBounds
 
-open StatementData ArithmeticResults ArithmeticResults.DegreeTheory ArithmeticResults.EllipticArithmetic ArithmeticResults.EllipticTorsionTheory Module NumberField
+open StatementData ArithmeticResults ArithmeticResults.DegreeTheory ArithmeticResults.EllipticArithmetic
+    ArithmeticResults.EllipticTorsionTheory Module NumberField
 
 theorem mod_p_auxiliary_data_exists : goodApproxExistence :=
-  good_approx_exists exists_auxiliary_data_large_prime matrix_fourier_identities j_invariant_core_facts.1 j_invariant_core_facts.2.1 j_invariant_core_facts.2.2.2.2.2
+  good_approx_exists exists_auxiliary_data_large_prime matrix_fourier_identities j_invariant_core_facts.1
+      j_invariant_core_facts.2.1 j_invariant_core_facts.2.2.2.2.2
     weighted_norm_product_bound bounded_lift_count_lower_bound hecke_orbit_height_sum_bound weighted_sigma_log_sum_le
     j_invariant_core_facts.2.2.1
 
@@ -41,13 +43,15 @@ theorem serre_uniformity_of_inputs (h0 : reductionToCartanImplication) (h1 : dis
     (h3 : approxImpliesHeightBound) (h4 : anticommutingMatrixFamily) (h5 : frameExistence) (h6 : isogenyMatrixPowerScalar)
     (h7 : ramifiedInertiaWitness) (hMulLe33 : discriminantBoundAssembly) (B : ℕ → ℕ) (hB : stableCyclicTorsionBound B) :
     serreUniformityStatement (importedDegreeBound B) :=
-  h2 (h0 geometric_torsion_product_identity exists_variable_change_add_equiv invariant_line_or_contains_sl_two prime_to_p_gl_two_subgroup_cases)
+  h2 (h0 geometric_torsion_product_identity exists_variable_change_add_equiv invariant_line_or_contains_sl_two
+      prime_to_p_gl_two_subgroup_cases)
     h1 (hMulLe33 h5 h7 h6 h4 (h3 mod_p_auxiliary_data_exists)) single_curve_height_bound
     (jHeight_from_truncated_prime_sum j_height_bound_of_abc_field) polynomial_prime_bound_explicit
     (fun F _ _ W p hΔ hp h5 hN =>
       have hs := normalizer_case_excluded F W p hp h5 hN
       ⟨hs, by simpa [baseHeightConstant] using period_based_arithmetic_estimate F W p hΔ hp (by omega) hs⟩)
-    doubleExponentialConstant B doubleExponentialConstant_mono (fun d => ⟨poly_le_doubleExponentialConstant d, height_conductor_bound_sixth d⟩) hB
+    doubleExponentialConstant B doubleExponentialConstant_mono (fun d => ⟨poly_le_doubleExponentialConstant d,
+        height_conductor_bound_sixth d⟩) hB
 
 theorem full_image_bound_of_uniformity {B : ℕ → ℕ} (h : serreUniformityStatement B) :
     NumberFieldFullImageBound fun d _ => B d + 20 := fun F _ _ W p hΔ hcSpec2 hp hB hD =>

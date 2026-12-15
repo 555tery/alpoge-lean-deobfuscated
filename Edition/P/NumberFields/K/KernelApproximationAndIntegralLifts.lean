@@ -100,7 +100,7 @@ private lemma abs_shiftedCoeffs_le {r r' : ℕ} (e : Fin r ↪ Fin r') (v : Fin 
     (hc : ∀ J, |(c J : ℝ)| ≤ M) (L : Finset (Fin r')) :
     |(shiftedCoeffs e v c L : ℝ)| ≤ 2 ^ r * (2 ^ r * (M * Real.exp (ℓ * r))) := by
   have hM : 0 ≤ M := (abs_nonneg _).trans (hc ∅)
-  have hPointwise : ∀ J K, |((if K.map e = L then c J * ∏ i ∈ J \ K, (-v i) else 0 : ℤ) : ℝ)| ≤
+  have hTermBound : ∀ J K, |((if K.map e = L then c J * ∏ i ∈ J \ K, (-v i) else 0 : ℤ) : ℝ)| ≤
       M * Real.exp (ℓ * r) := by
     intro J K
     split_ifs
@@ -120,7 +120,7 @@ private lemma abs_shiftedCoeffs_le {r r' : ℕ} (e : Fin r ↪ Fin r') (v : Fin 
       |((if K.map e = L then c J * ∏ i ∈ J \ K, (-v i) else 0 : ℤ) : ℝ)| ≤
       2 ^ r * (M * Real.exp (ℓ * r)) := by
     intro J
-    refine (Finset.sum_le_card_nsmul _ _ _ fun K _ => hPointwise J K).trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ _ fun K _ => hTermBound J K).trans ?_
     rw [Finset.card_powerset, nsmul_eq_mul]
     push_cast
     refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hM (Real.exp_pos _).le)
@@ -139,17 +139,17 @@ private lemma abs_shiftedCoeffs_le {r r' : ℕ} (e : Fin r ↪ Fin r') (v : Fin 
         ring
 
 private lemma exists_bounded_value_of_shifted_generators {r r' : ℕ} (s : Fin r → 𝓞 F) (s' : Fin r' → 𝓞 F) (e : Fin r ↪ Fin r')
-    (v : Fin r → ℤ) (Λ ℓ : ℝ) (hComponents : BoundedIntegralPresentation s Λ) (hs : ∀ i, s' (e i) = s i + v i)
+    (v : Fin r → ℤ) (Λ ℓ : ℝ) (hLift42 : BoundedIntegralPresentation s Λ) (hs : ∀ i, s' (e i) = s i + v i)
     (hℓ : 1 ≤ ℓ) (hΛ : ℓ * r' ≤ Λ) (hWitness : ∀ i, |(v i : ℝ)| ≤ Real.exp ℓ) (x : 𝓞 F) :
     ∃ c, value2 s' c = x ∧ ∀ J, |(c J : ℝ)| ≤ Real.exp (4 * Λ) * (1 + house (x : F)) := by
-  obtain ⟨c, hcx, hc⟩ := hComponents.lift x
+  obtain ⟨c, hcx, hc⟩ := hLift42.lift x
   refine ⟨shiftedCoeffs e v c, by rw [value_shiftedCoeffs s s' e v hs, hcx], fun L => ?_⟩
-  have hrSq : (r : ℝ) ≤ r' := by
+  have hRLe : (r : ℝ) ≤ r' := by
     have := Fintype.card_le_of_embedding e
     simp only [Fintype.card_fin] at this
     exact_mod_cast this
   have hr' : (r' : ℝ) ≤ ℓ * r' := le_mul_of_one_le_left (Nat.cast_nonneg _) hℓ
-  have hRLe9 : ℓ * r ≤ ℓ * r' := mul_le_mul_of_nonneg_left hrSq (by linarith)
+  have hRLe9 : ℓ * r ≤ ℓ * r' := mul_le_mul_of_nonneg_left hRLe (by linarith)
   have hx : 0 ≤ 1 + house (x : F) := by linarith [house_nonneg (x : F)]
   refine (abs_shiftedCoeffs_le e v c ℓ _ (by linarith) hWitness hc L).trans ?_
   have h2 := two_pow_le_exp r
@@ -163,21 +163,21 @@ private lemma exists_bounded_value_of_shifted_generators {r r' : ℕ} (s : Fin r
     _ ≤ Real.exp (4 * Λ) * (1 + house (x : F)) := mul_le_mul_of_nonneg_right hE hx
 
 theorem bounded_presentation_of_shift : translatedPresentationExtension := by
-  intro F _ _ r r' s s' e v Λ ℓ hComponents hs hℓ hΛ hWitness hs'
+  intro F _ _ r r' s s' e v Λ ℓ hLift42 hs hℓ hΛ hWitness hs'
   have hr' : (r' : ℝ) ≤ ℓ * r' := le_mul_of_one_le_left (Nat.cast_nonneg _) hℓ
   have hLambdaNonneg : 0 ≤ Λ := by linarith [(Nat.cast_nonneg r' : (0 : ℝ) ≤ r')]
-  have hlift := exists_bounded_value_of_shifted_generators s s' e v Λ ℓ hComponents hs hℓ hΛ hWitness
+  have hlift := exists_bounded_value_of_shifted_generators s s' e v Λ ℓ hLift42 hs hℓ hΛ hWitness
   refine ⟨fun x => ?_, fun x hx => ?_⟩
   · obtain ⟨c, hcx, hc⟩ := hlift x
     refine ⟨c, hcx, fun J => (hc J).trans ?_⟩
     have hx : 0 ≤ 1 + house (x : F) := by linarith [house_nonneg (x : F)]
     exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by linarith)) hx
   · set n : Finset (Fin r') → ℤ := fun J => round (x J)
-    have hDistLe2 : ∀ J, |x J - n J| ≤ 1 / 2 := fun J => abs_sub_round (x J)
+    have hRound : ∀ J, |x J - n J| ≤ 1 / 2 := fun J => abs_sub_round (x J)
     have hy : house ((value2 s' n : 𝓞 F) : F) ≤ Real.exp (2 * Λ) := by
       rw [house, canonicalEmbedding.norm_le_iff]
       intro φ
-      have hVal2 : φ ((value2 s' n : 𝓞 F) : F) =
+      have hEmbedEq : φ ((value2 s' n : 𝓞 F) : F) =
           ∑ J, (((n J : ℝ) - x J : ℝ) : ℂ) * ∏ i ∈ J, φ (s' i : F) := by
         have h0 := hx φ
         simp only [squarefreeMonomialDerivative_empty] at h0
@@ -185,7 +185,7 @@ theorem bounded_presentation_of_shift : translatedPresentationExtension := by
           RingOfIntegers.coe_eq_algebraMap] at *
         push_cast
         simp only [sub_mul, Finset.sum_sub_distrib, h0, sub_zero]
-      rw [hVal2]
+      rw [hEmbedEq]
       calc ‖∑ J, (((n J : ℝ) - x J : ℝ) : ℂ) * ∏ i ∈ J, φ (s' i : F)‖
           ≤ ∑ J : Finset (Fin r'), ‖(((n J : ℝ) - x J : ℝ) : ℂ) * ∏ i ∈ J, φ (s' i : F)‖ :=
             norm_sum_le _ _
@@ -193,7 +193,7 @@ theorem bounded_presentation_of_shift : translatedPresentationExtension := by
             refine Finset.sum_le_sum fun J _ => ?_
             rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_prod]
             have h1 : |(n J : ℝ) - x J| ≤ 1 := by
-              rw [abs_sub_comm]; linarith [hDistLe2 J]
+              rw [abs_sub_comm]; linarith [hRound J]
             have h2 : ∏ i ∈ J, ‖φ (s' i : F)‖ ≤ Real.exp (ℓ * r') := by
               calc ∏ i ∈ J, ‖φ (s' i : F)‖ ≤ ∏ _i ∈ J, Real.exp ℓ :=
                     Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
@@ -216,16 +216,16 @@ theorem bounded_presentation_of_shift : translatedPresentationExtension := by
         _ ≤ Real.exp (2 * Λ) := by
             rw [← Real.exp_add]
             exact Real.exp_le_exp.mpr (by linarith)
-    obtain ⟨c', hCEq4, hc'⟩ := hlift (value2 s' n)
-    refine ⟨n - c', by rw [value_sub4, hCEq4, sub_self], fun J => ?_⟩
+    obtain ⟨c', hLiftEq, hc'⟩ := hlift (value2 s' n)
+    refine ⟨n - c', by rw [value_sub4, hLiftEq, sub_self], fun J => ?_⟩
     have hb := hc' J
     have hh : 1 + house ((value2 s' n : 𝓞 F) : F) ≤ 1 + Real.exp (2 * Λ) := by linarith
     have h4 : Real.exp (4 * Λ) * (1 + Real.exp (2 * Λ)) ≤ 2 * Real.exp (6 * Λ) := by
       rw [mul_add, mul_one, ← Real.exp_add, show 4 * Λ + 2 * Λ = 6 * Λ by ring]
       have : Real.exp (4 * Λ) ≤ Real.exp (6 * Λ) := Real.exp_le_exp.mpr (by linarith)
       linarith
-    have h6 : 1 ≤ Real.exp (6 * Λ) := Real.one_le_exp (by linarith)
-    have hAux2 : 3 * Real.exp (6 * Λ) ≤ Real.exp (10 * Λ + 5) := by
+    have hOneLeExp : 1 ≤ Real.exp (6 * Λ) := Real.one_le_exp (by linarith)
+    have hExpBound : 3 * Real.exp (6 * Λ) ≤ Real.exp (10 * Λ + 5) := by
       have : Real.exp (10 * Λ + 5) = Real.exp (6 * Λ) * Real.exp (4 * Λ + 5) := by
         rw [← Real.exp_add]; ring_nf
       rw [this]
@@ -236,7 +236,7 @@ theorem bounded_presentation_of_shift : translatedPresentationExtension := by
     calc |x J - ((n - c') J : ℤ)| = |(x J - n J) + c' J| := by
           congr 1; simp only [Pi.sub_apply, Int.cast_sub]; ring
       _ ≤ |x J - n J| + |(c' J : ℝ)| := abs_add_le _ _
-      _ ≤ Real.exp (10 * Λ + 5) := by linarith [hDistLe2 J]
+      _ ≤ Real.exp (10 * Λ + 5) := by linarith [hRound J]
 
 end ArithmeticCore.NumberFields
 

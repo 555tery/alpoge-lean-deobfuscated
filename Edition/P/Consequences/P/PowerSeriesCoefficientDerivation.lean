@@ -251,7 +251,7 @@ theorem quotient_curve_derivation_witness : VeluParameterDerivativeReduction := 
   set M := coeffDerivative3 K N * Q - N * coeffDerivative3 K Q with hMAux4
   set hFamily7 := veluCoeffA A p x
   set JacobianTransfer := veluCoeffB A B p x
-  have hfNeZero2 : f ≠ 0 := by
+  have hfNeZero : f ≠ 0 := by
     intro h
     have h3 : f.coeff 3 = 1 := by
       rw [hf]
@@ -265,7 +265,7 @@ theorem quotient_curve_derivation_witness : VeluParameterDerivativeReduction := 
       toRatFuncLaurent K W / toRatFuncLaurent K Q ^ 2 := ratfunc_deriv_div N Q hQNonneg
   have hq := toRatFunc_ne_zero hQNonneg
   have hw := toRatFunc_ne_zero hWNeZero
-  have hfq := toRatFunc_ne_zero hfNeZero2
+  have hfq := toRatFunc_ne_zero hfNeZero
   unfold VeluDifferentialIdentity at H
   rw [← hI, ← hAFour, ← hPoly, ← hApply3, hDerivative, ← toRatFunc_C, ← toRatFunc_C] at H
   have hP : f * W ^ 2 = Q * (N ^ 3 + Polynomial.C hFamily7 * N * Q ^ 2 + Polynomial.C JacobianTransfer * Q ^ 3) := by
@@ -295,7 +295,7 @@ theorem quotient_curve_derivation_witness : VeluParameterDerivativeReduction := 
     exact toRatFunc_ne_zero h2'
   rw [← hI]
   unfold weierstrassDifferentialOperator
-  rw [← hApply3, ratfunc_deriv_div M (f * W) (mul_ne_zero hfNeZero2 hWNeZero), ← hf']
+  rw [← hApply3, ratfunc_deriv_div M (f * W) (mul_ne_zero hfNeZero hWNeZero), ← hf']
   simp only [← toRatFunc_C, ← toRatFunc_X]
   simp only [map_mul, map_add, map_sub, map_pow, map_ofNat] at hT
   simp only [map_mul, map_add, map_pow] at hPi

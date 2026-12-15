@@ -86,7 +86,7 @@ theorem eq_zero_of_mul_vec_eq_zero_of_indep_cols {L : Type} [Field L] {s n : ℕ
   ext b
   simp [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
 
-theorem val_sum_mul_eventually (values : ArithmeticFoundations.PlaceResidueProperties) {U : Ultrafilter ℕ} {J : ℕ → ℝ} {F : ℕ → Type}
+theorem val_sum_mul_eventually (values : Assumptions2.PlaceResidueProperties) {U : Ultrafilter ℕ} {J : ℕ → ℝ} {F : ℕ → Type}
     [∀ i, Field (F i)] [∀ i, NumberField (F i)] (𝔸 : BoundedUltraproduct U J F) {σ : Type} [Fintype σ] (x y : σ → 𝔸.L) :
     ∀ᶠ i in U, 𝔸.val i (∑ b, x b * y b) = ∑ b, 𝔸.val i (x b) * 𝔸.val i (y b) := by
   have hs := ((values U J F 𝔸).2.2.2.2.2.1 σ Finset.univ fun b => x b * y b)
@@ -110,7 +110,7 @@ theorem compatibility_reduction_of_packages : CounterexampleExclusionReduction :
   let 𝒮 : ProductCompatibility := ⟨V.U, V.J, V.tendsto, valuationData6, fun _ => ∅, 0, by simp⟩
   obtain ⟨j, hj, halg⟩ := hAlgebraic2 V.U V.J V.F d valuationData6 V.𝔸 V.tendsto V.degree
   have hfg : (⊤ : IntermediateField ℚ P.K).FG :=
-    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]; exact P.adjoin_eq_top⟩
+    ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ]; exact P.auxProof⟩
   obtain ⟨X, K₁, _, _, _, 𝒯, ι₀, ι₁, hκ, hι, hj₁, hD⟩ := expTower 𝒮 V.𝔸.L j P.K V.ι hfg halg
   obtain ⟨n, B, _, t, u, A, S, G₁, N₁, hli, hA, hS, hbound⟩ := residue2 P 𝒰 X.K K₁ X.s 𝒯 ι₀
   obtain ⟨Φ, G₂, N₂, hN₂, hΦ, hExp⟩ :=
@@ -212,7 +212,7 @@ theorem compatibility_reduction_of_packages : CounterexampleExclusionReduction :
         ((hj (X.ι c)).mono fun i hi => by rw [← hi, hEmbeddingCompat])
   have hEntry2 : ∀ᶠ i in V.U, M₀ ≤ V.J i := V.tendsto.eventually_ge_atTop M₀
   obtain ⟨i, ⟨z, hz⟩, ⟨a, b, hEstimate4⟩, h2, h3, h4, h5, h6, h7, hAuxBound, hGrowth, hAux2⟩ :=
-    (e0.and (V.exists_cubic_dominant.and (e2.and (e3.and (hEstimate12.and (hRelBound.and (hUpperEstimate.and (hSeven.and (hProduct4.and (hScaleEstimate2.and hEntry2)))))))))).exists
+    (e0.and (V.hEventuallyLt2.and (e2.and (e3.and (hEstimate12.and (hRelBound.and (hUpperEstimate.and (hSeven.and (hProduct4.and (hScaleEstimate2.and hEntry2)))))))))).exists
   have hG : ∀ g ∈ generators5, z.val g = V.𝔸.val i (ι₁ g) := fun g hg => (hz g hg).2
   have hMapAux2 : placeLogSum (fun β => V.𝔸.val i (V.ι (P.logJacobian2 (𝒰.u β))))
       (fun β k => V.𝔸.val i (V.ι (𝒰.u β k))) a b =

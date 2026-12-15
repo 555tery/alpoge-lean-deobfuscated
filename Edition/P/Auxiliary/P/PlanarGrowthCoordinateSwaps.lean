@@ -78,10 +78,12 @@ def post : Q D → CoordinatePair t → SegmentOutputs t → ℚ
 open Classical in
 def boxCoord (a : Prop) (q : Q D) (k x : CoordinatePair t) (o : SegmentOutputs t) : ℚ := if a then post t q k o else indicator2 (x = k)
 
-theorem box_coord_of_active {a : Prop} (h : a) (q : Q D) (k x : CoordinatePair t) (o : SegmentOutputs t) : boxCoord t a q k x o = post t q k o :=
+theorem box_coord_of_active {a : Prop} (h : a) (q : Q D) (k x : CoordinatePair t) (o : SegmentOutputs t) :
+    boxCoord t a q k x o = post t q k o :=
   ite_eq_left h
 
-theorem box_coord_of_inactive {a : Prop} (h : ¬a) (q : Q D) (k x : CoordinatePair t) (o : SegmentOutputs t) : boxCoord t a q k x o = indicator2 (x = k) :=
+theorem box_coord_of_inactive {a : Prop} (h : ¬a) (q : Q D) (k x : CoordinatePair t) (o : SegmentOutputs t) :
+    boxCoord t a q k x o = indicator2 (x = k) :=
   ite_eq_right h
 
 def singleCoordinateWeight (a : Prop) (q : Q D) (ι₀ : Z₀) (k x : Z₀ → CoordinatePair t) (o : SegmentOutputs t) : ℚ :=
@@ -97,7 +99,8 @@ theorem indexed_box_of_inactive {a : Prop} (h : ¬a) (q : Q D) (ι₀ : Z₀) (k
 def selectedBoxFactor (V : Type) (H : Finset D.C) : V ⊕ Q D → LabelAssignment t → CoordinatePair t × SegmentOutputs t → ℚ :=
   Sum.elim (fun _ _ _ => 1) fun q e x => boxCoord t (IsSelected H q) q (readCoordinate t q e) x.1 x.2
 
-def int_matrix_ext_of_mod_mul_vec [Fintype B] [DecidableEq B] (V : Type) [Fintype V] (H : Finset D.C) : (V ⊕ Q D → CoordinatePair t × SegmentOutputs t) → ℚ :=
+def int_matrix_ext_of_mod_mul_vec [Fintype B] [DecidableEq B] (V : Type) [Fintype V] (H : Finset D.C) : (V ⊕ Q D →
+    CoordinatePair t × SegmentOutputs t) → ℚ :=
   weightedProductSum (fun _ => 1) (selectedBoxFactor t V H)
 
 section swap
@@ -109,7 +112,8 @@ def swapNodeAssignments (e : LabelAssignment t × (Z₀ → LabelAssignment t)) 
     fun ι => (fun b => if c b = some ι then e.1.1 b else (e.2 ι).1 b,
       fun j => if c (D.segmentNode j) = some ι then e.1.2 j else (e.2 ι).2 j))
 
-theorem swap_node_assignments_twice (e : LabelAssignment t × (Z₀ → LabelAssignment t)) : swapNodeAssignments t c (swapNodeAssignments t c e) = e := by
+theorem swap_node_assignments_twice (e : LabelAssignment t × (Z₀ → LabelAssignment t)) : swapNodeAssignments t c
+    (swapNodeAssignments t c e) = e := by
   refine Prod.ext (Prod.ext (funext fun b => ?_) (funext fun j => ?_))
     (funext fun ι => Prod.ext (funext fun b => ?_) (funext fun j => ?_))
   · cases h : c b <;> simp [swapNodeAssignments, h]
@@ -118,14 +122,16 @@ theorem swap_node_assignments_twice (e : LabelAssignment t × (Z₀ → LabelAss
   · by_cases h : c (D.segmentNode j) = some ι <;> simp [swapNodeAssignments, h]
 
 theorem read_coordinate_swap_fst (e : LabelAssignment t × (Z₀ → LabelAssignment t)) (q : Q D) :
-    readCoordinate t q (swapNodeAssignments t c e).1 = (c (auxNode D q)).elim (readCoordinate t q e.1) fun ι => readCoordinate t q (e.2 ι) := by
+    readCoordinate t q (swapNodeAssignments t c e).1 = (c (auxNode D q)).elim (readCoordinate t q e.1) fun ι =>
+        readCoordinate t q (e.2 ι) := by
   rcases q with a | j | j
   · cases h : c (D.node a) <;> simp [readCoordinate, swapNodeAssignments, auxNode, h]
   · cases h : c (D.segmentNode j) <;> simp [readCoordinate, swapNodeAssignments, auxNode, h]
   · cases h : c (D.segmentNode j) <;> simp [readCoordinate, swapNodeAssignments, auxNode, h]
 
 theorem read_coordinate_swap_snd (e : LabelAssignment t × (Z₀ → LabelAssignment t)) (q : Q D) (ι : Z₀) :
-    readCoordinate t q ((swapNodeAssignments t c e).2 ι) = if c (auxNode D q) = some ι then readCoordinate t q e.1 else readCoordinate t q (e.2 ι) := by
+    readCoordinate t q ((swapNodeAssignments t c e).2 ι) = if c (auxNode D q) =
+        some ι then readCoordinate t q e.1 else readCoordinate t q (e.2 ι) := by
   rcases q with a | j | j
   · by_cases h : c (D.node a) = some ι <;> simp [readCoordinate, swapNodeAssignments, auxNode, h]
   · by_cases h : c (D.segmentNode j) = some ι <;> simp [readCoordinate, swapNodeAssignments, auxNode, h]
@@ -164,10 +170,12 @@ theorem indicator_update_eq_update (x k : Z₀ → CoordinatePair t) (ι : Z₀)
   rw [indicator_update_eq, Function.update_self]
   exact congrArg _ (boolIndicator_congr (forall₂_congr fun ι' h => by rw [Function.update_of_ne h]))
 
-theorem indexed_box_update_other (a : Prop) (q : Q D) {ι₀ ι : Z₀} (h : ι₀ ≠ ι) (k x : Z₀ → CoordinatePair t) (y l : CoordinatePair t) (o : SegmentOutputs t) :
+theorem indexed_box_update_other (a : Prop) (q : Q D) {ι₀ ι : Z₀} (h : ι₀ ≠ ι) (k x : Z₀ → CoordinatePair t)
+    (y l : CoordinatePair t) (o : SegmentOutputs t) :
     indicator2 (x ι = k ι) * singleCoordinateWeight t a q ι₀ (Function.update k ι l) (Function.update x ι y) o =
       singleCoordinateWeight t a q ι₀ k x o * indicator2 (y = l) := by
-  rw [singleCoordinateWeight, singleCoordinateWeight, Function.update_of_ne h, Function.update_of_ne h, mul_left_comm, mul_assoc, ← boolIndicator_and,
+  rw [singleCoordinateWeight, singleCoordinateWeight, Function.update_of_ne h, Function.update_of_ne h,
+      mul_left_comm, mul_assoc, ← boolIndicator_and,
     ← boolIndicator_and]
   congr 1
   refine boolIndicator_congr ⟨fun ⟨h₁, h₂⟩ => ⟨fun ι' h' => ?_, by simpa using h₂ ι h.symm⟩,

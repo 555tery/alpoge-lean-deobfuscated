@@ -88,7 +88,7 @@ private theorem tensor_coord_eq_div {k : Type} [Field k] [NumberField k]
 private theorem cone_of_tensor_pair_one {k : Type} [Field k] [NumberField k]
     (V : SmoothProjModel k) (θ : 𝓞 k) :
     V.thetaInterleavedCoords θ ⟨1, by omega⟩ = algebraMap k V.K (θ : k) := by
-  simp [thetaInterleavedCoords, interleaveWithTheta, div_self (V.coord_ne_zero5 0)]
+  simp [thetaInterleavedCoords, interleaveWithTheta, div_self (V.coordNeZero 0)]
 
 
 private theorem exists_stalk_lifts_tensor_coords {k : Type} [Field k] [NumberField k] {V : SmoothProjModel k}
@@ -260,7 +260,7 @@ private theorem pair_specialization_estimates (hScaledEq2 : DetPairingExists) (h
         exact this
       rw [← hyT]
       exact hZeroTerm (4 * (g + 1) ^ 2) V.K F V.dim (2 * V.M + 1 + 1) x (fun l => evenCoordIndex (T l)) (p i₁) y'
-        (by nlinarith) d.toPair2.adjoin_eq_top hAtomCount2.1.2.1 (fun l => algOfSize_mono39 (by nlinarith) (hAtomCount2.1.2.2.1 l))
+        (by nlinarith) d.toPair2.auxProof hAtomCount2.1.2.1 (fun l => algOfSize_mono39 (by nlinarith) (hAtomCount2.1.2.2.1 l))
         (hp i₁) hp1 hspec h0
     · right
       rw [hpz, Height.logHeight_smul_eq_logHeight _ hLowerBound]

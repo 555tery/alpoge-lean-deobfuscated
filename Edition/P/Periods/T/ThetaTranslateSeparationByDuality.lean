@@ -12,7 +12,7 @@ open Transcendence.K Matrix Complex
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν]
 
-def IsDualDerivationFamily (Λ : AddSubgroup (V ν)) (b : V ν) : Prop := ∀ l ∈ Λ, ∃ n : ℤ, sym b l = n
+def IsDualLatticeVector (Λ : AddSubgroup (V ν)) (b : V ν) : Prop := ∀ l ∈ Λ, ∃ n : ℤ, sym b l = n
 
 theorem exists_int_pair_of_integral_symp {x : V ν} (h : ∀ l, ∃ n : ℤ, sym (localShiftPoint l) x = n) : ∃ l, x = localShiftPoint l := by
   choose n hn using h
@@ -22,7 +22,7 @@ theorem exists_int_pair_of_integral_symp {x : V ν} (h : ∀ l, ∃ n : ℤ, sym
   · simpa [sym, localShiftPoint, dotProduct, Pi.single_apply] using hn (Pi.single i 1, 0)
 
 theorem mem_lattice_of_mem_symp_bidual {Λ : AddSubgroup (V ν)} (hΛ : ∀ y ∈ Λ, ∃ l, y = localShiftPoint l) {x : V ν}
-    (h : ∀ b, IsDualDerivationFamily Λ b → ∃ n : ℤ, sym b x = n) : x ∈ Λ := by
+    (h : ∀ b, IsDualLatticeVector Λ b → ∃ n : ℤ, sym b x = n) : x ∈ Λ := by
   obtain ⟨x, rfl⟩ := exists_int_pair_of_integral_symp fun l => h _ fun y hy => (hΛ y hy).elim fun l' e => ⟨_, e ▸ hBetaLe5.sym_latticePoint l l'⟩
   let H := Λ.comap (AddMonoidHom.mk' localShiftPoint hBetaLe5.latticePoint_add)
   by_contra hx
@@ -47,19 +47,19 @@ theorem mem_lattice_of_mem_symp_bidual {Λ : AddSubgroup (V ν)} (hΛ : ∀ y �
   exact (key l).2 ((congrArg c ((QuotientAddGroup.eq_zero_iff l).2 hy)).trans c.map_zero)
 
 theorem sixteen_smul_half_point_mem_dual {Λ : AddSubgroup (V ν)} (hΛ : ∀ y ∈ Λ, ∃ l, y = localShiftPoint l) (b : LayeredIndex ν 2) :
-    IsDualDerivationFamily Λ ((16 : ℝ) • point2 b) := fun y hy => by
+    IsDualLatticeVector Λ ((16 : ℝ) • point2 b) := fun y hy => by
   obtain ⟨l, rfl⟩ := hΛ y hy
   rw [hBetaLe5.torsionPoint_eq_inv_smul, smul_smul, hBetaLe5.sym_smul_left, hBetaLe5.sym_latticePoint]
   generalize (hBetaLe5.up b).1 ⬝ᵥ l.2 - (hBetaLe5.up b).2 ⬝ᵥ l.1 = n
   exact ⟨8 * n, by push_cast; ring⟩
 
 omit [DecidableEq ν] in
-theorem IsDualDerivationFamily.add {Λ : AddSubgroup (V ν)} {b b' : V ν} (h : IsDualDerivationFamily Λ b) (h' : IsDualDerivationFamily Λ b') : IsDualDerivationFamily Λ (b + b') :=
+theorem IsDualLatticeVector.add {Λ : AddSubgroup (V ν)} {b b' : V ν} (h : IsDualLatticeVector Λ b) (h' : IsDualLatticeVector Λ b') : IsDualLatticeVector Λ (b + b') :=
   fun y hy => (h y hy).elim fun n e => (h' y hy).elim fun n' e' =>
     ⟨n + n', by rw [hBetaLe5.sym_add_left, e, e', Int.cast_add]⟩
 
 theorem sub_mem_lattice_of_theta_proportional {Ω : Matrix ν ν ℂ} (h : CellAssignment Ω) {Λ : AddSubgroup (V ν)} (hΛ : ∀ y ∈ Λ, ∃ l, y = localShiftPoint l)
-    {a a' : V ν} {c : ℂ} (k : ∀ t, IsDualDerivationFamily Λ ((16 : ℝ) • t) →
+    {a a' : V ν} {c : ℂ} (k : ∀ t, IsDualLatticeVector Λ ((16 : ℝ) • t) →
       translateWitt 1 t (thetaChar Ω) ((16 : ℝ) • a) = c * translateWitt 1 t (thetaChar Ω) ((16 : ℝ) • a')) : a - a' ∈ Λ := by
   have e (y : V ν) : ((2 : ℕ) : ℝ) • (8 : ℝ) • y = (16 : ℝ) • y := by
     rw [smul_smul]
@@ -69,7 +69,7 @@ theorem sub_mem_lattice_of_theta_proportional {Ω : Matrix ν ν ℂ} (h : CellA
   have e' : (16 : ℝ) • a = (16 : ℝ) • a' + localShiftPoint ((2 : ℤ) • l) := by
     rw [← e, hl, smul_add, e, hBetaLe5.latticePoint_zsmul]
     norm_num
-  have key (t) (ht : IsDualDerivationFamily Λ ((16 : ℝ) • t)) : (-1 : ℂ) ^ (((2 : ℤ) • l).1 ⬝ᵥ ((2 : ℤ) • l).2) *
+  have key (t) (ht : IsDualLatticeVector Λ ((16 : ℝ) • t)) : (-1 : ℂ) ^ (((2 : ℤ) • l).1 ⬝ᵥ ((2 : ℤ) • l).2) *
       ex (-(sym (localShiftPoint ((2 : ℤ) • l)) ((16 : ℝ) • a') : ℝ)) * ex ((2 * sym t (localShiftPoint ((2 : ℤ) • l)) : ℝ) : ℂ) = c := by
     obtain ⟨b, hb⟩ := Function.ne_iff.1 (h.thetaTorsion_ne_zero even_two two_ne_zero ((2 : ℝ)⁻¹ • ((16 : ℝ) • a' + t)))
     have h₁ := k (t + point2 b) (smul_add (16 : ℝ) t _ ▸ ht.add (sixteen_smul_half_point_mem_dual hΛ b))

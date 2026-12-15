@@ -353,7 +353,8 @@ end AuxiliaryFunctionConstruction
 
 open AuxiliaryFunctionConstruction in
 theorem auxiliary_function_exists : AuxiliaryFunctionConstruction := by
-  intro hSumSpec3 _ hReductionEstimates hMinimal hCosetEstimate hGroupEstimate2 hAuxiliaryPolynomials hInitialColumn p hpf L hL6 j Λ A hΛ hMult hA hGalois
+  intro hSumSpec3 _ hReductionEstimates hMinimal hCosetEstimate hGroupEstimate2 hAuxiliaryPolynomials
+      hInitialColumn p hpf L hL6 j Λ A hΛ hMult hA hGalois
   set l := torsionHeightBound (finrank ℚ L) (ht j) p with hl
   by_contra hlt
   push Not at hlt
@@ -404,7 +405,8 @@ theorem auxiliary_function_exists : AuxiliaryFunctionConstruction := by
     push_cast
     linarith
   have hBase4 : (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) ∈ A := by simpa using (lineSpace_closed_lin_comb hA).2 1
-  obtain ⟨b, hNonneg6, hbSpec13⟩ := hAuxiliaryPolynomials p Λ N (10 * T) l (fun i m => torsionSecondDerivativeSum Λ (S i m)) (by omega) hlLarge hΛ hr hu
+  obtain ⟨b, hNonneg6, hbSpec13⟩ := hAuxiliaryPolynomials p Λ N (10 * T) l (fun i m =>
+      torsionSecondDerivativeSum Λ (S i m)) (by omega) hlLarge hΛ hr hu
     hEAuxBound hRightAux hTPow5 hNLeMul hTAux (fun i m => by simp only [hinv i m 1 hBase4])
     (fun i m => (norm_auxiliary_sum_le hSumSpec3 hΛ (S i m) (h0 i m)).trans
       (algebraic_exp_bound (Nat.cast_nonneg _) (inv_nonneg.2 (norm_nonneg _)) (norm_nonneg _) hlLarge hEAuxBound hu hr))

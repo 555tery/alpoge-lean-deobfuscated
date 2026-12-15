@@ -12,7 +12,7 @@ namespace ArithmeticCore.Roth2
 open MvPolynomial
 
 theorem common_prime_power_divides_leading : commonPrimePowerDividesLeading := by
-  intro d F x y l k hF hxy _hl hy hAevalZero3
+  intro d F x y l k hF hxy _hl hy hYCond
   have key : y ∣ evalBinary F x y - x ^ d * evalBinary F 1 0 := by
     unfold evalBinary
     rw [eval_eq', eval_eq', Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -31,7 +31,7 @@ theorem common_prime_power_divides_leading : commonPrimePowerDividesLeading := b
       rw [hj]
       exact ⟨F.coeff s * x ^ s 0 * y ^ j, by ring⟩
   have hc : IsCoprime ((l : ℤ) ^ k) (x ^ d) := (hxy.of_isCoprime_of_dvd_right hy).symm.pow_right
-  have h3 := dvd_sub hAevalZero3 (hy.trans key)
+  have h3 := dvd_sub hYCond (hy.trans key)
   rw [sub_sub_cancel] at h3
   exact hc.dvd_of_dvd_mul_left h3
 

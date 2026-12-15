@@ -351,23 +351,23 @@ open Archimedean2
 
 theorem LocalFrame.exists_coordFunction_factor {R η ζ A : Type} {E : ζ → Type} [CommRing R] [Fintype η] [Fintype ζ] [Fintype A]
     [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)] (T : LocalFrame R η ζ A E) (j : Fin 3 ⊕ η ⊕ Fin 3 × ζ) (a : A) :
-    ∃ w, T.coordFunction j a = T.f670928 a * w ∧ (w = 1 ∨ w = T.vp ∨ w = T.le_shifted_pow_of_exponent_le a ∨ (∃ l, w = T.y l a) ∨
+    ∃ w, T.auxCoord2 j a = T.f670928 a * w ∧ (w = 1 ∨ w = T.vp ∨ w = T.coeff12 a ∨ (∃ l, w = T.y l a) ∨
       ∃ i, w = T.exceptionRateNNReal i (T.s i a) ∨ w = T.ia i a ∨ w = T.ib i a) := by
   rcases j with j | j | ⟨m, i⟩
   · fin_cases j
-    · exact ⟨1, by simp [LocalFrame.coordFunction], Or.inl rfl⟩
-    · exact ⟨T.vp, by simp [LocalFrame.coordFunction], Or.inr (Or.inl rfl)⟩
-    · exact ⟨T.le_shifted_pow_of_exponent_le a, by simp [LocalFrame.coordFunction], Or.inr (Or.inr (Or.inl rfl))⟩
+    · exact ⟨1, by simp [LocalFrame.auxCoord2], Or.inl rfl⟩
+    · exact ⟨T.vp, by simp [LocalFrame.auxCoord2], Or.inr (Or.inl rfl)⟩
+    · exact ⟨T.coeff12 a, by simp [LocalFrame.auxCoord2], Or.inr (Or.inr (Or.inl rfl))⟩
   · exact ⟨T.y j a, rfl, Or.inr (Or.inr (Or.inr (Or.inl ⟨j, rfl⟩)))⟩
   · fin_cases m
-    · exact ⟨T.exceptionRateNNReal i (T.s i a), by simp [LocalFrame.coordFunction], Or.inr (Or.inr (Or.inr (Or.inr ⟨i, Or.inl rfl⟩)))⟩
-    · exact ⟨T.ia i a, by simp [LocalFrame.coordFunction], Or.inr (Or.inr (Or.inr (Or.inr ⟨i, Or.inr (Or.inl rfl)⟩)))⟩
-    · exact ⟨T.ib i a, by simp [LocalFrame.coordFunction], Or.inr (Or.inr (Or.inr (Or.inr ⟨i, Or.inr (Or.inr rfl)⟩)))⟩
+    · exact ⟨T.exceptionRateNNReal i (T.s i a), by simp [LocalFrame.auxCoord2], Or.inr (Or.inr (Or.inr (Or.inr ⟨i, Or.inl rfl⟩)))⟩
+    · exact ⟨T.ia i a, by simp [LocalFrame.auxCoord2], Or.inr (Or.inr (Or.inr (Or.inr ⟨i, Or.inr (Or.inl rfl)⟩)))⟩
+    · exact ⟨T.ib i a, by simp [LocalFrame.auxCoord2], Or.inr (Or.inr (Or.inr (Or.inr ⟨i, Or.inr (Or.inr rfl)⟩)))⟩
 
 theorem LocalFrame.norm_forms_le_of_coord_bounds {L η ζ A : Type} {E : ζ → Type} [CommRing L] [Fintype η] [Fintype ζ] [Fintype A]
     [∀ i, Fintype (E i)] [∀ i, DecidableEq (E i)] (T : LocalFrame L η ζ A E) (τ : L →+* ℂ) (δ c : ℕ) (G : ℝ)
     (hG : 1 ≤ G) (hA : Fintype.card A ≤ δ) (hE : ∀ i, Fintype.card (E i) ≤ δ)
-    (hc : Fintype.card η + Fintype.card ζ ≤ c) (hYY : ∀ j a, ‖τ (T.coordFunction j a)‖ ≤ G)
+    (hc : Fintype.card η + Fintype.card ζ ≤ c) (hYY : ∀ j a, ‖τ (T.auxCoord2 j a)‖ ≤ G)
     (hProd : ∀ i σ, ‖τ (T.exceptionRateNNReal i σ)‖ ≤ G) (hep : ∀ i σ, ‖τ (T.ep' i σ)‖ ≤ G)
     (hGVal2 : ∀ i σ, ‖τ (T.ep' i σ * T.z i σ)‖ ≤ G) (hNormV : ‖τ T.binaryEncode‖ ≤ G) :
     ∀ t ∈ T.forms2, ‖τ t‖ ≤ (2 * ((δ : ℝ) + 1) * G) ^ ((3 * c + 5) * (δ + 1)) := by
@@ -427,10 +427,10 @@ theorem LocalFrame.norm_forms_le_of_coord_bounds {L η ζ A : Type} {E : ζ → 
             Finset.sum_le_sum fun j _ => ((hμ j).le.trans (by omega))
         _ = Fintype.card (Fin 3 ⊕ η ⊕ Fin 3 × ζ) * δ := by rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
         _ ≤ (3 + 3 * c) * δ := Nat.mul_le_mul_right _ hIndexJ
-    calc ∑ a, ‖τ (∏ j, T.coordFunction j a ^ μ j)‖ ≤ ∑ _a : A, G ^ ((3 + 3 * c) * δ) := by
+    calc ∑ a, ‖τ (∏ j, T.auxCoord2 j a ^ μ j)‖ ≤ ∑ _a : A, G ^ ((3 + 3 * c) * δ) := by
           refine Finset.sum_le_sum fun a _ => ?_
           rw [map_prod, norm_prod]
-          calc ∏ j, ‖τ (T.coordFunction j a ^ μ j)‖ ≤ ∏ j, G ^ μ j := by
+          calc ∏ j, ‖τ (T.auxCoord2 j a ^ μ j)‖ ≤ ∏ j, G ^ μ j := by
                 refine Finset.prod_le_prod₀ (fun j _ => norm_nonneg _) fun j _ => ?_
                 rw [map_pow, norm_pow]
                 exact pow_le_pow_left₀ (norm_nonneg _) (hYY j a) _

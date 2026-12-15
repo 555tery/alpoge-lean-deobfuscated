@@ -68,19 +68,19 @@ theorem sourceSiegel.exists_coercive_bound {τ : Matrix (Fin g) (Fin g) ℂ} (h�
     _ ≤ t ^ 2 * (t⁻¹ ^ 2 * (x ⬝ᵥ Y *ᵥ x)) := mul_le_mul_of_nonneg_left hle (sq_nonneg t)
     _ = x ⬝ᵥ Y *ᵥ x := by field_simp
 
-private theorem summable_pi_prod_of_nonneg {f : Fin g → ℤ → ℝ} (hfNeZero2 : ∀ j m, 0 ≤ f j m)
+private theorem summable_pi_prod_of_nonneg {f : Fin g → ℤ → ℝ} (hSummable14 : ∀ j m, 0 ≤ f j m)
     (hf : ∀ j, Summable (f j)) : Summable fun n : Fin g → ℤ => ∏ j, f j (n j) := by
   refine summable_of_sum_le (c := ∏ j, ∑' m, f j m)
-    (fun n => Finset.prod_nonneg fun j _ => hfNeZero2 j (n j)) fun u => ?_
+    (fun n => Finset.prod_nonneg fun j _ => hSummable14 j (n j)) fun u => ?_
   calc ∑ n ∈ u, ∏ j, f j (n j)
       ≤ ∑ n ∈ Fintype.piFinset fun j => u.image fun n => n j, ∏ j, f j (n j) := by
         refine Finset.sum_le_sum_of_subset_of_nonneg (fun n hn => ?_)
-          fun n _ _ => Finset.prod_nonneg fun j _ => hfNeZero2 j (n j)
+          fun n _ _ => Finset.prod_nonneg fun j _ => hSummable14 j (n j)
         simp only [Fintype.mem_piFinset, Finset.mem_image]
         exact fun j => ⟨n, hn, rfl⟩
     _ = ∏ j, ∑ m ∈ u.image fun n => n j, f j m := (Finset.prod_univ_sum _ _).symm
-    _ ≤ ∏ j, ∑' m, f j m := Finset.prod_le_prod₀ (fun j _ => Finset.sum_nonneg fun m _ => hfNeZero2 j m)
-        fun j _ => (hf j).sum_le_tsum _ fun m _ => hfNeZero2 j m
+    _ ≤ ∏ j, ∑' m, f j m := Finset.prod_le_prod₀ (fun j _ => Finset.sum_nonneg fun m _ => hSummable14 j m)
+        fun j _ => (hf j).sum_le_tsum _ fun m _ => hSummable14 j m
 
 private theorem summable_exp_quadratic_linear (a : ℝ) {δ r : ℝ} (hδ : 0 < δ) (hr : r ≠ 0) (R : ℝ) :
     Summable fun m : ℤ => Real.exp (-δ * (a + r * m) ^ 2 + R * |a + r * m|) := by

@@ -54,7 +54,8 @@ theorem weighted_coeffs_C_mul {a b E w : ℕ} {g : BivariatePolynomial p} {f : A
     convert this using 1
     omega
 
-theorem twisted_derivative_eq_zero_of_weight_lt {a b E : ℕ} (ha : 0 < a) {f : AuxiliaryPolynomial2 p} (hf : IsWeightedHomogeneousInAuxiliary p a b E f) (hE : E < a) :
+theorem twisted_derivative_eq_zero_of_weight_lt {a b E : ℕ} (ha : 0 < a) {f : AuxiliaryPolynomial2 p} (hf :
+    IsWeightedHomogeneousInAuxiliary p a b E f) (hE : E < a) :
     twistedDerivative p b f = 0 := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
   have hc : ∀ j, j ≠ 0 → f.coeff j = 0 := by
@@ -93,7 +94,8 @@ theorem twisted_derivative_eq_zero_of_weight_lt {a b E : ℕ} (ha : 0 < a) {f : 
   rw [hfC]
   exact key _ hd
 
-private theorem iterate_twisted_derivative_weight (hN : TwistedDerivativeLaws) {a b E : ℕ} {f : AuxiliaryPolynomial2 p} (hf : IsWeightedHomogeneousInAuxiliary p a b E f) (k : ℕ) :
+private theorem iterate_twisted_derivative_weight (hN : TwistedDerivativeLaws) {a b E : ℕ} {f :
+    AuxiliaryPolynomial2 p} (hf : IsWeightedHomogeneousInAuxiliary p a b E f) (k : ℕ) :
     IsWeightedHomogeneousInAuxiliary p a b (E - k * a) ((twistedDerivative p b)^[k] f) := by
   induction k with
   | zero => simpa using hf
@@ -111,7 +113,8 @@ theorem iterate_twisted_derivative_natDegree_le (hN : TwistedDerivativeLaws) (b 
     rw [Function.iterate_succ_apply']
     exact le_trans ((hN p 0 b 0 _ 0).2.1) ih
 
-theorem iterate_divisible_expansion (hI : DivisibleExpansionDerivativeStep) {a b r : ℕ} {h : BivariatePolynomial p} {om Q : AuxiliaryPolynomial2 p} (hom : IsAdmissibleLinearPolynomial p a b h om)
+theorem iterate_divisible_expansion (hI : DivisibleExpansionDerivativeStep) {a b r : ℕ} {h : BivariatePolynomial p}
+    {om Q : AuxiliaryPolynomial2 p} (hom : IsAdmissibleLinearPolynomial p a b h om)
     (hQ : HasDivisibleExpansion p a b h om r Q) (k : ℕ) : HasDivisibleExpansion p a b h om (r - k) ((twistedDerivative p b)^[k] Q) := by
   induction k with
   | zero => simpa using hQ
@@ -127,9 +130,15 @@ theorem eval_reduce_polynomial_intCast (Φ : MvPolynomial (Fin 2) ℤ) (x : Fin 
 
 end
 
-theorem auxiliary_polynomial_of_components (hHypothesis : WeightProductDividesDegree) (hGenerator3 : AuxiliaryParameterSelection) (hAuxPolynomial3 : DivisibleAuxiliaryExistence) (hConclusionInput : WeightedExpansionOrderBound)
-    (hInitialInput3 : DivisibleExpansionOrderZero) (hInput16 : DivisibleExpansionDerivativeStep) (hCoeffRelation2 : DivisibleExpansionPowerShift) (hVanishing8 : ExactExpansionOrderNonvanishing) (hReduction29 : TwistedDerivativeLaws)
-    (hDirectionCriterion : DirectionalLinearAdmissibility) (hProductCriterion : PointBinomialLinearAdmissibility) (hPointCriterion : PointBinomialCoprimality) (hDeriv13 : CertificateEvaluationOnConstants) (hInitial16 : FirstWittCoordinateFormula) : NonvanishingAuxiliaryExistence := by
+theorem auxiliary_polynomial_of_components (hHypothesis : WeightProductDividesDegree) (hGenerator3 :
+    AuxiliaryParameterSelection) (hAuxPolynomial3 : DivisibleAuxiliaryExistence) (hConclusionInput :
+    WeightedExpansionOrderBound)
+    (hInitialInput3 : DivisibleExpansionOrderZero) (hInput16 : DivisibleExpansionDerivativeStep) (hCoeffRelation2 :
+        DivisibleExpansionPowerShift) (hVanishing8 : ExactExpansionOrderNonvanishing) (hReduction29 :
+        TwistedDerivativeLaws)
+    (hDirectionCriterion : DirectionalLinearAdmissibility) (hProductCriterion : PointBinomialLinearAdmissibility)
+        (hPointCriterion : PointBinomialCoprimality) (hDeriv13 : CertificateEvaluationOnConstants) (hInitial16 :
+        FirstWittCoordinateFormula) : NonvanishingAuxiliaryExistence := by
   intro p _ a b δ ν l m Φ x hΦ hGood hν hFifth hrel hdir hx
   have ha : 0 < a := hΦ.pos
   have hb : 0 < b := lt_of_lt_of_le hΦ.pos hΦ.le
@@ -149,9 +158,11 @@ theorem auxiliary_polynomial_of_components (hHypothesis : WeightProductDividesDe
   have hGoodPoint := hPointCriterion p a b δ Φ x hΦ hGood hDeltaLtP hx
   obtain ⟨i, upper_scale_le_nine_eighths, hPoint12, hIndexSpec6⟩ : ∃ i, i ≤ p - 1 ∧
       HasDivisibleExpansion p a b (reducePolynomial p (weightedBinomial a b x)) (firstAuxiliaryLinear p b (weightedBinomial a b x)) i Q₁ ∧
-      ∀ k, i < k → k ≤ p - 1 → ¬ HasDivisibleExpansion p a b (reducePolynomial p (weightedBinomial a b x)) (firstAuxiliaryLinear p b (weightedBinomial a b x)) k Q₁ := by
+      ∀ k, i < k → k ≤ p - 1 → ¬ HasDivisibleExpansion p a b (reducePolynomial p (weightedBinomial a b x))
+          (firstAuxiliaryLinear p b (weightedBinomial a b x)) k Q₁ := by
     classical
-    let P : ℕ → Prop := fun k => HasDivisibleExpansion p a b (reducePolynomial p (weightedBinomial a b x)) (firstAuxiliaryLinear p b (weightedBinomial a b x)) k Q₁
+    let P : ℕ → Prop := fun k => HasDivisibleExpansion p a b (reducePolynomial p (weightedBinomial a b x))
+        (firstAuxiliaryLinear p b (weightedBinomial a b x)) k Q₁
     exact ⟨Nat.findGreatest P (p - 1), Nat.findGreatest_le _,
       Nat.findGreatest_spec (P := P) (Nat.zero_le _) (hInitialInput3 p a b _ _ Q₁ hProductSpec3),
       fun k hk hUpper13 => Nat.findGreatest_is_greatest (P := P) hk hUpper13⟩
@@ -162,7 +173,8 @@ theorem auxiliary_polynomial_of_components (hHypothesis : WeightProductDividesDe
     have : (δ + ν + 2) ^ 3 ≤ (δ + ν + 2) ^ 5 := Nat.pow_le_pow_right (by omega) (by norm_num)
     omega
   have hD2 := hConclusionInput p a b E Q₁.natDegree 2 ![reducePolynomial p Φ, reducePolynomial p (weightedBinomial a b x)]
-    ![directionalAuxiliaryLinear p a b l m Φ, firstAuxiliaryLinear p b (weightedBinomial a b x)] ![δ, a * b] ![p * ν, i] Q₁ ha hb hDistSwap hQ₁ rfl hTPow5 hAuxSpec7
+    ![directionalAuxiliaryLinear p a b l m Φ, firstAuxiliaryLinear p b (weightedBinomial a b x)] ![δ,
+        a * b] ![p * ν, i] Q₁ ha hb hDistSwap hQ₁ rfl hTPow5 hAuxSpec7
     (Fin.forall_fin_two.mpr ⟨⟨reduce_polynomial_isWeightedHomogeneous hΦ.iso, hDirection, hIndepAux10⟩,
       ⟨reduce_polynomial_isWeightedHomogeneous (weighted_binomial_is_weighted_homogeneous a b x), hProductSpec3, hPoint12⟩⟩)
     (by
@@ -174,7 +186,8 @@ theorem auxiliary_polynomial_of_components (hHypothesis : WeightProductDividesDe
       · exact absurd rfl hst)
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at hD2
   obtain ⟨hi1, hEstimateAux⟩ := hAuxLeC Q₁.natDegree i hDegreeAux hD2
-  have hnot : ¬ HasDivisibleExpansion p a b (reducePolynomial p (weightedBinomial a b x)) (firstAuxiliaryLinear p b (weightedBinomial a b x)) (i + 1) Q₁ :=
+  have hnot : ¬ HasDivisibleExpansion p a b (reducePolynomial p (weightedBinomial a b x)) (firstAuxiliaryLinear p b
+      (weightedBinomial a b x)) (i + 1) Q₁ :=
     hIndexSpec6 (i + 1) (Nat.lt_succ_self i) (by omega)
   have hz := hVanishing8 p a b E i x Q₁ ha hb hΦ.wittAdditionPullback habLtP hProdAux5 hAuxSpec7 hi1 hPoint12 hnot
   have hZeroTerm : ∀ f : AuxiliaryPolynomial2 p, f = 0 → evalAuxiliaryAtIntegerWittPoint p a b x f = 0 := by
@@ -223,7 +236,8 @@ theorem auxiliary_polynomial_of_components (hHypothesis : WeightProductDividesDe
       rw [Ne, CharP.intCast_eq_zero_iff (ResidueFieldClosure p) p]
       exact fun h => hx (Dvd.dvd.mul_left h _)
     have hmul : evalAuxiliaryAtIntegerWittPoint p a b x (Polynomial.C (reducePolynomial p Φ ^ i) * (twistedDerivative p b)^[i] Q₁) =
-        evalAuxiliaryAtIntegerWittPoint p a b x (Polynomial.C (reducePolynomial p Φ ^ i)) * evalAuxiliaryAtIntegerWittPoint p a b x ((twistedDerivative p b)^[i] Q₁) := by
+        evalAuxiliaryAtIntegerWittPoint p a b x (Polynomial.C (reducePolynomial p Φ ^ i)) *
+            evalAuxiliaryAtIntegerWittPoint p a b x ((twistedDerivative p b)^[i] Q₁) := by
       simp only [evalAuxiliaryAtIntegerWittPoint, map_mul]
     rw [hmul]
     exact mul_ne_zero hC hz

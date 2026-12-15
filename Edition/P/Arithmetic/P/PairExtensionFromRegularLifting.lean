@@ -9,7 +9,7 @@ public import P.Arithmetic.R.RegularLiftExtensionCriteria
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.RationalExtensions
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.SubstMap
 
 private theorem algOfSize_mono30 {g g' : ℕ} {τ K : Type} [CommRing K] {y : τ → K} {x : K} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by

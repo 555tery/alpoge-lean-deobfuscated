@@ -49,8 +49,8 @@ theorem exists_bounded_minor_numerators {g : ℕ} {k : Type} [Field k] [NumberFi
     (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
     (hwAux11 : w thetaParam = algebraMap F (MvPowerSeries T F) (x thetaParam))
     (Z : NormalizedFunctionField k r) (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F)) (ν : Fin Z.n ≃ T)
-    (hZAux14 : Z.o = o) (hXiCoords : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l)))
-    (hZEval : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
+    (hZAux14 : Z.o = o) (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l)))
+    (hEmbedCompat : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
       e (Z.D s y) = algebraMap _ _ (MvPowerSeries.pderiv (ν s) Y))
     (leftKer : MvPolynomial ι ℤ) (N : T → ι → MvPolynomial ι ℤ)
     (hN : ∀ t j, Bounded2 (4 * (m + 1) ^ 2) (N t j))
@@ -96,7 +96,7 @@ theorem exists_bounded_minor_numerators {g : ℕ} {k : Type} [Field k] [NumberFi
   · set A := algebraMap (MvPowerSeries T F) (FractionRing (MvPowerSeries T F))
     have hE : ∀ i s, A (aeval w leftKer) * e (Z.tripleForm ω (I i) (Z.D s)) = A (aeval w (Q I i s)) := by
       intro i s
-      rw [embedding_tripleForm_eq Z ω e (fun l => w (indexedWittVariables l)) hXiCoords ν hZEval, hZAux14, ← map_mul]
+      rw [embedding_tripleForm_eq Z ω e (fun l => w (indexedWittVariables l)) hEmbedXi ν hEmbedCompat, hZAux14, ← map_mul]
       congr 1
       simp only [Q, Matrix.of_apply, map_sum, map_mul, Finset.mul_sum, hWeightLeFour]
       refine Finset.sum_congr rfl fun l _ => ?_

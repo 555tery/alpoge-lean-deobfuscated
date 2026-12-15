@@ -176,7 +176,8 @@ theorem finite_place_scaled_minor_le {s : ℕ} {Φ : Type} (f : Φ → ℚ) (V :
 end ArithBounds.CountingFieldsBounds2.TowerConstants2.ProjectiveLevelReduction
 
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity NumberField Matrix CountingFieldsBounds2.TowerConstants2.ProjectiveLevelReduction
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity NumberField Matrix
+    CountingFieldsBounds2.TowerConstants2.ProjectiveLevelReduction
 
 theorem projective_level_reduction : ProjectiveLevelReduction := by
   rintro ⟨e, he⟩ s Φ _ f V W hf hW

@@ -22,12 +22,12 @@ private lemma mem_period_pair_lattice_iff {τ : ℍ} {x : ℂ} :
 
 private lemma automorphy_factor_ne_zero (hX : IsMobiusTransform X τ₁ τ₂) : (X 1 0 : ℂ) * τ₁ + X 1 1 ≠ 0 := by
   intro h
-  have hMapAux4 := congrArg Complex.im h
+  have hImEq := congrArg Complex.im h
   have hTailBound := congrArg Complex.re h
   simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im, coe_re,
-    coe_im, zero_mul, add_zero, Complex.zero_im, mul_eq_zero] at hMapAux4
+    coe_im, zero_mul, add_zero, Complex.zero_im, mul_eq_zero] at hImEq
   have hc : X 1 0 = 0 := by
-    rcases hMapAux4 with h | h
+    rcases hImEq with h | h
     · exact_mod_cast h
     · exact absurd h τ₁.im_pos.ne'
   have hd : X 1 1 = 0 := by simpa [hc] using hTailBound

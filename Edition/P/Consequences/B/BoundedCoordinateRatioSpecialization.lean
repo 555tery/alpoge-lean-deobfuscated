@@ -11,7 +11,8 @@ public import P.Consequences.L.LocalRestrictionAndPointHeightInputs
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 section Merge
 
@@ -112,7 +113,8 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K] {𝓑 : IntegralBasisDat
 
 private def evaluationMatrix : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b
 
-private def coordinateNumerator (a : 𝓑.Index2) (i : M) : P.L := ∑ b, (evaluationMatrix P j).adjugate a b * mul_vec_eq_of_cm_fixed_torsion P (.inr i) b
+private def coordinateNumerator (a : 𝓑.Index2) (i : M) : P.L := ∑ b, (evaluationMatrix P j).adjugate a b *
+    mul_vec_eq_of_cm_fixed_torsion P (.inr i) b
 
 private def derivativeNumerator (a : 𝓑.Index2) (i : M) : P.L :=
   ∑ b, (evaluationMatrix P j).adjugate a b * P.x (.inr i) (𝓑.D (𝓑.s b))
@@ -127,7 +129,8 @@ private def constantsSubring (δ : Derivation F P.L P.L) : Subring P.L where
 
 private lemma coordinate_eq_inv_det_mul_numerator (a : 𝓑.Index2) (i : M) :
     normalizedEvaluation P j a i = (evaluationMatrix P j).det⁻¹ * coordinateNumerator P j a i := by
-  simp only [normalizedEvaluation, inverseEvaluationEntry, coordinateNumerator, evaluationMatrix, Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply,
+  simp only [normalizedEvaluation, inverseEvaluationEntry, coordinateNumerator, evaluationMatrix, Matrix.inv_def,
+      Ring.inverse_eq_inv', Matrix.smul_apply,
     smul_eq_mul, Finset.mul_sum, mul_assoc]
 
 private lemma pd_adjugate_and_det_eq_zero {i : M} (hi : i ∉ Set.range j) (a b : 𝓑.Index2) :
@@ -150,16 +153,19 @@ private lemma pd_adjugate_and_det_eq_zero {i : M} (hi : i ∉ Set.range j) (a b 
 
 private lemma pd_coordinate_numerator {i : M} (hi : i ∉ Set.range j) (a : 𝓑.Index2) :
     P.pd (.inr i) (coordinateNumerator P j a i) = derivativeNumerator P j a i := by
-  simp [coordinateNumerator, derivativeNumerator, map_sum, Derivation.leibniz, (pd_adjugate_and_det_eq_zero P j hi a _).1, mul_vec_eq_of_cm_fixed_torsion, P.pd_apply_x]
+  simp [coordinateNumerator, derivativeNumerator, map_sum, Derivation.leibniz, (pd_adjugate_and_det_eq_zero P j hi a _).1,
+      mul_vec_eq_of_cm_fixed_torsion, P.pd_apply_x]
 
 private lemma pd_other_numerator_eq_zero {i o : M} (hi : i ∉ Set.range j) (hSup2 : i ≠ o) (a : 𝓑.Index2) :
     P.pd (.inr i) (coordinateNumerator P j a o) = 0 := by
   have : (Sum.inr i : 𝓑.Index2 ⊕ M) ≠ .inr o := fun h => hSup2 (Sum.inr_injective h)
-  simp [coordinateNumerator, map_sum, Derivation.leibniz, (pd_adjugate_and_det_eq_zero P j hi a _).1, mul_vec_eq_of_cm_fixed_torsion, P.pd_apply_x, this]
+  simp [coordinateNumerator, map_sum, Derivation.leibniz, (pd_adjugate_and_det_eq_zero P j hi a _).1,
+      mul_vec_eq_of_cm_fixed_torsion, P.pd_apply_x, this]
 
 private lemma ratio_eq_numerator_quotient {o : M} {a₀ a : 𝓑.Index2} {i : M} (hd : (evaluationMatrix P j).det ≠ 0)
     (h₁ : coordinateNumerator P j a o ≠ 0) (h₂ : coordinateNumerator P j a₀ i ≠ 0) (h₃ : coordinateNumerator P j a₀ o ≠ 0) :
-    ratio_const_of_sq_eq P j o a₀ a i = coordinateNumerator P j a i * coordinateNumerator P j a₀ o / (coordinateNumerator P j a o * coordinateNumerator P j a₀ i) := by
+    ratio_const_of_sq_eq P j o a₀ a i = coordinateNumerator P j a i * coordinateNumerator P j a₀ o /
+        (coordinateNumerator P j a o * coordinateNumerator P j a₀ i) := by
   simp only [ratio_const_of_sq_eq, coordinate_eq_inv_det_mul_numerator]
   field_simp
 
@@ -170,7 +176,8 @@ private lemma derivative_ratio_eq_quotient {o i : M} {a₀ a₁ : 𝓑.Index2} (
       (derivativeNumerator P j a₁ i * coordinateNumerator P j a₀ i - coordinateNumerator P j a₁ i * derivativeNumerator P j a₀ i) /
         (coordinateNumerator P j a₁ o * coordinateNumerator P j a₀ i ^ 3) := by
   rw [normalizedFactor2, ratio_eq_numerator_quotient P j hd h₁ h₂ h₃, Derivation.leibniz_div, Derivation.leibniz, Derivation.leibniz,
-    pd_coordinate_numerator P j hi, pd_coordinate_numerator P j hi, pd_other_numerator_eq_zero P j hi hSup2, pd_other_numerator_eq_zero P j hi hSup2, coordinate_eq_inv_det_mul_numerator]
+    pd_coordinate_numerator P j hi, pd_coordinate_numerator P j hi, pd_other_numerator_eq_zero P j hi hSup2,
+        pd_other_numerator_eq_zero P j hi hSup2, coordinate_eq_inv_det_mul_numerator]
   simp only [smul_eq_mul]
   field_simp
   ring
@@ -235,7 +242,8 @@ private def formalCoordinateNumerator (a : 𝓑.Index2) (i : M) : MvPolynomial (
 private def formalDerivativeNumerator (a : 𝓑.Index2) (i : M) : MvPolynomial (M × (𝓑.Index2 ⊕ 𝓑.Index2)) ℤ :=
   ∑ b, (formalEvaluationMatrix j).adjugate a b * MvPolynomial.X (i, .inr b)
 
-private lemma aeval_formal_evaluation_matrix : (MvPolynomial.aeval (copyGenerator P)).mapMatrix (formalEvaluationMatrix j) = evaluationMatrix P j := by
+private lemma aeval_formal_evaluation_matrix : (MvPolynomial.aeval (copyGenerator P)).mapMatrix
+    (formalEvaluationMatrix j) = evaluationMatrix P j := by
   ext b c
   simp [formalEvaluationMatrix, evaluationMatrix, copyGenerator, mul_vec_eq_of_cm_fixed_torsion]
 
@@ -276,8 +284,10 @@ private lemma bounded_formal_numerators (hBAux : PolynomialBoundProperties) (a :
     Bounded2 (Fintype.card 𝓑.Index2 * (1 + Fintype.card 𝓑.Index2) + 1 + Fintype.card 𝓑.Index2)
       (formalDerivativeNumerator j a i) := by
   constructor
-  · simpa [formalCoordinateNumerator] using bounded_sum6 hBAux Finset.univ _ fun b _ => bounded_mul12 hBAux (bounded_formal_adjugate j hBAux a b) (bounded_X5 hBAux _)
-  · simpa [formalDerivativeNumerator] using bounded_sum6 hBAux Finset.univ _ fun b _ => bounded_mul12 hBAux (bounded_formal_adjugate j hBAux a b) (bounded_X5 hBAux _)
+  · simpa [formalCoordinateNumerator] using bounded_sum6 hBAux Finset.univ _ fun b _ =>
+      bounded_mul12 hBAux (bounded_formal_adjugate j hBAux a b) (bounded_X5 hBAux _)
+  · simpa [formalDerivativeNumerator] using bounded_sum6 hBAux Finset.univ _ fun b _ =>
+      bounded_mul12 hBAux (bounded_formal_adjugate j hBAux a b) (bounded_X5 hBAux _)
 
 end Aux2
 
@@ -285,7 +295,8 @@ section ScaledLevelEstimates
 
 variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
 
-private lemma degree_compatible_parameter_pow {t y : K} {g m : ℕ} {H : ℝ} (hH : 0 ≤ H) (hm : m ≤ g) : DegreeCompatible F t y g H (t ^ m) := by
+private lemma degree_compatible_parameter_pow {t y : K} {g m : ℕ} {H : ℝ} (hH : 0 ≤ H) (hm : m ≤ g) :
+    DegreeCompatible F t y g H (t ^ m) := by
   have hPair2 : ∀ x : F, (x = 0 ∨ x = 1) → ht x ≤ H := by
     rintro x (rfl | rfl) <;> simp [StatementData.ht, hH]
   refine ⟨Polynomial.C (Polynomial.X ^ m), 1, one_ne_zero, ⟨by simp, fun i => ?_⟩, by simp, fun i j => ?_,
@@ -301,7 +312,8 @@ private lemma degree_compatible_parameter_pow {t y : K} {g m : ℕ} {H : ℝ} (h
     rw [Polynomial.coeff_one]
     split_ifs <;> simp
 
-private lemma basis_and_derivative_bounds (hB2 : GrowthClosureProperties) {G : ℕ → ℕ} (hG : Good G) (hSizeAux : FunctionArithmeticAndValueBounds G) {𝓑 : IntegralBasisData F K}
+private lemma basis_and_derivative_bounds (hB2 : GrowthClosureProperties) {G : ℕ → ℕ} (hG : Good G) (hSizeAux :
+    FunctionArithmeticAndValueBounds G) {𝓑 : IntegralBasisData F K}
     {P₀ : F[X][X]} {y : K} {g : ℕ} {H₀ H : ℝ} (hS : BoundedSmoothModel 𝓑 P₀ y g H₀) (hH : H₀ ≤ H) (b : 𝓑.Index2) :
     DegreeCompatible F 𝓑.t y (G^[10] g) (G^[10] g * (1 + H)) (𝓑.s b) ∧
       DegreeCompatible F 𝓑.t y (G^[10] g) (G^[10] g * (1 + H)) (𝓑.D (𝓑.s b)) := by
@@ -309,7 +321,8 @@ private lemma basis_and_derivative_bounds (hB2 : GrowthClosureProperties) {G : �
   have hInitialHeightNonneg : 0 ≤ H₀ := (bivariate_height_nonneg P₀).trans hS.height_le
   have hm : (b.2 : ℕ) ≤ g := by have := b.2.2; have := hS.hSuccDegreeLePow b.1; omega
   have hs : DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H₀)) (𝓑.s b) :=
-    ((hSizeAux F K P₀ 𝓑.t y 𝓑.D g H₀ hS.model 𝓑.hTrans4 hS.degree hS.height_le).2 _ _ (degree_compatible_parameter_pow hInitialHeightNonneg hm)
+    ((hSizeAux F K P₀ 𝓑.t y 𝓑.D g H₀ hS.model 𝓑.hTrans4 hS.degree hS.height_le).2 _ _
+        (degree_compatible_parameter_pow hInitialHeightNonneg hm)
       (hS.basis b.1).2).1 _ (Or.inr (Or.inl rfl))
   have hgGrowth : (1 : ℝ) ≤ G g := by exact_mod_cast (show 1 ≤ G g by have := hlt g; omega)
   have hdeg : DegreeLe2 P₀ (G g) := ⟨hS.degree.1.trans (hlt g).le, fun i => (hS.degree.2 i).trans (hlt g).le⟩
@@ -332,8 +345,10 @@ private lemma basis_and_derivative_bounds (hB2 : GrowthClosureProperties) {G : �
         mul_nonneg hA (hInitialHeightNonneg.trans hH)]
     exact h6.trans (mul_le_mul_of_nonneg_right h5 (by linarith))
 
-private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties) (hGEstimate2 : IndependentEvaluationDetNonzero) (hMapMem2 : EvaluationRatioDerivativeProperties)
-    (hBAux : PolynomialBoundProperties) {G : ℕ → ℕ} (hG : Good G) (hSizeAux : FunctionArithmeticAndValueBounds G) (𝓑 : IntegralBasisData F K) (P₀ : F[X][X]) (y : K)
+private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties) (hGEstimate2 :
+    IndependentEvaluationDetNonzero) (hMapMem2 : EvaluationRatioDerivativeProperties)
+    (hBAux : PolynomialBoundProperties) {G : ℕ → ℕ} (hG : Good G) (hSizeAux : FunctionArithmeticAndValueBounds G)
+        (𝓑 : IntegralBasisData F K) (P₀ : F[X][X]) (y : K)
     (g : ℕ) (H₀ H : ℝ) (q : 𝓑.Index2 → points2 F K) (M : Type) [Fintype M] [DecidableEq M]
     (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M) (a₀ a₁ : 𝓑.Index2) (hS : BoundedSmoothModel 𝓑 P₀ y g H₀)
     (hind : LinearIndependent F 𝓑.s) (hM : Fintype.card M ≤ g) (ho : o ∉ Set.range j) (ha : a₀ ≠ a₁) :
@@ -344,7 +359,8 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
         CompatibleSpecialization P z (Sum.elim q x) → (∀ u ∈ 𝒰, z.val u ≠ 0) →
           (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0 ∧ (∀ a, z.val (normalizedEvaluation P j a o) ≠ 0) ∧
           ∀ i ∉ insert o (Set.range j), z.val (normalizedEvaluation P j a₀ i) ≠ 0 ∧ z.val (normalizedFactor2 P j o a₀ a₁ i) ≠ 0 ∧
-            ∀ i' ∉ insert o (Set.range j), i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠ z.val (ratio_const_of_sq_eq P j o a₀ a₁ i') := by
+            ∀ i' ∉ insert o (Set.range j), i ≠ i' → z.val (ratio_const_of_sq_eq P j o a₀ a₁ i) ≠
+                z.val (ratio_const_of_sq_eq P j o a₀ a₁ i') := by
   classical
   obtain ⟨-, -, -, hmono, -, -⟩ := hB2 G hG
   have hK := hS.saturated_of_lift_base
@@ -359,12 +375,14 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
     exact this rfl
   have hout : ∀ {i}, i ∉ insert o (Set.range j) → i ∉ Set.range j ∧ i ≠ o := fun hi =>
     ⟨fun h => hi (Set.mem_insert_of_mem _ h), fun h => hi (h ▸ Set.mem_insert _ _)⟩
-  have hFactor : ∀ i ∉ insert o (Set.range j), normalizedFactor2 P j o a₀ a₁ i = (evaluationMatrix P j).det * coordinateNumerator P j a₀ o *
+  have hFactor : ∀ i ∉ insert o (Set.range j), normalizedFactor2 P j o a₀ a₁ i = (evaluationMatrix P j).det *
+      coordinateNumerator P j a₀ o *
       (derivativeNumerator P j a₁ i * coordinateNumerator P j a₀ i - coordinateNumerator P j a₁ i * derivativeNumerator P j a₀ i) /
         (coordinateNumerator P j a₁ o * coordinateNumerator P j a₀ i ^ 3) := fun i hi =>
     derivative_ratio_eq_quotient P j (hout hi).1 (hout hi).2 hDetAux (hNeZero9 a₁ o ho) (hNeZero9 a₀ i (hout hi).1) (hNeZero9 a₀ o ho)
   have hQNonneg : ∀ i ∉ insert o (Set.range j),
-      derivativeNumerator P j a₁ i * coordinateNumerator P j a₀ i - coordinateNumerator P j a₁ i * derivativeNumerator P j a₀ i ≠ 0 := fun i hi h => by
+      derivativeNumerator P j a₁ i * coordinateNumerator P j a₀ i - coordinateNumerator P j a₁ i *
+          derivativeNumerator P j a₀ i ≠ 0 := fun i hi h => by
     have := ((hMapMem2 F K hK 𝓑 M P j).2 o ho a₀ a₁ ha i hi).1
     rw [hFactor i hi, h, mul_zero, zero_div] at this
     exact this rfl
@@ -372,9 +390,11 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
       ratio_const_of_sq_eq P j o a₀ a₁ i - ratio_const_of_sq_eq P j o a₀ a₁ i' = coordinateNumerator P j a₀ o *
         (coordinateNumerator P j a₁ i * coordinateNumerator P j a₀ i' - coordinateNumerator P j a₁ i' * coordinateNumerator P j a₀ i) /
           (coordinateNumerator P j a₁ o * coordinateNumerator P j a₀ i * coordinateNumerator P j a₀ i') := fun i hi i' hi' =>
-    ratio_sub_ratio_eq_quotient P j hDetAux (hNeZero9 a₁ o ho) (hNeZero9 a₀ i (hout hi).1) (hNeZero9 a₀ i' (hout hi').1) (hNeZero9 a₀ o ho)
+    ratio_sub_ratio_eq_quotient P j hDetAux (hNeZero9 a₁ o ho) (hNeZero9 a₀ i (hout hi).1) (hNeZero9 a₀ i' (hout hi').1)
+        (hNeZero9 a₀ o ho)
   have hRBound : ∀ i ∉ insert o (Set.range j), ∀ i' ∉ insert o (Set.range j), i ≠ i' →
-      coordinateNumerator P j a₁ i * coordinateNumerator P j a₀ i' - coordinateNumerator P j a₁ i' * coordinateNumerator P j a₀ i ≠ 0 := fun i hi i' hi' hii h => by
+      coordinateNumerator P j a₁ i * coordinateNumerator P j a₀ i' - coordinateNumerator P j a₁ i' *
+          coordinateNumerator P j a₀ i ≠ 0 := fun i hi i' hi' hii h => by
     have hsub := hDivBound i hi i' hi'
     rw [h, mul_zero, zero_div, sub_eq_zero] at hsub
     have h1 := ((hMapMem2 F K hK 𝓑 M P j).2 o ho a₀ a₁ ha i' hi').2 i hi hii
@@ -382,11 +402,14 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
     rw [normalizedFactor2, hsub, h1, zero_div] at h2
     exact h2 rfl
   let hRatio6 : M → MvPolynomial (M × (𝓑.Index2 ⊕ 𝓑.Index2)) ℤ := fun i =>
-    formalDerivativeNumerator j a₁ i * formalCoordinateNumerator j a₀ i - formalCoordinateNumerator j a₁ i * formalDerivativeNumerator j a₀ i
+    formalDerivativeNumerator j a₁ i * formalCoordinateNumerator j a₀ i - formalCoordinateNumerator j a₁ i *
+        formalDerivativeNumerator j a₀ i
   let boundedAbelianWeightRepresentation : M × M → MvPolynomial (M × (𝓑.Index2 ⊕ 𝓑.Index2)) ℤ := fun p =>
-    formalCoordinateNumerator j a₁ p.1 * formalCoordinateNumerator j a₀ p.2 - formalCoordinateNumerator j a₁ p.2 * formalCoordinateNumerator j a₀ p.1
+    formalCoordinateNumerator j a₁ p.1 * formalCoordinateNumerator j a₀ p.2 - formalCoordinateNumerator j a₁ p.2 *
+        formalCoordinateNumerator j a₀ p.1
   let poly : Unit ⊕ (𝓑.Index2 × M) ⊕ M ⊕ (M × M) → MvPolynomial (M × (𝓑.Index2 ⊕ 𝓑.Index2)) ℤ :=
-    Sum.elim (fun _ => (formalEvaluationMatrix j).det) (Sum.elim (fun p => formalCoordinateNumerator j p.1 p.2) (Sum.elim hRatio6 boundedAbelianWeightRepresentation))
+    Sum.elim (fun _ => (formalEvaluationMatrix j).det) (Sum.elim (fun p => formalCoordinateNumerator j p.1 p.2)
+        (Sum.elim hRatio6 boundedAbelianWeightRepresentation))
   let valid : Unit ⊕ (𝓑.Index2 × M) ⊕ M ⊕ (M × M) → Prop :=
     Sum.elim (fun _ => True) (Sum.elim (fun p => p.2 ∉ Set.range j) (Sum.elim (fun i => i ∉ insert o (Set.range j))
       fun p => p.1 ∉ insert o (Set.range j) ∧ p.2 ∉ insert o (Set.range j) ∧ p.1 ≠ p.2))
@@ -394,10 +417,12 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
   have hBaseMem2 : ∀ τ, valid τ → MvPolynomial.aeval (copyGenerator P) (poly τ) ∈ 𝒰 := fun τ h =>
     Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩)
   have hQ : ∀ i, MvPolynomial.aeval (copyGenerator P) (hRatio6 i) =
-      derivativeNumerator P j a₁ i * coordinateNumerator P j a₀ i - coordinateNumerator P j a₁ i * derivativeNumerator P j a₀ i := fun i => by
+      derivativeNumerator P j a₁ i * coordinateNumerator P j a₀ i - coordinateNumerator P j a₁ i *
+          derivativeNumerator P j a₀ i := fun i => by
     simp [hRatio6, aeval_formal_coordinate_numerator, aeval_formal_derivative_numerator]
   have hR : ∀ p : M × M, MvPolynomial.aeval (copyGenerator P) (boundedAbelianWeightRepresentation p) =
-      coordinateNumerator P j a₁ p.1 * coordinateNumerator P j a₀ p.2 - coordinateNumerator P j a₁ p.2 * coordinateNumerator P j a₀ p.1 := fun p => by
+      coordinateNumerator P j a₁ p.1 * coordinateNumerator P j a₀ p.2 - coordinateNumerator P j a₁ p.2 *
+          coordinateNumerator P j a₀ p.1 := fun p => by
     simp [boundedAbelianWeightRepresentation, aeval_formal_coordinate_numerator]
   have hNonzero : ∀ τ, valid τ → MvPolynomial.aeval (copyGenerator P) (poly τ) ≠ 0 := by
     rintro (_ | ⟨a, i⟩ | i | ⟨i, i'⟩) h
@@ -422,7 +447,8 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
     · exact bounded_mono13 hBAux (by omega) (bounded_formal_numerators j hBAux a i).1
     · exact bounded_sub2 hBAux (bounded_mul12 hBAux (bounded_formal_numerators j hBAux a₁ i).2 (bounded_formal_numerators j hBAux a₀ i).1)
         (bounded_mul12 hBAux (bounded_formal_numerators j hBAux a₁ i).1 (bounded_formal_numerators j hBAux a₀ i).2)
-    · exact bounded_sub2 hBAux (bounded_mul12 hBAux (bounded_formal_numerators j hBAux a₁ i).1 (bounded_formal_numerators j hBAux a₀ i').1)
+    · exact bounded_sub2 hBAux (bounded_mul12 hBAux (bounded_formal_numerators j hBAux a₁ i).1
+        (bounded_formal_numerators j hBAux a₀ i').1)
         (bounded_mul12 hBAux (bounded_formal_numerators j hBAux a₁ i').1 (bounded_formal_numerators j hBAux a₀ i).1)
   have hFrameCond : (fun p : M × Fin (Fintype.card (𝓑.Index2 ⊕ 𝓑.Index2)) => P.x (.inr p.1) (Φ p.2)) ∘
       (fun p : M × (𝓑.Index2 ⊕ 𝓑.Index2) => (p.1, e p.2)) = copyGenerator P := by
@@ -460,7 +486,8 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
       have := hWitness (Sum.inr (Sum.inr (Sum.inl i))) hi
       simpa [poly, hQ] using this
     have basisElement : ∀ i ∉ insert o (Set.range j), ∀ i' ∉ insert o (Set.range j), i ≠ i' →
-        z.val (coordinateNumerator P j a₁ i * coordinateNumerator P j a₀ i' - coordinateNumerator P j a₁ i' * coordinateNumerator P j a₀ i) ≠ 0 :=
+        z.val (coordinateNumerator P j a₁ i * coordinateNumerator P j a₀ i' - coordinateNumerator P j a₁ i' *
+            coordinateNumerator P j a₀ i) ≠ 0 :=
       fun i hi i' hi' hii => by
         have := hWitness (Sum.inr (Sum.inr (Sum.inr (i, i')))) ⟨hi, hi', hii⟩
         simpa [poly, hR] using this
@@ -481,7 +508,8 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
     · rw [coordinate_eq_inv_det_mul_numerator]
       exact val_mul_ne_zero z (val_inv_ne_zero z hz.inv det_valuation_le_prod) (hNumeratorNeZero a₀ i (hout hi).1)
     · rw [hFactor i hi]
-      exact val_div_ne_zero z hz.inv (val_mul_ne_zero z (val_mul_ne_zero z det_valuation_le_prod (hNumeratorNeZero a₀ o ho)) (varMap i hi))
+      exact val_div_ne_zero z hz.inv (val_mul_ne_zero z (val_mul_ne_zero z det_valuation_le_prod
+          (hNumeratorNeZero a₀ o ho)) (varMap i hi))
         (val_mul_ne_zero z (hNumeratorNeZero a₁ o ho) (val_pow_ne_zero z (hNumeratorNeZero a₀ i (hout hi).1) 3))
     · intro heq
       have hr : ∀ l ∉ insert o (Set.range j), z.val (ratio_const_of_sq_eq P j o a₀ a₁ l) ≠ 0 := fun l hl => by
@@ -491,7 +519,8 @@ private theorem exists_ratio_specialization_data (hB2 : GrowthClosureProperties)
       have hd : z.val (ratio_const_of_sq_eq P j o a₀ a₁ i - ratio_const_of_sq_eq P j o a₀ a₁ i') ≠ 0 := by
         rw [hDivBound i hi i' hi']
         exact val_div_ne_zero z hz.inv (val_mul_ne_zero z (hNumeratorNeZero a₀ o ho) (basisElement i hi i' hi' hii))
-          (val_mul_ne_zero z (val_mul_ne_zero z (hNumeratorNeZero a₁ o ho) (hNumeratorNeZero a₀ i (hout hi).1)) (hNumeratorNeZero a₀ i' (hout hi').1))
+          (val_mul_ne_zero z (val_mul_ne_zero z (hNumeratorNeZero a₁ o ho) (hNumeratorNeZero a₀ i (hout hi).1))
+              (hNumeratorNeZero a₀ i' (hout hi').1))
       rw [val_sub_of_mem z (mem_of_val_ne_zero z (hr i hi)) (mem_of_val_ne_zero z (hr i' hi')), heq, sub_self] at hd
       exact hd rfl
 
@@ -531,7 +560,8 @@ theorem ratio_specialization_bounds_of_lift : EvaluationRatioSeparationReduction
   obtain ⟨-, -, -, hmono, -, -⟩ := hB2 G hG
   have hle : G^[10] g ≤ G' g := (hmono 10 99 g g (by norm_num) le_rfl).trans (hL.2 g)
   have hInitialHeightNonneg : 0 ≤ H₀ := (bivariate_height_nonneg P₀).trans hS.height_le
-  obtain ⟨n, Φ, 𝒰, hc, hR, hU, hA⟩ := exists_ratio_specialization_data hB2 hGEstimate2 hMapMem2 hBAux hG hSizeAux 𝓑 P₀ y g H₀ H q M P j o a₀ a₁
+  obtain ⟨n, Φ, 𝒰, hc, hR, hU, hA⟩ := exists_ratio_specialization_data hB2 hGEstimate2 hMapMem2 hBAux hG
+      hSizeAux 𝓑 P₀ y g H₀ H q M P j o a₀ a₁
     hS (basis_independent_of_point_data hVLoc hn hq) hM ho ha
   refine ⟨n, Φ, 𝒰, ∅, hc.trans hle, fun f => degreeCompatible_mono (hR f) hle ?_, fun u hu => by
     obtain ⟨a, b, ha, hb, hNonneg6, he⟩ := (hU u hu).2

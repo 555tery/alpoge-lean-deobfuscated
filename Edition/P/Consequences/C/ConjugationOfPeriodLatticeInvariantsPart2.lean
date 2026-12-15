@@ -25,7 +25,8 @@ private theorem superlattice_invariants_map_of_p (τ : ℂ →+* ℂ) {L L' M M'
       ← e.sum_comp, ← Finset.sum_coe_sort s, map_add, map_sum]
     simp only [he, h₂, h₃, map_sub, map_mul, map_pow, map_ofNat]
 
-theorem conjugate_period_relation_of_fibers (hU : CompatiblePeriodPairExists) (hF : WeierstrassPFiberDescription) : PeriodMultiplierConjugation := by
+theorem conjugate_period_relation_of_fibers (hU : CompatiblePeriodPairExists) (hF : WeierstrassPFiberDescription) :
+    PeriodMultiplierConjugation := by
   intro F _ _ W₁ W₂ σ α τ hΔ₁ hDisc ⟨L₁, L₂, hL₁, hL₂, hmul⟩
   have hDeltaOneNe : (W₁.map ((τ : ℂ →+* ℂ).comp σ)).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ]; exact (map_ne_zero _).2 hΔ₁

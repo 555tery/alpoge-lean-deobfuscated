@@ -15,7 +15,7 @@ open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
 private theorem exists_integral_numerator_denominator (P : Pair) (y : P.K) :
     ∃ a b : MvPolynomial (Fin (P.M + 1)) ℤ, aeval P.x b ≠ 0 ∧ aeval P.x b * y = aeval P.x a := by
   have hy : y ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
-    rw [P.adjoin_eq_top]; exact IntermediateField.mem_top
+    rw [P.auxProof]; exact IntermediateField.mem_top
   induction hy using IntermediateField.adjoin_induction with
   | mem z hz =>
     obtain ⟨i, rfl⟩ := hz

@@ -21,7 +21,7 @@ theorem combined_threshold_of_components {cm countable_algebraicClosure_rat cg c
   height_bound_of_components (hm := hm) (hq := hq) (hr := map_bivariate_adjoin_root_norm) (hs := norm_coeff_bound_holds)
     (hDistConeLe := fun hm hq => combine_height_estimates hm hq) (h2 := exists_integer_preserving_rank) (hk := constant_mod_of_curve_derivation)
     (hg := hg) (hw := homogeneous_factor_bounds) (hi := fun _ _ _ _ _ => hi)
-    (hTLe := fun hg hi => combine_specialization_bounds hg hi) (h4 := height_estimate_of_threshold_bounds _ _ _)
-    (hFiveBound := fun hr hs => reduction_bound_of_coefficient_bounds hr hs)
+    (hCompose4 := fun hg hi => combine_specialization_bounds hg hi) (h4 := height_estimate_of_threshold_bounds _ _ _)
+    (hClose4 := fun hr hs => reduction_bound_of_coefficient_bounds hr hs)
 
 end ArithmeticCore.D

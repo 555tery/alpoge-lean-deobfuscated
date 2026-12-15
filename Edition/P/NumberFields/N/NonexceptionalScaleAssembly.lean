@@ -18,7 +18,7 @@ open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
 
 private theorem two_le_scale (h : L.ParameterConditions) : (2 : ℝ) ≤ L.U := by
-  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.1
+  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   linarith
 
 private theorem two_le_scale_pow (h : L.ParameterConditions) {k : ℕ} (hk : 0 < k) : (2 : ℝ) ≤ (L.U : ℝ) ^ k :=
@@ -51,7 +51,7 @@ private theorem active_keys_bounded_of_labeled (h : L.ParameterConditions) {y : 
     (hE : E ≤ 2 * L.top) : L.S.ActiveKeysBounded y := by
   obtain ⟨fin, hyProp, hD⟩ := hy
   have hρ : L.ρ ≤ L.S.depth5 :=
-    (Nat.le_mul_of_pos_left _ (pow_pos (by linarith [h.hundred_le_scale.1]) 15)).trans h.low.1
+    (Nat.le_mul_of_pos_left _ (pow_pos (by linarith [h.sizes2.1]) 15)).trans h.low.1
   have hTopLe : 2 * L.top ≤ L.S.Db :=
     (mul_le_mul_of_nonneg_right (two_le_scale_pow h (by norm_num : 0 < 16)) (top_nonneg h)).trans
       h.low.2.1
@@ -94,19 +94,19 @@ private theorem exceptional_prime_bound_le_mu_one (h : L.ParameterConditions) (h
   (le_mul_of_one_le_left h0 (one_le_U_pow h 15)).trans h.levelBounds3.1
 
 private theorem exp_error_le_density (h : L.ParameterConditions) {k : ℕ} (hk : k ≤ L.N) :
-    2 * (k : ℝ) * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π := by
+    2 * (k : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π := by
   have hk' : (k : ℝ) ≤ L.N := by exact_mod_cast hk
-  have he := (Real.exp_pos (n * L.S.linearTerm - L.x)).le
-  calc 2 * (k : ℝ) * Real.exp (n * L.S.linearTerm - L.x)
-      ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.linearTerm - L.x) :=
+  have he := (Real.exp_pos (n * L.S.logP2 - L.x)).le
+  calc 2 * (k : ℝ) * Real.exp (n * L.S.logP2 - L.x)
+      ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) :=
         mul_le_mul_of_nonneg_right (mul_le_mul (two_le_scale_pow h (by norm_num)) hk' (Nat.cast_nonneg _)
           (pow_nonneg (Nat.cast_nonneg _) _)) he
-    _ ≤ L.π := h.hProb2.2.2.1
+    _ ≤ L.π := h.piBound2.2.2.1
 
 private theorem exp_neg_error_le_density (h : L.ParameterConditions) {k : ℕ} (hk : k ≤ L.N) :
     2 * (k : ℝ) * Real.exp (-L.x) ≤ L.π := by
   refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)) (exp_error_le_density h hk)
-  have : 0 ≤ (n : ℝ) * L.S.linearTerm := mul_nonneg (Nat.cast_nonneg _) h.hProb2.2.2.2.1
+  have : 0 ≤ (n : ℝ) * L.S.logP2 := mul_nonneg (Nat.cast_nonneg _) h.piBound2.2.2.2.1
   linarith
 
 theorem scale_assembly_reduction : ScaleAssemblyReduction := by
@@ -134,7 +134,7 @@ theorem scale_assembly_reduction : ScaleAssemblyReduction := by
     obtain ⟨fr, controlled_approx_of_same_point⟩ := r
     refine ⟨fr, fun E hE => controlled_approx_of_same_point E ?_⟩
     obtain ⟨u, hProfileE⟩ := hE
-    exact ⟨u, hProfileE.trans (by linarith [hL.hProb2.1])⟩
+    exact ⟨u, hProfileE.trans (by linarith [hL.piBound2.1])⟩
   have hPiProp : L.S.StructuralData Z L.π := by
     intro P hP
     obtain ⟨E, u, hProfileE⟩ := (hSlopeControl Z _ L.x hDataZ).1 L.S ok.hundred_le_lam P hP

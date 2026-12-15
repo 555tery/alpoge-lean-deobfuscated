@@ -13,7 +13,8 @@ import P.ExplicitBounds.S.ScaleCombinationProperties
 
 noncomputable section
 namespace ArithBounds
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 def ExistsSystemForSizes : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : ScaleFrameData d n)
   (𝔖 : Finset ℝ), (∀ z ∈ 𝔖, W.logScale ^ 2 ≤ z ∧ z ≤ 2 * W.scale) →

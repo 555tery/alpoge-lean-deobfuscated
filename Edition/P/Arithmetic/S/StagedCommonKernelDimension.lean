@@ -25,17 +25,17 @@ theorem finrank_le_kernel_add_staged_sum {K U R ι : Type} [Field K] [AddCommGro
     rw [htop, finrank_top]
     exact Nat.le_add_right _ _
   | insert a s ha hmax ih =>
-    intro hClosed4
-    have hClosure : ∀ n ∈ s, ∀ n', st n' < st n → n' ∈ s := by
+    intro hStage
+    have hStageDownward : ∀ n ∈ s, ∀ n', st n' < st n → n' ∈ s := by
       intro n hn n' hlt
-      rcases Finset.mem_insert.mp (hClosed4 n (Finset.mem_insert_of_mem hn) n' hlt) with h | h
+      rcases Finset.mem_insert.mp (hStage n (Finset.mem_insert_of_mem hn) n' hlt) with h | h
       · subst h; exact absurd (hmax n hn) (not_le.mpr hlt)
       · exact h
-    have key := ih hClosure
-    have hBounds2 : ∀ u ∈ ⨅ n ∈ s, LinearMap.ker (f n), f a u ∈ W a := by
+    have key := ih hStageDownward
+    have hMapsKerIntoW : ∀ u ∈ ⨅ n ∈ s, LinearMap.ker (f n), f a u ∈ W a := by
       intro u hu
       refine hf a u fun n' hlt => ?_
-      rcases Finset.mem_insert.mp (hClosed4 a (Finset.mem_insert_self a s) n' hlt) with h | h
+      rcases Finset.mem_insert.mp (hStage a (Finset.mem_insert_self a s) n' hlt) with h | h
       · subst h; exact absurd hlt (lt_irrefl _)
       · simp only [Submodule.mem_iInf, LinearMap.mem_ker] at hu
         exact hu n' h
@@ -44,15 +44,15 @@ theorem finrank_le_kernel_add_staged_sum {K U R ι : Type} [Field K] [AddCommGro
     have hrange : Module.finrank K (LinearMap.range ψ) ≤ Module.finrank K (W a) := by
       apply Submodule.finrank_mono
       rintro _ ⟨u, rfl⟩
-      exact hBounds2 u u.2
-    have hKer : (LinearMap.ker ψ).map (⨅ n ∈ s, LinearMap.ker (f n)).subtype =
+      exact hMapsKerIntoW u u.2
+    have hKerMapEq : (LinearMap.ker ψ).map (⨅ n ∈ s, LinearMap.ker (f n)).subtype =
         ⨅ n ∈ insert a s, LinearMap.ker (f n) := by
       rw [LinearMap.ker_comp, Submodule.map_comap_subtype, Finset.iInf_insert]
       exact inf_comm _ _
     have hrn := LinearMap.finrank_range_add_finrank_ker ψ
     have hk : Module.finrank K (LinearMap.ker ψ) =
         Module.finrank K ↥(⨅ n ∈ insert a s, LinearMap.ker (f n)) := by
-      rw [← hKer, Submodule.finrank_map_subtype_eq]
+      rw [← hKerMapEq, Submodule.finrank_map_subtype_eq]
     rw [Finset.sum_insert ha]
     omega
 
@@ -63,8 +63,8 @@ theorem staged_common_kernel_exists : ∀ (K : Type) [Field K], StagedCommonKern
     (fun _ _ _ _ => Finset.mem_univ _)
   have hpos : 0 < Module.finrank K ↥(⨅ n ∈ (Finset.univ : Finset ι), LinearMap.ker (f n)) := by
     omega
-  obtain ⟨⟨u, hu⟩, hNonzero⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hpos
-  refine ⟨u, fun h0 => hNonzero (Subtype.ext h0), fun n => ?_⟩
+  obtain ⟨⟨u, hu⟩, huNeZero⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hpos
+  refine ⟨u, fun h0 => huNeZero (Subtype.ext h0), fun n => ?_⟩
   simp only [Submodule.mem_iInf, LinearMap.mem_ker] at hu
   exact hu n (Finset.mem_univ n)
 

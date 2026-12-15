@@ -43,7 +43,8 @@ theorem IsBoxCone.boxSum {𝒦 : Set X} (h : IsBoxCone 𝒦) {z : ℕ → X} {N 
   | succ N ih => exact h.box _ (ih fun i hi => hz i (by omega)) _ (hz N (by omega))
 
 variable [MulAction RenamingGroup X] [IsIsometricSMul RenamingGroup X] [SMulCommClass RenamingGroup ℝ≥0 X]
-theorem in_fixed_polar_of_orthogonal_orbit {x : X} (g : ℕ → RenamingGroup) (h : ∀ N, pairing2 (boxSum (fun i => g i • x) N) (g N • x) = 0) : InFixedPolar x := by
+theorem in_fixed_polar_of_orthogonal_orbit {x : X} (g : ℕ → RenamingGroup) (h : ∀ N, pairing2 (boxSum (fun i =>
+    g i • x) N) (g N • x) = 0) : InFixedPolar x := by
   intro p hp
   refine nonpos_of_nat_mul_le_sqrt (D := norm2 p * norm2 x) fun N _ => ?_
   have hn : ∀ i, norm2 (g i • x) = norm2 x := fun i => by rw [norm2, ← action_zero (g i), _root_.dist_smul, norm2]
@@ -57,7 +58,8 @@ theorem norm_box_sum_swaps_le {I σ J} (h : DisjointSupportSwaps ∅ I σ J) {x 
     (pos : 0 < N) : norm2 (boxSum (fun i => σ i • x) N) ≤ norm2 x * √N := by
   have hN' : (0 : ℝ) < N := Nat.cast_pos.2 pos
   have h₁ := dist_swap_average_sq_le h (u := x) (by simpa using hx) pos
-  rw [support_proj_empty_eq_fixed_proj hx, (fixed_polar_iff_fixed_proj_eq_zero x).1 hN, ← norm2, boxAverage, normOf_smul, NNReal.coe_inv, NNReal.coe_natCast, mul_pow, inv_pow,
+  rw [support_proj_empty_eq_fixed_proj hx, (fixed_polar_iff_fixed_proj_eq_zero x).1 hN, ← norm2, boxAverage,
+      normOf_smul, NNReal.coe_inv, NNReal.coe_natCast, mul_pow, inv_pow,
     inv_mul_le_iff₀ (by positivity)] at h₁
   refine (pow_le_pow_iff_left₀ (normOf_nonneg _) (mul_nonneg (normOf_nonneg _) (Real.sqrt_nonneg _)) two_ne_zero).1 ?_
   rw [mul_pow, Real.sq_sqrt hN'.le]
@@ -85,12 +87,15 @@ theorem sum_degree_le_degree_box_sum (z : ℕ → W.M.F) (S : W.M.Sub ι) (N : �
   | succ N ih => rw [Finset.sum_range_succ, boxSum]; linarith [add_degree_le_degree_box (boxSum z N) (z N) S]
 
 theorem degree_smul_map (g : RenamingGroup) (x : W.M.F) (S : W.M.Sub ι) : degree5 (g • x) ((W.act.hom g).app ι S) = degree5 x S := by
-  simp only [degree5, degreeIntegrand2, W.smul_eq_actOn, W.actOn_step, ← SubmoduleModel.Hom.app_pow, ← SubmoduleModel.Hom.app_inf, W.hActDim]
+  simp only [degree5, degreeIntegrand2, W.smul_eq_actOn, W.actOn_step, ← SubmoduleModel.Hom.app_pow,
+      ← SubmoduleModel.Hom.app_inf, W.hActDim]
 
-theorem supported_on_of_adapted {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) : SupportedOn I (W.F x) := fun g _ hg hd => by
+theorem supported_on_of_adapted {I : Finset CoordSlot} {x : PartitionPath CoordSlot} (h : x.Adapted2 I) :
+    SupportedOn I (W.F x) := fun g _ hg hd => by
   rw [W.smul_eq_actOn, W.actOn_embed g ⟨I, h⟩, h.move_eq_of_disjoint_support hg hd.symm]
 
-theorem exists_disjoint_support_of_generated {I : Finset CoordSlot} {S : W.M.Sub ι} (hS : SubmoduleModel.Generated (disjointGenerators W I) ι S) :
+theorem exists_disjoint_support_of_generated {I : Finset CoordSlot} {S : W.M.Sub ι} (hS :
+    SubmoduleModel.Generated (disjointGenerators W I) ι S) :
     ∃ I', Disjoint I I' ∧ ∀ (g : RenamingGroup) J, Renaming g.1 J → Disjoint I' J → (W.act.hom g).app ι S = S := by
   have two : ∀ {ι : Type} [Fintype ι] {A B : W.M.Sub ι},
       (∃ I', Disjoint I I' ∧ ∀ (g : RenamingGroup) J, Renaming g.1 J → Disjoint I' J → (W.act.hom g).app ι A = A) →
@@ -113,7 +118,8 @@ theorem exists_disjoint_support_of_generated {I : Finset CoordSlot} {S : W.M.Sub
   | map t _ ha => exact ha.imp fun _ h => ⟨h.1, fun g J hg hd => by rw [SubmoduleModel.Hom.mapComm, h.2 g J hg hd]⟩
   | comap t _ ha => exact ha.imp fun _ h => ⟨h.1, fun g J hg hd => by rw [SubmoduleModel.Hom.comapComm, h.2 g J hg hd]⟩
 
-theorem degree_nonpos_of_disjoint_generated {I : Finset CoordSlot} {x : W.M.F} (hN : InFixedPolar x) (hx : SupportedOn I x) {S : W.M.Sub ι}
+theorem degree_nonpos_of_disjoint_generated {I : Finset CoordSlot} {x : W.M.F} (hN : InFixedPolar x) (hx :
+    SupportedOn I x) {S : W.M.Sub ι}
     (hS : SubmoduleModel.Generated (disjointGenerators W I) ι S) : degree5 x S ≤ 0 := by
   obtain ⟨I', hd, fix⟩ := exists_disjoint_support_of_generated hS
   obtain ⟨σ, J, hσ, hIndexJ⟩ := exists_disjoint_support_swaps (Finset.disjoint_empty_left I) I'
@@ -128,18 +134,23 @@ theorem degree_nonpos_of_disjoint_generated {I : Finset CoordSlot} {x : W.M.F} (
   exact h₁.trans ((le _).trans (mul_le_mul_of_nonneg_left (norm_box_sum_swaps_le hσ hN hx pos) hC))
 
 theorem degree_zero_of_disjoint_generated {I : Finset CoordSlot} {x : W.M.F} (hN : InFixedPolar x) (hx : SupportedOn I x)
-    (ind : ∀ U ∈ disjointGenerators W I, pairing2 (Filtration2.indicator2 U) x = 0) {S : W.M.Sub ι} (hS : SubmoduleModel.Generated (disjointGenerators W I) ι S) :
+    (ind : ∀ U ∈ disjointGenerators W I, pairing2 (Filtration2.indicator2 U) x = 0) {S : W.M.Sub ι} (hS :
+        SubmoduleModel.Generated (disjointGenerators W I) ι S) :
     degree5 x S = 0 :=
-  degree_zero_of_generated (first_moment_eq_zero_of_fixed_polar hN) (fun _ _ _ h => degree_nonpos_of_disjoint_generated hN hx h) (fun U hU => by rw [degree_eq_gram_indicator, ind U hU]) hS
+  degree_zero_of_generated (first_moment_eq_zero_of_fixed_polar hN) (fun _ _ _ h =>
+      degree_nonpos_of_disjoint_generated hN hx h) (fun U hU => by rw [degree_eq_gram_indicator, ind U hU]) hS
 
 theorem gram_zero_of_steps_disjoint_generated {I : Finset CoordSlot} {x y : W.M.F} (hN : InFixedPolar x) (hx : SupportedOn I x)
-    (ind : ∀ U ∈ disjointGenerators W I, pairing2 (Filtration2.indicator2 U) x = 0) (hy : StepsDisjointGenerated W I y) : pairing2 x y = 0 :=
-  gram_zero_of_steps_in_approx_closure (first_moment_eq_zero_of_fixed_polar hN) (fun _ hS => degree_zero_of_disjoint_generated hN hx ind hS) hy
+    (ind : ∀ U ∈ disjointGenerators W I, pairing2 (Filtration2.indicator2 U) x = 0) (hy : StepsDisjointGenerated W I y) :
+        pairing2 x y = 0 :=
+  gram_zero_of_steps_in_approx_closure (first_moment_eq_zero_of_fixed_polar hN) (fun _ hS =>
+      degree_zero_of_disjoint_generated hN hx ind hS) hy
 
 theorem gram_indicator_of_dim_inf_mul {U : W.M.Sub Unit} {x : W.M.F} (h : ∀ a, size2 (U ⊓ x.step a) = size2 U * size2 (x.step a)) :
     pairing2 (Filtration2.indicator2 U) x = size2 U * x.mean2 := by
   have top : size2 (⊤ : W.M.Sub Unit) = 1 := W.mass
-  rw [← one_mul x.mean2, ← Filtration2.inner_const_left, ← Filtration2.indicator_top, Filtration2.inner_indicator_eq_integral, Filtration2.inner_indicator_eq_integral,
+  rw [← one_mul x.mean2, ← Filtration2.inner_const_left, ← Filtration2.indicator_top,
+      Filtration2.inner_indicator_eq_integral, Filtration2.inner_indicator_eq_integral,
     ← integral_const_mul]
   simp only [val_eq_dim, h, top, top_inf_eq, mul_sub, mul_ite, mul_one, mul_zero]
 

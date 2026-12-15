@@ -87,7 +87,8 @@ theorem bounded_charpoly_coeff {n s : ℕ} (A : Matrix (Fin n) (Fin n) (MvPolyno
     intro i j
     simp only [B, sub_eq_add_neg]
     split_ifs
-    · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_add2 (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
+    · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_add2
+        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
         (by omega) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable _))
         (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
             (by omega) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_neg2
@@ -163,7 +164,8 @@ theorem bounded_numerator_normalized_deriv {n D x s : ℕ} (hD : (n + 1) ∣ D) 
   push Not at hi
   obtain ⟨e, rfl⟩ := hD
   obtain ⟨F, hF, hb⟩ := hc (i + 1)
-  refine ⟨MvPolynomial.C ((e * (i + 1) : ℕ) : ℤ) * F, ?_, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
+  refine ⟨MvPolynomial.C ((e * (i + 1) : ℕ) : ℤ) * F, ?_,
+      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
       (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le ?_) hb⟩
   · rw [map_mul, hF, MvPolynomial.map_C, normalizedDerivative, coeff_smul, coeff_derivative,
       MvPolynomial.smul_eq_C_mul]
@@ -252,7 +254,8 @@ theorem hasse_charpoly_numerator_bound_raw {n D x s k : ℕ} (hD : (n + 1) ∣ D
       (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
           (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
         (bounded_const_pow (D := D) (y := (n + 1 - m) * (x + 1)) le_rfl)
-        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le (g := 2 * n + 1) (m := ((m + k).choose k : ℤ)) ?_))
+        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le (g :=
+            2 * n + 1) (m := ((m + k).choose k : ℤ)) ?_))
             (hGSpec12 (m + k)))
             (bounded_matrix_pow_entry hEntryBound m i j))
     · simpa [map_mul, mul_assoc] using this

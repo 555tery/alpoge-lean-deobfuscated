@@ -19,11 +19,11 @@ theorem weighted_homogeneous_scale_pow {K σ : Type} [Field K] {w : σ → ℕ}
   | monomial a b =>
     have hMonomialHomogeneous : (monomial a b : MvPolynomial σ K).IsWeightedHomogeneous w (Finsupp.weight w a) :=
       isWeightedHomogeneous_monomial w a b rfl
-    have hProdBound := hMonomialHomogeneous.mul hg
+    have hMul := hMonomialHomogeneous.mul hg
     by_cases he : e = Finsupp.weight w a + m
-    · rw [he, hProdBound.weightedHomogeneousComponent_same, ite_eq_left (Nat.le_add_left m _), Nat.add_sub_cancel,
+    · rw [he, hMul.weightedHomogeneousComponent_same, ite_eq_left (Nat.le_add_left m _), Nat.add_sub_cancel,
         hMonomialHomogeneous.weightedHomogeneousComponent_same]
-    · rw [hProdBound.weightedHomogeneousComponent_ne e he]
+    · rw [hMul.weightedHomogeneousComponent_ne e he]
       split_ifs with hm
       · rw [hMonomialHomogeneous.weightedHomogeneousComponent_ne (e - m) (by omega), zero_mul]
       · rw [zero_mul]

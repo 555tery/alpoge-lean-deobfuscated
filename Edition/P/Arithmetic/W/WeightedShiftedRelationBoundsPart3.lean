@@ -69,8 +69,8 @@ theorem weighted_shifted_relation_bounds : relationAxioms := by
   · classical
     have hPairwiseDisjoint : Set.PairwiseDisjoint (↑(Finset.univ : Finset ι)) fun f => supportFunction (m f) :=
         fun f _ f' _ ne =>
-      Finset.disjoint_left.2 fun ℓ hℓ hEllSpec => Finset.disjoint_left.1 (hcop ne).disjoint_primeFactors
-        (Finset.mem_subtype.1 hℓ) (Finset.mem_subtype.1 hEllSpec)
+      Finset.disjoint_left.2 fun ℓ hℓ hMemRight => Finset.disjoint_left.1 (hcop ne).disjoint_primeFactors
+        (Finset.mem_subtype.1 hℓ) (Finset.mem_subtype.1 hMemRight)
     have hq' : q ∉ Finset.univ.biUnion fun f => supportFunction (m f) := by
       simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, not_exists]
       exact fun f => not_mem_prime_support_of_not_dvd2 (hq f)

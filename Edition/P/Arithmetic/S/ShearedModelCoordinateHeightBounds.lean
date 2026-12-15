@@ -31,7 +31,8 @@ theorem height_sum_le {ι : Type} (s : Finset ι) (x : ι → K) :
   rw [← Finset.sum_div, div_le_iff₀ hd, add_mul, div_mul_cancel₀ _ hd.ne']
   linarith
 
-theorem ht_integral_le_of_log_house_le {a : 𝓞 K} {Λ : ℝ} (h : Real.log (max 1 (house (a : K))) ≤ Λ) : StatementData.ht (a : K) ≤ Λ + 1 := by
+theorem ht_integral_le_of_log_house_le {a : 𝓞 K} {Λ : ℝ} (h : Real.log (max 1 (house (a : K))) ≤ Λ) :
+    StatementData.ht (a : K) ≤ Λ + 1 := by
   have h0 : 0 ≤ Λ := le_trans (Real.log_nonneg (le_max_left 1 _)) h
   have h1 := ht_root_le_of_log_house_coeff_le (P := X + C a) (Λ := Λ) (t₀ := -(a : K)) (X_add_C_ne_zero a) (fun k => by
     rcases k with _ | _ | k
@@ -100,7 +101,8 @@ theorem place_root_le_one_of_monic (i : K →+* AlgNumbers) {Ω : Type} [Field �
 
 end EffectiveMixedShimuraModelForm
 
-theorem coordinate_height_le_pow_two_hundred {X n T H Λ κ h : ℝ} (hX : 30 ≤ X) (hnNonneg : 0 ≤ n) (hn : n + 1 ≤ X ^ 3) (hκ : κ ≤ X) (hT : 0 ≤ T)
+theorem coordinate_height_le_pow_two_hundred {X n T H Λ κ h : ℝ} (hX : 30 ≤ X) (hnNonneg : 0 ≤ n) (hn :
+    n + 1 ≤ X ^ 3) (hκ : κ ≤ X) (hT : 0 ≤ T)
     (hH : 0 ≤ H) (hLambdaNonneg : 0 ≤ Λ) (hΛ : Λ ≤ X ^ 20 * (H + 1))
     (hh : h ≤ (n + 1) * ((n + 1) * (Λ + 2 + n * T)) + 1 + Λ + 3 + T + κ) : h ≤ X ^ 200 * (1 + H + T) := by
   have h1 : 1 ≤ X := by linarith
@@ -144,7 +146,8 @@ theorem model_cost_le_pow_two_hundred {X δ H Λ g l : ℝ} (hδ : 2 ≤ δ) (hX
   have u1 : X ^ 20 ≤ X ^ 20 * (H + 1) := le_mul_of_one_le_right (by positivity) (by linarith)
   generalize X ^ 20 * (H + 1) = V at *
   have hLeMul3 : V ≤ X ^ 12 * V := le_mul_of_one_le_left (by linarith) hBBound3
-  have twoCoordinateWittTriple : (δ + 2) ^ 12 * (Λ + 1) ≤ X ^ 12 * (2 * V) := mul_le_mul first_size_le_two_pow_T (by linarith) (by linarith) (by linarith)
+  have twoCoordinateWittTriple : (δ + 2) ^ 12 * (Λ + 1) ≤ X ^ 12 * (2 * V) :=
+      mul_le_mul first_size_le_two_pow_T (by linarith) (by linarith) (by linarith)
   have u4 := hg.trans (mul_le_mul first_construction_cost_le_size (show _ ≤ 4 * (X ^ 12 * V) by linarith) (by positivity) (by linarith))
   have hComparison : X ^ 12 * V ≤ (X ^ 8) ^ 14 * (X ^ 12 * V) := le_mul_of_one_le_left (by linarith) hCw
   have hSix := mul_le_mul_of_nonneg_right (show 30 ≤ X by linarith) (show 0 ≤ (X ^ 8) ^ 14 * (X ^ 12 * V) by linarith)

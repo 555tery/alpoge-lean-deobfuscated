@@ -59,7 +59,8 @@ theorem gram_eq_sum_of_discrete_bounded (hTheta13 : 0 < ϑ) (hz : IsDiscreteBoun
     ← Finset.sum_congr rfl fun k _ => hStepIntegral k, hSumAdjacentIntegrals]
   congr 2 <;> push_cast <;> ring
 
-theorem discretize_isDiscreteBounded (hTheta13 : 0 < ϑ) (hz : IsBoundedBy z R) (hr : R ≤ r * ϑ) : IsDiscreteBounded (z.discretize ϑ 0 hTheta13) ϑ (r * ϑ) := by
+theorem discretize_isDiscreteBounded (hTheta13 : 0 < ϑ) (hz : IsBoundedBy z R) (hr : R ≤ r * ϑ) :
+    IsDiscreteBounded (z.discretize ϑ 0 hTheta13) ϑ (r * ϑ) := by
   refine ⟨fun a => ?_, ?_, fun a ha => ?_⟩
   · simp [mul_div_cancel_left₀ _ hTheta13.ne']
   · have : -(r * ϑ) / ϑ = ((-r : ℤ) : ℝ) := by push_cast; field_simp

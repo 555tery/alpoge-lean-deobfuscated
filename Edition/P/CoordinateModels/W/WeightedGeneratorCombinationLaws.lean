@@ -106,13 +106,13 @@ private theorem trivial_update_eq (hγ : isWindowWeight p γ) (hE : Uniform2 fun
 
 private theorem exists_controlled_digit_approx (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω α => E α ω) (a : σ × Fin n → ℝ≥0) :
     ∃ (Ξ : W.M.F) (δ : σ → ℕ → ℝ → ℝ≥0), (∀ α i, isAdmissibleWeight p (δ α i)) ∧
-      ControlledApprox Ξ (S.trivial_of_quartic_vanish γ n E a) (coneSum Finset.univ fun α => weighted_digit_sum_mem D n (δ α) (E α)) := by
+      ControlledApprox Ξ (S.trivial_of_quartic_vanish γ n E a) (coneSum Finset.univ fun α => weightedDigitConeSum D n (δ α) (E α)) := by
   have exists_uniform_multiplier_of_lifts := (nondegenerate_family_iff.1 hE).1
   have hp : 3 ≤ p := le_trans (by norm_num) S.hScaledBound8
   cases n with
   | zero =>
     refine ⟨0, 0, fun _ _ => DigitCombination.zero_weight_admissible, controlled_approx_zero_iff.2 (finsetBoxSum_congr fun α _ => ?_)⟩
-    rw [weighted_digit_sum_mem, Finset.univ_eq_empty, finsetBoxSum_empty, Finset.range_zero, finsetBoxSum_empty]
+    rw [weightedDigitConeSum, Finset.univ_eq_empty, finsetBoxSum_empty, Finset.range_zero, finsetBoxSum_empty]
   | succ m =>
     have one : ∀ α, ratio_scalar_descends ((1 : Matrix σ σ (ZMod (p ^ (m + 1)))) α) E = E α := fun α => funext fun ω => by
       simp [ratio_scalar_descends, Matrix.one_apply]
@@ -136,7 +136,7 @@ theorem comb_matchedGenerated (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω 
   have hDigits := matchedGenerated_weightedSupportSum D (le_trans (by norm_num) S.hScaledBound8) (E := fun q : σ × Fin n => slotCompression p q.2 ∘ E q.1) digits
     (fun q => δ q.1 q.2) fun q => hδ _ _
   rw [flat.finsetBoxSum_prod fun q => mem _ q (hδ _ _)] at hDigits
-  rw [finsetBoxSum_congr (u := fun α => weighted_digit_sum_mem D n (δ α) (E α)) fun α _ =>
+  rw [finsetBoxSum_congr (u := fun α => weightedDigitConeSum D n (δ α) (E α)) fun α _ =>
     flat.finsetBoxSum_range fun i hi => mem _ (α, ⟨i, hi⟩) (hδ α i)] at controlled_approx_of_same_point
   rwa [MatchedGenerated, controlled_approx_of_same_point.extendedGroupLaw.1, controlled_approx_of_same_point.extendedGroupLaw.2.1]
 

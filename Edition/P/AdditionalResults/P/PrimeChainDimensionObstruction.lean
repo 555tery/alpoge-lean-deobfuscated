@@ -47,7 +47,7 @@ theorem minimal_prime_power_mul_le_ideal {R : Type} [CommRing R] [IsNoetherianRi
     exact (Finset.inf_le hQMemS : A ≤ id q) hEMemA
 
 theorem chain_of_normal (I : ℕ → Ideal ArithmeticCompatibleForms) (q : Ideal ArithmeticCompatibleForms) (hmono : ∀ r < 9, I r ≤ I (r + 1))
-    (hBadCard : ∀ r < 9, ¬ ∃ p : Ideal ArithmeticCompatibleForms, p ∈ (I r).minimalPrimes ∧ I (r + 1) ≤ p ∧ p ≤ q) :
+    (hNoPrime : ∀ r < 9, ¬ ∃ p : Ideal ArithmeticCompatibleForms, p ∈ (I r).minimalPrimes ∧ I (r + 1) ≤ p ∧ p ≤ q) :
     ∀ n ≤ 9, ∀ P ∈ (I n).minimalPrimes, P ≤ q →
       ∃ s : LTSeries (PrimeSpectrum ArithmeticCompatibleForms), s.length = n ∧ s.last.asIdeal = P := by
   intro n
@@ -56,13 +56,13 @@ theorem chain_of_normal (I : ℕ → Ideal ArithmeticCompatibleForms) (q : Ideal
     intro _ P hP _
     exact ⟨RelSeries.singleton _ ⟨P, hP.1.1⟩, rfl, rfl⟩
   | succ n ih =>
-    intro hn P hP hPrimeBound
+    intro hn P hP hPLe8
     have : P.IsPrime := hP.1.1
     obtain ⟨P', hP', hPPrimeLeP⟩ :=
       Ideal.exists_minimalPrimes_le ((hmono n (by omega)).trans hP.1.2)
     by_cases heq : P' = P
-    · exact absurd ⟨P', hP', heq ▸ hP.1.2, hPPrimeLeP.trans hPrimeBound⟩ (hBadCard n (by omega))
-    · obtain ⟨s, hs, hInductionResult⟩ := ih (by omega) P' hP' (hPPrimeLeP.trans hPrimeBound)
+    · exact absurd ⟨P', hP', heq ▸ hP.1.2, hPPrimeLeP.trans hPLe8⟩ (hNoPrime n (by omega))
+    · obtain ⟨s, hs, hInductionResult⟩ := ih (by omega) P' hP' (hPPrimeLeP.trans hPLe8)
       have hlt : s.last < ⟨P, hP.1.1⟩ := by
         change s.last.asIdeal < P
         rw [hInductionResult]
@@ -78,12 +78,12 @@ open CyclicIsogenyBounds.PeriodMethod.MultiplicityGeometry
 theorem exists_intermediate_prime_power : CyclicIsogenyBounds.PeriodMethod.Z.AlgebraicFunctionBasics := by
   intro I q hq hmono hChainCondition
   by_contra hno
-  have hBadCard : ∀ r < 9, ¬ ∃ p : Ideal ArithmeticCompatibleForms, p ∈ (I r).minimalPrimes ∧ I (r + 1) ≤ p ∧ p ≤ q := by
+  have hNoPrime : ∀ r < 9, ¬ ∃ p : Ideal ArithmeticCompatibleForms, p ∈ (I r).minimalPrimes ∧ I (r + 1) ≤ p ∧ p ≤ q := by
     rintro r hr ⟨p, hp, h1, h2⟩
     obtain ⟨e, he, c, hc⟩ := minimal_prime_power_mul_le_ideal (I r) p hp
     exact hno ⟨r, hr, p, hp.1.1, h1, h2, e, he, c, hc⟩
-  obtain ⟨P, hP, hPrimeBound⟩ := Ideal.exists_minimalPrimes_le hChainCondition
-  obtain ⟨s, hs, -⟩ := chain_of_normal I q hmono hBadCard 9 le_rfl P hP hPrimeBound
+  obtain ⟨P, hP, hPLe8⟩ := Ideal.exists_minimalPrimes_le hChainCondition
+  obtain ⟨s, hs, -⟩ := chain_of_normal I q hmono hNoPrime 9 le_rfl P hP hPLe8
   have h := Order.LTSeries.length_le_krullDim s
   rw [hs] at h
   have hKrullDimEqEight : Order.krullDim (PrimeSpectrum ArithmeticCompatibleForms) = 8 := coordinate_ring_krull_dim

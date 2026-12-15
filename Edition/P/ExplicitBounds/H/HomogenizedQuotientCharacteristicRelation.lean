@@ -23,7 +23,8 @@ private def quotientCharpolyCoeff {δ : ℕ} {Λ : ℝ} (M : BoundedMonicModel K
   ((mulCharpoly M.g A M.monic).coeff j).map (algebraMap (𝓞 K) K) /
     M.Δ.map (algebraMap (𝓞 K) K) ^ (n * (M.g.natDegree - j))
 
-private def homogenizedQuotientCharpoly {δ : ℕ} {Λ : ℝ} (M : BoundedMonicModel K δ Λ) (A : (𝓞 K)[X][X]) (m n : ℕ) : (BinaryPolynomial K)[X] :=
+private def homogenizedQuotientCharpoly {δ : ℕ} {Λ : ℝ} (M : BoundedMonicModel K δ Λ) (A : (𝓞 K)[X][X]) (m n :
+    ℕ) : (BinaryPolynomial K)[X] :=
   ∑ j ∈ Finset.range (M.g.natDegree + 1),
     monomial j (homogenizeToDegree4 (2 * δ * m * (M.g.natDegree - j)) (quotientCharpolyCoeff M A n j))
 
@@ -156,7 +157,8 @@ private theorem charpoly_cost_le_fourteenth_power {m δ S : ℝ} (hm : 0 ≤ m) 
     _ ≤ X * X ^ 6 * (X ^ 7 * S) := by gcongr
     _ = (m + δ + 2) ^ 14 * S := by rw [hX]; ring
 
-private theorem homogenized_charpoly_height_le (M : BoundedMonicModel K δ Λ) (A : (𝓞 K)[X][X]) (hA : HasBivariateSizeBound A m L) (hnm : n ≤ m)
+private theorem homogenized_charpoly_height_le (M : BoundedMonicModel K δ Λ) (A : (𝓞 K)[X][X]) (hA :
+    HasBivariateSizeBound A m L) (hnm : n ≤ m)
     (hdvd : ∀ j, M.Δ.map (algebraMap (𝓞 K) K) ^ (n * (M.g.natDegree - j)) ∣
       ((mulCharpoly M.g A M.monic).coeff j).map (algebraMap (𝓞 K) K)) :
     nestedCoeffHeightSum (homogenizedQuotientCharpoly M A m n) ≤ (m + δ + 2) ^ 14 * (L + Λ + 1) := by
@@ -249,7 +251,8 @@ theorem exists_bounded_quotient_relation : IntegralQuotientEquationBound := by
     refine ⟨_, hMapNeZero, ?_⟩
     rw [aeval_def, eval₂_map, eval₂_map]
     simpa [evalBivariate] using h
-  refine ⟨homogenizedQuotientCharpoly M A m n, hgen.2.2 ▸ homogenized_charpoly_coord_dual M A hA, homogenized_charpoly_height_le M A hA hnm hdvd,
+  refine ⟨homogenizedQuotientCharpoly M A m n, hgen.2.2 ▸ homogenized_charpoly_coord_dual M A hA,
+      homogenized_charpoly_height_le M A hA hnm hdvd,
     eval_homogenized_charpoly_eq_zero M A _ C.t y hgen.1 hd hdvd, fun t₀ y₀ h0 => ?_⟩
   by_cases hz : evalBivariate (RingHom.id K) t₀ y₀ (.C M.Δ) = 0
   · left

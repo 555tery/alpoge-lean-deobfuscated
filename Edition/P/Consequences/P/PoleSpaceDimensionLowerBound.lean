@@ -137,7 +137,7 @@ theorem basis_isIntegral (𝓑 : IntegralBasisData ℚ K) (l : Fin (𝓑.m + 1))
     rintro _ ⟨_, ⟨a, rfl⟩, _, ⟨b, rfl⟩, rfl⟩
     exact hgen a b
   have hBase4 : (1 : K) ∈ M := by
-    rw [← 𝓑.s_zero]
+    rw [← 𝓑.atZero]
     exact Submodule.subset_span ⟨0, rfl⟩
   exact IsIntegral.of_mem_of_fg (M.toSubalgebra hBase4 hmul) (Submodule.fg_span (Set.finite_range _)) _
     (Submodule.subset_span ⟨l, rfl⟩)

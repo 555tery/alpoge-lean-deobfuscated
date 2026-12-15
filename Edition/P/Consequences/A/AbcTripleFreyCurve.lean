@@ -51,18 +51,18 @@ private lemma dvd_sixteen_of_coprime {m n g : ℤ} (h : IsCoprime m n) (h1 : g �
   rw [e]
   exact dvd_add (dvd_mul_of_dvd_right h1 u) (dvd_mul_of_dvd_right h2 w)
 
-private lemma minimal_twist_factor (slotLabels Δ hNormBound30 Δ' : ℤ) (v : ℚ) (hWitness : v ≠ 0)
-    (hc : (hNormBound30 : ℚ) = v ^ 4 * slotLabels) (hd : (Δ' : ℚ) = v ^ 12 * Δ) (hΔ : Δ ≠ 0)
-    (hle : |Δ'| ≤ |Δ|) (hg : ∀ g : ℤ, g ∣ slotLabels → g ∣ Δ → g ∣ 16) :
-    ∃ t : ℤ, (t = 1 ∨ t = 16) ∧ slotLabels = t * hNormBound30 ∧ Δ = t ^ 3 * Δ' := by
+private lemma minimal_twist_factor (cFourBase Δ cFour3 Δ' : ℤ) (v : ℚ) (hWitness : v ≠ 0)
+    (hc : (cFour3 : ℚ) = v ^ 4 * cFourBase) (hd : (Δ' : ℚ) = v ^ 12 * Δ) (hΔ : Δ ≠ 0)
+    (hle : |Δ'| ≤ |Δ|) (hg : ∀ g : ℤ, g ∣ cFourBase → g ∣ Δ → g ∣ 16) :
+    ∃ t : ℤ, (t = 1 ∨ t = 16) ∧ cFourBase = t * cFour3 ∧ Δ = t ^ 3 * Δ' := by
   have hvs : v * v.den = v.num := Rat.mul_den_eq_num v
   have hr0 : v.num ≠ 0 := Rat.num_ne_zero.mpr hWitness
   have hReductionBound : v.num.natAbs.Coprime v.den := v.reduced
   have hcop : IsCoprime v.num (v.den : ℤ) := by
     rw [Int.isCoprime_iff_gcd_eq_one]
     simpa [Int.gcd] using hReductionBound
-  have h1 : hNormBound30 * (v.den : ℤ) ^ 4 = v.num ^ 4 * slotLabels := by
-    have : (hNormBound30 : ℚ) * (v.den : ℚ) ^ 4 = (v.num : ℚ) ^ 4 * slotLabels := by
+  have h1 : cFour3 * (v.den : ℤ) ^ 4 = v.num ^ 4 * cFourBase := by
+    have : (cFour3 : ℚ) * (v.den : ℚ) ^ 4 = (v.num : ℚ) ^ 4 * cFourBase := by
       rw [hc, ← hvs]
       ring
     exact_mod_cast this
@@ -71,14 +71,14 @@ private lemma minimal_twist_factor (slotLabels Δ hNormBound30 Δ' : ℤ) (v : �
       rw [hd, ← hvs]
       ring
     exact_mod_cast this
-  have hFourK : (v.den : ℤ) ^ 4 ∣ slotLabels :=
-    (hcop.symm.pow (m := 4) (n := 4)).dvd_of_dvd_mul_left ⟨hNormBound30, by linear_combination -h1⟩
+  have hFourK : (v.den : ℤ) ^ 4 ∣ cFourBase :=
+    (hcop.symm.pow (m := 4) (n := 4)).dvd_of_dvd_mul_left ⟨cFour3, by linear_combination -h1⟩
   have hDenDvd4 : (v.den : ℤ) ^ 12 ∣ Δ :=
     (hcop.symm.pow (m := 12) (n := 12)).dvd_of_dvd_mul_left ⟨Δ', by linear_combination -h2⟩
   have hs2 : (v.den : ℤ) ^ 4 ∣ Δ := (pow_dvd_pow _ (by norm_num)).trans hDenDvd4
-  have hSixteenLe : v.den ^ 4 ∣ 16 := by exact_mod_cast hg _ hFourK hs2
+  have hDenDvd7 : v.den ^ 4 ∣ 16 := by exact_mod_cast hg _ hFourK hs2
   have hSqrtLe4 : v.den ≤ 2 := by
-    have h := Nat.le_of_dvd (by norm_num) hSixteenLe
+    have h := Nat.le_of_dvd (by norm_num) hDenDvd7
     by_contra hlt
     push Not at hlt
     have : 3 ^ 4 ≤ v.den ^ 4 := Nat.pow_le_pow_left hlt 4
@@ -107,7 +107,7 @@ private lemma minimal_twist_factor (slotLabels Δ hNormBound30 Δ' : ℤ) (v : �
     rcases Int.natAbs_eq_iff.mp hr1 with h | h <;> rw [h] <;> norm_num
   have hrAux8 : v.num ^ 12 = 1 := by
     rcases Int.natAbs_eq_iff.mp hr1 with h | h <;> rw [h] <;> norm_num
-  refine ⟨(v.den : ℤ) ^ 4, ?_, by linear_combination -h1 - slotLabels * hrFourth, ?_⟩
+  refine ⟨(v.den : ℤ) ^ 4, ?_, by linear_combination -h1 - cFourBase * hrFourth, ?_⟩
   · generalize v.den = s at hSqrtLe4 hden
     interval_cases s <;> norm_num
   · linear_combination -h2 - Δ * hrAux8
@@ -195,8 +195,8 @@ theorem abc_triple_minimal_curve_exists : AbcTripleMinimalCurveExists := by
   · refine weightedRadical_le_four_radical _ _ _ (by positivity) fun p hp hpd hp2 => ?_
     have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
     have hNotDvd16 : ¬ (p : ℤ) ∣ 16 := by
-      intro hSixteenLe
-      have h2 : (p : ℤ) ∣ 2 := hpz.dvd_of_dvd_pow (n := 4) (by norm_num at hSixteenLe ⊢; exact hSixteenLe)
+      intro hDenDvd7
+      have h2 : (p : ℤ) ∣ 2 := hpz.dvd_of_dvd_pow (n := 4) (by norm_num at hDenDvd7 ⊢; exact hDenDvd7)
       have : p ∣ 2 := by exact_mod_cast h2
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
     have hEAuxBound : (p : ℤ) ∣ 16 * ((a : ℤ) * b * (a + b)) ^ 2 := by

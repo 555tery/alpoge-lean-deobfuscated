@@ -22,7 +22,7 @@ structure NormalizedFieldGenerators (R : ℕ) : Type 1 where
   x : Fin (R + 1) → K
   x_zero : x 0 = 1
   x_ne : ∀ i, x i ≠ 0
-  adjoin_eq_top : IntermediateField.adjoin ℚ (Set.range x) = ⊤
+  auxProof : IntermediateField.adjoin ℚ (Set.range x) = ⊤
 
 attribute [instance] NormalizedFieldGenerators.field NormalizedFieldGenerators.charZero
 
@@ -43,7 +43,7 @@ def NormalizedFieldGenerators.toPair2 (Q : NormalizedFieldGenerators R) (n : ℕ
   x := Q.x
   x_zero := Q.x_zero
   x_ne := Q.x_ne
-  adjoin_eq_top := Q.adjoin_eq_top
+  auxProof := Q.auxProof
   n := n
   shiftDerivation := shiftDerivation
   r := 1

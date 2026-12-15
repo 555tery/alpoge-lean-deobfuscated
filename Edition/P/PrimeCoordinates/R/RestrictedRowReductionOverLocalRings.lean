@@ -37,7 +37,8 @@ theorem HasLabelSymmetry.of_scale_row (hP : HasLabelSymmetry s P) (g : Matrix σ
   have := hP.scale _ l β⁻¹ h
   rwa [Matrix.updateRow_self, smul_smul, Units.inv_mul, one_smul, Matrix.updateRow_idem,
     Matrix.updateRow_eq_self] at this
-theorem HasLabelSymmetry.of_add_row (hP : HasLabelSymmetry s P) (g : Matrix σ σ R) {l l' : σ} {c : R} (hc : admissibleTermAssignment s l l' c)
+theorem HasLabelSymmetry.of_add_row (hP : HasLabelSymmetry s P) (g : Matrix σ σ R) {l l' : σ} {c : R} (hc :
+    admissibleTermAssignment s l l' c)
     (h : P (g.updateRow l (g l + c • g l'))) : P g := by
   have := hP.add _ l l' _ hc.neg2 h
   rwa [Matrix.updateRow_self, Matrix.updateRow_ne hc.1.symm, neg_smul, add_neg_cancel_right, Matrix.updateRow_idem,
@@ -67,7 +68,8 @@ variable [IsLocalRing R] {t : Finset σ} {g : Matrix σ σ R}
 theorem not_isUnit_add_of_nonunits {a b : R} (ha : ¬IsUnit a) (hb : ¬IsUnit b) : ¬IsUnit (a + b) :=
   fun h => (IsLocalRing.isUnit_or_isUnit_of_isUnit_add h).elim ha hb
 
-theorem admissibleDefect.nonempty_option_fin_equiv_of_card (h : admissibleDefect s t g) {j : σ} (hj : j ∉ t) : ∃ l ∉ t, IsUnit (g l j) := by
+theorem admissibleDefect.nonempty_option_fin_equiv_of_card (h : admissibleDefect s t g) {j : σ} (hj : j ∉ t) :
+    ∃ l ∉ t, IsUnit (g l j) := by
   obtain ⟨u, rfl⟩ := h.unit
   have inv : ∀ a b, ∑ l, (u⁻¹).1 a l * u.1 l b = if a = b then 1 else 0 := fun a b => by
     rw [← Matrix.mul_apply, Units.inv_mul, Matrix.one_apply]
@@ -83,7 +85,8 @@ theorem admissibleDefect.nonempty_option_fin_equiv_of_card (h : admissibleDefect
   exact mem isUnit_one
 
 omit [IsLocalRing R] in
-theorem admissibleDefect.scale_transfer_props (h : admissibleDefect s t g) {l : σ} (hl : l ∉ t) (β : Rˣ) : admissibleDefect s t (g.updateRow l ((β : R) • g l)) where
+theorem admissibleDefect.scale_transfer_props (h : admissibleDefect s t g) {l : σ} (hl : l ∉ t) (β : Rˣ) :
+    admissibleDefect s t (g.updateRow l ((β : R) • g l)) where
   unit := (isUnit_stable_under_row_ops (s := s)).scale g l β h.unit
   block i hi k hk := by
     obtain rfl | ne := eq_or_ne i l
@@ -94,7 +97,8 @@ theorem admissibleDefect.scale_transfer_props (h : admissibleDefect s t g) {l : 
     · simp [h.done j hj, (ne_of_mem_of_not_mem hj hl).symm]
     · simp [ne, h.done j hj]
 
-theorem admissibleDefect.block_nonunit_after_row_add (h : admissibleDefect s t g) {l l' : σ} {c : R} (hc : admissibleTermAssignment s l l' c) (hl : l ∈ s) {k : σ}
+theorem admissibleDefect.block_nonunit_after_row_add (h : admissibleDefect s t g) {l l' : σ} {c : R} (hc :
+    admissibleTermAssignment s l l' c) (hl : l ∈ s) {k : σ}
     (hk : k ∉ s) : ¬IsUnit (g l k + c * g l' k) := by
   refine not_isUnit_add_of_nonunits (h.block l hl k hk) fun hu => ?_
   by_cases hl' : l' ∈ s
@@ -119,7 +123,8 @@ theorem admissibleDefect.clear (hP : HasLabelSymmetry s P) (h : admissibleDefect
     ⟨Finset.ne_of_mem_erase hl, fun a b => h.block l a j b⟩
   let g' : Matrix σ σ R := Matrix.of fun l => if l ∈ Finset.univ.erase j then g l + (-g l j) • g j else g l
   have st : admissibleDefect s (insert j t) g' := by
-    refine ⟨isUnit_stable_under_row_ops.add_row_to_finset g j _ _ (fun l hl => (al l hl).neg2) h.unit, fun l hl k hk => ?_, fun k hk l => ?_⟩
+    refine ⟨isUnit_stable_under_row_ops.add_row_to_finset g j _ _ (fun l hl => (al l hl).neg2) h.unit, fun l hl k hk =>
+        ?_, fun k hk l => ?_⟩
     · obtain rfl | ne := eq_or_ne l j
       · simpa [g'] using h.block l hl k hk
       · simpa [g', ne] using h.block_nonunit_after_row_add (al l (by simpa using ne)).neg2 hl hk
@@ -136,7 +141,8 @@ theorem admissibleDefect.clear (hP : HasLabelSymmetry s P) (h : admissibleDefect
   · simp [g']
   · simp [g', ne]
 
-theorem admissibleDefect.exists_power_series_correction (hP : HasLabelSymmetry s P) (h : admissibleDefect s t g) {j : σ} (hj : j ∉ t) (first : j ∈ s → ∀ l ∉ t, l ∈ s)
+theorem admissibleDefect.exists_power_series_correction (hP : HasLabelSymmetry s P) (h : admissibleDefect s t g)
+    {j : σ} (hj : j ∉ t) (first : j ∈ s → ∀ l ∉ t, l ∈ s)
     (next : ∀ g', admissibleDefect s (insert j t) g' → P g') : P g := by
   have unit : ∀ g : Matrix σ σ R, admissibleDefect s t g → IsUnit (g j j) → P g := fun g h ⟨β, hβ⟩ =>
     hP.of_scale_row g j β⁻¹ ((h.scale_transfer_props hj β⁻¹).clear hP hj (by simp [← hβ]) next)

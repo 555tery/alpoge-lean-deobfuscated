@@ -78,7 +78,8 @@ theorem block_row_det_formula : BlockRowDetFormula := by
     · have hik : i ≠ k := fun h => hi (by rw [h])
       rw [hcol i hik, if_neg hi.symm]
     · simpa [M', Finset.sum_apply] using hAction4 b
-  have hKLe : M' replaceActivityBit replaceActivityBit = M replaceActivityBit replaceActivityBit + ∑ a, c a * M (Fin.natAdd m a) replaceActivityBit := by
+  have hKLe : M' replaceActivityBit replaceActivityBit = M replaceActivityBit replaceActivityBit + ∑ a,
+      c a * M (Fin.natAdd m a) replaceActivityBit := by
     simp [M', Finset.sum_apply]
   rw [← det_update_row_add_lower k c M, det_eq_diag_mul_update_col M' replaceActivityBit hOffDiag2, hKLe]
   set M'' := M'.updateCol replaceActivityBit (Pi.single replaceActivityBit 1)

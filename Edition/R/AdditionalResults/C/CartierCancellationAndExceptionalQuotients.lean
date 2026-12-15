@@ -32,9 +32,9 @@ theorem isEffectiveCartierIdeal.pow {F : Y.IdealSheafData} (hF : isEffectiveCart
     isEffectiveCartierIdeal (F ^ n) := by
   unfold isEffectiveCartierIdeal at hF ⊢
   intro x
-  obtain ⟨U, f, hxU, hf, hCover⟩ := hF x
+  obtain ⟨U, f, hxU, hf, hfSpec⟩ := hF x
   refine ⟨U, f ^ n, hxU, pow_mem hf n, ?_⟩
-  rw [ideal_pow_on_affine, hCover, Ideal.span_singleton_pow]
+  rw [ideal_pow_on_affine, hfSpec, Ideal.span_singleton_pow]
 
 private theorem le_of_affine_ideal_le {Y : Scheme.{u}} {I J : Y.IdealSheafData}
     (H : ∀ U : Y.affineOpens, I.ideal U ≤ J.ideal U) : I ≤ J := H
@@ -67,17 +67,17 @@ private theorem exists_pow_mul_mem_of_mem_map_away {R S : Type*} [CommRing R] [C
 
 private theorem cancel_regular_factor_on_affine {Y : Scheme.{u}} {F J J' : Y.IdealSheafData}
     (h : F * J ≤ F * J') (W : Y.affineOpens) (t : Γ(Y, (W : Y.Opens)))
-    (hPartition : F.ideal W = Ideal.span {t}) (ht : t ∈ nonZeroDivisors Γ(Y, (W : Y.Opens))) :
+    (hSpanEq41 : F.ideal W = Ideal.span {t}) (ht : t ∈ nonZeroDivisors Γ(Y, (W : Y.Opens))) :
     J.ideal W ≤ J'.ideal W := by
   intro b hb
   have h1 : t * b ∈ F.ideal W * J.ideal W := by
-    rw [hPartition]
+    rw [hSpanEq41]
     exact Ideal.mul_mem_mul (Ideal.mem_span_singleton_self t) hb
   have h2 : t * b ∈ F.ideal W * J'.ideal W := affine_mul_le_of_mul_le h W h1
-  rw [hPartition, Ideal.mem_span_singleton_mul] at h2
-  obtain ⟨j, hj, hjProp⟩ := h2
+  rw [hSpanEq41, Ideal.mem_span_singleton_mul] at h2
+  obtain ⟨j, hj, hjSpec⟩ := h2
   have h3 : (b - j) * t = 0 := by
-    rw [sub_mul, mul_comm b t, mul_comm j t, hjProp, sub_self]
+    rw [sub_mul, mul_comm b t, mul_comm j t, hjSpec, sub_self]
   have h4 : b = j := eq_of_sub_eq_zero ((mem_nonZeroDivisors_iff.mp ht).2 (b - j) h3)
   rw [h4]
   exact hj
@@ -99,7 +99,7 @@ theorem isEffectiveCartierIdeal.le_of_mul_le_mul_left4 {F J J' : Y.IdealSheafDat
       Ideal.span {g : Γ(Y, (U : Y.Opens)) | ∃ n : ℕ, g ^ n * b ∈ J'.ideal U} = ⊤ := by
     refine span_eq_top_of_basic_open_cover2 hU _ ?_
     intro x hx
-    obtain ⟨V, t, hxV, hStable, hFBound2⟩ := exists_affine_regular_generator hF x
+    obtain ⟨V, t, hxV, hVAffine2, hVGen⟩ := exists_affine_regular_generator hF x
     have hxInter : x ∈ (U : Y.Opens) ⊓ (V : Y.Opens) := ⟨hx, hxV⟩
     obtain ⟨f, g, hfg, hxf⟩ := exists_basicOpen_le_affine_inter hU V.2 x hxInter
     have hBasicOpenEq : Y.affineBasicOpen f = Y.affineBasicOpen g := Subtype.ext hfg
@@ -107,21 +107,21 @@ theorem isEffectiveCartierIdeal.le_of_mul_le_mul_left4 {F J J' : Y.IdealSheafDat
       rw [hBasicOpenEq]
       refine cancel_regular_factor_on_affine h (Y.affineBasicOpen g)
         ((Y.presheaf.map (homOfLE (Y.basicOpen_le g)).op).hom t) ?_ ?_
-      · rw [← F.map_ideal_basicOpen V g, hFBound2, Ideal.map_span, Set.image_singleton]
+      · rw [← F.map_ideal_basicOpen V g, hVGen, Ideal.map_span, Set.image_singleton]
         rfl
       · have := V.2.isLocalization_basicOpen g
-        exact IsLocalization.nonZeroDivisors_le_comap (.powers g) Γ(Y, Y.basicOpen g) hStable
-    have hProdNe3 : (Y.presheaf.map (homOfLE (Y.basicOpen_le f)).op).hom b
+        exact IsLocalization.nonZeroDivisors_le_comap (.powers g) Γ(Y, Y.basicOpen g) hVAffine2
+    have hRestrictEq2 : (Y.presheaf.map (homOfLE (Y.basicOpen_le f)).op).hom b
         ∈ J.ideal (Y.affineBasicOpen f) := by
       rw [← J.map_ideal_basicOpen U f]
       exact Ideal.mem_map_of_mem _ hb
-    have hMapEq31 : (Y.presheaf.map (homOfLE (Y.basicOpen_le f)).op).hom b
+    have hRestrictEq : (Y.presheaf.map (homOfLE (Y.basicOpen_le f)).op).hom b
         ∈ Ideal.map (Y.presheaf.map (homOfLE (Y.basicOpen_le f)).op).hom (J'.ideal U) := by
-      have hCan := hcan hProdNe3
+      have hCan := hcan hRestrictEq2
       rwa [← J'.map_ideal_basicOpen U f] at hCan
     have := hU.isLocalization_basicOpen f
     obtain ⟨n, hn⟩ :=
-      exists_pow_mul_mem_of_mem_map_away (S := Γ(Y, Y.basicOpen f)) f (J'.ideal U) b hMapEq31
+      exists_pow_mul_mem_of_mem_map_away (S := Γ(Y, Y.basicOpen f)) f (J'.ideal U) b hRestrictEq
     exact ⟨⟨f, n, hn⟩, hxf⟩
   refine Submodule.mem_of_span_eq_top_of_smul_pow_mem (J'.ideal U) _ hcover b ?_
   intro r
@@ -188,63 +188,63 @@ private theorem restriction_comp_app_le {X' Y' : Scheme.{u}} (f : X' ⟶ Y') {U�
 theorem isEffectiveCartierIdeal.comap_open_inclusion {F : Y.IdealSheafData} (hF : isEffectiveCartierIdeal F)
     (U : Y.Opens) : isEffectiveCartierIdeal (F.comap U.ι) := by
   intro x
-  obtain ⟨W, t, hyAux8, ht, hPartition⟩ := hF (U.ι.base x)
-  obtain ⟨V₀, hxV0, hVAux3⟩ :=
-    exists_affine_open_le_of_mem U.toScheme x (U.ι ⁻¹ᵁ (W : Y.Opens)) hyAux8
+  obtain ⟨W, t, hxW, ht, hSpanEq41⟩ := hF (U.ι.base x)
+  obtain ⟨V₀, hxV0, hV0LeW⟩ :=
+    exists_affine_open_le_of_mem U.toScheme x (U.ι ⁻¹ᵁ (W : Y.Opens)) hxW
   have hImageAffine2 : IsAffineOpen (U.ι ''ᵁ (V₀ : U.toScheme.Opens)) :=
     V₀.2.image_of_isOpenImmersion U.ι
   have hxMemImage : U.ι.base x ∈ U.ι ''ᵁ (V₀ : U.toScheme.Opens) := ⟨x, hxV0, rfl⟩
   obtain ⟨a, b, hab, hya⟩ :=
-    exists_basicOpen_le_affine_inter W.2 hImageAffine2 (U.ι.base x) ⟨hyAux8, hxMemImage⟩
+    exists_basicOpen_le_affine_inter W.2 hImageAffine2 (U.ι.base x) ⟨hxW, hxMemImage⟩
   have hBasicOpenLeImage : Y.basicOpen a ≤ U.ι ''ᵁ (V₀ : U.toScheme.Opens) := by
     rw [hab]
     exact Y.basicOpen_le b
-  have hUProp : Y.basicOpen a ≤ U := hBasicOpenLeImage.trans (image_open_inclusion_le U (V₀ : U.toScheme.Opens))
-  have hOpenAux2 : Y.basicOpen a ≤ (W : Y.Opens) := Y.basicOpen_le a
+  have hBasicLeU : Y.basicOpen a ≤ U := hBasicOpenLeImage.trans (image_open_inclusion_le U (V₀ : U.toScheme.Opens))
+  have hBasicLeW : Y.basicOpen a ≤ (W : Y.Opens) := Y.basicOpen_le a
   have hPreimageLe2 : U.ι ⁻¹ᵁ (Y.basicOpen a) ≤ (V₀ : U.toScheme.Opens) := by
     intro z hz
     have h2 : z ∈ U.ι ⁻¹ᵁ (U.ι ''ᵁ (V₀ : U.toScheme.Opens)) := hBasicOpenLeImage hz
     rwa [U.ι.preimage_image_eq] at h2
-  have hVOne : U.toScheme.basicOpen
-      ((U.ι.appLE (W : Y.Opens) (V₀ : U.toScheme.Opens) hVAux3).hom a)
+  have hBasicOpenPre : U.toScheme.basicOpen
+      ((U.ι.appLE (W : Y.Opens) (V₀ : U.toScheme.Opens) hV0LeW).hom a)
       = U.ι ⁻¹ᵁ (Y.basicOpen a) := by
     rw [basic_open_app_le]
     exact inf_eq_right.mpr hPreimageLe2
   have hPreimageAffine : IsAffineOpen (U.ι ⁻¹ᵁ (Y.basicOpen a)) := by
-    rw [← hVOne]
+    rw [← hBasicOpenPre]
     exact V₀.2.basicOpen _
-  have hCompat : U.ι ''ᵁ (U.ι ⁻¹ᵁ (Y.basicOpen a)) = Y.basicOpen a :=
-    image_preimage_open_of_le2 U (Y.basicOpen a) hUProp
+  have hImagePreimage : U.ι ''ᵁ (U.ι ⁻¹ᵁ (Y.basicOpen a)) = Y.basicOpen a :=
+    image_preimage_open_of_le2 U (Y.basicOpen a) hBasicLeU
   have hImageLeW : (U.ι ''ᵁ (U.ι ⁻¹ᵁ (Y.basicOpen a))) ≤ (W : Y.Opens) := by
-    rw [hCompat]
-    exact hOpenAux2
-  have hPreimageLeW : (U.ι ⁻¹ᵁ (Y.basicOpen a)) ≤ U.ι ⁻¹ᵁ (W : Y.Opens) := fun z hz => hOpenAux2 hz
+    rw [hImagePreimage]
+    exact hBasicLeW
+  have hPreimageLeW : (U.ι ⁻¹ᵁ (Y.basicOpen a)) ≤ U.ι ⁻¹ᵁ (W : Y.Opens) := fun z hz => hBasicLeW hz
   refine ⟨⟨U.ι ⁻¹ᵁ (Y.basicOpen a), hPreimageAffine⟩,
     (U.ι.appLE (W : Y.Opens) (U.ι ⁻¹ᵁ (Y.basicOpen a)) hPreimageLeW).hom t, hya, ?_, ?_⟩
   · have := W.2.isLocalization_basicOpen a
-    have ht' : (Y.presheaf.map (homOfLE hOpenAux2).op).hom t
+    have ht' : (Y.presheaf.map (homOfLE hBasicLeW).op).hom t
         ∈ nonZeroDivisors Γ(Y, Y.basicOpen a) :=
       IsLocalization.nonZeroDivisors_le_comap (.powers a) Γ(Y, Y.basicOpen a) ht
-    have hCompatEq : Y.presheaf.map (homOfLE hOpenAux2).op ≫ Y.presheaf.map (eqToHom hCompat).op ≫
+    have hMapComp : Y.presheaf.map (homOfLE hBasicLeW).op ≫ Y.presheaf.map (eqToHom hImagePreimage).op ≫
         (openInclusionSectionsIso U (U.ι ⁻¹ᵁ (Y.basicOpen a))).hom
         = U.ι.appLE (W : Y.Opens) (U.ι ⁻¹ᵁ (Y.basicOpen a)) hPreimageLeW := by
       rw [open_inclusion_sections_iso_hom, ← Category.assoc, ← Functor.map_comp]
-      have h3 : eqToHom hCompat ≫ homOfLE hOpenAux2 = homOfLE hImageLeW := Subsingleton.elim _ _
-      have hTLe : (homOfLE hOpenAux2).op ≫ (eqToHom hCompat).op = (homOfLE hImageLeW).op := by
+      have h3 : eqToHom hImagePreimage ≫ homOfLE hBasicLeW = homOfLE hImageLeW := Subsingleton.elim _ _
+      have hHomComp : (homOfLE hBasicLeW).op ≫ (eqToHom hImagePreimage).op = (homOfLE hImageLeW).op := by
         rw [← op_comp, h3]
-      rw [hTLe]
+      rw [hHomComp]
       exact restriction_comp_app_le U.ι hImageLeW _ hPreimageLeW
     have hfin : (U.ι.appLE (W : Y.Opens) (U.ι ⁻¹ᵁ (Y.basicOpen a)) hPreimageLeW).hom t
         = (openInclusionSectionsIso U (U.ι ⁻¹ᵁ (Y.basicOpen a))).hom.hom
-            ((Y.presheaf.map (eqToHom hCompat).op).hom
-              ((Y.presheaf.map (homOfLE hOpenAux2).op).hom t)) := by
-      rw [← hCompatEq]
+            ((Y.presheaf.map (eqToHom hImagePreimage).op).hom
+              ((Y.presheaf.map (homOfLE hBasicLeW).op).hom t)) := by
+      rw [← hMapComp]
       rfl
     rw [hfin]
     exact mem_nonZeroDivisors_of_iso
-      (Y.presheaf.mapIso (eqToIso hCompat).op ≪≫ openInclusionSectionsIso U (U.ι ⁻¹ᵁ (Y.basicOpen a))) ht'
+      (Y.presheaf.mapIso (eqToIso hImagePreimage).op ≪≫ openInclusionSectionsIso U (U.ι ⁻¹ᵁ (Y.basicOpen a))) ht'
   · rw [Scheme.IdealSheafData.comap_ideal_eq_map F U.ι W
-      ⟨U.ι ⁻¹ᵁ (Y.basicOpen a), hPreimageAffine⟩ hPreimageLeW, hPartition, Ideal.map_span, Set.image_singleton]
+      ⟨U.ι ⁻¹ᵁ (Y.basicOpen a), hPreimageAffine⟩ hPreimageLeW, hSpanEq41, Ideal.map_span, Set.image_singleton]
 
 theorem isEffectiveCartierIdeal.restrict_mul_left_cancel_le {F : Y.IdealSheafData}
     (hF : isEffectiveCartierIdeal F) (U : Y.Opens) {J J' : U.toScheme.IdealSheafData}
@@ -291,9 +291,9 @@ private theorem map_colon_away_of_fg {R S : Type*} [CommRing R] [CommRing S] [Al
     obtain ⟨w, hab⟩ := IsLocalization.surj (M := Submonoid.powers r) b
     have key : ∀ g ∈ (s : Set R), ∃ n : ℕ, r ^ n * (w.1 * g) ∈ I := by
       intro g hg
-      have hgStep : g ∈ J := by
+      have hgMemJ : g ∈ J := by
         rw [← hs]; exact Submodule.subset_span hg
-      have h1 := Submodule.mem_colon.mp hb (algebraMap R S g) (Ideal.mem_map_of_mem _ hgStep)
+      have h1 := Submodule.mem_colon.mp hb (algebraMap R S g) (Ideal.mem_map_of_mem _ hgMemJ)
       rw [smul_eq_mul] at h1
       have h2 : algebraMap R S (w.1 * g) ∈ Ideal.map (algebraMap R S) I := by
         have heq : algebraMap R S (w.1 * g) =
@@ -303,33 +303,33 @@ private theorem map_colon_away_of_fg {R S : Type*} [CommRing R] [CommRing S] [Al
         exact Ideal.mul_mem_right _ _ h1
       exact exists_pow_mul_mem_of_mem_map_away r I (w.1 * g) h2
     choose! n hn using key
-    have haAux3 : r ^ (s.sup n) * w.1 ∈ I.colon J := by
+    have hPowMemColon : r ^ (s.sup n) * w.1 ∈ I.colon J := by
       rw [← hs]
       refine mem_colon_span_of_mul_mem I (↑s) (r ^ (s.sup n) * w.1) ?_
       intro g hg
       have hle : n g ≤ s.sup n := Finset.le_sup (Finset.mem_coe.mp hg)
       have hg' := hn g hg
-      have hPowBound8 : r ^ (s.sup n - n g) * r ^ (n g) = r ^ (s.sup n) := by
+      have hPowSplit : r ^ (s.sup n - n g) * r ^ (n g) = r ^ (s.sup n) := by
         rw [← pow_add, Nat.sub_add_cancel hle]
-      have hTailBound : r ^ (s.sup n) * w.1 * g = r ^ (s.sup n - n g) * (r ^ (n g) * (w.1 * g)) := by
-        rw [← hPowBound8]; ring
-      rw [hTailBound]
+      have hPowEq31 : r ^ (s.sup n) * w.1 * g = r ^ (s.sup n - n g) * (r ^ (n g) * (w.1 * g)) := by
+        rw [← hPowSplit]; ring
+      rw [hPowEq31]
       exact I.mul_mem_left _ hg'
     have hmem : r ^ (s.sup n) * (w.2 : R) ∈ Submonoid.powers r :=
       mul_mem (pow_mem (Submonoid.mem_powers r) _) w.2.2
     have hunit : IsUnit (algebraMap R S (r ^ (s.sup n) * (w.2 : R))) :=
       IsLocalization.map_units (M := Submonoid.powers r) S
         ⟨r ^ (s.sup n) * (w.2 : R), hmem⟩
-    obtain ⟨v, hWitness⟩ := hunit.exists_right_inv
+    obtain ⟨v, hvInv⟩ := hunit.exists_right_inv
     have hb2 : b * algebraMap R S (r ^ (s.sup n) * (w.2 : R)) ∈
         Ideal.map (algebraMap R S) (I.colon J) := by
       have heq : b * algebraMap R S (r ^ (s.sup n) * (w.2 : R)) =
           algebraMap R S (r ^ (s.sup n) * w.1) := by
         rw [map_mul, map_mul, ← hab]; ring
       rw [heq]
-      exact Ideal.mem_map_of_mem _ haAux3
+      exact Ideal.mem_map_of_mem _ hPowMemColon
     have hbv := Ideal.mul_mem_right v (Ideal.map (algebraMap R S) (I.colon J)) hb2
-    rw [mul_assoc, hWitness, mul_one] at hbv
+    rw [mul_assoc, hvInv, mul_one] at hbv
     exact hbv
 
 theorem map_colon_basic_open [IsLocallyNoetherian Y]
@@ -372,8 +372,8 @@ private theorem principal_mul_colon_of_le {R : Type*} [CommRing R] {P J : Ideal 
       intro p hp
       obtain ⟨d, rfl⟩ := Ideal.mem_span_singleton'.mp hp
       rw [smul_eq_mul]
-      have hTailBound : c * (d * f) = d * (c * f) := by ring
-      rw [hTailBound]
+      have hPowEq31 : c * (d * f) = d * (c * f) := by ring
+      rw [hPowEq31]
       exact J.mul_mem_left d hy
     have hmem := Ideal.mul_mem_mul (Ideal.mem_span_singleton_self f) hc
     rwa [mul_comm f c] at hmem
@@ -390,14 +390,14 @@ private theorem exists_basic_open_principal {Y' : Scheme.{u}} (F : Y'.IdealSheaf
     (hy : y ∈ (U : Y'.Opens)) :
     ∃ g : Γ(Y', U), y ∈ Y'.basicOpen g ∧
       ∃ f : Γ(Y', Y'.affineBasicOpen g), F.ideal (Y'.affineBasicOpen g) = Ideal.span {f} := by
-  obtain ⟨V, hDetermined3, hyV, hMapAux2, hPartition4⟩ := hF y
+  obtain ⟨V, hVAffine, hyV, hVMapProp, hIdealSpan⟩ := hF y
   obtain ⟨g, h, heq, hyg⟩ := exists_basicOpen_le_affine_inter U.2 V.2 y ⟨hy, hyV⟩
   refine ⟨g, hyg, ?_⟩
   have hBasicOpenEqPrime : Y'.affineBasicOpen g = Y'.affineBasicOpen h := Subtype.ext heq
   refine principal_of_affine_open_eq F hBasicOpenEqPrime ?_
-  have hMapEq12 := F.map_ideal_basicOpen V h
-  rw [hPartition4, Ideal.map_span, Set.image_singleton] at hMapEq12
-  exact ⟨_, hMapEq12.symm⟩
+  have hMapBasicOpen := F.map_ideal_basicOpen V h
+  rw [hIdealSpan, Ideal.map_span, Set.image_singleton] at hMapBasicOpen
+  exact ⟨_, hMapBasicOpen.symm⟩
 
 private theorem span_eq_top_of_affine_basic_cover {Y' : Scheme.{u}} (U : Y'.affineOpens)
     (T : Set Γ(Y', U))
@@ -405,8 +405,8 @@ private theorem span_eq_top_of_affine_basic_cover {Y' : Scheme.{u}} (U : Y'.affi
     Ideal.span T = ⊤ := by
   refine span_eq_top_of_basic_open_cover2 U.2 T ?_
   intro y hy
-  obtain ⟨g, hWeightAux, hyg⟩ := hcov y hy
-  exact ⟨⟨g, hWeightAux⟩, hyg⟩
+  obtain ⟨g, hgMem, hyg⟩ := hcov y hy
+  exact ⟨⟨g, hgMem⟩, hyg⟩
 
 private theorem exists_pow_mul_mem_mul_colon {Y' : Scheme.{u}} [IsLocallyNoetherian Y']
     (F I' : Y'.IdealSheafData) (hIdealLe2 : ∀ U : Y'.affineOpens, I'.ideal U ≤ F.ideal U)
@@ -445,13 +445,13 @@ theorem isEffectiveCartierIdeal.mul_colon_ideal_sheaf_of_le [IsLocallyNoetherian
     rw [mul_comm a b]
     exact hb'
   · intro x hx
-    have hSpan : Ideal.span {g : Γ(Y, U) | ∃ f : Γ(Y, Y.affineBasicOpen g),
+    have hSpanTop : Ideal.span {g : Γ(Y, U) | ∃ f : Γ(Y, Y.affineBasicOpen g),
         F.ideal (Y.affineBasicOpen g) = Ideal.span {f}} = ⊤ := by
       refine span_eq_top_of_affine_basic_cover U _ ?_
       intro y hy
       obtain ⟨g, hyg, hfg⟩ := exists_basic_open_principal F hF U y hy
       exact ⟨g, hfg, hyg⟩
-    refine Submodule.mem_of_span_eq_top_of_smul_pow_mem _ _ hSpan x ?_
+    refine Submodule.mem_of_span_eq_top_of_smul_pow_mem _ _ hSpanTop x ?_
     intro r
     have hr : ∃ f : Γ(Y, Y.affineBasicOpen (r : Γ(Y, U))),
         F.ideal (Y.affineBasicOpen (r : Γ(Y, U))) = Ideal.span {f} := r.2
@@ -494,7 +494,7 @@ theorem blowup_exists_unique_pow_quotient [IsLocallyNoetherian X₁] (π : X₁ 
   exact exists_unique_factor_exceptional_pow π Z I n hDataZ hI
 
 def exceptionalPowerQuotient [IsLocallyNoetherian X₁] (π : X₁ ⟶ X) (Z I : X.IdealSheafData)
-    (n : ℕ) (hAdmissible18 : isBlowup π Z) (_hI : I ≤ Z ^ n) : X₁.IdealSheafData :=
+    (n : ℕ) (hBlowup : isBlowup π Z) (_hI : I ≤ Z ^ n) : X₁.IdealSheafData :=
   colonIdealSheaf (I.comap π) (exceptionalIdeal π Z ^ n)
 
 theorem exceptional_pow_mul_quotient [IsLocallyNoetherian X₁] (π : X₁ ⟶ X)

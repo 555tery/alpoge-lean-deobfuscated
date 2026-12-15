@@ -17,22 +17,22 @@ theorem power_bound_mono : linearApproachMonotonicity := by
 theorem power_bound_mul : linearApproachProduct := by
   intro Q x y w w' hQ hx hy
   have hQPos7 : (1:ℝ) ≤ Q := hQ.out
-  have hQNonneg : Q ≠ 0 := (lt_of_lt_of_le one_pos hQPos7).ne'
+  have hQNe5 : Q ≠ 0 := (lt_of_lt_of_le one_pos hQPos7).ne'
   refine ⟨?_⟩
-  rw [abs_mul, zpow_add₀ hQNonneg]
+  rw [abs_mul, zpow_add₀ hQNe5]
   exact mul_le_mul hx.le hy.le (abs_nonneg _) (zpow_nonneg (by linarith) _)
 
 theorem power_bound_add : linearApproachSum := by
   intro Q x y w w' hQ hx hy
-  have hQBound : (2:ℝ) ≤ Q := hQ.out
+  have hTwoLeQ5 : (2:ℝ) ≤ Q := hQ.out
   have hQPos7 : (1:ℝ) ≤ Q := by linarith
-  have hQNonneg : Q ≠ 0 := (lt_of_lt_of_le one_pos hQPos7).ne'
+  have hQNe5 : Q ≠ 0 := (lt_of_lt_of_le one_pos hQPos7).ne'
   refine ⟨?_⟩
   have h1 : Q ^ w ≤ Q ^ (max w w') := zpow_le_zpow_right₀ hQPos7 (le_max_left _ _)
   have h2 : Q ^ w' ≤ Q ^ (max w w') := zpow_le_zpow_right₀ hQPos7 (le_max_right _ _)
-  have h3 : Q ^ (max w w' + 1) = Q ^ (max w w') * Q := by rw [zpow_add₀ hQNonneg, zpow_one]
+  have h3 : Q ^ (max w w' + 1) = Q ^ (max w w') * Q := by rw [zpow_add₀ hQNe5, zpow_one]
   have h4 : 0 ≤ Q ^ (max w w') := zpow_nonneg (by linarith) _
-  have h5 : Q ^ (max w w') * 2 ≤ Q ^ (max w w') * Q := mul_le_mul_of_nonneg_left hQBound h4
+  have h5 : Q ^ (max w w') * 2 ≤ Q ^ (max w w') * Q := mul_le_mul_of_nonneg_left hTwoLeQ5 h4
   have hx' := abs_le.mp (hx.le.trans h1)
   have hy' := abs_le.mp (hy.le.trans h2)
   rw [h3, abs_le]
@@ -48,19 +48,19 @@ theorem power_bound_pow : linearApproachPower := by
 theorem power_bound_sqrt : linearApproachSquareRoot := by
   intro Q x w hQ hx
   have hQPos7 : (1:ℝ) ≤ Q := hQ.out
-  have hQNonneg : Q ≠ 0 := (lt_of_lt_of_le one_pos hQPos7).ne'
+  have hQNe5 : Q ≠ 0 := (lt_of_lt_of_le one_pos hQPos7).ne'
   refine ⟨?_⟩
   set m : ℤ := (w + 1) / 2 with hm
-  have hw2 : w ≤ m + m := by omega
-  have hQ2 : 0 ≤ Q ^ m := zpow_nonneg (by linarith) _
+  have hWLeMM : w ≤ m + m := by omega
+  have hQPowNonneg : 0 ≤ Q ^ m := zpow_nonneg (by linarith) _
   rw [abs_of_nonneg (Real.sqrt_nonneg x)]
   have h1 : x ≤ Q ^ m * Q ^ m := by
     calc x ≤ |x| := le_abs_self x
       _ ≤ Q ^ w := hx.le
-      _ ≤ Q ^ (m + m) := zpow_le_zpow_right₀ hQPos7 hw2
-      _ = Q ^ m * Q ^ m := zpow_add₀ hQNonneg m m
+      _ ≤ Q ^ (m + m) := zpow_le_zpow_right₀ hQPos7 hWLeMM
+      _ = Q ^ m * Q ^ m := zpow_add₀ hQNe5 m m
   calc √x ≤ √(Q ^ m * Q ^ m) := Real.sqrt_le_sqrt h1
-    _ = Q ^ m := Real.sqrt_mul_self hQ2
+    _ = Q ^ m := Real.sqrt_mul_self hQPowNonneg
 
 theorem nat_cast_add_one_le_two_pow (n : ℕ) : (n : ℝ) + 1 ≤ 2 ^ n := by
   induction n with
@@ -73,7 +73,7 @@ theorem nat_cast_add_one_le_two_pow (n : ℕ) : (n : ℝ) + 1 ≤ 2 ^ n := by
 
 theorem power_bound_nat_cast : linearApproachNatCast := by
   intro Q k hQ
-  have hQBound : (2:ℝ) ≤ Q := hQ.out
+  have hTwoLeQ5 : (2:ℝ) ≤ Q := hQ.out
   refine ⟨?_⟩
   rw [zpow_natCast, abs_of_nonneg (Nat.cast_nonneg k)]
   calc (k:ℝ) ≤ 2 ^ k := by linarith [nat_cast_add_one_le_two_pow k]
@@ -81,13 +81,13 @@ theorem power_bound_nat_cast : linearApproachNatCast := by
 
 theorem power_bound_finset_sum : linearApproachFiniteSum := by
   intro ι Q s f w k hQ hcard hf
-  have hQNonneg : Q ≠ 0 := (lt_of_lt_of_le one_pos hQ).ne'
-  have hPowNonnegQ : 0 ≤ Q ^ w := zpow_nonneg (by linarith) _
+  have hQNe5 : Q ≠ 0 := (lt_of_lt_of_le one_pos hQ).ne'
+  have hQPowWNonneg : 0 ≤ Q ^ w := zpow_nonneg (by linarith) _
   refine ⟨?_⟩
   calc |∑ i ∈ s, f i| ≤ ∑ i ∈ s, |f i| := Finset.abs_sum_le_sum_abs f s
     _ ≤ ∑ i ∈ s, Q ^ w := Finset.sum_le_sum fun i hi => (hf i hi).le
     _ = (s.card : ℝ) * Q ^ w := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ Q ^ k * Q ^ w := mul_le_mul_of_nonneg_right hcard hPowNonnegQ
-    _ = Q ^ ((k : ℤ) + w) := by rw [zpow_add₀ hQNonneg, zpow_natCast]
+    _ ≤ Q ^ k * Q ^ w := mul_le_mul_of_nonneg_right hcard hQPowWNonneg
+    _ = Q ^ ((k : ℤ) + w) := by rw [zpow_add₀ hQNe5, zpow_natCast]
 
 end ArithmeticCore.E.Setup2

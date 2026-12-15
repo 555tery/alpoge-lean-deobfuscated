@@ -183,11 +183,13 @@ theorem bounded_esymm (N j : ℕ) : Bounded2 (N + 2 ^ N) (esymm (Fin N) ℤ j) :
   have h := AlgebraicRootSizeReduction.bounded_sum5 (g := N) (Finset.powersetCard j (Finset.univ : Finset (Fin N)))
     (fun t => ∏ i ∈ t, (X i : MvPolynomial (Fin N) ℤ)) fun t _ =>
       BoundedSpecialisation.bounded_mono91 (by simpa using t.card_le_univ)
-        (BoundedSpecialisation.bounded_finset_prod t (fun i => (X i : MvPolynomial (Fin N) ℤ)) fun i _ => BoundedSpecialisation.bounded_X i)
+        (BoundedSpecialisation.bounded_finset_prod t (fun i => (X i : MvPolynomial (Fin N) ℤ)) fun i _ =>
+            BoundedSpecialisation.bounded_X i)
   rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin] at h
   exact BoundedSpecialisation.bounded_mono91 (by have := Nat.choose_le_two_pow N j; omega) h
 
-theorem monic_factor_degree_and_coeff_size {G : ℕ → ℕ} (hG : Size2.BoxEstimates G) (hG' : Good G) (B : IndependentParameterField) {E σ : Type} [Field E] [IsAlgClosed E]
+theorem monic_factor_degree_and_coeff_size {G : ℕ → ℕ} (hG : Size2.BoxEstimates G) (hG' : Good G) (B :
+    IndependentParameterField) {E σ : Type} [Field E] [IsAlgClosed E]
     [Algebra E B.K] [Fintype σ] {m : ℕ} {P Q : Polynomial (MvPolynomial σ E)} (hP : P.Monic) (hQ : Q.Monic)
     (hPQ : P ∣ Q) (hτ : Fintype.card B.τ ≤ m) (hσ : Fintype.card σ ≤ m) (hQAux : Q.natDegree ≤ m)
     (hDenPos : ∀ k, (Q.coeff k).totalDegree ≤ m)

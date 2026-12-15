@@ -48,7 +48,8 @@ theorem aeval_restrictedJacobian_det_ne_zero {ι κ K : Type} [Fintype ι] [Deci
   let w : ι → K := fun l => if h : l ∈ T then 0 else v ⟨l, h⟩
   have hw : w = 0 := by
     refine hx.2 w (fun l hl => by simp [w, hl]) fun i hi => ?_
-    rw [DifferentialSpecialization.RationalExtensions.CoordinateRelationOfKernelBound.sum_eq_compl_of_zero_on T _ fun l hl => by simp [w, hl]]
+    rw [DifferentialSpecialization.RationalExtensions.CoordinateRelationOfKernelBound.sum_eq_compl_of_zero_on
+        T _ fun l hl => by simp [w, hl]]
     have hRowEqZero := congrFun hMulVecZero ⟨i, hi⟩
     simp only [Matrix.mulVec, dotProduct, hM, Matrix.map_apply, restrictedJacobian, Matrix.of_apply,
       Pi.zero_apply] at hRowEqZero
@@ -80,11 +81,13 @@ theorem bounded_systemMonomial {π ι : Type} [Fintype ι] [DecidableEq ι] (T :
     rintro (i | _ | t)
     · exact hρ i
     · exact hh
-    · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 hg (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable
+    · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 hg
+        (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_variable
         _)
   have := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_prod Finset.univ
       (fun j => gradedPiece T ρ h j ^ (β j : ℕ)) fun j _ =>
-    DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (Nat.mul_le_mul_right g (Nat.lt_succ_iff.1 (β j).2))
+    DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (Nat.mul_le_mul_right g
+        (Nat.lt_succ_iff.1 (β j).2))
       (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow (hgen j) (β j : ℕ))
   simpa [systemMonomial] using this
 
@@ -191,7 +194,8 @@ theorem exists_coeff_ne_zero_and_aeval_zero {ι κ K O : Type} [Fintype ι] [Dec
   have hWPrimeNeZero : W' ≠ 0 := fun h => hSubstNeZero ((sumAlgEquiv κ _ _).injective (h.trans (map_zero _).symm))
   obtain ⟨β, hβ, hBetaMinDegree⟩ := W'.support.exists_min_image Finsupp.degree (support_nonempty.2 hWPrimeNeZero)
   obtain ⟨hTSpec, hQSpec⟩ := exists_jacobian_dual_derivations T q
-  have key := DifferentialSpecialization.PolynomialBounds7.IsBounded3.minimal_degree_coefficient_vanishing (MvPolynomial ι κ) K {i // i ∉ T}
+  have key := DifferentialSpecialization.PolynomialBounds7.IsBounded3.minimal_degree_coefficient_vanishing
+      (MvPolynomial ι κ) K {i // i ∉ T}
     (aeval x).toRingHom (fun j => q j) (restrictedJacobian T q).det hTSpec (map (aeval s).toRingHom W') β
     (fun j => hx.1 j j.2) (aeval_restrictedJacobian_det_ne_zero T q x hx) hQSpec
     (by rw [hW', eval_map_rename_sumAlgEquiv]; exact hW)
@@ -269,7 +273,8 @@ theorem regular_system_elimination_step : ParameterRelationFromKernel := by
       fun β => by
     simpa [hSumCard] using bounded_systemMonomial T ρ h (Nat.le_add_left 1 g) hRhoBounded hh₀ β
   set A : (ι →₀ ℕ) → ({i // i ∉ T} ⊕ Option T → Fin (D + 1)) → MvPolynomial π ℤ :=
-    fun m β => (DifferentialSpecialization.RationalExtensions.CoordinateRelationOfKernelBound.parameterPolynomial (systemMonomial T ρ h β)).coeff
+    fun m β => (DifferentialSpecialization.RationalExtensions.CoordinateRelationOfKernelBound.parameterPolynomial
+        (systemMonomial T ρ h β)).coeff
         m with hA
   have hEvalAEqCoeff : ∀ m β, aeval p (A m β) = (DifferentialSpecialization.RationalExtensions.subst p (systemMonomial T ρ h β)).coeff
       m :=
@@ -306,7 +311,8 @@ theorem regular_system_elimination_step : ParameterRelationFromKernel := by
   obtain ⟨y, hyb, ⟨β₀, hβ₀⟩, hYRelation⟩ :=
     hK (card ({i // i ∉ T} ⊕ Option T → Fin (D + 1)) + n) κ π (ι →₀ ℕ) _ p A (Nat.le_add_right _ _)
       (fun m β => DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (Nat.le_add_left _ _)
-          (DifferentialSpecialization.RationalExtensions.CoordinateRelationOfKernelBound.bounded_parameter_coeff (hBetaTermBounded β) m)) hex
+          (DifferentialSpecialization.RationalExtensions.CoordinateRelationOfKernelBound.bounded_parameter_coeff
+              (hBetaTermBounded β) m)) hex
   have hsum : ∑ β, aeval p (y β) • DifferentialSpecialization.RationalExtensions.subst p (systemMonomial T ρ h β) = 0 := by
     ext m
     rw [coeff_sum]
@@ -328,7 +334,8 @@ theorem regular_system_elimination_step : ParameterRelationFromKernel := by
   refine ⟨splitCoeff (polynomialOfBoundedCoeffs y) β, ?_, ?_, ?_⟩
   · have hDegreeAux := forward_step_degree_bound hS hcard hD
     have hb := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_coeff_sum_alg_equiv
-      (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_rename (bounded_relationPoly y hyb) splitPowerCoordinates) β
+      (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_rename
+          (bounded_relationPoly y hyb) splitPowerCoordinates) β
     refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_ hb
     simp only [Fintype.card_fun, Fintype.card_fin, hSumCard] at hDegreeAux ⊢
     exact hDegreeAux

@@ -7,7 +7,7 @@ import P.NumberFields.I.IntegralPresentationReductionCriteria
 import P.Arithmetic.P.PrescribedFractionalIdealValuations
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.UltraproductHeights ArithmeticCore.UltraproductHeights.WeightedSpanBoundFromPolynomialEstimates
 open scoped nonZeroDivisors
 
@@ -335,4 +335,4 @@ theorem scaled_pair_holds : scaledPairOfPlacement := by
           rw [hProductFormula, hLogASum, neg_neg]
           nlinarith [mul_le_mul_of_nonneg_left hcov hd.le]
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

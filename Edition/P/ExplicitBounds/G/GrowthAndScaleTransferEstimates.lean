@@ -7,7 +7,8 @@ import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
 import P.ExplicitBounds.H.HeightBoundForEvaluatedPolynomialRatios
 
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
-open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module _root_.StatementData
+open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
+    NumberField Module _root_.StatementData
   Height ArithmeticCore.V.Vojta
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
@@ -79,9 +80,11 @@ private theorem parameter_le_shifted_iterate_pow_one {x i : ℕ} (hx : x ≤ a) 
 end OrderedLevels
 
 theorem composite_growth_add_product_le_forward {a : ℕ} {G G' : ℕ → ℕ} (hS : ForwardStep a G G')
-    {s n k d card3 shifted2 firstGrowth Hc g1 IsPlaneNorm thirdGrowth km nextGrowth : ℕ} (hn : n ≤ a) (hd : d ≤ a) (hk : k ≤ s) (hCommLe : card3 ≤ s)
+    {s n k d card3 shifted2 firstGrowth Hc g1 IsPlaneNorm thirdGrowth km nextGrowth : ℕ} (hn : n ≤ a) (hd :
+        d ≤ a) (hk : k ≤ s) (hCommLe : card3 ≤ s)
     (hsa : shifted2 = s + a) (hFirstEq4 : firstGrowth = s + n * k)
-    (hHcEq : Hc = ProjectiveEstimates.PolynomialEstimates3.QuotientBounds.evaluatedRatioHeightBound G shifted2) (hg1 : g1 = Hc + shifted2 + n * k)
+    (hHcEq : Hc = ProjectiveEstimates.PolynomialEstimates3.QuotientBounds.evaluatedRatioHeightBound G shifted2)
+        (hg1 : g1 = Hc + shifted2 + n * k)
     (hWeightLe6 : IsPlaneNorm ≤ G g1) (hThirdEq : thirdGrowth = G firstGrowth + shifted2)
     (hKmEq : km = G thirdGrowth + IsPlaneNorm + 2 * d * shifted2 * shifted2 + d * shifted2 + 2 * shifted2 + k + 1)
     (hg3 : nextGrowth = km + G firstGrowth + 8 * (shifted2 * shifted2) + 8 * shifted2 + 8) :
@@ -109,16 +112,19 @@ theorem composite_growth_add_product_le_forward {a : ℕ} {G G' : ℕ → ℕ} (
   have hQuadPowBound := add_le_pow_max_succ hTwoLeBaseTwo (add_le_pow_max_succ hTwoLeBaseTwo p1 pS) (mul_le_pow_add3 pS pS)
   have hMulPowBound := mul_le_pow_add3 hGsaPowBound hQuadPowBound
   have hFactorPowBound := add_le_pow_max_succ hTwoLeBaseTwo (add_le_pow_max_succ hTwoLeBaseTwo p1 hMulPowBound) (mul_le_pow_add3 pS pS)
-  have hHcPowBound := add_le_pow_max_succ hTwoLeBaseTwo (mul_le_pow_add3 (add_le_pow_max_succ hTwoLeBaseTwo pS p1) hFactorPowBound) hMulPowBound
+  have hHcPowBound := add_le_pow_max_succ hTwoLeBaseTwo (mul_le_pow_add3 (add_le_pow_max_succ hTwoLeBaseTwo
+      pS p1) hFactorPowBound) hMulPowBound
   have hHcEq2 : Hc = (shifted2 + 1) * (1 + G shifted2 * (1 + shifted2 + shifted2 * shifted2) + shifted2 * shifted2) +
       G shifted2 * (1 + shifted2 + shifted2 * shifted2) := by rw [hHcEq]; rfl
   have hgLeIterThree : g1 ≤ G^[3] s := by
     rw [hg1, hHcEq2]
-    exact le_iterate_succ_of_le_shifted_pow hG 2 (by norm_num) (add_le_pow_max_succ hTwoLeBaseTwo (add_le_pow_max_succ hTwoLeBaseTwo hHcPowBound pS)
+    exact le_iterate_succ_of_le_shifted_pow hG 2 (by norm_num) (add_le_pow_max_succ hTwoLeBaseTwo
+        (add_le_pow_max_succ hTwoLeBaseTwo hHcPowBound pS)
       (mul_le_pow_add3 (parameter_le_shifted_iterate_pow_one hn) (le_shifted_iterate_pow_one hkLeIterTwo)))
   have hStepLeIterThree : thirdGrowth ≤ G^[3] s := by
     rw [hThirdEq]
-    exact le_iterate_succ_of_le_shifted_pow hG 2 (by norm_num) (add_le_pow_max_succ hTwoLeBaseTwo (le_shifted_iterate_pow_one hGLeIterTwo) pS)
+    exact le_iterate_succ_of_le_shifted_pow hG 2 (by norm_num) (add_le_pow_max_succ hTwoLeBaseTwo
+        (le_shifted_iterate_pow_one hGLeIterTwo) pS)
   have hBoundLeIterFour : IsPlaneNorm ≤ G^[4] s := hWeightLe6.trans (growth_apply_le_next_iterate hG hgLeIterThree)
   have hGStepLeIterFour : G thirdGrowth ≤ G^[4] s := growth_apply_le_next_iterate hG hStepLeIterThree
   have hsaLeIterFour : shifted2 ≤ G^[4] s := hsaLeIterOne.trans (mono (by norm_num))
@@ -132,14 +138,21 @@ theorem composite_growth_add_product_le_forward {a : ℕ} {G G' : ℕ → ℕ} (
   have hsaPowFour := le_shifted_iterate_pow_one (a := a) hsaLeIterFour
   have hkmLeIterFive : km ≤ G^[5] s := by
     rw [hKmEq]
-    have t1 := add_le_pow_max_succ hTwoLeBaseFour (le_shifted_iterate_pow_one hGStepLeIterFour) (le_shifted_iterate_pow_one hBoundLeIterFour)
-    have t2 := add_le_pow_max_succ hTwoLeBaseFour t1 (mul_le_pow_add3 (mul_le_pow_add3 (mul_le_pow_add3 r2 hdIterFour) hsaPowFour) hsaPowFour)
-    have hSumPowFour := add_le_pow_max_succ hTwoLeBaseFour (add_le_pow_max_succ hTwoLeBaseFour t2 (mul_le_pow_add3 hdIterFour hsaPowFour)) (mul_le_pow_add3 r2 hsaPowFour)
-    exact le_iterate_succ_of_le_shifted_pow hG 4 (by norm_num) (add_le_pow_max_succ hTwoLeBaseFour (add_le_pow_max_succ hTwoLeBaseFour hSumPowFour (le_shifted_iterate_pow_one hkLeIterFour)) r1)
-  have x1 := add_le_pow_max_succ hTwoLeBaseFour (mul_le_pow_add3 (mul_le_pow_add3 r2 hdIterFour) (le_shifted_iterate_pow_one hAuxLeIterFour)) r1
-  have hTotalPowFour := add_le_pow_max_succ hTwoLeBaseFour (mul_le_pow_add3 (mul_le_pow_add3 r2 (add_le_pow_max_succ hTwoLeBaseFour hdIterFour r1)) (le_shifted_iterate_pow_one hBoundLeIterFour)) r1
+    have t1 := add_le_pow_max_succ hTwoLeBaseFour (le_shifted_iterate_pow_one hGStepLeIterFour)
+        (le_shifted_iterate_pow_one hBoundLeIterFour)
+    have t2 := add_le_pow_max_succ hTwoLeBaseFour t1 (mul_le_pow_add3 (mul_le_pow_add3
+        (mul_le_pow_add3 r2 hdIterFour) hsaPowFour) hsaPowFour)
+    have hSumPowFour := add_le_pow_max_succ hTwoLeBaseFour (add_le_pow_max_succ hTwoLeBaseFour t2
+        (mul_le_pow_add3 hdIterFour hsaPowFour)) (mul_le_pow_add3 r2 hsaPowFour)
+    exact le_iterate_succ_of_le_shifted_pow hG 4 (by norm_num) (add_le_pow_max_succ hTwoLeBaseFour
+        (add_le_pow_max_succ hTwoLeBaseFour hSumPowFour (le_shifted_iterate_pow_one hkLeIterFour)) r1)
+  have x1 := add_le_pow_max_succ hTwoLeBaseFour (mul_le_pow_add3 (mul_le_pow_add3 r2 hdIterFour)
+      (le_shifted_iterate_pow_one hAuxLeIterFour)) r1
+  have hTotalPowFour := add_le_pow_max_succ hTwoLeBaseFour (mul_le_pow_add3 (mul_le_pow_add3 r2
+      (add_le_pow_max_succ hTwoLeBaseFour hdIterFour r1)) (le_shifted_iterate_pow_one hBoundLeIterFour)) r1
   have hProdLeIterFive : (2 * d * card3 + 1) * ((2 * (d + 1) * IsPlaneNorm + 1) * s) ≤ G^[5] s :=
-    le_iterate_succ_of_le_shifted_pow hG 4 (by norm_num) (mul_le_pow_add3 x1 (mul_le_pow_add3 hTotalPowFour (le_shifted_iterate_pow_one hsLeIterFour)))
+    le_iterate_succ_of_le_shifted_pow hG 4 (by norm_num) (mul_le_pow_add3 x1 (mul_le_pow_add3 hTotalPowFour
+        (le_shifted_iterate_pow_one hsLeIterFour)))
   have hGFactorsLeIterFive : G firstGrowth ≤ G^[5] s := hGLeIterTwo.trans (mono (by norm_num))
   have hBoundLeIterFive : shifted2 ≤ G^[5] s := hsaLeIterOne.trans (mono (by norm_num))
   have hTwoLeBase : 2 ≤ a + G^[5] s + 2 := by omega
@@ -150,13 +163,17 @@ theorem composite_growth_add_product_le_forward {a : ℕ} {G G' : ℕ → ℕ} (
   have hStepBound := le_shifted_iterate_pow_one (a := a) hBoundLeIterFive
   have hCompLeIterSix : nextGrowth ≤ G^[6] s := by
     rw [hg3]
-    exact le_iterate_succ_of_le_shifted_pow hG 5 (by norm_num) (add_le_pow_max_succ hTwoLeBase (add_le_pow_max_succ hTwoLeBase (add_le_pow_max_succ hTwoLeBase (add_le_pow_max_succ hTwoLeBase
-      (le_shifted_iterate_pow_one hkmLeIterFive) (le_shifted_iterate_pow_one hGFactorsLeIterFive)) (mul_le_pow_add3 hEightLeCube (mul_le_pow_add3 hStepBound hStepBound))) (mul_le_pow_add3 hEightLeCube hStepBound)) hEightLeCube)
+    exact le_iterate_succ_of_le_shifted_pow hG 5 (by norm_num) (add_le_pow_max_succ hTwoLeBase
+        (add_le_pow_max_succ hTwoLeBase (add_le_pow_max_succ hTwoLeBase (add_le_pow_max_succ hTwoLeBase
+      (le_shifted_iterate_pow_one hkmLeIterFive) (le_shifted_iterate_pow_one hGFactorsLeIterFive))
+          (mul_le_pow_add3 hEightLeCube (mul_le_pow_add3 hStepBound hStepBound)))
+          (mul_le_pow_add3 hEightLeCube hStepBound)) hEightLeCube)
   have hGCompLeIterSeven : G nextGrowth ≤ G^[7] s := growth_apply_le_next_iterate hG hCompLeIterSix
   have hProdLeIterSeven : (2 * d * card3 + 1) * ((2 * (d + 1) * IsPlaneNorm + 1) * s) ≤ G^[7] s :=
     hProdLeIterFive.trans (mono (by norm_num))
   have hSumLeIterEight : G nextGrowth + (2 * d * card3 + 1) * ((2 * (d + 1) * IsPlaneNorm + 1) * s) ≤ G^[8] s :=
-    le_iterate_succ_of_le_shifted_pow hG 7 (by norm_num) (add_le_pow_max_succ (by omega) (le_shifted_iterate_pow_one hGCompLeIterSeven) (le_shifted_iterate_pow_one hProdLeIterSeven))
+    le_iterate_succ_of_le_shifted_pow hG 7 (by norm_num) (add_le_pow_max_succ (by omega)
+        (le_shifted_iterate_pow_one hGCompLeIterSeven) (le_shifted_iterate_pow_one hProdLeIterSeven))
   exact (hSumLeIterEight.trans (mono (by norm_num : 8 ≤ 9))).trans (hS.2 s)
 
 theorem pow_mul_le_pow_of_add_le {Q E X T : ℕ} (h : E + X ≤ T) : (Q + 2) ^ E * X ≤ (Q + 2) ^ T := by

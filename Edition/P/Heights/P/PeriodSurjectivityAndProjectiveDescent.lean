@@ -24,7 +24,7 @@ theorem perm_apply_eq_of_fixes_torsion {w : ι → AlgebraicClosure ℚ} (n : w 
     rw [map_div₀, ← mul_div_mul_left _ _ c0]
     exact congrArg₂ _ (congrFun e i).symm (congrFun e j).symm
   exact (show (y : AlgebraicClosure ℚ) = w i / w j from e) ▸ y.2
-theorem chain_of_normal {F : Type} [Field F] (γ : F ≃+* F) {ξ combined z z' : ι → F} (a : ∃ c : F, c ≠ 0 ∧ combined = c • z') (b : ∃ c : F, c ≠ 0 ∧ combined = c • (γ ∘ ξ)) (d : ∃ c : F, c ≠ 0 ∧ ξ = c • z) :
+theorem chain_of_normal {F : Type} [Field F] (γ : F ≃+* F) {ξ midPoint z z' : ι → F} (a : ∃ c : F, c ≠ 0 ∧ midPoint = c • z') (b : ∃ c : F, c ≠ 0 ∧ midPoint = c • (γ ∘ ξ)) (d : ∃ c : F, c ≠ 0 ∧ ξ = c • z) :
     ∃ c : F, c ≠ 0 ∧ z' = c • (γ ∘ z) := by
   obtain ⟨a, a0, rfl⟩ := a
   obtain ⟨b, prodB, e⟩ := b

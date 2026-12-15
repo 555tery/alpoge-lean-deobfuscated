@@ -8,21 +8,21 @@ import P.AdditionalResults.R.RootOfUnitySumCoefficientBounds
 
 namespace PeriodLatticeRealization
 
-open MvPolynomial BoundedFourierSystems
+open MvPolynomial HeightConstants
 
-def UniformPoleBound {D ι : Type} (N r : ℕ) (H : Set D) (x : D → ι → ℂ) (f : D → ℂ) : Prop :=
+def IsBoundedIntegralRelation {D ι : Type} (N r : ℕ) (H : Set D) (x : D → ι → ℂ) (f : D → ℂ) : Prop :=
   ∃ (q : Polynomial (MvPolynomial ι ℤ)) (a : ℤ), a ≠ 0 ∧ a.natAbs ≤ N ∧ q.natDegree ≤ r ∧ q.leadingCoeff = C a ∧
     ∀ d ∈ H, q.eval₂ (aeval (x d)).toRingHom (f d) = 0
 
 variable {D ι : Type} {N r : ℕ} {H : Set D} {x : D → ι → ℂ} {f : D → ℂ}
 
-theorem UniformPoleBound.mono {N' r' : ℕ} (h : UniformPoleBound N r H x f) (hN : N ≤ N') (hr : r ≤ r') : UniformPoleBound N' r' H x f := by
+theorem IsBoundedIntegralRelation.mono {N' r' : ℕ} (h : IsBoundedIntegralRelation N r H x f) (hN : N ≤ N') (hr : r ≤ r') : IsBoundedIntegralRelation N' r' H x f := by
   obtain ⟨q, a, h₁, h₂, h₃, h₄⟩ := h
   exact ⟨q, a, h₁, h₂.trans hN, h₃.trans hr, h₄⟩
 
-theorem UniformPoleBound.transfer {D' ι' : Type} {H' : Set D'} {x' : D' → ι' → ℂ} {f' : D' → ℂ} (h : UniformPoleBound N r H x f)
+theorem IsBoundedIntegralRelation.transfer {D' ι' : Type} {H' : Set D'} {x' : D' → ι' → ℂ} {f' : D' → ℂ} (h : IsBoundedIntegralRelation N r H x f)
     (P : ι → MvPolynomial ι' ℤ) (k : ∀ d' ∈ H', ∃ d ∈ H, f d = f' d' ∧ ∀ i, x d i = aeval (x' d') (P i)) :
-    UniformPoleBound N r H' x' f' := by
+    IsBoundedIntegralRelation N r H' x' f' := by
   obtain ⟨q, a, h₁, h₂, h₃, h₄, h⟩ := h
   have e : (aeval P : MvPolynomial ι ℤ →ₐ[ℤ] MvPolynomial ι' ℤ).toRingHom q.leadingCoeff = C a := by simp [h₄]
   refine ⟨q.map (aeval P : MvPolynomial ι ℤ →ₐ[ℤ] MvPolynomial ι' ℤ).toRingHom, a, h₁, h₂,
@@ -33,8 +33,8 @@ theorem UniformPoleBound.transfer {D' ι' : Type} {H' : Set D'} {x' : D' → ι'
   congr 1
   exact ringHom_ext' (RingHom.ext_int _ _) fun i => by simp [hx]
 
-theorem UniformPoleBound.of_nat_mul_pow {n e : ℕ} (hn : n ≠ 0) (he : e ≠ 0) (h : UniformPoleBound N r H x fun d => n * f d ^ e) :
-    UniformPoleBound (N * n ^ r) (r * e) H x f := by
+theorem IsBoundedIntegralRelation.of_nat_mul_pow {n e : ℕ} (hn : n ≠ 0) (he : e ≠ 0) (h : IsBoundedIntegralRelation N r H x fun d => n * f d ^ e) :
+    IsBoundedIntegralRelation (N * n ^ r) (r * e) H x f := by
   obtain ⟨q, a, h₁, h₂, h₃, h₄, h⟩ := h
   have n0 : (n : ℤ) ≠ 0 := Nat.cast_ne_zero.2 hn
   have deg := Polynomial.natDegree_C_mul_X_pow e _ ((C_ne_zero (σ := ι)).2 n0)
@@ -47,7 +47,7 @@ theorem UniformPoleBound.of_nat_mul_pow {n e : ℕ} (hn : n ≠ 0) (he : e ≠ 0
   · rw [Polynomial.eval₂_comp, ← h d hd]
     simp
 
-theorem UniformPoleBound.exists_monic_orthogonal_of_det_ne_zero (h : UniformPoleBound N r H x f) : ∃ q : Polynomial (MvPolynomial ι ℚ), q.Monic ∧
+theorem IsBoundedIntegralRelation.exists_monic_bounded_denominators (h : IsBoundedIntegralRelation N r H x f) : ∃ q : Polynomial (MvPolynomial ι ℚ), q.Monic ∧
     (∀ k m, ((q.coeff k).coeff m).den ∣ N.factorial) ∧ ∀ d ∈ H, q.eval₂ (aeval (x d)).toRingHom (f d) = 0 := by
   obtain ⟨q, a, h₁, h₂, -, h₄, h⟩ := h
   have a0 : (a : ℚ) ≠ 0 := Int.cast_ne_zero.2 h₁
@@ -64,11 +64,11 @@ theorem UniformPoleBound.exists_monic_orthogonal_of_det_ne_zero (h : UniformPole
     congr 1
     exact ringHom_ext' (RingHom.ext_int _ _) fun i => by simp
 
-private theorem option_equiv_left_nat_degree_le {K : Type} [CommRing K] {P : MvPolynomial (Option ι) K} {n : ℕ}
+private theorem natDegree_optionEquivLeft_le {K : Type} [CommRing K] {P : MvPolynomial (Option ι) K} {n : ℕ}
     (hP : P.IsHomogeneous n) : (optionEquivLeft K ι P).natDegree ≤ n :=
   (natDegree_optionEquivLeft K P).trans_le ((degreeOf_le_totalDegree P none).trans hP.totalDegree_le)
 
-private theorem coeff_option_equiv_left [Fintype ι] {K : Type} [CommRing K] {P : MvPolynomial (Option ι) K} {n : ℕ}
+private theorem optionEquivLeft_coeff_degree [Fintype ι] {K : Type} [CommRing K] {P : MvPolynomial (Option ι) K} {n : ℕ}
     (hP : P.IsHomogeneous n) : (optionEquivLeft K ι P).coeff n = C (P.coeff (Finsupp.single none n)) := by
   classical
   ext d
@@ -80,11 +80,11 @@ private theorem coeff_option_equiv_left [Fintype ι] {K : Type} [CommRing K] {P 
       add_eq_left, Finset.sum_eq_zero_iff] at e
     exact Finsupp.ext fun i => (e i (Finset.mem_univ i)).symm
 
-private theorem UniformPoleBound.of_measurable_int [Fintype ι] {Q : MvPolynomial (Option ι) ℤ} {n : ℕ} (hQ : Q.IsHomogeneous n)
+private theorem IsBoundedIntegralRelation.of_homogeneous_relation [Fintype ι] {Q : MvPolynomial (Option ι) ℤ} {n : ℕ} (hQ : Q.IsHomogeneous n)
     (hn : Q.coeff (Finsupp.single none n) ≠ 0) (h : ∀ d ∈ H, aeval (fun o => o.elim (f d) (x d)) Q = 0) :
-    UniformPoleBound (Q.coeff (Finsupp.single none n)).natAbs n H x f := by
-  have deg := option_equiv_left_nat_degree_le hQ
-  have top := coeff_option_equiv_left hQ
+    IsBoundedIntegralRelation (Q.coeff (Finsupp.single none n)).natAbs n H x f := by
+  have deg := natDegree_optionEquivLeft_le hQ
+  have top := optionEquivLeft_coeff_degree hQ
   refine ⟨optionEquivLeft ℤ ι Q, _, hn, le_rfl, deg, ?_, fun d hd => ?_⟩
   · rw [Polynomial.leadingCoeff,
       Polynomial.natDegree_eq_of_le_of_coeff_ne_zero deg (top.trans_ne (C_ne_zero.2 hn)), top]
@@ -97,7 +97,7 @@ private theorem UniformPoleBound.of_measurable_int [Fintype ι] {Q : MvPolynomia
       rw [map_mul, map_mul, Polynomial.eval₂_mul, hp]
       cases o <;> simp
 
-private theorem exists_preimage_exactWeight {τ K L : Type} [CommRing K] [CommRing L] (φ : K →+* L) {P : MvPolynomial τ L}
+private theorem exists_map_eq_of_coeffs_mem {τ K L : Type} [CommRing K] [CommRing L] (φ : K →+* L) {P : MvPolynomial τ L}
     (h : ∀ d, ∃ z, φ z = P.coeff d) : ∃ Q, map φ Q = P :=
   mem_range_map_iff_coeffs_subset.2 fun _ hc => (mem_coeffs_iff.1 hc).elim fun d k => k.2 ▸ h d
 
@@ -112,7 +112,7 @@ private theorem exists_int_poly_of_galois_product {τ K : Type} [Field K] [CharZ
     (G : MvPolynomial τ (Polynomial ℤ)) {Z : Finset K} (int : ∀ η ∈ Z, IsIntegral ℤ η)
     (hDataZ : ∀ σ : K ≃ₐ[ℚ] K, ∀ η ∈ Z, σ η ∈ Z) :
     ∃ Q, map (Int.castRingHom K) Q = ∏ η ∈ Z, map (Polynomial.aeval η).toRingHom G := by
-  refine exists_preimage_exactWeight _ fun d => ?_
+  refine exists_map_eq_of_coeffs_mem _ fun d => ?_
   obtain ⟨c, hc⟩ := (InfiniteGalois.mem_range_algebraMap_iff_fixed (k := ℚ)
     ((∏ η ∈ Z, map (Polynomial.aeval η).toRingHom G).coeff d)).2 fun σ => by
       refine (coeff_map (σ : K →+* K) _ d).symm.trans (congrArg (fun P : MvPolynomial τ K => P.coeff d) ?_)
@@ -140,13 +140,13 @@ private theorem norm_embedding_root_sum_le {R : ℕ} {a : algebraicClosure ℚ �
     exact isOfFinOrder_iff_pow_eq_one.2 ⟨k, hk, Subtype.ext e⟩
   · exact (map_multiset_sum (algebraicClosure ℚ ℂ).val l).trans h₃
 
-theorem UniformPoleBound.of_homogeneous_cyclotomic_relation [Fintype ι] {ζ : ℂ} {m : ℕ} (hm : m ≠ 0) (hζ : ζ ^ m = 1) {G : MvPolynomial (Option ι) ℂ}
+theorem IsBoundedIntegralRelation.of_homogeneous_cyclotomic_relation [Fintype ι] {ζ : ℂ} {m : ℕ} (hm : m ≠ 0) (hζ : ζ ^ m = 1) {G : MvPolynomial (Option ι) ℂ}
     {n R : ℕ} (hG : G.IsHomogeneous n) (hn : G.coeff (Finsupp.single none n) ≠ 0)
     (hR : IsSumOfRootsOfUnity R (G.coeff (Finsupp.single none n))) (hO : ∀ d, G.coeff d ∈ Algebra.adjoin ℤ {ζ})
-    (h : ∀ d ∈ H, eval (fun o => o.elim (f d) (x d)) G = 0) : UniformPoleBound (R ^ m) (n * m) H x f := by
+    (h : ∀ d ∈ H, eval (fun o => o.elim (f d) (x d)) G = 0) : IsBoundedIntegralRelation (R ^ m) (n * m) H x f := by
   classical
   have m0 := Nat.pos_of_ne_zero hm
-  obtain ⟨G, rfl⟩ := exists_preimage_exactWeight (Polynomial.aeval (R := ℤ) ζ).toRingHom fun d =>
+  obtain ⟨G, rfl⟩ := exists_map_eq_of_coeffs_mem (Polynomial.aeval (R := ℤ) ζ).toRingHom fun d =>
     (Algebra.adjoin_singleton_eq_range_aeval ℤ ζ).le (hO d)
   lift ζ to algebraicClosure ℚ ℂ using mem_algebraicClosure_iff'.2 (IsIntegral.of_pow m0 (hζ ▸ isIntegral_one))
   let v : algebraicClosure ℚ ℂ →+* ℂ := (algebraicClosure ℚ ℂ).val.toRingHom
@@ -178,11 +178,11 @@ theorem UniformPoleBound.of_homogeneous_cyclotomic_relation [Fintype ι] {ζ : �
   have top : (Q.coeff (Finsupp.single none (Z.card * n)) : algebraicClosure ℚ ℂ) =
       ∏ η ∈ Z, (map (Polynomial.aeval η).toRingHom G).coeff (Finsupp.single none n) := by
     refine C_injective ι _ ?_
-    rw [← eq_intCast (Int.castRingHom _), ← coeff_map, hQ, ← coeff_option_equiv_left hom, map_prod, map_prod,
-      Polynomial.coeff_prod_of_natDegree_le _ _ _ fun η hη => option_equiv_left_nat_degree_le (hSumEstimate4 η hη).1]
-    exact Finset.prod_congr rfl fun η hη => coeff_option_equiv_left (hSumEstimate4 η hη).1
+    rw [← eq_intCast (Int.castRingHom _), ← coeff_map, hQ, ← optionEquivLeft_coeff_degree hom, map_prod, map_prod,
+      Polynomial.coeff_prod_of_natDegree_le _ _ _ fun η hη => natDegree_optionEquivLeft_le (hSumEstimate4 η hη).1]
+    exact Finset.prod_congr rfl fun η hη => optionEquivLeft_coeff_degree (hSumEstimate4 η hη).1
   have own : ζ ∈ Z := (hDataZ ζ).2 ⟨AlgEquiv.refl, rfl⟩
-  refine (UniformPoleBound.of_measurable_int (Q := Q) (n := Z.card * n) (IsHomogeneous.of_map (RingHom.injective_int _) (hQ ▸ hom))
+  refine (IsBoundedIntegralRelation.of_homogeneous_relation (Q := Q) (n := Z.card * n) (IsHomogeneous.of_map (RingHom.injective_int _) (hQ ▸ hom))
     (Int.cast_ne_zero.1 (top.trans_ne (Finset.prod_ne_zero_iff.2 fun η hη => (hSumEstimate4 η hη).2.1)))
     fun d hd => ?_).mono ?_ (by rw [mul_comm]; exact Nat.mul_le_mul_left _ card)
   · have e := congrArg (fun P => eval (fun o => o.elim (f d) (x d)) (map v P)) hQ

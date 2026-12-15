@@ -118,11 +118,15 @@ def projectionLiftAll : Prop := ∀ (μ ι : Type) [Fintype μ] [Fintype ι] (e 
 def remainderBoundFromLift : Prop := pseudoDivisionBound → ∀ G G', Lift G G' → remainderBound G'
 def MonicEliminationOfPseudoDivision : Prop := pseudoDivisionBound → ∀ G G', Lift G G' → BoundedMonicElimination G'
 def SimpleRootWitnessOfLift : Prop := ∀ G G', Lift G G' → BoundedSimpleRootWitness G'
-def AlgebraicityEraseOfElimination : Prop := ∀ G G', Lift G G' → BoundedMonicElimination G → BoundedSimpleRootWitness G → BoundedAlgebraicityErase G'
+def AlgebraicityEraseOfElimination : Prop := ∀ G G', Lift G G' → BoundedMonicElimination G → BoundedSimpleRootWitness G →
+    BoundedAlgebraicityErase G'
 def finiteCountFromLift : Prop := ∀ G G', Lift G G' → boundedPolynomialsFinite G'
-def PresentationDichotomyOfElimination : Prop := ∀ G G', Lift G G' → BoundedMonicElimination G → BoundedSimpleRootWitness G → boundedPolynomialsFinite G → BoundedPresentationOrExceptional G'
-def SharpWitnessOfPresentationDichotomy : Prop := algebraicOfExceptional → ∀ G G', IteratedLift 1 G G' → BoundedAlgebraicityErase G → BoundedPresentationOrExceptional G → sharpWitnessExists G'
-def OptionProjectionLiftsOfHensel : Prop := henselLiftStatement → ∀ G G', Lift G G' → remainderBound G → BoundedMonicElimination G → BoundedSimpleRootWitness G →
+def PresentationDichotomyOfElimination : Prop := ∀ G G', Lift G G' → BoundedMonicElimination G →
+    BoundedSimpleRootWitness G → boundedPolynomialsFinite G → BoundedPresentationOrExceptional G'
+def SharpWitnessOfPresentationDichotomy : Prop := algebraicOfExceptional → ∀ G G', IteratedLift 1 G G' →
+    BoundedAlgebraicityErase G → BoundedPresentationOrExceptional G → sharpWitnessExists G'
+def OptionProjectionLiftsOfHensel : Prop := henselLiftStatement → ∀ G G', Lift G G' → remainderBound G →
+    BoundedMonicElimination G → BoundedSimpleRootWitness G →
   boundedPolynomialsFinite G → OptionProjectionLifts G'
 def projectionGeneralization : Prop := ∀ G G', IteratedLift 1 G G' → OptionProjectionLifts G → projectionLiftAll G'
 

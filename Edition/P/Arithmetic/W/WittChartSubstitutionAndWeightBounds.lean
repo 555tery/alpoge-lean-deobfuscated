@@ -11,7 +11,7 @@ import P.Arithmetic.W.WeightedWittPowerSubstitution
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 
 def wittChartLinearForm {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} (hn : 0 < n) (a : Fin n → ℕ)
     (i : Fin n) : MvPolynomial (Fin n) (WittVector p K) :=
@@ -59,7 +59,7 @@ theorem witt_chart_reduced_jacobian_det {p : ℕ} [Fact p.Prime] {K : Type} [Fie
   simp
 
 
-section IdealBounds
+section WeightedDegree2
 variable {σ R : Type} [CommRing R] (w : σ → ℕ)
 
 private def weightLowerBoundSubgroup (x : ℤ) : AddSubgroup (MvPolynomial σ R) where
@@ -91,7 +91,7 @@ private def lowerWeightFiltration2 : Filtration2 (MvPolynomial σ R) where
 private lemma lower_weight_filtration_mono : Monotone (lowerWeightFiltration2 (R := R) w).F := fun x y hxy P hP b hb =>
   le_trans (by linarith) (hP b hb)
 
-private lemma eq_zero_of_disjoint_weight_bounds {N : ℤ} {P : MvPolynomial σ R} (h1 : P ∈ WittPowerSubstitution.admissible2 w N)
+private lemma eq_zero_of_disjoint_weight_bounds {N : ℤ} {P : MvPolynomial σ R} (h1 : P ∈ WeightedFiltration3.admissible2 w N)
     (h2 : P ∈ weightLowerBoundSubgroup w (-(N + 1))) : P = 0 := by
   by_contra hP
   obtain ⟨b, hb⟩ := Finset.nonempty_of_ne_empty (mt support_eq_empty.1 hP)
@@ -99,7 +99,7 @@ private lemma eq_zero_of_disjoint_weight_bounds {N : ℤ} {P : MvPolynomial σ R
   have a2 := h2 b hb
   linarith
 
-end IdealBounds
+end WeightedDegree2
 
 private lemma finsupp_prod_pow_mem_filtration2 {A α : Type} [CommRing A] (Ψ : Filtration2 A) (f : α → A) (ω : α → ℤ)
     (hf : ∀ i, f i ∈ Ψ.F (ω i)) (c : α →₀ ℕ) :
@@ -110,7 +110,7 @@ private lemma finsupp_prod_pow_mem_filtration2 {A α : Type} [CommRing A] (Ψ : 
   | empty => simpa using Ψ.one
   | insert i t hi ih =>
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact Ψ.mul (WittPowerSubstitution.pow_mem_filtration2 Ψ (hf i) (c i)) ih
+    exact Ψ.mul (WeightedFiltration3.pow_mem_filtration2 Ψ (hf i) (c i)) ih
 
 private lemma eval_nested_monomial_mem_filtration {n m : ℕ} {K A : Type} [Field K] [CommRing A] [Algebra K A]
     (Ψ : Filtration2 A) (hK : ∀ k : K, algebraMap K A k ∈ Ψ.F 0)
@@ -246,7 +246,7 @@ private lemma eval_jacobian_cleared_substitution {p : ℕ} {K A : Type} [Field K
     (hw : WittAuxiliary.WeightedDegeneration (chartVariableWeight p) w q) :
     eval₂ (aeval x₀).toRingHom g (reducedCoeffs p K D w Δ η q) = aeval x₀ Δ ^ (2 * w) *
       ∑ b ∈ q.support, aeval x₀ (q.coeff b) *
-        (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (hHeightLe8 p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
+        (∏ i, x₀ i ^ (D * p ^ M - Finsupp.weight (rowPrimePowerWeight p i) b)) * ∏ v ∈ b.support, y v ^ b v := by
   unfold reducedCoeffs
   rw [eval₂_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b hb => ?_
@@ -254,7 +254,7 @@ private lemma eval_jacobian_cleared_substitution {p : ℕ} {K A : Type} [Field K
       aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v := fun v => (hη v).symm
   simp only [eval₂_mul, eval₂_C, eval₂_prod, eval₂_pow, AlgHom.toRingHom_eq_coe,
     RingHom.coe_coe, map_mul, map_prod, map_pow, aeval_X, hEvalEta]
-  have hProdBound : ∏ v ∈ b.support, (aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v) ^ b v =
+  have hScaledProdEq : ∏ v ∈ b.support, (aeval x₀ Δ ^ (2 * chartVariableWeight p v) * y v) ^ b v =
       aeval x₀ Δ ^ (2 * Finsupp.weight (chartVariableWeight p) b) * ∏ v ∈ b.support, y v ^ b v := by
     rw [Finset.prod_congr rfl fun v _ => by rw [mul_pow, ← pow_mul], Finset.prod_mul_distrib,
       Finset.prod_pow_eq_pow_sum, Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
@@ -262,10 +262,10 @@ private lemma eval_jacobian_cleared_substitution {p : ℕ} {K A : Type} [Field K
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [smul_eq_mul]
     ring
-  have hPowBound8 : aeval x₀ Δ ^ (2 * w - 2 * Finsupp.weight (chartVariableWeight p) b) *
+  have hWeightFactorEq : aeval x₀ Δ ^ (2 * w - 2 * Finsupp.weight (chartVariableWeight p) b) *
       aeval x₀ Δ ^ (2 * Finsupp.weight (chartVariableWeight p) b) = aeval x₀ Δ ^ (2 * w) := by
     rw [← pow_add, Nat.sub_add_cancel (by have := hw b hb; omega)]
-  rw [hProdBound, ← hPowBound8]
+  rw [hScaledProdEq, ← hWeightFactorEq]
   ring
 
 private lemma weight_eq_sum_slotDegree {p : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (m : ℕ)
@@ -290,20 +290,20 @@ private lemma C_mem_weight_lower_bound {σ R : Type} [CommRing R] (w : σ → �
   simp
 
 private lemma sum_chart_row_weights_eq {p n m : ℕ} (b : Fin n × Fin m →₀ ℕ) :
-    (∑ i, (Finsupp.weight (hHeightLe8 p i) b : ℤ)) =
+    (∑ i, (Finsupp.weight (rowPrimePowerWeight p i) b : ℤ)) =
       b.sum fun v e => (e : ℤ) * (p : ℤ) ^ ((v.2 : ℕ) + 1) := by
   simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, Nat.cast_sum, Nat.cast_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [← Finset.mul_sum]
-  simp [hHeightLe8]
+  simp [rowPrimePowerWeight]
 
 private lemma weight_chartWeight2 {p n m : ℕ} (b : Fin n × Fin m →₀ ℕ) (z : Fin n) :
-    (Finsupp.weight (hHeightLe8 p z) b : ℤ) =
+    (Finsupp.weight (rowPrimePowerWeight p z) b : ℤ) =
       b.sum fun v e => (e : ℤ) * (if v.1 = z then (p : ℤ) ^ ((v.2 : ℕ) + 1) else 0) := by
   simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, Nat.cast_sum, Nat.cast_mul]
   refine Finset.sum_congr rfl fun v _ => ?_
-  simp only [hHeightLe8]
+  simp only [rowPrimePowerWeight]
   split_ifs <;> simp
 
 theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type) [Field K] [CharP K p]
@@ -317,8 +317,8 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
           (fun v' => (evalWittPolynomial p K x (wittChartLinearForm hn (a ∘ e.symm) v'.1)).coeff (v'.2 + 1))
           (η v))
     (q : ChartPolynomial (MvPolynomial (Fin n) K) n m) (hq : ∀ b, q.coeff b ∈ wittCoeffSpace p K n m)
-    (hSlotDegreeEq : ∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ m) (hw : WeightedDegeneration (chartVariableWeight p) w q)
-    (hEvalZero : ∀ b, (∃ i, Finsupp.weight (hHeightLe8 p i) b < L * p ^ m) →
+    (hSlotDegreeEq : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) (hw : WeightedDegeneration (chartVariableWeight p) w q)
+    (hVanishLow : ∀ b, (∃ i, Finsupp.weight (rowPrimePowerWeight p i) b < L * p ^ m) →
       (reducedCoeffs p K D w (reductionDet (p := p) (wittChartLinearForm hn (a ∘ e.symm))) η
         q).coeff b = 0) :
     ∀ I ∈ (segmentPoint p m (wittVariables p (fun _ : ι => m + 1) K)
@@ -386,33 +386,33 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
   set u : Fin n → JetCoeffIndex K (m + 1) ι := fun i => (U (e.symm i)).coeff 0 with hu
   set g : Fin n × Fin m → JetCoeffIndex K (m + 1) ι :=
     fun v => (evalWittPolynomial p K (fun i => U (e.symm i)) (f v.1)).coeff (v.2 + 1) with hg
-  have hUNondeg : ∀ i, WittCoeffFiltrationBound2 p (WittPowerSubstitution.weightFiltration5 ω) 0 1 m (U (e.symm i)) ∧
+  have hUNondeg : ∀ i, WittCoeffFiltrationBound2 p (WeightedFiltration3.weightFiltration5 ω) 0 1 m (U (e.symm i)) ∧
       WittCoeffFiltrationBound2 p (lowerWeightFiltration2 ω) 0 (-1) m (U (e.symm i)) := by
     intro i
     constructor <;> intro j hj <;> rw [hU, wittVariables_coeff3 m _ (by omega)]
-    · exact WittPowerSubstitution.weighted_filtration_monotone ω (le_of_eq (by simp [hω]))
-        (WittPowerSubstitution.variable_mem_weight_bound (R := K) ω ⟨(e.symm i, j), (show j < m + 1 by omega)⟩)
+    · exact WeightedFiltration3.weighted_filtration_monotone ω (le_of_eq (by simp [hω]))
+        (WeightedFiltration3.variable_mem_weight_bound (R := K) ω ⟨(e.symm i, j), (show j < m + 1 by omega)⟩)
     · exact lower_weight_filtration_mono ω (le_of_eq (by simp [hω]))
         (X_mem_weight_lower_bound (R := K) ω ⟨(e.symm i, j), (show j < m + 1 by omega)⟩)
-  have hFiniteOneLe : ∀ i, WittCoeffFiltrationBound2 p (WittPowerSubstitution.weightFiltration5 ω) 0 1 m
+  have hFiniteOneLe : ∀ i, WittCoeffFiltrationBound2 p (WeightedFiltration3.weightFiltration5 ω) 0 1 m
       (evalWittPolynomial p K (fun i => U (e.symm i)) (f i)) := fun i =>
-    witt_chart_eval_degree_bound _ (WittPowerSubstitution.weighted_filtration_monotone ω) hn _ 1 _ (fun i => (hUNondeg i).1) i
+    witt_chart_eval_degree_bound _ (WeightedFiltration3.weighted_filtration_monotone ω) hn _ 1 _ (fun i => (hUNondeg i).1) i
   have hFilt : ∀ i, WittCoeffFiltrationBound2 p (lowerWeightFiltration2 ω) 0 (-1) m
       (evalWittPolynomial p K (fun i => U (e.symm i)) (f i)) := fun i =>
     witt_chart_eval_degree_bound _ (lower_weight_filtration_mono ω) hn _ (-1) _ (fun i => (hUNondeg i).2) i
-  have hg1 : ∀ v, g v ∈ (WittPowerSubstitution.weightFiltration5 (R := K) ω).F ((p : ℤ) ^ ((v.2 : ℕ) + 1)) := fun v => by
+  have hg1 : ∀ v, g v ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F ((p : ℤ) ^ ((v.2 : ℕ) + 1)) := fun v => by
     simpa using hFiniteOneLe v.1 ((v.2 : ℕ) + 1) (by omega)
   have hg2 : ∀ v, g v ∈ (lowerWeightFiltration2 (R := K) ω).F (-(p : ℤ) ^ ((v.2 : ℕ) + 1)) := fun v => by
     simpa using hFilt v.1 ((v.2 : ℕ) + 1) (by omega)
-  have hu1 : ∀ i, u i ∈ (WittPowerSubstitution.weightFiltration5 (R := K) ω).F 1 := fun i => by
+  have hu1 : ∀ i, u i ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F 1 := fun i => by
     simpa using (hUNondeg i).1 0 (Nat.zero_le _)
   have hu2 : ∀ i, u i ∈ (lowerWeightFiltration2 (R := K) ω).F (-1) := fun i => by
     simpa using (hUNondeg i).2 0 (Nat.zero_le _)
-  have hK1 : ∀ k : K, algebraMap K (JetCoeffIndex K (m + 1) ι) k ∈ (WittPowerSubstitution.weightFiltration5 (R := K) ω).F 0 :=
-    fun k => WittPowerSubstitution.constant_mem_weight_bound_zero ω k
+  have hK1 : ∀ k : K, algebraMap K (JetCoeffIndex K (m + 1) ι) k ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F 0 :=
+    fun k => WeightedFiltration3.constant_mem_weight_bound_zero ω k
   have hK2 : ∀ k : K, algebraMap K (JetCoeffIndex K (m + 1) ι) k ∈ (lowerWeightFiltration2 (R := K) ω).F 0 :=
     fun k => C_mem_weight_lower_bound ω k
-  have hNUpper : Q ∈ WittPowerSubstitution.admissible2 (R := K) ω N := by
+  have hNUpper : Q ∈ WeightedFiltration3.admissible2 (R := K) ω N := by
     intro b hb
     have h1 := positive_char_polynomial_statement p K ι n e m D q hq hSlotDegreeEq b hb
     have h2 : Finsupp.weight ω b ≤ n * ((D + 1) * p ^ m) := by
@@ -425,17 +425,17 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
     exact_mod_cast h2
   have hRBound : eval₂ (aeval u).toRingHom g R = algebraMap K _ c ^ (2 * w) * Q := by
     rw [← key _ U, hU, ev_jet_eq]
-  have hle : eval₂ (aeval u).toRingHom g lowSet ∈ (WittPowerSubstitution.weightFiltration5 (R := K) ω).F N :=
-    eval_filtered_terms_mem_filtration _ (WittPowerSubstitution.weighted_filtration_monotone ω) hK1 u g 1 _ hu1 hg1 _ R N
+  have hle : eval₂ (aeval u).toRingHom g lowSet ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F N :=
+    eval_filtered_terms_mem_filtration _ (WeightedFiltration3.weighted_filtration_monotone ω) hK1 u g 1 _ hu1 hg1 _ R N
       fun b _ c' _ hk => hk
-  have hMemF : eval₂ (aeval u).toRingHom g highSet ∈ (WittPowerSubstitution.weightFiltration5 (R := K) ω).F N := by
+  have hMemF : eval₂ (aeval u).toRingHom g highSet ∈ (WeightedFiltration3.weightFiltration5 (R := K) ω).F N := by
     have h : eval₂ (aeval u).toRingHom g highSet =
         algebraMap K _ c ^ (2 * w) * Q - eval₂ (aeval u).toRingHom g lowSet := by
       rw [← hRBound, hsplit, eval₂_add]
       ring
     rw [h]
     refine sub_mem ?_ hle
-    have := (WittPowerSubstitution.weightFiltration5 (R := K) ω).mul (hK1 (c ^ (2 * w))) hNUpper
+    have := (WeightedFiltration3.weightFiltration5 (R := K) ω).mul (hK1 (c ^ (2 * w))) hNUpper
     rw [zero_add, map_pow] at this
     exact this
   have hMemFNeg : eval₂ (aeval u).toRingHom g highSet ∈ (lowerWeightFiltration2 (R := K) ω).F (-(N + 1)) := by
@@ -486,24 +486,24 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
   have hε : algebraMap K _ c ^ (2 * w) * τ Q = eval₂ (aeval (R := K) unitCoord).toRingHom coordPoly2 lowSet := by
     rw [key _ P, hsplit, eval₂_add, hCoordEval, add_zero]
   set weightFn : CoordIndex (fun _ : Unit => m + 1) → ℕ := fun v => p ^ v.1.2 with hWeightFn
-  set Ψ := WittPowerSubstitution.weightFiltration5 (R := JetCoeffIndex K (m + 1) ι) weightFn with hΨ
-  have hPhiMon : Monotone Ψ.F := WittPowerSubstitution.weighted_filtration_monotone weightFn
+  set Ψ := WeightedFiltration3.weightFiltration5 (R := JetCoeffIndex K (m + 1) ι) weightFn with hΨ
+  have hPhiMon : Monotone Ψ.F := WeightedFiltration3.weighted_filtration_monotone weightFn
   have hPb : ∀ l, WittCoeffFiltrationBound2 p Ψ 0 1 m (P l) := by
     intro l
     refine WittCoeffFiltrationBound2.add hPhiMon (fun j _ => ?_) (WittCoeffFiltrationBound2.sum2 hPhiMon fun k _ => ?_)
     · rw [WittVector.map_coeff]
-      exact hPhiMon (by positivity) (WittPowerSubstitution.constant_mem_weight_bound_zero weightFn _)
+      exact hPhiMon (by positivity) (WeightedFiltration3.constant_mem_weight_bound_zero weightFn _)
     · have h1 : WittCoeffFiltrationBound2 p Ψ 0 1 m (wittVariables p (fun _ : Unit => m + 1) (JetCoeffIndex K (m + 1) ι) k) := by
         intro j hj
         rw [wittVariables_coeff3 m _ (show j < m + 1 by omega)]
         exact hPhiMon (le_of_eq (by simp [hWeightFn]))
-          (WittPowerSubstitution.variable_mem_weight_bound weightFn ⟨(k, j), (show j < m + 1 by omega)⟩)
+          (WeightedFiltration3.variable_mem_weight_bound weightFn ⟨(k, j), (show j < m + 1 by omega)⟩)
       have h0 := (witt_nat_cast_degree_bound Ψ hPhiMon m (a l)).mul hPhiMon h1
       rw [zero_add] at h0
       simpa [Matrix.of_apply, map_natCast] using h0
   have hUnitMem4 : ∀ i, unitCoord i ∈ Ψ.F 1 := fun i => by simpa using hPb (e.symm i) 0 (Nat.zero_le _)
   have hKAux11 : ∀ k : K, algebraMap K (CoordPolynomial (JetCoeffIndex K (m + 1) ι) fun _ : Unit => m + 1) k ∈ Ψ.F 0 :=
-    fun k => by rw [MvPolynomial.algebraMap_apply]; exact WittPowerSubstitution.constant_mem_weight_bound_zero weightFn _
+    fun k => by rw [MvPolynomial.algebraMap_apply]; exact WeightedFiltration3.constant_mem_weight_bound_zero weightFn _
   have hCoordMem4 : ∀ v, coordPoly2 v ∈ Ψ.F (if v.1 = z then (p : ℤ) ^ ((v.2 : ℕ) + 1) else 0) := by
     intro v
     split_ifs with hWitness
@@ -523,24 +523,24 @@ theorem witt_chart_cleared_weight_estimate (p : ℕ) [Fact p.Prime] (K ι : Type
         ring
       change (evalWittPolynomial p K (fun i => P (e.symm i)) (f v.1)).coeff (v.2 + 1) ∈ _
       rw [h, WittVector.map_coeff]
-      exact WittPowerSubstitution.constant_mem_weight_bound_zero weightFn _
+      exact WeightedFiltration3.constant_mem_weight_bound_zero weightFn _
   have hbound : eval₂ (aeval (R := K) unitCoord).toRingHom coordPoly2 lowSet ∈
       Ψ.F (N - ((n - 1) * (L * p ^ m) : ℕ)) := by
     refine eval_filtered_terms_mem_filtration Ψ hPhiMon hKAux11 unitCoord coordPoly2 1 _ hUnitMem4 hCoordMem4 _ R _ fun b hb c' _ hk => ?_
-    have imported_bound_spec : ∀ i, L * p ^ m ≤ Finsupp.weight (hHeightLe8 p i) b := by
+    have imported_bound_spec : ∀ i, L * p ^ m ≤ Finsupp.weight (rowPrimePowerWeight p i) b := by
       intro i
       by_contra hlt
-      exact (mem_support_iff.1 hb) (hEvalZero b ⟨i, not_le.1 hlt⟩)
-    have hsum : Finsupp.weight (hHeightLe8 p z) b + (n - 1) * (L * p ^ m) ≤
-        ∑ i, Finsupp.weight (hHeightLe8 p i) b := by
+      exact (mem_support_iff.1 hb) (hVanishLow b ⟨i, not_le.1 hlt⟩)
+    have hsum : Finsupp.weight (rowPrimePowerWeight p z) b + (n - 1) * (L * p ^ m) ≤
+        ∑ i, Finsupp.weight (rowPrimePowerWeight p i) b := by
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ z)]
       refine Nat.add_le_add_left ?_ _
       calc (n - 1) * (L * p ^ m) = ∑ _i ∈ Finset.univ.erase z, L * p ^ m := by
             rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
               Fintype.card_fin, smul_eq_mul]
         _ ≤ _ := Finset.sum_le_sum fun i _ => imported_bound_spec i
-    have hsum' : (Finsupp.weight (hHeightLe8 p z) b : ℤ) + ((n - 1) * (L * p ^ m) : ℕ) ≤
-        ∑ i, (Finsupp.weight (hHeightLe8 p i) b : ℤ) := by exact_mod_cast hsum
+    have hsum' : (Finsupp.weight (rowPrimePowerWeight p z) b : ℤ) + ((n - 1) * (L * p ^ m) : ℕ) ≤
+        ∑ i, (Finsupp.weight (rowPrimePowerWeight p i) b : ℤ) := by exact_mod_cast hsum
     rw [← weight_chartWeight2]
     rw [hμ] at hk
     simp only at hk

@@ -53,7 +53,8 @@ theorem weighted_span_bound_one (hL : weightedSpanLawsStatement) (w : η → Wit
     WittWeightBound p K n w c (1 : WittVector p S) := by
   simpa using weighted_span_bound_int_cast3 (K := K) hL w c 1
 
-theorem weighted_span_bound_generator (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (l : η) : WittWeightBound p K n w 1 (w l) :=
+theorem weighted_span_bound_generator (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (l : η) :
+    WittWeightBound p K n w 1 (w l) :=
   (hL p K n η S w).2.2.2.1 l
 
 theorem weighted_span_bound_add3 (hL : weightedSpanLawsStatement) (w : η → WittVector p S) {c : ℕ} {a b : WittVector p S}

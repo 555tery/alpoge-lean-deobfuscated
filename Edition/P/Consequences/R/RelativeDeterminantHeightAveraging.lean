@@ -150,7 +150,7 @@ theorem sum_local_bounds_by_product_formula {r : ℕ} {c : F} (hc : c ≠ 0) (s 
     ∑ i, (∑ v, inf i v + ∑ᶠ w, fin i w) ≤ ∑ v, localSum v + ∑ᶠ w, pred_forall_finite w + B := by
   have hs : ∀ f : FinitePlace F → ℝ, (∀ w ∉ s, f w = 0) → ∑ᶠ w, f w = ∑ w ∈ s, f w := fun f hf =>
     finsum_eq_sum_of_support_subset f fun w hw => by_contra fun h => hw (hf w h)
-  have hpf := ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.log_product_formula2 F c hc
+  have hpf := ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution.log_product_formula2 F c hc
   rw [hs (fun w => Real.log (w c)) fun w hw => by rw [(hout w hw).2.2, Real.log_one]] at hpf
   have h1 : ∑ i, ∑ᶠ w, fin i w = ∑ w ∈ s, ∑ i, fin i w := by
     rw [Finset.sum_comm]

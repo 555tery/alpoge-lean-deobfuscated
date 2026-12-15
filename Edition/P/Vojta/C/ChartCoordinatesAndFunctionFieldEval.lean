@@ -180,7 +180,7 @@ def chartPairOfGenerators {K : Type} [Field K] [CharZero K] {ι : Type} [Fintype
   x := prependOneToSelectedCoords w w
   x_zero := Fin.cons_zero _ _
   x_ne := prepend_one_selected_coords_ne_zero w
-  adjoin_eq_top := (gen_restrictCoordinates_self w).trans hw
+  auxProof := (gen_restrictCoordinates_self w).trans hw
   n := n
   shiftDerivation := shiftDerivation
   r := 1

@@ -9,7 +9,7 @@ import P.Arithmetic.D.DirectionalWittJetReductions
 noncomputable section
 namespace ArithmeticCore.FixedDegree2.WittGroundRelation
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
@@ -240,7 +240,7 @@ theorem GroundRelation.ev_add_taylor [CharP K p] (hSub : WittFiltrationCriterion
     exact ⟨(GroundRelation.add hSub hΦ a1 a2).1, (GroundRelation.add hSub hΦ b1 b2).1⟩
 end GroundRelation
 
-section LocalEstimates2
+section SeparableAlgebra
 variable {K S μ : Type} [Field K] [CommRing S] [Algebra K S]
 
 def weightedCoeffSubmodule (p m : ℕ) (Ψ : ℤ → ℕ → Submodule K S) (n : ℤ) :
@@ -275,6 +275,6 @@ theorem coeffwiseFiltration_isMultiplicative {p m : ℕ} {Ψ : ℤ → ℕ → S
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at huv
     have := hmul a b _ _ (Submodule.mul_mem_mul (hf unflatten2.1) (hg unflatten2.2))
     rwa [← map_add, huv] at this
-end LocalEstimates2
+end SeparableAlgebra
 
 end ArithmeticCore.FixedDegree2.WittGroundRelation

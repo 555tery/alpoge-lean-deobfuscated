@@ -25,7 +25,8 @@ theorem length_le_and_encode_mem_lt {β : Type} [Encodable β] (l : List β) :
     · have := Nat.left_le_pair (encode b) (encode l); omega
     · have := ih.2 b hb; omega
 
-theorem length_and_indices_bounded_by_encode (c : SearchProcedure2) : c.length ≤ encode c ∧ ∀ m ∈ c, m.2.length ≤ encode c ∧ ∀ i ∈ m.2, i < encode c := by
+theorem length_and_indices_bounded_by_encode (c : SearchProcedure2) : c.length ≤ encode c ∧ ∀ m ∈ c,
+    m.2.length ≤ encode c ∧ ∀ i ∈ m.2, i < encode c := by
   refine ⟨(length_le_and_encode_mem_lt c).1, fun m hm => ?_⟩
   have h1 := (length_le_and_encode_mem_lt c).2 m hm
   have h2 : encode m.2 ≤ encode m := by
@@ -86,7 +87,8 @@ theorem coeffAbsSum_eq_sum_of_support_subset6 {V : Type} (r : MvPolynomial V ℤ
 
 theorem coeff_norm_add_le15 {V : Type} (p q : MvPolynomial V ℤ) : coeffNorm13 (p + q) ≤ coeffNorm13 p + coeffNorm13 q := by
   classical
-  rw [coeffAbsSum_eq_sum_of_support_subset6 _ support_add, coeffAbsSum_eq_sum_of_support_subset6 p Finset.subset_union_left, coeffAbsSum_eq_sum_of_support_subset6 q Finset.subset_union_right,
+  rw [coeffAbsSum_eq_sum_of_support_subset6 _ support_add, coeffAbsSum_eq_sum_of_support_subset6 p Finset.subset_union_left,
+      coeffAbsSum_eq_sum_of_support_subset6 q Finset.subset_union_right,
     ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun m _ => ?_
   exact Int.natAbs_add_le (p.coeff m) (q.coeff m)
@@ -154,7 +156,8 @@ end EncodingBoundsProof
 
 open MvPolynomial V.SchemeSetting2 SearchHeights2 Encodable EncodingBoundsProof in
 theorem encoding_bounds_hold : CodeSizeBoundsStatement := fun _ => by
-  refine ⟨fun E => ⟨(length_le_and_encode_mem_lt E).1, fun c hc => ((length_le_and_encode_mem_lt E).2 c hc).le⟩, length_and_indices_bounded_by_encode, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun E => ⟨(length_le_and_encode_mem_lt E).1, fun c hc => ((length_le_and_encode_mem_lt E).2 c hc).le⟩,
+      length_and_indices_bounded_by_encode, ?_, ?_, ?_, ?_⟩
   · refine ⟨fun b => F b b, ShiftChainCondition.of_computable computable_tower_diag, fun β _ l b hl ha => ?_⟩
     exact (encode_list_le_tower b l ha).trans (tower_monotone5 b hl)
   · intro α β _ _ f hf

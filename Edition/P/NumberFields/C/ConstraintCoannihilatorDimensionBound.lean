@@ -39,14 +39,17 @@ theorem map_subtype_le_coannihilator (x : LatticeExpression (Constraint ι V)) :
   have h := le_iff_bounded_coannihilator_le.1 (eval_le_dualAnnihilator (p := p) (dep := dep) (N := N) (y := y) x)
   refine le_trans ?_ h
   have e : (expressionSubspace p dep N y x).dualAnnihilator =
-      truncatedAnnihilator p dep (PrimeCoordinates.PrimeFieldClosure p) N ((expressionSubspace p dep N y x).map (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N).subtype) := by
-    rw [truncatedAnnihilator, Submodule.comap_map_eq_of_injective (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N).injective_subtype]
+      truncatedAnnihilator p dep (PrimeCoordinates.PrimeFieldClosure p) N ((expressionSubspace p dep N y x).map
+          (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N).subtype) := by
+    rw [truncatedAnnihilator, Submodule.comap_map_eq_of_injective (truncatedSpace p dep
+        (PrimeCoordinates.PrimeFieldClosure p) N).injective_subtype]
   rw [e, bounded_coannihilator_annihilator]
   exact le_inf le_rfl (Submodule.map_subtype_le _ _)
 
 theorem eval_atom_univ_eq_truncated_annihilator (v : V) (θ : ℝ) :
     (LatticeExpression.atom (Constraint.t v Finset.univ θ) : LatticeExpression (Constraint ι V)).eval (constraintAnnihilator p dep N y) =
-      truncatedAnnihilator p dep (PrimeCoordinates.PrimeFieldClosure p) N (translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) (y v) (indicatorWeight2 Finset.univ) (θ * N)) :=
+      truncatedAnnihilator p dep (PrimeCoordinates.PrimeFieldClosure p) N (translatedWeightAbove dep
+          (PrimeCoordinates.PrimeFieldClosure p) (y v) (indicatorWeight2 Finset.univ) (θ * N)) :=
   rfl
 
 end GainLowerBoundFromMultiplier

@@ -12,7 +12,8 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ}
 
-private theorem eq_zero_of_weight_zero_translate {Q : CoordPolynomial K (constantDepth 1 n)} {y : CoordinateFamily p (Fin 1) K} {θ : ℝ} (hθ : 0 < θ)
+private theorem eq_zero_of_weight_zero_translate {Q : CoordPolynomial K (constantDepth 1 n)} {y :
+    CoordinateFamily p (Fin 1) K} {θ : ℝ} (hθ : 0 < θ)
     (hQ : Q ∈ weightAtMost p _ K 1 0) (hy : Q ∈ translatedWeightAbove _ K y 1 θ) : Q = 0 := by
   have hC : Q = C (Q.coeff 0) := by
     refine totalDegree_eq_zero_iff_eq_C.1 ((totalDegree_eq_zero_iff _ _).2 fun a ha v => ?_)
@@ -32,7 +33,8 @@ private theorem eq_zero_of_weight_zero_translate {Q : CoordPolynomial K (constan
   rw [D_zero, Module.End.one_apply, hC, ev, aeval_C, Algebra.algebraMap_self, RingHom.id_apply] at h0
   rw [hC, h0, C_0]
 
-private theorem pow_mem_weight_at_most {ι : Type} {dep : ι → ℕ} {Q : CoordPolynomial K dep} {γ : ℝ} (h : Q ∈ weightAtMost p dep K 1 γ) {k : ℕ}
+private theorem pow_mem_weight_at_most {ι : Type} {dep : ι → ℕ} {Q : CoordPolynomial K dep} {γ : ℝ} (h :
+    Q ∈ weightAtMost p dep K 1 γ) {k : ℕ}
     (hk : 1 ≤ k) : Q ^ k ∈ weightAtMost p dep K 1 (k * γ) := by
   induction k, hk using Nat.le_induction with
   | base => simpa using h
@@ -40,7 +42,8 @@ private theorem pow_mem_weight_at_most {ι : Type} {dep : ι → ℕ} {Q : Coord
     rw [pow_succ, Nat.cast_succ, add_mul, one_mul]
     exact mul_mem_weightAtMost ih h
 
-private theorem pow_mem_weight_above {ι : Type} {dep : ι → ℕ} {Q : CoordPolynomial K dep} {θ : ℝ} (h : Q ∈ weightAbove p dep K 1 θ) {k : ℕ}
+private theorem pow_mem_weight_above {ι : Type} {dep : ι → ℕ} {Q : CoordPolynomial K dep} {θ : ℝ} (h :
+    Q ∈ weightAbove p dep K 1 θ) {k : ℕ}
     (hk : 1 ≤ k) : Q ^ k ∈ weightAbove p dep K 1 (k * θ) := by
   induction k, hk using Nat.le_induction with
   | base => simpa using h

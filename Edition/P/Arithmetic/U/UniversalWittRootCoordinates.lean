@@ -97,11 +97,11 @@ theorem coeff_add_iterate_verschiebung5 (x c : WittVector p S) (j : ℕ) :
       WittVector.teichmuller p (c.coeff 0))) =
       WittVector.truncate (j + 1) (V^[j] (WittVector.teichmuller p (x.coeff j + c.coeff 0))) := by
     rw [hV, WittVector.add_coeff_zero, WittVector.teichmuller_coeff_zero, WittVector.teichmuller_coeff_zero]
-  have hStepError : WittVector.truncate (j + 1) (x + V^[j] c) =
+  have hTruncEq4 : WittVector.truncate (j + 1) (x + V^[j] c) =
       WittVector.truncate (j + 1) (y + V^[j] (WittVector.teichmuller p (x.coeff j + c.coeff 0))) := by
     rw [map_add, hx, hV c, map_add, add_assoc, ← map_add (WittVector.truncate (j + 1)),
       ← iterate_map_add, hs, ← map_add]
-  rw [coeff_eq_of_truncate_succ_eq2 hStepError, prefix_add_shifted_teichmuller_coeff, if_neg (lt_irrefl j), if_pos rfl]
+  rw [coeff_eq_of_truncate_succ_eq2 hTruncEq4, prefix_add_shifted_teichmuller_coeff, if_neg (lt_irrefl j), if_pos rfl]
 
 theorem iterate_verschiebung_mul3 (x w : WittVector p S) (j : ℕ) :
     (WittVector.verschiebung)^[j] x * w =
@@ -136,14 +136,14 @@ theorem eval_coeff_eq_prefix_add_derivative [CharP S p] (g : (WittVector p S)[X]
         WittVector.teichmuller p (θ.coeff j) * (WittVector.frobenius)^[j] (h * k)) := by
     rw [iterate_map_add, ← iterate_verschiebung_mul3, ← iterate_verschiebung_mul3]
     ring
-  have hhNonneg2 : h.coeff 0 = 0 := by
+  have hCoeffZero : h.coeff 0 = 0 := by
     rw [hh, iterate_verschiebung_coeff2, if_neg (by omega)]
   have hd : ((derivative g).eval y).coeff 0 = (derivative (g.map WittVector.constantCoeff)).eval (θ.coeff 0) := by
     rw [← WittVector.constantCoeff_apply, ← eval₂_at_apply, derivative_map, eval_map,
       WittVector.constantCoeff_apply, hy, WittVector.coeff_mk, if_pos hj]
   rw [h1, hk, add_assoc, hV, coeff_add_iterate_verschiebung5, WittVector.add_coeff_zero,
     WittVector.mul_coeff_zero, WittVector.mul_coeff_zero, WittVector.teichmuller_coeff_zero,
-    iterate_frobenius_coeff_zero3, iterate_frobenius_coeff_zero3, WittVector.mul_coeff_zero, hhNonneg2, zero_mul, hd,
+    iterate_frobenius_coeff_zero3, iterate_frobenius_coeff_zero3, WittVector.mul_coeff_zero, hCoeffZero, zero_mul, hd,
     zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero), mul_zero, add_zero]
 
 end SectionJ
@@ -167,7 +167,7 @@ theorem weighted_homogeneous_of_witt_bind {σ : Type} (w : σ → ℕ) (e : ℕ)
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_mul, bind₁_C_right, map_pow (bind₁ F), bind₁_X_right]
   rw [hF, Finset.sum_range_succ, Nat.sub_self, pow_zero, pow_one] at hsum
-  have hLow4 : IsWeightedHomogeneous w (∑ i ∈ Finset.range n, MvPolynomial.C ((p : ℤ) ^ i) * F i ^ p ^ (n - i)) (e * p ^ n) := by
+  have hSumHomogeneous : IsWeightedHomogeneous w (∑ i ∈ Finset.range n, MvPolynomial.C ((p : ℤ) ^ i) * F i ^ p ^ (n - i)) (e * p ^ n) := by
     apply IsWeightedHomogeneous.sum
     intro i hi
     have hi' := Finset.mem_range.mp hi
@@ -180,7 +180,7 @@ theorem weighted_homogeneous_of_witt_bind {σ : Type} (w : σ → ℕ) (e : ℕ)
   have htop : MvPolynomial.C ((p : ℤ) ^ n) * F n ∈ weightedHomogeneousSubmodule ℤ w (e * p ^ n) := by
     rw [heq]
     exact Submodule.sub_mem _ ((mem_weightedHomogeneousSubmodule ℤ w _ _).mpr (hR n))
-      ((mem_weightedHomogeneousSubmodule ℤ w _ _).mpr hLow4)
+      ((mem_weightedHomogeneousSubmodule ℤ w _ _).mpr hSumHomogeneous)
   intro m hm
   apply (mem_weightedHomogeneousSubmodule ℤ w _ _).mp htop
   rw [MvPolynomial.coeff_C_mul]
@@ -365,11 +365,11 @@ theorem extend_base_polynomial_degree_le (j : ℕ) : (universalWittRootCoeff p r
     rw [extend_base_polynomial_succ, neg_mul, MvPolynomial.totalDegree_neg]
     refine (MvPolynomial.totalDegree_mul _ _).trans ?_
     rw [MvPolynomial.totalDegree_X_pow]
-    have hAux : r * B + 2 ≤ (2 * r + 2) * B := by nlinarith
+    have hLinearBound : r * B + 2 ≤ (2 * r + 2) * B := by nlinarith
     calc p ^ (j + 1) + (((universalMonicPolynomial2 p r n).eval (rootCoordinatePrefix p r n (j + 1))).coeff (j + 1)).totalDegree
         ≤ p ^ (j + 1) + (r * B + 1) * p ^ (j + 1) := Nat.add_le_add_left hc _
       _ = (r * B + 2) * p ^ (j + 1) := by ring
-      _ ≤ (2 * r + 2) * B * p ^ (j + 1) := Nat.mul_le_mul_right _ hAux
+      _ ≤ (2 * r + 2) * B * p ^ (j + 1) := Nat.mul_le_mul_right _ hLinearBound
       _ = (2 * r + 2) ^ (j + 1 + 1) * p ^ (j + 1) := by rw [hB, pow_succ]; ring
 
 end Universal
@@ -393,14 +393,14 @@ theorem root_coeff_eq_aeval_extend_base {S : Type} [CommRing S] [Algebra (ZMod p
   | zero => simp [hφ, universalWittRootCoeff, ha]
   | succ j =>
     set y := WittVector.mk p fun i => if i < j + 1 then Θ.coeff i else 0 with hy
-    have hMapEq12 : WittVector.map φ.toRingHom (rootCoordinatePrefix p r n (j + 1)) = y := by
+    have hMapPrefix : WittVector.map φ.toRingHom (rootCoordinatePrefix p r n (j + 1)) = y := by
       apply WittVector.ext
       intro i
       rw [WittVector.map_coeff, rootCoordinatePrefix, WittVector.coeff_mk, hy, WittVector.coeff_mk]
       split_ifs with hi
       · exact (ih i hi (by omega)).symm
       · exact map_zero _
-    have hInitial : ∀ l ∈ Finset.range r, WittVector.truncate (j + 2) (WittVector.map φ.toRingHom (universalWittCoefficient p r n l)) =
+    have hTruncateEq : ∀ l ∈ Finset.range r, WittVector.truncate (j + 2) (WittVector.map φ.toRingHom (universalWittCoefficient p r n l)) =
         WittVector.truncate (j + 2) (g.coeff l) := by
       intro l hl
       apply truncate_eq_of_coeff_eq3
@@ -412,24 +412,24 @@ theorem root_coeff_eq_aeval_extend_base {S : Type} [CommRing S] [Algebra (ZMod p
       simp [universalMonicPolynomial2, Polynomial.map_sum]
     have hgs := hg.as_sum
     rw [hr] at hgs
-    have hStepError : WittVector.truncate (j + 2) (((universalMonicPolynomial2 p r n).map (WittVector.map φ.toRingHom)).eval y) =
+    have hTruncEq4 : WittVector.truncate (j + 2) (((universalMonicPolynomial2 p r n).map (WittVector.map φ.toRingHom)).eval y) =
         WittVector.truncate (j + 2) (g.eval y) := by
       rw [hU, hgs]
       simp only [eval_add, eval_pow, eval_X, eval_finset_sum, eval_mul, eval_C, map_add, map_pow, map_sum, map_mul]
       congr 1
-      exact Finset.sum_congr rfl fun l hl => by rw [hInitial l hl]
+      exact Finset.sum_congr rfl fun l hl => by rw [hTruncateEq l hl]
     have hG : φ (((universalMonicPolynomial2 p r n).eval (rootCoordinatePrefix p r n (j + 1))).coeff (j + 1)) = (g.eval y).coeff (j + 1) := by
       change φ.toRingHom _ = _
-      rw [← WittVector.map_coeff, ← eval₂_at_apply, hMapEq12, ← eval_map]
-      exact coeff_eq_of_truncate_succ_eq2 hStepError
-    have hKey5 := eval_coeff_eq_prefix_add_derivative g Θ (j := j + 1) (Nat.succ_pos j)
-    rw [hWitness (j + 1) hj, ha] at hKey5
+      rw [← WittVector.map_coeff, ← eval₂_at_apply, hMapPrefix, ← eval_map]
+      exact coeff_eq_of_truncate_succ_eq2 hTruncEq4
+    have hStepSucc := eval_coeff_eq_prefix_add_derivative g Θ (j := j + 1) (Nat.succ_pos j)
+    rw [hWitness (j + 1) hj, ha] at hStepSucc
     have hq : u ^ p ^ (j + 1) * ((derivative (g.map WittVector.constantCoeff)).eval a) ^ p ^ (j + 1) = 1 := by
       rw [← mul_pow, hu, one_pow]
     rw [extend_base_polynomial_succ, map_mul, map_neg, map_pow, hG]
     have hX : φ (MvPolynomial.X none) = u := by simp [hφ]
     rw [hX]
-    linear_combination (-u ^ p ^ (j + 1)) * hKey5 - Θ.coeff (j + 1) * hq
+    linear_combination (-u ^ p ^ (j + 1)) * hStepSucc - Θ.coeff (j + 1) * hq
 
 end Lift
 

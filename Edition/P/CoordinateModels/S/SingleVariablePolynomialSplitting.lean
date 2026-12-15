@@ -99,11 +99,13 @@ section degree
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι] {dep : ι → ℕ} {K : Type} [CommRing K] {ω : ι → ℝ}
 
 omit [Fact p.Prime] [DecidableEq ι] in
-theorem multiIndexWeight_single (v : CoordIndex dep) (k : ℕ) : indexWeight p ω (Finsupp.single v k) = k * (ω v.1.1 * coordWeight p v) := by
+theorem multiIndexWeight_single (v : CoordIndex dep) (k : ℕ) : indexWeight p ω (Finsupp.single v k) =
+    k * (ω v.1.1 * coordWeight p v) := by
   rw [indexWeight, Finsupp.weight_single, nsmul_eq_mul]
 
 omit [DecidableEq ι] in
-theorem monomial_mem_exactWeight {a : WittMultiIndex dep} {γ : ℝ} (h : indexWeight p ω a = γ) (c : K) : monomial a c ∈ exactWeight p dep K ω γ := by
+theorem monomial_mem_exactWeight {a : WittMultiIndex dep} {γ : ℝ} (h : indexWeight p ω a = γ) (c : K) :
+    monomial a c ∈ exactWeight p dep K ω γ := by
   classical
   refine mem_exactWeight_iff.2 fun b hb => ?_
   rwa [Finset.mem_singleton.1 (support_monomial_subset hb)]
@@ -135,7 +137,8 @@ theorem toPoly_coeff_mem_exactWeight {y : CoordIndex dep} {Q : CoordPolynomial K
   rw [toPoly_monomial, Polynomial.coeff_monomial]
   split_ifs with hk
   · refine monomial_mem_exactWeight ?_ _
-    rw [← mem_exactWeight_iff.1 h a ha, ← hk, ← multiIndexWeight_single, eq_sub_iff_add_eq, ← multiIndexWeight_add, Finsupp.erase_add_single]
+    rw [← mem_exactWeight_iff.1 h a ha, ← hk, ← multiIndexWeight_single, eq_sub_iff_add_eq, ← multiIndexWeight_add,
+        Finsupp.erase_add_single]
   · exact zero_mem _
 end degree
 

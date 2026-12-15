@@ -50,45 +50,45 @@ private lemma log_height_le_of_power_identities {g m M : ℕ} {ι κ : Type} [Fi
     (hrel : ∀ i, ∑ k, a i k * f k = C R * X i ^ (M + m))
     (F : Type) [Field F] [NumberField F] (x : ι → F) :
     m * logHeight x ≤ logHeight (fun k ↦ aeval x (f k)) + ((g : ℝ) + Real.log B) * finrank ℚ F := by
-  have hLogB : 0 ≤ Real.log B := Real.log_nonneg (by exact_mod_cast hB)
+  have hLogBNonneg : 0 ≤ Real.log B := Real.log_nonneg (by exact_mod_cast hB)
   have hC : (0 : ℝ) ≤ ((g : ℝ) + Real.log B) * finrank ℚ F :=
-    mul_nonneg (add_nonneg (Nat.cast_nonneg _) hLogB) (Nat.cast_nonneg _)
+    mul_nonneg (add_nonneg (Nat.cast_nonneg _) hLogBNonneg) (Nat.cast_nonneg _)
   rcases eq_or_ne x 0 with rfl | hx
   · rw [logHeight_zero, mul_zero]
     have : 0 ≤ logHeight (fun k ↦ aeval (0 : ι → F) (f k)) := by positivity
     linarith
-  have hSumZero3 (i : ι) : ∑ k, aeval x (a i k) * aeval x (f k) = R * x i ^ (M + m) := by
+  have hSumEq (i : ι) : ∑ k, aeval x (a i k) * aeval x (f k) = R * x i ^ (M + m) := by
     simpa [map_sum] using congrArg (aeval x) (hrel i)
   have : Nonempty κ := by
     by_contra hκ'
     have : IsEmpty κ := not_nonempty_iff.mp hκ'
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hx
-    have h0 : (R : F) * x i ^ (M + m) = 0 := by simp [← hSumZero3 i]
+    have h0 : (R : F) * x i ^ (M + m) = 0 := by simp [← hSumEq i]
     exact hi (eq_zero_of_pow_eq_zero ((mul_eq_zero.mp h0).resolve_left (by exact_mod_cast hR)))
   have : Nonempty ι := (Function.ne_iff.mp hx).nonempty
   set q : ι × κ → MvPolynomial ι F := fun j ↦ map (Int.castRingHom F) (a j.1 j.2)
-  have hLin2 := logHeight_linearMap_apply_le (fun j : ι × κ ↦ (q j).eval x) fun k ↦ aeval x (f k)
-  have hVal2 : (fun i ↦ ∑ k, (q (i, k)).eval x * aeval x (f k)) = (R : F) • x ^ (M + m) := by
+  have hLogHeightLe := logHeight_linearMap_apply_le (fun j : ι × κ ↦ (q j).eval x) fun k ↦ aeval x (f k)
+  have hFunEq : (fun i ↦ ∑ k, (q (i, k)).eval x * aeval x (f k)) = (R : F) • x ^ (M + m) := by
     ext i
-    simp [q, eval_map, aeval_def, ← hSumZero3 i]
-  rw [hVal2, logHeight_smul_eq_logHeight _ (by exact_mod_cast hR), logHeight_pow] at hLin2
+    simp [q, eval_map, aeval_def, ← hSumEq i]
+  rw [hFunEq, logHeight_smul_eq_logHeight _ (by exact_mod_cast hR), logHeight_pow] at hLogHeightLe
   have heval := logHeight_eval_le (fun j : ι × κ ↦ (ha j.1 j.2).1.map (Int.castRingHom F)) x
   have hbound : Real.log (max (mulHeightBound q) 1) ≤ totalWeight F * Real.log B := by
     have hB' := mul_height_bound_le_of_coeff_sum (K := F) (fun j : ι × κ ↦ a j.1 j.2) fun j ↦ (ha j.1 j.2).2
     rw [← Real.log_pow]
     exact Real.log_le_log (by positivity) (max_le hB' (one_le_pow₀ (by exact_mod_cast hB)))
-  have hLogKappa : Real.log (Nat.card κ) ≤ g := by
+  have hLogCardLe : Real.log (Nat.card κ) ≤ g := by
     refine (Real.log_le_self (Nat.cast_nonneg _)).trans ?_
     rw [Nat.card_eq_fintype_card]
     exact_mod_cast hκ
   have hw : (totalWeight F : ℝ) = finrank ℚ F := by exact_mod_cast totalWeight_eq_finrank F
-  have hWeightMul3 := mul_le_mul_of_nonneg_left hLogKappa (Nat.cast_nonneg (totalWeight F))
-  rw [hw] at hbound hWeightMul3
-  push_cast at hLin2
+  have hMulLe := mul_le_mul_of_nonneg_left hLogCardLe (Nat.cast_nonneg (totalWeight F))
+  rw [hw] at hbound hMulLe
+  push_cast at hLogHeightLe
   nlinarith
 
 theorem height_bound_of_nullstellensatz : homogeneousHeightFromNullstellensatz := by
-  intro hN g m ι κ _ _ f hcard hf hRoot5 F _ _ x
+  intro hN g m ι κ _ _ f hcard hf hAuxHyp F _ _ x
   rcases isEmpty_or_nonempty ι with hι | hι
   · have hx : x = 0 := Subsingleton.elim _ _
     rw [hx, logHeight_zero, mul_zero]
@@ -97,7 +97,7 @@ theorem height_bound_of_nullstellensatz : homogeneousHeightFromNullstellensatz :
   have hg : 1 ≤ g := by
     have := Fintype.card_pos (α := ι)
     omega
-  obtain ⟨R, a, hR, ha, hrel⟩ := exists_integer_nullstellensatz_certificate hN f hcard hι hf hRoot5
+  obtain ⟨R, a, hR, ha, hrel⟩ := exists_integer_nullstellensatz_certificate hN f hcard hι hf hAuxHyp
   have hB : 1 ≤ certificateCoeffBound g := by
     unfold certificateCoeffBound monomialCountBound2
     exact Nat.one_le_iff_ne_zero.mpr (by positivity)

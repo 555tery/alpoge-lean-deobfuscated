@@ -38,16 +38,16 @@ theorem isFrame_transform_of_isUnit_det {A : Type} {w : Matrix Bool A (ResidueCl
     simp only [Fintype.sum_bool, transformRowPair, WittVector.add_coeff_zero, WittVector.mul_coeff_zero, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul, Pi.zero_apply, ite_true, Bool.false_eq_true, ite_false] at this ⊢
     linear_combination this)
-  have k1_2 := key true
-  have k2 := key false
-  simp only [ite_true, Bool.false_eq_true, ite_false] at k1_2 k2
+  have hKeyTrue := key true
+  have hKeyFalse := key false
+  simp only [ite_true, Bool.false_eq_true, ite_false] at hKeyTrue hKeyFalse
   intro α
   cases α
   · have e : g false * (a.coeff 0 * d.coeff 0 - b.coeff 0 * c.coeff 0) = 0 := by
-      linear_combination d.coeff 0 * k2 - c.coeff 0 * k1_2
+      linear_combination d.coeff 0 * hKeyFalse - c.coeff 0 * hKeyTrue
     exact (mul_eq_zero.mp e).resolve_right h0
   · have e : g true * (a.coeff 0 * d.coeff 0 - b.coeff 0 * c.coeff 0) = 0 := by
-      linear_combination a.coeff 0 * k1_2 - b.coeff 0 * k2
+      linear_combination a.coeff 0 * hKeyTrue - b.coeff 0 * hKeyFalse
     exact (mul_eq_zero.mp e).resolve_right h0
 
 variable {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePowerCombination W n} {ξ : WittFrameCombination W n} {κ : ℝ}
@@ -55,10 +55,10 @@ variable {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {ζ : PrimePower
 
 theorem combination_eq_shear_of_tail_le (hξ : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) {M M' : Matrix Bool A (ResidueClosureWittVectors p)}
     (hM : IsFrame2 M) (a : Bool × Fin n → ℝ≥0) (α γ : Bool) (χ : ResidueClosureWittVectors p) (hαγ : α ≠ γ)
-    (hComp2 : ∀ m, level2 (fun i => a (α, i)) m ≤ level2 (fun i => a (γ, i)) m)
+    (hDominates4 : ∀ m, level2 (fun i => a (α, i)) m ≤ level2 (fun i => a (γ, i)) m)
     (hM' : M' = M.updateRow α (M α + χ • M γ)) : ξ Z M a = ξ Z M' a := by
   subst hM'
-  have := hξ.shearMatrix Z M a α γ 0 χ hαγ hDataZ hM (fun m => by simpa using hComp2 m)
+  have := hξ.shearMatrix Z M a α γ 0 χ hαγ hDataZ hM (fun m => by simpa using hDominates4 m)
   simpa only [pow_zero, one_mul] using this.symm
 
 theorem combination_unit_row_scale (hξ : WittFrameCombinationLaws ζ ξ κ) (hDataZ : Uniform2 (fun ω α => Z α ω)) {M M' : Matrix Bool A (ResidueClosureWittVectors p)}
@@ -89,7 +89,7 @@ theorem adjacent_shear_eq_pair_transform (hξ : WittFrameCombinationLaws ζ ξ �
     ξ Z (twoRowShear N w) (adjacentLevelWeights j) = ξ Z (transformRowPair 1 N 1 N' w) (adjacentLevelWeights j) := by
   set χ : ResidueClosureWittVectors p := ↑h.unit⁻¹
   have hχ : χ * (N' - N) = 1 := h.val_inv_mul
-  have hChi5 : IsUnit χ := h.unit⁻¹.isUnit
+  have hChiUnit : IsUnit χ := h.unit⁻¹.isUnit
   rw [shear_eq_transform_row_pair]
   calc ξ Z (transformRowPair 1 N 0 1 w) (adjacentLevelWeights j) = ξ Z (transformRowPair 1 N χ (χ * N') w) (adjacentLevelWeights j) :=
         combination_eq_shear_of_tail_le (M := transformRowPair 1 N 0 1 w) hξ hDataZ (isFrame_transform_of_isUnit_det hw (by simp)) _ true false χ (by decide)
@@ -101,7 +101,7 @@ theorem adjacent_shear_eq_pair_transform (hξ : WittFrameCombinationLaws ζ ξ �
               linear_combination (w true l) * hχ)
     _ = ξ Z (transformRowPair 1 N 1 N' w) (adjacentLevelWeights j) :=
         combination_unit_row_scale (M := transformRowPair 1 N 1 N' w) hξ hDataZ (isFrame_transform_of_isUnit_det hw (by convert h using 1; ring)) _ (fun α => if α then χ else 1)
-          (fun α => by cases α <;> simp [hChi5])
+          (fun α => by cases α <;> simp [hChiUnit])
           (by
             funext α l
             cases α

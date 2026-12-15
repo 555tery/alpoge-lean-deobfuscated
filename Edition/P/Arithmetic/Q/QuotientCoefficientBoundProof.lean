@@ -11,7 +11,7 @@ public import P.Arithmetic.T.TaylorOperatorBoundStatements
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.UniformSelection.Core
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.Core
 
 theorem quotient_coeff_bound_of_weight_bounds : QuotientCoeffBoundOfWeightBounds := by
   intro hInv hAuxInput hAuxBound p _ K _ _ n α β den num c hden hnum l j hj

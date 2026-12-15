@@ -22,7 +22,7 @@ open Complex Finset
 open scoped Real
 open ArithmeticCore.UniformSelection.Core
 
-namespace ArithmeticCore.UniformSelection.ScaledPeriods
+namespace ArithmeticCore.UniformSelection.Assembly4
 
 variable {ι : Type} [Fintype ι] {Λ : AddSubgroup (ι → ℤ)} {U B : ℕ}
 
@@ -93,7 +93,7 @@ theorem dvd_of_additive_char_eq_one (hU : U ≠ 0) {m : ℤ} (h : additiveChar U
   exact ⟨n, by rw [h4, mul_comm]⟩
 
 theorem character_sum_eq_zero_of_not_dvd (hU : 0 < U) (hΛ : ∀ w : ι → ℤ, (U : ℤ) • w ∈ Λ) (μ w : ι → ℤ)
-    (hw : w ∈ Λ) (hMu : ¬ (U : ℤ) ∣ ∑ i, μ i * w i) :
+    (hw : w ∈ Λ) (hNotDvd20 : ¬ (U : ℤ) ∣ ∑ i, μ i * w i) :
     ∑ v ∈ boxPoints Λ U, additiveChar U (∑ i, μ i * v i) = 0 := by
   set S := ∑ v ∈ boxPoints Λ U, additiveChar U (∑ i, μ i * v i) with hS
   have h1 : ∑ v ∈ boxPoints Λ U, additiveChar U (∑ i, μ i * translateMod U w v i) = S :=
@@ -111,10 +111,10 @@ theorem character_sum_eq_zero_of_not_dvd (hU : 0 < U) (hΛ : ∀ w : ι → ℤ,
       simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       ring
     rw [e, residue_sub_mul hU.ne', character_add, mul_comm]
-  have hNonzero : additiveChar U (∑ i, μ i * w i) ≠ 1 := fun h => hMu (dvd_of_additive_char_eq_one hU.ne' h)
+  have hWeightedSumNeOne : additiveChar U (∑ i, μ i * w i) ≠ 1 := fun h => hNotDvd20 (dvd_of_additive_char_eq_one hU.ne' h)
   have h0 : (1 - additiveChar U (∑ i, μ i * w i)) * S = 0 := by
     rw [sub_mul, one_mul, ← hshift, sub_self]
-  exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr (Ne.symm hNonzero))
+  exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr (Ne.symm hWeightedSumNeOne))
 
 noncomputable def periodPhase (U : ℕ) (c : ι → ℝ) (v : ι → ℤ) (i : ι) : ℂ :=
   Complex.exp (↑(2 * π * ((v i : ℝ) / U - c i)) * I)
@@ -129,7 +129,7 @@ theorem prod_phase_zpow (U : ℕ) (c : ι → ℝ) (v μ : ι → ℤ) :
   exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem sum_prod_exp_phase_zpow (hU : 0 < U) (hΛ : ∀ w : ι → ℤ, (U : ℤ) • w ∈ Λ)
-    (hDual : IsBoxDense Λ U B) (c : ι → ℝ) (μ : ι → ℤ) (hμ : ∀ i, |μ i| ≤ B) :
+    (hLattice11 : IsBoxDense Λ U B) (c : ι → ℝ) (μ : ι → ℤ) (hμ : ∀ i, |μ i| ≤ B) :
     ∑ v ∈ boxPoints Λ U, ∏ i, periodPhase U c v i ^ μ i
       = if μ = 0 then ((boxPoints Λ U).card : ℂ) else 0 := by
   split_ifs with h
@@ -138,11 +138,11 @@ theorem sum_prod_exp_phase_zpow (hU : 0 < U) (hΛ : ∀ w : ι → ℤ, (U : ℤ
   · obtain ⟨w, hw, hnd⟩ : ∃ w ∈ Λ, ¬ (U : ℤ) ∣ ∑ i, μ i * w i := by
       by_contra hcon
       push Not at hcon
-      exact h (hDual μ hμ hcon)
+      exact h (hLattice11 μ hμ hcon)
     simp only [prod_phase_zpow, ← Finset.sum_mul, character_sum_eq_zero_of_not_dvd hU hΛ μ w hw hnd, zero_mul]
 
 theorem lattice_character_sum_identity {α : Type} (hU : 0 < U) (hΛ : ∀ w : ι → ℤ, (U : ℤ) • w ∈ Λ)
-    (hDual : IsBoxDense Λ U B) (c : ι → ℝ) (T : ι → Finset α) (a : ι → α → ℂ) (d : α → ℤ)
+    (hLattice11 : IsBoxDense Λ U B) (c : ι → ℝ) (T : ι → Finset α) (a : ι → α → ℂ) (d : α → ℤ)
     (hd : ∀ i, ∀ p ∈ T i, |d p| ≤ B) :
     ∑ v ∈ boxPoints Λ U, ∏ i, ∑ p ∈ T i, a i p * periodPhase U c v i ^ d p
       = (boxPoints Λ U).card * ∏ i, ∑ p ∈ T i, if d p = 0 then a i p else 0 := by
@@ -153,7 +153,7 @@ theorem lattice_character_sum_identity {α : Type} (hU : 0 < U) (hΛ : ∀ w : �
   simp_rw [Finset.prod_mul_distrib]
   rw [← Finset.mul_sum]
   have hx' : ∀ i, |d (x i)| ≤ B := fun i => hd i _ (Fintype.mem_piFinset.mp hx i)
-  have h := sum_prod_exp_phase_zpow hU hΛ hDual c (fun i => d (x i)) hx'
+  have h := sum_prod_exp_phase_zpow hU hΛ hLattice11 c (fun i => d (x i)) hx'
   rw [h, Finset.prod_ite_zero]
   have hiff : ((fun i => d (x i)) = 0) ↔ ∀ i ∈ Finset.univ, d (x i) = 0 := by
     simp [funext_iff]
@@ -226,11 +226,11 @@ theorem normSq_geom_sum_mul {w : ℂ} (hw : (starRingEnd ℂ) w = w⁻¹) (hw0 :
   rw [← Complex.normSq_mul, h1, ← Complex.mul_conj, map_sub, map_one, map_pow, hw]
   linear_combination h2
 
-theorem kernel_sum_bound (hU : 0 < U) (hΛ : ∀ w : ι → ℤ, (U : ℤ) • w ∈ Λ) (hDual : IsBoxDense Λ U B)
+theorem kernel_sum_bound (hU : 0 < U) (hΛ : ∀ w : ι → ℤ, (U : ℤ) • w ∈ Λ) (hLattice11 : IsBoxDense Λ U B)
     (c : ι → ℝ) :
     ∑ v ∈ boxPoints Λ U, ∏ i, normSq (∑ k ∈ range B, periodPhase U c v i ^ k)
       = (boxPoints Λ U).card * (B : ℝ) ^ Fintype.card ι := by
-  have h := lattice_character_sum_identity hU hΛ hDual c (fun _ => range B ×ˢ range B) (fun _ _ => (1 : ℂ))
+  have h := lattice_character_sum_identity hU hΛ hLattice11 c (fun _ => range B ×ˢ range B) (fun _ _ => (1 : ℂ))
     pairDiff (fun _ _ hp => indicator_mem_aux hp)
   simp only [one_mul] at h
   apply Complex.ofReal_injective
@@ -242,7 +242,7 @@ theorem kernel_sum_bound (hU : 0 < U) (hΛ : ∀ w : ι → ℤ, (U : ℤ) • w
   rfl
 
 theorem sum_box_char_eq (hU : 0 < U) (hB : 0 < B) (hΛ : ∀ w : ι → ℤ, (U : ℤ) • w ∈ Λ)
-    (hDual : IsBoxDense Λ U B) (c : ι → ℝ) (j : ι) [DecidableEq ι] :
+    (hLattice11 : IsBoxDense Λ U B) (c : ι → ℝ) (j : ι) [DecidableEq ι] :
     ∑ v ∈ boxPoints Λ U,
         (∏ i, normSq (∑ k ∈ range B, periodPhase U c v i ^ k)) * normSq (1 - periodPhase U c v j)
       = (boxPoints Λ U).card * ∏ i, (if i = j then (2 : ℝ) else B) := by
@@ -255,7 +255,7 @@ theorem sum_box_char_eq (hU : 0 < U) (hB : 0 < B) (hΛ : ∀ w : ι → ℤ, (U 
       exact abs_kernel_frequency_le hp
     · simp only [T, hij, ↓reduceIte] at hp
       exact indicator_mem_aux hp
-  have h := lattice_character_sum_identity hU hΛ hDual c T a pairDiff hd
+  have h := lattice_character_sum_identity hU hΛ hLattice11 c T a pairDiff hd
   have split : ∀ v, (∏ i, normSq (∑ k ∈ range B, periodPhase U c v i ^ k)) * normSq (1 - periodPhase U c v j)
       = ∏ i, (if i = j then normSq (∑ k ∈ range B, periodPhase U c v i ^ k) * normSq (1 - periodPhase U c v i)
           else normSq (∑ k ∈ range B, periodPhase U c v i ^ k)) := by
@@ -348,27 +348,27 @@ theorem mul_prod_single_two [DecidableEq ι] (B : ℝ) (j : ι) :
   rw [e1, e2]
   ring
 
-end ArithmeticCore.UniformSelection.ScaledPeriods
+end ArithmeticCore.UniformSelection.Assembly4
 
-theorem ArithmeticCore.UniformSelection.ScaledPeriods.lattice_point_exists : ArithmeticCore.UniformSelection.Core.LatticeDualEstimate := by
-  intro ι _ Λ U B hU hB hΛ hDual c
+theorem ArithmeticCore.UniformSelection.Assembly4.lattice_point_exists : ArithmeticCore.UniformSelection.Core.LatticeDualEstimate := by
+  intro ι _ Λ U B hU hB hΛ hLattice11 c
   classical
-  have hPos2 : 0 < (boxPoints Λ U).card :=
+  have hResidueBoxCardPos : 0 < (boxPoints Λ U).card :=
     Finset.card_pos.mpr ⟨0, mem_lattice_box_iff.mpr ⟨fun _ => ⟨le_rfl, by simp only [Pi.zero_apply]; exact_mod_cast hU⟩, Λ.zero_mem⟩⟩
-  have hBPos : (0 : ℝ) < B := by exact_mod_cast hB
-  have hPosT : (0 : ℝ) < U := by exact_mod_cast hU
-  have hA := kernel_sum_bound (ι := ι) (B := B) hU hΛ hDual c
-  have hPD : ∑ v ∈ boxPoints Λ U, (∏ i, normSq (∑ k ∈ range B, periodPhase U c v i ^ k)) *
+  have hBRealPos : (0 : ℝ) < B := by exact_mod_cast hB
+  have hURealPos : (0 : ℝ) < U := by exact_mod_cast hU
+  have hA := kernel_sum_bound (ι := ι) (B := B) hU hΛ hLattice11 c
+  have hWeightedBoxSum : ∑ v ∈ boxPoints Λ U, (∏ i, normSq (∑ k ∈ range B, periodPhase U c v i ^ k)) *
         ∑ j, normSq (1 - periodPhase U c v j)
       = ∑ j : ι, ((boxPoints Λ U).card : ℝ) * ∏ i, (if i = j then (2 : ℝ) else B) := by
     simp only [Finset.mul_sum]
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun j _ => sum_box_char_eq hU hB hΛ hDual c j
+    exact Finset.sum_congr rfl fun j _ => sum_box_char_eq hU hB hΛ hLattice11 c j
   have hsum : ∑ v ∈ boxPoints Λ U, (∏ i, normSq (∑ k ∈ range B, periodPhase U c v i ^ k)) *
         ∑ j, normSq (1 - periodPhase U c v j)
       ≤ (2 * Fintype.card ι / B) *
         ∑ v ∈ boxPoints Λ U, ∏ i, normSq (∑ k ∈ range B, periodPhase U c v i ^ k) := by
-    rw [hPD, hA]
+    rw [hWeightedBoxSum, hA]
     have hmul : (B : ℝ) * ∑ j : ι, ((boxPoints Λ U).card : ℝ) * ∏ i, (if i = j then (2 : ℝ) else B)
         = 2 * Fintype.card ι * ((boxPoints Λ U).card * (B : ℝ) ^ Fintype.card ι) := by
       rw [Finset.mul_sum, Finset.sum_congr rfl
@@ -377,21 +377,21 @@ theorem ArithmeticCore.UniformSelection.ScaledPeriods.lattice_point_exists : Ari
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       ring
     apply le_of_eq
-    rw [div_mul_eq_mul_div, eq_div_iff hBPos.ne']
+    rw [div_mul_eq_mul_div, eq_div_iff hBRealPos.ne']
     linarith [hmul]
-  obtain ⟨v, hvAux3, hWitness⟩ := exists_le_of_weighted_sum_le (boxPoints Λ U)
+  obtain ⟨v, hVMemBox, hWitness⟩ := exists_le_of_weighted_sum_le (boxPoints Λ U)
     (fun v => ∏ i, normSq (∑ k ∈ range B, periodPhase U c v i ^ k))
     (fun v => ∑ j, normSq (1 - periodPhase U c v j)) (2 * Fintype.card ι / B)
     (fun v _ => Finset.prod_nonneg fun i _ => normSq_nonneg _)
-    (by rw [hA]; exact mul_pos (by exact_mod_cast hPos2) (pow_pos hBPos _)) hsum
-  rw [mem_lattice_box_iff] at hvAux3
-  refine ⟨v - (U : ℤ) • fun i => round ((v i : ℝ) / U - c i), Λ.sub_mem hvAux3.2 (hΛ _), fun i => ?_⟩
+    (by rw [hA]; exact mul_pos (by exact_mod_cast hResidueBoxCardPos) (pow_pos hBRealPos _)) hsum
+  rw [mem_lattice_box_iff] at hVMemBox
+  refine ⟨v - (U : ℤ) • fun i => round ((v i : ℝ) / U - c i), Λ.sub_mem hVMemBox.2 (hΛ _), fun i => ?_⟩
   have hle : normSq (1 - periodPhase U c v i) ≤ ∑ j, normSq (1 - periodPhase U c v j) :=
     Finset.single_le_sum (f := fun j => normSq (1 - periodPhase U c v j)) (fun j _ => normSq_nonneg _)
       (Finset.mem_univ i)
-  have hSixteenLe : 16 * ((v i : ℝ) / U - c i - round ((v i : ℝ) / U - c i)) ^ 2 ≤ 2 * Fintype.card ι / B :=
+  have hRoundErrorSqLe : 16 * ((v i : ℝ) / U - c i - round ((v i : ℝ) / U - c i)) ^ 2 ≤ 2 * Fintype.card ι / B :=
     le_trans (round_error_sq_le_chord_sq ((v i : ℝ) / U - c i)) (hle.trans hWitness)
-  have hDetProd : (0 : ℝ) ≤ Fintype.card ι / B := by positivity
+  have hCardDivBNonneg : (0 : ℝ) ≤ Fintype.card ι / B := by positivity
   have habs : |2 * ((v i : ℝ) / U - c i - round ((v i : ℝ) / U - c i))| ≤ √(Fintype.card ι / B) := by
     apply Real.abs_le_sqrt
     have e : 2 * (Fintype.card ι : ℝ) / B = 2 * (Fintype.card ι / B) := by ring
@@ -405,7 +405,7 @@ theorem ArithmeticCore.UniformSelection.ScaledPeriods.lattice_point_exists : Ari
         field_simp
         ring
     _ = U * |(v i : ℝ) / U - c i - round ((v i : ℝ) / U - c i)| := by
-        rw [abs_mul, abs_of_pos hPosT]
+        rw [abs_mul, abs_of_pos hURealPos]
     _ ≤ U * (√(Fintype.card ι / B) / 2) := by
         gcongr
         linarith

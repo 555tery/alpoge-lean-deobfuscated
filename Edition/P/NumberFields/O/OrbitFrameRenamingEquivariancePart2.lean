@@ -8,8 +8,10 @@ import P.NumberFields.O.OrbitFrameTransformationLawsPart2
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+    AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
 namespace FrameCombinationRenaming
 
@@ -31,11 +33,13 @@ theorem liftedGeneratorAction_one {m : ℕ} (v : WittCoordinates3 p) : liftedGen
 theorem taggedRow_zero {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) : taggedWittRow r 0 = 0 := by
   simp [taggedWittRow, Finsupp.finsetSum_apply, positiveIndex]
 
-theorem taggedRow_tagNode {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) (k : A) : taggedWittRow r (positiveIndex A k) = r k := by
+theorem taggedRow_tagNode {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) (k : A) :
+    taggedWittRow r (positiveIndex A k) = r k := by
   simp only [taggedWittRow, Finsupp.finsetSum_apply, Finsupp.single_apply]
   rw [Finset.sum_eq_single k (fun b _ hb => ite_eq_right ((positiveIndex A).injective.ne hb)) (by simp), ite_eq_left rfl]
 
-theorem exists_tagNode_of_taggedRow_ne_zero {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) (l : ℕ) (h : taggedWittRow r l ≠ 0) :
+theorem exists_tagNode_of_taggedRow_ne_zero {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) (l :
+    ℕ) (h : taggedWittRow r l ≠ 0) :
     ∃ k, positiveIndex A k = l := by
   by_contra hl
   push Not at hl
@@ -60,7 +64,8 @@ theorem frame_combination_rename : FrameCombinationRenaming := by
   have line : ∀ α (j : Fin (m + 1)), (g * chooseBasisRenaming m Z) • mapFilt R.hφ (R.Λ.line (taggedWittRow (w α)) ((j : ℕ) + 1)) =
       chooseBasisRenaming m (fun α => rename2 g (Z α)) • mapFilt R.hφ (R.Λ.line (taggedWittRow (w α)) ((j : ℕ) + 1)) := by
     intro α j
-    have key := hM p W D S U lam m hU hUI hUAux R (chooseBasisRenaming m fun α => rename2 g (Z α)) (g * chooseBasisRenaming m Z) 1 (taggedWittRow (w α))
+    have key := hM p W D S U lam m hU hUI hUAux R (chooseBasisRenaming m fun α => rename2 g (Z α)) (g *
+        chooseBasisRenaming m Z) 1 (taggedWittRow (w α))
       ((j : ℕ) + 1) (taggedRow_zero _) (taggedRow_primitive_of_isFrame hw α) (by omega) rfl (actOn_one _) (by
         intro l hl
         obtain ⟨k, rfl⟩ := exists_tagNode_of_taggedRow_ne_zero _ l hl

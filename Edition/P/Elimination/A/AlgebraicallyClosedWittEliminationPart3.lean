@@ -52,7 +52,8 @@ theorem eliminationOverAlgebraicClosure : ClosedEliminationOfBasePower := by
       push_cast at h1 ⊢
       nlinarith
     exact_mod_cast h3
-  obtain ⟨G, hGSpec2, hGProp, hGBound, hEvalZero⟩ := hExistsG p (CoordIndex (constantDepth r (m + 1))) K w _ _ R ρ c hρ hRBound hRs hR hRScaled
+  obtain ⟨G, hGSpec2, hGProp, hGBound, hEvalZero⟩ := hExistsG p (CoordIndex (constantDepth r (m +
+      1))) K w _ _ R ρ c hρ hRBound hRs hR hRScaled
   have hGSupportWeight : ∀ a ∈ G.support, indexWeight p 1 a ≤ certificateDegreeBound r m N := by
     intro a ha
     have h1 : (weight w a : ℝ) ≤ (((Fintype.card (CoordIndex (constantDepth r (m + 1))) + 2) * c : ℕ) : ℝ) :=

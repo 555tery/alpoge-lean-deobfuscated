@@ -33,13 +33,13 @@ end SinglePlaceReductionFromMaximalMinor
 
 open SinglePlaceReductionFromMaximalMinor in
 theorem single_place_of_maximal_minor : SinglePlaceReductionFromMaximalMinor := by
-  intro hInj hRowSelection F ι _ _ _ _ n M Φ w hM hDetAux4 hint
+  intro hInj hRank F ι _ _ _ _ n M Φ w hM hwSpec hint
   have hN : Function.Injective (Φ w * M).mulVec := by
     intro a b hab
     rw [← mulVec_mulVec, ← mulVec_mulVec] at hab
     exact hM ((mulVec_injective_iff_isUnit.mpr
-      ((isUnit_iff_isUnit_det _).mpr (Ne.isUnit hDetAux4))) hab)
-  obtain ⟨τ, hτ, hmax, hrows⟩ := hRowSelection F ι w.1 n (Φ w * M) (hInj F ι n _ hN)
+      ((isUnit_iff_isUnit_det _).mpr (Ne.isUnit hwSpec))) hab)
+  obtain ⟨τ, hτ, hmax, hrows⟩ := hRank F ι w.1 n (Φ w * M) (hInj F ι n _ hN)
   refine ⟨τ, hτ, hmax, ?_⟩
   ext a
   simp only [restrictedAdmissibleVectors, Finset.mem_singleton, Set.mem_ofPred_eq]
@@ -48,10 +48,10 @@ theorem single_place_of_maximal_minor : SinglePlaceReductionFromMaximalMinor := 
     exact ⟨fun r => h1 w rfl (τ r), h2⟩
   · rintro ⟨h1, h2⟩
     refine ⟨?_, h2⟩
-    intro v hWitness l
-    rw [hWitness]
-    obtain ⟨c, hc, hClosed4⟩ := hrows l
-    rw [mulVec_of_row_linear_combination _ τ l c hClosed4 a]
+    intro v hvEq l
+    rw [hvEq]
+    obtain ⟨c, hc, hcRow⟩ := hrows l
+    rw [mulVec_of_row_linear_combination _ τ l c hcRow a]
     exact dot_product_le_one w c _ hc h1
 
 end ArithmeticCore.FixedDegree2

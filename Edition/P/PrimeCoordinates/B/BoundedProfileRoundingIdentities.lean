@@ -21,7 +21,8 @@ theorem indicator_measurable_bddAbove (γ : BoundedProfile (p := p)) {A : Set �
   refine ⟨γ.2.1.indicator hA, C, ?_⟩
   rintro _ ⟨μ, hμ, rfl⟩
   exact (Set.indicator_le_self A γ.1 μ).trans (hC ⟨μ, hμ, rfl⟩)
-def on (γ : BoundedProfile (p := p)) {A : Set ℝ} (hA : MeasurableSet A) : BoundedProfile (p := p) := ⟨_, indicator_measurable_bddAbove γ hA⟩
+def on (γ : BoundedProfile (p := p)) {A : Set ℝ} (hA : MeasurableSet A) : BoundedProfile (p := p) :=
+    ⟨_, indicator_measurable_bddAbove γ hA⟩
 theorem toNNReal_measurable_bddAbove : Measurable Real.toNNReal ∧ BddAbove (Real.toNNReal '' Set.Ico 1 (p : ℝ)) := by
   refine ⟨measurable_real_toNNReal, p, ?_⟩
   rintro _ ⟨μ, hμ, rfl⟩
@@ -42,7 +43,8 @@ theorem geometricCeil_bounds (ht : 0 ≤ t) (hμ : 0 < μ) : t ≤ geometricCeil
   · exact ⟨(geometricCeil_bounds_strict ht hμ).1, (geometricCeil_bounds_strict ht hμ).2.le⟩
 theorem geometricCeil_eq_of_bounds (ht : 0 < t) (hμ : 0 < μ) {n : ℤ} (h : t ≤ μ * (p : ℝ) ^ n ∧ μ * (p : ℝ) ^ n < p * t) :
     geometricCeil p t μ = μ * (p : ℝ) ^ n := by
-  rw [geometricCeil, ite_eq_right ht.ne', GeometricRounding.unique2 one_lt_prime_cast2 hμ (GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ) h]
+  rw [geometricCeil, ite_eq_right ht.ne', GeometricRounding.unique2 one_lt_prime_cast2 hμ
+      (GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ) h]
 theorem geometricCeil_idempotent (ht : 0 < t) (hμ : 0 < μ) : geometricCeil p (geometricCeil p t μ) μ = geometricCeil p t μ := by
   have h := ht.trans_le (geometricCeil_bounds_strict (p := p) ht hμ).1
   rw [geometricCeil, ite_eq_right ht.ne'] at h
@@ -86,18 +88,21 @@ theorem coe_rounding_deficit : (γ.roundingDeficit.1 μ : ℝ) = max ((p + 1) * 
   change max (((((p : ℝ≥0) + 1) / 2 * γ.1 μ : ℝ≥0) : ℝ) - _) 0 = _
   push_cast
   rw [div_mul_eq_mul_div]
-theorem rounding_deficit_sub_excess : (γ.roundingDeficit.1 μ - γ.roundingExcess.1 μ : ℝ) = (p + 1) * γ.1 μ / 2 - geometricCeil p (γ.1 μ) μ := by
+theorem rounding_deficit_sub_excess : (γ.roundingDeficit.1 μ - γ.roundingExcess.1 μ : ℝ) = (p + 1) * γ.1 μ /
+    2 - geometricCeil p (γ.1 μ) μ := by
   rw [γ.coe_rounding_deficit hμ, γ.coe_rounding_excess hμ, ← neg_sub ((p + 1) * (γ.1 μ : ℝ) / 2), max_zero_sub_max_neg_zero_eq_self]
 omit hμ in
 theorem rounding_deficit_mul_excess_eq_zero (μ : ℝ) : γ.roundingDeficit.1 μ * γ.roundingExcess.1 μ = 0 := by
   rcases le_total ((γ.smul ((p + 1) / 2)).1 μ) (γ.roundedProfile.1 μ) with h | h
   · exact mul_eq_zero_of_left (tsub_eq_zero_of_le h) _
   · exact mul_eq_zero_of_right _ (tsub_eq_zero_of_le h)
-theorem rounding_excess_add_deficit_sq : (γ.roundingExcess.1 μ + γ.roundingDeficit.1 μ : ℝ) ^ 2 = ((p + 1) * γ.1 μ / 2 - geometricCeil p (γ.1 μ) μ) ^ 2 := by
+theorem rounding_excess_add_deficit_sq : (γ.roundingExcess.1 μ + γ.roundingDeficit.1 μ : ℝ) ^ 2 =
+    ((p + 1) * γ.1 μ / 2 - geometricCeil p (γ.1 μ) μ) ^ 2 := by
   have h : (γ.roundingDeficit.1 μ * γ.roundingExcess.1 μ : ℝ) = 0 := by exact_mod_cast γ.rounding_deficit_mul_excess_eq_zero μ
   rw [← γ.rounding_deficit_sub_excess hμ]
   linarith
-theorem rounding_balance_identity : ((p : ℝ≥0) + 1) * γ.1 μ + 2 * γ.roundingExcess.1 μ = 2 * γ.roundedProfile.1 μ + 2 * γ.roundingDeficit.1 μ := by
+theorem rounding_balance_identity : ((p : ℝ≥0) + 1) * γ.1 μ + 2 * γ.roundingExcess.1 μ =
+    2 * γ.roundedProfile.1 μ + 2 * γ.roundingDeficit.1 μ := by
   have h := γ.rounding_deficit_sub_excess hμ
   rw [← γ.coe_rounded_profile hμ] at h
   apply NNReal.coe_injective

@@ -57,8 +57,8 @@ theorem exists_inertia_moving_of_dvd_discr (μ : L) (p : ℕ) (hp : p.Prime)
       exact_mod_cast hp.ne_zero
     exact this hpP
   have : P.IsMaximal := hPp.isMaximal hP0
-  obtain ⟨Q, hQ2, hQ⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) P
-  refine ⟨Q, hQ2, ?_, ?_⟩
+  obtain ⟨Q, hMaximal13, hQ⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) P
+  refine ⟨Q, hMaximal13, ?_, ?_⟩
   · have h1 : ((p : ℤ) : 𝓞 hFirstFamily) ∈ Q.under (𝓞 hFirstFamily) := hQ.over ▸ hpP
     rw [Ideal.under, Ideal.mem_comap, map_intCast] at h1
     exact_mod_cast h1
@@ -137,13 +137,13 @@ theorem inertia_sub_adic_abs_lt_one (w : HeightOneSpectrum (𝓞 L)) (σ : Gal(L
 end Abs
 
 theorem dvd_discr_adjoin_of_embedding {E : Type} [Field E] [NumberField E] (lam : E) {L : Type} [Field L]
-    [NumberField L] (ι : E →+* L) (p : ℤ) (h : p ∣ discr (LogJacobianHeightBound lam)) :
+    [NumberField L] (ι : E →+* L) (p : ℤ) (h : p ∣ discr (ratAdjoin lam)) :
     p ∣ discr (IntermediateField.adjoin ℚ {ι lam}) := by
-  have heq : IntermediateField.map ι.toRatAlgHom (LogJacobianHeightBound lam) = IntermediateField.adjoin ℚ {ι lam} := by
-    rw [LogJacobianHeightBound, IntermediateField.adjoin_map, Set.image_singleton]
+  have heq : IntermediateField.map ι.toRatAlgHom (ratAdjoin lam) = IntermediateField.adjoin ℚ {ι lam} := by
+    rw [ratAdjoin, IntermediateField.adjoin_map, Set.image_singleton]
     rfl
-  have e : LogJacobianHeightBound lam ≃ₐ[ℚ] IntermediateField.adjoin ℚ {ι lam} :=
-    ((LogJacobianHeightBound lam).equivMap ι.toRatAlgHom).trans (IntermediateField.equivOfEq heq)
+  have e : ratAdjoin lam ≃ₐ[ℚ] IntermediateField.adjoin ℚ {ι lam} :=
+    ((ratAdjoin lam).equivMap ι.toRatAlgHom).trans (IntermediateField.equivOfEq heq)
   rwa [← discr_eq_discr_of_algEquiv _ e]
 
 end CyclicIsogenyBounds.F.DiscriminantInertia
@@ -160,10 +160,10 @@ theorem galois_discriminant_prime_dichotomy : GaloisDiscriminantPrimeDichotomy :
   · exact Or.inl h1
   right
   simp only [not_exists, not_and, not_or, not_not] at h1
-  obtain ⟨Q, hQ2, hpQ, τ, hτ, hTauSpec⟩ := DiscriminantInertia.exists_inertia_moving_of_dvd_discr (ι lam) p hp hd'
+  obtain ⟨Q, hMaximal13, hpQ, τ, hτ, hTauSpec⟩ := DiscriminantInertia.exists_inertia_moving_of_dvd_discr (ι lam) p hp hd'
   have hp0 : (p : 𝓞 L) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hQNeBot : Q ≠ ⊥ := fun h => hp0 (by rw [h, Ideal.mem_bot] at hpQ; exact hpQ)
-  let w : HeightOneSpectrum (𝓞 L) := ⟨Q, hQ2.isPrime, hQNeBot⟩
+  let w : HeightOneSpectrum (𝓞 L) := ⟨Q, hMaximal13.isPrime, hQNeBot⟩
   have h2 : Core.adicAbs2 w (2 : L) = 1 := by
     have e2 : ((2 : 𝓞 L) : L) = (2 : L) := rfl
     rw [← e2, DiscriminantInertia.adic_abs_eq_one_iff_not_mem]
@@ -173,7 +173,7 @@ theorem galois_discriminant_prime_dichotomy : GaloisDiscriminantPrimeDichotomy :
     have hOneMem : (1 : 𝓞 L) ∈ Q := by
       have := Q.sub_mem hpQ (Q.mul_mem_right (k : 𝓞 L) hMem)
       rwa [hpk, add_sub_cancel_left] at this
-    exact hQ2.ne_top ((Ideal.eq_top_iff_one Q).2 hOneMem)
+    exact hMaximal13.ne_top ((Ideal.eq_top_iff_one Q).2 hOneMem)
   refine ⟨τ.toRingEquiv, hTauSpec, w, hpQ, ⟨h2, (h1 w hpQ).1, (h1 w hpQ).2, ?_⟩, fun a ha => ?_⟩
   · exact DiscriminantInertia.inertia_sub_adic_abs_lt_one w τ hτ (ι lam) (h1 w hpQ).1.le
   · exact DiscriminantInertia.inertia_sub_adic_abs_lt_one w τ hτ a ha

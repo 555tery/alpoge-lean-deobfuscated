@@ -5,7 +5,7 @@ product integrality, section evaluation identities, and multihomogeneous scaling
 
 import P.AdditionalResults.N.NormalizedComplexExponentialMap
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry Limits MvPolynomial AbelianVarietyArithmetic Hypotheses MonoidalCategory CartesianMonoidalCategory
 
@@ -97,4 +97,4 @@ theorem eval_multihomogeneous_block_smul {A Ω J : Type} [CommRing A] [CommRing 
     Finsupp.prod_single_index]
   ring
 
-end flagWeightsSatisfy
+end Torsion5

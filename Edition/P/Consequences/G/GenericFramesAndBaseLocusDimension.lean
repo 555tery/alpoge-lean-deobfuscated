@@ -76,13 +76,13 @@ end val
 
 theorem aeval_normalized_eq_zero_of_generic (ω : importedLogForms ρ) (hρ : Homogeneous2 ρ) {K : Type} [Field K] [Algebra k K]
     {o : Fin (r + 1)} {ξ : Fin (r + 1) → K} (hg : ω.IsGenericPoint2 o ξ) {F : Type} [Field F] [Algebra k F]
-    (z : Fin (r + 1) → F) (hz : ∀ i, aeval z (ρ i) = 0) (hzEq : z o ≠ 0) (p : MvPolynomial (Fin (r + 1)) k)
+    (z : Fin (r + 1) → F) (hz : ∀ i, aeval z (ρ i) = 0) (hzOne2 : z o ≠ 0) (p : MvPolynomial (Fin (r + 1)) k)
     (hp : aeval ξ p = 0) : aeval (fun l => z l / z o) p = 0 := by
   classical
   have hx : (fun l => z l / z o) = (z o)⁻¹ • z := by
     funext l
     simp [div_eq_inv_mul]
-  have hxo : (fun l => z l / z o) o = 1 := div_self hzEq
+  have hxo : (fun l => z l / z o) o = 1 := div_self hzOne2
   have hRhoEvalZero : ∀ i, aeval (fun l => z l / z o) (ρ i) = 0 := fun i => by
     obtain ⟨e, he⟩ := hρ i
     rw [hx, aeval_smul_of_isHomogeneous7 he, hz i, mul_zero]
@@ -90,7 +90,7 @@ theorem aeval_normalized_eq_zero_of_generic (ω : importedLogForms ρ) (hρ : Ho
   obtain ⟨p', hp', homogeneousEvaluation⟩ := exists_homogeneous_chart_extension p o p.totalDegree le_rfl
   have h1 : aeval ξ p' = 0 := by rw [homogeneousEvaluation K ξ hg.1.2.1, hp]
   have h2 := hg.2.2 F P p' p.totalDegree hp' h1
-  have h3 := (importedLogForms.RationalPoint2.Has2.on_iff_fixed_by_preserving_maps (σ := fun _ : Unit => p') (fun _ => ⟨_, hp'⟩) hP).1 (fun _ => h2) ()
+  have h3 := (importedLogForms.RationalPoint2.Has2.isOn_iff_of_chart_coordinates (σ := fun _ : Unit => p') (fun _ => ⟨_, hp'⟩) hP).1 (fun _ => h2) ()
   rw [← homogeneousEvaluation F _ hxo]
   exact h3
 

@@ -48,7 +48,8 @@ noncomputable def mul_vec_eq_of_cm_fixed_torsion (m : ℕ) (Ω : Matrix n n ℂ)
   translateWitt 1 (point2 b) (thetaChar Ω) ((m : ℝ) • a)
 
 noncomputable def thetaLevel (m : ℕ) (Ω : Matrix n n ℂ) (z : n → ℂ) (b : LayeredIndex n m) : ℂ :=
-  ex (hcLe2 (point2 b).1 ⬝ᵥ (remaining_condition Ω (point2 b) + (2 * m : ℂ) • z)) * doubleLowerThreshold Ω ((m : ℂ) • z + remaining_condition Ω (point2 b))
+  ex (hcLe2 (point2 b).1 ⬝ᵥ (remaining_condition Ω (point2 b) + (2 * m : ℂ) • z)) * doubleLowerThreshold Ω ((m :
+      ℂ) • z + remaining_condition Ω (point2 b))
 
 def HasAlgebraicRatValues (F : V n → ℂ) : Prop :=
   ∃ c : ℂ, ∀ a, IsRat a → ∃ x : ℂ, IsAlgebraic ℚ x ∧ F a = c * x

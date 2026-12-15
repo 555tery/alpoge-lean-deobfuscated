@@ -33,7 +33,8 @@ theorem from_rows_action_eq_zero_iff {k : Matrix μ ν R} {k' : Matrix μ' ν R}
 
 theorem block_diag_action_eq_zero_iff {k : Matrix μ ν R} {k' : Matrix μ' ν' R} {y : ν ⊕ ν' → W} :
     act2 W (fromBlocks k 0 0 k') y = 0 ↔ act2 W k (fun j => y (.inl j)) = 0 ∧ act2 W k' (fun j => y (.inr j)) = 0 := by
-  simp only [arithmeticAction_fromBlocks, arithmeticAction_zero_apply, add_zero, zero_add, funext_iff, Sum.forall, Sum.elim_inl, Sum.elim_inr,
+  simp only [arithmeticAction_fromBlocks, arithmeticAction_zero_apply, add_zero, zero_add, funext_iff, Sum.forall,
+      Sum.elim_inl, Sum.elim_inr,
     Pi.zero_apply]
 
 theorem mem_presented_sum_iff {a : ν → T} {a' : ν' → T} {k : Matrix μ (ν ⊕ ν') R} {p : Matrix ι (ν ⊕ ν') R} {x : ι → W} :
@@ -48,7 +49,8 @@ theorem mem_presented_sum_iff {a : ν → T} {a' : ν' → T} {k : Matrix μ (ν
   · rintro ⟨y, z, hy, hz, h⟩
     exact ⟨Sum.elim y z, Sum.rec hy hz, h⟩
 
-theorem presented_zero_eq_bot (a : ν → T) (k : Matrix μ ν R) : presentedSubmodule U a k (0 : Matrix ι ν R) = ⊥ := by simp [presentedSubmodule]
+theorem presented_zero_eq_bot (a : ν → T) (k : Matrix μ ν R) : presentedSubmodule U a k (0 : Matrix ι ν R) =
+    ⊥ := by simp [presentedSubmodule]
 
 theorem map_presented_submodule [Fintype ι] (a : ν → T) (k : Matrix μ ν R) (p : Matrix ι ν R) (t : Matrix κ ι R) :
     (presentedSubmodule U a k p).map (act2 W t) = presentedSubmodule U a k (t * p) := by
@@ -57,7 +59,8 @@ theorem map_presented_submodule [Fintype ι] (a : ν → T) (k : Matrix μ ν R)
 theorem presented_inf_comap_bot [Fintype ι] (a : ν → T) (k : Matrix μ ν R) (p : Matrix ι ν R) (t : Matrix κ ι R) :
     presentedSubmodule U a k p ⊓ (⊥ : Submodule R (κ → W)).comap (act2 W t) = presentedSubmodule U a (fromRows k (t * p)) p := by
   ext x
-  simp only [Submodule.mem_inf, Submodule.mem_comap, Submodule.mem_bot, mem_presented_submodule_iff, from_rows_action_eq_zero_iff, arithmeticAction_mul_apply]
+  simp only [Submodule.mem_inf, Submodule.mem_comap, Submodule.mem_bot, mem_presented_submodule_iff,
+      from_rows_action_eq_zero_iff, arithmeticAction_mul_apply]
   constructor
   · rintro ⟨⟨y, hy, hk, rfl⟩, h⟩
     exact ⟨y, hy, ⟨hk, h⟩, rfl⟩
@@ -66,9 +69,11 @@ theorem presented_inf_comap_bot [Fintype ι] (a : ν → T) (k : Matrix μ ν R)
 
 theorem sup_presented_submodules (a : ν → T) (a' : ν' → T) (k : Matrix μ ν R) (k' : Matrix μ' ν' R) (p : Matrix ι ν R)
     (p' : Matrix ι ν' R) :
-    presentedSubmodule U a k p ⊔ presentedSubmodule U a' k' p' = presentedSubmodule U (Sum.elim a a') (fromBlocks k 0 0 k') (fromCols p p') := by
+    presentedSubmodule U a k p ⊔ presentedSubmodule U a' k' p' = presentedSubmodule U (Sum.elim a a')
+        (fromBlocks k 0 0 k') (fromCols p p') := by
   ext x
-  simp only [Submodule.mem_sup, mem_presented_sum_iff, block_diag_action_eq_zero_iff, arithmeticAction_fromCols, Sum.elim_inl, Sum.elim_inr]
+  simp only [Submodule.mem_sup, mem_presented_sum_iff, block_diag_action_eq_zero_iff, arithmeticAction_fromCols,
+      Sum.elim_inl, Sum.elim_inr]
   simp only [mem_presented_submodule_iff]
   constructor
   · rintro ⟨_, ⟨y, hy, hk, rfl⟩, _, ⟨z, hz, hk', rfl⟩, e⟩
@@ -80,7 +85,8 @@ theorem inf_presented_submodules (a : ν → T) (a' : ν' → T) (k : Matrix μ 
     (p' : Matrix ι ν' R) : presentedSubmodule U a k p ⊓ presentedSubmodule U a' k' p' =
       presentedSubmodule U (Sum.elim a a') (fromRows (fromBlocks k 0 0 k') (fromCols p (-p'))) (fromCols p 0) := by
   ext x
-  simp only [Submodule.mem_inf, mem_presented_sum_iff, from_rows_action_eq_zero_iff, block_diag_action_eq_zero_iff, arithmeticAction_fromCols, Sum.elim_inl,
+  simp only [Submodule.mem_inf, mem_presented_sum_iff, from_rows_action_eq_zero_iff, block_diag_action_eq_zero_iff,
+      arithmeticAction_fromCols, Sum.elim_inl,
     Sum.elim_inr, arithmeticAction_neg_apply, arithmeticAction_zero_apply, add_zero, add_neg_eq_zero]
   simp only [mem_presented_submodule_iff]
   constructor
@@ -94,7 +100,8 @@ theorem comap_presented_submodule [Fintype ι] [DecidableEq ι] {t₀ : T} (h₀
       presentedSubmodule U (Sum.elim a fun _ : ι => t₀) (fromRows (fromCols k 0) (fromCols p (-t))) (fromCols 0 1) := by
   ext x
   simp only [Submodule.mem_comap, mem_presented_sum_iff, from_rows_action_eq_zero_iff, arithmeticAction_fromCols, Sum.elim_inl,
-    Sum.elim_inr, arithmeticAction_neg_apply, arithmeticAction_zero_apply, arithmeticAction_one_apply, add_zero, zero_add, add_neg_eq_zero, h₀, Submodule.mem_top]
+    Sum.elim_inr, arithmeticAction_neg_apply, arithmeticAction_zero_apply, arithmeticAction_one_apply, add_zero,
+        zero_add, add_neg_eq_zero, h₀, Submodule.mem_top]
   simp only [mem_presented_submodule_iff]
   constructor
   · rintro ⟨y, hy, hk, e⟩
@@ -114,7 +121,8 @@ attribute [instance] RankPresentation.fintypeNu RankPresentation.fintypeMu
 variable (U) in
 def RankPresentation.val (w : RankPresentation R T ι) : Submodule R (ι → W) := presentedSubmodule U w.a w.k w.p
 
-theorem presentations_form_submodule_system {t₀ : T} (h₀ : U t₀ = ⊤) : IsSubmoduleSystem R W fun ι => Set.range (RankPresentation.val U : RankPresentation R T ι → _) where
+theorem presentations_form_submodule_system {t₀ : T} (h₀ : U t₀ = ⊤) : IsSubmoduleSystem R W fun ι =>
+    Set.range (RankPresentation.val U : RankPresentation R T ι → _) where
   bot_mem ι _ := ⟨⟨(Empty.elim : Empty → T), (0 : Matrix Empty Empty R), 0⟩, presented_zero_eq_bot _ _⟩
   inf_mem := by
     rintro ι _ _ _ ⟨w, rfl⟩ ⟨w', rfl⟩

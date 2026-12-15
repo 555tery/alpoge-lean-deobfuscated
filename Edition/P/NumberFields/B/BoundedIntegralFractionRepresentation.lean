@@ -51,7 +51,7 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
       StatementData.ht t - Real.log 2 ≤ logNorm2 x ∧
       (Ideal.absNorm (Ideal.span {z, x}) : ℝ) ≤ (3 * idealApproximationConstant F) ^ finrank ℚ F := by
   classical
-  have hdPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hμ : 0 < idealApproximationConstant F := lt_of_lt_of_le two_pos two_le_ideal_approximation_constant
   obtain ⟨a', c', hDenomMem, hDivEq2⟩ := IsFractionRing.div_surjective (A := 𝓞 F) t
   have hc0 : c' ≠ 0 := nonZeroDivisors.ne_zero hDenomMem
@@ -59,35 +59,35 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
   have hcPrimeNeZero : (c' : F) ≠ 0 := by exact_mod_cast hc0
   have hPowAux4 : (a' : F) = t * c' := by rw [← hUnitRelation]; field_simp
   have hle : Ideal.span {c'} ≤ Ideal.span {a', c'} := Ideal.span_mono (by simp)
-  obtain ⟨J, hIndexJ⟩ := (Ideal.dvd_iff_le).2 hle
-  have hSpanCNeBot : Ideal.span {c'} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
+  obtain ⟨J, hSpanEq⟩ := (Ideal.dvd_iff_le).2 hle
+  have hSpanNeBot : Ideal.span {c'} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
   have hJNe : J ≠ ⊥ := by
-    rintro rfl; rw [Ideal.mul_bot] at hIndexJ; exact hSpanCNeBot hIndexJ
-  have hDNe2 : Ideal.span {a', c'} ≠ ⊥ := by
-    intro h; rw [h, Ideal.bot_mul] at hIndexJ; exact hSpanCNeBot hIndexJ
+    rintro rfl; rw [Ideal.mul_bot] at hSpanEq; exact hSpanNeBot hSpanEq
+  have hPairNeBot : Ideal.span {a', c'} ≠ ⊥ := by
+    intro h; rw [h, Ideal.bot_mul] at hSpanEq; exact hSpanNeBot hSpanEq
   have hMulIntegral : ∀ y ∈ J, ∃ z : 𝓞 F, (z : F) = t * y := by
     intro y hy
     have hmem : a' * y ∈ Ideal.span {c'} := by
-      rw [hIndexJ]; exact Ideal.mul_mem_mul (Ideal.subset_span (by simp)) hy
+      rw [hSpanEq]; exact Ideal.mul_mem_mul (Ideal.subset_span (by simp)) hy
     obtain ⟨z, hz⟩ := Ideal.mem_span_singleton'.1 hmem
     refine ⟨z, ?_⟩
     have hz' : (z : F) * c' = a' * y := by exact_mod_cast hz
     apply mul_right_cancel₀ hcPrimeNeZero
     rw [hz', hPowAux4]; ring
-  have hJNormPos : (0 : ℝ) < (Ideal.absNorm J : ℝ) := by
+  have hNormJPos : (0 : ℝ) < (Ideal.absNorm J : ℝ) := by
     have : Ideal.absNorm J ≠ 0 := fun h => hJNe (Ideal.absNorm_eq_zero_iff.1 h)
     exact_mod_cast Nat.pos_of_ne_zero this
-  have hAbsNormPos2 : (0 : ℝ) < (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) := by
-    have : Ideal.absNorm (Ideal.span {a', c'}) ≠ 0 := fun h => hDNe2 (Ideal.absNorm_eq_zero_iff.1 h)
+  have hNormPairPos : (0 : ℝ) < (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) := by
+    have : Ideal.absNorm (Ideal.span {a', c'}) ≠ 0 := fun h => hPairNeBot (Ideal.absNorm_eq_zero_iff.1 h)
     exact_mod_cast Nat.pos_of_ne_zero this
   have hnorm : ArithmeticCore.F.logNorm2 c' =
       Real.log (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) + Real.log (Ideal.absNorm J : ℝ) := by
     have h1 : (Ideal.absNorm (Ideal.span {c'}) : ℝ) =
         (Ideal.absNorm (Ideal.span {a', c'}) : ℝ) * (Ideal.absNorm J : ℝ) := by
-      rw [hIndexJ, map_mul, Nat.cast_mul]
+      rw [hSpanEq, map_mul, Nat.cast_mul]
     rw [Ideal.absNorm_span_singleton] at h1
     unfold ArithmeticCore.F.logNorm2
-    rw [← Real.log_mul hAbsNormPos2.ne' hJNormPos.ne', ← h1]
+    rw [← Real.log_mul hNormPairPos.ne' hNormJPos.ne', ← h1]
     simp [Nat.cast_natAbs, Int.cast_abs]
   set h := StatementData.ht t with hDef2
   set S := ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max 1 (w t)) with hS
@@ -125,7 +125,7 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
     rw [Ne, FractionalIdeal.coeIdeal_eq_zero]; exact hJNe
   obtain ⟨u, hu, hMeasurable⟩ := small_ideal_element_of_approximation F (J : FractionalIdeal (𝓞 F)⁰ F) goodSet4 hGen4 (fun w => Real.exp_pos _) (by
     rw [FractionalIdeal.coeIdeal_absNorm, hProdBound, show (finrank ℚ F : ℝ) * h - S = Real.log (Ideal.absNorm J : ℝ) by
-      linarith, Real.exp_log hJNormPos]
+      linarith, Real.exp_log hNormJPos]
     push_cast; exact le_rfl)
   obtain ⟨x, hxJ, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hu
   obtain ⟨z, hz⟩ := hMulIntegral x hxJ
@@ -165,7 +165,7 @@ theorem exists_bounded_integral_fraction (t : F) (ht : ∀ w : InfinitePlace F, 
   ·
     have hLow4 : (finrank ℚ F : ℝ) * (h - Real.log 2) ≤ ArithmeticCore.F.logNorm2 x := by nlinarith
     unfold logNorm2 ArithmeticCore.integerLogHeight
-    rw [le_div_iff₀ hdPos]
+    rw [le_div_iff₀ hFinrankPos]
     refine le_trans ?_ (Real.log_le_log hAbsNormPos5 (le_max_right _ _))
     unfold ArithmeticCore.F.logNorm2 at hLow4
     linarith

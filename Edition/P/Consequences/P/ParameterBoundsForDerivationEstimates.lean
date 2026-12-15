@@ -13,7 +13,8 @@ import P.Arithmetic.N.NormalizedEvaluationDerivatives
 
 noncomputable section
 namespace ArithmeticResults.Curves2.QuotientSizeBounds
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2 Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2 Finset
 
 def quotSizeBound (I : ℕ) : ℕ := (I + 10) ^ 10
 
@@ -48,7 +49,8 @@ theorem quot_of_size_of_reindex (hB : PolynomialBoundProperties) {τ τ' L : Typ
 theorem quot_of_size_mono (hB : PolynomialBoundProperties) {τ L : Type} [CommRing L] {g g' : ℕ} (hg : g ≤ g') (w : τ → L)
     {u : L} (h : QuotOfSize2 g w u) : QuotOfSize2 g' w u := by
   obtain ⟨a, b, ha, hb, hNonneg6, hab⟩ := h
-  exact ⟨a, b, (bounded_polynomial_closure_properties hB (τ := τ)).1 hg ha, (bounded_polynomial_closure_properties hB (τ := τ)).1 hg hb, hNonneg6, hab⟩
+  exact ⟨a, b, (bounded_polynomial_closure_properties hB (τ := τ)).1 hg ha, (bounded_polynomial_closure_properties hB (τ :=
+      τ)).1 hg hb, hNonneg6, hab⟩
 
 theorem quot_of_size_basic (hB : PolynomialBoundProperties) {τ L : Type} [CommRing L] [Nontrivial L] (w : τ → L)
     (p p' : τ) : QuotOfSize2 2 w (w p) ∧ QuotOfSize2 2 w (w p - w p') ∧ QuotOfSize2 2 w 1 := by
@@ -62,7 +64,8 @@ theorem quot_of_size_basic (hB : PolynomialBoundProperties) {τ L : Type} [CommR
 
 theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type} [Field k] [Field K] [Algebra k K]
     {𝓑 : IntegralBasisData k K} {M : Type} [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M) (o : M)
-    (a₀ a₁ : 𝓑.Index2) {n : ℕ} (Φ : Fin n → K) (constantEmbedding2 columnIndex : 𝓑.Index2 → Fin n) (hs : ∀ b, Φ (constantEmbedding2 b) = 𝓑.s b)
+    (a₀ a₁ : 𝓑.Index2) {n : ℕ} (Φ : Fin n → K) (constantEmbedding2 columnIndex : 𝓑.Index2 → Fin n) (hs : ∀ b,
+        Φ (constantEmbedding2 b) = 𝓑.s b)
     (hd : ∀ b, Φ (columnIndex b) = 𝓑.D (𝓑.s b)) (ho : o ∉ Set.range j)
     (hDetAux4 : (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det ≠ 0)
     (hWeightEq : ∀ a, ∀ i ∉ Set.range j, normalizedEvaluation P j a i ≠ 0) :
@@ -79,11 +82,13 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
           (normalizedFactor2 P j o a₀ a₁ i) := by
   classical
   set w : M × Fin n → P.L := fun p => P.x (.inr p.1) (Φ p.2) with hw
-  obtain ⟨hmono, hZeroTerm, hX, h1, hneg, hAddRelation, hmul, -⟩ := bounded_polynomial_closure_properties hB (σ := M × Fin n) (τ := M × Fin n)
+  obtain ⟨hmono, hZeroTerm, hX, h1, hneg, hAddRelation, hmul, -⟩ := bounded_polynomial_closure_properties hB (σ :=
+      M × Fin n) (τ := M × Fin n)
   set I := Fintype.card 𝓑.Index2 with hI
   let MX : Matrix 𝓑.Index2 𝓑.Index2 (MvPolynomial (M × Fin n) ℤ) :=
     Matrix.of fun b c => MvPolynomial.X (j c, constantEmbedding2 b)
-  set SingleStepContraction : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b with hMove
+  set SingleStepContraction : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c =>
+      mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b with hMove
   let f : MvPolynomial (M × Fin n) ℤ →+* P.L := (MvPolynomial.aeval w).toRingHom
   have hfe : ∀ q, MvPolynomial.aeval w q = f q := fun q => rfl
   have hfX : ∀ p, f (MvPolynomial.X p) = w p := fun p => by simp [f]
@@ -167,11 +172,13 @@ theorem residue_ratio_quot_of_size (hB : PolynomialBoundProperties) {k K : Type}
   have hWeightLeftO := hWeightEq a₀ o ho
   have hWeightRightO := hWeightEq a₁ o ho
   have hsAux7 := ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.EvaluationDerivatives.residue_ratio_eq_derivative_quotient P j a₀ a₁ hij hSup2 hWeightLeftI hWeightLeftO hWeightRightO
-  have hPdIdentity : P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) = normalizedFactor2 P j o a₀ a₁ i * normalizedEvaluation P j a₀ i := by
+  have hPdIdentity : P.pd (.inr i) (ratio_const_of_sq_eq P j o a₀ a₁ i) = normalizedFactor2 P j o a₀ a₁ i *
+      normalizedEvaluation P j a₀ i := by
     unfold ArithmeticResults.Curves2.normalizedFactor2
     rw [div_mul_cancel₀ _ hWeightLeftI]
   set W := num a₀ i * derivNumerator a₁ i + -(num a₁ i * derivNumerator a₀ i) with hW
-  have hWeightedCoeffBound : Bounded2 (B + B + 1) W := hAddRelation (hmul (hNumBounded _ _) (hDerivNumBounded _ _)) (hneg (hmul (hNumBounded _ _) (hDerivNumBounded _ _)))
+  have hWeightedCoeffBound : Bounded2 (B + B + 1) W := hAddRelation (hmul (hNumBounded _ _) (hDerivNumBounded _ _))
+      (hneg (hmul (hNumBounded _ _) (hDerivNumBounded _ _)))
   have hWAux8 : f W = D ^ 2 * (normalizedEvaluation P j a₀ i * P.pd (.inr i) (normalizedEvaluation P j a₁ i) -
       normalizedEvaluation P j a₁ i * P.pd (.inr i) (normalizedEvaluation P j a₀ i)) := by
     rw [hW, map_add, map_neg, map_mul, map_mul, hnum, hnum, hMapDerivNumerator _ _ hij, hMapDerivNumerator _ _ hij]
@@ -277,7 +284,8 @@ theorem degree_compatible_mono {F K : Type} [Field F] [NumberField F] [Field K] 
     fun i j => (hCeilBound3 i j).trans hH,
     fun j => (hBc j).trans hH, he⟩
 
-theorem derivative_compatible_and_value_bound {G : ℕ → ℕ} (hrep : FunctionArithmeticAndValueBounds G) {F K : Type} [Field F] [NumberField F] [Field K]
+theorem derivative_compatible_and_value_bound {G : ℕ → ℕ} (hrep : FunctionArithmeticAndValueBounds G) {F K :
+    Type} [Field F] [NumberField F] [Field K]
     [Algebra F K] {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]} {y : K} {g g' : ℕ} {H₀ H' : ℝ} (hAtomCount2 : BoundedSmoothModel 𝓑 P₀ y g H₀)
     (hg : g ≤ g') (hH : H₀ ≤ H') {f : K} (hf : DegreeCompatible F 𝓑.t y g' H' f) :
     DegreeCompatible F 𝓑.t y (G g') (G g' * (1 + H')) (𝓑.D f) ∧ ∃ B : Set (points2 F K), B.encard ≤ G g' ∧
@@ -318,7 +326,8 @@ theorem degree_compatible_pow {F K : Type} [Field F] [NumberField F] [Field K] [
     · rw [ht_one4]; exact hInitialHeightNonneg
     · rw [ht_zero2]; exact hInitialHeightNonneg
 
-theorem degree_compatible_coord_basis_and_deriv {G : ℕ → ℕ} (hrep : FunctionArithmeticAndValueBounds G) (hG : ∀ b, b < G b) {F K : Type} [Field F]
+theorem degree_compatible_coord_basis_and_deriv {G : ℕ → ℕ} (hrep : FunctionArithmeticAndValueBounds G) (hG : ∀ b,
+    b < G b) {F K : Type} [Field F]
     [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {P₀ : F[X][X]} {y : K} {g : ℕ} {H₀ : ℝ}
     (hAtomCount2 : BoundedSmoothModel 𝓑 P₀ y g H₀) (hg : 2 ≤ g) :
     DegreeCompatible F 𝓑.t y g H₀ 𝓑.t ∧ ∀ a, DegreeCompatible F 𝓑.t y (G g) (G g * (1 + H₀)) (𝓑.s a) ∧

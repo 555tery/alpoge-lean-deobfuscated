@@ -126,7 +126,7 @@ theorem root_log_deriv_bounds_of_steps (h₁ : TranslatedRootLogDerivIdentity) (
       induction m with
       | zero => intro _; exact root_log_deriv_bound_degree_zero w _
       | succ m ih => intro hm; exact bs L w d m hm (ih (by omega))
-    have hLiftCongr : ∀ (q : ℕ) (ρ : L), q.Prime → d < q → IsNonarchimedean w → w (q : L) = (q : ℝ)⁻¹ → w ρ ≤ 1 →
+    have hValLeOne : ∀ (q : ℕ) (ρ : L), q.Prime → d < q → IsNonarchimedean w → w (q : L) = (q : ℝ)⁻¹ → w ρ ≤ 1 →
         ∀ m ≤ d, RootValuationCongruenceAtDegree w q ρ m := by
       intro q ρ hq hqPrime hna hwq hρ m
       induction m with
@@ -134,7 +134,7 @@ theorem root_log_deriv_bounds_of_steps (h₁ : TranslatedRootLogDerivIdentity) (
       | succ m ih => intro hm; exact cs L w q m ρ hq (by omega) hna hwq hρ (ih (by omega))
     refine ⟨bound n hn g hg hIndexWeightEq hsym x hx hx0, ?_⟩
     intro q ρ hq hqPrime hna hwq hρ hcong
-    exact hLiftCongr q ρ hq hqPrime hna hwq hρ n hn g hg hIndexWeightEq hsym hcong x hx hx0
+    exact hValLeOne q ρ hq hqPrime hna hwq hρ n hn g hg hIndexWeightEq hsym hcong x hx hx0
   · intro L _ _ _ w d n g x hn hg hIndexWeightEq hx hna hd hsym
     have hUnitEstimate : ∀ m ≤ d, RootLogDerivBoundAtDegree w m 1 := by
       intro m

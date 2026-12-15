@@ -169,7 +169,8 @@ private theorem class_bezout_data_bounds (d : φ → ℤ) (hb : b ≠ 0) (ha : a
     let B := reducedDenominator2 cls a b f
     0 < (u : ℤ) ∧ reducedNumerator2 cls a b f * u * b = B * a f ∧
       reducedBezoutA (B * d f) u * B * d f + adjustedBezoutB (B * d f) u * u = 1 ∧
-      integerLogHeight u ≤ integerLogHeight (a f) ∧ integerLogHeight (reducedNumerator2 cls a b f) ≤ integerLogHeight (a f) ∧ integerLogHeight B ≤ integerLogHeight b ∧
+      integerLogHeight u ≤ integerLogHeight (a f) ∧ integerLogHeight (reducedNumerator2 cls a b f) ≤
+          integerLogHeight (a f) ∧ integerLogHeight B ≤ integerLogHeight b ∧
       integerLogHeight (reducedBezoutA (B * d f) u) ≤ integerLogHeight (a f) ∧
       integerLogHeight (adjustedBezoutB (B * d f) u) ≤ integerLogHeight b + integerLogHeight (d f) + 1 := by
   intro u B
@@ -278,8 +279,10 @@ theorem exists_coprime_factors_with_bounds {φ : Type} [Fintype φ] (cls : Nat.P
     (hb : b ≠ 0) (hNeZero22 : ∀ f, a f ≠ 0 ∧ d f ≠ 0)
     (hd : ∀ q : Nat.Primes, ¬ ((q : ℕ) : ℤ) ∣ d (cls q)) :
     ∃ u A B lam mu : φ → ℤ, (∀ f, 0 < u f ∧ A f * u f * b = B f * a f ∧
-        lam f * B f * d f + mu f * u f = 1 ∧ integerLogHeight (u f) ≤ integerLogHeight (a f) ∧ integerLogHeight (A f) ≤ integerLogHeight (a f) ∧
-        integerLogHeight (B f) ≤ integerLogHeight b ∧ integerLogHeight (lam f) ≤ integerLogHeight (a f) ∧ integerLogHeight (mu f) ≤ integerLogHeight b + integerLogHeight (d f) + 1) ∧
+        lam f * B f * d f + mu f * u f = 1 ∧ integerLogHeight (u f) ≤ integerLogHeight (a f) ∧
+            integerLogHeight (A f) ≤ integerLogHeight (a f) ∧
+        integerLogHeight (B f) ≤ integerLogHeight b ∧ integerLogHeight (lam f) ≤ integerLogHeight (a f) ∧
+            integerLogHeight (mu f) ≤ integerLogHeight b + integerLogHeight (d f) + 1) ∧
       Pairwise (fun f f' => IsCoprime (u f) (u f')) ∧
       ∑ᶠ q : Nat.Primes, (padicValRat q ((a (cls q) : ℚ) / b) : ℝ) * Real.log (q : ℕ) ≤
         ∑ f, integerLogHeight (u f) :=

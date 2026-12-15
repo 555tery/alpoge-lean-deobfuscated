@@ -59,18 +59,18 @@ end Cone
 variable (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_partition_sum_approx (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 3 * c + 10 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 3 * c + 11 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {q : ℕ} [NeZero q] (W : SampleDomain → ZMod q) (u : A.M.F) (R D : ℝ),
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 3 * c + 10 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 3 * c + 11 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {q : ℕ} [NeZero q] (W : SampleDomain → ZMod q) (u : A.M.F) (R D : ℝ),
     Uniform2 W → Small2 s q → IsRat d u R D → R ≤ s.lam ^ c → D ≤ s.J →
     ∃ v, IsRat d v (R + s.lam * s.t ^ 2 + 1) (D + s.lam ^ C') ∧ norm2 v ≤ norm2 u + s.lam * s.t / 20 + 2 ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 v) (A.restrictValue p.1 u ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 2) := by
-  obtain ⟨C₁, hConstPos, hF⟩ := ArithmeticCore.canTransfer.exists_rat_approx_partitionElement hA 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, hMeasurable2⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ (c + 2) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hCPos6, hF⟩ := ArithmeticCore.canTransfer.exists_rat_approx_partitionElement hA 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hcNe6, hMeasurable2⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ (c + 2) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C₁ + C₂ + 2, by omega, ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     hF,
     hMeasurable2,
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (C₁ + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))] with s hs hF hMeasurable2 hIndexJ q _ W u R D hW hq hu hR hD
-  clear hOffNe hConstPos hConstantPos
+  clear hExp3 hCPos6 hcNe6
   have hH : 400 * H W ≤ s.t ^ 2 := by rwa [hW.H, ZMod.card]
   obtain ⟨F, hFSpec, hEntropyLe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
   have hSmul := hFSpec.smul hA s.lambdaNNReal
@@ -98,21 +98,21 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_partition_sum_approx (c : �
     linarith [dist_triangle (A.restrictValue p.1 v) (A.restrictValue p.1 u ⊞₂ A.restrictValue p.1 (s.lambdaNNReal • F))
       (A.restrictValue p.1 u ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W), hs.exceptionRate_le_one (c + 2)]
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_stabilizerProj_approx (r k c : ℕ) (hk : 1 ≤ k)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : r + 1 ≤ ArithmeticCore.canTransfer.logT.al) (hOffNe : 30 * k + 79 ≤ ArithmeticCore.canTransfer.logT.be) (hCOffsetLeBe : c + 3 * k + 17 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = c + 33 * k + 93 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) {Γ : Type} (Z : SampleDomain → Γ)
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hAlpha8 : r + 1 ≤ ArithmeticCore.canTransfer.logT.al) (hExp3 : 30 * k + 79 ≤ ArithmeticCore.canTransfer.logT.be) (hCLeBe : c + 3 * k + 17 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = c + 33 * k + 93 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) {Γ : Type} (Z : SampleDomain → Γ)
     {q : ℕ} [NeZero q] (W : SampleDomain → ZMod q) (y : A.M.F) (yo : ∀ p, (𝒮 p).W.M.F), Loc Z → Uniform2 W → Small2 s q →
     IsRat d y (s.lam ^ k) (s.lam ^ c) → ∃ w, IsRat d w (s.lam ^ (k + 1)) (s.lam ^ C') ∧ ForMostGoodPrimes (2 * s.invLambdaPow 1) fun p =>
       dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj Z (s.rho2 r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W))) ≤
         s.t ^ r * dist (A.restrictValue p.1 y) ((𝒮 p).shiftIncrement (yo p)) + 3) := by
-  obtain ⟨C₁, hConstPos, hMeasurable2⟩ := ArithmeticCore.canTransfer.exists_rat_partition_sum_approx hA h₀ (k + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, hProj⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ (k + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hCPos6, hMeasurable2⟩ := ArithmeticCore.canTransfer.exists_rat_partition_sum_approx hA h₀ (k + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hcNe6, hBound⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ (k + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨c + C₁ + C₂ + 2, by omega, ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     hMeasurable2,
-    hProj,
+    hBound,
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 4 r (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (c + C₁ + 2) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))]
-    with s hs hMeasurable2 hProj hr hIndexJ 𝒮 Γ Z q _ W y yo hDataZ hW hq hy
-  clear hCoeffAux3 hOffNe hCOffsetLeBe hConstPos hConstantPos
+    with s hs hMeasurable2 hBound hr hIndexJ 𝒮 Γ Z q _ W y yo hDataZ hW hq hy
+  clear hAlpha8 hExp3 hCLeBe hCPos6 hcNe6
   have hySmul := hy.smul hA (s.rho2 r)
   rw [hs.rho2] at hySmul
   have weight : ∀ m, 4 * (s.t ^ r * s.lam ^ m) ≤ s.lam ^ (m + 1) := fun m => by
@@ -127,7 +127,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_stabilizerProj_approx (r k 
   have hJ' : s.lam ^ (c + C₁ + 1) ≤ s.J := by linarith [hs.twice_pow_le (show c + C₁ + 1 ≤ c + C₁ + 2 by omega)]
   have hlt : 0 < s.lam * s.t ^ 2 := mul_pos hs.eventually_lam_pos (pow_pos hs.t_pos 2)
   obtain ⟨v, hWitness, -, hvBound⟩ := hMeasurable2 W _ _ _ hW hq hySmul (by linarith) (by linarith [hs.one_le_lam_pow C₁])
-  obtain ⟨w, hw, -, hwBound⟩ := hProj 𝒮 Z v _ _ (fun p => s.rho2 r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) hDataZ hWitness (by linarith)
+  obtain ⟨w, hw, -, hwBound⟩ := hBound 𝒮 Z v _ _ (fun p => s.rho2 r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) hDataZ hWitness (by linarith)
     (by linarith [hs.J_le_twice_sq])
   refine ⟨w, hw.mono hrange ?_, (hvBound.conj2 hwBound).mono ?_ fun p hp => ?_⟩
   · exact (add_le_add_left hLamPowLe _).trans (hs.add_lam_pow_le_of_lt (by omega) (by omega))

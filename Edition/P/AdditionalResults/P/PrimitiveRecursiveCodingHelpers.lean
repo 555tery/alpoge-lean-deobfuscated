@@ -7,7 +7,7 @@ coding.
 import Mathlib
 
 set_option autoImplicit false
-namespace FieldClosureComparison.NumericalLemmas
+namespace Complexes.NumericalLemmas
 
 def reindexInterleavedCoordinates (b : ℕ → ℕ) (k j : ℕ) : ℕ := if j % 2 = 0 then j else if j / 2 = 0 then 2 * k.unpair.2 + 1 else 2 * b k.unpair.1 + 1
 theorem primrec_odd {α : Type} [Primcodable α] {g : α → ℕ} (h : Primrec g) : Primrec fun a => 2 * g a + 1 := Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2) h)
@@ -25,4 +25,4 @@ theorem extend_comp_eq_of_zero_off_range {T : Type} {c : T → ℕ} (h : Functio
     exact h.extend_apply _ _ i
   · rw [Function.extend_apply' _ _ _ e, z n e]
     rfl
-end FieldClosureComparison.NumericalLemmas
+end Complexes.NumericalLemmas

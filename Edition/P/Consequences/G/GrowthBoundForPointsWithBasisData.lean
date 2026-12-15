@@ -53,7 +53,8 @@ theorem lift_bound_for_point_with_basis : UniformFrameExistenceStatement := by
   have h2g : 2 * g ≤ G^[1] g := by simpa [two_mul] using hG.val_add_le (i := 0) le_rfl le_rfl
   have hDoubleLeIterate : 2 * G (G g) ≤ G^[3] g := by
     simpa [two_mul] using hG.val_add_le (i := 2) (x := G (G g)) (y := G (G g)) le_rfl le_rfl
-  obtain ⟨V₁, hV₁, hτ₁⟩ := exists_constants_fixing_specialisations hConst (hP.mono (by omega : g ≤ 2 * g)) (by omega : 2 * (S.r + 1) ≤ 2 * g)
+  obtain ⟨V₁, hV₁, hτ₁⟩ := exists_constants_fixing_specialisations hConst (hP.mono (by omega : g ≤ 2 * g))
+      (by omega : 2 * (S.r + 1) ≤ 2 * g)
   have hGLePow : g ≤ G (G g) := (hG.lowerTail g).le.trans (hG.lowerTail (G g)).le
   obtain ⟨V₂, hV₂, hτ₂⟩ := exists_constants_fixing_specialisations hConst (hDeltaS.mono (by omega : G (G g) ≤ 2 * G (G g)))
     (by omega : 2 * (S.r + 1) ≤ 2 * G (G g))

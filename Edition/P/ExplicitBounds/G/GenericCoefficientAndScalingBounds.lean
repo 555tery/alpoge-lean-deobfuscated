@@ -190,11 +190,13 @@ theorem eval_weight_scaling_mul {R S : Type} [CommRing R] [CommRing S] (f : R �
 
 theorem univariate_bound_weight_scaling {σ : Type} {m D : ℕ} {ℓ : MvPolynomial σ ℤ}
     {q : Polynomial (MvPolynomial σ ℤ)}
-    (hq : UnivariateCoefficientBound m q) (hℓ : Bounded2 m ℓ) : UnivariateCoefficientBound (D + m + D * m) (scale_transfer_props ℓ D q) := by
+    (hq : UnivariateCoefficientBound m q) (hℓ : Bounded2 m ℓ) : UnivariateCoefficientBound (D + m + D * m)
+        (scale_transfer_props ℓ D q) := by
   refine ⟨(nat_degree_weight_scaling_le ℓ D q).trans (by omega), fun k => ?_⟩
   rw [coeff_scaled_polynomial]
   split_ifs with hk
-  · refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_ (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
+  · refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_
+      (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul
       (hq.2 k) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow hℓ (D - k)))
     have := Nat.mul_le_mul_right m (Nat.sub_le D k)
     linarith
@@ -208,7 +210,8 @@ theorem univariate_bound_X_pow_add {σ : Type} {m d : ℕ} {p : Polynomial (MvPo
   rw [Polynomial.coeff_add, Polynomial.coeff_X_pow]
   refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_add2 ?_ (hp.2 k)
   split_ifs
-  · simpa using DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le (σ := σ) (g := m) (m := 1)
+  · simpa using DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le (σ :=
+      σ) (g := m) (m := 1)
       (by simpa using Nat.one_le_two_pow)
   · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_zero m
 
@@ -320,7 +323,8 @@ theorem univariate_coefficient_bound_mono {σ : Type} {g g' : ℕ} {q : Polynomi
   ⟨h.1.trans hg, fun k => DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 hg (h.2 k)⟩
 
 theorem bounded_one {σ : Type} (g : ℕ) : Bounded2 g (1 : MvPolynomial σ ℤ) := by
-  simpa using DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le (σ := σ) (g := g) (m := 1)
+  simpa using DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_const_of_nat_abs_le (σ :=
+      σ) (g := g) (m := 1)
       (by simpa using Nat.one_le_two_pow)
 
 end ArithBounds.ProjectiveEstimates.WittBounds.MonicRelationTools

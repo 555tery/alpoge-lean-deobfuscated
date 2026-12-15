@@ -71,7 +71,8 @@ theorem exists_finite_integrality_test_fg (hIS : IntegralDifferenceTransfer) {k 
   classical
   obtain ⟨T₀, hT₀⟩ := hIS k r ι ρ hρ ω G
   obtain ⟨S, hS⟩ := hΓ
-  have hch : ∀ P : G.RationalPoint2 E, ∃ (o : Fin (r + 1)) (x : Fin (r + 1) → E), ω.InChart2 o x ∧ importedLogForms.RationalPoint2.Has2 P x :=
+  have hch : ∀ P : G.RationalPoint2 E, ∃ (o : Fin (r + 1)) (x : Fin (r + 1) → E), ω.InChart2 o x ∧
+      importedLogForms.RationalPoint2.Has2 P x :=
     fun P => importedLogForms.RationalPoint2.exists_normalized_rep hρ (P : ω.RationalPoint2 E)
   choose planeOcticPoly indexedWittVariables hxc using hch
   refine ⟨T₀.image (algebraMap k E) ∪ S.biUnion fun P => Finset.univ.image (indexedWittVariables P), fun O hO γ hγ x hx => ?_⟩
@@ -79,7 +80,8 @@ theorem exists_finite_integrality_test_fg (hIS : IntegralDifferenceTransfer) {k 
   have hle : Γ ≤ H := by
     rw [← hS, AddSubgroup.closure_le]
     intro P hP
-    refine (hH P (indexedWittVariables P) (hxc P).2).2 ⟨planeOcticPoly P, (hxc P).1.1, by rw [(hxc P).1.2.1]; exact one_ne_zero, fun l => ?_⟩
+    refine (hH P (indexedWittVariables P) (hxc P).2).2 ⟨planeOcticPoly P,
+        (hxc P).1.1, by rw [(hxc P).1.2.1]; exact one_ne_zero, fun l => ?_⟩
     rw [(hxc P).1.2.1, div_one]
     exact hO _ (Finset.mem_union_right _
       (Finset.mem_biUnion.2 ⟨P, hP, Finset.mem_image_of_mem _ (Finset.mem_univ l)⟩))
@@ -137,7 +139,8 @@ theorem dense_subgroup_log_form_criterion : IntegralPointReductionStatement := b
       refine ⟨v, fun a => ?_⟩
       rw [show (⇑v : K → K) = ⇑D from funext hWitness]
       exact (log_form_linear_map_apply ω o ξ D a).symm.trans (congrFun hScoreEq a)
-    obtain ⟨N, n, o', y, hy, hcov⟩ := hIdealLe3 k r ι ρ hρ ω G hSp hKeyIneq E C K o ξ h hξ hmax m p e lam hLambdaAux4 hSumZero2 hRealization
+    obtain ⟨N, n, o', y, hy, hcov⟩ := hIdealLe3 k r ι ρ hρ ω G hSp hKeyIneq E C K o ξ h hξ hmax m p e lam
+        hLambdaAux4 hSumZero2 hRealization
     obtain ⟨j₀, -⟩ := hcov ⊤ (fun _ => ValuationSubring.mem_top _)
       ⟨o, h.1, by rw [h.2.1]; exact one_ne_zero, fun _ => ValuationSubring.mem_top _⟩
     haveI : CharZero K := charZero_of_injective_algebraMap (algebraMap E K).injective
@@ -178,7 +181,8 @@ theorem dense_subgroup_log_form_criterion : IntegralPointReductionStatement := b
     have hxo : x o = 1 := by
       have h1 := hAevalZero4 (X o - 1) (by simp [h.2.1])
       simpa [sub_eq_zero] using h1
-    obtain ⟨x', hXPrimeMem4, hXPrimeSpec, hEvalVanish2, hXPrimeAux2, hMapScale⟩ := hx₀ x (fun l => hGammaInvariant γ hγ x o hx hxo l) hxq hAevalZero4
+    obtain ⟨x', hXPrimeMem4, hXPrimeSpec, hEvalVanish2, hXPrimeAux2, hMapScale⟩ := hx₀ x (fun l =>
+        hGammaInvariant γ hγ x o hx hxo l) hxq hAevalZero4
     obtain ⟨O, hTerm, hnot⟩ := hzEq2 (fun i => x' (some i.1, i.2)) (fun i => hXPrimeSpec _)
       (fun q₁ hq₁ => by
         have h1 := hEvalVanish2 (rename (fun i => (some i.1, i.2)) q₁) (by rw [hRename, hq₁, map_zero])

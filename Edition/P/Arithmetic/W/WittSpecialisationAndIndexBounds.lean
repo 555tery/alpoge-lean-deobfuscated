@@ -262,7 +262,7 @@ private def negativeWeightFiltration (K S : Type) [Field K] [CommRing S] [Algebr
     Submodule K S :=
   if 0 ≤ n + (U : ℤ) then ⊤ else ⊥
 
-section WittRelations
+section FieldAlgebra
 variable {K S : Type} [Field K] [CommRing S] [Algebra K S]
 
 private theorem negative_weight_filtration_laws (p m : ℕ) (μ : Type) :
@@ -314,7 +314,7 @@ private theorem X_mem_negative_weight_filtration {p m : ℕ} {μ : Type} (w : Co
     · simpa [Finsupp.weight_apply, Finsupp.sum_single_index] using hn
   · rw [MvPolynomial.coeff_X, if_neg he]
     exact zero_mem _
-end WittRelations
+end FieldAlgebra
 
 private theorem weight_eq_index_add_compl_slotDegree {p m : ℕ} {κ : Type} [Fintype κ] [DecidableEq κ] {Γ : ℕ}
     (hΓ : 2 * m + 2 ≤ Γ) (A : Finset κ) (I : WittMultiIndex fun _ : κ => m + 1) :
@@ -401,7 +401,7 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
     refine GroundRelation.wittVariables hΦ a fun j hj => ?_
     show _ ≤ (p : ℤ) ^ j * ((Γ : ℤ) - 2 * j) + if a ∈ A then 0 else (p : ℤ) ^ j
     rw [if_pos ha, add_zero]
-  have hGroundNotMem : ∀ a ∉ A, GroundRelation p m Φ ω (Γ + 1)
+  have hGroundOut : ∀ a ∉ A, GroundRelation p m Φ ω (Γ + 1)
       (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
     intro a ha
     refine GroundRelation.wittVariables hΦ a fun j hj => ?_
@@ -412,14 +412,14 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
     intro a
     by_cases ha : a ∈ A
     · exact hGroundMem a ha
-    · exact GroundRelation.mono hΦ (by omega) (hGroundNotMem a ha)
-  have hGroundFamily : ∀ l, GroundRelation p m Φ ω Γ (liftedLinearIncrement v A l) := by
+    · exact GroundRelation.mono hΦ (by omega) (hGroundOut a ha)
+  have hGroundL : ∀ l, GroundRelation p m Φ ω Γ (liftedLinearIncrement v A l) := by
     intro l
     refine GroundRelation.sum2 hSub hΦ _ _ fun a _ => ?_
     exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (hS (v l a)) (hGroundAll a))
   have hx : ∀ l, GroundRelation p m Φ ω 0 (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l)) :=
       fun l => hS _
-  have hWittDegree : ∀ q, GroundRelation p m Φ ω 1 (WittVector.map (C : _ →+* AuxiliaryWittPolynomial2 m S ν κ A)
+  have hGroundConst : ∀ q, GroundRelation p m Φ ω 1 (WittVector.map (C : _ →+* AuxiliaryWittPolynomial2 m S ν κ A)
       (formalDirectionalDerivative (m := m) ρ x v A q)) := by
     intro q
     refine GroundRelation.map_C2 _ fun j hj => ?_
@@ -429,12 +429,12 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
     show (0 : ℤ) ≤ _ + (p : ℤ) ^ j
     have : (0 : ℤ) ≤ (p : ℤ) ^ j * (2 * j) := by positivity
     nlinarith
-  have hPAux : ∀ l, GroundRelation p m Φ ω (γ l) (formalWittSubstitution ρ x v A l) := by
+  have hGroundSubst : ∀ l, GroundRelation p m Φ ω (γ l) (formalWittSubstitution ρ x v A l) := by
     rintro (s | i)
-    · exact hGroundFamily (.inl s)
+    · exact hGroundL (.inl s)
     · have hT := (GroundRelation.ev_add_taylor hSub hΦ (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)))
         (fun l => WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l)) (liftedLinearIncrement v A) hK hx
-        (Int.natCast_nonneg Γ) hGroundFamily (ρ i)).2
+        (Int.natCast_nonneg Γ) hGroundL (ρ i)).2
       show GroundRelation p m Φ ω ((Γ : ℤ) + 1) (_ + _ + _)
       refine (GroundRelation.add hSub hΦ (GroundRelation.add hSub hΦ (GroundRelation.mono hΦ (by omega) hT) ?_).1 ?_).1
       · refine GroundRelation.sum2 hSub hΦ _ _ fun a ha => ?_
@@ -443,10 +443,10 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
               WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (v l a)) :=
           GroundRelation.sum2 hSub hΦ _ _ fun l _ =>
             GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (GroundRelation.eval hSub hΦ _ _ hK hx _) (hS _))
-        exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ h0 (hGroundNotMem a (Finset.mem_compl.1 ha)))
+        exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ h0 (hGroundOut a (Finset.mem_compl.1 ha)))
       · refine GroundRelation.sum2 hSub hΦ _ _ fun a _ => ?_
-        exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (hWittDegree (i, a)) (hGroundMem a a.2))
-  have hM := GroundRelation.ev_monomial_coeff_mem hSub hΦ γ (formalWittSubstitution ρ x v A) hPAux I' I
+        exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (hGroundConst (i, a)) (hGroundMem a a.2))
+  have hM := GroundRelation.ev_monomial_coeff_mem hSub hΦ γ (formalWittSubstitution ρ x v A) hGroundSubst I' I
   have h0 := add_weight_nonneg_of_coeff_ne_zero hM h
   rw [weight_eq_index_add_compl_slotDegree hΓ A I, weight_eq_index_add_inr_slotDegree hΓ I'] at h0
   omega

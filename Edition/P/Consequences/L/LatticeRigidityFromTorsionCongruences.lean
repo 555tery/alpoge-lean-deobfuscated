@@ -306,7 +306,8 @@ theorem lattice_eq_of_torsion_congruence {L : Type} [Field L] [NumberField L] (�
     have e : (⟨_, h₁⟩ - ⟨_, h₂⟩ : K) = ⟨ι (ξ 0 k a - ξ 1 k a), hK _⟩ := by
       apply Subtype.ext
       show latticeFrickeFunction k firstLattice (f a) - latticeFrickeFunction k secondLattice (f a) = ι (ξ 0 k a - ξ 1 k a)
-      rw [lattice_function_eq_of_homothety k hc hDeriv5, lattice_function_eq_of_homothety k hc hBetaPowLeLambda, hcf, ← hMemTarget2, ← hXi7, map_sub]
+      rw [lattice_function_eq_of_homothety k hc hDeriv5, lattice_function_eq_of_homothety k hc hBetaPowLeLambda,
+          hcf, ← hMemTarget2, ← hXi7, map_sub]
     rw [e]
     exact valuation_lt_one_of_lt hLimit4 (hcong k a ha)
   obtain ⟨k, _, a, c', d, e, l, he, hl, hTwoK, auxiliaryBlockCompatibility, ha, hcd, hUpperEstimate⟩ :=

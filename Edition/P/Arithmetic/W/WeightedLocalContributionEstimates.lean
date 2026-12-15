@@ -8,7 +8,7 @@ import P.Arithmetic.S.SlopeOnePeriodConstructionStatements
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat.One.LocalContributionBounds
-open NumberField HeightElimination ArithmeticCore.NumberFields Module ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+open NumberField HeightElimination ArithmeticCore.NumberFields Module ArithmeticCore.Gadget ArithmeticCore.Gadget.LocalCertificateExistence
 
 private theorem cast_sub_le_cast_nat_sub (a b : ℕ) : (a : ℝ) - b ≤ ((a - b : ℕ) : ℝ) := by
   rw [sub_le_iff_le_add]

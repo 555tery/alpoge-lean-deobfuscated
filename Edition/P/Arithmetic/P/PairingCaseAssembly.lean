@@ -15,7 +15,8 @@ open Classical
 
 namespace sub_from_pairing_cases_holds
 
-theorem eq_of_dim_eq_of_valuation_order_eq5 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (h1 : size2 a = size2 b) (h2 : secondaryOrder a = secondaryOrder b) :
+theorem eq_of_dim_eq_of_valuation_order_eq5 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (h1 : size2 a = size2 b) (h2 :
+    secondaryOrder a = secondaryOrder b) :
     a = b := by
   simp only [size2, secondaryOrder, ha, hb, ↓reduceDIte, neg_inj] at h1 h2
   rw [← WithZero.coe_unzero ha, ← WithZero.coe_unzero hb]
@@ -83,7 +84,8 @@ theorem sub_from_pairing_cases_holds : SubFromPairingCases := by
   · by_cases hz : HasSubmaximalPairing D S.projectedUnitValuation u
     · obtain ⟨i, hi⟩ := hz
       set σ : Perm (Fin 4) := swap 1 i.succ with hσ
-      have killing_self_eq_zero := (hLocal4 K F D u hSolution S.projectedUnitValuation S.δ0 q0 h0 S.alpha_grade_zero_projection hfNeZero2).2.1
+      have killing_self_eq_zero := (hLocal4 K F D u hSolution S.projectedUnitValuation S.δ0 q0 h0
+          S.alpha_grade_zero_projection hfNeZero2).2.1
       have hMatched3 := sub_from_pairing_cases_holds.matched_basic_comp_perm3 hSolution σ
       have hLow : ActiveKeysBounded D S.projectedUnitValuation S.δ0 q0 (u ∘ σ) := by
         intro τ E hE

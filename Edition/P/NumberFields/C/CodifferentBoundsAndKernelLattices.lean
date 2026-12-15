@@ -71,51 +71,51 @@ private def traceMultiplierIdeal (y : F) : Ideal (𝓞 F) where
 theorem trace_multiplier_ideal_of_house_bound : commonTraceDualApproximationReduction := by
   intro hHouseLower F _ _ g R ε hR hε hApproxCondition
   by_cases hex : ∃ s₀ : 𝓞 F, s₀ ≠ 0 ∧ house (s₀ : F) ≤ R ∧
-      ∃ baseMap, hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) baseMap ∧ house ((s₀ : F) * g - baseMap) ≤ ε
-  · obtain ⟨s₀, hs₀, hHouseSZeroLeR, baseMap, hWitnessCondition, hApproxWitness⟩ := hex
+      ∃ num3, hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) num3 ∧ house ((s₀ : F) * g - num3) ≤ ε
+  · obtain ⟨s₀, hs₀, hHouseSZeroLeR, num3, hWitnessCondition, hApproxWitness⟩ := hex
     have hSZeroCastNeZero : (s₀ : F) ≠ 0 := by exact_mod_cast hs₀
-    refine ⟨baseMap / s₀, traceMultiplierIdeal (baseMap / (s₀ : F)), ?_, fun s => Iff.rfl, ?_⟩
+    refine ⟨num3 / s₀, traceMultiplierIdeal (num3 / (s₀ : F)), ?_, fun s => Iff.rfl, ?_⟩
     · intro hbot
-      have hmem : s₀ ∈ traceMultiplierIdeal (baseMap / (s₀ : F)) := by
-        change hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) ((s₀ : F) * (baseMap / s₀))
+      have hmem : s₀ ∈ traceMultiplierIdeal (num3 / (s₀ : F)) := by
+        change hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) ((s₀ : F) * (num3 / s₀))
         rwa [mul_div_cancel₀ _ hSZeroCastNeZero]
       rw [hbot, Ideal.mem_bot] at hmem
       exact hs₀ hmem
-    · rintro s hsAux2 ⟨η, hη, hEtaEps⟩
-      have hCrossMulEq : (s : F) * baseMap = (s₀ : F) * η := by
+    · rintro s hsMem10 ⟨η, hη, hEq32⟩
+      have hCrossMulEq : (s : F) * num3 = (s₀ : F) * η := by
         by_contra hNonzero
-        have hd : hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) ((s : F) * baseMap - (s₀ : F) * η) :=
+        have hd : hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) ((s : F) * num3 - (s₀ : F) * η) :=
           integral_sub3 (trace_integral_mul_integer2 hWitnessCondition s) (trace_integral_mul_integer2 hη s₀)
-        have hrw : (s : F) * baseMap - (s₀ : F) * η =
-            (s₀ : F) * ((s : F) * g - η) - (s : F) * ((s₀ : F) * g - baseMap) := by ring
-        have hUpper : house ((s : F) * baseMap - (s₀ : F) * η) ≤ 2 * R * ε := by
+        have hrw : (s : F) * num3 - (s₀ : F) * η =
+            (s₀ : F) * ((s : F) * g - η) - (s : F) * ((s₀ : F) * g - num3) := by ring
+        have hUpper : house ((s : F) * num3 - (s₀ : F) * η) ≤ 2 * R * ε := by
           rw [hrw]
           calc _ ≤ house ((s₀ : F) * ((s : F) * g - η)) +
-                house ((s : F) * ((s₀ : F) * g - baseMap)) := house_sub_le _ _
+                house ((s : F) * ((s₀ : F) * g - num3)) := house_sub_le _ _
             _ ≤ house (s₀ : F) * house ((s : F) * g - η) +
-                house (s : F) * house ((s₀ : F) * g - baseMap) :=
+                house (s : F) * house ((s₀ : F) * g - num3) :=
                 add_le_add (house_mul_le _ _) (house_mul_le _ _)
             _ ≤ R * ε + R * ε :=
-                add_le_add (mul_le_mul hHouseSZeroLeR hEtaEps (house_nonneg _) hR)
-                  (mul_le_mul hsAux2 hApproxWitness (house_nonneg _) hR)
+                add_le_add (mul_le_mul hHouseSZeroLeR hEq32 (house_nonneg _) hR)
+                  (mul_le_mul hsMem10 hApproxWitness (house_nonneg _) hR)
             _ = 2 * R * ε := by ring
         have hCrossDiffHouseLower := hHouseLower F _ hd (sub_ne_zero.mpr hNonzero)
         nlinarith [mul_nonneg hR hε]
-      have hsy : (s : F) * (baseMap / s₀) = η := by
+      have hsy : (s : F) * (num3 / s₀) = η := by
         rw [mul_div_assoc', hCrossMulEq, mul_div_cancel_left₀ _ hSZeroCastNeZero]
       refine ⟨?_, ?_⟩
-      · change hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) ((s : F) * (baseMap / s₀))
+      · change hasIntegralTracePairings (id : 𝓞 F → 𝓞 F) ((s : F) * (num3 / s₀))
         rw [hsy]
         exact hη
       · rw [mul_sub, hsy]
-        exact hEtaEps
+        exact hEq32
   · refine ⟨0, ⊤, top_ne_bot, fun s => ?_, ?_⟩
     · simp only [Submodule.mem_top, mul_zero, true_iff]
       exact trace_integral_zero
-    · rintro s hsAux2 ⟨η, hη, hEtaEps⟩
+    · rintro s hsMem10 ⟨η, hη, hEq32⟩
       have hs : s = 0 := by
         by_contra hs
-        exact hex ⟨s, hs, hsAux2, η, hη, hEtaEps⟩
+        exact hex ⟨s, hs, hsMem10, η, hη, hEq32⟩
       subst hs
       refine ⟨Submodule.mem_top, ?_⟩
       simp [house, hε]
@@ -149,13 +149,13 @@ private lemma one_le_abs_norm_mul_abs_discr {F : Type} [Field F] [NumberField F]
     rw [hD, ← mul_inv_cancel₀ hDualNeZero]
     gcongr
     exact FractionalIdeal.spanSingleton_le_iff_mem.mpr (mem_dual_one_of_trace_integral hx)
-  obtain ⟨J, hIndexJ⟩ := FractionalIdeal.le_one_iff_exists_coeIdeal.mp hle
+  obtain ⟨J, hEqCoeIdeal⟩ := FractionalIdeal.le_one_iff_exists_coeIdeal.mp hle
   have hJNeBot : J ≠ ⊥ := by
     rintro rfl
     rw [FractionalIdeal.coeIdeal_bot, eq_comm, mul_eq_zero,
-      FractionalIdeal.spanSingleton_eq_zero_iff, FractionalIdeal.coeIdeal_eq_zero] at hIndexJ
-    exact hIndexJ.elim hx0 (differentIdeal_ne_bot (A := ℤ) (B := 𝓞 F))
-  have hnorm := congrArg FractionalIdeal.absNorm hIndexJ
+      FractionalIdeal.spanSingleton_eq_zero_iff, FractionalIdeal.coeIdeal_eq_zero] at hEqCoeIdeal
+    exact hEqCoeIdeal.elim hx0 (differentIdeal_ne_bot (A := ℤ) (B := 𝓞 F))
+  have hnorm := congrArg FractionalIdeal.absNorm hEqCoeIdeal
   rw [map_mul, FractionalIdeal.absNorm_span_singleton, FractionalIdeal.coeIdeal_absNorm,
     FractionalIdeal.coeIdeal_absNorm, absNorm_differentIdeal F (𝓞 F)] at hnorm
   rw [← hnorm]
@@ -185,15 +185,15 @@ theorem trace_integral_house_lower_bound : traceDualHouseLowerBound := by
     have := one_le_abs_norm_mul_abs_discr hx hx0
     rw [Nat.cast_natAbs] at this
     exact_mod_cast this
-  have hPowBound8 : |(discr F : ℝ)|⁻¹ ≤ house x ^ finrank ℚ F :=
+  have hDiscInvLe : |(discr F : ℝ)|⁻¹ ≤ house x ^ finrank ℚ F :=
     ((inv_le_iff_one_le_mul₀ hD).mpr h1).trans (abs_norm_le_house_pow_finrank x)
   have hh : 0 < house x := by
     rcases (house_nonneg x).lt_or_eq with h | h
     · exact h
-    · rw [← h, zero_pow finrank_pos.ne'] at hPowBound8
-      exact absurd hPowBound8 (not_le.mpr (inv_pos.mpr hD))
-  have hlog := Real.log_le_log (inv_pos.mpr hD) hPowBound8
-  rw [Real.log_inv, Real.log_pow] at hlog
+    · rw [← h, zero_pow finrank_pos.ne'] at hDiscInvLe
+      exact absurd hDiscInvLe (not_le.mpr (inv_pos.mpr hD))
+  have hLogLe := Real.log_le_log (inv_pos.mpr hD) hDiscInvLe
+  rw [Real.log_inv, Real.log_pow] at hLogLe
   rw [← Real.exp_log hh, Real.exp_le_exp, logRootDiscriminant, ← neg_div, div_le_iff₀ hd]
   linarith
 
@@ -224,9 +224,9 @@ private lemma toLp_mem_int_span_of_mem_span {N n : ℕ} (b : Fin n → Fin N →
 
 private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtension) (hR : kernelAnnihilatorRowSpanStatement)
     {d N n : ℕ} (M : Matrix (Fin d) (Fin N) ℤ) (b : Fin n → Fin N → ℤ)
-    (hb3 : ∀ i, M.mulVec (b i) = 0)
-    (hbAux11 : ∀ k : Fin N → ℤ, M.mulVec k = 0 → k ∈ span ℤ (Set.range b))
-    (hbAux2 : ∀ x : Fin N → ℝ, (∀ i, ∑ j, (M i j : ℝ) * x j = 0) →
+    (hKernel6 : ∀ i, M.mulVec (b i) = 0)
+    (hSpanInt : ∀ k : Fin N → ℤ, M.mulVec k = 0 → k ∈ span ℤ (Set.range b))
+    (hSpanReal : ∀ x : Fin N → ℝ, (∀ i, ∑ j, (M i j : ℝ) * x j = 0) →
       x ∈ span ℝ (Set.range fun i j => (b i j : ℝ)))
     (ε : ℝ)
     (H : ∀ (ξ : Fin N → ℤ) (y : Fin d → ℝ), (∀ j, |ξ j - ∑ i, y i * M i j| ≤ ε) →
@@ -237,19 +237,19 @@ private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtens
     (hUpper : ‖y‖ < ε) : y = 0 := by
   have hint : ∀ k : Fin N → ℤ, M.mulVec k = 0 → ∃ m : ℤ, ∑ j, y j * k j = m := by
     intro k hk
-    obtain ⟨m, hm⟩ := hDual _ (toLp_mem_int_span_of_mem_span b k (hbAux11 k hk))
+    obtain ⟨m, hm⟩ := hDual _ (toLp_mem_int_span_of_mem_span b k (hSpanInt k hk))
     exact ⟨m, by rw [← hm, inner_toLp_eq_sum_mul]⟩
   obtain ⟨ξ, hξ⟩ := hD d N M (fun j => y j) hint
   have hb : ∀ i, ∑ j, ((ξ j : ℝ) - y j) * (b i j : ℝ) = 0 := by
     intro i
-    have h := hξ (b i) (hb3 i)
+    have h := hξ (b i) (hKernel6 i)
     simp only [sub_mul, Finset.sum_sub_distrib, h]
     push_cast
     ring
   have hKernelCondition : ∀ x : Fin N → ℝ, (∀ i, ∑ j, (M i j : ℝ) * x j = 0) →
       ∑ j, ((ξ j : ℝ) - y j) * x j = 0 := by
     intro x hx
-    obtain ⟨t, rfl⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hbAux2 x hx)
+    obtain ⟨t, rfl⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hSpanReal x hx)
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun i _ => ?_
@@ -263,8 +263,8 @@ private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtens
     exact ((Real.norm_eq_abs _).symm.le.trans (PiLp.norm_apply_le y j)).trans hUpper.le
   have hyb : ∀ i, ⟪y, WithLp.toLp 2 (fun j => (b i j : ℝ))⟫_ℝ = 0 := by
     intro i
-    rw [inner_toLp_eq_sum_mul, hξ (b i) (hb3 i)]
-    have h := hXiAux (b i) (hb3 i)
+    rw [inner_toLp_eq_sum_mul, hξ (b i) (hKernel6 i)]
+    have h := hXiAux (b i) (hKernel6 i)
     simp only [dotProduct] at h
     exact_mod_cast h
   obtain ⟨s, hs⟩ := (mem_span_range_iff_exists_fun ℝ).1 hy
@@ -275,7 +275,7 @@ private lemma kernel_dual_eq_zero_of_norm_lt (hD : integerKernelFunctionalExtens
 
 theorem kernel_bound_of_basis_duality_rounding : integerKernelApproximationReduction := by
   intro hB hD hR d N M ε hε H x hx
-  obtain ⟨n, b, hli, hb3, hbAux11, hbAux2⟩ := hB d N M
+  obtain ⟨n, b, hli, hKernel6, hSpanInt, hSpanReal⟩ := hB d N M
   set euclideanRows : Fin n → EuclideanSpace ℝ (Fin N) := fun i => WithLp.toLp 2 (fun j => (b i j : ℝ))
     with hMul3
   have hRowsIndependent : LinearIndependent ℝ euclideanRows :=
@@ -285,9 +285,9 @@ theorem kernel_bound_of_basis_duality_rounding : integerKernelApproximationReduc
     intro y hy hy0 hDual
     rw [one_div, inv_mul_eq_div, one_le_div hε]
     by_contra hlt
-    exact hy0 (kernel_dual_eq_zero_of_norm_lt hD hR M b hb3 hbAux11 hbAux2 ε H y hy hDual (not_le.1 hlt))
+    exact hy0 (kernel_dual_eq_zero_of_norm_lt hD hR M b hKernel6 hSpanInt hSpanReal ε H y hy hDual (not_le.1 hlt))
   have hmem : WithLp.toLp 2 x ∈ span ℝ (Set.range euclideanRows) := by
-    obtain ⟨t, ht⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hbAux2 x hx)
+    obtain ⟨t, ht⟩ := (mem_span_range_iff_exists_fun ℝ).1 (hSpanReal x hx)
     refine (mem_span_range_iff_exists_fun ℝ).2 ⟨t, ?_⟩
     rw [← ht]
     ext j
@@ -297,7 +297,7 @@ theorem kernel_bound_of_basis_duality_rounding : integerKernelApproximationReduc
   have hnN : n ≤ N := by simpa using hRowsIndependent.fintype_card_le_finrank
   refine ⟨∑ i, c i • b i, ?_, fun j => ?_⟩
   · rw [mulVec_sum]
-    exact Finset.sum_eq_zero fun i _ => by rw [mulVec_smul, hb3 i, smul_zero]
+    exact Finset.sum_eq_zero fun i _ => by rw [mulVec_smul, hKernel6 i, smul_zero]
   · have hj : x j - (((∑ i, c i • b i) j : ℤ) : ℝ) = (WithLp.toLp 2 x - u) j := by
       rw [← hc]
       simp [hMul3, Finset.sum_apply]
@@ -366,12 +366,12 @@ open Matrix
 theorem exists_integral_kernel_basis : integerAndRealKernelBasisStatement := by
   classical
   intro d N M
-  obtain ⟨r, w, ρ, hwi, hCompactSupport, -, hDecomp⟩ := exists_kernel_projection_complement M
+  obtain ⟨r, w, ρ, hwi, hWSpec, -, hRhoSpec⟩ := exists_kernel_projection_complement M
   let K : Submodule ℤ (Fin N → ℤ) := LinearMap.ker M.mulVecLin
   obtain ⟨n, B⟩ := Submodule.basisOfPid (Pi.basisFun ℤ (Fin N)) K
   set bv : Fin n → Fin N → ℤ := fun i => (B i : Fin N → ℤ) with hbv
   have hBK : ∀ i, M.mulVec (bv i) = 0 := fun i => LinearMap.mem_ker.1 (B i).2
-  have hKernelSpan : ∀ k : Fin N → ℤ, M.mulVec k = 0 →
+  have hKerSpan : ∀ k : Fin N → ℤ, M.mulVec k = 0 →
       ∃ c : Fin n → ℤ, ∑ i, c i • bv i = k := by
     intro k hk
     refine ⟨B.equivFun ⟨k, LinearMap.mem_ker.2 hk⟩, ?_⟩
@@ -384,14 +384,14 @@ theorem exists_integral_kernel_basis : integerAndRealKernelBasisStatement := by
     convert h using 1
     funext i j
     simp
-  · obtain ⟨c, hc⟩ := hKernelSpan k hk
+  · obtain ⟨c, hc⟩ := hKerSpan k hk
     exact (Submodule.mem_span_range_iff_exists_fun ℤ).2 ⟨c, hc⟩
   · have hunit : ∀ j, ∃ (c : Fin n → ℤ) (a : Fin r → ℤ), ∀ m,
         (((Pi.single j 1 : Fin N → ℤ) m : ℤ) : ℝ) =
           ∑ i, (c i : ℝ) * (bv i m : ℝ) + ∑ l, (a l : ℝ) * (w l m : ℝ) := by
       intro j
-      obtain ⟨a, ha⟩ := hDecomp (Pi.single j 1)
-      obtain ⟨c, hc⟩ := hKernelSpan _ (hCompactSupport (Pi.single j 1))
+      obtain ⟨a, ha⟩ := hRhoSpec (Pi.single j 1)
+      obtain ⟨c, hc⟩ := hKerSpan _ (hWSpec (Pi.single j 1))
       refine ⟨c, a, fun m => ?_⟩
       have h := congrFun ha m
       rw [← hc] at h
@@ -413,7 +413,7 @@ theorem exists_integral_kernel_basis : integerAndRealKernelBasisStatement := by
     have hβ : β = 0 := by
       have h0 : ∑ l, β l • (fun p => ((M.mulVec (w l)) p : ℝ)) = 0 := by
         funext p
-        have hBMax : ∀ i, ∑ m, (M p m : ℝ) * (bv i m : ℝ) = 0 := by
+        have hRowZero : ∀ i, ∑ m, (M p m : ℝ) * (bv i m : ℝ) = 0 := by
           intro i
           have h := congrFun (hBK i) p
           simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at h
@@ -423,7 +423,7 @@ theorem exists_integral_kernel_basis : integerAndRealKernelBasisStatement := by
         rw [Finset.sum_comm] at hxp
         have h1 : ∑ i, ∑ m, (M p m : ℝ) * (α i * (bv i m : ℝ)) = 0 := by
           refine Finset.sum_eq_zero fun i _ => ?_
-          rw [← mul_zero (α i), ← hBMax i, Finset.mul_sum]
+          rw [← mul_zero (α i), ← hRowZero i, Finset.mul_sum]
           exact Finset.sum_congr rfl fun _ _ => by ring
         rw [h1, zero_add, Finset.sum_comm] at hxp
         simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Matrix.mulVec,

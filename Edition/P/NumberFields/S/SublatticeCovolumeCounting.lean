@@ -16,7 +16,7 @@ open scoped Pointwise
 
 namespace ArithmeticCore.NumberFields
 
-section Auxiliary13
+section AuxiliaryLemmas12
 
 variable {E : Type*} [NormedAddCommGroup E] {L L' : Submodule ℤ E}
 
@@ -76,7 +76,7 @@ private theorem periodic_measure_eq_coset_tsum [NormedSpace ℝ E] [FiniteDimens
   simp only [Set.mem_vadd_set_iff_neg_vadd_mem, Submodule.vadd_def, vadd_eq_add, coset_prod_sublattice_equiv_apply]
   rw [show -(((q.out : L) : E) + m) + x = -((q.out : L) : E) + (-(m : E) + x) by abel]
 
-end Auxiliary13
+end AuxiliaryLemmas12
 
 theorem lattice_translate_union_measure_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E]
@@ -95,19 +95,19 @@ theorem lattice_translate_union_measure_le {E : Type*} [NormedAddCommGroup E]
     simp only [Set.mem_vadd_set_iff_neg_vadd_mem, hPEq, Set.mem_ofPred_eq, Submodule.vadd_def,
         vadd_eq_add]
     constructor
-    · rintro ⟨m, hm, hmLeT⟩
-      exact ⟨-(l : E) + m, L.add_mem (L.neg_mem l.2) hm, by convert hmLeT using 1; abel⟩
-    · rintro ⟨m, hm, hmLeT⟩
-      exact ⟨(l : E) + m, L.add_mem l.2 hm, by convert hmLeT using 1; abel⟩
+    · rintro ⟨m, hm, hEqAdd⟩
+      exact ⟨-(l : E) + m, L.add_mem (L.neg_mem l.2) hm, by convert hEqAdd using 1; abel⟩
+    · rintro ⟨m, hm, hEqAdd⟩
+      exact ⟨(l : E) + m, L.add_mem l.2 hm, by convert hEqAdd using 1; abel⟩
   have hU : ∀ l : L, l +ᵥ (Set.univ : Set E) = Set.univ := fun l => Set.vadd_set_univ
   have hMeasLe : μ (P ∩ F) ≤ μ T := by
     rw [hF.measure_eq_tsum T]
     calc μ (P ∩ F) ≤ μ (⋃ l : L, (l +ᵥ T) ∩ F) := by
           apply measure_mono
-          rintro y ⟨⟨m, hm, hmLeT⟩, hMem⟩
+          rintro y ⟨⟨m, hm, hEqAdd⟩, hMem⟩
           refine Set.mem_iUnion.mpr ⟨-⟨m, hm⟩, ?_, hMem⟩
           rw [Set.mem_vadd_set_iff_neg_vadd_mem]
-          simpa [Submodule.vadd_def, add_comm] using hmLeT
+          simpa [Submodule.vadd_def, add_comm] using hEqAdd
       _ ≤ ∑' l : L, μ ((l +ᵥ T) ∩ F) := measure_iUnion_le _
   calc μ (P ∩ G) * μ F = ∑' _q : L ⧸ sublatticeAddSubgroup L L', μ (P ∩ F) * μ F := by
         rw [periodic_measure_eq_coset_tsum h hF hG hP, ENNReal.tsum_mul_right]
@@ -156,11 +156,11 @@ private theorem abs_det_mixed_mul_right {F : Type*} [Field F] [NumberField F] (y
 theorem volume_preimage_mul_right {F : Type*} [Field F] [NumberField F] {y : mixedSpace F}
     (hy : mixedEmbedding.norm y ≠ 0) (s : Set (mixedSpace F)) :
     volume ((· * y) ⁻¹' s) * ENNReal.ofReal (mixedEmbedding.norm y) = volume s := by
-  have hDetAux4 : LinearMap.det (LinearMap.mulRight ℝ y) ≠ 0 := by
+  have hDetNe : LinearMap.det (LinearMap.mulRight ℝ y) ≠ 0 := by
     rw [← abs_ne_zero, abs_det_mixed_mul_right]
     exact hy
   have hpos : 0 < mixedEmbedding.norm y := lt_of_le_of_ne (mixedEmbedding.norm_nonneg y) hy.symm
-  have h := MeasureTheory.Measure.addHaar_preimage_linearMap volume hDetAux4 s
+  have h := MeasureTheory.Measure.addHaar_preimage_linearMap volume hDetNe s
   rw [abs_inv, abs_det_mixed_mul_right] at h
   change volume ((LinearMap.mulRight ℝ y) ⁻¹' s) * _ = _
   rw [h, mul_comm, ← mul_assoc, ← ENNReal.ofReal_mul hpos.le, mul_inv_cancel₀ hy,
@@ -184,12 +184,12 @@ theorem ideal_translate_volume_mul_norm_le {F : Type*} [Field F] [NumberField F]
         (latticeBasis F)) *
       ENNReal.ofReal (FractionalIdeal.absNorm I : ℚ) ≤ volume s := by
   set J : FractionalIdeal (𝓞 F)⁰ F := FractionalIdeal.spanSingleton (𝓞 F)⁰ a⁻¹ * I with hJDef2
-  have hIndexJ : J ≠ 0 := mul_ne_zero (by simpa [FractionalIdeal.spanSingleton_eq_zero_iff] using ha) hI
-  set U : (FractionalIdeal (𝓞 F)⁰ F)ˣ := Units.mk0 J hIndexJ with hUDef2
+  have hJNeZero : J ≠ 0 := mul_ne_zero (by simpa [FractionalIdeal.spanSingleton_eq_zero_iff] using ha) hI
+  set U : (FractionalIdeal (𝓞 F)⁰ F)ˣ := Units.mk0 J hJNeZero with hUDef2
   set L := mixedEmbedding.idealLattice F U
   set L' : Submodule ℤ (mixedSpace F) := Submodule.span ℤ (Set.range (latticeBasis F))
   set T : Set (mixedSpace F) := (· * mixedEmbedding F a) ⁻¹' s with hTDef
-  have hPairNondeg : L' ≤ L := by
+  have hLLe : L' ≤ L := by
     intro x hx
     rw [mem_span_latticeBasis] at hx
     obtain ⟨r, rfl⟩ := hx
@@ -210,8 +210,8 @@ theorem ideal_translate_volume_mul_norm_le {F : Type*} [Field F] [NumberField F]
     · simp only [hTDef, Set.mem_preimage, add_mul, ← map_mul]
       rwa [show a⁻¹ * b * a = b by field_simp, add_comm]
   have hG := ZSpan.isAddFundamentalDomain (latticeBasis F) volume
-  have hDiff := fundamentalDomain_idealLattice F U
-  have key := lattice_translate_union_measure_le volume hPairNondeg hDiff hG T
+  have hFundDomain := fundamentalDomain_idealLattice F U
+  have key := lattice_translate_union_measure_le volume hLLe hFundDomain hG T
   rw [volume_fundamentalDomain_fractionalIdealLatticeBasis] at key
   have hvol := volume_preimage_mul_right (y := mixedEmbedding F a) (by simpa using ha) s
   have hNotConstant : (FractionalIdeal.absNorm (U : FractionalIdeal (𝓞 F)⁰ F) : ℝ) * mixedEmbedding.norm
@@ -220,9 +220,9 @@ theorem ideal_translate_volume_mul_norm_le {F : Type*} [Field F] [NumberField F]
     rw [norm_eq_norm, hUDef2, Units.val_mk0, hJDef2, map_mul, FractionalIdeal.absNorm_span_singleton]
     have h1 : |Algebra.norm ℚ a⁻¹| * |Algebra.norm ℚ a| = 1 := by
       rw [← abs_mul, ← map_mul, inv_mul_cancel₀ ha, map_one, abs_one]
-    have hFirst : |(Algebra.norm ℚ a⁻¹ : ℝ)| * |(Algebra.norm ℚ a : ℝ)| = 1 := by exact_mod_cast h1
+    have hNormInvMul : |(Algebra.norm ℚ a⁻¹ : ℝ)| * |(Algebra.norm ℚ a : ℝ)| = 1 := by exact_mod_cast h1
     push_cast
-    linear_combination ((FractionalIdeal.absNorm I : ℚ) : ℝ) * hFirst
+    linear_combination ((FractionalIdeal.absNorm I : ℚ) : ℝ) * hNormInvMul
   have hg0 : volume (fundamentalDomain (latticeBasis F)) ≠ 0 := by
     rw [volume_fundamentalDomain_latticeBasis]; simp [discr_ne_zero]
   have hgt : volume (fundamentalDomain (latticeBasis F)) ≠ ⊤ := by
@@ -285,29 +285,29 @@ theorem eventually_ideal_point_count_le {F : Type*} [Field F] [NumberField F]
     have := volume_fundamentalDomain_fractionalIdealLatticeBasis F J
     simp only [J, Units.val_mk0] at this
     exact this
-  obtain ⟨c, hc0, hDAux3⟩ := (fundamentalDomain_isBounded b).subset_ball_lt 0 0
+  obtain ⟨c, hc0, hDomainSubBall⟩ := (fundamentalDomain_isBounded b).subset_ball_lt 0 0
   have hlim : Tendsto (fun R : ℝ => (1 + c / R) ^ finrank ℚ F) atTop (𝓝 1) := by
     have : Tendsto (fun R : ℝ => c / R) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
     simpa using ((tendsto_const_nhds (x := (1 : ℝ))).add this).pow (finrank ℚ F)
-  have hRealization : ∀ᶠ R in atTop, (1 + c / R) ^ finrank ℚ F ≤ 2 ∧ 1 ≤ R :=
+  have hEventually : ∀ᶠ R in atTop, (1 + c / R) ^ finrank ℚ F ≤ 2 ∧ 1 ≤ R :=
     (hlim.eventually (ge_mem_nhds one_lt_two)).and (eventually_ge_atTop 1)
-  obtain ⟨R₀, hR₀⟩ := eventually_atTop.mp hRealization
+  obtain ⟨R₀, hR₀⟩ := eventually_atTop.mp hEventually
   refine ⟨R₀, fun R hR => ?_⟩
   obtain ⟨h2, hR1⟩ := hR₀ R hR
-  have hPos2 : 0 < R := by linarith
+  have hRPos : 0 < R := by linarith
   set S := {a : F | a ∈ I ∧ ∀ w : InfinitePlace F, w a < R}
   have hmem : ∀ a ∈ S, mixedEmbedding F a ∈
       Metric.ball 0 R ∩ (Submodule.span ℤ (Set.range b) : Set (mixedSpace F)) := by
     rintro a ⟨haI, haw⟩
     refine ⟨?_, ?_⟩
     · have := (convexBodyLT_mem F (fun _ => R.toNNReal)).mpr
-        (by simpa [Real.coe_toNNReal _ hPos2.le] using haw)
-      rwa [convexBodyLT_const_eq_ball (by simpa using hPos2), Real.coe_toNNReal _ hPos2.le] at this
+        (by simpa [Real.coe_toNNReal _ hRPos.le] using haw)
+      rwa [convexBodyLT_const_eq_ball (by simpa using hRPos), Real.coe_toNNReal _ hRPos.le] at this
     · exact (mem_span_fractionalIdealLatticeBasis F J).mpr ⟨a, by simpa [J] using haI, rfl⟩
-  have hBallInter : (Metric.ball (0 : mixedSpace F) R ∩
+  have hBallLatticeFinite : (Metric.ball (0 : mixedSpace F) R ∩
       (Submodule.span ℤ (Set.range b) : Set (mixedSpace F))).Finite :=
     setFinite_inter b Metric.isBounded_ball
-  have hS : S.Finite := (hBallInter.preimage (mixedEmbedding_injective F).injOn).subset hmem
+  have hS : S.Finite := (hBallLatticeFinite.preimage (mixedEmbedding_injective F).injOn).subset hmem
   refine ⟨hS, ?_⟩
   set P := hS.toFinset.image (mixedEmbedding F)
   have hcard : (S.ncard : ℝ≥0∞) = P.card := by
@@ -335,7 +335,7 @@ theorem eventually_ideal_point_count_le {F : Type*} [Field F] [NumberField F]
     simp only [Set.iUnion_subset_iff]
     rintro p hp _ ⟨x, hx, rfl⟩
     have h1 := (hP p hp).1
-    have h3 := hDAux3 hx
+    have h3 := hDomainSubBall hx
     rw [Metric.mem_ball, dist_zero_right] at h1 h3 ⊢
     simp only [vadd_eq_add]
     exact (norm_add_le p x).trans_lt (add_lt_add h1 h3)
@@ -343,13 +343,13 @@ theorem eventually_ideal_point_count_le {F : Type*} [Field F] [NumberField F]
   have hsum : volume (⋃ p ∈ P, p +ᵥ D) = P.card * volume D := by
     rw [measure_biUnion_finset hdisj (fun p _ => hD.const_vadd p)]
     simp [measure_vadd]
-  have hWeighted2 : 0 < R + c := by linarith
+  have hRcPos : 0 < R + c := by linarith
   have hball : volume (Metric.ball (0 : mixedSpace F) (R + c)) =
       convexBodyLTFactor F * ENNReal.ofReal (R + c) ^ finrank ℚ F := by
-    rw [← Real.coe_toNNReal _ hWeighted2.le, ← convexBodyLT_const_eq_ball (by simpa using hWeighted2),
+    rw [← Real.coe_toNNReal _ hRcPos.le, ← convexBodyLT_const_eq_ball (by simpa using hRcPos),
       convexBodyLT_volume, Finset.prod_pow_eq_pow_sum, sum_mult_eq, ENNReal.coe_pow,
       ENNReal.ofReal_coe_nnreal]
-  have hNormProd : (R + c) ^ finrank ℚ F ≤ 2 * R ^ finrank ℚ F := by
+  have hPowLeTwice : (R + c) ^ finrank ℚ F ≤ 2 * R ^ finrank ℚ F := by
     have : R + c = R * (1 + c / R) := by field_simp
     rw [this, mul_pow, mul_comm 2]
     exact mul_le_mul_of_nonneg_left h2 (by positivity)
@@ -358,11 +358,11 @@ theorem eventually_ideal_point_count_le {F : Type*} [Field F] [NumberField F]
         measure_mono hsub
     _ = convexBodyLTFactor F * ENNReal.ofReal (R + c) ^ finrank ℚ F := hball
     _ ≤ 2 * (convexBodyLTFactor F : ℝ≥0∞) * ENNReal.ofReal R ^ finrank ℚ F := by
-      rw [← ENNReal.ofReal_pow hWeighted2.le, ← ENNReal.ofReal_pow hPos2.le, mul_comm (2 : ℝ≥0∞),
+      rw [← ENNReal.ofReal_pow hRcPos.le, ← ENNReal.ofReal_pow hRPos.le, mul_comm (2 : ℝ≥0∞),
         mul_assoc]
       gcongr
       rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
-      exact ENNReal.ofReal_le_ofReal hNormProd
+      exact ENNReal.ofReal_le_ofReal hPowLeTwice
 
 end ArithmeticCore.NumberFields
 

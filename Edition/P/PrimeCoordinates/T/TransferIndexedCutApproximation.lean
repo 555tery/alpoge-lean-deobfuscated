@@ -24,7 +24,7 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDe
 end Shadow
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {C₀ : ℕ}
 theorem _root_.ArithmeticCore.canTransfer.exists_rat_indexed_cut_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hOffNe : 6 * c + 27 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 6 * c + 27 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
+    [ArithmeticCore.canTransfer.Control (C : ℝ)] (hExp3 : 6 * c + 27 ≤ ArithmeticCore.canTransfer.logT.be) : ∃ C' : ℕ, C' = 6 * c + 27 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter,
     ∀ (y : Fin 3 → A.M.F) (R D : ℝ) (I : Finset CoordSlot) (θ : ℝ≥0), (∀ v, IsRat d (y v) R D) → R ≤ s.lam ^ c →
     D ≤ s.J → H (restrictTo I) ≤ s.t ^ 2 → θ ≤ 2 * s.lam →
     ∃ w, IsRat d w (3 * R + 2 * s.lam * s.t ^ 2 + 16) (3 * D + s.lam ^ C') ∧
@@ -32,12 +32,12 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_indexed_cut_approx (hA : De
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
         dist (A.restrictValue p.1 w) (hDataZ (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6 ⊞₂
           θ • indexElement (A.res p.1) I) ≤ ∑ v, dist (A.restrictValue p.1 (y v)) (yb v) + 15) := by
-  obtain ⟨C₁, hConstPos, ratio_height_double⟩ := ArithmeticCore.canTransfer.exists_rat_threePoint_approx hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, neg⟩ := ArithmeticCore.canTransfer.exists_rat_approx_indexElement hA (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₃, hCSecond, box⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hCOneSpec, hCOneBound⟩ := ArithmeticCore.canTransfer.exists_rat_threePoint_approx hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hCTwoSpec, neg⟩ := ArithmeticCore.canTransfer.exists_rat_approx_indexElement hA (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₃, hCThreeSpec, box⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   set m := C₁ + C₂ + C₃ + 1
   refine ⟨m + 1, by omega, ?_⟩
-  filter_upwards [ratio_height_double,
+  filter_upwards [hCOneBound,
     neg,
     box,
     ArithmeticCore.canTransfer.eventually_le_lambda 18 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
@@ -46,8 +46,8 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_indexed_cut_approx (hA : De
     ArithmeticCore.canTransfer.eventually_le_J 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_lambda_power_absorption 2 1 (c + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_lambda_power_absorption 2 0 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
-    ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone] with s ratio_height_double neg box hl hTLeL hm hIndexJ hLeftEstimate hRightEstimate ⟨_, _, pos, anti⟩ y R D I θ hy hR hD hI hθ
-  clear hOffNe hConstPos hConstantPos hCSecond
+    ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone] with s hCOneBound neg box hl hTLeL hm hIndexJ hLeftEstimate hRightEstimate ⟨_, _, pos, anti⟩ y R D I θ hy hR hD hI hθ
+  clear hExp3 hCOneSpec hCTwoSpec hCThreeSpec
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
   have hInvLambdaPowLeOne : ∀ a, s.invLambdaPow a ≤ 1 := fun a => by simpa [Sc.invLambdaPow] using anti (Nat.zero_le a)
@@ -55,7 +55,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_indexed_cut_approx (hA : De
     rw [pow_succ, mul_comm]
     gcongr
   have hFourJLeCube : 4 * s.J ≤ s.J ^ 3 := by nlinarith [mul_le_mul hIndexJ hIndexJ (by norm_num) (by linarith)]
-  obtain ⟨h, rat, hRatioHeight, hRatioBound⟩ := ratio_height_double y R D hy (hR.trans (hLamPowMono (by omega))) hD
+  obtain ⟨h, rat, hRatioHeight, hRatioBound⟩ := hCOneBound y R D hy (hR.trans (hLamPowMono (by omega))) hD
   obtain ⟨n₀, hIndexSpec, hIndexBound⟩ := neg I hI
   have hSmulIsRat : IsRat d (θ • n₀) (2 * s.lam * s.t ^ 2) (2 * s.lam ^ m) := by
     refine (hIndexSpec.smul hA θ).mono (by gcongr) ?_

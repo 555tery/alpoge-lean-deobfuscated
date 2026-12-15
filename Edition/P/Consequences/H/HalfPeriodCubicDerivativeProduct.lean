@@ -103,7 +103,8 @@ theorem half_period_product_of_uniformization : HalfPeriodProductOfComplexUnifor
   have d₃ : 2 * ((Λ.ω₁ + Λ.ω₂) / 2) ∈ Λ.lattice := by
     rw [mul_div_cancel₀ _ two_ne_zero]
     exact add_mem Λ.ω₁_mem_lattice Λ.ω₂_mem_lattice
-  refine half_derivative_product_of_cubic_roots _ _ _ _ _ (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₁ d₁) (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₂ d₂)
+  refine half_derivative_product_of_cubic_roots _ _ _ _ _ (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₁ d₁)
+      (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₂ d₂)
     (weierstrass_p_cubic_eq_zero_of_double_mem Λ h₃ d₃) (weierstrass_p_ne_half_period_of_sub_not_mem hA Λ h₁ h₂ d₂ ?_)
     (weierstrass_p_ne_half_period_of_sub_not_mem hA Λ h₁ h₃ d₃ ?_) (weierstrass_p_ne_half_period_of_sub_not_mem hA Λ h₂ h₃ d₃ ?_)
   · exact not_mem_lattice_of_nonintegral_coords (1 / 2) (-1 / 2) (by push_cast; ring) (by norm_num)

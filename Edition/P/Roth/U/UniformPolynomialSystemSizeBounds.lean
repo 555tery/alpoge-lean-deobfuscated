@@ -112,12 +112,16 @@ theorem presentation_accumulated_degree_monotone (N q d t u : ℕ) : Monotone (p
   refine monotone_nat_of_le_succ fun j => ?_
   rcases j with _ | j
   · simp [presentationAccumulatedDegree]
-  · show presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u (j + 1) + presentationDegreeGrowthBound N q d t +
-      (d - 1) * (4 * (presentationAccumulatedDegree N q d t u (j + 1) + presentationDegreeGrowthBound N q d t) + 2 + presentationExponentOffset N q d t u)
+  · show presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u (j + 1) +
+      presentationDegreeGrowthBound N q d t +
+      (d - 1) * (4 * (presentationAccumulatedDegree N q d t u (j + 1) + presentationDegreeGrowthBound N q d t) +
+          2 + presentationExponentOffset N q d t u)
     omega
 
 theorem exists_card_bound_base (N q d t u : ℕ) : ∃ S : ℕ, presentationParameterBound N q d t u = S ^ 8 ∧ 10 ≤ S ∧ N ≤ S ∧ q ≤ S ∧ d ≤ S ∧
-    presentationQuadraticDegree N q t ≤ S ∧ presentationUpperDegree N q t ≤ S ∧ presentationDegreeWeightFactor N q d t ≤ S ∧ presentationWeightDenominator N q d t ≤ S ∧ presentationDegreeGapProduct N q t ≤ S ∧
+    presentationQuadraticDegree N q t ≤ S ∧ presentationUpperDegree N q t ≤ S ∧
+        presentationDegreeWeightFactor N q d t ≤ S ∧ presentationWeightDenominator N q d t ≤ S ∧
+        presentationDegreeGapProduct N q t ≤ S ∧
     presentationNextExponent N q d t u (d + 1) ≤ S :=
   ⟨_, rfl, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
 
@@ -150,12 +154,14 @@ theorem presentation_size_bounds : PresentationCardinalityBounds := by
     omega
   · rcases j with _ | j
     · simp only [presentationStageExponent]; omega
-    · have hj' : presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u d := presentation_accumulated_degree_monotone N q d t u (by omega)
+    · have hj' : presentationAccumulatedDegree N q d t u (j + 1) ≤ presentationAccumulatedDegree N q d t u d :=
+        presentation_accumulated_degree_monotone N q d t u (by omega)
       have : presentationStageExponent N q d t u (j + 1) ≤ presentationNextExponent N q d t u (d + 1) := by
         simp only [presentationStageExponent, presentationNextExponent, Nat.add_sub_cancel, show j + 2 - 1 = j + 1 by omega]; omega
       omega
   · intro R _ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x
-    refine (total_degree_presentation_polynomial_le B matrixIndex M M₀ shiftCoeff2 j₁ j₂ _ _ _ x).trans (le_pow_eight_of_le_nine_mul_cube hS ?_)
+    refine (total_degree_presentation_polynomial_le B matrixIndex M M₀ shiftCoeff2 j₁ j₂ _ _ _ x).trans
+        (le_pow_eight_of_le_nine_mul_cube hS ?_)
     have hqNGLeCube : q * N * presentationDegreeGapProduct N q t ≤ S ^ 3 :=
       (Nat.mul_le_mul (Nat.mul_le_mul hq hN) hG).trans (by rw [pow_three, mul_assoc])
     omega

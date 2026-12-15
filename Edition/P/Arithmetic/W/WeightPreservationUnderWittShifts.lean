@@ -66,7 +66,8 @@ private theorem mem_weight_at_most_of_le28 {γ γ' : ℝ} (h : γ ≤ γ') {Q : 
     Q ∈ weightAtMost p dep K ω γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-private theorem X_mem_weight_at_most4 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω (ω v.1.1 * coordWeight p v) :=
+private theorem X_mem_weight_at_most4 (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ weightAtMost p dep K ω
+    (ω v.1.1 * coordWeight p v) :=
   mem_weightAtMost_iff.2 fun a ha => by
     rw [support_X, Finset.mem_singleton] at ha
     rw [ha, indexWeight, Finsupp.weight_single, one_smul]
@@ -82,7 +83,8 @@ private theorem prod_pow_mem_weight_at_most {τ : Type} {f : τ → CoordPolynom
     exact mul_mem_weightAtMost (pow_mem_weight_le (hf i) (e i)) ih
 
 private theorem aeval_mem_weight_at_most4 {κ' : Type} {depPrime : κ' → ℕ} {ω' : κ' → ℝ}
-    {g : CoordIndex dep → CoordPolynomial K depPrime} (hg : ∀ v, g v ∈ weightAtMost p depPrime K ω' (ω v.1.1 * coordWeight p v)) {Q : CoordPolynomial K dep}
+    {g : CoordIndex dep → CoordPolynomial K depPrime} (hg : ∀ v, g v ∈ weightAtMost p depPrime K ω' (ω v.1.1 *
+        coordWeight p v)) {Q : CoordPolynomial K dep}
     {γ : ℝ} (hQ : Q ∈ weightAtMost p dep K ω γ) : aeval g Q ∈ weightAtMost p depPrime K ω' γ := by
   rw [Q.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
@@ -105,7 +107,8 @@ private theorem carry_sum_mem_weightAtMost {u w : CoordPolynomial K dep} {b : �
         weightAtMost p dep K ω (p * b) := by
   refine Submodule.sum_mem _ fun i hi => ?_
   rw [← zsmul_eq_mul]
-  refine zsmul_mem (mem_weight_at_most_of_le28 (le_of_eq ?_) (mul_mem_weightAtMost (pow_mem_weight_le hu i) (pow_mem_weight_le hw (p - i)))) _
+  refine zsmul_mem (mem_weight_at_most_of_le28 (le_of_eq ?_) (mul_mem_weightAtMost (pow_mem_weight_le hu i)
+      (pow_mem_weight_le hw (p - i)))) _
   rw [Nat.cast_sub (Finset.mem_Ico.1 hi).2.le]
   ring
 

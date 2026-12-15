@@ -9,7 +9,8 @@ noncomputable section
 
 namespace ArithmeticCore.DiophantineExamples.Field
 
-open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
+open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
+    ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
 namespace generic_relation_specialization
@@ -127,7 +128,8 @@ theorem specialize_eighth_power_relations {L M : Type} {A : Type*} [Field L] [Fi
     ⟨⟨E₁, hi E₁ 8 (-u (σ 3)) (by norm_num) (by rw [hWithin, map_neg])⟩, rfl⟩
   have r1 : weightedProjectiveTriple ^ 2 + subspaceLiftSum ^ 2 = zα * intToComplex * extAux := Subtype.ext (by push_cast; exact h1)
   have r2 : intToComplex ^ 2 + extAux ^ 2 = zα * weightedProjectiveTriple * subspaceLiftSum := Subtype.ext (by push_cast; exact h2)
-  refine ⟨σ, ψ zα, ψ weightedProjectiveTriple, ψ subspaceLiftSum, ψ intToComplex, ψ extAux, ?_, key weightedProjectiveTriple 8 _ hA₁, key subspaceLiftSum 8 _ hB₁, ?_, ?_, ?_, ?_⟩
+  refine ⟨σ, ψ zα, ψ weightedProjectiveTriple, ψ subspaceLiftSum, ψ intToComplex, ψ extAux, ?_,
+      key weightedProjectiveTriple 8 _ hA₁, key subspaceLiftSum 8 _ hB₁, ?_, ?_, ?_, ?_⟩
   · rw [key zα 4 2 (by rw [hα, map_ofNat]), map_ofNat]
   · rw [key intToComplex 8 (-u (σ 2)) (by rw [hC₁, map_neg]), map_neg]
   · rw [key extAux 8 (-u (σ 3)) (by rw [hWithin, map_neg]), map_neg]
@@ -165,7 +167,8 @@ theorem generic_relation_specialization : GenericRelationSpecialization := by
     exact hx
   have hKer : ∀ p : MvPolynomial (Fin 2) ℚ, aeval a p = 0 → aeval ![x, y] p = 0 := by
     intro p hp
-    obtain ⟨q, rfl⟩ := generic_relation_specialization.irreducible_dvd_of_aeval_eq_zero hfr.exists_torsion_mul_eval_ne_zero 1 hind hAevalPsi hp
+    obtain ⟨q, rfl⟩ := generic_relation_specialization.irreducible_dvd_of_aeval_eq_zero
+        hfr.exists_torsion_mul_eval_ne_zero 1 hind hAevalPsi hp
     rw [map_mul, hAevalPsiXY, zero_mul]
   let hAtZero3 : MvPolynomial (Fin 2) ℚ →+* (aeval a : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] L).range :=
     (aeval a : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] L).rangeRestrict.toRingHom
@@ -192,7 +195,8 @@ theorem generic_relation_specialization : GenericRelationSpecialization := by
     convert hOn using 2 with i
     exact hLabelBound hxPowPos weierstrassY2 i
   have hY := generic_relation_specialization.eighth_power_relations_smul (algebraMap F (AlgebraicClosure F) b) _
-    (generic_relation_specialization.specialize_eighth_power_relations Subtype.val_injective φ (fun i => hAtZero3 (pl i)) hAlgebraicCondition)
+    (generic_relation_specialization.specialize_eighth_power_relations Subtype.val_injective φ (fun i =>
+        hAtZero3 (pl i)) hAlgebraicCondition)
   convert hY using 2 with i
   rw [hfr.point.2.1 i, map_mul, hφ]
   simp only [evalAt, RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]

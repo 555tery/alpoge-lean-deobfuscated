@@ -10,7 +10,7 @@ public import P.Vojta.D.DeterminantVolumeAndDerivationAlgebra
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.RationalPlaces
+namespace ArithmeticCore.V.AbcCriteria.stages2
 open Matrix
 
 private lemma padicNorm_sum_le_one (p : Nat.Primes) {α : Type*} (s : Finset α) (F : α → ℚ)
@@ -28,8 +28,8 @@ private lemma padicNorm_int_mul_le_one (p : Nat.Primes) (z : ℤ) {x : ℚ} (hx 
     _ = 1 := one_mul 1
 
 theorem short_vector_dichotomy_holds : PadicImplication := by
-  intro transfer lattice κ _ _ M M' ε hfin hDetAux4 hdet' hε
-  obtain ⟨B, hB, hAbsAux⟩ := lattice κ M hfin hDetAux4
+  intro transfer lattice κ _ _ M M' ε hfin hdet2 hdet' hε
+  obtain ⟨B, hB, hBSpec⟩ := lattice κ M hfin hdet2
   set r := Fintype.card κ
   let σ : κ ≃ Fin r := Fintype.equivFin κ
   let C : Matrix κ κ ℝ := (M' * B).map (Rat.cast : ℚ → ℝ)
@@ -41,7 +41,7 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
   let L : (Fin r → ℝ) →ₗ[ℝ] (κ → ℝ) := C.mulVecLin ∘ₗ LinearMap.funLeft ℝ ℝ σ
   let N : Seminorm ℝ (Fin r → ℝ) := (normSeminorm ℝ (κ → ℝ)).comp L
   have hN : ∀ x, N x = ‖C *ᵥ (x ∘ σ)‖ := fun x => rfl
-  have hNSpec : ∀ x, N x = 0 → x = 0 := by
+  have hNInj : ∀ x, N x = 0 → x = 0 := by
     intro x hx
     rw [hN, norm_eq_zero] at hx
     have h1 : x ∘ σ = 0 := by
@@ -51,7 +51,7 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
     simpa using congrFun h1 (σ.symm i)
   by_cases imported_bound_spec : ∀ θ : Fin r → ℤ, θ ≠ 0 → ∃ x, N x ≤ 1 ∧ ε ≤ |∑ a, θ a * x a|
   · right
-    obtain ⟨e, he, heN⟩ := transfer r N ε hε hNSpec imported_bound_spec
+    obtain ⟨e, he, heN⟩ := transfer r N ε hε hNInj imported_bound_spec
     let E : Matrix κ κ ℚ := fun a b => (e (σ b) (σ a) : ℚ)
     refine ⟨B * E, ?_, ?_, ?_⟩
     · have hE : E.det ≠ 0 := by
@@ -66,7 +66,7 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
       rw [← Matrix.mul_assoc, mul_apply]
       refine padicNorm_sum_le_one q _ _ fun c _ => ?_
       show padicNorm q ((M q * B) a c * (e (σ b) (σ c) : ℚ)) ≤ 1
-      rw [mul_comm]; exact padicNorm_int_mul_le_one q _ (hAbsAux q a c).1
+      rw [mul_comm]; exact padicNorm_int_mul_le_one q _ (hBSpec q a c).1
     · intro a b
       have key : (((M' * (B * E)) a b : ℚ) : ℝ) = (C *ᵥ ((fun i => (e (σ b) i : ℝ)) ∘ σ)) a := by
         rw [← Matrix.mul_assoc, mul_apply]
@@ -79,15 +79,15 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
         _ ≤ 3 ^ r / ε := heN (σ b)
   · left
     push Not at imported_bound_spec
-    obtain ⟨hPos14, hTheta, hUpper⟩ := imported_bound_spec
-    let t : κ → ℚ := fun c => (hPos14 (σ c) : ℚ)
-    have hBAux3 : IsUnit B.det := isUnit_iff_ne_zero.mpr hB
+    obtain ⟨boundVal, hBoundSpec, hBoundProp⟩ := imported_bound_spec
+    let t : κ → ℚ := fun c => (boundVal (σ c) : ℚ)
+    have hBUnit : IsUnit B.det := isUnit_iff_ne_zero.mpr hB
     refine ⟨vecMul t B⁻¹, ?_, ?_, ?_⟩
     · intro h0
-      apply hTheta
+      apply hBoundSpec
       have ht : t = 0 := by
         have h1 := congrArg (fun v => vecMul v B) h0
-        simpa [vecMul_vecMul, nonsing_inv_mul _ hBAux3] using h1
+        simpa [vecMul_vecMul, nonsing_inv_mul _ hBUnit] using h1
       funext i
       have h2 := congrFun ht (σ.symm i)
       simpa [t] using h2
@@ -95,7 +95,7 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
       rw [vecMul_vecMul, ← Matrix.mul_inv_rev]
       simp only [vecMul, dotProduct]
       refine padicNorm_sum_le_one q _ _ fun c _ => ?_
-      exact padicNorm_int_mul_le_one q _ (hAbsAux q c a).2
+      exact padicNorm_int_mul_le_one q _ (hBSpec q c a).2
     · intro a
       rw [vecMul_vecMul, ← Matrix.mul_inv_rev]
       set D := (M' * B)⁻¹ with hD
@@ -111,10 +111,10 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
         refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun c => ?_
         rw [Real.norm_eq_abs, one_apply]
         split_ifs <;> simp
-      have hsum : ∑ i, (hPos14 i : ℝ) * x i = ((vecMul t D a : ℚ) : ℝ) := by
-        rw [← Equiv.sum_comp σ (fun i => (hPos14 i : ℝ) * x i)]
+      have hsum : ∑ i, (boundVal i : ℝ) * x i = ((vecMul t D a : ℚ) : ℝ) := by
+        rw [← Equiv.sum_comp σ (fun i => (boundVal i : ℝ) * x i)]
         simp [t, x, vecMul, dotProduct]
       rw [← hsum]
-      exact (hUpper x hx).le
+      exact (hBoundProp x hx).le
 
-end ArithmeticCore.V.AbcCriteria.RationalPlaces
+end ArithmeticCore.V.AbcCriteria.stages2

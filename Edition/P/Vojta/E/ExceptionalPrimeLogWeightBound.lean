@@ -96,13 +96,13 @@ theorem exceptional_prime_log_weight_bound : ExceptionalPrimeValuationBound := b
       _ ≤ ∑ q ∈ hfin.toFinset, ∑ l, ((|padicValRat q (x l)| : ℤ) : ℝ) * Real.log (q : ℕ) := by
           refine Finset.sum_le_sum fun q hq => ?_
           obtain ⟨l, hl⟩ := (Set.Finite.mem_toFinset _).mp hq
-          have hlog : 0 ≤ Real.log (q : ℕ) := Real.log_natCast_nonneg _
+          have hLogNonneg : 0 ≤ Real.log (q : ℕ) := Real.log_natCast_nonneg _
           have hR : (R : ℝ) ≤ ((|padicValRat q (x l)| : ℤ) : ℝ) := by exact_mod_cast hl.le
           calc (R : ℝ) * Real.log (q : ℕ) ≤ ((|padicValRat q (x l)| : ℤ) : ℝ) * Real.log (q : ℕ) :=
-                mul_le_mul_of_nonneg_right hR hlog
+                mul_le_mul_of_nonneg_right hR hLogNonneg
             _ ≤ ∑ l, ((|padicValRat q (x l)| : ℤ) : ℝ) * Real.log (q : ℕ) :=
                 Finset.single_le_sum (f := fun l => ((|padicValRat q (x l)| : ℤ) : ℝ) * Real.log (q : ℕ))
-                  (fun _ _ => mul_nonneg (by positivity) hlog) (Finset.mem_univ l)
+                  (fun _ _ => mul_nonneg (by positivity) hLogNonneg) (Finset.mem_univ l)
       _ = ∑ l, ∑ q ∈ hfin.toFinset, ((|padicValRat q (x l)| : ℤ) : ℝ) * Real.log (q : ℕ) := Finset.sum_comm
       _ ≤ ∑ l, 2 * Height.logHeight₁ (x l) :=
           Finset.sum_le_sum fun l _ => sum_abs_valuation_log_le_twice_height _ (x l)

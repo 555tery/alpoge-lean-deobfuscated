@@ -82,7 +82,8 @@ theorem prime_torsion_mem_range (hLeT : TorsionCoordsAlgebraic) {W : Weierstrass
   rcases P with _ | ⟨x, y, h⟩
   · exact ⟨0, map_zero _⟩
   · obtain ⟨⟨x', rfl⟩, y', rfl⟩ := hLeT W q x y h hΔ hq hP
-    exact ⟨.some x' y' ((WeierstrassCurve.Affine.baseChange_nonsingular (W := W) (Algebra.ofId AlgebraicNumbers2 ℂ).injective x' y').mp h), rfl⟩
+    exact ⟨.some x' y' ((WeierstrassCurve.Affine.baseChange_nonsingular (W :=
+        W) (Algebra.ofId AlgebraicNumbers2 ℂ).injective x' y').mp h), rfl⟩
 
 theorem exists_lift_of_mem_complex_point_range {G : Type*} [AddCommGroup G] {W : WeierstrassCurve AlgebraicNumbers2}
     (ψ : G →+ (W.map (algebraMap AlgebraicNumbers2 ℂ)).toAffine.Point) (hψ : ∀ g, ψ g ∈ (complexPointMap W).range) :

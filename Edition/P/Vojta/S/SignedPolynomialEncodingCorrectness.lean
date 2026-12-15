@@ -186,7 +186,8 @@ end SearchProcedure2
 theorem signed_polynomial_correctness : SignedPolynomialCorrectness := by
   intro p q
   exact ⟨SearchProcedure2.val_append X p q, SearchProcedure2.val_sub9 X p q, SearchProcedure2.val_mul20 X p q,
-    fun l => SearchProcedure2.val_pderiv l p, SearchProcedure2.is_zero_iff_val_X_eq_zero p, fun R _ x => SearchProcedure2.val_eq_aeval_val_X x p,
+    fun l => SearchProcedure2.val_pderiv l p, SearchProcedure2.is_zero_iff_val_X_eq_zero p, fun R _ x =>
+        SearchProcedure2.val_eq_aeval_val_X x p,
     SearchProcedure2.exists_representation_with_length_support⟩
 
 end ArithmeticCore.V.SchemeSetting2

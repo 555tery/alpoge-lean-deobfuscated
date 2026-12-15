@@ -9,11 +9,11 @@ import P.Vojta.U.UnitRescalingSupplement
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.ScaledComponentRepresentation
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 
-namespace ClearedDenominatorPerturbation
+namespace PrimePowerBounds
 
 def wittWeight2 (p : ℕ) {ζ : Type} {dep : ζ → ℕ} (a : WittMultiIndex dep) : ℕ :=
   Finsupp.weight (fun v : CoordIndex dep => p ^ v.1.2) a
@@ -364,10 +364,10 @@ lemma index_add_single_zeroth {p : ℕ} {m Γ : ℕ} {ι : Type} (J : WittMultiI
   erw [Finsupp.weight_single]
   simp [firstWittIdx, mul_comm]
 
-lemma pow_mem_evaluatedFiltration3 (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type} [Field K]
+lemma pow_mem_evaluatedFiltration3 (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type} [Field K]
     [CharP K p] [CommRing S] [Algebra K S] (n : ℕ) (w : η → WittVector p S) {a : S} {d : ℝ}
     (ha : a ∈ evalSpace p K n w d) (e : ℕ) : a ^ e ∈ evalSpace p K n w (e * d) := by
-  obtain ⟨_, h1, hmul, -⟩ := hSL p K n η S w
+  obtain ⟨_, h1, hmul, -⟩ := hSLLe p K n η S w
   induction e with
   | zero => simpa using h1
   | succ e ih =>
@@ -376,25 +376,25 @@ lemma pow_mem_evaluatedFiltration3 (hSL : PeriodRepresentation.weightedSpanLawsS
     convert this using 2
     push_cast; ring
 
-lemma intCast_mem_evaluatedFiltration_zero (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type}
+lemma intCast_mem_evaluatedFiltration_zero (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type}
     [Field K] [CharP K p] [CommRing S] [Algebra K S] (m : ℕ) (w : η → WittVector p S) (z : ℤ) :
     (z : S) ∈ evalSpace p K (m + 1) w 0 := by
-  obtain ⟨-, -, -, -, hint, -⟩ := hSL p K (m + 1) η S w
+  obtain ⟨-, -, -, -, hint, -⟩ := hSLLe p K (m + 1) η S w
   have := hint z 0 (Nat.succ_pos m)
   rw [← WittVector.constantCoeff_apply, map_intCast] at this
   simpa using this
 
-lemma coeff_zero_pow_mem_evaluated_filtration (hSL : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type}
+lemma coeff_zero_pow_mem_evaluated_filtration (hSLLe : PeriodRepresentation.weightedSpanLawsStatement) {p : ℕ} [Fact p.Prime] {K S η : Type}
     [Field K] [CharP K p] [CommRing S] [Algebra K S] (m c : ℕ) (w : η → WittVector p S)
     {a : WittVector p S} (ha : WittWeightBound p K (m + 1) w c a) :
     a.coeff 0 ^ p ^ m ∈ evalSpace p K (m + 1) w c := by
-  have h := pow_mem_evaluatedFiltration3 hSL (m + 1) w (ha 0 (Nat.succ_pos m)) (p ^ m)
+  have h := pow_mem_evaluatedFiltration3 hSLLe (m + 1) w (ha 0 (Nat.succ_pos m)) (p ^ m)
   have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   convert h using 2
   push_cast
   field_simp
   ring
 
-end ClearedDenominatorPerturbation
+end PrimePowerBounds
 
 end ArithmeticCore.FixedDegree2

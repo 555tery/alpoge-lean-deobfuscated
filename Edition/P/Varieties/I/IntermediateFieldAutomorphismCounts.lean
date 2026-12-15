@@ -11,7 +11,7 @@ open Set IntermediateField
 namespace ProjectiveVarieties2.C.AutomorphismCounting
 variable {K Ω R ι : Type} [Field K] [Field Ω] [Field R] [Algebra K Ω] [IsGalois K Ω]
 
-theorem growthRate [Finite ι] {L : IntermediateField K Ω} {r : ι → Ω ≃ₐ[K] Ω} (h : ∀ σ : Ω ≃ₐ[K] Ω, ∃ a, ∀ y ∈ L, r a y = σ y) : Module.rank K L ≤ Nat.card ι := by
+theorem rank_le_card_of_restrictions_cover [Finite ι] {L : IntermediateField K Ω} {r : ι → Ω ≃ₐ[K] Ω} (h : ∀ σ : Ω ≃ₐ[K] Ω, ∃ a, ∀ y ∈ L, r a y = σ y) : Module.rank K L ≤ Nat.card ι := by
   refine rank_le fun s l => ?_
   have := (s.finite_toSet.image L.val).to_subtype
   have := finiteDimensional_adjoin (K := K) (S := L.val '' s) fun x _ => Algebra.IsIntegral.isIntegral x
@@ -25,13 +25,13 @@ theorem growthRate [Finite ι] {L : IntermediateField K Ω} {r : ι → Ω ≃�
   obtain ⟨τ, rfl⟩ := minpoly.exists_algEquiv_of_root' (Algebra.IsAlgebraic.isAlgebraic θ.1) (Polynomial.aeval_eq_zero_of_mem_rootSet m)
   exact (h τ).imp fun a q => q _ ((adjoin_le_iff (T := L)).2 (image_subset_iff.2 fun x _ => x.2) θ.2)
 omit [IsGalois K Ω] in
-theorem agree_on_supported_paths {S : Set Ω} {σ τ : Ω ≃ₐ[K] Ω} (h : ∀ y ∈ S, σ y = τ y) : ∀ y ∈ adjoin K S, σ y = τ y := fun y m =>
+theorem eqOn_adjoin_of_eqOn {S : Set Ω} {σ τ : Ω ≃ₐ[K] Ω} (h : ∀ y ∈ S, σ y = τ y) : ∀ y ∈ adjoin K S, σ y = τ y := fun y m =>
   DFunLike.congr_fun (adjoin_algHom_ext K (φ₁ := σ.toAlgHom.comp (val _)) (φ₂ := τ.toAlgHom.comp (val _)) h) ⟨y, m⟩
 variable [Algebra Ω R] [Algebra K R] [IsScalarTower K Ω R]
-theorem left_independent_input_proof [Finite (R ≃ₐ[Ω] R)] {𝓕 : Set (IntermediateField K R)} {V : (Ω ≃ₐ[K] Ω) → R ≃+* R → Prop} (tr : ∀ σ τ α β, V σ α → V τ β → V (σ.trans τ) (α.trans β))
+theorem finite_of_galois_compatible_lifts [Finite (R ≃ₐ[Ω] R)] {𝓕 : Set (IntermediateField K R)} {V : (Ω ≃ₐ[K] Ω) → R ≃+* R → Prop} (tr : ∀ σ τ α β, V σ α → V τ β → V (σ.trans τ) (α.trans β))
     (hB : ∀ W ∈ 𝓕, ∃ (κ : Type) (B : Module.Basis κ Ω R), (∀ i, B i ∈ W) ∧ ∀ σ α, (V σ α ∧ ∀ w ∈ W, α w = w) → ∀ x i, B.repr (α x) i = σ (B.repr x i))
     (hα : ∀ W ∈ 𝓕, ∀ σ, ∃ α, V σ α ∧ ∀ w ∈ W, α w = w)
-    (logDetDefect : ∀ (W W' : IntermediateField K R) σ α β, (V σ α ∧ ∀ w ∈ W, α w = w) → (V σ β ∧ ∀ w ∈ W', β w = w) → ∃ a : R ≃ₐ[Ω] R, β = α.trans a)
+    (exists_algEquiv_trans_of_compatible : ∀ (W W' : IntermediateField K R) σ α β, (V σ α ∧ ∀ w ∈ W, α w = w) → (V σ β ∧ ∀ w ∈ W', β w = w) → ∃ a : R ≃ₐ[Ω] R, β = α.trans a)
     {I : (Ω ≃ₐ[K] Ω) → Prop} (u : ∀ W ∈ 𝓕, ∀ W' ∈ 𝓕, ∀ σ α β, I σ → (V σ α ∧ ∀ w ∈ W, α w = w) → (V σ β ∧ ∀ w ∈ W', β w = w) → α = β) {𝓛 : Finset (IntermediateField K Ω)} {c : ℕ}
     (hc : Nat.card (R ≃ₐ[Ω] R) ≤ c) (hL : ∀ L : IntermediateField K Ω, Module.rank K L ≤ c → (∀ y ∈ L, ∀ σ, I σ → σ y = y) → L ∈ 𝓛) : 𝓕.encard ≤ (𝓛.card * c ^ c : ℕ) := by
   classical
@@ -39,7 +39,7 @@ theorem left_independent_input_proof [Finite (R ≃ₐ[Ω] R)] {𝓕 : Set (Inte
   · simp
   have := Fintype.ofFinite (R ≃ₐ[Ω] R)
   choose! α l using hα
-  choose! a ha using fun W (m : W ∈ 𝓕) σ => logDetDefect W W₀ σ _ _ (l W m σ) (l W₀ m₀ σ)
+  choose! a ha using fun W (m : W ∈ 𝓕) σ => exists_algEquiv_trans_of_compatible W W₀ σ _ _ (l W m σ) (l W₀ m₀ σ)
   obtain ⟨κ, B, -, b⟩ := hB W₀ m₀
   obtain ⟨L, eL⟩ : ∃ L : IntermediateField K R → IntermediateField K Ω, ∀ W, L W = adjoin K {y | ∃ w ∈ W, ∃ i, B.repr w i = y} := ⟨_, fun _ => rfl⟩
   have e : ∀ W ∈ 𝓕, ∀ σ, ∀ w ∈ W, ∀ i, σ (B.repr w i) = B.repr (a W σ w) i := fun W m σ w q i => by
@@ -47,7 +47,7 @@ theorem left_independent_input_proof [Finite (R ≃ₐ[Ω] R)] {𝓕 : Set (Inte
     rfl
   have intCast_mulVec_eq : ∀ M : IntermediateField K Ω, (∃ W ∈ 𝓕, L W = M) → ∃ r : (R ≃ₐ[Ω] R) → Ω ≃ₐ[K] Ω, ∀ σ : Ω ≃ₐ[K] Ω, ∃ j, ∀ y ∈ M, r j y = σ y := by
     rintro _ ⟨W, m, rfl⟩
-    refine ⟨Function.invFun (a W), fun σ => ⟨a W σ, eL W ▸ agree_on_supported_paths ?_⟩⟩
+    refine ⟨Function.invFun (a W), fun σ => ⟨a W σ, eL W ▸ eqOn_adjoin_of_eqOn ?_⟩⟩
     rintro _ ⟨w, q, i, rfl⟩
     rw [e W m _ w q, e W m _ w q, Function.invFun_eq (f := a W) ⟨σ, rfl⟩]
   choose! r hr using intCast_mulVec_eq
@@ -70,7 +70,7 @@ theorem left_independent_input_proof [Finite (R ≃ₐ[Ω] R)] {𝓕 : Set (Inte
     rw [← z, algebraMap_smul]
     exact W'.smul_mem (p i)
   refine (encard_le_encard_of_injOn (t := ↑(𝓛 ×ˢ (Finset.univ : Finset ((R ≃ₐ[Ω] R) → R ≃ₐ[Ω] R)))) (f := fun W => (L W, fun j => a W (r (L W) j))) (fun W m => ?_) fun W m W' m' q => ?_).trans ?_
-  · refine Finset.mem_coe.2 (Finset.mem_product.2 ⟨hL _ ((growthRate (hr _ ⟨W, m, rfl⟩)).trans (Nat.cast_le.2 hc)) fun y n σ i => agree_on_supported_paths (τ := AlgEquiv.refl) ?_ y ((eL W).le n), Finset.mem_univ _⟩)
+  · refine Finset.mem_coe.2 (Finset.mem_product.2 ⟨hL _ ((rank_le_card_of_restrictions_cover (hr _ ⟨W, m, rfl⟩)).trans (Nat.cast_le.2 hc)) fun y n σ i => eqOn_adjoin_of_eqOn (τ := AlgEquiv.refl) ?_ y ((eL W).le n), Finset.mem_univ _⟩)
     rintro _ ⟨w, q, j, rfl⟩
     rw [← b σ _ (l W₀ m₀ σ), u W₀ m₀ W m σ _ _ i (l W₀ m₀ σ) (l W m σ), (l W m σ).2 w q]
     rfl

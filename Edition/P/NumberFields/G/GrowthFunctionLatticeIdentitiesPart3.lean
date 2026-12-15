@@ -10,7 +10,8 @@ import P.Auxiliary.R.RelativeMeasureModularity
 open scoped NNReal ENNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace GrowthFunctionLatticeLaws
 variable {A : LocalExpansionData}
@@ -25,7 +26,8 @@ theorem addition_defect_eq_join_rel (ℓ : Nat.Primes) (S S' : A.M.Sub Unit) :
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ (S ⊔ S')) (A.B.placeImage ℓ S ⊔ A.B.placeImage ℓ S') := by
   have : intMatrixCast A.F (Matrix.fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ)) = Matrix.fromCols 1 1 := by
     ext i (j | j) <;> simp [intMatrixCast]
-  rw [ArithmeticModel2.localMapDefect, this, A.B.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_blockSum_fromCols]
+  rw [ArithmeticModel2.localMapDefect, this, A.B.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols,
+      SubmoduleModel.Sub.map_blockSum_fromCols]
   simp only [SubmoduleModel.Sub.map_one2]
 
 theorem log_summable_frobenius_sup_rel {S S' : A.M.Sub Unit} (h : A.Generated S) (h' : A.Generated S') :

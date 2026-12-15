@@ -12,7 +12,7 @@ open Polynomial IntermediateField
 noncomputable section
 variable {k K L σ Γ : Type} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [LinearOrderedCommGroupWithZero Γ]
   {v : Valuation L Γ} {θ : Derivation k L L}
-theorem derivation_eq_zero_of_base_vanish {M : Type} [AddCommGroup M] [Module K M] [Module k M] (d : Derivation k K M) (s : Set K)
+theorem derivation_eq_zero_of_separable2 {M : Type} [AddCommGroup M] [Module K M] [Module k M] (d : Derivation k K M) (s : Set K)
     [Algebra.IsSeparable (adjoin k s) K] (h : ∀ a ∈ s, d a = 0) (a : K) : d a = 0 := by
   have e : ∀ a ∈ adjoin k s, d a = 0 := fun a m => by
     induction m using adjoin_induction with
@@ -55,11 +55,11 @@ variable (k) in
 def TM : Prop := ∀ (L Γ K : Type) [Field L] [Algebra k L] [IsAlgClosed L] [LinearOrderedCommGroupWithZero Γ] [Field K] [Algebra K L]
   (v : Valuation L Γ) (θ : Derivation k L L), (∀ c, v (algebraMap k L c) ≤ 1) →
     (∀ a, v (θ (algebraMap K L a) / algebraMap K L a) ≤ 1) → ∀ c, IsAlgebraic K c → v (θ c / c) ≤ 1
-theorem nonunits_iff_of_sub {c : L} : v (θ c / c) ≤ 1 ↔ v (θ c) ≤ v c := by
+theorem div_le_one_iff {c : L} : v (θ c / c) ≤ 1 ↔ v (θ c) ≤ v c := by
   by_cases z : c = 0
   · simp [z]
   rw [map_div₀, div_le_one₀ (zero_lt_iff.2 (v.ne_zero_iff.2 z))]
-theorem matrix_height_bound_mul {a b : L} (p : v (θ a) ≤ v a) (q : v (θ b) ≤ v b) : v (θ (a * b)) ≤ v (a * b) := by
+theorem valuation_mul_le2 {a b : L} (p : v (θ a) ≤ v a) (q : v (θ b) ≤ v b) : v (θ (a * b)) ≤ v (a * b) := by
   rw [θ.leibniz, map_mul]
   exact v.map_add_le ((map_mul v _ _).trans_le (mul_le_mul_right q _)) ((map_mul v _ _).trans_le
     ((mul_le_mul_right p _).trans_eq (mul_comm _ _)))
@@ -105,7 +105,7 @@ variable {z : σ → K} {D : σ → Derivation k K K} (du : ∀ a b, D a (z b) =
 include du
 theorem chain_of_normal (θ : Derivation k L L) (h : K) : θ (j h) = ∑ b, θ (j (z b)) * j (D b h) := by
   letI := j.toRingHom.toAlgebra
-  refine sub_eq_zero.1 (derivation_eq_zero_of_base_vanish (Derivation.mk' (R := k) (A := K) (M := L) ⟨⟨fun h => θ (j h) - ∑ b, θ (j (z b)) * j (D b h),
+  refine sub_eq_zero.1 (derivation_eq_zero_of_separable2 (Derivation.mk' (R := k) (A := K) (M := L) ⟨⟨fun h => θ (j h) - ∑ b, θ (j (z b)) * j (D b h),
     fun a b => ?_⟩, fun a b => ?_⟩ fun a b => ?_) (Set.range z) ?_ h)
   · simp only [map_add, mul_add, Finset.sum_add_distrib]
     ring
@@ -142,10 +142,10 @@ include K tm o
 omit [Algebra k K]
 omit [Fintype σ] [DecidableEq σ] in
 theorem small (h : ∀ a, v (θ (algebraMap A L a)) ≤ v (algebraMap A L a)) (c : L) : v (θ c) ≤ v c := by
-  refine nonunits_iff_of_sub.1 (tm L Γ K v θ o (fun f => nonunits_iff_of_sub.2 ?_) c (Algebra.IsAlgebraic.isAlgebraic c))
+  refine div_le_one_iff.1 (tm L Γ K v θ o (fun f => div_le_one_iff.2 ?_) c (Algebra.IsAlgebraic.isAlgebraic c))
   obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := A) f
   rw [map_div₀, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply, div_eq_mul_inv]
-  refine matrix_height_bound_mul (h a) (nonunits_iff_of_sub.1 (Eq.trans_le ?_ (nonunits_iff_of_sub.2 (h b))))
+  refine valuation_mul_le2 (h a) (div_le_one_iff.1 (Eq.trans_le ?_ (div_le_one_iff.2 (h b))))
   rw [← v.map_neg, θ.leibniz_inv, smul_eq_mul]
   congr 1
   by_cases z : algebraMap A L b = 0
@@ -175,7 +175,7 @@ theorem jacobianControl_of_prime [CharZero k] [WfDvdMonoid A] {π : A} (n : ¬Is
   have s : ∀ b a, v (θ b a) ≤ v a := fun b => small K tm o (ind (fun a => v (θ b a) ≤ v a) (by simp) (by
       by_cases q : b = i
       · rw [q, e2, t, mul_one]
-      · simp [θ, c, e, q, t0]) (fun _ _ => matrix_height_bound_mul) fun a r => by
+      · simp [θ, c, e, q, t0]) (fun _ _ => valuation_mul_le2) fun a r => by
     rw [r]
     by_cases q : b = i
     · exact q ▸ (e3 a).le
@@ -278,8 +278,8 @@ def Control (j : R →ₐ[Ω] L) (γ : Γ) : Submodule Ω R where
   add_mem' a b := (congrArg v (map_add j _ _)).trans_le (v.map_add_le a b)
   zero_mem' := by simp
   smul_mem' c g h := by simpa [Algebra.smul_def] using mul_le_mul' (o c) h
-def exists_valuation_lt_one (v : Valuation L Γ) (j : R →ₐ[Ω] L) (x : ι → R) : Γ := Finset.univ.sup fun i => v (j (x i))
-theorem span_le_valBall_maxVal : span Ω (Set.range x) ≤ Control o j (exists_valuation_lt_one v j x) :=
+def maxValuation4 (v : Valuation L Γ) (j : R →ₐ[Ω] L) (x : ι → R) : Γ := Finset.univ.sup fun i => v (j (x i))
+theorem span_le_valBall_maxVal : span Ω (Set.range x) ≤ Control o j (maxValuation4 v j x) :=
   span_le.2 (Set.range_subset_iff.2 fun i => Finset.le_sup (f := fun i => v (j (x i))) (Finset.mem_univ i))
 def JacobianControl.sub2 (T : JacobianControl v D w P) (c : L) (γ : Γ) : Submodule Ω L where
   carrier := {g | P (v (g * c) * γ⁻¹)}
@@ -289,11 +289,11 @@ def JacobianControl.sub2 (T : JacobianControl v D w P) (c : L) (γ : Γ) : Submo
   zero_mem' := T.lt _ (by simp)
   smul_mem' c g := T.down2 (mul_le_mul_left (by rw [smul_mul_assoc, Algebra.smul_def, map_mul]; exact mul_le_of_le_one_left' (o c)) _)
 def JacobianControl.B (T : JacobianControl v D w P) (x : ι → R) (z : σ → R) (a : ℕ) : Submodule Ω R :=
-  ⨅ j : R →ₐ[Ω] L, (T.sub2 o (map_log_jacobian_det D (j ∘ z) * w) (exists_valuation_lt_one v j x ^ a)).comap j.toLinearMap
+  ⨅ j : R →ₐ[Ω] L, (T.sub2 o (map_log_jacobian_det D (j ∘ z) * w) (maxValuation4 v j x ^ a)).comap j.toLinearMap
 variable {o}
 theorem coeff_degree_bound_mul (h : U ≤ Control o j γ) (h' : U' ≤ Control o j γ') : U * U' ≤ Control o j (γ * γ') := mul_le.2 fun _ p _ q =>
   ((congrArg v (map_mul j _ _)).trans (map_mul v _ _)).trans_le (mul_le_mul' (h p) (h' q))
-theorem isLinearApproach_pow (h : U ≤ Control o j γ) (n : ℕ) : U ^ n ≤ Control o j (γ ^ n) := by
+theorem pow_le2 (h : U ≤ Control o j γ) (n : ℕ) : U ^ n ≤ Control o j (γ ^ n) := by
   induction n with
   | zero => exact (pow_zero _).trans_le (one_le.2 (show v (j 1) ≤ _ by simp))
   | succ n ih => rw [pow_succ, _root_.pow_succ]; exact coeff_degree_bound_mul ih h
@@ -303,13 +303,13 @@ theorem JacobianControl.mem_hom_iff_intertwines {c g c' g' : L} (h : g ∈ T.sub
 include x1
 variable (o) in
 include o in
-theorem one_le_maxVal : 1 ≤ exists_valuation_lt_one v j x := by simpa using show v (j 1) ≤ _ from span_le_valBall_maxVal o x1
+theorem one_le_maxVal : 1 ≤ maxValuation4 v j x := by simpa using show v (j 1) ≤ _ from span_le_valBall_maxVal o x1
 theorem JacobianControl.mul (i : ℕ) : span Ω (Set.range x) ^ i * T.B o x z a ≤ T.B o x z (i + a) := mul_le.2 fun g p g' q =>
   (mem_iInf _).2 fun j => have s := zero_lt_one.trans_le (one_le_maxVal o (j := j) x1)
   T.mem_hom_iff_intertwines (o := o) ((mem_iInf _).1 q j) (pow_pos s _) (pow_pos s _) (by
     show v (j _ * _) * _ ≤ v (j _ * _) * _
     rw [map_mul j, mul_assoc, map_mul, pow_add, mul_assoc]
-    exact (mul_le_mul_left (isLinearApproach_pow (span_le_valBall_maxVal o (j := j)) i p) _).trans_eq (mul_left_comm _ _ _))
+    exact (mul_le_mul_left (pow_le2 (span_le_valBall_maxVal o (j := j)) i p) _).trans_eq (mul_left_comm _ _ _))
 theorem JacobianControl.one2 (h : ∀ b, z b ∈ span Ω (Set.range x)) (h' : ∏ b, z b ∈ span Ω (Set.range x) ^ a) : 1 ∈ T.B o x z (a + 1) :=
   (mem_iInf _).2 fun j => by
     show P (v (j 1 * _) * _)
@@ -317,13 +317,13 @@ theorem JacobianControl.one2 (h : ∀ b, z b ∈ span Ω (Set.range x)) (h' : �
     rcases (one_le_maxVal o (j := j) x1).eq_or_lt with e | e
     · rw [← e, _root_.one_pow, inv_one, mul_one]
       exact T.st _ fun b => e ▸ span_le_valBall_maxVal o (h b)
-    have := isLinearApproach_pow (span_le_valBall_maxVal o (j := j)) a h'
+    have := pow_le2 (span_le_valBall_maxVal o (j := j)) a h'
     refine T.lt _ ((mul_inv_lt_iff₀ (pow_pos (zero_lt_one.trans e) _)).2 ((T.le _).trans_lt (LE.le.trans_lt ?_
       ((pow_lt_pow_right₀ e a.lt_succ_self).trans_eq (one_mul _).symm))))
     rwa [← map_prod, show ∏ b, (j ∘ z) b = _ from (map_prod j _ _).symm]
 theorem JacobianControl.exists_power_series_correction [CharZero K] [IsAlgClosed L] [Nonempty ι] [Algebra k R] [Algebra k Ω] [IsScalarTower k Ω R] [IsScalarTower k Ω L]
     {D₀ : σ → Derivation k R R} (du : ∀ a b, D₀ a (z b) = if a = b then 1 else 0) [Algebra.IsSeparable (adjoin k (Set.range z)) R]
-    (α : K →ₐ[Ω] R) (j : K →ₐ[Ω] L) {z' : σ → K} (J : map_log_jacobian_det D₀ (α ∘ z') ≠ 0) {l : R} (relativeMass : l ≠ 0) {c δ : ℕ}
+    (α : K →ₐ[Ω] R) (j : K →ₐ[Ω] L) {z' : σ → K} (J : map_log_jacobian_det D₀ (α ∘ z') ≠ 0) {l : R} (hlPos8 : l ≠ 0) {c δ : ℕ}
     (h : span Ω (Set.range x) ^ (c + δ) ≤ U * span Ω (Set.range x) ^ c) (p : 0 < γ)
     (u : ∀ j' : R →ₐ[Ω] L, (∀ a, j' (α a) = j a) → U ≤ Control o j' (v (j' l) * γ)) {g : R} (m : g ∈ T.B o x z (a * δ)) :
     j (letI := (α : K →+* R).toAlgebra; Algebra.trace K R (l⁻¹ ^ a * g / map_log_jacobian_det D₀ (α ∘ z'))) ∈ T.sub2 o (map_log_jacobian_det D (j ∘ z') * w) (γ ^ a) := by
@@ -331,11 +331,11 @@ theorem JacobianControl.exists_power_series_correction [CharZero K] [IsAlgClosed
   have s := zero_lt_one.trans_le (one_le_maxVal o (j := j') x1)
   refine T.mem_hom_iff_intertwines ((mem_iInf _).1 m j') (pow_pos s _) (pow_pos p _) ?_
   obtain ⟨i, -, q⟩ := Finset.exists_mem_eq_sup _ Finset.univ_nonempty fun i => v (j' (x i))
-  have r : v (j' _) ≤ _ := coeff_degree_bound_mul (u j' e) (isLinearApproach_pow (span_le_valBall_maxVal o) c) (h (pow_mem_pow _ (subset_span (Set.mem_range_self i)) _))
+  have r : v (j' _) ≤ _ := coeff_degree_bound_mul (u j' e) (pow_le2 (span_le_valBall_maxVal o) c) (h (pow_mem_pow _ (subset_span (Set.mem_range_self i)) _))
   rw [map_pow, map_pow, ← q, pow_add, mul_comm] at r
   have t : map_log_jacobian_det D (j ∘ z') = map_log_jacobian_det D (j' ∘ z) * j' _ := (congrArg _ (funext fun b => (e _).symm)).trans (jacobian_comp_eq_mul du (j'.restrictScalars k) D (α ∘ z'))
   have J' := (map_ne_zero j').2 J
-  have l' := v.ne_zero_iff.2 ((map_ne_zero j').2 relativeMass)
+  have l' := v.ne_zero_iff.2 ((map_ne_zero j').2 hlPos8)
   rw [t, pow_mul']
   refine (mul_le_mul_right (pow_le_pow_left' (le_of_mul_le_mul_right r (pow_pos s _)) a) _).trans_eq ?_
   show _ = v (j' g * _) * _
@@ -346,7 +346,7 @@ end
 section
 open Submodule MvPolynomial
 variable {Ω τ : Type} [Field Ω]
-theorem matrixGadget [CharZero Ω] {I : Ideal (MvPolynomial τ Ω)} (h : ∀ i, ∀ Q ∈ I, pderiv i Q ∈ I) {Q} (m : Q ∈ I) (z : Q ≠ 0) : I = ⊤ := by
+theorem eq_top_of_pderiv_stable [CharZero Ω] {I : Ideal (MvPolynomial τ Ω)} (h : ∀ i, ∀ Q ∈ I, pderiv i Q ∈ I) {Q} (m : Q ∈ I) (z : Q ≠ 0) : I = ⊤ := by
   induction hn : Q.totalDegree using Nat.strong_induction_on generalizing Q with | _ n ih => ?_
   by_cases d : Q.totalDegree = 0
   · rw [totalDegree_eq_zero_iff_eq_C.1 d] at m z
@@ -368,7 +368,7 @@ theorem exists_valuation_of_prime {A : Type} [CommRing A] {f : A →+* L} (i : F
   obtain ⟨b, r⟩ := ((u a).2 (mt Ideal.mem_span_singleton.1 d)).exists_right_inv
   refine (e a ▸ p _).antisymm (Eq.trans_le ?_ (mul_le_of_le_one_right' (p b)))
   rw [← e, ← map_mul, ← map_mul, r, map_one, map_one]
-theorem finrank_sup_adjoin_le_of_orbit_bound [Algebra (MvPolynomial τ Ω) K] [IsFractionRing (MvPolynomial τ Ω) K] (f : K →+* L) : ∃ O : ValuationSubring L,
+theorem exists_degree_valuation [Algebra (MvPolynomial τ Ω) K] [IsFractionRing (MvPolynomial τ Ω) K] (f : K →+* L) : ∃ O : ValuationSubring L,
     ∀ P Q : MvPolynomial τ Ω, Q ≠ 0 → (O.valuation (f (algebraMap _ K P)) ≤ O.valuation (f (algebraMap _ K Q)) ↔
       P.totalDegree ≤ Q.totalDegree) := by
   classical
@@ -451,7 +451,7 @@ theorem trace_mem_span_pow_of_bounds [CharZero k] (tm : TM k) [Fintype τ] [Deci
       exact add_mem (mul_mem_mul m p) (mul_mem_mul (s1 _ _ m) n)
   letI : Algebra (MvPolynomial τ Ω) K := (MvPolynomial.aeval y).toRingHom.toAlgebra
   have inj : Function.Injective (algebraMap (MvPolynomial τ Ω) K) := (injective_iff_map_eq_zero _).2 fun Q z => by_contra fun n =>
-    RingHom.ker_ne_top (algebraMap _ K) (matrixGadget (fun i Q m => (c2 i Q).symm.trans (by rw [show Q.aeval y = 0 from m, map_zero])) z n)
+    RingHom.ker_ne_top (algebraMap _ K) (eq_top_of_pderiv_stable (fun i Q m => (c2 i Q).symm.trans (by rw [show Q.aeval y = 0 from m, map_zero])) z n)
   have := (faithfulSMul_iff_algebraMap_injective _ _).2 inj
   have := IsFractionRing.of_field (MvPolynomial τ Ω) K fun f => (mem_adjoin_range_iff _ _ _).1 (top.ge trivial)
   choose D hD using fun b => exists_derivation_extension6 (L := L) (D₀ b)
@@ -477,7 +477,7 @@ theorem trace_mem_span_pow_of_bounds [CharZero k] (tm : TM k) [Fintype τ] [Deci
       exact ⟨c, by rw [map_mul, mul_div_cancel_left₀ _ ((map_ne_zero_iff _ inj).2 q0.2)]⟩
     obtain ⟨π, i, Q, rfl⟩ := WfDvdMonoid.exists_irreducible_factor u q0.2
     obtain ⟨O, p1, p2, hStep16⟩ := exists_valuation_of_prime iL i.prime
-    obtain ⟨j, d⟩ : ∃ j, ¬π ∣ pderiv j π := not_forall.1 fun d => i.not_isUnit (Ideal.span_singleton_eq_top.1 (matrixGadget (fun j Q m => by
+    obtain ⟨j, d⟩ : ∃ j, ¬π ∣ pderiv j π := not_forall.1 fun d => i.not_isUnit (Ideal.span_singleton_eq_top.1 (eq_top_of_pderiv_stable (fun j Q m => by
       obtain ⟨Q, rfl⟩ := Ideal.mem_span_singleton.1 m
       rw [Ideal.mem_span_singleton, Derivation.leibniz]
       exact dvd_add (dvd_mul_right _ _) ((d j).mul_left _)) (Ideal.mem_span_singleton_self π) i.ne_zero))
@@ -488,7 +488,7 @@ theorem trace_mem_span_pow_of_bounds [CharZero k] (tm : TM k) [Fintype τ] [Deci
     refine (this.not_ge (Eq.trans_le ?_ (mul_le_of_le_one_right' (p1 Q)))).elim
     rw [← map_mul, mul_assoc, ← map_mul, div_mul_cancel₀ _ ((map_ne_zero_iff _ iL).2 q0.2),
       hStep16 _ fun d => i.not_isUnit (r (dvd_mul_right _ _) d)]
-  obtain ⟨O, e⟩ := finrank_sup_adjoin_le_of_orbit_bound (τ := τ) (Ω := Ω) (algebraMap K L)
+  obtain ⟨O, e⟩ := exists_degree_valuation (τ := τ) (Ω := Ω) (algebraMap K L)
   simp only [← IsScalarTower.algebraMap_apply] at e
   obtain ⟨W, w0, hWidthBound, two_mul_dist_le_of_geodesics⟩ : ∃ W : MvPolynomial τ Ω, W ≠ 0 ∧ W.totalDegree ≤ 1 ∧ ∀ _ : τ, 1 ≤ W.totalDegree := by
     rcases isEmpty_or_nonempty τ with _ | ⟨⟨i⟩⟩
@@ -509,26 +509,26 @@ theorem bound [CharZero k] (tm : TM k) [Fintype τ] [DecidableEq τ] [Algebra k 
     (hz : z = algebraMap K L ∘ Sum.elim (algebraMap Ω K ∘ t) y) {D : σ ⊕ τ → Derivation k L L}
     (du : ∀ a b, D a (z b) = if a = b then 1 else 0) [Algebra.IsSeparable (adjoin k (Set.range z)) L] {ι : Type} [Fintype ι] [Nonempty ι]
     {x : ι → L} {V P : Submodule Ω L} (hV : V = span Ω (Set.range x)) (hP : P = span Ω (insert 1 (Set.range (algebraMap K L ∘ y))))
-    (curveParamPoint : P ≤ V) {c δ a : ℕ} (one_le_I_two : V ^ (c + 1) ≤ P * V ^ c) (φ : L →ₐ[Ω] L) (J : map_log_jacobian_det D (φ ∘ z) ≠ 0) {l g : L} (relativeMass : l ≠ 0)
-    (alpha_add_three_le_two_pow_I_two : V ^ (c + δ) ≤ span Ω (Set.range fun i => l * φ (x i)) * V ^ c) (H : ∀ B : ℕ → Submodule Ω L, 1 ∈ B (Fintype.card τ + 1) →
+    (hSpanSub2 : P ≤ V) {c δ a : ℕ} (admissible_cast_inv : V ^ (c + 1) ≤ P * V ^ c) (φ : L →ₐ[Ω] L) (J : map_log_jacobian_det D (φ ∘ z) ≠ 0) {l g : L} (hlPos8 : l ≠ 0)
+    (hPowLe64 : V ^ (c + δ) ≤ span Ω (Set.range fun i => l * φ (x i)) * V ^ c) (H : ∀ B : ℕ → Submodule Ω L, 1 ∈ B (Fintype.card τ + 1) →
       (∀ i a, V ^ i * B a ≤ B (i + a)) → (∀ a, ∀ g ∈ B (a * δ),
         @Algebra.trace L L _ _ (φ : L →+* L).toAlgebra (l⁻¹ ^ a * g / map_log_jacobian_det D (φ ∘ z)) ∈ B a) → g ∈ B a) :
     algebraMap K L (Algebra.trace K L g) ∈ P ^ a := by
   have := charZero_of_injective_algebraMap (algebraMap k K).injective
   have := charZero_of_injective_algebraMap (algebraMap k L).injective
   subst hV hP
-  have x1 := curveParamPoint (subset_span (.inl rfl))
-  have hxSpec2 := fun i => curveParamPoint (subset_span (.inr ⟨i, rfl⟩))
+  have x1 := hSpanSub2 (subset_span (.inl rfl))
+  have hxSpec2 := fun i => hSpanSub2 (subset_span (.inr ⟨i, rfl⟩))
   have hFirstCond : map_log_jacobian_det D z = 1 := (congrArg _ (Matrix.ext fun a b => (du a b).trans Matrix.one_apply.symm)).trans Matrix.det_one
   have seq2 : ∀ i, z (.inl i) = algebraMap Ω L (t i) := fun i => hz ▸ (IsScalarTower.algebraMap_apply Ω K L _).symm
   obtain ⟨Q, d, q⟩ := trace_mem_span_pow_of_bounds tm d1 d0 top (f := Algebra.trace K L g) (a := a) fun O D' w P T o γ g1 g2 => by
     have := T.exists_power_series_correction (o := o) x1 du (IsScalarTower.toAlgHom Ω K L) (IsScalarTower.toAlgHom Ω K _) (z' := Sum.elim (algebraMap Ω K ∘ t) y)
-      (hz ▸ hFirstCond.trans_ne one_ne_zero) one_ne_zero one_le_I_two (zero_lt_one.trans_le g1) (fun j e => span_le.2 (by
+      (hz ▸ hFirstCond.trans_ne one_ne_zero) one_ne_zero admissible_cast_inv (zero_lt_one.trans_le g1) (fun j e => span_le.2 (by
         rintro _ (rfl | ⟨i, rfl⟩)
         · simpa [Control] using g1
         · rw [map_one, map_one, one_mul]; exact (congrArg _ (e _)).trans_le (g2 i))) (a := a) (g := g) ((mul_one a).symm ▸
       H (T.B o x z) (T.one2 x1 (fun b => ?_) ?_) (fun i a => T.mul x1 i) fun a g m => (mem_iInf _).2 fun j =>
-        T.exists_power_series_correction x1 du φ j J relativeMass alpha_add_three_le_two_pow_I_two (zero_lt_one.trans_le (one_le_maxVal o x1)) (fun j' e => span_le.2 (Set.range_subset_iff.2 fun i => ?_)) m)
+        T.exists_power_series_correction x1 du φ j J hlPos8 hPowLe64 (zero_lt_one.trans_le (one_le_maxVal o x1)) (fun j' e => span_le.2 (Set.range_subset_iff.2 fun i => ?_)) m)
     · rw [show map_log_jacobian_det D _ = 1 from hz ▸ hFirstCond, inv_one, _root_.one_pow, one_mul, div_one] at this
       rwa [← show @Algebra.trace K L _ _ (algebraMap K L).toAlgebra g = Algebra.trace K L g from
         congrArg (fun a : Algebra K L => @Algebra.trace K L _ _ a g) toAlgebra_algebraMap]
@@ -536,7 +536,7 @@ theorem bound [CharZero k] (tm : TM k) [Fintype τ] [DecidableEq τ] [Algebra k 
       · rw [seq2, Algebra.algebraMap_eq_smul_one]; exact smul_mem _ _ x1
       · exact hz ▸ hxSpec2 b
     · rw [Fintype.prod_sum_type, Finset.prod_congr rfl fun i _ => seq2 i, ← map_prod, ← Algebra.smul_def]
-      refine smul_mem _ _ (pow_le_pow_left' curveParamPoint _ (pp.2 ⟨∏ i, .X i, (totalDegree_finset_prod _ _).trans (by simp), by simp [hz]⟩))
+      refine smul_mem _ _ (pow_le_pow_left' hSpanSub2 _ (pp.2 ⟨∏ i, .X i, (totalDegree_finset_prod _ _).trans (by simp), by simp [hz]⟩))
     · show O.valuation _ ≤ _
       rw [map_mul, map_mul, e]
       exact mul_le_mul_right (span_le_valBall_maxVal o (subset_span ⟨i, rfl⟩)) _

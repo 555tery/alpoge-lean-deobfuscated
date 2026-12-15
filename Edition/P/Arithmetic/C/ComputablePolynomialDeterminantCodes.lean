@@ -176,12 +176,12 @@ theorem computable_minor_var_index : Computable fun x : ℕ × ℕ => minorVarIn
     Computable.fst.comp (Computable.unpair.comp Computable.snd)
   have hu2 : Computable fun x : ℕ × ℕ => (Nat.unpair x.2).2 :=
     Computable.snd.comp (Computable.unpair.comp Computable.snd)
-  exact squareSlot.tailComplementSum.nat_pair (squareSlot.tailComplementSum.add hu1 (squareSlot.tailComplementSum.min (squareSlot.tailComplementSum.sub2 (squareSlot.tailComplementSum.add hu1 (Computable.const 1))
-    Computable.fst) (Computable.const 1))) (squareSlot.tailComplementSum.add hu2 (Computable.const 1))
+  exact Computable2.tailComplementSum.computable_natPair (Computable2.tailComplementSum.add hu1 (Computable2.tailComplementSum.min (Computable2.tailComplementSum.sub2 (Computable2.tailComplementSum.add hu1 (Computable.const 1))
+    Computable.fst) (Computable.const 1))) (Computable2.tailComplementSum.add hu2 (Computable.const 1))
 
 theorem computable_det_expansion_step : Computable fun q : ℕ × SearchProcedure2 => detExpansionStep q.1 q.2 := by
   have hs := computable_minor_var_index
-  refine (squareSlot.tailComplementSum.list_flat_map (f := fun q : ℕ × SearchProcedure2 => List.range (q.1 + 1)) (by fun_prop)
+  refine (Computable2.tailComplementSum.list_flat_map (f := fun q : ℕ × SearchProcedure2 => List.range (q.1 + 1)) (by fun_prop)
     (h := fun q i => SearchProcedure2.mul [(Nat.bodd i, [Nat.pair i 0])] (renameVars (minorVarIndex i) q.2)) ?_).of_eq
     fun q => rfl
   fun_prop

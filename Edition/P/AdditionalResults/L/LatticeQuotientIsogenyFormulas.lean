@@ -19,11 +19,11 @@ open Polynomial WeierstrassCurve.Affine CyclicIsogenyBounds.PeriodMethod.U Cycli
 
 noncomputable section
 
-theorem uniformization_add_ker_surjective (l : ℂ) (L : PeriodPair) (hf : ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l) :
-    (∀ a b : ℂ, uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) (a + b) = uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) a + uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) b) ∧
-      (∀ z : ℂ, uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z = 0 ↔ z ∈ L.lattice) ∧
-      Function.Surjective (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l)) := by
-  have h := CyclicIsogenyBounds.PeriodMethod.uniformization_group_properties L (alpha_vanishes_on_grade_two l)
+theorem uniformization_add_ker_surjective (l : ℂ) (L : PeriodPair) (hf : ad_cube_zero_real_cast L (legendreA2Coeff l) = f l) :
+    (∀ a b : ℂ, uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) (a + b) = uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) a + uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) b) ∧
+      (∀ z : ℂ, uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z = 0 ↔ z ∈ L.lattice) ∧
+      Function.Surjective (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l)) := by
+  have h := CyclicIsogenyBounds.PeriodMethod.uniformization_group_properties L (legendreA2Coeff l)
   rw [shifted_curve_eq_legendre_curve L l hf] at h
   exact h
 
@@ -31,69 +31,69 @@ section Sums
 
 variable (l : ℂ) (L L' : PeriodPair)
 
-theorem overlattice_x_eq_translate_sum (logHeight_add_le_add : ∀ a b : ℂ, uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) (a + b) =
-      uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) a + uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) b)
-    (hKer : ∀ z : ℂ, uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z = 0 ↔ z ∈ L.lattice) (hPairNondeg : L.lattice ≤ L'.lattice)
-    [Finite (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l))] (z : ℂ) (hz : z ∉ L'.lattice) :
-    PeriodPair.weierstrassP L' z - alpha_vanishes_on_grade_two l / 3 =
-      xc (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z) + ∑ T ∈ (nonzeroPoints_finite l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l))).toFinset,
-        (xc (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z + T) - xc T) := by
-  set C := latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l) with hC
-  set S := uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z with hS
-  have hfin : (C : Set (CellSide l).toAffine.Point).Finite := Set.toFinite _
-  have hLinearAux2 : z ∉ L.lattice := fun h => hz (hPairNondeg h)
-  have key := has_sum_eq_sum_lattice_cosets l L L' logHeight_add_le_add hKer hPairNondeg hfin (fun w => 1 / (z - w) ^ 2 - 1 / w ^ 2) _
+theorem overlattice_x_eq_translate_sum (logHeight_add_le_add : ∀ a b : ℂ, uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) (a + b) =
+      uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) a + uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) b)
+    (hKer : ∀ z : ℂ, uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z = 0 ↔ z ∈ L.lattice) (hLatticeLe : L.lattice ≤ L'.lattice)
+    [Finite (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l))] (z : ℂ) (hz : z ∉ L'.lattice) :
+    PeriodPair.weierstrassP L' z - legendreA2Coeff l / 3 =
+      pointX2 (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z) + ∑ T ∈ (nonzeroSubgroupPoints_finite l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l))).toFinset,
+        (pointX2 (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z + T) - pointX2 T) := by
+  set C := latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l) with hC
+  set S := uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z with hS
+  have hfin : (C : Set (legendreCurveAt l).toAffine.Point).Finite := Set.toFinite _
+  have hzNotMem4 : z ∉ L.lattice := fun h => hz (hLatticeLe h)
+  have key := has_sum_eq_sum_lattice_cosets l L L' logHeight_add_le_add hKer hLatticeLe hfin (fun w => 1 / (z - w) ^ 2 - 1 / w ^ 2) _
     (L'.hasSum_weierstrassP z)
   simp only [translated_weierstrass_p_tsum L] at key
   rw [← finsum_mem_eq_finite_toFinset_sum _ hfin, finsum_eq_zero_add_sum l C] at key
-  obtain ⟨hConstOne, hZeroSpec3⟩ := rep_mem_and_uniformization_eq l L L' logHeight_add_le_add 0 C.zero_mem
-  have hZeroHas : rep l L L' 0 ∈ L.lattice := (hKer _).mp hZeroSpec3
-  rw [PeriodPair.weierstrassP_sub_coe L z ⟨_, hZeroHas⟩,
-    PeriodPair.weierstrassP_coe L ⟨_, hZeroHas⟩, sub_zero] at key
-  have hPointwise : ∀ T ∈ (nonzeroPoints_finite l C).toFinset,
+  obtain ⟨hRepSpec, hZeroSpec3⟩ := rep_mem_and_uniformization_eq l L L' logHeight_add_le_add 0 C.zero_mem
+  have hRepZeroMem : rep l L L' 0 ∈ L.lattice := (hKer _).mp hZeroSpec3
+  rw [PeriodPair.weierstrassP_sub_coe L z ⟨_, hRepZeroMem⟩,
+    PeriodPair.weierstrassP_coe L ⟨_, hRepZeroMem⟩, sub_zero] at key
+  have hTermEq8 : ∀ T ∈ (nonzeroSubgroupPoints_finite l C).toFinset,
       PeriodPair.weierstrassP L (z - rep l L L' T) - PeriodPair.weierstrassP L (rep l L L' T) =
-        xc (S - T) - xc T := by
+        pointX2 (S - T) - pointX2 T := by
     intro T hT
     rw [mem_nonzero_toFinset] at hT
     obtain ⟨hm, hψ⟩ := rep_mem_and_uniformization_eq l L L' logHeight_add_le_add T hT.1
-    have hnBound : rep l L L' T ∉ L.lattice := fun h => hT.2 (hψ ▸ (hKer _).mpr h)
-    have hzBound : z - rep l L L' T ∉ L.lattice := fun h =>
-      hz (by have := L'.lattice.add_mem (hPairNondeg h) hm; rwa [sub_add_cancel] at this)
-    have e1 := (uniformization_coords_off_lattice l L hKer _ hzBound).1
-    have e2 := (uniformization_coords_off_lattice l L hKer _ hnBound).1
+    have hRepTNotMem : rep l L L' T ∉ L.lattice := fun h => hT.2 (hψ ▸ (hKer _).mpr h)
+    have hNotMem40 : z - rep l L L' T ∉ L.lattice := fun h =>
+      hz (by have := L'.lattice.add_mem (hLatticeLe h) hm; rwa [sub_add_cancel] at this)
+    have e1 := (uniformization_coords_off_lattice l L hKer _ hNotMem40).1
+    have e2 := (uniformization_coords_off_lattice l L hKer _ hRepTNotMem).1
     rw [sub_mem_lattice2 l L logHeight_add_le_add, hψ] at e1
     rw [hψ] at e2
     rw [e1, e2]
     simp only [hxPowPos]
     ring
-  rw [Finset.sum_congr rfl hPointwise] at key
-  have hS' := (uniformization_coords_off_lattice l L hKer z hLinearAux2).1
-  have hr := sum_neg_reindex l C (fun T => xc (S + T) - xc T)
-  simp only [point_x_neg, ← sub_eq_add_neg] at hr
+  rw [Finset.sum_congr rfl hTermEq8] at key
+  have hS' := (uniformization_coords_off_lattice l L hKer z hzNotMem4).1
+  have hr := sum_neg_reindex l C (fun T => pointX2 (S + T) - pointX2 T)
+  simp only [xCoord_neg, ← sub_eq_add_neg] at hr
   rw [← hr, key, hS']
   simp only [hxPowPos]
   ring
 
-theorem overlattice_y_eq_translate_sum (logHeight_add_le_add : ∀ a b : ℂ, uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) (a + b) =
-      uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) a + uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) b)
-    (hKer : ∀ z : ℂ, uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z = 0 ↔ z ∈ L.lattice) (hPairNondeg : L.lattice ≤ L'.lattice)
-    [Finite (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l))] (z : ℂ) (hz : z ∉ L'.lattice) :
-    weierstrassY2 L' z = ∑ᶠ T ∈ (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l) : Set (CellSide l).toAffine.Point),
-      CyclicIsogenyBounds.V.hInvLogMulLe (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z + T) := by
-  set C := latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l) with hC
-  set S := uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z with hS
-  have hfin : (C : Set (CellSide l).toAffine.Point).Finite := Set.toFinite _
-  have key := has_sum_eq_sum_lattice_cosets l L L' logHeight_add_le_add hKer hPairNondeg hfin (fun w => -2 / (z - w) ^ 3) _
+theorem overlattice_y_eq_translate_sum (logHeight_add_le_add : ∀ a b : ℂ, uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) (a + b) =
+      uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) a + uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) b)
+    (hKer : ∀ z : ℂ, uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z = 0 ↔ z ∈ L.lattice) (hLatticeLe : L.lattice ≤ L'.lattice)
+    [Finite (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l))] (z : ℂ) (hz : z ∉ L'.lattice) :
+    weierstrassY2 L' z = ∑ᶠ T ∈ (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l) : Set (legendreCurveAt l).toAffine.Point),
+      CyclicIsogenyBounds.V.hInvLogMulLe (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z + T) := by
+  set C := latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l) with hC
+  set S := uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z with hS
+  have hfin : (C : Set (legendreCurveAt l).toAffine.Point).Finite := Set.toFinite _
+  have key := has_sum_eq_sum_lattice_cosets l L L' logHeight_add_le_add hKer hLatticeLe hfin (fun w => -2 / (z - w) ^ 3) _
     (L'.hasSum_derivWeierstrassP z)
   simp only [translated_deriv_weierstrass_p_tsum L] at key
-  have hPointwise : ∀ T ∈ hfin.toFinset,
+  have hTermEq8 : ∀ T ∈ hfin.toFinset,
       PeriodPair.derivWeierstrassP L (z - rep l L L' T) / 2 = CyclicIsogenyBounds.V.hInvLogMulLe (S + -T) := by
     intro T hT
     rw [Set.Finite.mem_toFinset] at hT
     obtain ⟨hm, hψ⟩ := rep_mem_and_uniformization_eq l L L' logHeight_add_le_add T hT
-    have hzBound : z - rep l L L' T ∉ L.lattice := fun h =>
-      hz (by have := L'.lattice.add_mem (hPairNondeg h) hm; rwa [sub_add_cancel] at this)
-    have e1 := (uniformization_coords_off_lattice l L hKer _ hzBound).2
+    have hNotMem40 : z - rep l L L' T ∉ L.lattice := fun h =>
+      hz (by have := L'.lattice.add_mem (hLatticeLe h) hm; rwa [sub_add_cancel] at this)
+    have e1 := (uniformization_coords_off_lattice l L hKer _ hNotMem40).2
     rw [sub_mem_lattice2 l L logHeight_add_le_add, hψ, sub_eq_add_neg] at e1
     rw [e1]; rfl
   have hneg : ∑ T ∈ hfin.toFinset, CyclicIsogenyBounds.V.hInvLogMulLe (S + -T) = ∑ T ∈ hfin.toFinset, CyclicIsogenyBounds.V.hInvLogMulLe (S + T) := by
@@ -103,7 +103,7 @@ theorem overlattice_y_eq_translate_sum (logHeight_add_le_add : ∀ a b : ℂ, un
     · intro T _; simp
     · intro T _; simp
     · intro T _; rfl
-  rw [finsum_mem_eq_finite_toFinset_sum _ hfin, ← hneg, ← Finset.sum_congr rfl hPointwise,
+  rw [finsum_mem_eq_finite_toFinset_sum _ hfin, ← hneg, ← Finset.sum_congr rfl hTermEq8,
     ← Finset.sum_div, ← key]
   rfl
 
@@ -118,42 +118,42 @@ namespace CyclicIsogenyBounds.PeriodMethod
 open Polynomial WeierstrassCurve.Affine CyclicIsogenyBounds.PeriodMethod.U CyclicIsogenyBounds.PeriodMethod.LatticeEndomorphismDescent
 
 theorem finite_subgroup_and_rational_x : CyclicIsogenyBounds.PeriodMethod.U.FiniteKernelAndQuotientXFormula := by
-  intro l L L' hf hPairNondeg
+  intro l L L' hf hLatticeLe
   obtain ⟨logHeight_add_le_add, hKer, -⟩ := uniformization_add_ker_surjective l L hf
-  obtain ⟨hLowerBound, hLamBound2⟩ := x_inr_ne_zero l L logHeight_add_le_add hKer
-  have := finite_lattice_subgroup l L L' logHeight_add_le_add hKer hPairNondeg
+  obtain ⟨hNe19, hNeZero33⟩ := ne_zero_and_ne_one2 l L logHeight_add_le_add hKer
+  have := finite_lattice_subgroup l L L' logHeight_add_le_add hKer hLatticeLe
   refine ⟨inferInstance, fun z hz => ?_⟩
-  have hLinearAux2 : z ∉ L.lattice := fun h => hz (hPairNondeg h)
-  have hSC : ∀ T ∈ latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l), uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z ≠ CyclicIsogenyBounds.V.quarterMin l ℂ T := by
+  have hzNotMem4 : z ∉ L.lattice := fun h => hz (hLatticeLe h)
+  have hSC : ∀ T ∈ latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l), uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z ≠ CyclicIsogenyBounds.V.quarterMin l ℂ T := by
     intro T hT he
     rw [complex_base_change_point_eq_self] at he
     obtain ⟨w, hw, rfl⟩ := (mem_lattice_subgroup_iff l L L' logHeight_add_le_add T).mp hT
     have := (uniformization_eq_iff_sub_mem l L logHeight_add_le_add hKer z w).mp he
-    exact hz (by have h2 := L'.lattice.add_mem (hPairNondeg this) hw; rwa [sub_add_cancel] at h2)
-  have h1 := CyclicIsogenyBounds.V.shiftedX_translation_sum_proof ℂ l hLowerBound hLamBound2 (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)) ℂ
-    (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z) hSC
+    exact hz (by have h2 := L'.lattice.add_mem (hLatticeLe this) hw; rwa [sub_add_cancel] at h2)
+  have h1 := CyclicIsogenyBounds.V.shiftedX_translation_sum_proof ℂ l hNe19 hNeZero33 (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)) ℂ
+    (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z) hSC
   simp only [complex_base_change_point_eq_self, Algebra.algebraMap_self, RingHom.id_apply] at h1
-  rw [finsum_mem_eq_finite_toFinset_sum _ (CyclicIsogenyBounds.V.ShiftedXTranslationSums.nonzeroPoints_finite l _)] at h1
-  rw [overlattice_x_eq_translate_sum l L L' logHeight_add_le_add hKer hPairNondeg z hz, ← (uniformization_coords_off_lattice l L hKer z hLinearAux2).1]
+  rw [finsum_mem_eq_finite_toFinset_sum _ (CyclicIsogenyBounds.V.ShiftedXTranslationSums.nonzeroSubgroupPoints_finite l _)] at h1
+  rw [overlattice_x_eq_translate_sum l L L' logHeight_add_le_add hKer hLatticeLe z hz, ← (uniformization_coords_off_lattice l L hKer z hzNotMem4).1]
   exact h1.symm
 
 theorem overlattice_y_rational_formula : CyclicIsogenyBounds.PeriodMethod.U.QuotientYDerivativeFormula := by
-  intro l L L' hf hPairNondeg z hz
+  intro l L L' hf hLatticeLe z hz
   obtain ⟨logHeight_add_le_add, hKer, -⟩ := uniformization_add_ker_surjective l L hf
-  obtain ⟨hLowerBound, hLamBound2⟩ := x_inr_ne_zero l L logHeight_add_le_add hKer
-  have := finite_lattice_subgroup l L L' logHeight_add_le_add hKer hPairNondeg
-  have hLinearAux2 : z ∉ L.lattice := fun h => hz (hPairNondeg h)
-  have hSC : ∀ T ∈ latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l), uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z ≠ CyclicIsogenyBounds.V.quarterMin l ℂ T := by
+  obtain ⟨hNe19, hNeZero33⟩ := ne_zero_and_ne_one2 l L logHeight_add_le_add hKer
+  have := finite_lattice_subgroup l L L' logHeight_add_le_add hKer hLatticeLe
+  have hzNotMem4 : z ∉ L.lattice := fun h => hz (hLatticeLe h)
+  have hSC : ∀ T ∈ latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l), uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z ≠ CyclicIsogenyBounds.V.quarterMin l ℂ T := by
     intro T hT he
     rw [complex_base_change_point_eq_self] at he
     obtain ⟨w, hw, rfl⟩ := (mem_lattice_subgroup_iff l L L' logHeight_add_le_add T).mp hT
     have := (uniformization_eq_iff_sub_mem l L logHeight_add_le_add hKer z w).mp he
-    exact hz (by have h2 := L'.lattice.add_mem (hPairNondeg this) hw; rwa [sub_add_cancel] at h2)
-  have h1 := CyclicIsogenyBounds.V.shiftedX_derivative_translation_sum_proof ℂ l hLowerBound hLamBound2 (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)) ℂ
-    (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z) hSC
+    exact hz (by have h2 := L'.lattice.add_mem (hLatticeLe this) hw; rwa [sub_add_cancel] at h2)
+  have h1 := CyclicIsogenyBounds.V.shiftedX_derivative_translation_sum_proof ℂ l hNe19 hNeZero33 (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)) ℂ
+    (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z) hSC
   simp only [complex_base_change_point_eq_self, Algebra.algebraMap_self] at h1
-  rw [overlattice_y_eq_translate_sum l L L' logHeight_add_le_add hKer hPairNondeg z hz, ← (uniformization_coords_off_lattice l L hKer z hLinearAux2).1,
-    ← (uniformization_coords_off_lattice l L hKer z hLinearAux2).2]
+  rw [overlattice_y_eq_translate_sum l L L' logHeight_add_le_add hKer hLatticeLe z hz, ← (uniformization_coords_off_lattice l L hKer z hzNotMem4).1,
+    ← (uniformization_coords_off_lattice l L hKer z hzNotMem4).2]
   exact h1.symm
 
 end CyclicIsogenyBounds.PeriodMethod
@@ -164,25 +164,25 @@ open Polynomial WeierstrassCurve.Affine CyclicIsogenyBounds.PeriodMethod.U Cycli
 
 noncomputable section
 
-theorem shifted_cubic_eval_weierstrass (L : PeriodPair) (c z : ℂ) (hz : z ∉ L.lattice) :
+theorem weierstrassY_sq_eq_cubic_eval (L : PeriodPair) (c z : ℂ) (hz : z ∉ L.lattice) :
     weierstrassY2 L z ^ 2 = (ad_cube_zero_real_cast L c).eval (hxPowPos L c z) := by
   have h := L.derivWeierstrassP_sq z hz
   simp only [weierstrassY2, hxPowPos, ad_cube_zero_real_cast, eval_sub, eval_add, eval_mul, eval_pow, eval_X, eval_C]
   linear_combination h / 4
 
-theorem quotient_cubic_eval_identity (l : ℂ) (hLowerBound : l ≠ 0) (hLamBound2 : l ≠ 1) (sameValueAt : AddSubgroup (CellSide l).toAffine.Point)
-    [Finite sameValueAt] (a v w : ℂ) (h : IsFrameApproximationAtPrime (RingHom.id ℂ) a (CyclicIsogenyBounds.V.shiftedX l sameValueAt) v w) :
+theorem quotient_cubic_eval_identity (l : ℂ) (hNe19 : l ≠ 0) (hNeZero33 : l ≠ 1) (sameValueAt : AddSubgroup (legendreCurveAt l).toAffine.Point)
+    [Finite sameValueAt] (a v w : ℂ) (h : IsQuotientDerivEval (RingHom.id ℂ) a (CyclicIsogenyBounds.V.translationSum l sameValueAt) v w) :
     (f l).eval a * w ^ 2 = (g l sameValueAt).eval v := by
   obtain ⟨p, q, hq, hz, hWitness, hw⟩ := h
-  have hqPos2 : q ≠ 0 := by rintro rfl; simp at hq
-  have H := CyclicIsogenyBounds.V.shiftedX_cubic_identity_proof ℂ l hLowerBound hLamBound2 sameValueAt
-  rw [hz, ratFuncDerivative_div p q hqPos2] at H
-  have hqa := algebraMap_ratFunc_ne_zero hqPos2
+  have hqNeZero : q ≠ 0 := by rintro rfl; simp at hq
+  have H := CyclicIsogenyBounds.V.shiftedX_cubic_identity_proof ℂ l hNe19 hNeZero33 sameValueAt
+  rw [hz, derivative_div p q hqNeZero] at H
+  have hqa := algebraMap_ratFunc_ne_zero hqNeZero
   simp only [g, map_add, map_mul, map_pow, aeval_X, aeval_C] at H
   generalize hP : derivative p * q - p * derivative q = P at H hw
   have H2 : algebraMap ℂ[X] (RatFunc ℂ) (f l * P ^ 2) =
-      algebraMap ℂ[X] (RatFunc ℂ) ((p ^ 3 + C (alpha_vanishes_on_grade_two l) * p ^ 2 * q + C (l - 5 * zilber_pink_main l sameValueAt) * p * q ^ 2 +
-        C (-4 * alpha_vanishes_on_grade_two l * zilber_pink_main l sameValueAt - 7 * special_closure_of_analytic_curve l sameValueAt) * q ^ 3) * q) := by
+      algebraMap ℂ[X] (RatFunc ℂ) ((p ^ 3 + C (legendreA2Coeff l) * p ^ 2 * q + C (l - 5 * subgroupDerivativeSum l sameValueAt) * p * q ^ 2 +
+        C (-4 * legendreA2Coeff l * subgroupDerivativeSum l sameValueAt - 7 * subgroupCubicMoment l sameValueAt) * q ^ 3) * q) := by
     simp only [map_mul, map_pow, map_add, map_sub, map_neg, RatFunc.algebraMap_C,
       RatFunc.algebraMap_eq_C] at H ⊢
     field_simp at H
@@ -204,38 +204,38 @@ namespace CyclicIsogenyBounds.PeriodMethod
 open Polynomial WeierstrassCurve.Affine CyclicIsogenyBounds.PeriodMethod.U CyclicIsogenyBounds.PeriodMethod.LatticeEndomorphismDescent CyclicIsogenyBounds.V.ShiftedXTranslationSums
 
 theorem overlattice_cubic_eq_quotient : CyclicIsogenyBounds.PeriodMethod.U.QuotientCubicIdentity := by
-  intro l L L' hf hPairNondeg
+  intro l L L' hf hLatticeLe
   obtain ⟨logHeight_add_le_add, hKer, -⟩ := uniformization_add_ker_surjective l L hf
-  obtain ⟨hLowerBound, hLamBound2⟩ := x_inr_ne_zero l L logHeight_add_le_add hKer
-  have := finite_lattice_subgroup l L L' logHeight_add_le_add hKer hPairNondeg
+  obtain ⟨hNe19, hNeZero33⟩ := ne_zero_and_ne_one2 l L logHeight_add_le_add hKer
+  have := finite_lattice_subgroup l L L' logHeight_add_le_add hKer hLatticeLe
   have key : ∀ z : ℂ, z ∉ L'.lattice →
-      (ad_cube_zero_real_cast L' (alpha_vanishes_on_grade_two l)).eval (hxPowPos L' (alpha_vanishes_on_grade_two l) z) = (g l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l))).eval (hxPowPos L' (alpha_vanishes_on_grade_two l) z) := by
+      (ad_cube_zero_real_cast L' (legendreA2Coeff l)).eval (hxPowPos L' (legendreA2Coeff l) z) = (g l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l))).eval (hxPowPos L' (legendreA2Coeff l) z) := by
     intro z hz
-    have hLinearAux2 : z ∉ L.lattice := fun h => hz (hPairNondeg h)
-    have hSC : ∀ T ∈ latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l), uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z ≠ CyclicIsogenyBounds.V.quarterMin l ℂ T := by
+    have hzNotMem4 : z ∉ L.lattice := fun h => hz (hLatticeLe h)
+    have hSC : ∀ T ∈ latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l), uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z ≠ CyclicIsogenyBounds.V.quarterMin l ℂ T := by
       intro T hT he
       rw [complex_base_change_point_eq_self] at he
       obtain ⟨w, hw, rfl⟩ := (mem_lattice_subgroup_iff l L L' logHeight_add_le_add T).mp hT
       have := (uniformization_eq_iff_sub_mem l L logHeight_add_le_add hKer z w).mp he
-      exact hz (by have h2 := L'.lattice.add_mem (hPairNondeg this) hw; rwa [sub_add_cancel] at h2)
-    obtain ⟨-, hAux⟩ := setupOfLogForms l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)) (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z) hSC
-    have hrep := evalPair_shiftedX l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)) (xc (uniformizationPoint2 L (alpha_vanishes_on_grade_two l) (CellSide l) z))
-      (fun T hT => (hAux T hT).1)
+      exact hz (by have h2 := L'.lattice.add_mem (hLatticeLe this) hw; rwa [sub_add_cancel] at h2)
+    obtain ⟨-, hSCResult⟩ := translate_point_formula l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)) (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z) hSC
+    have hrep := evalPair_shiftedX l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)) (pointX2 (uniformizationPoint2 L (legendreA2Coeff l) (legendreCurveAt l) z))
+      (fun T hT => (hSCResult T hT).1)
     simp only [Algebra.algebraMap_self] at hrep
-    have hWitness := quotient_cubic_eval_identity l hLowerBound hLamBound2 _ _ _ _ hrep
-    have ev := hrep.eval_homogeneous_eq_sum
-    have ha := (finite_subgroup_and_rational_x l L L' hf hPairNondeg).2 z hz
-    have hb := overlattice_y_rational_formula l L L' hf hPairNondeg z hz
-    rw [← (uniformization_coords_off_lattice l L hKer z hLinearAux2).1, ev.1] at ha
-    rw [← (uniformization_coords_off_lattice l L hKer z hLinearAux2).1, ev.2] at hb
-    have hy := shifted_cubic_eval_weierstrass L (alpha_vanishes_on_grade_two l) z hLinearAux2
-    rw [hf, ← (uniformization_coords_off_lattice l L hKer z hLinearAux2).1] at hy
-    rw [← shifted_cubic_eval_weierstrass L' (alpha_vanishes_on_grade_two l) z hz, show hxPowPos L' (alpha_vanishes_on_grade_two l) z = PeriodPair.weierstrassP L' z - alpha_vanishes_on_grade_two l / 3 from rfl,
+    have hWitness := quotient_cubic_eval_identity l hNe19 hNeZero33 _ _ _ _ hrep
+    have ev := hrep.eval_and_deriv_eq
+    have ha := (finite_subgroup_and_rational_x l L L' hf hLatticeLe).2 z hz
+    have hb := overlattice_y_rational_formula l L L' hf hLatticeLe z hz
+    rw [← (uniformization_coords_off_lattice l L hKer z hzNotMem4).1, ev.1] at ha
+    rw [← (uniformization_coords_off_lattice l L hKer z hzNotMem4).1, ev.2] at hb
+    have hy := weierstrassY_sq_eq_cubic_eval L (legendreA2Coeff l) z hzNotMem4
+    rw [hf, ← (uniformization_coords_off_lattice l L hKer z hzNotMem4).1] at hy
+    rw [← weierstrassY_sq_eq_cubic_eval L' (legendreA2Coeff l) z hz, show hxPowPos L' (legendreA2Coeff l) z = PeriodPair.weierstrassP L' z - legendreA2Coeff l / 3 from rfl,
       ha, hb, mul_pow, hy, hWitness]
   apply Polynomial.funext
   intro t
-  obtain ⟨z, hz, hzt⟩ := CyclicIsogenyBounds.PeriodMethod.weierstrass_p_surjective_off_lattice L' (t + alpha_vanishes_on_grade_two l / 3)
-  have e : hxPowPos L' (alpha_vanishes_on_grade_two l) z = t := by simp only [hxPowPos, hzt]; ring
+  obtain ⟨z, hz, hzt⟩ := CyclicIsogenyBounds.PeriodMethod.weierstrass_p_surjective_off_lattice L' (t + legendreA2Coeff l / 3)
+  have e : hxPowPos L' (legendreA2Coeff l) z = t := by simp only [hxPowPos, hzt]; ring
   rw [← e]
   exact key z hz
 
@@ -266,14 +266,14 @@ theorem period_int_basis_repr (L : PeriodPair) (a b : ℤ)
   rw [e, map_add, map_zsmul, map_zsmul, Module.Basis.repr_self, Module.Basis.repr_self]
   simp [Finsupp.smul_single]
 
-theorem lattice_subgroup_size_eq_nat_abs_det (l : ℂ) (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ) (hf : ad_cube_zero_real_cast L (alpha_vanishes_on_grade_two l) = f l)
+theorem lattice_subgroup_size_eq_nat_abs_det (l : ℂ) (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ) (hf : ad_cube_zero_real_cast L (legendreA2Coeff l) = f l)
     (h0 : L.ω₁ = (M 0 0 : ℂ) * L'.ω₁ + (M 0 1 : ℂ) * L'.ω₂)
     (h1 : L.ω₂ = (M 1 0 : ℂ) * L'.ω₁ + (M 1 1 : ℂ) * L'.ω₂) :
-    CyclicIsogenyBounds.ord2 l (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)) = M.det.natAbs := by
+    CyclicIsogenyBounds.legendreSubgroupCard l (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)) = M.det.natAbs := by
   obtain ⟨logHeight_add_le_add, hKer, -⟩ := uniformization_add_ker_surjective l L hf
   have hm0 : L.ω₁ ∈ L'.lattice := by rw [h0]; exact PeriodPair.mem_lattice.mpr ⟨M 0 0, M 0 1, rfl⟩
   have hm1 : L.ω₂ ∈ L'.lattice := by rw [h1]; exact PeriodPair.mem_lattice.mpr ⟨M 1 0, M 1 1, rfl⟩
-  have hPairNondeg : L.lattice ≤ L'.lattice := by
+  have hLatticeLe : L.lattice ≤ L'.lattice := by
     show Submodule.span ℤ {L.ω₁, L.ω₂} ≤ L'.lattice
     rw [Submodule.span_le]
     intro x hx
@@ -281,27 +281,27 @@ theorem lattice_subgroup_size_eq_nat_abs_det (l : ℂ) (L L' : PeriodPair) (M : 
     rcases hx with rfl | rfl
     · exact hm0
     · exact hm1
-  set φ : L'.lattice.toAddSubgroup →+ (CellSide l).toAffine.Point :=
-    (augmentationUnitHom l L logHeight_add_le_add).comp L'.lattice.toAddSubgroup.subtype with hφ
-  have hrange : latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l) = φ.range := by
+  set φ : L'.lattice.toAddSubgroup →+ (legendreCurveAt l).toAffine.Point :=
+    (uniformizationAddHom l L logHeight_add_le_add).comp L'.lattice.toAddSubgroup.subtype with hφ
+  have hrange : latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l) = φ.range := by
     rw [lattice_subgroup_eq_map l L L' logHeight_add_le_add, hφ, AddMonoidHom.range_comp, AddSubgroup.range_subtype]
   have hKerEq : φ.ker = L.lattice.toAddSubgroup.addSubgroupOf L'.lattice.toAddSubgroup := by
     ext x
     simp only [AddMonoidHom.mem_ker, AddSubgroup.mem_addSubgroupOf, hφ, AddMonoidHom.comp_apply,
-      AddSubgroup.coe_subtype, augmentationUnitHom, AddMonoidHom.mk'_apply, hKer]
+      AddSubgroup.coe_subtype, uniformizationAddHom, AddMonoidHom.mk'_apply, hKer]
     rfl
-  show Nat.card (latticeImageSubgroup L L' (alpha_vanishes_on_grade_two l) (CellSide l)) = _
+  show Nat.card (latticeImageSubgroup L L' (legendreA2Coeff l) (legendreCurveAt l)) = _
   rw [hrange, ← Nat.card_congr (QuotientAddGroup.quotientKerEquivRange φ).toEquiv, hKerEq]
   have H := AddSubgroup.relIndex_eq_natAbs_det L.lattice.toAddSubgroup L'.lattice.toAddSubgroup
-    (fun x hx => hPairNondeg hx) (periodIntBasis L) (periodIntBasis L')
+    (fun x hx => hLatticeLe hx) (periodIntBasis L) (periodIntBasis L')
   rw [AddSubgroup.relIndex, AddSubgroup.index] at H
   rw [H]
   congr 1
-  have v0 : (⟨((periodIntBasis L 0 : L.lattice.toAddSubgroup.toIntSubmodule) : ℂ), hPairNondeg (periodIntBasis L 0).2⟩ :
+  have v0 : (⟨((periodIntBasis L 0 : L.lattice.toAddSubgroup.toIntSubmodule) : ℂ), hLatticeLe (periodIntBasis L 0).2⟩ :
       L'.lattice.toAddSubgroup.toIntSubmodule) =
       ⟨(M 0 0 : ℂ) * L'.ω₁ + (M 0 1 : ℂ) * L'.ω₂, by rw [← h0]; exact hm0⟩ :=
     Subtype.ext (by rw [period_int_basis_apply]; simp [h0])
-  have v1 : (⟨((periodIntBasis L 1 : L.lattice.toAddSubgroup.toIntSubmodule) : ℂ), hPairNondeg (periodIntBasis L 1).2⟩ :
+  have v1 : (⟨((periodIntBasis L 1 : L.lattice.toAddSubgroup.toIntSubmodule) : ℂ), hLatticeLe (periodIntBasis L 1).2⟩ :
       L'.lattice.toAddSubgroup.toIntSubmodule) =
       ⟨(M 1 0 : ℂ) * L'.ω₁ + (M 1 1 : ℂ) * L'.ω₂, by rw [← h1]; exact hm1⟩ :=
     Subtype.ext (by rw [period_int_basis_apply]; simp [h1])
@@ -322,7 +322,7 @@ theorem subgroup_size_determinant_formula : CyclicIsogenyBounds.PeriodMethod.U.S
   intro l L L' M hf h0 h1
   exact LatticeEndomorphismDescent.lattice_subgroup_size_eq_nat_abs_det l L L' M hf h0 h1
 
-theorem lattice_quotient_isogeny_formulas : CyclicIsogenyBounds.PeriodMethod.U.ScaledFormElimination :=
+theorem lattice_quotient_isogeny_formulas : CyclicIsogenyBounds.PeriodMethod.U.AllStatements :=
   ⟨finite_subgroup_and_rational_x, overlattice_y_rational_formula, overlattice_cubic_eq_quotient, subgroup_size_determinant_formula, period_matrix_primitivity⟩
 
 end CyclicIsogenyBounds.PeriodMethod

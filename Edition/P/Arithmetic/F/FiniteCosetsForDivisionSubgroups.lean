@@ -73,7 +73,7 @@ theorem finite_coset_intersection : AbelianGroupModel.finiteCosetIntersection :=
     (derive_imported_group_law chart_cotangent_relations_holds bracket_relation_holds global_subtraction_law_holds) chart_structure_holds integrality_transfer_of_proj_model
     ArithmeticCore.Effective.LogCotangent2.finite_coset_intersection
 
-theorem finite_coset_intersection_consequence : periodicPointsOnCurveStatement := torsion_cosets_of_finite_cosets finite_coset_intersection
+theorem finite_coset_intersection_consequence : TorsionClosedFinite := torsion_cosets_of_finite_cosets finite_coset_intersection
 
 end AbelianGroupModel
 end AbelianSetting2

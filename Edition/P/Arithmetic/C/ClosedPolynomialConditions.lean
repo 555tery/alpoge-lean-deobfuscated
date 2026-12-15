@@ -65,15 +65,18 @@ theorem outer_variable : IsNaturalBivariatePolynomial (ι := ι) fun R _ _ => (Y
   intro R S _ _ f x
   simp
 
-theorem add (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') : IsNaturalBivariatePolynomial fun R _ x => E R x + E' R x := by
+theorem add (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') :
+    IsNaturalBivariatePolynomial fun R _ x => E R x + E' R x := by
   intro R S _ _ f x
   simp only [h R S f x, h' R S f x, Polynomial.map_add]
 
-theorem sub2 (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') : IsNaturalBivariatePolynomial fun R _ x => E R x - E' R x := by
+theorem sub2 (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') :
+    IsNaturalBivariatePolynomial fun R _ x => E R x - E' R x := by
   intro R S _ _ f x
   simp only [h R S f x, h' R S f x, Polynomial.map_sub]
 
-theorem mul (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') : IsNaturalBivariatePolynomial fun R _ x => E R x * E' R x := by
+theorem mul (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') :
+    IsNaturalBivariatePolynomial fun R _ x => E R x * E' R x := by
   intro R S _ _ f x
   simp only [h R S f x, h' R S f x, Polynomial.map_mul]
 
@@ -97,25 +100,32 @@ theorem derivative2 (h : IsNaturalBivariatePolynomial E) : IsNaturalBivariatePol
   intro R S _ _ f x
   simp only [h R S f x, Polynomial.derivative_map]
 
-theorem partialX2 (h : IsNaturalBivariatePolynomial E) : IsNaturalBivariatePolynomial fun R _ x => ArithmeticCore.FrobeniusProjectiveFiltration.partialX2 (E R x) := by
+theorem partialX2 (h : IsNaturalBivariatePolynomial E) : IsNaturalBivariatePolynomial fun R _ x =>
+    ArithmeticCore.FrobeniusProjectiveFiltration.partialX2 (E R x) := by
   intro R S _ _ f x
   simp only [h R S f x, partialX_map]
 
-theorem curveDerivation2 (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') : IsNaturalBivariatePolynomial fun R _ x => ArithmeticCore.FrobeniusProjectiveFiltration.curveDerivation2 (E R x) (E' R x) := by
+theorem curveDerivation2 (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') :
+    IsNaturalBivariatePolynomial fun R _ x => ArithmeticCore.FrobeniusProjectiveFiltration.curveDerivation2 (E R x)
+    (E' R x) := by
   intro R S _ _ f x
   simp only [h R S f x, h' R S f x, curveDerivation_map]
 
-theorem weightedCurveOperator {E'' : BivariateExpression ι} (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') (h'' : IsNaturalBivariatePolynomial E'') :
-    IsNaturalBivariatePolynomial fun R _ x => ArithmeticCore.FrobeniusProjectiveFiltration.weightedCurveOperator (E R x) (E' R x) (E'' R x) := by
+theorem weightedCurveOperator {E'' : BivariateExpression ι} (h : IsNaturalBivariatePolynomial E) (h' :
+    IsNaturalBivariatePolynomial E') (h'' : IsNaturalBivariatePolynomial E'') :
+    IsNaturalBivariatePolynomial fun R _ x => ArithmeticCore.FrobeniusProjectiveFiltration.weightedCurveOperator (E R x)
+        (E' R x) (E'' R x) := by
   intro R S _ _ f x
   simp only [h R S f x, h' R S f x, h'' R S f x, weightedCurveOperator_map]
 
-theorem modByMonic2 (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') (hm : ∀ (R : Type) [CommRing R] (x : ι → R), (E' R x).Monic) :
+theorem modByMonic2 (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') (hm : ∀ (R :
+    Type) [CommRing R] (x : ι → R), (E' R x).Monic) :
     IsNaturalBivariatePolynomial fun R _ x => E R x %ₘ E' R x := by
   intro R S _ _ f x
   simp only [h R S f x, h' R S f x, Polynomial.map_modByMonic _ (hm R x)]
 
-theorem div_by_monic (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') (hm : ∀ (R : Type) [CommRing R] (x : ι → R), (E' R x).Monic) :
+theorem div_by_monic (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') (hm : ∀ (R :
+    Type) [CommRing R] (x : ι → R), (E' R x).Monic) :
     IsNaturalBivariatePolynomial fun R _ x => E R x /ₘ E' R x := by
   intro R S _ _ f x
   simp only [h R S f x, h' R S f x, Polynomial.map_divByMonic _ (hm R x)]
@@ -137,11 +147,13 @@ theorem outer_coeff (h : IsNaturalBivariatePolynomial E) (j : ℕ) : IsNaturalBi
   intro R S _ _ f x
   simp [h R S f x, Polynomial.coeff_map]
 
-theorem coeff (h : IsNaturalBivariatePolynomial E) (i j : ℕ) : IsNaturalBivariatePolynomial fun R _ x => C (C (((E R x).coeff j).coeff i)) := by
+theorem coeff (h : IsNaturalBivariatePolynomial E) (i j : ℕ) : IsNaturalBivariatePolynomial fun R _ x =>
+    C (C (((E R x).coeff j).coeff i)) := by
   intro R S _ _ f x
   simp [h R S f x, Polynomial.coeff_map]
 
-theorem bivariateOfCoeffs2 {d : ℕ} (l : BivariateCoeffIndex d → ι) : IsNaturalBivariatePolynomial fun _ _ x => ArithmeticCore.FrobeniusProjectiveFiltration.bivariateOfCoeffs2 fun q => x (l q) := by
+theorem bivariateOfCoeffs2 {d : ℕ} (l : BivariateCoeffIndex d → ι) : IsNaturalBivariatePolynomial fun _ _ x =>
+    ArithmeticCore.FrobeniusProjectiveFiltration.bivariateOfCoeffs2 fun q => x (l q) := by
   intro R S _ _ f x
   exact bivariate_of_coeffs_map f _
 
@@ -172,7 +184,8 @@ namespace IsDefinedByPolynomialIdeal
 
 variable {P Q : RingCondition ι} {E E' : BivariateExpression ι}
 
-theorem congr (h : IsDefinedByPolynomialIdeal P) (hPQ : ∀ (R : Type) [CommRing R] (x : ι → R), P R x ↔ Q R x) : IsDefinedByPolynomialIdeal Q := by
+theorem congr (h : IsDefinedByPolynomialIdeal P) (hPQ : ∀ (R : Type) [CommRing R] (x : ι → R), P R x ↔
+    Q R x) : IsDefinedByPolynomialIdeal Q := by
   obtain ⟨I, hI⟩ := h
   exact ⟨I, fun R _ x => (hPQ R x).symm.trans (hI R x)⟩
 
@@ -188,18 +201,21 @@ theorem eq_zero3 (h : IsNaturalBivariatePolynomial E) : IsDefinedByPolynomialIde
     ext j i
     simpa [Polynomial.coeff_map] using hE (i, j)
 
-theorem eq (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') : IsDefinedByPolynomialIdeal fun R _ x => E R x = E' R x :=
+theorem eq (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') :
+    IsDefinedByPolynomialIdeal fun R _ x => E R x = E' R x :=
   (eq_zero3 (h.sub2 h')).congr fun _ _ _ => sub_eq_zero
 
 theorem aeval_eq_aeval (q q' : MvPolynomial ι ℤ) :
     IsDefinedByPolynomialIdeal fun _ _ x => MvPolynomial.aeval x q = MvPolynomial.aeval x q' :=
   closed_of_vanishing_set {q - q'} fun _ _ x => by simp [sub_eq_zero]
 
-theorem dvd_of_monic (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') (hm : ∀ (R : Type) [CommRing R] (x : ι → R), (E R x).Monic) :
+theorem dvd_of_monic (h : IsNaturalBivariatePolynomial E) (h' : IsNaturalBivariatePolynomial E') (hm : ∀ (R :
+    Type) [CommRing R] (x : ι → R), (E R x).Monic) :
     IsDefinedByPolynomialIdeal fun R _ x => E R x ∣ E' R x :=
   (eq_zero3 (h'.modByMonic2 h hm)).congr fun R _ x => Polynomial.modByMonic_eq_zero_iff_dvd (hm R x)
 
-theorem and6 (h : IsDefinedByPolynomialIdeal P) (h' : IsDefinedByPolynomialIdeal Q) : IsDefinedByPolynomialIdeal fun R _ x => P R x ∧ Q R x := by
+theorem and6 (h : IsDefinedByPolynomialIdeal P) (h' : IsDefinedByPolynomialIdeal Q) :
+    IsDefinedByPolynomialIdeal fun R _ x => P R x ∧ Q R x := by
   obtain ⟨I, hI⟩ := h
   obtain ⟨J, hIndexJ⟩ := h'
   refine closed_of_vanishing_set ((I : Set (MvPolynomial ι ℤ)) ∪ J) fun R _ x => ?_
@@ -207,7 +223,8 @@ theorem and6 (h : IsDefinedByPolynomialIdeal P) (h' : IsDefinedByPolynomialIdeal
   simp only [Set.mem_union, SetLike.mem_coe]
   exact ⟨fun hx q hq => hq.elim (hx.1 q) (hx.2 q), fun hx => ⟨fun q hq => hx q (.inl hq), fun q hq => hx q (.inr hq)⟩⟩
 
-theorem forall' {α : Sort*} {P : α → RingCondition ι} (h : ∀ a, IsDefinedByPolynomialIdeal (P a)) : IsDefinedByPolynomialIdeal fun R _ x => ∀ a, P a R x := by
+theorem forall' {α : Sort*} {P : α → RingCondition ι} (h : ∀ a, IsDefinedByPolynomialIdeal (P a)) :
+    IsDefinedByPolynomialIdeal fun R _ x => ∀ a, P a R x := by
   choose I hI using h
   refine closed_of_vanishing_set (⋃ a, (I a : Set (MvPolynomial ι ℤ))) fun R _ x => ?_
   simp only [hI _ R x, Set.mem_iUnion, SetLike.mem_coe]
@@ -235,7 +252,8 @@ theorem of_jointly_injective_maps (h : IsDefinedByPolynomialIdeal P) {R Ω : Typ
   exact (hI (S o) _).mp (hx o) q hq
 
 theorem coefficient_pairing {α : Type} [DecidableEq α] {d : ℕ} (l : α → BivariateCoeffIndex d → ι) {v : α → BivariateExpression ι}
-    (h : ∀ a, IsNaturalBivariatePolynomial (v a)) : IsDefinedByPolynomialIdeal fun R _ x => IsCoefficientDual (fun a q => x (l a q)) fun a => v a R x := by
+    (h : ∀ a, IsNaturalBivariatePolynomial (v a)) : IsDefinedByPolynomialIdeal fun R _ x => IsCoefficientDual (fun a q =>
+        x (l a q)) fun a => v a R x := by
   refine forall' fun a => forall' fun b => ?_
   have hE : IsNaturalBivariatePolynomial fun R _ x =>
       ∑ q : BivariateCoeffIndex d, C (C (x (l a q))) * C (C (((v b R x).coeff q.1.2.val).coeff q.1.1.val)) :=

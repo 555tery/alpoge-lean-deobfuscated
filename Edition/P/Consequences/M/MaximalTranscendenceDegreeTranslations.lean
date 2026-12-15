@@ -67,7 +67,7 @@ theorem add_sub_mem_of_maximal_trdeg (H : AddSubgroup (S.G.RationalPoint2 S.E))
     (hd : ChartTrdegBound S (H : Set (S.G.RationalPoint2 S.E)) d) {K K' : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
     [IsScalarTower S.k S.E K] [Field K'] [Algebra S.k K'] [Algebra S.E K'] [IsScalarTower S.k S.E K']
     {Z : S.G.RationalPoint2 K} (hDataZ : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) Z) {b : Fin (S.r + 1)} {y : Fin (S.r + 1) → K}
-    (hy : Z.Has2 y) (hb : S.ω.InChart2 b y) (hDisjAux : (d : Cardinal) ≤ Algebra.trdeg S.E (IntermediateField.adjoin S.E (Set.range y))) {η : S.G.RationalPoint2 K'}
+    (hy : Z.Has2 y) (hb : S.ω.InChart2 b y) (hTrdegGe : (d : Cardinal) ≤ Algebra.trdeg S.E (IntermediateField.adjoin S.E (Set.range y))) {η : S.G.RationalPoint2 K'}
     (hη : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) η) {z w c : S.G.RationalPoint2 S.E} (hz : z ∈ S.specialisations Z)
     (hw : w ∈ S.specialisations η) (hc : c ∈ S.specialisations η) : z + w - c ∈ S.specialisations Z := by
   classical
@@ -91,7 +91,7 @@ theorem add_sub_mem_of_maximal_trdeg (H : AddSubgroup (S.G.RationalPoint2 S.E))
   have hNormalizedChart : S.ω.InChart2 b ((X.1.rep b)⁻¹ • X.1.rep) :=
     ⟨hb.1, hXiAux2, fun j => hXRep2.satisfies_equations S.homogeneous j⟩
   have hIndep : Z.Specialises2 S.E X :=
-    hXZ.reverse_of_trdeg_le hXRep2 hy hXiAux2 hb.2.1 ((hd K₂ X hX b _ hXRep2 hNormalizedChart).trans hDisjAux)
+    hXZ.reverse_of_trdeg_le hXRep2 hy hXiAux2 hb.2.1 ((hd K₂ X hX b _ hXRep2 hNormalizedChart).trans hTrdegGe)
   have h3 : (Z + S.const K w).Specialises2 S.E (z + w) := by
     have := ProductCompatibility.SpecialisationLemmas.specialises_add_const S hz w
     rwa [hMapEq12] at this

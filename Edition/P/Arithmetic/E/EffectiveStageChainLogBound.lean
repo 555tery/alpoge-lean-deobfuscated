@@ -10,8 +10,8 @@ import P.Arithmetic.N.NumberFieldChainObstruction
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.SplitGadget HeightElimination
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.QuotientClosure (specialize QuotientRepresentation GridBoundary HasTranscendenceBound)
 open ArithmeticCore.V.Vojta (Bounded2 QuotientHeightBound)
 open StatementData (ht)
@@ -79,7 +79,7 @@ theorem effective_assembly_bound : StageChainLocalLogBoundReduction := by
   have hcover : ∀ j, Vojta.TransferCertificate.periodRepresentationBound (shiftedInputSize n g) (𝒜.embedInterval j) := fun j =>
     ⟨hSizeMono3 hFix hsize.1, effective_X additionLawsExistIff (by omega), fun f i => effective_C additionLawsExistIff (hSizeMono3 hFix (hsize.2.1 j f i)),
       fun f => effective_C additionLawsExistIff (hSizeMono3 hFix (hsize.2.2.1 j f))⟩
-  choose den cof num hden hKappaBound hnum hpres using fun j =>
+  choose den cof num hden hCof hnum hpres using fun j =>
     sys γ ι ζ φ (𝒜.embedInterval j) (n * g) 0 (shiftedInputSize n g) Polynomial.natDegree_X (by omega) (hcover j)
   obtain ⟨ρ', hRhoPrime2, hRhoBound2⟩ := exists_bounded_bihomogenization (ω := μ × (φ × Fin 4 ⊕ Fin 2)) 𝒜.ρ (importedInputBound n g)
     fun i => hSizeMono3 (by omega) (hsize.2.2.2 i)
@@ -90,11 +90,11 @@ theorem effective_assembly_bound : StageChainLocalLogBoundReduction := by
     (Nat.le_add_right _ 2).trans (Nat.le_self_pow (by norm_num) _)
   have hMuAux9 : card μ * importedProjectiveLevelBound 0 1 (shiftedInputSize n g) ≤ g * importedProjectiveLevelBound 0 1 (shiftedInputSize n g) := Nat.mul_le_mul_right _ hμg
   have hCardLe39 : card ι * g ≤ g * g := Nat.mul_le_mul_right _ hι
-  refine not_all_local_log_sums_large transferCost denominator additionLawsExistIff (ParameterInputIndex := fun g => (g + 2) ^ 20) (IsSpecializationGraph := fun y => (y + 2) ^ (2 * 10 ^ 19))
+  refine not_all_local_log_sums_large transferCost denominator additionLawsExistIff (ParameterInputIndex := fun g => (g + 2) ^ 20) (exponentFn2 := fun y => (y + 2) ^ (2 * 10 ^ 19))
     input formula merge 𝒜 n g len (importedInputBound n g) (combinedInputSize n g) (totalChainBound n y g) (linearLevel y)
     ((linearLevel y + 2) ^ (2 * 10 ^ 19)) ((y + 2) ^ 10 ^ 20) (heightIndex g) (((g : ℝ) + 2) ^ ((y + 2) ^ 10 ^ 20))
     weightedColumnBlocks den cof num ρ' hn hchain hpres hRhoBound2 (by omega)
-    ?_ (fun j => ⟨mono₁ (by omega) (hden j), mono₁ (by omega) (hKappaBound j), fun l => mono₁ (by omega) (hnum j l)⟩)
+    ?_ (fun j => ⟨mono₁ (by omega) (hden j), mono₁ (by omega) (hCof j), fun l => mono₁ (by omega) (hnum j l)⟩)
     (by rw [hsL]; omega) ?_ (by rw [hsL, linearLevel]; omega) ?_ ?_ (fun i => mono (by rw [hsL]; omega) (hRhoPrime2 i)) rfl
     (Nat.one_le_pow _ _ (by omega)) ?_ (by rw [combinedInputSize]; omega) (by rw [hsL]; omega) (by rw [hsL]; omega)
     (by rw [hsL]; omega) (by rw [hsL]; omega) hL.1 hL.2

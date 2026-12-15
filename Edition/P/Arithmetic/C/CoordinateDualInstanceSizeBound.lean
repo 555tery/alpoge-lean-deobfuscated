@@ -6,7 +6,7 @@ auxiliary length to bound the imported instance size.
 import P.Arithmetic.C.CoordinateDualTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.E.TowerArith
+open ArithmeticCore.Gadget ArithmeticCore.E.TowerArith
 
 namespace InstanceSizeBelow
 

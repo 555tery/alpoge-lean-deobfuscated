@@ -70,7 +70,8 @@ theorem conjugate_lower_bound : conjugateLowerBound := by
       rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, hd]
       exact Nat.sub_le _ _
     have hDelta15 : (((Finset.univ : Finset (L →ₐ[ℚ] ℂ)).erase τ').card : ℝ) ≤ δ := by exact_mod_cast hk.trans hδ
-    have hRest : ∏ σ ∈ (Finset.univ : Finset (L →ₐ[ℚ] ℂ)).erase τ', ‖σ (y : L)‖ ≤ Real.exp H ^ ((Finset.univ : Finset (L →ₐ[ℚ] ℂ)).erase τ').card := by
+    have hRest : ∏ σ ∈ (Finset.univ : Finset (L →ₐ[ℚ] ℂ)).erase τ', ‖σ (y : L)‖ ≤ Real.exp H ^ ((Finset.univ :
+        Finset (L →ₐ[ℚ] ℂ)).erase τ').card := by
       rw [← Finset.prod_const]
       gcongr with σ
       exact hle σ

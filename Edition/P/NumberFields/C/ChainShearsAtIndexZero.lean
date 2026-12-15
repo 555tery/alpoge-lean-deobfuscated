@@ -29,7 +29,7 @@ private theorem shear_inl_zero (u : ℤ) (β : SignedDigitExpansion dep) (w : La
       u ^ (top K τ (G.SignedDigitExpansion.slot β) - (k + 1)) * w (chainIndex K dep τ β (k + 1))) + u ^ top K τ (G.SignedDigitExpansion.slot β) * w (.inr (β, false)) :=
   (if_pos ((Nat.succ_pos _).trans_le (le_max_left _ _))).trans (Finset.sum_range_succ' _ _)
 
-section Auxiliary28
+section DecidableSection2
 variable [DecidableEq ι]
 
 private theorem base_layer_shear_chain (y : ι → K.C → ℤ) (v : LayeredIndex K dep × K.C → ℤ) (x : DigitLayerIndex K dep)
@@ -53,7 +53,7 @@ private theorem front_shear_restrict_eq_paired (hR : LayeredChainIndexLaws K dep
     embeddedDigitShear K dep τ z v ∘ Prod.map (base_proof K dep τ) id =
       pairedCoordinateShear K dep z (v ∘ Prod.map (base_proof K dep τ) id) := by
   funext ⟨α, c⟩
-  simp only [Function.comp_apply, Prod.map, id, embeddedDigitShear, pairedCoordinateShear, emptyComponentShear, hR.three_injective.eq_iff]
+  simp only [Function.comp_apply, Prod.map, id, embeddedDigitShear, pairedCoordinateShear, emptyComponentShear, hR.injective9.eq_iff]
   rfl
 
 private theorem shear_comp_reindex (u : ℤ) (y : ι → K.C → ℤ) (v : LayeredIndex K dep × K.C → ℤ) (hy : ∀ l I, I ≠ ∅ → y l I = 0) :
@@ -73,7 +73,7 @@ private theorem shear_comp_reindex (u : ℤ) (y : ι → K.C → ℤ) (v : Layer
     simp only [Function.comp_apply, Prod.map, id, mapEmptyColumn, pairedCoordinateShear, emptyComponentShear, base_proof, chainPowerSum, base_layer_shear_true]
     simp
 
-end Auxiliary28
+end DecidableSection2
 
 theorem layered_chain_shear_reduction : chainShearLawsReduction := by
   intro hR A n ι _ _ K dep τ hN hS

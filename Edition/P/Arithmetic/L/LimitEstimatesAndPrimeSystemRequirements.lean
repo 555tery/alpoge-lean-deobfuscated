@@ -11,7 +11,8 @@ open Filter Topology
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 def linearApproachMonotonicity : Prop := ∀ (Q x : ℝ) (w w' : ℤ), 1 ≤ Q → Control Q x w → w ≤ w' → Control Q x w'
 def linearApproachProduct : Prop := ∀ (Q x y : ℝ) (w w' : ℤ) [Fact (1 ≤ Q)] [Control Q x w] [Control Q y w'], Control Q (x * y) (w + w')
@@ -22,20 +23,26 @@ def linearApproachNatCast : Prop := ∀ (Q : ℝ) (k : ℕ) [Fact (2 ≤ Q)], Co
 def linearApproachFiniteSum : Prop := ∀ {ι : Type} (Q : ℝ) (s : Finset ι) (f : ι → ℝ) (w : ℤ) (k : ℕ), 1 ≤ Q → (s.card : ℝ) ≤ Q ^ k →
   (∀ i ∈ s, Control Q (f i) w) → Control Q (∑ i ∈ s, f i) (k + w)
 
-def mostPrimesMonotonicity : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (m m' : ℝ) (q q' : Nat.Primes → Prop),
+def mostPrimesMonotonicity : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+    (m m' : ℝ) (q q' : Nat.Primes → Prop),
   S.ForMostGoodPrimes m q → m ≤ m' → (∀ P ∈ S.W, q P → q' P) → S.ForMostGoodPrimes m' q'
-def mostPrimesConjunction : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (m m' : ℝ) (q q' : Nat.Primes → Prop),
+def mostPrimesConjunction : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+    (m m' : ℝ) (q q' : Nat.Primes → Prop),
   S.ForMostGoodPrimes m q → S.ForMostGoodPrimes m' q' → S.ForMostGoodPrimes (m + m') fun P => q P ∧ q' P
-def mostPrimesFiniteIntersection : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {ι : Type} (s : Finset ι) (m : ℝ)
+def mostPrimesFiniteIntersection : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S :
+    FrobeniusData d n) {ι : Type} (s : Finset ι) (m : ℝ)
   (r : ι → Nat.Primes → Prop), (∀ i ∈ s, S.ForMostGoodPrimes m (r i)) → S.ForMostGoodPrimes (s.card * m) fun P => ∀ i ∈ s, r i P
-def mostPrimesExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (m : ℝ) (q : Nat.Primes → Prop),
+def mostPrimesExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+    (m : ℝ) (q : Nat.Primes → Prop),
   S.ForMostGoodPrimes m q → m < S.W.card → ∃ P ∈ S.W, q P
 def mostPrimesOfUniversal : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (q : Nat.Primes → Prop),
   (∀ P ∈ S.W, q P) → S.ForMostGoodPrimes 0 q
-def mostPrimesOfLogWeightedBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (f : Nat.Primes → ℝ) (T ε : ℝ),
+def mostPrimesOfLogWeightedBound : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S :
+    FrobeniusData d n) (f : Nat.Primes → ℝ) (T ε : ℝ),
   (∀ P, 0 ≤ f P) → 0 < ε → (∀ s : Finset Nat.Primes, ∑ P ∈ s, f P * Real.log (P : ℕ) ≤ T) →
   S.ForMostGoodPrimes (2 * T / ε) fun P => f P ≤ ε
-def mostPrimesUnitCriterion : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (u : ℤ) (T : ℝ), u ≠ 0 → (|u| : ℝ) ≤ Real.exp T →
+def mostPrimesUnitCriterion : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+    (u : ℤ) (T : ℝ), u ≠ 0 → (|u| : ℝ) ≤ Real.exp T →
   S.ForMostGoodPrimes (2 * T) fun P => ¬ ((P : ℕ) : ℤ) ∣ u ∧ IsUnit (u : ZMod ((P : ℕ) ^ n))
 
 open Classical in
@@ -60,12 +67,15 @@ def primeCombinationLiftCondition {A : ArithmeticModel} (d : DegreeTheory A)
             dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
               2 * (Real.log J)⁻¹ ^ 5
 
-def frameLiftsFromParameters : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ), d.DegreeEstimates c₀ → ∀ (n C₀ m b c : ℕ) (C₁ J : ℝ),
+def frameLiftsFromParameters : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ), d.DegreeEstimates c₀ →
+    ∀ (n C₀ m b c : ℕ) (C₁ J : ℝ),
   10 ≤ C₀ → n ≤ m → C₀ ≤ m → C₁ ≤ m → c₀ ≤ m → 17 * 1755 ^ n + m + 5 ≤ b → 1729 * 2 ^ n ≤ c →
   10 ^ 6 * ((m : ℝ) + 1) ^ 3 ≤ Real.log J → Real.log J ^ (b * c) ≤ J →
-  primeCombinationLiftCondition d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p := p) 𝒥) n C₀ C₁ b (max (b * c) (10 * ((n + 4) * C₀ + 21))) J
+  primeCombinationLiftCondition d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p :=
+      p) 𝒥) n C₀ C₁ b (max (b * c) (10 * ((n + 4) * C₀ + 21))) J
 
-def plainLimitDataFromFrameLifts : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ) (n b C : ℕ) (J : ℝ), d.DegreeEstimates c₀ → ContainsSpecialLinear2 n b C c₀ J (Real.log J) →
+def plainLimitDataFromFrameLifts : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ) (n b C : ℕ) (J : ℝ),
+    d.DegreeEstimates c₀ → ContainsSpecialLinear2 n b C c₀ J (Real.log J) →
   primeCombinationLiftCondition d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p := p) 𝒥) n 10 2 b C J →
   ∃ W : Setup2 d n, W.J = J ∧ W.b = b ∧ W.C = C ∧ W.c₀ = c₀
 
@@ -74,8 +84,10 @@ def exponentialParameterOffset (M n : ℕ) : ℕ := 17 * 1755 ^ n + hWMeasurable
 def hEq7 (n : ℕ) : ℕ := 1729 * 2 ^ n
 def parameterProductMaximum (M n : ℕ) : ℕ := max (exponentialParameterOffset M n * hEq7 n) (10 * ((n + 4) * 10 + 21))
 
-def combinedParameterBound (M n : ℕ) : ℕ := parameterProductMaximum M n + 10 * (exponentialParameterOffset M n + 30) + exponentialParameterOffset M n * hEq7 n
-def combinedGrowthBound (M n : ℕ) : ℕ := combinedParameterBound M n ^ 2 + 10 ^ 6 * (hWMeasurable M n + 1) ^ 3 + parameterProductMaximum M n + 11 * n + 20 + 10 ^ 30
+def combinedParameterBound (M n : ℕ) : ℕ := parameterProductMaximum M n + 10 * (exponentialParameterOffset M n +
+    30) + exponentialParameterOffset M n * hEq7 n
+def combinedGrowthBound (M n : ℕ) : ℕ := combinedParameterBound M n ^ 2 + 10 ^ 6 * (hWMeasurable M n + 1) ^ 3 +
+    parameterProductMaximum M n + 11 * n + 20 + 10 ^ 30
 def LatticeExpr (M n : ℕ) : ℕ := 3 ^ combinedGrowthBound M n
 
 def growthBoundsFromScaleThreshold : Prop := ∀ (M n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J → ten_pow_eight_le_T ≤ Real.log J ∧
@@ -84,14 +96,18 @@ def growthBoundsFromScaleThreshold : Prop := ∀ (M n : ℕ) (J : ℝ), (Lattice
 
 def plainLimitDataAboveThreshold : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ) (M : ℕ), d.DegreeEstimates c₀ → c₀ ≤ M →
   ∀ (n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J →
-    ∃ W : Setup2 d n, W.J = J ∧ W.c₀ = c₀ ∧ W.b = exponentialParameterOffset M n ∧ W.C = parameterProductMaximum M n ∧ W ∈ {W : Setup2 d n | ten_pow_eight_le_T ≤ W.t}
+    ∃ W : Setup2 d n, W.J = J ∧ W.c₀ = c₀ ∧ W.b = exponentialParameterOffset M n ∧ W.C = parameterProductMaximum M n ∧
+        W ∈ {W : Setup2 d n | ten_pow_eight_le_T ≤ W.t}
 
-def CenteredCoordApproxCertificateExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (j : Fin n) (z : ℝ),
+def CenteredCoordApproxCertificateExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W :
+    Setup2 d n) (j : Fin n) (z : ℝ),
   W.t ^ 2 ≤ z → z ≤ 2 * W.J → ∃ (y : A.M.F) (badLocus : Finset ℕ) (err : Nat.Primes → ℝ),
-    (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊W.t ^ (W.b + 5)⌋₊) ∧ ApproxCertificate d W.c₀ W.b W.C W.J (ackermannBound2 W.J W.Λ) W.ζ j z (PrimeCoordinates.centeredCoord z 0) y badLocus err
+    (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊W.t ^ (W.b + 5)⌋₊) ∧ ApproxCertificate d W.c₀ W.b W.C W.J
+        (ackermannBound2 W.J W.Λ) W.ζ j z (PrimeCoordinates.centeredCoord z 0) y badLocus err
 
 def fiberIdentityGramEstimate : Prop := ∀ {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ}, α ≠ γ → ∀ (a : σ × Fin n → ℝ≥0),
-  InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → ∀ (k p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p)
+  InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → ∀ (k p : ℕ) [Fact p.Prime] [NeZero p] (W :
+      PrimeCoordinates.ResidueClosureModel p)
   (η : ℝ) (Λ : Finset ℝ) (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ) (l : ℝ),
   𝒥.SatisfiesFiberIdentity → 0 < η → η < 1 / 4 → (∀ x ∈ Λ, 0 < x ∧ PrimeCoordinates.upperWindow η x ≤ l) → 2 * k + 8 ≤ p →
   CoordinateUpdateGramBound (schemeTensor 𝒥) (∑ x ∈ Λ, PrimeCoordinates.lo η x ^ 2 * PrimeCoordinates.dyadicScale η) α γ a k
@@ -101,7 +117,8 @@ def fiberIdentityGramEstimate : Prop := ∀ {n : ℕ} {σ : Type} [Fintype σ] [
 def primeCountLowerBound : Prop := ∀ J : ℝ, (361 : ℝ) ^ 2 ≤ J → J ^ 9 ≤ (primeDivisors J : ℝ)
 
 def AckermannAndIntervalFirstMomentBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n),
-  ((ceilLogPow W.b W.J : ℕ) : ℝ) ^ 2 / 3 ≤ ackermannBound2 W.J W.Λ ∧ ackermannBound2 W.J W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ∧
+  ((ceilLogPow W.b W.J : ℕ) : ℝ) ^ 2 / 3 ≤ ackermannBound2 W.J W.Λ ∧ ackermannBound2 W.J W.Λ ≤
+      CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ∧
   CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ≤ (1 + 3 / W.t ^ 2) * ackermannBound2 W.J W.Λ ∧
   CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ≤ 2 / 5 * ((ceilLogPow W.b W.J : ℕ) : ℝ) ^ 2
 
@@ -125,7 +142,8 @@ def primeCountToIntervalSelection : Prop := primeCountLowerBound → primeInterv
 
 def SingleCoordReductionApproximation : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W : Setup2 d n) (j : Fin n) (z : ℝ),
   W.t ^ 2 ≤ z → z ≤ 2 * W.J → ∃ (y : A.M.F) (B : Finset Nat.Primes),
-    A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.integerStepBound ∧ d.D y ≤ (1 + W.sqrtSlack) * ((j : ℕ) + 1) * ackermannBound2 W.J W.Λ * z + W.certificateErrorBound ∧
+    A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.integerStepBound ∧ d.D y ≤ (1 + W.sqrtSlack) * ((j :
+        ℕ) + 1) * ackermannBound2 W.J W.Λ * z + W.certificateErrorBound ∧
     (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * primeDivisors W.J + 2 * W.J ^ 4 ∧
     ∀ P ∈ primeInterval W.J, P ∉ B → ∃ E, ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E (W.J⁻¹ ^ 4) ∧
       dist (A.restrictValue P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.approxErrorBound
@@ -151,15 +169,20 @@ def FrobeniusDataOfPrescribedSizes : Prop := ∀ {A : ArithmeticModel} {d : Degr
   (∀ z ∈ 𝔖, W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J) → 100 * (n : ℝ) * 𝔖.card ≤ W.t ^ 3 →
   ∃ S : FrobeniusData d n, ParameterSet S W.b W.J W.t ∧ S.sizes = 𝔖 ∧ S.c₀ = W.c₀ ∧ S.ζ = W.ζ ∧ S.ζ' = W.ζ'
 
-def FrobeniusDataOfScaleEstimates : Prop := primeIntervalSelection → SingleCoordReductionApproximation → InterlacingAndCoordinateGramBounds → PrimeIntervalZetaLaws → AckermannAndIntervalFirstMomentBounds → FrobeniusDataOfPrescribedSizes
+def FrobeniusDataOfScaleEstimates : Prop := primeIntervalSelection → SingleCoordReductionApproximation →
+    InterlacingAndCoordinateGramBounds → PrimeIntervalZetaLaws → AckermannAndIntervalFirstMomentBounds →
+    FrobeniusDataOfPrescribedSizes
 
-def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ) (J t : ℝ), ParameterSet S b J t →
+def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S :
+    FrobeniusData d n) (b C : ℕ) (J t : ℝ), ParameterSet S b J t →
   ContainsSpecialLinear2 n b C S.c₀ J t → S.levelBounds3 ≤ 5 * J ^ 5 ∧ S.translateWitt ≤ 3 * J ^ (-7 / 8 : ℝ) ∧
     ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.conditionalEntropy_le_error_bound p ≤ S.lam / t ^ 6
 
 def limitEstimateLaws : Prop :=
-  linearApproachMonotonicity ∧ linearApproachProduct ∧ linearApproachSum ∧ linearApproachPower ∧ linearApproachSquareRoot ∧ linearApproachNatCast ∧ linearApproachFiniteSum ∧
-  mostPrimesMonotonicity ∧ mostPrimesConjunction ∧ mostPrimesFiniteIntersection ∧ mostPrimesExistence ∧ mostPrimesOfUniversal ∧ mostPrimesOfLogWeightedBound ∧ mostPrimesUnitCriterion ∧
+  linearApproachMonotonicity ∧ linearApproachProduct ∧ linearApproachSum ∧ linearApproachPower ∧
+      linearApproachSquareRoot ∧ linearApproachNatCast ∧ linearApproachFiniteSum ∧
+  mostPrimesMonotonicity ∧ mostPrimesConjunction ∧ mostPrimesFiniteIntersection ∧ mostPrimesExistence ∧
+      mostPrimesOfUniversal ∧ mostPrimesOfLogWeightedBound ∧ mostPrimesUnitCriterion ∧
   plainLimitDataAboveThreshold ∧ FrobeniusDataOfPrescribedSizes ∧ frobeniusParameterErrorBounds
 
 end ArithmeticCore.E

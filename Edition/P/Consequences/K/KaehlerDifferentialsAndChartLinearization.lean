@@ -104,7 +104,7 @@ end Thickening
 variable {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k} (T : ProjectiveGroupFunctor ρ)
 
 theorem exists_polynomial_infinitesimal_difference {o : Fin (r + 1)} {e : Fin (r + 1) → k} (h0 : T.FieldInequalityAt (0 : T.CoordinateFamily k) o e) {b : Fin (r + 1)}
-    (hb : T.IsChart2 b) :
+    (hb : T.degreeBound30 b) :
     ∃ c : Fin (r + 1) → Fin (r + 1) → MvPolynomial (Fin (r + 1)) k,
       ∀ (R : Type) [CommRing R] [Algebra k R] (x y : Fin (r + 1) → R) (P Q : T.CoordinateFamily (DualNumber R)),
         T.FieldInequalityAt P b (fun l => inl (x l) + inr (y l)) → T.FieldInequalityAt Q b (fun l => inl (x l)) →
@@ -138,17 +138,17 @@ theorem exists_polynomial_infinitesimal_difference {o : Fin (r + 1)} {e : Fin (r
   obtain ⟨z, hz⟩ := exists_chart_lift_of_nil_kernel T (fstHom k A Ω[A⁄k]) (fun t => ⟨inl t, rfl⟩)
     (fun s hs => is_nilpotent_of_fst_eq_zero hs) Z ⟨_, by rw [hZPos]; exact zero_chart_base_change T h0 A⟩
   have hzFst : ∀ a, (z a).fst = algebraMap k A (e a) := fun a =>
-    congrFun (chart_coords_unique T (T.map_ratio_witness_iff _ hz) (by rw [hZPos]; exact zero_chart_base_change T h0 A)) a
+    congrFun (chart_coords_unique T (T.mapsTo3 _ hz) (by rw [hZPos]; exact zero_chart_base_change T h0 A)) a
   choose c' hc' using fun a => (Submodule.mem_span_range_iff_exists_fun A).1 (mem_span_differentials_of_generators u hadj (z a).snd)
   choose c hc using fun a l => Ideal.Quotient.mk_surjective (c' a l)
   refine ⟨c, fun R _ _ x y P Q hP hQ => ?_⟩
   have hKer : J ≤ RingHom.ker (aeval fun l => inl (x l) + inr (y l) : MvPolynomial (Fin (r + 1)) k →ₐ[k] _) := by
     rw [Ideal.span_le]
     rintro p (rfl | ⟨i, rfl⟩)
-    · have h1 := (T.eq_of_heightBound hP).1
+    · have h1 := (T.pointLift hP).1
       simp only [SetLike.mem_coe, RingHom.mem_ker, map_sub, aeval_X, map_one] at h1 ⊢
       rw [h1, sub_self]
-    · exact (T.eq_of_heightBound hP).2 i
+    · exact (T.pointLift hP).2 i
   let φ : A →ₐ[k] DualNumber R :=
     Ideal.Quotient.liftₐ J (aeval fun l => inl (x l) + inr (y l)) fun p hp => hKer hp
   have hφ : ∀ p, φ (Ideal.Quotient.mk J p) = aeval (fun l => inl (x l) + inr (y l)) p := fun p => rfl
@@ -158,15 +158,15 @@ theorem exists_polynomial_infinitesimal_difference {o : Fin (r + 1)} {e : Fin (r
     rw [hx] at h
     exact h.symm
   have hCompAux3 : T.map φ EmbeddingCompatibility = P :=
-    eq_of_chart_coords_eq T (T.map_ratio_witness_iff φ hPEq2) hP (funext fun l => by show φ (Ideal.Quotient.mk J (X l)) = _; rw [hφ, aeval_X])
+    eq_of_chart_coords_eq T (T.mapsTo3 φ hPEq2) hP (funext fun l => by show φ (Ideal.Quotient.mk J (X l)) = _; rw [hφ, aeval_X])
   have hMapProp : T.map ((inlAlgHom k R R).comp ((fstHom k R R).comp φ)) EmbeddingCompatibility = Q :=
-    eq_of_chart_coords_eq T (T.map_ratio_witness_iff _ hPEq2) hQ (funext fun l => by
+    eq_of_chart_coords_eq T (T.mapsTo3 _ hPEq2) hQ (funext fun l => by
       show inl (φ (Ideal.Quotient.mk J (X l))).fst = _; rw [hφ, aeval_X]; simp)
   have hPQ : T.map (differentialExtensionHom φ) Z = P - Q := by
     rw [map_sub, map_map_of_comp_eq T _ _ φ (extension_hom_universal_apply φ),
       map_map_of_comp_eq T _ _ ((inlAlgHom k R R).comp ((fstHom k R R).comp φ)) (fun t => extension_hom_inl φ t),
       hCompAux3, hMapProp]
-  refine hPQ ▸ chart_coords_congr T (T.map_ratio_witness_iff _ hz) (funext fun a => ?_)
+  refine hPQ ▸ chart_coords_congr T (T.mapsTo3 _ hz) (funext fun a => ?_)
   have hza : z a = inl (algebraMap k A (e a)) + inr (∑ l, c' a l • KaehlerDifferential.D k A (u l)) := by
     ext
     · simp [hzFst]

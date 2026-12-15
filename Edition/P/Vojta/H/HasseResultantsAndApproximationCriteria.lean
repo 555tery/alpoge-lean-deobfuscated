@@ -58,7 +58,11 @@ def ControlledApproxFromProductCoeffs : Prop := ∀ (Ω : Type) [Field Ω] [Char
         ∀ i m, 𝒲.ControlledApprox D (p i m)
 
 def SubsetProductSeparationAssembly : Prop := SubsetProductCongruenceWitness → HalfDensityHittingSet → SubsetProductSeparation
-def ProductCoeffApproximationAssembly : Prop := ControlledApproxClosureStatement → LinearFormClusterSumStatement → SubsetProductSeparation → BoundedExponentFamily → DualNumberPointSeparation → ValuationResidueRepresentation → ControlledApproxFromProductCoeffs
-def HasseResultantApproximationAssembly : Prop := ControlledApproxClosureStatement → RootProductDifferentialCongruence → HasseResultantProperties → ControlledApproxFromProductCoeffs → RootDifferenceApproxStatement → UnivariateRootDiffTestStatement
+def ProductCoeffApproximationAssembly : Prop := ControlledApproxClosureStatement → LinearFormClusterSumStatement →
+    SubsetProductSeparation → BoundedExponentFamily → DualNumberPointSeparation → ValuationResidueRepresentation →
+    ControlledApproxFromProductCoeffs
+def HasseResultantApproximationAssembly : Prop := ControlledApproxClosureStatement → RootProductDifferentialCongruence →
+    HasseResultantProperties → ControlledApproxFromProductCoeffs → RootDifferenceApproxStatement →
+    UnivariateRootDiffTestStatement
 
 end ArithmeticCore.V.AtlasAssembly

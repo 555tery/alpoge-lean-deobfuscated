@@ -22,7 +22,7 @@ private theorem bounded_coeff_pairs_finite (N M : ℕ) :
 
 open Classical in
 private def firstZeroIndex (N : ℕ) (p : (Fin N → ℤ) × (Fin N → ℤ)) : ℕ :=
-  if h : ∃ k, recSeq2 N p.1 p.2 k = 0 then Nat.find h else 0
+  if h : ∃ k, reverseStateRecurrenceTerm N p.1 p.2 k = 0 then Nat.find h else 0
 
 private def maxFirstZeroIndex (N M : ℕ) : ℕ :=
   Classical.choose ((bounded_coeff_pairs_finite N M).image (firstZeroIndex N)).bddAbove

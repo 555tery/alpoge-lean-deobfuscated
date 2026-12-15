@@ -43,20 +43,20 @@ end FiniteCosetsFromDivisionStatement
 
 open FiniteCosetsFromDivisionStatement in
 theorem finite_cosets_of_dense_division : FiniteCosetsFromDivisionStatement := by
-  intro toImportedCharts hProjModel cut presentation zero_add_shift_eq_mixed_add_zero K _ A X hX Γ Γ₀ hGammaZero3 hDivEq2
-  obtain ⟨m, ⟨c⟩⟩ := toImportedCharts K A
+  intro toChartAtlas hProjModel cut presentation hExists31 K _ A X hX Γ Γ₀ hGamma18 hDivEq2
+  obtain ⟨m, ⟨c⟩⟩ := toChartAtlas K A
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (ne_zero_of_ne_zero c)
   obtain ⟨n', σ, hSigmaHalf, hσ⟩ := cut K A r c X hX
-  obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_group_law_of_expansion hProjModel presentation c
+  obtain ⟨n, ρ, ω, G, f, hρ, span, closed, hΛ, hf⟩ := exists_projective_group_model hProjModel presentation c
   haveI : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
-  obtain ⟨s, hs⟩ := zero_add_shift_eq_mixed_add_zero K r (Fin n) (Fin n') ρ hρ ω G span closed (integral_division_of_empty_boundary G hΛ) Algebraic2
+  obtain ⟨s, hs⟩ := hExists31 K r (Fin n) (Fin n') ρ hρ ω G span closed (integral_division_of_empty_boundary G hΛ) Algebraic2
     (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hSigmaHalf i).imp fun _ h => h.map _)
-    (Γ.toAddSubgroup.map f.toAddMonoidHom) (Γ₀.toAddSubgroup.map f.toAddMonoidHom) (fg_map_to_add_subgroup f hGammaZero3)
+    (Γ.toAddSubgroup.map f.toAddMonoidHom) (Γ₀.toAddSubgroup.map f.toAddMonoidHom) (fg_map_to_add_subgroup f hGamma18)
     (map_division_condition f hDivEq2)
   classical
-  refine ⟨s.image fun a => ((f.symm a.1).toMul, renameWittVariables f a.2), fun P => ?_⟩
+  refine ⟨s.image fun a => ((f.symm a.1).toMul, comapAdditiveEquiv f a.2), fun P => ?_⟩
   have on : (f (.ofMul P)).On2 (fun i => map (algebraMap K Algebraic2) (σ i)) ↔ Set.range P.left ⊆ X := by
-    rw [← on_iff_fixed_by_preserving_maps hf hσ P]
+    rw [← isOn_iff_of_chart_coordinates hf hσ P]
     simp only [importedLogForms.RationalPoint2.On2, aeval_map_algebraMap]
   have mem : f (.ofMul P) ∈ Γ.toAddSubgroup.map f.toAddMonoidHom ↔ P ∈ Γ := by
     rw [AddSubgroup.mem_map_equiv, AddEquiv.symm_apply_apply]
@@ -73,7 +73,7 @@ namespace AbelianGroupModel
 
 open FiniteCosetsFromDivisionStatement in
 theorem finite_cosets_of_dense_division : FiniteCosetsFromDivisionStatement := by
-  intro ext embeds hChart10 toImportedCharts sat zero_add_shift_eq_mixed_add_zero K _ G X hX Γ Γ₀ hGammaZero3 hDivEq2
+  intro ext embeds hChart10 toChartAtlas sat hExists31 K _ G X hX Γ Γ₀ hGamma18 hDivEq2
   obtain ⟨r, n, ρ, T, E, ψ, hρ, hRecover, hψ⟩ := ext K G
   obtain ⟨r', n', ρ', T', φ, o, e, ω, h, hRhoBound2, hφ, h0, hΛ, hTest⟩ := embeds K r (Fin n) ρ hρ T hRecover G.t E
   obtain ⟨H, span, closed, hH⟩ := hChart10 K r' (Fin n') ρ' hRhoBound2 T' o e h0 ω h hΛ hTest
@@ -88,7 +88,7 @@ theorem finite_cosets_of_dense_division : FiniteCosetsFromDivisionStatement := b
     simp only [ψ', AddEquiv.trans_apply]
     rw [← hφ, AddEquiv.symm_apply_apply, AddEquiv.symm_apply_apply]
     exact hψ R S f Q
-  obtain ⟨-, hEstimate⟩ := toImportedCharts K G r' (Fin n') ρ' T' ψ' hψ'
+  obtain ⟨-, hEstimate⟩ := toChartAtlas K G r' (Fin n') ρ' T' ψ' hψ'
   obtain ⟨eL, hExpAux3⟩ := hH Algebraic2
   let f : Additive G.RationalPoint2 ≃+ H.RationalPoint2 Algebraic2 := (ψ' Algebraic2).symm.trans eL
   obtain ⟨n'', σ, hSigmaHalf, hσ⟩ := hEstimate X hX
@@ -102,12 +102,12 @@ theorem finite_cosets_of_dense_division : FiniteCosetsFromDivisionStatement := b
     rw [key]
     simp only [f, AddEquiv.trans_apply, importedLogForms.RationalPoint2.On2, aeval_map_algebraMap]
   haveI : IsAlgClosure K Algebraic2 := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := ℚ) K⟩
-  obtain ⟨s, hs⟩ := zero_add_shift_eq_mixed_add_zero K r' (Fin n') (Fin n'') ρ' hRhoBound2 ω H span closed countable_saturation_internal Algebraic2
+  obtain ⟨s, hs⟩ := hExists31 K r' (Fin n') (Fin n'') ρ' hRhoBound2 ω H span closed countable_saturation_internal Algebraic2
     (fun i => map (algebraMap K Algebraic2) (σ i)) (fun i => (hSigmaHalf i).imp fun _ h => h.map _)
-    (Γ.toAddSubgroup.map f.toAddMonoidHom) (Γ₀.toAddSubgroup.map f.toAddMonoidHom) (fg_map_to_add_subgroup f hGammaZero3)
+    (Γ.toAddSubgroup.map f.toAddMonoidHom) (Γ₀.toAddSubgroup.map f.toAddMonoidHom) (fg_map_to_add_subgroup f hGamma18)
     (map_division_condition f hDivEq2)
   classical
-  refine ⟨s.image fun a => ((f.symm a.1).toMul, renameWittVariables f a.2), fun P => ?_⟩
+  refine ⟨s.image fun a => ((f.symm a.1).toMul, comapAdditiveEquiv f a.2), fun P => ?_⟩
   have mem : f (.ofMul P) ∈ Γ.toAddSubgroup.map f.toAddMonoidHom ↔ P ∈ Γ := by
     rw [AddSubgroup.mem_map_equiv, AddEquiv.symm_apply_apply]
     rfl
@@ -120,9 +120,9 @@ theorem finite_cosets_of_dense_division : FiniteCosetsFromDivisionStatement := b
     exact ⟨a, ha, (mem_coset_iff_sub_mem f a P).1 h⟩
 
 theorem torsion_cosets_of_finite_cosets : TorsionCosetsFromFiniteCosets := by
-  intro zero_add_shift_eq_mixed_add_zero K _ G X hX
+  intro hExists31 K _ G X hX
   letI : IsCommMonObj G.X := G.comm
-  obtain ⟨s, hs⟩ := zero_add_shift_eq_mixed_add_zero K G X hX (CommGroup.torsion G.RationalPoint2) ⊥
+  obtain ⟨s, hs⟩ := hExists31 K G X hX (CommGroup.torsion G.RationalPoint2) ⊥
     ⟨∅, by rw [Finset.coe_empty, Subgroup.closure_empty]⟩ fun Q (hQ : IsOfFinOrder Q) =>
       ⟨orderOf Q, hQ.orderOf_pos.ne', by rw [pow_orderOf_eq_one]; exact Subgroup.one_mem _⟩
   exact ⟨s, hs⟩

@@ -30,17 +30,17 @@ theorem height_le_boundary_of_tangent_minors {G : ℕ → ℕ} (hGrowth9 : Arith
     {ρ : Index3 → MvPolynomial (Fin (r + 1)) k} {deg : Index3 → ℕ} (hRhoHeight : ∀ i, (ρ i).IsHomogeneous (deg i))
     (ω : CotangentGenerators ρ) (hD : DataOfSize2 g θ ρ ω)
     {F : Type} [Field F] [NumberField F] [Algebra k F] (z : Fin (r + 1) → F) (o : Fin (r + 1))
-    (hzEq : z o = 1) {ι : Type} [Fintype ι] (T : Finset ι)
-    (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x) (m : ℕ)
-    (hm : ∀ i ∉ T, ArithmeticCore.V.Vojta.Bounded2 m (residueMap i)) (hcard : Fintype.card ι ≤ m) (hgm : g ≤ m)
+    (hzOne2 : z o = 1) {ι : Type} [Fintype ι] (T : Finset ι)
+    (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x) (m : ℕ)
+    (hm : ∀ i ∉ T, ArithmeticCore.V.Vojta.Bounded2 m (polys5 i)) (hcard : Fintype.card ι ≤ m) (hgm : g ≤ m)
     (indexedWittVariables : Fin (r + 1) → ι) (thetaParam : ι) (hxc : ∀ l, x (indexedWittVariables l) = z l) (hxSpec9 : x thetaParam = algebraMap k F θ)
     (hcov : ∀ i, i = thetaParam ∨ ∃ l, i = indexedWittVariables l)
     (w : ι → MvPowerSeries T F) (hw0 : ∀ l, MvPowerSeries.constantCoeff (w l) = x l)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (hwAux11 : w thetaParam = algebraMap F (MvPowerSeries T F) (x thetaParam))
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (hwAux11 : w thetaParam = algebraMap F (MvPowerSeries T F) (x thetaParam))
     (Z : NormalizedFunctionField k r) (e : Z.K →ₐ[k] FractionRing (MvPowerSeries T F)) (ν : Fin Z.n ≃ T)
-    (hZAux14 : Z.o = o) (hXiCoords : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l)))
-    (hZEval : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
+    (hZAux14 : Z.o = o) (hEmbedXi : ∀ l, e (Z.ξ l) = algebraMap _ _ (w (indexedWittVariables l)))
+    (hEmbedCompat : ∀ (s : Fin Z.n) (y : Z.K) (Y : MvPowerSeries T F), e y = algebraMap _ _ Y →
       e (Z.D s y) = algebraMap _ _ (MvPowerSeries.pderiv (ν s) Y))
     (hRoot12 : ∀ i, aeval Z.ξ (ρ i) = 0) (I₀ : Fin Z.n → Fin ω.g)
     (hI₀ : Z.selectedRowDet (fun a i => Z.tripleForm ω a (Z.D i)) I₀ ≠ 0)
@@ -63,9 +63,9 @@ theorem height_le_boundary_of_tangent_minors {G : ℕ → ℕ} (hGrowth9 : Arith
     have := Finset.card_le_univ T
     omega
   obtain ⟨leftKer, N, -, hN, hNonnegDiff, hDN⟩ :=
-    LocalHeightEstimates.exists_bounded_implicit_derivative T residueMap x hx m hm hcard w hTEstimate hw
+    LocalHeightEstimates.exists_bounded_implicit_derivative T polys5 x hx m hm hcard w hShiftX3 hw
   obtain ⟨P, hP, hPe, hPx⟩ := LocalHeightEstimates.exists_bounded_minor_numerators ω hD z o T x m hcard hgm indexedWittVariables thetaParam
-    hxc hxSpec9 w hw0 hwAux11 Z e ν hZAux14 hXiCoords hZEval leftKer N hN hDN
+    hxc hxSpec9 w hw0 hwAux11 Z e ν hZAux14 hEmbedXi hEmbedCompat leftKer N hN hDN
   set Φ := LocalHeightEstimates.evaluatedCotangentMinor ω z o (LocalHeightEstimates.formalTangentCoordinate w) indexedWittVariables ν with hΦ
   have hAevalNeZero : aeval w leftKer ≠ 0 := fun h => hNonnegDiff (by
     rw [← LocalHeightEstimates.constant_coeff_aeval_int2 x w hw0, h, map_zero])
@@ -84,8 +84,8 @@ theorem height_le_boundary_of_tangent_minors {G : ℕ → ℕ} (hGrowth9 : Arith
     rw [this, logHeight_smul_eq_logHeight _ (pow_ne_zero _ hNonnegDiff)]
   have hCardBound5 : Fintype.card (Fin Z.n → Fin ω.g) ≤ Vojta.shiftedPowerTower m := by
     simpa [Fintype.card_fun] using LocalHeightEstimates.pow_le_tower_of_le hGenusLe hn
-  have hCoord := fun l => LocalHeightEstimates.coordinate_height_le_eval_height hGrowth9 hEstimates ω z T residueMap x hx m hm
-    hcard indexedWittVariables hxc w hw0 hTEstimate hw Z e hXiCoords I₀ hCardBound5 leftKer hNonnegDiff P hP hPe hI₀ hP₀ halg hBelowFind l
+  have hCoord := fun l => LocalHeightEstimates.coordinate_height_le_eval_height hGrowth9 hEstimates ω z T polys5 x hx m hm
+    hcard indexedWittVariables hxc w hw0 hShiftX3 hw Z e hEmbedXi I₀ hCardBound5 leftKer hNonnegDiff P hP hPe hI₀ hP₀ halg hBelowFind l
   obtain ⟨μ, hμ0, hSpan5, hRelBound4⟩ := hD.exists_bounded_int_relation2
   have hθ : logHeight₁ (algebraMap k F θ) ≤ 2 * ((m : ℝ) + 1) * finrank ℚ F := by
     have hThetaHeight2 : logHeight₁ (algebraMap k F θ) ≤ 2 * (g + 1) * finrank ℚ F := by
@@ -96,10 +96,10 @@ theorem height_le_boundary_of_tangent_minors {G : ℕ → ℕ} (hGrowth9 : Arith
     have hgBound5 : (g : ℝ) + 1 ≤ (m : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right hgm 1
     have hd : (0 : ℝ) ≤ finrank ℚ F := by positivity
     nlinarith
-  have hframe := LocalHeightEstimates.form_minor_height_of_tangent_bound hFApplied hRhoHeight ω hD z o hzEq T residueMap x hx m hm hcard
-    hgm indexedWittVariables thetaParam hxc hxSpec9 hcov (LocalHeightEstimates.formalTangentCoordinate w) (LocalHeightEstimates.formal_tangent_parameter_eq_delta x w hTEstimate)
-    (fun s i hi => LocalHeightEstimates.formal_tangent_jacobian_sum_eq_zero residueMap x w hw0 hw s i hi)
-    (LocalHeightEstimates.formal_tangent_at_projective_point z o hzEq x indexedWittVariables hxc w hw0 Z e hXiCoords hRoot12) ν I₀ hPhiProp2 hBelowFind
+  have hframe := LocalHeightEstimates.form_minor_height_of_tangent_bound hFApplied hRhoHeight ω hD z o hzOne2 T polys5 x hx m hm hcard
+    hgm indexedWittVariables thetaParam hxc hxSpec9 hcov (LocalHeightEstimates.formalTangentCoordinate w) (LocalHeightEstimates.formal_tangent_parameter_eq_delta x w hShiftX3)
+    (fun s i hi => LocalHeightEstimates.formal_tangent_jacobian_sum_eq_zero polys5 x w hw0 hw s i hi)
+    (LocalHeightEstimates.formal_tangent_at_projective_point z o hzOne2 x indexedWittVariables hxc w hw0 Z e hEmbedXi hRoot12) ν I₀ hPhiProp2 hBelowFind
   have hdisc : (1 : ℝ) ≤ 1 + Real.log |(discr F : ℝ)| := by linarith [log_abs_discr_nonneg15 F]
   have hsum :
       ∑ l, logHeight₁ (z l) ≤ m * (Vojta.tripleGrowthOfTower G m + 1) * (logHeight Φ + 2 * finrank ℚ F) := by
@@ -116,7 +116,7 @@ theorem height_le_boundary_of_tangent_minors {G : ℕ → ℕ} (hGrowth9 : Arith
           nlinarith
   simpa only [Vojta.boxEstimateBound] using LocalHeightEstimates.height_le_of_coupled_bounds2 (R := Vojta.tripleGrowthOfTower G m)
     (C := ArithmeticCore.V.Vojta.growthValue G (Vojta.boxParameterBound G m) (finrank ℚ F)) (d := finrank ℚ F) hm1 hdisc
-    (logHeight_nonneg _) (ArithmeticCore.V.PairHeightApplications.log_height_le_sum_log_height_one3 z) hsum hθ
+    (logHeight_nonneg _) (ArithmeticCore.V.Northcott3.log_height_le_sum_log_height_one3 z) hsum hθ
     (by simpa only [Vojta.boxParameterBound, Nat.cast_mul, Nat.cast_pow, Nat.cast_add, Nat.cast_ofNat,
       Nat.cast_one] using hframe)
 

@@ -10,8 +10,8 @@ public import P.CoordinateModels.R.ReindexingAndWeightFiltrations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 open AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding (mapCoordIndex ev_genericWitt_eq_rename wittMap_rename_genericWitt rename_mem_weightedSubmodule indexWeight_mapDomain_reindex)
 
 namespace copyEmbeddingProperties
@@ -107,4 +107,4 @@ theorem copy_embedding_properties : copyEmbeddingProperties := fun p _ K _ d r m
   ⟨map_relation_space_le_product_space p K d r m i k ρ, embed_copy_frobenius_lift2 p K d r m i,
     fun τ x Q hQ => embed_copy_mem_weight_at_most2 p K d r m i τ x Q hQ⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

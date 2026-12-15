@@ -58,7 +58,8 @@ private theorem exists_kernel_decomposition {E Ω : Type} [Field E] [Field Ω] [
     simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, if_true]
     rw [Finset.sum_eq_zero fun s _ => h0 s, sub_zero]
 
-theorem differential_data_of_compatible_values (S : ProductCompatibility) {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+theorem differential_data_of_compatible_values (S : ProductCompatibility) {Ω : Type} [Field Ω] [CharZero Ω]
+    [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] {g : ℕ} {θ : S.k} {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)}
     {ξ : Fin (S.r + 1) → Ω} (C : IntermediateField S.E Ω) (Γ : S.DifferentialBasisData g θ P o ξ C) {N : ℕ} (hN : 0 < N)
     (n : Fin N → ℕ) (o' : Fin N → Fin (S.r + 1)) (y : Fin N → Fin (S.r + 1) → C) (hn : ∀ j, 0 < n j)
@@ -126,7 +127,8 @@ theorem differential_data_of_compatible_values (S : ProductCompatibility) {Ω : 
         have hLvUpdated : ∀ i, lv i' (updatedFamily2 i) = D (algebraMap C Ω (w (deriv_eq_mul_log_deriv i) i')) := fun i => by
           rw [hlv, ← hwv _ _ (hSpecialized i), hD]
           exact congrArg _ (congrFun (hs i) i').symm
-        have hLvExponent : ∀ i, lv i' (ExponentVector i) = algebraMap C Ω (w (deriv_eq_mul_log_deriv i) i') := fun i => by rw [hlv, hwv _ _ (hExistsE i)]
+        have hLvExponent : ∀ i, lv i' (ExponentVector i) = algebraMap C Ω (w (deriv_eq_mul_log_deriv i) i') :=
+            fun i => by rw [hlv, hwv _ _ (hExistsE i)]
         have h1 : ∑ b, Γ.lam i' b • D (S.logDerivative D1 P b) = D (lv i' D1) := by
           rw [hlv, map_sum]
           exact Finset.sum_congr rfl fun b _ => (D.map_smul _ _).symm

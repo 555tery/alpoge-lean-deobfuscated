@@ -108,7 +108,7 @@ def pairModel2 : MeasuredLattice.{u} R where
 theorem pairModel_level_pow (φ : ℝ) (ι : Type) [Fintype ι] : X.pairModel2.shiftedBase φ ι = (X.U (X.σ (-φ) X.o)).pow ι :=
   X.shiftAux_generator_pow (-φ) X.o
 
-theorem gen : X.pairModel2.GeneralPosition2 X.U :=
+theorem gen : X.pairModel2.GeneratesByApproximation X.U :=
   ⟨fun a => eval_pair_mem_graphClosure (.gen a), fun _ _ _ hS _ hε => exists_eval_edist_lt hS hε⟩
 
 theorem pairModel_shift_generator (s : ℝ) (a : A) (h : X.U a ∈ X.pairModel2.L Unit) :

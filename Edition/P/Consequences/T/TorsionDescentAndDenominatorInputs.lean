@@ -32,7 +32,8 @@ def TorsionBasisOfCardEqPrimeSq : Prop :=
     ∃ e : (Fin 2 → ZMod p) →+ A, Function.Injective e ∧ ∀ T, p • T = 0 → T ∈ e.range
 
 def ComplexInputsImplyGeometricProduct : Prop :=
-  NormalizedTorsionProductMap → FiniteComplexTorsionDescends → TorsionBasisOfCardEqPrimeSq → ComplexTorsionProductEstimates → GeometricTorsionProductIdentity
+  NormalizedTorsionProductMap → FiniteComplexTorsionDescends → TorsionBasisOfCardEqPrimeSq →
+      ComplexTorsionProductEstimates → GeometricTorsionProductIdentity
 
 def NumberFieldOrderAndHeightFormulas : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (x : F),
@@ -54,7 +55,8 @@ def StableCyclicTorsionProductDescends : Prop :=
       ∃ ρ : F, algebraMap F (AlgebraicClosure F) ρ =
         normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p T
 
-def GeneratorInvarianceImpliesDescent : Prop := NormalizedTorsionProductMap → TorsionProductGeneratorInvariant → StableCyclicTorsionProductDescends
+def GeneratorInvarianceImpliesDescent : Prop := NormalizedTorsionProductMap → TorsionProductGeneratorInvariant →
+    StableCyclicTorsionProductDescends
 
 def EmbeddedTorsionProductLowerBound : Prop :=
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) (p : ℕ)
@@ -62,7 +64,8 @@ def EmbeddedTorsionProductLowerBound : Prop :=
     algebraMap F (AlgebraicClosure F) ρ = normalizedTorsionProduct (W.baseChange (AlgebraicClosure F)) p T →
       ∀ σ : F →+* ℂ, 1 ≤ C * (p : ℝ) ^ 12 * max 1 ‖σ (jInv2 W)‖ * ‖σ ρ‖
 
-def ComplexBoundImpliesEmbeddedBound : Prop := NormalizedTorsionProductMap → CyclicTorsionProductLowerBound → EmbeddedTorsionProductLowerBound
+def ComplexBoundImpliesEmbeddedBound : Prop := NormalizedTorsionProductMap → CyclicTorsionProductLowerBound →
+    EmbeddedTorsionProductLowerBound
 
 def LocalProductBoundsImplyRadicalBound : Prop :=
   ∀ B : ℝ, ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] (p : ℕ) (j ρ : F), p.Prime → 3 ≤ p →
@@ -91,7 +94,8 @@ def TorsionFieldPoleOrderAlternative : Prop :=
         -((p : ℤ) ^ 2 - 1) * projectiveVanishingOrder v (jInv2 W) ≤ 12 * projectiveVanishingOrder v (p : F)
 
 def ProductInputsImplyPoleAlternative : Prop :=
-  NormalizedTorsionProductMap → VanishingOrderExtension → FixedGeometricPointDescends → TorsionProductValuationBounds → GeometricTorsionProductIdentity → TorsionFieldPoleOrderAlternative
+  NormalizedTorsionProductMap → VanishingOrderExtension → FixedGeometricPointDescends → TorsionProductValuationBounds →
+      GeometricTorsionProductIdentity → TorsionFieldPoleOrderAlternative
 
 def PoleAlternativeImpliesRadicalBound : Prop :=
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] (p : ℕ) (j : F), p.Prime →
@@ -114,7 +118,8 @@ def FiniteSetKernelGaloisExtension : Prop :=
       ∃ L : IntermediateField F (AlgebraicClosure F), FiniteDimensional F L ∧ IsGalois F L ∧
         finrank F L = Nat.card r.range ∧ L.fixingSubgroup = r.ker
 
-def RepresentationInputsImplyCasesBound : Prop := TorsionBasisGaloisRepresentation → FiniteSetKernelGaloisExtension → SubgroupCasesImplyDenominatorBound
+def RepresentationInputsImplyCasesBound : Prop := TorsionBasisGaloisRepresentation → FiniteSetKernelGaloisExtension →
+    SubgroupCasesImplyDenominatorBound
 
 def ReducedRationalRadicalAndHeightBounds : Prop :=
   ∀ a b : ℤ, b ≠ 0 → IsCoprime a b → log (abcRadical b.natAbs) ≤ logDenominatorRadical ((a : ℚ) / b) ∧

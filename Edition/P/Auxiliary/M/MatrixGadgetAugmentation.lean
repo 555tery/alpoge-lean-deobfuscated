@@ -48,7 +48,8 @@ theorem T_indicatorPoint (c : ℝ) (k : ρ × A) : (Compatibility.matrixBlock (c
   refine (ite_eq_left rfl).trans ((single_eq (X := fun r => (constantFamily ρ A c r).X) (x := fun _ => k.2)
     (fun j _ hj => ite_eq_right hj) fun _ => ite_eq_left rfl).trans (ite_eq_left rfl))
 
-theorem eq_indicatorPoint_of_T_ne_zero {c : ℝ} {k : ρ × A} {z} (h : (Compatibility.matrixBlock (constantFamily ρ A c)).T k z ≠ 0) : z = indicatorPoint c k := by
+theorem eq_indicatorPoint_of_T_ne_zero {c : ℝ} {k : ρ × A} {z} (h : (Compatibility.matrixBlock
+    (constantFamily ρ A c)).T k z ≠ 0) : z = indicatorPoint c k := by
   classical
   obtain ⟨h1, h2⟩ := ite_ne_right_iff.1 h
   obtain ⟨h3, x, hx, h4⟩ := single_ne_zero_cases h2
@@ -66,7 +67,8 @@ variable (s c : ℝ) (a : ι → Compatibility A) (v : Matrix ρ ι ℚ)
 def embedState (i : ι) (k : ρ × A) (x : ∀ l, (combinedLabels a).X l) : ∀ l, (matrixPair s (constantFamily ρ A c) a v).X l :=
   Sum.rec (indicatorPoint c k) (Option.rec i x)
 
-theorem matrix_pair_tensor_apply (i k x) : (matrixPair s (constantFamily ρ A c) a v).T (embedState s c a v i k x) = (matrixGadget a v).T i () k x := by
+theorem matrix_pair_tensor_apply (i k x) : (matrixPair s (constantFamily ρ A c) a v).T (embedState s c a v i k x) =
+    (matrixGadget a v).T i () k x := by
   classical
   refine (sum_eq_single k (fun β _ hβ => sum_eq_zero fun α _ => ?_) (by simp)).trans ?_
   · refine mul_eq_zero_of_left (mul_eq_zero_of_right _ (not_not.1 fun h => hβ ?_)) _
@@ -78,7 +80,8 @@ theorem matrix_pair_tensor_apply (i k x) : (matrixPair s (constantFamily ρ A c)
     · exact congrArg₂ (· * ·) ((congrArg₂ (· * ·) (ite_eq_left rfl) (T_indicatorPoint c k)).trans (mul_one _))
         (ite_eq_left rfl)
 
-theorem exists_embedState_of_T_ne_zero (z) (h : (matrixPair s (constantFamily ρ A c) a v).T z ≠ 0) : ∃ i k x, z = embedState s c a v i k x := by
+theorem exists_embedState_of_T_ne_zero (z) (h : (matrixPair s (constantFamily ρ A c) a v).T z ≠ 0) : ∃ i k x,
+    z = embedState s c a v i k x := by
   obtain ⟨β, -, h1⟩ := exists_ne_zero_of_sum_ne_zero h
   obtain ⟨α, -, h2⟩ := exists_ne_zero_of_sum_ne_zero h1
   have h3 := eq_indicatorPoint_of_T_ne_zero (right_ne_zero_of_mul (left_ne_zero_of_mul h2))
@@ -103,7 +106,8 @@ theorem ex_eq_exp_mul_ex_matrixGadget (F : Flat) {c G : ℝ} (hc : c = 0) (hG : 
     Real.exp (-(s * Real.log (Fintype.card A)) / G) * (matrixGadget a v).ex F s s G := by
   let b := ((matrixGadget a v).toTensor3 s s).up (-(s * Real.log (Fintype.card A)))
   have key : b.Reaches (matrixPair s (constantFamily ρ A c) a v) ∧ (matrixPair s (constantFamily ρ A c) a v).Reaches b := by
-    refine degenerates_both_of_injective (fun x => embedState s c a v (x .o) (x .t) fun l => x (.auxiliaryBlockCompatibility l)) ?_ (fun x x' e => ?_)
+    refine degenerates_both_of_injective (fun x => embedState s c a v (x .o) (x .t) fun l =>
+        x (.auxiliaryBlockCompatibility l)) ?_ (fun x x' e => ?_)
       (fun x => (matrix_pair_tensor_apply s c a v _ _ _).symm) (fun z hz => ?_) fun x _ => ?_
     · rintro (l | _ | p) x₁ x₂ e
       · have : x₁ .t = x₂ .t := e .t (by rcases l with _ | p <;> exact (zero_add _).symm)
@@ -160,7 +164,8 @@ theorem single_eq_single_extend (i : ι) (T : (∀ l, (a i).X l) → ℚ) (x) :
 
 open Classical in
 theorem single_inr_extend (k : ρ × A) (ω : A) (x) :
-    WeightedTensor.embedBranch (X := fun j => (appendConstant ρ a j).X) (.inr k.1) ((Compatibility.basis2 A).T ω) (extendState a (.inr k) x) =
+    WeightedTensor.embedBranch (X := fun j => (appendConstant ρ a j).X) (.inr k.1) ((Compatibility.basis2 A).T ω)
+        (extendState a (.inr k) x) =
       if k.2 = ω ∧ x = (combinedLabels a).blank then 1 else 0 := by
   by_cases hx : x = (combinedLabels a).blank
   · refine (single_eq (X := fun j => (appendConstant ρ a j).X) (i := .inr k.1) (x := fun _ => k.2) ?_
@@ -180,7 +185,8 @@ theorem sum_wt_extendState (o : ι ⊕ ρ × A) (x) :
 theorem augmented_degenerates_fromCols [DecidableEq ρ] (h : ℝ) :
     ((augmentedGadget a v).toTensor3 h s).Reaches ((matrixGadget (appendConstant ρ a) (Matrix.fromCols v 1)).toTensor3 h s) := by
   classical
-  refine comparison_of_local_map (fun x => CellSide.assemble2 (Sum.map id Prod.fst (x .o)) () (x .t) (extendState a (x .o) fun l => x (.auxiliaryBlockCompatibility l)))
+  refine comparison_of_local_map (fun x => CellSide.assemble2 (Sum.map id Prod.fst (x .o)) () (x .t)
+      (extendState a (x .o) fun l => x (.auxiliaryBlockCompatibility l)))
     ?_ (fun x => ?_) fun x _ => ?_
   · rintro (_ | _ | _ | ⟨i | r, l⟩) x₁ x₂ e
     exacts [congrArg (Sum.map id Prod.fst) (e .o rfl), rfl, e .t rfl, e (.auxiliaryBlockCompatibility ⟨i, l⟩) rfl,
@@ -192,7 +198,8 @@ theorem augmented_degenerates_fromCols [DecidableEq ρ] (h : ℝ) :
       change (Condition.leftBlankBlock (combinedLabels a) (ρ × A)).T k' () k x = _
       simp only [Matrix.one_apply, Prod.ext_iff, ite_mul, one_mul, zero_mul, eq_comm (a := k.1), and_assoc, ite_and]
   · obtain ⟨o, _, k, x, rfl⟩ := CellSide.exists_assemble_eq x
-    refine (Condition.weight_toTensor_assemble _ _ _ _ _ _ _).trans_le (le_of_le_of_eq ?_ (Condition.weight_toTensor_assemble _ _ _ _ _ _ _).symm)
+    refine (Condition.weight_toTensor_assemble _ _ _ _ _ _ _).trans_le (le_of_le_of_eq ?_
+        (Condition.weight_toTensor_assemble _ _ _ _ _ _ _).symm)
     refine add_le_add ?_ (sum_wt_extendState a o x).ge
     rcases o with i | k'
     exacts [le_rfl, (add_zero (0 : ℝ)).ge]

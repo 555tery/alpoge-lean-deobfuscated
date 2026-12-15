@@ -54,7 +54,8 @@ theorem symPowFamily_eq_of_row_smul (hg : g.det ≠ 0) (hg' : g'.det ≠ 0) {c :
   have hc : c ≠ 0 := by
     rintro rfl
     exact hg' (Matrix.det_eq_zero_of_row_eq_zero 0 (congrFun (h.trans (zero_smul _ _))))
-  exact le_antisymm (symPowFamily_le_of_row_smul hg h hX e) (symPowFamily_le_of_row_smul hg' (c := c⁻¹) (by rw [h, inv_smul_smul₀ hc]) hX e)
+  exact le_antisymm (symPowFamily_le_of_row_smul hg h hX e) (symPowFamily_le_of_row_smul hg' (c :=
+      c⁻¹) (by rw [h, inv_smul_smul₀ hc]) hX e)
 
 private theorem shiftMatrix_action_cons_zero {e : ℕ} (y : Fin e → M.W) : act2 M.W (shiftMatrix (1 : K) 0 e) y = Fin.cons 0 y := by
   funext i
@@ -87,14 +88,16 @@ private theorem comap_sigmaTensor_snoc_zero (X : ℕ → M.Sub Unit) (e : ℕ) :
 
 theorem symPowFamily_cons_bot (h₀ : X' 0 = ⊥) (h : ∀ j, X' (j + 1) = X j) (e : ℕ) :
     filteredWindow g X' (e + 1) = (filteredWindow g X e).map (shiftMatrix (g 0 0) (g 0 1) e) := by
-  rw [filteredWindow, filteredWindow, sigmaTensor_cons_bot h₀ h, Sub.map_map2, Sub.map_map2, GradedSaturation.symPowMatrix_mul_shiftMatrix]
+  rw [filteredWindow, filteredWindow, sigmaTensor_cons_bot h₀ h, Sub.map_map2, Sub.map_map2,
+      GradedSaturation.symPowMatrix_mul_shiftMatrix]
   simp
 
 private theorem comap_symPowFamily_secondRow (hg : g.det ≠ 0) (e : ℕ) :
     (filteredWindow g X (e + 1)).comap2 (shiftMatrix (g 1 0) (g 1 1) e) = filteredWindow g X e := by
   have inv := fun j => congrFun (congrFun (Matrix.mul_nonsing_inv g hg.isUnit) 1) j
   simp only [Matrix.mul_apply, Fin.sum_univ_two] at inv
-  rw [filteredWindow, filteredWindow, map_symPow_eq_comap_inv hg, map_symPow_eq_comap_inv hg, comap_comap2, GradedSaturation.symPowMatrix_mul_shiftMatrix, inv, inv,
+  rw [filteredWindow, filteredWindow, map_symPow_eq_comap_inv hg, map_symPow_eq_comap_inv hg, comap_comap2,
+      GradedSaturation.symPowMatrix_mul_shiftMatrix, inv, inv,
     ← comap_comap2, ← comap_sigmaTensor_snoc_zero X e]
   simp
 

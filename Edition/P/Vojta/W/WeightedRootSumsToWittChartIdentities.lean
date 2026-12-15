@@ -73,13 +73,13 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
     (Ω : Type) [Field Ω] [IsAlgClosed Ω] [Algebra (PrimeFieldClosure p) Ω] (x : CoordinateFamily p (σ ⊕ Option ν) Ω)
     (hinj : Function.Injective (ev (PrimeFieldClosure p) (fun _ : σ ⊕ Option ν => n) x))
     (hD : (evaluationHom2 (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) Ω) (c g)) x ℬ.D).coeff 0 ≠ 0) :
-    ∃ q : Fin m → Ω, (∀ i f (AlgebraicIntegers : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) (β : WittVector p Ω),
-      (∀ w, evaluationHom2 (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) Ω) (c g)) x ℬ.D * AlgebraicIntegers w =
+    ∃ q : Fin m → Ω, (∀ i f (wittFam : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) (β : WittVector p Ω),
+      (∀ w, evaluationHom2 (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) Ω) (c g)) x ℬ.D * wittFam w =
         evalCoeffPoly (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) Ω) (c g)) x 0 (ℬ.z f w)) →
       evaluationHom2 (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) Ω) (c g)) x ℬ.D * β =
         evalCoeffPoly (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) Ω) (c g)) x 0 (ℬ.β f) →
       ∃ P ∈ weightAtMost p (fun _ : Base 𝒜.W.natDegree M ζ => n) (PrimeFieldClosure p) 1 ((k' + 1 : ℕ) : ℝ),
-        q i = scaledWittEval β P AlgebraicIntegers) ∧
+        q i = scaledWittEval β P wittFam) ∧
       ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ hh) =
         ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * q i := by
   classical
@@ -124,7 +124,7 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
     rw [← hW, map_mul]
     exact mul_ne_zero hEvalConstantNeZero hu0
   have hu' : u * (derivative (∏ i, (X - C (Θ i)))).eval ϑ = 1 := by rw [← hW]; exact hu
-  obtain ⟨hε, hCoeffBound, hExp⟩ := periodRepresentation_holds (WittVector p Ω) 𝒜.W.natDegree Θ ϑ u hu'
+  obtain ⟨hε, hLower30, hUpper34⟩ := periodRepresentation_holds (WittVector p Ω) 𝒜.W.natDegree Θ ϑ u hu'
     fun h0 => hCcProductEvalNeZero (by rw [h0, map_zero])
   set ε : Fin 𝒜.W.natDegree → WittVector p Ω :=
     fun i => (∏ j ∈ Finset.univ.erase i, (ϑ - Θ j)) * u with hEpsEq3
@@ -152,21 +152,21 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
   have H1 := fun j => H Ω x' (Θ j) (fun f => ↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ j))
     (fun f w => ↑dUnit⁻¹ * ((𝒜.z f w).map χ).eval (Θ j)) hCoeffNe (hEvalW2 j)
   have H2 : ∀ j, _ := fun j => H1 j (fun f w => hEvalZ j f w) (fun f => hEvalBeta j f)
-  choose evalMatrix hJZero hSumIdentity using H2
-  have hScaleEq : ∀ (AlgebraicIntegers : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evaluationHom2 c' x ℬ.D * AlgebraicIntegers w =
+  choose coeffVals hJZero hSumIdentity using H2
+  have hScaleEq : ∀ (wittFam : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evaluationHom2 c' x ℬ.D * wittFam w =
       evalCoeffPoly c' x 0 (ℬ.z f w)) →
-      ∀ j : Fin 𝒜.W.natDegree, (∏ i, (X - C (ε i))).coeff j = AlgebraicIntegers (.inl j) := by
-    intro AlgebraicIntegers f hFamilyCondition3 j
+      ∀ j : Fin 𝒜.W.natDegree, (∏ i, (X - C (ε i))).coeff j = wittFam (.inl j) := by
+    intro wittFam f hFamilyCondition3 j
     obtain ⟨-, -, hFamilySpec10⟩ := hf f
-    obtain ⟨hWEval3, -, -, -⟩ := hFamilySpec10 AlgebraicIntegers hFamilyCondition3
+    obtain ⟨hWEval3, -, -, -⟩ := hFamilySpec10 wittFam hFamilyCondition3
     rw [hW] at hWEval3
-    exact (hCoeffBound j j.2).trans (hWEval3 j).symm
-  have hTU : ∀ (AlgebraicIntegers : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evaluationHom2 c' x ℬ.D * AlgebraicIntegers w =
-      evalCoeffPoly c' x 0 (ℬ.z f w)) → cc (∑ i, lossWeight ε i ^ E) * cc (AlgebraicIntegers (.inr (.inr ()))) = 1 := by
-    intro AlgebraicIntegers f hFamilyCondition3
+    exact (hLower30 j j.2).trans (hWEval3 j).symm
+  have hTU : ∀ (wittFam : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evaluationHom2 c' x ℬ.D * wittFam w =
+      evalCoeffPoly c' x 0 (ℬ.z f w)) → cc (∑ i, lossWeight ε i ^ E) * cc (wittFam (.inr (.inr ()))) = 1 := by
+    intro wittFam f hFamilyCondition3
     obtain ⟨-, -, hFamilySpec10⟩ := hf f
-    obtain ⟨-, -, -, hEqOne⟩ := hFamilySpec10 AlgebraicIntegers hFamilyCondition3
-    rw [← map_mul, ← hτ (WittVector p Ω) ε, funext (hScaleEq AlgebraicIntegers f hFamilyCondition3), hEqOne, map_one]
+    obtain ⟨-, -, -, hEqOne⟩ := hFamilySpec10 wittFam hFamilyCondition3
+    rw [← map_mul, ← hτ (WittVector p Ω) ε, funext (hScaleEq wittFam f hFamilyCondition3), hEqOne, map_one]
   obtain ⟨f₀⟩ := ‹Nonempty φ›
   obtain ⟨unitD, hUnitEq⟩ := hunit
   have hWittMulEq : ∀ w, evaluationHom2 c' x ℬ.D * ((↑unitD⁻¹ : WittVector p Ω) * evalCoeffPoly c' x 0 (ℬ.z f₀ w)) =
@@ -182,10 +182,10 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
     rw [map_pow, pow_mul]
     rfl
   refine ⟨fun i => (cc (∑ i, lossWeight ε i ^ E) ^ p ^ (n - 1))⁻¹ *
-    ∑ j, (lossWeight ε j).coeff 0 ^ (E * p ^ (n - 1)) * evalMatrix j i, ?_, ?_⟩
-  · intro i f AlgebraicIntegers β hFamilyCondition3 hβ
+    ∑ j, (lossWeight ε j).coeff 0 ^ (E * p ^ (n - 1)) * coeffVals j i, ?_, ?_⟩
+  · intro i f wittFam β hFamilyCondition3 hβ
     obtain ⟨hBetaUnit, hBetaSpec, hFamilySpec10⟩ := hf f
-    obtain ⟨hWEval3, hDeg, hCoeffMem, -⟩ := hFamilySpec10 AlgebraicIntegers hFamilyCondition3
+    obtain ⟨hWEval3, hDeg, hCoeffMem, -⟩ := hFamilySpec10 wittFam hFamilyCondition3
     rw [hW] at hWEval3 hDeg hCoeffMem
     set betaUnit := hBetaUnit.unit with hValBeta
     have hEvalUnitEq : (betaUnit : WittVector p Ω) = ((𝒜.β f).map χ).eval ϑ := hBetaUnit.unit_spec
@@ -209,7 +209,7 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
     have hRWeight : R' ∈ weightAtMost p _ (PrimeFieldClosure p) 1 ((k + 1 : ℕ) : ℝ) := by
       push_cast
       exact mul_mem_weightAtMost (rename_some_mem_weightAtMost p _ (hR i f)) (X_pow_mem_weightAtMost_one2 p _ hn none)
-    have hy : ∀ j, evalMatrix j i = β.coeff 0 ^ p ^ (n - 1) * ev (PrimeFieldClosure p) (fun _ : Option ζ => n) (Z' j) R' :=
+    have hy : ∀ j, coeffVals j i = β.coeff 0 ^ p ^ (n - 1) * ev (PrimeFieldClosure p) (fun _ : Option ζ => n) (Z' j) R' :=
         fun j => by
       have e1 : ev (PrimeFieldClosure p) (fun _ : Option ζ => n) (Z' j) R' =
           ev (PrimeFieldClosure p) (fun _ : ζ => n) (fun w => (↑dUnit⁻¹ : WittVector p Ω) *
@@ -220,30 +220,30 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
         · exact congrArg (· ^ p ^ (n - 1)) (MvPolynomial.aeval_X _ _)
       rw [hJZero j i f, scaledWittEval, hBetaCoeffZero j, e1, mul_pow]
       ring
-    have hEpsilonMulZ : ∀ j w, ε j ^ M * Z' j w = ∑ l, AlgebraicIntegers (.inr (.inl (w, l))) * ε j ^ (M - l) := by
+    have hEpsilonMulZ : ∀ j w, ε j ^ M * Z' j w = ∑ l, wittFam (.inr (.inl (w, l))) * ε j ^ (M - l) := by
       intro j w
       cases w with
       | none =>
         exact scaled_expansion_div_unit betaUnit (ε j) _ _ _
-          (hExp M ((𝒜.β f).map χ) j (Polynomial.natDegree_map_le.trans (hM f).1)) hCoeffMem
+          (hUpper34 M ((𝒜.β f).map χ) j (Polynomial.natDegree_map_le.trans (hM f).1)) hCoeffMem
       | some w =>
         exact scaled_expansion_div_unit dUnit (ε j) _ _ _
-          (hExp M ((𝒜.z f w).map χ) j (Polynomial.natDegree_map_le.trans ((hM f).2 w))) (hDeg w)
-    have key := tr p (PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω AlgebraicIntegers ε Z'
+          (hUpper34 M ((𝒜.z f w).map χ) j (Polynomial.natDegree_map_le.trans ((hM f).2 w))) (hDeg w)
+    have key := tr p (PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω wittFam ε Z'
       (fun w j => .inr (.inl (w, j)))
-      R' hwt (fun j hj => ⟨.inl ⟨j, hj⟩, hScaleEq AlgebraicIntegers f hFamilyCondition3 ⟨j, hj⟩⟩) hEpsilonMulZ hRWeight
+      R' hwt (fun j hj => ⟨.inl ⟨j, hj⟩, hScaleEq wittFam f hFamilyCondition3 ⟨j, hj⟩⟩) hEpsilonMulZ hRWeight
     obtain ⟨P₁, hP₁, hMapEq⟩ := Submodule.mem_map.1 key
     refine ⟨MvPolynomial.X ⟨(.inr (.inr ()), 0), hn⟩ ^ p ^ (n - 1) * P₁, ?_, ?_⟩
     · have := mul_mem_weightAtMost (X_pow_mem_weightAtMost_one2 p (PrimeFieldClosure p) hn (.inr (.inr ()) : Base 𝒜.W.natDegree M ζ)) hP₁
       convert this using 2
       push_cast
       ring
-    · have hX : ev (PrimeFieldClosure p) (fun _ : Base 𝒜.W.natDegree M ζ => n) AlgebraicIntegers
-          (MvPolynomial.X ⟨(.inr (.inr ()), 0), hn⟩) = (AlgebraicIntegers (.inr (.inr ()))).coeff 0 :=
+    · have hX : ev (PrimeFieldClosure p) (fun _ : Base 𝒜.W.natDegree M ζ => n) wittFam
+          (MvPolynomial.X ⟨(.inr (.inr ()), 0), hn⟩) = (wittFam (.inr (.inr ()))).coeff 0 :=
         MvPolynomial.aeval_X _ _
-      have ht : (AlgebraicIntegers (.inr (.inr ()))).coeff 0 ^ p ^ (n - 1) =
+      have ht : (wittFam (.inr (.inr ()))).coeff 0 ^ p ^ (n - 1) =
           (cc (∑ i, lossWeight ε i ^ E) ^ p ^ (n - 1))⁻¹ := by
-        rw [← inv_pow, ← eq_inv_of_mul_eq_one_right (hTU AlgebraicIntegers f hFamilyCondition3)]
+        rw [← inv_pow, ← eq_inv_of_mul_eq_one_right (hTU wittFam f hFamilyCondition3)]
         rfl
       rw [scaledWittEval, map_mul, map_pow, hX, ht]
       erw [hMapEq]
@@ -251,14 +251,14 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
       refine Finset.sum_congr rfl fun j _ => ?_
       ring
   · have e : ∀ j, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ hh) =
-        ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * evalMatrix j i := hSumIdentity
+        ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * coeffVals j i := hSumIdentity
     symm
     calc ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) *
           ((cc (∑ i, lossWeight ε i ^ E) ^ p ^ (n - 1))⁻¹ *
-          ∑ j, (lossWeight ε j).coeff 0 ^ (E * p ^ (n - 1)) * evalMatrix j i)
+          ∑ j, (lossWeight ε j).coeff 0 ^ (E * p ^ (n - 1)) * coeffVals j i)
         = (cc (∑ i, lossWeight ε i ^ E) ^ p ^ (n - 1))⁻¹ *
           ∑ j, (lossWeight ε j).coeff 0 ^ (E * p ^ (n - 1)) *
-          ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * evalMatrix j i := by
+          ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * coeffVals j i := by
           simp only [Finset.mul_sum]
           rw [Finset.sum_comm]
           exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
@@ -362,8 +362,8 @@ theorem weighted_root_sum_to_chart_transfer : LevelDescentFromWeightedSum := by
   subst hN
   refine transfer_homogeneous_witt_identity (k' := k₀) (kt := k + k₀ + 1) hn (by omega) (by omega) hM intervalProjection2 hτ hℬ ?_
     hc imp
-  intro p _ K _ _ η ζ' Ω _ _ x ε Z b R hw hCoeffBound hExp hR
-  have key := tr p K η ζ' Ω x ε Z b R hw hCoeffBound hExp hR
+  intro p _ K _ _ η ζ' Ω _ _ x ε Z b R hw hLower30 hUpper34 hR
+  have key := tr p K η ζ' Ω x ε Z b R hw hLower30 hUpper34 hR
   convert key using 2 with i
   rw [pow_coeff_zero, pow_mul]
 

@@ -50,7 +50,8 @@ private theorem prod_pow_mem_weight_at_most {p : ℕ} [Fact p.Prime] {ι : Type}
       (ih fun w' hw' => hf w' (Finset.mem_insert_of_mem hw'))
 
 private theorem bind_preserves_weight_bound {p : ℕ} [Fact p.Prime] {ι κ : Type} {dep : ι → ℕ} {depPrime : κ → ℕ}
-    {K : Type} [CommRing K] (φ : CoordIndex dep → CoordPolynomial K depPrime) (hφ : ∀ w, φ w ∈ weightAtMost p depPrime K 1 (coordWeight p w))
+    {K : Type} [CommRing K] (φ : CoordIndex dep → CoordPolynomial K depPrime) (hφ : ∀ w,
+        φ w ∈ weightAtMost p depPrime K 1 (coordWeight p w))
     {γ : ℝ} {R : CoordPolynomial K dep} (hR : R ∈ weightAtMost p dep K 1 γ) : bind₁ φ R ∈ weightAtMost p depPrime K 1 γ := by
   classical
   rw [R.as_sum, map_sum]
@@ -253,7 +254,8 @@ private theorem homogeneous_factor_model_on_units {W : Type} [CommRing W] (b D :
     (f : ψ × Φ) :
     homogeneousFactorModel 𝒞 b D (Sum.elim v (Sum.elim (fun j => (u j : W)) fun j => ((u j)⁻¹ : Wˣ))) f =
       𝒞.homogeneousFactor b D v u f := by
-  simp only [homogeneousFactorModel, laurentTermModel, single_copy_model_on_units, Sum.elim_inl, LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components,
+  simp only [homogeneousFactorModel, laurentTermModel, single_copy_model_on_units, Sum.elim_inl,
+      LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components,
     evalLaurentTerm]
 
 private theorem extended_coordinates_model_on_units {W : Type} [CommRing W] (inv : Φ → Φ) (v : Φ → W) (u : η → Wˣ)
@@ -282,7 +284,8 @@ private theorem frame_inverse_constant_coeff_mul {γ Φ : Type} {s : ℕ} {𝓜 
     {I : Ideal (MvPolynomial γ ℤ)} (hM : satisfiesFrameIdentities 𝓜 I) {p : ℕ} [Fact p.Prime]
     {c : γ → WittVector p (PrimeFieldClosure p)} (hc : vanishesOnIdeal I c) {S : Type} [CommRing S] [Algebra (PrimeFieldClosure
         p) S]
-    {T : CoordinateFamily p (Fin s) S} {Θ : WittVector p S} {v : CoordinateFamily p Φ S} (h : isWittFrameRealization 𝓜 p c T Θ v) (l : Φ) :
+    {T : CoordinateFamily p (Fin s) S} {Θ : WittVector p S} {v : CoordinateFamily p Φ S} (h :
+        isWittFrameRealization 𝓜 p c T Θ v) (l : Φ) :
     (v l).coeff 0 * (v (𝓜.inv l)).coeff 0 = 1 := by
   have e := (hM (WittVector p S) _ T Θ v
     (vanishes_on_ideal_map (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc) h.1 h.2.1 h.2.2).2.1 l
@@ -320,7 +323,8 @@ theorem uniform_auxiliary_of_generic_models : uniformAuxiliaryFromGenericModels 
     Submodule.sum_mem _ fun j _ => mem_weight_at_most_mono (mul_mem_weightAtMost
       (homogenize_int_weight_bound hn (2 * g) (Γ j) (hrep j).2.2.1)
       (pow_mem_weight_le (include_left_preserves_weight_bound (hR j f.1).1) b)) (le_of_eq (by push_cast; ring))
-  have hEvalEq : ∀ {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] (v : CoordinateFamily p Φ S), ev (PrimeFieldClosure p) _ v P =
+  have hEvalEq : ∀ {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] (v : CoordinateFamily p Φ S),
+      ev (PrimeFieldClosure p) _ v P =
       ∑ j, aeval (fun l => (v l).coeff 0) (Γ j) ^ p ^ (n - 1) * ev (PrimeFieldClosure p) _ v (Q j) ^ b := by
     intro S _ _ v
     simp only [P, map_sum, map_mul, map_pow, ev_lift_to_zero_coordinates]
@@ -349,14 +353,16 @@ theorem uniform_auxiliary_of_generic_models : uniformAuxiliaryFromGenericModels 
   have hEvalCond : isGenericallyNonvanishing 𝓜 p n c P := by
     intro Ω' _ _ T' theta3 v' hW hinj
     obtain ⟨i, χ, hχ⟩ := hcov Ω' T' theta3 v' hW hinj
-    have hz : ev (PrimeFieldClosure p) (fun _ : Φ => n) (CoordinateFamily.map (χ : residueExtension i →+* Ω') (vr i)) = ev (PrimeFieldClosure p) _ v' :=
+    have hz : ev (PrimeFieldClosure p) (fun _ : Φ => n) (CoordinateFamily.map (χ : residueExtension i →+* Ω') (vr i)) =
+        ev (PrimeFieldClosure p) _ v' :=
       ev_eq_of_truncate_eq fun l => hFieldEval Ω' v' i χ hχ l
     rw [← hz, ← ev_map_eq]
     exact (map_ne_zero_iff χ (RingHom.injective (χ : residueExtension i →+* Ω'))).2 (hEvalNe i)
   let U := wittVariables p (fun _ : Φ ⊕ η ⊕ η => n) (PrimeFieldClosure p)
   let Diff : ψ × Φ → Construction6.TruncWittPoly (PrimeFieldClosure p) n (Φ ⊕ η ⊕ η) := fun f =>
     ev (PrimeFieldClosure p) (fun _ : Φ => n) (fun l => U (.inl l)) P -
-      (homogeneousFactorModel 𝒞 b (2 * g) U f).coeff 0 ^ p ^ (n - 1) * ev (PrimeFieldClosure p) _ (extendedCoordinatesModel 𝒞 𝓜.inv U f) (wittVec f)
+      (homogeneousFactorModel 𝒞 b (2 * g) U f).coeff 0 ^ p ^ (n - 1) * ev (PrimeFieldClosure p) _
+          (extendedCoordinatesModel 𝒞 𝓜.inv U f) (wittVec f)
   have hEvalMap : ∀ f {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Φ ⊕ η ⊕ η) S),
       ev (PrimeFieldClosure p) _ x (Diff f) = ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) P -
         (homogeneousFactorModel 𝒞 b (2 * g) x f).coeff 0 ^ p ^ (n - 1) *

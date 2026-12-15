@@ -89,7 +89,8 @@ theorem infinite_pair_set_of_nonzero_form {L : Type} [Field L] [Algebra S.k L] [
   have hu1 : u = 1 := by simpa [hxo, hyo] using (congrFun hu o).symm
   simpa [hu1] using hu.symm
 
-theorem exists_point_with_form_relations (pointBoundsFromUniform : FormCombinationDescent) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
+theorem exists_point_with_form_relations (pointBoundsFromUniform : FormCombinationDescent) {K : Type} [Field K]
+    [Algebra S.k K] [Algebra S.E K]
     [IsScalarTower S.k S.E K] [CharZero K] (P : S.G.RationalPoint2 K) {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K}
     (hξ : S.ω.InChart2 o ξ) (hHas : P.Has2 ξ) (hK : IntermediateField.adjoin S.E (Set.range ξ) = ⊤)
     (C : IntermediateField S.E K) (hConstants4 : ∀ f : K, (∀ v : Derivation C K K, v f = 0) → f ∈ (algebraMap C K).range)
@@ -103,10 +104,12 @@ theorem exists_point_with_form_relations (pointBoundsFromUniform : FormCombinati
       ← IsScalarTower.algebraMap_apply S.k S.E C]
   have hLogDerivativeEq : ∀ (D' : Derivation S.E K K) a, S.logDerivative D' P a = S.ω.value2 a o ξ D' := fun D' a =>
     S.G.sum_term_eq_triple_form S.homogeneous a _ hHas hξ
-  obtain ⟨n, chartIndex3, constantCoords, hn, hPsiEq6, hψ⟩ := pointBoundsFromUniform S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.closed S.E C K o ξ hξ hK hConstants4 p
+  obtain ⟨n, chartIndex3, constantCoords, hn, hPsiEq6, hψ⟩ :=
+      pointBoundsFromUniform S.k S.r S.ι S.ρ S.homogeneous S.ω S.G S.closed S.E C K o ξ hξ hK hConstants4 p
     lam hLamLowerBound
   obtain ⟨ψ, hPsiAux12⟩ : ∃ ψ : S.G.RationalPoint2 C, ψ.Has2 constantCoords :=
-    importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hPsiEq6.2.2 ⟨chartIndex3, hPsiEq6.1, by rw [hPsiEq6.2.1]; exact one_ne_zero⟩
+    importedLogForms.RationalPoint2.exists_point_of_equations (ω := S.ω) S.homogeneous hPsiEq6.2.2 ⟨chartIndex3,
+        hPsiEq6.1, by rw [hPsiEq6.2.1]; exact one_ne_zero⟩
   have hLogDerivativeMap : ∀ (D' : Derivation S.E K K) a,
       S.logDerivative D' (S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C K) ψ) a =
         S.ω.value2 a chartIndex3 (fun l => algebraMap C K (constantCoords l)) D' := fun D' a =>
@@ -147,7 +150,8 @@ theorem exists_point_with_form_relations (pointBoundsFromUniform : FormCombinati
         simp only [importedLogForms.value2, Derivation.map_algebraMap, mul_zero, Finset.sum_const_zero, smul_zero]
     rw [hProd, hProd, hSumCoord, hLamLowerBound v i, add_zero, add_zero, Finset.smul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [← DifferentialDescentStatement.algebraMap_sum_value S.ω lam chartIndex3 constantCoords (Dc j) (Datum2 j) (hDNe j) i, hψ (Datum2 j) (Dc j) (hDNe j) i,
+    rw [← DifferentialDescentStatement.algebraMap_sum_value S.ω lam chartIndex3 constantCoords (Dc j) (Datum2 j)
+        (hDNe j) i, hψ (Datum2 j) (Dc j) (hDNe j) i,
       mul_smul_comm]
   · have hPsiNonneg : S.ω.value2 a chartIndex3 (fun l => algebraMap C K (constantCoords l)) D = 0 := by
       simp only [importedLogForms.value2]
@@ -200,7 +204,8 @@ theorem differential_relations_result : DifferentialRelationsStatement := by
       rw [hLogDerivativeEq]
       exact congrFun hDiffAux2 a
     exact (hKernelIffSpan _).2 ((hSpan (e₁ j)).1 ⟨levelExponent, funext hDerivEval4⟩) i
-  obtain ⟨n, δ, hn, hDeltaSpecPoint, hKey9⟩ := exists_point_with_form_relations S pointBoundsFromUniform P hξ hHas hK C hConstants4 lam hLamLowerBound
+  obtain ⟨n, δ, hn, hDeltaSpecPoint, hKey9⟩ := exists_point_with_form_relations S pointBoundsFromUniform P hξ
+      hHas hK C hConstants4 lam hLamLowerBound
   have hUsesSteps : S.UsesStepsOf P δ := by
     intro alpha2 hLamEq D'
     refine annihilates_span_of_annihilates alpha2 _ (fun j => hMapEq12 _ _ ?_) ((hKer K _).1 (hDeltaSpecPoint D'))

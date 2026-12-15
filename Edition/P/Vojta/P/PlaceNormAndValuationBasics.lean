@@ -12,7 +12,7 @@ public import P.Vojta.L.LocalVolumeComparisonAtRationalPlaces
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2.LocalLogJacobianLowerBound
+namespace ArithmeticCore.V.Main7.HeightTransfer2.LocalLogJacobianLowerBound
 open StatementData MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.TensorValuationExtension.isNormalizedIntegral ArithmeticCore.V.AbcCriteria LogJacobianBounds
 open ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.Local2 (placeAbsoluteValue place_absolute_value_apply)
 
@@ -202,4 +202,4 @@ end nonvanishingMinorIndex
 
 end Frames2
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2.LocalLogJacobianLowerBound
+end ArithmeticCore.V.Main7.HeightTransfer2.LocalLogJacobianLowerBound

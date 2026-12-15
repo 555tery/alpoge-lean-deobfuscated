@@ -8,7 +8,7 @@ import P.Vojta.T.TransferCertificateCoreStatements
 import P.NumberFields.P.PeriodBoundStatementInterfaces
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
@@ -108,4 +108,4 @@ def PeriodTransferOfLevelDownwardClosure : Prop := ∀ (γ σ ν ζ φ : Type) (
 def quotientHeightStep : Prop := heightScaleProperties → ∀ G G', Vojta.Lift G G' → Vojta.TransferCertificate.WeightedCopyAuxiliarySubspaceBound G →
   Vojta.TransferCertificate.SpecializationDegreeAndLogHouseBounds G → HomogeneousRelationOfWeightedSubspaces2 G → weightedMembershipToRelation G'
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

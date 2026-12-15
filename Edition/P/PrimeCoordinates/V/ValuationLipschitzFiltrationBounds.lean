@@ -21,7 +21,8 @@ structure ValuationLipschitz (R : ℝ) (g : L → ℝ) : Prop where
   bot : g ⊥ = 0
   abs_le : ∀ {V W}, V ≤ W → |g W - g V| ≤ R * (val W - val V)
 
-theorem IsBoundedBy.jetGramDiff {z : Filtration2 L} {R : ℝ} (hz : IsBoundedBy z R) (hR : 0 ≤ R) : ValuationLipschitz R fun V => pairing2 z (indicator2 V) where
+theorem IsBoundedBy.jetGramDiff {z : Filtration2 L} {R : ℝ} (hz : IsBoundedBy z R) (hR : 0 ≤ R) :
+    ValuationLipschitz R fun V => pairing2 z (indicator2 V) where
   bot := by simp [hz.inner_indicator_add_eq_step_sum hR, CompleteValuedLattice.val_bot]
   abs_le {V W} h := by
     have hR' : -R ≤ R := by linarith
@@ -60,7 +61,8 @@ private theorem defect_antitone_above (hg : ValuationLipschitz R g) {V S T : L} 
 private theorem defect_bot (hg : ValuationLipschitz R g) (V : L) : meetValDefect R g V ⊥ = 0 := by
   simp [meetValDefect, hg.bot, CompleteValuedLattice.val_bot]
 
-private theorem exists_weighted_chain_defect_bound (hg : ValuationLipschitz R g) {n : ℕ} {S : Fin n → L} (hS : Antitone S) (w : Fin n → ℝ≥0) (c : ℝ≥0) :
+private theorem exists_weighted_chain_defect_bound (hg : ValuationLipschitz R g) {n : ℕ} {S : Fin n →
+    L} (hS : Antitone S) (w : Fin n → ℝ≥0) (c : ℝ≥0) :
     ∃ V, c * meetValDefect R g V ⊤ ≤ ∑ i, w i * meetValDefect R g V (S i) := by
   by_cases h : ∃ k, (c : ℝ) ≤ ∑ i ∈ Finset.Iic k, (w i : ℝ)
   · obtain ⟨k, hk, hKMinimal⟩ := (wellFounded_lt (α := Fin n)).has_min {k | (c : ℝ) ≤ ∑ i ∈ Finset.Iic k, (w i : ℝ)} h

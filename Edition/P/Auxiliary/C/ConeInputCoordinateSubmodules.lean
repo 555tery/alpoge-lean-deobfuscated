@@ -68,7 +68,8 @@ theorem mem_reindex (e : ι ≃ κ) (S : A.M.Sub ι) (x : κ → A.M.W) : x ∈ 
   · intro h
     exact ⟨_, h, by simp [arithmeticAction_permMatrix]⟩
 
-theorem mem_fstProjection (S : A.M.Sub (ι ⊕ κ)) (x : ι → A.M.W) : x ∈ (sharp_inequalities_and_all_degrees S).1 ↔ ∃ z, Sum.elim x z ∈ S.1 := by
+theorem mem_fstProjection (S : A.M.Sub (ι ⊕ κ)) (x : ι → A.M.W) : x ∈ (sharp_inequalities_and_all_degrees S).1 ↔
+    ∃ z, Sum.elim x z ∈ S.1 := by
   rw [mem_map2]
   constructor
   · rintro ⟨y, hy, rfl⟩
@@ -88,7 +89,8 @@ theorem arithmeticAction_coordinateRow (j : ι) (x : ι → A.M.W) :
   change ∑ i, (if i = j then (1 : ℚ) else 0) • x i = x j
   simp
 
-theorem sigmaTensor_eq_perm_stack (U : ι → A.M.Sub Unit) : LocalModels.productSub U = perm_matrix (Equiv.uniqueProd ι Unit) (SubmoduleModel.Sub.stack U) := by
+theorem sigmaTensor_eq_perm_stack (U : ι → A.M.Sub Unit) : LocalModels.productSub U =
+    perm_matrix (Equiv.uniqueProd ι Unit) (SubmoduleModel.Sub.stack U) := by
   refine le_antisymm (fun x hx => ?_) (le_iInf fun j x hx => ?_)
   · rw [mem_reindex, mem_pi2]
     intro j
@@ -99,7 +101,8 @@ theorem sigmaTensor_eq_perm_stack (U : ι → A.M.Sub Unit) : LocalModels.produc
     rw [arithmeticAction_coordinateRow]
     exact hx j
 
-theorem mem_sigmaTensor_iff (U : ι → A.M.Sub Unit) (x : ι → A.M.W) : x ∈ (LocalModels.productSub U).1 ↔ ∀ j, (fun _ => x j) ∈ (U j).1 := by
+theorem mem_sigmaTensor_iff (U : ι → A.M.Sub Unit) (x : ι → A.M.W) : x ∈ (LocalModels.productSub U).1 ↔
+    ∀ j, (fun _ => x j) ∈ (U j).1 := by
   rw [sigmaTensor_eq_perm_stack, mem_reindex, mem_pi2]
   rfl
 

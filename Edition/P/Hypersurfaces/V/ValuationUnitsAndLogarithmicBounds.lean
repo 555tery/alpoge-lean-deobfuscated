@@ -14,11 +14,13 @@ theorem valuation_eq_one_of_mem_of_inv_mem {x : K} (x0 : x ≠ 0) (a : x ∈ O) 
   (O.valuation_eq_one_iff ⟨x, a⟩).1 (.of_mul_eq_one ⟨_, b⟩ (Subtype.ext (mul_inv_cancel₀ x0)))
 theorem mem_of_unit_valuation_mul_mem {b x : K} (h : O.valuation b = 1) (m : b * x ∈ O) : x ∈ O := by
   rwa [← O.valuation_le_one_iff, map_mul, h, one_mul, O.valuation_le_one_iff] at m
-theorem valuation_nat_factors_eq_one {x y : ℕ} (h : O.valuation ((x * y : ℕ) : K) = 1) : O.valuation (x : K) = 1 ∧ O.valuation (y : K) = 1 := by
+theorem valuation_nat_factors_eq_one {x y : ℕ} (h : O.valuation ((x * y : ℕ) : K) = 1) : O.valuation (x : K) = 1 ∧
+    O.valuation (y : K) = 1 := by
   have l := fun z : ℕ => (O.valuation_le_one_iff _).2 (natCast_mem O z)
   rw [Nat.cast_mul, map_mul] at h
   exact ⟨eq_one_of_one_le_mul_left (l x) (l y) h.ge, eq_one_of_one_le_mul_right (l x) (l y) h.ge⟩
-theorem lift {n : ℕ} (m : GL (Fin n) K) (h : ∀ i j, m.val i j ∈ O ∧ (m⁻¹).val i j ∈ O) : ∃ m₀ : GL (Fin n) O, m₀.val.map O.subtype = m.val := by
+theorem lift {n : ℕ} (m : GL (Fin n) K) (h : ∀ i j, m.val i j ∈ O ∧ (m⁻¹).val i j ∈ O) : ∃ m₀ : GL (Fin n) O,
+    m₀.val.map O.subtype = m.val := by
   have e : ∀ a b : Matrix (Fin n) (Fin n) O, a.map O.subtype * b.map O.subtype = 1 → a * b = 1 := fun a b q =>
     Matrix.map_injective O.subtype_injective (Matrix.map_mul.trans (q.trans (Matrix.map_one _ (map_zero _) (map_one _)).symm))
   exact ⟨⟨.of fun i j => ⟨_, (h i j).1⟩, .of fun i j => ⟨_, (h i j).2⟩, e _ _ m.mul_inv, e _ _ m.inv_mul⟩, rfl⟩
@@ -36,7 +38,8 @@ theorem eq_zero_of_integral_pow_div_succ [CharZero K] {N e : ℕ} (h : IsIntegra
   have d : N + 1 ∣ N ^ e := Int.natCast_dvd_natCast.1 (Dvd.intro_left z (by exact_mod_cast q))
   simpa using Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right e (by simp)) d
 variable [NumberField K]
-theorem exists_finite_exceptional_primes (T : Finset K) : ∃ S : Finset (HeightOneSpectrum (𝓞 K)), ∀ v ∉ S, ∀ x ∈ T, x ∈ (v.valuation K).valuationSubring :=
+theorem exists_finite_exceptional_primes (T : Finset K) : ∃ S : Finset (HeightOneSpectrum (𝓞 K)), ∀ v ∉ S,
+    ∀ x ∈ T, x ∈ (v.valuation K).valuationSubring :=
   ⟨(T.finite_toSet.biUnion fun x _ => HeightOneSpectrum.Support.finite (R := 𝓞 K) x).toFinset, fun _ h _ m =>
     (Valuation.mem_valuationSubring_iff _ _).2 (not_lt.1 fun l => h ((Set.Finite.mem_toFinset _).2 (Set.mem_biUnion m l)))⟩
 theorem norm2 (S : Finset (HeightOneSpectrum (𝓞 K))) : 0 < ∏ w ∈ S, Ideal.absNorm w.asIdeal ∧ 1 ≤ |(discr K : ℝ)| ∧
@@ -51,7 +54,8 @@ theorem size2 {b D : ℝ} {c : ℕ} (p : 0 < b) (d : 1 ≤ D) (h : b ≤ (c + 1)
   have := Real.log_le_log p h
   rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at this
   linarith
-theorem discriminant_estimates_le_bound {c₁ c₂ b b' P : ℕ} (c : ℕ) {D : ℝ} (d : 1 ≤ D) (p : 0 < b) (p' : 0 < b') (q : 0 < P) (h : b ≤ c₁ * D ^ c₁) (h' : b' ≤ c₂ * D ^ c₂) :
+theorem discriminant_estimates_le_bound {c₁ c₂ b b' P : ℕ} (c : ℕ) {D : ℝ} (d : 1 ≤ D) (p : 0 < b) (p' :
+    0 < b') (q : 0 < P) (h : b ≤ c₁ * D ^ c₁) (h' : b' ≤ c₂ * D ^ c₂) :
     ∃ H : ℝ, 1 ≤ H ∧ c * ((b * b' * P : ℕ) * D) ^ c ≤ H ∧ Real.log H ≤ c * (1 + c₁ + c₂) * (1 + Real.log P + Real.log D) := by
   have o : 1 ≤ (b * b' * P : ℕ) * D := one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.2 (Nat.mul_pos (Nat.mul_pos p p') q)) d
   have o' : 1 ≤ (c + 1) * ((b * b' * P : ℕ) * D) ^ c := one_le_mul_of_one_le_of_one_le (by simp) (one_le_pow₀ o)
@@ -59,7 +63,8 @@ theorem discriminant_estimates_le_bound {c₁ c₂ b b' P : ℕ} (c : ℕ) {D : 
   have a := size2 (c := c₁) (Nat.cast_pos.2 p) d (h.trans (by gcongr; simp))
   have a' := size2 (c := c₂) (Nat.cast_pos.2 p') d (h'.trans (by gcongr; simp))
   have s := Real.log_natCast_nonneg P
-  rw [mul_assoc (c : ℝ), Real.log_mul (by positivity) (by positivity), Nat.cast_mul, Nat.cast_mul, Real.log_mul (by positivity) (by positivity),
+  rw [mul_assoc (c : ℝ), Real.log_mul (by positivity) (by positivity), Nat.cast_mul, Nat.cast_mul,
+      Real.log_mul (by positivity) (by positivity),
     Real.log_mul (by positivity) (by positivity)]
   gcongr
   nlinarith [mul_nonneg (c₁.cast_nonneg (α := ℝ)) s, mul_nonneg (c₂.cast_nonneg (α := ℝ)) s]

@@ -68,7 +68,8 @@ lemma SubFamily.ext' (h : SubFamily φ) (f : V → W) (σ : W → V) (hσ : ∀ 
       rintro _ (⟨S, hS, rfl⟩ | ⟨T, rfl⟩) U
       · rw [one_mul]
         refine lo _ _ fun T S' hS' R => (hi (1 * U) T (S * S') (by rw [CompatibleReduction]; positivity) (R.trans
-          (RatRestricts.sub' (S := tensor2 (tensor2 S.f U.f) S'.f) (T := tensor2 (tensor2 (1 : FiniteTensor K W).f U.f) (tensor2 S.f S'.f))
+          (RatRestricts.sub' (S := tensor2 (tensor2 S.f U.f) S'.f) (T := tensor2 (tensor2 (1 :
+              FiniteTensor K W).f U.f) (tensor2 S.f S'.f))
           (fun _ s => (((), s.1.2), s.1.1, s.2)) fun x => by
             show _ * _ * _ = 1 * _ * (_ * _); ring))).trans (le_of_eq ?_)
         rw [CompatibleReduction]; ring

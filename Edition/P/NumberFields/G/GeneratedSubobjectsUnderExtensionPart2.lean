@@ -45,25 +45,25 @@ private theorem embed_injective2 {ι : Type} [Fintype ι] : Function.Injective (
   le_antisymm (E.embed_le_embed_iff.1 h.le) (E.embed_le_embed_iff.1 h.ge)
 
 private theorem ext_bot {ι : Type} [Fintype ι] : E.ext ι ⊥ = ⊥ :=
-  E.embed_injective2 (by rw [map_bot (E.st.e ι), E.ext_of_split]; exact SubmoduleModel.Sub.pi_bot)
+  E.embed_injective2 (by rw [map_bot (E.st.e ι), E.st_ext]; exact SubmoduleModel.Sub.pi_bot)
 
 private theorem ext_inf {ι : Type} [Fintype ι] (U V : A.M.Sub ι) : E.ext ι (U ⊓ V) = E.ext ι U ⊓ E.ext ι V :=
-  E.embed_injective2 (by rw [map_inf (E.st.e ι), E.ext_of_split, E.ext_of_split, E.ext_of_split]; exact SubmoduleModel.Sub.pi_inf (fun _ => U) fun _ => V)
+  E.embed_injective2 (by rw [map_inf (E.st.e ι), E.st_ext, E.st_ext, E.st_ext]; exact SubmoduleModel.Sub.pi_inf (fun _ => U) fun _ => V)
 
 private theorem ext_sup {ι : Type} [Fintype ι] (U V : A.M.Sub ι) : E.ext ι (U ⊔ V) = E.ext ι U ⊔ E.ext ι V :=
-  E.embed_injective2 (by rw [map_sup (E.st.e ι), E.ext_of_split, E.ext_of_split, E.ext_of_split]; exact SubmoduleModel.Sub.pi_sup (fun _ => U) fun _ => V)
+  E.embed_injective2 (by rw [map_sup (E.st.e ι), E.st_ext, E.st_ext, E.st_ext]; exact SubmoduleModel.Sub.pi_sup (fun _ => U) fun _ => V)
 
 private theorem ext_map {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℚ) (U : A.M.Sub ι) :
     E.ext κ (U.map t) = (E.ext ι U).map (t.map (algebraMap ℚ 𝔽)) :=
-  E.embed_injective2 (by rw [E.st.map, E.ext_of_split, E.ext_of_split, expand_rational_matrix_eq_blockDiag, ScalarExtension.map_stack_block_diagonal])
+  E.embed_injective2 (by rw [E.st.map, E.st_ext, E.st_ext, expand_rational_matrix_eq_blockDiag, ScalarExtension.map_stack_block_diagonal])
 
 private theorem ext_comap {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℚ) (U : A.M.Sub κ) :
     E.ext ι (U.comap2 t) = (E.ext κ U).comap2 (t.map (algebraMap ℚ 𝔽)) :=
-  E.embed_injective2 (by rw [E.st.comap, E.ext_of_split, E.ext_of_split, expand_rational_matrix_eq_blockDiag, comap_blockDiagonal_stack])
+  E.embed_injective2 (by rw [E.st.comap, E.st_ext, E.st_ext, expand_rational_matrix_eq_blockDiag, comap_blockDiagonal_stack])
 
 private theorem dim_ext {ι : Type} [Fintype ι] (U : A.M.Sub ι) : FiniteRankModel.size2 (E.ext ι U) = FiniteRankModel.size2 U := by
   have h := E.st.size2 (E.ext ι U)
-  rw [E.ext_of_split, FiniteRankModel.dim_prod, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
+  rw [E.st_ext, FiniteRankModel.dim_prod, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
   exact (mul_left_cancel₀ card_fin_finrank_pos.ne' h).symm
 
 private theorem dist_ext {ι : Type} [Fintype ι] (U V : A.M.Sub ι) : ValuedLattice.dist2 (E.ext ι U) (E.ext ι V) = ValuedLattice.dist2 U V := by
@@ -88,9 +88,9 @@ private theorem sum_repr_one_mul_repr_mul_basis {n : Type} [Fintype n] [Decidabl
 private theorem map_injMatrix_ext_embed {ι : Type} [Fintype ι] [DecidableEq ι] (S : E.B.M.Sub ι) :
     (E.ext _ (E.st.e ι S)).map (basisBlockMatrix E.b ι) = S := by
   refine E.embed_injective2 ?_
-  rw [E.st.map, E.ext_of_split]
+  rw [E.st.map, E.st_ext]
   refine le_antisymm ?_ fun x hx => ?_
-  · rintro _ ⟨v, hWitness, rfl⟩
+  · rintro _ ⟨v, hv, rfl⟩
     have key : AuxiliaryTheory.act2 A.M.W (restrictScalarsMatrix E.b (basisBlockMatrix E.b ι)) v =
         ∑ m, AuxiliaryTheory.act2 A.M.W (restrictScalarsMatrix E.b (E.b m • (1 : Matrix ι ι 𝔽))) fun p => v (p, m) := by
       funext ⟨i, k⟩
@@ -105,7 +105,7 @@ private theorem map_injMatrix_ext_embed {ι : Type} [Fintype ι] [DecidableEq ι
     refine (E.st.e ι S).1.sum_mem fun m _ => ?_
     have hle : (E.st.e ι S).map (restrictScalarsMatrix E.b (E.b m • (1 : Matrix ι ι 𝔽))) ≤ E.st.e ι S := by
       rw [← E.st.map]; exact OrderHomClass.mono _ (E.map_smul_one_le _ S)
-    exact hle ⟨_, SubmoduleModel.Sub.mem_pi2.1 hWitness m, rfl⟩
+    exact hle ⟨_, SubmoduleModel.Sub.mem_pi2.1 hv m, rfl⟩
   · refine ⟨fun q => E.b.repr 1 q.2 • x q.1, SubmoduleModel.Sub.mem_pi2.2 fun m => (E.st.e ι S).1.smul_mem (E.b.repr 1 m) hx, ?_⟩
     funext ⟨i, k⟩
     simp only [arithmeticAction_apply, restrictScalarsMatrix, basisBlockMatrix, Matrix.of_apply, Algebra.leftMulMatrix_eq_repr_mul, Fintype.sum_prod_type]
@@ -120,7 +120,7 @@ private theorem generated_embed {ι : Type} [Fintype ι] {S : E.B.M.Sub ι} (h :
   induction h with
   | gen hU =>
     obtain ⟨x, a, hx, rfl⟩ := hU
-    rw [E.step, E.ext_of_split]
+    rw [E.step, E.st_ext]
     exact SubmoduleModel.Generated.stack fun _ => SubmoduleModel.Generated.gen ⟨x, a, hx, rfl⟩
   | bot => rw [map_bot]; exact SubmoduleModel.Generated.bot _
   | inf _ _ a b => rw [map_inf]; exact a.inf b

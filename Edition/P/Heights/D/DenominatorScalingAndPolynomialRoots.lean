@@ -33,21 +33,21 @@ theorem exists_aux_bound_of_ack_estimates {G x : ℕ} (h : G + 16 ≤ x) : 2000 
   have e2 : G + δ + s + 2 ≤ x ^ (w + 1) := by
     rw [pow_succ']
     exact le_trans (show _ ≤ 4 * w by omega) (Nat.mul_le_mul (by omega) (Nat.lt_pow_self x1).le)
-  have e3 : (G + 2) ^ δ ≤ x ^ w := (Nat.pow_le_pow_left (by omega) δ).trans (Nat.pow_le_pow_right x1.le a)
-  refine (Nat.mul_le_mul (Nat.mul_le_mul e1 (Nat.pow_le_pow_left e2 10)) (Nat.pow_le_pow_left e3 2)).trans ?_
+  have hPowLe2 : (G + 2) ^ δ ≤ x ^ w := (Nat.pow_le_pow_left (by omega) δ).trans (Nat.pow_le_pow_right x1.le a)
+  refine (Nat.mul_le_mul (Nat.mul_le_mul e1 (Nat.pow_le_pow_left e2 10)) (Nat.pow_le_pow_left hPowLe2 2)).trans ?_
   rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_add]
   exact Nat.pow_le_pow_right x1.le (le_trans (show _ ≤ 13 * w by omega) (Nat.mul_le_mul_right w (by omega)))
 
-theorem log_scaled_denominator_le {G δ s D T m n : ℕ} {h : ℝ} (D_one_pos : 0 < D) (h0 : 0 ≤ h) (m0 : m ≠ 0) (n0 : n ≠ 0) (hT : 2000 * (G + δ + s + 2) ^ 10 * ((G + 2) ^ δ) ^ 2 ≤ T)
+theorem log_scaled_denominator_le {G δ s D T m n : ℕ} {h : ℝ} (hDPos12 : 0 < D) (h0 : 0 ≤ h) (m0 : m ≠ 0) (n0 : n ≠ 0) (hT : 2000 * (G + δ + s + 2) ^ 10 * ((G + 2) ^ δ) ^ 2 ≤ T)
     (hm : Real.log m ≤ s * (D * (2 * h))) (hn : Real.log n ≤ ((G + δ + s + D : ℕ) + 2) ^ 9 * (1 + 2 * ((G + 2) ^ δ * ((G + 2) ^ δ * D + δ * h)))) :
     Real.log ((4 ^ G * m ^ 2 * n : ℕ) : ℝ) ≤ T * D ^ 12 * (1 + h) := by
   have hT' : (2000 : ℝ) * (G + δ + s + 2) ^ 10 * ((G + 2) ^ δ) ^ 2 ≤ T := by exact_mod_cast hT
-  have hG7 : (0 : ℝ) ≤ G := Nat.cast_nonneg _
+  have hGNonneg : (0 : ℝ) ≤ G := Nat.cast_nonneg _
   have δ0 : (0 : ℝ) ≤ δ := Nat.cast_nonneg _
   have s0 : (0 : ℝ) ≤ s := Nat.cast_nonneg _
-  have D1 : (1 : ℝ) ≤ D := by exact_mod_cast D_one_pos
-  have hKPow : (1 : ℝ) ≤ (G + 2) ^ δ := one_le_pow₀ (by linarith)
-  have routing_cost_le_q_mul_overflow := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num)
+  have D1 : (1 : ℝ) ≤ D := by exact_mod_cast hDPos12
+  have hOneLePow : (1 : ℝ) ≤ (G + 2) ^ δ := one_le_pow₀ (by linarith)
+  have hLogFourLe := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num)
   push_cast at hn ⊢
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow]
   generalize ((G : ℝ) + 2) ^ δ = E at *
@@ -56,26 +56,26 @@ theorem log_scaled_denominator_le {G δ s D T m n : ℕ} {h : ℝ} (D_one_pos : 
   rw [show (G : ℝ) + δ + s + D + 2 = c + D by rw [hc]; ring] at hn
   have c1 : 1 ≤ c := by linarith
   obtain ⟨u, hu⟩ : ∃ u : ℝ, u = c * D * (1 + h) := ⟨_, rfl⟩
-  have hCompatR2 : c ≤ c * D := le_mul_of_one_le_right (by linarith) D1
-  have hDLe7 : (D : ℝ) ≤ c * D := le_mul_of_one_le_left (by linarith) c1
+  have hCLe : c ≤ c * D := le_mul_of_one_le_right (by linarith) D1
+  have hDLe : (D : ℝ) ≤ c * D := le_mul_of_one_le_left (by linarith) c1
   have u1 : c * D ≤ u := by rw [hu]; exact le_mul_of_one_le_right (by linarith) (by linarith)
-  have hLeMul3 : c * D * h ≤ u := by rw [hu]; nlinarith
+  have hCDHLe : c * D * h ≤ u := by rw [hu]; nlinarith
   have a1 : G * Real.log 4 ≤ 3 * u := by nlinarith
   have a2 : s * (D * (2 * h)) ≤ 2 * u := by nlinarith [mul_le_mul_of_nonneg_right (show (s : ℝ) ≤ c by linarith) (show 0 ≤ D * h by positivity)]
   have a3 : E * D + δ * h ≤ E * u := by
-    have : δ * h ≤ E * (c * D * h) := le_trans (mul_le_mul_of_nonneg_right (by linarith) h0) (le_mul_of_one_le_left (by positivity) hKPow)
-    have : E * D ≤ E * (c * D) := mul_le_mul_of_nonneg_left hDLe7 (by linarith)
+    have : δ * h ≤ E * (c * D * h) := le_trans (mul_le_mul_of_nonneg_right (by linarith) h0) (le_mul_of_one_le_left (by positivity) hOneLePow)
+    have : E * D ≤ E * (c * D) := mul_le_mul_of_nonneg_left hDLe (by linarith)
     rw [hu]; linarith
-  have E2 : 1 ≤ E ^ 2 := one_le_pow₀ hKPow
-  have hMulLeftLe : 1 + 2 * (E * (E * D + δ * h)) ≤ 3 * (E ^ 2 * u) := by nlinarith [mul_le_mul_of_nonneg_left a3 (show 0 ≤ E by linarith)]
-  have hMulRightLe : (c + D) ^ 9 ≤ (2 * (c * D)) ^ 9 := pow_le_pow_left₀ (by linarith) (by linarith) 9
-  have hGrowth10 := hn.trans (mul_le_mul hMulRightLe hMulLeftLe (by positivity) (by positivity))
+  have E2 : 1 ≤ E ^ 2 := one_le_pow₀ hOneLePow
+  have hBoundE : 1 + 2 * (E * (E * D + δ * h)) ≤ 3 * (E ^ 2 * u) := by nlinarith [mul_le_mul_of_nonneg_left a3 (show 0 ≤ E by linarith)]
+  have hPowLe : (c + D) ^ 9 ≤ (2 * (c * D)) ^ 9 := pow_le_pow_left₀ (by linarith) (by linarith) 9
+  have hnBound := hn.trans (mul_le_mul hPowLe hBoundE (by positivity) (by positivity))
   have a7 : u ≤ (c * D) ^ 9 * (E ^ 2 * u) := le_trans (le_mul_of_one_le_left (by linarith) E2) (le_mul_of_one_le_left (mul_nonneg (by linarith) (by linarith)) (one_le_pow₀ (by linarith)))
-  have hNext2 : 2000 * ((c * D) ^ 9 * (E ^ 2 * u)) ≤ T * D ^ 12 * (1 + h) := by
+  have hFinal : 2000 * ((c * D) ^ 9 * (E ^ 2 * u)) ≤ T * D ^ 12 * (1 + h) := by
     rw [show 2000 * ((c * D) ^ 9 * (E ^ 2 * u)) = 2000 * c ^ 10 * E ^ 2 * D ^ 10 * (1 + h) by rw [hu]; ring]
     exact mul_le_mul_of_nonneg_right (mul_le_mul hT' (pow_le_pow_right₀ D1 (by norm_num)) (by positivity) (Nat.cast_nonneg _)) (by linarith)
-  rw [mul_pow] at hGrowth10
-  generalize (c * D) ^ 9 = p at hGrowth10 a7 hNext2
+  rw [mul_pow] at hnBound
+  generalize (c * D) ^ 9 = p at hnBound a7 hFinal
   push_cast
   nlinarith
 

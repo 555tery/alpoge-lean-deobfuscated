@@ -55,7 +55,8 @@ theorem integratedDegree_eq_integral_of_int {deg : L → ℝ} {x : Filtration2 L
   · exact setIntegral_congr_fun measurableSet_Ioi fun a ha => by simp [(mem_Ioi.1 ha).not_ge]
   · exact setIntegral_congr_fun measurableSet_Iic fun a ha => by simp [mem_Iic.1 ha]
 
-theorem SupportedIn.integrable_and_integral_le_of_nonneg {x : Filtration2 L} {R : ℝ} (hR : SupportedIn x R) (hRNonneg : 0 ≤ R) (hx : (range x.step).Finite)
+theorem SupportedIn.integrable_and_integral_le_of_nonneg {x : Filtration2 L} {R : ℝ} (hR : SupportedIn x R)
+    (hRNonneg : 0 ≤ R) (hx : (range x.step).Finite)
     (χ : L → ℝ) (h₀ : χ ⊥ = 0) (h₁ : χ ⊤ = 0) {c : ℝ} (h : ∀ a, χ (x.step a) ≤ c) :
     ∫ a, χ (x.step a) ≤ 2 * R * c := by
   have int : Integrable ((Ioc (-R) R).indicator fun _ : ℝ => c) :=
@@ -97,11 +98,13 @@ private theorem tendsto_gram_indicator_map_sub (S : L) {y : Filtration2 L} (hy :
 
 private theorem tendsto_gram_map_sub {x y : Filtration2 L} (hx : (range x.step).Finite) (hy : (range y.step).Finite) :
     Tendsto (fun i => pairing2 (map2 (f i) (hWitness i) (ht i) x) (map2 (f i) (hWitness i) (ht i) y) - pairing2 x y) l (𝓝 0) := by
-  refine (tendsto_scaled_step_integral hx (fun i S => pairing2 (indicator2 (f i S)) (map2 (f i) (hWitness i) (ht i) y) - pairing2 (indicator2 S) y)
+  refine (tendsto_scaled_step_integral hx (fun i S => pairing2 (indicator2 (f i S)) (map2 (f i) (hWitness i)
+      (ht i) y) - pairing2 (indicator2 S) y)
     (fun i => ?_) (fun i => ?_) fun S => tendsto_gram_indicator_map_sub f hWitness ht lim S hy).congr fun i => ?_
   · simp [map_bot_of_val_eq (f i) (hWitness i), indicator_bot]
   · simp [ht, inner_indicator_top, degree_map2]
-  · rw [inner_eq_integral_centered_step, inner_eq_integral_centered_step, ← integral_sub (integrable_centered_inner_step _ _) (integrable_centered_inner_step _ _)]
+  · rw [inner_eq_integral_centered_step, inner_eq_integral_centered_step,
+      ← integral_sub (integrable_centered_inner_step _ _) (integrable_centered_inner_step _ _)]
     simp only [step_map, degree_map2, sub_sub_sub_cancel_right]
 
 theorem tendsto_gram_map (x y : Filtration2 L) :

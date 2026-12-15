@@ -64,7 +64,8 @@ private lemma nat_degree_coeff_derivative_le5 (P : (𝓞 K)[X][X]) : (coeff_deri
     rw [coeff_coeff_derivative3, coeff_eq_zero_of_natDegree_lt (by exact_mod_cast hi), derivative_zero]
 
 omit [NumberField K] in
-private lemma CoeffDegreeLE.coeff_derivative11 {P : (𝓞 K)[X][X]} {d : ℕ} (h : CoeffDegreeLE P d) : CoeffDegreeLE (coeff_derivative11 P) d := fun i => by
+private lemma CoeffDegreeLE.coeff_derivative11 {P : (𝓞 K)[X][X]} {d : ℕ} (h : CoeffDegreeLE P d) :
+    CoeffDegreeLE (coeff_derivative11 P) d := fun i => by
   rw [coeff_coeff_derivative3]
   exact (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (h i))
 
@@ -120,7 +121,8 @@ theorem model_differential_step_degree_bounds (M : ImportedModel K δ Λ) (e c k
       coeff_degree_le_C2 ((natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans hDeltaDegreeBound))
     have hX : CoeffDegreeLE (C M.Δ * coeff_derivative11 A - coeff_derivative11 M.g * M.B * derivative A -
         ((k + 1 : ℕ) : (𝓞 K)[X][X]) * C (derivative M.Δ) * A) (n + 4 * D) :=
-      (((hConstDeltaDegreeBound.mul hADegreeBound.coeff_derivative11).mono (by omega)).sub2 (((hgi.mul hBi).mul hADegreeBound.derivative2).mono (by omega))).sub2
+      (((hConstDeltaDegreeBound.mul hADegreeBound.coeff_derivative11).mono (by omega)).sub2
+          (((hgi.mul hBi).mul hADegreeBound.derivative2).mono (by omega))).sub2
         ((((coeff_degree_le_nat_cast _).mul hConstDerivDeltaDegreeBound).mul hADegreeBound).mono (by omega))
     have hK : CoeffDegreeLE (filterNumeratorStep M e c k A) (n + 6 * D) :=
       ((((coeff_degree_le_nat_cast e).mul hConstRDegreeBound).mul hX).mono (by omega)).add
@@ -211,7 +213,8 @@ theorem house_sum_model_differential_step_le (M : ImportedModel K δ Λ) (hδ : 
     have hX1 := mul_le_mul hDeltaSizeBound hACoeffDerivBound (hs _) hQNonneg
     have hX2 := mul_le_mul (mul_le_mul hGCoeffDerivBound hBSizeBound (hs _) (by positivity)) hADerivativeBound (hs _) (by positivity)
     have hDeltaDerivTermBound := mul_le_mul_of_nonneg_right (mul_le_mul hCastKSuccBound hDeltaDerivativeBound (hs _) (by positivity)) ha
-    have hY := mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul hCastCBound hRDerivativeBound (hs _) (by positivity)) hDeltaSizeBound (hs _)
+    have hY := mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul hCastCBound hRDerivativeBound (hs _)
+        (by positivity)) hDeltaSizeBound (hs _)
       (by positivity)) ha
     refine step.trans (le_of_le_of_eq (add_le_add (mul_le_mul hProductBound (add_le_add (add_le_add hX1 hX2) hDeltaDerivTermBound)
       (add_nonneg (add_nonneg (mul_nonneg (hs _) (hs _)) (mul_nonneg (mul_nonneg (hs _) (hs _)) (hs _)))

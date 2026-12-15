@@ -9,7 +9,8 @@ import P.Vojta.L.LogHouseAndIdealElementBounds
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open NumberField Module ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.FiniteSIntegralMatrixCosets ArithmeticCore.V.Vojta.TransferCertificate
+open NumberField Module ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.FiniteSIntegralMatrixCosets
+    ArithmeticCore.V.Vojta.TransferCertificate
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 private theorem le_growth7 {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (x : ℕ) : x ≤ G x := by

@@ -9,7 +9,7 @@ import P.AdditionalResults.D.DerivationPolynomialAndHeightEstimates
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace CyclicIsogenyBounds.G.ArithmeticEstimates
+namespace CyclicIsogenyBounds.G.Statements4
 
 open Finset
 
@@ -151,10 +151,10 @@ theorem divisor_count_cube_le_sixty_four_mul (n : ℕ) : n.divisors.card ^ 3 ≤
   generalize P * (Q * (R * (S * m))) = Y at hScaledProductLe ⊢
   omega
 
-end CyclicIsogenyBounds.G.ArithmeticEstimates
+end CyclicIsogenyBounds.G.Statements4
 
 namespace CyclicIsogenyBounds.G
 
-theorem cubic_divisor_count_bound : CyclicIsogenyBounds.G.DerivationWordHeightBounds := CyclicIsogenyBounds.G.ArithmeticEstimates.divisor_count_cube_le_sixty_four_mul
+theorem cubic_divisor_count_bound : CyclicIsogenyBounds.G.DivisorCountBound4 := CyclicIsogenyBounds.G.Statements4.divisor_count_cube_le_sixty_four_mul
 
 end CyclicIsogenyBounds.G

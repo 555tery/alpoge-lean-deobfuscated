@@ -17,7 +17,7 @@ theorem small_ideal_element_of_approximation : fractionalIdealPlaceBounds := by
   intro F _ _ I N hI hN hnorm
   set μ := idealApproximationConstant F
   have hμ : 0 < μ := approximation_constant_pos F
-  obtain ⟨u, hu, hApprox2⟩ := fractional_ideal_approximation F I N hI hN hnorm
+  obtain ⟨u, hu, hUApprox⟩ := fractional_ideal_approximation F I N hI hN hnorm
     (mixedSpaceOfRealSpace (fun w => 2 * μ * N w))
   refine ⟨u, hu, fun w => ?_⟩
   have hx : normAtPlace w (mixedSpaceOfRealSpace (fun w => 2 * μ * N w)) = 2 * μ * N w :=
@@ -29,7 +29,7 @@ theorem small_ideal_element_of_approximation : fractionalIdealPlaceBounds := by
     (-(mixedSpaceOfRealSpace (fun w => 2 * μ * N w) - mixedEmbedding F u))
   rw [sub_add_cancel, hx, hu'] at h1
   rw [← sub_eq_add_neg, sub_sub_cancel, hx, normAtPlace_neg, hu'] at h2
-  have := hApprox2 w
+  have := hUApprox w
   constructor <;> linarith
 
 end ArithmeticCore.NumberFields

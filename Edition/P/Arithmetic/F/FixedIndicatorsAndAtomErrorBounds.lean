@@ -34,7 +34,7 @@ theorem atomCount_mul_error_le_sq {A : ArithmeticModel} {d : DegreeTheory A} {n 
   have e₁ : (1 : ℝ) / (K.Q : ℝ) ^ 60 ≤ 1 / (K.Q : ℝ) ^ 32 :=
     one_div_le_one_div_of_le (hK.prime_pow_real_pos 32) (hK.pow_mono2 (by norm_num))
   have hInvQPowThirtyTwoPos : (0 : ℝ) < 1 / (K.Q : ℝ) ^ 32 := one_div_pos.2 (hK.prime_pow_real_pos 32)
-  have hInvQPowThirtyOnePos : (0 : ℝ) < 1 / (K.Q : ℝ) ^ 31 := one_div_pos.2 (hK.prime_pow_real_pos 31)
+  have hInvQPowPos : (0 : ℝ) < 1 / (K.Q : ℝ) ^ 31 := one_div_pos.2 (hK.prime_pow_real_pos 31)
   have e₂ : (atomCount x : ℝ) * (1 / (K.Q : ℝ) ^ 32 + 1 / (K.Q : ℝ) ^ 60) ≤ (K.Q : ℝ) ^ 1 * (2 / (K.Q : ℝ) ^ 32) := by
     calc (atomCount x : ℝ) * (1 / (K.Q : ℝ) ^ 32 + 1 / (K.Q : ℝ) ^ 60) ≤ (atomCount x : ℝ) * (2 / (K.Q : ℝ) ^ 32) := by
           apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
@@ -52,25 +52,25 @@ theorem atomCount_mul_error_le_sq {A : ArithmeticModel} {d : DegreeTheory A} {n 
   linarith
 
 theorem atomCount_holds : AtomCountReduction := by
-  intro _ fix initialJointConsequence linkedStepConsequence A d n ι _ _ K dep τ a hK hS V x hx hAtomCount2
+  intro _ fix hInitialJoint hJointAux A d n ι _ _ K dep τ a hK hS V x hx hAtomCount2
   have hat : x.everyAtom fun i => a.HasLocalSubmoduleApproximation (V.val i) (V.agreeOn i) (1 / (K.Q : ℝ) ^ 32) 3 :=
-    LatticeExpression.everyAtom.mono (fun i hi => ((linkedStepConsequence a hK hS V).2 i hi).1) hx
+    LatticeExpression.everyAtom.mono (fun i hi => ((hJointAux a hK hS V).2 i hi).1) hx
   have hc : atomCount x * (3 + 1) ≤ K.Q ^ 9 := by
     have h₁ := hK.hundred_mul_q_pow_le_of_lt (i := 1) (j := 9) (by norm_num)
     rw [pow_one] at h₁
     generalize K.Q ^ 9 = M at h₁ ⊢
     omega
   have hc' : ((atomCount x * (3 + 1) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 9 := by exact_mod_cast hc
-  obtain ⟨hGenerated2, hdeg, B, hB, hMain2⟩ := (initialJointConsequence a hK hS).1 V.val V.agreeOn _ _ x hat hc
+  obtain ⟨hGenerated, hGeneratedAux, B, hB, hMainBound⟩ := (hInitialJoint a hK hS).1 V.val V.agreeOn _ _ x hat hc
   have hfix : a.IsStabilizerInvariant fun P E => x.eval fun i => V.agreeOn i P E :=
     (fix a).2 V.agreeOn x fun i => (fix a).1 _ _ _ _
-  refine ⟨hGenerated2, ?_, fun N => ⟨B, hB.trans (mul_le_mul_of_nonneg_right hc' hK.mu_nonneg), fun P hP hBControl E hE => ?_⟩⟩
+  refine ⟨hGenerated, ?_, fun N => ⟨B, hB.trans (mul_le_mul_of_nonneg_right hc' hK.mu_nonneg), fun P hP hPCond E hE => ?_⟩⟩
   · have := mul_le_mul_of_nonneg_right hc' hK.d_zero_pos.le
     linarith
-  obtain ⟨hPrimeBound, hd⟩ := hMain2 P hP hBControl
+  obtain ⟨hEvalCond, hd⟩ := hMainBound P hP hPCond
   refine ⟨(N : ℝ≥0) • Filtration2.indicator2 (x.eval fun i => V.agreeOn i P E), fun h hh => ?_, ?_⟩
   · show (A.res P).modularAction h _ = _
-    rw [EquivariantModel.actOn_smul, modularAction_indicator_of_fixed _ h (hfix P hP hPrimeBound E hE.1 h hh)]
+    rw [EquivariantModel.actOn_smul, modularAction_indicator_of_fixed _ h (hfix P hP hEvalCond E hE.1 h hh)]
   · rw [ArithmeticModel.reduce_smul, AuxiliaryTheory.MetricCone.dist_smul_smul, ArithmeticModel.reduce_indicator, NNReal.coe_natCast, div_eq_mul_one_div]
     refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg N)
     have key : dist (Filtration2.indicator2 (A.red P (x.eval V.val))) (Filtration2.indicator2 (x.eval fun i => V.agreeOn i P E)) ^ 2 ≤

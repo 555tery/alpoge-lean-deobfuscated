@@ -80,6 +80,6 @@ def EllipticLSeriesBoundsReduction : Prop :=
     SmallPrimeNotDividingLevel → LSeriesDerivativeAtOneBound → PeriodConductorLowerBounds → HeightPreservingShortModelReduction → UniformTorsionCardBound → RegulatorInvariantSizeLowerBound →
       EllipticLSeriesArithmeticBounds
 
-def AbcImpliesEllipticBounds : Prop := AbcConjecture → EllipticLSeriesArithmeticBounds ∧ ReducedMordellWeilBasisExists
+def AbcImpliesEllipticBounds : Prop := ExplicitEstimateStatements → EllipticLSeriesArithmeticBounds ∧ ReducedMordellWeilBasisExists
 
 end ArithmeticResults

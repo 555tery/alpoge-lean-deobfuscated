@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Height Module Finset
 open Polynomial.Bivariate (swap)
 open scoped Classical
@@ -134,10 +134,10 @@ def generic_curve_height_upper_bound : Prop := ∀ (L : Type) [Field L] [NumberF
   ∃ ExponentVector : Finset (L × L), ExponentVector.card ≤ 3 * m ^ 3 * M ∧ ∀ z, ev SampleDomain z = 0 → z ∉ ExponentVector →
     yDegree SampleDomain * (M - 1 : ℝ) * logHeight₁ z.2 ≤ degreeInX SampleDomain * M * logHeight₁ z.1 + 44 * m ^ 4 * M ^ 2 * U
 
-def exists_cleared_rational_substitution : Prop := ∀ (L : Type) [Field L] (m E : ℕ) (G : L[X][X]) (B₀ B₁ bZeroPrime B₁' : L[X]), G ∈ box m m →
-  B₀.natDegree ≤ E → B₁.natDegree ≤ E → bZeroPrime.natDegree ≤ E → B₁'.natDegree ≤ E →
+def exists_cleared_rational_substitution : Prop := ∀ (L : Type) [Field L] (m E : ℕ) (G : L[X][X]) (B₀ B₁ bZeroAlt B₁' : L[X]), G ∈ box m m →
+  B₀.natDegree ≤ E → B₁.natDegree ≤ E → bZeroAlt.natDegree ≤ E → B₁'.natDegree ≤ E →
   ∃ H ∈ box (m * E) (m * E), ∀ x y : L, B₁.eval x ≠ 0 → B₁'.eval y ≠ 0 →
-    (ev H (x, y) = 0 ↔ ev G (B₀.eval x / B₁.eval x, bZeroPrime.eval y / B₁'.eval y) = 0)
+    (ev H (x, y) = 0 ↔ ev G (B₀.eval x / B₁.eval x, bZeroAlt.eval y / B₁'.eval y) = 0)
 
 def SupportingConditions : Prop := ∀ (L : Type) [Field L] (m : ℕ) (thetaChar : L[X][X]), thetaChar ≠ 0 → thetaChar ∈ box m m →
   (∃ F : Finset L[X][X], F.card ≤ 2 * m ∧ (∀ z, ev thetaChar z = 0 → ∃ SampleDomain ∈ F, ev SampleDomain z = 0) ∧ ∀ SampleDomain ∈ F, SampleDomain ∣ thetaChar ∧
@@ -152,4 +152,4 @@ def exists_rational_fiber_discrepancy : Prop := ∀ (L : Type) [Field L] (m : �
   ∃ P Q : L[X], P.natDegree ≤ 3 * m ^ 2 ∧ Q.natDegree ≤ 3 * m ^ 2 ∧
     ∀ x, Full2 O₁ O₂ x → Q.eval x ≠ 0 ∧ P.eval x = Q.eval x * fiberDiscrepancy O₁ O₂ x
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

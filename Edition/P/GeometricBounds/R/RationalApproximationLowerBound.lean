@@ -115,29 +115,29 @@ theorem roth_type_lower_bound : RothTypeReduction := by
   have hqb := hqNeRoot β hβ
   have hm : 0 < ‖α - q‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hqa.symm)
   set x : ℤ := q.num with hxDef
-  set y : ℤ := (q.den : ℤ) with hyDef2
-  have hyR : ((y : ℤ) : ℝ) = (q.den : ℝ) := by simp [hyDef2]
+  set y : ℤ := (q.den : ℤ) with hyDen
+  have hyR : ((y : ℤ) : ℝ) = (q.den : ℝ) := by simp [hyDen]
   have hy0 : (0 : ℝ) < q.den := by exact_mod_cast q.den_pos
   have hy1 : (1 : ℝ) ≤ q.den := by exact_mod_cast q.den_pos
   have hxC : ((x : ℤ) : ℂ) = (q : ℂ) * ((y : ℤ) : ℂ) := by
     have := q.den_nz
-    rw [hxDef, hyDef2, Rat.cast_def]
+    rw [hxDef, hyDen, Rat.cast_def]
     push_cast
     field_simp
-  have hyCast : ((y : ℤ) : ℂ) = ((q.den : ℝ) : ℂ) := by simp [hyDef2]
+  have hyCast : ((y : ℤ) : ℂ) = ((q.den : ℝ) : ℂ) := by simp [hyDen]
   have hcop : IsCoprime x y := Rat.isCoprime_num_den q
   set V : ℤ := MvPolynomial.eval ![x, y] (f.homogenize f.natDegree) with hVDef
   have hCastVEq : ((V : ℤ) : ℚ) = aeval q f * (q.den : ℚ) ^ f.natDegree := by
     have h1 := MvPolynomial.map_eval (Int.castRingHom ℚ) ![x, y] (f.homogenize f.natDegree)
-    have hx1 : ((Int.castRingHom ℚ) ∘ ![x, y]) 1 ≠ 0 := by simp [hyDef2, q.den_nz]
+    have hx1 : ((Int.castRingHom ℚ) ∘ ![x, y]) 1 ≠ 0 := by simp [hyDen, q.den_nz]
     rw [← homogenize_map, eval_homogenize natDegree_map_le _ hx1] at h1
     have hx0 : ((Int.castRingHom ℚ) ∘ ![x, y]) 0 / ((Int.castRingHom ℚ) ∘ ![x, y]) 1 = q := by
-      simp [hxDef, hyDef2, Rat.num_div_den]
+      simp [hxDef, hyDen, Rat.num_div_den]
     have he : eval q (f.map (Int.castRingHom ℚ)) = aeval q f := by
       rw [eval_map, aeval_def]; rfl
     rw [hx0, he] at h1
     rw [← hVDef] at h1
-    simpa [hyDef2] using h1
+    simpa [hyDen] using h1
   have hV0 : V ≠ 0 := by
     intro h0
     have h2 : aeval q f * (q.den : ℚ) ^ f.natDegree = 0 := by rw [← hCastVEq, h0]; simp

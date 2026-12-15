@@ -207,7 +207,8 @@ theorem ev_coeff_witt_variables_eq_coeff_eval {S : Type} [CommRing S] [Algebra K
   simpa only [WittVector.coeff_truncate] using this
 
 theorem constant_coeff_base_supplement_coeff {Ω κ : Type} [CommRing Ω] [Fintype κ] {x : CoordinateFamily p ι Ω}
-    {J : ι → κ → Ω} {x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ => m + 1)} (h : IsWeightedPerturbation p m x J x') (l : ι) {j : ℕ}
+    {J : ι → κ → Ω} {x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ =>
+        m + 1)} (h : IsWeightedPerturbation p m x J x') (l : ι) {j : ℕ}
     (hj : j < m + 1) : constantCoeff ((x' l).coeff j) = (x l).coeff j := by
   set d := x' l - WittVector.map C (x l)
   have hd : ∀ j < m + 1, constantCoeff (d.coeff j) = 0 := by
@@ -239,7 +240,8 @@ theorem constant_coeff_base_supplement_coeff {Ω κ : Type} [CommRing Ω] [Finty
   simpa only [WittVector.coeff_truncate, WittVector.map_coeff] using this
 
 theorem constant_coeff_ev_base_supplement {Ω κ : Type} [CommRing Ω] [Algebra K Ω] [Fintype κ]
-    {x : CoordinateFamily p ι Ω} {J : ι → κ → Ω} {x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ => m + 1)} (h : IsWeightedPerturbation p m x J x')
+    {x : CoordinateFamily p ι Ω} {J : ι → κ → Ω} {x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ =>
+        m + 1)} (h : IsWeightedPerturbation p m x J x')
     (f : Construction6.TruncWittPoly K (m + 1) ι) :
     constantCoeff (ev K (fun _ : ι => m + 1) x' f) = ev K (fun _ : ι => m + 1) x f := by
   induction f using MvPolynomial.induction_on with

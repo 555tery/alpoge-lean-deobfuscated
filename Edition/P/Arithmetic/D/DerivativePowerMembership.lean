@@ -14,7 +14,7 @@ public import P.Arithmetic.F.FrobeniusLiftWeights
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.UniformSelection.Core
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.Core
 
 section
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type} {dep : ι → ℕ}

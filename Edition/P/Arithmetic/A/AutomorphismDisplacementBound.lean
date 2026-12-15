@@ -214,7 +214,8 @@ theorem displacement_bound_succ (w : pairConsistencyIndicator L) {q : ℕ} (hw :
 end ArithmeticCore.UniformSelection.Loc
 
 open NumberField IsDedekindDomain ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Loc in
-theorem ArithmeticCore.UniformSelection.Loc.nontrivial_automorphism_moves_integer : ArithmeticCore.UniformSelection.Loc.nontrivialAutomorphismMovesInteger := by
+theorem ArithmeticCore.UniformSelection.Loc.nontrivial_automorphism_moves_integer :
+    ArithmeticCore.UniformSelection.Loc.nontrivialAutomorphismMovesInteger := by
   intro L _ _ _ w q γ hw hγ
   by_contra hcon
   push_neg at hcon

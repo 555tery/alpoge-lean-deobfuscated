@@ -10,7 +10,8 @@ noncomputable section
 
 namespace ArithmeticCore.DiophantineExamples.Field
 
-open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
+open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
+    ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
 namespace frame_descends_to_number_field
@@ -640,7 +641,8 @@ theorem norm_degree_mono_factor {σ : Type} {Z V a b : ℕ} {P : MvPolynomial (F
     (hP : norm2 P ≤ a * Z ∧ coeffDegree P ≤ V) (hab : a ≤ b) : norm2 P ≤ b * Z ∧ coeffDegree P ≤ V :=
   ⟨hP.1.trans (Nat.mul_le_mul_right Z hab), hP.2⟩
 
-theorem lie_dimension_aux_le (n : ℕ) (hn : 1 ≤ n) : quadraticDegreeBound n + 2 + quadraticDegreeBound n * (2 * n ^ 2) ≤ auxDegreeBound3 n := by
+theorem lie_dimension_aux_le (n : ℕ) (hn : 1 ≤ n) : quadraticDegreeBound n + 2 + quadraticDegreeBound n * (2 *
+    n ^ 2) ≤ auxDegreeBound3 n := by
   have h1 : 1 ≤ n ^ 2 := Nat.one_le_pow _ _ hn
   have h2 : n ≤ n ^ 2 := by nlinarith
   have h3 : n ^ 4 ≤ n ^ 7 := Nat.pow_le_pow_right hn (by norm_num)
@@ -657,7 +659,8 @@ theorem frame_equation_norm_degree_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ)
     (T : FrameUnknownIndex n → MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) (M : ℕ) (hM : 1 ≤ M)
     (hT : ∀ s, norm2 (T s) ≤ M ∧ coeffDegree (T s) ≤ 1) (hn : 1 ≤ n) (hc : ∀ i j, (c i j).natAbs ≤ 2 ^ n)
     (hf1 : f.natDegree ≤ 6 * n ^ 2) (hf2 : ∀ i, |f.coeff i| ≤ (coeffHeightBound2 n : ℤ)) (e : FrameCoeffIndex) :
-    norm2 (frameEquation n c f _ T e) ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree (frameEquation n c f _ T e) ≤ quadraticDegreeBound n + 1 := by
+    norm2 (frameEquation n c f _ T e) ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧
+        coeffDegree (frameEquation n c f _ T e) ≤ quadraticDegreeBound n + 1 := by
   obtain ⟨hF, hF0, hLin2, hPowBound8⟩ := frame_ingredient_norm_bounds n c f σ hc hf1 hf2
   have hYDef : yCell n M = 4 * M * 2 ^ n * (6 * n ^ 2 + 1) * (coeffHeightBound2 n + 1) := rfl
   have h2n : 1 ≤ 2 ^ n := Nat.one_le_two_pow
@@ -708,7 +711,8 @@ theorem frame_equation_norm_degree_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ)
     · simp; omega
   · have hS : ∀ {P : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)} {b : ℕ},
         norm2 P ≤ b * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 → b ≤ n + 90 →
-        norm2 P ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 := fun h hb => norm_degree_mono_factor h hb
+        norm2 P ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 :=
+            fun h hb => norm_degree_mono_factor h hb
     fin_cases t <;>
       simp only [frameEquation, Sum.elim_inl, Sum.elim_inr, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
@@ -717,7 +721,8 @@ theorem frame_equation_norm_degree_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ)
         (by omega)) (norm_degree_weaken hYBound (b_le_T2 _) (by omega) (by omega))) (by omega)
     · exact hS (norm_degree_sub_bound
         (norm_degree_weaken hYBound (norm_degree_pow_bound n (hPowBound8 _ _) (b_le_T2 _)) (by omega) (by omega))
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound badSet (b_le_T2 _)) (hPowBounds2 (n - 1) (by omega)))
+        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound badSet (b_le_T2 _))
+            (hPowBounds2 (n - 1) (by omega)))
           (by omega) (by omega))) (by omega)
     · refine hS (norm_degree_sub_bound (norm_degree_sub_bound
         (norm_degree_sum_bound _ _ fun i _ => norm_degree_sum_bound _ _ fun a _ =>
@@ -728,7 +733,8 @@ theorem frame_equation_norm_degree_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ)
       omega
   · have hS : ∀ {P : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)} {b : ℕ},
         norm2 P ≤ b * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 → b ≤ n + 90 →
-        norm2 P ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 := fun h hb => norm_degree_mono_factor h hb
+        norm2 P ≤ (n + 90) * yCell n M ^ auxDegreeBound3 n ∧ coeffDegree P ≤ quadraticDegreeBound n + 1 :=
+            fun h hb => norm_degree_mono_factor h hb
     have h0 : norm2 (0 : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) = 0 ∧
         coeffDegree (0 : MvPolynomial (Fin 2) (MvPolynomial σ ℤ)) = 0 := by simp [norm2, coeffDegree]
     have ha := a.isLt
@@ -752,18 +758,23 @@ theorem frame_equation_norm_degree_bound (n : ℕ) (c : Fin 4 → Fin 3 → ℤ)
           (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (b_le_T2 _) (norm_degree_pow_bound _ (hPowBound8 _ _) (b_le_T2 _)))
             (by omega) (by omega))
           (norm_degree_add_bound
-            (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (bL _) (b_le_T2 _)) (hPowBounds2 _ (by omega)))
+            (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (bL _) (b_le_T2 _))
+                (hPowBounds2 _ (by omega)))
               (by omega) (by omega))
-            (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (norm_degree_pow_bound 7 (hPowBound8 _ _) badSet)
+            (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (norm_degree_pow_bound 7
+                (hPowBound8 _ _) badSet)
               (b_le_T2 _)) (hPowBounds2 _ (by omega))) (by omega) (by omega)))) (by omega)
     · rw [sub_mul]
       generalize quadraticDegreeBound n / branchExponent a = q at hq ⊢
       exact hS (norm_degree_sub_bound (norm_degree_sub_bound
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (b_le_T2 _) (b_le_T2 _)) (hPowBounds2 q hq)) (by omega)
+        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (b_le_T2 _) (b_le_T2 _))
+            (hPowBounds2 q hq)) (by omega)
           (by omega))
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (norm_degree_pow_bound _ (hPowBound8 _ _) badSet)
+        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_mul_pow_bound (norm_degree_pow_bound _
+            (hPowBound8 _ _) badSet)
           (b_le_T2 _)) (hPowBounds2 q hq)) (by omega) (by omega)))
-        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_pow_bound q (hPowBound8 _ _) (b_le_T2 _)) (b_le_T2 _)) (by omega)
+        (norm_degree_weaken hYBound (norm_degree_mul_pow_bound (norm_degree_pow_bound q (hPowBound8 _ _)
+            (b_le_T2 _)) (b_le_T2 _)) (by omega)
           (by omega))) (by omega)
 
 theorem nine_mul_le_sixteen_pow (n : ℕ) : 9 * n ≤ 16 ^ n := by
@@ -1349,7 +1360,8 @@ theorem exists_factored_frame_solution (n r : ℕ) (Ψ : MvPolynomial (Fin 2) �
     · exact hDegLe17 j
   refine ⟨CoordIndex polyQbar, inferInstance, coefficientEquations n r Ψ c f polyQbar, card_coeff_index_le n r polyQbar hdeg hn hr,
     coefficient_equations_bounded n r Ψ c f polyQbar hdeg hn hr hΨ hc hf1 hf2,
-    algebraic_common_zero_of_complex _ (coeffVector3 polyQbar) (coefficients_common_zero n r Ψ c f polyQbar hP hOneLe2 hProdBound), fun F _ u hu => ?_⟩
+    algebraic_common_zero_of_complex _ (coeffVector3 polyQbar) (coefficients_common_zero n r Ψ c f polyQbar
+        hP hOneLe2 hProdBound), fun F _ u hu => ?_⟩
   obtain ⟨h1, h2⟩ := specialised_frame_solution n r Ψ c f polyQbar hP F u hu
   exact ⟨_, _, h1, h2⟩
 
@@ -1370,12 +1382,14 @@ theorem frame_descends_to_number_field : BoundedGrowthParameterDescent := by
     fun j => frame_descends_to_number_field.exists_frame_solution n c f ℂ (Φ j) _ (hSmooth j)
   choose P hP using hA
   obtain ⟨σ, hσ, I, hcard, hAtomCount2, hz, hInvSmul⟩ :=
-    frame_descends_to_number_field.exists_factored_frame_solution n r Ψ c f hn hr hF.size.1 hF.size.2 hAtZero2 hf.2.1 hf.2.2 Φ hProdBound P hP
+    frame_descends_to_number_field.exists_factored_frame_solution n r Ψ c f hn hr hF.size.1 hF.size.2 hAtZero2
+        hf.2.1 hf.2.2 Φ hProdBound P hP
   obtain ⟨E, hEBound, hTwoLeE, u, ⟨hdeg, hdisc⟩, hu, hh⟩ :=
     hG (auxDegreeBound3 n ^ 4) ((auxDegreeBound3 n ^ 4 : ℕ) : ℝ) σ I hcard (by positivity) hAtomCount2 hz
   obtain ⟨Φ', P', hProdAux10, hP'⟩ := hInvSmul E u hu
   refine ⟨E, hEBound, hTwoLeE, ⟨?_, ?_⟩, r, hr, Φ', hProdAux10, fun j =>
-    frame_descends_to_number_field.params_of_frame_solution n c f E (Φ' j) _ (P' j) (frame_descends_to_number_field.isFrameSolution_mono (hP' j) ?_)⟩
+    frame_descends_to_number_field.params_of_frame_solution n c f E (Φ' j) _ (P' j)
+        (frame_descends_to_number_field.isFrameSolution_mono (hP' j) ?_)⟩
   · unfold scaledGrowthBound; exact hdeg.trans (Nat.le_mul_of_pos_right _ (by omega))
   · refine hdisc.trans (le_of_eq ?_); unfold scaledGrowthBound; push_cast; ring
   · rintro q (rfl | ⟨v, rfl⟩)

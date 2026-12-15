@@ -8,9 +8,9 @@ import P.Periods.B.BoundedFourierExpansionThetaMinors
 
 namespace PeriodLatticeRealization
 
-open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2 BoundedFourierSystems
+open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2 HeightConstants
 
-open private shiftedThetaExponent natAbs_le_theta_exponent_degree theta_term_eq_phase_mul_monomial from P.Periods.B.BoundedFourierExpansionThetaMinors
+open private twistMap twist_apply_eq theta_term_eq_phase_mul_monomial from P.Periods.B.BoundedFourierExpansionThetaMinors
 
 variable {g M : ℕ} {O : Subring ℂ}
 
@@ -48,31 +48,31 @@ include hO
 private theorem scaled_theta_term_mem_fourier (e : Bool) (b : LayeredIndex (Fin g) M) (t : ThetaColumnIndex g) {c : ℂ}
     (hw : ∀ x : Fin g → ℂ, (∀ i, M * x i ∈ O) → c * thetaJetWeight e x t ∈ O) :
     (fun ξ => (if e then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
-        (c * weightedThetaJetSeries e (thetaPointOfCoords M ξ).1 (if e then (thetaPointOfCoords M ξ).2 else 0) (point2 b) t)) ∈
+        (c * weightedThetaSeries4 e (thetaPointOfCoords M ξ).1 (if e then (thetaPointOfCoords M ξ).2 else 0) (point2 b) t)) ∈
       fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
   let v : (Fin g → ℤ) → Fin g → ℤ := fun l i => M * l i + (b.1 i : ℕ)
-  have hScaledCoordEq : ∀ l i, (M : ℂ) * parameterTimesShear (point2 b) l i = v l i := fun l i => by
+  have hScaledCoordEq : ∀ l i, (M : ℂ) * characteristicShift (point2 b) l i = v l i := fun l i => by
     have : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (b.1 i).pos.ne'
-    simp only [parameterTimesShear, point2, v]
+    simp only [characteristicShift, point2, v]
     push_cast
     field_simp
-  have hPointwise : ∀ ξ l, c * thetaJetWeight e (parameterTimesShear (point2 b) l) t *
+  have hPointwise : ∀ ξ l, c * thetaJetWeight e (characteristicShift (point2 b) l) t *
       ex ((fun i => 2 * (l i : ℂ) + (point2 b).1 i) ⬝ᵥ hcLe2 (point2 b).2) *
-        fourierMonomial (shiftedThetaExponent (if e then M else 0) (v l)) ξ =
-      (if e then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * (thetaJetWeight e (parameterTimesShear (point2 b) l) t *
-        (ex (2 * (parameterTimesShear (point2 b) l ⬝ᵥ if e then (thetaPointOfCoords M ξ).2 else 0)) *
+        fourierMonomial (twistMap (if e then M else 0) (v l)) ξ =
+      (if e then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * (thetaJetWeight e (characteristicShift (point2 b) l) t *
+        (ex (2 * (characteristicShift (point2 b) l ⬝ᵥ if e then (thetaPointOfCoords M ξ).2 else 0)) *
           term (thetaPointOfCoords M ξ).1 (point2 b) l))) := fun ξ l => by
     rw [mul_assoc, ← theta_term_eq_phase_mul_monomial e b (hScaledCoordEq l)]
     ring
-  simp only [weightedThetaJetSeries, ← tsum_mul_left, ← hPointwise]
+  simp only [weightedThetaSeries4, ← tsum_mul_left, ← hPointwise]
   refine tsum_mem_fourier_of_finite_fibers (fun l => ?_) (fun d => ?_) fun ξ hξ => ?_
   · exact mul_mem (hw _ fun i => hScaledCoordEq l i ▸ intCast_mem O _) (hO _ (theta_phase_pow_eq_one b l))
-  · obtain ⟨s, -, hl⟩ := exists_finset_covering_lattice_box b d.degree
-    exact ⟨s, fun l e => hl l fun i => e ▸ natAbs_le_theta_exponent_degree _ (v l) i⟩
+  · obtain ⟨s, -, hl⟩ := exists_finset_card_le_of_bounded b d.degree
+    exact ⟨s, fun l e => hl l fun i => e ▸ twist_apply_eq _ (v l) i⟩
   · simp only [hPointwise]
     exact ((summable_norm_weighted_theta_terms hξ.2 e _ (point2 b) t).of_norm.mul_left _).mul_left _
 
-private theorem ThetaJetTransformation.scaled_entry_mem_fourier (s : ThetaJetTransformation g M) (r : ThetaRowIndex g M) (t : ThetaColumnIndex g) {c : ℂ}
+private theorem ThetaTransformation2.scaled_entry_mem_fourier (s : ThetaTransformation2 g M) (r : ThetaRowIndex g M) (t : ThetaColumnIndex g) {c : ℂ}
     (hw : ∀ x : Fin g → ℂ, (∀ i, M * x i ∈ O) → c * thetaJetWeight r.isRight x t ∈ O) :
     (fun ξ => (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t)) ∈
       fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
@@ -92,7 +92,7 @@ private theorem ThetaJetTransformation.scaled_entry_mem_fourier (s : ThetaJetTra
       Pi.mul_apply]
     ring
 
-theorem ThetaJetTransformation.value_mem_filtration (s : ThetaJetTransformation g M) (r : ThetaRowIndex g M) (e : Bool) :
+theorem ThetaTransformation2.scaled_entry_mem_fourierFunctions (s : ThetaTransformation2 g M) (r : ThetaRowIndex g M) (e : Bool) :
     (fun ξ => (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
       s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r (.inl (.inl e))) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
   have key := s.scaled_entry_mem_fourier hO r (.inl (.inl e)) (c := 1) fun _ _ => by
@@ -101,7 +101,7 @@ theorem ThetaJetTransformation.value_mem_filtration (s : ThetaJetTransformation 
     exacts [one_mem _, zero_mem _]
   simpa only [one_mul] using key
 
-private theorem ThetaJetTransformation.one_sub_kernel_entry_mem (s : ThetaJetTransformation g M) (r : ThetaRowIndex g M) (t : ThetaColumnIndex g) :
+private theorem ThetaTransformation2.scaled_entry_mul_mem_fourierFunctions (s : ThetaTransformation2 g M) (r : ThetaRowIndex g M) (t : ThetaColumnIndex g) :
     (fun ξ => (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) *
       (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t)) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
   refine s.scaled_entry_mem_fourier hO r t fun x h => ?_
@@ -116,7 +116,7 @@ private theorem ThetaJetTransformation.one_sub_kernel_entry_mem (s : ThetaJetTra
   · rw [sq, mul_mul_mul_comm]
     exact mul_mem (h _) (h _)
 
-theorem ThetaJetTransformation.wronskian_mem_degree_one (s : ThetaJetTransformation g M) {ι : Type} [Fintype ι] [DecidableEq ι]
+theorem ThetaTransformation2.det_pow_mem_fourierFunctions (s : ThetaTransformation2 g M) {ι : Type} [Fintype ι] [DecidableEq ι]
     (f : ι → ThetaRowIndex g M) (u : ι → ThetaColumnIndex g) :
     (fun ξ => fourierMonomial (thetaCoordinateShiftExponent g M) ξ ^ (4 * (Finset.univ.filter fun i => (f i).isRight).card) *
       ((M ^ (8 * Fintype.card ι) : ℕ) * (of fun i j => s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)).det ^ 4)) ∈
@@ -125,7 +125,7 @@ theorem ThetaJetTransformation.wronskian_mem_degree_one (s : ThetaJetTransformat
       (M ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j))).det) ∈ fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} :=
     mem_fourierFunctionsOver_of_eqOn (sum_mem (t := Finset.univ) fun (p : Equiv.Perm ι) _ => mul_mem
       (const_mem_fourierFunctionsOver (intCast_mem O (Equiv.Perm.sign p)))
-      (prod_mem (t := Finset.univ) fun i _ => s.one_sub_kernel_entry_mem hO (f (p i)) (u i))) fun ξ _ => by
+      (prod_mem (t := Finset.univ) fun i _ => s.scaled_entry_mul_mem_fourierFunctions hO (f (p i)) (u i))) fun ξ _ => by
         simp only [det_apply', Finset.sum_apply, Pi.mul_apply, Finset.prod_apply, of_apply]
   refine mem_fourierFunctionsOver_of_eqOn (pow_mem hDetAux4 4) fun ξ _ => ?_
   have e : (of fun i j => (M : ℂ) ^ 2 * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) (f i) (u j)) =

@@ -15,7 +15,7 @@ open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses Ar
 theorem arithmetic_model_choice : LocalAgreementReduction := by
   classical
   rintro hLifts arch F _ _ σ _ _ r r' s K k D W l' 𝓛 c₀ ε x V A ν J Λ hr hK hk hLD hOpen hl hApprox ⟨-, -, m, m0, hΛ, hB, hB'⟩ hBound hH
-    ⟨S, o, o', hZeroMem2, hG, ho⟩ z
+    ⟨S, o, o', hZero30, hG, ho⟩ z
   choose B hB using hB
   choose B' hB' using hB'
   have x0 := hApprox.ne_zero
@@ -205,7 +205,7 @@ theorem arithmetic_model_choice : LocalAgreementReduction := by
       rw [hNegLog, e]
       linarith [le_mul_of_one_le_left lq.le pos]
   choose κ κ₁ κ₂ κ₃ using hKappaExists
-  choose κ' KappaTwo hKappaAux10 hPointwiseLe3 using key₁
+  choose κ' KappaTwo hKappaAux10 hBound60 using key₁
   refine ⟨u, κ, κ', ?_, ?_, κ₂, hKappaAux10, ?_⟩
   · rintro ⟨_ | _, _ | _⟩
     · refine u₁ ▸ (QuotientClosure.height_le_log_house U).trans (U₁.trans ?_)
@@ -241,11 +241,11 @@ theorem arithmetic_model_choice : LocalAgreementReduction := by
     linear_combination D * z₁ - l' * z₂ - (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * z₃ - (K + 1) * W * hZ4
   have hInfSum := Finset.sum_le_sum fun (v : InfinitePlace F) (_ : v ∈ Finset.univ) =>
     mul_le_mul_of_nonneg_left (κ₃ v) (v.mult.cast_nonneg (α := ℝ))
-  have hFinSum := Finset.sum_le_sum fun w (_ : w ∈ T) => hPointwiseLe3 w
+  have hFinSum := Finset.sum_le_sum fun w (_ : w ∈ T) => hBound60 w
   simp only [mul_add (InfinitePlace.mult _ : ℝ), mul_left_comm (InfinitePlace.mult _ : ℝ), Finset.sum_add_distrib,
     ← Finset.mul_sum, ← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq] at hInfSum
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_mem, Finset.inter_eq_right.2 s₇,
-    ← Finset.sum_subset s₆ fun w _ h => hZeroMem2 w h] at hFinSum
+    ← Finset.sum_subset s₆ fun w _ h => hZero30 w h] at hFinSum
   have h₁ : 2 * (K * (D - l') + 4 * (K + 1) ^ 2) * J ≤ l' * (J / k) := by
     have : (2 * k * (K * (D - l') + 4 * (K + 1) ^ 2) : ℝ) ≤ l' := by rw [← Nat.cast_sub hLD]; exact_mod_cast hl
     rw [← mul_div_assoc, le_div_iff₀ (by positivity)]

@@ -263,7 +263,8 @@ private lemma exists_teichmuller_add_p_mul (x : ResidueClosureWittVectors p) :
 
 variable {n : ℕ} {A : Type} [Fintype A] [DecidableEq A] {Q : Matrix A A (ResidueClosureWittVectors p) → Prop}
 
-theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠ b → Q (Matrix.transvection a b (c : ResidueClosureWittVectors p)))
+theorem transvection_of_congruence_generators (hDataZ : ∀ a b (c : ℤ), a ≠ b → Q (Matrix.transvection a b (c :
+    ResidueClosureWittVectors p)))
     (hD : ∀ a (t : (PrimeFieldClosure p)ˣ), Q (Matrix.diagonal
         (Function.update 1 a (WittVector.teichmuller p (t : PrimeFieldClosure p)))))
     (h1 : Q 1) (hmul : ∀ g h, Q g → Q h → Q (g * h))

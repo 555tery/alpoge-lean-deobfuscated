@@ -33,7 +33,7 @@ theorem height_conductor_of_uniform_bound (hc : CertificateFamily 4 certificateD
   unfold stageBoundValue stageImportedSize encodedLevelBound
   generalize requiredDegree d (exponentR d t) 4 (certificateScaleIndex 4 d t) (certificateDepth (certificateScaleIndex 4 d t)) (certificateDegreeAtLevel (certificateScaleIndex 4 d t)) = k at h1 h2 h3 h4 ⊢
   have hs := number_field_vanishing_reduction.1 k
-  have hKLe : k ≤ importedBlockSize k := le_trans (by nlinarith) hs
+  have hkLeBlockSize : k ≤ importedBlockSize k := le_trans (by nlinarith) hs
   have hle : stageDegree d t ≤ importedBlockSize k := by
     unfold stageDegree
     rw [← hcard]
@@ -44,6 +44,6 @@ theorem height_conductor_of_uniform_bound (hc : CertificateFamily 4 certificateD
     (hB _ _ _ _ _ (stageDegree d t) (importedBlockSize k)
       (by rw [Fintype.card_prod, Fintype.card_fin, hcard]; exact le_rfl)
       (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; exact hmul 7 (by norm_num))
-      (by rw [Fintype.card_unit]; exact one) one hle (Nat.succ_pos _) (h4.trans hKLe) (h3.trans hKLe))
+      (by rw [Fintype.card_unit]; exact one) one hle (Nat.succ_pos _) (h4.trans hkLeBlockSize) (h3.trans hkLeBlockSize))
 
 end ArithmeticCore.PrimeBounds

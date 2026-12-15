@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open NumberField IsDedekindDomain ArithmeticCore.UniformSelection.Core
 
 section NumberFieldBounds4
@@ -70,7 +70,7 @@ theorem exists_pos_ord_restriction_factor {F L : Type} [Field F] [NumberField F]
     intro h
     rw [h, map_zero] at hπ
     exact WithZero.exp_ne_zero hπ.symm
-  have hOrderPi : ord2 P π = 1 := by
+  have hValPi : ord2 P π = 1 := by
     unfold ord2
     rw [hπ, WithZero.log_exp]
     norm_num
@@ -87,20 +87,20 @@ theorem exists_pos_ord_restriction_factor {F L : Type} [Field F] [NumberField F]
     omega
   refine ⟨ord2 w (ι π), ?_, fun y hy => ?_⟩
   · rw [← valuation_lt_one_iff_ord_pos w ((map_ne_zero ι).2 hPiNe), ← hS, valuation_lt_one_iff_ord_pos P hPiNe,
-      hOrderPi]
+      hValPi]
     exact one_pos
   · obtain ⟨k, hk⟩ : ∃ k, k = ord2 P y := ⟨_, rfl⟩
     have hPiPowNeZero : π ^ (-k) ≠ 0 := zpow_ne_zero _ hPiNe
-    have hZero : y * π ^ (-k) ≠ 0 := mul_ne_zero hy hPiPowNeZero
-    have hEvalAux : ord2 P (y * π ^ (-k)) = 0 := by
-      rw [ord_mul P hy hPiPowNeZero, ord_zpow, hOrderPi, mul_one]
+    have hScaledNeZero : y * π ^ (-k) ≠ 0 := mul_ne_zero hy hPiPowNeZero
+    have hScaledValZero : ord2 P (y * π ^ (-k)) = 0 := by
+      rw [ord_mul P hy hPiPowNeZero, ord_zpow, hValPi, mul_one]
       omega
-    have hzw := hunit _ hZero hEvalAux
+    have hzw := hunit _ hScaledNeZero hScaledValZero
     have hy' : y * π ^ (-k) * π ^ k = y := by
       rw [mul_assoc, ← zpow_add₀ hPiNe, neg_add_cancel, zpow_zero, mul_one]
     rw [← hk]
     conv_lhs => rw [← hy']
-    rw [map_mul, ord_mul w ((map_ne_zero ι).2 hZero) ((map_ne_zero ι).2 (zpow_ne_zero _ hPiNe)), hzw,
+    rw [map_mul, ord_mul w ((map_ne_zero ι).2 hScaledNeZero) ((map_ne_zero ι).2 (zpow_ne_zero _ hPiNe)), hzw,
       map_zpow₀, ord_zpow]
     ring
 
@@ -138,7 +138,7 @@ theorem prime_eq_of_mem_prime_ideal {R : Type} [CommRing R] (I : Ideal R) [hI : 
   exact I.add_mem (I.mul_mem_left _ h) (I.mul_mem_left _ h')
 
 
-section KernelLocalData
+section NumberFieldCase
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem sum_mult_infinite_place_eq_sum_embeddings (f : InfinitePlace F → ℝ) :
@@ -160,7 +160,7 @@ theorem finrank_mul_card_embedding_fiber_le [DecidableEq (F →+* ℂ)] (σ : F 
   letI : Algebra F ℂ := φ.toAlgebra
   haveI : FiniteDimensional F L := FiniteDimensional.right ℚ F L
   have hcard := AlgHom.card F L ℂ
-  have hFinrank2 := Module.finrank_mul_finrank ℚ F L
+  have hFinrankMul := Module.finrank_mul_finrank ℚ F L
   let E := Finset.univ.filter fun g : L ≃ₐ[ℚ] L => (τ.comp (g : L →+* L)).comp (σ : F →+* L) = φ
   let ι : E → (L →ₐ[F] ℂ) := fun g =>
     { toRingHom := τ.comp (g.1 : L →+* L)
@@ -174,7 +174,7 @@ theorem finrank_mul_card_embedding_fiber_le [DecidableEq (F →+* ℂ)] (σ : F 
     exact DFunLike.congr_fun h y
   have hle := Fintype.card_le_of_injective ι hinj
   rw [Fintype.card_coe, hcard] at hle
-  rw [← hFinrank2]
+  rw [← hFinrankMul]
   exact Nat.mul_le_mul_left _ hle
 
 theorem finrank_mul_card_embedding_fiber_eq [DecidableEq (F →+* ℂ)] (σ : F →ₐ[ℚ] L) (τ : L →+* ℂ)
@@ -225,7 +225,7 @@ theorem finrank_mul_finsum_neg_log_eq_card_mul_sum (σ : F →ₐ[ℚ] L) (τ : 
   rw [h, sum_mult_infinite_place_eq_sum_embeddings (fun v => Real.posLog (v x⁻¹)), IsGalois.card_aut_eq_finrank]
   simp only [InfinitePlace.apply]
 
-end KernelLocalData
+end NumberFieldCase
 
 
 section Finite
@@ -252,37 +252,37 @@ theorem exists_prime_mem_as_ideal (P : pairConsistencyIndicator F) : ∃ q : ℕ
     (lt_trans zero_lt_one (NumberField.HeightOneSpectrum.one_lt_absNorm P)) (Ideal.absNorm_mem P.asIdeal)
 
 open scoped Classical in
-theorem card_mul_pos_log_eq_sum_over_restrictions (hTrans : GaloisPrimeMultiplicityFormula) (σ : F →ₐ[ℚ] L) (w : pairConsistencyIndicator L) (q : ℕ) (hw : Over w q)
+theorem card_mul_pos_log_eq_sum_over_restrictions (hOrbitCount2 : GaloisPrimeMultiplicityFormula) (σ : F →ₐ[ℚ] L) (w : pairConsistencyIndicator L) (q : ℕ) (hw : Over w q)
     (P : pairConsistencyIndicator F) (hq : (q : 𝓞 F) ∈ P.asIdeal) {x : F} (hx : x ≠ 0) :
     (Nat.card (L ≃ₐ[ℚ] L) : ℝ) * Real.posLog (FinitePlace.mk P x⁻¹) =
       Module.finrank ℚ F * ∑ g ∈ Finset.univ.filter (fun g : L ≃ₐ[ℚ] L =>
         ∀ y : F, P.valuation F y < 1 ↔ w.valuation L (g (σ y)) < 1),
         max (normalizedValue2 w q (g (σ x))) 0 * Real.log q := by
-  have hqPos2 : (q : F) ≠ 0 := Nat.cast_ne_zero.2 hw.1.ne_zero
+  have hQNeZero : (q : F) ≠ 0 := Nat.cast_ne_zero.2 hw.1.ne_zero
   have ho := ord_nat_cast_pos_of_mem P hw.1.ne_zero hq
-  have hOrderQPos : (0 : ℝ) < ord2 P (q : F) := by exact_mod_cast ho
-  have hOBound : ∀ g ∈ Finset.univ.filter (fun g : L ≃ₐ[ℚ] L =>
+  have hValPos : (0 : ℝ) < ord2 P (q : F) := by exact_mod_cast ho
+  have hValPos14 : ∀ g ∈ Finset.univ.filter (fun g : L ≃ₐ[ℚ] L =>
       ∀ y : F, P.valuation F y < 1 ↔ w.valuation L (g (σ y)) < 1),
       normalizedValue2 w q (g (σ x)) = (ord2 P x : ℝ) / ord2 P (q : F) := by
     intro g hg
     obtain ⟨e, he, heValuation⟩ :=
       exists_pos_ord_restriction_factor P w ((g : L →+* L).comp (σ : F →+* L)) (Finset.mem_filter.1 hg).2
     have h1 := heValuation x hx
-    have h2 := heValuation (q : F) hqPos2
+    have h2 := heValuation (q : F) hQNeZero
     have hx' : ((g : L →+* L).comp (σ : F →+* L)) x = g (σ x) := rfl
     have hq' : ((g : L →+* L).comp (σ : F →+* L)) (q : F) = (q : L) := map_natCast _ q
     rw [hx'] at h1
     rw [hq'] at h2
-    have heBound2 : (e : ℝ) ≠ 0 := by exact_mod_cast he.ne'
+    have hENeZero : (e : ℝ) ≠ 0 := by exact_mod_cast he.ne'
     unfold normalizedValue2
     rw [h1, h2]
     push_cast
-    rw [mul_div_mul_left _ _ heBound2]
-  have hCardEq := hTrans L F σ w q P hw hq
+    rw [mul_div_mul_left _ _ hENeZero]
+  have hCardEq := hOrbitCount2 L F σ w q P hw hq
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at hCardEq
   have hm : max ((ord2 P x : ℝ) / ord2 P (q : F)) 0 * ord2 P (q : F) = max (ord2 P x : ℝ) 0 := by
-    rw [max_mul_of_nonneg _ _ hOrderQPos.le, div_mul_cancel₀ _ hOrderQPos.ne', zero_mul]
-  rw [pos_log_finite_place_inv_eq_max_ord_mul_log P hx, Finset.sum_congr rfl fun g hg => by rw [hOBound g hg], Finset.sum_const,
+    rw [max_mul_of_nonneg _ _ hValPos.le, div_mul_cancel₀ _ hValPos.ne', zero_mul]
+  rw [pos_log_finite_place_inv_eq_max_ord_mul_log P hx, Finset.sum_congr rfl fun g hg => by rw [hValPos14 g hg], Finset.sum_const,
     nsmul_eq_mul]
   linear_combination (-(max ((ord2 P x : ℝ) / ord2 P (q : F)) 0)) * hCardEq -
     ((Nat.card (L ≃ₐ[ℚ] L) : ℝ) * Real.log (Ideal.absNorm P.asIdeal)) * hm
@@ -335,16 +335,16 @@ theorem finite_support_sum_positive_normalized_ord (σ : F →ₐ[ℚ] L) (w : N
   obtain ⟨g, -, hg⟩ := Finset.exists_ne_zero_of_sum_ne_zero hq
   refine Set.mem_iUnion.2 ⟨g, ?_⟩
   show FinitePlace.mk (w q) (g (σ x)) ≠ 1
-  have hOBound : 0 < normalizedValue2 (w q) q (g (σ x)) := by
+  have hValPos14 : 0 < normalizedValue2 (w q) q (g (σ x)) := by
     by_contra hle
     push_neg at hle
     apply hg
     rw [max_eq_right hle, zero_mul]
-  have hLogAux4 : (0 : ℝ) < ord2 (w q) ((q : ℕ) : L) := by
+  have hValPosL : (0 : ℝ) < ord2 (w q) ((q : ℕ) : L) := by
     exact_mod_cast ord_nat_cast_pos_of_mem (w q) q.prop.ne_zero (hw q).2
   have hk : (0 : ℝ) < ord2 (w q) (g (σ x)) := by
-    unfold normalizedValue2 at hOBound
-    exact (div_pos_iff_of_pos_right hLogAux4).1 hOBound
+    unfold normalizedValue2 at hValPos14
+    exact (div_pos_iff_of_pos_right hValPosL).1 hValPos14
   have hN : (1 : ℝ) < Ideal.absNorm (w q).asIdeal := by
     exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm (w q)
   rw [finite_place_eq_abs_norm_zpow_neg_ord _ (hgx g)]
@@ -354,7 +354,7 @@ theorem finite_support_sum_positive_normalized_ord (σ : F →ₐ[ℚ] L) (w : N
   push_cast at h2
   nlinarith [Real.log_pos hN]
 
-theorem card_mul_finsum_finite_place_pos_log_le (hTrans : GaloisPrimeMultiplicityFormula) (σ : F →ₐ[ℚ] L) (w : Nat.Primes → pairConsistencyIndicator L)
+theorem card_mul_finsum_finite_place_pos_log_le (hOrbitCount2 : GaloisPrimeMultiplicityFormula) (σ : F →ₐ[ℚ] L) (w : Nat.Primes → pairConsistencyIndicator L)
     (hw : ∀ q : Nat.Primes, Over (w q) q) {x : F} (hx : x ≠ 0) :
     (Nat.card (L ≃ₐ[ℚ] L) : ℝ) * ∑ᶠ v : FinitePlace F, Real.posLog (v x⁻¹) ≤
       Module.finrank ℚ F * ∑ᶠ q : Nat.Primes, ∑ᶠ g : L ≃ₐ[ℚ] L,
@@ -362,7 +362,7 @@ theorem card_mul_finsum_finite_place_pos_log_le (hTrans : GaloisPrimeMultiplicit
   classical
   have hTfin : (Function.mulSupport fun v : FinitePlace F => v x⁻¹).Finite :=
     FinitePlace.hasFiniteMulSupport (inv_ne_zero hx)
-  have hPosLogSum : ∑ᶠ v : FinitePlace F, Real.posLog (v x⁻¹) = ∑ v ∈ hTfin.toFinset, Real.posLog (v x⁻¹) := by
+  have hFinsumEq : ∑ᶠ v : FinitePlace F, Real.posLog (v x⁻¹) = ∑ v ∈ hTfin.toFinset, Real.posLog (v x⁻¹) := by
     apply finsum_eq_sum_of_support_subset
     intro v hWitness
     rw [Set.Finite.coe_toFinset]
@@ -370,29 +370,29 @@ theorem card_mul_finsum_finite_place_pos_log_le (hTrans : GaloisPrimeMultiplicit
     apply hWitness
     show Real.posLog (v x⁻¹) = 0
     rw [show v x⁻¹ = 1 from h1, Real.posLog_one]
-  generalize hTfin.toFinset = T at hPosLogSum
+  generalize hTfin.toFinset = T at hFinsumEq
   have hex : ∀ v : FinitePlace F, ∃ q : Nat.Primes, ((q : ℕ) : 𝓞 F) ∈ (FinitePlace.maximalIdeal v).asIdeal :=
     fun v => (exists_prime_mem_as_ideal _).elim fun q h => ⟨⟨q, h.1⟩, h.2⟩
-  choose placeBelow hqm using hex
+  choose primeOf2 hqm using hex
   obtain ⟨c, hc⟩ : ∃ c : Nat.Primes → (L ≃ₐ[ℚ] L) → ℝ, ∀ q g, max (normalizedValue2 (w q) q (g (σ x))) 0 * Real.log q = c q g :=
     ⟨_, fun _ _ => rfl⟩
   have c0 : ∀ q g, 0 ≤ c q g := fun q g => hc q g ▸ mul_nonneg (le_max_right _ _) (Real.log_natCast_nonneg _)
   have hA : ∀ v : FinitePlace F, ∃ A : Finset (L ≃ₐ[ℚ] L), (∀ g ∈ A, ∀ y : F,
-      (FinitePlace.maximalIdeal v).valuation F y < 1 ↔ (w (placeBelow v)).valuation L (g (σ y)) < 1) ∧
-      (Nat.card (L ≃ₐ[ℚ] L) : ℝ) * Real.posLog (v x⁻¹) = Module.finrank ℚ F * ∑ g ∈ A, c (placeBelow v) g := fun v => by
-    have h := card_mul_pos_log_eq_sum_over_restrictions hTrans σ (w (placeBelow v)) (placeBelow v) (hw (placeBelow v)) (FinitePlace.maximalIdeal v) (hqm v) hx
+      (FinitePlace.maximalIdeal v).valuation F y < 1 ↔ (w (primeOf2 v)).valuation L (g (σ y)) < 1) ∧
+      (Nat.card (L ≃ₐ[ℚ] L) : ℝ) * Real.posLog (v x⁻¹) = Module.finrank ℚ F * ∑ g ∈ A, c (primeOf2 v) g := fun v => by
+    have h := card_mul_pos_log_eq_sum_over_restrictions hOrbitCount2 σ (w (primeOf2 v)) (primeOf2 v) (hw (primeOf2 v)) (FinitePlace.maximalIdeal v) (hqm v) hx
     rw [FinitePlace.mk_maximalIdeal] at h
     simp only [hc] at h
     exact ⟨_, fun g hg => (Finset.mem_filter.1 hg).2, h⟩
   choose A hA₁ hA₂ using hA
-  have hFiniteAux := finite_support_sum_positive_normalized_ord σ w hw hx
-  simp only [hc] at hFiniteAux ⊢
-  rw [hPosLogSum, Finset.mul_sum, Finset.sum_congr rfl fun v _ => hA₂ v, ← Finset.mul_sum,
-    finsum_eq_sum_of_support_subset _ (s := hFiniteAux.toFinset ∪ T.image placeBelow)
-      fun q hq => Finset.mem_coe.2 (Finset.mem_union_left _ (hFiniteAux.mem_toFinset.2 hq))]
+  have hBound := finite_support_sum_positive_normalized_ord σ w hw hx
+  simp only [hc] at hBound ⊢
+  rw [hFinsumEq, Finset.mul_sum, Finset.sum_congr rfl fun v _ => hA₂ v, ← Finset.mul_sum,
+    finsum_eq_sum_of_support_subset _ (s := hBound.toFinset ∪ T.image primeOf2)
+      fun q hq => Finset.mem_coe.2 (Finset.mem_union_left _ (hBound.mem_toFinset.2 hq))]
   refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
   rw [Finset.sum_congr rfl fun q _ => finsum_eq_sum_of_fintype (c q)]
-  refine sum_fibers_le_sum_univ_of_inj T A placeBelow c _ c0 (fun v hWitness => Finset.mem_union_right _ (Finset.mem_image_of_mem _ hWitness)) ?_
+  refine sum_fibers_le_sum_univ_of_inj T A primeOf2 c _ c0 (fun v hWitness => Finset.mem_union_right _ (Finset.mem_image_of_mem _ hWitness)) ?_
   intro v₁ _ v₂ _ g hg₁ hg₂ hq
   have h2 := hA₁ v₂ g hg₂
   rw [← hq] at h2
@@ -403,14 +403,14 @@ theorem card_mul_finsum_finite_place_pos_log_le (hTrans : GaloisPrimeMultiplicit
 end Finite
 
 theorem height_le_averaged_positive_part2 : HeightBoundOfPrimeMultiplicity := by
-  intro hTrans L F _ _ _ _ _ σ w τ x hw hx
+  intro hOrbitCount2 L F _ _ _ _ _ σ w τ x hw hx
   have hd : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hn : (0 : ℝ) < Nat.card (L ≃ₐ[ℚ] L) := by exact_mod_cast Nat.card_pos
-  have hfin := card_mul_finsum_finite_place_pos_log_le hTrans σ w hw hx
+  have hfin := card_mul_finsum_finite_place_pos_log_le hOrbitCount2 σ w hw hx
   have hinf := finrank_mul_finsum_neg_log_eq_card_mul_sum σ τ x
   unfold StatementData.ht galoisLocalAverage
   beta_reduce
   rw [← Height.logHeight₁_inv, NumberField.logHeight₁_eq, div_le_div_iff₀ hd hn]
   nlinarith [hfin, hinf]
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

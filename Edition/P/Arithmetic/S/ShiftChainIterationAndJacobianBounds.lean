@@ -11,13 +11,13 @@ public import P.Arithmetic.P.PairHeightTransferPreliminaries
 public section
 
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
+open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
 
 variable {a : ℕ} {G G' : ℕ → ℕ}
 
 namespace ShiftChainCondition
 
-theorem val_add_le (h : ShiftChainCondition a G) (b : ℕ) : a + b + 2 ≤ G b := (Nat.le_self_pow (by norm_num) _).trans (h.tagCoordMap b)
+theorem val_add_le (h : ShiftChainCondition a G) (b : ℕ) : a + b + 2 ≤ G b := (Nat.le_self_pow (by norm_num) _).trans (h.pow_four_le b)
 
 theorem iterate_mono_in_count (h : ShiftChainCondition a G) {i j b b' : ℕ} (hij : i ≤ j) (hb : b ≤ b') : G^[i] b ≤ G^[j] b' :=
   have le : id ≤ G := fun x => le_trans (by change x ≤ a + x + 2; omega) (h.val_add_le x)
@@ -39,7 +39,7 @@ theorem growth_le_step (h : ShiftChainCondition a G) {x i b : ℕ} (hx : x ≤ G
 
 theorem twice_pow_le (h : ShiftChainCondition a G) {x i b : ℕ} (hx : x ≤ a + G^[i] b + 2) : x ^ 4 ≤ G^[i + 1] b := by
   rw [Function.iterate_succ_apply']
-  exact (Nat.pow_le_pow_left hx 4).trans (h.tagCoordMap _)
+  exact (Nat.pow_le_pow_left hx 4).trans (h.pow_four_le _)
 
 theorem arithmetic_bounds_le_next_iterate (h : ShiftChainCondition a G) {x y i b : ℕ} (hx : x ≤ a + G^[i] b) (hy : y ≤ a + G^[i] b) :
     4 * (x * y + x + y + 1) ≤ G^[i + 1] b := by
@@ -54,7 +54,7 @@ theorem arithmetic_bounds_le_next_iterate (h : ShiftChainCondition a G) {x y i b
 theorem val_inv_of_alg_of_size_ne_zero (h : ShiftChainCondition a G) {K F τ : Type} [Field K] [CharZero K] [Field F] [Fintype τ] {y : τ → K}
     (hy : AlgebraicIndependent ℚ y) {g s : ℕ} (hs : G g ≤ s) {z : RationalPoint2 K F} (hz : ContainsAlgebraicElementsOfSize s y z) {x : K}
     (hx : AlgOfSize2 g y x) (hx₀ : x ≠ 0) : z.val x * z.val x⁻¹ = 1 := by
-  have inv := (h.arithmetic ⟨K, τ, y, hy⟩ g x x hx hx).2.2.2.1
+  have inv := (h.independence3 ⟨K, τ, y, hy⟩ g x x hx hx).2.2.2.1
   have hg : g ≤ s := le_trans (by have := h.val_add_le g; omega) hs
   have h₁ := hz x (alg_of_size_mono2 hg hx)
   have h₂ := hz x⁻¹ (alg_of_size_mono2 hs inv)
@@ -65,7 +65,7 @@ theorem alg_of_size_log_jacobian5 (h : ShiftChainCondition a G) {P : Pair} {T : 
     (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T) {g : ℕ} {u : Fin P.n → P.K} (hu : ∀ l, AlgOfSize2 g (P.x ∘ T) (u l)) :
     AlgOfSize2 (G^[4] g) (P.x ∘ T) (P.logJacobian2 u) := by
   have law := h.field P.K P.n (P.x ∘ T) hT.1 hT.2.1
-  have am := h.arithmetic ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
+  have am := h.independence3 ⟨P.K, Fin P.n, P.x ∘ T, hT.1.1⟩
   have entry : ∀ i j, AlgOfSize2 (G (G (G g))) (P.x ∘ T) (P.shiftDerivation j (u i) / u i) := fun i j => by
     obtain ⟨-, -, -, inv, -, int⟩ := am g (u i) (u i) (hu i) (hu i)
     have shiftDerivation := law.deriv (G g) (P.shiftDerivation j) (u i) (fun l => by

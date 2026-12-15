@@ -29,7 +29,8 @@ theorem val_inf_interval_projection (T : Icc b a) (U : L) : val (T ⊓ intervalP
   rw [h₁]
   linarith
 
-theorem gram_indicator_interval_filtration (T : Icc b a) (x : Filtration2 L) : pairing2 (indicator2 T) (upper_companion b a x) = pairing2 (indicator2 T.1) x - pairing2 (indicator2 b) x := by
+theorem gram_indicator_interval_filtration (T : Icc b a) (x : Filtration2 L) : pairing2 (indicator2 T)
+    (upper_companion b a x) = pairing2 (indicator2 T.1) x - pairing2 (indicator2 b) x := by
   simp only [inner_indicator_eq_integral]
   rw [← integral_sub (integrable_centered_val_inf_step _ x) (integrable_centered_val_inf_step _ x)]
   refine integral_congr_ae (.of_forall fun c => ?_)

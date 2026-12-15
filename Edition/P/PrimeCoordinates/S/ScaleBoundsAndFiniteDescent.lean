@@ -20,7 +20,8 @@ structure ScaleBounds3 (s : Sc) : Prop where
   lam : 100 * s.t ^ 2 ≤ s.lam
   J : s.lam ≤ s.J
 theorem eventually_scale_bounds : ∀ᶠ s : Sc in scaleFilter, ScaleBounds3 s := by
-  filter_upwards [eventually_le_log 100, eventually_mul_log_pow_le_lambda 100 2, eventually_scale_pos] with s h₁ h₂ h₃ using ⟨h₁, h₂, h₃.2.2⟩
+  filter_upwards [eventually_le_log 100, eventually_mul_log_pow_le_lambda 100 2,
+      eventually_scale_pos] with s h₁ h₂ h₃ using ⟨h₁, h₂, h₃.2.2⟩
 
 namespace ScaleBounds3
 variable {s : Sc} (h : ScaleBounds3 s)
@@ -37,7 +38,8 @@ theorem errorBound_antitone {a b : ℕ} (hab : a ≤ b) : s.invLogPow b ≤ s.in
 theorem exceptionRate_antitone {a b : ℕ} (hab : a ≤ b) : s.invLambdaPow b ≤ s.invLambdaPow a :=
   pow_le_pow_of_le_one (inv_pos.2 h.eventually_lam_pos).le (inv_le_one_of_one_le₀ h.one_le_height) hab
 theorem exceptionRate_le_one (c : ℕ) : s.invLambdaPow c ≤ 1 := h.exceptionRate_antitone (Nat.zero_le c)
-theorem lam_mul_exceptionRate_one : s.lam * s.invLambdaPow 1 = 1 := by rw [Sc.invLambdaPow, pow_one, mul_inv_cancel₀ h.eventually_lam_pos.ne']
+theorem lam_mul_exceptionRate_one : s.lam * s.invLambdaPow 1 = 1 := by rw [Sc.invLambdaPow, pow_one,
+    mul_inv_cancel₀ h.eventually_lam_pos.ne']
 theorem t_pow_mul_errorBound_add (r a : ℕ) : s.t ^ r * s.invLogPow (a + r) = s.invLogPow a := by
   rw [Sc.invLogPow, Sc.invLogPow, pow_add, mul_left_comm, ← mul_pow, mul_inv_cancel₀ h.t_pos.ne', one_pow, mul_one]
 theorem hundred_mul_errorBound_succ_le (a : ℕ) : 100 * s.invLogPow (a + 1) ≤ s.invLogPow a := by
@@ -61,7 +63,8 @@ end ScaleBounds3
 
 theorem eventually_log_pow_add_two_bound (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) (m : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ k ≤ m,
     400 * Real.log (s.base_proof n C₀ ^ k + 2 : ℕ) ≤ s.t ^ 2 := by
-  filter_upwards [eventually_size_and_log_bounds n h, eventually_le_log (400 * ((m + 1) * ((n + 4) * C₀ + 21))), eventually_le_log 1] with s hD ht h1 k hk
+  filter_upwards [eventually_size_and_log_bounds n h, eventually_le_log (400 * ((m + 1) * ((n + 4) * C₀ + 21))),
+      eventually_le_log 1] with s hD ht h1 k hk
   have hb : (3 : ℝ) ≤ s.base_proof n C₀ := by
     have := Real.log_le_self (x := s.base_proof n C₀) (Nat.cast_nonneg _)
     have := hD.1
@@ -97,7 +100,8 @@ theorem loc_integerLift {q : ℕ} {X : SampleDomain → ZMod q} (h : Loc X) : Lo
 theorem abs_integerLift_le_modulus {q : ℕ} [NeZero q] (X : SampleDomain → ZMod q) (ω : SampleDomain) : |(lift2 X ω : ℝ)| ≤ q := by
   rw [lift2, Int.cast_natCast, Nat.abs_cast]
   exact_mod_cast (ZMod.val_lt _).le
-theorem nondegenerate_shift_of_indep {q : ℕ} [NeZero q] {X : SampleDomain → ZMod q} {V : SampleDomain → ℤ} (hX : Uniform2 X) (hi : Indep X V) : Uniform2 (shift2 X V) :=
+theorem nondegenerate_shift_of_indep {q : ℕ} [NeZero q] {X : SampleDomain → ZMod q} {V : SampleDomain →
+    ℤ} (hX : Uniform2 X) (hi : Indep X V) : Uniform2 (shift2 X V) :=
   (Indep.shearMatrix hX hi fun v => Equiv.addRight (v : ZMod q)).1
 theorem rename_inv_rename {Γ : Type} (g : RenamingGroup) (Z : SampleDomain → Γ) : rename2 g⁻¹ (rename2 g Z) = Z :=
   funext fun ω => congrArg Z (g.1.symm_apply_apply ω)

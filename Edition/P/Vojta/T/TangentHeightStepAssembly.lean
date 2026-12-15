@@ -9,10 +9,10 @@ public import P.Vojta.R.RationalExtensionEliminationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AtlasAssembly.RationalExtensions
+namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemDerivativeElimination)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemDerivativeElimination)
 open Fintype (card)
 
 namespace ForwardStepReduction2
@@ -61,4 +61,4 @@ theorem main_result_of_auxiliary_bounds : ForwardStepReduction2 := by
     · rw [Function.update_of_ne hij]
       exact small_mono_size (hρ i) hXY hY hEll4
 
-end ArithmeticCore.V.AtlasAssembly.RationalExtensions
+end ArithmeticCore.V.AtlasAssembly.SubstMap

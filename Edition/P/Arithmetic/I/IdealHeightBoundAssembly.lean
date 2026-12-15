@@ -10,13 +10,13 @@ public import P.Arithmetic.M.MainAtlasBoundsAssembly
 @[expose] public section
 
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds
-open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.SchemeSetting2
+open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.SchemeSetting2
 
 structure IdealHeightPrerequisites : Prop where
   map7 : AffineValuationCenter
   comap : DivisorialComapOfAlgebraic
   base : DivisorialOverNumberField
-  boundedLogDerivative : DivisorialValuationReduction
+  auxEstimate : DivisorialValuationReduction
   relations2 : DeriveIdealJacobianValuationBound
   generators : IdealSupportAndGenerators
   local_weil_equation_bound : LocalWeilBoundReduction
@@ -36,12 +36,12 @@ theorem two_jump_valuation_witness (k : EffectiveDerivationBounds.CountingPrereq
   have isAscending := h₀.holds_above_succ_of_lift 0 fun _ h => k.root _ _ h (additionLawsExistIff.at h₀ 0)
   have m768693 := h₀.holds_above_succ_of_lift 0 fun _ h => k.minpoly _ _ h (additionLawsExistIff.at h₀ 0)
   have fa := h₀.holds_above_succ_of_lift 1 fun _ h => k.factor _ _ h (additionLawsExistIff.at h₀ 1) (isAscending.at h₀ 1)
-  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.hAlgebraic2 hNormLeR _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
+  have al := h₀.holds_above_succ_of_lift 1 fun _ h => l.logDeriv6 hNormLeR _ _ h (additionLawsExistIff.at h₀ 1) (ce.at h₀ 1) (m768693.at h₀ 1)
   have stateLabels := h₀.holds_above_succ_of_lift 2 fun _ h => l.simple _ _ h (additionLawsExistIff.at h₀ 2) (ce.at h₀ 2) (fa.at h₀ 2)
   have normExponent := h₁.holds_above_jump_of_iterated_lift fun _ h => l.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((stateLabels.next h₀).at h₁ 0)
-  have exists_fourth_roots := h₁.holds_above_jump_of_iterated_lift fun _ h => k.hAlgebraic2 _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((isAscending.next h₀).at h₁ 0)
+  have exists_fourth_roots := h₁.holds_above_jump_of_iterated_lift fun _ h => k.logDeriv6 _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((isAscending.next h₀).at h₁ 0)
     ((m768693.next h₀).at h₁ 0)
-  exact h₂.holds_above_succ_of_lift 0 fun _ h => p.hInitialCondition3 k.dual k.ext (p.boundedLogDerivative k.pole l.place p.comap) _ _ h
+  exact h₂.holds_above_succ_of_lift 0 fun _ h => p.hInitialCondition3 k.dual k.ext (p.auxEstimate k.pole l.place p.comap) _ _ h
     (((additionLawsExistIff.next h₀).next h₁).at h₂ 0) (((ce.next h₀).next h₁).at h₂ 0) (exists_fourth_roots.at h₂ 0) (normExponent.at h₂ 0)
 
 theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : Preliminaries) (p : IdealHeightPrerequisites) {H : ℕ → ℕ} (h₁ : Good H) (hTLeL : HoldsAbove H^[99 ^ 0] WeakArithmeticEstimates)
@@ -51,10 +51,10 @@ theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : Preliminaries) (p
   have ce := h₁.holds_above_succ_of_lift 0 fun _ h => k.alg_of_size_finite_card_le2 _ _ h
   have shiftedTeich := h₁.holds_above_succ_of_lift 0 fun _ h => k.transfer _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.1
   have hs := h₁.holds_above_succ_of_lift 0 fun _ h =>
-    k.sections _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.2.1 (hTLeL.at h₁ 0).rootHeightSum
+    k.sections _ _ h (additionLawsExistIff 0) (hTLeL.at h₁ 0).height_bounds_of_growth_lift.2.2.2.2.2.2.2.1 (hTLeL.at h₁ 0).hSections5
   have gp := h₁.holds_above_succ_of_lift 0 fun _ h => s.genericPoint _ _ h (additionLawsExistIff 0)
   have pt := h₁.holds_above_succ_of_lift 1 fun _ h => s.familyData2 s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (shiftedTeich.at h₁ 1)
-  have encodedMonomial := h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).2 (hTLeL.at h₁ 1).effective_constant_bound_holds
+  have encodedMonomial := h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).2 (hTLeL.at h₁ 1).firstStep2
   have pa := h₁.holds_above_succ_of_lift 2 fun _ h => p.firstPart s.slot_optional_label_card_le _ _ h (additionLawsExistIff 2) (ce.at h₁ 2) (pt.at h₁ 2) (fr.at h₁ 2)
   have ua := h₁.holds_above_succ_of_lift 2 fun _ h => s.genericFiber s.slot_optional_label_card_le _ _ h (additionLawsExistIff 2) (pt.at h₁ 2)
   have hb := h₁.holds_above_succ_of_lift 2 fun _ h => s.genericCoordinates s.slot_optional_label_card_le _ _ h (additionLawsExistIff 2) (pt.at h₁ 2) (hs.at h₁ 2)
@@ -76,12 +76,12 @@ theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (k' : EffectiveD
     (two_jump_valuation_witness k' l p e.1 fun _ h => (e.2.2 _ h).weak.height_bounds_of_growth_lift.1)
   unfold ExplicitInequalities2 heightThreshold5 weakAckermannBound
   rw [three, three]
-  exact ⟨⟨k.computablePred_of_effective _ (k.computablePred_of_effective _ (k.computablePred_of_effective _ e.2.1)), b.2 (up e.1 fun _ h => (e.2.2 _ h).effective_constant_bound_holds)⟩,
-    k.computablePred_of_effective _ (k.computablePred_of_effective _ (k.computablePred_of_effective _ w.2.1)), a.1⟩
+  exact ⟨⟨k.hRegular41 _ (k.hRegular41 _ (k.hRegular41 _ e.2.1)), b.2 (up e.1 fun _ h => (e.2.2 _ h).firstStep2)⟩,
+    k.hRegular41 _ (k.hRegular41 _ (k.hRegular41 _ w.2.1)), a.1⟩
 
 theorem ideal_inequalities_of_explicit_bounds (k : CountingPrerequisites) (s : Preliminaries) (p : IdealHeightPrerequisites) (h₀ : Complete2.ExplicitInequalities2) (h : ExplicitInequalities2) :
     SharpIdealPairInequality ∧ UniformIdealPairInequality ∧ SharpIdealInequality := by
-  have atlas := s.atlas k.exists_relation_nonzero_residue s.embedCoordVars s.exists_regular_denominator (s.transcendenceBasis s.exists_regular_denominator)
+  have atlas := s.atlas k.primal s.embedCoordVars s.exists_regular_denominator (s.transcendenceBasis s.exists_regular_denominator)
   have dual := s.dualBasis s.rank k.basis k.dual
   have poly := s.adjoin_bounded_values s.slot_optional_label_card_le
   have of := p.inputBound s.slot_optional_label_card_le atlas

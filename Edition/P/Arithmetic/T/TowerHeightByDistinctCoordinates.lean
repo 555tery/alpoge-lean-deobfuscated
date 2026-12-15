@@ -9,7 +9,8 @@ namespace ArithmeticCore.HeightTransfer2
 
 open MvPolynomial V.Vojta
 
-theorem GeodesicProfileToMatrixDescent.exists_injective_coords_with_zero_one {F : Type} [Field F] {M : ℕ} (y : Fin (M + 1) → F) (hy : y 0 = 1) :
+theorem GeodesicProfileToMatrixDescent.exists_injective_coords_with_zero_one {F : Type} [Field F] {M : ℕ} (y :
+    Fin (M + 1) → F) (hy : y 0 = 1) :
     ∃ (d : ℕ) (z : Fin (d + 2) → F) (α : Fin (M + 1) → Fin (d + 2)), d ≤ M ∧ Function.Injective z ∧ z 0 = 0 ∧ z 1 = 1 ∧
       z ∘ α = y ∧ ∀ a ≠ 0, ∃ b, α b = a := by
   classical

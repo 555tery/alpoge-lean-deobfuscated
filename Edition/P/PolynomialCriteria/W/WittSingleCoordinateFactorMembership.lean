@@ -19,10 +19,12 @@ variable {K : Type} [Field K] {m : ℕ}
 def replaceCoordinate {m : ℕ} (v : Fin 3) (w : CoordIndex (constantDepth 2 (m + 1))) : CoordIndex fun _ : Fin 3 => m + 1 :=
   ⟨(v, w.1.2), w.2⟩
 
-def substitution (m : ℕ) (j : Fin 2) (v : Fin 3) : CoordPolynomial K (constantDepth 2 (m + 1)) →ₐ[K] CoordPolynomial K fun _ : Fin 3 => m + 1 :=
+def substitution (m : ℕ) (j : Fin 2) (v : Fin 3) : CoordPolynomial K (constantDepth 2 (m +
+    1)) →ₐ[K] CoordPolynomial K fun _ : Fin 3 => m + 1 :=
   aeval fun w => if w.1.1 = j then X (replaceCoordinate v w) else 0
 
-theorem ev_single_eq {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] [Algebra K S] (j : Fin 2) (v : Fin 3) (y : CoordinateFamily p (Fin 3) S)
+theorem ev_single_eq {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] [Algebra K S] (j : Fin 2) (v : Fin 3) (y :
+    CoordinateFamily p (Fin 3) S)
     (Q : CoordPolynomial K (constantDepth 2 (m + 1))) :
     ev K (constantDepth 2 (m + 1)) (Pi.single j (y v) : CoordinateFamily p (Fin 2) S) Q =
       ev K (fun _ : Fin 3 => m + 1) y (substitution m j v Q) := by
@@ -123,7 +125,8 @@ theorem factor_membership_step : FactorMembershipStep := by
     obtain ⟨R, hR⟩ := SevenSlotEmbedding.exists_X_pow_mul_of_support_le hM
     have hRMem : R ∈ weightAtMost p _ K 1 (((((e : ℕ) + 1 : ℕ) : ℝ) + 1) * N) := by
       refine mem_weightAtMost_iff.2 fun b hb => ?_
-      have hs : Finsupp.single (parameterCoord m) (p ^ m * G) + b ∈ (ev K _ (localJetTuple p K m v ((e : ℕ) + 1)) (D p K I P)).support := by
+      have hs : Finsupp.single (parameterCoord m) (p ^ m * G) + b ∈ (ev K _ (localJetTuple p K m v ((e :
+          ℕ) + 1)) (D p K I P)).support := by
         rw [hR, mem_support_iff, X_pow_eq_monomial, coeff_monomial_mul, one_mul]
         exact mem_support_iff.1 hb
       have h5 := mem_weightAtMost_iff.1 hDegreeBound _ hs

@@ -92,33 +92,49 @@ section Subst
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {m : ℕ}
 
 private theorem exists_substitution_hom (B B' : Matrix (Fin 2) (Fin 2) (WittVector p K)) (hB : B' * B = 1) (e : ℕ) :
-    ∃ φ : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1)),
+    ∃ φ : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] CoordPolynomial (CoordPolynomial K (constantDepth 3 (m +
+        1))) (constantDepth 2 (m + 1)),
       φ (X (parameterCoord m)) = C (X (parameterCoord m)) ∧ ∀ Q : CoordPolynomial K (constantDepth 2 (m + 1)),
         φ (ev K _ (WittAuxiliary.act2 B' (wittSubstFamily p K m e)) Q) =
           ev K _ (CoordinateFamily.map (IsScalarTower.toAlgHom K (CoordPolynomial K (constantDepth 3 (m + 1)))
-              (CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) : _ →+* _) (WittAuxiliary.act2 B' (wittSubstFamily p K m e)) +
+              (CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) :
+                  _ →+* _) (WittAuxiliary.act2 B' (wittSubstFamily p K m e)) +
             fun l => WittVector.teichmuller p
-                (C (X (parameterCoord m) ^ (e + m)) : CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) *
+                (C (X (parameterCoord m) ^ (e + m)) : CoordPolynomial (CoordPolynomial K (constantDepth 3 (m +
+                    1))) (constantDepth 2 (m + 1))) *
               wittVariables p (constantDepth 2 (m + 1)) (CoordPolynomial K (constantDepth 3 (m + 1))) l) Q := by
   obtain ⟨c, hc⟩ := truncate_teichmuller_pow_factor (wittVariables p (constantDepth 3 (m + 1)) K 1) e m
-  have hu : (wittVariables p (constantDepth 3 (m + 1)) K 1).coeff 0 = X (parameterCoord m) := AdditionPullback.witt_variable_coeff_of_lt (parameterCoord m)
+  have hu : (wittVariables p (constantDepth 3 (m + 1)) K 1).coeff 0 = X (parameterCoord m) :=
+      AdditionPullback.witt_variable_coeff_of_lt (parameterCoord m)
   rw [hu] at hc
-  set combinedOffset := IsScalarTower.toAlgHom K (CoordPolynomial K (constantDepth 3 (m + 1))) (CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1)))
+  set combinedOffset := IsScalarTower.toAlgHom K (CoordPolynomial K (constantDepth 3 (m + 1))) (CoordPolynomial
+      (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1)))
     with hMemA
   set ε := wittVariables p (constantDepth 2 (m + 1)) (CoordPolynomial K (constantDepth 3 (m + 1))) with hε
-  set t := WittVector.teichmuller p (C (X (parameterCoord m) ^ (e + m)) : CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1)))
+  set t := WittVector.teichmuller p (C (X (parameterCoord m) ^ (e + m)) : CoordPolynomial (CoordPolynomial K
+      (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1)))
     with ht
   have htc : WittVector.truncate (m + 1) t =
-      WittVector.truncate (m + 1) (WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) (wittVariables p _ K 1) ^ e *
-        WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) c) := by
-    have h := truncate_map_eq_of_truncate_eq (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) hc
+      WittVector.truncate (m + 1) (WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m +
+          1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1)))
+          (wittVariables p _ K 1) ^ e *
+        WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial
+            (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) c) := by
+    have h := truncate_map_eq_of_truncate_eq (combinedOffset : CoordPolynomial K (constantDepth 3 (m +
+        1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) hc
     simp only [map_mul, map_pow, WittVector.map_teichmuller] at h
     rw [map_mul, map_pow, ← h, ht]
     simp [hMemA, algebraMap_eq]
   set z : CoordinateFamily p (Fin 3) (CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) :=
-    ![WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) (wittVariables p _ K 0) + t * WittAuxiliary.act2 B ε 1,
-      WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) (wittVariables p _ K 1),
-      WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) (wittVariables p _ K 2) + WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) c * WittAuxiliary.act2 B ε 0]
+    ![WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial
+        (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) (wittVariables p _ K 0) + t *
+        WittAuxiliary.act2 B ε 1,
+      WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial
+          (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) (wittVariables p _ K 1),
+      WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial
+          (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) (wittVariables p _ K 2) +
+          WittVector.map (combinedOffset : CoordPolynomial K (constantDepth 3 (m + 1)) →+* CoordPolynomial
+          (CoordPolynomial K (constantDepth 3 (m + 1))) (constantDepth 2 (m + 1))) c * WittAuxiliary.act2 B ε 0]
     with hz
   have hzu : ∀ l, WittVector.truncate (m + 1)
       (WittVector.map (ev K (constantDepth 3 (m + 1)) z : CoordPolynomial K (constantDepth 3 (m + 1)) →+* _) (wittVariables p _ K l)) =
@@ -134,7 +150,8 @@ private theorem exists_substitution_hom (B B' : Matrix (Fin 2) (Fin 2) (WittVect
     WittVector.truncate (m + 1) (WittVector.map _ (WittAuxiliary.act2 B' (wittSubstFamily p K m e) l) + t * ε l)
   have hη : t * ε l = WittAuxiliary.act2 B' (fun i => t * WittAuxiliary.act2 B ε i) l := by
     rw [arithmeticAction_mul_left, WittAuxiliary.arithmeticAction_comp_apply, hB, WittAuxiliary.arithmeticAction_one_apply]
-  rw [WittAuxiliary.map_arithmeticAction, WittAuxiliary.map_arithmeticAction, hη, ← congrFun (WittAuxiliary.arithmeticAction_add_apply B' _ _) l]
+  rw [WittAuxiliary.map_arithmeticAction, WittAuxiliary.map_arithmeticAction, hη,
+      ← congrFun (WittAuxiliary.arithmeticAction_add_apply B' _ _) l]
   refine WittAuxiliary.truncate_arithmeticAction_congr B' (fun i => ?_) l
   fin_cases i
   · show WittVector.truncate (m + 1) (WittVector.map _ (wittVariables p _ K 1 ^ e * wittVariables p _ K 2)) =

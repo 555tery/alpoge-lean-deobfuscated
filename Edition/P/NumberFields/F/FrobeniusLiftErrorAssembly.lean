@@ -13,13 +13,13 @@ open ArithmeticCore.E (IntegerObservable JointLawApproximation)
 
 variable {A : LocalExpansionData} {n : ℕ}
 
-private theorem is_witt_representation_mono (hMost : ForMostGoodPrimesLawsHold) (hDistBound9 : FrameApproximationLawsHold) (S : IntervalDimensionModel A n) {𝒜 σ : Type}
+private theorem is_witt_representation_mono (firstInput : ForMostGoodPrimesLawsHold) (frameApprox : FrameApproximationLawsHold) (S : IntervalDimensionModel A n) {𝒜 σ : Type}
     [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] {Z : 𝒜 → IntegerObservable} {w : σ → 𝒜 → A.CoordPolynomial}
     {a : σ × Fin n → ℝ≥0} {y : A.M.F} {e p m e' p' m' : ℝ} (h : S.IsWittRepresentation Z w a y e p m)
     (he : e ≤ e') (hp : p' ≤ p) (hm : m ≤ m') : S.IsWittRepresentation Z w a y e' p' m' := by
   classical
-  exact (hMost S).mono h hm fun P hP hR =>
-    (hDistBound9 S P Z w a y e p hP hR).controlled_approx_of_same_point y e' p' (by simpa using he) hp
+  exact (firstInput S).mono h hm fun P hP hR =>
+    (frameApprox S P Z w a y e p hP hR).controlled_approx_of_same_point y e' p' (by simpa using he) hp
 
 private theorem labeled_graded_family_mono {R : ℕ} {D D' : ℝ} {y : A.M.F} (h : A.AdmissibleData R D y) (hD : D ≤ D') :
     A.AdmissibleData R D' y :=
@@ -91,7 +91,7 @@ private theorem lift_dimension_mul_pow_le {Q V U n p r j : ℕ} (hq : 100 ≤ Q)
     _ ≤ U := hU
 
 private theorem combined_lift_error_le {q u v l J κ c X a z : ℝ} (hq : 100 ≤ q) (hu : 1 ≤ u)
-    (hc : c * v * q ^ 95 ≤ u) (hc0 : 0 ≤ c) (hWitness : 0 ≤ v) (hIndexJ : 0 ≤ J) (hKappaPos : 0 ≤ κ)
+    (hc : c * v * q ^ 95 ≤ u) (hc0 : 0 ≤ c) (hWitness : 0 ≤ v) (hIndexJ : 0 ≤ J) (hKappaNonneg8 : 0 ≤ κ)
     (hκ : κ ≤ 2 / 5 * l ^ 2) (ha0 : 0 ≤ a) (ha : a ≤ q) (hX : X * q ^ 95 ≤ 3 * J) :
     κ * (a * (z + X)) + c * (l ^ 2 * (v * J) / u) + c * (l ^ 2 * (v * J) / u ^ 3) ≤
       a * κ * z + l / q ^ 90 * l * J := by
@@ -148,7 +148,7 @@ private theorem unit_level_weights_eq_single (j : Fin n) :
   simp [orderIndicator, Pi.single_apply, Fin.ext_iff]
 
 theorem frobenius_lift_assembly_reduction : contextLawsReduction := by
-  intro hMost hFieldEstimates hDistBound9 hMain hWeightStep hBControl hBaseInput hBase hSizeParams A n _ S _ _ Q V U p j₀ J t G Ω hP
+  intro firstInput hFieldEstimates frameApprox hMain hWeightStep hBControl hBaseInput hBase hSizeParams A n _ S _ _ Q V U p j₀ J t G Ω hP
   classical
   have hL := hBaseInput hP
   have hB := hBase hP
@@ -202,7 +202,7 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction := by
           mul_le_mul (by linarith) (pow_le_pow_right₀ hOneLeQ (by norm_num)) (by positivity)
             (by linarith)
       _ ≤ J := by linarith
-  have hKappaPos : 0 ≤ S.κ := le_trans (by positivity) hL.lam.2.1
+  have hKappaNonneg8 : 0 ≤ S.κ := le_trans (by positivity) hL.lam.2.1
   refine ⟨fun b z j W hsize hWCondition => ?_, fun Λ _ z hΛ => ?_⟩
   · have hoff : (fun I : Finset (Fin Ω.r) => z + freeCoordinateCost (frameValueContext S Q V U j₀ J t Ω).x I) =
         fun _ => z := by
@@ -283,10 +283,10 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction := by
           (κ := S.κ) (c := c) (a := ((j : ℕ) : ℝ) + 1)
           (z := J / (Q : ℝ) ^ 12 + 3 * t ^ 2 + i * (J / (Q : ℝ) ^ 13))
           (X := (n : ℝ) ^ 5 * logApproximationScale A.F + degreeErrorConstant A.F + 2 * presentationLiftBound A.F n)
-          hq hOneLeU hcR (Nat.cast_nonneg _) (Nat.cast_nonneg _) hJNonneg hKappaPos hL.lam.2.2 ha0 hJCastAddOneLeQ hX
+          hq hOneLeU hcR (Nat.cast_nonneg _) (Nat.cast_nonneg _) hJNonneg hKappaNonneg8 hL.lam.2.2 ha0 hJCastAddOneLeQ hX
         rw [Nat.cast_succ]
         exact key
-      · exact is_witt_representation_mono hMost hDistBound9 S hy2 (mul_div_pow_five_le_div_pow_ninety hOneLeQ hU (NNReal.coe_nonneg _) hcU)
+      · exact is_witt_representation_mono firstInput frameApprox S hy2 (mul_div_pow_five_le_div_pow_ninety hOneLeQ hU (NNReal.coe_nonneg _) hcU)
           le_rfl (mul_rpow_le_pow_six_div_pow_twenty hOneLeQ hU hUPowLeJ hcU)
     | true =>
       have hz : z = t ^ 2 := hsize
@@ -299,9 +299,9 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction := by
           change (∑ x : Finset (Fin Ω.r), (if x = ∅ then (1 : A.CoordPolynomial) else 0) * (v x : A.CoordPolynomial)) = _
           simp)
       obtain ⟨y, hy1, hy2⟩ := hc W hConstZero
-      refine ⟨y, labeled_graded_family_mono hy1 ?_, is_witt_representation_mono hMost hDistBound9 S hy2 ?_ le_rfl ?_⟩
+      refine ⟨y, labeled_graded_family_mono hy1 ?_, is_witt_representation_mono firstInput frameApprox S hy2 ?_ le_rfl ?_⟩
       · exact initial_lift_error_le hOneLeQ hOneLeU hVU (by linarith) hJNonneg
-          (mul_nonneg (mul_nonneg ha0 hKappaPos) (sq_nonneg t))
+          (mul_nonneg (mul_nonneg ha0 hKappaNonneg8) (sq_nonneg t))
       · exact mul_div_pow_five_le_div_pow_ninety hOneLeQ hU (NNReal.coe_nonneg _)
           (show ((1 : ℕ) : ℝ) ≤ (U : ℝ) by simpa using hOneLeU)
       · exact mul_rpow_le_pow_six_div_pow_twenty hOneLeQ hU hUPowLeJ (show ((1 : ℕ) : ℝ) ≤ (U : ℝ) by simpa using hOneLeU)

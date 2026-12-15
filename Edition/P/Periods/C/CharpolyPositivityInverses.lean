@@ -8,14 +8,14 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import P.ExplicitBounds.C.ComputabilityRulesAndIntegerEnumeration
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Polynomial Finset
 
 variable {κ : Type} [Fintype κ] {l : κ → ℝ} {χ : ℤ[X]} {t : ℕ}
 
 open scoped MatrixOrder in
-theorem exists_pos_roots_charpoly_trace [DecidableEq κ] {h : Matrix κ κ ℤ} {P : Matrix κ κ ℝ} (hP : P.PosDef)
+theorem exists_pos_eigenvalues_of_posDef_mul [DecidableEq κ] {h : Matrix κ κ ℤ} {P : Matrix κ κ ℝ} (hP : P.PosDef)
     (hh : (P * h.map ((↑) : ℤ → ℝ)).PosDef) : ∃ l : κ → ℝ, (∀ i, 0 < l i) ∧
       h.charpoly.map (algebraMap ℤ ℝ) = ∏ i, (X - C (l i)) ∧ (h.trace : ℝ) = ∑ i, l i := by
   obtain ⟨U, hU, e⟩ :=
@@ -44,7 +44,7 @@ private theorem coeff_prod_X_add_C_nonneg (hl : ∀ i, 0 < l i) (s : Finset κ) 
     | zero => simp
     | succ k => rw [coeff_X_mul]; exact ih k
 
-theorem exists_slot_decomposition_of_interlace (hl : ∀ i, 0 < l i) (hχ : χ.map (algebraMap ℤ ℝ) = ∏ i, (X - C (l i))) :
+theorem exists_even_odd_split_of_pos_roots (hl : ∀ i, 0 < l i) (hχ : χ.map (algebraMap ℤ ℝ) = ∏ i, (X - C (l i))) :
     ∃ (n : ℕ) (c : ℕ → ℕ) (E O : ℤ[X]), E = ∑ k ∈ range n, (if Even k then c k else 0) • X ^ k ∧
       O = ∑ k ∈ range n, (if Even k then 0 else c k) • X ^ k ∧ χ ∣ E - O ∧
       (∑ k ∈ range n, c k : ℕ) = ∏ i, (1 + l i) ∧ ∀ x : ℝ, aeval x (E + O) = ∏ i, (x + l i) := by
@@ -99,4 +99,4 @@ theorem exists_bounded_inverse_mod_charpoly (hχ : χ.map (algebraMap ℤ ℝ) =
   · rw [← C_eq_natCast, ← e]
     ring
 
-end PeriodLatticeRealization
+end Reduction24

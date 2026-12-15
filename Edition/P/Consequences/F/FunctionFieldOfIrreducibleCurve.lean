@@ -44,10 +44,10 @@ private theorem finrank_adjoin_X_eq :
 end Differentials2
 
 theorem exists_function_field_point : ExistsModelOfIrreducible := by
-  intro k _ G hG hdeg
+  intro k _ G hG hGHyp
   set G' := G.map (algebraMap k[X] (RatFunc k)) with hDegreeEq9
   have hG' : Irreducible G' :=
-    ((hG.isPrimitive hdeg.ne').irreducible_iff_irreducible_map_fraction_map
+    ((hG.isPrimitive hGHyp.ne').irreducible_iff_irreducible_map_fraction_map
       (K := RatFunc k)).mp hG
   have : Fact (Irreducible G') := ⟨hG'⟩
   set t := algebraMap (RatFunc k) (AdjoinRoot G') RatFunc.X
@@ -58,7 +58,7 @@ theorem exists_function_field_point : ExistsModelOfIrreducible := by
     · simp [t, RatFunc.algebraMap_X]
   refine ⟨AdjoinRoot G', inferInstance, inferInstance, t, AdjoinRoot.root G', ?_⟩
   refine ⟨(transcendental_algebraMap_iff (algebraMap (RatFunc k) _).injective).mpr
-    RatFunc.transcendental_X, ?_, ?_, hdeg, ?_⟩
+    RatFunc.transcendental_X, ?_, ?_, hGHyp, ?_⟩
   · rw [eq_top_iff]
     intro z _
     obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective z

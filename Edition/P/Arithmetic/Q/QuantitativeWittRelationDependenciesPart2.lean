@@ -9,7 +9,7 @@ import P.AdditionalResults.P.PublicTriadModuleReexport
 import P.Vojta.H.HeightTransferAndDerivationBounds
 
 noncomputable section
-namespace ArithmeticCore.GridBoundary.UniformCountConsequences
+namespace ArithmeticCore.GridBoundary.Height5
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Height Module StatementData V V.AuxiliaryTower V.Vojta V.Vojta.Field V.Vojta.TransferCertificate
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
@@ -40,9 +40,9 @@ def BoundedModelConstruction : Prop := ∀ (g : ℕ) (X : DerivationFrame) (τ �
   (y : τ → X.K) (c : γ → X.K) (w : ι → X.K) (𝒢 : Finset X.K), Sized2 g X y c w → IsAdmissible8 g y 𝒢 → 0 < X.s →
     ∃ (Φ : Type) (_ : Fintype Φ) (𝓜 : ImportedModel γ X.s Φ Unit) (ϑ : X.K) (v : Φ → X.K) (A : Subring X.K) (hc : ∀ j, c j ∈ A)
       (hWitness : ∀ f, v f ∈ A), ImportedModelSize (G g) 𝓜 ∧ AlgOfSize2 (G g) y ϑ ∧ (∀ f, AlgOfSize2 (G g) y (v f)) ∧
-      ModelRelationsHold 𝓜 (FrameSpecialization.differenceChartEquations c) ∧ HasCoordinateWitnesses 𝓜 (FrameSpecialization.differenceChartEquations c) ∧ WittConstruction.IsPoint2 𝓜 c X.T ϑ v ∧
+      ModelRelationsHold 𝓜 (Derivations2.differenceChartEquations c) ∧ HasCoordinateWitnesses 𝓜 (Derivations2.differenceChartEquations c) ∧ WittConstruction.IsPoint2 𝓜 c X.T ϑ v ∧
       (∀ x ∈ 𝒢, x = 0 ∨ ∃ f, v f = x) ∧
-      ∀ (S : Type) [CommRing S] (c' : γ → S) T Θ (v' : Φ → S), VanishesOnIdeal (FrameSpecialization.differenceChartEquations c) c' →
+      ∀ (S : Type) [CommRing S] (c' : γ → S) T Θ (v' : Φ → S), VanishesOnIdeal (Derivations2.differenceChartEquations c) c' →
         WittConstruction.IsPoint2 𝓜 c' T Θ v' → ∃ χ : A →+* S, (∀ j, χ ⟨c j, hc j⟩ = c' j) ∧ ∀ f, χ ⟨v f, hWitness f⟩ = v' f
 
 def CommonWittEvaluationWitnesses (X : DerivationFrame) (S 𝒢 : Finset X.K) {ψ ζ : Type} (β : ψ → X.K) (z : ψ → ζ → X.K) (n k : ℕ) : Prop :=
@@ -188,9 +188,9 @@ def UniformBoundsFromParameterComplexity : Prop := ∀ G G', IteratedLift 1 G G'
 def ChartNormFromUniformRootProducts : Prop := ∀ G G', Lift G G' → Size2.BoxEstimates G → UniformWittRootProductWeightBound G → PowerBasisCoefficientSizeBound G →
   BoundedDependenceOrSpecialization G → UniformChartNormWittBound G'
 def UniformPrimitiveRootRelationReduction : Prop := SumProductUniformDichotomy → ∀ G G', IteratedLift 3 G G' → Size2.BoxEstimates G →
-  V.HeightBounds3.HeightTransfer2.AlgebraicRootSizeBound G → FieldGenusBound G → finiteFamilyBounds G →
+  V.Main7.HeightTransfer2.AlgebraicRootSizeBound G → FieldGenusBound G → finiteFamilyBounds G →
   finiteSetHeightStatement G → QuotientHeightBound G → UniformRelationFromWittWitnesses G → UniformChartNormWittBound G → PowerBasisCoefficientSizeBound G →
   BoundedDependenceOrSpecialization G → UniformChartApproximationBound G → UniformPowerBasisDiscriminantBounds G → HoldsAbove G SumProductStateReduction → UniformWittCertificateRelationBound G' HasLargePrimePrimitiveRoot
 def UniformPrimitiveRootRemoval : Prop := ∀ G G', Lift G G' → UniformWittCertificateRelationBound G HasLargePrimePrimitiveRoot → UniformWittCertificateRelationBound G' fun _ _ _ => True
 
-end ArithmeticCore.GridBoundary.UniformCountConsequences
+end ArithmeticCore.GridBoundary.Height5

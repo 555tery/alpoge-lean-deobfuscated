@@ -12,17 +12,27 @@ public import P.Consequences.D.DualDerivativeAndFormHeightReductions
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 def QuantitativeIntegralAndThueAssembly : Prop :=
   GrowthClosureProperties → PolynomialBoundProperties → PlaceResidueProperties → SumIntDetClosure → VanishingHankelPadeExistence →
-  HasGaussianFiltrationModel modelDegreeBound → NumberFieldHeightFacts → CurveModelSpecializationDichotomy → GenusPreservedBySpecialization → BirationalModelSpecialization → TraceDualCriterion → TwoChartIntegralBasisExistence →
-  DifferentialBasisProperties → RegularDualBasisExistence → IndependentCurveCopiesExistence → CurveCopiesEmbedding → CurveBaseChangeWithDerivations → KernelLocalDataExistence → KernelMatrixRepresentation →
-  CompatibleKernelExpansionExistence → KernelDeterminantCongruence → TaylorHomAndHankelProperties → IndependentEvaluationDetNonzero → EvaluationRatioDerivativeProperties → TensorValuationExtension.AlgebraicLogDerivativeControl →
-  PolynomialExtensionOfClosure → HankelBoundOfClosure → TruncatedKernelElimination → WeightedResultantElimination → ValuationLiftFromPlaces → BoundedDifferentialModelAssembly →
-  PoleHeightBoundAssembly → SmoothBasisBounds → LocalUnitBoundAssembly → DiscriminantNorthcottStatement → PointCountFromTraceDual → NumberFieldDescentAssembly →
-  AlgebraicPowerSeriesAssembly → EvaluationVanishingAssembly → DualDerivativeHeightReduction → SpecializedFormHeightReduction → PadeEliminationAssembly → AverageHeightBoundAssembly →
-  IndependentEvaluationAssembly → BoundedModelConsequenceAssembly → LargeHeightPlaceCountAssembly → SmallHeightPlaceAssembly → ModelHeightBounds → ExplicitCurvePointBoundReduction →
+  HasGaussianFiltrationModel modelDegreeBound → NumberFieldHeightFacts → CurveModelSpecializationDichotomy →
+      GenusPreservedBySpecialization → BirationalModelSpecialization → TraceDualCriterion →
+      TwoChartIntegralBasisExistence →
+  DifferentialBasisProperties → RegularDualBasisExistence → IndependentCurveCopiesExistence → CurveCopiesEmbedding →
+      CurveBaseChangeWithDerivations → KernelLocalDataExistence → KernelMatrixRepresentation →
+  CompatibleKernelExpansionExistence → KernelDeterminantCongruence → TaylorHomAndHankelProperties →
+      IndependentEvaluationDetNonzero → EvaluationRatioDerivativeProperties →
+      TensorValuationExtension.AlgebraicLogDerivativeControl →
+  PolynomialExtensionOfClosure → HankelBoundOfClosure → TruncatedKernelElimination → WeightedResultantElimination →
+      ValuationLiftFromPlaces → BoundedDifferentialModelAssembly →
+  PoleHeightBoundAssembly → SmoothBasisBounds → LocalUnitBoundAssembly → DiscriminantNorthcottStatement →
+      PointCountFromTraceDual → NumberFieldDescentAssembly →
+  AlgebraicPowerSeriesAssembly → EvaluationVanishingAssembly → DualDerivativeHeightReduction →
+      SpecializedFormHeightReduction → PadeEliminationAssembly → AverageHeightBoundAssembly →
+  IndependentEvaluationAssembly → BoundedModelConsequenceAssembly → LargeHeightPlaceCountAssembly →
+      SmallHeightPlaceAssembly → ModelHeightBounds → ExplicitCurvePointBoundReduction →
   UniformCountAssembly → QuantitativeIntegralAndThueBounds
 
 end ArithmeticResults.Curves2

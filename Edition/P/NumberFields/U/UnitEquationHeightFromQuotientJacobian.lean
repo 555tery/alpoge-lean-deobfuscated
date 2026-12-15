@@ -6,7 +6,7 @@ logarithmic tangent minors and controlling contributions from finite nonunit pla
 import P.NumberFields.E.ExplicitHeightReductionStatements
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField Height MvPolynomial Module ArithmeticCore.V
 open ArithmeticCore.V.Vojta (Good Lift Bounded2 Exceptional2 IsTangentData tangentLogMinor)
 open Fintype (card)
@@ -180,14 +180,14 @@ private theorem exists_place_log_jacobian_sum_ge_conductor {F : Type} [Field F] 
       logHeight (oneAddSumCoords2 x) - ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
         importedCharts.logNorm2 w ≤ placeLogSum (tangentLogMinor (oneAddSumCoords2 x) sumCoordinateDerivative) (fun I s => oneAddSumCoords2 x (I s)) a b := by
   set z := oneAddSumCoords2 x with hDef9
-  set P := ∏ k, z k with hPEq
+  set P := ∏ k, z k with hPDef10
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun k _ => hz k
   set J : Option (Fin n) → F := fun k => z k / P with hJDef2
   have hJNeZero : ∀ k, J k ≠ 0 := fun k => div_ne_zero (hz k) hP
   have hJ' : ∀ k, tangentLogMinor z sumCoordinateDerivative (omitCoordinate k) = J k := tangent_log_minor_omit_eq_div_prod z hz
-  choose selectedPoint hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
+  choose maxIndex2 hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
   choose kw hWeightAux2 using fun w : FinitePlace F => exists_eq_ciSup_of_finite (f := fun k => w (J k))
-  refine ⟨fun v => omitCoordinate (selectedPoint v), fun w => omitCoordinate (kw w), fun v => by rw [hJ']; exact hJNeZero _,
+  refine ⟨fun v => omitCoordinate (maxIndex2 v), fun w => omitCoordinate (kw w), fun v => by rw [hJ']; exact hJNeZero _,
     fun w => by rw [hJ']; exact hJNeZero _, ?_⟩
   have hfin := finite_nonunit_places_of_sum_coords2 x hz
   set S := hfin.toFinset with hS
@@ -202,7 +202,7 @@ private theorem exists_place_log_jacobian_sum_ge_conductor {F : Type} [Field F] 
     | some i => exact hw.2 i
   have hJSupOne : ∀ w ∉ S, ⨆ k, w (J k) = 1 := by
     intro w hw
-    have hwP : w P = 1 := by rw [hPEq, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
+    have hwP : w P = 1 := by rw [hPDef10, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
     simp [hJDef2, map_div₀, hzUnitOutside w hw, hwP]
   have hInfSupPos : ∀ v : InfinitePlace F, 0 < ⨆ k, v (J k) := fun v =>
     (v.pos_iff.2 (hJNeZero none)).trans_le (le_ciSup (f := fun k => v (J k)) (Finite.bddAbove_range _) none)
@@ -327,8 +327,8 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
     exact ⟨H, hHNonneg, bounded_mono226 hErrorBound (growth_add_two_sq_le_lift2 hL g), hHx⟩
   right
   obtain ⟨a, b, ha, hb, hLow4⟩ := exists_place_log_jacobian_sum_ge_conductor x hz
-  have hInd2 := imported_bound_spec a b ha hb
-  simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hInd2
+  have hSumEq := imported_bound_spec a b ha hb
+  simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hSumEq
   set Y := logHeight (Fin.cons 1 x : Fin (n + 1) → F)
   set N := ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1), importedCharts.logNorm2 w
   set d := finrank ℚ F
@@ -341,27 +341,27 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
   have hc := log_height_cons_one_le_sum_coords_height x
   set α : ℝ := 1 / ((((g + 2) ^ 2 : ℕ) : ℝ) + 1) with hAlphaEq2
   have hα0 : 0 ≤ α := by positivity
-  have hNormPos8 : α * n ≤ 1 / (g + 2) := by
+  have hAlphaN : α * n ≤ 1 / (g + 2) := by
     have hng : (n : ℝ) * (g + 2) ≤ (((g + 2) ^ 2 : ℕ) : ℝ) + 1 := by
       have : n * (g + 2) ≤ (g + 2) ^ 2 + 1 := by nlinarith
       exact_mod_cast this
     rw [hAlphaEq2, one_div_mul_eq_div, div_le_div_iff₀ (by positivity) (by positivity)]
     linarith
-  have hScaledSum : α * ∑ i, logHeight₁ (x i) ≤ 1 / (g + 2) * Y :=
-    (mul_le_mul_of_nonneg_left hS1 hα0).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hNormPos8 hY)
+  have hAlphaSum : α * ∑ i, logHeight₁ (x i) ≤ 1 / (g + 2) * Y :=
+    (mul_le_mul_of_nonneg_left hS1 hα0).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hAlphaN hY)
   have hLogNonneg : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
   have hT₀ : 0 ≤ T₀ := (Nat.cast_nonneg _).trans ((hT F).2.2.1 _)
   set K : ℝ := d * Real.log (n + 1) + d * T₀ with hKEq
   have hK0 : 0 ≤ K := by positivity
-  have hYLe4 : Y - 1 / (g + 2) * Y ≤ N + K := by
+  have hYSub : Y - 1 / (g + 2) * Y ≤ N + K := by
     have := hc
     linarith
-  have hYAux : Y ≤ (1 + 1 / (g + 1 : ℝ)) * (N + K) := by
-    have auxiliaryBlockCompatibility : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
+  have hYLe : Y ≤ (1 + 1 / (g + 1 : ℝ)) * (N + K) := by
+    have hYEq : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
       field_simp
       ring
-    rw [auxiliaryBlockCompatibility]
-    exact mul_le_mul_of_nonneg_left hYLe4 (by positivity)
+    rw [hYEq]
+    exact mul_le_mul_of_nonneg_left hYSub (by positivity)
   have hB := log_and_height_recursion_le_lift hT hL hn F
   have h2 : (1 + 1 / (g + 1 : ℝ)) * K ≤ d * T := by
     have hg1 : 1 / (g + 1 : ℝ) ≤ 1 := by
@@ -372,4 +372,4 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
       _ ≤ d * T := mul_le_mul_of_nonneg_left hB (Nat.cast_nonneg d)
   nlinarith
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

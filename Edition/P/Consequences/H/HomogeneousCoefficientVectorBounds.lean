@@ -152,9 +152,9 @@ variable {g : ℕ} {k : Type} [Field k] {θ : k} {r : ℕ} {ι' : Type} [Fintype
   {σ : ι' → MvPolynomial (Fin (r + 1)) k}
   {law : Fin n → Fin (r + 1) → MvPolynomial (Fin (r + 1) ⊕ Fin (r + 1)) k}
 
-theorem exists_relations_with_coeff_height_bound {μ : MvPolynomial Unit ℤ} (hμ : μ ≠ 0) (hSpan5 : ArithmeticCore.V.Vojta.Bounded2 g μ)
+theorem exists_relations_with_coeff_height_bound {μ : MvPolynomial Unit ℤ} (hμ : μ ≠ 0) (hBounded32 : ArithmeticCore.V.Vojta.Bounded2 g μ)
     (hθ : aeval (fun _ => θ) μ = 0) (hσ : ∀ i, Sized2 g θ (σ i))
-    (hDistEq : ∀ j l, ∃ q, ArithmeticCore.V.Vojta.Bounded2 g q ∧
+    (hLawBounded : ∀ j l, ∃ q, ArithmeticCore.V.Vojta.Bounded2 g q ∧
       aeval (fun o : Option (Fin (r + 1) ⊕ Fin (r + 1)) => o.elim (C θ) X) q = law j l)
     (F F' E : Type) [Field F] [NumberField F] [Algebra k F] [Field F'] [NumberField F'] [Field E] [Algebra k E]
     [Algebra F F'] [Algebra F E] [Algebra F' E] [IsScalarTower k F E] [IsScalarTower F F' E] [IsAlgClosure F E]
@@ -196,7 +196,7 @@ theorem exists_relations_with_coeff_height_bound {μ : MvPolynomial Unit ℤ} (h
   have hDAux4 : (0 : ℝ) < finrank F K := by exact_mod_cast Module.finrank_pos
   have hh : ∀ a, logHeight (v a) ≤ finrank F K * H' / finrank F F' := by
     rintro ⟨τ, i, j⟩
-    have hAction4 := logHeight_translatePoly_coeff_le hμ hSpan5 hθ (hσ i) (hDistEq j) y b hb
+    have hAction4 := logHeight_translatePoly_coeff_le hμ hBounded32 hθ (hσ i) (hLawBounded j) y b hb
       (fun e : DegreeExponent r d => e.toFinsupp3)
     have heq := log_height_embedding_mul_finrank τ
       (fun e : DegreeExponent r d => (translatePoly (σ i) (law j) y).coeff e.toFinsupp3)

@@ -12,7 +12,7 @@ open MvPolynomial Set
 
 namespace ProjectiveVarieties2.HomogenizationAndRoots
 
-theorem of_le_const_level {E R σ : Type} [CommRing E] [CommRing R] [Algebra E R] (x : σ → R) (l : σ) (hl : x l = 1)
+theorem exists_homogeneous_representative2 {E R σ : Type} [CommRing E] [CommRing R] [Algebra E R] (x : σ → R) (l : σ) (hl : x l = 1)
     (f : MvPolynomial σ E) : ∃ k₀, ∀ k ≥ k₀, ∃ f' : MvPolynomial σ E, f'.IsHomogeneous k ∧ aeval x f' = aeval x f := by
   induction f using MvPolynomial.induction_on with
   | C c =>
@@ -32,7 +32,7 @@ theorem of_le_const_level {E R σ : Type} [CommRing E] [CommRing R] [Algebra E R
     obtain ⟨p', hp, f670928⟩ := h₁ k' (by omega)
     exact ⟨p' * X u, hp.mul (isHomogeneous_X E u), by rw [map_mul, map_mul, f670928]⟩
 
-theorem tripleForm {E σ : Type} [CommRing E] {k : ℕ} {u v : MvPolynomial σ E} (hu : u.IsHomogeneous k) (hWitness : v.IsHomogeneous k)
+theorem exists_homogenized_polynomial {E σ : Type} [CommRing E] {k : ℕ} {u v : MvPolynomial σ E} (hu : u.IsHomogeneous k) (hWitness : v.IsHomogeneous k)
     (p : Polynomial E) : ∃ F : MvPolynomial σ E, F.IsHomogeneous (k * p.natDegree) ∧ ∀ (Ω : Type) [Field Ω]
       (θ : MvPolynomial σ E →+* Ω), θ v ≠ 0 → θ F = θ v ^ p.natDegree * p.eval₂ (θ.comp C) (θ u / θ v) := by
   refine ⟨∑ i ∈ Finset.range (p.natDegree + 1), C (p.coeff i) * (u ^ i * v ^ (p.natDegree - i)), ?_, ?_⟩
@@ -46,7 +46,7 @@ theorem tripleForm {E σ : Type} [CommRing E] {k : ℕ} {u v : MvPolynomial σ E
     rw [hj, Nat.add_sub_cancel_left, map_mul, map_mul, map_pow, map_pow, RingHom.comp_apply, div_pow, pow_add]
     field_simp
 
-theorem normalize_with_positions {E R K σ : Type} [Field E] [Field R] [Algebra E R] [Field K] [IsAlgClosed K] [Algebra E K] (x : σ → R)
+theorem mem_bot_of_isAlgebraic {E R K σ : Type} [Field E] [Field R] [Algebra E R] [Field K] [IsAlgClosed K] [Algebra E K] (x : σ → R)
     (l : σ) (hl : x l = 1) (hx : IntermediateField.adjoin E (range x) = ⊤) (I : Ideal (MvPolynomial σ E))
     (hI : ∀ (f : MvPolynomial σ E) k, f.IsHomogeneous k → (f ∈ I ↔ aeval x f = 0)) (P : Ideal (MvPolynomial σ K))
     [P.IsPrime] (h1 : ∀ f, map (algebraMap E K) f ∈ P ↔ f ∈ I)
@@ -55,14 +55,14 @@ theorem normalize_with_positions {E R K σ : Type} [Field E] [Field R] [Algebra 
   by_cases h0 : α = 0
   · rw [h0]; exact zero_mem _
   obtain ⟨r, s, h⟩ := (IntermediateField.mem_adjoin_range_iff E x α).1 (hx ▸ IntermediateField.mem_top)
-  obtain ⟨k₁, hr⟩ := of_le_const_level x l hl r
-  obtain ⟨k₂, hs⟩ := of_le_const_level x l hl s
+  obtain ⟨k₁, hr⟩ := exists_homogeneous_representative2 x l hl r
+  obtain ⟨k₂, hs⟩ := exists_homogeneous_representative2 x l hl s
   obtain ⟨u, hu, hDecomp7⟩ := hr _ (le_max_left k₁ k₂)
   obtain ⟨v, hWitness, ev⟩ := hs _ (le_max_right k₁ k₂)
   rw [← hDecomp7, ← ev] at h
   have hNz2 : aeval x v ≠ 0 := fun e => h0 (by rw [h, e, div_zero])
   obtain ⟨p, hp, f670928⟩ := hα
-  obtain ⟨F, hF, hDecomp8⟩ := tripleForm hu hWitness p
+  obtain ⟨F, hF, hDecomp8⟩ := exists_homogenized_polynomial hu hWitness p
   have hFI : F ∈ I := by
     refine (hI F _ hF).2 ?_
     have h3 := hDecomp8 R (aeval x : MvPolynomial σ E →ₐ[E] R) hNz2
@@ -108,7 +108,7 @@ theorem proj (E K : Type) [Field E] [Field K] [Algebra E K] : ∃ π : K →ₗ[
     (LinearMap.ker_eq_bot.2 (algebraMap E K).injective)
   exact ⟨π, by simpa using LinearMap.congr_fun hπ 1⟩
 
-theorem exists_root_of_pow_eq (k L : Type) [Field k] [Field L] [Algebra k L] (M : ℕ) (s : L) (hM : 0 < M) : ∃ (L' : Type) (_ : Field L')
+theorem exists_finite_root_extension (k L : Type) [Field k] [Field L] [Algebra k L] (M : ℕ) (s : L) (hM : 0 < M) : ∃ (L' : Type) (_ : Field L')
     (_ : Algebra L L') (_ : Algebra k L') (_ : IsScalarTower k L L') (ω : L'),
       FiniteDimensional L L' ∧ ω ^ M = algebraMap L L' s := by
   obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq (algebraMap L (AlgebraicClosure L) s) hM

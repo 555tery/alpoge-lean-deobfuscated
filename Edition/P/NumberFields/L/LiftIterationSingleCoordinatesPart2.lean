@@ -23,7 +23,7 @@ private theorem J_nonneg (hU : L.ParameterConditions) : 0 ≤ L.J := by
 private theorem three_log_size_le_budget (hU : L.ParameterConditions) : 3 * L.x ≤ L.J := by
   have hx := log_size_nonneg L hU
   have hH := hU.size.2.2.1
-  have hHundredLe : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.hundred_le_scale.1
+  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.sizes2.1
   have h3 : (3 : ℝ) ≤ (L.U : ℝ) ^ 36 :=
     le_trans (by linarith) (le_self_pow₀ (by linarith) (by norm_num))
   have := mul_le_mul_of_nonneg_right h3 (by linarith : (0 : ℝ) ≤ L.H + L.x)
@@ -93,23 +93,23 @@ private theorem lift_single_of_base_interval (hB : BasicLiftProperties) (hD : Si
   have hκ := kappa_one_nonneg L hU
   induction p with
   | zero =>
-    intro _ z j hz _ hVanish9
+    intro _ z j hz _ hzBound10
     have hz' : 10 * L.x ≤ z := by simpa using hz
     have hmem : z ∈ LiftParameters.preliminary_hypotheses L.x 0 z := by simp [LiftParameters.preliminary_hypotheses]
-    have hb := (hB L hU).1 z (by linarith) (hVanish9 z hmem) j
+    have hb := (hB L hU).1 z (by linarith) (hzBound10 z hmem) j
     rw [show 6 * (0 + 1) ^ ((j : ℕ) + 1) - 5 = 1 by simp]
     exact unit_lift_mono L hB hU (mul_nonneg (mul_nonneg (by positivity) hκ) (by linarith)) le_rfl hb
   | succ p ih =>
-    intro hp z j hz hzJ hVanish9
+    intro hp z j hz hzJ hzBound10
     have hp' : 6 * n * (p + 1) ^ n ≤ L.U :=
       le_trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)) hp
-    have hLogBound33 := three_log_size_le_budget L hU
-    have hPowBound8 : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
-    have hq : 10 * L.x ≤ 2 ^ p * (10 * L.x) := le_mul_of_one_le_left (by linarith) hPowBound8
+    have hUEstimate := three_log_size_le_budget L hU
+    have hOneLeTwoPow : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
+    have hq : 10 * L.x ≤ 2 ^ p * (10 * L.x) := le_mul_of_one_le_left (by linarith) hOneLeTwoPow
     have hz2 : 2 ^ p * (10 * L.x) ≤ z / 2 := by rw [pow_succ] at hz; linarith
     have hm : ((LiftParameters.convolveMatrix z : ℕ) : ℝ) ≤ Real.exp (z / 2) :=
       Nat.floor_le (Real.exp_pos _).le
-    have hlog : Real.log (LiftParameters.convolveMatrix z) ≤ z / 2 := by
+    have hLogLeHalf : Real.log (LiftParameters.convolveMatrix z) ≤ z / 2 := by
       rcases Nat.eq_zero_or_pos (LiftParameters.convolveMatrix z) with h | h
       · rw [h, Nat.cast_zero, Real.log_zero]; linarith
       · calc Real.log (LiftParameters.convolveMatrix z) ≤ Real.log (Real.exp (z / 2)) :=
@@ -117,7 +117,7 @@ private theorem lift_single_of_base_interval (hB : BasicLiftProperties) (hD : Si
           _ = z / 2 := Real.log_exp _
     have hLogNonneg : 0 ≤ Real.log (LiftParameters.convolveMatrix z) := Real.log_natCast_nonneg _
     have ih₁ := ih hp' (z / 2 + 3 * L.x) j (by linarith) (by linarith) fun z' hz' =>
-      hVanish9 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inl hz')
+      hzBound10 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inl hz')
     have ih₂ : ∀ i : Fin n, (i : ℕ) + 1 = j →
         L.Lift (fun _ : Unit => z - Real.log (LiftParameters.convolveMatrix z)) (fun _ _ : Unit => (1 : A.CoordPolynomial))
           (Pi.single ((), i) 1) (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.convolveMatrix z)))
@@ -125,13 +125,13 @@ private theorem lift_single_of_base_interval (hB : BasicLiftProperties) (hD : Si
       intro i hi
       have := ih hp' (z - Real.log (LiftParameters.convolveMatrix z)) i (by linarith) (by linarith)
         fun z' hz' =>
-          hVanish9 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inr hz')
+          hzBound10 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inr hz')
       rwa [hi] at this
-    have hStep17 := mul_sub_five_add_mul_sub_five_le 6 _ _ _ (by omega)
+    have hPowEstimate := mul_sub_five_add_mul_sub_five_le 6 _ _ _ (by omega)
       (Nat.one_le_pow _ _ (by omega)) (Nat.one_le_pow _ _ (by omega)) (succ_pow_succ_add_pow_le_succ_succ_pow p j)
     have hUc := le_trans (six_mul_pow_sub_five_le_six_mul_n_mul_pow (p + 1) j) hp
-    have hd := hD L hU z j _ _ hN (by linarith) hzJ (le_trans hStep17 hUc) ih₁ ih₂
-    exact unit_lift_mono L hB hU le_rfl hStep17 hd
+    have hd := hD L hU z j _ _ hN (by linarith) hzJ (le_trans hPowEstimate hUc) ih₁ ih₂
+    exact unit_lift_mono L hB hU le_rfl hPowEstimate hd
 
 private theorem weight_vector_zero : orderIndicator (n := n) (fun _ : Unit => (0 : ℕ)) = 0 := by
   funext q
@@ -144,11 +144,11 @@ private theorem weight_vector_succ_eq_single (k : ℕ) (hk : k < n) :
   simp [orderIndicator, Pi.single_apply, Fin.ext_iff]
 
 theorem lift_iteration_step : liftIterationStep := by
-  intro hB hD A n L hU p z hN hp hz hzJ hVanish9 j hj
+  intro hB hD A n L hU p z hN hp hz hzJ hzBound10 j hj
   have hx := log_size_nonneg L hU
-  have hIndexJ := J_nonneg L hU
-  have hZero : 0 ≤ z := le_trans (by positivity) hz
-  have hTotalBound2 := transfer_cost_nonneg L hU
+  have hUBound := J_nonneg L hU
+  have hzNonneg : 0 ≤ z := le_trans (by positivity) hz
+  have hUAux := transfer_cost_nonneg L hU
   unfold LiftParameters.AbcCriteria
   rcases Nat.eq_zero_or_pos j with rfl | hjNonneg
   · rw [weight_vector_zero]
@@ -162,19 +162,19 @@ theorem lift_iteration_step : liftIterationStep := by
   · obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
     have hk : k < n := by omega
     rw [weight_vector_succ_eq_single k hk]
-    have h := lift_single_of_base_interval L hB hD hU hN p hp z ⟨k, hk⟩ hz hzJ hVanish9
+    have h := lift_single_of_base_interval L hB hD hU hN p hp z ⟨k, hk⟩ hz hzJ hzBound10
     refine unit_lift_mono L hB hU ?_ (six_mul_pow_sub_five_le_six_mul_n_mul_pow p ⟨k, hk⟩) h
-    have hUpper13 : (k : ℝ) + 1 ≤ n := by exact_mod_cast hk
-    have hnLarge : 2 * n ≤ 6 * n * (p + 1) ^ n :=
+    have hkAddOneLeN : (k : ℝ) + 1 ≤ n := by exact_mod_cast hk
+    have hTwoMulNLe : 2 * n ≤ 6 * n * (p + 1) ^ n :=
       calc 2 * n ≤ 6 * n * 1 := by omega
         _ ≤ 6 * n * (p + 1) ^ n := Nat.mul_le_mul_left _ (Nat.one_le_pow _ _ (by omega))
-    have hC : (2 * n : ℝ) ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) := by exact_mod_cast hnLarge
+    have hC : (2 * n : ℝ) ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) := by exact_mod_cast hTwoMulNLe
     have key : ((k : ℝ) + 1) * z ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) * L.J :=
-      calc ((k : ℝ) + 1) * z ≤ n * (2 * L.J) := mul_le_mul hUpper13 hzJ hZero (Nat.cast_nonneg _)
+      calc ((k : ℝ) + 1) * z ≤ n * (2 * L.J) := mul_le_mul hkAddOneLeN hzJ hzNonneg (Nat.cast_nonneg _)
         _ = (2 * n) * L.J := by ring
-        _ ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) * L.J := mul_le_mul_of_nonneg_right hC hIndexJ
+        _ ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) * L.J := mul_le_mul_of_nonneg_right hC hUBound
     have hl : 0 ≤ (L.S.lam : ℝ) ^ 2 / L.U := by positivity
-    have hKey7 := mul_le_mul_of_nonneg_right key hl
+    have hKeyMulLe := mul_le_mul_of_nonneg_right key hl
     have e1 : (((⟨k, hk⟩ : Fin n) : ℕ) + 1 : ℝ) * L.κ₁ * z =
         L.S.κ * (((k + 1 : ℕ) : ℝ) * z) + ((k : ℝ) + 1) * z * ((L.S.lam : ℝ) ^ 2 / L.U) := by
       unfold LiftParameters.κ₁

@@ -6,7 +6,7 @@ products over infinite places to obtain small integral representatives.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open NumberField Module ArithmeticCore.HeightElimination ArithmeticCore.F
 
 section
@@ -113,4 +113,4 @@ theorem small_representatives_from_height : SmallRepresentativesFromHeight := by
     exact Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (hKey2 w) (Nat.cast_nonneg _)
   linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

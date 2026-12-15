@@ -66,7 +66,7 @@ def hBetaLe5 : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.P
 def ValuationMatrixBounds : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n : A.X q) (S T : A.M.Sub Unit), A.Generated S → A.Generated T →
   0 ≤ joinDefectAwayFrom A q S T ∧ constrainedValue d q n S + constrainedValue d q n T + joinDefectAwayFrom A q S T ≤ constrainedValue d q n (S ⊔ T) + constrainedValue d q n (S ⊓ T) + 4
 
-def ComplexSubstitutionBounds : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ),
+def StepDescentProperty : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (q : Nat.Primes) (n : A.X q) (y : A.M.F) (R L : ℕ) (a : ℤ),
   (A.pl q).volume3 n = 0 → A.isFiniteBasic y → LocalModels.IsIntegerStep y R → 0 < L →
   A.isFiniteBasic (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ∧ LocalModels.IsIntegerStep (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) (R + L) ∧
   d.D (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) ≤ d.D y ∧ norm2 (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).center2 ≤ norm2 y.center2 ∧

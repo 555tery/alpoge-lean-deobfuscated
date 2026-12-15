@@ -63,7 +63,7 @@ def vertexWittFamily (n : ℕ) (z : ι → ResidueClosureWittVectors p) (ρ : κ
   CoordinateFamily.iterateFrobenius2 (fun l => n - coordinateDepth ι κ Unit n s l) (inputTupleValue (s := s) (k := k) n z ρ pl v)
 end values
 
-section second_ingredient
+section Heights5
 variable {F : Type} [Field F] [NumberField F] {ι κ : Type} [Fintype ι] [Fintype κ] {s k : ℕ}
 
 open Classical in
@@ -92,6 +92,6 @@ def inputDenominatorExp (n : ℕ) (e : ι → ℕ) (pl : ℕ → ι) : VertexInp
     | .inr (.inr (.inr (.inl (j, m)))) => if j ≤ i then e m else 0
     | .inr (.inr (.inr (.inr _))) => 0
   | _, _ => 0
-end second_ingredient
+end Heights5
 
 end ArithmeticCore.NumberFields.PrimeSelectionBound

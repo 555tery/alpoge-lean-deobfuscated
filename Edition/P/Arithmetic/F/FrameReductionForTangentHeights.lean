@@ -8,7 +8,7 @@ import P.Vojta.B.BlockHeightBoundAssembly
 
 noncomputable section
 namespace ArithmeticCore.WeightedCopyFamily
-open WeightedHeightBounds StatementData NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations
+open HeightFunctions StatementData NumberField Height MvPolynomial Module V V.CenteredGaussianCombinations
 
 def weightedMinorHeight2 (S : System) (Λ : Set (S.σ ⊕ S.ν)) {F : Type} [Field F] [NumberField F] (x : S.σ ⊕ S.ν → F)
     (v : S.σ → S.σ ⊕ S.ν → F) : ℝ :=
@@ -66,18 +66,18 @@ theorem weighted_bound_of_frame_reductions (uniform_bounds_of_system_bounds : we
   uniform_bounds_of_system_bounds 𝒟 a b fun S Λ ε hε => normal S Λ 𝒟 a b ε hε fun lead hl =>
     bound covering slot_optional_label_card_le importedMixedShimuraHeightsProof euler 𝒟 a b (frames _ _ h) S Λ ε hε lead hl
 
-def ExplicitInequalities2 : Prop := ∀ unitEdge 𝒟 e B C, weightedMinorHeightBound unitEdge 𝒟 e B C →
-  tangentFormHeightBound unitEdge 𝒟 (liftedBound e) (lift e B) (lift e C) ∧ planeCurveHeightBound2 unitEdge 𝒟 (liftedBound e) (lift e B) (lift e C)
+def ExplicitInequalities2 : Prop := ∀ baseProp 𝒟 e B C, weightedMinorHeightBound baseProp 𝒟 e B C →
+  tangentFormHeightBound baseProp 𝒟 (liftedBound e) (lift e B) (lift e C) ∧ planeCurveHeightBound2 baseProp 𝒟 (liftedBound e) (lift e B) (lift e C)
 
-theorem uniform_of_explicit_tower_bounds (named : ExplicitInequalities2) (coneMetricMatrix : weightedBoundFromPairBound) (h : LogJacobianHeightBound3 Set.univ fun C L => C * (1 + L)) :
+theorem uniform_of_explicit_tower_bounds (named : ExplicitInequalities2) (hNamedBound : weightedBoundFromPairBound) (h : LogJacobianHeightBound3 Set.univ fun C L => C * (1 + L)) :
     WeightedCopyFamily.Uniform3 := by
-  obtain ⟨e, C, hG⟩ := coneMetricMatrix Set.univ 0 1 (by simpa using h)
+  obtain ⟨e, C, hG⟩ := hNamedBound Set.univ 0 1 (by simpa using h)
   have hG' : weightedMinorHeightBound True Set.univ e C C := by simpa using hG
   exact ⟨_, _, named _ _ _ _ _ hG'⟩
 
-theorem prime_selection_of_inputs (named : ExplicitInequalities2) (coneMetricMatrix : weightedBoundFromPairBound) (h : ∀ d, LogJacobianHeightBound3 {d} fun C L => L + C) : AbcCriteria := by
+theorem prime_selection_of_inputs (named : ExplicitInequalities2) (hNamedBound : weightedBoundFromPairBound) (h : ∀ d, LogJacobianHeightBound3 {d} fun C L => L + C) : AbcCriteria := by
   intro d
-  obtain ⟨e, C, hG⟩ := coneMetricMatrix {d} 1 0 (by simpa using h d)
+  obtain ⟨e, C, hG⟩ := hNamedBound {d} 1 0 (by simpa using h d)
   have hG' : weightedMinorHeightBound True {d} e (fun _ _ => 1) C := by simpa using hG
   have one : lift e (fun _ _ => 1) = fun _ _ => 1 := by
     funext n d'

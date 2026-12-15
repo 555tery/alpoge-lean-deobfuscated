@@ -35,10 +35,12 @@ theorem reduce_mod_p_eq_map {F : Type} [Field F] [NumberField F] {p : ℕ} [Fact
 theorem combine_specialization_bounds {cg ci : ℕ → ℕ → ℕ → ℕ} (hg : DivisorDegreeModPStatement cg) (hi : IrreducibleModPStatement ci) :
     FullDataModPStatement (combinedHeightConstant cg ci) := by
   intro a N d F _ _ hd paramIndex α₁ β₁ lamInt Λ hΛ hFBound hData hDataAux hMonoEq hAlphaAux hBetaStep hLamStep
-  obtain ⟨towerFactor, hTowerFactorNeZero, hTowerAux, hTowerSpec⟩ := hg a N d F hd paramIndex α₁ β₁ lamInt Λ hΛ hFBound hData hDataAux hMonoEq hAlphaAux hBetaStep hLamStep
+  obtain ⟨towerFactor, hTowerFactorNeZero, hTowerAux, hTowerSpec⟩ :=
+      hg a N d F hd paramIndex α₁ β₁ lamInt Λ hΛ hFBound hData hDataAux hMonoEq hAlphaAux hBetaStep hLamStep
   obtain ⟨Ei, hEiNeZero, hEiAux, hEiSpec⟩ := hi a N d F hd paramIndex α₁ β₁ lamInt Λ hΛ hFBound hData hDataAux hMonoEq
   refine ⟨towerFactor * Ei, mul_ne_zero hTowerFactorNeZero hEiNeZero, ?_, fun p _ σ hSigmaCond hkp => ?_⟩
-  · calc integerLogHeight (towerFactor * Ei) ≤ integerLogHeight towerFactor + integerLogHeight Ei := HeightElimination.logHeight_mul_le2 _ _
+  · calc integerLogHeight (towerFactor * Ei) ≤ integerLogHeight towerFactor + integerLogHeight Ei :=
+      HeightElimination.logHeight_mul_le2 _ _
       _ ≤ cg a N d * (1 + Λ) + ci a N d * (1 + Λ) := add_le_add hTowerAux hEiAux
       _ = (combinedHeightConstant cg ci a N d : ℝ) * (1 + Λ) := by
         simp only [combinedHeightConstant, Nat.cast_add]

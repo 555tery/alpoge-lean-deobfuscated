@@ -41,21 +41,21 @@ private lemma regular_part_differential_identity (L : PeriodPair) :
   have hA : AnalyticOnNhd ℂ g ((L.lattice : Set ℂ) \ {0})ᶜ := L.analyticOnNhd_weierstrassPExcept 0
   have hA1 := hA.deriv
   have hA2 := hA1.deriv
-  have hRealization : ∀ᶠ z in 𝓝 (0 : ℂ), AnalyticAt ℂ g z ∧ AnalyticAt ℂ (deriv g) z ∧
+  have hEventually : ∀ᶠ z in 𝓝 (0 : ℂ), AnalyticAt ℂ g z ∧ AnalyticAt ℂ (deriv g) z ∧
       AnalyticAt ℂ (deriv (deriv g)) z ∧ deriv g z = L.derivWeierstrassPExcept 0 z ∧
       z ∈ ((L.lattice : Set ℂ) \ {0})ᶜ := by
     filter_upwards [hU] with z hz
     exact ⟨hA z hz, hA1 z hz, hA2 z hz,
       L.eqOn_deriv_weierstrassPExcept_derivWeierstrassPExcept 0 hz, hz⟩
-  obtain ⟨hg0, hg10, hgLe4, -, -⟩ := Filter.Eventually.self_of_nhds hRealization
+  obtain ⟨hg0, hg10, hDerivAn2, -, -⟩ := Filter.Eventually.self_of_nhds hEventually
   set Q : ℂ → ℂ := fun z ↦ (z ^ 3 * deriv g z - 2) ^ 2 - 4 * (z ^ 2 * g z + 1) ^ 3 +
     L.g₂ * (z ^ 6 * g z + z ^ 4) + L.g₃ * z ^ 6 with hQDef
-  have hQNonneg : ∀ᶠ z in 𝓝[≠] (0 : ℂ), Q z = 0 := by
-    filter_upwards [nhdsWithin_le_nhds hRealization, self_mem_nhdsWithin] with z hz hZero
-    obtain ⟨-, -, -, hd, hzMem⟩ := hz
-    have hzAux5 : z ≠ 0 := hZero
-    have hLevel : z ∉ L.lattice := fun h ↦ hzMem ⟨h, hzAux5⟩
-    have key := L.derivWeierstrassP_sq z hLevel
+  have hQEventZero : ∀ᶠ z in 𝓝[≠] (0 : ℂ), Q z = 0 := by
+    filter_upwards [nhdsWithin_le_nhds hEventually, self_mem_nhdsWithin] with z hz hZero
+    obtain ⟨-, -, -, hd, hNotLattice⟩ := hz
+    have hzNeZero4 : z ≠ 0 := hZero
+    have hNotLattice2 : z ∉ L.lattice := fun h ↦ hNotLattice ⟨h, hzNeZero4⟩
+    have key := L.derivWeierstrassP_sq z hNotLattice2
     rw [weierstrassP_eq_regular_add_pole, derivP_eq_regular_sub_pole, ← hd] at key
     simp only [hQDef]
     field_simp at key
@@ -63,40 +63,40 @@ private lemma regular_part_differential_identity (L : PeriodPair) :
   have hQAnalytic : AnalyticAt ℂ Q 0 := by
     simp only [hQDef]
     fun_prop
-  have hQ := eventually_zero_of_punctured_zero hQAnalytic hQNonneg
-  have hQAux : ∀ᶠ z in 𝓝 (0 : ℂ), 2 * (z ^ 3 * deriv g z - 2) *
+  have hQ := eventually_zero_of_punctured_zero hQAnalytic hQEventZero
+  have hEventualEq : ∀ᶠ z in 𝓝 (0 : ℂ), 2 * (z ^ 3 * deriv g z - 2) *
       (3 * z ^ 2 * deriv g z + z ^ 3 * deriv (deriv g) z) -
       12 * (z ^ 2 * g z + 1) ^ 2 * (2 * z * g z + z ^ 2 * deriv g z) +
       L.g₂ * (6 * z ^ 5 * g z + z ^ 6 * deriv g z + 4 * z ^ 3) + 6 * L.g₃ * z ^ 5 = 0 := by
-    filter_upwards [hRealization, hQ.eventually_nhds] with z hz hZero2
-    obtain ⟨ha, hA7, -, -, -⟩ := hz
+    filter_upwards [hEventually, hQ.eventually_nhds] with z hz hQEq13
+    obtain ⟨ha, hDerivAn, -, -, -⟩ := hz
     have h0 := ha.differentiableAt.hasDerivAt
-    have h1 := hA7.differentiableAt.hasDerivAt
+    have h1 := hDerivAn.differentiableAt.hasDerivAt
     have hd : HasDerivAt Q _ z :=
       (((((hasDerivAt_pow 3 z).mul h1).sub_const 2).pow 2).sub
         (((((hasDerivAt_pow 2 z).mul h0).add_const 1).pow 3).const_mul 4)).add
         ((((hasDerivAt_pow 6 z).mul h0).add (hasDerivAt_pow 4 z)).const_mul L.g₂) |>.add
         ((hasDerivAt_pow 6 z).const_mul L.g₃)
     have h2 : deriv Q z = 0 := by
-      rw [Filter.EventuallyEq.deriv_eq (hZero2 : Q =ᶠ[𝓝 z] fun _ ↦ (0 : ℂ))]
+      rw [Filter.EventuallyEq.deriv_eq (hQEq13 : Q =ᶠ[𝓝 z] fun _ ↦ (0 : ℂ))]
       simp
     rw [hd.deriv] at h2
     simp only [Pi.mul_apply] at h2
     push_cast at h2
     linear_combination h2
-  have hNonzero : ∀ᶠ z in 𝓝 (0 : ℂ), z ^ 3 * deriv g z - 2 ≠ 0 := by
+  have hEventNe : ∀ᶠ z in 𝓝 (0 : ℂ), z ^ 3 * deriv g z - 2 ≠ 0 := by
     have hc : ContinuousAt (fun z ↦ z ^ 3 * deriv g z - 2) 0 := by fun_prop
     exact hc.eventually_ne (by simp)
   refine eventually_zero_of_punctured_zero (by fun_prop) ?_
-  filter_upwards [nhdsWithin_le_nhds hQ, nhdsWithin_le_nhds hQAux, nhdsWithin_le_nhds hNonzero,
-    self_mem_nhdsWithin] with z hq hqBound hn hZero
-  have hzAux5 : z ≠ 0 := hZero
+  filter_upwards [nhdsWithin_le_nhds hQ, nhdsWithin_le_nhds hEventualEq, nhdsWithin_le_nhds hEventNe,
+    self_mem_nhdsWithin] with z hq hDeriv35 hn hZero
+  have hzNeZero4 : z ≠ 0 := hZero
   have hq' : Q z = 0 := hq
   simp only [hQDef] at hq'
-  have hProdBound : (2 * z ^ 2 * (z ^ 3 * deriv g z - 2)) * (z ^ 2 * (deriv (deriv g) z -
+  have hProductEq : (2 * z ^ 2 * (z ^ 3 * deriv g z - 2)) * (z ^ 2 * (deriv (deriv g) z -
       6 * g z ^ 2 + L.g₂ / 2) - 12 * g z) = 0 := by
-    linear_combination z * hqBound - 6 * hq'
-  exact (mul_eq_zero.mp hProdBound).resolve_left (by simp [hzAux5, hn])
+    linear_combination z * hDeriv35 - 6 * hq'
+  exact (mul_eq_zero.mp hProductEq).resolve_left (by simp [hzNeZero4, hn])
 
 private noncomputable def regularPartCoeff (L : PeriodPair) (i : ℕ) : ℂ :=
   if i = 0 then 0 else (i + 1) * L.G (i + 2)
@@ -162,9 +162,9 @@ private lemma regular_coeff_convolution_eq_even_sum (L : PeriodPair) (N : ℕ) (
     push_cast
     ring_nf
   · intro i hi
-    have hiBound3 : i ≠ 0 := by rintro rfl; simp at hi
+    have hiNe : i ≠ 0 := by rintro rfl; simp at hi
     have hodd : Odd (i + 2) := hi.add_even even_two
-    simp [regularPartCoeff, hiBound3, L.G_eq_zero_of_odd _ hodd]
+    simp [regularPartCoeff, hiNe, L.G_eq_zero_of_odd _ hodd]
 
 theorem even_eisenstein_recurrence : EvenEisensteinRecurrence := by
   intro L n hn
@@ -182,17 +182,17 @@ theorem even_eisenstein_recurrence : EvenEisensteinRecurrence := by
   have hK1 : AnalyticAt ℂ (fun z ↦ z ^ 2 * (deriv (deriv g) z - 6 * g z ^ 2 + L.g₂ / 2)) 0 := by
     fun_prop
   have hK2 : AnalyticAt ℂ (fun z ↦ 12 * g z) 0 := by fun_prop
-  have hThree : AnalyticAt ℂ (fun z ↦ deriv (deriv g) z - 6 * g z ^ 2) 0 := by fun_prop
-  have hKLower : AnalyticAt ℂ (fun z ↦ g z ^ 2) 0 := by fun_prop
-  have hTermAux : AnalyticAt ℂ (fun z ↦ 6 * g z ^ 2) 0 := by fun_prop
-  have hDegreeLe : iteratedDeriv (2 * (p + 2)) (deriv (deriv g)) 0 =
+  have hDiffAn : AnalyticAt ℂ (fun z ↦ deriv (deriv g) z - 6 * g z ^ 2) 0 := by fun_prop
+  have hSqAn : AnalyticAt ℂ (fun z ↦ g z ^ 2) 0 := by fun_prop
+  have hSixSqAn : AnalyticAt ℂ (fun z ↦ 6 * g z ^ 2) 0 := by fun_prop
+  have hIterEq : iteratedDeriv (2 * (p + 2)) (deriv (deriv g)) 0 =
       iteratedDeriv (2 * (p + 2) + 1 + 1) g 0 := by
     rw [iteratedDeriv_succ', iteratedDeriv_succ']
   rw [iteratedDeriv_const, iteratedDeriv_fun_sub hK1.contDiffAt hK2.contDiffAt,
     iterated_deriv_sq_mul_at_zero _ _ hK.contDiffAt, iteratedDeriv_const_mul _ hg0.contDiffAt,
-    iteratedDeriv_fun_add hThree.contDiffAt contDiffAt_const,
-    iteratedDeriv_fun_sub hg2.contDiffAt hTermAux.contDiffAt,
-    iteratedDeriv_const_mul _ hKLower.contDiffAt, iteratedDeriv_const, hDegreeLe,
+    iteratedDeriv_fun_add hDiffAn.contDiffAt contDiffAt_const,
+    iteratedDeriv_fun_sub hg2.contDiffAt hSixSqAn.contDiffAt,
+    iteratedDeriv_const_mul _ hSqAn.contDiffAt, iteratedDeriv_const, hIterEq,
     iterated_deriv_square_convolution g (regularPartCoeff L) _ hg0.contDiffAt
       (iterated_deriv_regular_part_zero L),
     iterated_deriv_regular_part_zero, regular_coeff_convolution_eq_even_sum L (p + 2) (by omega)] at hH
@@ -204,9 +204,9 @@ theorem even_eisenstein_recurrence : EvenEisensteinRecurrence := by
   rw [show p + 4 - 2 = p + 2 by omega]
   have hF : ((2 * (p + 2))! : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
   have hC : (2 * ((2 * (p + 2))! : ℂ) * (2 * p + 6) * (2 * p + 5)) ≠ 0 := by
-    have h6 : (2 * p + 6 : ℂ) ≠ 0 := by exact_mod_cast (show 2 * p + 6 ≠ 0 by omega)
+    have hCoeffNe : (2 * p + 6 : ℂ) ≠ 0 := by exact_mod_cast (show 2 * p + 6 ≠ 0 by omega)
     have h5 : (2 * p + 5 : ℂ) ≠ 0 := by exact_mod_cast (show 2 * p + 5 ≠ 0 by omega)
-    simp [hF, h6, h5]
+    simp [hF, hCoeffNe, h5]
   apply mul_left_cancel₀ hC
   push_cast at hH ⊢
   linear_combination hH

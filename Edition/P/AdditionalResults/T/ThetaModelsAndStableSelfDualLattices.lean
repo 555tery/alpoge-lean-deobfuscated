@@ -7,7 +7,7 @@ import P.AdditionalResults.A.AlgebraicThetaRealizationData
 import P.AdditionalResults.E.EtaleIdentityChartsAndDimension
 import P.AdditionalResults.A.AlgebraicNumbersAsRationalClosure
 
-open Module Matrix Transcendence.K flagWeightsSatisfy BoundedRepresentation
+open Module Matrix Transcendence.K Torsion5 Jacobian2
 open AbelianVarietyArithmetic hiding AlgNumbers
 open AlgebraicNumberField (AlgNumbers)
 open scoped InnerProductSpace

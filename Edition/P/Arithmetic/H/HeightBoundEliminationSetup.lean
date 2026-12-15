@@ -75,7 +75,8 @@ def nullMembershipStatement : Prop :=
   ∀ s l m κ d r k : ℕ, auxiliaryPolynomialExists s l m κ → 1 ≤ d → 2 ≤ r → 2 * s + 1 ≤ l → requiredDegree d r s l m κ ≤ k →
     ∀ (p : ℕ) [Fact p.Prime], k < p → ∀ τ : AuxVar2 r → ℝ, (∀ x, 0 ≤ τ x) → ∃ e e' : Fin d → ℕ,
       wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, X (AuxVar2.c, i) ^ e i * X (AuxVar2.m, i) ^ e' i) ∈
-        relationNullSubmodule p (PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (vanishingOrders d s l m κ) (d + 1)
+        relationNullSubmodule p (PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ)
+            (vanishingOrders d s l m κ) (d + 1)
 
 section Field
 variable {F : Type} [Field F] [NumberField F]
@@ -90,7 +91,8 @@ structure FactorizationData (d r : ℕ) (δ h o : ℝ) (z : AuxVar2 r → 𝓞 F
   unit : logHouse (z AuxVar2.unitA) ≤ h / r + o ∧ logHouse (z AuxVar2.unitB) ≤ h / r + o
   small : logHouse (z AuxVar2.m) ≤ o
   nc : d * (h - o) ≤ integerLogHeight (Algebra.norm ℤ (z AuxVar2.c))
-  lo : d * (logHouse (z AuxVar2.prodA) + logHouse (z AuxVar2.prodB) + h * (δ - 6 / r) - o) ≤ integerLogHeight (Algebra.norm ℤ (z AuxVar2.energy))
+  lo : d * (logHouse (z AuxVar2.prodA) + logHouse (z AuxVar2.prodB) + h * (δ - 6 / r) - o) ≤ integerLogHeight
+      (Algebra.norm ℤ (z AuxVar2.energy))
   hi : integerLogHeight (Algebra.norm ℤ (z AuxVar2.energy)) ≤ 10 * d * h
 end Field
 
@@ -98,15 +100,18 @@ def factorizationStatement (cF : ℕ → ℕ → ℕ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (d r : ℕ), Module.finrank ℚ F = d → 2 ≤ r →
     ∀ (δ : ℝ) (x : F), 0 < δ → δ ≤ 1 → x ≠ 0 → x ≠ 1 → StatementData.logarithmicRadical2 x ≤ (1 - δ) * StatementData.ht x →
       cF d r * onePlusLogAbsDiscriminant F ≤ StatementData.ht x →
-      ∃ (h : ℝ) (z : AuxVar2 r → 𝓞 F), StatementData.ht x ≤ h ∧ FactorizationData d r (δ / 2 ^ (d + 2)) h (cF d r * onePlusLogAbsDiscriminant F) z
+      ∃ (h : ℝ) (z : AuxVar2 r → 𝓞 F), StatementData.ht x ≤ h ∧ FactorizationData d r (δ / 2 ^ (d + 2)) h (cF d r *
+          onePlusLogAbsDiscriminant F) z
 
 def exponentR (d t : ℕ) : ℕ := 22 * (t + 2) * 2 ^ (d + 2)
 def certificateScaleIndex (s d t : ℕ) : ℕ := 40 * (s + 1) * (t + 2) * 2 ^ (d + 2)
 def heightThreshold2 (cF : ℕ → ℕ → ℕ) (d t J₀ Q : ℕ) : ℕ := exponentR d t * cF d (exponentR d t) + J₀ + Q + 1
 
 def mainHeightStatement : Prop :=
-  ∀ (cF : ℕ → ℕ → ℕ), factorizationStatement cF → nullMembershipStatement → ∀ s m κ d t J₀ Q : ℕ, 1 ≤ d → auxiliaryPolynomialExists s (certificateScaleIndex s d t) m κ →
-    NumberFieldPrimeSelectionBound d (AuxVar2 (exponentR d t)) (Fin 7) (m + 1) (d + 1) (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ) J₀ Q →
+  ∀ (cF : ℕ → ℕ → ℕ), factorizationStatement cF → nullMembershipStatement → ∀ s m κ d t J₀ Q : ℕ, 1 ≤ d →
+      auxiliaryPolynomialExists s (certificateScaleIndex s d t) m κ →
+    NumberFieldPrimeSelectionBound d (AuxVar2 (exponentR d t)) (Fin 7) (m + 1) (d + 1) (requiredDegree d
+        (exponentR d t) s (certificateScaleIndex s d t) m κ) J₀ Q →
     StatementData.FieldInequalityAt d (1 / (t + 1)) (heightThreshold2 cF d t J₀ Q)
 
 end ArithmeticCore.HeightElimination

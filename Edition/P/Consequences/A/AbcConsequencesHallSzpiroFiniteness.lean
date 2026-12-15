@@ -18,38 +18,38 @@ private lemma abc_mono_constant {ε K K' : ℝ} (h : AbcInequalityAt ε K) (hK :
   exact (h a b c ha hb hab habc).trans
     (mul_le_mul_of_nonneg_right hK (Real.rpow_nonneg (Nat.cast_nonneg _) _))
 
-private lemma exists_gcdScaled_bound_of_abc (hInt : AbcBoundImpliesGcdScaledBound) (habc : AbcConjecture) {ε : ℝ}
+private lemma exists_gcdScaled_bound_of_abc (hInt : AbcBoundImpliesGcdScaledBound) (habc : ExplicitEstimateStatements) {ε : ℝ}
     (hε : 0 < ε) : ∃ K : ℝ, 1 ≤ K ∧ GcdScaledAbcBound ε K := by
   obtain ⟨K, hK⟩ := habc ε hε
   exact ⟨max K 1, le_max_right _ _, hInt ε _ (abc_mono_constant hK (le_max_left _ _))⟩
 
-theorem abc_implies_hall2 (hInt : AbcBoundImpliesGcdScaledBound) (hApprox : GcdScaledAbcImpliesHallPowerBound)
-    (hImpliesBounds : HallPowerBoundsImplyHall) : AbcImpliesHall := by
+theorem abc_implies_hall2 (hInt : AbcBoundImpliesGcdScaledBound) (hPower4 : GcdScaledAbcImpliesHallPowerBound)
+    (hImp2 : HallPowerBoundsImplyHall) : AbcImpliesHall := by
   intro habc
-  refine hImpliesBounds fun ε hε hε' => ?_
+  refine hImp2 fun ε hε hε' => ?_
   obtain ⟨K, hK, h⟩ := exists_gcdScaled_bound_of_abc hInt habc hε
-  exact ⟨K, hApprox ε K hε hε' hK h⟩
+  exact ⟨K, hPower4 ε K hε hε' hK h⟩
 
-theorem abc_implies_primitive_radical_bound2 (hInt : AbcBoundImpliesGcdScaledBound) (hApprox : GcdScaledAbcImpliesRadicalPowerBound)
-    (hImpliesBounds : RadicalPowersImplyPrimitiveBound) : AbcImpliesPrimitiveRadicalBound := by
+theorem abc_implies_primitive_radical_bound2 (hInt : AbcBoundImpliesGcdScaledBound) (hPower4 : GcdScaledAbcImpliesRadicalPowerBound)
+    (hImp2 : RadicalPowersImplyPrimitiveBound) : AbcImpliesPrimitiveRadicalBound := by
   intro habc
-  refine hImpliesBounds fun ε hε hε' => ?_
+  refine hImp2 fun ε hε hε' => ?_
   obtain ⟨K, hK, h⟩ := exists_gcdScaled_bound_of_abc hInt habc hε
-  exact ⟨K, hApprox ε K hε hε' hK h⟩
+  exact ⟨K, hPower4 ε K hε hε' hK h⟩
 
-theorem abc_implies_invariant_bound2 (hInt : AbcBoundImpliesGcdScaledBound) (hBound10 : GcdScaledAbcImpliesRadicalPowerBound)
-    (hScale2 : MinimalModelCommonScaleBound) (hApprox : RadicalPowerImpliesInvariantPower) (hImpliesBounds : InvariantPowersImplySzpiroInvariants) : AbcImpliesInvariantBound := by
+theorem abc_implies_invariant_bound2 (hInt : AbcBoundImpliesGcdScaledBound) (hRadical7 : GcdScaledAbcImpliesRadicalPowerBound)
+    (hMinimal19 : MinimalModelCommonScaleBound) (hPower4 : RadicalPowerImpliesInvariantPower) (hImp2 : InvariantPowersImplySzpiroInvariants) : AbcImpliesInvariantBound := by
   intro habc
-  refine hImpliesBounds fun ε hε hε' => ?_
+  refine hImp2 fun ε hε hε' => ?_
   obtain ⟨K, hK, h⟩ := exists_gcdScaled_bound_of_abc hInt habc hε
-  exact ⟨K, hApprox ε K hε hε' hK hScale2 (hBound10 ε K hε hε' hK h)⟩
+  exact ⟨K, hPower4 ε K hε hε' hK hMinimal19 (hRadical7 ε K hε hε' hK h)⟩
 
-theorem abc_implies_szpiro2 (hRepr2 : AbcImpliesInvariantBound) (hSizeAux5 : InvariantBoundImpliesDiscriminantBound) :
+theorem abc_implies_szpiro2 (hThird12 : AbcImpliesInvariantBound) (hInput48 : InvariantBoundImpliesDiscriminantBound) :
     AbcImpliesSzpiro :=
-  fun habc => hSizeAux5 (hRepr2 habc)
+  fun habc => hInput48 (hThird12 habc)
 
-theorem abc_implies_bounded_radical_finiteness (hRepr2 : AbcImpliesInvariantBound) (truncatedSupportFiber : InvariantBoundImpliesFiniteness) :
-    AbcConjecture → BoundedRadicalInvariantFiniteness :=
-  fun habc => truncatedSupportFiber (hRepr2 habc)
+theorem abc_implies_bounded_radical_finiteness (hThird12 : AbcImpliesInvariantBound) (hImp3 : InvariantBoundImpliesFiniteness) :
+    ExplicitEstimateStatements → BoundedRadicalInvariantFiniteness :=
+  fun habc => hImp3 (hThird12 habc)
 
 end ArithmeticResults

@@ -140,7 +140,8 @@ theorem exists_fixed_integer_orbit_coeff (H : Subgroup (L ≃ₐ[ℚ] L)) [Finty
   exact e
 
 open Classical in
-theorem separating_poly_of_fixed_integer (hI : GaloisEquivariantInterpolation) [IsGalois ℚ L] {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (q C : ℕ)
+theorem separating_poly_of_fixed_integer (hI : GaloisEquivariantInterpolation) [IsGalois ℚ L] {ι : Type}
+    [Fintype ι] (Φ : EquivariantFamilyData L ι) (q C : ℕ)
     (y : 𝓞 L) (hfix : y ∈ fixedIntegers (MulAction.stabilizer (L ≃ₐ[ℚ] L) (Φ.ρ Φ.i₀)))
     (hsep : ∀ γ ∉ MulAction.stabilizer (L ≃ₐ[ℚ] L) (Φ.ρ Φ.i₀),
       w.valuation L ((q : L) ^ C) ≤ w.valuation L (γ (algebraMap (𝓞 L) L y) - algebraMap (𝓞 L) L y)) :
@@ -208,7 +209,8 @@ theorem separating_poly_of_fixed_integer (hI : GaloisEquivariantInterpolation) [
       exact hUpperBound3
 
 open Classical in
-theorem exists_separating_poly_quartic_bound (hI : GaloisEquivariantInterpolation) (hM : nontrivialAutomorphismMovesInteger) (hL : ForwardChain) (hD : OrbitPolynomialCoeffSeparation) [IsGalois ℚ L]
+theorem exists_separating_poly_quartic_bound (hI : GaloisEquivariantInterpolation) (hM :
+    nontrivialAutomorphismMovesInteger) (hL : ForwardChain) (hD : OrbitPolynomialCoeffSeparation) [IsGalois ℚ L]
     {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (q : ℕ) (hq : Over w q) :
     ∃ a : ℚ[X], a.degree < Fintype.card ι ∧ (∀ i, ValuationAtMostPow w q 0 (aeval (Φ.ρ i) a)) ∧
       ∀ i ≠ Φ.i₀, w.valuation L ((q : L) ^ ((Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4)) ≤
@@ -267,7 +269,8 @@ theorem exists_separating_poly_quartic_bound (hI : GaloisEquivariantInterpolatio
   exact pow_val_le_of_not_valuation_bound w q _ _ (by positivity) (by exact_mod_cast hb) _ h'
 
 open Classical in
-theorem exists_separating_poly_unit_bound (hI : GaloisEquivariantInterpolation) (hA : PrimeIndexSubgroupAvoidance) (hUProp : unitDifferenceMovesCoefficient) [IsGalois ℚ L]
+theorem exists_separating_poly_unit_bound (hI : GaloisEquivariantInterpolation) (hA : PrimeIndexSubgroupAvoidance)
+    (hUProp : unitDifferenceMovesCoefficient) [IsGalois ℚ L]
     {ι : Type} [Fintype ι] (Φ : EquivariantFamilyData L ι) (q : ℕ) (hq : Over w q) (hn : Nat.card (L ≃ₐ[ℚ] L) < q)
     (hBounds2 : ∀ h, ActsTriviallyOnResidueField2 w h → h (Φ.ρ Φ.i₀) = Φ.ρ Φ.i₀) :
     ∃ a : ℚ[X], a.degree < Fintype.card ι ∧ (∀ i, ValuationAtMostPow w q 0 (aeval (Φ.ρ i) a)) ∧

@@ -217,9 +217,9 @@ theorem eval_eq_zero_of_residue_close {O : ValuationSubring Ω} (o : ∀ c,
       · exact (mul_le_of_le_one_left' u1).trans_lt hp
       · exact (mul_le_of_le_one_left' (c _)).trans_lt (h j)
   by_contra z
-  have k1_2 := k g
-  rw [e, zero_sub, Valuation.map_neg] at k1_2
-  have := (mul_le_of_le_one_left' (c (eval t g)⁻¹)).trans_lt k1_2
+  have hValEq := k g
+  rw [e, zero_sub, Valuation.map_neg] at hValEq
+  have := (mul_le_of_le_one_left' (c (eval t g)⁻¹)).trans_lt hValEq
   rw [← map_mul, ← map_mul, inv_mul_cancel₀ z, map_one, map_one] at this
   exact this.false
 
@@ -286,13 +286,13 @@ theorem exists_valuation_of_linear_specialization [Infinite K] {V : Type}
       rw [show Subring.closure (R : Set Ω) = R.toSubring from Subring.closure_eq R.toSubring] at h1
       exact (show IsIntegral R _ from h1).isAlgebraic
     have k : ∀ z ∈ R, IsAlgebraic R z := fun z hz => isAlgebraic_algebraMap (R := R) ⟨z, hz⟩
-    have one_le_I_two : IsAlgebraic R (b (L 0)) := by
+    have hAlgebraicB : IsAlgebraic R (b (L 0)) := by
       simpa [he] using i0.add (k _ (R.algebraMap_mem (c (L 0))))
     obtain ⟨O, o, hO⟩ :=
       ih L' ⟨fun z => IsAlgebraic.adjoin_of_forall_isAlgebraic (s := Set.range (b ∘ L)) (by
       rintro _ ⟨⟨j, rfl⟩, -⟩
-      refine Fin.cases (n := s + 1 + m) one_le_I_two (fun j => ?_) j
-      simpa [L', ← Algebra.smul_def] using (k _ (m1 j)).add ((k _ (R.algebraMap_mem (t j))).mul one_le_I_two))
+      refine Fin.cases (n := s + 1 + m) hAlgebraicB (fun j => ?_) j
+      simpa [L', ← Algebra.smul_def] using (k _ (m1 j)).add ((k _ (R.algebraMap_mem (t j))).mul hAlgebraicB))
       (a.isAlgebraic z)⟩
     have v0 : O.valuation (e (L 0)) < 1 := by
       by_contra! d
@@ -372,16 +372,16 @@ theorem vanishing_of_low_degree_vanishing {K ι : Type} [Field K] [Infinite K] [
     exists_valuation_of_linear_specialization (Fintype.linearCombination K a)
     (Fintype.linearCombination K x) e (fun L al Q q => by
     obtain ⟨g, hg⟩ := exists_principal_relation_generator e al
-    obtain ⟨Q₀, q0, d, hFirstProduct⟩ := r L
-    rw [← ha, cmp] at hFirstProduct
-    simp only [lin] at hFirstProduct
+    obtain ⟨Q₀, q0, d, hEqRel⟩ := r L
+    rw [← ha, cmp] at hEqRel
+    simp only [lin] at hEqRel
     have h1 := h (aeval (fun j => ∑ i, C (L j i) * X i) g) (by
       rw [← ha, cmp]
       simp only [lin]
       exact (hg g).2 dvd_rfl) ((totalDegree_aeval_le_of_linear5 (fun j =>
         totalDegree_finsetSum_le fun i _ =>
         (totalDegree_mul _ _).trans (by simp)) g).trans
-          ((totalDegree_le_of_dvd_of_isDomain ((hg _).1 hFirstProduct) q0).trans d))
+          ((totalDegree_le_of_dvd_of_isDomain ((hg _).1 hEqRel) q0).trans d))
     obtain ⟨w, rfl⟩ := (hg Q).1 q
     rw [map_mul, mul_eq_zero]
     left
@@ -425,7 +425,7 @@ theorem exists_prime_ideal_of_analytic {U : Set E} (o : IsOpen U) (c : IsPreconn
     (n : U.Nonempty) {f : E → κ → ℂ}
     (a : AnalyticOnNhd ℂ f U) : ∃ I : Ideal (MvPolynomial κ ℂ), I.IsPrime ∧
       ∀ Q, Q ∈ I ↔ ∀ u ∈ U, eval (f u) Q = 0 := by
-  have hAnalytic2 : ∀ Q : MvPolynomial κ ℂ, AnalyticOnNhd ℂ (fun u => eval (f u) Q) U := fun Q =>
+  have hEvalAnalytic : ∀ Q : MvPolynomial κ ℂ, AnalyticOnNhd ℂ (fun u => eval (f u) Q) U := fun Q =>
     .aeval_mvPolynomial (fun i => analyticOnNhd_pi_iff.1 a i) Q
   refine ⟨⨅ u ∈ U, RingHom.ker (eval (f u)), ⟨fun t => ?_, fun {P Q} m => ?_⟩, fun Q => by simp⟩
   · obtain ⟨u, hu⟩ := n
@@ -434,8 +434,8 @@ theorem exists_prime_ideal_of_analytic {U : Set E} (o : IsOpen U) (c : IsPreconn
     refine or_iff_not_imp_left.2 fun t => ?_
     push Not at t
     obtain ⟨u, hu, t⟩ := t
-    refine (hAnalytic2 Q).eqOn_zero_of_preconnected_of_eventuallyEq_zero c hu ?_
-    filter_upwards [o.mem_nhds hu, (hAnalytic2 P u hu).continuousAt.eventually_ne t] with w h1 h2
+    refine (hEvalAnalytic Q).eqOn_zero_of_preconnected_of_eventuallyEq_zero c hu ?_
+    filter_upwards [o.mem_nhds hu, (hEvalAnalytic P u hu).continuousAt.eventually_ne t] with w h1 h2
     exact (m w h1).resolve_left h2
 
 theorem exists_independent_coords_of_injective_deriv {f : E → κ →

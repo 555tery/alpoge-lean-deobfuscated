@@ -15,7 +15,7 @@ variable {S L : Type} [CommRing S] [Field L] [Algebra S L]
 structure LevelFunction (L : Type) [Field L] [Algebra S L] (𝒟 d : S) {A' : Type} [CommRing A'] (ι : A' →+* S) (N : ℕ) : Prop where
   inj : Function.Injective (algebraMap S L)
   ne : 𝒟 ≠ 0 ∧ d ≠ 0
-  hDecomp7 : ∀ x : L, IsIntegral S x → ∃ s, algebraMap S L s = 𝒟 • x
+  integral_mul_mem : ∀ x : L, IsIntegral S x → ∃ s, algebraMap S L s = 𝒟 • x
   t1 : ∀ (x b : L) M, IsIntegral S x → IsIntegral S b → x ^ M = d • b → ∃ s, d • algebraMap S L s = 𝒟 • x
   t2 : ∀ x : L, IsIntegral S x → (∀ j, ∃ s, d • algebraMap S L s = 𝒟 • x ^ (j + 1)) → ∃ b M, IsIntegral S b ∧ x ^ (M + 1) = d • b
   scale2 : ∃ m, 𝒟 ∣ d ^ m
@@ -46,11 +46,11 @@ theorem LevelFunction.algebraMap_ne_zero4 : algebraMap S L 𝒟 ≠ 0 := by
   exact (map_ne_zero_iff _ h.inj).2 h.ne.1
 theorem LevelFunction.fg3 (l : O ≤ integralClosure S L) : (scaledIdealSubmodule 𝒟 d O).FG := by
   refine (Submodule.fg_span_singleton (algebraMap S L 𝒟)⁻¹).of_le fun x a => ?_
-  obtain ⟨s, e⟩ := h.hDecomp7 x (l a.1)
+  obtain ⟨s, e⟩ := h.integral_mul_mem x (l a.1)
   exact Submodule.mem_span_singleton.2 ⟨s, by rw [Algebra.smul_def, e, Algebra.smul_def, mul_right_comm, mul_inv_cancel₀ h.algebraMap_ne_zero4, one_mul]⟩
 theorem LevelFunction.colon_le_integralClosure (l : O ≤ integralClosure S L) : multiplierSubalgebra (scaledIdealSubmodule 𝒟 d O) ≤ integralClosure S L := by
   refine fun y m => isIntegral_of_smul_mem_submodule (scaledIdealSubmodule 𝒟 d O) ((Submodule.ne_bot_iff _).2 ⟨algebraMap S L d, ⟨O.algebraMap_mem d,
-    fun y m => (h.hDecomp7 y (l m)).imp fun s e => ?_⟩, (map_ne_zero_iff _ h.inj).2 h.ne.2⟩) (h.fg3 l) y m
+    fun y m => (h.integral_mul_mem y (l m)).imp fun s e => ?_⟩, (map_ne_zero_iff _ h.inj).2 h.ne.2⟩) (h.fg3 l) y m
   rw [e, ← Algebra.smul_def, smul_comm]
 theorem LevelFunction.enlargement_le_integralClosure (i : ℕ) : Or 𝒟 d i ≤ integralClosure S L := by
   induction i with
@@ -72,7 +72,7 @@ theorem LevelFunction.perm_apply_eq_of_fixes_torsion (l : O ≤ integralClosure 
       have ex : ∃ K, x ^ K * b ∈ O := by
         obtain ⟨c, M, c1, c2⟩ := nil x a
         obtain ⟨m, w, hw⟩ := h.scale2
-        obtain ⟨s, hs⟩ := h.hDecomp7 _ ((c1.pow m).mul b1)
+        obtain ⟨s, hs⟩ := h.integral_mul_mem _ ((c1.pow m).mul b1)
         refine ⟨(M + 1) * m, ?_⟩
         rw [pow_mul, c2, smul_pow, hw, smul_mul_assoc, mul_comm 𝒟, mul_smul, ← hs]
         exact O.smul_mem (O.algebraMap_mem s) w
@@ -92,7 +92,7 @@ theorem LevelFunction.haStep (i : ℕ) (a : A') (a0 : a ≠ 0) (x : L) (m : IsIn
     x ∈ (Or 𝒟 d i : Subalgebra S L) := by
   induction i generalizing x with
   | zero =>
-    obtain ⟨s, e⟩ := h.hDecomp7 x m
+    obtain ⟨s, e⟩ := h.integral_mul_mem x m
     obtain ⟨t, f⟩ := Algebra.mem_bot.1 k
     obtain ⟨w, rfl⟩ := (h.sat a a0 s).1 ⟨t, h.inj (by
       rw [map_mul, map_mul, e, f, ← Algebra.smul_def, ← Algebra.smul_def, smul_comm])⟩
@@ -103,7 +103,7 @@ theorem LevelFunction.haStep (i : ℕ) (a : A') (a0 : a ≠ 0) (x : L) (m : IsIn
     have m' := m.mul (h.enlargement_le_integralClosure i b.1)
     obtain ⟨hMemY, hRest⟩ := k y b
     refine ⟨ih _ m' (smul_mul_assoc (ι a) x y ▸ hMemY), fun w c => ?_⟩
-    obtain ⟨s, e⟩ := h.hDecomp7 _ (m'.mul (h.enlargement_le_integralClosure i c))
+    obtain ⟨s, e⟩ := h.integral_mul_mem _ (m'.mul (h.enlargement_le_integralClosure i c))
     obtain ⟨t, f⟩ := hRest w c
     obtain ⟨v, rfl⟩ := (h.sat a a0 s).2 ⟨t, h.inj (by
       rw [map_mul, map_mul, e, ← Algebra.smul_def, ← Algebra.smul_def, f, smul_mul_assoc, smul_mul_assoc, smul_comm])⟩
@@ -114,7 +114,7 @@ theorem LevelFunction.top : Or 𝒟 d N = integralClosure S L := by
   refine le_antisymm (h.enlargement_le_integralClosure N) (by_contra fun n => ?_)
   choose x x1 scaled_C_zero_add_beta_le_C_zero_aux using fun i : Fin (N + 1) => SetLike.not_le_iff_exists.1 fun e : Or 𝒟 d (i + 1) ≤ (Or 𝒟 d i : Subalgebra S L) =>
     n ((h.perm_apply_eq_of_fixes_torsion (h.enlargement_le_integralClosure i) (by rwa [enlargement_succ] at e)).trans (hMono (Nat.lt_succ_iff.1 i.2)))
-  choose s hs using fun i => h.hDecomp7 _ (h.enlargement_le_integralClosure _ (x1 i))
+  choose s hs using fun i => h.integral_mul_mem _ (h.enlargement_le_integralClosure _ (x1 i))
   obtain ⟨c, c0, w, hw⟩ := h.rk s
   obtain ⟨i, hIMem, hIMax⟩ := Finset.exists_max_image (Finset.univ.filter (c · ≠ 0)) id (by simpa [Finset.Nonempty, funext_iff] using c0)
   refine scaled_C_zero_add_beta_le_C_zero_aux i (h.haStep i _ (Finset.mem_filter.1 hIMem).2 _ (h.enlargement_le_integralClosure _ (x1 i)) ?_)
@@ -185,7 +185,7 @@ theorem exists_trace_eq_mul (d0 : d ≠ 0) (r : IsRadical d) {x b : L} {M : ℕ}
     exact sum_mem fun i _ => ⟨M, by rw [pow_one]; exact Ideal.mem_span_singleton.2 (h2 d M b k e i)⟩
   obtain ⟨t, rfl⟩ := r n t (h4 d d0 _ (map_pow (algebraMap A C) t n ▸ Ideal.mem_span_singleton.1 hn))
   exact ⟨t, ht⟩
-theorem sum_trace_mul_eq_trace_mul_map [Algebra ℚ A] (d0 : d ≠ 0) {x : L} (m : IsIntegral A x)
+theorem trace_power_relation [Algebra ℚ A] (d0 : d ≠ 0) {x : L} (m : IsIntegral A x)
     (h : ∀ j, ∃ t : A, algebraMap A K (d * t) = Algebra.trace K L (x ^ (j + 1))) : ∃ b M, IsIntegral A b ∧ x ^ (M + 1) = d • b := by
   obtain ⟨C, _, _, ι, _, a, i, h1, -, h3, -⟩ := exists_trace_power_sums (K := K) x m
   obtain ⟨n, hn⟩ : a i ∈ (Ideal.span {algebraMap A C d}).radical := by

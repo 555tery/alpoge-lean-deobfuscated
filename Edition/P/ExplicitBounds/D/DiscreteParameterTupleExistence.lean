@@ -278,7 +278,8 @@ theorem parameter_tuple_existence : parameterTupleExistence := by
       unfold PrimeDefectBounds.stageWeightThreshold PrimeDefectBounds.weightGain PrimeDefectBounds.rawWeightGain tupleGamma
       dsimp only
       have hi := hj i i.isLt
-      obtain ⟨hcpos, hCoeffBound16, hCoeffAux2, hRatioBound9, hParamBound⟩ := stageCoefficient_ratio_bounds k s (↑i + 1) hk (by omega) (by omega)
+      obtain ⟨hcpos, hCoeffBound16, hCoeffAux2, hRatioBound9, hParamBound⟩ := stageCoefficient_ratio_bounds k s (↑i +
+          1) hk (by omega) (by omega)
       have h12 : 12 * (k : ℝ) ^ 4 * (1 / (12 * (k : ℝ) ^ 4)) = 1 :=
         mul_one_div_cancel (mul_pos (by norm_num) (pow_pos hK0 4)).ne'
       have hw : 0 ≤ PrimeDefectBounds.stageScale k s (↑i + 1) * (1 / (12 * (k : ℝ) ^ 4)) :=
@@ -303,7 +304,8 @@ theorem parameter_tuple_existence : parameterTupleExistence := by
       refine rounded_threshold_le_sum (k : ℝ) (Size2.sz k : ℝ) (PrimeDefectBounds.stageScale k s (↑i + 1) * (1 / (12 * (k : ℝ)
           ^ 4))) _ _
         (PrimeDefectBounds.stageScale k s (↑i + 1 - 1)) _ _ (γ ↑i) _ _ hK hR hw
-        (by linear_combination (-PrimeDefectBounds.stageScale k s (↑i + 1)) * h12) heC hCoeffBound16 hCoeffAux2 hRatioBound9 hParamBound hMuLe2 hi.2.1
+        (by linear_combination (-PrimeDefectBounds.stageScale k s (↑i + 1)) *
+            h12) heC hCoeffBound16 hCoeffAux2 hRatioBound9 hParamBound hMuLe2 hi.2.1
         (hGammaBound i i.isLt) hRoundedGammaLe ?_
       refine truncated_weighted_sum_lower _ (k : ℝ) (Size2.sz k : ℝ) _ (PrimeDefectBounds.baseMargin k s) (γ ↑i)
           (fun f => g ↑i f)

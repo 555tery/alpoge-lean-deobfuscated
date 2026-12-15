@@ -24,20 +24,27 @@ def IsReversingFixedLocus (f : PolynomialRingAut K) (C : Set (Fin 2 → K)) : Pr
   ∃ (σ : PolynomialRingAut K) (l : ℕ), 0 < l ∧ σ * σ = 1 ∧ σ * f ^ l * σ = (f ^ l)⁻¹ ∧ Function.fixedPoints (act2 σ) = C
 def HaveCommonNonzeroPower (f g : PolynomialRingAut K) : Prop := ∃ m n : ℤ, m ≠ 0 ∧ n ≠ 0 ∧ f ^ m = g ^ n
 def CoveredByCommonPeriodicCurves (f g : PolynomialRingAut K) (S : Set (Fin 2 → K)) : Prop :=
-  ∃ T : Finset (Place2 K), (∀ P ∈ T, Irreducible P ∧ IsReversingFixedLocus f (EightfoldSymplecticData P) ∧ IsReversingFixedLocus g (EightfoldSymplecticData P)) ∧ (S \ ⋃ P ∈ T, EightfoldSymplecticData P).Finite
+  ∃ T : Finset (Place2 K), (∀ P ∈ T, Irreducible P ∧ IsReversingFixedLocus f (EightfoldSymplecticData P) ∧
+      IsReversingFixedLocus g (EightfoldSymplecticData P)) ∧ (S \ ⋃ P ∈ T, EightfoldSymplecticData P).Finite
 end
 
-def periodicPointsOnCurveStatement : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (f : PolynomialRingAut K), HasUnboundedDegreeGrowth f →
-  ∀ P : Place2 K, Irreducible P → ((periodicPoints f ∩ EightfoldSymplecticData P).Infinite ↔ IsReversingFixedLocus f (EightfoldSymplecticData P))
-def commonPeriodicPointsStatement : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (f g : PolynomialRingAut K), HasUnboundedDegreeGrowth f → HasUnboundedDegreeGrowth g →
+def periodicPointsOnCurveStatement : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (f :
+    PolynomialRingAut K), HasUnboundedDegreeGrowth f →
+  ∀ P : Place2 K, Irreducible P → ((periodicPoints f ∩ EightfoldSymplecticData P).Infinite ↔
+      IsReversingFixedLocus f (EightfoldSymplecticData P))
+def commonPeriodicPointsStatement : Prop := ∀ (K : Type) [Field K] [CharZero K] [IsAlgClosed K] (f g :
+    PolynomialRingAut K), HasUnboundedDegreeGrowth f → HasUnboundedDegreeGrowth g →
   (¬ HaveCommonNonzeroPower f g ↔ CoveredByCommonPeriodicCurves f g (periodicPoints f ∩ periodicPoints g))
 
 abbrev Qbar : Type := AlgebraicClosure ℚ
 def sumAbsLogHeights (x : Fin 2 → Qbar) : ℝ := ∑ i, NumberField.absLogHeight₁ (x i)
 def small (f : PolynomialRingAut Qbar) (ε : ℝ) : Set (Fin 2 → Qbar) :=
   {x | ∃ᶠ n : ℕ in atTop, sumAbsLogHeights (act2 (f ^ n) x) + sumAbsLogHeights (act2 (f ^ n)⁻¹ x) ≤ ε * indexWeight (f ^ n)}
-def smallPointsOnCurveStatement : Prop := ∀ f : PolynomialRingAut Qbar, HasUnboundedDegreeGrowth f → ∀ P : Place2 Qbar, Irreducible P → ¬ IsReversingFixedLocus f (EightfoldSymplecticData P) →
+def smallPointsOnCurveStatement : Prop := ∀ f : PolynomialRingAut Qbar, HasUnboundedDegreeGrowth f →
+    ∀ P : Place2 Qbar, Irreducible P → ¬ IsReversingFixedLocus f (EightfoldSymplecticData P) →
   ∃ ε > 0, (small f ε ∩ EightfoldSymplecticData P).Finite
-def commonSmallPointsStatement : Prop := ∀ f g : PolynomialRingAut Qbar, HasUnboundedDegreeGrowth f → HasUnboundedDegreeGrowth g → ¬ HaveCommonNonzeroPower f g → ∃ ε > 0, CoveredByCommonPeriodicCurves f g (small f ε ∩ small g ε)
+def commonSmallPointsStatement : Prop := ∀ f g : PolynomialRingAut Qbar, HasUnboundedDegreeGrowth f →
+    HasUnboundedDegreeGrowth g → ¬ HaveCommonNonzeroPower f g → ∃ ε > 0, CoveredByCommonPeriodicCurves f g
+    (small f ε ∩ small g ε)
 
 end logHouseBound

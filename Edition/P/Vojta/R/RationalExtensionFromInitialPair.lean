@@ -10,8 +10,8 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
-open StatementData NumberField MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7.SubstMap
+open StatementData NumberField MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field ArithmeticCore.V.Main7
 open Fintype (card)
 
 private theorem bounded_mono47 {σ : Type} {e e' : ℕ} {P : MvPolynomial σ ℤ} (h : e ≤ e') (hP : Bounded2 e P) :
@@ -136,4 +136,4 @@ theorem rationalExtensionByDescent_holds : RationalExtensionReduction := by
   refine le_trans (mul_le_mul_of_nonneg_right ?_ (ht_nonneg11 _)) (hS.2 (X.j j))
   exact_mod_cast hDivBound _ (by omega)
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

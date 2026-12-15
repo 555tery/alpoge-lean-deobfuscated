@@ -35,11 +35,14 @@ theorem productPolynomial_eq_nodePoly : D.productPolynomial_mul = nodePoly b fun
 theorem mem_iff_forall_shifted_step {e : ℕ} {x : Fin e → M.W} : x ∈ (D.product_le_sections e).1 ↔ ∀ v, ∃ u : Fin e → M.W,
     (∀ j : Fin e, u j ∈ component2 D v (D.R v - (j : ℕ))) ∧ act2 M.W (symPowMatrix (chartMatrix (b v : OnePoint K)) e) u = x := by
   rw [Data2.product_le_sections, ← Finset.inf_univ_eq_iInf, SubmoduleModel.Sub.mem_finset_inf]
-  simp only [Finset.mem_univ, forall_const, SubmoduleModel.Sub.mem_map2, mem_sigmaTensor_iff, hg, component2, mem_to_submodule_iff_const_mem, Int.cast_sub, Int.cast_natCast]
+  simp only [Finset.mem_univ, forall_const, SubmoduleModel.Sub.mem_map2, mem_sigmaTensor_iff, hg, component2,
+      mem_to_submodule_iff_const_mem, Int.cast_sub, Int.cast_natCast]
 
-theorem globalSection_of_mem_sections {e : ℕ} {x : Fin e → M.W} (hx : x ∈ (D.product_le_sections e).1) {c : ℤ} (hc : c + e ≤ D.degree2 + 1) :
+theorem globalSection_of_mem_sections {e : ℕ} {x : Fin e → M.W} (hx : x ∈ (D.product_le_sections e).1) {c :
+    ℤ} (hc : c + e ≤ D.degree2 + 1) :
     coefficientSpace b (component2 D) c ((right_base_of_compatible_forms (nodePoly b D.R))⁻¹ • copyIndex K e x) := by
-  refine ⟨fun v => ?_, fun s hs => smul_mem_regularTensor (inv_mem_regularSubalgebra (eval_nodePoly_ne_zero _ hs)) (mem_regularTensor_of_specializesTo (specializesTo_polyTensor_evalRow s e x)),
+  refine ⟨fun v => ?_, fun s hs => smul_mem_regularTensor (inv_mem_regularSubalgebra (eval_nodePoly_ne_zero _ hs))
+      (mem_regularTensor_of_specializesTo (specializesTo_polyTensor_evalRow s e x)),
     ?_⟩
   · obtain ⟨u, hu, rfl⟩ := (mem_iff_forall_shifted_step hg).1 hx v
     obtain ⟨q, hq, e⟩ := nodePoly_factor_at D.R (injective_chart_parameter hg) v
@@ -58,7 +61,8 @@ theorem globalSection_of_mem_sections {e : ℕ} {x : Fin e → M.W} (hx : x ∈ 
     rw [Data2.degree2] at hc
     omega
 
-theorem polyTensor_mem_gen_of_sections {e : ℕ} {x : Fin e → M.W} (hx : x ∈ (D.product_le_sections e).1) {c : ℤ} (hc : c + e ≤ D.degree2 + 1) :
+theorem polyTensor_mem_gen_of_sections {e : ℕ} {x : Fin e → M.W} (hx : x ∈ (D.product_le_sections e).1) {c :
+    ℤ} (hc : c + e ≤ D.degree2 + 1) :
     copyIndex K e x ∈ gen b (component2 D) c :=
   (Submodule.smul_mem_iff _ (inv_ne_zero (algebraMap_ne_zero2 (nodePoly_ne_zero b D.R)))).1
     (Submodule.subset_span (globalSection_of_mem_sections hg hx hc))
@@ -76,14 +80,17 @@ theorem polyTensor_mem_gen_of_shiftSpan {e e' : ℕ} (he : e ≤ e') {x : Fin e'
     exact Submodule.smul_mem (gen b (component2 D) c) _ (polyTensor_mem_gen_of_sections hg hγ hc)
   exact hComapLe hx
 
-theorem polyTensor_mem_gen_of_saturated {e : ℕ} {y : Fin e → M.W} (hy : y ∈ (D.product_le_saturatedFamily e e).1) {c : ℤ} (hc : c + e ≤ D.degree2 + 1) :
+theorem polyTensor_mem_gen_of_saturated {e : ℕ} {y : Fin e → M.W} (hy : y ∈ (D.product_le_saturatedFamily e e).1)
+    {c : ℤ} (hc : c + e ≤ D.degree2 + 1) :
     copyIndex K e y ∈ gen b (component2 D) c := by
   have h := polyTensor_mem_gen_of_shiftSpan hg (c := c) (by omega) (SubmoduleModel.Sub.mem_comap2.1 hy) (by omega)
   rw [productPolynomial_eq_nodePoly hg, polyTensor_multMatrix (by simp [natDegree_nodePoly, Data2.degree2, Finset.mul_sum])] at h
   exact (Submodule.smul_mem_iff _ (algebraMap_ne_zero2 (nodePoly_ne_zero _ _))).1 h
 
-theorem coeff_mem_shiftedStep_of_nodePoly {e : ℕ} (v : Fin k) {u : Fin e → M.W} {w} (hw : w ∈ filteredLocalSections (b v) (component2 D v))
-    (h : ∑ j : Fin e, right_base_of_compatible_forms ((X - C (b v)) ^ (j : ℕ)) ⊗ₜ[K] u j = right_base_of_compatible_forms (nodePoly b D.R) • w) (j : Fin e) :
+theorem coeff_mem_shiftedStep_of_nodePoly {e : ℕ} (v : Fin k) {u : Fin e → M.W} {w} (hw : w ∈ filteredLocalSections (b v)
+    (component2 D v))
+    (h : ∑ j : Fin e, right_base_of_compatible_forms ((X - C (b v)) ^ (j : ℕ)) ⊗ₜ[K] u j =
+        right_base_of_compatible_forms (nodePoly b D.R) • w) (j : Fin e) :
     u j ∈ component2 D v (D.R v - (j : ℕ)) := by
   refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff _ _).1 fun φ hφ => ?_
   obtain ⟨q, -, e⟩ := nodePoly_factor_at D.R (injective_chart_parameter hg) v
@@ -97,7 +104,8 @@ theorem coeff_mem_shiftedStep_of_nodePoly {e : ℕ} (v : Fin k) {u : Fin e → M
   ring
 
 variable [IsAlgClosed K]
-theorem exists_mem_sections_of_globalSection {c : ℤ} {w} (hw : coefficientSpace b (component2 D) c w) {e : ℕ} (he : (D.degree2 : ℤ) < c + e) :
+theorem exists_mem_sections_of_globalSection {c : ℤ} {w} (hw : coefficientSpace b (component2 D) c w) {e :
+    ℕ} (he : (D.degree2 : ℤ) < c + e) :
     ∃ x ∈ (D.product_le_sections e).1, copyIndex K e x = right_base_of_compatible_forms (nodePoly b D.R) • w := by
   have hP := algebraMap_ne_zero2 (nodePoly_ne_zero b D.R)
   obtain ⟨e', y, hy⟩ := exists_polynomial_of_regular_at_finite (w := right_base_of_compatible_forms (nodePoly b D.R) • w) fun s => by
@@ -106,7 +114,8 @@ theorem exists_mem_sections_of_globalSection {c : ℤ} {w} (hw : coefficientSpac
     · obtain ⟨v, rfl⟩ : ∃ v, s = b v := by simpa using hs
       obtain ⟨q, -, e⟩ := nodePoly_factor_at D.R (injective_chart_parameter hg) v
       rw [e, mul_comm, map_mul, mul_smul, map_pow, algebraMap_X_sub_C]
-      exact smul_mem_regularTensor (algebraMap_mem_regularSubalgebra _ q) (xSubC_pow_smul_mem_regularTensor  (shiftedStep_eq_bot_of_gt v) (hw.node v))
+      exact smul_mem_regularTensor (algebraMap_mem_regularSubalgebra _ q)
+          (xSubC_pow_smul_mem_regularTensor  (shiftedStep_eq_bot_of_gt v) (hw.node v))
   obtain ⟨x, hx⟩ := exists_polyTensor_degree_bound y (nodePoly_ne_zero b D.R) (c := c) (e := e) (by rwa [natDegree_nodePoly])
     (by rw [← hy, mul_smul, inv_smul_smul₀ hP]; exact hw.infty)
   refine ⟨x, (mem_iff_forall_shifted_step hg).2 fun v => ?_, hx.trans hy.symm⟩

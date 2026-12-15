@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.E
 
-namespace DegreeBounds5
+namespace DecicPolynomials
 
 open MvPolynomial CyclicIsogenyBounds.G
 
@@ -39,15 +39,15 @@ theorem vars_pderiv_subset2 (j : Fin n) (g : MvPolynomial (Fin n) ℤ) :
   rw [Finsupp.add_apply]
   omega
 
-theorem sum_exponents_add_single_one (d : Fin n →₀ ℕ) (j : Fin n) (k : ℕ) :
+theorem sum_add_single4 (d : Fin n →₀ ℕ) (j : Fin n) (k : ℕ) :
     ((d + Finsupp.single j k).sum fun _ e => e) = (d.sum fun _ e => e) + k := by
   rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl]
 
-theorem total_degree_pderiv_le (j : Fin n) (g : MvPolynomial (Fin n) ℤ) :
+theorem totalDegree_pderiv_le_sub_one (j : Fin n) (g : MvPolynomial (Fin n) ℤ) :
     (pderiv j g).totalDegree ≤ g.totalDegree - 1 := by
   refine Finset.sup_le fun d hd => ?_
   have h := le_totalDegree (add_single_mem_support_of_pderiv hd)
-  rw [sum_exponents_add_single_one] at h
+  rw [sum_add_single4] at h
   omega
 
 theorem pderiv_preserves_leading_form {j : Fin n} {g : MvPolynomial (Fin n) ℤ} (hg : IsLeadingInVar j g)
@@ -60,7 +60,7 @@ theorem pderiv_preserves_leading_form {j : Fin n} {g : MvPolynomial (Fin n) ℤ}
     rw [Finsupp.single_eq_same]
     omega
   have hPderivTotalDegree : (pderiv j g).totalDegree = g.totalDegree - 1 := by
-    refine le_antisymm (total_degree_pderiv_le j g) ?_
+    refine le_antisymm (totalDegree_pderiv_le_sub_one j g) ?_
     have h := le_totalDegree (mem_support_iff.mpr hc')
     rwa [Finsupp.sum_single_index rfl] at h
   refine ⟨⟨(vars_pderiv_subset2 j g).trans hWitness, ?_⟩, hPderivTotalDegree⟩
@@ -148,15 +148,15 @@ theorem two_pow_mul_le_exp_bound (δ : ℕ) (hδ : 1024 ≤ δ) :
     _ = 2 ^ (δ + δ ^ 20000) := (pow_add 2 _ _).symm
     _ ≤ 2 ^ (δ ^ 50000) := Nat.pow_le_pow_right (by norm_num) (by omega)
 
-theorem aeval_bind_swap_sub {F : Type} [Field F] (h1b : ShearProperties) (j : Fin 10) (c : Fin 10 → ℕ) (b : ℕ)
+theorem aeval_shear_inverse {F : Type} [Field F] (h1b : ShearPreservesBounds) (j : Fin 10) (c : Fin 10 → ℕ) (b : ℕ)
     (hb : ∀ i, c i ≤ b) (ξ : Fin 10 → F) (P : MvPolynomial (Fin 10) ℤ) :
-    aeval (fun i => aeval ξ (inverseShearMatrix2 j c i)) (bind₁ (shearMatrix j c) P) = aeval ξ P := by
+    aeval (fun i => aeval ξ (shearInverse2 j c i)) (bind₁ (shearMap j c) P) = aeval ξ P := by
   rw [aeval_bind₁]
-  have hf : (fun i => aeval (fun i => aeval ξ (inverseShearMatrix2 j c i)) (shearMatrix j c i)) = ξ := by
+  have hf : (fun i => aeval (fun i => aeval ξ (shearInverse2 j c i)) (shearMap j c i)) = ξ := by
     funext i
     have e := (h1b 10 j c b hb (X i)).2.2.2.2.2.1
     rw [bind₁_X_right] at e
-    exact (aeval_bind₁ ξ (inverseShearMatrix2 j c) (shearMatrix j c i)).symm.trans (by rw [e, aeval_X])
+    exact (aeval_bind₁ ξ (shearInverse2 j c) (shearMap j c i)).symm.trans (by rw [e, aeval_X])
   rw [hf]
 
 theorem bind_isHomogeneous_one {σ : Type} (f : σ → MvPolynomial (Fin 10) ℤ) (φ : MvPolynomial σ ℤ)
@@ -166,8 +166,8 @@ theorem bind_isHomogeneous_one {σ : Type} (f : σ → MvPolynomial (Fin 10) ℤ
   rw [one_mul] at h
   exact h
 
-theorem shear_isHomogeneous_one (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) : (shearMatrix j c i).IsHomogeneous 1 := by
-  unfold shearMatrix
+theorem shear_isHomogeneous_one (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) : (shearMap j c i).IsHomogeneous 1 := by
+  unfold shearMap
   split_ifs
   · have h := (isHomogeneous_C (Fin 10) (c i : ℤ)).mul (isHomogeneous_X ℤ j)
     rw [zero_add] at h
@@ -175,8 +175,8 @@ theorem shear_isHomogeneous_one (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) :
   · exact isHomogeneous_X ℤ i
 
 theorem inverseShear_isHomogeneous_one (j : Fin 10) (c : Fin 10 → ℕ) (i : Fin 10) :
-    (inverseShearMatrix2 j c i).IsHomogeneous 1 := by
-  unfold inverseShearMatrix2
+    (shearInverse2 j c i).IsHomogeneous 1 := by
+  unfold shearInverse2
   split_ifs
   · have h := (isHomogeneous_C (Fin 10) (c i : ℤ)).mul (isHomogeneous_X ℤ j)
     rw [zero_add] at h
@@ -188,7 +188,7 @@ theorem coeffNorm_X (i : Fin 10) : mvPolynomialCoeffNorm (X i : MvPolynomial (Fi
   rfl
 
 theorem generic_at_zero {F : Type} [Field F] [CharZero F] (δ : ℕ) (ξ : Fin 10 → F) :
-    ForGenericSequence 0 δ ξ := by
+    NoSmallRelations 0 δ ξ := by
   intro G hG hWitness _
   have hd : G.totalDegree = 0 := by
     refine Nat.eq_zero_of_le_zero (Finset.sup_le fun s hs => ?_)
@@ -205,50 +205,50 @@ theorem generic_at_zero {F : Type} [Field F] [CharZero F] (δ : ℕ) (ξ : Fin 1
   rw [hG', aeval_C]
   simpa using hc
 
-theorem exists_power_series_correction (hLeAux2 : ShearLeading) (h1b : ShearProperties) {F : Type} [Field F] [CharZero F] (x : Fin 10 → F)
+theorem exists_power_series_correction (hInverse6 : ShearMakesLeading) (h1b : ShearPreservesBounds) {F : Type} [Field F] [CharZero F] (x : Fin 10 → F)
     (z δ : ℕ) (hz : z + 1 ≤ 10) (hδ : 1024 ≤ δ) (ξ : Fin 10 → F)
     (lam mu m : Fin 10 → MvPolynomial (Fin 10) ℤ)
-    (hS : isRegularAtPoint x (z + 1) δ ξ lam mu m) (hm : ∀ j : Fin 10, z + 1 ≤ j.val → mvPolynomialCoeffNorm (m j) ≤ 2 ^ δ)
-    (hl : ∀ i, mvPolynomialCoeffNorm (lam i) ≤ 2 ^ δ ∧ mvPolynomialCoeffNorm (mu i) ≤ 2 ^ δ) (hng : ¬ ForGenericSequence (z + 1) δ ξ) :
-    ∃ (combined : Fin 10 → F) (alpha2 mu' m' : Fin 10 → MvPolynomial (Fin 10) ℤ),
-      isRegularAtPoint x z (δ ^ 50000) combined alpha2 mu' m' ∧
+    (hS : IsEliminationSetup x (z + 1) δ ξ lam mu m) (hm : ∀ j : Fin 10, z + 1 ≤ j.val → mvPolynomialCoeffNorm (m j) ≤ 2 ^ δ)
+    (hl : ∀ i, mvPolynomialCoeffNorm (lam i) ≤ 2 ^ δ ∧ mvPolynomialCoeffNorm (mu i) ≤ 2 ^ δ) (hng : ¬ NoSmallRelations (z + 1) δ ξ) :
+    ∃ (baseHom2 : Fin 10 → F) (hLamBound8 mu' m' : Fin 10 → MvPolynomial (Fin 10) ℤ),
+      IsEliminationSetup x z (δ ^ 50000) baseHom2 hLamBound8 mu' m' ∧
         (∀ j : Fin 10, z ≤ j.val → mvPolynomialCoeffNorm (m' j) ≤ 2 ^ (δ ^ 50000)) ∧
-        ∀ i, mvPolynomialCoeffNorm (alpha2 i) ≤ 2 ^ (δ ^ 50000) ∧ mvPolynomialCoeffNorm (mu' i) ≤ 2 ^ (δ ^ 50000) := by
+        ∀ i, mvPolynomialCoeffNorm (hLamBound8 i) ≤ 2 ^ (δ ^ 50000) ∧ mvPolynomialCoeffNorm (mu' i) ≤ 2 ^ (δ ^ 50000) := by
   classical
   obtain ⟨-, ⟨hlh, hLBound, hlm, hml⟩, hx, hAuxCondition, hFinalCondition⟩ := hS
-  unfold ForGenericSequence at hng
+  unfold NoSmallRelations at hng
   push_neg at hng
   obtain ⟨G, hGSpec, hGAux, ⟨hG3, hGCondition⟩, hGξ⟩ := hng
-  have hT : signedCoordinateSum δ = δ ^ 20000 := by unfold signedCoordinateSum; rfl
+  have hT : degreeBound22 δ = δ ^ 20000 := by unfold degreeBound22; rfl
   rw [hT] at hG3 hGCondition
   have hDeltaBound := linear_log_le_sq δ hδ
   obtain ⟨zIndex, hj0⟩ : ∃ zIndex : Fin 10, zIndex.val = z := ⟨⟨z, by omega⟩, rfl⟩
-  have hGVarsSubset : G.vars ⊆ le_ack_five_factorial_add zIndex := by
+  have hGVarsSubset : G.vars ⊆ indicesLe zIndex := by
     intro i hi
     have h := hGAux hi
-    simp only [lowerIndexFinset, le_ack_five_factorial_add, Finset.mem_filter, Finset.mem_univ, true_and] at h ⊢
+    simp only [lowerIndexFinset, indicesLe, Finset.mem_filter, Finset.mem_univ, true_and] at h ⊢
     rw [Fin.le_def]
     omega
-  obtain ⟨c, hcb, -, -, hlead⟩ := hLeAux2 10 zIndex G hGSpec hGVarsSubset ℚ 1 0 (Or.inl one_ne_zero)
+  obtain ⟨c, hcb, -, -, hlead⟩ := hInverse6 10 zIndex G hGSpec hGVarsSubset ℚ 1 0 (Or.inl one_ne_zero)
   have hCBound : ∀ i, c i ≤ δ ^ 20000 + 1 := fun i => (hcb i).trans (by omega)
   have E := h1b 10 zIndex c (δ ^ 20000 + 1) hCBound
-  obtain ⟨combined, hCombinedEq⟩ : ∃ combined : Fin 10 → F, combined = fun i => aeval ξ (inverseShearMatrix2 zIndex c i) := ⟨_, rfl⟩
-  have hEvalBindEq : ∀ P, aeval combined (bind₁ (shearMatrix zIndex c) P) = aeval ξ P := by
+  obtain ⟨baseHom2, hCombinedEq⟩ : ∃ baseHom2 : Fin 10 → F, baseHom2 = fun i => aeval ξ (shearInverse2 zIndex c i) := ⟨_, rfl⟩
+  have hEvalBindEq : ∀ P, aeval baseHom2 (bind₁ (shearMap zIndex c) P) = aeval ξ P := by
     intro P
     rw [hCombinedEq]
-    exact aeval_bind_swap_sub h1b zIndex c _ hCBound ξ P
-  set H := bind₁ (shearMatrix zIndex c) G with hHDef
+    exact aeval_shear_inverse h1b zIndex c _ hCBound ξ P
+  set H := bind₁ (shearMap zIndex c) G with hHDef
   have hTotalDegreeEq : H.totalDegree = G.totalDegree := (E G).1
   have hHBound : mvPolynomialCoeffNorm H ≤ 2 ^ (δ ^ 20000) * (δ ^ 20000 + 1 + 1) ^ (δ ^ 20000) :=
     (E G).2.2.1.trans (Nat.mul_le_mul hGCondition (Nat.pow_le_pow_right (by omega) hG3))
-  have hEvalHZero : aeval combined H = 0 := by rw [hEvalBindEq]; exact hGξ
-  have hTopDerivEvalNeZero : aeval combined ((⇑(pderiv zIndex))^[H.totalDegree] H) ≠ 0 := by
+  have hEvalHZero : aeval baseHom2 H = 0 := by rw [hEvalBindEq]; exact hGξ
+  have hTopDerivEvalNeZero : aeval baseHom2 ((⇑(pderiv zIndex))^[H.totalDegree] H) ≠ 0 := by
     obtain ⟨⟨-, hc⟩, hd⟩ := iterate_pderiv_leading_form hlead H.totalDegree le_rfl
     rw [Nat.sub_self] at hd
     rw [hd, Finsupp.single_zero] at hc
     rw [totalDegree_eq_zero_iff_eq_C.mp hd, aeval_C]
     simpa using hc
-  have hex : ∃ k, aeval combined ((⇑(pderiv zIndex))^[k] H) ≠ 0 := ⟨_, hTopDerivEvalNeZero⟩
+  have hex : ∃ k, aeval baseHom2 ((⇑(pderiv zIndex))^[k] H) ≠ 0 := ⟨_, hTopDerivEvalNeZero⟩
   have hFindSpec := Nat.find_spec hex
   have hFindLe : Nat.find hex ≤ H.totalDegree := Nat.find_min' hex hTopDerivEvalNeZero
   have hFindNeZero : Nat.find hex ≠ 0 := by
@@ -256,7 +256,7 @@ theorem exists_power_series_correction (hLeAux2 : ShearLeading) (h1b : ShearProp
     rw [h] at hFindSpec
     exact hFindSpec hEvalHZero
   obtain ⟨k, hk⟩ : ∃ k, Nat.find hex = k + 1 := ⟨Nat.find hex - 1, by omega⟩
-  have hNotDerivEvalNeZero : ¬ (aeval combined ((⇑(pderiv zIndex))^[k] H) ≠ 0) := Nat.find_min hex (by omega)
+  have hNotDerivEvalNeZero : ¬ (aeval baseHom2 ((⇑(pderiv zIndex))^[k] H) ≠ 0) := Nat.find_min hex (by omega)
   push_neg at hNotDerivEvalNeZero
   rw [hk, Function.iterate_succ_apply'] at hFindSpec
   obtain ⟨hDerivSpec, hdk⟩ := iterate_pderiv_leading_form hlead k (by omega)
@@ -265,10 +265,10 @@ theorem exists_power_series_correction (hLeAux2 : ShearLeading) (h1b : ShearProp
     refine Nat.mul_le_mul ?_ hHBound
     exact (Nat.pow_le_pow_left (by omega) k).trans (Nat.pow_le_pow_right (by omega) (by omega))
   obtain ⟨m', hm'⟩ : ∃ m' : Fin 10 → MvPolynomial (Fin 10) ℤ,
-      m' = fun j => if j = zIndex then (⇑(pderiv zIndex))^[k] H else bind₁ (shearMatrix zIndex c) (m j) :=
+      m' = fun j => if j = zIndex then (⇑(pderiv zIndex))^[k] H else bind₁ (shearMap zIndex c) (m j) :=
     ⟨_, rfl⟩
   have hUpdatedAtIndex : m' zIndex = (⇑(pderiv zIndex))^[k] H := by rw [hm']; simp
-  have hUpdatedAway : ∀ j, j ≠ zIndex → m' j = bind₁ (shearMatrix zIndex c) (m j) := by
+  have hUpdatedAway : ∀ j, j ≠ zIndex → m' j = bind₁ (shearMap zIndex c) (m j) := by
     intro j hj
     rw [hm']
     simp [hj]
@@ -289,33 +289,33 @@ theorem exists_power_series_correction (hLeAux2 : ShearLeading) (h1b : ShearProp
       obtain ⟨-, hdj, -⟩ := hAuxCondition j (hlt j hj hjNeIndex).2
       refine ((E (m j)).2.2.1.trans ?_).trans (two_pow_mul_pow_le_exp_bound δ hδ)
       exact Nat.mul_le_mul (hm j (hlt j hj hjNeIndex).2) (Nat.pow_le_pow_right (by omega) hdj)
-  have hln : ∀ i, mvPolynomialCoeffNorm (bind₁ (shearMatrix zIndex c) (lam i)) ≤ 2 ^ (δ ^ 50000) ∧
-      mvPolynomialCoeffNorm (bind₁ mu (inverseShearMatrix2 zIndex c i)) ≤ 2 ^ (δ ^ 50000) := by
+  have hln : ∀ i, mvPolynomialCoeffNorm (bind₁ (shearMap zIndex c) (lam i)) ≤ 2 ^ (δ ^ 50000) ∧
+      mvPolynomialCoeffNorm (bind₁ mu (shearInverse2 zIndex c i)) ≤ 2 ^ (δ ^ 50000) := by
     intro i
     constructor
     · refine ((E (lam i)).2.2.1.trans ?_).trans (two_pow_mul_le_exp_bound δ hδ)
       refine Nat.mul_le_mul (hl i).1 ?_
       exact (Nat.pow_le_pow_right (by omega) (hlh i).1.totalDegree_le).trans (pow_one _).le
-    · have e1 : (inverseShearMatrix2 zIndex c i).totalDegree = 1 := by
+    · have e1 : (shearInverse2 zIndex c i).totalDegree = 1 := by
         have h := (E (X i)).2.1
         rwa [bind₁_X_right, totalDegree_X] at h
-      have e2 : mvPolynomialCoeffNorm (inverseShearMatrix2 zIndex c i) ≤ δ ^ 20000 + 1 + 1 := by
+      have e2 : mvPolynomialCoeffNorm (shearInverse2 zIndex c i) ≤ δ ^ 20000 + 1 + 1 := by
         have h := (E (X i)).2.2.2.1
         rwa [bind₁_X_right, totalDegree_X, coeffNorm_X, one_mul, pow_one] at h
-      have hsub := (polynomial_substitution_bounds (Fin 10) (Fin 10) (inverseShearMatrix2 zIndex c i) mu).1 (2 ^ δ)
+      have hsub := (polynomial_substitution_bounds (Fin 10) (Fin 10) (shearInverse2 zIndex c i) mu).1 (2 ^ δ)
         Nat.one_le_two_pow (fun k => (hl k).2)
       rw [e1, pow_one] at hsub
       refine (hsub.trans ?_).trans (two_pow_mul_le_exp_bound δ hδ)
       rw [Nat.mul_comm]
       exact Nat.mul_le_mul le_rfl e2
-  refine ⟨combined, fun i => bind₁ (shearMatrix zIndex c) (lam i), fun i => bind₁ mu (inverseShearMatrix2 zIndex c i), m', ?_,
+  refine ⟨baseHom2, fun i => bind₁ (shearMap zIndex c) (lam i), fun i => bind₁ mu (shearInverse2 zIndex c i), m', ?_,
     hmn, hln⟩
-  unfold isRegularAtPoint IsBoundedLinearCoordChange IsSplitGadget
+  unfold IsEliminationSetup IsBoundedLinearCoordChange IsSplitGadget
   refine ⟨by omega, ⟨fun i => ⟨bind_isHomogeneous_one _ _ (hlh i).1 (shear_isHomogeneous_one zIndex c), (hln i).1.trans hsq⟩,
     fun i => ⟨bind_isHomogeneous_one _ _ (inverseShear_isHomogeneous_one zIndex c i) (fun k => (hLBound k).1), (hln i).2.trans hsq⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
   · intro i
     rw [bind₁_bind₁]
-    have e : (fun k' => bind₁ (fun k => bind₁ (shearMatrix zIndex c) (lam k)) (mu k')) = shearMatrix zIndex c := by
+    have e : (fun k' => bind₁ (fun k => bind₁ (shearMap zIndex c) (lam k)) (mu k')) = shearMap zIndex c := by
       funext k'
       rw [← bind₁_bind₁, hlm k', bind₁_X_right]
     rw [e]
@@ -323,7 +323,7 @@ theorem exists_power_series_correction (hLeAux2 : ShearLeading) (h1b : ShearProp
     rwa [bind₁_X_right] at e2
   · intro i
     rw [bind₁_bind₁]
-    have e : (fun k' => bind₁ (fun k => bind₁ mu (inverseShearMatrix2 zIndex c k)) (shearMatrix zIndex c k')) = mu := by
+    have e : (fun k' => bind₁ (fun k => bind₁ mu (shearInverse2 zIndex c k)) (shearMap zIndex c k')) = mu := by
       funext k'
       have e2 := (E (X k')).2.2.2.2.2.1
       rw [bind₁_X_right] at e2
@@ -352,15 +352,15 @@ theorem exists_power_series_correction (hLeAux2 : ShearLeading) (h1b : ShearProp
     · rw [hUpdatedAway j hjNeIndex, ((E (m j)).2.2.2.2.2.2 j (hlt j hj hjNeIndex).1).2, hEvalBindEq, hEvalBindEq]
       exact hFinalCondition j (hlt j hj hjNeIndex).2
 
-theorem exists_factor_of_surjective (hLeAux2 : ShearLeading) (h1b : ShearProperties) {F : Type} [Field F] [CharZero F] (x : Fin 10 → F)
+theorem exists_bounded_elimination (hInverse6 : ShearMakesLeading) (h1b : ShearPreservesBounds) {F : Type} [Field F] [CharZero F] (x : Fin 10 → F)
     (K : ℕ) (hK : 1024 ≤ K) :
     ∀ z : ℕ, z ≤ 10 → ∀ δ : ℕ, K ≤ δ → δ ≤ K ^ (50000 ^ (10 - z)) →
       ∀ (ξ : Fin 10 → F) (lam mu m : Fin 10 → MvPolynomial (Fin 10) ℤ),
-        isRegularAtPoint x z δ ξ lam mu m → (∀ j : Fin 10, z ≤ j.val → mvPolynomialCoeffNorm (m j) ≤ 2 ^ δ) →
+        IsEliminationSetup x z δ ξ lam mu m → (∀ j : Fin 10, z ≤ j.val → mvPolynomialCoeffNorm (m j) ≤ 2 ^ δ) →
         (∀ i, mvPolynomialCoeffNorm (lam i) ≤ 2 ^ δ ∧ mvPolynomialCoeffNorm (mu i) ≤ 2 ^ δ) →
         ∃ z δ : ℕ, K ≤ δ ∧ δ ≤ K ^ (50000 ^ 10) ∧
           ∃ (ξ : Fin 10 → F) (lam mu m : Fin 10 → MvPolynomial (Fin 10) ℤ),
-            isRegularAtPoint x z δ ξ lam mu m ∧ ForGenericSequence z δ ξ ∧
+            IsEliminationSetup x z δ ξ lam mu m ∧ NoSmallRelations z δ ξ ∧
               (∀ j : Fin 10, z ≤ j.val → mvPolynomialCoeffNorm (m j) ≤ 2 ^ δ) ∧
               ∀ i, mvPolynomialCoeffNorm (lam i) ≤ 2 ^ δ ∧ mvPolynomialCoeffNorm (mu i) ≤ 2 ^ δ := by
   intro z
@@ -371,40 +371,40 @@ theorem exists_factor_of_surjective (hLeAux2 : ShearLeading) (h1b : ShearPropert
     exact ⟨0, δ, hDeltaMul3, hδ, ξ, lam, mu, m, hS, generic_at_zero δ ξ, hm, hl⟩
   | succ z ih =>
     intro hz δ hDeltaMul3 hδ ξ lam mu m hS hm hl
-    by_cases hg : ForGenericSequence (z + 1) δ ξ
+    by_cases hg : NoSmallRelations (z + 1) δ ξ
     · exact ⟨z + 1, δ, hDeltaMul3, hδ.trans (Nat.pow_le_pow_right (by omega)
         (Nat.pow_le_pow_right (by norm_num) (by omega))), ξ, lam, mu, m, hS, hg, hm, hl⟩
-    · obtain ⟨combined, alpha2, mu', m', hS', hm', hl'⟩ :=
-        exists_power_series_correction hLeAux2 h1b x z δ hz (hK.trans hDeltaMul3) ξ lam mu m hS hm hl hg
+    · obtain ⟨baseHom2, hLamBound8, mu', m', hS', hm', hl'⟩ :=
+        exists_power_series_correction hInverse6 h1b x z δ hz (hK.trans hDeltaMul3) ξ lam mu m hS hm hl hg
       refine ih (by omega) (δ ^ 50000) (hDeltaMul3.trans (Nat.le_self_pow (by norm_num) δ)) ?_
-        combined alpha2 mu' m' hS' hm' hl'
+        baseHom2 hLamBound8 mu' m' hS' hm' hl'
       have e : 10 - z = 10 - (z + 1) + 1 := by omega
       calc δ ^ 50000 ≤ (K ^ (50000 ^ (10 - (z + 1)))) ^ 50000 := Nat.pow_le_pow_left hδ _
         _ = K ^ (50000 ^ (10 - z)) := by
           rw [e, pow_succ (50000 : ℕ) (10 - (z + 1)), pow_mul]
 
-end DegreeBounds5
+end DecicPolynomials
 
 open MvPolynomial CyclicIsogenyBounds.G
 
-theorem exists_generic_coordinates (hLeAux2 : ShearLeading) (h1b : ShearProperties) : EuclideanPlane := by
+theorem exists_generic_coordinates (hInverse6 : ShearMakesLeading) (h1b : ShearPreservesBounds) : EuclideanPlane := by
   intro F _ _ x K hK
   have hsq : 1 ≤ 2 ^ (K ^ 2) := Nat.one_le_two_pow
   have hK1 : 1 ≤ 2 ^ K := Nat.one_le_two_pow
-  refine DegreeBounds5.exists_factor_of_surjective hLeAux2 h1b x K hK 10 le_rfl K le_rfl ?_ x (fun i => X i) (fun i => X i)
+  refine DecicPolynomials.exists_bounded_elimination hInverse6 h1b x K hK 10 le_rfl K le_rfl ?_ x (fun i => X i) (fun i => X i)
     (fun _ => 0) ?_ ?_ ?_
   · rw [Nat.sub_self, pow_zero, pow_one]
-  · unfold isRegularAtPoint IsBoundedLinearCoordChange IsSplitGadget
+  · unfold IsEliminationSetup IsBoundedLinearCoordChange IsSplitGadget
     refine ⟨le_rfl, ⟨fun i => ⟨isHomogeneous_X ℤ i, ?_⟩, fun i => ⟨isHomogeneous_X ℤ i, ?_⟩,
       fun i => bind₁_X_right _ _, fun i => bind₁_X_right _ _⟩, fun i => aeval_X _ _,
       fun j hj => absurd hj (by have := j.isLt; omega),
       fun j hj => absurd hj (by have := j.isLt; omega)⟩
-    · rw [DegreeBounds5.coeffNorm_X]; exact hsq
-    · rw [DegreeBounds5.coeffNorm_X]; exact hsq
+    · rw [DecicPolynomials.coeffNorm_X]; exact hsq
+    · rw [DecicPolynomials.coeffNorm_X]; exact hsq
   · intro j hj
     exact absurd hj (by have := j.isLt; omega)
   · intro i
-    rw [DegreeBounds5.coeffNorm_X]
+    rw [DecicPolynomials.coeffNorm_X]
     exact ⟨hK1, hK1⟩
 
 end CyclicIsogenyBounds.E

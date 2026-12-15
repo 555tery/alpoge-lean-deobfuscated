@@ -42,12 +42,12 @@ theorem vanishing_of_good_prime_length (span : hTwoLeC) {J₀ Q : ℕ} (hι : Fi
       rw [div_le_iff₀ hJPos]; linarith [((hLabelBound j hj).1 f).2.2.2]⟩, (hLabelBound j hj).2.2.1, (hLabelBound j hj).2.2.2⟩)
   have hM' : integerLogHeight M ≤ ((ruleSystem ι κ φ n s k x).k : ℝ) * J :=
     hLeJ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk.le) hJPos.le)
-  obtain ⟨q, hq, hMBound3, hTwoLe7, imported_bound_spec⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he importedHeightGapProof x) J hJNonneg M hM hM'
-  refine ⟨q, hq, hMBound3, hTwoLe7, ?_⟩
+  obtain ⟨q, hq, hqBound12, hTwoLeQ2, imported_bound_spec⟩ := hF x (hwf x) (tuple_weights_at_most_one ι κ φ n s k x hOneLeK) (tuple_vertex_weights_admissible hOneLeK he importedHeightGapProof x) J hJNonneg M hM hM'
+  refine ⟨q, hq, hqBound12, hTwoLeQ2, ?_⟩
   intro y ex ρ hy2 hρ hRhoSpec
   obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hNSpec, hPrimeSpec⟩ := imported_bound_spec _ _
     (combined_height_bound2 integer_polynomial_eval_height_bound ι κ φ n s k hι hκ hφ hn hnk hL Q J pl w g τ γ M q y ex ρ x hIndexJ hτ
-      (fun j hj => ⟨(hLabelBound j hj).1, (hLabelBound j hj).2.1⟩) hMBound3 hy2 (fun i => (hρ i).1) hRhoSpec hA)
+      (fun j hj => ⟨(hLabelBound j hj).1, (hLabelBound j hj).2.1⟩) hqBound12 hy2 (fun i => (hρ i).1) hRhoSpec hA)
   refine ⟨p, hp, hNotDvdProduct, lt_trans hk hkp, ?_⟩
   intro z hz
   have hpq : ¬ (p : ℤ) ∣ q := fun h => hNotDvdProduct (Dvd.dvd.mul_right h M)
@@ -88,7 +88,7 @@ theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V �
     refine le_trans (le_of_eq ?_) (Nat.cast_le.2 ResidueVector)
     push_cast
     norm_num
-  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.hStageData infinite_depth_scaling_laws T.n _ _ _ _ J t (containsSpecialLinear_of_bounds hT hK (log_le_of_sqrt_bound n0 hT hK depth)) hQ hNormEq2 hQLe2
+  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (containsSpecialLinear_of_bounds hT hK (log_le_of_sqrt_bound n0 hT hK depth)) hQ hNormEq2 hQLe2
   obtain ⟨S, num, hundred_le_lam, sizes⟩ :=
     realize_sizes_of_lifts @provide_lifts d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK depth s₁ s₂
   exact goodPrimeLift_of_frameReduction ⟨num, hundred_le_lam, hQ, n0, hNormEq2, hQLe2, sizes⟩ hyp hl ((Nat.cast_nonneg _).trans hIndexJ) le_rfl
@@ -120,7 +120,7 @@ theorem explicit_good_prime_length (T : RuleSystem) (grading_rep : T.V → ℝ) 
   have hFLeSuccMulSq : (F : ℝ) ≤ ((T.k + 1) * F ^ 2 : ℕ) := by rw [hm]; nlinarith
   have km : (T.k : ℝ) + 1 ≤ ((T.k + 1) * F ^ 2 : ℕ) := by rw [hm]; nlinarith
   have hJNonneg2 : 0 ≤ J := (Nat.cast_nonneg _).trans hIndexJ
-  obtain ⟨q, hq, hMBound3, hTwoLe7, hy⟩ :=
+  obtain ⟨q, hq, hqBound12, hTwoLeQ2, hy⟩ :=
     good_prime_lift_of_explicit_growth (shiftRuleSystem e T) (fun v => (1 - e) * grading_rep v - e) s ((T.k + 1) * F ^ 2) J
     ⟨shift_rule_system_valid wf he hInvELeQuarter sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km), hLocalBound.trans hFLeSuccMulSq, hSupport, hBoxAverage,
       sF.trans (mul_le_mul_of_nonneg_right hFLeSuccMulSq s.N_pos.le)⟩
@@ -128,7 +128,7 @@ theorem explicit_good_prime_length (T : RuleSystem) (grading_rep : T.V → ℝ) 
       obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hr'
       exact shifted_threshold_bounds he hInvELeQuarter (sp r hr).1 (sp r hr).2.1)
     hIndexJ M hM (hLeJ.trans (mul_le_mul_of_nonneg_right (by linarith) hJNonneg2))
-  refine ⟨q, hq, hMBound3, hTwoLe7, fun y a hV => ?_⟩
+  refine ⟨q, hq, hqBound12, hTwoLeQ2, fun y a hV => ?_⟩
   obtain ⟨p, hp, hp0, W, ζ, σ, X, hNotDvdProduct2, ex, un, hSigmaMem, hReduction, rules⟩ := hy y a (admissible_data_shift hV)
   have σ1 : 1 ≤ σ := by linarith
   have hNBound := s.N_pos

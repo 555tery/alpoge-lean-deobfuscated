@@ -115,7 +115,7 @@ theorem log_abs_discr_nonneg27 (F : Type) [Field F] [NumberField F] : 0 ≤ Real
 
 theorem normalized_height_le_of_sum_bound {m k g g₁ R : ℕ} {hp hf H S FS d L E C : ℝ} (hd : 1 ≤ d) (hH : 0 ≤ H) (hL : 0 ≤ L) (hR : 0 < R)
     (hE : 0 ≤ E) (hpf : hp ≤ hf) (hsum : hf ≤ k * H + FS + m * S + (m + 2) * d * Real.log R)
-    (hFAux : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + E * (1 + L))) (hm : m * (g + 1) ≤ g₁ + 1)
+    (hFSBound : FS ≤ m * ((1 / (g₁ + 1) : ℝ) * H + E * (1 + L))) (hm : m * (g + 1) ≤ g₁ + 1)
     (hC : m * E + (m + 2) * R ≤ C) :
     hp / d ≤ m * (S / d) + (k + 1 / (g + 1) : ℝ) * (H / d) + C * (1 + L) := by
   have hdPos : 0 < d := by linarith
@@ -183,7 +183,7 @@ theorem lift_growth_and_weighted_sum_bounds (hL : Lift G G') (g : ℕ) :
 
 end Bounds
 
-theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (hCount4 : TruncatedCountProperties) {g : ℕ} {P : Pair} {m k N : ℕ}
+theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (hLifting : TruncatedCountProperties) {g : ℕ} {P : Pair} {m k N : ℕ}
     {f : Fin N → P.K} {p : Fin N → MvPolynomial (Fin (P.M + 1)) ℤ} {q : P.K} (hf : f = 0)
     (hpq : ∀ i, q * f i = aeval P.x (p i)) (F : Type) [Field F] [NumberField F] (y : Fin (P.M + 1) → F)
     (hy : Specialises2 P.x y) :
@@ -193,7 +193,7 @@ theorem specialised_height_bound_of_eq_zero {G' : ℕ → ℕ} (hCount4 : Trunca
     funext i
     exact hy _ (by rw [← hpq i, hf, Pi.zero_apply, mul_zero])
   rw [hEvalZero, logHeight_zero, zero_div]
-  have := (hCount4 P F y).2.1
+  have := (hLifting P F y).2.1
   have := logHeight_nonneg y
   have := log_abs_discr_nonneg27 F
   positivity
@@ -203,11 +203,11 @@ end SpecialisedPolynomialHeightBound
 open SpecialisedPolynomialHeightBound in
 theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
   classical
-  intro hSumAux hCount4 G G' hL hEstimates hAssume hConstruct hFrames g P T m k N f 𝒞 p q hDual hBControl hCB _ hpq F _ _ y hy
+  intro hSumAux hLifting G G' hL hEstimates hAssume hConstruct hFrames g P T m k N f 𝒞 p q hDual hBControl hCB _ hpq F _ _ y hy
   have hG := hL.1
   obtain ⟨hb1, hb2, hGrowthLift, hGrowthDouble⟩ := lift_growth_and_weighted_sum_bounds hL g
   by_cases hf : f = 0
-  · exact Or.inr (specialised_height_bound_of_eq_zero hCount4 hf hpq F y hy)
+  · exact Or.inr (specialised_height_bound_of_eq_zero hLifting hf hpq F y hy)
   obtain ⟨n, R, u, mappedFamily, hnR, hMappedProp, hMappedBound, hR, hu, hBound, hSpec⟩ := hConstruct g P T m k N f 𝒞 hf hBControl hDual hCB
   have hg₁ : g ≤ G g := (Nat.le_add_right g 2).trans (add_two_le_growth hG g)
   obtain ⟨secondFamily, hSecondProp, hSecondSpec⟩ := hFrames (G g) P T (Fin n) u (pair_bounded_mono hg₁ hBControl) hDual
@@ -225,7 +225,7 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     rcases Finset.mem_union.mp ha with ha | ha
     · exact alg_of_size_mono2 (by omega) (hMappedProp.2 a ha)
     · exact alg_of_size_mono2 (by omega) (hSecondProp.2 a ha)
-  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEmbed P.adjoin_eq_top hUnionCtrl
+  obtain ⟨h, hSizeBound, formHeight, hHSpec⟩ := hAssume E _ (Fin (P.M + 1)) P.x (mappedFamily ∪ secondFamily) hEmbed P.auxProof hUnionCtrl
   by_cases hyh : aeval y h = 0
   · obtain ⟨H, hHNonneg, hEntropyB, hEstimate⟩ := hEstimates.2.2.2.2.2.2.2.2.1 E (G (G g + G (G g))) (Fin (P.M + 1)) P.x T h rfl
       (fun l => alg_of_size_mono2 ((hg₁.trans hGLeGG).trans ((Nat.le_add_left _ _).trans
@@ -233,7 +233,7 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     exact Or.inl ⟨H, hHNonneg, bounded_mono117 hb2 hEntropyB, hEstimate F y hy hyh⟩
   obtain ⟨z, hzMem, hzx⟩ := hHSpec F y hy hyh
   have hzEval : (fun b => z.val (P.x b)) = y := funext fun b => (hzx b).2
-  rcases hSecondSpec F z (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hFAux
+  rcases hSecondSpec F z (fun a ha => hzMem a (Finset.mem_union_right _ ha)) with hE | hFSBound
   · refine Or.inl (exceptional_mono hb1 ?_)
     convert hE using 1
     funext i
@@ -246,7 +246,7 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
     have := hy (X 0 - 1) (by simp [P.x_zero])
     simp [h0] at this
   have hS := hSumAux F (Fin n) (Fin P.n) (Fin N) (Fin (P.M + 1)) m k R _ y _ _ _ archChart hLoc hR hfz hy0 hJ hzProp
-    ((hCount4 P F y).2.2 hzSpec) hBAux
+    ((hLifting P F y).2.2 hzSpec) hBAux
   have hmem : ∀ i, f i ∈ z.A := fun i => hzMem _ (Finset.mem_union_left _ (hMappedBound i))
   have hxA : ∀ b, P.x b ∈ z.A := fun b => (hzx b).1
   have hpf : logHeight (fun i => aeval y (p i)) ≤ logHeight (fun i => z.val (f i)) := by
@@ -261,10 +261,10 @@ theorem specialised_height_of_frame_bounds : DualPeriodHeightOfChartBounds := by
   have hSumChart : ∑ l : Fin m, placeLogSum (fun a => z.val (P.logJacobian2 (u a))) (fun a i => z.val (u a i)) (archChart l)
       (hLoc l) ≤ m * ((1 / (G g + 1) : ℝ) * logHeight y +
         (G (G g + finrank ℚ F) : ℝ) * (1 + Real.log |(discr F : ℝ)|)) := by
-    have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _ fun l _ => hFAux (archChart l) (hLoc l)
+    have := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin m)) _ _ fun l _ => hFSBound (archChart l) (hLoc l)
     rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hzEval] at this
     exact_mod_cast this
-  rw [(hCount4 P F y).1]
+  rw [(hLifting P F y).1]
   exact normalized_height_le_of_sum_bound (by exact_mod_cast Module.finrank_pos) (logHeight_nonneg y) (log_abs_discr_nonneg27 F) hR
     (by positivity) hpf hS hSumChart (by exact_mod_cast hGrowthDouble m (by have := hCB.1; omega))
     (by exact_mod_cast hGrowthLift m R _ (by have := hCB.1; omega) (by omega))

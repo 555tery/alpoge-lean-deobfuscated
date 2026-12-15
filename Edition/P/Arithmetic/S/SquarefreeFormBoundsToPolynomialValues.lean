@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.PolynomialValues2
 open Polynomial
 
-def RationalFormHeightBoundFamily : Prop := ∀ q t : ℕ, 3 ≤ q → ∃ A : ℝ, 0 ≤ A ∧ ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound 1 q (1 / ((t : ℝ) + 1)) A
+def RationalFormHeightBoundFamily : Prop := ∀ q t : ℕ, 3 ≤ q → ∃ A : ℝ, 0 ≤ A ∧ ArithmeticCore.Gadget.squarefreeFormHeightBound 1 q (1 / ((t : ℝ) + 1)) A
 
 theorem log_radical_family_of_form_bounds (hH : RationalFormHomogeneous) (hS : RationalFormSquarefree) (hC : RationalFormCoeffHeightBound)
     (hE : RationalFormEvalIdentity) (hT : ValuationLossLeLogRadical) (hR : CoprimeFractionHeight) (hQ : RationalFieldBasicFacts) (h : RationalFormHeightBoundFamily) : ReciprocalErrorLogRadicalBounds := by
@@ -23,7 +23,7 @@ theorem log_radical_family_of_form_bounds (hH : RationalFormHomogeneous) (hS : R
   exact ⟨A, hA, log_radical_height_of_form_bound hH hS hC hE hT hR hQ (by omega) hF⟩
 
 theorem exists_quarter_form_height_bound (h : RationalFormHeightBoundFamily) (r : ℕ) (hr : 1 ≤ r) :
-    ∃ A : ℝ, 0 ≤ A ∧ ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound 1 (3 * r + 1) (1 / 4) A := by
+    ∃ A : ℝ, 0 ≤ A ∧ ArithmeticCore.Gadget.squarefreeFormHeightBound 1 (3 * r + 1) (1 / 4) A := by
   obtain ⟨A, hA, hF⟩ := h (3 * r + 1) 3 (by omega)
   refine ⟨A, hA, ?_⟩
   convert hF using 2

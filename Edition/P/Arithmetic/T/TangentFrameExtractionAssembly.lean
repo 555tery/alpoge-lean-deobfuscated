@@ -115,16 +115,16 @@ def padicApproxIntegrality : Prop := ∀ (f : ℤ) (v : ℚ), f ≠ 0 → (∀ q
     padicNorm q (v / f - padicValRat q (f : ℚ) * ρ) ≤ 1 → v = 0 ∨ padicValInt q f ≤ padicValInt q v.num
 
 def determinantVanishingReduction : Prop := pigeonholeBoxRank → rankForcesSurjectiveProjection → padicApproxIntegrality → AsymptoticDeterminantVanishing
-def clusterIndependenceReduction : Prop := ArithmeticFoundations.PlaceResidueProperties → clusterSequenceIndependence
-def clusterSequenceExclusionReduction : Prop := ArithmeticFoundations.PlaceResidueProperties → ScaledEmbeddingsExist → RationalRowTransformBound → V.Torsion2.independentDerivationRows → clusterSequenceIndependence →
+def clusterIndependenceReduction : Prop := Assumptions2.PlaceResidueProperties → clusterSequenceIndependence
+def clusterSequenceExclusionReduction : Prop := Assumptions2.PlaceResidueProperties → ScaledEmbeddingsExist → RationalRowTransformBound → V.Torsion2.independentDerivationRows → clusterSequenceIndependence →
   AsymptoticDeterminantVanishing → noIndependentClusterSequence
 def BadSequenceExclusionReduction : Prop := BoundedUltraproductExists → noIndependentClusterSequence → EventualBadSequenceExclusion
 def framesFromChoiceAndMinimal : Prop := Choice → EventualBadSequenceExclusion → frameExtractionStatement
 
-theorem frame_extraction_holds (values : ArithmeticFoundations.PlaceResidueProperties) (ambient2 : BoundedUltraproductExists) (lintegral_fiber_tsum_change_variables : ScaledEmbeddingsExist)
+theorem frame_extraction_holds (values : Assumptions2.PlaceResidueProperties) (hInput42 : BoundedUltraproductExists) (reduction9 : ScaledEmbeddingsExist)
     (pole : RationalRowTransformBound) (rank : V.Torsion2.independentDerivationRows) (choice : Choice) (box : pigeonholeBoxRank)
-    (component : rankForcesSurjectiveProjection) (integral : padicApproxIntegrality) (hComponentAux5 : determinantVanishingReduction) (hLift4 : clusterIndependenceReduction)
+    (component : rankForcesSurjectiveProjection) (integral : padicApproxIntegrality) (hComponentAux5 : determinantVanishingReduction) (hFormula9 : clusterIndependenceReduction)
     (sequence : clusterSequenceExclusionReduction) (relation : BadSequenceExclusionReduction) (frames : framesFromChoiceAndMinimal) : frameExtractionStatement :=
-  frames choice (relation ambient2 (sequence values lintegral_fiber_tsum_change_variables pole rank (hLift4 values) (hComponentAux5 box component integral)))
+  frames choice (relation hInput42 (sequence values reduction9 pole rank (hFormula9 values) (hComponentAux5 box component integral)))
 
 end ArithmeticCore.IntegralPointCounting2.TangentFrames

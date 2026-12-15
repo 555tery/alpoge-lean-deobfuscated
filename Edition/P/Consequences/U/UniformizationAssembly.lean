@@ -40,7 +40,8 @@ namespace ArithmeticResults.EllipticTorsionTheory
 
 open StatementData
 
-theorem assemble_uniformization_consequence (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3) (hTB : GeometricTorsionProductIdentity)
+theorem assemble_uniformization_consequence (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3)
+    (hTB : GeometricTorsionProductIdentity)
     (hSP : LatticePeriodLowerBound) (hPowLe8 : GLTwoSubgroupDichotomy) (hD : PrimeToPSubgroupClassification) :
     ExplicitPrimeBoundConjunction := by
   have hLogLeS : WeierstrassPBounds := weierstrassP_bounds
@@ -59,10 +60,12 @@ theorem assemble_uniformization_consequence (hU : CompatiblePeriodPairExists) (h
       EllipticHeightBounds.elliptic_bounds_of_height_estimates
       hKeyLe hSP hAdmissible31 torsion_x_integral_bound hLatticeBound2
   have hAF : AuxiliaryCombinationExists :=
-    parameter_choice_assembly strip_interpolation_bound disk_interpolation_bound (sine_product_bounds_of_wp_estimates hLogLeS) exists_close_digit_combinations
+    parameter_choice_assembly strip_interpolation_bound disk_interpolation_bound
+        (sine_product_bounds_of_wp_estimates hLogLeS) exists_close_digit_combinations
   have hLE : CompatibleTorsionPrimeBound :=
     auxiliary_function_exists hLogLeS hSP hDL (half_period_consequence hAdmissible31 hDL)
-      (column_basis_bound_assembly column_orthonormal_bound hLogLeS) (derivative_polynomial_assembly exists_iterated_deriv_polys hDL) hAF base_supported_elimination_power
+      (column_basis_bound_assembly column_orthonormal_bound hLogLeS) (derivative_polynomial_assembly
+          exists_iterated_deriv_polys hDL) hAF base_supported_elimination_power
   exact exceptional_prime_bound (galois_image_assembly hU hKeyLe hTB (galois_image_reduction hPowLe8 hD)) hLE
     normalizer_case_excluded
 

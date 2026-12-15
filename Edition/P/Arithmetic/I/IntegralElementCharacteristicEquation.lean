@@ -51,7 +51,8 @@ private theorem scaled_degree_difference_le (j : ℕ) : (m + δ * m) * (M.g.natD
         exact Nat.mul_le_mul_left _ (by omega)
     _ = m * δ * (δ + 1) := by ring
 
-private theorem coord_dual_homogenized_quotient_charpoly (hA : Sized2 A m L) : WeightedMonicForm (2 * δ * m) M.g.natDegree (homogenizedQuotientCharpoly M A m n) := by
+private theorem coord_dual_homogenized_quotient_charpoly (hA : Sized2 A m L) : WeightedMonicForm (2 * δ *
+    m) M.g.natDegree (homogenizedQuotientCharpoly M A m n) := by
   have hCoeffOne : (homogenizedQuotientCharpoly M A m n).coeff M.g.natDegree = 1 := by
     have h1 : (1 : K[X]).support = {0} := by simpa using support_C (one_ne_zero : (1 : K) ≠ 0)
     simp [coeff_homogenized_quotient_charpoly, quotient_charpoly_coeff_nat_degree, homogenize12, h1]
@@ -231,7 +232,8 @@ theorem bounded_integral_generator_equation : BoundedIntegralGeneratorEquation :
     refine ⟨_, hMapNeZero, ?_⟩
     rw [aeval_def, eval₂_map, eval₂_map]
     simpa [value2] using h
-  refine ⟨homogenizedQuotientCharpoly M A m n, hgen.2.2 ▸ coord_dual_homogenized_quotient_charpoly M A hA, nested_coeff_height_sum_charpoly_le M A hA hnm hdvd,
+  refine ⟨homogenizedQuotientCharpoly M A m n, hgen.2.2 ▸ coord_dual_homogenized_quotient_charpoly M A hA,
+      nested_coeff_height_sum_charpoly_le M A hA hnm hdvd,
     homogenized_quotient_charpoly_eval_eq_zero M A _ C.t y hgen.1 hd hdvd, fun t₀ y₀ h0 => ?_⟩
   by_cases hz : value2 (RingHom.id K) t₀ y₀ (.C M.Δ) = 0
   · left

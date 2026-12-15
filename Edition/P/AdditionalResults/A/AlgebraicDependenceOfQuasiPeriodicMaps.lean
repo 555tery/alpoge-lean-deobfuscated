@@ -45,10 +45,10 @@ theorem differentiableOn_weightedMonomial {V : Set E} {τ : E → Fin r → ℂ}
 variable {A D : Set E} {Λ : Set E} {τ : E → Fin r → ℂ} {y : E → Fin 2 → ℂ}
 
 structure QuasiPeriodicData (A D Λ : Set E) (τ : E → Fin r → ℂ) (y : E → Fin 2 → ℂ) : Prop where
-  exists_finite_valuation_conditions : IsOpen A
+  hOpenA : IsOpen A
   hCompact2 : IsCompact D
-  hDeltaTau : DifferentiableOn ℂ τ A
-  hyBound2 : Differentiable ℂ y
+  hRegular45 : DifferentiableOn ℂ τ A
+  hBounded30 : Differentiable ℂ y
   cast_val_of_dvd : ∀ z, ∃ l ∈ Λ, z - l ∈ D
   remaining_condition : ∀ l ∈ Λ, ∃ c : E → ℂ, Continuous c ∧ ∀ z, (z + l ∈ A ↔ z ∈ A) ∧ τ (z + l) = τ z ∧
     y (z + l) = c z • y z
@@ -61,33 +61,33 @@ noncomputable def H (τ : E → Fin r → ℂ) (y : E → Fin 2 → ℂ) (d : �
 
 theorem QuasiPeriodicData.bound (h : QuasiPeriodicData A D Λ τ y) : ∃ K, IsCompact K ∧ K ⊆ A ∧ ∀ z ∈ A, ∃ N ∈ 𝓝 z, ∃ C : ℝ,
     ∀ d c, ∀ z ∈ N, ∃ w ∈ K, ‖H τ y d c z‖ ≤ C ^ d * ‖H τ y d c w‖ := by
-  choose V b p halfSupportIntegral PlaneVector b1 p1 b2 first_index_card_le_two_pow_T using h.loc
-  choose K N K1 hNPos4 K2 ProductExpansionNormBounds using fun x => exists_compact_max_modulus (halfSupportIntegral x) (PlaneVector x) (b1 x) (b2 x x (PlaneVector x))
+  choose V b p hOpenAt PlaneVector hStep63 p1 hNormSub3 first_index_card_le_two_pow_T using h.loc
+  choose K N K1 hNPos4 K2 hApprox61 using fun x => exists_compact_max_modulus (hOpenAt x) (PlaneVector x) (hStep63 x) (hNormSub3 x x (PlaneVector x))
   obtain ⟨T, -, hT⟩ := h.hCompact2.elim_nhds_subcover (fun x => interior (N x) ∩ V x) fun x _ =>
-    inter_mem (interior_mem_nhds.2 (hNPos4 x)) ((halfSupportIntegral x).mem_nhds (PlaneVector x))
+    inter_mem (interior_mem_nhds.2 (hNPos4 x)) ((hOpenAt x).mem_nhds (PlaneVector x))
   refine ⟨⋃ x ∈ T, K x, T.isCompact_biUnion fun x _ => K1 x, Set.iUnion₂_subset fun x _ w hw =>
     (first_index_card_le_two_pow_T x w (K2 x w hw).1 (K2 x w hw).2).1, fun z hz => ?_⟩
   obtain ⟨l, l1, routing_lower_bound⟩ := h.cast_val_of_dvd z
   obtain ⟨γ, hGammaAux5, invGamma⟩ := h.remaining_condition l l1
-  obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := Set.mem_iUnion₂.1 (hT routing_lower_bound)
-  obtain ⟨K', N', k1_2, n1, k2, hLower8⟩ := exists_compact_max_modulus ((isOpen_interior.inter (halfSupportIntegral x)).inter h.exists_finite_valuation_conditions)
-    ⟨scaled_C_zero_add_beta_le_C_zero_aux, (invGamma _).1.1 (by simpa using hz)⟩ ((b1 x).mono fun _ h => h.1.2) (b2 x _ scaled_C_zero_add_beta_le_C_zero_aux.2)
+  obtain ⟨x, x1, hxMem16⟩ := Set.mem_iUnion₂.1 (hT routing_lower_bound)
+  obtain ⟨K', N', hCoordEq26, n1, hRemaining2, hControl12⟩ := exists_compact_max_modulus ((isOpen_interior.inter (hOpenAt x)).inter h.hOpenA)
+    ⟨hxMem16, (invGamma _).1.1 (by simpa using hz)⟩ ((hStep63 x).mono fun _ h => h.1.2) (hNormSub3 x _ hxMem16.2)
   obtain ⟨M, hM⟩ := (K1 x).exists_bound_of_continuousOn
-    ((b1 x).continuousOn.mono fun w hw => (K2 x w hw).1)
-  obtain ⟨M', hM'⟩ := k1_2.exists_bound_of_continuousOn (((b1 x).continuousOn.mono
-    fun w hw => (k2 w hw).1.1.2).inv₀ fun w hw => (k2 w hw).2)
+    ((hStep63 x).continuousOn.mono fun w hw => (K2 x w hw).1)
+  obtain ⟨M', hM'⟩ := hCoordEq26.exists_bound_of_continuousOn (((hStep63 x).continuousOn.mono
+    fun w hw => (hRemaining2 w hw).1.1.2).inv₀ fun w hw => (hRemaining2 w hw).2)
   have t : Tendsto (· - l) (𝓝 z) (𝓝 (z - l)) := (continuous_sub_right l).tendsto z
   refine ⟨_, t (inter_mem n1 (hGammaAux5.norm.continuousAt.eventually (gt_mem_nhds (lt_add_one _)))),
     (‖γ (z - l)‖ + 1) * (M' * M) ^ r, fun d c z' hz' => ?_⟩
-  have hDeltaTau := h.hDeltaTau
+  have hRegular45 := h.hRegular45
   have dp := p1 x
-  have hyBound2 := h.hyBound2
-  have hDistBound5 := b1 x
-  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := hLower8 (H τ y d c) (DifferentiableOn.mono (by
+  have hBounded30 := h.hBounded30
+  have hDistBound5 := hStep63 x
+  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := hControl12 (H τ y d c) (DifferentiableOn.mono (by
     unfold H
     fun_prop) Set.inter_subset_right) _ hz'.1
-  obtain ⟨w', hMul7, hScaleLe4⟩ := ProductExpansionNormBounds x (fun z => ∑ β, c β * normExponent d β (p x z) (y z) (b x z)) (by
-    fun_prop) w (interior_subset (k2 w hWidthBound).1.1.1)
+  obtain ⟨w', hMul7, hScaleLe4⟩ := hApprox61 x (fun z => ∑ β, c β * normExponent d β (p x z) (y z) (b x z)) (by
+    fun_prop) w (interior_subset (hRemaining2 w hWidthBound).1.1.1)
   have e : ∀ w ∈ V x, b x w ≠ 0 → ∑ β, c β * normExponent d β (p x w) (y w) (b x w) =
       b x w ^ (r * d) * H τ y d c w := fun w a a' => by
     rw [(first_index_card_le_two_pow_T x w a a').2, H, Finset.mul_sum]
@@ -104,8 +104,8 @@ theorem QuasiPeriodicData.bound (h : QuasiPeriodicData A D Λ τ y) : ∃ K, IsC
     rw [this]
     ring
   refine ⟨w', Set.mem_biUnion x1 hMul7, ?_⟩
-  rw [e w (k2 w hWidthBound).1.1.2 (k2 w hWidthBound).2, e w' (K2 x w' hMul7).1 (K2 x w' hMul7).2, norm_mul, norm_mul,
-    norm_pow, norm_pow, ← le_inv_mul_iff₀ (pow_pos (norm_pos_iff.2 (k2 w hWidthBound).2) _), ← inv_pow,
+  rw [e w (hRemaining2 w hWidthBound).1.1.2 (hRemaining2 w hWidthBound).2, e w' (K2 x w' hMul7).1 (K2 x w' hMul7).2, norm_mul, norm_mul,
+    norm_pow, norm_pow, ← le_inv_mul_iff₀ (pow_pos (norm_pos_iff.2 (hRemaining2 w hWidthBound).2) _), ← inv_pow,
     ← norm_inv] at hScaleLe4
   have a1 := hM w' hMul7
   have a2 : ‖(b x w)⁻¹‖ ≤ M' := hM' w hWidthBound
@@ -118,34 +118,34 @@ theorem QuasiPeriodicData.eq_zero_of_vanishing_at_finite_set (h : QuasiPeriodicD
     (∀ a ∈ S, (fun w => H τ y d c (a + w)) =O[𝓝 0] fun w => ‖w‖ ^ (L * d + 1)) →
       ∀ z ∈ A, H τ y d c z = 0 := by
   have := FiniteDimensional.proper ℂ E
-  obtain ⟨K, k1_2, k2, hLower8⟩ := h.bound
-  obtain ⟨δ, δ0, hδ⟩ := k1_2.exists_cthickening_subset_open h.exists_finite_valuation_conditions k2
-  obtain ⟨S, a1, a2, a3⟩ := k1_2.finite_cover_balls (half_pos δ0)
+  obtain ⟨K, hCoordEq26, hRemaining2, hControl12⟩ := h.bound
+  obtain ⟨δ, δ0, hδ⟩ := hCoordEq26.exists_cthickening_subset_open h.hOpenA hRemaining2
+  obtain ⟨S, a1, a2, a3⟩ := hCoordEq26.finite_cover_balls (half_pos δ0)
   obtain ⟨L, hL⟩ : ∃ L : ℕ, ∀ d c, ∀ z ∈ cthickening δ K, ∃ w ∈ K,
       ‖H τ y d c z‖ ≤ 2 ^ (L * d) * ‖H τ y d c w‖ := by
-    choose! N hNPos4 C hC using hLower8
-    obtain ⟨T, t1, t2⟩ := (k1_2.cthickening (r := δ)).elim_nhds_subcover N fun x hx => hNPos4 x (hδ hx)
+    choose! N hNPos4 C hC using hControl12
+    obtain ⟨T, t1, t2⟩ := (hCoordEq26.cthickening (r := δ)).elim_nhds_subcover N fun x hx => hNPos4 x (hδ hx)
     obtain ⟨L, hL⟩ := pow_unbounded_of_one_lt (∑ x ∈ T, |C x|) (one_lt_two (α := ℝ))
     refine ⟨L, fun d c z hz => ?_⟩
-    obtain ⟨x, x1, scaled_C_zero_add_beta_le_C_zero_aux⟩ := Set.mem_iUnion₂.1 (t2 hz)
-    refine (hC x (hδ (t1 x x1)) d c z scaled_C_zero_add_beta_le_C_zero_aux).imp fun w hw => ⟨hw.1, hw.2.trans
+    obtain ⟨x, x1, hxMem16⟩ := Set.mem_iUnion₂.1 (t2 hz)
+    refine (hC x (hδ (t1 x x1)) d c z hxMem16).imp fun w hw => ⟨hw.1, hw.2.trans
       (mul_le_mul_of_nonneg_right ((le_abs_self _).trans ?_) (norm_nonneg _))⟩
     rw [abs_pow, pow_mul]
     exact pow_le_pow_left₀ (abs_nonneg _) ((Finset.single_le_sum (f := fun x => |C x|)
       (fun _ _ => abs_nonneg _) x1).trans hL.le) d
-  refine ⟨a2.toFinset, L, by simpa using a1.trans k2, fun d c hH u hu => ?_⟩
-  obtain ⟨N, n1, C, hC⟩ := hLower8 u hu
+  refine ⟨a2.toFinset, L, by simpa using a1.trans hRemaining2, fun d c hH u hu => ?_⟩
+  obtain ⟨N, n1, C, hC⟩ := hControl12 u hu
   obtain ⟨k, hk, e⟩ := hC d c u (mem_of_mem_nhds n1)
   have logDetDefect : DifferentiableOn ℂ (H τ y d c) A := by
-    have hDeltaTau := h.hDeltaTau
-    have hyBound2 := h.hyBound2
+    have hRegular45 := h.hRegular45
+    have hBounded30 := h.hBounded30
     unfold H
     fun_prop
   replace hL := hL d c
   clear hC
   generalize H τ y d c = g at *
   generalize L * d = n at *
-  obtain ⟨z, hOneLeZ2, topGram⟩ := k1_2.exists_isMaxOn ⟨k, hk⟩ (logDetDefect.continuousOn.mono k2).norm
+  obtain ⟨z, hOneLeZ2, topGram⟩ := hCoordEq26.exists_isMaxOn ⟨k, hk⟩ (logDetDefect.continuousOn.mono hRemaining2).norm
   obtain ⟨a, ha, hz⟩ := Set.mem_iUnion₂.1 (a3 hOneLeZ2)
   have sub : ball a δ ⊆ cthickening δ K :=
     ball_subset_closedBall.trans (closedBall_subset_cthickening (a1 ha) δ)
@@ -186,9 +186,9 @@ theorem QuasiPeriodicData.exists_algebraic_relation2 (h : QuasiPeriodicData A D 
   obtain ⟨S, L, hS, hH⟩ := h.eq_zero_of_vanishing_at_finite_set
   obtain ⟨k, hk⟩ : ∃ k, S.card * (L + 1) ^ r = k := ⟨_, rfl⟩
   choose B hB using fun a : S => exists_vanishing_order_conditions (fun β x => normExponent k β (τ x) (y x) 1) (a := a)
-    (fun β => analyticOnNhd_of_differentiableOn h.exists_finite_valuation_conditions (by
-      have hDeltaTau := h.hDeltaTau
-      have hyBound2 := h.hyBound2
+    (fun β => analyticOnNhd_of_differentiableOn h.hOpenA (by
+      have hRegular45 := h.hRegular45
+      have hBounded30 := h.hBounded30
       fun_prop) _ (hS a.2)) (L * k + 1)
   let T : Matrix (S × (Fin (Module.finrank ℂ E) → Fin (L * k + 1))) (Option (Fin r) → Fin (k + 1)) ℂ :=
     fun x β => B x.1 x.2 β

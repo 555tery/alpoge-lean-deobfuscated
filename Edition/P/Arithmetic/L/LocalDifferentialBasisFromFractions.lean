@@ -35,15 +35,15 @@ private theorem exists_unit_minor_of_left_inverse {O : Type} [CommRing O] [IsLoc
   let f := residue O
   have h' : N.map f * M.map f = 1 := by
     rw [← Matrix.map_mul, h, Matrix.map_one f (map_zero f) (map_one f)]
-  have hSpan : Submodule.span (ResidueField O) (Set.range (M.map f)) = ⊤ := by
+  have hSpanTop : Submodule.span (ResidueField O) (Set.range (M.map f)) = ⊤ := by
     have hr := range_vecMulLinear (M.map f)
     rw [LinearMap.range_eq_top.mpr fun y => ⟨Matrix.vecMul y (N.map f), by
       simp [Matrix.vecMul_vecMul, h']⟩] at hr
     exact hr.symm
-  obtain ⟨ι, a, ha, homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' (ResidueField O) (M.map f)
+  obtain ⟨ι, a, ha, hSpanEq, hli⟩ := exists_linearIndependent' (ResidueField O) (M.map f)
   have : Finite ι := Finite.of_injective a ha
   have : Fintype ι := Fintype.ofFinite ι
-  let β := Module.Basis.mk hli (by rw [homogeneous_eq_span_variable_pow, hSpan])
+  let β := Module.Basis.mk hli (by rw [hSpanEq, hSpanTop])
   have hcard : Fintype.card ι = n := by
     rw [← Module.finrank_eq_card_basis β, Module.finrank_fin_fun]
   let e := Fintype.equivFinOfCardEq hcard
@@ -52,9 +52,9 @@ private theorem exists_unit_minor_of_left_inverse {O : Type} [CommRing O] [IsLoc
     hli.comp e.symm e.symm.injective
   have hu : IsUnit ((M.submatrix (a ∘ e.symm) id).map f).det :=
     (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_rows_iff_isUnit.mp hLinIndep)
-  have hDetAux4 : f (M.submatrix (a ∘ e.symm) id).det = ((M.submatrix (a ∘ e.symm) id).map f).det :=
+  have hDetMap : f (M.submatrix (a ∘ e.symm) id).det = ((M.submatrix (a ∘ e.symm) id).map f).det :=
     f.map_det _
-  rw [← hDetAux4] at hu
+  rw [← hDetMap] at hu
   exact (residue_ne_zero_iff_isUnit _).mp hu.ne_zero
 
 private theorem exists_linearIndependent_subfamily_expansion {O K E : Type} [CommRing O] [IsLocalRing O] [Field K]
@@ -107,16 +107,16 @@ private theorem kaehler_D_mem_adjoin_span {k K : Type} [Field k] [Field K] [Alge
   | algebraMap c =>
     exact ⟨0, fun _ => Subalgebra.zero_mem _, by simp⟩
   | add a b _ _ ha hb =>
-    obtain ⟨ga, hga, hEvalNe⟩ := ha
-    obtain ⟨gb, hgb, hDBound6⟩ := hb
+    obtain ⟨ga, hga, hgaEq⟩ := ha
+    obtain ⟨gb, hgb, hgbEq⟩ := hb
     refine ⟨ga + gb, fun j => Subalgebra.add_mem _ (hga j) (hgb j), ?_⟩
-    simp [hEvalNe, hDBound6, add_smul, Finset.sum_add_distrib]
+    simp [hgaEq, hgbEq, add_smul, Finset.sum_add_distrib]
   | mul a b ha' hb' ha hb =>
-    obtain ⟨ga, hga, hEvalNe⟩ := ha
-    obtain ⟨gb, hgb, hDBound6⟩ := hb
+    obtain ⟨ga, hga, hgaEq⟩ := ha
+    obtain ⟨gb, hgb, hgbEq⟩ := hb
     refine ⟨fun j => a * gb j + b * ga j, fun j => Subalgebra.add_mem _
       (Subalgebra.mul_mem _ ha' (hgb j)) (Subalgebra.mul_mem _ hb' (hga j)), ?_⟩
-    rw [Derivation.leibniz, hEvalNe, hDBound6]
+    rw [Derivation.leibniz, hgaEq, hgbEq]
     simp [add_smul, Finset.sum_add_distrib, Finset.smul_sum, smul_smul]
 
 private theorem D_algebraMap_basis_expansion {k A K : Type} [Field k] [CommRing A] [Field K]
@@ -145,7 +145,7 @@ private theorem exists_localization_diff_basis {k A O K : Type} [Field k] [CommR
       refine (map_ne_zero_iff _ (IsFractionRing.injective A K)).mpr fun h => s.2 ?_
       rw [h]; exact p.zero_mem
     set o := IsLocalization.mk' O f s with ho
-    have toHeightOne : algebraMap O K o * algebraMap A K s = algebraMap A K f := by
+    have hMulEq : algebraMap O K o * algebraMap A K s = algebraMap A K f := by
       rw [IsScalarTower.algebraMap_apply A O K s, IsScalarTower.algebraMap_apply A O K f,
         ← map_mul, ho, IsLocalization.mk'_spec]
     refine ⟨fun i => (algebraMap A O (β.repr (D k A f) i) - o * algebraMap A O
@@ -155,12 +155,12 @@ private theorem exists_localization_diff_basis {k A O K : Type} [Field k] [CommR
       rw [IsScalarTower.algebraMap_apply A O K s, ← map_mul, IsLocalization.mk'_spec, map_one,
         map_one]
     have hf := D_algebraMap_basis_expansion (K := K) β a hβ f
-    have hD3 := D_algebraMap_basis_expansion (K := K) β a hβ s
-    rw [← toHeightOne, Derivation.leibniz] at hf
+    have hDerivEq := D_algebraMap_basis_expansion (K := K) β a hβ s
+    rw [← hMulEq, Derivation.leibniz] at hf
     have key : algebraMap A K s • D k K (algebraMap O K o) =
         ∑ i, (algebraMap A K (β.repr (D k A f) i) - algebraMap O K o *
           algebraMap A K (β.repr (D k A s) i)) • D k K (algebraMap A K (a i)) := by
-      simp_rw [sub_smul, Finset.sum_sub_distrib, mul_smul, ← Finset.smul_sum, ← hD3]
+      simp_rw [sub_smul, Finset.sum_sub_distrib, mul_smul, ← Finset.smul_sum, ← hDerivEq]
       rw [← hf]; abel
     have hc : ∀ i, algebraMap O K ((algebraMap A O (β.repr (D k A f) i) - o * algebraMap A O
         (β.repr (D k A s) i)) * IsLocalization.mk' O 1 s) = (algebraMap A K s)⁻¹ *
@@ -186,7 +186,7 @@ private theorem exists_stalk_differential_basis {k : Type} [Field k] (V : Variet
         D k V.K (algebraMap _ V.K a) =
           ∑ i, algebraMap _ V.K (c i) • D k V.K (algebraMap _ V.K (b i))) ∧
       LinearIndependent V.K fun i => D k V.K (algebraMap _ V.K (b i)) := by
-  obtain ⟨U, -, W, hW, hx, e, hOff2⟩ :=
+  obtain ⟨U, -, W, hW, hx, e, hStdSmooth⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := V.dim)
       (f := V.toBase) x
   obtain rfl := eq_top_of_mem_spec_field (e hx)
@@ -194,9 +194,9 @@ private theorem exists_stalk_differential_basis {k : Type} [Field k] (V : Variet
     (V.toBase.appLE ⊤ W e).hom.comp (Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom
   have hφ : φ.IsStandardSmoothOfRelativeDimension V.dim :=
     (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := V.dim)).right _
-      (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv hOff2
+      (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv hStdSmooth
   let := φ.toAlgebra
-  have hStep3 : Algebra.IsStandardSmoothOfRelativeDimension V.dim k Γ(V.X, W) := hφ
+  have hSmooth : Algebra.IsStandardSmoothOfRelativeDimension V.dim k Γ(V.X, W) := hφ
   have : Nonempty W := ⟨⟨x, hx⟩⟩
   have : IsScalarTower k Γ(V.X, W) V.K := by
     refine IsScalarTower.of_algebraMap_eq' ?_
@@ -210,7 +210,7 @@ private theorem exists_stalk_differential_basis {k : Type} [Field k] (V : Variet
   let := TopCat.Presheaf.algebra_section_stalk V.X.presheaf (⟨x, hx⟩ : W)
   have := functionField_isScalarTower V.X W ⟨x, hx⟩
   have := hW.isLocalization_stalk ⟨x, hx⟩
-  obtain ⟨ι, σ, _, _, P, hP⟩ := hStep3.out
+  obtain ⟨ι, σ, _, _, P, hP⟩ := hSmooth.out
   have hcard : Cardinal.mk ((Set.range P.map)ᶜ : Set ι) = Cardinal.mk (Fin V.dim) := by
     rw [Cardinal.mk_fin, P.basisKaehler.mk_eq_rank'', P.rank_kaehlerDifferential, hP]
   obtain ⟨eqv⟩ := Cardinal.eq.mp hcard
@@ -224,30 +224,30 @@ end LocalDiffBasisOfFractions
 open LocalDiffBasisOfFractions
 
 theorem local_diff_basis_of_fractions : LocalDiffBasisOfFractions := by
-  intro hSAux5 k _ V U s t x ht hx
+  intro base k _ V U s t x ht hx
   obtain ⟨b, hb₁, hb₂⟩ := exists_stalk_differential_basis V x
   have hreg : ∀ f ∈ Algebra.adjoin k (Set.range t), IsRegularAt2 x f :=
     fun f hf => (ht f).2 hf x hx
-  have htRegular : ∀ j, IsRegularAt2 x (t j) := fun j => hreg _ (Algebra.subset_adjoin ⟨j, rfl⟩)
-  choose τ hτ using htRegular
+  have hRegular : ∀ j, IsRegularAt2 x (t j) := fun j => hreg _ (Algebra.subset_adjoin ⟨j, rfl⟩)
+  choose τ hτ using hRegular
   choose M hM using fun j => hb₁ (τ j)
   have hN : ∀ i, ∃ c : Fin s → V.X.presheaf.stalk x,
       D k V.K (algebraMap _ V.K (b i)) = ∑ j, algebraMap _ V.K (c j) • D k V.K (t j) := by
     intro i
     set g := algebraMap (V.X.presheaf.stalk x) V.K (b i) with hg
-    obtain ⟨α, β, hαβ, hβ, hb⟩ := hSAux5 k V U x g hx ⟨b i, rfl⟩
-    obtain ⟨witness7, hRoot8, hProductNonneg14⟩ := kaehler_D_mem_adjoin_span t ((ht α).1 fun y hy => (hαβ y hy).1)
-    obtain ⟨hInput3, hSlash, hDerivBeta⟩ := kaehler_D_mem_adjoin_span t ((ht β).1 fun y hy => (hαβ y hy).2)
-    have hc : ∀ j, IsRegularAt2 x (β⁻¹ * (witness7 j - g * hInput3 j)) := fun j =>
-      (localRing2 x).mul_mem hβ.2.2 ((localRing2 x).sub_mem (hreg _ (hRoot8 j))
-        ((localRing2 x).mul_mem ⟨b i, rfl⟩ (hreg _ (hSlash j))))
+    obtain ⟨α, β, hαβ, hβ, hb⟩ := base k V U x g hx ⟨b i, rfl⟩
+    obtain ⟨coeffAlpha, hAlphaMem, hAlphaEq⟩ := kaehler_D_mem_adjoin_span t ((ht α).1 fun y hy => (hαβ y hy).1)
+    obtain ⟨coeffBeta, hBetaMem, hBetaEq⟩ := kaehler_D_mem_adjoin_span t ((ht β).1 fun y hy => (hαβ y hy).2)
+    have hc : ∀ j, IsRegularAt2 x (β⁻¹ * (coeffAlpha j - g * coeffBeta j)) := fun j =>
+      (localRing2 x).mul_mem hβ.2.2 ((localRing2 x).sub_mem (hreg _ (hAlphaMem j))
+        ((localRing2 x).mul_mem ⟨b i, rfl⟩ (hreg _ (hBetaMem j))))
     choose c hc using hc
     refine ⟨c, ?_⟩
     have hL : β • D k V.K g = D k V.K α - g • D k V.K β := by
       rw [← hb, Derivation.leibniz]; abel
     have hD : D k V.K g = β⁻¹ • (D k V.K α - g • D k V.K β) := by
       rw [← hL, smul_smul, inv_mul_cancel₀ hβ.1, one_smul]
-    simp_rw [hD, hc, hProductNonneg14, hDerivBeta, Finset.smul_sum, smul_smul, ← Finset.sum_sub_distrib, ← sub_smul,
+    simp_rw [hD, hc, hAlphaEq, hBetaEq, Finset.smul_sum, smul_smul, ← Finset.sum_sub_distrib, ← sub_smul,
       Finset.smul_sum, smul_smul]
   choose N hN using hN
   obtain ⟨I, B, hli, hB⟩ := exists_linearIndependent_subfamily_expansion (algebraMap (V.X.presheaf.stalk x) V.K)

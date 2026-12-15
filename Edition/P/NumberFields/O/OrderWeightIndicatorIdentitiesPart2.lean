@@ -75,7 +75,7 @@ private theorem order_weight_pairing_eq_sum_min [Fintype σ] [DecidableEq σ] {A
 
 theorem order_weight_identities : weightVectorGramStatement := by
   intro A n S σ _ _ o ho
-  have hSSpec := S.hKappaNonneg
+  have hSSpec := S.kappa_nonneg3
   refine ⟨?_, ?_, fun α l => order_weight_tail_eq_indicator o (ho α) l, fun o' ho' => order_weight_pairing_eq_sum_min S ho ho', ?_⟩
   · simp only [hRelation3, Pi.zero_apply, NNReal.coe_zero, sub_zero]
     rw [order_weight_pairing_eq_sum_min S ho ho, Real.sq_sqrt (by positivity)]

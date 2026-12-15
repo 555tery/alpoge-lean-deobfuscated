@@ -101,7 +101,8 @@ def weightedCoeffBound (P : (σ →₀ ℕ) → W → Prop) (Q : MvPolynomial σ
 
 variable {F}
 
-theorem weightedCoeffBound.mul (hP : IsAdditiveRelation P) {Q Q' : MvPolynomial σ A} (h : F.weightedCoeffBound P Q) (h' : F.weightedCoeffBound P Q') :
+theorem weightedCoeffBound.mul (hP : IsAdditiveRelation P) {Q Q' : MvPolynomial σ A} (h : F.weightedCoeffBound P Q)
+    (h' : F.weightedCoeffBound P Q') :
     F.weightedCoeffBound P (Q * Q') := fun I => by
   classical
   rw [coeff_mul]
@@ -154,7 +155,8 @@ theorem weightedCoeffBound.coeff_prod_sub_sum_mem (hP : IsAdditiveRelation P)
     have hm := Finset.mem_insert_self i s
     have hs : ∀ j ∈ s, j ∈ insert i s := fun j hj => Finset.mem_insert_of_mem hj
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    have h1 := weightedCoeffBound.coeff_mul_sub_add_mem hP' (h i hm) (weightedCoeffBound.abelianProd hP s fun j hj => h j (hs j hj)) (h0 i hm)
+    have h1 := weightedCoeffBound.coeff_mul_sub_add_mem hP' (h i hm) (weightedCoeffBound.abelianProd hP s fun j hj =>
+        h j (hs j hj)) (h0 i hm)
       (by rw [map_prod]; exact Finset.prod_eq_one fun j hj => h0 j (hs j hj)) hI
     have h2 := ih (fun j hj => h j (hs j hj)) fun j hj => h0 j (hs j hj)
     convert add_mem h1 h2 using 1

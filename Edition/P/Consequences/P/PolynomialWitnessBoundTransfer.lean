@@ -14,7 +14,8 @@ namespace ArithmeticResults.LogCotangent2
 open NumberField Module ArithmeticCore.V.Vojta
 
 theorem polynomial_witness_bound_transfer : BoundaryCoverFromHeightBound := by
-  intro Γ Γ' hIndexJ hL g k _ _ θ r ι ι' _ ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 hData4 hGrowthAux3 K _ _ o ζ hgen σ hσ hAtomCount2 F E _ _ _ _ _ _ _ _ N
+  intro Γ Γ' hIndexJ hL g k _ _ θ r ι ι' _ ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 hData4 hGrowthAux3
+      K _ _ o ζ hgen σ hσ hAtomCount2 F E _ _ _ _ _ _ _ _ N
   have hΓ : Good Γ := hIndexJ.1
   have hr : r + 1 ≤ g := hData4.2.2.2.1
   set d := finrank ℚ F with hdDef
@@ -43,7 +44,8 @@ theorem polynomial_witness_bound_transfer : BoundaryCoverFromHeightBound := by
       hΓ.twice_pow_le hS (hΓ.up (show r + 1 ≤ Γ^[0] b by show r + 1 ≤ b; omega) (by norm_num))
     exact (hIndexJ.lift (i := 0)).le (hΓ.val_prod_le_add (hΓ.up hAux2 (by norm_num)) hPowBound8) (by norm_num)
   · obtain ⟨H, Q, F', hF', y, hH, hQ, hPQ, hQEvalNeZero2, hdeg, hHeight⟩ :=
-      hL g k θ r ι ι' ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 hData4 hGrowthAux3 K o ζ hgen σ hσ hAtomCount2 F E z P hP hSigmaAction3
+      hL g k θ r ι ι' ρ hρ ω G homogeneous_eq_span_variable_pow hClosed4 hData4 hGrowthAux3 K o ζ hgen σ hσ
+          hAtomCount2 F E z P hP hSigmaAction3
     refine ⟨(Q, H), hmem H Q F' hF' y hH hQ hQEvalNeZero2 ?_ ?_, hPQ⟩
     · rw [← Module.finrank_mul_finrank ℚ F F', mul_comm]
       exact Nat.mul_le_mul_right _ hdeg

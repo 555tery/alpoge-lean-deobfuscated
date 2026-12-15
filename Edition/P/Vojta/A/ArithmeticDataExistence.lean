@@ -56,11 +56,11 @@ private theorem exists_generator_nonvanishing (hoff : NonvanishingFormOffSupport
   have hCoeffBound2 : aeval (fun i => V.coord i / V.coord b) (G.map (algebraMap (𝓞 k) k)) ≠ 0 := by
     rw [← hMonoEq]
     exact (hc.map _).ne_zero
-  have hNonneg6 : V.coord b / V.coord 0 ≠ 0 := div_ne_zero (V.coord_ne_zero5 b) (V.coord_ne_zero5 0)
+  have hNonneg6 : V.coord b / V.coord 0 ≠ 0 := div_ne_zero (V.coordNeZero b) (V.coordNeZero 0)
   have hScale9 : (fun i => V.coord i / V.coord 0) =
       fun i => V.coord b / V.coord 0 * (V.coord i / V.coord b) := by
     funext i
-    field_simp [V.coord_ne_zero5 i, V.coord_ne_zero5 b, V.coord_ne_zero5 0]
+    field_simp [V.coordNeZero i, V.coordNeZero b, V.coordNeZero 0]
   have hVal2 : aeval (V.thetaInterleavedCoords θ) g' = N * (V.coord b / V.coord 0) ^ L *
       ((V.coord b / V.coord 0) ^ e *
         aeval (fun i => V.coord i / V.coord b) (G.map (algebraMap (𝓞 k) k))) := by

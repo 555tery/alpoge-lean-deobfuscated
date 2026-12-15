@@ -111,7 +111,7 @@ theorem linearIndependent_of_ker_extension {ι : Type} [Fintype ι] (φ : M →�
 variable (B : M →ₗ[K] M →ₗ[K] K)
 
 theorem mem_span_inl_iff_radical {ι₁ ι₂ : Type} [Fintype ι₁] [Fintype ι₂] [DecidableEq ι₂] (b : ι₁ ⊕ ι₂ → M)
-    (hMemRadical : ∀ a y, B (b (.inl a)) (b y) = 0) (hDetAux4 : (Matrix.of fun c c' => B (b (.inr c)) (b (.inr c'))).det ≠ 0)
+    (hOrthLeft : ∀ a y, B (b (.inl a)) (b y) = 0) (hDetNe49 : (Matrix.of fun c c' => B (b (.inr c)) (b (.inr c'))).det ≠ 0)
     (d : M) : d ∈ span K (Set.range (b ∘ Sum.inl)) ↔
       d ∈ span K (Set.range b) ∧ ∀ x ∈ span K (Set.range b), B d x = 0 := by
   constructor
@@ -119,15 +119,15 @@ theorem mem_span_inl_iff_radical {ι₁ ι₂ : Type} [Fintype ι₁] [Fintype �
     refine ⟨span_mono (Set.range_comp_subset_range _ _) hd, fun x hx => ?_⟩
     obtain ⟨α, rfl⟩ := (mem_span_range_iff_exists_fun K).1 hd
     obtain ⟨γ, rfl⟩ := (mem_span_range_iff_exists_fun K).1 hx
-    simp [map_sum, map_smul, hMemRadical]
+    simp [map_sum, map_smul, hOrthLeft]
   · rintro ⟨hd, h⟩
     obtain ⟨c, rfl⟩ := (mem_span_range_iff_exists_fun K).1 hd
     have hβ : Matrix.vecMul (fun k => c (.inr k)) (Matrix.of fun c c' => B (b (.inr c)) (b (.inr c'))) = 0 := by
       funext c'
       have := h (b (.inr c')) (subset_span ⟨_, rfl⟩)
       rw [map_sum, LinearMap.sum_apply, Fintype.sum_sum_type] at this
-      simpa [Matrix.vecMul, dotProduct, hMemRadical] using this
-    have h0 := Matrix.eq_zero_of_vecMul_eq_zero hDetAux4 hβ
+      simpa [Matrix.vecMul, dotProduct, hOrthLeft] using this
+    have h0 := Matrix.eq_zero_of_vecMul_eq_zero hDetNe49 hβ
     rw [Fintype.sum_sum_type]
     have : ∑ k, c (.inr k) • b (.inr k) = 0 := by
       simp [show ∀ k, c (.inr k) = 0 from fun k => congrFun h0 k]
@@ -140,24 +140,24 @@ theorem chartMatrix_det_ne_zero {ι₁ ι₂ : Type} [Fintype ι₁] [Fintype ι
       d ∈ span K (Set.range b) ∧ ∀ x ∈ span K (Set.range b), B d x = 0)
     (hanti : ∀ x ∈ span K (Set.range b), ∀ y ∈ span K (Set.range b), B y x = -B x y) :
     (Matrix.of fun c c' => B (b (.inr c)) (b (.inr c'))).det ≠ 0 := by
-  intro hDetAux4
-  obtain ⟨β, hBeta, hβ⟩ := Matrix.exists_vecMul_eq_zero_iff.2 hDetAux4
-  have hDLe4 : ∑ k, β k • b (.inr k) ∈ span K (Set.range b) :=
+  intro hDetNe49
+  obtain ⟨β, hBetaNe, hβ⟩ := Matrix.exists_vecMul_eq_zero_iff.2 hDetNe49
+  have hSumMem : ∑ k, β k • b (.inr k) ∈ span K (Set.range b) :=
     sum_mem fun k _ => smul_mem _ _ (subset_span ⟨_, rfl⟩)
   have hdR : ∑ k, β k • b (.inr k) ∈ span K (Set.range (b ∘ Sum.inl)) := by
-    refine (hR _).2 ⟨hDLe4, fun x hx => ?_⟩
+    refine (hR _).2 ⟨hSumMem, fun x hx => ?_⟩
     obtain ⟨γ, rfl⟩ := (mem_span_range_iff_exists_fun K).1 hx
     have h1 : ∀ a, B (∑ k, β k • b (.inr k)) (b (.inl a)) = 0 := fun a => by
-      rw [hanti _ (subset_span ⟨_, rfl⟩) _ hDLe4, neg_eq_zero]
-      exact ((hR _).1 (subset_span ⟨a, rfl⟩ : (b ∘ Sum.inl) a ∈ span K (Set.range (b ∘ Sum.inl)))).2 _ hDLe4
+      rw [hanti _ (subset_span ⟨_, rfl⟩) _ hSumMem, neg_eq_zero]
+      exact ((hR _).1 (subset_span ⟨a, rfl⟩ : (b ∘ Sum.inl) a ∈ span K (Set.range (b ∘ Sum.inl)))).2 _ hSumMem
     have h2 : ∀ k', B (∑ k, β k • b (.inr k)) (b (.inr k')) = 0 := fun k' => by
       have := congrFun hβ k'
       simpa [Matrix.vecMul, dotProduct, map_sum, map_smul] using this
     rw [map_sum, Fintype.sum_sum_type]
     simp only [map_smul, h1, h2, smul_zero, Finset.sum_const_zero, add_zero]
   have hdisj := (linearIndependent_sum.1 hb).2.2
-  have hdNonneg := Submodule.disjoint_def.1 hdisj _ hdR (sum_mem fun k _ => smul_mem _ _ (subset_span ⟨k, rfl⟩))
-  exact hBeta (funext fun k => Fintype.linearIndependent_iff.1 (linearIndependent_sum.1 hb).2.1 β hdNonneg k)
+  have hSumZero := Submodule.disjoint_def.1 hdisj _ hdR (sum_mem fun k _ => smul_mem _ _ (subset_span ⟨k, rfl⟩))
+  exact hBetaNe (funext fun k => Fintype.linearIndependent_iff.1 (linearIndependent_sum.1 hb).2.1 β hSumZero k)
 
 theorem orthogonal_inf_ker_iff_cross {μ : Type} [Fintype μ] (φ : M →ₗ[K] K) (v : μ → M) {a₀ : μ} (ha₀ : φ (v a₀) ≠ 0)
     (d : M) : (∀ x ∈ span K (Set.range v) ⊓ LinearMap.ker φ, B d x = 0) ↔

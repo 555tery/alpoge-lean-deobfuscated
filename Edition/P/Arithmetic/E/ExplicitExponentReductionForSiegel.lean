@@ -1,6 +1,7 @@
 /- Reading edition
-Combines polynomial growth estimates and exponent inequalities with Mordell and model
-height inputs to derive the source Siegel bound.
+Derives the Siegel bound by combining uniform Witt vanishing with a model construction and
+a conditional estimate for an S-integral coordinate. The proof tracks the places at
+infinity through the change of coordinates.
 -/
 
 import P.Arithmetic.I.IntegralPointReductionStatements
@@ -107,7 +108,7 @@ theorem height_le_pow_mul_sum {x H f τ m β B κ l g T Y h Λ : ℝ} {e e' : �
     linarith
 
 open EffectiveDiophantineBounds.sIntegralBoundFromModelEstimates in
-theorem siegel_of_mordell_and_model_bounds (hC : uniformWittVanishing) (hSM : boundedShearedPlaneModel) (hW : SIntegralPointHeightBound) : sourceSiegel := by
+theorem siegel_of_witt_and_model_estimates (hC : uniformWittVanishing) (hSM : boundedShearedPlaneModel) (hW : SIntegralPointHeightBound) : sourceSiegel := by
   intro δ g n K _ _ i G H S hdeg hScaledY hgn hH P hP hint j
   classical
   obtain ⟨hirr, Ω, _, _, x, y, hx, hxy, hGNonneg, hGenusAux, hPrincipalSpec⟩ := hScaledY

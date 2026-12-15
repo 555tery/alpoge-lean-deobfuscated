@@ -85,10 +85,10 @@ theorem exists_indep_height_control [Infinite k] {ι : Type} [Fintype ι] (ξ : 
       by_cases h : AlgebraicIndependent k y
       · exact ⟨_, le_rfl, y, h, fun i => Submodule.subset_span ⟨i, rfl⟩, fun _ _ _ _ h => h⟩
       obtain ⟨y₁, a1, a2⟩ := drop y h
-      obtain ⟨n', l, y', b1, b2, first_index_card_le_two_pow_T⟩ := ih y₁
-      exact ⟨n', l.trans n.le_succ, y', b1, fun i => Submodule.span_le.2 (range_subset_iff.2 a1) (b2 i), fun O hO γ h1 h => a2 O hO γ h1 (first_index_card_le_two_pow_T O hO γ h1 h)⟩
-  obtain ⟨n, l, y, b1, b2, first_index_card_le_two_pow_T⟩ := this _ (ξ ∘ (Fintype.equivFin ι).symm)
-  refine ⟨n, l, y, b1, fun i => Submodule.span_mono (range_comp_subset_range _ _) (b2 i), fun O hO γ h1 h i => ?_⟩
-  simpa using first_index_card_le_two_pow_T O hO γ h1 h (Fintype.equivFin ι i)
+      obtain ⟨n', l, y', hYSpec31, hSpanMem15, hValProp3⟩ := ih y₁
+      exact ⟨n', l.trans n.le_succ, y', hYSpec31, fun i => Submodule.span_le.2 (range_subset_iff.2 a1) (hSpanMem15 i), fun O hO γ h1 h => a2 O hO γ h1 (hValProp3 O hO γ h1 h)⟩
+  obtain ⟨n, l, y, hYSpec31, hSpanMem15, hValProp3⟩ := this _ (ξ ∘ (Fintype.equivFin ι).symm)
+  refine ⟨n, l, y, hYSpec31, fun i => Submodule.span_mono (range_comp_subset_range _ _) (hSpanMem15 i), fun O hO γ h1 h i => ?_⟩
+  simpa using hValProp3 O hO γ h1 h (Fintype.equivFin ι i)
 
 end UniformPoints2.TranscendenceHeights

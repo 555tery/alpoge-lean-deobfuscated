@@ -255,7 +255,7 @@ private theorem HasMatrixLaurentExpansion.modular_T_transform {F : Matrix (Fin 2
 
 end Fourier
 
-section AdmissiblePathPair
+section Estimates26
 
 open Function.Periodic Filter
 open scoped Manifold
@@ -404,7 +404,7 @@ private theorem exists_even_pairings_with_det_ne_zero (hL : MatrixFourierIdentit
   rw [this, Matrix.det_diagonal]
   exact Finset.prod_ne_zero_iff.mpr fun _ _ => two_ne_zero
 
-end AdmissiblePathPair
+end Estimates26
 
 open scoped Manifold in
 theorem exists_dual_pairing_and_cusp_expansion (hL : MatrixFourierIdentities) (hW : frickeInvariance) (hE : frickeIntegralExpansion) (hG : frickeGaloisAction) (hS : wpDifferenceUnits) (hIndexJ : latticeJEqJ)

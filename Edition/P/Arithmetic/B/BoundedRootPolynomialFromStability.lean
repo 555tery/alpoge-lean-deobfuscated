@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RootConstraintReductionStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace RootAuxiliaryFromConstraintsAndElimination
@@ -43,4 +43,4 @@ theorem auxiliaryToBoundedConclusion_holds : ∀ (_ : RootConstraintDerivativeSt
     exact RootAuxiliaryFromConstraintsAndElimination.scaled_derivative_weight_le_quadratic hIc)
   simpa using hDEstimate
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

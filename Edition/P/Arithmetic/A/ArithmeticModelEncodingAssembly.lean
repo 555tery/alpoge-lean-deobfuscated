@@ -25,7 +25,11 @@ open ImportedModel ExtendedVars.PrimeDefects.TransferCertificate
 
 theorem assemble_arithmetic_model : ColumnExchangeModelReduction := fun bounded =>
   column_exchange_model_construction_reduction lifted_equations_bounded_and_regular
-    (point_size_bound_reduction_holds (implicit_derivative_bound_of_cramer bounded cramer_solution_bound) quotient_transfer_certificate certificate_map_compatibility certificate_size_bounds admissible_finite_and_card_le) exists_nonzero_minor_of_spanning_rows
-    admissible_finite_and_card_le (model_transfer_of_quotient_vanishing bounded bounded_vanishing_extension equations_and_jacobian_transfer tangent_and_span_transfer chart_class_value_transfer certificate_map_compatibility) explicit_bound_gate bounded
+    (point_size_bound_reduction_holds (implicit_derivative_bound_of_cramer bounded cramer_solution_bound)
+        quotient_transfer_certificate certificate_map_compatibility certificate_size_bounds admissible_finite_and_card_le)
+        exists_nonzero_minor_of_spanning_rows
+    admissible_finite_and_card_le (model_transfer_of_quotient_vanishing bounded bounded_vanishing_extension
+        equations_and_jacobian_transfer tangent_and_span_transfer chart_class_value_transfer
+        certificate_map_compatibility) explicit_bound_gate bounded
 
 end ArithmeticCore.UniformExplicitBoundsForm

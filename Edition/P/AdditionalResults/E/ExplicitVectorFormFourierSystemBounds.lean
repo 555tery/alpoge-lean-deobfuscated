@@ -6,7 +6,7 @@ explicit size bound from base, fibre, and vector form coordinates.
 import P.AdditionalResults.B.BihomogeneousFourierSystem
 import P.AdditionalResults.B.BoundedFourierExpansionArithmetic
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 variable {σ α β γ δ S : Type} [Fintype σ] [Fintype α] [Fintype β] [Fintype γ] [Fintype δ] [Fintype S] {k m : ℕ}
   (X : BihomogeneousSystem σ α β δ S k m) {χ : γ → α} {e n : ℕ}
@@ -124,12 +124,12 @@ theorem BihomogeneousSystem.exists_system_of_product_data {A : ℕ} (hA : X.Size
       reduced := X.reduced
       value := X.abelian_unit_and_product_data χ e n
       pos := by omega
-      card_sym2_le := by omega
-      hCardFinite := by omega
+      hCard19 := by omega
+      cardBound3 := by omega
       isOpen := X.isOpen
       isPreconnected := X.isPreconnected
-      siegel := X.siegel
-      floor_scaled_dim_mem_Icc := X.floor_scaled_dim_mem_Icc
+      hSiegel4 := X.hSiegel4
+      hPeriodShift := X.hPeriodShift
       exists_bound_comp_null_form := X.combined_has_bounded_fourier_expansion hA hn
       conjugate := fun s s' ξ hξ => (X.conjugate s s' ξ hξ).imp fun _ h => ⟨h.1, X.combined_eq_smul_of_rescaling hn h.2⟩
       reduce := fun s ξ hξ => (X.reduce s ξ hξ).imp fun _ h => h.imp fun _ h => ⟨h.1, X.combined_eq_smul_of_rescaling hn h.2⟩
@@ -164,4 +164,4 @@ theorem BihomogeneousSystem.exists_system_of_product_data {A : ℕ} (hA : X.Size
         mul_pow]
       ring
 
-end BoundedFourierSystems
+end HeightConstants

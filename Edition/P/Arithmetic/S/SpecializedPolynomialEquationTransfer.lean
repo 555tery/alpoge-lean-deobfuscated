@@ -8,7 +8,7 @@ import P.Arithmetic.N.NamedPointAndTransferSpecifications
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 variable {F : Type} [Field F]

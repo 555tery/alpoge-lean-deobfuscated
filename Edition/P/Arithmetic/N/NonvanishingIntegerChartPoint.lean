@@ -6,7 +6,7 @@ small natural coordinates where it does not vanish, via degree bounds after subs
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -78,4 +78,4 @@ theorem exists_bounded_nat_pair_eval_ne_zero [CharZero F] {N : ℕ} {G : MvPolyn
     · simp [hG r hr]
   exact (mul_eq_zero.mp hXMulGZero).resolve_left (MvPolynomial.X_ne_zero 1)
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

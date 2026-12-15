@@ -91,7 +91,7 @@ theorem mul_aeval_weighted_homogenization {K S : Type} [CommRing K] [CommRing S]
   have hle := hN b hb
   have hy : ∀ x, y x = a ^ ((Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) x) * Z (towerCoordIndex x) := by
     rintro (g | x) <;> simp [hg, hl]
-  have hProdBound : (b.prod fun x k => y x ^ k) =
+  have hProdEq : (b.prod fun x k => y x ^ k) =
       a ^ Finsupp.weight (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) b * b.prod fun x k => Z (towerCoordIndex x) ^ k := by
     simp only [hy, mul_pow, Finsupp.prod_mul, ← pow_mul, Finsupp.weight_apply, smul_eq_mul]
     congr 1
@@ -100,7 +100,7 @@ theorem mul_aeval_weighted_homogenization {K S : Type} [CommRing K] [CommRing S]
   rw [aeval_monomial, aeval_monomial,
     Finsupp.prod_add_index' (h := fun i k => Z i ^ k) (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _),
     Finsupp.prod_mapDomain_index (h := fun i k => Z i ^ k) (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _),
-    Finsupp.prod_single_index (h := fun i k => Z i ^ k) (pow_zero _), hProdBound]
+    Finsupp.prod_single_index (h := fun i k => Z i ^ k) (pow_zero _), hProdEq]
   have hsplit : a ^ N * Z homogenizingCoord2 ^ (N - Finsupp.weight (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) b) =
       a ^ Finsupp.weight (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) b := by
     calc _ = a ^ (Finsupp.weight (Sum.elim 1 0 : Φ ⊕ WittReductionVar s m → ℕ) b +
@@ -118,25 +118,25 @@ end SystemBoundWithLead
 open SystemBoundWithLead in
 theorem frame_construction : frameConstructionStatement := by
   unfold frameConstructionStatement
-  intro γ Φ B _ s 𝓜 I hM p _ c hc 𝒜 _ _ g ρ M hU l m D k Q κ hLAuxiliary2
-  obtain ⟨R₀, hD, hk, hR₀⟩ := hLAuxiliary2
+  intro γ Φ B _ s 𝓜 I hM p _ c hc 𝒜 _ _ g ρ M hU l m D k Q κ hKappa
+  obtain ⟨R₀, hD, hk, hR₀⟩ := hKappa
   refine ⟨weightedHomogenization3 (D * p ^ m) R₀, homogenize_mem_weight_at_most p D k R₀ hD hk, ?_⟩
   unfold FrameExponentData.CoordDual
-  intro S _ _ T Θ v u c' hdl hW heAux
-  obtain ⟨hfr, hRoot5, hNormMul, huniv⟩ := hU
+  intro S _ _ T Θ v u c' hdl hW hCond
+  obtain ⟨hfr, hURoot, hUGen, huniv⟩ := hU
   let τ : WittVector p (PrimeCoordinates.PrimeFieldClosure p) →+* WittVector p S := WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S)
-  have hPreserved : VanishesOnIdeal I (τ ∘ c) := fun q hq => by
+  have hEvalComp : VanishesOnIdeal I (τ ∘ c) := fun q hq => by
     have h := MvPolynomial.comp_aeval_apply (f := c) τ.toIntAlgHom q
     rw [hc q hq, map_zero] at h
     exact h.symm
-  obtain ⟨χ₀, hChiAnalytic, hChiG0⟩ := huniv (WittVector p S) τ T Θ v hdl hW heAux
-  obtain ⟨-, hinv, hT, -, -⟩ := hM (WittVector p S) (τ ∘ c) T Θ v hPreserved hdl hW heAux
+  obtain ⟨χ₀, hChiEval, hChiUnique⟩ := huniv (WittVector p S) τ T Θ v hdl hW hCond
+  obtain ⟨-, hinv, hT, -, -⟩ := hM (WittVector p S) (τ ∘ c) T Θ v hEvalComp hdl hW hCond
   let χ : 𝒜 →+* TruncatedWittVector p (m + 1) S := (WittVector.truncate (m + 1)).comp χ₀
   have hχ : ∀ f, χ (M.gen f) = WittVector.truncate (m + 1) (v f) := fun f => by
-    simp only [χ, RingHom.comp_apply, hChiG0]
+    simp only [χ, RingHom.comp_apply, hChiUnique]
   have hR := hR₀ S χ (u κ.side : WittVector p S) (fun i => κ.expTower 𝓜 v u (.inr (.inl (some i))))
     (fun i => (κ.expTower 𝓜 v u (.inr (.inr i))).coeff 0)
-    (fun a => by simp only [χ, RingHom.comp_apply, hChiAnalytic, RingHom.id_apply]; rfl)
+    (fun a => by simp only [χ, RingHom.comp_apply, hChiEval, RingHom.id_apply]; rfl)
     ((u κ.side).isUnit.map WittVector.constantCoeff)
     (fun i => by
       simp only [FrameExponentData.expTower, Sum.elim_inr, Sum.elim_inl, Option.elim]
@@ -164,16 +164,16 @@ theorem frame_construction : frameConstructionStatement := by
         congr 2
         omega
       rw [← h]; ring)
-  have hRealization : ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun i => (χ (M.gen (M.fr M.root i))).out) Q = ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q := by
+  have hEvEq : ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun i => (χ (M.gen (M.fr M.root i))).out) Q = ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q := by
     simp only [ev]
     refine congrArg (fun F => aeval F Q) (funext fun w => ?_)
-    rw [hfr, hRoot5, hχ, hT]
+    rw [hfr, hURoot, hχ, hT]
     have h := TruncatedWittVector.coeff_out (WittVector.truncate (m + 1) (T w.1.1)) ⟨w.1.2, w.2⟩
     rw [WittVector.coeff_truncate] at h
     exact h
   have hph : (χ (M.squareInterp κ.frame)).coeff 0 = (v (𝓜.twistedBlock κ.frame)).coeff 0 := by
-    rw [hNormMul, hχ, WittVector.coeff_truncate, Fin.val_zero]
-  rw [hRealization, hph] at hR
+    rw [hUGen, hχ, WittVector.coeff_truncate, Fin.val_zero]
+  rw [hEvEq, hph] at hR
   have htop : (v κ.top).coeff 0 * (v (𝓜.inv κ.top)).coeff 0 = 1 := by
     rw [← WittVector.mul_coeff_zero, hinv, WittVector.one_coeff_zero]
   have heval := mul_aeval_weighted_homogenization (D * p ^ m) R₀ hD (fun w => (κ.expTower 𝓜 v u w.1.1).coeff w.1.2)
@@ -185,7 +185,7 @@ theorem frame_construction : frameConstructionStatement := by
       simp only [Sum.elim_inl, hχ, towerCoordIndex, FrameExponentData.expTower, Option.elim]
       rw [WittVector.coeff_truncate, Fin.val_zero, WittVector.mul_coeff_zero, mul_left_comm, htop, mul_one])
     (by rintro (⟨_ | i, j⟩ | i) <;> rfl)
-  have hUNondegenerate : (u κ.side : WittVector p S).coeff 0 * (((u κ.side)⁻¹ : (WittVector p S)ˣ) : WittVector p S).coeff 0 =
+  have hCoeffMul : (u κ.side : WittVector p S).coeff 0 * (((u κ.side)⁻¹ : (WittVector p S)ˣ) : WittVector p S).coeff 0 =
       1 := by
     rw [← WittVector.mul_coeff_zero, Units.mul_inv, WittVector.one_coeff_zero]
   have hg0 : (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 = (v (𝓜.twistedBlock κ.frame)).coeff 0 ^ l * (v κ.top).coeff 0 ^ D *
@@ -195,7 +195,7 @@ theorem frame_construction : frameConstructionStatement := by
   rw [Nat.add_sub_cancel, hg0]
   have h1 : ((((u κ.side)⁻¹ : (WittVector p S)ˣ) : WittVector p S).coeff 0 ^ κ.N) ^ p ^ m *
       ((u κ.side : WittVector p S).coeff 0 ^ κ.N) ^ p ^ m = 1 := by
-    rw [← mul_pow, ← mul_pow, mul_comm, hUNondegenerate, one_pow, one_pow]
+    rw [← mul_pow, ← mul_pow, mul_comm, hCoeffMul, one_pow, one_pow]
   calc _ = ((((u κ.side)⁻¹ : (WittVector p S)ˣ) : WittVector p S).coeff 0 ^ κ.N) ^ p ^ m *
         (((u κ.side : WittVector p S).coeff 0 ^ κ.N) ^ p ^ m * ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q) := by
         rw [← mul_assoc, h1, one_mul]

@@ -17,7 +17,8 @@ open PolynomialQuotientMapStatement PointRelationConstruction IntegralApproximat
 theorem lift_subgroup_bound_at_identity : PolynomialQuotientMapStatement := by
   intro G G' hIndexJ hT hG3 hSLe7 hConst S g θ hA L _ _ _ _ δ pivot2 b T H hδ hH o e he h0
   classical
-  obtain ⟨Ω, _, _, _, _, Z, Φ, ζ, n, N, f, V, hDataZ, hMkEq2, hZNondeg, hn, hUpperBound11, hV, hStructure, hfh, hfe, hLinAll, hClosed4, hinv⟩ :=
+  obtain ⟨Ω, _, _, _, _, Z, Φ, ζ, n, N, f, V, hDataZ, hMkEq2, hZNondeg, hn, hUpperBound11, hV, hStructure,
+      hfh, hfe, hLinAll, hClosed4, hinv⟩ :=
     exists_translation_invariant_point hIndexJ.1 hT hG3 hSLe7 hConst S hA hδ hH he h0
   have hPow20 : G^[5] g + 15 ≤ G^[20] g := by
     have := hIndexJ.1.add_le_iterate 15 (G^[5] g)
@@ -26,7 +27,8 @@ theorem lift_subgroup_bound_at_identity : PolynomialQuotientMapStatement := by
     have := three_mul_iterate_twenty_add_le hIndexJ.1 g
     omega
   have h5 : 5 ≤ G^[99] g := by omega
-  refine ⟨n, f, V, hn.ne', hUpperBound11.trans (iterate_le_lift_of_le_iterate hIndexJ h5), hV.mono (iterate_le_lift_of_le_iterate hIndexJ hbound), hStructure, hfe,
+  refine ⟨n, f, V, hn.ne', hUpperBound11.trans (iterate_le_lift_of_le_iterate hIndexJ h5),
+      hV.mono (iterate_le_lift_of_le_iterate hIndexJ hbound), hStructure, hfe,
     fun p x hx hxo hxSpec8 => ?_⟩
   have hZAux : Z.Specialises2 S.E p := by
     have : p ∈ S.specialisations Z := by rw [hZNondeg]; trivial

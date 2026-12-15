@@ -73,10 +73,10 @@ private theorem mulHeight_algebraMap3 (z : F) :
   rw [map_div₀, mulHeight₁_div_eq_mulHeight, mulHeight₁_div_eq_mulHeight]
   have ex : ![algebraMap (𝓞 F) F a, algebraMap (𝓞 F) F b] = fun i => (x i : F) := by
     ext i; fin_cases i <;> rfl
-  have hScale8 : ![algebraMap F K (algebraMap (𝓞 F) F a), algebraMap F K (algebraMap (𝓞 F) F b)] =
+  have hVecEq : ![algebraMap F K (algebraMap (𝓞 F) F a), algebraMap F K (algebraMap (𝓞 F) F b)] =
       fun i => (y i : K) := by
     ext i; fin_cases i <;> rfl
-  rw [ex, hScale8]
+  rw [ex, hVecEq]
   refine mul_right_cancel₀ (pow_ne_zero (finrank F K) n0) ?_
   rw [← mul_pow, h1, ← h3, ← Nat.cast_pow, h2]
   rfl
@@ -146,9 +146,9 @@ theorem ht_le_log_of_integral_of_embeddings {x : F} (hx : IsIntegral ℤ x) {B :
   have hy : y ≠ 0 := fun h => one_ne_zero (congrFun h 1)
   have h1 := mulHeight_mul_absNorm_span_eq hy
   have e : Ideal.span (Set.range y) = ⊤ := (Ideal.eq_top_iff_one _).2 (Ideal.subset_span ⟨1, rfl⟩)
-  have hScale8 : (fun i => (y i : F)) = ![x, 1] := by
+  have hVecEq : (fun i => (y i : F)) = ![x, 1] := by
     ext i; fin_cases i <;> rfl
-  rw [e, Ideal.absNorm_top, Nat.cast_one, mul_one, hScale8, ← Height.mulHeight₁_eq_mulHeight] at h1
+  rw [e, Ideal.absNorm_top, Nat.cast_one, mul_one, hVecEq, ← Height.mulHeight₁_eq_mulHeight] at h1
   have h2 : Height.mulHeight₁ x ≤ B ^ finrank ℚ F := by
     rw [h1, ← Embeddings.card F ℂ, ← Finset.card_univ, ← Finset.prod_const]
     refine Finset.prod_le_prod₀ (fun φ _ => Real.iSup_nonneg fun _ => norm_nonneg _) fun φ _ =>
@@ -178,7 +178,7 @@ private theorem ht_coeff_prod_linear_le {B : ℝ} (hB : 0 ≤ B) (s : Multiset F
         exact ih i
     rw [Multiset.map_cons, Multiset.prod_cons, sub_mul, coeff_sub, coeff_C_mul, Multiset.card_cons]
     refine (ht_sub_le7 _ _).trans ?_
-    have h6 := ht_mul_le a ((s.map fun a => X - C a).prod.coeff i)
+    have hMulLe69 := ht_mul_le a ((s.map fun a => X - C a).prod.coeff i)
     have h7 := ih i
     push_cast
     rw [pow_succ]
@@ -211,12 +211,12 @@ theorem ht_legendre_j_le (x : F) : ht (256 * (x ^ 2 - x + 1) ^ 3 / (x ^ 2 * (x -
   have h3 := ht_sub_le7 1 u
   have h4 := ht_sub_le7 u⁻¹ 1
   have h5 := ht_sub_le7 (1 : F) (-1)
-  have h6 := ht_mul_le (1 - u) ((u⁻¹ - 1) ^ 2)
+  have hMulLe69 := ht_mul_le (1 - u) ((u⁻¹ - 1) ^ 2)
   have h7 := ht_mul_le ((1 - -1) ^ 8) ((1 - u) * (u⁻¹ - 1) ^ 2)
-  simp only [ht_pow, ht_inv, ht_neg, ht_one, Nat.cast_ofNat] at h1 h3 h4 h5 h6 h7
+  simp only [ht_pow, ht_inv, ht_neg, ht_one, Nat.cast_ofNat] at h1 h3 h4 h5 hMulLe69 h7
   have hAuxBound : log 2 ≤ 7 / 10 := by linarith [log_two_lt_d9]
   rw [e]
-  generalize u⁻¹ = w at h4 h6 h7 ⊢
+  generalize u⁻¹ = w at h4 hMulLe69 h7 ⊢
   generalize (1 : F) - -1 = t at h5 h7 ⊢
   linarith
 

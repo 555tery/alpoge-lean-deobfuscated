@@ -233,7 +233,8 @@ lemma C_mem_weightedCoeffFiltration_zero {p : ℕ} {m : ℕ} {μ Ω : Type} [Com
   simp [perturbationIndexWeight]
 
 lemma coeff_pow_mem_highWeightIdeal {p : ℕ} [Fact p.Prime] {m : ℕ} {μ Ω : Type} [CommRing Ω] (w n : ℕ)
-    (hn : w < n) {z : WittVector p (CoordPolynomial Ω fun _ : μ => m + 1)} (hz : WittAuxiliary.HasWittDegreeBound (weightFiltration5 p m μ Ω) 1 m
+    (hn : w < n) {z : WittVector p (CoordPolynomial Ω fun _ : μ => m + 1)} (hz : WittAuxiliary.HasWittDegreeBound
+        (weightFiltration5 p m μ Ω) 1 m
         z) :
     ∀ j < m + 1, (z ^ n).coeff j ∈ highWeightIdeal p m μ Ω w := by
   intro j hj
@@ -271,7 +272,8 @@ lemma hasWittDegreeBound_wittGeomLift_sub_map_C {p : ℕ} [Fact p.Prime] {m : �
     simpa using this
 
 lemma hasWittDegreeBound_map_C2 {p : ℕ} [Fact p.Prime] {m : ℕ} {μ Ω : Type} [CommRing Ω] (v : WittVector p Ω) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration5 p m μ Ω) 0 m (WittVector.map (C : Ω →+* CoordPolynomial Ω fun _ : μ => m + 1) v) := by
+    WittAuxiliary.HasWittDegreeBound (weightFiltration5 p m μ Ω) 0 m (WittVector.map (C : Ω →+* CoordPolynomial Ω fun _ :
+        μ => m + 1) v) := by
   intro j _
   rw [WittVector.map_coeff, zero_mul]
   exact C_mem_weightedCoeffFiltration_zero _

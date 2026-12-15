@@ -72,7 +72,7 @@ theorem witt_auxiliary_from_component_bounds : wittAuxiliaryFromComponentBounds 
   obtain ⟨hHerm, hMemQ, hNeZeroOf⟩ := hGrowth p (PrimeFieldClosure p) a N frobeniusPower b Δ C0 hCover3 hCNonneg hThirtyLe q' hqPrimeData hqPrimeSpec ρ R R' hS3 hWidthBound two_mul_dist_le_of_geodesics hMul7 hScaleLe4 d1 d2 d3
   have hNeZeroQ := hNeZeroOf _ hWNeZero hAux6 hw hNonzero
   have hg0 : twistedDerivation p (PrimeFieldClosure p) (renameToZerothCoordinates (PrimeFieldClosure p) (weightedHomogenize a N frobeniusPower)) ≠ 0 := fun h => hg (by rw [h, map_zero])
-  obtain ⟨hFormAux, α, β, hDivEq2, hα, hβ⟩ := hDSpec p (PrimeFieldClosure p) a N (baseMultiplicity a N) (a * N * (N - 1)) (degreeBound17 a N + 1) Δ hCover3.ne hCover3.hDeltaDegree3
+  obtain ⟨hFormAux, α, β, hDivEq2, hα, hβ⟩ := hDSpec p (PrimeFieldClosure p) a N (baseMultiplicity a N) (a * N * (N - 1)) (degreeBound17 a N + 1) Δ hCover3.ne hCover3.hDegEq7
   have e1 : 2 * N * (a * (N - 1)) + homogenizationWeights a N 1 = 2 * N * (a * N) := by
     obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
     simp only [homogenizationWeights, Nat.add_sub_cancel, Matrix.cons_val_one, Matrix.cons_val_zero]
@@ -85,7 +85,7 @@ theorem witt_auxiliary_from_component_bounds : wittAuxiliaryFromComponentBounds 
   obtain ⟨u, hu⟩ : ∃ u, baseMultiplicity a N * Δ.natDegree = u + 1 :=
     Nat.exists_eq_succ_of_ne_zero (Nat.mul_ne_zero (by unfold baseMultiplicity; positivity) (by omega))
   obtain ⟨v, hWitness⟩ : ∃ v, baseMultiplicity a N * (a * N * (N - 1)) = u + 1 + v :=
-    Nat.exists_eq_add_of_le (hu ▸ Nat.mul_le_mul_left _ hCover3.hDeltaDegree3)
+    Nat.exists_eq_add_of_le (hu ▸ Nat.mul_le_mul_left _ hCover3.hDegEq7)
   have hPairNondeg : combinedStageValue a N = u + 1 + v + degreeBound17 a N := by unfold combinedStageValue; rw [hWitness]
   have e3 : p * baseMultiplicity a N * (2 * N * Δ.natDegree) = p * (2 * N * (u + 1)) := by rw [← hu]; ring
   rw [e3] at hA hENonneg hEBound

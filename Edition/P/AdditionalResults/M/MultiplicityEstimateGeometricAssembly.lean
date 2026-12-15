@@ -17,7 +17,7 @@ open CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z
 
 noncomputable section
 
-def coordinateRestrictionEquiv (J : Finset (Fin 4)) : levelLiftExponent J ≃ₗ[ℂ] (J → ℂ) where
+def coordinateRestrictionEquiv (J : Finset (Fin 4)) : coordinateSubspace J ≃ₗ[ℂ] (J → ℂ) where
   toFun v := fun i => (v : Fin 4 → ℂ) i
   invFun g := ⟨fun i => if h : i ∈ J then g ⟨i, h⟩ else 0, fun i hi => dif_neg hi⟩
   map_add' v w := rfl
@@ -32,13 +32,13 @@ def coordinateRestrictionEquiv (J : Finset (Fin 4)) : levelLiftExponent J ≃ₗ
     funext i
     simp [i.2]
 
-theorem coordinate_subspace_finrank (J : Finset (Fin 4)) : Module.finrank ℂ (levelLiftExponent J) = J.card := by
+theorem coordinate_subspace_finrank (J : Finset (Fin 4)) : Module.finrank ℂ (coordinateSubspace J) = J.card := by
   rw [(coordinateRestrictionEquiv J).finrank_eq, Module.finrank_fintype_fun_eq_card, Fintype.card_coe]
 
-theorem exists_adapted_coordinate_basis (J : Finset (Fin 4)) (P : Submodule ℂ (Fin 4 → ℂ)) (hP : P ≤ levelLiftExponent J) :
+theorem exists_adapted_coordinate_basis (J : Finset (Fin 4)) (P : Submodule ℂ (Fin 4 → ℂ)) (hP : P ≤ coordinateSubspace J) :
     ∃ u : Fin J.card → Fin 4 → ℂ, Module.finrank ℂ P ≤ J.card ∧ LinearIndependent ℂ u ∧
-      (∀ j, u j ∈ levelLiftExponent J) ∧ ∀ j : Fin J.card, (j : ℕ) < Module.finrank ℂ P → u j ∈ P := by
-  set P' : Submodule ℂ (levelLiftExponent J) := P.comap (levelLiftExponent J).subtype with hP'
+      (∀ j, u j ∈ coordinateSubspace J) ∧ ∀ j : Fin J.card, (j : ℕ) < Module.finrank ℂ P → u j ∈ P := by
+  set P' : Submodule ℂ (coordinateSubspace J) := P.comap (coordinateSubspace J).subtype with hP'
   obtain ⟨Q, hQ⟩ := Submodule.exists_isCompl P'
   have ha : Module.finrank ℂ P' = Module.finrank ℂ P :=
     (Submodule.comapSubtypeEquivOfLe hP).finrank_eq
@@ -49,17 +49,17 @@ theorem exists_adapted_coordinate_basis (J : Finset (Fin 4)) (P : Submodule ℂ 
     rw [← coordinate_subspace_finrank J, Module.finrank_eq_card_basis B]
     simp
   let B' := B.reindex (finSumFinEquiv.trans (finCongr hab))
-  refine ⟨fun j => ((B' j : levelLiftExponent J) : Fin 4 → ℂ), ?_, ?_, fun j => (B' j).2, ?_⟩
+  refine ⟨fun j => ((B' j : coordinateSubspace J) : Fin 4 → ℂ), ?_, ?_, fun j => (B' j).2, ?_⟩
   · rw [← ha, ← hab]
     exact Nat.le_add_right _ _
-  · exact B'.linearIndependent.map' (levelLiftExponent J).subtype (Submodule.ker_subtype _)
+  · exact B'.linearIndependent.map' (coordinateSubspace J).subtype (Submodule.ker_subtype _)
   · intro j hj
     rw [← ha] at hj
     have hj' : (finSumFinEquiv.trans (finCongr hab)).symm j = Sum.inl ⟨j, hj⟩ := by
       rw [Equiv.symm_apply_eq]
       ext
       simp
-    have hmem : (B' j : levelLiftExponent J) ∈ P' := by
+    have hmem : (B' j : coordinateSubspace J) ∈ P' := by
       simp only [B', Module.Basis.reindex_apply, hj', B, Module.Basis.map_apply, Module.Basis.prod_apply,
         Sum.elim_inl, Function.comp_apply, LinearMap.inl_apply, Submodule.coe_prodEquivOfIsCompl',
         Submodule.coe_zero, add_zero]
@@ -74,17 +74,17 @@ namespace CyclicIsogenyBounds.PeriodMethod.MultiplicityAssembly
 
 open CyclicIsogenyBounds.PeriodMethod CyclicIsogenyBounds.PeriodMethod.Z
 
-theorem map_proj_le_coordinate_subspace {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (levelLiftExponent J) V)
-    (W : Submodule ℂ (Fin 4 → ℂ)) : W.map (proj h) ≤ levelLiftExponent J := by
+theorem map_proj_le_coordinate_subspace {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (coordinateSubspace J) V)
+    (W : Submodule ℂ (Fin 4 → ℂ)) : W.map (proj h) ≤ coordinateSubspace J := by
   rintro _ ⟨w, -, rfl⟩
-  exact (Submodule.projectionOnto (levelLiftExponent J) V h w).2
+  exact (Submodule.projectionOnto (coordinateSubspace J) V h w).2
 
-theorem proj_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (levelLiftExponent J) V)
-    (w : Fin 4 → ℂ) : proj h w ∈ levelLiftExponent J :=
-  (Submodule.projectionOnto (levelLiftExponent J) V h w).2
+theorem proj_mem {J : Finset (Fin 4)} {V : Submodule ℂ (Fin 4 → ℂ)} (h : IsCompl (coordinateSubspace J) V)
+    (w : Fin 4 → ℂ) : proj h w ∈ coordinateSubspace J :=
+  (Submodule.projectionOnto (coordinateSubspace J) V h w).2
 
-theorem curve_ideal_le_half_period_kernel (hInputB : AlgebraicFunctionArith) {l : ℂ} (Λ : UnitSubobject l) :
-    compat_commutator Λ ≤ RingHom.ker (MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector) := by
+theorem curve_ideal_le_half_period_kernel (hInputB : AlgebraicFunctionArith) {l : ℂ} (Λ : PeriodData l) :
+    curveIdeal Λ ≤ RingHom.ker (MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector) := by
   intro b hb
   rw [RingHom.mem_ker]
   exact hInputB l Λ _ (half_periods_avoid_lattices Λ) b hb
@@ -98,7 +98,7 @@ open CyclicIsogenyBounds.PeriodMethod.Z CyclicIsogenyBounds.PeriodMethod.Multipl
 theorem assemble_multiplicity_degree_bound : CyclicIsogenyBounds.PeriodMethod.Z.MultiplicityDegreeBoundReduction := by
   intro hInputA hInputB hInputC hInputD hInputE hGen7 hMainStep2 hIter4 hZFiveLe hZPowSix hinj hHeightAddLe hSmallDist l Λ D T hT F hF hHomogenize hEvalZero hβ
   obtain ⟨r, -, p, hp, hIp, hpq, e, he, c, hcSpec⟩ :=
-    hInputA (fun r => scaledIdealSubmodule Λ F (r * ((144 * D) ^ 2 + 1))) (RingHom.ker (MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector))
+    hInputA (fun r => vanishingIdeal5 Λ F (r * ((144 * D) ^ 2 + 1))) (RingHom.ker (MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector))
       (RingHom.ker_isPrime _)
       (fun r _ => derivative_ideal_mono Λ F (Nat.mul_le_mul_right _ (Nat.le_succ r)))
       (by
@@ -106,9 +106,9 @@ theorem assemble_multiplicity_degree_bound : CyclicIsogenyBounds.PeriodMethod.Z.
         rw [Ideal.span_le]
         rintro b ⟨κ, hκ, rfl⟩
         exact RingHom.mem_ker.mpr (hEvalZero κ (hκ.trans_lt hT)))
-  have hIdealLe : scaledIdealSubmodule Λ F (r * ((144 * D) ^ 2 + 1)) ≤ p :=
+  have hIdealLe : vanishingIdeal5 Λ F (r * ((144 * D) ^ 2 + 1)) ≤ p :=
     (derivative_ideal_mono Λ F (Nat.mul_le_mul_right _ (Nat.le_succ r))).trans hIp
-  have hBaseLe : compat_commutator Λ ≤ p := le_sup_left.trans hIdealLe
+  have hBaseLe : curveIdeal Λ ≤ p := le_sup_left.trans hIdealLe
   have hFMem : embedXVariables F ∈ p :=
     hIp (Ideal.mem_sup_right (Ideal.subset_span ⟨fun _ => 0, by simp, rfl⟩))
   have hNonzero : (scaledOrbitSet Λ p).Nonempty :=
@@ -117,7 +117,7 @@ theorem assemble_multiplicity_degree_bound : CyclicIsogenyBounds.PeriodMethod.Z.
   intro J h Γ hΓ hdist
   obtain ⟨p1, hgen⟩ := hGen7 l Λ p hp J Γ
   obtain ⟨u, huProp, huBound, hUAux10, hUSpec8⟩ := exists_adapted_coordinate_basis J _ (map_proj_le_coordinate_subspace h Λ.periodGraphPlane)
-  have hGammaConst : ∀ γ ∈ Γ, γ ∈ levelLiftExponent J := by
+  have hGammaConst : ∀ γ ∈ Γ, γ ∈ coordinateSubspace J := by
     intro γ hγ
     obtain ⟨la, -, rfl⟩ := hΓ γ hγ
     exact proj_mem h la
@@ -164,7 +164,7 @@ theorem curve_lift_of_weierstrass_surjective (h : WeierstrassPSurjectivity) : Cy
     rw [L.derivWeierstrassP_neg]
     linear_combination -h1
 
-theorem addition_of_uniformization_properties (h : hSq2) : CyclicIsogenyBounds.PeriodMethod.Z.WeierstrassPAdditionFormula := by
+theorem addition_of_uniformization_properties (h : MatrixInvDetDerivative) : CyclicIsogenyBounds.PeriodMethod.Z.WeierstrassPAdditionFormula := by
   intro L a b ha hb hab hNonzero
   obtain ⟨hPairProp, hZeroIff, -⟩ := h L 0
   have key := hPairProp a b

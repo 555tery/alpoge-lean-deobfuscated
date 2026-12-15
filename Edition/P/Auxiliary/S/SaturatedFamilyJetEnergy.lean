@@ -23,7 +23,8 @@ theorem coordinateFiltration_interpolate {J : Type} [Fintype J] (x y : J → M.F
     interp (coordinateFiltration x) (coordinateFiltration y) t = coordinateFiltration fun j => interp (x j) (y j) t := by
   simp only [geodesic_eq_smul_box _ _ ht, smul_coordinateFiltration, box_coordinateFiltration]
 
-theorem shiftedJet_translate (z : M.F) (a : ℝ) (q : ℕ) : shiftedJetFiltration (z.translate2 a) q = (shiftedJetFiltration z q).translate2 a := by
+theorem shiftedJet_translate (z : M.F) (a : ℝ) (q : ℕ) : shiftedJetFiltration (z.translate2 a) q =
+    (shiftedJetFiltration z q).translate2 a := by
   ext1
   funext b
   simp only [Filtration2.step_translate, shiftedJetFiltration_step, sub_right_comm]
@@ -33,12 +34,14 @@ variable (𝔟 otherFamily2 : SaturatedFamily M) {g : Matrix (Fin 2) (Fin 2) K}
 
 theorem jetEnergy_translate (hg : g.det ≠ 0) (z : M.F) (a : ℝ) (q : ℕ) :
     𝔟.jetPairing g (z.translate2 a) q = 𝔟.jetPairing g z q + a * 𝔟.growthRate * q := by
-  rw [jetPairing, jetPairing, shiftedJet_translate, Filtration2.inner_translate_left, Filtration2.degree_indicator, FiniteRankModel.val_eq_dim, 𝔟.val_jet hg]
+  rw [jetPairing, jetPairing, shiftedJet_translate, Filtration2.inner_translate_left, Filtration2.degree_indicator,
+      FiniteRankModel.val_eq_dim, 𝔟.val_jet hg]
   ring
 
 theorem jetEnergy_const (hg : g.det ≠ 0) (S : M.Sub Unit) (z : M.F) (q : ℕ) :
     (const S).jetPairing g z q = pairing2 (Filtration2.indicator2 S) z * q := by
-  rw [jetPairing, jet_const S hg, boolIndicator_sigmaTensor, shiftedJetFiltration, shiftedJetFiltration, inner_coordinateFiltration, inner_coordinateFiltration, ← Finset.sum_sub_distrib]
+  rw [jetPairing, jet_const S hg, boolIndicator_sigmaTensor, shiftedJetFiltration, shiftedJetFiltration,
+      inner_coordinateFiltration, inner_coordinateFiltration, ← Finset.sum_sub_distrib]
   simp [Filtration2.inner_translate_left, inner_comm z, mul_comm]
 
 theorem jetProfile_mono (q : ℕ) {z z' : M.F} (h : ∀ a, z.step a ≤ z'.step a) (a : ℝ) :
@@ -98,7 +101,8 @@ theorem jetEnergy_pull_frobenius (Λ : FrobeniusData K) (s : OnePoint K) (m : �
     ← jetPairing_eq_integral]
   simp
 
-theorem localPairing_eq_add_of_jetEnergy {N : FiniteRankModel.{0} K} {𝔠 : SaturatedFamily N} {g' : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0)
+theorem localPairing_eq_add_of_jetEnergy {N : FiniteRankModel.{0} K} {𝔠 : SaturatedFamily N} {g' : Matrix (Fin 2)
+    (Fin 2) K} (hg : g.det ≠ 0)
     (hg' : g'.det ≠ 0) {z : M.F} {z' : N.F} {m : ℝ} (h : ∀ q, 𝔠.jetPairing g' z' q = 𝔟.jetPairing g z q + m * q) :
     𝔠.localPairing g' z' = 𝔟.localPairing g z + m := by
   refine tendsto_nhds_unique (𝔠.tendsto_jetPairing_div hg' z') (((𝔟.tendsto_jetPairing_div hg z).add_const m).congr' ?_)

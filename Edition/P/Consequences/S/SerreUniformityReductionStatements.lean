@@ -35,7 +35,8 @@ def reductionToNormalizerCartan : Prop :=
       finrank ℚ K ≤ finrank ℚ F ∧ IsNormalizerCartanSetup V p
 
 def reductionToCartanImplication : Prop :=
-  GeometricTorsionProductIdentity → VariableChangePointEquivalence → GLTwoSubgroupDichotomy → PrimeToPSubgroupClassification → reductionToNormalizerCartan
+  GeometricTorsionProductIdentity → VariableChangePointEquivalence → GLTwoSubgroupDichotomy →
+      PrimeToPSubgroupClassification → reductionToNormalizerCartan
 
 def discriminantRadicalBound : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], log |(discr F : ℝ)| ≤
@@ -48,7 +49,8 @@ def radicalDiscriminantHeightBound : Prop :=
         10 ^ 33 * d ^ 6 * (ht (jInv2 W) + log p ^ 3) / (p : ℝ) ^ (1 / 4 : ℝ)
 
 def uniformityAssembly : Prop :=
-  reductionToNormalizerCartan → discriminantRadicalBound → radicalDiscriminantHeightBound → ExceptionalJPrimeSumBound → JHeightFromTruncatedPrimeSum →
+  reductionToNormalizerCartan → discriminantRadicalBound → radicalDiscriminantHeightBound → ExceptionalJPrimeSumBound →
+      JHeightFromTruncatedPrimeSum →
     primeBoundHypothesis (10 ^ 700) 120 →
     (∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) (p : ℕ), W.Δ ≠ 0 → p.Prime → 5 ≤ p →
       HasCartanNormalizerImage W p →
@@ -76,7 +78,8 @@ def localOrderHeightBound : Prop :=
     (Z : Finset (HeightOneSpectrum (𝓞 L))) (g : HeightOneSpectrum (𝓞 L) → ℝ), 10 ^ 40 ≤ p →
     (∀ i, ι (j i) = modularJ (τ i) ∧ j i ≠ 0 ∧ j i ≠ 1728 ∧ ∀ k v, ι (ξ i k v) = frickeFunction k p v (τ i)) →
     j 0 ≠ j 1 → ψ.det ≠ 0 → IsIsogenyAvoiding ψ (τ 0) (τ 1) →
-    (∀ w ∈ Z, projectiveVanishingOrder w (6 * p : L) = 0 ∧ 0 ≤ projectiveVanishingOrder w (j 0) ∧ 0 < g w ∧ g w ≤ projectiveVanishingOrder w (j 0 - j 1) ∧
+    (∀ w ∈ Z, projectiveVanishingOrder w (6 * p : L) = 0 ∧ 0 ≤ projectiveVanishingOrder w (j 0) ∧ 0 < g w ∧
+        g w ≤ projectiveVanishingOrder w (j 0 - j 1) ∧
       (∀ c : L, c = 0 ∨ c = 1728 → 0 < projectiveVanishingOrder w (j 0 - c) → g w ≤ projectiveVanishingOrder w (j 0 - c)) ∧
       ∃ S : Matrix (Fin 2) (Fin 2) (ZMod p), S.det = 1 ∧ (S.adjugate * ψ).trace = 0 ∧
         ∀ k v, v ≠ 0 → w.valuation L (ξ 1 k (S.mulVec v) - ξ 0 k v) < 1) →
@@ -137,6 +140,7 @@ def ramifiedInertiaWitness : Prop :=
       (∀ x, w.valuation L x ≤ 1 → w.valuation L (s x - x) < 1) ∧ (s : L →+* L).comp a ≠ a
 
 def discriminantBoundAssembly : Prop :=
-  frameExistence → ramifiedInertiaWitness → isogenyMatrixPowerScalar → anticommutingMatrixFamily → localOrderHeightBound → radicalDiscriminantHeightBound
+  frameExistence → ramifiedInertiaWitness → isogenyMatrixPowerScalar → anticommutingMatrixFamily →
+      localOrderHeightBound → radicalDiscriminantHeightBound
 
 end ArithmeticResults.DegreeTheory

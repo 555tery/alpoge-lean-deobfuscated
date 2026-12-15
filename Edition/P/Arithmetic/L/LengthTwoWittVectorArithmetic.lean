@@ -13,21 +13,21 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 abbrev WittTwo (p : ℕ) (R : Type*) : Type _ := TruncatedWittVector p 2 R
 
-def floorMismatchSet (p : ℕ) {R : Type*} [CommRing R] (a b : R) : R :=
+def signedWittAddCorrection (p : ℕ) {R : Type*} [CommRing R] (a b : R) : R :=
   -∑ i ∈ Finset.Ioo 0 p, a ^ i * b ^ (p - i) * ((p.choose i / p : ℕ) : R)
 
 section Carry
 variable {p : ℕ} {R S : Type*} [CommRing R] [CommRing S]
 
-theorem mul_wittCarry_eq [Fact p.Prime] (a b : R) : (p : R) * floorMismatchSet p a b = a ^ p + b ^ p - (a + b) ^ p := by
-  rw [add_pow_prime_eq' (Fact.out : p.Prime) a b, floorMismatchSet]
+theorem mul_wittCarry_eq [Fact p.Prime] (a b : R) : (p : R) * signedWittAddCorrection p a b = a ^ p + b ^ p - (a + b) ^ p := by
+  rw [add_pow_prime_eq' (Fact.out : p.Prime) a b, signedWittAddCorrection]
   ring
 
-theorem map_wittCarry (f : R →+* S) (a b : R) : f (floorMismatchSet p a b) = floorMismatchSet p (f a) (f b) := by
-  simp [floorMismatchSet, map_sum]
+theorem map_wittCarry (f : R →+* S) (a b : R) : f (signedWittAddCorrection p a b) = signedWittAddCorrection p (f a) (f b) := by
+  simp [signedWittAddCorrection, map_sum]
 
-theorem wittCarry_comm (a b : R) : floorMismatchSet p a b = floorMismatchSet p b a := by
-  unfold floorMismatchSet
+theorem wittCarry_comm (a b : R) : signedWittAddCorrection p a b = signedWittAddCorrection p b a := by
+  unfold signedWittAddCorrection
   congr 1
   refine Finset.sum_nbij' (fun i => p - i) (fun i => p - i) ?_ ?_ ?_ ?_ ?_ <;>
     intro i hi <;> simp only [Finset.mem_Ioo] at hi ⊢
@@ -38,14 +38,14 @@ theorem wittCarry_comm (a b : R) : floorMismatchSet p a b = floorMismatchSet p b
   · rw [Nat.sub_sub_self hi.2.le, Nat.choose_symm hi.2.le]
     ring
 
-@[simp] theorem wittCarry_zero_left (a : R) : floorMismatchSet p 0 a = 0 := by
-  rw [floorMismatchSet, Finset.sum_eq_zero, neg_zero]
+@[simp] theorem wittCarry_zero_left (a : R) : signedWittAddCorrection p 0 a = 0 := by
+  rw [signedWittAddCorrection, Finset.sum_eq_zero, neg_zero]
   intro i hi
   rw [Finset.mem_Ioo] at hi
   rw [zero_pow hi.1.ne', zero_mul, zero_mul]
 
-@[simp] theorem wittCarry_zero_right (a : R) : floorMismatchSet p a 0 = 0 := by
-  rw [floorMismatchSet, Finset.sum_eq_zero, neg_zero]
+@[simp] theorem wittCarry_zero_right (a : R) : signedWittAddCorrection p a 0 = 0 := by
+  rw [signedWittAddCorrection, Finset.sum_eq_zero, neg_zero]
   intro i hi
   rw [Finset.mem_Ioo] at hi
   rw [zero_pow (Nat.sub_pos_of_lt hi.2).ne', mul_zero, zero_mul]
@@ -132,7 +132,7 @@ private theorem ghostComponent_one_eq {A : Type*} [CommRing A] (w : WittVector p
   simp [WittVector.ghostComponent_apply, wittPolynomial_one]
 
 private theorem add_coeff_one_of_charZero {A : Type*} [CommRing A] [IsDomain A] [CharZero A]
-    (x y : WittVector p A) : (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + floorMismatchSet p (x.coeff 0) (y.coeff 0) := by
+    (x y : WittVector p A) : (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + signedWittAddCorrection p (x.coeff 0) (y.coeff 0) := by
   have hp : (p : A) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   apply mul_left_cancel₀ hp
   have h := map_add (WittVector.ghostComponent 1) x y
@@ -158,7 +158,7 @@ private theorem exists_common_polynomial_lift (x y : WittVector p R) :
     simp [WittVector.map_coeff]
 
 private theorem witt_add_coeff_one2 (x y : WittVector p R) :
-    (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + floorMismatchSet p (x.coeff 0) (y.coeff 0) := by
+    (x + y).coeff 1 = x.coeff 1 + y.coeff 1 + signedWittAddCorrection p (x.coeff 0) (y.coeff 0) := by
   obtain ⟨f, x, y, rfl, rfl⟩ := exists_common_polynomial_lift x y
   rw [← map_add (WittVector.map f) x y, WittVector.map_coeff, add_coeff_one_of_charZero]
   simp only [WittVector.map_coeff, map_add, map_wittCarry]
@@ -170,7 +170,7 @@ private theorem witt_mul_coeff_one2 (x y : WittVector p R) : (x * y).coeff 1 =
   simp only [WittVector.map_coeff, map_add, map_mul, map_pow, map_natCast]
 
 theorem secondCoeff_add (u v : WittTwo p R) :
-    secondCoeff (u + v) = secondCoeff u + secondCoeff v + floorMismatchSet p (firstCoeff u) (firstCoeff v) := by
+    secondCoeff (u + v) = secondCoeff u + secondCoeff v + signedWittAddCorrection p (firstCoeff u) (firstCoeff v) := by
   obtain ⟨x, rfl⟩ : ∃ x, trunc x = u := WittVector.truncate_surjective p 2 R u
   obtain ⟨y, rfl⟩ : ∃ y, trunc y = v := WittVector.truncate_surjective p 2 R v
   rw [← map_add]

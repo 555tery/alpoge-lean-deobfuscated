@@ -102,7 +102,7 @@ private lemma exists_weightTwelveCombination_zero {a b : ℂ} (hab : a ≠ b) :
     ∃ τ : ℍ, weightTwelveCombination a b τ = 0 := by
   by_contra! hF
   set F := weightTwelveCombination a b
-  have hSlash2 : ∀ γ : SL(2, ℤ), (⇑CuspForm.discriminant / ⇑F) ∣[(0 : ℤ)] γ =
+  have hSlashInv : ∀ γ : SL(2, ℤ), (⇑CuspForm.discriminant / ⇑F) ∣[(0 : ℤ)] γ =
       ⇑CuspForm.discriminant / ⇑F := by
     intro γ
     have hγ : (γ : GL (Fin 2) ℝ) ∈ 𝒮ℒ := ⟨γ, rfl⟩
@@ -116,13 +116,13 @@ private lemma exists_weightTwelveCombination_zero {a b : ℂ} (hab : a ≠ b) :
     exact this
   let g : ModularForm 𝒮ℒ 0 :=
     { toFun := ⇑CuspForm.discriminant / ⇑F
-      slash_action_eq' := fun _ ⟨γ, hγ⟩ ↦ hγ ▸ hSlash2 γ
+      slash_action_eq' := fun _ ⟨γ, hγ⟩ ↦ hγ ▸ hSlashInv γ
       holo' := CuspForm.discriminant.holo'.div F.holo' hF
       bdd_at_cusps' := fun {c} hc ↦ by
         rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z] at hc
         rw [OnePoint.isBoundedAt_iff_forall_SL2Z hc]
         intro γ _
-        rw [hSlash2 γ, IsBoundedAtImInfty, BoundedAtFilter]
+        rw [hSlashInv γ, IsBoundedAtImInfty, BoundedAtFilter]
         exact hlim.isBigO_one ℝ }
   obtain ⟨c, hc⟩ := ModularFormClass.levelOne_weight_zero_const g
   have hg : Tendsto (⇑g) atImInfty (𝓝 0) := hlim

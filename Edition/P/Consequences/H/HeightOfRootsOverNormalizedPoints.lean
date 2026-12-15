@@ -41,7 +41,7 @@ theorem logHeight_root_le3 {F κ : Type} [Field F] [NumberField F] [Finite κ]
   have hcard : (Multiset.card (AdmissibleAbsValues.archAbsVal (K := F)) : ℝ) = finrank ℚ F := by
     exact_mod_cast totalWeight_eq_finrank F
   have hRoot5 :=
-    ArithmeticCore.V.PairHeightApplications.log_height_root_le_of_sum_eq_zero (fun j => aeval (fun i => P i / P i₀) (A j)) hlead y hy
+    ArithmeticCore.V.Northcott3.log_height_root_le_of_sum_eq_zero (fun j => aeval (fun i => P i / P i₀) (A j)) hlead y hy
   have hVal2 := logHeight_aeval_le2 A hA (fun i => P i / P i₀)
   rw [logHeight_normalized_eq P i₀ hP₀] at hVal2
   rw [hcard] at hRoot5

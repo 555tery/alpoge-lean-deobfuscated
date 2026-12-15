@@ -12,7 +12,7 @@ public import P.Arithmetic.T.TangentBoundsFromCramer
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ImplicitDerivativeBoundReduction (eval_params_vars_eq_aeval aeval_pderiv_subst quot_of_size_mono bounded_zero bounded_pderiv bounded_rename28)
 
@@ -64,7 +64,7 @@ variable {σ γ' : Type} [Fintype σ] [DecidableEq σ] {s r r' g : ℕ} (𝓛 : 
   (x : σ ⊕ Fin r → ℚ) (V : Matrix σ (σ ⊕ Fin r) ℚ) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ)
   (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ)
 
-theorem quot_of_size_normalized_box_coord (hB : PolynomialBoundProperties) (hT : ImplicitDerivativeQuotientBound) (hS : 𝓛.Size2 g) (hApprox : 𝓛.FieldInequalityAt x V A)
+theorem quot_of_size_normalized_box_coord (hB : PolynomialBoundProperties) (hT : ImplicitDerivativeQuotientBound) (hS : 𝓛.Size2 g) (hHeight24 : 𝓛.FieldInequalityAt x V A)
     (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (k : Incidence (σ ⊕ Fin r) s 𝓛.s r') :
     QuotOfSize2 (liftedSizeBound2 (card σ + r) g + g + 1) (Sum.elim (Sum.elim 𝓛.c c') x)
       (boxCoord (normalizedColumnExchange ε x V A ν) k) := by
@@ -75,15 +75,15 @@ theorem quot_of_size_normalized_box_coord (hB : PolynomialBoundProperties) (hT :
   rcases k with l | ⟨l, a⟩ | ⟨l, a⟩ | ⟨l, a⟩
   · refine quot_of_size_mono hB (g := 1) (by omega) ?_
     exact ⟨X (Sum.inr l), 1, (hB _ Empty 1 1 0 0).2.2.1 _, bounded_one hB 1, by simp, by simp [boxCoord, normalizedColumnExchange]⟩
-  · have h := (hT σ r g 𝓛 x V A hS hApprox l).1 (ε a)
+  · have h := (hT σ r g 𝓛 x V A hS hHeight24 l).1 (ε a)
     rw [hc] at h
-    exact quot_of_size_mono hB (by omega) (quot_of_size_div_coord hB (quot_of_size_of_comp hB _ _ h) (Sum.inr l) (hApprox.ne_zero l))
-  · have h := (hT σ r g 𝓛 x V A hS hApprox l).2 a
+    exact quot_of_size_mono hB (by omega) (quot_of_size_div_coord hB (quot_of_size_of_comp hB _ _ h) (Sum.inr l) (hHeight24.ne_zero l))
+  · have h := (hT σ r g 𝓛 x V A hS hHeight24 l).2 a
     rw [hc] at h
-    exact quot_of_size_mono hB (by omega) (quot_of_size_div_coord hB (quot_of_size_of_comp hB _ _ h) (Sum.inr l) (hApprox.ne_zero l))
+    exact quot_of_size_mono hB (by omega) (quot_of_size_div_coord hB (quot_of_size_of_comp hB _ _ h) (Sum.inr l) (hHeight24.ne_zero l))
   · have h := hν a l
     rw [hc'] at h
-    exact quot_of_size_mono hB (by omega) (quot_of_size_div_coord hB (quot_of_size_of_comp hB _ _ h) (Sum.inr l) (hApprox.ne_zero l))
+    exact quot_of_size_mono hB (by omega) (quot_of_size_div_coord hB (quot_of_size_of_comp hB _ _ h) (Sum.inr l) (hHeight24.ne_zero l))
 
 omit [DecidableEq σ] in
 theorem card_incidence_le (hs : s = card σ) (hs' : 𝓛.s ≤ card σ) (hr' : r' ≤ card σ) :
@@ -102,15 +102,15 @@ theorem card_adapted_rescaling_index_le (hr' : r' ≤ card σ) :
   nlinarith
 
 theorem quot_of_size_box_aeval_div_aeval (hB : PolynomialBoundProperties) (hT : ImplicitDerivativeQuotientBound) (hQ : QuotientOfSizeTransfer) (hS : 𝓛.Size2 g)
-    (hApprox : 𝓛.FieldInequalityAt x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ) (W D l' b : ℕ)
+    (hHeight24 : 𝓛.FieldInequalityAt x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ) (W D l' b : ℕ)
     {y : ℚ} (P Q : MvPolynomial (Incidence (σ ⊕ Fin r) s 𝓛.s r') ℤ) (hP : Bounded2 b P) (hQb : Bounded2 b Q)
     (hb : b ≤ boxPolynomialSizeBound (card σ + r) W D l' + liftedSizeBound2 (card σ + r) g)
-    (hyAux2 : y = aeval (boxCoord (normalizedColumnExchange ε x V A ν)) P / aeval (boxCoord (normalizedColumnExchange ε x V A ν)) Q) (hy : y ≠ 0) :
+    (hyDef4 : y = aeval (boxCoord (normalizedColumnExchange ε x V A ν)) P / aeval (boxCoord (normalizedColumnExchange ε x V A ν)) Q) (hy : y ≠ 0) :
     QuotOfSize2 (certificateHeightBound (card σ + r) g W D l') (Sum.elim (Sum.elim 𝓛.c c') x) y := by
-  subst hyAux2
+  subst hyDef4
   have h := hQ hB b (liftedSizeBound2 (card σ + r) g + g + 1) _ (Incidence (σ ⊕ Fin r) s 𝓛.s r') ℚ
     (Sum.elim (Sum.elim 𝓛.c c') x) (boxCoord (normalizedColumnExchange ε x V A ν)) (rename Sum.inr P) (rename Sum.inr Q)
-    (quot_of_size_normalized_box_coord 𝓛 ε c' x V A ν hB hT hS hApprox hν) (bounded_rename28 hB hP _) (bounded_rename28 hB hQb _)
+    (quot_of_size_normalized_box_coord 𝓛 ε c' x V A ν hB hT hS hHeight24 hν) (bounded_rename28 hB hP _) (bounded_rename28 hB hQb _)
     (by rw [aeval_rename, Sum.elim_comp_inr]; intro h0; exact hy (by rw [h0, div_zero]))
   rw [aeval_rename, aeval_rename, Sum.elim_comp_inr] at h
   refine quot_of_size_mono hB ?_ h
@@ -133,7 +133,7 @@ theorem quot_of_size_box_aeval_div_aeval (hB : PolynomialBoundProperties) (hT : 
     _ = 100 * (C + t + 3) * (N + 1) ^ 2 * (t + g + 2) := by ring
 
 theorem quot_of_size_regular_box_ratio (hB : PolynomialBoundProperties) (hT : ImplicitDerivativeQuotientBound) (hQ : QuotientOfSizeTransfer) (hN : CertificateMapCompatibility)
-    (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hApprox : 𝓛.FieldInequalityAt x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l))
+    (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hHeight24 : 𝓛.FieldInequalityAt x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l))
     (hr' : r' ≤ card σ) (D W l' : ℕ) (κ : GaussianRayAgreement σ s 𝓛.s r) (hκ : κ.Regular2 (normalizedColumnExchange ε x V A ν) W) {y : ℚ}
     (hy0 : y ≠ 0) (hy : y = κ.base_proof (normalizedColumnExchange ε x V A ν) ∨ (∃ i, y = κ.leadingMinor (normalizedColumnExchange ε x V A ν) i) ∨
       y = (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l').1 / (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l').2.1 ∨
@@ -148,7 +148,7 @@ theorem quot_of_size_regular_box_ratio (hB : PolynomialBoundProperties) (hT : Im
   rw [hgen] at h1 h2 h3 h4
   obtain ⟨hScaledLe, hTagCapacity, hFirstIndexCard, hFirstCost, hFirstSize⟩ :=
     hC hB σ s 𝓛.s r r' D W l' κ (by simpa using Fintype.card_le_of_embedding 𝓛.e) hκ.1
-  have key := fun {y : ℚ} P Q hP hQb => quot_of_size_box_aeval_div_aeval 𝓛 ε c' x V A ν hB hT hQ hS hApprox hν hr' W D l' _ (y := y)
+  have key := fun {y : ℚ} P Q hP hQb => quot_of_size_box_aeval_div_aeval 𝓛 ε c' x V A ν hB hT hQ hS hHeight24 hν hr' W D l' _ (y := y)
     P Q hP hQb (Nat.le_add_right _ _)
   rcases hy with rfl | ⟨i, rfl⟩ | rfl | ⟨i, rfl⟩
   · exact key _ 1 hTagCapacity (bounded_one hB _) (by rw [map_one, div_one]; exact h2) hy0
@@ -160,7 +160,7 @@ end RequiredCoordinateBoundsReduction
 
 open RequiredCoordinateBoundsReduction in
 theorem regular_box_quotient_bounds : RequiredCoordinateBoundsReduction := by
-  intro hT hQ hN hC hL hB σ γ' _ _ _ s r r' g D W l' 𝓛 ε c' x V A ν span hS hApprox hr' hν P
+  intro hT hQ hN hC hL hB σ γ' _ _ _ s r r' g D W l' 𝓛 ε c' x V A ν span hS hHeight24 hr' hν P
   have hs : s = card σ := by simpa using Fintype.card_congr ε
   have hs' : 𝓛.s ≤ card σ := by simpa using Fintype.card_le_of_embedding 𝓛.e
   obtain ⟨hGData, hGSpec⟩ := implicit_and_det_bounds_le_point_size (card σ + r) g W D l'
@@ -230,7 +230,7 @@ theorem regular_box_quotient_bounds : RequiredCoordinateBoundsReduction := by
       · exact h
     omega
   · rintro y ⟨hy0, ⟨k, rfl⟩ | rfl | rfl | rfl | ⟨κ, hκ, hy⟩⟩
-    · exact quot_of_size_mono hB hGData (quot_of_size_normalized_box_coord 𝓛 ε c' x V A ν hB hT hS hApprox hν k)
+    · exact quot_of_size_mono hB hGData (quot_of_size_normalized_box_coord 𝓛 ε c' x V A ν hB hT hS hHeight24 hν k)
     · refine poly (Matrix.of fun i j : Fin r =>
         rename (Sum.map Sum.inl id) (pderiv (Sum.inr (Sum.inr j)) (𝓛.ρ i))).det
         (bounded_det hB _ fun i j => bounded_rename28 hB (bounded_pderiv hB (hS.2.2 i) _) _)
@@ -253,7 +253,7 @@ theorem regular_box_quotient_bounds : RequiredCoordinateBoundsReduction := by
         ext i j
         simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply]
         split_ifs <;> simp [aeval_rename, eval_params_vars_eq_aeval, ← hcR]
-    · refine quot_of_size_box_aeval_div_aeval 𝓛 ε c' x V A ν hB hT hQ hS hApprox hν hr' W D l' _
+    · refine quot_of_size_box_aeval_div_aeval 𝓛 ε c' x V A ν hB hT hQ hS hHeight24 hν hr' W D l' _
         (Matrix.of fun i j : σ => Sum.elim (fun a => X (Sum.inr (Sum.inr (Sum.inl (Sum.inl i, a)))))
           (fun b => X (Sum.inr (Sum.inr (Sum.inr (Sum.inl i, b))))) (span j) :
             Matrix σ σ (MvPolynomial (Incidence (σ ⊕ Fin r) s 𝓛.s r') ℤ)).det 1
@@ -269,6 +269,6 @@ theorem regular_box_quotient_bounds : RequiredCoordinateBoundsReduction := by
         ext i j
         simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply]
         cases span j <;> simp [boxCoord]
-    · exact quot_of_size_regular_box_ratio 𝓛 ε c' x V A ν hB hT hQ hN hC hS hApprox hν hr' D W l' κ hκ hy0 hy
+    · exact quot_of_size_regular_box_ratio 𝓛 ε c' x V A ν hB hT hQ hN hC hS hHeight24 hν hr' D W l' κ hκ hy0 hy
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate

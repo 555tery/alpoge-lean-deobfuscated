@@ -142,9 +142,9 @@ theorem formHeight_discriminant_bound_of_theta (hθ : thetaHeightDiscriminantBou
   refine ⟨M₁ * M₂, by positivity, fun M hM hdvd d => ?_⟩
   obtain ⟨C₁, hC₁⟩ := h₁ M hM (Dvd.dvd.trans ⟨M₂, rfl⟩ hdvd) d
   obtain ⟨C₂, hC₂⟩ := h₂ M hM (Dvd.dvd.trans ⟨M₁, by ring⟩ hdvd) d
-  refine ⟨C₁ + C₂, fun τ hτ L _ _ i y hd hy hζ hExpansion F _ _ ρ hρ m hm => ?_⟩
+  refine ⟨C₁ + C₂, fun τ hτ L _ _ i y hd hy hζ hAux F _ _ ρ hρ m hm => ?_⟩
   have a₁ := hC₁ τ hτ L i y hd hy
-  have a₂ := hC₂ τ hτ L i y hd hy hζ hExpansion F ρ hρ m hm
+  have a₂ := hC₂ τ hτ L i y hd hy hζ hAux F ρ hρ m hm
   refine a₂.trans (EReal.coe_le_coe_iff.mpr ?_)
   linarith
 

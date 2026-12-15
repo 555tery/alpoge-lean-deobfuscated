@@ -30,7 +30,7 @@ theorem base_proof [CharZero K] (x : ι → K) (h : IntermediateField.adjoin ℚ
   exact ⟨_, inferInstance, inj.isDomain _, (RingHom.kerLift f).charZero, inferInstance, fr, Ideal.Quotient.mk _, Ideal.Quotient.mk_surjective,
     fun _ => rfl, fun R _ y hy => ⟨Ideal.Quotient.lift _ (aeval y : MvPolynomial ι ℤ →ₐ[ℤ] R).toRingHom hy, fun _ => rfl⟩⟩
 
-theorem compare_of_coordinate_dependence (A₀ : Type) [CommRing A₀] [IsDomain A₀] [Algebra A₀ K] [IsFractionRing A₀ K] (T : Set K) (hT : T.Finite) : ∃ u ≠ (0 : A₀),
+theorem exists_spreading_out_localization (A₀ : Type) [CommRing A₀] [IsDomain A₀] [Algebra A₀ K] [IsFractionRing A₀ K] (T : Set K) (hT : T.Finite) : ∃ u ≠ (0 : A₀),
     ∃ (A : Type) (_ : CommRing A) (j : A₀ →+* A) (e : A →+* K), Function.Injective e ∧ T ⊆ Set.range e ∧ (∀ a, e (j a) = algebraMap A₀ K a) ∧
       ∀ (R : Type) [CommRing R] (φ : A₀ →+* R), IsUnit (φ u) → ∃ ψ : A →+* R, ∀ a, ψ (j a) = φ a := by
   obtain ⟨u, hu⟩ := IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors A₀) hT.toFinset
@@ -47,7 +47,7 @@ theorem compare_of_coordinate_dependence (A₀ : Type) [CommRing A₀] [IsDomain
 
 theorem mono {a b c : ℕ} {M : ℝ} (h : 1 ≤ M) (ha : a ≤ c) (hb : b ≤ c) : a * M ^ b ≤ c * M ^ c := by gcongr
 
-theorem rowSchedule (P : MvPolynomial ι ℤ) : ∃ c : ℕ, ∀ (y : ι → ℂ) (M : ℝ), 1 ≤ M → (∀ i, ‖y i‖ ≤ M) → ‖aeval y P‖ ≤ c * M ^ c := by
+theorem exists_norm_aeval_le_pow (P : MvPolynomial ι ℤ) : ∃ c : ℕ, ∀ (y : ι → ℂ) (M : ℝ), 1 ≤ M → (∀ i, ‖y i‖ ≤ M) → ‖aeval y P‖ ≤ c * M ^ c := by
   induction P using MvPolynomial.induction_on with
   | C a => exact ⟨a.natAbs, fun y M h _ => le_trans (by simp) (mono (a := a.natAbs) (b := 0) h le_rfl (Nat.zero_le _))⟩
   | add p q a b =>
@@ -62,7 +62,7 @@ theorem rowSchedule (P : MvPolynomial ι ℤ) : ∃ c : ℕ, ∀ (y : ι → ℂ
     rw [map_mul, aeval_X, norm_mul, pow_succ, ← mul_assoc]
     exact mul_le_mul (a y M h k) (k s) (norm_nonneg _) (by positivity)
 
-theorem discriminant_estimates_le_bound (c r : ℕ) : ∃ c' : ℕ, ∀ H : ℝ, 1 ≤ H → ∃ B, 1 ≤ B ∧ c * H ^ c ≤ B ∧ B * B ^ r ≤ c' * H ^ c' := by
+theorem exists_bound_polynomial_in_height (c r : ℕ) : ∃ c' : ℕ, ∀ H : ℝ, 1 ≤ H → ∃ B, 1 ≤ B ∧ c * H ^ c ≤ B ∧ B * B ^ r ≤ c' * H ^ c' := by
   refine ⟨(c + 1) ^ (r + 1) + c * (r + 1), fun H h => ⟨(c + 1 : ℕ) * H ^ c, one_le_mul_of_one_le_of_one_le (Nat.one_le_cast.2 c.succ_pos)
     (one_le_pow₀ h), by gcongr; omega, le_trans (le_of_eq ?_) (mono h le_self_add le_add_self)⟩⟩
   rw [← pow_succ', mul_pow, ← pow_mul, Nat.cast_pow]
@@ -73,10 +73,10 @@ theorem int {L : Type} [CommRing L] {y : ι → L} (h : ∀ i, IsIntegral ℤ (y
   | add p q a b => rw [map_add]; exact a.add b
   | mul_X p s a => rw [map_mul, aeval_X]; exact a.mul (h s)
 
-theorem exists_aux_bound_of_ack_estimates {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (y : ι → R) (P : MvPolynomial ι ℤ) : f (aeval y P) = aeval (fun i => f (y i)) P :=
+theorem ringHom_aeval_int2 {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (y : ι → R) (P : MvPolynomial ι ℤ) : f (aeval y P) = aeval (fun i => f (y i)) P :=
   comp_aeval_apply y f.toIntAlgHom P
 
-theorem scaleParameter (O : ValuationSubring K) (w z : O) (h : O.valuation ((w : K) * z) = 1) : IsUnit w :=
+theorem isUnit_of_valuation_mul_eq_one (O : ValuationSubring K) (w z : O) (h : O.valuation ((w : K) * z) = 1) : IsUnit w :=
   isUnit_of_mul_isUnit_left ((O.valuation_eq_one_iff (w * z)).2 h)
 
 end ProjectiveVarieties2.SpreadingOut2

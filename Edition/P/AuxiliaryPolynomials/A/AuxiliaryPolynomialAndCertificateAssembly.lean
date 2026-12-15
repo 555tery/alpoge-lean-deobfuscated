@@ -20,13 +20,15 @@ namespace ArithmeticCore.AuxiliaryPolynomials
 
 private theorem auxiliary_polynomial_and_certificates :
     AuxiliaryPolynomialExistence ∧ (PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeAtLevel) :=
-  assemble_auxiliary_polynomial_and_certificates weightedMeanLowerBound tailEstimate tailToExcessBound weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport
+  assemble_auxiliary_polynomial_and_certificates weightedMeanLowerBound tailEstimate tailToExcessBound
+      weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport
     existsPolynomialWithSupport supportToDivisibility derivativeDivisibilityLoss supportToVanishing eliminationToCertificates
 
 theorem auxiliary_polynomial : AuxiliaryPolynomialExistence :=
   auxiliary_polynomial_and_certificates.1
 
-theorem certificate_family_of_elimination : PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeAtLevel :=
+theorem certificate_family_of_elimination : PolynomialElimination.Elimination →
+    CertificateFamily 4 certificateDepth certificateDegreeAtLevel :=
   auxiliary_polynomial_and_certificates.2
 
 end ArithmeticCore.AuxiliaryPolynomials

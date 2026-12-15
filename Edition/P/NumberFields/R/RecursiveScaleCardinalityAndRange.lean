@@ -17,15 +17,15 @@ private theorem log_floor_exp_half_bounds {z : ℝ} (hz : 0 ≤ z) :
   have hm1 : (1 : ℝ) ≤ LiftParameters.convolveMatrix z := by
     rw [hm]
     exact_mod_cast Nat.le_floor (by simpa using hy1)
-  have hMeanBound : (LiftParameters.convolveMatrix z : ℝ) ≤ Real.exp (z / 2) := by
+  have hFloorLeExp : (LiftParameters.convolveMatrix z : ℝ) ≤ Real.exp (z / 2) := by
     rw [hm]
     exact Nat.floor_le hy0.le
-  have hMean : Real.exp (z / 2) < LiftParameters.convolveMatrix z + 1 := by
+  have hExpLtFloor : Real.exp (z / 2) < LiftParameters.convolveMatrix z + 1 := by
     rw [hm]
     exact Nat.lt_floor_add_one _
-  have hlog : Real.log (Real.exp (z / 2)) = z / 2 := Real.log_exp _
+  have hLogExp : Real.log (Real.exp (z / 2)) = z / 2 := Real.log_exp _
   constructor
-  · have := Real.log_le_log (by linarith) hMeanBound
+  · have := Real.log_le_log (by linarith) hFloorLeExp
     linarith
   · have h2 : Real.exp (z / 2) / 2 ≤ LiftParameters.convolveMatrix z := by linarith
     have := Real.log_le_log (by positivity) h2

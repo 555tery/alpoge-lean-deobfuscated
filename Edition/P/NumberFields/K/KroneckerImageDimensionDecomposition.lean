@@ -51,7 +51,7 @@ theorem BoundedTensorSublattice.mul {X : M.Sub (ι × n)} {T T' : Matrix n n K} 
   rw [BoundedTensorSublattice, one_kronecker_mul, ← SubmoduleModel.Sub.map_map2]
   exact (SubmoduleModel.Sub.map_mono2 _ h').trans h
 
-section EigenspaceStatement
+section Kronecker3
 variable {f : ℕ} (V : Matrix (Fin f) n K)
 
 theorem vandermonde_mul_one [DecidableEq n] : V * (1 : Matrix n n K) = diagonal (fun _ : Fin f => (1 : K)) * V := by
@@ -72,7 +72,7 @@ theorem intertwine_smul (s : K) {A : Matrix n n K} {a : Fin f → K} (hA : V * A
   ext i j
   by_cases h : i = j <;> simp [h]
 
-end EigenspaceStatement
+end Kronecker3
 
 variable {R : Type} (ρ : R → Matrix n n K) {f : ℕ} (V : Matrix (Fin f) n K) (χ : Fin f → R → K)
   (c : Fin f → Fin f → R)
@@ -87,24 +87,24 @@ theorem exists_diagonal_projector [DecidableEq n] (X : M.Sub (ι × n)) (hX : �
     induction s using Finset.induction_on with
     | empty => exact ⟨1, boundedTensor_one X, by simp⟩
     | insert j s hj ih =>
-      obtain ⟨D, hD, hVBound⟩ := ih
+      obtain ⟨D, hD, hDLe24⟩ := ih
       have h1 := intertwine_add V (hχ (c i j)) (intertwine_smul V (-χ j (c i j)) (vandermonde_mul_one V))
-      have h2 := intertwine_mul V (intertwine_smul V (χ i (c i j) - χ j (c i j))⁻¹ h1) hVBound
+      have h2 := intertwine_mul V (intertwine_smul V (χ i (c i j) - χ j (c i j))⁻¹ h1) hDLe24
       refine ⟨_, (((hX _).add ((boundedTensor_one X).smul _)).smul _).mul hD, h2.trans ?_⟩
       congr 2
       funext k
       rw [Finset.prod_insert hj]
-  obtain ⟨D, hD, hVBound⟩ := key (Finset.univ.erase i)
-  refine ⟨D, hD, hVBound.trans ?_⟩
+  obtain ⟨D, hD, hDLe24⟩ := key (Finset.univ.erase i)
+  refine ⟨D, hD, hDLe24.trans ?_⟩
   congr 2
   funext k
   by_cases hk : k = i
   · subst hk
     rw [Pi.single_eq_same]
     refine Finset.prod_eq_one fun j hj => ?_
-    have hNonzero := sub_ne_zero.2 (hc k j (Finset.ne_of_mem_erase hj).symm)
+    have hSubNeZero := sub_ne_zero.2 (hc k j (Finset.ne_of_mem_erase hj).symm)
     simp only [g, mul_one, ← sub_eq_add_neg]
-    exact inv_mul_cancel₀ hNonzero
+    exact inv_mul_cancel₀ hSubNeZero
   · rw [Pi.single_eq_of_ne hk]
     exact Finset.prod_eq_zero (Finset.mem_erase.2 ⟨hk, Finset.mem_univ _⟩) (by simp [g])
 
@@ -132,7 +132,7 @@ theorem map_kronecker_eq_stack [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀ r
   · intro z hz
     have hz' := fun i => SubmoduleModel.Sub.mem_pi2.1 hz i
     choose y hy hyz using hz'
-    choose D hD hVBound using exists_diagonal_projector ρ V χ c X hX hχ hc
+    choose D hD hDLe24 using exists_diagonal_projector ρ V χ c X hX hχ hc
     refine ⟨∑ i, act2 M.W ((1 : Matrix ι ι K) ⊗ₖ D i) (y i),
       Submodule.sum_mem _ fun i _ => hD i ⟨y i, hy i, rfl⟩, ?_⟩
     funext ⟨k, j⟩
@@ -142,7 +142,7 @@ theorem map_kronecker_eq_stack [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀ r
       intro i
       have row : (diagonal (Pi.single i (1 : K)) * V) j = fun l => (Pi.single i (1 : K) : Fin f → K) j * V j l :=
         funext fun l => diagonal_mul _ _ _ _
-      rw [← arithmeticAction_mul_apply, ← one_kronecker_mul, hVBound i, kronecker_action_apply, row, blockDiagonalMatrix_smul, arithmeticAction_smul_apply, Pi.smul_apply]
+      rw [← arithmeticAction_mul_apply, ← one_kronecker_mul, hDLe24 i, kronecker_action_apply, row, blockDiagonalMatrix_smul, arithmeticAction_smul_apply, Pi.smul_apply]
     simp only [e]
     rw [Finset.sum_eq_single j (fun i _ hi => by rw [Pi.single_eq_of_ne' hi, zero_smul]) (by simp),
       Pi.single_eq_same, one_smul, hyz j]
@@ -152,11 +152,11 @@ theorem dim_map_kronecker_eq_sum [DecidableEq n] (X : M.Sub (ι × n)) (hX : ∀
     FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ V)) = ∑ i, FiniteRankModel.size2 (X.map (blockDiagonalMatrix ι (V i))) := by
   rw [map_kronecker_eq_stack ρ V χ c X hX hχ hc, FiniteRankModel.dim_prod]
 
-theorem dim_map_add_kernel_le (X : M.Sub (ι × n)) {A : Matrix n n K} (hA : V * A = 0) (hAX : BoundedTensorSublattice X A) :
+theorem dim_map_add_kernel_le (X : M.Sub (ι × n)) {A : Matrix n n K} (hA : V * A = 0) (hXA : BoundedTensorSublattice X A) :
     FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ V)) + FiniteRankModel.size2 (X.map ((1 : Matrix ι ι K) ⊗ₖ A)) ≤ FiniteRankModel.size2 X := by
   have h := FiniteRankModel.dim_eq_map_add_ker ((1 : Matrix ι ι K) ⊗ₖ V) X
   have hle : X.map ((1 : Matrix ι ι K) ⊗ₖ A) ≤ X ⊓ SubmoduleModel.Sub.comap2 ((1 : Matrix ι ι K) ⊗ₖ V) ⊥ := by
-    refine le_inf hAX (SubmoduleModel.Sub.map_le_iff_le_comap2.1 ?_)
+    refine le_inf hXA (SubmoduleModel.Sub.map_le_iff_le_comap2.1 ?_)
     rw [SubmoduleModel.Sub.map_map2, ← one_kronecker_mul, hA, kronecker_zero, SubmoduleModel.Sub.map_zero2]
   linarith [FiniteRankModel.dim_strictMono.monotone hle]
 

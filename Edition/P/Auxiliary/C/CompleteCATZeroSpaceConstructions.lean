@@ -23,7 +23,8 @@ theorem geodesicConvex_closure {K : Set X} (h : isGeodesicConvex K) : isGeodesic
   exact mem_closure_iff_seq_limit.2 ⟨fun n => interp (x n) (y n) t, fun n => h _ (hx n) _ (hy n) t ht,
     tendsto_geodesic hxa hyb tendsto_const_nhds (fun _ => ht) ht⟩
 
-theorem closed_convex_nonempty_range_isometry {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y] [Nonempty X] {f : X → Y} (hf : Isometry f) :
+theorem closed_convex_nonempty_range_isometry {Y : Type*} [MetricSpace Y] [CompleteCATZeroSpace Y] [Nonempty X] {f : X →
+    Y} (hf : Isometry f) :
     ClosedConvexSet (range f) := by
   refine ⟨hf.isClosedEmbedding.isClosed_range, ?_, range_nonempty f⟩
   rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ t ht

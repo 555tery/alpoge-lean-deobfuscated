@@ -17,7 +17,8 @@ open MvPolynomial
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {K : Type} [Field K]
 
 variable (p) in
-def derivativeIdeal (c : ℝ) (Q : CoordPolynomial K dep) : Ideal (CoordPolynomial K dep) := Ideal.span {x | ∃ I : WittMultiIndex dep, indexWeight p 1 I ≤ c ∧ x = D p K I Q}
+def derivativeIdeal (c : ℝ) (Q : CoordPolynomial K dep) : Ideal (CoordPolynomial K dep) := Ideal.span {x | ∃ I :
+    WittMultiIndex dep, indexWeight p 1 I ≤ c ∧ x = D p K I Q}
 
 theorem exists_eliminant_top_coord [CharP K p] [Infinite K] {y : CoordIndex dep} (hy : y.1.2 + 1 = dep y.1.1) (hy0 : y.1.2 ≠ 0)
     {Q : CoordPolynomial K dep} {γ : ℝ} (hQ : Q ≠ 0) (hγ : Q ∈ exactWeight p dep K 1 γ) (hp : γ < p) :
@@ -39,18 +40,23 @@ theorem exists_eliminant_top_coord [CharP K p] [Infinite K] {y : CoordIndex dep}
     rw [h1, hdy] at h2
     linarith
   have hfDegLtP : f.natDegree < p := by exact_mod_cast hd.trans_lt hp
-  have : CharP (OneVariableSplitting.IsAdapted K y) p := charP_of_injective_algebraMap (algebraMap K (OneVariableSplitting.IsAdapted K y)).injective p
+  have : CharP (OneVariableSplitting.IsAdapted K y) p := charP_of_injective_algebraMap (algebraMap K
+      (OneVariableSplitting.IsAdapted K y)).injective p
   have hConjProp : OneVariableSplitting.IsSplitGadget (OneVariableSplitting.conj K y E) := OneVariableSplitting.conj_isSplitGadget hy x
-  have hIterDeriv (g : Polynomial (OneVariableSplitting.IsAdapted K y)) : (OneVariableSplitting.conj K y E)^[p] g = Polynomial.derivative g := by
+  have hIterDeriv (g : Polynomial (OneVariableSplitting.IsAdapted K y)) : (OneVariableSplitting.conj K y E)^[p] g =
+      Polynomial.derivative g := by
     rw [← OneVariableSplitting.toPoly_fromPoly g, OneVariableSplitting.conj_iterate, hxp, OneVariableSplitting.toPoly_pderiv]
   set M := Matrix.of fun i k : Fin (f.natDegree + 1) => ((OneVariableSplitting.conj K y E)^[i] f).coeff k with hM
-  refine ⟨(M.det : OneVariableSplitting.IsAdapted K y), ∑ i : Fin (f.natDegree + 1), (γ - i * coordWeight p x - i), ?_, ?_, ?_, ?_, M.det.2⟩
+  refine ⟨(M.det : OneVariableSplitting.IsAdapted K y), ∑ i : Fin (f.natDegree + 1), (γ - i * coordWeight p x - i),
+      ?_, ?_, ?_, ?_, M.det.2⟩
   · exact fun h => hConjProp.chartMatrix_det_ne_zero hIterDeriv hfNeZero hfDegLtP (Subtype.ext h)
-  · have hDetMap : ((M.det : OneVariableSplitting.IsAdapted K y) : CoordPolynomial K dep) = ((OneVariableSplitting.IsAdapted K y).val.mapMatrix M).det :=
+  · have hDetMap : ((M.det : OneVariableSplitting.IsAdapted K y) : CoordPolynomial K dep) =
+      ((OneVariableSplitting.IsAdapted K y).val.mapMatrix M).det :=
       AlgHom.map_det (OneVariableSplitting.IsAdapted K y).val M
     rw [hDetMap]
     refine OneVariableSplitting.det_mem_exactWeight (c := fun k => (k : ℝ)) fun i k => ?_
-    have := OneVariableSplitting.toPoly_coeff_mem_exactWeight (y := y) (OneVariableSplitting.deriv_pow_mem_exactWeight hγ (Finsupp.single x 1) i) k
+    have := OneVariableSplitting.toPoly_coeff_mem_exactWeight (y := y) (OneVariableSplitting.deriv_pow_mem_exactWeight hγ
+        (Finsupp.single x 1) i) k
     rwa [hdy, hdx, mul_one, ← OneVariableSplitting.conj_iterate] at this
   · have hGammaNonneg : 0 ≤ γ := (Nat.cast_nonneg _).trans hd
     calc ∑ i : Fin (f.natDegree + 1), (γ - i * coordWeight p x - i) ≤ ∑ _i : Fin (f.natDegree + 1), γ :=

@@ -16,7 +16,8 @@ set_option linter.unusedSectionVars false
 variable {B Z W Z' W' V P : Type} {X X' : V → Type} [Fintype B] [DecidableEq B] [Fintype Z] [Fintype W]
   [Fintype Z'] [Fintype W'] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (X' v)] {G : ℝ}
 
-theorem val_le_of_coordinate_pullback (ψ : GradedValuation P B G) {S : StructuralData B Z' W' V X'} {T : StructuralData B Z W V X} (e : Z' ≃ Z) (k : W' → W)
+theorem val_le_of_coordinate_pullback (ψ : GradedValuation P B G) {S : StructuralData B Z' W' V X'} {T :
+    StructuralData B Z W V X} (e : Z' ≃ Z) (k : W' → W)
     (g : ∀ v, X' v → X v)
     (h : ∀ z w x, S z w x = T (fun b => e (z b)) (fun b => k (w b)) fun v => g v (x v)) (hS : S ≠ 0) (y : V → P) :
     ψ.val S y ≤ ψ.val T y := by
@@ -51,7 +52,8 @@ variable (ExtendedLabel Db : Type) (Dc : D.J → Type)
 @[reducible] def growthModelFiber (X : V → Type) : Orthogonal2 D V → Type :=
   sumFamily (sumFamily X (sumFamily (fun _ => ExtendedLabel) (sumFamily Dc fun _ => Db))) fun j => ExtendedLabel × Dc j × Db
 
-def extendGradedFamily (T : StructuralData B Z W V X) : StructuralData B (Z × ExtendedLabel) W (Orthogonal2 D V) (growthModelFiber D ExtendedLabel Db Dc X) := fun z w x =>
+def extendGradedFamily (T : StructuralData B Z W V X) : StructuralData B (Z × ExtendedLabel) W (Orthogonal2 D V)
+    (growthModelFiber D ExtendedLabel Db Dc X) := fun z w x =>
   open Classical in
   if (∀ a, D.indexOf a = none → x (.inl (.inr (.inl a))) = (z (D.node a)).2) ∧
       ∀ j, x (.inr j) = ((z (D.segmentNode j)).2, x (.inl (.inr (.inr (.inl j)))), x (.inl (.inr (.inr (.inr j))))) then
@@ -68,7 +70,8 @@ def growthVertexInclusion : V ⊕ GrowthLabelIndex D → Orthogonal2 D V := Sum.
 variable [Fintype ExtendedLabel] [Nonempty ExtendedLabel] [Fintype Db] [Nonempty Db] [∀ j, Fintype (Dc j)] [∀ j, Nonempty (Dc j)]
 
 instance instFintypeGrowthModelFiber (p : Orthogonal2 D V) : Fintype (growthModelFiber D ExtendedLabel Db Dc X p) :=
-  inferInstanceAs (Fintype (sumFamily (sumFamily X (sumFamily (fun _ => ExtendedLabel) (sumFamily Dc fun _ => Db))) (fun j => ExtendedLabel × Dc j × Db) p))
+  inferInstanceAs (Fintype (sumFamily (sumFamily X (sumFamily (fun _ => ExtendedLabel) (sumFamily Dc fun _ =>
+      Db))) (fun j => ExtendedLabel × Dc j × Db) p))
 
 open Classical in
 def labeledEdgeTensor (T : StructuralData B Z W V X) : StructuralData B ((Z × ExtendedLabel) × Unit) (W × Unit) (Orthogonal2 D V) fun _ =>
@@ -76,7 +79,8 @@ def labeledEdgeTensor (T : StructuralData B Z W V X) : StructuralData B ((Z × E
   ((T.attachLabels (growthLabelNode D) fun _ => (univ : Finset ExtendedLabel)).push (growthVertexInclusion D)).tensor2
     (StructuralData.trivialGrading B (edgeDiagonal (segmentEndpoints D) (sumFamily Dc fun _ => Db)))
 
-def reindex_pullback : ∀ p : Orthogonal2 D V, (∀ p, sumFamily X (fun _ : GrowthLabelIndex D => ExtendedLabel) p) × (∀ e, sumFamily Dc (fun _ : D.J => Db) e) →
+def reindex_pullback : ∀ p : Orthogonal2 D V, (∀ p, sumFamily X (fun _ : GrowthLabelIndex D =>
+    ExtendedLabel) p) × (∀ e, sumFamily Dc (fun _ : D.J => Db) e) →
     growthModelFiber D ExtendedLabel Db Dc X p
   | .inl (.inl v), c => c.1 (.inl v)
   | .inl (.inr (.inl a)), c => if h : D.indexOf a = none then c.1 (.inr (.inl ⟨a, h⟩)) else Classical.arbitrary ExtendedLabel
@@ -85,11 +89,14 @@ def reindex_pullback : ∀ p : Orthogonal2 D V, (∀ p, sumFamily X (fun _ : Gro
   | .inr j, c => (c.1 (.inr (.inr j)), c.2 (.inl j), c.2 (.inr j))
 
 theorem labeled_edge_tensor_eq_pullback (T : StructuralData B Z W V X) (z w x) : labeledEdgeTensor D ExtendedLabel Db Dc T z w x =
-    extendGradedFamily D ExtendedLabel Db Dc T (fun b => (z b).1) (fun b => (w b).1) fun p => reindex_pullback D ExtendedLabel Db Dc p (x p) := by
+    extendGradedFamily D ExtendedLabel Db Dc T (fun b => (z b).1) (fun b => (w b).1) fun p =>
+        reindex_pullback D ExtendedLabel Db Dc p (x p) := by
   classical
   have hcap : ∀ a (h : D.indexOf a = none), reindex_pullback D ExtendedLabel Db Dc (X := X) (.inl (.inr (.inl a))) (x _) =
       (x (growthVertexInclusion D (.inr (.inl ⟨a, h⟩)))).1 (.inr (.inl ⟨a, h⟩)) := fun a h => dite_eq_left h
-  simp only [labeledEdgeTensor, StructuralData.tensor2, AuxiliaryTheory.tensor2, StructuralData.push, AuxiliaryTheory.push, StructuralData.attachLabels, StructuralData.trivialGrading, edgeDiagonal, extendGradedFamily, mem_univ,
+  simp only [labeledEdgeTensor, StructuralData.tensor2, AuxiliaryTheory.tensor2, StructuralData.push,
+      AuxiliaryTheory.push, StructuralData.attachLabels, StructuralData.trivialGrading, edgeDiagonal,
+      extendGradedFamily, mem_univ,
     implies_true, true_and, mul_ite, mul_one, mul_zero, ← ite_and]
   refine if_congr ⟨fun ⟨h1, h2⟩ => ⟨fun a ha => (hcap a ha).trans (h2 (.inl ⟨a, ha⟩)), fun j => ?_⟩,
     fun ⟨h1, h2⟩ => ⟨?_, ?_⟩⟩ rfl rfl
@@ -139,7 +146,8 @@ theorem growth_edge_diagonal_ne_zero : edgeDiagonal (segmentEndpoints D (V := V)
 
 theorem labeled_edge_tensor_ne_zero {T : StructuralData B Z W V X} (h0 : T ≠ 0) : labeledEdgeTensor D ExtendedLabel Db Dc T ≠ 0 := by
   classical
-  exact tensor_trivial_grading_ne_zero (push_ne_zero2 (attach_labels_univ_ne_zero ExtendedLabel h0 _) _) (growth_edge_diagonal_ne_zero D Db Dc)
+  exact tensor_trivial_grading_ne_zero (push_ne_zero2 (attach_labels_univ_ne_zero ExtendedLabel h0 _) _)
+      (growth_edge_diagonal_ne_zero D Db Dc)
 
 theorem growth_model_ne_zero {T : StructuralData B Z W V X} (h0 : T ≠ 0) : extendGradedFamily D ExtendedLabel Db Dc T ≠ 0 := fun h =>
   labeled_edge_tensor_ne_zero D ExtendedLabel Db Dc h0 (by
@@ -147,7 +155,8 @@ theorem growth_model_ne_zero {T : StructuralData B Z W V X} (h0 : T ≠ 0) : ext
     rw [labeled_edge_tensor_eq_pullback, h]
     rfl)
 
-theorem growth_model_val_lower_bound (hG : 0 < G) (ψ : GradedValuation P B G) {F : TensorValuation P} (hF : ψ.ExtendsTensorValuation F id id) {T : StructuralData B Z W V X}
+theorem growth_model_val_lower_bound (hG : 0 < G) (ψ : GradedValuation P B G) {F : TensorValuation P} (hF :
+    ψ.ExtendsTensorValuation F id id) {T : StructuralData B Z W V X}
     (h0 : T ≠ 0) (π : Orthogonal2 D V → P) :
     ψ.val T (fun v => π (.inl (.inl v))) +
       (∑ b, ψ.I b fun h : {h // growthLabelNode D h = b} => π (growthLabelVertex D h)) * Real.log (Fintype.card ExtendedLabel) +
@@ -156,7 +165,8 @@ theorem growth_model_val_lower_bound (hG : 0 < G) (ψ : GradedValuation P B G) {
       ψ.val (extendGradedFamily D ExtendedLabel Db Dc T) π := by
   classical
   have := growth_edge_fiber_nonempty D Db Dc
-  refine le_trans (le_of_eq ?_) (val_le_of_coordinate_pullback ψ (Equiv.prodUnique _ Unit) Prod.fst (reindex_pullback D ExtendedLabel Db Dc)
+  refine le_trans (le_of_eq ?_) (val_le_of_coordinate_pullback ψ (Equiv.prodUnique _ Unit) Prod.fst
+      (reindex_pullback D ExtendedLabel Db Dc)
     (labeled_edge_tensor_eq_pullback D ExtendedLabel Db Dc T) (labeled_edge_tensor_ne_zero D ExtendedLabel Db Dc h0) π)
   have hw : StructuralData.trivialGrading B (edgeDiagonal (segmentEndpoints D (V := V)) (sumFamily Dc fun _ => Db)) ≠ 0 := fun h =>
     growth_edge_diagonal_ne_zero D Db Dc (congrFun (congrFun h fun _ => ()) fun _ => ())
@@ -165,7 +175,8 @@ theorem growth_model_val_lower_bound (hG : 0 < G) (ψ : GradedValuation P B G) {
     cases p <;> rfl
   have hF' := hF (edgeDiagonal (segmentEndpoints D (V := V)) (sumFamily Dc fun _ => Db)) π
   rw [Function.id_comp, F.edgeDiagonal, Fintype.sum_sum_type, ← sum_add_distrib] at hF'
-  rw [labeledEdgeTensor, ψ.mul π (push_ne_zero2 (attach_labels_univ_ne_zero ExtendedLabel h0 _) _) hw, ψ.push _ _ (attach_labels_univ_ne_zero ExtendedLabel h0 _), hπ,
+  rw [labeledEdgeTensor, ψ.mul π (push_ne_zero2 (attach_labels_univ_ne_zero ExtendedLabel h0 _) _) hw,
+      ψ.push _ _ (attach_labels_univ_ne_zero ExtendedLabel h0 _), hπ,
     ψ.val_attach_eq_add_sum hG h0 _ _ _ _ fun _ => univ_nonempty, hF', sum_mul]
   rfl
 

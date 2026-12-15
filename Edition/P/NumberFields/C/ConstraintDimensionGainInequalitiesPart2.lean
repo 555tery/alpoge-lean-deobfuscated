@@ -71,9 +71,9 @@ theorem dimension_gain_dualAnnihilator (A A' : Submodule K W) :
       (Module.finrank K A' : ℝ) - Module.finrank K ↥(A ⊓ A') := by
   have e1 := Subspace.finrank_add_finrank_dualAnnihilator_eq (A ⊓ A')
   have e2 := Subspace.finrank_add_finrank_dualAnnihilator_eq A'
-  have e1_2 : (Module.finrank K ↥(A ⊓ A') : ℝ) + Module.finrank K ↥(A ⊓ A').dualAnnihilator =
+  have hFinrankInter : (Module.finrank K ↥(A ⊓ A') : ℝ) + Module.finrank K ↥(A ⊓ A').dualAnnihilator =
       Module.finrank K W := by exact_mod_cast e1
-  have hGramEq2 : (Module.finrank K A' : ℝ) + Module.finrank K ↥A'.dualAnnihilator =
+  have hFinrankA : (Module.finrank K A' : ℝ) + Module.finrank K ↥A'.dualAnnihilator =
       Module.finrank K W := by exact_mod_cast e2
   unfold AuxiliaryTheory.CoordinateModels.dimensionGain
   rw [← Subspace.dualAnnihilator_inf_eq]

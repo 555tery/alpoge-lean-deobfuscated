@@ -43,22 +43,22 @@ def asymptoticWittTransportStatement : Prop := ∀ (p : ℕ) [Fact p.Prime] (B :
       (∀ a, (X.Y 0 (ratIndicator T) 0 a).mapEnd (u.U x).1 ≤ Y (a - c / (p : ℝ) ^ D)) →
       ∀ d (a : ℝ), a ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain p j D d β) → (m.a.G.sub2 {d}).mapEnd (evaluate2 m.a.T x) ≤ m.lift (Y a)
 
-section ScaledSetup
+section Structures
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (S : AffineWeightedSystem dep)
 structure TranslatedFiltrationData (y : ι → ResidueClosureWittVectors S.p) (T : Finset ι) (Y : ℝ → S.Ω.Sub Unit) : Prop where
-  len : ∀ a, FiniteRankModel.size2 (S.X.M S.P ⊓ Y a ⊔ S.X.CoordPolynomial S.P) = FiniteRankModel.size2 (S.X.M S.P ⊓ S.X.Y 0 (ratIndicator (four_point_height_bound dep T)) 0 a ⊔ S.X.CoordPolynomial S.P)
+  len : ∀ a, FiniteRankModel.size2 (S.X.M S.P ⊓ Y a ⊔ S.X.CoordPolynomial S.P) = FiniteRankModel.size2 (S.X.M S.P ⊓ S.X.Y 0 (ratIndicator (coordinatesOverSlots dep T)) 0 a ⊔ S.X.CoordPolynomial S.P)
   move : ∃ (x : CoordIndex dep → ResidueClosureWittVectors S.p) (e : CoordPolynomial (PrimeFieldClosure S.p) dep), IsTranslatedDualityElement S.h.π e y ∧ HasGradedWittApproximation S.linearSubstitution S.m.a.T S.h.ϱ e x ∧
-    ∀ d (a : ℝ), a ≤ ∑ β ∈ four_point_height_bound dep T, (S.P.A + S.P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β) →
+    ∀ d (a : ℝ), a ≤ ∑ β ∈ coordinatesOverSlots dep T, (S.P.A + S.P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β) →
       (S.m.a.G.sub2 {d}).mapEnd (evaluate2 S.m.a.T x) ≤ S.m.lift (Y a)
 def IsTranslatedOrOriginalPair (Z : S.Ω.Sub Unit) (b : Submodule (PrimeFieldClosure S.p) (TruncatedDual S.p dep (PrimeFieldClosure S.p) S.P.N)) : Prop :=
-  (∃ y T Y θ, (four_point_height_bound dep T).Nonempty ∧ TranslatedFiltrationData S y T Y ∧
-    Z = S.X.M S.P ⊓ Y ((four_point_height_bound dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P ∧
+  (∃ y T Y θ, (coordinatesOverSlots dep T).Nonempty ∧ TranslatedFiltrationData S y T Y ∧
+    Z = S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P ∧
     b = truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N (translatedWeightAbove dep (PrimeFieldClosure S.p) y (indicatorWeight2 T) θ)) ∨ S.Pair Z b
-end ScaledSetup
+end Structures
 
 def translatedPairDistanceBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (C₀ : ℝ),
-  uniformSystemBound dep (expandedGrowthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ y T Y θ, (four_point_height_bound dep T).Nonempty → TranslatedFiltrationData S y T Y →
-    ValuedLattice.dist2 (S.blockRelationSpace t (S.X.M S.P ⊓ Y ((four_point_height_bound dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P))
+  uniformSystemBound dep (expandedGrowthError (o097893 dep) C₀) 1 fun S C => ∀ t, S.GoodDegreeBlock t C₀ → ∀ y T Y θ, (coordinatesOverSlots dep T).Nonempty → TranslatedFiltrationData S y T Y →
+    ValuedLattice.dist2 (S.blockRelationSpace t (S.X.M S.P ⊓ Y ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔ S.X.CoordPolynomial S.P))
       (S.partner t (truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N (translatedWeightAbove dep (PrimeFieldClosure S.p) y (indicatorWeight2 T) θ))) ≤ C * S.P.ε * S.X.relativeMass S.P
 
 def latticeExpressionComparisonBound : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ),

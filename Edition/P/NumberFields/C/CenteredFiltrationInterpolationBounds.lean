@@ -29,8 +29,8 @@ theorem dist_le_of_exact_fiber_bound {b : ℝ} (inj : Function.Injective fun v =
     (fun v => exists_rounded_average v • z v) (wittResiduePoint t)).1
   have sum : ∑ v, dist (u v) (exists_rounded_average v • z v) ≤ (2 + K / 2) * e + 2 * (K + 2) := by
     refine (Finset.sum_le_sum (g := fun v : Fin (K + 2) => (exists_rounded_average v : ℝ) * e + 2) fun v _ => ?_).trans_eq ?_
-    · have degree_blockSum_ge := dist_triangle (u v) (exists_rounded_average v • y v) (exists_rounded_average v • z v)
-      rw [MetricCone.dist_smul_smul] at degree_blockSum_ge
+    · have hDistTriangle := dist_triangle (u v) (exists_rounded_average v • y v) (exists_rounded_average v • z v)
+      rw [MetricCone.dist_smul_smul] at hDistTriangle
       linarith [hu v, mul_le_mul_of_nonneg_left (hd v) (exists_rounded_average v).coe_nonneg]
     · rw [Finset.sum_add_distrib, ← Finset.sum_mul, sum_weights_eq_two_add_half]
       simp
@@ -42,7 +42,7 @@ theorem centered_norm_lower_of_gram_bound (cellsFromWires : midpointContractionS
     (saturated_of_lift_base : ∑ v, r * (r - dist (u v) (z v)) - μ ≤ pairing2 (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) u (wittResiduePoint t)) z') :
     r * ((2 + K / 2) * ρ - 2 * (K + 2) - 4 * e - 1) - K * e ^ 2 - μ ≤ norm2 x.center2 * r := by
   have hm : AuxiliaryTheory.mass2 ((A.upper_companion P).M.Sub Unit) = 1 := (A.upper_companion P).mass
-  have to_classWord := averaged_midpoint_lower_bound cellsFromWires hLowerPos he hz hy hd hu
+  have hAux := averaged_midpoint_lower_bound cellsFromWires hLowerPos he hz hy hd hu
   have controlled_approx_of_same_point := inner_sub_le_norm_mul_dist z' (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) u (wittResiduePoint t)) x
   have cs := (abs_le.1 (abs_inner_le_norm_mul_norm x.center2 z'.center2)).2
   have c₂ := mul_le_mul_of_nonneg_left ((Filtration2.norm_truncation_le hm _).trans_eq hr) (normOf_nonneg x.center2)

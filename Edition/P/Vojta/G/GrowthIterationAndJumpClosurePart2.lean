@@ -103,7 +103,8 @@ theorem apply_le_diagonal (h : ArithmeticCore.V.Vojta.Good G) (b : ℕ) : G b �
 protected theorem diagonal3 (h : ArithmeticCore.V.Vojta.Good G) : ArithmeticCore.V.Vojta.Good (ArithmeticCore.V.Vojta.diagonal3 G) :=
   ⟨fun _ _ hb ↦ h.iterate_growth_le_tower (h.iterate_growth_le_tower le_rfl hb) hb, fun b ↦ (h.2 b).trans (h.apply_le_diagonal b)⟩
 
-theorem is_growth_function_iterate_diagonal (h : ArithmeticCore.V.Vojta.Good G) (i : ℕ) : ArithmeticCore.V.Vojta.Good (ArithmeticCore.V.Vojta.diagonal3^[i] G) := by
+theorem is_growth_function_iterate_diagonal (h : ArithmeticCore.V.Vojta.Good G) (i : ℕ) :
+    ArithmeticCore.V.Vojta.Good (ArithmeticCore.V.Vojta.diagonal3^[i] G) := by
   induction i with
   | zero => exact h
   | succ i ih =>
@@ -197,9 +198,11 @@ namespace ArithBounds.EffectiveChain
 
 theorem growth_closure_properties : ArithmeticCore.V.Vojta.GrowthClosureProperties := fun _ h ↦
   ⟨h.lowerTail, fun i ↦ h.iterate i.succ_pos, h.diagonal3, fun _ _ _ _ ↦ h.iterate_growth_le_tower,
-    fun _ _ _ _ hx hy ↦ ⟨h.add_le_of_common_bound hx hy, h.mul_le_iterate_succ hx hy, h.pow_le_iterate_succ2 hx hy, h.two_pow_le_iterate_succ hx,
+    fun _ _ _ _ hx hy ↦ ⟨h.add_le_of_common_bound hx hy, h.mul_le_iterate_succ hx hy, h.pow_le_iterate_succ2 hx hy,
+        h.two_pow_le_iterate_succ hx,
       h.factorial_le_iterate_succ2 hx, h.apply_le_of_bound hx⟩,
-    h.billion_le_third_iterate, fun _ _ _ ↦ h.iterate_sequence_le_diagonal, fun i _ hij ↦ h.lift_of_next_power_iterate_le i (h.projective_bound_le_discr_factor hij),
+    h.billion_le_third_iterate, fun _ _ _ ↦ h.iterate_sequence_le_diagonal,
+        fun i _ hij ↦ h.lift_of_next_power_iterate_le i (h.projective_bound_le_discr_factor hij),
     fun _ hi ↦ h.power_iterate_le_diagonal hi, fun i j ↦ ⟨h, h.diagonal_iterate_le_iterate_add i j⟩,
     fun _ _ hj ↦ ⟨hj.lift_of_succ_iterated_lift, h.diagonal3, hj.2⟩⟩
 

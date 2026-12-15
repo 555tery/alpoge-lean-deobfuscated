@@ -67,13 +67,13 @@ theorem UniformShearSupport.fin (h : UniformShearSupport d E ρ D₀ n₀) (hF :
   have h₁ : (0 : ℤ) < u := by omega
   have main := (hF E ρ (u, 1) (.triv A) h.range isCoprime_one_right (h.agreeOff h₁ one_pos)
     (by simp [ArithmeticModel.LocalPointData.triv])).1
-  have hLocalSum := h.sum_local_evaluations_le hF (p := (u, 1)) h₁ one_pos isCoprime_one_right
+  have hEvalBound12 := h.sum_local_evaluations_le hF (p := (u, 1)) h₁ one_pos isCoprime_one_right
   have hSumZero : ∑ v, max (ht (u, 1) - Real.log |(E.u v (u, 1) : ℝ)|) 0 = 0 :=
     Finset.sum_eq_zero fun v _ => by
       rw [ht_nat_one (by omega)]
       exact max_log_sub_log_abs_eq_zero (by omega) (by rw [h.eval_eq_fst_add_mul_snd]; simp)
   rw [hSumZero, h.sum_trivial_heights, d.adjustedD_triv] at main
-  rw [ht_nat_one (by omega)] at main hLocalSum
+  rw [ht_nat_one (by omega)] at main hEvalBound12
   linarith
 
 theorem UniformShearSupport.inf2 (h : UniformShearSupport d E ρ D₀ n₀) (hF : d.LocalEvaluationBounds C) {u : ℕ} (hu : 2 ≤ u) :
@@ -83,19 +83,19 @@ theorem UniformShearSupport.inf2 (h : UniformShearSupport d E ρ D₀ n₀) (hF 
   have h₂ : (0 : ℤ) < u := by omega
   have main := (hF E ρ (1, u) (.triv A) h.range isCoprime_one_left (h.agreeOff one_pos h₂)
     (by simp [ArithmeticModel.LocalPointData.triv])).2.2 0 (by rw [h.mappedLift, Matrix.one_fin_two]; simp) (by simp; omega)
-  have hLocalSum := h.sum_local_evaluations_le hF (p := (1, u)) one_pos h₂ isCoprime_one_left
+  have hEvalBound12 := h.sum_local_evaluations_le hF (p := (1, u)) one_pos h₂ isCoprime_one_left
   have zero : A.auxiliary_structure_of_components 1 (E.eval2 (intPairToRat (1, u))) (E.z 0) = 0 := by
     simpa using ArithmeticModel.abs_valuationPairing_le one_ne_zero (E.eval2 (intPairToRat (1, u))) (E.z 0)
   have hSumZero : ∑ v with v ≠ 0, max (ht (1, u) - Real.log |(E.u v (1, u) : ℝ)|) 0 = 0 :=
-    Finset.sum_eq_zero fun v hWitness => by
+    Finset.sum_eq_zero fun v hvMem => by
       have hv' : (1 : ℤ) ≤ (v : ℕ) := by
-        have : (v : ℕ) ≠ 0 := fun e => (Finset.mem_filter.1 hWitness).2 (Fin.ext e)
+        have : (v : ℕ) ≠ 0 := fun e => (Finset.mem_filter.1 hvMem).2 (Fin.ext e)
         omega
       rw [ht_one_nat (by omega)]
       exact max_log_sub_log_abs_eq_zero (by omega) (by rw [h.eval_eq_fst_add_mul_snd]; nlinarith)
   rw [hSumZero, h.sum_trivial_heights, d.adjustedD_triv] at main
-  rw [ht_one_nat (by omega)] at main hLocalSum
-  simp only [Int.cast_natCast, Int.cast_one, div_one, zero] at main hLocalSum
+  rw [ht_one_nat (by omega)] at main hEvalBound12
+  simp only [Int.cast_natCast, Int.cast_one, div_one, zero] at main hEvalBound12
   linarith
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.LocalHeightComparison

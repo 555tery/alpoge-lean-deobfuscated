@@ -20,7 +20,7 @@ def IsKFull (k n : ℕ) : Prop := 0 < n ∧ ∀ l : ℕ, l.Prime → l ∣ n →
 
 def IsPerfectPower (n : ℕ) : Prop := ∃ x m : ℕ, 2 ≤ m ∧ n = x ^ m
 
-def AbcFormulationEquivalence : Prop := AbcConjecture ↔ AuxiliaryTheory.AbcWithArbitraryConstant
+def AbcFormulationEquivalence : Prop := ExplicitEstimateStatements ↔ AuxiliaryTheory.AbcWithArbitraryConstant
 
 def CubeSquareGapBound : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ c : ℝ, 0 < c ∧ ∀ x y : ℤ, x ^ 3 ≠ y ^ 2 →
@@ -107,50 +107,50 @@ def PowerMinusOneLargePrimeFactor : Prop :=
   ∀ a : ℕ, 2 ≤ a → ∀ δ : ℝ, 0 < δ → ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
     ∃ p : ℕ, p.Prime ∧ p ∣ a ^ n - 1 ∧ (n : ℝ) ^ (2 - δ) ≤ p
 
-def AbcImpliesCubeSquareGap : Prop := AbcConjecture → CubeSquareGapBound
+def AbcImpliesCubeSquareGap : Prop := ExplicitEstimateStatements → CubeSquareGapBound
 
-def AbcImpliesFinitePowerDifferences : Prop := AbcConjecture → WeightedPowerDifferenceFiniteness
+def AbcImpliesFinitePowerDifferences : Prop := ExplicitEstimateStatements → WeightedPowerDifferenceFiniteness
 
-def AbcImpliesPerfectPowerGap : Prop := AbcConjecture → PerfectPowerGapBound
+def AbcImpliesPerfectPowerGap : Prop := ExplicitEstimateStatements → PerfectPowerGapBound
 
-def AbcImpliesWeightedFermatCatalan : Prop := AbcConjecture → WeightedFermatCatalanFiniteness
+def AbcImpliesWeightedFermatCatalan : Prop := ExplicitEstimateStatements → WeightedFermatCatalanFiniteness
 
-def AbcImpliesFiniteHighPowerSums : Prop := AbcConjecture → PrimitiveHighPowerSumFiniteness
+def AbcImpliesFiniteHighPowerSums : Prop := ExplicitEstimateStatements → PrimitiveHighPowerSumFiniteness
 
-def AbcImpliesAsymptoticWeightedFermat : Prop := AbcConjecture → AsymptoticWeightedFermat
+def AbcImpliesAsymptoticWeightedFermat : Prop := ExplicitEstimateStatements → AsymptoticWeightedFermat
 
-def AbcImpliesRadicalBlockUniqueness : Prop := AbcConjecture → RadicalBlockUniqueness
+def AbcImpliesRadicalBlockUniqueness : Prop := ExplicitEstimateStatements → RadicalBlockUniqueness
 
-def AbcImpliesFinitePolynomialFactorials : Prop := AbcConjecture → PolynomialFactorialFiniteness
+def AbcImpliesFinitePolynomialFactorials : Prop := ExplicitEstimateStatements → PolynomialFactorialFiniteness
 
-def AbcImpliesFiniteFactorialPlusOneSq : Prop := AbcConjecture → FactorialPlusOneSquareFiniteness
+def AbcImpliesFiniteFactorialPlusOneSq : Prop := ExplicitEstimateStatements → FactorialPlusOneSquareFiniteness
 
-def AbcImpliesNonWieferichCountBound : Prop := AbcConjecture → NonWieferichPrimeCountLowerBound
+def AbcImpliesNonWieferichCountBound : Prop := ExplicitEstimateStatements → NonWieferichPrimeCountLowerBound
 
-def AbcImpliesFinitePowerfulTriples : Prop := AbcConjecture → ConsecutivePowerfulTripleFiniteness
+def AbcImpliesFinitePowerfulTriples : Prop := ExplicitEstimateStatements → ConsecutivePowerfulTripleFiniteness
 
-def AbcImpliesShiftedPowerRadicalBound : Prop := AbcConjecture → ShiftedPowerRadicalLowerBound
+def AbcImpliesShiftedPowerRadicalBound : Prop := ExplicitEstimateStatements → ShiftedPowerRadicalLowerBound
 
-def AbcImpliesFinitePowerfulShifts : Prop := AbcConjecture → PowerfulShiftedPowerFiniteness
+def AbcImpliesFinitePowerfulShifts : Prop := ExplicitEstimateStatements → PowerfulShiftedPowerFiniteness
 
-def AbcImpliesFinitePowerfulFactShifts : Prop := AbcConjecture → PowerfulShiftedFactorialFiniteness
+def AbcImpliesFinitePowerfulFactShifts : Prop := ExplicitEstimateStatements → PowerfulShiftedFactorialFiniteness
 
-def AbcImpliesFibonacciRadicalBound : Prop := AbcConjecture → FibonacciRadicalLowerBound
+def AbcImpliesFibonacciRadicalBound : Prop := ExplicitEstimateStatements → FibonacciRadicalLowerBound
 
-def AbcImpliesFinitePowerfulFibonacci : Prop := AbcConjecture → PowerfulFibonacciFiniteness
+def AbcImpliesFinitePowerfulFibonacci : Prop := ExplicitEstimateStatements → PowerfulFibonacciFiniteness
 
-def AbcImpliesInfiniteSimpleFibPrimes : Prop := AbcConjecture → InfiniteSimpleFibonacciPrimeDivisors
+def AbcImpliesInfiniteSimpleFibPrimes : Prop := ExplicitEstimateStatements → InfiniteSimpleFibonacciPrimeDivisors
 
-def AbcImpliesFiniteGeometricSumPowers : Prop := AbcConjecture → GeometricSumPowerFiniteness
+def AbcImpliesFiniteGeometricSumPowers : Prop := ExplicitEstimateStatements → GeometricSumPowerFiniteness
 
-def AbcImpliesThreeHalvesPowerGap : Prop := AbcConjecture → ThreeHalvesPowerIntegerGap
+def AbcImpliesThreeHalvesPowerGap : Prop := ExplicitEstimateStatements → ThreeHalvesPowerIntegerGap
 
-def AbcImpliesQuotientRemainderBound : Prop := AbcConjecture → ThreePowerQuotientRemainderBound
+def AbcImpliesQuotientRemainderBound : Prop := ExplicitEstimateStatements → ThreePowerQuotientRemainderBound
 
-def AbcImpliesEqualRadicalGap : Prop := AbcConjecture → EqualRadicalGapBound
+def AbcImpliesEqualRadicalGap : Prop := ExplicitEstimateStatements → EqualRadicalGapBound
 
-def AbcImpliesSmoothCoprimeSumBound : Prop := AbcConjecture → SmoothCoprimeSumBound
+def AbcImpliesSmoothCoprimeSumBound : Prop := ExplicitEstimateStatements → SmoothCoprimeSumBound
 
-def AbcImpliesLargePowerMinusOneFactor : Prop := AbcConjecture → PowerMinusOneLargePrimeFactor
+def AbcImpliesLargePowerMinusOneFactor : Prop := ExplicitEstimateStatements → PowerMinusOneLargePrimeFactor
 
 end ArithmeticResults

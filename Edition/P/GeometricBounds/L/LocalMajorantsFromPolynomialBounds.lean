@@ -86,11 +86,11 @@ private theorem place_norm_sum_le (hP : ProductFormulaProperties) (w : IndexSet 
       _ = w.bound 2 ^ (k a + 1 + ∑ i ∈ S, (k i + 1)) * M := by ring
 
 private theorem place_norm_aeval_le_of_bounded (hP : ProductFormulaProperties) (w : IndexSet E) {σ : Type} {g : ℕ} {P : MvPolynomial σ ℤ}
-    (hgPower : Bounded2 g P) (t : σ → E) {M : ℝ} (hM : 1 ≤ M) (ht : ∀ l, w.norm (t l) ≤ M) :
+    (hDegree31 : Bounded2 g P) (t : σ → E) {M : ℝ} (hM : 1 ≤ M) (ht : ∀ l, w.norm (t l) ≤ M) :
     w.norm (aeval t P) ≤ w.bound 2 ^ 2 ^ (g + 1) * M ^ g := by
   have hb : 1 ≤ w.bound 2 := ((hP E).2.1 w 2 2).1
-  have hMBound : 0 ≤ M := by linarith
-  have hnNonneg : ∀ x : E, 0 ≤ w.norm x := fun x => ((hP E).1 w x 0).2.2.1
+  have hMNonneg32 : 0 ≤ M := by linarith
+  have hNormNonneg10 : ∀ x : E, 0 ≤ w.norm x := fun x => ((hP E).1 w x 0).2.2.1
   rw [aeval_def, eval₂_eq]
   have hPointwise : ∀ a ∈ P.support, w.norm (algebraMap ℤ E (P.coeff a) * ∏ i ∈ a.support, t i ^ a i) ≤
       w.bound 2 ^ (P.coeff a).natAbs * M ^ g := by
@@ -106,19 +106,19 @@ private theorem place_norm_aeval_le_of_bounded (hP : ProductFormulaProperties) (
       exact place_norm_int_cast_le hP w _
     have hProdBound : ∏ i ∈ a.support, w.norm (t i) ^ a i ≤ M ^ g := by
       calc ∏ i ∈ a.support, w.norm (t i) ^ a i ≤ ∏ i ∈ a.support, M ^ a i :=
-            Finset.prod_le_prod₀ (fun i _ => pow_nonneg (hnNonneg _) _) (fun i _ => pow_le_pow_left₀ (hnNonneg _) (ht i) _)
+            Finset.prod_le_prod₀ (fun i _ => pow_nonneg (hNormNonneg10 _) _) (fun i _ => pow_le_pow_left₀ (hNormNonneg10 _) (ht i) _)
         _ = M ^ (∑ i ∈ a.support, a i) := Finset.prod_pow_eq_pow_sum _ _ _
-        _ ≤ M ^ g := pow_le_pow_right₀ hM ((le_totalDegree ha).trans hgPower.1)
-    exact mul_le_mul hc hProdBound (Finset.prod_nonneg fun i _ => pow_nonneg (hnNonneg _) _)
+        _ ≤ M ^ g := pow_le_pow_right₀ hM ((le_totalDegree ha).trans hDegree31.1)
+    exact mul_le_mul hc hProdBound (Finset.prod_nonneg fun i _ => pow_nonneg (hNormNonneg10 _) _)
       (pow_nonneg (by linarith) _)
-  refine (place_norm_sum_le hP w _ _ _ (pow_nonneg hMBound g) hPointwise).trans ?_
-  refine mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hb ?_) (pow_nonneg hMBound g)
+  refine (place_norm_sum_le hP w _ _ _ (pow_nonneg hMNonneg32 g) hPointwise).trans ?_
+  refine mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hb ?_) (pow_nonneg hMNonneg32 g)
   calc ∑ a ∈ P.support, ((P.coeff a).natAbs + 1) ≤ ∑ a ∈ P.support, 2 * (P.coeff a).natAbs :=
         Finset.sum_le_sum fun a ha => by
           have := Int.natAbs_pos.mpr (mem_support_iff.mp ha)
           omega
     _ = 2 * ∑ a ∈ P.support, (P.coeff a).natAbs := (Finset.mul_sum _ _ _).symm
-    _ ≤ 2 * 2 ^ g := Nat.mul_le_mul_left 2 hgPower.2
+    _ ≤ 2 * 2 ^ g := Nat.mul_le_mul_left 2 hDegree31.2
     _ = 2 ^ (g + 1) := by ring
 
 private theorem leading_norm_mul_root_norm_le (hP : ProductFormulaProperties) (w : IndexSet E) {σ : Type} {s : ℕ}
@@ -126,33 +126,33 @@ private theorem leading_norm_mul_root_norm_le (hP : ProductFormulaProperties) (w
     (ht : ∀ l, w.norm (t l) ≤ M) (hξ : 1 ≤ w.norm ξ) (h0 : Q.eval₂ (aeval t).toRingHom ξ = 0) :
     w.norm (aeval t Q.leadingCoeff) * w.norm ξ ≤ w.bound 2 ^ (s + 2 ^ (s + 1)) * M ^ s := by
   have hb : 1 ≤ w.bound 2 := ((hP E).2.1 w 2 2).1
-  have hNonneg6 : 0 ≤ w.bound 2 := by linarith
-  have hMBound : 0 ≤ M := by linarith
-  have hnNonneg : ∀ x : E, 0 ≤ w.norm x := fun x => ((hP E).1 w x 0).2.2.1
+  have hBoundNonneg11 : 0 ≤ w.bound 2 := by linarith
+  have hMNonneg32 : 0 ≤ M := by linarith
+  have hNormNonneg10 : ∀ x : E, 0 ≤ w.norm x := fun x => ((hP E).1 w x 0).2.2.1
   have hmul : ∀ x y : E, w.norm (x * y) = w.norm x * w.norm y := fun x y => ((hP E).1 w x y).1
   set A : ℝ := w.bound 2 ^ 2 ^ (s + 1) * M ^ s with hADef
-  have hNonneg : 0 ≤ A := mul_nonneg (pow_nonneg hNonneg6 _) (pow_nonneg hMBound _)
+  have hNonneg : 0 ≤ A := mul_nonneg (pow_nonneg hBoundNonneg11 _) (pow_nonneg hMNonneg32 _)
   have hA : ∀ i, w.norm (aeval t (Q.coeff i)) ≤ A := fun i => place_norm_aeval_le_of_bounded hP w (hQ.2 i) t hM ht
   have hR : w.bound 2 ^ (s + 2 ^ (s + 1)) * M ^ s = w.bound 2 ^ s * A := by rw [hADef, pow_add]; ring
   rw [hR]
   by_cases hd : Q.natDegree = 0
   · have hlc : Q.leadingCoeff = Q.coeff 0 := by rw [Polynomial.leadingCoeff, hd]
     rw [Polynomial.eq_C_of_natDegree_eq_zero hd, Polynomial.eval₂_C] at h0
-    have hAtZero : aeval t (Q.coeff 0) = 0 := h0
-    rw [hlc, hAtZero, ((hP E).1 w 0 0).2.2.2.1.mpr rfl, zero_mul]
-    exact mul_nonneg (pow_nonneg hNonneg6 _) hNonneg
+    have hEvalZero69 : aeval t (Q.coeff 0) = 0 := h0
+    rw [hlc, hEvalZero69, ((hP E).1 w 0 0).2.2.2.1.mpr rfl, zero_mul]
+    exact mul_nonneg (pow_nonneg hBoundNonneg11 _) hNonneg
   obtain ⟨D, hD⟩ := Nat.exists_eq_succ_of_ne_zero hd
   rw [Polynomial.eval₂_eq_sum_range, hD, Finset.sum_range_succ] at h0
   have hlc : Q.leadingCoeff = Q.coeff (D + 1) := by rw [Polynomial.leadingCoeff, hD]
-  have hAtZero : ∑ i ∈ Finset.range (D + 1), aeval t (Q.coeff i) * ξ ^ i + aeval t (Q.coeff (D + 1)) * ξ ^ (D + 1) = 0 :=
+  have hEvalZero69 : ∑ i ∈ Finset.range (D + 1), aeval t (Q.coeff i) * ξ ^ i + aeval t (Q.coeff (D + 1)) * ξ ^ (D + 1) = 0 :=
     h0
   have heq : aeval t (Q.coeff (D + 1)) * ξ ^ (D + 1) = -∑ i ∈ Finset.range (D + 1), aeval t (Q.coeff i) * ξ ^ i := by
-    linear_combination hAtZero
+    linear_combination hEvalZero69
   have hsum := place_norm_sum_le hP w (Finset.range (D + 1)) (fun i => aeval t (Q.coeff i) * ξ ^ i) (fun _ => 0)
-    (M := A * w.norm ξ ^ D) (mul_nonneg hNonneg (pow_nonneg (hnNonneg _) _)) (fun i hi => by
+    (M := A * w.norm ξ ^ D) (mul_nonneg hNonneg (pow_nonneg (hNormNonneg10 _) _)) (fun i hi => by
       rw [pow_zero, one_mul, hmul, place_norm_pow hP w]
       exact mul_le_mul (hA i) (pow_le_pow_right₀ hξ (by have := Finset.mem_range.mp hi; omega))
-        (pow_nonneg (hnNonneg _) _) hNonneg)
+        (pow_nonneg (hNormNonneg10 _) _) hNonneg)
   simp only [zero_add, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one] at hsum
   have hDs : D + 1 ≤ s := by have := hQ.1; omega
   have key : w.norm (aeval t (Q.coeff (D + 1))) * w.norm ξ * w.norm ξ ^ D ≤ w.bound 2 ^ s * A * w.norm ξ ^ D := by
@@ -161,7 +161,7 @@ private theorem leading_norm_mul_root_norm_le (hP : ProductFormulaProperties) (w
       _ = w.norm (∑ i ∈ Finset.range (D + 1), aeval t (Q.coeff i) * ξ ^ i) := by rw [heq, place_norm_neg2 hP w]
       _ ≤ w.bound 2 ^ (D + 1) * (A * w.norm ξ ^ D) := hsum
       _ ≤ w.bound 2 ^ s * (A * w.norm ξ ^ D) :=
-          mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hb hDs) (mul_nonneg hNonneg (pow_nonneg (hnNonneg _) _))
+          mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hb hDs) (mul_nonneg hNonneg (pow_nonneg (hNormNonneg10 _) _))
       _ = w.bound 2 ^ s * A * w.norm ξ ^ D := by ring
   have hpos : 0 < w.norm ξ ^ D := pow_pos (by linarith) D
   rw [hlc]
@@ -298,8 +298,8 @@ theorem local_majorants_from_denominators : LocalMajorantsFromDenominators := by
     · replace hξ := not_le.mp hξ
       have hRoot5 := leading_norm_mul_root_norm_le hP w _ hQb t (z.val x) (hM1 w) (hScaleBound w) hξ.le h0
       have hc' := place_norm_aeval_le_of_bounded hP w hCoeffNorm t (hM1 w) (hScaleBound w)
-      have hNonneg6 : 0 ≤ b w := zero_le_one.trans (hb1 w)
-      have hMBound : 0 ≤ M w := zero_le_one.trans (hM1 w)
+      have hBoundNonneg11 : 0 ≤ b w := zero_le_one.trans (hb1 w)
+      have hMNonneg32 : 0 ≤ M w := zero_le_one.trans (hM1 w)
       have hHeightAuxBound : w.norm (aeval t H) * w.norm (z.val x) ≤ b w ^ k₁ * M w ^ k₂ := by
         rw [hHeightEq10, map_mul, ((hP E).1 w _ _).1]
         calc _ = (w.norm (aeval t (optionEquivLeft ℤ (Fin n) P).leadingCoeff) * w.norm (z.val x)) *

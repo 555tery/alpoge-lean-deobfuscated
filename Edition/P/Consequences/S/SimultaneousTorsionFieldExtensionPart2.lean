@@ -30,7 +30,8 @@ private lemma coordinate_substitution_ne_zero (hint : ∀ z : F, IsIntegral K z)
 
 end AuxiliaryLemmas6
 
-theorem exists_galois_field_for_two_curves (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3) (hTB : GeometricTorsionProductIdentity)
+theorem exists_galois_field_for_two_curves (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3)
+    (hTB : GeometricTorsionProductIdentity)
     (K : Type) [Field K] [NumberField K] (W : Fin 2 → WeierstrassCurve K)
     (hW : ∀ i, (W i).Δ ≠ 0) (σ₀ : K →+* ℂ) (p : ℕ) [Fact p.Prime] (hp : 3 ≤ p) :
     ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra K L) (_ : FiniteDimensional K L)

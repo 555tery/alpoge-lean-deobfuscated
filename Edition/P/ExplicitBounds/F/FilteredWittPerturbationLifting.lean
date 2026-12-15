@@ -14,7 +14,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section PrimeParameter
 variable {p : ℕ} [Fact p.Prime]
 
-def wittDegreeFiltration2 {S : Type} [CommRing S] (Φ : WittAuxiliary.Filtration2 S) (m : ℕ) : WittAuxiliary.Filtration2 (WittVector p S) where
+def wittDegreeFiltration2 {S : Type} [CommRing S] (Φ : WittAuxiliary.Filtration2 S) (m : ℕ) :
+    WittAuxiliary.Filtration2 (WittVector p S) where
   F γ := { carrier := {a | WittAuxiliary.HasWittDegreeBound Φ γ m a}
            zero_mem' := WittAuxiliary.HasWittDegreeBound.topPath
            add_mem' := fun ha hb => WittAuxiliary.HasWittDegreeBound.add ha hb
@@ -25,7 +26,8 @@ def wittDegreeFiltration2 {S : Type} [CommRing S] (Φ : WittAuxiliary.Filtration
 theorem witt_degree_filtration_mono {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} (hΦ : Monotone Φ.F) (m : ℕ) :
     Monotone (wittDegreeFiltration2 (p := p) Φ m).F := fun _ _ h _ ha => WittAuxiliary.HasWittDegreeBound.mono hΦ ha h
 
-def negativeWittWeightFiltration (p : ℕ) (S : Type) [CommRing S] (κ : Type) (n : ℕ) : WittAuxiliary.Filtration2 (CoordPolynomial S fun _ : κ => n) :=
+def negativeWittWeightFiltration (p : ℕ) (S : Type) [CommRing S] (κ : Type) (n : ℕ) : WittAuxiliary.Filtration2
+    (CoordPolynomial S fun _ : κ => n) :=
   WittAuxiliary.weightFiltration2 S fun v => -wittCoordWeight3 p v
 
 omit [Fact p.Prime] in

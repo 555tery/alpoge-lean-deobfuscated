@@ -7,7 +7,7 @@ import P.Arithmetic.T.TangentBoundsPipelineStatements
 
 noncomputable section
 
-namespace ArithmeticCore.TangentBounds.OrthonormalTensorBasis
+namespace ArithmeticCore.TangentBounds.Gluing
 
 open MvPolynomial Matrix ArithmeticCore.V.Vojta
 
@@ -101,4 +101,4 @@ theorem exceptional_of_comp_equiv {α β R : Type} [CommRing R] (q : α ≃ β) 
   · rw [aeval_rename]
     exact hz
 
-end ArithmeticCore.TangentBounds.OrthonormalTensorBasis
+end ArithmeticCore.TangentBounds.Gluing

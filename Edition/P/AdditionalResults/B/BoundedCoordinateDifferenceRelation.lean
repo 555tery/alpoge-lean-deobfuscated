@@ -44,7 +44,7 @@ lemma coeff_norm_le_card_mul_bound (f : TenVarPoly) (B : ℕ) (hB : ∀ mon, |f.
   simpa using this
 
 lemma difference_norm_bound_le_two_pow (z δ : ℕ) (hz : z ≤ 10) (hδ : 1024 ≤ δ) :
-    (δ ^ 14 + 1) ^ 10 * HasAlgCoords z δ 1 (δ ^ 2 + 1) ≤ 2 ^ (δ ^ 312) := by
+    (δ ^ 14 + 1) ^ 10 * eliminationHeightBound2 z δ 1 (δ ^ 2 + 1) ≤ 2 ^ (δ ^ 312) := by
   have h1 : 1 ≤ δ := by omega
   have hp : ∀ a b : ℕ, a ≤ b → δ ^ a ≤ δ ^ b := fun a b h => Nat.pow_le_pow_right h1 h
   have hk : eliminationOrder δ + 1 ≤ δ ^ 14 := by
@@ -112,7 +112,7 @@ lemma difference_norm_bound_le_two_pow (z δ : ℕ) (hz : z ≤ 10) (hδ : 1024 
       _ = 2 * δ ^ 311 := by ring
       _ ≤ δ * δ ^ 311 := Nat.mul_le_mul_right _ (by omega)
       _ = δ ^ 312 := by ring
-  unfold HasAlgCoords
+  unfold eliminationHeightBound2
   calc (δ ^ 14 + 1) ^ 10 * 2 ^ (eliminationUnknownCount z δ 1 * (2 * ((δ ^ 2 + 1) * eliminationOrder δ) + eliminationUnknownCount z δ 1))
       ≤ 2 ^ (150 * δ) * 2 ^ (δ ^ 311) :=
         Nat.mul_le_mul hcard (Nat.pow_le_pow_right (by norm_num) hE)
@@ -125,7 +125,7 @@ namespace CyclicIsogenyBounds.X
 
 open MvPolynomial CyclicIsogenyBounds.G CyclicIsogenyBounds.E
 
-theorem bounded_difference_of_base_relation (hMulBound13 : AlgebraicRelationOverBase) : BoundedDifferenceRelation := by
+theorem bounded_difference_of_base_relation (hDecomp26 : AlgebraicRelationOverBase) : BoundedDifferenceRelation := by
   intro F _ _ y q ht z δ ξ lam mu m hδ hS baseField _ _ η hG
   classical
   obtain ⟨hz, ⟨hl, _, _, _⟩, hx, hT, _⟩ := hS
@@ -138,7 +138,7 @@ theorem bounded_difference_of_base_relation (hMulBound13 : AlgebraicRelationOver
     · exact (hl _).1.totalDegree_le
   have hVBound : mvPolynomialCoeffNorm v ≤ 2 ^ (δ ^ 2 + 1) := by
     rw [hWitness, sub_eq_add_neg]
-    refine (CyclicIsogenyBounds.G.Bounds20.mv_coeff_norm_add_le _ _).trans ?_
+    refine (CyclicIsogenyBounds.G.Bounds20.coeffNorm_add_le9 _ _).trans ?_
     rw [FrameReductionBounds.coeff_norm_neg5, pow_succ, mul_two]
     exact Nat.add_le_add (hl _).2 (hl _).2
   have hAevalNeZero : aeval η v ≠ 0 := by
@@ -152,7 +152,7 @@ theorem bounded_difference_of_base_relation (hMulBound13 : AlgebraicRelationOver
     have e2 : jInvariantFromQR y q (Fin.castAdd 5 (0 : Fin 5)) = y 0 := Fin.append_left y q 0
     rw [e1, e2] at h2
     exact h2
-  obtain ⟨b, hBSpec, hBBound, hsum⟩ := hMulBound13 F baseField z δ 1 (δ ^ 2 + 1) ξ m η v hz hδ le_rfl (by omega) hT hG
+  obtain ⟨b, hBSpec, hBBound, hsum⟩ := hDecomp26 F baseField z δ 1 (δ ^ 2 + 1) ξ m η v hz hδ le_rfl (by omega) hT hG
     hTotalDegreeLeOne hVBound hAevalNeZero
   set N : Polynomial TenVarPoly := ∑ i : Fin (eliminationOrder δ + 1), Polynomial.monomial i.val (b i) with hN
   have hcoeff : ∀ n : ℕ, N.coeff n = if h : n < eliminationOrder δ + 1 then b ⟨n, h⟩ else 0 := by

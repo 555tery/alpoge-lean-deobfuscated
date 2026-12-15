@@ -63,7 +63,8 @@ private theorem act_smul (s : k ≃ₐ[F] k) (c : k) (x : L) : act s (c • x) =
 private theorem repr_automorphism_action (s : k ≃ₐ[F] k) (u : L) :
     (baseChangeBasis F K k L).repr (act s u) =
       Finsupp.mapRange s (map_zero s) ((baseChangeBasis F K k L).repr u) := by
-  suffices act s u = Finsupp.linearCombination k (baseChangeBasis F K k L) (Finsupp.mapRange s (map_zero s) ((baseChangeBasis F K k L).repr u)) by
+  suffices act s u = Finsupp.linearCombination k (baseChangeBasis F K k L) (Finsupp.mapRange s (map_zero s)
+      ((baseChangeBasis F K k L).repr u)) by
     rw [this, Module.Basis.repr_linearCombination]
   conv_lhs => rw [← (baseChangeBasis F K k L).linearCombination_repr u]
   simp [Finsupp.linearCombination_apply, Finsupp.sum_mapRange_index, map_finsuppSum,

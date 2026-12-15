@@ -156,7 +156,8 @@ theorem quot_of_size_regular_box_value (hB : PolynomialBoundProperties) (hT : En
     (hκ : κ.Regular2 (normalizedColumns ε x V A ν) W) {y : ℚ}
     (hy0 : y ≠ 0) (hy : y = κ.base_proof (normalizedColumns ε x V A ν) ∨
       (∃ i, y = κ.leadCoordinate (normalizedColumns ε x V A ν) i) ∨ y =
-      (κ.auxiliary_structure_of_components (normalizedColumns ε x V A ν) D W l').1 / (κ.auxiliary_structure_of_components (normalizedColumns ε x V A ν) D W l').2.1 ∨ ∃ i, y =
+      (κ.auxiliary_structure_of_components (normalizedColumns ε x V A ν) D W l').1 / (κ.auxiliary_structure_of_components
+          (normalizedColumns ε x V A ν) D W l').2.1 ∨ ∃ i, y =
       (κ.chartCoordinate (normalizedColumns ε x V A ν) i).1 / (κ.chartCoordinate (normalizedColumns ε x V A ν) i).2.1) :
     QuotOfSize2 (pointSizeBound (card σ + r) g W D l') (Sum.elim (Sum.elim 𝓛.c c') x) y := by
   set z := normalizedColumns ε x V A ν

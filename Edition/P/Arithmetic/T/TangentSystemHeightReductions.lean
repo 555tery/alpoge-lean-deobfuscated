@@ -10,8 +10,8 @@ import P.Arithmetic.P.ProjectiveHeightEstimateAssembly
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.One HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.V.WittConstruction (IsPoint2)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open StatementData (ht)
@@ -40,12 +40,12 @@ def IsTangentVectorAt (x v : σ ⊕ Fin r → F) : Prop := ∀ i, ∑ l, evaluat
 structure FieldInequalityAt (x : σ ⊕ Fin r → F) (V : Matrix σ (σ ⊕ Fin r) F) (A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) F) : Prop where
   ne_zero : ∀ l, x l ≠ 0
   zero : ∀ i, evaluationHom2 c x (𝓛.ρ i) = 0
-  hRoots : aeval x (jacobian5 fun i => subst c (𝓛.ρ i)) ≠ 0
+  isGood2 : aeval x (jacobian5 fun i => subst c (𝓛.ρ i)) ≠ 0
   etale : IsRegularSystemAt (Finset.univ.map 𝓛.e) (fun i => subst c (𝓛.R i)) (x ∘ .inl)
   dual : ∀ i j, V i (.inl j) = if i = j then 1 else 0
   tangent : ∀ i, IsTangentVectorAt 𝓛 c x (V i)
-  hIdentityBlock : ∀ i j, A i (.inl (𝓛.e j)) = if i = j then 1 else 0
-  hTangent : ∀ k, IsTangentVectorAt 𝓛 c x (A k) ∧
+  A_inl : ∀ i j, A i (.inl (𝓛.e j)) = if i = j then 1 else 0
+  hSolutions2 : ∀ k, IsTangentVectorAt 𝓛 c x (A k) ∧
     ∀ i ∉ Finset.univ.map 𝓛.e, ∑ l, evaluationHom2 c (x ∘ .inl) (pderiv (.inr l) (𝓛.R i)) * A k (.inl l) = 0
 
 def HasPivotedQuotientProperty {s r' : ℕ} {ι : Type} (x : ι → F) (A : Matrix (Fin s) ι F) (ν : Matrix (Fin r') ι F) (q : F → Prop) : Prop :=

@@ -68,10 +68,12 @@ private theorem map_scale_M :
   | nil => exact congrArg LatticeExpression.atom (map_stageDatum_of_y_zero f hf _ rfl)
   | cons b l =>
     rw [map_infList, hStageMap, List.map_map,
-      show LatticeExpression.map (G.StageDatum.map f) ∘ G.InfiniteDepthScaling.slotCell dep s = G.InfiniteDepthScaling.slotCell dep s from funext hStageMap]
+      show LatticeExpression.map (G.StageDatum.map f) ∘ G.InfiniteDepthScaling.slotCell dep s =
+          G.InfiniteDepthScaling.slotCell dep s from funext hStageMap]
 
 private theorem map_wittCoordinatePolynomial :
-    (G.InfiniteDepthScaling.CoordPolynomial dep s (V := V)).map (G.StageDatum.map f) = G.InfiniteDepthScaling.CoordPolynomial dep s (V := V') := by
+    (G.InfiniteDepthScaling.CoordPolynomial dep s (V := V)).map (G.StageDatum.map f) =
+        G.InfiniteDepthScaling.CoordPolynomial dep s (V := V') := by
   unfold G.InfiniteDepthScaling.CoordPolynomial
   rw [map_inf3, map_scale_M s f hf, map_joinExpressions, List.map_map, map_atom,
     map_stageDatum_of_y_zero f hf _ rfl]
@@ -79,7 +81,8 @@ private theorem map_wittCoordinatePolynomial :
   exact List.map_congr_left fun b _ => congrArg LatticeExpression.atom (map_stageDatum_of_y_zero f hf _ rfl)
 
 private theorem map_scale_S_mapConstraint {W : Type} (g : W → V) (a : ArithmeticCore.Constraint ι W) :
-    (G.InfiniteDepthScaling.S dep s (G.mapConstraint g a)).map (G.StageDatum.map f) = G.InfiniteDepthScaling.S dep s (G.mapConstraint (f ∘ g) a) := by
+    (G.InfiniteDepthScaling.S dep s (G.mapConstraint g a)).map (G.StageDatum.map f) =
+        G.InfiniteDepthScaling.S dep s (G.mapConstraint (f ∘ g) a) := by
   cases a with
   | t z U θ =>
     simp only [G.mapConstraint, G.InfiniteDepthScaling.S]
@@ -121,13 +124,15 @@ theorem liftCongr_zero_at_origin (T : ArithmeticCore.RuleSystem) (Q : ℕ) (J : 
   exact Int.modEq_zero_iff_dvd.1 h
 
 private theorem rule_expression_bounds : certificateListBounds :=
-  assemble_rule_expression_bounds atomCount_lifted_expression_le false_lift_atoms_valid true_lift_t_atoms_valid rule_K_atomCount_and_piece_bounds
+  assemble_rule_expression_bounds atomCount_lifted_expression_le false_lift_atoms_valid true_lift_t_atoms_valid
+      rule_K_atomCount_and_piece_bounds
     rule_bounds_of_valid
 
 private theorem AlmostSuperadditive.rel_eval_approx_of_mem {T : ArithmeticCore.RuleSystem} {s : InfiniteDepthScaling} {m : ℕ}
     {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ} (L : AlmostSuperadditive T s m dp w ε) (h : StandingAssumptions T s m)
     (hε : 0 ≤ ε) (hw : 35 * m ^ 3 ≤ w) {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p}
-    (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^
+    (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep →
+        PrimeCoordinates.SampleDomain → ZMod (p ^
         T.n))
     (y' : T.V → T.ι → ℤ) (hy' : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
     (hConstraintBound2 : L.approximates T (certificateList T s) ζ σ E
@@ -141,12 +146,14 @@ private theorem AlmostSuperadditive.rel_eval_approx_of_mem {T : ArithmeticCore.R
       hε
   rw [evalExpr_eq_eval_mapped_lift T s p W ζ σ E y' hy' b u,
     evalExpr_eq_eval_mapped_lift T s p W ζ σ E y' hy' b' u', two_mul]
-  exact abs_rel_sub_le _ _ _ _ _ _ ((hConstraintBound2 _ h₁).trans (hWeightMulLe _ h₁)) ((hConstraintBound2 _ h₂).trans (hWeightMulLe _ h₂))
+  exact abs_rel_sub_le _ _ _ _ _ _ ((hConstraintBound2 _ h₁).trans (hWeightMulLe _ h₁))
+      ((hConstraintBound2 _ h₂).trans (hWeightMulLe _ h₂))
 
 theorem AlmostSuperadditive.rule_rel_approx_bounds {T : ArithmeticCore.RuleSystem} {s : InfiniteDepthScaling} {m : ℕ}
     {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ} (L : AlmostSuperadditive T s m dp w ε) (h : StandingAssumptions T s m)
     (hε : 0 ≤ ε) (hw : 35 * m ^ 3 ≤ w) (p : ℕ) [Fact p.Prime] [NeZero p] (W : PrimeCoordinates.ResidueClosureModel p)
-    (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^
+    (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep →
+        PrimeCoordinates.SampleDomain → ZMod (p ^
         T.n))
     (y' : T.V → T.ι → ℤ) (hy' : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
     (hConstraintBound2 : L.approximates T (certificateList T s) ζ σ E

@@ -12,7 +12,7 @@ open MvPolynomial
 namespace UniformBounds2.ValuationCenters
 variable {k K σ : Type} [Field k] [Field K]
 
-theorem stageFactor {S : Type} [CommRing S] (ψ : S →+* K) (Q : Ideal S) [Q.IsPrime] (h : ∀ s, ψ s = 0 → s ∈ Q) :
+theorem exists_valuationSubring_center_prime {S : Type} [CommRing S] (ψ : S →+* K) (Q : Ideal S) [Q.IsPrime] (h : ∀ s, ψ s = 0 → s ∈ Q) :
     ∃ O : ValuationSubring K, ∀ s, ψ s ∈ O ∧ (O.valuation (ψ s) = 1 ↔ s ∉ Q) := by
   have u : ∀ s : Q.primeCompl, IsUnit (ψ s) := fun s => Ne.isUnit fun e => s.2 (h _ e)
   obtain ⟨O, m, l⟩ := IsLocalRing.exists_factor_valuationRing (IsLocalization.lift (S := Localization.AtPrime Q) u)
@@ -43,7 +43,7 @@ theorem normalize_with_positions [Finite σ] [Algebra (MvPolynomial σ k) K] [Fa
     exact h (neg_mem (mul_mem (Polynomial.aeval_mem_adjoin_singleton _ _) (Subalgebra.algebraMap_mem _ _)))
   obtain ⟨P, hLocal2, hCofWeight⟩ := WfDvdMonoid.exists_irreducible_factor hAdmissible4 c0
   have := (Ideal.span_singleton_prime hLocal2.ne_zero).2 hLocal2.prime
-  obtain ⟨O, hO⟩ := stageFactor (Polynomial.aeval a : Polynomial (MvPolynomial σ k) →ₐ[_] K).toRingHom
+  obtain ⟨O, hO⟩ := exists_valuationSubring_center_prime (Polynomial.aeval a : Polynomial (MvPolynomial σ k) →ₐ[_] K).toRingHom
     ((Ideal.span {P}).comap Polynomial.constantCoeff) fun g hg =>
       Ideal.mem_span_singleton.2 (hCofWeight.trans (map_dvd Polynomial.constantCoeff (fd g hg)))
   obtain ⟨i, hi⟩ : P.vars.Nonempty := Finset.nonempty_iff_ne_empty.2 fun v => by
@@ -61,7 +61,7 @@ theorem normalize_with_positions [Finite σ] [Algebra (MvPolynomial σ k) K] [Fa
 
 variable [Algebra k K] [Finite σ] [DecidableEq σ]
 
-theorem x_transcendence_basis_of_generators {y : σ → K} (hy : IsTranscendenceBasis k y) {O : ValuationSubring K} {i : σ} {a : K} (a0 : a ≠ 0)
+theorem update_transcendence_basis_center {y : σ → K} (hy : IsTranscendenceBasis k y) {O : ValuationSubring K} {i : σ} {a : K} (a0 : a ≠ 0)
     (va : O.valuation a < 1) (h : ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval y P) = 1) :
     IsTranscendenceBasis k (Function.update y i a) ∧ O.valuation (Function.update y i a i) < 1 ∧
       ∀ P : MvPolynomial σ k, P ≠ 0 → i ∉ P.vars → O.valuation (aeval (Function.update y i a) P) = 1 := by
@@ -77,17 +77,17 @@ theorem x_transcendence_basis_of_generators {y : σ → K} (hy : IsTranscendence
       rw [supported, AlgHom.map_adjoin, Set.image_image]; simp only [aeval_X]
     have u : ∀ r ∈ Algebra.adjoin k (Function.update y i a '' {i}ᶜ), r ≠ 0 → O.valuation r = 1 := by
       rw [e]
-      rintro _ ⟨P, m, rfl⟩ hrZeroCond
-      exact h' P (fun z => hrZeroCond (by rw [z, map_zero])) fun v => mem_supported.1 m v rfl
+      rintro _ ⟨P, m, rfl⟩ hNeZero67
+      exact h' P (fun z => hNeZero67 (by rw [z, map_zero])) fun v => mem_supported.1 m v rfl
     rw [Function.update_self] at al
-    obtain ⟨t, mt, r, hrZeroCond, e⟩ := al.exists_nonzero_eq_adjoin_mul (mem_nonZeroDivisors_of_ne_zero a0)
+    obtain ⟨t, mt, r, hNeZero67, e⟩ := al.exists_nonzero_eq_adjoin_mul (mem_nonZeroDivisors_of_ne_zero a0)
     have hOAux3 : t ∈ O := by
       refine Algebra.adjoin_induction (fun x hx => ?_) (fun x => ?_) (fun _ _ _ _ => add_mem) (fun _ _ _ _ => mul_mem) mt
       · rw [Set.mem_singleton_iff.1 hx]; exact (O.valuation_le_one_iff _).1 va.le
       · by_cases x0 : (x : K) = 0
         · exact (x0 ▸ zero_mem O : (x : K) ∈ O)
         · exact (O.valuation_le_one_iff _).1 (u x x.2 x0).le
-    have v1 : O.valuation (a * t) = 1 := e ▸ u r r.2 fun z => hrZeroCond (Subtype.ext z)
+    have v1 : O.valuation (a * t) = 1 := e ▸ u r r.2 fun z => hNeZero67 (Subtype.ext z)
     rw [map_mul] at v1
     exact ((mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 hOAux3)).trans_lt va).ne v1
 
@@ -120,7 +120,7 @@ theorem mid {B : Type} [CommRing B] [Algebra k B] [Algebra B K] [IsScalarTower k
   obtain ⟨O, i, hO, va, h⟩ := normalize_with_positions (k := k) (σ := σ) (ha.choose_spec ▸ I _) a0 fun m => hi
     (Algebra.adjoin_induction (fun x hx => Set.mem_singleton_iff.1 hx ▸ ha) (fun x => ⟨g x, rfl⟩) (fun _ _ _ _ => add_mem)
       (fun _ _ _ _ => mul_mem) m)
-  refine ⟨O, _, i, x_transcendence_basis_of_generators (tb _ g inj int) a0 va fun P P0 v => ?_, fun b => ?_, va⟩
+  refine ⟨O, _, i, update_transcendence_basis_center (tb _ g inj int) a0 va fun P P0 v => ?_, fun b => ?_, va⟩
   · rw [← h P P0 v]
     exact congrArg _ (DFunLike.congr_fun (aeval_unique ((IsScalarTower.toAlgHom k B K).comp g)) P).symm
   · obtain ⟨p, m, e⟩ := I b

@@ -22,7 +22,8 @@ private theorem rowComb_one_zero {σ : Type} [DecidableEq σ] (Z : σ → IntRan
   simp [updateLinearCombination]
 
 private theorem rowComb_preserves_close {σ : Type} [Finite σ] [DecidableEq σ] {Z Z' : σ → IntRandomVariable} {p : ℝ}
-    (hDataZ : FamilyDisagreementBound Z Z' p) (α γ : σ) (b c : ℤ) : FamilyDisagreementBound (updateLinearCombination Z α γ b c) (updateLinearCombination Z' α
+    (hDataZ : FamilyDisagreementBound Z Z' p) (α γ : σ) (b c : ℤ) : FamilyDisagreementBound
+        (updateLinearCombination Z α γ b c) (updateLinearCombination Z' α
              γ b c) p := by
   have := Fintype.ofFinite σ
   convert coupled_map Z Z' p hDataZ (fun x v => if x = α then b * v α + c * v γ else v x) using 1 <;>
@@ -33,7 +34,8 @@ private theorem renameFamily_inv_self {σ : Type} (g : finiteRenamingGroup) (Z :
   funext fun α => PrimeCoordinates.RenamingInvariance.rename_inv_rename g (Z α)
 
 private theorem exists_unique_signedDigit_of_dep_one {ι : Type} {dep : ι → ℕ} {l : ι} (hl : dep l = 1) :
-    ∃ β₀ : SignedDigitExpansion dep, G.SignedDigitExpansion.slot β₀ = l ∧ G.SignedDigitExpansion.depth3 β₀ = 0 ∧ ∀ β : SignedDigitExpansion dep, G.SignedDigitExpansion.slot β = l → β = β₀ := by
+    ∃ β₀ : SignedDigitExpansion dep, G.SignedDigitExpansion.slot β₀ = l ∧ G.SignedDigitExpansion.depth3 β₀ = 0 ∧
+        ∀ β : SignedDigitExpansion dep, G.SignedDigitExpansion.slot β = l → β = β₀ := by
   refine ⟨⟨(l, 0), by change 0 < dep l; omega⟩, rfl, rfl, ?_⟩
   rintro ⟨⟨l', j⟩, hj⟩ hβ
   have hl' : l' = l := hβ

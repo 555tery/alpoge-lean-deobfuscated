@@ -45,10 +45,10 @@ theorem is_lattice_map_linear_equiv (A : V (Fin g) ≃L[ℝ] (Fin g → ℂ)) :
     exact ⟨fun e => by simp [e], fun e => Prod.ext
       (funext fun i => k _ (((norm_le_pi_norm (localShiftPoint l).1 i).trans (norm_fst_le _)).trans_lt e))
       (funext fun i => k _ (((norm_le_pi_norm (localShiftPoint l).2 i).trans (norm_snd_le _)).trans_lt e))⟩
-  · obtain ⟨f, hAtZero3, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
+  · obtain ⟨f, hfNeZero, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
     have := linearMap_eq_zero_of_lattice (N := f ∘ₗ A.toLinearEquiv.toLinearMap) fun l =>
       hf (Submodule.subset_span ⟨_, AddSubgroup.subset_closure ⟨l, rfl⟩, rfl⟩)
-    exact hAtZero3 (LinearMap.ext fun z => by simpa using LinearMap.congr_fun this (A.symm z))
+    exact hfNeZero (LinearMap.ext fun z => by simpa using LinearMap.congr_fun this (A.symm z))
 
 theorem exists_continuous_theta_multiplier (h : CellAssignment Ω) {l : V (Fin g)} (hl : l ∈ standardLattice2 g) : ∃ c : (Fin g → ℂ) → ℂ, Continuous c ∧
     ∀ z, thetaLevel 4 Ω (z + remaining_condition Ω l) = c z • thetaLevel 4 Ω z := by

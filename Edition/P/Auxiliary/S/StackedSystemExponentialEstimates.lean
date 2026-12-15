@@ -106,8 +106,10 @@ theorem exists_stack_limit_inequality (hA : ∀ᶠ σ in (𝒰 : Filter S), None
   have hFamilyAux := tendsto_selective_stack_ex F 𝒰 (ι := Fin (n + 1)) hA hl hP
   obtain ⟨r, hr, hshift⟩ := exists_eigen_rank_ultralimit F 𝒰 hl (fun (f : Fin (n + 1) → Bool) σ => selectiveStack (c σ) f)
     (fun (_ : Unit) σ => Compatibility.stack fun _ : Fin (n + 1) => Compatibility.basis2 (𝒜 σ))
-    (fun f => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => selective_stack_radius_le _ f) (by simpa using hc.const_mul _))
-    (fun _ => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => Compatibility.radius_stack_le_sum _) (by simp [basis_radius]))
+    (fun f => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => selective_stack_radius_le _ f)
+        (by simpa using hc.const_mul _))
+    (fun _ => squeeze_zero (fun _ => Compatibility.radius_nonneg _) (fun σ => Compatibility.radius_stack_le_sum _)
+        (by simp [basis_radius]))
     fun f _ => ⟨_, (hFamilyAux f).eventually_le_const (lt_add_one _)⟩
   let a : (Fin (n + 1) → Bool) → Tag (Fin (n + 1) → Bool) := fun f => ⟨f, ∑ p, if f p then β else 0⟩
   let e : Fin (n + 1) → Fin (n + 1) → Bool := fun i p => !decide (p = i)

@@ -144,7 +144,8 @@ theorem directional_derivative_pow_p (l m : ZMod p) (Ψ : MvPolynomial (Fin 2) �
     reducedDirectionalDerivative p l m Ψ ^ p = C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * pderiv 0 (reducePolynomial p Ψ) ^ p +
       C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * pderiv 1 (reducePolynomial p Ψ) ^ p := by
   have : CharP (ResidueFieldClosure p) p := charP_of_injective_algebraMap (algebraMap (ZMod p) (ResidueFieldClosure p)).injective p
-  have hc : ∀ t : ZMod p, (C (algebraMap (ZMod p) (ResidueFieldClosure p) t) : BivariatePolynomial p) ^ p = C (algebraMap (ZMod p) (ResidueFieldClosure p) t) := by
+  have hc : ∀ t : ZMod p, (C (algebraMap (ZMod p) (ResidueFieldClosure p) t) : BivariatePolynomial p) ^ p =
+      C (algebraMap (ZMod p) (ResidueFieldClosure p) t) := by
     intro t
     rw [← map_pow, ← map_pow, ZMod.pow_card]
   rw [reducedDirectionalDerivative, add_pow_char, mul_pow, mul_pow, hc, hc]
@@ -152,7 +153,8 @@ theorem directional_derivative_pow_p (l m : ZMod p) (Ψ : MvPolynomial (Fin 2) �
 theorem directional_auxiliary_linear_eq (a b : ℕ) (l m : ZMod p) (Ψ : MvPolynomial (Fin 2) ℤ) :
     directionalAuxiliaryLinear p a b l m Ψ = Polynomial.C (reducedDirectionalDerivative p l m Ψ ^ p) * Polynomial.X + Polynomial.C
       (C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Ψ) -
-        C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Ψ)) := by
+        C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p *
+            reducedFrobeniusQuotient p Ψ)) := by
   rw [directional_derivative_pow_p]
   simp only [directionalAuxiliaryLinear, firstAuxiliaryLinear, secondAuxiliaryLinear, map_add, map_sub, map_mul]
   ring
@@ -161,7 +163,8 @@ theorem directional_coefficient_weights {a b δ : ℕ} (l m : ZMod p) {Φ : MvPo
     (hΦ : Φ.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) δ) (ha : a ≤ δ) (hb : b ≤ δ) (hCases : a = b ∨ l * m = 0) :
     ∃ g : ℕ, (reducedDirectionalDerivative p l m Φ).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) g ∧
       (C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ) -
-        C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Φ)).IsWeightedHomogeneous
+        C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p *
+            reducedFrobeniusQuotient p Φ)).IsWeightedHomogeneous
           (ArithmeticCore.Roth2.wt a b) (p * g + p * (a + b)) := by
   have hP : (reducePolynomial p Φ).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) δ := weighted_homogeneous_map2 _ hΦ
   have hX : (pderiv 0 (reducePolynomial p Φ)).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (δ - a) := by
@@ -170,13 +173,17 @@ theorem directional_coefficient_weights {a b δ : ℕ} (l m : ZMod p) {Φ : MvPo
     simpa [ArithmeticCore.Roth2.wt] using weighted_homogeneous_pderiv hP 1
   have hc : (reducedFrobeniusQuotient p Φ).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (p * δ) :=
     weighted_homogeneous_map2 _ (frobenius_quotient_homogeneous p hΦ)
-  have hA : (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (p * b + p * δ) :=
+  have hA : (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ).IsWeightedHomogeneous
+      (ArithmeticCore.Roth2.wt a b) (p * b + p * δ) :=
     weighted_homogeneous_of_degree_eq
-      (((isWeightedHomogeneous_C _ _).mul ((isWeightedHomogeneous_X (ResidueFieldClosure p) (ArithmeticCore.Roth2.wt a b) 1).pow p)).mul hc)
+      (((isWeightedHomogeneous_C _ _).mul ((isWeightedHomogeneous_X (ResidueFieldClosure p)
+          (ArithmeticCore.Roth2.wt a b) 1).pow p)).mul hc)
       (by simp [ArithmeticCore.Roth2.wt])
-  have hB : (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Φ).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (p * a + p * δ) :=
+  have hB : (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Φ).IsWeightedHomogeneous
+      (ArithmeticCore.Roth2.wt a b) (p * a + p * δ) :=
     weighted_homogeneous_of_degree_eq
-      (((isWeightedHomogeneous_C _ _).mul ((isWeightedHomogeneous_X (ResidueFieldClosure p) (ArithmeticCore.Roth2.wt a b) 0).pow p)).mul hc)
+      (((isWeightedHomogeneous_C _ _).mul ((isWeightedHomogeneous_X (ResidueFieldClosure p)
+          (ArithmeticCore.Roth2.wt a b) 0).pow p)).mul hc)
       (by simp [ArithmeticCore.Roth2.wt])
   rcases hCases with hab | hlm
   · refine ⟨δ - a, ?_, ?_⟩
@@ -266,10 +273,12 @@ theorem power_coordinate_map_coeff_of_gt {a b E T : ℕ} (f : AuxiliaryCoordinat
   simp only [auxiliaryPolynomialOfCoords, LinearMap.coe_mk, AddHom.coe_mk, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
   exact Finset.sum_eq_zero fun i _ => if_neg (by have := i.isLt; omega)
 
-theorem power_coordinate_map_homogeneous {a b E T : ℕ} (f : AuxiliaryCoordinates p a b E T) : IsWeightedHomogeneousInAuxiliary p a b E (auxiliaryPolynomialOfCoords p a b E T f) := by
+theorem power_coordinate_map_homogeneous {a b E T : ℕ} (f : AuxiliaryCoordinates p a b E T) :
+    IsWeightedHomogeneousInAuxiliary p a b E (auxiliaryPolynomialOfCoords p a b E T f) := by
   intro j
   by_cases hjT : j < T + 1
-  · have hc : (auxiliaryPolynomialOfCoords p a b E T f).coeff j = auxiliaryCoeffOfCoords p a b E T f ⟨j, hjT⟩ := power_coordinate_map_coeff f ⟨j, hjT⟩
+  · have hc : (auxiliaryPolynomialOfCoords p a b E T f).coeff j = auxiliaryCoeffOfCoords p a b E T f ⟨j, hjT⟩ :=
+      power_coordinate_map_coeff f ⟨j, hjT⟩
     rw [hc]
     constructor
     · refine is_weighted_homogeneous_sum2 _ _ fun q _ => isWeightedHomogeneous_monomial _ _ _ ?_
@@ -291,10 +300,12 @@ theorem power_coordinate_map_homogeneous {a b E T : ℕ} (f : AuxiliaryCoordinat
   · rw [power_coordinate_map_coeff_of_gt f (by omega)]
     exact ⟨weighted_homogeneous_of_eq_zero rfl _, fun _ => rfl⟩
 
-theorem power_coordinate_map_degree_le {a b E T : ℕ} (f : AuxiliaryCoordinates p a b E T) : (auxiliaryPolynomialOfCoords p a b E T f).natDegree ≤ T :=
+theorem power_coordinate_map_degree_le {a b E T : ℕ} (f : AuxiliaryCoordinates p a b E T) :
+    (auxiliaryPolynomialOfCoords p a b E T f).natDegree ≤ T :=
   Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun _ hj => power_coordinate_map_coeff_of_gt f (by exact_mod_cast hj)
 
-theorem power_coordinate_map_ne_zero {a b E T : ℕ} {f : AuxiliaryCoordinates p a b E T} (hf : f ≠ 0) : auxiliaryPolynomialOfCoords p a b E T f ≠ 0 := by
+theorem power_coordinate_map_ne_zero {a b E T : ℕ} {f : AuxiliaryCoordinates p a b E T} (hf : f ≠ 0) :
+    auxiliaryPolynomialOfCoords p a b E T f ≠ 0 := by
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hf
   obtain ⟨q, hq⟩ := Function.ne_iff.1 hj
   intro h0
@@ -318,7 +329,8 @@ theorem auxiliary_coordinates_finrank (a b E T : ℕ) : Module.finrank (ResidueF
   unfold auxiliaryCoeffExponents weightedExponentPairCount
   split_ifs <;> simp
 
-theorem affine_coeff_weighted_homogeneous {a b E T wt2 j : ℕ} {u v : BivariatePolynomial p} {Q : AuxiliaryPolynomial2 p} (hQ : IsWeightedHomogeneousInAuxiliary p a b E Q)
+theorem affine_coeff_weighted_homogeneous {a b E T wt2 j : ℕ} {u v : BivariatePolynomial p} {Q :
+    AuxiliaryPolynomial2 p} (hQ : IsWeightedHomogeneousInAuxiliary p a b E Q)
     (hu : u.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) wt2)
     (hWitness : v.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (wt2 + p * (a + b))) (hj : j ≤ T) :
     (affineExpansionCoeff T u v Q j).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (E + T * wt2 - j * (wt2 + p * (a + b))) := by
@@ -354,7 +366,8 @@ theorem exists_ne_zero_in_ker_of_finrank_lt {k V W : Type*} [Field k] [AddCommGr
   obtain ⟨x, hx⟩ := Module.finrank_pos_iff_exists_ne_zero.1 hk
   exact ⟨x, fun h0 => hx ((Submodule.coe_eq_zero).1 h0), LinearMap.mem_ker.1 x.2⟩
 
-theorem exists_divisible_auxiliary_polynomial (hConstruction10 : LinearDivisibilityCriterion) (hDegreeInput8 : WeightedAffineExpansion) (hIndependenceInput : AffineCoefficientDivisibility) : DivisibleAuxiliaryExistence := by
+theorem exists_divisible_auxiliary_polynomial (hConstruction10 : LinearDivisibilityCriterion) (hDegreeInput8 :
+    WeightedAffineExpansion) (hIndependenceInput : AffineCoefficientDivisibility) : DivisibleAuxiliaryExistence := by
   intro p _ a b δ E T n l m Φ ha hb hab hdvd _ hΦ hNonzero hrel hCases hCount
   have hh : (reducePolynomial p Φ).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) δ := weighted_homogeneous_map2 _ hΦ
   have hlt : Module.finrank (ResidueFieldClosure p) ((j : Fin (T + 1)) → Fin (p * (n - j) * (δ / (a * b))) → ResidueFieldClosure p) <
@@ -365,8 +378,10 @@ theorem exists_divisible_auxiliary_polynomial (hConstruction10 : LinearDivisibil
     exact hCount
   by_cases hu : IsUnit (reducePolynomial p Φ)
   · obtain ⟨f, hf, -⟩ := exists_ne_zero_in_ker_of_finrank_lt
-      (0 : AuxiliaryCoordinates p a b E T →ₗ[ResidueFieldClosure p] ((j : Fin (T + 1)) → Fin (p * (n - j) * (δ / (a * b))) → ResidueFieldClosure p)) hlt
-    exact ⟨auxiliaryPolynomialOfCoords p a b E T f, power_coordinate_map_ne_zero hf, power_coordinate_map_homogeneous f, power_coordinate_map_degree_le f,
+      (0 : AuxiliaryCoordinates p a b E T →ₗ[ResidueFieldClosure p] ((j : Fin (T + 1)) →
+          Fin (p * (n - j) * (δ / (a * b))) → ResidueFieldClosure p)) hlt
+    exact ⟨auxiliaryPolynomialOfCoords p a b E T f, power_coordinate_map_ne_zero hf, power_coordinate_map_homogeneous f,
+        power_coordinate_map_degree_le f,
       0, 0, 0, fun _ => 0, weighted_homogeneous_of_eq_zero rfl 0, isRelPrime_zero_left.2 hu,
       fun _ => dvd_zero _, by simp⟩
   have hδ : δ ≠ 0 := fun h0 => hu (isUnit_of_weight_zero p ha hb (h0 ▸ hh) hNonzero)
@@ -379,14 +394,17 @@ theorem exists_divisible_auxiliary_polynomial (hConstruction10 : LinearDivisibil
     simpa using hg.pow p
   have hSumZero3 : IsRelPrime (reducedDirectionalDerivative p l m Φ ^ p) (reducePolynomial p Φ) := hrel.pow_left
   generalize reducedDirectionalDerivative p l m Φ ^ p = u at hHom2 hSumZero3 ⊢
-  generalize (C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ) -
-    C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Φ)) = v at hWitness ⊢
+  generalize (C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b : ResidueFieldClosure p) * X 1 ^ p *
+      reducedFrobeniusQuotient p Φ) -
+    C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p *
+        reducedFrobeniusQuotient p Φ)) = v at hWitness ⊢
   choose L hL using fun j : Fin (T + 1) => hConstruction10 p a b δ (p * (n - j))
     (E + T * (p * g) - j * (p * g + p * (a + b))) (reducePolynomial p Φ) ha hb hab hdvd hNonzero hh
   let F := LinearMap.pi fun j : Fin (T + 1) => (L j).comp
     (((affineExpansionCoeffLinear T u v j).restrictScalars (ResidueFieldClosure p)).comp (auxiliaryPolynomialOfCoords p a b E T))
   obtain ⟨f, hf, hF⟩ := exists_ne_zero_in_ker_of_finrank_lt F hlt
-  refine ⟨auxiliaryPolynomialOfCoords p a b E T f, power_coordinate_map_ne_zero hf, power_coordinate_map_homogeneous f, power_coordinate_map_degree_le f,
+  refine ⟨auxiliaryPolynomialOfCoords p a b E T f, power_coordinate_map_ne_zero hf, power_coordinate_map_homogeneous f,
+      power_coordinate_map_degree_le f,
     u ^ T, T * (p * g), T, fun j => affineExpansionCoeff T u v (auxiliaryPolynomialOfCoords p a b E T f) j,
     by simpa using hHom2.pow T, hSumZero3.pow_left, fun j => ?_,
     scaled_eq_affine_expansion u v (power_coordinate_map_degree_le f)⟩

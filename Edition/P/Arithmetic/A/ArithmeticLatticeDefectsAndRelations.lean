@@ -94,7 +94,7 @@ def hVolumeBound : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (P : N
   (V : α → (A.res P).M.Sub Unit) (x : LatticeExpression α), x.everyAtom (fun a => A.Generated (f a)) →
   dist2 (A.red P (x.eval f)) (x.eval V) ≤ atomSum2 (fun a => dist2 (A.red P (f a)) (V a)) x + evalDefect A P f x
 
-def ConjugationEstimates : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (α : Type) (f : α → A.M.Sub Unit) (D η : ℝ) (x : LatticeExpression α),
+def ExistsLocalChart : Prop := ∀ (A : ArithmeticModel) (d : DegreeTheory A) (α : Type) (f : α → A.M.Sub Unit) (D η : ℝ) (x : LatticeExpression α),
   x.everyAtom (fun a => A.Generated (f a) ∧ -D ≤ d.deg (f a)) → 0 < η →
   ∃ B : Finset Nat.Primes, (B.card : ℝ) ≤ atomCount3 x * (4 + atomCount3 x * (D + 4)) / (η * Real.log 2) ∧
     ∀ P, P ∉ B → evalDefect A P f x ≤ atomCount3 x * η

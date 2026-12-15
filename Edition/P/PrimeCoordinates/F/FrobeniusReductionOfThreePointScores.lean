@@ -47,7 +47,8 @@ theorem exists_frobenius_pair_wronskian_ne {f g : (ZMod p)[X]} (h : IsCoprime f 
     exact ⟨i + 1, f₀, g₀, by rw [← pow_mul, pow_succ], by rw [← pow_mul, pow_succ], h₀, hPairNeZero2⟩
 
 theorem target_order_frobenius {f g : (ZMod p)[X]} (h : IsCoprime f g) (hD : pairDegree f g ≠ 0) (i : ℕ)
-    (v : OnePoint (ZMod p)) : projectiveVanishingOrder v (pairDegree (f ^ p ^ i) (g ^ p ^ i)) (targetPolynomial v (f ^ p ^ i) (g ^ p ^ i)) =
+    (v : OnePoint (ZMod p)) : projectiveVanishingOrder v (pairDegree (f ^ p ^ i) (g ^ p ^ i))
+        (targetPolynomial v (f ^ p ^ i) (g ^ p ^ i)) =
       p ^ i * projectiveVanishingOrder v (pairDegree f g) (targetPolynomial v f g) := by
   rw [pairDegree_pow, targetPolynomial_frobenius, projectiveVanishingOrder_pow fun e => hD (pairDegree_zero_of_target_zero h e)]
 
@@ -89,7 +90,8 @@ theorem three_point_score_nonpos_of_order_zero {k : Type} [Field k] (a : ℕ) {N
     (ho : projectiveVanishingOrder v (pairDegree f g) (targetPolynomial v f g) = 0) : diagonalPairScore (fun _ => a) N f g ≤ 0 := by
   classical
   rw [diagonalScore_eq_of_degree_ne_zero a N h hD, ← Finset.add_sum_erase N _ hWitness, ho]
-  have hValLe7 : ∀ w ∈ N.erase v, min (a : ℤ) (2 * projectiveVanishingOrder w (pairDegree f g) (targetPolynomial w f g) - a) ≤ pairDegree f g := by
+  have hValLe7 : ∀ w ∈ N.erase v, min (a : ℤ) (2 * projectiveVanishingOrder w (pairDegree f g)
+      (targetPolynomial w f g) - a) ≤ pairDegree f g := by
     intro w _
     have := target_order_le_pairDegree h hD w
     omega
@@ -148,7 +150,8 @@ theorem diagonalScore_one_X_prime_pow (a e : ℕ) (N : Finset (OnePoint (ZMod p)
     induction v using OnePoint.rec with
     | infty => simp
     | coe v =>
-      rw [projectiveVanishingOrder_coe, targetPolynomial_coe, mul_one, ← constant_pow_prime_pow v e, ← sub_pow_char_pow, rootMultiplicity_X_sub_C_pow]
+      rw [projectiveVanishingOrder_coe, targetPolynomial_coe, mul_one, ← constant_pow_prime_pow v e,
+          ← sub_pow_char_pow, rootMultiplicity_X_sub_C_pow]
   rw [diagonalScore_eq_of_degree_ne_zero a N isCoprime_one_left (by rwa [hD]), hD]
   simp [ho]
 

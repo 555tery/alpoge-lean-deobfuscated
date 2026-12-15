@@ -15,7 +15,7 @@ import P.Arithmetic.S.ShiftedJacobianSizeBounds
 
 noncomputable section
 namespace ArithmeticCore.ProofSteps
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights
 open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2)
 
@@ -50,7 +50,7 @@ theorem has_point_expansion_mono {K : Type} [Field K] [CharZero K] {n g g' : ℕ
 theorem coord_tuple_bound_of_pair {g : ℕ} {P : Pair} {T : Fin P.n → Fin (P.M + 1)} (h : PairBounded2 g P T) :
     HasBoundedFieldGenerators (g + 1) (P.x ∘ T) :=
   ⟨h.2.1, (LogJacobianWitnessAssembly.dimension_le_of_pair_bounded h).trans (Nat.le_succ g), P.M + 1, by have := h.1; omega, P.x,
-    fun b => alg_of_size_mono2 (Nat.le_succ g) (h.2.2.1 b), P.adjoin_eq_top⟩
+    fun b => alg_of_size_mono2 (Nat.le_succ g) (h.2.2.1 b), P.auxProof⟩
 
 theorem bounded_monomial_one4 {σ : Type} {g : ℕ} {p : MvPolynomial σ ℤ} (m : σ →₀ ℕ) (hp : p = monomial m 1)
     (hd : p.totalDegree ≤ g) : Bounded2 g p := by

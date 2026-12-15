@@ -17,7 +17,9 @@ variable {F : Type} [Field F] [NumberField F]
 theorem sum_infinite_mult_mul (X : ℝ) : ∑ v : InfinitePlace F, (v.mult : ℝ) * X = finrank ℚ F * X := by
   rw [← Finset.sum_mul, ← Nat.cast_sum, InfinitePlace.sum_mult_eq]
 
-theorem exists_mem_ideal_with_infinite_place_bounds (hP : ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.IdealLogApproximationStatement) (I : Ideal (𝓞 F)) (hI : I ≠ ⊥) (t : InfinitePlace F → ℝ)
+theorem exists_mem_ideal_with_infinite_place_bounds (hP :
+    ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds.IdealLogApproximationStatement) (I : Ideal (𝓞 F))
+    (hI : I ≠ ⊥) (t : InfinitePlace F → ℝ)
     (ht : Real.log (Ideal.absNorm I) ≤ ∑ v, v.mult * t v) :
     ∃ u ∈ I, u ≠ 0 ∧ ∀ v : InfinitePlace F, Real.exp (t v - 2 * finrank ℚ F * HeightElimination.onePlusLogAbsDiscriminant F) ≤ v (u : F) ∧
       v (u : F) ≤ Real.exp (t v + 2 * finrank ℚ F * HeightElimination.onePlusLogAbsDiscriminant F) := by

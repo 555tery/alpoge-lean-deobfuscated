@@ -33,7 +33,7 @@ private theorem le_sq_of_two_pow_le {Q j : ℕ} (hQ : 100 ≤ Q) (h : 2 ^ j ≤ 
   rw [pow_one] at h₁
   exact ((Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 (by omega : 2 ^ j < 2 ^ (Q ^ 2))).le
 
-private theorem succ_le_pow_four_of_two_pow_le {X n p : ℕ} (hX : 100 ≤ X) (hn : 1 ≤ n) (hImageAux : n ≤ X)
+private theorem succ_le_pow_four_of_two_pow_le {X n p : ℕ} (hX : 100 ≤ X) (hn : 1 ≤ n) (hnLeX2 : n ≤ X)
     (hp : 2 ^ p ≤ 8 * (X ^ (200 * n)) ^ 4) : p + 1 ≤ X ^ 4 := by
   have hNXLeSq : n * X ≤ X ^ 2 := by nlinarith
   have hX₂ : 10000 ≤ X ^ 2 := by nlinarith
@@ -53,12 +53,12 @@ private theorem dual_core_le_log_degree (F : Type) [Field F] [NumberField F] :
   have hd : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
   have hL : 0 ≤ Real.log (finrank ℚ F) := Real.log_nonneg hd
   obtain ⟨k, hk⟩ : ∃ k, Nat.clog 2 (finrank ℚ F) = k := ⟨_, rfl⟩
-  have hEAux5 : (dual_core_variant F : ℝ) = k + 2 := by
+  have hDualCore2 : (dual_core_variant F : ℝ) = k + 2 := by
     unfold dual_core_variant
     rw [hk]
     push_cast
     ring
-  rw [hEAux5]
+  rw [hDualCore2]
   rcases Nat.lt_or_ge 1 (finrank ℚ F) with h | h
   · have h₁ : 2 ^ (k - 1) < finrank ℚ F := by
       have := Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) h
@@ -85,19 +85,19 @@ private theorem Q_pow_mul_le_X_pow {n p r Q V X : ℕ} (hn : 1 ≤ n) (hX : 1 �
     _ = X ^ (113 + 6 * n) := by ring
     _ ≤ X ^ (200 * n) := Nat.pow_le_pow_right hX (by omega)
 
-private theorem baseParameterMaximum_cube_le {n X U : ℕ} (hX : 100 ≤ X) (hImageAux : n ≤ X) (hn : 1 ≤ n)
+private theorem baseParameterMaximum_cube_le {n X U : ℕ} (hX : 100 ≤ X) (hnLeX2 : n ≤ X) (hn : 1 ≤ n)
     (hU : X ^ (200 * n) = U) : 10 ^ 6 * (hWMeasurable 2000 n + 1) ^ 3 ≤ U ^ 60 := by
-  have hIndBound : hWMeasurable 2000 n ≤ n + 2000 := by
+  have hBaseMaxLe : hWMeasurable 2000 n ≤ n + 2000 := by
     unfold hWMeasurable
     omega
   have hX₂ : 10000 ≤ X ^ 2 := by nlinarith
   have hX₃ : 1000000 ≤ X ^ 3 := by nlinarith
-  have hAuxLeCube : hWMeasurable 2000 n + 1 ≤ X ^ 3 := by nlinarith
+  have hBaseMaxLt : hWMeasurable 2000 n + 1 ≤ X ^ 3 := by nlinarith
   have h₁₀ : 10 ^ 6 ≤ X ^ 3 := by
     norm_num
     exact hX₃
   calc 10 ^ 6 * (hWMeasurable 2000 n + 1) ^ 3 ≤ X ^ 3 * (X ^ 3) ^ 3 :=
-        Nat.mul_le_mul h₁₀ (Nat.pow_le_pow_left hAuxLeCube 3)
+        Nat.mul_le_mul h₁₀ (Nat.pow_le_pow_left hBaseMaxLt 3)
     _ = X ^ 12 := by ring
     _ ≤ X ^ (200 * n * 60) := Nat.pow_le_pow_right (by omega) (by nlinarith)
     _ = U ^ 60 := by rw [← hU, pow_mul]
@@ -124,11 +124,11 @@ private theorem scale_pow_le_basis_bound {Q c n K E B U : ℕ} {a : ℝ} (ha : 1
 
 private theorem scale_pow_mul_three_pow_le {Q c n K E B U : ℕ} {a : ℝ} (ha : 1 ≤ a) (hca : (c : ℝ) ≤ 2 * a)
     (hQ : 2 ≤ Q)
-    (hK : n + 1 ≤ K) (hERestrict : E = 12000 * n * K ^ 2) (hB : B = (2 * Q) ^ E)
+    (hK : n + 1 ≤ K) (hEDef18 : E = 12000 * n * K ^ 2) (hB : B = (2 * Q) ^ E)
     (hU : (Q * c) ^ (200 * n) = U) :
     ((U : ℝ) ^ 60 * 3 ^ (100 * n ^ 2)) ^ K ≤ B * a ^ E := by
   have hsum : 12000 * n * K + 100 * n ^ 2 * K ≤ E := by
-    rw [hERestrict]
+    rw [hEDef18]
     calc _ ≤ 12000 * n * K * (n + 1) := by nlinarith [Nat.zero_le (n ^ 2 * K)]
       _ ≤ 12000 * n * K * K := Nat.mul_le_mul_left _ (by omega)
       _ = _ := by ring
@@ -174,7 +174,7 @@ private theorem log_approx_scale_bounds (F : Type) [Field F] [NumberField F] :
   have h₆ : Real.log 6 ≤ 5 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 6 by norm_num)
     linarith
-  have hSix3 : 0 ≤ Real.log 6 := Real.log_nonneg (by norm_num)
+  have hLog6Nonneg : 0 ≤ Real.log 6 := Real.log_nonneg (by norm_num)
   unfold logApproximationScale
   rw [e]
   constructor <;> linarith
@@ -190,20 +190,20 @@ private theorem rank_succ_le_sq {r n c d X : ℕ} (hr : r ≤ 40 * n * d) (hd : 
   omega
 
 private theorem weighted_sum_le_J {q u b a D s f e J : ℝ} (hq : 0 ≤ q) (hs : s ≤ 5 * a + 2 * D)
-    (h₀ : 0 ≤ 5 * a + 9 * a ^ 2 + f) (h₁ : 5 * a + 9 * a ^ 2 + f ≤ u ^ 3) (hQLower2 : q ≤ u)
-    (h₃ : 3 * q ≤ b) (hD : 0 ≤ D) (huAux2 : u ^ 4 ≤ e) (hIndexJ : b * D + e ≤ J) :
+    (h₀ : 0 ≤ 5 * a + 9 * a ^ 2 + f) (h₁ : 5 * a + 9 * a ^ 2 + f ≤ u ^ 3) (hqLeU : q ≤ u)
+    (h₃ : 3 * q ≤ b) (hD : 0 ≤ D) (hPowLe61 : u ^ 4 ≤ e) (hIndexJ : b * D + e ≤ J) :
     q * (s + (9 * a ^ 2 + D) + f) ≤ J := by
-  have hu : 0 ≤ u := hq.trans hQLower2
+  have hu : 0 ≤ u := hq.trans hqLeU
   have h₄ := mul_le_mul_of_nonneg_left hs hq
   have h₅ : q * (5 * a + 9 * a ^ 2 + f) ≤ u ^ 4 :=
-    calc q * (5 * a + 9 * a ^ 2 + f) ≤ u * u ^ 3 := mul_le_mul hQLower2 h₁ h₀ hu
+    calc q * (5 * a + 9 * a ^ 2 + f) ≤ u * u ^ 3 := mul_le_mul hqLeU h₁ h₀ hu
       _ = u ^ 4 := by ring
   have h₆ := mul_le_mul_of_nonneg_right h₃ hD
   linarith
 
 private theorem four_mul_le_ten_mul_J {w s ℓ a D u b e J : ℝ} (hw : 0 ≤ w) (hs : s ≤ 5 * a + 2 * D)
-    (hℓ : ℓ ≤ u ^ 13) (hau : a ≤ u) (huu2 : u ≤ u ^ 13) (hu : 24 * u ^ 13 ≤ u ^ 14)
-    (huAux2 : u ^ 14 ≤ e) (he : 0 ≤ e) (hb : 1 ≤ b) (hD : 0 ≤ D) (hIndexJ : b * D + e ≤ J) :
+    (hℓ : ℓ ≤ u ^ 13) (hau : a ≤ u) (hULePow : u ≤ u ^ 13) (hu : 24 * u ^ 13 ≤ u ^ 14)
+    (hPowLe61 : u ^ 14 ≤ e) (he : 0 ≤ e) (hb : 1 ≤ b) (hD : 0 ≤ D) (hIndexJ : b * D + e ≤ J) :
     4 * (w * (s + ℓ)) ≤ 10 * w * J := by
   have h₁ := mul_le_mul_of_nonneg_right hb hD
   have h₂ : 4 * (s + ℓ) ≤ 10 * J := by linarith
@@ -217,74 +217,74 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
   obtain ⟨Q, hQ⟩ : ∃ Q, 100 * m ^ 3 = Q := ⟨_, rfl⟩
   obtain ⟨K, hK⟩ : ∃ K, ArithmeticCore.E.PrimeLifting.levelParameter2 n * 530 = K := ⟨_, rfl⟩
   obtain ⟨E, hE⟩ : ∃ E, projectiveExponent n = E := ⟨_, rfl⟩
-  obtain ⟨B, hBLe⟩ : ∃ B, parameterHeight2 n m = B := ⟨_, rfl⟩
-  have hERestrict : E = 12000 * n * K ^ 2 := by
+  obtain ⟨B, hB2⟩ : ∃ B, parameterHeight2 n m = B := ⟨_, rfl⟩
+  have hEDef18 : E = 12000 * n * K ^ 2 := by
     rw [← hE, ← hK]
     rfl
   have hB : B = (2 * Q) ^ E := by
-    rw [← hBLe, parameterHeight2, hE, ← hQ]
+    rw [← hB2, parameterHeight2, hE, ← hQ]
     congr 1
     ring
   unfold numberFieldHeightThreshold at hIndexJ
-  rw [hE, hBLe] at hIndexJ
-  rw [hQ, hBLe]
-  have hQSize : 100 ≤ Q := by
+  rw [hE, hB2] at hIndexJ
+  rw [hQ, hB2]
+  have h100LeQ : 100 ≤ Q := by
     have := Nat.one_le_pow 3 m hm
     omega
-  have hHundredNLeQ : 100 * n ≤ Q := by
+  have hQLower : 100 * n ≤ Q := by
     rw [← hQ]
     exact Nat.mul_le_mul_left 100 (hnm.trans (Nat.le_self_pow (by norm_num) m))
-  have hnLeQ2 : n ≤ Q := by omega
-  have hKLower : n + 4 ≤ K := by
+  have hNLeQ : n ≤ Q := by omega
+  have hNAddFourLeK : n + 4 ≤ K := by
     rw [← hK, ArithmeticCore.E.PrimeLifting.levelParameter2]
     omega
   have hK₂ : K ≤ K ^ 2 := Nat.le_self_pow two_ne_zero K
-  have hHundredLe3 : 100 ≤ E := by
-    rw [hERestrict]
+  have h100LeE : 100 ≤ E := by
+    rw [hEDef18]
     nlinarith
-  have hELower2 : 12000 * n * K ≤ E := by
-    rw [hERestrict]
+  have hELower : 12000 * n * K ≤ E := by
+    rw [hEDef18]
     exact Nat.mul_le_mul_left _ hK₂
   refine ⟨?_, ?_⟩
   · rw [hB]
     calc Q ^ 13 ≤ (2 * Q) ^ 13 := Nat.pow_le_pow_left (by omega) 13
       _ ≤ (2 * Q) ^ E := Nat.pow_le_pow_right (by omega) (by omega)
-  obtain ⟨a, haDef⟩ : ∃ a, 1 + Real.log (finrank ℚ F) = a := ⟨_, rfl⟩
-  obtain ⟨D, hDDef2⟩ : ∃ D, logRootDiscriminant F = D := ⟨_, rfl⟩
-  rw [haDef, hDDef2] at hIndexJ
-  have ha : 1 ≤ a := haDef ▸ one_le_one_add_log_finrank2 F
-  have hD : 0 ≤ D := hDDef2 ▸ logRootDiscriminant_nonneg3 F
+  obtain ⟨a, ha2⟩ : ∃ a, 1 + Real.log (finrank ℚ F) = a := ⟨_, rfl⟩
+  obtain ⟨D, hD2⟩ : ∃ D, logRootDiscriminant F = D := ⟨_, rfl⟩
+  rw [ha2, hD2] at hIndexJ
+  have ha : 1 ≤ a := ha2 ▸ one_le_one_add_log_finrank2 F
+  have hD : 0 ≤ D := hD2 ▸ logRootDiscriminant_nonneg3 F
   obtain ⟨c, hc⟩ : ∃ c, ⌈a⌉₊ = c := ⟨_, rfl⟩
   have hac : a ≤ c := hc ▸ Nat.le_ceil a
   have hc₁ : 1 ≤ c := by exact_mod_cast ha.trans hac
   have hca : (c : ℝ) ≤ 2 * a := by
     have := hc ▸ Nat.ceil_lt_add_one (zero_le_one.trans ha)
     linarith
-  have hEAux5 : dual_core_variant F ≤ 3 * c := by
+  have hDualCore2 : dual_core_variant F ≤ 3 * c := by
     have h := dual_core_le_log_degree F
-    rw [haDef] at h
+    rw [ha2] at h
     have h' : (dual_core_variant F : ℝ) ≤ 3 * c := h.trans (by linarith)
     exact_mod_cast h'
   obtain ⟨X, hX⟩ : ∃ X, Q * c = X := ⟨_, rfl⟩
   have hQLe6 : Q ≤ X := hX ▸ Nat.le_mul_of_pos_right Q hc₁
-  have hConstLe : 100 * c ≤ X := hX ▸ Nat.mul_le_mul_right c hQSize
-  have hnc : 100 * n * c ≤ X := hX ▸ Nat.mul_le_mul_right c hHundredNLeQ
-  have hHundredLeX2 : 100 ≤ X := hQSize.trans hQLe6
-  have hImageAux : n ≤ X := hnLeQ2.trans hQLe6
-  have hSqLe : 100 * X ≤ X ^ 2 := by
+  have hX100c : 100 * c ≤ X := hX ▸ Nat.mul_le_mul_right c h100LeQ
+  have hnc : 100 * n * c ≤ X := hX ▸ Nat.mul_le_mul_right c hQLower
+  have h100LeX : 100 ≤ X := h100LeQ.trans hQLe6
+  have hnLeX2 : n ≤ X := hNLeQ.trans hQLe6
+  have hXSqLower : 100 * X ≤ X ^ 2 := by
     rw [sq]
-    exact Nat.mul_le_mul_right X hHundredLeX2
+    exact Nat.mul_le_mul_right X h100LeX
   obtain ⟨U, hU⟩ : ∃ U, X ^ (200 * n) = U := ⟨_, rfl⟩
   have hXSqLeU : X ^ 2 ≤ U := hU ▸ Nat.pow_le_pow_right (by omega) (by omega)
-  have hNondeg8 : X ≤ U := (Nat.le_self_pow two_ne_zero X).trans hXSqLeU
-  have hU400 : 400 ≤ U := by omega
+  have hXLeU : X ≤ U := (Nat.le_self_pow two_ne_zero X).trans hXSqLeU
+  have h400LeU : 400 ≤ U := by omega
   have hU₁ : (1 : ℝ) ≤ U := by exact_mod_cast (by omega : 1 ≤ U)
-  have hU400Real : (400 : ℝ) ≤ U := by exact_mod_cast hU400
+  have h400LeUReal : (400 : ℝ) ≤ U := by exact_mod_cast h400LeU
   obtain ⟨V, hV⟩ : ∃ V, 10 ^ 13 * n ^ 6 * dual_core_variant F ^ 2 = V := ⟨_, rfl⟩
-  have hCoreGeTwo : 2 ≤ dual_core_variant F := by
+  have hTwoLeCore : 2 ≤ dual_core_variant F := by
     unfold dual_core_variant
     omega
-  have hIndepAux3 : V ≤ X ^ 13 := by
+  have hVLeX13 : V ≤ X ^ 13 := by
     have h₁ : n ^ 6 ≤ n ^ 13 := Nat.pow_le_pow_right hn (by norm_num)
     have h₂ : c ^ 2 ≤ c ^ 13 := Nat.pow_le_pow_right hc₁ (by norm_num)
     rw [← hV, ← hX]
@@ -297,7 +297,7 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
       _ ≤ (Q * c) ^ 13 := by
         rw [mul_pow Q]
         gcongr
-  have hVGe8 : 8 ≤ V := by
+  have hEightLeV : 8 ≤ V := by
     have hx : 1 ≤ n ^ 6 * dual_core_variant F ^ 2 := Nat.mul_pos (pow_pos hn 6) (pow_pos (by omega) 2)
     rw [← hV, mul_assoc]
     calc 8 ≤ 10 ^ 13 * 1 := by norm_num
@@ -308,15 +308,15 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
     hp ▸ two_pow_log_bounds (y := 8 * U ^ 4) (Nat.mul_pos (by norm_num) (pow_pos (by omega) 4)).ne'
   obtain ⟨hj₁, hj₂⟩ :=
     hj ▸ two_pow_log_bounds (y := 2 * Q ^ 42) (Nat.mul_pos (by norm_num) (pow_pos (by omega) 42)).ne'
-  have hpX : p + 1 ≤ X ^ 4 := succ_le_pow_four_of_two_pow_le hHundredLeX2 hn hImageAux (hU ▸ hp₁)
-  have hCount : ∀ r : ℕ, r ≤ 40 * n * dual_core_variant F →
+  have hpX : p + 1 ≤ X ^ 4 := succ_le_pow_four_of_two_pow_le h100LeX hn hnLeX2 (hU ▸ hp₁)
+  have hRBound : ∀ r : ℕ, r ≤ 40 * n * dual_core_variant F →
       Q ^ 100 * V * ((p + 1) ^ n * (r + 1) ^ n) ≤ U := by
     intro r hr
     have hr₂ : r + 1 ≤ X ^ 2 :=
-      rank_succ_le_sq hr hEAux5 (by rw [← mul_assoc]; exact hnc) hHundredLeX2
-    exact hU ▸ Q_pow_mul_le_X_pow hn (by omega) hQLe6 hIndepAux3 hpX hr₂
-  have hAux : (U : ℝ) ^ (60 * K) ≤ B * a ^ E :=
-    scale_pow_le_basis_bound ha hca (by omega) hELower2 hB (hX ▸ hU)
+      rank_succ_le_sq hr hDualCore2 (by rw [← mul_assoc]; exact hnc) h100LeX
+    exact hU ▸ Q_pow_mul_le_X_pow hn (by omega) hQLe6 hVLeX13 hpX hr₂
+  have hUPowLe : (U : ℝ) ^ (60 * K) ≤ B * a ^ E :=
+    scale_pow_le_basis_bound ha hca (by omega) hELower hB (hX ▸ hU)
   have hB₁ : (1 : ℝ) ≤ B := by
     have : 1 ≤ B := hB ▸ Nat.one_le_pow _ _ (by omega)
     exact_mod_cast this
@@ -324,32 +324,32 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
     rw [← mul_add]
     exact hIndexJ
   have hBD : 0 ≤ (B : ℝ) * D := mul_nonneg (by linarith) hD
-  obtain ⟨t, hUt, weightedDegreeBudget, hEvent⟩ := PrimeBounds.choose_scale n ((U : ℝ) ^ 60) J hn (one_le_pow₀ hU₁) (by
+  obtain ⟨t, hUt, ht, htSpec⟩ := PrimeBounds.choose_scale n ((U : ℝ) ^ 60) J hn (one_le_pow₀ hU₁) (by
     rw [hK]
-    exact (scale_pow_mul_three_pow_le ha hca (by omega) (by omega) hERestrict hB (hX ▸ hU)).trans (by linarith))
+    exact (scale_pow_mul_three_pow_le ha hca (by omega) (by omega) hEDef18 hB (hX ▸ hU)).trans (by linarith))
   have hcU : (c : ℝ) ≤ U := by exact_mod_cast (by omega : c ≤ U)
   have haU : a ≤ U := hac.trans hcU
-  have hUNondegenerate : (U : ℝ) ≤ (U : ℝ) ^ 2 := le_self_pow₀ hU₁ (by norm_num)
-  have hJoint3 : 400 * (U : ℝ) ^ 2 ≤ (U : ℝ) ^ 3 := by
+  have hULeSq : (U : ℝ) ≤ (U : ℝ) ^ 2 := le_self_pow₀ hU₁ (by norm_num)
+  have hUCube : 400 * (U : ℝ) ^ 2 ≤ (U : ℝ) ^ 3 := by
     rw [show (U : ℝ) ^ 3 = U * U ^ 2 by ring]
-    exact mul_le_mul_of_nonneg_right hU400Real (by positivity)
-  have hUAux6 : (U : ℝ) ^ 4 ≤ (U : ℝ) ^ (60 * K) := pow_le_pow_right₀ hU₁ (by omega)
-  have hPow14Le : (U : ℝ) ^ 14 ≤ (U : ℝ) ^ (60 * K) := pow_le_pow_right₀ hU₁ (by omega)
-  have hPowerUpper2 : 24 * (U : ℝ) ^ 13 ≤ (U : ℝ) ^ 14 := by
+    exact mul_le_mul_of_nonneg_right h400LeUReal (by positivity)
+  have hU4Le : (U : ℝ) ^ 4 ≤ (U : ℝ) ^ (60 * K) := pow_le_pow_right₀ hU₁ (by omega)
+  have hU14Le : (U : ℝ) ^ 14 ≤ (U : ℝ) ^ (60 * K) := pow_le_pow_right₀ hU₁ (by omega)
+  have hU13Le14 : 24 * (U : ℝ) ^ 13 ≤ (U : ℝ) ^ 14 := by
     rw [show (U : ℝ) ^ 14 = U * U ^ 13 by ring]
     exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have hULePow13 : (U : ℝ) ≤ (U : ℝ) ^ 13 := le_self_pow₀ hU₁ (by norm_num)
-  obtain ⟨hSZero, hS₁⟩ := log_approx_scale_bounds F
-  rw [haDef, hDDef2] at hS₁
-  have hFAux3 : degreeErrorConstant F = 9 * a ^ 2 + D := by
-    rw [← haDef, ← hDDef2]
+  have hULeU13 : (U : ℝ) ≤ (U : ℝ) ^ 13 := le_self_pow₀ hU₁ (by norm_num)
+  obtain ⟨shape, hS₁⟩ := log_approx_scale_bounds F
+  rw [ha2, hD2] at hS₁
+  have hDiscrEq : degreeErrorConstant F = 9 * a ^ 2 + D := by
+    rw [← ha2, ← hD2]
     rfl
-  have hEvalAux2 : presentationLiftBound F n ≤ (U : ℝ) := by
+  have hLiftLeU : presentationLiftBound F n ≤ (U : ℝ) := by
     have h₁ : 100 * n * dual_core_variant F ≤ X ^ 2 :=
-      calc 100 * n * dual_core_variant F ≤ 100 * n * (3 * c) := Nat.mul_le_mul_left _ hEAux5
+      calc 100 * n * dual_core_variant F ≤ 100 * n * (3 * c) := Nat.mul_le_mul_left _ hDualCore2
         _ = 3 * (100 * n * c) := by ring
         _ ≤ 100 * X := by omega
-        _ ≤ X ^ 2 := hSqLe
+        _ ≤ X ^ 2 := hXSqLower
     have h₂ : (100 * n * dual_core_variant F) ^ (n + 3) ≤ U :=
       calc (100 * n * dual_core_variant F) ^ (n + 3) ≤ (X ^ 2) ^ (n + 3) := Nat.pow_le_pow_left h₁ _
         _ = X ^ (2 * n + 6) := by ring
@@ -357,14 +357,14 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
         _ = U := hU
     unfold presentationLiftBound
     exact_mod_cast h₂
-  have hWeightNonneg4 : 0 ≤ presentationLiftBound F n := by
+  have hLiftNonneg : 0 ≤ presentationLiftBound F n := by
     unfold presentationLiftBound
     positivity
-  have hLogQUpper : (Q : ℝ) ^ 100 ≤ U := by
+  have hQ100LeU : (Q : ℝ) ^ 100 ≤ U := by
     have : Q ^ 100 ≤ U :=
       hU ▸ (Nat.pow_le_pow_left hQLe6 100).trans (Nat.pow_le_pow_right (by omega) (by omega))
     exact_mod_cast this
-  have hBLower : 3 * (Q : ℝ) ^ 100 ≤ B := by
+  have hQ100LeB : 3 * (Q : ℝ) ^ 100 ≤ B := by
     have : 3 * Q ^ 100 ≤ B := by
       rw [hB]
       calc 3 * Q ^ 100 ≤ 2 ^ 100 * Q ^ 100 := Nat.mul_le_mul_right _ (by norm_num)
@@ -372,14 +372,14 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
         _ ≤ (2 * Q) ^ E := Nat.pow_le_pow_right (by omega) (by omega)
     exact_mod_cast this
   have hsize : (Q : ℝ) ^ 100 * (logApproximationScale F + degreeErrorConstant F + presentationLiftBound F n) ≤ J := by
-    rw [hFAux3]
+    rw [hDiscrEq]
     have ha₂ : a ^ 2 ≤ (U : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) haU 2
     have h₁ : 5 * a + 9 * a ^ 2 + presentationLiftBound F n ≤ (U : ℝ) ^ 3 := by linarith
     have h₀ : 0 ≤ 5 * a + 9 * a ^ 2 + presentationLiftBound F n := by
       have := sq_nonneg a
       linarith
-    exact weighted_sum_le_J (by positivity) hS₁ h₀ h₁ hLogQUpper hBLower hD (hUAux6.trans hAux) hJs
-  have hLogLe14 : Real.log (((U ^ 13 : ℕ) : ℝ) + 1) ≤ (U : ℝ) ^ 13 := by
+    exact weighted_sum_le_J (by positivity) hS₁ h₀ h₁ hQ100LeU hQ100LeB hD (hU4Le.trans hUPowLe) hJs
+  have hLogLe : Real.log (((U ^ 13 : ℕ) : ℝ) + 1) ≤ (U : ℝ) ^ 13 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < ((U ^ 13 : ℕ) : ℝ) + 1 by positivity)
     push_cast at this ⊢
     linarith
@@ -391,16 +391,16 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
       ring
     unfold presentationHeightBound
     rw [hVr]
-    exact four_mul_le_ten_mul_J hw hS₁ hLogLe14 haU hULePow13 hPowerUpper2 (hPow14Le.trans hAux) (by linarith) hB₁ hD hJs
+    exact four_mul_le_ten_mul_J hw hS₁ hLogLe haU hULeU13 hU13Le14 (hU14Le.trans hUPowLe) (by linarith) hB₁ hD hJs
   have hCoreLeU : dual_core_variant F ≤ U := by omega
-  have hdeg : degreeLogConstant F ≤ t := by
+  have hLeT : degreeLogConstant F ≤ t := by
     have h₁ : 10 * a ≤ (X : ℝ) := by
-      have : ((100 * c : ℕ) : ℝ) ≤ X := by exact_mod_cast hConstLe
+      have : ((100 * c : ℕ) : ℝ) ≤ X := by exact_mod_cast hX100c
       push_cast at this
       linarith
     have h₂ : (X : ℝ) ^ 2 ≤ U := by exact_mod_cast hXSqLeU
     have h₃ : degreeLogConstant F = 100 * a ^ 2 := by
-      rw [← haDef]
+      rw [← ha2]
       rfl
     rw [h₃]
     calc 100 * a ^ 2 = (10 * a) ^ 2 := by ring
@@ -408,19 +408,19 @@ theorem auxiliary_base_statement : auxiliaryBaseStatement := by
       _ ≤ U := h₂
       _ ≤ (U : ℝ) ^ 60 := le_self_pow₀ hU₁ (by norm_num)
       _ ≤ _ := hUt
-  have hFieldConstantLe : logRootDiscriminant F ≤ degreeErrorConstant F := by
-    rw [hFAux3, hDDef2]
+  have hDLeDiscr : logRootDiscriminant F ≤ degreeErrorConstant F := by
+    rw [hDiscrEq, hD2]
     have := sq_nonneg a
     linarith
-  have hLevelAux : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t := by
+  have hTLower : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t := by
     have h₁ : ((10 ^ 6 * (hWMeasurable 2000 n + 1) ^ 3 : ℕ) : ℝ) ≤ ((U ^ 60 : ℕ) : ℝ) := by
-      exact_mod_cast baseParameterMaximum_cube_le hHundredLeX2 hImageAux hn hU
+      exact_mod_cast baseParameterMaximum_cube_le h100LeX hnLeX2 hn hU
     push_cast at h₁
     have e : (10 : ℝ) ^ 6 = 1000000 := by norm_num
     rw [e]
     exact h₁.trans hUt
-  exact ⟨V, U, p, j₀, t, ⟨hQSize, hn, hnLeQ2, hVGe8, hUt⟩,
-    ⟨by omega, hp₁, by omega, hj₁, le_sq_of_two_pow_le hQSize hj₁⟩, hCount, ⟨hCoreLeU, hdeg⟩,
-    ⟨hlift, hSZero, hFieldConstantLe, hsize⟩, ⟨hLevelAux, weightedDegreeBudget, hEvent⟩⟩
+  exact ⟨V, U, p, j₀, t, ⟨h100LeQ, hn, hNLeQ, hEightLeV, hUt⟩,
+    ⟨by omega, hp₁, by omega, hj₁, le_sq_of_two_pow_le h100LeQ hj₁⟩, hRBound, ⟨hCoreLeU, hLeT⟩,
+    ⟨hlift, shape, hDLeDiscr, hsize⟩, ⟨hTLower, ht, htSpec⟩⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

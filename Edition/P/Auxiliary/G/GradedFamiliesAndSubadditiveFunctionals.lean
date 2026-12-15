@@ -28,7 +28,8 @@ structure LabeledGradedFamily (P B : Type) : Type 1 where
   T : StructuralData B Z W V X
   y : V → P
 
-attribute [instance] LabeledGradedFamily.fintypeLeft LabeledGradedFamily.fintypeRight LabeledGradedFamily.fintypeVertex LabeledGradedFamily.decEqVertex LabeledGradedFamily.coordinateInstance
+attribute [instance] LabeledGradedFamily.fintypeLeft LabeledGradedFamily.fintypeRight LabeledGradedFamily.fintypeVertex
+    LabeledGradedFamily.decEqVertex LabeledGradedFamily.coordinateInstance
 
 set_option linter.unusedSectionVars false
 variable {B P : Type} [Fintype B] [DecidableEq B]
@@ -37,7 +38,8 @@ theorem gradedOuterProduct_add_right {Z W V Z' W' V' : Type} {X : V → Type} {X
     (S T : StructuralData B Z W V X) : gradedOuterProduct U (S + T) = gradedOuterProduct U S + gradedOuterProduct U T := by
   funext z w x; simp only [gradedOuterProduct, tensorProduct, Pi.add_apply, mul_add]
 
-theorem scalar_restricts_of_ne_zero [Nonempty P] (c : ℚ) {c' : ℚ} (h : c' ≠ 0) (y : Empty → P) : LocallyRestricts (scalarFamily B c) y (scalarFamily B c') y :=
+theorem scalar_restricts_of_ne_zero [Nonempty P] (c : ℚ) {c' : ℚ} (h : c' ≠ 0) (y : Empty →
+    P) : LocallyRestricts (scalarFamily B c) y (scalarFamily B c') y :=
   LocallyRestricts.of_grade_equiv_and_local_kernel (fun _ => .refl _) (fun _ _ => id) (fun _ _ _ => 1) (K := fun _ _ => c / c')
     (DependsOnlyOnLabel.compare_of_coordinate_dependence (p := Classical.arbitrary P) fun _ _ _ _ _ _ => rfl) fun _ _ _ => by
       simp [scalarFamily, StructuralData.trivialGrading, applyKernel, h]
@@ -49,7 +51,8 @@ instance : Mul (LabeledGradedFamily P B) :=
 
 instance : One (LabeledGradedFamily P B) := ⟨⟨Unit, Unit, Empty, fun _ => Unit, scalarFamily B 1, Empty.elim⟩⟩
 
-abbrev withTensor (S : LabeledGradedFamily P B) (T : StructuralData B S.Z S.W S.V S.X) : LabeledGradedFamily P B := ⟨S.Z, S.W, S.V, S.X, T, S.y⟩
+abbrev withTensor (S : LabeledGradedFamily P B) (T : StructuralData B S.Z S.W S.V S.X) : LabeledGradedFamily P B :=
+    ⟨S.Z, S.W, S.V, S.X, T, S.y⟩
 
 def Le (S T : LabeledGradedFamily P B) : Prop := LocallyRestricts S.T S.y T.T T.y
 
@@ -64,7 +67,8 @@ theorem Le.mul_right2 (h : S.Le T) (U : LabeledGradedFamily P B) : (S * U).Le (T
 
 theorem mul_assoc_le (S T U : LabeledGradedFamily P B) : (S * T * U).Le (S * (T * U)) :=
   LocallyRestricts.reindex_pullback (Equiv.prodAssoc ..) (Equiv.prodAssoc ..)
-    (g := fun a => exists_pow_eval_lower_bound (fun v => a (.inl (.inl v))) (exists_pow_eval_lower_bound (fun v => a (.inl (.inr v))) fun v => a (.inr v)))
+    (g := fun a => exists_pow_eval_lower_bound (fun v => a (.inl (.inl v))) (exists_pow_eval_lower_bound (fun v =>
+        a (.inl (.inr v))) fun v => a (.inr v)))
     (fun v a a' H => by
       rcases v with v | v | v
       exacts [H (.inl (.inl v)) rfl, H (.inl (.inr v)) rfl, H (.inr v) rfl])
@@ -100,12 +104,15 @@ end LabeledGradedFamily
 structure IsMonotoneSubadditive (f : LabeledGradedFamily P B → ℝ) : Prop where
   nonneg : ∀ S, 0 ≤ f S
   mono : ∀ S T, S.Le T → f S ≤ f T
-  add : ∀ (S : LabeledGradedFamily P B) (T T' : StructuralData B S.Z S.W S.V S.X), f (S.withTensor (T + T')) ≤ f (S.withTensor T) + f (S.withTensor T')
+  add : ∀ (S : LabeledGradedFamily P B) (T T' : StructuralData B S.Z S.W S.V S.X), f (S.withTensor (T + T')) ≤
+      f (S.withTensor T) + f (S.withTensor T')
 
-theorem IsMonotoneSubadditive.congr {f : LabeledGradedFamily P B → ℝ} (h : IsMonotoneSubadditive f) {S T : LabeledGradedFamily P B} (h1 : S.Le T) (h2 : T.Le S) : f S = f T :=
+theorem IsMonotoneSubadditive.congr {f : LabeledGradedFamily P B → ℝ} (h : IsMonotoneSubadditive f) {S T :
+    LabeledGradedFamily P B} (h1 : S.Le T) (h2 : T.Le S) : f S = f T :=
   le_antisymm (h.mono _ _ h1) (h.mono _ _ h2)
 
-theorem IsMonotoneSubadditive.le_size_add_one_mul [Nonempty P] {f : LabeledGradedFamily P B → ℝ} (h : IsMonotoneSubadditive f) (S : LabeledGradedFamily P B) : f S ≤ (S.size + 1) * f 1 := by
+theorem IsMonotoneSubadditive.le_size_add_one_mul [Nonempty P] {f : LabeledGradedFamily P B →
+    ℝ} (h : IsMonotoneSubadditive f) (S : LabeledGradedFamily P B) : f S ≤ (S.size + 1) * f 1 := by
   classical
   have key : ∀ t : Finset ((B → S.Z) × (B → S.W) × ∀ v, S.X v),
       f (S.withTensor (∑ i ∈ t, int_matrix_ext_of_mod_mul_vec i (S.T i.1 i.2.1 i.2.2))) ≤ (t.card + 1) * f 1 := fun t => by
@@ -119,9 +126,11 @@ theorem IsMonotoneSubadditive.le_size_add_one_mul [Nonempty P] {f : LabeledGrade
   have := key univ
   rwa [← eq_sum_single_entries] at this
 
-theorem monotoneSubadditiveCone [Nonempty P] : TensorRestrictions.Cone (fun S : LabeledGradedFamily P B => (S.size + 1 : ℝ)) {f | IsMonotoneSubadditive f} where
+theorem monotoneSubadditiveCone [Nonempty P] : TensorRestrictions.Cone (fun S : LabeledGradedFamily P B =>
+    (S.size + 1 : ℝ)) {f | IsMonotoneSubadditive f} where
   closed := by
-    have : {f : LabeledGradedFamily P B → ℝ | IsMonotoneSubadditive f} = (⋂ S, {f | 0 ≤ f S}) ∩ ((⋂ S, ⋂ T, ⋂ _ : LabeledGradedFamily.Le S T, {f | f S ≤ f T}) ∩
+    have : {f : LabeledGradedFamily P B → ℝ | IsMonotoneSubadditive f} = (⋂ S, {f | 0 ≤ f S}) ∩ ((⋂ S, ⋂ T,
+        ⋂ _ : LabeledGradedFamily.Le S T, {f | f S ≤ f T}) ∩
         ⋂ S : LabeledGradedFamily P B, ⋂ T, ⋂ T', {f | f (S.withTensor (T + T')) ≤ f (S.withTensor T) + f (S.withTensor T')}) := by
       ext f
       simp only [Set.mem_inter_iff, Set.mem_iInter]
@@ -143,7 +152,8 @@ theorem monotoneSubadditiveCone [Nonempty P] : TensorRestrictions.Cone (fun S : 
   one f hf S := IsMonotoneSubadditive.congr hf S.mul_one_le S.le_mul_one
   rowSchedule f hf U := ⟨hf.1 U, IsMonotoneSubadditive.le_size_add_one_mul hf U⟩
 
-theorem exists_gradedValuation_of_mul [Nonempty P] {G : ℝ} (hG : 0 < G) {g : LabeledGradedFamily P B → ℝ} (h : IsMonotoneSubadditive g) (h1 : g 1 = 1)
+theorem exists_gradedValuation_of_mul [Nonempty P] {G : ℝ} (hG : 0 < G) {g : LabeledGradedFamily P B →
+    ℝ} (h : IsMonotoneSubadditive g) (h1 : g 1 = 1)
     (hm : ∀ S U, g (S * U) = g S * g U) :
     ∃ ψ : GradedValuation P B G, ∀ S : LabeledGradedFamily P B, S.T ≠ 0 → ψ.val S.T S.y = G * Real.log (g S) := by
   classical
@@ -162,7 +172,8 @@ theorem exists_gradedValuation_of_mul [Nonempty P] {G : ℝ} (hG : 0 < G) {g : L
       ← Real.log_mul (pos _ hS).ne' (pos _ hT).ne', ← hm]
     exact congrArg (fun a => G * Real.log a) (h.congr (tensor_restricts_outerProduct S T y) (outerProduct_restricts_tensor S T y))
   · intro Z W V V' X _ _ _ _ _ _ _ f T y hT
-    exact le_antisymm (hLeMono ⟨_, _, _, _, _, y⟩ ⟨_, _, _, _, _, _⟩ (push_restricts f T y) ((locally_restricts_push f T y).ne_zero_of_ne_zero hT))
+    exact le_antisymm (hLeMono ⟨_, _, _, _, _, y⟩ ⟨_, _, _, _, _, _⟩ (push_restricts f T y)
+        ((locally_restricts_push f T y).ne_zero_of_ne_zero hT))
       (hLeMono ⟨_, _, _, _, _, _⟩ ⟨_, _, _, _, _, y⟩ (locally_restricts_push f T y) hT)
   · intro V X _ _ _ T y hy
     split_ifs with hT
@@ -171,8 +182,10 @@ theorem exists_gradedValuation_of_mul [Nonempty P] {G : ℝ} (hG : 0 < G) {g : L
       rcases isEmpty_or_nonempty V with _ | ⟨⟨v⟩⟩
       exacts [⟨Classical.arbitrary P, fun v => isEmptyElim v⟩, ⟨y v, fun u => hy u v⟩]
     have : LabeledGradedFamily.Le ⟨_, _, _, _, StructuralData.trivialGrading B T, y⟩ 1 :=
-      LocallyRestricts.of_grade_equiv_and_local_kernel (T := scalarFamily B 1) (fun _ => .refl _) (fun _ _ => id) (fun _ _ _ => 1) (K := fun a _ => T a)
-        (DependsOnlyOnLabel.compare_of_coordinate_dependence (p := p) fun a a' _ _ H _ => congrArg T (funext fun v => H v (hp v))) fun _ _ _ => by
+      LocallyRestricts.of_grade_equiv_and_local_kernel (T := scalarFamily B 1) (fun _ => .refl _) (fun _ _ =>
+          id) (fun _ _ _ => 1) (K := fun a _ => T a)
+        (DependsOnlyOnLabel.compare_of_coordinate_dependence (p := p) fun a a' _ _ H _ => congrArg T (funext fun v =>
+            H v (hp v))) fun _ _ _ => by
           simp [scalarFamily, StructuralData.trivialGrading, applyKernel]
     rw [h.congr this (LabeledGradedFamily.one_le_height hT), h1, Real.log_one, mul_zero]
   · intro Z W V X _ _ _ _ _ S T y hS hT hST

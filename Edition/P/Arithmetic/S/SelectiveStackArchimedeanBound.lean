@@ -51,8 +51,8 @@ theorem LocalTraceScalingData.IsCompatibleLineClassChart.selective_stack_infinit
     intro z hz
     rcases hz with ((hz | ⟨a, rfl⟩) | ⟨j, rfl⟩)
     · rcases Set.mem_insert_iff.1 hz with rfl | hz
-      · show v (D.base.quotOfSize_inv ^ (h.parameterData v).infiniteIndicator) ≤ _
-        rw [he, pow_one, hD.quotOfSize_inv]
+      · show v (D.base.scale33 ^ (h.parameterData v).infiniteIndicator) ≤ _
+        rw [he, pow_one, hD.scale33]
         linarith [infinite_place_inv_nat_cast_le_one v h.q_pos]
       · obtain ⟨η, hη, hz⟩ := Set.mem_iUnion₂.1 hz
         have hz' := (hD.table ⟨_, hWitness⟩ η).infinite_place_constraint_coeff_bound (B := s.nodeErrorBound)

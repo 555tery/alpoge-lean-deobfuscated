@@ -18,18 +18,22 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.EmbeddedRealization
 open FiniteRankModel SubmoduleModel
 
-variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ} {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c : ℕ}
+variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ} {M : FiniteRankModel.{0}
+    (PrimeFieldClosure2 p)} {c : ℕ}
 
 section Values
 variable {s : B → ℕ}
 
-theorem combine_sub (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (x x' : BoundedWittIndex p j s → M.toSubmoduleModel.W) : evalBounded ξ (x - x') = evalBounded ξ x - evalBounded ξ x' := by
+theorem combine_sub (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (x x' : BoundedWittIndex p j s →
+    M.toSubmoduleModel.W) : evalBounded ξ (x - x') = evalBounded ξ x - evalBounded ξ x' := by
   simp only [evalBounded, Pi.sub_apply, smul_sub, Finset.sum_sub_distrib]
 
-theorem ext_of_combine_eq {x x' : BoundedWittIndex p j s → M.toSubmoduleModel.W} (h : ∀ ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p), evalBounded ξ x = evalBounded ξ x') : x = x' :=
+theorem ext_of_combine_eq {x x' : BoundedWittIndex p j s → M.toSubmoduleModel.W} (h : ∀ ξ :
+    WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p), evalBounded ξ x = evalBounded ξ x') : x = x' :=
   sub_eq_zero.1 (eq_zero_of_evalBounded_eq_zero fun ξ => by rw [combine_sub, h, sub_self])
 
-theorem combine_apply_endo (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (f : M.toSubmoduleModel.endomorphismAlgebra) (x : BoundedWittIndex p j s → M.toSubmoduleModel.W) :
+theorem combine_apply_endo (ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) (f :
+    M.toSubmoduleModel.endomorphismAlgebra) (x : BoundedWittIndex p j s → M.toSubmoduleModel.W) :
     evalBounded ξ (fun I => f.1 (x I)) = f.1 (evalBounded ξ x) := by
   simp only [evalBounded, map_sum, map_smul]
 
@@ -40,7 +44,8 @@ theorem combine_mem2 {S : M.Sub Unit} {x : BoundedWittIndex p j s → M.toSubmod
   exact Set.mem_of_eq_of_mem (funext fun _ => by simp only [evalBounded, Finset.sum_apply, Pi.smul_apply]) sum
 
 theorem mem_graded_of_combine_mem {ι : Type} (G : respectsWeights M ι) {H : Set ι} {x : BoundedWittIndex p j s → M.toSubmoduleModel.W}
-    (h : ∀ ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p), (fun _ : Unit => evalBounded ξ x) ∈ (G.sub2 H).1) (I : BoundedWittIndex p j s) :
+    (h : ∀ ξ : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p), (fun _ : Unit =>
+        evalBounded ξ x) ∈ (G.sub2 H).1) (I : BoundedWittIndex p j s) :
     (fun _ : Unit => x I) ∈ (G.sub2 H).1 :=
   (mem_sub_iff G).2 (congrFun (ext_of_combine_eq fun ξ => (combine_apply_endo ξ (G.prob H) x).trans ((mem_sub_iff G).1 (h ξ))) I)
 end Values
@@ -48,7 +53,8 @@ end Values
 section Degree
 variable (w : IntervalDimensionModel M j c) {s : B → ℕ}
 
-theorem degree_matrix_apply2 (d : B → ℕ) (x : BoundedWittIndex p j s → M.toSubmoduleModel.W) (I : BoundedWittIndex p j s) : endMatrixAction (w.degree4 s d) x I =
+theorem degree_matrix_apply2 (d : B → ℕ) (x : BoundedWittIndex p j s → M.toSubmoduleModel.W) (I :
+    BoundedWittIndex p j s) : endMatrixAction (w.degree4 s d) x I =
     (w.G.prob {h | ∀ β, h β * p ^ j β + s β = d β + WittPolynomials.slotDegree p I.1 β}).1 (x I) := by
   classical
   rw [endMatrixAction_apply, Finset.sum_eq_single I (fun I' _ hI => ?_) fun h => absurd (Finset.mem_univ I) h]
@@ -60,7 +66,8 @@ def shiftedDegree (I : BoundedWittIndex p j s) (h : B → ℕ) : B → ℕ := fu
 
 theorem degree_matrix_apply_fiber (d : B → ℕ) (x : BoundedWittIndex p j s → M.toSubmoduleModel.W) (I : BoundedWittIndex p j s) :
     endMatrixAction (w.degree4 s d) x I = (w.G.prob {h | shiftedDegree I h = d}).1 (x I) := by
-  have hDegreeFiberEq : {h : B → ℕ | ∀ β, h β * p ^ j β + s β = d β + WittPolynomials.slotDegree p I.1 β} = {h | shiftedDegree I h = d} := by
+  have hDegreeFiberEq : {h : B → ℕ | ∀ β, h β * p ^ j β + s β = d β + WittPolynomials.slotDegree p I.1 β} =
+      {h | shiftedDegree I h = d} := by
     ext h
     simp only [Set.mem_ofPred_eq, shiftedDegree, funext_iff]
     exact forall_congr' fun β => by have := I.2 β; omega
@@ -112,7 +119,8 @@ structure IsCompatibleLift (a : GradedWittRepresentation Z.N j) : Prop where
     evalBounded ξ (Z.rep ((evaluate2 a.T ε).1 y)) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) (Z.rep y))
 
 theorem exists_coeff_family_realizing : ∃ T : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Z.N.toSubmoduleModel.endomorphismAlgebra,
-    (∀ J y, Z.rep ((T J).1 y) = endMatrixAction (C.τ J) (Z.rep y)) ∧ ∀ (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) y,
+    (∀ J y, Z.rep ((T J).1 y) = endMatrixAction (C.τ J) (Z.rep y)) ∧ ∀ (ξ ε : WittPolynomials.CoordinateFamily p B
+        (PrimeFieldClosure2 p)) y,
       evalBounded ξ (Z.rep ((evaluate2 T ε).1 y)) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) (Z.rep y)) := by
   choose g hg using fun J => Z.op (C.τ J) (C.diagonal_equalizer_stable J)
   have off : ∀ J, g J ≠ 0 → J ∈ C.τ.support := fun J => Not.imp_symm fun hJNotMemSupport => Z.endo_ext_of_rep fun y => by

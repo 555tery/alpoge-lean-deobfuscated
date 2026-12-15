@@ -15,7 +15,7 @@ namespace CyclicIsogenyBounds.PeriodMethod.AuxiliaryDerivations
 
 open CyclicIsogenyBounds.PeriodMethod
 
-variable {l : ℂ} (Λ : UnitSubobject l)
+variable {l : ℂ} (Λ : PeriodData l)
 
 theorem x_index_ne_y_index (i j : Fin 4) : (Fin.castAdd 4 i : Fin 8) ≠ Fin.natAdd 4 j := by
   intro h
@@ -39,17 +39,17 @@ theorem y_index_ne_of_ne {i j : Fin 4} (h : i ≠ j) : (Fin.natAdd 4 i : Fin 8) 
 
 theorem coordinate_deriv_other_var (i : Fin 4) (k : Fin 8) (h1 : k ≠ Fin.castAdd 4 i) (h2 : k ≠ Fin.natAdd 4 i) :
     Λ.hWittSpec i (MvPolynomial.X k) = 0 := by
-  simp only [UnitSubobject.hWittSpec, Derivation.add_apply, Derivation.smul_apply, MvPolynomial.pderiv_X,
+  simp only [PeriodData.hWittSpec, Derivation.add_apply, Derivation.smul_apply, MvPolynomial.pderiv_X,
     Pi.single_apply, if_neg h1, if_neg h2, smul_zero, add_zero]
 
 theorem coordinate_deriv_var (j : Fin 4) (k : Fin 8) :
     Λ.hWittSpec j (MvPolynomial.X k) = 2 * conicParam j * (Pi.single (Fin.castAdd 4 j) (1 : ArithmeticCompatibleForms) : Fin 8 → ArithmeticCompatibleForms) k +
-      Polynomial.aeval (outsidePoint j) (Polynomial.derivative (Λ.toPoint2 j)) *
+      Polynomial.aeval (periodVariable j) (Polynomial.derivative (Λ.toPoint2 j)) *
         (Pi.single (Fin.natAdd 4 j) (1 : ArithmeticCompatibleForms) : Fin 8 → ArithmeticCompatibleForms) k := by
-  simp only [UnitSubobject.hWittSpec, Derivation.add_apply, Derivation.smul_apply, MvPolynomial.pderiv_X,
+  simp only [PeriodData.hWittSpec, Derivation.add_apply, Derivation.smul_apply, MvPolynomial.pderiv_X,
     smul_eq_mul]
 
-theorem coordinate_deriv_other_x {i j : Fin 4} (h : i ≠ j) : Λ.hWittSpec i (outsidePoint j) = 0 :=
+theorem coordinate_deriv_other_x {i j : Fin 4} (h : i ≠ j) : Λ.hWittSpec i (periodVariable j) = 0 :=
   coordinate_deriv_other_var Λ i _ (x_index_ne_of_ne (Ne.symm h)) (x_index_ne_y_index j i)
 
 theorem coordinate_deriv_other_y {i j : Fin 4} (h : i ≠ j) : Λ.hWittSpec i (conicParam j) = 0 :=
@@ -59,7 +59,7 @@ theorem mixed_coordinate_deriv_var_zero {i j : Fin 4} (h : i ≠ j) (k : Fin 8) 
     Λ.hWittSpec i (Λ.hWittSpec j (MvPolynomial.X k)) = 0 := by
   have hx := coordinate_deriv_other_x Λ h
   have hy := coordinate_deriv_other_y Λ h
-  have ha : ∀ p : Polynomial ℂ, Λ.hWittSpec i (Polynomial.aeval (outsidePoint j) p) = 0 := by
+  have ha : ∀ p : Polynomial ℂ, Λ.hWittSpec i (Polynomial.aeval (periodVariable j) p) = 0 := by
     intro p
     rw [Derivation.map_aeval, hx, smul_zero]
   have h2 : Λ.hWittSpec i (2 * conicParam j) = 0 := by
@@ -78,7 +78,7 @@ theorem coordinate_deriv_lie_zero (i j : Fin 4) : ⁅Λ.hWittSpec i, Λ.hWittSpe
     rfl
 
 theorem directional_deriv_lie_zero (v w : Fin 4 → ℂ) : ⁅Λ.coordWeight v, Λ.coordWeight w⁆ = 0 := by
-  simp only [UnitSubobject.coordWeight, sum_lie, lie_sum, smul_lie, lie_smul, coordinate_deriv_lie_zero, smul_zero,
+  simp only [PeriodData.coordWeight, sum_lie, lie_sum, smul_lie, lie_smul, coordinate_deriv_lie_zero, smul_zero,
     Finset.sum_const_zero]
 
 theorem directional_deriv_commute (v w : Fin 4 → ℂ) :
@@ -92,14 +92,14 @@ theorem directional_deriv_commute (v w : Fin 4 → ℂ) :
   exact sub_eq_zero.mp h'
 
 theorem directional_deriv_add_smul (v w : Fin 4 → ℂ) (c : ℂ) : Λ.coordWeight (v + c • w) = Λ.coordWeight v + c • Λ.coordWeight w := by
-  simp only [UnitSubobject.coordWeight, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_smul, mul_smul,
+  simp only [PeriodData.coordWeight, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_smul, mul_smul,
     Finset.sum_add_distrib, Finset.smul_sum]
 
 theorem iterate_graph_deriv_eq_sum_pow (a : ℂ) (k : ℕ) (P : ArithmeticCompatibleForms) :
-    (⇑(Λ.coordWeight (Λ.hWidthBound + a • Λ.two_mul_dist_le_of_geodesics)))^[k] P =
-      ((a • (Λ.coordWeight Λ.two_mul_dist_le_of_geodesics : Module.End ℂ ArithmeticCompatibleForms) + (Λ.coordWeight Λ.hWidthBound : Module.End ℂ ArithmeticCompatibleForms)) ^ k) P := by
-  have e : (Λ.coordWeight (Λ.hWidthBound + a • Λ.two_mul_dist_le_of_geodesics) : Module.End ℂ ArithmeticCompatibleForms) =
-      a • (Λ.coordWeight Λ.two_mul_dist_le_of_geodesics : Module.End ℂ ArithmeticCompatibleForms) + (Λ.coordWeight Λ.hWidthBound : Module.End ℂ ArithmeticCompatibleForms) := by
+    (⇑(Λ.coordWeight (Λ.hWidthBound + a • Λ.periodVector3)))^[k] P =
+      ((a • (Λ.coordWeight Λ.periodVector3 : Module.End ℂ ArithmeticCompatibleForms) + (Λ.coordWeight Λ.hWidthBound : Module.End ℂ ArithmeticCompatibleForms)) ^ k) P := by
+  have e : (Λ.coordWeight (Λ.hWidthBound + a • Λ.periodVector3) : Module.End ℂ ArithmeticCompatibleForms) =
+      a • (Λ.coordWeight Λ.periodVector3 : Module.End ℂ ArithmeticCompatibleForms) + (Λ.coordWeight Λ.hWidthBound : Module.End ℂ ArithmeticCompatibleForms) := by
     rw [directional_deriv_add_smul, add_comm]
     ext x
     simp
@@ -118,8 +118,8 @@ open CyclicIsogenyBounds.PeriodMethod.AuxiliaryDerivations
 theorem mixed_vanishing_of_directional : CyclicIsogenyBounds.PeriodMethod.A.DirectionalToMixedVanishing := by
   intro l Λ T P hP κ hκ
   set A : Module.End ℂ ArithmeticCompatibleForms := (Λ.coordWeight Λ.hWidthBound : Module.End ℂ ArithmeticCompatibleForms) with hA
-  set B : Module.End ℂ ArithmeticCompatibleForms := (Λ.coordWeight Λ.two_mul_dist_le_of_geodesics : Module.End ℂ ArithmeticCompatibleForms) with hB
-  have hAB : Commute A B := directional_deriv_commute Λ Λ.hWidthBound Λ.two_mul_dist_le_of_geodesics
+  set B : Module.End ℂ ArithmeticCompatibleForms := (Λ.coordWeight Λ.periodVector3 : Module.End ℂ ArithmeticCompatibleForms) with hB
+  have hAB : Commute A B := directional_deriv_commute Λ Λ.hWidthBound Λ.periodVector3
   set k := κ 0 + κ 1 with hk
   let c : ℕ → ℂ := fun m => MvPolynomial.aeval Λ.projection_zero_of_neg_eigenvector ((B ^ m * A ^ (k - m)) P)
   let Q : Polynomial ℂ := ∑ m ∈ Finset.range (k + 1),
@@ -160,7 +160,7 @@ theorem mixed_vanishing_of_directional : CyclicIsogenyBounds.PeriodMethod.A.Dire
     simp only [c] at hc
     have hKSub : k - κ 1 = κ 0 := by omega
     rw [hKSub, ((hAB.pow_pow (κ 0) (κ 1)).eq).symm] at hc
-    rw [UnitSubobject.hDerivXi, Function.comp_apply, iterate_deriv_eq_end_pow, iterate_deriv_eq_end_pow]
+    rw [PeriodData.iteratedDerivation4, Function.comp_apply, iterate_deriv_eq_end_pow, iterate_deriv_eq_end_pow]
     simpa [Module.End.mul_apply] using hc
   · intro m _ hm
     rw [if_neg (Ne.symm hm)]

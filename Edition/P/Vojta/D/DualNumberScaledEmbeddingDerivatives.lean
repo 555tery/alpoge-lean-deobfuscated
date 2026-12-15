@@ -14,7 +14,7 @@ public import P.Vojta.G.GenericRootSpecialization
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open TrivSqZeroExt
 
 namespace ScaledEmbeddingTangentIdentity
@@ -106,65 +106,65 @@ namespace RationalTangentConditions
 open ScaledEmbeddingTangentIdentity
 
 theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
-  intro σ _ _ r 𝓛 x V A γ _ 𝒮 c j ϑ hcj hApprox hreg hCoord hyp i l
+  intro σ _ _ r 𝓛 x V A γ _ 𝒮 c j ϑ hcj hJAux hreg hWAux hyp i l
   classical
   set t : Fin 𝓛.s → ℚ := fun i => x (.inl (𝓛.e i))
   set z : γ ⊕ Fin 𝓛.s → ℚ := Sum.elim 0 (Pi.single i 1)
-  obtain ⟨hWNeZero, hW', hNonzero⟩ := hreg
+  obtain ⟨hW2, hW', hANonzero⟩ := hreg
   set δ := -(∑ k, z k * evalCoeffPoly c t ϑ (𝒮.W.sum fun n b => Polynomial.monomial n (pderiv k b))) /
     evalCoeffPoly c t ϑ (Polynomial.derivative 𝒮.W)
-  set initialExponent : Fin 𝓛.s → TrivSqZeroExt ℚ ℚ := fun k => inl (t k) + inr (Pi.single i 1 k)
+  set theta : Fin 𝓛.s → TrivSqZeroExt ℚ ℚ := fun k => inl (t k) + inr (Pi.single i 1 k)
   set θ : TrivSqZeroExt ℚ ℚ := inl ϑ + inr δ
   have e1 : (fun k => ((algebraMap ℚ (TrivSqZeroExt ℚ ℚ) ∘ c) k).fst) = c := by
     funext k; simp [algebraMap_eq_inl]
-  have e2 : (fun k => (initialExponent k).fst) = t := by funext k; simp [initialExponent]
-  have e3 : θ.fst = ϑ := by simp [θ]
-  have hfst : ∀ P, (evalCoeffPoly (algebraMap ℚ _ ∘ c) initialExponent θ P).fst = evalCoeffPoly c t ϑ P := fun P => by
-    rw [fst_eval_coeff_poly, e1, e2, e3]
-  have hsnd : ∀ P, (evalCoeffPoly (algebraMap ℚ _ ∘ c) initialExponent θ P).snd = 𝒮.residueRatio c t ϑ z P := fun P => by
-    have hEstimate12 : ∀ k, (Sum.elim (algebraMap ℚ (TrivSqZeroExt ℚ ℚ) ∘ c) initialExponent k).snd = z k := by
+  have e2 : (fun k => (theta k).fst) = t := by funext k; simp [theta]
+  have hThetaFst : θ.fst = ϑ := by simp [θ]
+  have hfst : ∀ P, (evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ P).fst = evalCoeffPoly c t ϑ P := fun P => by
+    rw [fst_eval_coeff_poly, e1, e2, hThetaFst]
+  have hsnd : ∀ P, (evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ P).snd = 𝒮.residueRatio c t ϑ z P := fun P => by
+    have hSndEq : ∀ k, (Sum.elim (algebraMap ℚ (TrivSqZeroExt ℚ ℚ) ∘ c) theta k).snd = z k := by
       rintro (k | k)
       · simp [algebraMap_eq_inl, z]
-      · simp only [Sum.elim_inr, initialExponent, z, snd_add, snd_inl, snd_inr, zero_add]
-    rw [snd_eval_coeff_poly, e1, e2, e3]
-    simp only [hEstimate12, ScaledEmbedding.residueRatio, θ, snd_add, snd_inl, snd_inr, zero_add, δ]
+      · simp only [Sum.elim_inr, theta, z, snd_add, snd_inl, snd_inr, zero_add]
+    rw [snd_eval_coeff_poly, e1, e2, hThetaFst]
+    simp only [hSndEq, ScaledEmbedding.residueRatio, θ, snd_add, snd_inl, snd_inr, zero_add, δ]
     ring
-  have hB0 : evalCoeffPoly c t ϑ 𝒮.B ≠ 0 := fun h => hNonzero l (by simp [ScaledEmbedding.coord2, h])
-  have hNonneg : evalCoeffPoly c t ϑ (𝒮.A l) ≠ 0 := fun h => hNonzero l (by simp [ScaledEmbedding.coord2, h])
-  have hW : evalCoeffPoly (algebraMap ℚ _ ∘ c) initialExponent θ 𝒮.W = 0 := by
+  have hB0 : evalCoeffPoly c t ϑ 𝒮.B ≠ 0 := fun h => hANonzero l (by simp [ScaledEmbedding.coord2, h])
+  have hEvalANe : evalCoeffPoly c t ϑ (𝒮.A l) ≠ 0 := fun h => hANonzero l (by simp [ScaledEmbedding.coord2, h])
+  have hW : evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ 𝒮.W = 0 := by
     refine TrivSqZeroExt.ext ?_ ?_
-    · rw [hfst]; exact hWNeZero
+    · rw [hfst]; exact hW2
     · rw [hsnd]; simp only [ScaledEmbedding.residueRatio, snd_zero]; field_simp; ring
-  have hBAux3 : IsUnit (evalCoeffPoly (algebraMap ℚ _ ∘ c) initialExponent θ 𝒮.B) :=
+  have hBUnit : IsUnit (evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ 𝒮.B) :=
     isUnit_iff_isUnit_fst.2 (by rw [hfst]; exact hB0.isUnit)
-  obtain ⟨hComponents, hVanish⟩ := hyp _ initialExponent θ hW hBAux3
-  set Y : σ ⊕ Fin r → TrivSqZeroExt ℚ ℚ := fun m => evalCoeffPoly (algebraMap ℚ _ ∘ c) initialExponent θ (𝒮.A m) *
-    Ring.inverse (evalCoeffPoly (algebraMap ℚ _ ∘ c) initialExponent θ 𝒮.B)
-  have hYBound3 : ∀ m, Y m * evalCoeffPoly (algebraMap ℚ _ ∘ c) initialExponent θ 𝒮.B = evalCoeffPoly (algebraMap ℚ _ ∘ c) initialExponent θ (𝒮.A m) :=
-    fun m => Ring.inverse_mul_cancel_right _ _ hBAux3
-  have hYBound : ∀ m, (Y m).fst = x m := fun m => by
-    have h := congrArg TrivSqZeroExt.fst (hYBound3 m)
+  obtain ⟨hHypFst, hHypSnd⟩ := hyp _ theta θ hW hBUnit
+  set Y : σ ⊕ Fin r → TrivSqZeroExt ℚ ℚ := fun m => evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ (𝒮.A m) *
+    Ring.inverse (evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ 𝒮.B)
+  have hYMul : ∀ m, Y m * evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ 𝒮.B = evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ (𝒮.A m) :=
+    fun m => Ring.inverse_mul_cancel_right _ _ hBUnit
+  have hYFst : ∀ m, (Y m).fst = x m := fun m => by
+    have h := congrArg TrivSqZeroExt.fst (hYMul m)
     rw [fst_mul, hfst, hfst] at h
-    rw [eq_div_of_mul_eq hB0 h, ← hCoord]
+    rw [eq_div_of_mul_eq hB0 h, ← hWAux]
     rfl
   set u : σ ⊕ Fin r → ℚ := fun m => (Y m).snd
-  have hYAux : ∀ m, x m * 𝒮.residueRatio c t ϑ z 𝒮.B + u m * evalCoeffPoly c t ϑ 𝒮.B = 𝒮.residueRatio c t ϑ z (𝒮.A m) := fun m => by
-    have h := congrArg TrivSqZeroExt.snd (hYBound3 m)
-    rw [snd_mul, smul_eq_mul, op_smul_eq_mul, hfst, hsnd, hsnd, hYBound] at h
+  have hLinEq : ∀ m, x m * 𝒮.residueRatio c t ϑ z 𝒮.B + u m * evalCoeffPoly c t ϑ 𝒮.B = 𝒮.residueRatio c t ϑ z (𝒮.A m) := fun m => by
+    have h := congrArg TrivSqZeroExt.snd (hYMul m)
+    rw [snd_mul, smul_eq_mul, op_smul_eq_mul, hfst, hsnd, hsnd, hYFst] at h
     exact h
-  have hYEq7 : Y = fun m => inl (x m) + inr (u m) :=
-    funext fun m => TrivSqZeroExt.ext (by simp [hYBound]) (by simp [u])
-  have hTPow : ∀ i' ∉ Finset.univ.map (linear_combination_not_torsion 𝓛), ∑ m, u m * aeval x (pderiv m (subst 𝓛.c (jacobianMatrix 𝓛 i'))) = 0 := by
+  have hYEq : Y = fun m => inl (x m) + inr (u m) :=
+    funext fun m => TrivSqZeroExt.ext (by simp [hYFst]) (by simp [u])
+  have hUOrth : ∀ i' ∉ Finset.univ.map (linear_combination_not_torsion 𝓛), ∑ m, u m * aeval x (pderiv m (subst 𝓛.c (jacobianMatrix 𝓛 i'))) = 0 := by
     intro i' hi'
-    have h := (hComponents i').resolve_right fun ⟨a, ha⟩ => hi' (ha ▸ Finset.mem_map_of_mem _ (Finset.mem_univ a))
+    have h := (hHypFst i').resolve_right fun ⟨a, ha⟩ => hi' (ha ▸ Finset.mem_map_of_mem _ (Finset.mem_univ a))
     change evaluationHom2 _ Y _ = 0 at h
-    rw [hYEq7] at h
+    rw [hYEq] at h
     have h2 : evaluationHom2 (algebraMap ℚ (TrivSqZeroExt ℚ ℚ) ∘ 𝓛.c) (fun m => inl (x m) + inr (u m)) (jacobianMatrix 𝓛 i') = 0 := by
       rw [← h]
       simp only [evaluationHom2, coe_eval₂Hom, eval₂_rename, Sum.elim_comp_map, ← hcj]
       rfl
     rw [← snd_eval_params_vars_eq_sum_pderiv, h2, snd_zero]
-  have hT4 : ∀ i' ∉ Finset.univ.map (linear_combination_not_torsion 𝓛), ∑ m, A i m * aeval x (pderiv m (subst 𝓛.c (jacobianMatrix 𝓛 i'))) = 0 := by
+  have hAOrth : ∀ i' ∉ Finset.univ.map (linear_combination_not_torsion 𝓛), ∑ m, A i m * aeval x (pderiv m (subst 𝓛.c (jacobianMatrix 𝓛 i'))) = 0 := by
     rintro (a | k) hi'
     · have ha : a ∉ Finset.univ.map 𝓛.e := fun h => hi' (by simpa [linear_combination_not_torsion] using h)
       rw [show jacobianMatrix 𝓛 (.inl a) = rename (Sum.map id Sum.inl) (𝓛.R a) from rfl,
@@ -175,21 +175,21 @@ theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
           exact Sum.inl_ne_inr hb
       simp only [h0, map_zero, mul_zero, Finset.sum_const_zero, add_zero, pderiv_rename Sum.inl_injective,
         aeval_rename, aeval_pderiv_subst]
-      rw [← (hApprox.hTangent i).2 a ha]
+      rw [← (hJAux.hSolutions2 i).2 a ha]
       exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
     · simp only [show jacobianMatrix 𝓛 (.inr k) = 𝓛.ρ k from rfl, aeval_pderiv_subst]
-      rw [← (hApprox.hTangent i).1 k]
+      rw [← (hJAux.hSolutions2 i).1 k]
       exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
-  have hE := (LiftedRegularity.substituted_equations_of_approx σ r 𝓛 x V A hApprox).2 (u - A i) (fun m hm => by
+  have hE := (LiftedRegularity.substituted_equations_of_approx σ r 𝓛 x V A hJAux).2 (u - A i) (fun m hm => by
       obtain ⟨i', -, rfl⟩ := Finset.mem_map.1 hm
-      have h := hVanish i'
-      change Y _ = initialExponent i' at h
-      simp only [Pi.sub_apply, u, h, initialExponent, snd_add, snd_inl, snd_inr, zero_add]
-      simp [linear_combination_not_torsion, hApprox.hIdentityBlock, Pi.single_apply, eq_comm])
-    (fun i' hi' => by simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, hTPow i' hi', hT4 i' hi', sub_zero])
+      have h := hHypSnd i'
+      change Y _ = theta i' at h
+      simp only [Pi.sub_apply, u, h, theta, snd_add, snd_inl, snd_inr, zero_add]
+      simp [linear_combination_not_torsion, hJAux.A_inl, Pi.single_apply, eq_comm])
+    (fun i' hi' => by simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, hUOrth i' hi', hAOrth i' hi', sub_zero])
   have hul : u l = A i l := sub_eq_zero.1 (congrFun hE l)
-  have hxl : x l = evalCoeffPoly c t ϑ (𝒮.A l) / evalCoeffPoly c t ϑ 𝒮.B := by rw [← hCoord]; rfl
-  have h2 := hYAux l
+  have hxl : x l = evalCoeffPoly c t ϑ (𝒮.A l) / evalCoeffPoly c t ϑ 𝒮.B := by rw [← hWAux]; rfl
+  have h2 := hLinEq l
   rw [← hul, hxl] at *
   simp only [ScaledEmbedding.logDeriv4]
   field_simp at h2 ⊢

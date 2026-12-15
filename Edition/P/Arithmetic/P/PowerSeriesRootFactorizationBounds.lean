@@ -218,7 +218,8 @@ theorem hasNormalizedRootFactorization_succ [IsAlgClosed L] (hS : PowerSeriesSim
       hα'] at hij
     rw [← hβα, ← hBetaEq, hij]
 
-theorem hasNormalizedRootFactorization_of_monic [IsAlgClosed L] (hS : PowerSeriesSimpleRootLifting) (hC : SplitCompanionAevalCharpoly) (n : ℕ) :
+theorem hasNormalizedRootFactorization_of_monic [IsAlgClosed L] (hS : PowerSeriesSimpleRootLifting) (hC :
+    SplitCompanionAevalCharpoly) (n : ℕ) :
     ∀ g : (PowerSeries L)[X], g.Monic → g.natDegree = n →
       (∀ s ∈ recursiveCoeffs n g, PowerSeries.coeff 0 s = 0 → s = 0) → HasNormalizedRootFactorization n g := by
   induction n with
@@ -343,13 +344,20 @@ def RootValuationCongruenceStep : Prop := ∀ (L : Type) [Field L] [CharZero L] 
   q.Prime → n + 1 < q → IsNonarchimedean w → w (q : L) = (q : ℝ)⁻¹ → w ρ ≤ 1 →
     RootValuationCongruenceAtDegree w q ρ n → RootValuationCongruenceAtDegree w q ρ (n + 1)
 
-def HasseCenterOfInvariantsAndCharpoly : Prop := PowerSeriesSplittingWithSeparatedRoots → SplitCompanionAevalCharpoly → NonzeroRootHasNonzeroConstantCoeff → ExistenceOfHasseCenter
-def RootLogDerivBoundStepOfAuxiliaryBounds : Prop := CoeffBoundOfCriticalPointsAwayFromOne → NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint → ExistenceOfHasseCenter →
+def HasseCenterOfInvariantsAndCharpoly : Prop := PowerSeriesSplittingWithSeparatedRoots → SplitCompanionAevalCharpoly →
+    NonzeroRootHasNonzeroConstantCoeff → ExistenceOfHasseCenter
+def RootLogDerivBoundStepOfAuxiliaryBounds : Prop := CoeffBoundOfCriticalPointsAwayFromOne →
+    NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint →
+    ExistenceOfHasseCenter →
     MaxOneInvAbsFactorialMonotone → RootLogDerivBoundStep
-def RootLogDerivIntegralStepOfAuxiliaryBounds : Prop := CoeffBoundOfCriticalPointsAwayFromOne → NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint → ExistenceOfHasseCenter →
+def RootLogDerivIntegralStepOfAuxiliaryBounds : Prop := CoeffBoundOfCriticalPointsAwayFromOne →
+    NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint →
+    ExistenceOfHasseCenter →
     RootLogDerivIntegralStep
 def RootValuationStepOfAuxiliaryBounds : Prop :=
-  CoeffBoundOfCriticalPointsAwayFromOne → NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity → RootRescalingAtNearestCriticalPoint → ExistenceOfHasseCenter → RootValuationOfCoeffValuations → WeightedSumLogDerivCongruence →
+  CoeffBoundOfCriticalPointsAwayFromOne → NonzeroRootHasNonzeroConstantCoeff → TranslatedRootLogDerivIdentity →
+      RootRescalingAtNearestCriticalPoint → ExistenceOfHasseCenter → RootValuationOfCoeffValuations →
+      WeightedSumLogDerivCongruence →
       RootValuationCongruenceStep
 
 section mainHeightStatement
@@ -368,9 +376,11 @@ private theorem root_valuation_congruence_degree_zero (w : AbsoluteValue L ℝ) 
 
 end mainHeightStatement
 
-theorem root_log_deriv_bounds_of_steps (h₁ : TranslatedRootLogDerivIdentity) (h₂ : NonzeroRootHasNonzeroConstantCoeff) (h₃ : RootRescalingAtNearestCriticalPoint)
+theorem root_log_deriv_bounds_of_steps (h₁ : TranslatedRootLogDerivIdentity) (h₂ : NonzeroRootHasNonzeroConstantCoeff)
+    (h₃ : RootRescalingAtNearestCriticalPoint)
     (h₄ : HasseCenterOfInvariantsAndCharpoly)
-    (h₅ : MaxOneInvAbsFactorialMonotone) (h₆ : RootValuationOfCoeffValuations) (h₇ : WeightedSumLogDerivCongruence) (h₈ : RootLogDerivBoundStepOfAuxiliaryBounds) (h₉ : RootLogDerivIntegralStepOfAuxiliaryBounds)
+    (h₅ : MaxOneInvAbsFactorialMonotone) (h₆ : RootValuationOfCoeffValuations) (h₇ : WeightedSumLogDerivCongruence)
+        (h₈ : RootLogDerivBoundStepOfAuxiliaryBounds) (h₉ : RootLogDerivIntegralStepOfAuxiliaryBounds)
     (h₁₀ : RootValuationStepOfAuxiliaryBounds) :
     RootBoundsFromSplittingAndCoeffBounds := by
   intro hC hS hB
@@ -416,7 +426,8 @@ section
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open Polynomial NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core
+    ArithmeticCore.UniformSelection.HeightDescent
 
 def ComplexDetColumnBound : Prop := ∀ (s : ℕ) (N : Matrix (Fin s) (Fin s) ℂ) (K : ℝ) (m : Fin s → ℝ), 0 ≤ K →
   (∀ a a', ‖N a a'‖ ≤ K * m a') → ‖N.det‖ ≤ s.factorial * K ^ s * ∏ a', m a'

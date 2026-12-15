@@ -20,13 +20,13 @@ variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGrap
 
 variable (p : ℕ) [Fact p.Prime] [CharP F p] {x : F}
 
-private theorem eq_sum_p_basis_coeffs (hx : isSeparatingParameter k x) (h : F) :
-    h = ∑ i : Fin p, pBasisCoeffs p x h i ^ p * x ^ (i : ℕ) := by
-  have hu := exists_unique_p_basis_expansion p hx h
-  rw [pBasisCoeffs, dite_eq_left hu]
+private theorem eq_sum_pBasisCoordinates (hx : IsSeparatingElement k x) (h : F) :
+    h = ∑ i : Fin p, pBasisCoordinates p x h i ^ p * x ^ (i : ℕ) := by
+  have hu := existsUnique_pBasis_expansion p hx h
+  rw [pBasisCoordinates, dite_eq_left hu]
   exact hu.exists.choose_spec
 
-private theorem mul_add_eq_neg_one_iff {m : ℤ} {i : ℕ} (hi : i < p) :
+private theorem char_mul_add_eq_neg_one_iff {m : ℤ} {i : ℕ} (hi : i < p) :
     (p : ℤ) * m + i = -1 ↔ m = -1 ∧ i = p - 1 := by
   have hp : 1 ≤ p := (Fact.out : p.Prime).one_lt.le
   have hp' : (1 : ℤ) ≤ p := by exact_mod_cast hp
@@ -48,7 +48,7 @@ private theorem mul_add_eq_neg_one_iff {m : ℤ} {i : ℕ} (hi : i < p) :
     ring
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] [CharP F p] in
-private theorem order_le_p_basis_term_order (P : Place2 k F) {u : F} (hu : P.ord2 u = 1) (c : Fin p → F) {g : F}
+private theorem valuation_le_of_coord_ne_zero (P : Place2 k F) {u : F} (hu : P.ord2 u = 1) (c : Fin p → F) {g : F}
     (hg : g = ∑ i : Fin p, c i ^ p * u ^ (i : ℕ)) (j : Fin p) (hj : c j ≠ 0) :
     P.ord2 g ≤ p * P.ord2 (c j) + (j : ℕ) := by
   have u0 : u ≠ 0 := by
@@ -109,21 +109,21 @@ private theorem order_le_p_basis_term_order (P : Place2 k F) {u : F} (hu : P.ord
   rw [this, ← hOrderFormula j hj]
   exact hle
 
-private theorem order_le_cartier_uniformizer_bound (P : Place2 k F) {g : F} (hc : cartier p P.u g ≠ 0) :
-    P.ord2 g ≤ p * P.ord2 (cartier p P.u g) + (p - 1 : ℕ) :=
-  order_le_p_basis_term_order p P P.uniformizer_spec.2.1 _ (eq_sum_p_basis_coeffs p (uniformizer_is_separating P) g)
+private theorem valuation_le_of_cartier_ne_zero (P : Place2 k F) {g : F} (hc : cartierOperator p P.u g ≠ 0) :
+    P.ord2 g ≤ p * P.ord2 (cartierOperator p P.u g) + (p - 1 : ℕ) :=
+  valuation_le_of_coord_ne_zero p P P.uniformizer_spec.2.1 _ (eq_sum_pBasisCoordinates p (uniformizer_isSeparating P) g)
     ⟨p - 1, Nat.sub_lt (Fact.out : p.Prime).pos one_pos⟩ hc
 
-theorem differential_order_div_le_cartier (hx : isSeparatingParameter k x) (P : Place2 k F) {h : F} (hh : h ≠ 0)
-    (hc : cartier p x h ≠ 0) :
-    (P.ord2 h + differentialOrder k x P) / (p : ℤ) ≤ P.ord2 (cartier p x h) + differentialOrder k x P := by
-  have hu := uniformizer_is_separating (k := k) P
-  have hd : derivWithRespectTo k P.u x ≠ 0 := (separating_iff_deriv_ne_zero hu).1 hx
-  have hProductAux := cartier_change_parameter p hu hx h
-  have hc' : cartier p P.u (h * derivWithRespectTo k P.u x) ≠ 0 := by
+theorem valuation_cartier_lower_bound (hx : IsSeparatingElement k x) (P : Place2 k F) {h : F} (hh : h ≠ 0)
+    (hc : cartierOperator p x h ≠ 0) :
+    (P.ord2 h + differentialOrder k x P) / (p : ℤ) ≤ P.ord2 (cartierOperator p x h) + differentialOrder k x P := by
+  have hu := uniformizer_isSeparating (k := k) P
+  have hd : derivativeWrt k P.u x ≠ 0 := (isSeparating_iff_derivative_ne_zero hu).1 hx
+  have hProductAux := cartier_mul_derivative_change p hu hx h
+  have hc' : cartierOperator p P.u (h * derivativeWrt k P.u x) ≠ 0 := by
     rw [hProductAux]
     exact mul_ne_zero hc hd
-  have key := order_le_cartier_uniformizer_bound p P hc'
+  have key := valuation_le_of_cartier_ne_zero p P hc'
   rw [hProductAux, P.order_mul3 hc hd, P.order_mul3 hh hd] at key
   have hp : 1 ≤ p := (Fact.out : p.Prime).one_lt.le
   have hp0 : (0 : ℤ) < p := by exact_mod_cast hp
@@ -131,25 +131,25 @@ theorem differential_order_div_le_cartier (hx : isSeparatingParameter k x) (P : 
   rw [differentialOrder, ← Int.lt_add_one_iff, Int.ediv_lt_iff_lt_mul hp0]
   nlinarith
 
-private theorem residue_uniformizer_sum (P : Place2 k F) {ι : Type} (s : Finset ι) (f : ι → F) :
-    localBallFamily k P.u P (∑ i ∈ s, f i) = ∑ i ∈ s, localBallFamily k P.u P (f i) := by
+private theorem residue_sum3 (P : Place2 k F) {ι : Type} (s : Finset ι) (f : ι → F) :
+    residueMap8 k P.u P (∑ i ∈ s, f i) = ∑ i ∈ s, residueMap8 k P.u P (f i) := by
   classical
-  have hu := uniformizer_is_separating (k := k) P
-  refine Finset.induction_on s (by simpa using residue_const_mul hu P 0 0) ?_
+  have hu := uniformizer_isSeparating (k := k) P
+  refine Finset.induction_on s (by simpa using residue_algebraMap_mul hu P 0 0) ?_
   intro a s ha ih
-  rw [Finset.sum_insert ha, localBallFamily_add hu P, ih, Finset.sum_insert ha]
+  rw [Finset.sum_insert ha, residue_add6 hu P, ih, Finset.sum_insert ha]
 
-private theorem residue_laurent_sum_add_regular (P : Place2 k F) (s : Finset ℕ) (a : ℕ → k) (e : ℕ → ℤ) {r : F}
+private theorem residue_principal_part_sum (P : Place2 k F) (s : Finset ℕ) (a : ℕ → k) (e : ℕ → ℤ) {r : F}
     (hr : P.1 r ≤ 1) :
-    localBallFamily k P.u P (∑ j ∈ s, algebraMap k F (a j) * P.u ^ e j + r) =
+    residueMap8 k P.u P (∑ j ∈ s, algebraMap k F (a j) * P.u ^ e j + r) =
       ∑ j ∈ s, a j * if e j = -1 then 1 else 0 := by
-  have hu := uniformizer_is_separating (k := k) P
-  rw [localBallFamily_add hu P, residue_uniformizer_sum P,
-    residue_zero_of_regular hu P (by rwa [deriv_self_of_separating hu, mul_one]), add_zero]
+  have hu := uniformizer_isSeparating (k := k) P
+  rw [residue_add6 hu P, residue_sum3 P,
+    residue_eq_zero_of_valuation_le_one hu P (by rwa [derivative_self hu, mul_one]), add_zero]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [residue_const_mul hu P, residue_uniformizer_zpow]
+  rw [residue_algebraMap_mul hu P, residue_uniformizer_zpow]
 
-private theorem exists_laurent_embedding (P : Place2 k F) {f : F} (hf : P.1 f ≤ 1) (n : ℕ) :
+private theorem exists_uniformizer_expansion3 (P : Place2 k F) {f : F} (hf : P.1 f ≤ 1) (n : ℕ) :
     ∃ (a : ℕ → k) (r : F), P.1 r ≤ 1 ∧
       f = ∑ j ∈ Finset.range n, algebraMap k F (a j) * P.u ^ j + P.u ^ n * r := by
   induction n with
@@ -176,7 +176,7 @@ private theorem exists_principal_part (P : Place2 k F) (c : F) :
     rw [← P.order_nonneg_iff_valuation_le_one2, P.order_mul3 hc (pow_ne_zero _ u0), ← zpow_natCast, P.order_zpow2,
       P.uniformizer_spec.2.1]
     omega
-  obtain ⟨a, r, hr, he⟩ := exists_laurent_embedding P hf (-P.ord2 c).toNat
+  obtain ⟨a, r, hr, he⟩ := exists_uniformizer_expansion3 P hf (-P.ord2 c).toNat
   refine ⟨(-P.ord2 c).toNat, a, r, hr, ?_⟩
   apply mul_right_cancel₀ (pow_ne_zero (-P.ord2 c).toNat u0)
   rw [he, add_mul, Finset.sum_mul, mul_comm r]
@@ -185,8 +185,8 @@ private theorem exists_principal_part (P : Place2 k F) (c : F) :
   rw [mul_assoc, ← zpow_natCast P.u (-P.ord2 c).toNat, ← zpow_add₀ u0, sub_add_cancel,
     zpow_natCast]
 
-private theorem residue_pth_mul_uniformizer_pow (P : Place2 k F) (c : F) {i : ℕ} (hi : i < p) :
-    localBallFamily k P.u P (c ^ p * P.u ^ i) = if i = p - 1 then localBallFamily k P.u P c ^ p else 0 := by
+private theorem residue_pow_mul_uniformizer_pow (P : Place2 k F) (c : F) {i : ℕ} (hi : i < p) :
+    residueMap8 k P.u P (c ^ p * P.u ^ i) = if i = p - 1 then residueMap8 k P.u P c ^ p else 0 := by
   have : CharP k p := ((algebraMap k F).charP_iff_charP p).2 inferInstance
   obtain ⟨N, a, r, hr, rfl⟩ := exists_principal_part P c
   have u0 := P.uniformizer_spec.2.2
@@ -202,42 +202,42 @@ private theorem residue_pth_mul_uniformizer_pow (P : Place2 k F) (c : F) {i : �
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [mul_pow, ← map_pow, mul_comm (p : ℤ), zpow_add₀ u0, zpow_mul, mul_assoc]
     simp only [zpow_natCast]
-  rw [hExpansionPowMul, residue_laurent_sum_add_regular P _ _ (fun j => (p : ℤ) * ((j : ℤ) - N) + (i : ℤ)) hr',
-    residue_laurent_sum_add_regular P _ _ (fun j => (j : ℤ) - N) hr]
+  rw [hExpansionPowMul, residue_principal_part_sum P _ _ (fun j => (p : ℤ) * ((j : ℤ) - N) + (i : ℤ)) hr',
+    residue_principal_part_sum P _ _ (fun j => (j : ℤ) - N) hr]
   split_ifs with hip
   · subst hip
     rw [sum_pow_char]
     refine Finset.sum_congr rfl fun j _ => ?_
-    have hiff := mul_add_eq_neg_one_iff p (m := (j : ℤ) - N) hi
+    have hiff := char_mul_add_eq_neg_one_iff p (m := (j : ℤ) - N) hi
     simp only [and_true] at hiff
     rw [mul_pow]
     by_cases hj : (j : ℤ) - N = -1
     · rw [ite_eq_left (hiff.2 hj), ite_eq_left hj, one_pow]
     · rw [ite_eq_right (mt hiff.1 hj), ite_eq_right hj, zero_pow (Fact.out : p.Prime).ne_zero]
   · refine Finset.sum_eq_zero fun j _ => ?_
-    rw [ite_eq_right fun h => hip ((mul_add_eq_neg_one_iff p hi).1 h).2, mul_zero]
+    rw [ite_eq_right fun h => hip ((char_mul_add_eq_neg_one_iff p hi).1 h).2, mul_zero]
 
-private theorem residue_cartier_uniformizer_pow (P : Place2 k F) (g : F) :
-    localBallFamily k P.u P (cartier p P.u g) ^ p = localBallFamily k P.u P g := by
-  have hu := uniformizer_is_separating (k := k) P
-  have e := eq_sum_p_basis_coeffs p hu g
+private theorem residue_cartier_pow_uniformizer (P : Place2 k F) (g : F) :
+    residueMap8 k P.u P (cartierOperator p P.u g) ^ p = residueMap8 k P.u P g := by
+  have hu := uniformizer_isSeparating (k := k) P
+  have e := eq_sum_pBasisCoordinates p hu g
   conv_rhs => rw [e]
-  rw [residue_uniformizer_sum P,
+  rw [residue_sum3 P,
     Finset.sum_eq_single ⟨p - 1, Nat.sub_lt (Fact.out : p.Prime).pos one_pos⟩]
-  · rw [residue_pth_mul_uniformizer_pow p P _ (Fin.is_lt _), ite_eq_left rfl]
+  · rw [residue_pow_mul_uniformizer_pow p P _ (Fin.is_lt _), ite_eq_left rfl]
     rfl
   · intro i _ hi
-    rw [residue_pth_mul_uniformizer_pow p P _ i.2, ite_eq_right fun h => hi (Fin.ext h)]
+    rw [residue_pow_mul_uniformizer_pow p P _ i.2, ite_eq_right fun h => hi (Fin.ext h)]
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-theorem residue_cartier_pow (hx : isSeparatingParameter k x) (P : Place2 k F) (h : F) :
-    localBallFamily k x P (cartier p x h) ^ p = localBallFamily k x P h := by
-  have hu := uniformizer_is_separating (k := k) P
-  have hLocalMapEq : ∀ y, localBallFamily k P.u P y = laurentResidue P y := fun y => by
-    rw [localBallFamily, deriv_self_of_separating hu, mul_one]
-  have := residue_cartier_uniformizer_pow p P (h * derivWithRespectTo k P.u x)
-  rw [cartier_change_parameter p hu hx h, hLocalMapEq, hLocalMapEq] at this
+theorem residue_cartier_pow (hx : IsSeparatingElement k x) (P : Place2 k F) (h : F) :
+    residueMap8 k x P (cartierOperator p x h) ^ p = residueMap8 k x P h := by
+  have hu := uniformizer_isSeparating (k := k) P
+  have hLocalMapEq : ∀ y, residueMap8 k P.u P y = localResidue P y := fun y => by
+    rw [residueMap8, derivative_self hu, mul_one]
+  have := residue_cartier_pow_uniformizer p P (h * derivativeWrt k P.u x)
+  rw [cartier_mul_derivative_change p hu hx h, hLocalMapEq, hLocalMapEq] at this
   exact this
 
 end FunctionFields

@@ -32,7 +32,9 @@ theorem fricke_modularity_of_signed (h : SignedFrickeModularity) : WeierstrassFr
   · exact ⟨-1, by simpa using hf⟩
 
 def ModularInputsImplyPeriodBounds : Prop :=
-  CompatiblePeriodPairExists → WeierstrassLFunction → weightedRadicalDividesLevel → RealPeriodLowerBound → RegulatorInvariantSizeLowerBound →
-    modularDegreeUpperBound → LDerivativePeriodRegulatorBound → LevelBoundedSignedFrickeModularity → ModularPeriodDegreeBound ∧ LDerivativeTorsionPeriodBound
+  CompatiblePeriodPairExists → WeierstrassLFunction → weightedRadicalDividesLevel → RealPeriodLowerBound →
+      RegulatorInvariantSizeLowerBound →
+    modularDegreeUpperBound → LDerivativePeriodRegulatorBound → LevelBoundedSignedFrickeModularity →
+        ModularPeriodDegreeBound ∧ LDerivativeTorsionPeriodBound
 
 end ArithmeticResults

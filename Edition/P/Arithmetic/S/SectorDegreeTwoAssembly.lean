@@ -1,6 +1,6 @@
 /- Reading edition
-Combines packing results with binary and base conditions derived from the arithmetic
-inputs to establish the source degree-two statement.
+Combines the two families of reductions for binary values and sectors to show that a real
+polynomial packing the lattice points of an angular sector onto ℕ has total degree two.
 -/
 
 import P.Arithmetic.P.PackingDeductionAssembly
@@ -12,9 +12,9 @@ namespace ArithmeticCore.Deduction2.SectorPacking2
 open ArithmeticCore.Deduction2.BinaryValues2
 
 theorem degreeTwoProof : sourceDegreeTwo := by
-  have n := sourceSectorPacking.slope_one_ingredients
-  have h := BinaryValues2.slope_one_ingredients
-  have c := h.jacobian_implies_deriv_bounds base_scale_input
+  have n := sourceSectorPacking.packingReductions
+  have h := BinaryValues2.packingReductions
+  have c := h.jacobian_implies_deriv_bounds binary_jacobian_determinant_bound
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx
   have a := h.away_root_bound_of_edge_approx h.uniform_weighted_edge_approx
   have g := h.assemble_power_region_count c h.power_saving_of_dyadic_bounds h.poly_deriv_lower_count d

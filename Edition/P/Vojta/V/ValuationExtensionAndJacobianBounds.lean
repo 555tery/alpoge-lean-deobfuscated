@@ -111,9 +111,9 @@ def JacobianRatioBoundFromControl : Prop := DerivationStatement → UltrafilterV
 
 theorem uniform_log_jacobian_bounds (dual : DualDerivationsExist2) (ext : DerivationBasisExtensionality) (simple : valuationSubringPrinciple)
     (pairwise_first_rows_independent : valuationRootStatement) (controlled_approx_of_same_point : ValuationSubringEstimate) (limit : UltrafilterValuationLimit) (lift : DerivationStatement) (hWeightRelation2 : ValuationAdaptedLogJacobian)
-    (hAlgebraic2 : AlgebraicControlFromRootBounds) (step : SimpleExtensionFromDualDerivations) (top : AmbientExtensionFromLocalSteps) (exists_relation_nonzero_residue : JacobianLowerBoundFromExtension)
+    (logDeriv6 : AlgebraicControlFromRootBounds) (step : SimpleExtensionFromDualDerivations) (top : AmbientExtensionFromLocalSteps) (primal : JacobianLowerBoundFromExtension)
     (bound : JacobianRatioBoundFromControl) : UniformLogJacobianLowerBound ∧ UniformLogJacobianRatioBound :=
-  ⟨exists_relation_nonzero_residue dual ext lift limit hWeightRelation2 (top (hAlgebraic2 simple pairwise_first_rows_independent controlled_approx_of_same_point) (step dual)),
-    bound lift limit hWeightRelation2 (hAlgebraic2 simple pairwise_first_rows_independent controlled_approx_of_same_point)⟩
+  ⟨primal dual ext lift limit hWeightRelation2 (top (logDeriv6 simple pairwise_first_rows_independent controlled_approx_of_same_point) (step dual)),
+    bound lift limit hWeightRelation2 (logDeriv6 simple pairwise_first_rows_independent controlled_approx_of_same_point)⟩
 
 end ArithmeticCore.V.TensorValuationExtension

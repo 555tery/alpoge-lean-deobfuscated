@@ -102,10 +102,10 @@ private theorem map_aeval_eq_eval_map {g : ℕ} {R : Subalgebra L K} (x : Fin g 
 
 private theorem extension_apply_eq_div_pow {R R' : Subalgebra L K} (hle : R ≤ R') (h : R) (φ : R →+* ℂ)
     (hφ : φ h ≠ 0) (ψ : R' →+* ℂ) (hψ : ψ.comp (Subalgebra.inclusion hle).toRingHom = φ) (a : R')
-    (k : ℕ) (r : R) (har : (a : K) * (h : K) ^ k = r) : ψ a = φ r / φ h ^ k := by
+    (k : ℕ) (r : R) (hMulPowEq : (a : K) * (h : K) ^ k = r) : ψ a = φ r / φ h ^ k := by
   have e : a * (Subalgebra.inclusion hle h) ^ k = Subalgebra.inclusion hle r := by
     apply Subtype.val_injective
-    simpa using har
+    simpa using hMulPowEq
   have e2 := congrArg ψ e
   rw [map_mul, map_pow] at e2
   have hPsiZero : ψ (Subalgebra.inclusion hle h) = φ h := by rw [← hψ]; rfl
@@ -117,14 +117,14 @@ private theorem extension_apply_eq_div_pow {R R' : Subalgebra L K} (hle : R ≤ 
 private theorem exists_extension_of_pow_mul_mem {R R' : Subalgebra L K} (hle : R ≤ R') (h : R)
     (hrep : ∀ a : R', ∃ (k : ℕ) (r : R), (a : K) * (h : K) ^ k = r) (φ : R →+* ℂ) (hφ : φ h ≠ 0) :
     ∃ ψ : R' →+* ℂ, ψ.comp (Subalgebra.inclusion hle).toRingHom = φ := by
-  choose k r hkBound using hrep
+  choose k r hRep16 using hrep
   have wd : ∀ (a : R') (l : ℕ) (t : R), (a : K) * (h : K) ^ l = t →
       φ (r a) / φ h ^ k a = φ t / φ h ^ l := by
     intro a l t hat
     have e : r a * h ^ l = t * h ^ k a := by
       apply Subtype.val_injective
       push_cast
-      rw [← hkBound a, ← hat]
+      rw [← hRep16 a, ← hat]
       ring
     have e2 := congrArg φ e
     simp only [map_mul, map_pow] at e2
@@ -136,7 +136,7 @@ private theorem exists_extension_of_pow_mul_mem {R R' : Subalgebra L K} (hle : R
   · intro a b
     have hab : ((a * b : R') : K) * (h : K) ^ (k a + k b) = ((r a * r b : R) : K) := by
       push_cast
-      rw [← hkBound a, ← hkBound b]
+      rw [← hRep16 a, ← hRep16 b]
       ring
     dsimp only
     rw [wd (a * b) (k a + k b) (r a * r b) hab, map_mul, pow_add, div_mul_div_comm]
@@ -147,7 +147,7 @@ private theorem exists_extension_of_pow_mul_mem {R R' : Subalgebra L K} (hle : R
     have hab : ((a + b : R') : K) * (h : K) ^ (k a + k b) =
         ((r a * h ^ k b + r b * h ^ k a : R) : K) := by
       push_cast
-      rw [← hkBound a, ← hkBound b]
+      rw [← hRep16 a, ← hRep16 b]
       ring
     dsimp only
     rw [wd (a + b) (k a + k b) (r a * h ^ k b + r b * h ^ k a) hab]
@@ -165,8 +165,8 @@ private theorem extension_unique_of_pow_denominators {R R' : Subalgebra L K} (hl
     (ψ₁ ψ₂ : R' →+* ℂ) (h₁ : ψ₁.comp (Subalgebra.inclusion hle).toRingHom = φ)
     (h₂ : ψ₂.comp (Subalgebra.inclusion hle).toRingHom = φ) : ψ₁ = ψ₂ := by
   ext a
-  obtain ⟨k, r, hkBound⟩ := hrep a
-  rw [extension_apply_eq_div_pow hle h φ hφ ψ₁ h₁ a k r hkBound, extension_apply_eq_div_pow hle h φ hφ ψ₂ h₂ a k r hkBound]
+  obtain ⟨k, r, hRep16⟩ := hrep a
+  rw [extension_apply_eq_div_pow hle h φ hφ ψ₁ h₁ a k r hRep16, extension_apply_eq_div_pow hle h φ hφ ψ₂ h₂ a k r hRep16]
 
 theorem generic_model_evaluation_extension : archSqNormOfLeOfNull := by
   intro hMeasureZero g L K _ _ _ m m' hle hCoord hcoeff s

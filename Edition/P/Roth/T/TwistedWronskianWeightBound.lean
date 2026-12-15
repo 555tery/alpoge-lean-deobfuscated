@@ -31,17 +31,17 @@ theorem twisted_wronskian_weight_bound (hReduction29 : TwistedDerivativeLaws) : 
     by_cases hP : ∏ i, twistedDerivativeCoeffMatrix p b T Q (σ i) i = 0
     · rw [hP, mul_zero]
       exact MvPolynomial.isWeightedHomogeneous_zero _ _ _
-    have hNonzero : ∀ i, twistedDerivativeCoeffMatrix p b T Q (σ i) i ≠ 0 := fun i => Finset.prod_ne_zero_iff.1 hP i (Finset.mem_univ i)
+    have hFactorNe : ∀ i, twistedDerivativeCoeffMatrix p b T Q (σ i) i ≠ 0 := fun i => Finset.prod_ne_zero_iff.1 hP i (Finset.mem_univ i)
     have hle : ∀ i : Fin (T + 1), p * (a + b) * (i : ℕ) ≤ E - (σ i : ℕ) * a := fun i =>
-      not_lt.1 fun hlt => hNonzero i ((iterate_twisted_derivative_weight hReduction29 hQ (σ i) i).2 hlt)
-    have hProdBound := MvPolynomial.IsWeightedHomogeneous.prod Finset.univ (fun i => twistedDerivativeCoeffMatrix p b T Q (σ i) i)
+      not_lt.1 fun hlt => hFactorNe i ((iterate_twisted_derivative_weight hReduction29 hQ (σ i) i).2 hlt)
+    have hHomog := MvPolynomial.IsWeightedHomogeneous.prod Finset.univ (fun i => twistedDerivativeCoeffMatrix p b T Q (σ i) i)
       (fun i => (E - (σ i : ℕ) * a) - p * (a + b) * (i : ℕ)) fun i _ => (iterate_twisted_derivative_weight hReduction29 hQ (σ i) i).1
     have hsum : (∑ i, ((E - (σ i : ℕ) * a) - p * (a + b) * (i : ℕ))) = w := by
       rw [Finset.sum_tsub_distrib _ (fun i _ => hle i),
         Equiv.sum_comp σ (fun k : Fin (T + 1) => E - (k : ℕ) * a), hw]
-    rw [hsum] at hProdBound
+    rw [hsum] at hHomog
     have hC := (MvPolynomial.isWeightedHomogeneous_C (ArithmeticCore.Roth2.wt a b)
-      (((Equiv.Perm.sign σ : ℤ) : ResidueFieldClosure p))).mul hProdBound
+      (((Equiv.Perm.sign σ : ℤ) : ResidueFieldClosure p))).mul hHomog
     rw [zero_add, map_intCast] at hC
     exact hC
   · rw [hw, ← Fin.sum_univ_eq_sum_range (fun j => E - p * (a + b) * j)]

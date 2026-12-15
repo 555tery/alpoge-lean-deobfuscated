@@ -18,7 +18,8 @@ theorem pow_mul_prod_eq_prod_scaled_pow {ι R : Type} [Fintype ι] [CommMonoid R
   simp only [mul_pow, Finset.prod_mul_distrib, ← pow_mul, Finset.prod_pow_eq_pow_sum]
   rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hD]
 
-theorem is_unit_prime_cast_of_ne {p : ℕ} [Fact p.Prime] {q : ℕ} (hq : q.Prime) (hpq : p ≠ q) : IsUnit (q : ResidueClosureWittVectors p) := by
+theorem is_unit_prime_cast_of_ne {p : ℕ} [Fact p.Prime] {q : ℕ} (hq : q.Prime) (hpq : p ≠ q) : IsUnit (q :
+    ResidueClosureWittVectors p) := by
   have : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
   apply WittVector.isUnit_of_coeff_zero_ne_zero
@@ -35,7 +36,8 @@ theorem cast_pow_mul_iterate_frobenius {p : ℕ} [Fact p.Prime] (q a m : ℕ) (x
   | succ m ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih, map_mul, map_pow, map_natCast]
 
 theorem eval_map_eq_zero_of_scaled_root {F : Type} [Field F] [NumberField F] {ι : Type} [Fintype ι] {p : ℕ} [Fact p.Prime]
-    (σ : 𝓞 F →+* ResidueClosureWittVectors p) (q : ℕ) (hq : IsUnit (q : ResidueClosureWittVectors p)) (hQNonneg2 : (q : F) ≠ 0) (y : ι → 𝓞 F) (e : ι → ℕ)
+    (σ : 𝓞 F →+* ResidueClosureWittVectors p) (q : ℕ) (hq : IsUnit (q : ResidueClosureWittVectors p)) (hQNonneg2 :
+        (q : F) ≠ 0) (y : ι → 𝓞 F) (e : ι → ℕ)
     (z : ι → ResidueClosureWittVectors p) (P : MvPolynomial ι (𝓞 F)) (hP : aeval (fun l => (y l : F) / (q : F) ^ e l) P = 0)
     (hz : ∀ l, (q : ResidueClosureWittVectors p) ^ e l * z l = σ (y l)) : eval z (MvPolynomial.map σ P) = 0 := by
   have hW : ∀ d ∈ P.support, ∑ i, e i * d i ≤ P.support.sup fun d => ∑ i, e i * d i :=
@@ -55,7 +57,8 @@ theorem eval_map_eq_zero_of_scaled_root {F : Type} [Field F] [NumberField F] {ι
   have hσ : (q : ResidueClosureWittVectors p) ^ D * eval z (MvPolynomial.map σ P) = σ N := by
     rw [eval_map, eval₂_eq', Finset.mul_sum, hNSpec, map_sum]
     refine Finset.sum_congr rfl fun d hd => ?_
-    rw [mul_left_comm ((q : ResidueClosureWittVectors p) ^ D), pow_mul_prod_eq_prod_scaled_pow (q : ResidueClosureWittVectors p) e d z D (hW d hd)]
+    rw [mul_left_comm ((q : ResidueClosureWittVectors p) ^ D), pow_mul_prod_eq_prod_scaled_pow (q :
+        ResidueClosureWittVectors p) e d z D (hW d hd)]
     simp only [hz, map_mul, map_pow, map_natCast, map_prod]
   rw [hN, map_zero] at hσ
   exact ((hq.pow D).mul_right_eq_zero).mp hσ

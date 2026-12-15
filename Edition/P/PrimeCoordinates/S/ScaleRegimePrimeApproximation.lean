@@ -63,7 +63,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_log_card_prime_pow_le (n
     _ ≤ s.J := hl.trans hIndexJ
 set_option linter.unusedVariables false in
 theorem _root_.ArithmeticCore.Scales.eventually_approx_of_small_change (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hOffNe : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (ς e : ℝ) (y : A.M.F) x
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (ς e : ℝ) (y : A.M.F) x
     (V V' : SampleDomain → ℤ), (∀ p, Eqv (x p) ∧ Le (x p) (partitionValue (𝒮 p).W)) → SizeParams s n C₀ V' →
     prob (fun ω => V ω ≠ V' ω) ≤ 2 * s.J⁻¹ ^ 5 → ArithmeticCore.Scales.GoodApprox 𝒮 ς e y x V → ArithmeticCore.Scales.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y x V' := by
   filter_upwards [ArithmeticCore.Scales.eventually_entropy_error_le (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
@@ -72,7 +72,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_of_small_change (h₀ : 1
     ArithmeticCore.Scales.eventually_le_lambda 4 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s conditionalEntropy_le_error_bound card hIndexJ hl ⟨_, _, _, anti⟩ 𝒮 ς e y x V V' hx eventually_sizeParams_of_large_radius hVPrime2 h
-  clear hOffNe
+  clear hBeLower2
   refine ForMostGoodPrimes.mono h le_rfl fun p H E hE => ?_
   obtain ⟨E₀, hBaseEvent, controlled_approx_of_same_point⟩ := eventually_sizeParams_of_large_radius.2 p
   have hInvJNonneg : 0 ≤ s.J⁻¹ := by positivity
@@ -101,7 +101,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_of_small_change (h₀ : 1
 variable (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 theorem _root_.ArithmeticCore.Scales.eventually_approx_bounded_radius (c : ℕ)
-    (hOffNe : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (ς e R B : ℝ) (y : A.M.F) x (V : SampleDomain → ℤ),
+    (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (ς e R B : ℝ) (y : A.M.F) x (V : SampleDomain → ℤ),
     (∀ p E, Uniform2 E → HasGaussianMoments (x p E) ∧ norm2 (x p E) ≤ 1 ∧ (x p E).mean2 = 0) → SizeParams s n C₀ V → ς < 1 → e ≤ 1 / 2 →
     IsRat d y R B → ArithmeticCore.Scales.GoodApprox 𝒮 ς e y x V →
     ∃ y', IsRat d y' ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) B ∧ ArithmeticCore.Scales.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y' x V := by
@@ -113,7 +113,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_bounded_radius (c : ℕ)
     ArithmeticCore.Scales.eventually_lambda_power_absorption 2 0 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s clip hat hn ht ⟨_, hTLeL, _⟩ small ⟨_, _, _, anti⟩ 𝒮 ς e R B y x V hx eventually_sizeParams_of_large_radius hSigmaLe he hy h
-  clear hOffNe
+  clear hBeLower2
   set a := (ArithmeticCore.Scales.encoding_of_combined_input s).toNNReal
   have ha : (a : ℝ) = (ArithmeticCore.Scales.encoding_of_combined_input s) := Real.coe_toNNReal _ (by linarith)
   have root : 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) := by
@@ -146,18 +146,18 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_bounded_radius (c : ℕ)
   rw [Lift.reduce_centered]
   exact (controlled_approx_of_same_point p E hE.1 (H E hE)).1.trans (by linarith [anti (Nat.le_succ c)])
 theorem _root_.ArithmeticCore.Scales.exists_rational_projection_approx (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 30 * c + 49 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 30 * c + 47 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) {Γ : Type} (Z : SampleDomain → Γ) (v : A.M.F)
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 30 * c + 49 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 30 * c + 47 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) {Γ : Type} (Z : SampleDomain → Γ) (v : A.M.F)
     (R B : ℝ) (localFamily : ∀ p, (𝒮 p).W.M.F), Loc Z → IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (stabilizerProj Z v) ≤ s.invLambdaPow c ∧ ForMostGoodPrimes (s.invLambdaPow c) fun p =>
       dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj Z (localFamily p))) ≤ dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localFamily p)) + s.invLambdaPow c) := by
-  obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.Scales.exists_rat_subgroupProj_approx hA h₀ (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hScale40, hC'⟩ := ArithmeticCore.Scales.exists_rat_subgroupProj_approx hA h₀ (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hC',
     ArithmeticCore.Scales.eventually_lambda_power_absorption 3 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s mean small hl ⟨_, _, pos, _⟩ 𝒮 Γ Z v R B localFamily hDataZ hWitness hR hB
-  clear hOffNe hConstPos
+  clear hBeLower2 hScale40
   rw [pow_zero, mul_one, add_zero] at small
   have hSuccPos := pos (c + 1)
   obtain ⟨I, hI, hIP⟩ := ((Lift.eventually_dist_stabilizerProj_le hDataZ v hSuccPos).and
@@ -171,16 +171,16 @@ theorem _root_.ArithmeticCore.Scales.exists_rational_projection_approx (c : ℕ)
   rw [← ImportedHeightTransferSite.dist_pushforward, ImportedHeightTransferSite.pushforward_fixed_point_proj] at h₃
   exact (dist_triangle4 _ _ _ _).trans ((add_le_add_three h₁ h₂ h₃).trans (by linarith))
 theorem _root_.ArithmeticCore.Scales.wittAdditionPullback (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 30 * c + 79 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (v : A.M.F) (R B : ℝ) (localFamily : ∀ p, (𝒮 p).W.M.F),
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 30 * c + 79 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (v : A.M.F) (R B : ℝ) (localFamily : ∀ p, (𝒮 p).W.M.F),
     IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 → ForMostGoodPrimes (s.invLambdaPow c) fun p =>
       norm2 (fixedProj (localFamily p)) ≤ dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localFamily p)) + s.invLambdaPow c := by
-  obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hScale40, hC'⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   filter_upwards [hC',
     ArithmeticCore.Scales.eventually_lambda_power_absorption 2 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s proj small hl ⟨_, _, pos, anti⟩ 𝒮 v R B localFamily hWitness hR hB
-  clear hOffNe hConstPos
+  clear hBeLower2 hScale40
   rw [pow_zero, mul_one, add_zero] at small
   obtain ⟨w, -, controlled_approx_of_same_point, hMeanBound2⟩ := proj 𝒮 (fun _ => ()) v R B localFamily ⟨∅, fun _ _ _ => rfl⟩ hWitness
     (hR.trans (pow_le_pow_right₀ hl c.le_succ)) hB
@@ -191,7 +191,7 @@ theorem _root_.ArithmeticCore.Scales.wittAdditionPullback (c : ℕ)
   rw [← norm2, ← norm2, ((𝒮 p).pushforward_firstMoment_and_norm _).2, (degree_reduce p.1 w).2, norm2.eq_1 w] at this
   linarith
 theorem _root_.ArithmeticCore.Scales.exists_rational_box_approx (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 36 * c + 183 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 36 * c + 183 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) {q q' : ℕ} (B : Box q q') (z : A.M.F)
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 36 * c + 183 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 36 * c + 183 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) {q q' : ℕ} (B : Box q q') (z : A.M.F)
     (R D : ℝ) (localLift : ∀ p, (𝒮 p).W.M.F), 2 ≤ q → 2 ≤ q' → Real.log q + Real.log q' ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 → IsRat d z R D →
     R ≤ s.lam ^ c → D ≤ s.J → (∀ p, Invariant2 (pair2 B.X B.Y) (localLift p)) →
     ∃ w, IsRat d w (3 * R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (3 * D + s.lam ^ C') ∧ dist w (stabilizerProj B.X w) ≤ s.invLambdaPow c ∧
@@ -199,7 +199,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rational_box_approx (c : ℕ)
         let e := 3 * dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) + 20
         let u := cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p)
         dist (B.g 6 • A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj B.pointAtSix u)) ≤ e ∧ norm2 (fixedProj u) ≤ e ∧ norm2 (fixedProj (stabilizerProj B.pointAtSix u)) ≤ e) := by
-  obtain ⟨C₁, hConstPos, pre⟩ := ArithmeticCore.Scales.exists_rat_indexed_cut_approx hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hScale40, pre⟩ := ArithmeticCore.Scales.exists_rat_indexed_cut_approx hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   obtain ⟨C₂, hProjConst, proj⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ (c + 3) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   set m := C₁ + C₂
   refine ⟨m + 1, by omega, ?_⟩
@@ -215,7 +215,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rational_box_approx (c : ℕ)
     ArithmeticCore.Scales.eventually_lambda_power_absorption 5 0 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s pre proj wittAdditionPullback seven_le_p hl hTLeL ht hm hIndexJ small ⟨_, _, pos, anti⟩ 𝒮 q q' B z R D localLift hq hq' partitionEntropy hz hR hD fix
-  clear hOffNe hConstPos hProjConst
+  clear hBeLower2 hScale40 hProjConst
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
   have hInvLambdaPowLeOne : s.invLambdaPow (c + 3) ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le (c + 3))

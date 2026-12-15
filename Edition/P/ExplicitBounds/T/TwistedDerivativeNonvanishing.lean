@@ -46,7 +46,8 @@ private theorem value_lift_homogeneous_scale {K : Type} [Field K] [Algebra F K] 
 private theorem value_lift_twisted_combination (K : Type) [Field K] [Algebra F K] (G : (BinaryPolynomial F)[X]) (α β : F)
     (lam : BinaryPolynomial F)
     (x y z : K) :
-    evalTernary (lift K (weightedDirectionalDerivative G α β lam)) x y z = algebraMap F K α * evalTernary (lift K (coefficientPartialDerivative 0 G)) x y z +
+    evalTernary (lift K (weightedDirectionalDerivative G α β lam)) x y z = algebraMap F K α * evalTernary
+        (lift K (coefficientPartialDerivative 0 G)) x y z +
       algebraMap F K β * evalTernary (lift K (coefficientPartialDerivative 1 G)) x y z +
       MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F K) lam) * evalTernary
           (lift K (derivative G)) x y z := by
@@ -73,7 +74,8 @@ private theorem degree_product_le_two_mul_cube (N : ℕ) : (N * (1 * (N - 1)) + 
 theorem exists_nonvanishing_direction_at_branch_points [CharZero F] {N : ℕ} {G : (BinaryPolynomial F)[X]} (hF : WeightedMonicForm 1 N G)
     (hΔ : normInAdjoinRoot G (derivative G) ≠ 0)
     (hNonsingular : ∀ x y z : AlgebraicClosure F, x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0 →
-      evalTernary (lift _ (coefficientPartialDerivative 0 G)) x y z ≠ 0 ∨ evalTernary (lift _ (coefficientPartialDerivative 1 G)) x y z ≠ 0 ∨
+      evalTernary (lift _ (coefficientPartialDerivative 0 G)) x y z ≠ 0 ∨
+          evalTernary (lift _ (coefficientPartialDerivative 1 G)) x y z ≠ 0 ∨
         evalTernary (lift _ (derivative G)) x y z ≠ 0) :
     ∃ j : ℕ, j ≤ 2 * N ^ 3 ∧ ∀ x y z : AlgebraicClosure F, x ≠ 0 ∨ z ≠ 0 →
       MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F _) (normInAdjoinRoot G (derivative G))) = 0 →
@@ -119,7 +121,8 @@ theorem exists_nonvanishing_direction_at_branch_points [CharZero F] {N : ℕ} {G
   obtain ⟨Q, hQ⟩ : ∃ Q : AlgebraicClosure F × AlgebraicClosure F → AlgebraicClosure F →
       (AlgebraicClosure F)[X],
       ∀ b y, Q b y = C (evalTernary (lift _ (derivative G)) b.1 y b.2) * X ^ 2 +
-        C (evalTernary (lift _ (coefficientPartialDerivative 1 G)) b.1 y b.2) * X + C (evalTernary (lift _ (coefficientPartialDerivative 0 G)) b.1 y b.2) :=
+        C (evalTernary (lift _ (coefficientPartialDerivative 1 G)) b.1 y b.2) * X + C (evalTernary (lift _
+            (coefficientPartialDerivative 0 G)) b.1 y b.2) :=
     ⟨_, fun _ _ => rfl⟩
   obtain ⟨J, hJDef⟩ : ∃ J : Finset (AlgebraicClosure F),
       J = B.biUnion fun b => (pairSet b).biUnion fun y => (Q b y).roots.toFinset := ⟨_, rfl⟩

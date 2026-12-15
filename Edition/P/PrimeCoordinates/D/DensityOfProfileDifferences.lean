@@ -138,7 +138,8 @@ theorem Closed2.closure_representable_eq_top (H : Closed2 R) :
   have hl : 0 < 2 * μ / (p + 1) := div_pos (by linarith [hμ.1]) (by positivity)
   have hScaledValueNeZero : pairScore p (2 * μ / (p + 1)) ν ≠ 0 := fun e => hxy (by rw [(pair_score_eq_zero_iff hμ hν).1 e])
   refine ⟨.const _ (v μ) + ((v ν - v μ) / pairScore p (2 * μ / (p + 1)) ν) • circlePairScore hl.le,
-    H.represents_add (H.represents_const _) (H.represents_real_smul _ ((H.represents_pair_score hl).congr fun _ h => circlePairScore_apply _ h)), ?_, ?_⟩
+    H.represents_add (H.represents_const _) (H.represents_real_smul _ ((H.represents_pair_score hl).congr fun _ h =>
+        circlePairScore_apply _ h)), ?_, ?_⟩
   · change v μ + _ * circlePairScore hl.le μ = _
     rw [circlePairScore_apply _ hμ, (pair_score_eq_zero_iff hμ hμ).2 rfl, mul_zero, add_zero]
   · change v μ + _ * circlePairScore hl.le ν = _

@@ -53,7 +53,8 @@ theorem coeff_generic_eval_mem [Infinite K] {N : ℕ} (y : Fin (N - 1) → Fin N
           1)).restrictScalars K)
       (polynomialLinearCombinationFamily p K (Fin (N - 1) × ℕ) m N y (genericWittVector2 p K m)) Q
     rw [AlgHom.restrictScalars_apply] at h
-    have hMapAeval3 : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) fun v => (C (x v) : CoordPolynomial K fun _ : ι =>
+    have hMapAeval3 : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) fun v =>
+        (C (x v) : CoordPolynomial K fun _ : ι =>
         m + 1)).restrictScalars
         K : MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →ₐ[K] CoordPolynomial K fun _ : ι => m + 1) :
           MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →+* CoordPolynomial K fun _ : ι => m + 1)
@@ -98,7 +99,8 @@ theorem weight_le_of_mem_support_generic_eval {N : ℕ} (y : Fin (N - 1) → Fin
     (hα : α ∈ (ev K (fun _ : Fin N => m + 1) (polynomialLinearCombinationFamily p K (Fin (N - 1) × ℕ) m N y (genericWittVector2 p
         K m)) Q).support) :
     (Finsupp.weight (fun v : Fin (N - 1) × ℕ => p ^ v.2) α : ℝ) ≤ γ * (p : ℝ) ^ m := by
-  have hz : ∀ i, WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 (CoordPolynomial K fun _ : ι => m + 1) fun v : Fin (N - 1) × ℕ => ((p ^ v.2
+  have hz : ∀ i, WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 (CoordPolynomial K fun _ : ι =>
+      m + 1) fun v : Fin (N - 1) × ℕ => ((p ^ v.2
       : ℕ) : ℤ)) 1 m
       (polynomialLinearCombinationFamily p K (Fin (N - 1) × ℕ) m N y (genericWittVector2 p K m) i) := by
     intro i
@@ -180,7 +182,8 @@ theorem monomial_prod_mem_filtration {N : ℕ} (σ : Type) (c : ℕ)
     split_ifs
     · exact WittAuxiliary.C_mem_weightFiltration _ _
     · exact zero_mem _
-  have h := WittAuxiliary.Filtration2.aeval_mem_of_weight_le (R := K) (coeffwiseWeightFiltration p K ι m σ) (coeffwiseWeightFiltration_mono p K ι m σ) hK
+  have h := WittAuxiliary.Filtration2.aeval_mem_of_weight_le (R := K) (coeffwiseWeightFiltration p K ι m σ)
+      (coeffwiseWeightFiltration_mono p K ι m σ) hK
     (fun v => (c : ℤ) * (p : ℤ) ^ v.2) f ((c : ℤ) * (Finsupp.weight (fun v : Fin (N - 1) × ℕ => p
         ^ v.2) α : ℕ))
     (monomial α (1 : K)) (fun v _ => hf v) (fun a ha => by

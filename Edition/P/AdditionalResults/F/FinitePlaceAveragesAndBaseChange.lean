@@ -50,7 +50,8 @@ theorem one_le_ramificationIndex : 1 ≤ hEvalSingle w := by
   omega
 
 theorem ramificationIndex_le_finrank : hEvalSingle w ≤ finrank ℚ L := by
-  rw [ramificationIndex_eq_multiplicity, Nat.cast_le, ← Nat.pow_dvd_pow_iff_le_right (residueChar_prime w).one_lt, ← absNorm_span_natCast4]
+  rw [ramificationIndex_eq_multiplicity, Nat.cast_le, ← Nat.pow_dvd_pow_iff_le_right (residueChar_prime w).one_lt,
+      ← absNorm_span_natCast4]
   refine (pow_dvd_pow_of_dvd ((natCast_mem_iff_dvd w _).1 (Ideal.absNorm_mem _)) _).trans ?_
   rw [← map_pow]
   exact map_dvd _ (pow_multiplicity_dvd _ _)
@@ -159,7 +160,8 @@ theorem exists_valuationSubring (ι : L →+* ℂ) : ∃ O : ValuationSubring �
     Valuation.isEquiv_iff_val_le_one.2 fun {x} ↦ (O.valuation_le_one_iff _).trans (a x)
   exact ⟨O, fun x => ⟨a x, O.mem_nonunits_iff.trans e.lt_one_iff_lt_one⟩⟩
 
-theorem weakHypothesis_holds : FinitePlaceFacts2 := fun _ _ _ => ⟨fun w => ⟨one_le_ramificationIndex w, ramificationIndex_le_finrank w⟩, fun _ => average_ramification_over_prime,
+theorem weakHypothesis_holds : FinitePlaceFacts2 := fun _ _ _ => ⟨fun w => ⟨one_le_ramificationIndex w,
+    ramificationIndex_le_finrank w⟩, fun _ => average_ramification_over_prime,
   fun _ _ _ f p j => letI := f.toAlgebra; pole_mass_algebraMap p j, fun ι w => exists_valuationSubring w ι⟩
 
 end

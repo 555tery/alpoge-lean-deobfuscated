@@ -19,7 +19,7 @@ namespace FunctionFields
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-private theorem integral_polynomial_of_integral_adjoin {x f : F} [Algebra k[X] F]
+private theorem isIntegral_polynomial_of_adjoin {x f : F} [Algebra k[X] F]
     (hA : ∀ q, algebraMap k[X] F q = aeval x q)
     (hf : IsIntegral (Algebra.adjoin k {x}) f) : IsIntegral k[X] f := by
   obtain ⟨p, pm, hp⟩ := hf
@@ -39,7 +39,7 @@ private theorem integral_polynomial_of_integral_adjoin {x f : F} [Algebra k[X] F
   exact hp
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-private theorem algebra_map_eq_aeval_simple_gen {x : F} [Algebra k[X] k⟮x⟯] [Algebra k[X] F]
+private theorem algebraMap_polynomial_eq_aeval_gen {x : F} [Algebra k[X] k⟮x⟯] [Algebra k[X] F]
     [IsScalarTower k[X] k⟮x⟯ F] (e : ∀ q, algebraMap k[X] F q = aeval x q) (q : k[X]) :
     algebraMap k[X] k⟮x⟯ q = aeval (AdjoinSimple.gen k x) q := by
   apply (algebraMap k⟮x⟯ F).injective
@@ -47,7 +47,7 @@ private theorem algebra_map_eq_aeval_simple_gen {x : F} [Algebra k[X] k⟮x⟯] 
     AdjoinSimple.algebraMap_gen]
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-private theorem valuation_le_one_of_integral2 (A : Subalgebra k F) {f : F} (hf : IsIntegral A f)
+private theorem valuation_le_one_of_isIntegral10 (A : Subalgebra k F) {f : F} (hf : IsIntegral A f)
     (P : Place2 k F) (hP : ∀ a ∈ A, P.1 a ≤ 1) : P.1 f ≤ 1 := by
   have h1 : f ∈ (integralClosure (Subring.closure (A : Set F)) F).toSubring := by
     rw [show Subring.closure (A : Set F) = A.toSubring from Subring.closure_eq A.toSubring]
@@ -55,15 +55,15 @@ private theorem valuation_le_one_of_integral2 (A : Subalgebra k F) {f : F} (hf :
   rw [← iInf_valuationSubring_superset, Subring.mem_iInf] at h1
   exact h1 ⟨P.1.valuationSubring, fun a ha => hP a ha⟩
 
-variable {x : F} (hx : isSeparatingParameter k x)
+variable {x : F} (hx : IsSeparatingElement k x)
 include hx
 
-theorem integral_iff_nonnegative_orders (f : F) :
+theorem isIntegral_adjoin_iff_valuation_nonneg (f : F) :
     IsIntegral (Algebra.adjoin k {x}) f ↔ ∀ P : Place2 k F, 0 ≤ P.ord2 x → 0 ≤ P.ord2 f := by
   constructor
   · intro hf P hP
     rw [Place2.order_nonneg_iff_valuation_le_one2] at hP ⊢
-    refine valuation_le_one_of_integral2 _ hf P fun a ha => ?_
+    refine valuation_le_one_of_isIntegral10 _ hf P fun a ha => ?_
     rw [Algebra.adjoin_singleton_eq_range_aeval] at ha
     obtain ⟨q, rfl⟩ := ha
     exact valuation_aeval_le_one4 P hP q
@@ -74,30 +74,30 @@ theorem integral_iff_nonnegative_orders (f : F) :
     exact h P ((Place2.order_nonneg_iff_valuation_le_one2 P x).2 (hP x (Algebra.self_mem_adjoin_singleton k x)))
 
 
-theorem minpoly_coeff_eq_aeval_of_orders (f : F) (hf : ∀ P : Place2 k F, 0 ≤ P.ord2 x → 0 ≤ P.ord2 f) (i : ℕ) :
+theorem exists_minpoly_coeff_eq_aeval (f : F) (hf : ∀ P : Place2 k F, 0 ≤ P.ord2 x → 0 ≤ P.ord2 f) (i : ℕ) :
     ∃ q : Polynomial k, (minpoly k⟮x⟯ f).coeff i =
       Polynomial.aeval (IntermediateField.AdjoinSimple.gen k x) q := by
   obtain ⟨_, _, _, _, e⟩ := exists_polynomial_fraction_tower (k := k) hx.1
-  have hi : IsIntegral k[X] f := integral_polynomial_of_integral_adjoin e ((integral_iff_nonnegative_orders hx f).2 hf)
+  have hi : IsIntegral k[X] f := isIntegral_polynomial_of_adjoin e ((isIntegral_adjoin_iff_valuation_nonneg hx f).2 hf)
   refine ⟨(minpoly k[X] f).coeff i, ?_⟩
   rw [minpoly.isIntegrallyClosed_eq_field_fractions' k⟮x⟯ hi, coeff_map]
-  exact algebra_map_eq_aeval_simple_gen e _
+  exact algebraMap_polynomial_eq_aeval_gen e _
 
 omit hx in
-private theorem trace_eq_aeval_of_nonnegative_orders {t : F} (ht : isSeparatingParameter k t) (L : IntermediateField k F)
+private theorem exists_trace_eq_aeval {t : F} (ht : IsSeparatingElement k t) (L : IntermediateField k F)
     (hL : L = k⟮t⟯) (g : F) (hg : ∀ P : Place2 k F, 0 ≤ P.ord2 t → 0 ≤ P.ord2 g) :
     ∃ q : k[X], (Algebra.trace L F g : F) = aeval t q := by
   subst hL
   obtain ⟨_, _, _, _, e⟩ := exists_polynomial_fraction_tower (k := k) ht.1
   have := finite_dimensional_over_parameter ht.1
   have hi : IsIntegral k[X] (Algebra.trace k⟮t⟯ F g) :=
-    Algebra.isIntegral_trace (integral_polynomial_of_integral_adjoin e ((integral_iff_nonnegative_orders ht g).2 hg))
+    Algebra.isIntegral_trace (isIntegral_polynomial_of_adjoin e ((isIntegral_adjoin_iff_valuation_nonneg ht g).2 hg))
   obtain ⟨q, hq⟩ := IsIntegrallyClosed.isIntegral_iff.1 hi
   refine ⟨q, ?_⟩
   change algebraMap k⟮t⟯ F _ = _
   rw [← hq, ← IsScalarTower.algebraMap_apply, e]
 
-theorem exists_trace_polynomial_degree_le (m : ℕ) (f : F) (hf : f ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
+theorem exists_trace_eq_aeval_of_bounded_poles (m : ℕ) (f : F) (hf : f ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
     ∃ q : Polynomial k, q.natDegree ≤ m ∧
       Algebra.trace k⟮x⟯ F f = Polynomial.aeval (IntermediateField.AdjoinSimple.gen k x) q := by
   rcases eq_or_ne f 0 with rfl | hfNeZero3
@@ -112,9 +112,9 @@ theorem exists_trace_polynomial_degree_le (m : ℕ) (f : F) (hf : f ∈ combined
   have e1 : k⟮x⟯ = k⟮x⁻¹⟯ := le_antisymm
     (adjoin_simple_le_iff.2 (inv_mem_iff.1 (mem_adjoin_simple_self k x⁻¹)))
     (adjoin_simple_le_iff.2 (inv_mem (mem_adjoin_simple_self k x)))
-  have hsep : isSeparatingParameter k x⁻¹ :=
+  have hsep : IsSeparatingElement k x⁻¹ :=
     ⟨fun c => hx.1 (IsAlgebraic.inv_iff.1 c), by rw [← e1]; exact hx.2⟩
-  obtain ⟨q, hq⟩ := trace_eq_aeval_of_nonnegative_orders hx k⟮x⟯ rfl f fun P hP => by
+  obtain ⟨q, hq⟩ := exists_trace_eq_aeval hx k⟮x⟯ rfl f fun P hP => by
     have := hValLower P
     rwa [max_eq_right (by omega), mul_zero, neg_zero] at this
   have hValNonneg : ∀ P : Place2 k F, 0 ≤ P.ord2 x⁻¹ → 0 ≤ P.ord2 (f * x ^ (-(m : ℤ))) :=
@@ -123,7 +123,7 @@ theorem exists_trace_polynomial_degree_le (m : ℕ) (f : F) (hf : f ∈ combined
     rw [hxi] at hP
     rw [P.order_mul3 hfNeZero3 (zpow_ne_zero _ x0), P.order_zpow2, max_eq_left (by omega)] at *
     nlinarith
-  obtain ⟨r, hr⟩ := trace_eq_aeval_of_nonnegative_orders hsep k⟮x⟯ e1 _ hValNonneg
+  obtain ⟨r, hr⟩ := exists_trace_eq_aeval hsep k⟮x⟯ e1 _ hValNonneg
   have hmem : x ^ (-(m : ℤ)) ∈ k⟮x⟯ := zpow_mem (mem_adjoin_simple_self k x) _
   have hTraceEq : (Algebra.trace k⟮x⟯ F (f * x ^ (-(m : ℤ))) : F) =
       x ^ (-(m : ℤ)) * (Algebra.trace k⟮x⟯ F f : F) := by

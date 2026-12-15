@@ -22,10 +22,10 @@ theorem twice_mul_p_plus_ceil_div_le (p N : ℕ) (hN : N ≠ 0) : 2 * (N * pPlus
 
 def boundedRepresentativesWithWitness : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] (p : ℕ) [Fact p.Prime] [CharP K p] (a N : ℕ)
   (G b c : K[X][X]) (Δ : K[X]), CurveDifferentialHypotheses p a N G b c Δ → 30 * a * N ^ 2 < p →
-  ∀ q qs exists_subgroup_transfer_data R R' : K[X][X], DegreeCompatible p G b c Δ q qs exists_subgroup_transfer_data R R' → Condition p a N Δ 0 R R' →
-    ∃ q' hqPrimeData hqPrimeSpec ρ : K[X][X], DegreeCompatible p G b c Δ q' hqPrimeData hqPrimeSpec R R' ∧ LaurentPoly a (D.wittDen p a N : ℕ) q' ∧
-      LaurentPoly a ((D.wittDen p a N : ℤ) - (a + 1) * p) hqPrimeData ∧ LaurentPoly a ((D.wittDen p a N : ℤ) - 2 * p) hqPrimeSpec ∧
+  ∀ q qs qDouble R R' : K[X][X], DegreeCompatible p G b c Δ q qs qDouble R R' → Condition p a N Δ 0 R R' →
+    ∃ q' hqPrimeData qThird ρ : K[X][X], DegreeCompatible p G b c Δ q' hqPrimeData qThird R R' ∧ LaurentPoly a (D.wittDen p a N : ℕ) q' ∧
+      LaurentPoly a ((D.wittDen p a N : ℤ) - (a + 1) * p) hqPrimeData ∧ LaurentPoly a ((D.wittDen p a N : ℤ) - 2 * p) qThird ∧
       LaurentPoly a (((p * Δ.natDegree : ℕ) : ℤ) + a * ((N : ℤ) - 1)) ρ ∧ G ∣ C (Δ ^ p) * q' - (R + c * ρ) ∧
-      G ∣ C (Δ ^ p) * hqPrimeData - derivative G ^ p * ρ ∧ G ∣ C (Δ ^ p) * hqPrimeSpec - (R' + coeffwiseDerivative2 G ^ p * ρ)
+      G ∣ C (Δ ^ p) * hqPrimeData - derivative G ^ p * ρ ∧ G ∣ C (Δ ^ p) * qThird - (R' + coeffwiseDerivative2 G ^ p * ρ)
 
 end ArithmeticCore.EffectiveDiophantineBounds

@@ -49,7 +49,8 @@ theorem second_stage_membership : SecondStageReduction := by
     have hl : (X (.inl 1) * (X (.inl 0) + X (.inl 1)) : MvPolynomial (PointIndex r)
         (PrimeFieldClosure p)).IsHomogeneous 2 :=
       (isHomogeneous_X _ _).mul ((isHomogeneous_X _ _).add (isHomogeneous_X _ _))
-    exact WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (p := p) (K := PrimeFieldClosure p) hDepthAtLeastOne (hl.pow (2 * κ + 1)))
+    exact WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (p := p) (K :=
+        PrimeFieldClosure p) hDepthAtLeastOne (hl.pow (2 * κ + 1)))
   have hTWeightK : T ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k :=
     WeightBounds.relax_weight_bound (fun _ => le_rfl) (by exact_mod_cast
                                                                     (by omega : 2 * (2 * κ + 1) ≤ k)) hTWeight
@@ -65,12 +66,15 @@ theorem second_stage_membership : SecondStageReduction := by
           (2 * (2 * κ + 1) - (3 * κ + 2)) →
       (X 1 * (X 0 + X 1)) ^ (2 * κ + 1) = h * q₁ + ℓ ^ (3 * κ + 2) * q₂ →
       ∀ V, V = wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl ℓ) ^ (3 * κ + 2) →
-      T ∈ (Submodule.span (PrimeFieldClosure p) {V} ⊔ relationSpace p (PrimeFieldClosure p) (m + 1) k (evaluatedWittTriple p (PrimeFieldClosure p) r m) ⊔
+      T ∈ (Submodule.span (PrimeFieldClosure p) {V} ⊔ relationSpace p (PrimeFieldClosure p) (m +
+          1) k (evaluatedWittTriple p (PrimeFieldClosure p) r m) ⊔
         stageSpace p (PrimeFieldClosure p) r m D N κ k τ 1) * weightAtMost p _ (PrimeFieldClosure p) 1 k := by
     intro ℓ q₁ q₂ hℓ hq₁ hq₂ e V hV
-    have hTEq : T = embedTwoVariables p (PrimeFieldClosure p) r m (wittFrobeniusSubstitution p _ (PrimeFieldClosure p) h) * wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl q₁) +
+    have hTEq : T = embedTwoVariables p (PrimeFieldClosure p) r m (wittFrobeniusSubstitution p _
+        (PrimeFieldClosure p) h) * wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl q₁) +
         V * wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl q₂) := by
-      have e' := congrArg (fun f => wittFrobeniusSubstitution p (fun _ : PointIndex r => m + 1) (PrimeFieldClosure p) (rename Sum.inl f)) e
+      have e' := congrArg (fun f => wittFrobeniusSubstitution p (fun _ : PointIndex r =>
+          m + 1) (PrimeFieldClosure p) (rename Sum.inl f)) e
       rw [hV, (hU p (PrimeFieldClosure p) r m).2, hT]
       simp only [map_add, map_mul, map_pow, rename_X] at e' ⊢
       linear_combination e'
@@ -86,7 +90,8 @@ theorem second_stage_membership : SecondStageReduction := by
     have hQOneWeight : wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl q₁) ∈ weightAtMost p _ (PrimeFieldClosure p) 1
         ((2 * (2 * κ + 1) - δ : ℕ) : ℝ) :=
       WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight hDepthAtLeastOne (hq₁.rename_isHomogeneous))
-    have hQTwoWeight : wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl q₂) ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k :=
+    have hQTwoWeight : wittFrobeniusSubstitution p _ (PrimeFieldClosure p) (rename Sum.inl q₂) ∈
+        weightAtMost p _ (PrimeFieldClosure p) 1 k :=
       WeightBounds.relax_weight_bound (fun _ => le_rfl) (by exact_mod_cast
                                                                       (by omega : 2 * (2 * κ + 1) -
                                                                             (3 * κ + 2) ≤ k))

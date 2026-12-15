@@ -11,7 +11,9 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 pairGradingTwist ackermannBound2 truncatedInversePow unitShiftedVariables dehomogenize6 pivotTailWitt scaledSubstitution special_sets_and_minimal_closure unitShiftedVariables_inl unitShiftedVariables_pivot unitShiftedVariables_slot truncate_truncatedInversePow
+open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 pairGradingTwist ackermannBound2 truncatedInversePow
+    unitShiftedVariables dehomogenize6 pivotTailWitt scaledSubstitution special_sets_and_minimal_closure
+    unitShiftedVariables_inl unitShiftedVariables_pivot unitShiftedVariables_slot truncate_truncatedInversePow
   dehomogenize_X_pivot dehomogenize_X_of_ne2 pivotTail_coeff_zero)
 
 namespace RelationCoefficientSubstitutionLaws
@@ -66,10 +68,12 @@ theorem homogenized_witt_coeff_identity : RelationCoefficientSubstitutionLaws :=
       have := congrArg (fun z => z.coeff ⟨j, hj⟩) hxy
       simpa only [WittVector.coeff_truncate] using this
     apply hWittPair
-    have hTruncateMap : ∀ l : ι, WittVector.truncate n (WittVector.map (scaledSubstitution (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+    have hTruncateMap : ∀ l : ι, WittVector.truncate n (WittVector.map (scaledSubstitution (s := s) (φ :=
+        Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
         (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) l)) =
         WittVector.truncate n (unitShiftedVariables (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl l)) *
-          WittVector.truncate n (truncatedInversePow (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n (ackermannBound2 n k τ l)) := by
+          WittVector.truncate n (truncatedInversePow (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n
+              (ackermannBound2 n k τ l)) := by
       intro l
       rw [← map_mul, unitShiftedVariables_inl]
       refine TruncatedWittVector.ext fun m => ?_
@@ -78,11 +82,14 @@ theorem homogenized_witt_coeff_identity : RelationCoefficientSubstitutionLaws :=
         simp [wittVariables, m.isLt]
       rw [hm, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, scaledSubstitution, ev]
       exact aeval_X _ _
-    calc WittVector.truncate n (WittVector.map (scaledSubstitution (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
+    calc WittVector.truncate n (WittVector.map (scaledSubstitution (s := s) (φ :=
+        Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k τ).toRingHom
           (wittRelationFamily4 p n ρ i))
         = eval₂ ((WittVector.truncate n).comp (WittVector.map C))
-            (fun l => WittVector.truncate n (unitShiftedVariables (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl l)) *
-              WittVector.truncate n (truncatedInversePow (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n (ackermannBound2 n k τ l))) (ρ i) := by
+            (fun l => WittVector.truncate n (unitShiftedVariables (s := s) (φ :=
+                Unit) p (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl l)) *
+              WittVector.truncate n (truncatedInversePow (s := s) (φ :=
+                  Unit) p (PrimeCoordinates.PrimeFieldClosure p) n (ackermannBound2 n k τ l))) (ρ i) := by
           rw [wittRelationFamily4, eval₂_comp_left, eval₂_comp_left, witt_map_polynomial_hom]
           simp only [Function.comp_def, hTruncateMap]
       _ = WittVector.truncate n (truncatedInversePow (s := s) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n (E i)) *
@@ -96,17 +103,20 @@ theorem homogenized_witt_coeff_identity : RelationCoefficientSubstitutionLaws :=
               simp only [Function.comp_apply, unitShiftedVariables_pivot]
               exact truncate_truncatedInversePow p n hn levelStepCount)
       _ = _ := by rw [map_mul, eval₂_comp_left]
-  · have h1 : ∀ m, 0 < m → (1 : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ExtendedIndex2 ι Unit s => n))).coeff m = 0 := by
+  · have h1 : ∀ m, 0 < m → (1 : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ :
+      ExtendedIndex2 ι Unit s => n))).coeff m = 0 := by
       intro m h
       exact WittVector.one_coeff_eq_of_pos p _ m h
-    have hd : ∀ m, (1 : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ExtendedIndex2 ι Unit s => n))).coeff m = 0 ∨
+    have hd : ∀ m, (1 : WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ :
+        ExtendedIndex2 ι Unit s => n))).coeff m = 0 ∨
         (pivotTailWitt (ι := ι) (φ := Unit) (s := s) p (PrimeCoordinates.PrimeFieldClosure p) n).coeff m = 0 := by
       intro m
       rcases Nat.eq_zero_or_pos m with rfl | h
       · exact Or.inr (pivotTail_coeff_zero p _ n)
       · exact Or.inl (h1 m h)
     have hWittMap : ∀ l : ExtendedIndex2 ι Unit s, WittVector.map (dehomogenize6 (PrimeCoordinates.PrimeFieldClosure p) n hn).toRingHom
-        (wittVariables p (fun _ : ExtendedIndex2 ι Unit s => n) (PrimeCoordinates.PrimeFieldClosure p) l) = unitShiftedVariables p (PrimeCoordinates.PrimeFieldClosure p) n l := by
+        (wittVariables p (fun _ : ExtendedIndex2 ι Unit s => n) (PrimeCoordinates.PrimeFieldClosure p) l) =
+            unitShiftedVariables p (PrimeCoordinates.PrimeFieldClosure p) n l := by
       intro l
       rcases l with l | (v | q)
       · rw [unitShiftedVariables_inl]
@@ -149,7 +159,8 @@ theorem homogenized_witt_coeff_identity : RelationCoefficientSubstitutionLaws :=
     have hr : wittRelationFamily4 p n (extendedRelationPolys (s := s) n k τ E ρ u) (Sum.inl i) =
         eval₂ (WittVector.map C) (wittVariables p (fun _ : ExtendedIndex2 ι Unit s => n) (PrimeCoordinates.PrimeFieldClosure p))
           (weightedHomogenize2 (s := s) (ackermannBound2 n k τ) (E i) (ρ i)) := rfl
-    have hc : dehomogenize6 (PrimeCoordinates.PrimeFieldClosure p) n hn ((wittRelationFamily4 p n (extendedRelationPolys (s := s) n k τ E ρ u) (Sum.inl i)).coeff j) =
+    have hc : dehomogenize6 (PrimeCoordinates.PrimeFieldClosure p) n hn ((wittRelationFamily4 p n (extendedRelationPolys (s :=
+        s) n k τ E ρ u) (Sum.inl i)).coeff j) =
         (WittVector.map (dehomogenize6 (PrimeCoordinates.PrimeFieldClosure p) n hn).toRingHom
           (wittRelationFamily4 p n (extendedRelationPolys (s := s) n k τ E ρ u) (Sum.inl i))).coeff j :=
       (WittVector.map_coeff _ _ _).symm

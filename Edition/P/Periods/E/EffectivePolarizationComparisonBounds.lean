@@ -8,7 +8,7 @@ import P.Periods.E.EquivariantComparisonOfIntegralForms
 import P.Periods.P.PeriodMatricesAndThetaTableCriterion
 import P.Periods.U.UniformBoundsFromPeriodRepresentatives
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Finset
 
@@ -56,7 +56,7 @@ theorem IsPolarizationForm.list_reverse2 {j : Matrix κ κ ℝ} {E E₁ : Matrix
       ℝ)).PosSemidef)
     (ht : Fintype.card κ ≤ t) :
       (jᵀ * ((k * (k * H + 1) ^ t) • E₁ - E).map ((↑) : ℤ → ℝ)).PosSemidef := by
-  obtain ⟨E', hEPrime⟩ := hE.exponent
+  obtain ⟨E', hPolar8⟩ := hE.exponent
   obtain ⟨U, hU, e⟩ :=
     CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.1 hE.positive.isStrictlyPositive
   have cast (a : ℕ) (X Y : Matrix κ κ ℤ) : jᵀ * (a • X - Y).map ((↑) : ℤ → ℝ) =
@@ -70,7 +70,7 @@ theorem IsPolarizationForm.list_reverse2 {j : Matrix κ κ ℝ} {E E₁ : Matrix
   have k₁ : (0 : ℝ) < k := Nat.cast_pos.2 k₀.bot_lt
   have d : (k : ℝ) ^ Fintype.card κ * (jᵀ * E₁.map ((↑) : ℤ → ℝ)).det = (E' * E₁).det *
     (jᵀ * E.map ((↑) : ℤ → ℝ)).det := by
-    have := congrArg (fun X => ((X.det : ℤ) : ℝ)) hEPrime
+    have := congrArg (fun X => ((X.det : ℤ) : ℝ)) hPolar8
     simp only [det_mul, det_smul, det_one, Int.cast_mul, mul_one, Int.cast_pow, Int.cast_natCast,
       ← Nat.cast_smul_eq_nsmul ℤ, ← Int.cast_det] at this ⊢
     rw [← this]
@@ -106,41 +106,41 @@ theorem IsPolarizationForm.list_reverse2 {j : Matrix κ κ ℝ} {E E₁ : Matrix
     star_eq_conjTranspose,
     smul_smul, Nat.cast_mul, Nat.cast_pow, mul_comm]
 
-end PeriodLatticeRealization
+end Reduction24
 
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open CategoryTheory in
-theorem QuotientRepresentation.of_isomorphic {K : AlgebraicIntermediateField2} {x : VarietyEncoding} {A B : AbelianVariety5 K}
-    (h : QuotientRepresentation x B) (i : Isomorphic2 A B) :
-    QuotientRepresentation x A := by
+theorem EncodesVariety.of_isomorphic {K : AlgebraicIntermediateField2} {x : PeriodPolynomialCode} {A B : AbelianVariety5 K}
+    (h : EncodesVariety x B) (i : AreIsomorphic A B) :
+    EncodesVariety x A := by
   obtain ⟨f, φ, hφ⟩ := i
   obtain ⟨p, q, c, origin, points⟩ := h
   have mor : ∀ P : GeometricPoints2 A, (φ P).toSchemeHom = P.toSchemeHom ≫ f.hom.left :=
     fun P => congrArg CommaMorphism.left (hφ P)
   refine ⟨p, q, importedCharts.comap2 c f, ?_, fun y => Iff.trans ⟨?_, ?_⟩ (points y)⟩
-  · rw [importedCharts.has_chart_coordinates_comap_iff c, ← mor, map_zero]
+  · rw [importedCharts.hasChartCoordinates_map_iff c, ← mor, map_zero]
     exact origin
   · rintro ⟨P, hP⟩
-    exact ⟨φ P, mor P ▸ (importedCharts.has_chart_coordinates_comap_iff c f _ y).1 hP⟩
+    exact ⟨φ P, mor P ▸ (importedCharts.hasChartCoordinates_map_iff c f _ y).1 hP⟩
   · rintro ⟨P, hP⟩
-    refine ⟨Additive.ofMul (P.toOverHom ≫ f.inv), (importedCharts.has_chart_coordinates_comap_iff c f _ y).2 ?_⟩
+    refine ⟨Additive.ofMul (P.toOverHom ≫ f.inv), (importedCharts.hasChartCoordinates_map_iff c f _ y).2 ?_⟩
     have : P.toSchemeHom = ((P.toOverHom ≫ f.inv) ≫ f.hom).left := by
       rw [Category.assoc, f.inv_hom_id, Category.comp_id]
       rfl
     rwa [this] at hP
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -149,31 +149,31 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {j j' : Matrix κ κ ℝ} {E 
     {k k' : ℕ}
 
 omit [DecidableEq κ] in
-private theorem map_zmod_matrix_mul (R : Type) [Ring R] (a b : Matrix κ κ ℤ) :
+private theorem intCast_map_mul2 (R : Type) [Ring R] (a b : Matrix κ κ ℤ) :
     (a * b).map ((↑) : ℤ → R) = a.map (↑) * b.map (↑) :=
   Matrix.map_mul (f := Int.castRingHom R)
 
-private theorem IsPolarizationForm.renameWittVariables (h : IsPolarizationForm j' E k) (unit : IsUnit a)
+private theorem IsPolarizationForm.conj_of_intertwines (h : IsPolarizationForm j' E k) (unit : IsUnit a)
     (linear : IntertwinesComplex j j' a) :
     IsPolarizationForm j (aᵀ * E * a) k := by
   obtain ⟨b, right, left⟩ := isUnit_iff_exists.1 unit
-  obtain ⟨E', hEPrime⟩ := h.exponent
+  obtain ⟨E', hPolar8⟩ := h.exponent
   refine ⟨by simp [h.alternating, mul_assoc], ?_, b * E' * bᵀ, ?_⟩
   · have real : IsUnit (a.map ((↑) : ℤ → ℝ)) := unit.map (Int.castRingHom ℝ).mapMatrix
     have pos := h.positive.conjTranspose_mul_mul_same (mulVec_injective_of_isUnit real)
     rwa [conjTranspose_eq_transpose_of_trivial, ← mul_assoc, ← transpose_mul,
       ← show _ = _ from linear, transpose_mul,
-      mul_assoc jᵀ, mul_assoc jᵀ, ← transpose_map, ← map_zmod_matrix_mul, ← map_zmod_matrix_mul] at pos
+      mul_assoc jᵀ, mul_assoc jᵀ, ← transpose_map, ← intCast_map_mul2, ← intCast_map_mul2] at pos
   · calc _ = b * (E' * (a * b)ᵀ * E) * a := by simp only [transpose_mul, mul_assoc]
-      _ = _ := by rw [right, transpose_one, mul_one, hEPrime, mul_smul_comm, smul_mul_assoc, mul_one,
+      _ = _ := by rw [right, transpose_one, mul_one, hPolar8, mul_smul_comm, smul_mul_assoc, mul_one,
         left]
 
 omit [DecidableEq κ] in
-private theorem ScalesPolarization.renameWittVariables {r r' : Matrix κ κ Constructions2} {c : Constructions2}
+private theorem ScalesPolarization.conj_of_intertwines {r r' : Matrix κ κ ProfiniteIntegers2} {c : ProfiniteIntegers2}
     (h : ScalesPolarization r' c E E)
-    (ha : IntertwinesGalois r r' a a) : ScalesPolarization r c (aᵀ * E * a) (aᵀ * E * a) := by
-  unfold ScalesPolarization IntertwinesGalois at *
-  rw [map_zmod_matrix_mul, map_zmod_matrix_mul, transpose_map]
+    (ha : Intertwines2 r r' a a) : ScalesPolarization r c (aᵀ * E * a) (aᵀ * E * a) := by
+  unfold ScalesPolarization Intertwines2 at *
+  rw [intCast_map_mul2, intCast_map_mul2, transpose_map]
   calc _ = (a.map (↑) * r)ᵀ * E.map (↑) * (a.map (↑) * r) := by simp only [transpose_mul, mul_assoc]
     _ = (a.map (↑))ᵀ * (r'ᵀ * E.map (↑) * r') * a.map (↑) := by
       simp only [← ha, transpose_mul, mul_assoc]
@@ -183,18 +183,18 @@ end FiniteSIntegralMatrixCosets
 
 open CategoryTheory
 
-private theorem isGeometricHom_of_comp_eq {K : AlgebraicIntermediateField2} {A B : AbelianVariety5 K} {f : A.X ⟶ B.X}
+private theorem isAlgebraicHom_of_comp {K : AlgebraicIntermediateField2} {A B : AbelianVariety5 K} {f : A.X ⟶ B.X}
     {φ : GeometricPoints2 A →+ GeometricPoints2 B}
-    (h : ∀ P, (φ P).toOverHom = P.toOverHom ≫ f) : IsGeometricHom φ :=
+    (h : ∀ P, (φ P).toOverHom = P.toOverHom ≫ f) : IsAlgebraicPointsHom φ :=
   ⟨Limits.pullback.fst _ _ ≫ f.left, by
     rw [Category.assoc, Over.w, Limits.pullback.condition], fun P s h₁ _ => by
     rw [← Category.assoc, h₁]
     exact congrArg CommaMorphism.left (h P)⟩
 
-theorem Isomorphic2.exists_matrix_coordinate_vectors {K : AlgebraicIntermediateField2} [NumberField K] {A B : AbelianVariety5 K}
-    (h : Isomorphic2 A B) {e : AlgebraicClosureRat →+* ℂ} {g : ℕ}
-    (F : UniformizationData A e g) (F' : UniformizationData B e g) : ∃ a : Matrix (symplecticIndex g) (symplecticIndex g) ℤ, IsUnit a ∧
-      IntertwinesComplex F.complex F'.complex a ∧ ∀ s, IntertwinesGalois (F.law s) (F'.law s) a a := by
+theorem AreIsomorphic.exists_intertwining_matrix {K : AlgebraicIntermediateField2} [NumberField K] {A B : AbelianVariety5 K}
+    (h : AreIsomorphic A B) {e : AlgebraicClosureRat →+* ℂ} {g : ℕ}
+    (F : AnalyticUniformization2 A e g) (F' : AnalyticUniformization2 B e g) : ∃ a : Matrix (symplecticIndex g) (symplecticIndex g) ℤ, IsUnit a ∧
+      IntertwinesComplex F.complex F'.complex a ∧ ∀ s, Intertwines2 (F.law s) (F'.law s) a a := by
   obtain ⟨f, φ, hφ⟩ := h
   have left : Function.LeftInverse (fun P : GeometricPoints2 B =>
     (Additive.ofMul (P.toOverHom ≫ f.inv) : GeometricPoints2 A)) φ := fun P =>
@@ -206,19 +206,19 @@ theorem Isomorphic2.exists_matrix_coordinate_vectors {K : AlgebraicIntermediateF
     refine Additive.toMul.injective ((hφ _).trans ?_)
     change (P.toOverHom ≫ f.inv) ≫ f.hom = P.toOverHom
     rw [Category.assoc, f.inv_hom_id, Category.comp_id]
-  obtain ⟨a, la, ha⟩ := F.exists_intertwiner_of_hom F' (isGeometricHom_of_comp_eq hφ)
+  obtain ⟨a, la, ha⟩ := F.exists_intertwiner_of_hom F' (isAlgebraicHom_of_comp hφ)
   obtain ⟨b, -, hb⟩ :=
-    F'.exists_intertwiner_of_hom F (isGeometricHom_of_comp_eq (φ := φ.inverse _ left right) fun _ => rfl)
-  have h₁ : F.RepresentsTorsionMap F (AddMonoidHom.id _) (b * a) := fun q => by
-    rw [map_zmod_matrix_mul, ← mulVec_mulVec, ← hb, ← ha]
+    F'.exists_intertwiner_of_hom F (isAlgebraicHom_of_comp (φ := φ.inverse _ left right) fun _ => rfl)
+  have h₁ : F.TorsionCompatible F (AddMonoidHom.id _) (b * a) := fun q => by
+    rw [intCast_map_mul2, ← mulVec_mulVec, ← hb, ← ha]
     exact (left _).symm
-  have h₂ : F.RepresentsTorsionMap F (AddMonoidHom.id _) 1 := fun q => by
+  have h₂ : F.TorsionCompatible F (AddMonoidHom.id _) 1 := fun q => by
     rw [Matrix.map_one _ Int.cast_zero Int.cast_one, one_mulVec]
     rfl
-  have one := (UniformizationData.galois_compat_iff_torsion_action h₁ h₂ 1).2 fun _ _ => rfl
-  rw [IntertwinesGalois, map_one, one_mul, mul_one] at one
-  refine ⟨a, IsUnit.of_mul_eq_one_right b (Constructions2.mapFiltration_injective one), la, fun s =>
-    (UniformizationData.galois_compat_iff_torsion_action ha ha s).2 fun N m =>
+  have one := (AnalyticUniformization2.intertwinesGalois_iff h₁ h₂ 1).2 fun _ _ => rfl
+  rw [Intertwines2, map_one, one_mul, mul_one] at one
+  refine ⟨a, IsUnit.of_mul_eq_one_right b (ProfiniteIntegers2.map_intCast_injective one), la, fun s =>
+    (AnalyticUniformization2.intertwinesGalois_iff ha ha s).2 fun N m =>
       Additive.toMul.injective (Eq.trans ?_ (hφ _).symm)⟩
   change specOverMap3 _ (fixing_aut_comp_algebra_map s) ≫ (φ _).toOverHom =
     (specOverMap3 _ (fixing_aut_comp_algebra_map s) ≫ Points4.toOverHom _) ≫ f.hom
@@ -242,63 +242,63 @@ private theorem posSemidef_smul_sub_mono {κ : Type} [Fintype κ] [DecidableEq �
     rw [succ_nsmul, add_sub_right_comm, Matrix.map_add _ Int.cast_add, mul_add]
     exact ih.add hX.posSemidef
 
-theorem Isomorphic2.exists_small_matrix_for_relations {K : AlgebraicIntermediateField2} [NumberField K] {A B : AbelianVariety5 K}
-    (iso : Isomorphic2 A B) {e : AlgebraicClosureRat →+* ℂ}
-    {g t : ℕ} (F : UniformizationData A e g) (F' : UniformizationData B e g) {χ : absoluteFixingGroup2 K →* Constructions2}
+theorem AreIsomorphic.exists_polarization_comparison2 {K : AlgebraicIntermediateField2} [NumberField K] {A B : AbelianVariety5 K}
+    (iso : AreIsomorphic A B) {e : AlgebraicClosureRat →+* ℂ}
+    {g t : ℕ} (F : AnalyticUniformization2 A e g) (F' : AnalyticUniformization2 B e g) {χ : absoluteFixingGroup2 K →* ProfiniteIntegers2}
     {E E' : Matrix (symplecticIndex g) (symplecticIndex g) ℤ} (ht : 2 * g ≤ t) (dual : HasTraceDuality F.complex t.factorial)
-    (hE : IsPolarizationForm F.complex E t.factorial) (hEPrime : IsPolarizationForm F'.complex E' t.factorial)
+    (hE : IsPolarizationForm F.complex E t.factorial) (hPolar8 : IsPolarizationForm F'.complex E' t.factorial)
     (inv : ∀ s, ScalesPolarization (F.law s) (χ s) E E) (inv' : ∀ s,
       ScalesPolarization (F'.law s) (χ s) E' E') :
     ∃ a : Matrix (symplecticIndex g) (symplecticIndex g) ℤ, IsUnit a ∧ IntertwinesComplex F.complex F'.complex a ∧
-      (∀ s, IntertwinesGalois (F.law s) (F'.law s) a a) ∧
+      (∀ s, Intertwines2 (F.law s) (F'.law s) a a) ∧
         (F.complexᵀ * (polarizationComparisonConst t • E - aᵀ * E' * a).map ((↑) : ℤ → ℝ)).PosSemidef ∧
         (F.complexᵀ * (polarizationComparisonConst t • (aᵀ * E' * a) - E).map ((↑) : ℤ → ℝ)).PosSemidef := by
-  obtain ⟨a, unit, la, hAgreement2⟩ := iso.exists_matrix_coordinate_vectors F F'
+  obtain ⟨a, unit, la, hAgreement2⟩ := iso.exists_intertwining_matrix F F'
   have card : Fintype.card (symplecticIndex g) ≤ t := by
     rw [Fintype.card_sum, Fintype.card_fin]
     omega
   obtain ⟨u, unit', hLabelCoord, hAdmissible4, small⟩ :=
     exists_equivariant_unit_bounded_form _ _ F.complex F.law χ E (aᵀ * E' * a) t card dual hE
-    (hEPrime.renameWittVariables unit la) inv (fun s => (inv' s).renameWittVariables (hAgreement2 s)) fun s a ha =>
+    (hPolar8.conj_of_intertwines unit la) inv (fun s => (inv' s).conj_of_intertwines (hAgreement2 s)) fun s a ha =>
       (galois_descent_of_period_matrices K A A e g F F a ha).1 s
   have linear : IntertwinesComplex F.complex F'.complex (a * u) := by
     unfold IntertwinesComplex at *
-    rw [map_zmod_matrix_mul, mul_assoc, hLabelCoord, ← mul_assoc, la, mul_assoc]
-  have pos := (hEPrime.renameWittVariables (unit.mul unit') linear).positive
+    rw [intCast_map_mul2, mul_assoc, hLabelCoord, ← mul_assoc, la, mul_assoc]
+  have pos := (hPolar8.conj_of_intertwines (unit.mul unit') linear).positive
   rw [show uᵀ * (aᵀ * E' * a) * u = (a * u)ᵀ * E' * (a * u) by
     simp only [transpose_mul, mul_assoc]] at small
   refine ⟨a * u, unit.mul unit', linear, fun s => ?_, posSemidef_smul_sub_mono hE.positive small le_self_add,
     posSemidef_smul_sub_mono pos (hE.list_reverse2 t.factorial_ne_zero pos small card) le_add_self⟩
-  rw [IntertwinesGalois, map_zmod_matrix_mul, ← mul_assoc, hAgreement2 s, mul_assoc, hAdmissible4 s, mul_assoc]
+  rw [Intertwines2, intCast_map_mul2, ← mul_assoc, hAgreement2 s, mul_assoc, hAdmissible4 s, mul_assoc]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 variable {β D S : ℕ → ℕ}
 
 theorem comparisonBound_of_traceDual (h : ∀ n, HoldsForBoundedPeriodData (β n) n fun F => HasTraceDuality F.complex (D n).factorial) :
     PolarizationComparisonBound β fun n k => polarizationComparisonConst (D n + k + 2 * β n) := by
-  intro n k K _ A e g F hb hg hK good B F' χ E E' _ hE hEPrime inv inv' iso
+  intro n k K _ A e g F hb hg hK good B F' χ E E' _ hE hPolar8 inv inv' iso
   have d : k.factorial ∣ (D n + k + 2 * β n).factorial :=
     Nat.factorial_dvd_factorial (le_add_right le_add_self)
-  exact iso.exists_small_matrix_for_relations F F' (le_add_left (Nat.mul_le_mul_left 2 hg))
+  exact iso.exists_polarization_comparison2 F F' (le_add_left (Nat.mul_le_mul_left 2 hg))
     ((h n K A e g F hb hg hK good).of_dvd3
-    (Nat.factorial_dvd_factorial (le_add_right le_self_add))) (hE.of_dvd3 d) (hEPrime.of_dvd3 d) inv inv'
+    (Nat.factorial_dvd_factorial (le_add_right le_self_add))) (hE.of_dvd3 d) (hPolar8.of_dvd3 d) inv inv'
 
-namespace AckermannUniformBounds
+namespace Presentation3
 
-theorem comparisonBound_of_effective (s : ∀ n, IsPolarizedBound (β n) n (S n)) :
+theorem comparisonBound_of_effective (s : ∀ n, GeneratedByShort (β n) n (S n)) :
     PolarizationComparisonBound β fun n k => adjustedEquivariantComparisonBound (β n) (S n) k :=
   comparisonBound_of_traceDual (D := fun n => sumOfFactorialBounds (S n + 16 * β n)) fun n K _ A e g F hb hg hK good =>
     ((s n).trace_duality_and_polarization le_rfl K A e g F hb hg hK good).1
 
-end AckermannUniformBounds
+end Presentation3
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

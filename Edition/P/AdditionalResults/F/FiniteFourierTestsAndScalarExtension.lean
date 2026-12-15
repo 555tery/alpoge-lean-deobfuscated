@@ -7,7 +7,7 @@ coefficients.
 import P.AdditionalResults.F.FourierTruncationOnSystemCones
 import P.AdditionalResults.N.NormControllingLinearProjections
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial
 
@@ -23,7 +23,7 @@ theorem System.vanishes_on_cone_iff_low_coeffs_eq_zero {σ ι S : Type} [Fintype
     (lin : ∀ s i, ∃ (c : ℂ) (j : ι), ∀ ξ ∈ X.domain, X.value o ξ i = c * X.value s ξ j)
     {G : MvPolynomial ι ℂ} {k : ℕ} (hG : G.IsHomogeneous k) : (∀ q ∈ X.cone2, eval q G = 0) ↔
       ∀ d : σ →₀ ℕ, d.degree ≤ B ^ 3 * k → MvPowerSeries.coeff d (aeval a G) = 0 := by
-  have hs : ∀ η ∈ X.domain, ∀ t : ℝ, (fun j => η j + t) ∈ X.domain := fun η hη t => X.floor_scaled_dim_mem_Icc η hη t (by simp)
+  have hs : ∀ η ∈ X.domain, ∀ t : ℝ, (fun j => η j + t) ∈ X.domain := fun η hη t => X.hPeriodShift η hη t (by simp)
   refine ⟨fun h d _ => ?_, fun h => ?_⟩
   · rw [HasFourierExpansion.eq_zero2 (a := aeval a G) (fun η hη => ?_) X.isOpen hNonzero hs, map_zero]
     simpa only [h _ ⟨o, η, hη, 1, one_ne_zero, (one_smul _ _).symm⟩] using HasFourierExpansion.aeval ha G η hη
@@ -46,7 +46,7 @@ theorem System.vanishes_on_cone_iff_low_coeffs_eq_zero {σ ι S : Type} [Fintype
     · rw [← Finset.HasAntidiagonal.mem_antidiagonal.1 hp, map_add]
       exact Nat.le_add_right _ _
     · rw [Finset.sum_const, smul_eq_mul, pow_succ B 2, mul_assoc]
-      exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ X.hCardFinite)
+      exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ X.cardBound3)
   obtain ⟨pZero, h₀⟩ := hNonzero
   have h₄ := X.aeval_expansion_eq_zero_of_vanishes_on_cone ⟨_, o, pZero, h₀, 1, one_ne_zero, rfl⟩ h₃ o
   rw [map_prod, Finset.prod_eq_zero_iff] at h₄
@@ -79,4 +79,4 @@ theorem eval_eq_zero_of_truncation_base_change {K σ ι : Type} [Field K] (s : K
   rw [G.as_sum]
   simpa only [map_sum, eval_monomial, Finsupp.prod, Function.comp, ← map_pow, ← map_prod, key] using this
 
-end BoundedFourierSystems
+end HeightConstants

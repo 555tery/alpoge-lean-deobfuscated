@@ -36,7 +36,7 @@ theorem aeval_homogenize_at_zero_coord_one {n : ℕ} (x : Fin (n + 1) → K) (hx
 
 theorem exists_aeval_eq_aeval_mul (Y : ImportedModel k K) (z : K) : ∃ a b : MvPolynomial (Fin (Y.M + 1)) k,
     aeval Y.x b ≠ 0 ∧ aeval Y.x a = aeval Y.x b * z := by
-  have hz : z ∈ IntermediateField.adjoin k (Set.range Y.x) := Y.adjoin_eq_top ▸ IntermediateField.mem_top
+  have hz : z ∈ IntermediateField.adjoin k (Set.range Y.x) := Y.auxProof ▸ IntermediateField.mem_top
   obtain ⟨r, hr, s, hs, rfl⟩ := IntermediateField.mem_adjoin_iff_div.mp hz
   rw [Algebra.adjoin_range_eq_range_aeval] at hr hs
   obtain ⟨a, rfl⟩ := hr

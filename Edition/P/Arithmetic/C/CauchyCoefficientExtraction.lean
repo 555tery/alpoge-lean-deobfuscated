@@ -11,7 +11,7 @@ public import Mathlib.RingTheory.RootsOfUnity.Complex
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 
 open MvPolynomial
 
@@ -44,7 +44,7 @@ theorem sum_aeval_mul_root_pow_eq_scaled_coeff {σ : Type} [Fintype σ] [Decidab
   classical
   have hd : ∀ d ∈ P.support, ∀ i, d i < n := fun d hdP i =>
     lt_of_le_of_lt ((Finsupp.le_degree i d).trans (le_totalDegree hdP)) hn
-  have hExp : ∀ j : σ → Fin n, aeval (fun i => r * ω ^ (j i : ℕ)) P =
+  have hAevalEq : ∀ j : σ → Fin n, aeval (fun i => r * ω ^ (j i : ℕ)) P =
       ∑ d ∈ P.support, (P.coeff d : ℂ) * ∏ i, (r * ω ^ (j i : ℕ)) ^ d i := by
     intro j
     simp only [aeval_def, eval₂_eq', algebraMap_int_eq, eq_intCast]
@@ -65,7 +65,7 @@ theorem sum_aeval_mul_root_pow_eq_scaled_coeff {σ : Type} [Fintype σ] [Decidab
   calc ∑ j : σ → Fin n, aeval (fun i => r * ω ^ (j i : ℕ)) P * ∏ i, (ω ^ (n - a i)) ^ (j i : ℕ)
       = ∑ d ∈ P.support, (P.coeff d : ℂ) * ∑ j : σ → Fin n,
           (∏ i, (r * ω ^ (j i : ℕ)) ^ d i) * ∏ i, (ω ^ (n - a i)) ^ (j i : ℕ) := by
-        simp only [hExp, Finset.sum_mul, Finset.mul_sum]
+        simp only [hAevalEq, Finset.sum_mul, Finset.mul_sum]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun j _ => by ring
     _ = ∑ d ∈ P.support, (P.coeff d : ℂ) * ∏ i, (r ^ d i * if d i = a i then (n : ℂ) else 0) :=
@@ -89,15 +89,15 @@ theorem abs_coeff_mul_pow_le_of_aeval_bound {σ : Type} [Fintype σ] [DecidableE
     |(P.coeff a : ℝ)| * r ^ (∑ i, a i) ≤ M := by
   classical
   have hM : 0 ≤ M := le_trans (norm_nonneg _) (hP (fun _ => 0) (fun _ => by simp [hr]))
-  by_cases haAux4 : a ∈ P.support
+  by_cases hMemSupp2 : a ∈ P.support
   swap
-  · rw [notMem_support_iff.1 haAux4, Int.cast_zero, abs_zero, zero_mul]
+  · rw [notMem_support_iff.1 hMemSupp2, Int.cast_zero, abs_zero, zero_mul]
     exact hM
-  have hnNonneg : P.totalDegree + 1 ≠ 0 := Nat.succ_ne_zero _
-  have hω := Complex.isPrimitiveRoot_exp (P.totalDegree + 1) hnNonneg
-  have hOmega3 := hω.norm'_eq_one hnNonneg
+  have hDegSuccNe : P.totalDegree + 1 ≠ 0 := Nat.succ_ne_zero _
+  have hω := Complex.isPrimitiveRoot_exp (P.totalDegree + 1) hDegSuccNe
+  have hNormOmega := hω.norm'_eq_one hDegSuccNe
   have ha : ∀ i, a i < P.totalDegree + 1 := fun i =>
-    Nat.lt_succ_of_le ((Finsupp.le_degree i a).trans (le_totalDegree haAux4))
+    Nat.lt_succ_of_le ((Finsupp.le_degree i a).trans (le_totalDegree hMemSupp2))
   have h := sum_aeval_mul_root_pow_eq_scaled_coeff P hω (Nat.lt_succ_self _) a ha (r : ℂ)
   set n := P.totalDegree + 1 with hn
   set ω := Complex.exp (2 * Real.pi * Complex.I / n) with hExpDef
@@ -108,10 +108,10 @@ theorem abs_coeff_mul_pow_le_of_aeval_bound {σ : Type} [Fintype σ] [DecidableE
       _ ≤ ∑ _j : σ → Fin n, M := by
           refine Finset.sum_le_sum fun j _ => ?_
           rw [norm_mul, norm_prod]
-          simp only [norm_pow, hOmega3, one_pow, Finset.prod_const_one, mul_one]
+          simp only [norm_pow, hNormOmega, one_pow, Finset.prod_const_one, mul_one]
           apply hP
           intro i
-          rw [norm_mul, norm_pow, hOmega3, one_pow, mul_one, Complex.norm_real, Real.norm_eq_abs,
+          rw [norm_mul, norm_pow, hNormOmega, one_pow, mul_one, Complex.norm_real, Real.norm_eq_abs,
             abs_of_nonneg hr]
       _ = (n : ℝ) ^ Fintype.card σ * M := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Fintype.card_fun, Fintype.card_fin]
@@ -174,7 +174,7 @@ theorem polynomial_bounds_of_complex_specialization : PolynomialBoundsOfComplexS
       |(P.coeff a : ℝ)| * r ^ (∑ i, a i) ≤ ((X : ℝ) * r) ^ b := fun a r hr =>
     abs_coeff_mul_pow_le_of_aeval_bound P _ r (by linarith) (fun t ht => hEvalBound t r hr ht) a
   have hX1 : (1 : ℝ) ≤ X := by exact_mod_cast (by omega : 1 ≤ X)
-  have hdeg : P.totalDegree ≤ b := by
+  have hTotalDegLe : P.totalDegree ≤ b := by
     unfold totalDegree
     apply Finset.sup_le
     intro a ha
@@ -195,9 +195,9 @@ theorem polynomial_bounds_of_complex_specialization : PolynomialBoundsOfComplexS
       rw [mul_pow, pow_succ, mul_comm]
       exact mul_lt_mul_of_pos_left (by linarith) (by positivity)
     linarith
-  refine ⟨hdeg, ?_, ?_⟩
+  refine ⟨hTotalDegLe, ?_, ?_⟩
   ·
-    have hCoeffLe : ∀ a, |P.coeff a| ≤ (X : ℤ) ^ b := by
+    have hCoeffAbsLe : ∀ a, |P.coeff a| ≤ (X : ℤ) ^ b := by
       intro a
       have h := hMonomialBound a 1 le_rfl
       rw [one_pow, mul_one, mul_one] at h
@@ -206,11 +206,11 @@ theorem polynomial_bounds_of_complex_specialization : PolynomialBoundsOfComplexS
     have h : ((P.coeff a).natAbs : ℤ) ≤ ((X ^ b : ℕ) : ℤ) := by
       rw [Int.natCast_natAbs]
       push_cast
-      exact hCoeffLe a
+      exact hCoeffAbsLe a
     exact_mod_cast h
   ·
-    refine ⟨hdeg.trans (Nat.le_add_right _ _), ?_⟩
-    have hCoeffLe10 : ∀ a, (P.coeff a).natAbs ≤ X ^ b := by
+    refine ⟨hTotalDegLe.trans (Nat.le_add_right _ _), ?_⟩
+    have hCoeffNatAbsLe : ∀ a, (P.coeff a).natAbs ≤ X ^ b := by
       intro a
       have h := hMonomialBound a 1 le_rfl
       rw [one_pow, mul_one, mul_one] at h
@@ -219,11 +219,11 @@ theorem polynomial_bounds_of_complex_specialization : PolynomialBoundsOfComplexS
         rw [Int.natCast_natAbs]; push_cast; exact h'
       exact_mod_cast h''
     calc coeffNatAbsSum5 P = ∑ a ∈ P.support, (P.coeff a).natAbs := rfl
-      _ ≤ ∑ _a ∈ P.support, X ^ b := Finset.sum_le_sum fun a _ => hCoeffLe10 a
+      _ ≤ ∑ _a ∈ P.support, X ^ b := Finset.sum_le_sum fun a _ => hCoeffNatAbsLe a
       _ = P.support.card * X ^ b := by rw [Finset.sum_const, smul_eq_mul]
-      _ ≤ (b + 1) ^ s * X ^ b := Nat.mul_le_mul_right _ (card_support_le_succ_pow_of_total_degree_le P hdeg)
+      _ ≤ (b + 1) ^ s * X ^ b := Nat.mul_le_mul_right _ (card_support_le_succ_pow_of_total_degree_le P hTotalDegLe)
       _ ≤ (X ^ b) ^ s * X ^ b :=
           Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (succ_le_pow_of_two_le3 hX b) s)
       _ = X ^ (b + s * b) := by rw [← pow_mul, ← pow_add]; ring_nf
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

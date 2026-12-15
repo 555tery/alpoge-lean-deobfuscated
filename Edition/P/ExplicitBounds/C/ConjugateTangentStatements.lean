@@ -77,7 +77,8 @@ def RootVariationConsequence : Prop := conjugateRootExpansion → conjugateMinor
 def tangentBoundReduction : Prop := localTangentBound → conjugateMinorNonvanishing → padicRowReduction → tangentHeightLowerBound
 def LevelBoundReduction : Prop := rootInvariantsSpec → tangentHeightLowerBound → LevelPolynomials
 
-theorem level_bound_of_auxiliary_bounds (h₀ : powerSeriesHensel) (h₁ : rootInvariantsSpec) (h₂ : coeffBoundByDerivAtRoot) (h₃ : companionCharpolyEval)
+theorem level_bound_of_auxiliary_bounds (h₀ : powerSeriesHensel) (h₁ : rootInvariantsSpec) (h₂ :
+    coeffBoundByDerivAtRoot) (h₃ : companionCharpolyEval)
     (h₄ : factorizationFromInvariants)
     (h₅ : rootLogDerivBounds) (h₆ : RootVariationBoundReduction) (h₇ : CombinedRootVariationReduction) (h₈ : RootVariationConsequence)
     (h₉ : padicRowReduction)

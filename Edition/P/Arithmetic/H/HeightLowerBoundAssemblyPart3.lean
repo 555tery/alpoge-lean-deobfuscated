@@ -13,11 +13,11 @@ public import P.Arithmetic.I.InertiaPowersAndSubfieldRamification
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 namespace TangentHeightReductionFromPlaceBounds
 
-open LocalOrbitDeterminants DeterminantAssembly
+open Unramified3 DeterminantAssembly
 
 theorem prime_eq_of_over {F : Type} [Field F] [NumberField F] {P : pairConsistencyIndicator F} {q q' : ℕ} (h : Over P q) (h' : Over P q') :
     q = q' := by
@@ -108,12 +108,12 @@ theorem small_prime_error_mul_log_le {d s q : ℕ} (hd : 1 ≤ d) (hs : s ≤ d)
       s * Real.log q + s * d * (padicValNat q d.factorial * Real.log q) + s * d * Real.log (4 * d * 4 ^ d) := by
     rw [← hLogbMulLog]; ring
   have h0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
-  have hNz2 : (0 : ℝ) ≤ padicValNat q d.factorial := Nat.cast_nonneg _
+  have hValuation12 : (0 : ℝ) ≤ padicValNat q d.factorial := Nat.cast_nonneg _
   have t1 : (s : ℝ) * Real.log q ≤ d * d := mul_le_mul hs' hLogQLeD hlq.le (by linarith)
   have t2 : (padicValNat q d.factorial : ℝ) * Real.log q ≤ d * d := mul_le_mul hFactorialValLeD hLogQLeD hlq.le (by linarith)
   have hSDLeDSq : (s : ℝ) * d ≤ d * d := mul_le_mul_of_nonneg_right hs' (by linarith)
   have hValLogTermLe : (s : ℝ) * d * (padicValNat q d.factorial * Real.log q) ≤ d * d * (d * d) :=
-    mul_le_mul hSDLeDSq t2 (mul_nonneg hNz2 hlq.le) (by positivity)
+    mul_le_mul hSDLeDSq t2 (mul_nonneg hValuation12 hlq.le) (by positivity)
   have all_statements_of_orthogonal_to_both : (s : ℝ) * d * Real.log (4 * d * 4 ^ d) ≤ d * d * (5 * d) := mul_le_mul hSDLeDSq hK hK0 (by positivity)
   have hOneLeDSq : (1 : ℝ) ≤ d * d := by nlinarith
   have hDSqLeFourth : (d : ℝ) * d ≤ d ^ 4 := by
@@ -180,7 +180,7 @@ theorem height_error_le_invariant_size_bound {d s : ℕ} (hd : 1 ≤ d) (hs : s 
 
 end TangentHeightReductionFromPlaceBounds
 
-open TangentHeightReductionFromPlaceBounds LocalOrbitDeterminants DeterminantAssembly in
+open TangentHeightReductionFromPlaceBounds Unramified3 DeterminantAssembly in
 theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
   intro hGBound hSM hMSq hGProperty hL hKeyLe hCA hAAux hTrans hA2 F ι _ _ d s e x₀ v x V hd hx0 hx1 hli hAlong hsym
   have hInputSpec : AdaptedLogTangentData d s e x₀ v x V := ⟨hd, hx0, hx1, hli, hAlong, hsym⟩
@@ -232,7 +232,7 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
     simp only [Set.mem_union, Set.mem_iUnion, Set.mem_ofPred_eq, not_or, not_exists, not_and, not_not] at h2
     exact ⟨by omega, h2.1.1, h2.1.2, h2.2⟩
   have hn : (0 : ℝ) < Nat.card (L ≃ₐ[ℚ] L) := by exact_mod_cast Nat.card_pos
-  have hArithmetic := fun q : Nat.Primes => ArithmeticCore.UniformSelection.ExplicitInequalities2.normalized_order_laws2 L (w q) q (hw q)
+  have hArithmetic := fun q : Nat.Primes => ArithmeticCore.UniformSelection.Torsion6.normalized_order_laws2 L (w q) q (hw q)
   have hunit : ∀ q ∉ S, ∀ (g : L ≃ₐ[ℚ] L) a, (w q).valuation L (g (σ (A a) x₀)) = 1 ∧
       (w q).valuation L (1 - g (σ (A a) x₀)) = 1 := by
     intro q hq g a
@@ -249,13 +249,13 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
     ⟨_, rfl⟩
   have hloc : ∀ (q : Nat.Primes) g (C : Matrix (Fin s) (Fin s) ℚ), C.det ≠ 0 → (∀ a, HasPadicCorrection q x ((C * V) a)) →
       cusp_of_orders_11223 q g - largePrimeSum q g - normExponent q g ≤ padicValRat q C.det := by
-    intro q g C hC hM4
+    intro q g C hC hPrimeMem6
     have hb : cusp_of_orders_11223 q g - largePrimeSum q g ≤ normalizedValue2 (w q) q (residueRatioMatrix x₀ (ψ g) (C * v)).det := by
       by_cases hq : d < (q : ℕ)
-      · have := hGProperty F L ι d s e x₀ v x V (ψ g) (P q g) (w q) q C hInputSpec (hw q) hq (hP q g) (hDetNeZero g) hC hM4
+      · have := hGProperty F L ι d s e x₀ v x V (ψ g) (P q g) (w q) q C hInputSpec (hw q) hq (hP q g) (hDetNeZero g) hC hPrimeMem6
         simp only [largePrimeSum, ite_eq_left hq, cusp_of_orders_11223, ← Finset.sum_sub_distrib]
         exact this
-      · have := hL F L ι d s e x₀ v x V (ψ g) (w q) q C hInputSpec (hw q) (hDetNeZero g) hC hM4
+      · have := hL F L ι d s e x₀ v x V (ψ g) (w q) q C hInputSpec (hw q) (hDetNeZero g) hC hPrimeMem6
         simp only [largePrimeSum, ite_eq_right hq, cusp_of_orders_11223]
         exact this
     have hC' : ((C.det : ℚ) : L) ≠ 0 := by exact_mod_cast hC
@@ -275,17 +275,17 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
   let o : Nat.Primes → ℝ := fun q =>
     if q ∈ S then (∑ g, (cusp_of_orders_11223 q g - largePrimeSum q g - normExponent q g)) / Nat.card (L ≃ₐ[ℚ] L) else 0
   let o' : ℝ := (∑ g, (closedInf g - K - m768693 g)) / Nat.card (L ≃ₐ[ℚ] L)
-  refine ⟨S, o, o', fun q hq => by simp [o, hq], ?_, fun C hC => ⟨fun q hM4 => ?_, fun hTransferCondition => ?_⟩⟩
+  refine ⟨S, o, o', fun q hq => by simp [o, hq], ?_, fun C hC => ⟨fun q hPrimeMem6 => ?_, fun hTransferCondition => ?_⟩⟩
   rotate_left
-  · by_cases hq2 : q ∈ S
-    · simp only [o, ite_eq_left hq2]
-      exact average_le_of_forall_le _ fun g => hloc q g C hC hM4
-    · simp only [o, ite_eq_right hq2]
-      have h := hloc q 1 C hC hM4
-      obtain ⟨hqLeD, -, hMq, hOffAux⟩ := hoff q hq2
+  · by_cases hQMem21 : q ∈ S
+    · simp only [o, ite_eq_left hQMem21]
+      exact average_le_of_forall_le _ fun g => hloc q g C hC hPrimeMem6
+    · simp only [o, ite_eq_right hQMem21]
+      have h := hloc q 1 C hC hPrimeMem6
+      obtain ⟨hqLeD, -, hMq, hOffAux⟩ := hoff q hQMem21
       have hc : cusp_of_orders_11223 q 1 = 0 := by
         refine Finset.sum_eq_zero fun a _ => ?_
-        have hu := hunit q hq2 1 a
+        have hu := hunit q hQMem21 1 a
         have h0 := ((hArithmetic q).2.2 _ ((map_ne_zero _).2 (hEmbeddingXNeZero a))).2.1 hu.1
         have h1 := ((hArithmetic q).2.2 _ (by simpa using hσ1 a)).2.1 hu.2
         simp only [localContribution, h0, h1, max_self, neg_zero, add_zero, sub_zero]
@@ -296,12 +296,12 @@ theorem height_lower_bound : TangentHeightReductionFromPlaceBounds := by
         have hOver : Over (P q 1 a) q := ⟨q.2, (valuation_nat_cast_lt_one_iff_mem2 _ q).1 ((hPa q).2 (by
           rw [map_natCast]
           exact (valuation_nat_cast_lt_one_iff_mem2 _ q).2 (hw q).2))⟩
-        have hNz2 : (P q 1 a).valuation F x₀ = 1 := (valuation_eq_one_iff_of_restriction hPa hx0).2 (hunit q hq2 1 a).1
+        have hValuation12 : (P q 1 a).valuation F x₀ = 1 := (valuation_eq_one_iff_of_restriction hPa hx0).2 (hunit q hQMem21 1 a).1
         have hv1 : (P q 1 a).valuation F (x₀ - 1) = 1 := by
           refine (valuation_eq_one_iff_of_restriction hPa (sub_ne_zero.2 hx1)).2 ?_
           rw [map_sub, map_one, Valuation.map_sub_swap]
-          exact (hunit q hq2 1 a).2
-        rw [local_prime_defect_eq, ite_eq_left ⟨hNz2, hv1⟩, hOffAux _ hOver]
+          exact (hunit q hQMem21 1 a).2
+        rw [local_prime_defect_eq, ite_eq_left ⟨hValuation12, hv1⟩, hOffAux _ hOver]
         simp
       have hm : normExponent q 1 = 0 := by
         simp only [normExponent, AlgEquiv.one_apply]

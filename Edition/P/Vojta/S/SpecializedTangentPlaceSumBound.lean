@@ -88,15 +88,15 @@ theorem coeff_ne_zero2 (htan : IsTangentData (off_lines_criterion R) x V) (l : F
 
 end Point
 
-theorem bounded_specialize_mono (hB2 : PolynomialBoundProperties) {σ : Type} {r g g' : ℕ} {R : Fin r → MvPolynomial (Option σ) ℤ}
+theorem bounded_specialize_mono (hPolyBound15 : PolynomialBoundProperties) {σ : Type} {r g g' : ℕ} {R : Fin r → MvPolynomial (Option σ) ℤ}
     (hg : g ≤ g') (h : ∀ l, Bounded2 g (R l)) (l : Fin r) : Bounded2 g' (off_lines_criterion R l) := by
-  obtain ⟨hmono, -⟩ := hB2 (Option σ) (σ ⊕ Fin r) g g' (R l) 0
-  obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := hB2 (Option σ) (σ ⊕ Fin r) g' g' (R l) 0
+  obtain ⟨hmono, -⟩ := hPolyBound15 (Option σ) (σ ⊕ Fin r) g g' (R l) 0
+  obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := hPolyBound15 (Option σ) (σ ⊕ Fin r) g' g' (R l) 0
   exact hRename (hmono hg (h l)) _
 
-theorem univariate_bound_of_bounded2 (hB2 : PolynomialBoundProperties) {σ : Type} {g : ℕ} {P : MvPolynomial (Option σ) ℤ} (h : Bounded2 g P) :
+theorem univariate_bound_of_bounded2 (hPolyBound15 : PolynomialBoundProperties) {σ : Type} {g : ℕ} {P : MvPolynomial (Option σ) ℤ} (h : Bounded2 g P) :
     UnivariateCoefficientBound g (optionEquivLeft ℤ σ P) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hSixteenLe, -⟩ := hB2 σ σ g g 0 0
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hSixteenLe, -⟩ := hPolyBound15 σ σ g g 0 0
   exact hSixteenLe P h
 
 theorem product_le_of_two_pow_bounds {a β E N K1 K2 d r : ℕ} (hE : 1 ≤ E) (hRenamed : E ^ 2 + 2 * E + 3 ≤ 11 ^ 161)
@@ -138,7 +138,7 @@ end PlaceSumLinearAssembly
 
 open PlaceSumLinearAssembly in
 theorem place_sum_linear_bound : PlaceSumLinearAssembly := by
-  intro hFAux3 hB2 hFAux hQ hWittDegree hR F σ _ _ _ _ a β r R x V hP mulVec_w_eq_zero logChordalDist _ _
+  intro hFAux3 hPolyBound15 hFAux hQ hWittDegree hR F σ _ _ _ _ a β r R x V hP mulVec_w_eq_zero logChordalDist _ _
   obtain ⟨hda, hr, hRb, -, htan⟩ := hP
   have hStep17 : ForwardStep 0 (baseGrowth 0) (baseGrowth 0)^[9] := ⟨(hFAux3 0).1, fun _ => le_rfl⟩
   have hDen4 : ∀ b, (baseGrowth 0)^[9] b ≤ (b + 2) ^ (11 ^ 18) := fun b => by
@@ -165,7 +165,7 @@ theorem place_sum_linear_bound : PlaceSumLinearAssembly := by
   have hRoot5 : ∀ j, logHeight₁ (x (.inr j)) ≤ (G (2 ^ β) : ℝ) * d * (1 + S) := by
     intro j
     have h := hBalance (2 ^ β) F σ (x ∘ Sum.inl) (x (.inr j)) (optionEquivLeft ℤ σ (R j))
-      (univariate_bound_of_bounded2 hB2 (hRb j)) (coeff_ne_zero2 htan j) (eval_specialized_root_eq_zero htan j)
+      (univariate_bound_of_bounded2 hPolyBound15 (hRb j)) (coeff_ne_zero2 htan j) (eval_specialized_root_eq_zero htan j)
     simp only [hHeight, Function.comp_apply] at h
     rw [← Finset.sum_div, hS, div_le_iff₀ hdPos, e] at h
     have hGNonneg : (0 : ℝ) ≤ G (2 ^ β) := Nat.cast_nonneg _
@@ -178,7 +178,7 @@ theorem place_sum_linear_bound : PlaceSumLinearAssembly := by
     linarith
   have hg : card σ + r ≤ a + 2 ^ β := by omega
   have hTLeQ2 := hPowLeT (a + 2 ^ β) σ (Fin r) F (off_lines_criterion R) x V
-    (by rw [Fintype.card_sum, Fintype.card_fin]; exact hg) (bounded_specialize_mono hB2 (Nat.le_add_left _ _) hRb) htan
+    (by rw [Fintype.card_sum, Fintype.card_fin]; exact hg) (bounded_specialize_mono hPolyBound15 (Nat.le_add_left _ _) hRb) htan
   have hJac : ∀ I : σ → σ ⊕ Fin r, logHeight₁ (tangentLogMinor x V I) ≤
       (G (G (a + 2 ^ β)) : ℝ) * (d * (1 + r * G (2 ^ β)) * (1 + S)) := by
     intro I

@@ -9,8 +9,8 @@ public import P.Vojta.P.PlaceSumCompatibilityAndHeightReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.Compatibility
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7.Compatibility
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 open Fintype (card)
 
 private theorem bounded_mono54 {σ : Type} {e e' : ℕ} {H : MvPolynomial σ ℤ} (h : e ≤ e') (hH : Bounded2 e H) :
@@ -67,7 +67,7 @@ theorem tangent_height_bound_of_estimates : TangentSumOfExceptionalness := by
   have hGG' : G g ≤ G' g := (growth_iterate_mono7 hL.1 (by norm_num : 1 ≤ 99) g).trans (hL.2 g)
   have hD := log_abs_discr_nonneg24 F
   set d := finrank ℚ F with hd
-  have hdNonneg : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
+  have hdPos : (0 : ℝ) < d := by exact_mod_cast Module.finrank_pos
   set S : ℝ := ∑ l, ht (x l)
   have hSum : 0 ≤ (1 / (g + 1) : ℝ) * ∑ l, logHeight₁ (x l) :=
     mul_nonneg (by positivity) (Finset.sum_nonneg fun l _ => zero_le_logHeight₁ _)
@@ -95,7 +95,7 @@ theorem tangent_height_bound_of_estimates : TangentSumOfExceptionalness := by
       have : logHeight₁ (tangentLogMinor x v I) = d * ht (tangentLogMinor x v I) := by
         simp only [ht, ← hd]; field_simp
       rw [this]
-      exact mul_le_mul_of_nonneg_left h hdNonneg.le
+      exact mul_le_mul_of_nonneg_left h hdPos.le
     have hFrameEstimate := hle F (σ → σ ⊕ ν) σ (tangentLogMinor x v) (fun I s => x (I s)) a b
     have hCard9 : (card (σ → σ ⊕ ν) : ℝ) ≤ ((g + 1) ^ g : ℕ) := by
       rw [Fintype.card_fun]
@@ -108,10 +108,10 @@ theorem tangent_height_bound_of_estimates : TangentSumOfExceptionalness := by
       _ ≤ ∑ _I : σ → σ ⊕ ν, d * (G (G g) * (1 + S)) := Finset.sum_le_sum fun I _ => hIndexJ I
       _ = card (σ → σ ⊕ ν) * (d * (G (G g) * (1 + S))) := by simp
       _ ≤ ((g + 1) ^ g : ℕ) * (d * (G (G g) * (1 + G g))) := by
-        have hS0 : 0 ≤ S := Finset.sum_nonneg fun l _ => div_nonneg (zero_le_logHeight₁ _) hdNonneg.le
+        have hS0 : 0 ≤ S := Finset.sum_nonneg fun l _ => div_nonneg (zero_le_logHeight₁ _) hdPos.le
         gcongr
       _ = (((g + 1) ^ g * d * G (G g) * (1 + G g) : ℕ) : ℝ) := by push_cast; ring
       _ ≤ G' g := by exact_mod_cast hc
       _ ≤ (1 / (g + 1) : ℝ) * ∑ l, logHeight₁ (x l) + Real.log |(discr F : ℝ)| + G' g := by linarith
 
-end ArithmeticCore.V.HeightBounds3.Compatibility
+end ArithmeticCore.V.Main7.Compatibility

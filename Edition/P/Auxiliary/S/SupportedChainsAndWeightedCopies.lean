@@ -33,10 +33,12 @@ theorem entropy_top (I : Finset N) : partitionEntropy I (⊤ : CoordIndex N) = 0
   PartitionPathTheory.entropy_top I
 theorem entropy_antitone (I : Finset N) {Y Y' : CoordIndex N} (h : Y ≤ Y') : partitionEntropy I Y' ≤ partitionEntropy I Y :=
   PartitionPathTheory.entropy_antitone I h
-theorem eq_of_le_of_entropy_le {I : Finset N} {Y Y' : CoordIndex N} (hY : Y.On2 I) (h : Y ≤ Y') (e : partitionEntropy I Y ≤ partitionEntropy I Y') :
+theorem eq_of_le_of_entropy_le {I : Finset N} {Y Y' : CoordIndex N} (hY : Y.On2 I) (h : Y ≤ Y') (e :
+    partitionEntropy I Y ≤ partitionEntropy I Y') :
     Y = Y' :=
   PartitionPathTheory.eq_of_le_of_entropy_le hY h e
-theorem entropy_eq_of_support_subset {I I' : Finset N} (h : I ⊆ I') {Y : CoordIndex N} (hY : Y.On2 I) : partitionEntropy I' Y = partitionEntropy I Y :=
+theorem entropy_eq_of_support_subset {I I' : Finset N} (h : I ⊆ I') {Y : CoordIndex N} (hY : Y.On2 I) :
+    partitionEntropy I' Y = partitionEntropy I Y :=
   PartitionPathTheory.entropy_eq_of_support_subset h hY
 theorem entropy_inf_of_disjoint_support {I I' : Finset N} (h : Disjoint I I') {Y Y' : CoordIndex N} (hY : Y.On2 I)
     (hY' : Y'.On2 I') : partitionEntropy (I ∪ I') (Y ⊓ Y') = partitionEntropy I Y + partitionEntropy I' Y' :=
@@ -48,14 +50,16 @@ theorem Adapted2.mono2 (h : x.Adapted2 I) (le : I ⊆ I') : x.Adapted2 I' :=
   PartitionPathRenaming.adapted_mono h le
 theorem Adapted2.inter2 (h : x.Adapted2 I) (h' : x.Adapted2 I') : x.Adapted2 (I ∩ I') :=
   PartitionPathTheory.adapted_inter h h'
-theorem exists_common_support {κ : Type} [Finite κ] (x : κ → PartitionPath N) (h : ∀ i, (x i).IsAdapted2) : ∃ I, ∀ i, (x i).Adapted2 I := by
+theorem exists_common_support {κ : Type} [Finite κ] (x : κ → PartitionPath N) (h : ∀ i, (x i).IsAdapted2) : ∃ I,
+    ∀ i, (x i).Adapted2 I := by
   have := Fintype.ofFinite κ
   choose A hA using h
   exact ⟨Finset.univ.biUnion A, fun i => (hA i).mono2 (Finset.subset_biUnion_of_mem A (Finset.mem_univ i))⟩
 theorem supported_F {Y : CoordIndex N} (h : Y.On2 I) : (F Y).Adapted2 I :=
   PartitionPathTheory.F_eq_step_path Y I ▸ (PartitionPathTheory.admissible_single_interval h 0 1 zero_le_one).adapted_path_of_steps
 theorem supported_negative_step {Y : CoordIndex N} (h : Y.On2 I) : (negStep Y I).Adapted2 I :=
-  PartitionPathTheory.neg_step_eq_path_of_steps Y I ▸ (PartitionPathTheory.admissible_single_interval h (-1) 0 neg_one_lt_zero.le).adapted_path_of_steps
+  PartitionPathTheory.neg_step_eq_path_of_steps Y I ▸ (PartitionPathTheory.admissible_single_interval h
+      (-1) 0 neg_one_lt_zero.le).adapted_path_of_steps
 theorem supported_zero : (topPath : PartitionPath N).Adapted2 I :=
   supported_F le_top
 theorem admissible_F {Y : CoordIndex N} (h : Y.On2 I) : (F Y).ImportedChain :=
@@ -65,7 +69,8 @@ theorem Adapted2.scale_transfer_props (h : x.Adapted2 I) {ξ : ℝ} (hξ : 0 < �
   exact ((PartitionPathTheory.admissible_join_at h).comp (continuous_id.div_const ξ) (fun _ _ st => div_le_div_of_nonneg_right st hξ.le)
     fun t => ⟨t * ξ, mul_div_cancel_right₀ t hξ.ne'⟩).adapted_path_of_steps
 theorem Adapted2.add (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : Disjoint I I') : (x.add x').Adapted2 (I ∪ I') :=
-  PartitionPathTheory.add_eq_path_of_steps_inf h h' hd ▸ ((PartitionPathTheory.admissible_join_at h).inf2 (PartitionPathTheory.admissible_join_at h')).adapted_path_of_steps
+  PartitionPathTheory.add_eq_path_of_steps_inf h h' hd ▸ ((PartitionPathTheory.admissible_join_at h).inf2
+      (PartitionPathTheory.admissible_join_at h')).adapted_path_of_steps
 theorem Adapted2.move (h : x.Adapted2 I) {g : Equiv.Perm (Config N)} (h₁ : (agreeOn I).move g = agreeOn I')
     (h₂ : (agreeOff I).move g = agreeOff I') : (x.move g).Adapted2 I' := by
   rw [← PartitionPathTheory.path_of_steps_join_at h, PartitionPathTheory.move_path_of_steps h₂]
@@ -74,7 +79,8 @@ theorem IsAdapted2.move (h : x.IsAdapted2) {g : Equiv.Perm (Config N)} (hg : IsL
   PartitionPathRenaming.is_adapted_move h hg (hg.imp fun _ => Renaming.inv2)
 theorem Adapted2.move_eq_of_disjoint_support (h : x.Adapted2 I') {g : Equiv.Perm (Config N)} (hg : Renaming g I)
     (hd : Disjoint I I') : x.move g = x := by
-  rw [← PartitionPathTheory.path_of_steps_join_at h, PartitionPathTheory.move_path_of_steps (PartitionPathTheory.move_agree_off_of_disjoint hg hd)]
+  rw [← PartitionPathTheory.path_of_steps_join_at h, PartitionPathTheory.move_path_of_steps
+      (PartitionPathTheory.move_agree_off_of_disjoint hg hd)]
   congr 1
   exact funext fun t => hg.move_eq_of_disjoint_support hd (PartitionPathTheory.join_at_on x I' t)
 theorem Adapted2.lift (h : x.Adapted2 I) {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) : (x.lift ϱ I).Adapted2 I :=
@@ -94,12 +100,14 @@ theorem add_zero2 (x : PartitionPath N) : x.add topPath = x := by
   exacts [sup_bot_eq _, inf_top_eq _]
 theorem scale_one (x : PartitionPath N) : x.scale_transfer_props 1 = x :=
   funext fun t => congrArg x (div_one t)
-theorem scale_scale (ξ compositeMap : ℝ) (x : PartitionPath N) : (x.scale_transfer_props compositeMap).scale_transfer_props ξ = x.scale_transfer_props (ξ * compositeMap) :=
+theorem scale_scale (ξ compositeMap : ℝ) (x : PartitionPath N) : (x.scale_transfer_props compositeMap).scale_transfer_props ξ =
+    x.scale_transfer_props (ξ * compositeMap) :=
   funext fun t => congrArg x (div_div t ξ compositeMap)
 theorem scale_zero2 {ξ : ℝ} (hξ : 0 < ξ) : (topPath : PartitionPath N).scale_transfer_props ξ = topPath := by
   funext t
   simp only [scale_transfer_props, PartitionPathRenaming.top_path_apply, PartitionPathTheory.div_nonpos_iff_of_pos hξ]
-theorem scale_add {ξ : ℝ} (hξ : 0 < ξ) (x x' : PartitionPath N) : (x.add x').scale_transfer_props ξ = (x.scale_transfer_props ξ).add (x'.scale_transfer_props ξ) := by
+theorem scale_add {ξ : ℝ} (hξ : 0 < ξ) (x x' : PartitionPath N) : (x.add x').scale_transfer_props ξ =
+    (x.scale_transfer_props ξ).add (x'.scale_transfer_props ξ) := by
   funext t
   simp only [scale_transfer_props, add, PartitionPathTheory.div_nonpos_iff_of_pos hξ]
 theorem move_scale (g : Equiv.Perm (Config N)) (ξ : ℝ) (x : PartitionPath N) :
@@ -124,24 +132,31 @@ theorem Adapted2.lift_zero (h : x.Adapted2 I) : x.lift 0 I = x := by
   simp only [PartitionPathTheory.lift_eq_path_of_steps, sub_zero]
   exact PartitionPathTheory.path_of_steps_join_at h
 theorem Adapted2.lift_lift (h : x.Adapted2 I) (ϱ secondWeight : ℝ) : (x.lift ϱ I).lift secondWeight I = x.lift (ϱ + secondWeight) I := by
-  rw [PartitionPathTheory.lift_eq_path_of_steps secondWeight, PartitionPathTheory.lift_eq_path_of_steps ϱ, PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.join_at_path_of_steps fun _ => PartitionPathTheory.join_at_on x I _]
+  rw [PartitionPathTheory.lift_eq_path_of_steps secondWeight, PartitionPathTheory.lift_eq_path_of_steps ϱ,
+      PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.join_at_path_of_steps fun _ =>
+      PartitionPathTheory.join_at_on x I _]
   simp only [sub_sub, add_comm secondWeight ϱ]
 theorem lift_one_negative_step_top : (negStep ⊤ I).lift 1 I = (topPath : PartitionPath N) := by
-  rw [topPath, PartitionPathTheory.F_eq_step_path ⊤ I, PartitionPathTheory.neg_step_eq_path_of_steps, PartitionPathTheory.lift_eq_path_of_steps,
+  rw [topPath, PartitionPathTheory.F_eq_step_path ⊤ I, PartitionPathTheory.neg_step_eq_path_of_steps,
+      PartitionPathTheory.lift_eq_path_of_steps,
     PartitionPathTheory.join_at_path_of_steps (PartitionPathTheory.admissible_single_interval le_top (-1) 0 neg_one_lt_zero.le).on]
   simp only [ite_self, sub_le_iff_le_add, neg_add_cancel]
 theorem lift_add_of_disjoint (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : Disjoint I I') {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) :
     (x.add x').lift ϱ (I ∪ I') = (x.lift ϱ I).add (x'.lift ϱ I') := by
-  rw [PartitionPathTheory.add_eq_path_of_steps_inf h h' hd, PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.lift_eq_path_of_steps,
-    PartitionPathTheory.join_at_path_of_steps ((PartitionPathTheory.admissible_join_at h).inf2 (PartitionPathTheory.admissible_join_at h')).on,
-    PartitionPathTheory.add_path_of_steps (fun _ => PartitionPathTheory.join_at_on x I _) (fun _ => PartitionPathTheory.join_at_on x' I' _) hd]
+  rw [PartitionPathTheory.add_eq_path_of_steps_inf h h' hd, PartitionPathTheory.lift_eq_path_of_steps,
+      PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.lift_eq_path_of_steps,
+    PartitionPathTheory.join_at_path_of_steps ((PartitionPathTheory.admissible_join_at h).inf2
+        (PartitionPathTheory.admissible_join_at h')).on,
+    PartitionPathTheory.add_path_of_steps (fun _ => PartitionPathTheory.join_at_on x I _) (fun _ =>
+        PartitionPathTheory.join_at_on x' I' _) hd]
 theorem scale_lift {ξ : ℝ} (hξ : 0 < ξ) (ϱ : ℝ) (x : PartitionPath N) :
     (x.lift ϱ I).scale_transfer_props ξ = (x.scale_transfer_props ξ).lift (ξ * ϱ) I := by
   rw [PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.scale_path_of_steps hξ]
   simp only [joinAt, scale_transfer_props, sub_div, mul_div_cancel_left₀ ϱ hξ.ne']
 theorem move_lift {g : Equiv.Perm (Config N)} (hg : Renaming g I) (ϱ : ℝ) (x : PartitionPath N) :
     (x.lift ϱ I).move g = (x.move g).lift ϱ I := by
-  rw [PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.move_path_of_steps hg.move_coordinate_relations.2]
+  rw [PartitionPathTheory.lift_eq_path_of_steps, PartitionPathTheory.lift_eq_path_of_steps,
+      PartitionPathTheory.move_path_of_steps hg.move_coordinate_relations.2]
   simp only [joinAt, move, CoordIndex.move_sup, hg.move_coordinate_relations.1]
 
 def sum2 {J : Type} (s : Finset J) (x : J → PartitionPath N) : PartitionPath N :=
@@ -157,7 +172,8 @@ private theorem disjoint_biUnion_of_insert {J : Type} [DecidableEq J] {s : Finse
     (hj : j ∉ s) (hd : ((insert j s : Finset J) : Set J).PairwiseDisjoint A) : Disjoint (A j) (s.biUnion A) :=
   (Finset.disjoint_biUnion_right _ _ _).2 fun _ hi =>
     hd (Finset.mem_insert_self j s) (Finset.mem_insert_of_mem hi) fun e => hj (e ▸ hi)
-theorem supported_sum_of_pairwise_disjoint {J : Type} (s : Finset J) (x : J → PartitionPath N) (A : J → Finset N) (h : ∀ j ∈ s, (x j).Adapted2 (A j))
+theorem supported_sum_of_pairwise_disjoint {J : Type} (s : Finset J) (x : J → PartitionPath N) (A : J →
+    Finset N) (h : ∀ j ∈ s, (x j).Adapted2 (A j))
     (hd : (s : Set J).PairwiseDisjoint A) : (sum2 s x).Adapted2 (s.biUnion A) := by
   classical
   induction s using Finset.induction_on with
@@ -187,7 +203,9 @@ private theorem sum_add2 {J : Type} (s : Finset J) (x y : J → PartitionPath N)
   simp only [sum2, add]
   split_ifs
   exacts [Finset.sup_sup, Finset.inf_inf]
-private theorem scale_comm (ξ compositeMap : ℝ) (x : PartitionPath N) : (x.scale_transfer_props compositeMap).scale_transfer_props ξ = (x.scale_transfer_props ξ).scale_transfer_props compositeMap := by
+private theorem scale_comm (ξ compositeMap : ℝ) (x : PartitionPath N) :
+    (x.scale_transfer_props compositeMap).scale_transfer_props ξ =
+    (x.scale_transfer_props ξ).scale_transfer_props compositeMap := by
   rw [scale_scale, scale_scale, mul_comm]
 private theorem exists_renaming_sum_move {J : Type} (s : Finset J) (A : J → Finset N)
     (hd : (s : Set J).PairwiseDisjoint A) (g : J → Equiv.Perm (Config N)) (hg : ∀ j ∈ s, Renaming (g j) (A j)) :
@@ -217,7 +235,8 @@ structure ChainClosure (Q : PartitionPath N → Prop) : Prop where
   add : ∀ {x x' I I'}, Q x → Q x' → x.Adapted2 I → x'.Adapted2 I' → Disjoint I I' → Q (x.add x')
   move : ∀ {x g}, Q x → IsLocalRenaming g → Q (x.move g)
 theorem admissible_chain_closure : ChainClosure (PartitionPath.ImportedChain : PartitionPath N → Prop) := by
-  refine ⟨And.left, PartitionPath.admissible_F (I := ∅) le_top, fun h hξ => ⟨h.1.imp fun _ h => h.scale_transfer_props hξ, fun t ht => ?_⟩,
+  refine ⟨And.left, PartitionPath.admissible_F (I := ∅) le_top, fun h hξ => ⟨h.1.imp fun _ h =>
+      h.scale_transfer_props hξ, fun t ht => ?_⟩,
     fun hx hx' h h' hd => ⟨⟨_, h.add h' hd⟩, fun t ht => ?_⟩, fun h hg => ⟨h.1.move hg, fun t ht => ?_⟩⟩
   · exact h.2 _ ((PartitionPathTheory.div_nonpos_iff_of_pos hξ).2 ht)
   · rw [PartitionPath.add, ite_eq_left ht, hx.2 t ht, hx'.2 t ht, sup_idem]
@@ -243,7 +262,8 @@ theorem Adapted2.copyFiltration (h : x.Adapted2 I) (c : ℕ) : (x.copyFiltration
 theorem copy_zero (c : ℕ) : (topPath : PartitionPath CoordSlot).copyFiltration c = topPath := by
   obtain ⟨g, -, -, hg⟩ := exists_renaming_realizing_copy c ∅
   rw [hg _ supported_zero, move_zero]
-theorem copy_scale (c : ℕ) {ξ : ℝ} (hξ : 0 < ξ) (x : PartitionPath CoordSlot) : (x.scale_transfer_props ξ).copyFiltration c = (x.copyFiltration c).scale_transfer_props ξ := by
+theorem copy_scale (c : ℕ) {ξ : ℝ} (hξ : 0 < ξ) (x : PartitionPath CoordSlot) : (x.scale_transfer_props ξ).copyFiltration c =
+    (x.copyFiltration c).scale_transfer_props ξ := by
   funext t
   simp only [copyFiltration, scale_transfer_props, PartitionPathTheory.div_nonpos_iff_of_pos hξ]
 theorem copy_add_of_disjoint (c : ℕ) {I' : Finset CoordSlot} (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : Disjoint I I') :
@@ -272,22 +292,28 @@ namespace DisjointCopySystem
 variable {m : ℕ} (c : DisjointCopySystem m) {x : Fin m → PartitionPath CoordSlot}
 private theorem inv_sqrt_count_pos (j : Fin m) : 0 < 1 / √(c.q j : ℝ) :=
   one_div_pos.2 (Real.sqrt_pos.2 (Nat.cast_pos.2 (c.pos j)))
-theorem finite_support_pow_and_list_sum (h : ∀ j, (x j).Adapted2 (c.I j)) : (c.pow x).IsAdapted2 ∧ (PartitionPath.listSum2 (List.ofFn x)).IsAdapted2 := by
+theorem finite_support_pow_and_list_sum (h : ∀ j, (x j).Adapted2 (c.I j)) : (c.pow x).IsAdapted2 ∧
+    (PartitionPath.listSum2 (List.ofFn x)).IsAdapted2 := by
   simp only [pow, PartitionPath.list_sum_of_fn_eq_sum]
-  refine ⟨⟨_, PartitionPath.supported_sum_of_pairwise_disjoint _ _ (fun j => Finset.univ.biUnion (c.I' j)) (fun j _ => ?_) fun j _ j' _ ne => ?_⟩,
+  refine ⟨⟨_, PartitionPath.supported_sum_of_pairwise_disjoint _ _ (fun j => Finset.univ.biUnion (c.I' j)) (fun j _ =>
+      ?_) fun j _ j' _ ne => ?_⟩,
     ⟨_, PartitionPath.supported_sum_of_pairwise_disjoint _ _ c.I (fun j _ => h j) fun _ _ _ _ ne => c.hDisjoint7 ne⟩⟩
-  · refine (PartitionPath.supported_sum_of_pairwise_disjoint _ _ _ (fun k _ => (h j).move (c.exists_uniform_gram_eq j k) (c.hMove4 j k)) fun k _ k' _ ne => ?_).scale_transfer_props
+  · refine (PartitionPath.supported_sum_of_pairwise_disjoint _ _ _ (fun k _ => (h j).move (c.exists_uniform_gram_eq j k)
+      (c.hMove4 j k)) fun k _ k' _ ne => ?_).scale_transfer_props
       (c.inv_sqrt_count_pos j)
     exact c.hDisjoint3 (i := ⟨j, k⟩) (j := ⟨j, k'⟩) fun e => ne (by simpa using e)
   · refine (Finset.disjoint_biUnion_left _ _ _).2 fun k _ => (Finset.disjoint_biUnion_right _ _ _).2 fun k' _ => ?_
     exact c.hDisjoint3 (i := ⟨j, k⟩) (j := ⟨j', k'⟩) fun e => ne (congrArg Sigma.fst e)
 theorem pow_and_list_sum_scale {ξ : ℝ} (hξ : 0 < ξ) (x : Fin m → PartitionPath CoordSlot) :
     c.pow (fun j => (x j).scale_transfer_props ξ) = (c.pow x).scale_transfer_props ξ ∧
-      PartitionPath.listSum2 (List.ofFn fun j => (x j).scale_transfer_props ξ) = (PartitionPath.listSum2 (List.ofFn x)).scale_transfer_props ξ := by
-  simp only [pow, PartitionPath.list_sum_of_fn_eq_sum, PartitionPath.move_scale, PartitionPath.sum_scale _ _ hξ, PartitionPath.scale_comm _ ξ, and_self]
+      PartitionPath.listSum2 (List.ofFn fun j => (x j).scale_transfer_props ξ) = (PartitionPath.listSum2
+          (List.ofFn x)).scale_transfer_props ξ := by
+  simp only [pow, PartitionPath.list_sum_of_fn_eq_sum, PartitionPath.move_scale, PartitionPath.sum_scale _ _ hξ,
+      PartitionPath.scale_comm _ ξ, and_self]
 theorem pow_and_list_sum_zero : c.pow (fun _ => PartitionPath.topPath) = PartitionPath.topPath ∧
     PartitionPath.listSum2 (List.ofFn fun _ : Fin m => PartitionPath.topPath) = PartitionPath.topPath := by
-  simp only [pow, PartitionPath.list_sum_of_fn_eq_sum, PartitionPath.move_zero, PartitionPath.sum_zero2, PartitionPath.scale_zero2 (c.inv_sqrt_count_pos _),
+  simp only [pow, PartitionPath.list_sum_of_fn_eq_sum, PartitionPath.move_zero, PartitionPath.sum_zero2,
+      PartitionPath.scale_zero2 (c.inv_sqrt_count_pos _),
     and_self]
 end DisjointCopySystem
 
@@ -299,7 +325,8 @@ structure SystemTransform where
 
 namespace SystemTransform
 variable (W : SystemTransform) {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot}
-def weightedCopies (x : PartitionPath CoordSlot) : PartitionPath CoordSlot := PartitionPath.sum2 W.s fun c => (x.copyFiltration c).scale_transfer_props (W.w c)
+def weightedCopies (x : PartitionPath CoordSlot) : PartitionPath CoordSlot := PartitionPath.sum2 W.s fun c =>
+    (x.copyFiltration c).scale_transfer_props (W.w c)
 def copySupport (I : Finset CoordSlot) : Finset CoordSlot := W.s.biUnion fun c => I.image (CoordSlot.copyIndex c)
 private theorem pairwise_disjoint_copy_images (I : Finset CoordSlot) :
     (W.s : Set ℕ).PairwiseDisjoint fun c => I.image (CoordSlot.copyIndex c) := fun c _ c' _ ne => by
@@ -308,7 +335,8 @@ private theorem pairwise_disjoint_copy_images (I : Finset CoordSlot) :
   obtain ⟨b, -, e⟩ := Finset.mem_image.1 hn'
   exact ne (CoordSlot.copyIndex_inj e).1.symm
 theorem supported_weighted_copies (h : x.Adapted2 I) : (W.weightedCopies x).Adapted2 (W.copySupport I) :=
-  PartitionPath.supported_sum_of_pairwise_disjoint _ _ _ (fun c hc => (h.copyFiltration c).scale_transfer_props (W.pos c hc)) (W.pairwise_disjoint_copy_images I)
+  PartitionPath.supported_sum_of_pairwise_disjoint _ _ _ (fun c hc => (h.copyFiltration c).scale_transfer_props
+      (W.pos c hc)) (W.pairwise_disjoint_copy_images I)
 theorem disjoint_copy_support (h : Disjoint I I') : Disjoint (W.copySupport I) (W.copySupport I') := by
   refine Finset.disjoint_left.2 fun n hn hn' => ?_
   simp only [copySupport, Finset.mem_biUnion, Finset.mem_image] at hn hn'
@@ -318,21 +346,25 @@ theorem disjoint_copy_support (h : Disjoint I I') : Disjoint (W.copySupport I) (
 theorem weighted_copies_zero : W.weightedCopies PartitionPath.topPath = PartitionPath.topPath :=
   (PartitionPath.sum_congr2 fun c hc => by rw [PartitionPath.copy_zero, PartitionPath.scale_zero2 (W.pos c hc)]).trans
     (PartitionPath.sum_zero2 W.s)
-theorem weighted_copies_scale {ξ : ℝ} (hξ : 0 < ξ) (x : PartitionPath CoordSlot) : W.weightedCopies (x.scale_transfer_props ξ) = (W.weightedCopies x).scale_transfer_props ξ :=
-  (PartitionPath.sum_congr2 fun c _ => by rw [PartitionPath.copy_scale c hξ, PartitionPath.scale_comm]).trans (PartitionPath.sum_scale W.s _ hξ)
+theorem weighted_copies_scale {ξ : ℝ} (hξ : 0 < ξ) (x : PartitionPath CoordSlot) : W.weightedCopies
+    (x.scale_transfer_props ξ) = (W.weightedCopies x).scale_transfer_props ξ :=
+  (PartitionPath.sum_congr2 fun c _ => by rw [PartitionPath.copy_scale c hξ, PartitionPath.scale_comm]).trans
+      (PartitionPath.sum_scale W.s _ hξ)
 theorem weighted_copies_add_of_disjoint (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : Disjoint I I') :
     W.weightedCopies (x.add x') = (W.weightedCopies x).add (W.weightedCopies x') :=
   (PartitionPath.sum_congr2 fun c hc => by rw [PartitionPath.copy_add_of_disjoint c h h' hd, PartitionPath.scale_add (W.pos c hc)]).trans
     (PartitionPath.sum_add2 W.s _ _)
 theorem exists_move_weighted_copies {g : Equiv.Perm (Config CoordSlot)} (hg : Renaming g I) :
-    ∃ g', IsLocalRenaming g' ∧ ∀ x : PartitionPath CoordSlot, x.Adapted2 I → W.weightedCopies (x.move g) = (W.weightedCopies x).move g' := by
+    ∃ g', IsLocalRenaming g' ∧ ∀ x : PartitionPath CoordSlot, x.Adapted2 I → W.weightedCopies (x.move g) =
+        (W.weightedCopies x).move g' := by
   choose r h₁ h₂ hr using fun c => exists_renaming_realizing_copy c I
   obtain ⟨g', hg', hsum⟩ := PartitionPath.exists_renaming_sum_move W.s _ (W.pairwise_disjoint_copy_images I)
     (fun c => (r c).1 * g * (r c).1⁻¹) fun c _ => PartitionPathTheory.renaming_conj_of_move_agreement hg (h₁ c) (h₂ c)
   refine ⟨g', ⟨_, hg'⟩, fun x hx => ?_⟩
   rw [weightedCopies, weightedCopies, ← hsum _ fun c hc => (hx.copyFiltration c).scale_transfer_props (W.pos c hc)]
   refine PartitionPath.sum_congr2 fun c _ => ?_
-  rw [PartitionPath.move_scale, hr c _ (hx.move hg.move_coordinate_relations.1 hg.move_coordinate_relations.2), hr c x hx, ← PartitionPath.move_mul,
+  rw [PartitionPath.move_scale, hr c _ (hx.move hg.move_coordinate_relations.1 hg.move_coordinate_relations.2),
+      hr c x hx, ← PartitionPath.move_mul,
     ← PartitionPath.move_mul, inv_mul_cancel_right]
 end SystemTransform
 

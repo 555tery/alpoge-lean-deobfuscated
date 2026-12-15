@@ -16,7 +16,8 @@ abbrev CoordinateFamily (a : R) (φ : R →+* F) : Type := ((model5 a).map φ).P
 def Orthogonal2 (y z : Fin 3 → R) : Prop := ∀ i j, y i * z j = y j * z i
 variable {P Q : CoordinateFamily a φ} {P' Q' : CoordinateFamily a ρ} {r : Ideal R} {y z : Fin 3 → R}
 
-theorem point_class_eq_iff_orthogonal {u v : Fin 3 → F} (hu : u ≠ 0) (hWitness : v ≠ 0) : (⟦u⟧ : PointClass F) = ⟦v⟧ ↔ Orthogonal2 u v := by
+theorem point_class_eq_iff_orthogonal {u v : Fin 3 → F} (hu : u ≠ 0) (hWitness : v ≠ 0) : (⟦u⟧ : PointClass F) =
+    ⟦v⟧ ↔ Orthogonal2 u v := by
   refine ⟨fun h i j => ?_, fun h => ?_⟩
   · obtain ⟨c, rfl⟩ := Quotient.exact h
     simp only [Pi.smul_apply, Units.smul_def, smul_eq_mul]
@@ -29,7 +30,8 @@ theorem point_class_eq_iff_orthogonal {u v : Fin 3 → F} (hu : u ≠ 0) (hWitne
 theorem ne_zero_and_equation_of_point {u : Fin 3 → F} (h : P.point = ⟦u⟧) : u ≠ 0 ∧ ((model5 a).map φ).Equation u := by
   have := (nonsingularLift_iff u).1 (h ▸ P.nonsingular)
   exact ⟨by rintro rfl; simp [nonsingular_iff] at this, this.1⟩
-theorem exists_point_of_equation_of_is_unit_delta (hΔ : IsUnit (model5 a).Δ) (e : (model5 a).Equation z) (ne : ρ ∘ z ≠ 0) : ∃ P : CoordinateFamily a ρ, P.point
+theorem exists_point_of_equation_of_is_unit_delta (hΔ : IsUnit (model5 a).Δ) (e : (model5 a).Equation z) (ne :
+    ρ ∘ z ≠ 0) : ∃ P : CoordinateFamily a ρ, P.point
     = ⟦ρ ∘ z⟧ := by
   refine ⟨⟨(nonsingularLift_iff _).2 ?_⟩, rfl⟩
   have e := e.map ρ
@@ -53,15 +55,19 @@ theorem basePoint_add_self_eq_neg : affineOrigin a φ + affineOrigin a φ = -aff
   congr 1
   simp [dblXYZ, dblX, dblY, dblZ, negDblY, negY, Projective.neg, model5])
 
-def ShareProjectiveRepresentative (P : CoordinateFamily a φ) (P' : CoordinateFamily a ρ) : Prop := ∃ z : Fin 3 → R, P.point = ⟦φ ∘ z⟧ ∧ P'.point = ⟦ρ ∘ z⟧
-theorem ShareProjectiveRepresentative.neg2 : ShareProjectiveRepresentative P P' → ShareProjectiveRepresentative (-P) (-P') := fun ⟨z, h, h'⟩ => ⟨(model5 a).neg z, by
+def ShareProjectiveRepresentative (P : CoordinateFamily a φ) (P' : CoordinateFamily a ρ) : Prop := ∃ z : Fin 3 →
+    R, P.point = ⟦φ ∘ z⟧ ∧ P'.point = ⟦ρ ∘ z⟧
+theorem ShareProjectiveRepresentative.neg2 : ShareProjectiveRepresentative P P' → ShareProjectiveRepresentative (-P)
+    (-P') := fun ⟨z, h, h'⟩ => ⟨(model5 a).neg z, by
   rw [Point.neg_point, Point.neg_point, h, h', negMap_eq, negMap_eq, Projective.map_neg, Projective.map_neg]
   exact ⟨rfl, rfl⟩⟩
 variable (hφ : Function.Injective φ)
 include hφ
 theorem orthogonal_of_same_point (h : P.point = ⟦φ ∘ y⟧) (h' : P.point = ⟦φ ∘ z⟧) : Orthogonal2 y z := fun i j => hφ (by
-  simpa only [map_mul, Function.comp] using (point_class_eq_iff_orthogonal (ne_zero_and_equation_of_point h).1 (ne_zero_and_equation_of_point h').1).1 (h.symm.trans h') i j)
-theorem ShareProjectiveRepresentative.add_of_ne : ShareProjectiveRepresentative P P' → ShareProjectiveRepresentative Q Q' → P' ≠ Q' → ShareProjectiveRepresentative (P + Q) (P' + Q') := by
+  simpa only [map_mul, Function.comp] using (point_class_eq_iff_orthogonal (ne_zero_and_equation_of_point h).1
+      (ne_zero_and_equation_of_point h').1).1 (h.symm.trans h') i j)
+theorem ShareProjectiveRepresentative.add_of_ne : ShareProjectiveRepresentative P P' →
+    ShareProjectiveRepresentative Q Q' → P' ≠ Q' → ShareProjectiveRepresentative (P + Q) (P' + Q') := by
   rintro ⟨y, h, h'⟩ ⟨z, e, e'⟩ ne
   refine ⟨(model5 a).addXYZ y z, ?_⟩
   rw [Point.add_point, Point.add_point, h, h', e, e', addMap_eq, addMap_eq, add_of_not_equiv,
@@ -69,17 +75,21 @@ theorem ShareProjectiveRepresentative.add_of_ne : ShareProjectiveRepresentative 
     map_addXYZ]
   · exact ⟨rfl, rfl⟩
   · exact fun q => ne (Point.ext (h'.trans ((Quotient.sound q).trans e'.symm)))
-  · exact fun q => ne (Point.ext (h'.trans (((point_class_eq_iff_orthogonal (ne_zero_and_equation_of_point h').1 (ne_zero_and_equation_of_point e').1).2 fun i j => by
+  · exact fun q => ne (Point.ext (h'.trans (((point_class_eq_iff_orthogonal (ne_zero_and_equation_of_point h').1
+      (ne_zero_and_equation_of_point e').1).2 fun i j => by
       simpa only [map_mul, Function.comp] using congrArg ρ (orthogonal_of_same_point hφ h (h.trans (Quotient.sound q)) i
           j)).trans e'.symm)))
-theorem ShareProjectiveRepresentative.shift (h : ShareProjectiveRepresentative P P') : ShareProjectiveRepresentative (P + affineOrigin a φ) (P' + affineOrigin a ρ) := by
+theorem ShareProjectiveRepresentative.shift (h : ShareProjectiveRepresentative P P') : ShareProjectiveRepresentative (P +
+    affineOrigin a φ) (P' + affineOrigin a ρ) := by
   have o : ShareProjectiveRepresentative (affineOrigin a φ) (affineOrigin a ρ) := ⟨_, rfl, rfl⟩
   rcases ne_or_eq P' (affineOrigin a ρ) with e | rfl
   · exact h.add_of_ne hφ o e
-  have := (h.add_of_ne hφ o.neg2 fun q => basePoint_ne_zero (add_eq_left.1 (basePoint_add_self_eq_neg.trans q.symm))).add_of_ne hφ o.neg2 (by
+  have := (h.add_of_ne hφ o.neg2 fun q => basePoint_ne_zero (add_eq_left.1 (basePoint_add_self_eq_neg.trans
+      q.symm))).add_of_ne hφ o.neg2 (by
       simpa using basePoint_ne_zero)
   rwa [add_assoc, add_assoc, ← neg_add, ← neg_add, basePoint_add_self_eq_neg, basePoint_add_self_eq_neg, neg_neg, neg_neg] at this
-theorem ShareProjectiveRepresentative.add (h : ShareProjectiveRepresentative P P') (h' : ShareProjectiveRepresentative Q Q') : ShareProjectiveRepresentative (P + Q) (P' + Q') := by
+theorem ShareProjectiveRepresentative.add (h : ShareProjectiveRepresentative P P') (h' :
+    ShareProjectiveRepresentative Q Q') : ShareProjectiveRepresentative (P + Q) (P' + Q') := by
   rcases ne_or_eq P' Q' with e | rfl
   · exact h.add_of_ne hφ h' e
   have := ((h.add_of_ne hφ (h'.shift hφ) (by simpa using basePoint_ne_zero)).shift hφ).shift hφ
@@ -90,7 +100,8 @@ variable (hΔ : IsUnit (model5 a).Δ) [r.IsPrime]
 include hΔ
 theorem exists_residue_point_of_coord_not_mem (h : P.point = ⟦φ ∘ z⟧) {i} (m : z i ∉ r) :
     ∃ P' : CoordinateFamily a (algebraMap R r.ResidueField), P'.point = ⟦algebraMap R _ ∘ z⟧ :=
-  exists_point_of_equation_of_is_unit_delta hΔ ((map_equation _ hφ z).1 (ne_zero_and_equation_of_point h).2) fun q => m (Ideal.algebraMap_residueField_eq_zero.1 (congrFun q i))
+  exists_point_of_equation_of_is_unit_delta hΔ ((map_equation _ hφ z).1 (ne_zero_and_equation_of_point h).2) fun q =>
+      m (Ideal.algebraMap_residueField_eq_zero.1 (congrFun q i))
 theorem FieldInequalityAt.sub2 : FieldInequalityAt r P → FieldInequalityAt r Q → FieldInequalityAt r (P - Q) := by
   rintro ⟨y, h, _, m⟩ ⟨z, e, _, n⟩
   obtain ⟨_, h'⟩ := exists_residue_point_of_coord_not_mem hφ hΔ h m
@@ -101,7 +112,8 @@ theorem FieldInequalityAt.sub2 : FieldInequalityAt r P → FieldInequalityAt r Q
 theorem exists_sub_coords_of_congruent (h : P.point = ⟦φ ∘ y⟧) (e : Q.point = ⟦φ ∘ z⟧) (c : ∀ i, y i - z i ∈ r) {i} (m : y i ∉ r) :
     ∃ v : Fin 3 → R, (P - Q).point = ⟦φ ∘ v⟧ ∧ v 1 ∉ r := by
   obtain ⟨P', h'⟩ := exists_residue_point_of_coord_not_mem hφ hΔ h m
-  obtain ⟨v, p, q⟩ := ShareProjectiveRepresentative.add hφ ⟨y, h, h'⟩ (ShareProjectiveRepresentative.neg2 ⟨z, e, h'.trans (congrArg _ (funext fun i => sub_eq_zero.1
+  obtain ⟨v, p, q⟩ := ShareProjectiveRepresentative.add hφ ⟨y, h, h'⟩ (ShareProjectiveRepresentative.neg2 ⟨z,
+      e, h'.trans (congrArg _ (funext fun i => sub_eq_zero.1
     ((map_sub _ _ _).symm.trans (Ideal.algebraMap_residueField_eq_zero.2 (c i)))))⟩)
   rw [add_neg_cancel] at q
   obtain ⟨u, hu⟩ := Quotient.exact q

@@ -59,7 +59,8 @@ private theorem height_two_mul_inv_add_one_sub_one {F : Type} [Field F] [NumberF
     _ = StatementData.ht y + 3 * Real.log 2 := by ring
 
 theorem quadraticTransform_height_bounds {F : Type} [Field F] [NumberField F] (X : F) (hX : X ≠ -1) :
-    2 * StatementData.ht X - 5 ≤ StatementData.ht (quadraticTransform X) ∧ StatementData.ht (quadraticTransform X) ≤ 2 * StatementData.ht X + 5 := by
+    2 * StatementData.ht X - 5 ≤ StatementData.ht (quadraticTransform X) ∧ StatementData.ht (quadraticTransform X) ≤
+        2 * StatementData.ht X + 5 := by
   have hX1 : 1 + X ≠ 0 := fun h => hX (eq_neg_of_add_eq_zero_right h)
   have hSevenLog : 7 * Real.log 2 < 5 := by linarith [Real.log_two_lt_d9]
   set Y := 2 * (1 + X)⁻¹ - 1 with hYDef

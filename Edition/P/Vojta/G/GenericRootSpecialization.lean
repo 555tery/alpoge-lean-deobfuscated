@@ -13,7 +13,7 @@ public import P.Vojta.C.CoordinateRelationsFromPolynomialKernels
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial NumberField StatementData ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension)
 
 namespace GenericSpecialization
 
@@ -38,7 +38,7 @@ theorem evalCoeffPoly_eq_zero_of_coeff_eval_eq_zero {γ ι S : Type} [CommRing S
 
 theorem eval_zero_of_minimal_root_specialization {γ ι K S : Type} [Field K] [Algebra ℚ K] [CommRing S] [Algebra ℚ S] (c : γ → ℚ)
     {T : ι → K} {ϑ : K} {W : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hT : AlgebraicIndependent ℚ T) (hW : W.Monic)
-    (hBelowFind : ArithmeticCore.V.FrameSpecialization.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) T ϑ W) (hWNeZero : evalCoeffPoly (algebraMap ℚ K ∘ c) T ϑ W = 0)
+    (hBelowFind : ArithmeticCore.V.Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) T ϑ W) (hEvalZero38 : evalCoeffPoly (algebraMap ℚ K ∘ c) T ϑ W = 0)
     {P : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)} (hP : evalCoeffPoly (algebraMap ℚ K ∘ c) T ϑ P = 0) (t : ι → S) (θ : S)
     (hθ : evalCoeffPoly (algebraMap ℚ S ∘ c) t θ W = 0) : evalCoeffPoly (algebraMap ℚ S ∘ c) t θ P = 0 := by
   have hsplit := Polynomial.modByMonic_add_div P W
@@ -48,7 +48,7 @@ theorem eval_zero_of_minimal_root_specialization {γ ι K S : Type} [Field K] [A
     conv_lhs => rw [← hsplit]
     simp only [evalCoeffPoly, Polynomial.eval₂_add, Polynomial.eval₂_mul] at h0 ⊢
     rw [h0, zero_mul, add_zero]
-  have hR := hBelowFind (P %ₘ W) (Polynomial.degree_modByMonic_lt _ hW) (by rw [← hEvalZeroImp _ _ _ hWNeZero]; exact hP)
+  have hR := hBelowFind (P %ₘ W) (Polynomial.degree_modByMonic_lt _ hW) (by rw [← hEvalZeroImp _ _ _ hEvalZero38]; exact hP)
   rw [hEvalZeroImp _ _ _ hθ]
   exact evalCoeffPoly_eq_zero_of_coeff_eval_eq_zero _ _ _ _ fun k => evalParamsVars_eq_zero_of_algIndependent c hT t (hR k)
 
@@ -73,7 +73,7 @@ theorem totalDegree_subst_le2 {γ ι F : Type} [CommRing F] (c : γ → F) (q : 
     _ = m.degree := rfl
     _ ≤ q.totalDegree := le_totalDegree hm
 
-open ArithmeticCore.V.HeightBounds3.RationalExtensions.RegularPointHeightFromSmallSolutions in
+open ArithmeticCore.V.Main7.SubstMap.RegularPointHeightFromSmallSolutions in
 theorem small_aux_polynomial_of_specialized_zero {γ K : Type} {s : ℕ} [Fintype γ] [Field K] [Algebra ℚ K] {G : ℕ → ℕ} (hQ : QuotientHeightBound G)
     (c : γ → ℚ) {T : Fin s → K} {q : MvPolynomial (γ ⊕ Fin s) ℤ} {N : ℕ} (hq : Bounded2 N q)
     (hgen : evaluationHom2 (algebraMap ℚ K ∘ c) T q ≠ 0) {t : Fin s → ℚ} (hz : evaluationHom2 c t q = 0) :
@@ -115,8 +115,8 @@ theorem eval_homogenized_comp {γ ι S : Type} {s : ℕ} [Field S] (c : γ → S
 theorem is_standard_of_generic_chart {γ σ K : Type} [Fintype σ] [DecidableEq σ] {s r : ℕ} [Field K] [Algebra ℚ K]
     (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → ℚ) (e : Fin s ↪ σ)
     (x' : σ ⊕ Fin r → K) (outerShift : K) (hT : AlgebraicIndependent ℚ fun j => x' (.inl (e j)))
-    (hBelowFind : ArithmeticCore.V.FrameSpecialization.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.W)
-    (hWNeZero : evalCoeffPoly (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.W = 0)
+    (hBelowFind : ArithmeticCore.V.Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.W)
+    (hEvalZero38 : evalCoeffPoly (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.W = 0)
     (hB : evalCoeffPoly (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.B ≠ 0)
     (hA : ∀ l, evalCoeffPoly (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift 𝒮.B * x' l =
       evalCoeffPoly (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift (𝒮.A l))
@@ -131,14 +131,14 @@ theorem is_standard_of_generic_chart {γ σ K : Type} [Fintype σ] [DecidableEq 
   refine ⟨fun i => ?_, fun j => ?_⟩
   · have hgen : evalCoeffPoly (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift (homogeneousSubstitution2 𝒮.B 𝒮.A (ρ i)) = 0 := by
       rw [eval_homogenized_comp _ _ _ _ _ _ hB, hx', hρ i, mul_zero]
-    have h := eval_zero_of_minimal_root_specialization c hT 𝒮.monic hBelowFind hWNeZero hgen t ϑ hW
+    have h := eval_zero_of_minimal_root_specialization c hT 𝒮.monic hBelowFind hEvalZero38 hgen t ϑ hW
     rw [eval_homogenized_comp _ _ _ _ _ _ (hBs (.inr i))] at h
     exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero _ (hBs (.inr i)))
   · have hgen : evalCoeffPoly (algebraMap ℚ K ∘ c) (fun j => x' (.inl (e j))) outerShift
         (𝒮.A (.inl (e j)) - 𝒮.B * Polynomial.C (X (.inr j))) = 0 := by
       simp only [evalCoeffPoly, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_C] at hA ⊢
       rw [← hA]; simp [evaluationHom2]
-    have h := eval_zero_of_minimal_root_specialization c hT 𝒮.monic hBelowFind hWNeZero hgen t ϑ hW
+    have h := eval_zero_of_minimal_root_specialization c hT 𝒮.monic hBelowFind hEvalZero38 hgen t ϑ hW
     simp only [evalCoeffPoly, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_C] at h
     rw [ScaledEmbedding.coord2, div_eq_iff (hBs (.inl (e j))), evalCoeffPoly, evalCoeffPoly, sub_eq_zero.1 h]
     simp [evaluationHom2, mul_comm]
@@ -172,8 +172,8 @@ theorem subst_pderiv_inr {γ ι F : Type} [CommRing F] (c : γ → F) (l : ι) (
 
 
 theorem regular_system_of_subring_specialization {γ ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Algebra ℚ K] (A : Subring K)
-    (φ : A →+* ℚ) (c : γ → ℚ) (growthBound5 : γ → A) (hMemA : ∀ k, (growthBound5 k : K) = algebraMap ℚ K (c k)) (hφc : ∀ k, φ (growthBound5 k) = c k)
-    (T : Finset ι) (ρ : ι → MvPolynomial (γ ⊕ ι) ℤ) (xA : ι → A) (x : ι → ℚ) (hPhi3 : ∀ l, φ (xA l) = x l)
+    (φ : A →+* ℚ) (c : γ → ℚ) (growthBound5 : γ → A) (hOffsetCast : ∀ k, (growthBound5 k : K) = algebraMap ℚ K (c k)) (hφc : ∀ k, φ (growthBound5 k) = c k)
+    (T : Finset ι) (ρ : ι → MvPolynomial (γ ⊕ ι) ℤ) (xA : ι → A) (x : ι → ℚ) (hPhiXA : ∀ l, φ (xA l) = x l)
     (hZeroTerm : ∀ i ∉ T, aeval (fun l => (xA l : K)) (subst c (ρ i)) = 0)
     (hx : IsRegularSystemAt T (fun i => subst c (ρ i)) x) : IsRegularSystemAt T (fun i => subst c (ρ i)) fun l => (xA l : K) := by
   classical
@@ -184,13 +184,13 @@ theorem regular_system_of_subring_specialization {γ ι K : Type} [Fintype ι] [
   have hK : ∀ i l, (A.subtype (J i l) : K) = aeval (fun l => (xA l : K)) (pderiv l.1 (subst c (ρ i.1))) := by
     intro i l
     simp only [J]; rw [hFieldEvalRelation, map_evalParamsVars4]
-    have e1 : (A.subtype ∘ growthBound5) = algebraMap ℚ K ∘ c := funext hMemA
+    have e1 : (A.subtype ∘ growthBound5) = algebraMap ℚ K ∘ c := funext hOffsetCast
     rw [e1]; rfl
   have hQ : ∀ i l, φ (J i l) = aeval x (pderiv l.1 (subst c (ρ i.1))) := by
     intro i l
     simp only [J]; rw [hFieldEvalRelation, map_evalParamsVars4]
     have e1 : (φ ∘ growthBound5) = algebraMap ℚ ℚ ∘ c := funext fun k => by simp [hφc k]
-    have e2 : (φ ∘ xA) = x := funext hPhi3
+    have e2 : (φ ∘ xA) = x := funext hPhiXA
     rw [e1, e2]
   have hsum : ∀ (v : {i // i ∉ T} → ℚ) (a : ι → ℚ),
       ∑ l, (if h : l ∈ T then 0 else v ⟨l, h⟩) * a l = ∑ l : {i // i ∉ T}, v l * a l := by
@@ -201,9 +201,9 @@ theorem regular_system_of_subring_specialization {γ ι K : Type} [Fintype ι] [
     rw [dite_eq_right l.2]
   have hVanishOnTImp : ∀ (v : ι → K) (a : ι → K), (∀ l ∈ T, v l = 0) →
       ∑ l, v l * a l = ∑ l : {i // i ∉ T}, v l * a l := by
-    intro v a hVZero
+    intro v a hZeroOnT
     rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ T)]
-    rw [Finset.sum_eq_zero (fun i _ => by rw [hVZero i i.2, zero_mul]), zero_add]
+    rw [Finset.sum_eq_zero (fun i _ => by rw [hZeroOnT i i.2, zero_mul]), zero_add]
   have hMappedJDetNeZero : (Matrix.of fun i l => φ (J i l)).det ≠ 0 := by
     intro h0
     obtain ⟨v, hWitness, hMulVec⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
@@ -222,17 +222,17 @@ theorem regular_system_of_subring_specialization {γ ι K : Type} [Fintype ι] [
     rw [e]; intro h0; apply hMappedJDetNeZero; rw [← e']
     have : (Matrix.of J).det = 0 := Subtype.ext (by simpa using h0)
     rw [this, map_zero]
-  refine ⟨hZeroTerm, fun v hVZero hWitness => ?_⟩
+  refine ⟨hZeroTerm, fun v hZeroOnT hWitness => ?_⟩
   have hw := Matrix.eq_zero_of_mulVec_eq_zero hCastJDetNeZero (v := fun l : {i // i ∉ T} => v l) (funext fun i => by
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply]
     have h1 := hWitness i.1 i.2
-    rw [hVanishOnTImp v _ hVZero] at h1
+    rw [hVanishOnTImp v _ hZeroOnT] at h1
     rw [← h1]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [mul_comm, ← hK]; rfl)
   funext l
   by_cases hl : l ∈ T
-  · exact hVZero l hl
+  · exact hZeroOnT l hl
   · exact congrFun hw ⟨l, hl⟩
 
 end GenericSpecialization

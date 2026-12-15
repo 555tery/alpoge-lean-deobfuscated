@@ -48,7 +48,8 @@ def HomogeneousMonomialHeightBound : Prop :=
     logHeight (fun μ : degreeExponents3 q D => eval x (monomial μ.1 (1 : F))) ≤ D * logHeight x
 
 def HeightLowerBoundAssembly : Prop :=
-  EffectiveNullstellensatz → DegreeExponentCount → HomogeneousSpanOfNoCommonZero → ExistsNonsingularSelection → AdjugateRepresentation → AdjugateHeightBound → HomogeneousMonomialHeightBound →
+  EffectiveNullstellensatz → DegreeExponentCount → HomogeneousSpanOfNoCommonZero → ExistsNonsingularSelection →
+      AdjugateRepresentation → AdjugateHeightBound → HomogeneousMonomialHeightBound →
     homogeneousImageHeightLowerBound
 
 end ArithmeticCore.WeightedCopyFamily.MapsToProj

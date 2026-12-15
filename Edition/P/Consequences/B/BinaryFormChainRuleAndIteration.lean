@@ -61,7 +61,7 @@ theorem scaled_chain_rule_at_homogeneous_zero {Ψ : Fin 2 → MvPolynomial (Fin 
 
 end Approximation3
 
-section GaussianRayAgreement
+section PrimeSplitting
 
 variable {F : Type} [Field F] {K : Type*} [Field K] [Algebra F K]
 
@@ -114,7 +114,7 @@ theorem coeff_dehomogenize_one_eq_eval {n : ℕ} {G : MvPolynomial (Fin 2) F}
   · have h0 : n ≠ m 0 := by omega
     simp [h, h0]
 
-end GaussianRayAgreement
+end PrimeSplitting
 
 end SquarefreeHomogeneousForm
 

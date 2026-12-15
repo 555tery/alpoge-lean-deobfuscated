@@ -57,7 +57,8 @@ theorem importedQuantitativeLangVojtaProof : ImportedLangVojtaWith fun g => ack 
   intro g P T m f hf hd hi F _ _ y hy
   refine (explicit_inequalities_hold.1.2.2.1 g P T m f hf hd hi F y hy).imp
     (EffectiveHeights.LiftedPairHeightBounds.exceptional_mono (effective_bound_le_ack g)) fun h => h.trans (add_le_add ?_ ?_)
-  · exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (effective_bound_le_ack _)) (EffectiveHeights.LangVojtaReduction.truncCount_nonneg P y)
+  · exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (effective_bound_le_ack _))
+      (EffectiveHeights.LangVojtaReduction.truncCount_nonneg P y)
   · exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (effective_bound_le_ack _))
       (add_nonneg zero_le_one (EffectiveHeights.LiftedPairHeightBounds.log_abs_discr_nonneg36 F))
 
@@ -68,6 +69,7 @@ theorem importedQuantitativeBombieriLangProof : SchemeSetting2.ImportedBombieriL
   exact mul_le_mul_of_nonneg_right (Nat.cast_le.2 (effective_bound_le_ack _))
     (add_nonneg zero_le_one (EffectiveHeights.LiftedPairHeightBounds.log_abs_discr_nonneg36 F))
 
-theorem importedBombieriLangProof : SchemeSetting2.ImportedBombieriLang := SchemeSetting2.bombieri_lang_of_chart_height _ importedQuantitativeBombieriLangProof
+theorem importedBombieriLangProof : SchemeSetting2.ImportedBombieriLang :=
+    SchemeSetting2.bombieri_lang_of_chart_height _ importedQuantitativeBombieriLangProof
 
 end ArithmeticCore.ProofSteps

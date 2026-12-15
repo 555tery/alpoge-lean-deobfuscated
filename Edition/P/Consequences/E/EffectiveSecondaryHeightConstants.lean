@@ -38,10 +38,10 @@ private lemma log_abs_discr_nonneg11 (F : Type) [Field F] [NumberField F] :
   exact_mod_cast h
 
 private lemma jInv_div_ne_zero_one {F : Type} [Field F] [NumberField F] (W : WeierstrassCurve F)
-    (hΔ : W.Δ ≠ 0) (h4 : W.c₄ ≠ 0) (h6 : W.c₆ ≠ 0) :
+    (hΔ : W.Δ ≠ 0) (h4 : W.c₄ ≠ 0) (hCSixNeZero2 : W.c₆ ≠ 0) :
     jInv2 W / 1728 ≠ 0 ∧ jInv2 W / 1728 ≠ 1 := by
   have h1728 : (1728 : F) ≠ 0 := by norm_num
-  refine ⟨div_ne_zero (div_ne_zero (pow_ne_zero 3 h4) hΔ) h1728, fun h => h6 ?_⟩
+  refine ⟨div_ne_zero (div_ne_zero (pow_ne_zero 3 h4) hΔ) h1728, fun h => hCSixNeZero2 ?_⟩
   rw [jInv2, div_div, div_eq_one_iff_eq (mul_ne_zero hΔ h1728)] at h
   have hr := W.c_relation
   have h2 : W.c₆ ^ 2 = 0 := by linear_combination h + hr
@@ -56,8 +56,8 @@ private lemma naiveHeight_le_of_abc {F : Type} [Field F] [NumberField F] (hN : P
       mul_nonneg (by positivity) (Real.log_nonneg (by norm_num))
     linarith
   apply rearrange_height_inequality hδ
-  exact hN F W _ c hW (delta_ratio_pos hδ) (delta_ratio_lt_fifth hδ) hB fun h4 h6 =>
-    hx _ (jInv_div_ne_zero_one W hW h4 h6).1 (jInv_div_ne_zero_one W hW h4 h6).2
+  exact hN F W _ c hW (delta_ratio_pos hδ) (delta_ratio_lt_fifth hδ) hB fun h4 hCSixNeZero2 =>
+    hx _ (jInv_div_ne_zero_one W hW h4 hCSixNeZero2).1 (jInv_div_ne_zero_one W hW h4 hCSixNeZero2).2
 
 private lemma szpiroIndex_ratio {m : ℕ} {δ : ℝ} (hδ : δ = 1 / ((m : ℝ) + 1)) :
     1 / ((szpiroIndex2 m : ℝ) + 1) = δ / (36 + 5 * δ) := by
@@ -104,7 +104,7 @@ private lemma secondary_sharp_bound (hN : PointwiseAbcCurveHeightBound) (A : ℕ
     rwa [szpiroIndex_ratio hDeltaDef] at h1
   have hk : (36 + 5 * δ) / 6 * (a * (1 + L)) ≤ 7 * (a * (1 + L)) :=
     mul_le_mul_of_nonneg_right (by linarith) hc
-  have hGrowth : (6 + δ) * 9 ≤ 84 * (1 + L) := by nlinarith
+  have hArith5 : (6 + δ) * 9 ≤ 84 * (1 + L) := by nlinarith
   unfold jHeightConstant
   push_cast
   nlinarith
@@ -127,7 +127,7 @@ private lemma secondary_alt_companion_bound (hN : PointwiseAbcCurveHeightBound) 
   have hl := log_1729_le
   have hk : (36 + 5 * (12 * δ)) / 6 * (a * (1 + L)) ≤ 16 * (a * (1 + L)) :=
     mul_le_mul_of_nonneg_right (by linarith) hc
-  have hGrowth : (6 + 12 * δ) * 9 + 11 ≤ 288 * (1 + L) := by nlinarith
+  have hArith5 : (6 + 12 * δ) * 9 + 11 ≤ 288 * (1 + L) := by nlinarith
   unfold faltingsFieldConstant
   push_cast
   nlinarith

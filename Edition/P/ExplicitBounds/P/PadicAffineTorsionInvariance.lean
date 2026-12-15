@@ -10,7 +10,7 @@ import P.ExplicitBounds.A.AbelianVarietyPointsAndUniformization
 import P.ExplicitBounds.P.PlacesFromPadicEmbeddings
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2.Affine
 
 open Filter Algebra.TensorProduct
@@ -129,12 +129,12 @@ theorem eventually_tensor_eval_bounds (hx : Algebra.adjoin M (Set.range x) = ⊤
   | add a b ha hb =>
     refine (ha.and5 hb).mono fun _ _ _ h r hr u u' w w' k k' => ?_
     obtain ⟨a1, a2, a3⟩ := h.1 r hr _ _ _ _ k k'
-    obtain ⟨b1, b2, first_index_card_le_two_pow_T⟩ := h.2 r hr _ _ _ _ k k'
+    obtain ⟨b1, b2, hFirstCardLe⟩ := h.2 r hr _ _ _ _ k k'
     simp only [map_add]
     refine ⟨IndexSet.norm_add_le5 a1 b1, ?_, ?_⟩
     · convert IndexSet.norm_add_le5 a2 b2 using 2
       ring
-    · convert IndexSet.norm_add_le5 a3 first_index_card_le_two_pow_T using 2
+    · convert IndexSet.norm_add_le5 a3 hFirstCardLe using 2
       ring
 
 end ArithBounds.AbelianVariety2.Affine
@@ -142,36 +142,36 @@ end ArithBounds.AbelianVariety2.Affine
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2.Affine
 
 open CategoryTheory AlgebraicGeometry MonObj Filter Algebra.TensorProduct
 open scoped TensorProduct
 variable {M : AlgebraicIntermediateField} {A : AbelianVariety4 M} (C : FiniteTypeAffineChart A.X.hom)
 
-def matchesClassValue (P : A.PointOver (algebraMap M RationalAlgebraicClosure)) (w : C.R →ₐ[M] RationalAlgebraicClosure) : Prop :=
+def RepresentsPoint3 (P : A.PointOver (algebraMap M RationalAlgebraicClosure)) (w : C.R →ₐ[M] RationalAlgebraicClosure) : Prop :=
   P.left = specMap5 (w : C.R →+* RationalAlgebraicClosure) ≫ C.ι
 
 variable {C} {P P' : A.PointOver (algebraMap M RationalAlgebraicClosure)} {w w' : C.R →ₐ[M] RationalAlgebraicClosure}
 
 theorem exists_alg_hom_of_chart_factor {z : C.R →+* RationalAlgebraicClosure} (h : P.left = specMap5 z ≫ C.ι) :
-    ∃ w, matchesClassValue C P w ∧ ∀ a, w a = z a := by
+    ∃ w, RepresentsPoint3 C P w ∧ ∀ a, w a = z a := by
   have h1 : specMap5 (z.comp (algebraMap M C.R)) = specMap5 (algebraMap M RationalAlgebraicClosure) := by
     rw [spec_map_comp, ← C.comp, ← Category.assoc, ← h]
     exact Over.w P
   exact ⟨⟨z, RingHom.congr_fun (spec_map_injective h1)⟩, h, fun _ => rfl⟩
 
-theorem matchesClassValue.unique2 (h : matchesClassValue C P w) (h' : matchesClassValue C P w') : w = w' :=
+theorem RepresentsPoint3.unique2 (h : RepresentsPoint3 C P w) (h' : RepresentsPoint3 C P w') : w = w' :=
   AlgHom.coe_ringHom_injective (ring_hom_eq_of_chart_comp_eq C.ι (h.symm.trans h'))
 
-theorem matchesClassValue.eq_of_coord_eq (h : matchesClassValue C P w) (h' : matchesClassValue C P' w') (e : ∀ l,
+theorem RepresentsPoint3.eq_of_coord_eq (h : RepresentsPoint3 C P w) (h' : RepresentsPoint3 C P' w') (e : ∀ l,
     w (C.x l) = w' (C.x l)) : P = P' := by
   obtain rfl : w = w' := AlgHom.ext_of_adjoin_eq_top C.gen (by rintro _ ⟨l, rfl⟩; exact e l)
   exact Over.OverMorphism.ext (h.trans h'.symm)
 
-theorem matchesClassValue.exists_chart_eval_of_aut_action (h : matchesClassValue C P w)
+theorem RepresentsPoint3.exists_chart_eval_of_aut_action (h : RepresentsPoint3 C P w)
     (ψ : pointwiseFixingSubgroup (Set.range (algebraMap M RationalAlgebraicClosure))) :
-    ∃ w', matchesClassValue C (pointAutAction A ψ P) w' ∧ ∀ a, w' a = ψ.1 (w a) :=
+    ∃ w', RepresentsPoint3 C (pointAutAction A ψ P) w' ∧ ∀ a, w' a = ψ.1 (w a) :=
   exists_alg_hom_of_chart_factor (P := pointAutAction A ψ P) (z := (ψ.1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure).comp
     (w : C.R →+* RationalAlgebraicClosure)) (by
     rw [spec_map_comp, Category.assoc, ← show P.left = _ from h]
@@ -186,9 +186,9 @@ theorem exists_chart_at_identity {J : Type} (C : J → FiniteTypeAffineChart A.X
 theorem division_chart_fraction_formula (C C₀ : FiniteTypeAffineChart A.X.hom) {ε : C₀.R →+* M}
     (hε : η[A.X].left = specMap5 ε ≫ C₀.ι) :
     ∃ (f : C.R ⊗[M] C.R) (g : C₀.R → C.R ⊗[M] C.R) (k : C₀.R → ℕ),
-      (∀ w : C.R →ₐ[M] RationalAlgebraicClosure, productMap w w f = 1) ∧ ∀ P P' w w', matchesClassValue C P w →
-        matchesClassValue C P' w' →
-        productMap w w' f ≠ 0 → ∃ u, matchesClassValue C₀ (P / P') u ∧
+      (∀ w : C.R →ₐ[M] RationalAlgebraicClosure, productMap w w f = 1) ∧ ∀ P P' w w', RepresentsPoint3 C P w →
+        RepresentsPoint3 C P' w' →
+        productMap w w' f ≠ 0 → ∃ u, RepresentsPoint3 C₀ (P / P') u ∧
           ∀ a, u a * productMap w w' (f ^ k a) = productMap w w' (g a) := by
   let pt : ∀ {S : Type} [CommRing S] [Algebra M S], (C.R →ₐ[M] S) →
       (Over.mk (specMap5 (algebraMap M S)) ⟶ A.X) := fun φ =>
@@ -229,7 +229,7 @@ theorem division_chart_fraction_formula (C C₀ : FiniteTypeAffineChart A.X.hom)
 
 theorem exists_identity_chart_eval {C₀ : FiniteTypeAffineChart A.X.hom} {ε : C₀.R →+* M}
     (hε : η[A.X].left = specMap5 ε ≫ C₀.ι) :
-    ∃ o, matchesClassValue C₀ 1 o ∧ ∀ a, o a = algebraMap M RationalAlgebraicClosure (ε a) :=
+    ∃ o, RepresentsPoint3 C₀ 1 o ∧ ∀ a, o a = algebraMap M RationalAlgebraicClosure (ε a) :=
   exists_alg_hom_of_chart_factor (P := 1) (C := C₀) (z := (algebraMap M RationalAlgebraicClosure).comp ε) (by
     rw [spec_map_comp, Category.assoc, ← hε]
     rfl)
@@ -239,7 +239,7 @@ variable [NumberField M]
 theorem eventually_exists_integral_chart2 {J : Type} [Finite J] (C : J → FiniteTypeAffineChart A.X.hom)
     (h : ∀ y, ∃ j, y ∈ Set.range (C j).ι) :
       EventuallyAtLargePrimes fun _ _ e => ∀ P : A.PointOver (algebraMap M RationalAlgebraicClosure),
-      ∃ j w, matchesClassValue (C j) P w ∧ ∀ l, ‖e (w ((C j).x l))‖ ≤ 1 := by
+      ∃ j w, RepresentsPoint3 (C j) P w ∧ ∀ l, ‖e (w ((C j).x l))‖ ≤ 1 := by
   by_contra H
   simp only [EventuallyAtLargePrimes, eventually_atTop, not_exists, not_forall] at H
   choose m hm p hp hmp e P hP using H
@@ -249,7 +249,7 @@ theorem eventually_exists_integral_chart2 {J : Type} [Finite J] (C : J → Finit
       (is := Set.univ)
       (s := fun j => {n | i n = j}) Set.finite_univ).1 (univ_mem' fun n => by simp)
   obtain ⟨n₀, hn₀⟩ := h0.exists
-  have h1 : ∀ n, ∃ w : (C i₀).R →ₐ[M] RationalAlgebraicClosure, i n = i₀ → matchesClassValue (C i₀) (P n) w :=
+  have h1 : ∀ n, ∃ w : (C i₀).R →ₐ[M] RationalAlgebraicClosure, i n = i₀ → RepresentsPoint3 (C i₀) (P n) w :=
     fun n => by
     by_cases k : i n = i₀
     · obtain ⟨z, hz⟩ := factor_of_closed_point_mem2 (C i₀).ι (P n).left (k ▸ hi n)
@@ -301,15 +301,15 @@ theorem eventually_exists_integral_chart2 {J : Type} [Finite J] (C : J → Finit
     change z f ∈ IsLocalRing.maximalIdeal _
     rw [k]
     exact zero_mem _)
-  obtain ⟨v', h7, hAuxBound⟩ := h5 _ z h6
+  obtain ⟨v', h7, hBound104⟩ := h5 _ z h6
   obtain rfl := ring_hom_eq_of_chart_comp_eq _ (hQ.symm.trans h7)
   choose y one_le_y y2 using fun l => (v ((C j).x l)).2
   have hGrowth : ∀ l, ∀ᶠ n in hyperfilter ℕ, y l n * w n f ^ k ((C j).x l) = w n (g ((C j).x l)) :=
-    fun l => Germ.coe_eq.1 ((congrArg (· * z f ^ k ((C j).x l)) (one_le_y l)).trans (hAuxBound ((C j).x l)))
-  have hAux2 : ∀ᶠ n in hyperfilter ℕ, w n f ≠ 0 :=
+    fun l => Germ.coe_eq.1 ((congrArg (· * z f ^ k ((C j).x l)) (one_le_y l)).trans (hBound104 ((C j).x l)))
+  have hEventNeZero : ∀ᶠ n in hyperfilter ℕ, w n f ≠ 0 :=
     Ultrafilter.eventually_not.2 fun k => h6 (Germ.coe_eq.2 k)
   obtain ⟨n, ⟨k1_2, k2⟩, hLower8, hFirstTerm⟩ :=
-    ((h0.and hAux2).and ((eventually_all.2 hGrowth).and (eventually_all.2 y2))).exists
+    ((h0.and hEventNeZero).and ((eventually_all.2 hGrowth).and (eventually_all.2 y2))).exists
   obtain ⟨u, hMulLe18, hLeMulL⟩ := h5 RationalAlgebraicClosure (w n : (C i₀).R →+* RationalAlgebraicClosure) k2
   obtain ⟨u', hMulLe19, hMulBound7⟩ := exists_alg_hom_of_chart_factor ((hw n k1_2).trans hMulLe18)
   refine hP n j u' ⟨hMulLe19, fun l => ?_⟩
@@ -321,21 +321,21 @@ end ArithBounds.AbelianVariety2.Affine
 end
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.AbelianVariety2.Affine
 
 open CategoryTheory AlgebraicGeometry MonObj Filter Algebra.TensorProduct
 open scoped TensorProduct
 variable {M : AlgebraicIntermediateField} [NumberField M] {A : AbelianVariety4 M} (C : FiniteTypeAffineChart A.X.hom)
     {C₀ : FiniteTypeAffineChart A.X.hom} {ε : C₀.R →+* M}
-  (hε : η[A.X].left = specMap5 ε ≫ C₀.ι) {o : C₀.R →ₐ[M] RationalAlgebraicClosure} (h1 : matchesClassValue C₀ 1 o)
+  (hε : η[A.X].left = specMap5 ε ≫ C₀.ι) {o : C₀.R →ₐ[M] RationalAlgebraicClosure} (h1 : RepresentsPoint3 C₀ 1 o)
   (h2 : ∀ a, o a = algebraMap M RationalAlgebraicClosure (ε a))
 include hε h2
 
 theorem eventually_division_error_formula :
     ∃ F H : Fin C₀.n → C.R ⊗[M] C.R, EventuallyAtLargePrimes fun _ _ e => ∀ r, 0 ≤ r → r < 1 →
-    ∀ P P' w w', matchesClassValue C P w → matchesClassValue C P' w' → PadicCoordinateClose C.x e r w w' → ∃ u,
-      matchesClassValue C₀ (P / P') u ∧ ∀ l,
+    ∀ P P' w w', RepresentsPoint3 C P w → RepresentsPoint3 C P' w' → PadicCoordinateClose C.x e r w w' → ∃ u,
+      RepresentsPoint3 C₀ (P / P') u ∧ ∀ l,
       ‖e (productMap w w' (F l)) - 1‖ ≤ r ∧ (e (u (C₀.x l)) - e (o (C₀.x l))) *
         e (productMap w w' (F l)) = e (productMap w w' (H l)) := by
   obtain ⟨f, g, k, h3, h4⟩ := division_chart_fraction_formula C C₀ hε
@@ -357,8 +357,8 @@ theorem eventually_division_error_formula :
 include h1
 
 theorem eventually_div_close_to_identity : EventuallyAtLargePrimes fun _ _ e => ∀ r, 0 ≤ r → r < 1 →
-    ∀ P P' w w', matchesClassValue C P w → matchesClassValue C P' w' →
-    PadicCoordinateClose C.x e r w w' → ∃ u, matchesClassValue C₀ (P / P') u ∧
+    ∀ P P' w w', RepresentsPoint3 C P w → RepresentsPoint3 C P' w' →
+    PadicCoordinateClose C.x e r w w' → ∃ u, RepresentsPoint3 C₀ (P / P') u ∧
       PadicCoordinateClose C₀.x e r u o := by
   obtain ⟨F, H, h3⟩ := eventually_division_error_formula C hε h2
   refine (h3.and5 ((EventuallyAtLargePrimes.forall_finite2 fun l =>
@@ -369,7 +369,7 @@ theorem eventually_div_close_to_identity : EventuallyAtLargePrimes fun _ _ e => 
   obtain ⟨u, h4, h5⟩ := h.1 r hrZeroCond r1 P P' w w' k1_2 k2 hLower8
   obtain ⟨u', h6, h7⟩ := h.1 r hrZeroCond r1 P P w w k1_2 k1_2 (hLower8.refl_left hrZeroCond)
   obtain rfl := h1.unique2 (div_self' P ▸ h6)
-  have hAuxBound : ∀ l, ‖e (u (C₀.x l)) - e (o (C₀.x l))‖ ≤ r := fun l => by
+  have hBound104 : ∀ l, ‖e (u (C₀.x l)) - e (o (C₀.x l))‖ ≤ r := fun l => by
     have hFirstTerm := (h.2.1 l r hrZeroCond _ _ _ _ (hLower8.refl_left hrZeroCond) hLower8.symm).2.1
     have hMulLe18 : ‖e (productMap w w' (F l))‖ = 1 := by
       rw [IndexSet.norm_eq_of_sub_lt (a := (1 : PadicAlgCl p))
@@ -378,12 +378,12 @@ theorem eventually_div_close_to_identity : EventuallyAtLargePrimes fun _ _ e => 
       _root_.mul_one] at hFirstTerm
   have hGrowth : ∀ l, ‖e (o (C₀.x l))‖ ≤ 1 := fun l => (h2 _).symm ▸ h.2.2 l
   exact ⟨u, h4, fun l => by
-    simpa using IndexSet.norm_add_le5 ((hAuxBound l).trans r1.le) (hGrowth l), hGrowth, hAuxBound⟩
+    simpa using IndexSet.norm_add_le5 ((hBound104 l).trans r1.le) (hGrowth l), hGrowth, hBound104⟩
 
 omit C in
 theorem eventually_div_quadratic_error2 : EventuallyAtLargePrimes fun _ _ e => ∀ r, 0 ≤ r → r < 1 →
-    ∀ P P' w w' u, matchesClassValue C₀ P w →
-    matchesClassValue C₀ P' w' → matchesClassValue C₀ (P / P') u → PadicCoordinateClose C₀.x e r w o →
+    ∀ P P' w w' u, RepresentsPoint3 C₀ P w →
+    RepresentsPoint3 C₀ P' w' → RepresentsPoint3 C₀ (P / P') u → PadicCoordinateClose C₀.x e r w o →
       PadicCoordinateClose C₀.x e r w' o →
     PadicCoordinateClose C₀.x e r u o → ∀ l, ‖e (u (C₀.x l)) - e (o (C₀.x l)) -
       (e (w (C₀.x l)) - e (w' (C₀.x l)))‖ ≤ r * r := by
@@ -408,7 +408,7 @@ theorem eventually_div_quadratic_error2 : EventuallyAtLargePrimes fun _ _ e => �
 
 omit C in
 theorem eventually_nearby_torsion_eq_one :
-    EventuallyAtLargePrimes fun p _ e => ∀ Q u, matchesClassValue C₀ Q u → ∀ r < 1,
+    EventuallyAtLargePrimes fun p _ e => ∀ Q u, RepresentsPoint3 C₀ Q u → ∀ r < 1,
     PadicCoordinateClose C₀.x e r u o →
     ∀ N : ℕ, N.Coprime p → Q ^ N = 1 → Q = 1 := by
   refine ((eventually_div_close_to_identity C₀ hε h1 h2).and5
@@ -419,7 +419,7 @@ theorem eventually_nearby_torsion_eq_one :
   have r2 : r < 1 := hr ▸ (pi_norm_lt_iff one_pos).2 fun l => (k2.sub l).trans_lt r1
   have hLower8 : PadicCoordinateClose C₀.x e r u o := ⟨k2.left, k2.right, fun l => hr ▸ norm_le_pi_norm
     (fun l => e (u (C₀.x l)) - e (o (C₀.x l))) l⟩
-  have key : ∀ n : ℕ, ∃ v, matchesClassValue C₀ (Q⁻¹ ^ n) v ∧ PadicCoordinateClose C₀.x e r v o ∧ ∀ l,
+  have key : ∀ n : ℕ, ∃ v, RepresentsPoint3 C₀ (Q⁻¹ ^ n) v ∧ PadicCoordinateClose C₀.x e r v o ∧ ∀ l,
       ‖e (v (C₀.x l)) - e (o (C₀.x l)) + n * (e (u (C₀.x l)) - e (o (C₀.x l)))‖ ≤ r * r := by
     intro n
     induction n with
@@ -436,7 +436,7 @@ theorem eventually_nearby_torsion_eq_one :
   obtain rfl := h1.unique2 a1
   have hN' : ‖(N : PadicAlgCl p)‖ = 1 := (IsUltrametricDist.norm_natCast_le_one _ _).antisymm
     (not_lt.1 fun k =>
-      hp.out.coprime_iff_not_dvd.1 hN.symm (ImportedEmbedding.norm_natCast_lt_one_iff_dvd.1 k))
+      hp.out.coprime_iff_not_dvd.1 hN.symm (torsionInput.norm_natCast_lt_one_iff_dvd.1 k))
   have h3 : r ≤ r * r := hr.trans_le ((pi_norm_le_iff_of_nonneg (mul_nonneg hrZeroCond hrZeroCond)).2 fun l => by
     simpa [hN'] using a3 l)
   have h4 : r = 0 := by nlinarith

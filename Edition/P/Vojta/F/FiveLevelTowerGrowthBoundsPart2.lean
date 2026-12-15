@@ -40,7 +40,8 @@ theorem cubic_add_scaled_growth_le_cubic {g d : ℕ} (hd : d ≤ g) :
   simp only [scaledGrowthParameter, endpointCutWeight, pow_one]
   nlinarith
 
-theorem scaled_growth_le_five_level_tower {g d : ℕ} (hd : d ≤ g) : tangentMinorTowerBound (g + d) (2 ^ scaledGrowthParameter g) ≤ arithmeticTowerBound g := by
+theorem scaled_growth_le_five_level_tower {g d : ℕ} (hd : d ≤ g) : tangentMinorTowerBound (g + d)
+    (2 ^ scaledGrowthParameter g) ≤ arithmeticTowerBound g := by
   have he := cubic_add_scaled_growth_le_cubic hd
   unfold tangentMinorTowerBound arithmeticTowerBound
   rw [show (5 : ℕ) = 4 + 1 from rfl, tower_add]

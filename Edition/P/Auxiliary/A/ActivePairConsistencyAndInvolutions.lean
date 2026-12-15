@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -26,7 +27,8 @@ def sameActiveKey (c : J → Bool ⊕ CodeBit → F) (i j : J) : Prop :=
   c i (.inl true) = 1 ∧ c j (.inl true) = 1 ∧ ∀ k, c i (.inr k) = c j (.inr k)
 def hasOppositePairs (c : J → Bool ⊕ CodeBit → F) : Prop := ∀ i, c i (.inl true) = 1 →
   ∃ j, sameActiveKey c i j ∧ c i (.inl false) ≠ c j (.inl false) ∧ ∀ k, sameActiveKey c i k → k = i ∨ k = j
-def pairConsistencyIndicator (x : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : LaurentPoly := indicator2 (hasOppositePairs (fun j k => x (j, .inl k)) ∧
+def pairConsistencyIndicator (x : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : LaurentPoly :=
+    indicator2 (hasOppositePairs (fun j k => x (j, .inl k)) ∧
   ∀ i j, sameActiveKey (fun j k => x (j, .inl k)) i j → ∀ k, x (i, .inr k) = x (j, .inr k))
 def Deduction2 (x : J × (CodeBit ⊕ Kv) → F) : LaurentPoly :=
   indicator2 (∀ i j, (∀ k, x (i, .inl k) = x (j, .inl k)) → ∀ k, x (i, .inr k) = x (j, .inr k))
@@ -67,12 +69,14 @@ lemma isPairingInvolution.sub2 {c : J → Bool ⊕ T → F} {π} (h : isPairingI
     fun x => ⟨fun e i m => e _ _ (k1_2 i m), fun e i j m => ?_⟩⟩
   rcases k2 i j m with rfl | rfl; exacts [fun _ => rfl, e i m.1]
 
-lemma pair_indicator_eq_prod_of_embedding {K : Type} [Fintype K] {I : K → Type} (y : ∀ κ, I κ × ((Bool ⊕ T) ⊕ V) → F) (y' : J × ((Bool ⊕ T') ⊕ V) → F)
+lemma pair_indicator_eq_prod_of_embedding {K : Type} [Fintype K] {I : K → Type} (y : ∀ κ, I κ × ((Bool ⊕ T) ⊕ V) →
+    F) (y' : J × ((Bool ⊕ T') ⊕ V) → F)
     (ν : ∀ κ, I κ → J) (h0 : ∀ j, y' (j, .inl (.inl true)) = 1 → ∃ κ i, y κ (i, .inl (.inl true)) = 1 ∧ ν κ i = j)
     (h : ∀ κ i, y κ (i, .inl (.inl true)) = 1 → (∀ b, y' (ν κ i, .inl (.inl b)) = y κ (i, .inl (.inl b))) ∧
       (∀ k, y' (ν κ i, .inr k) = y κ (i, .inr k)) ∧ (∀ κ' j, sameActiveKey (fun j k => y' (j, .inl k)) (ν κ i) (ν κ' j) → κ = κ') ∧
       ∀ j, y κ (j, .inl (.inl true)) = 1 → (ν κ i = ν κ j → i = j) ∧ ((∀ k, y' (ν κ i, .inl (.inr k)) =
-        y' (ν κ j, .inl (.inr k))) ↔ ∀ k, y κ (i, .inl (.inr k)) = y κ (j, .inl (.inr k)))) : pairConsistencyIndicator y' = ∏ κ, pairConsistencyIndicator (y κ) := by
+        y' (ν κ j, .inl (.inr k))) ↔ ∀ k, y κ (i, .inl (.inr k)) = y κ (j, .inl (.inr k)))) :
+            pairConsistencyIndicator y' = ∏ κ, pairConsistencyIndicator (y κ) := by
   have k1_2 : ∀ κ i j, sameActiveKey (fun j k => y κ (j, .inl k)) i j → sameActiveKey (fun j k => y' (j, .inl k)) (ν κ i) (ν κ j) :=
     fun κ i j m => ⟨((h κ i m.1).1 _).trans m.1, ((h κ j m.2.1).1 _).trans m.2.1, ((h κ i m.1).2.2.2 j m.2.1).2.2 m.2.2⟩
   have k2 : ∀ κ i j, y κ (i, .inl (.inl true)) = 1 → sameActiveKey (fun j k => y' (j, .inl k)) (ν κ i) j →

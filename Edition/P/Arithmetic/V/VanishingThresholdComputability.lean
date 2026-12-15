@@ -14,11 +14,11 @@ theorem computable_vanishing_threshold : thresholdComputability := by
   have hC := computable_imported_constant_size primrec_two_nat_pow computable_nat_arithmetic
   refine ⟨(computable_nat_pow (computable_nat_const 2) (computable_nat_pow (computable_nat_const 2) (computable_nat_add (computable_nat_mul (computable_nat_const 100000) Computable.id) (computable_nat_const 100000)))).of_eq fun m => rfl,
     fun D P hD hP => ?_⟩
-  have hRatioBound5 : Computable (importedConstantM D P) :=
+  have hComputable : Computable (importedConstantM D P) :=
     (hP.comp (computable_nat_mul (computable_nat_mul (computable_nat_const 2) Computable.id) (hD.comp (computable_nat_mul (computable_nat_const 20) (computable_nat_pow Computable.id (computable_nat_const 4)))))).of_eq
       fun k => rfl
-  have hcAux : Computable (importedConstantC (importedConstantM D P)) := (computable_nat_mul (computable_nat_add (hRatioBound5.comp hC) (computable_nat_const 1)) hC).of_eq fun k => rfl
+  have hComputSeq : Computable (importedConstantC (importedConstantM D P)) := (computable_nat_mul (computable_nat_add (hComputable.comp hC) (computable_nat_const 1)) hC).of_eq fun k => rfl
   exact (computable_nat_pow (computable_nat_mul (computable_nat_mul (computable_nat_const (10 ^ 4)) (computable_nat_pow Computable.id (computable_nat_const 8)))
-    (computable_nat_add (hcAux.comp (computable_nat_mul (computable_nat_const 1000) (computable_nat_pow Computable.id (computable_nat_const 8)))) (computable_nat_const 1))) (computable_nat_const 2)).of_eq fun k => rfl
+    (computable_nat_add (hComputSeq.comp (computable_nat_mul (computable_nat_const 1000) (computable_nat_pow Computable.id (computable_nat_const 8)))) (computable_nat_const 1))) (computable_nat_const 2)).of_eq fun k => rfl
 
 end ArithmeticCore.E.AdmissibleBounds

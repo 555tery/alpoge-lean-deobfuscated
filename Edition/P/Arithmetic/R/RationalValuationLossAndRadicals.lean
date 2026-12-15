@@ -79,7 +79,7 @@ end ValuationLossLeLogRadical
 open ValuationLossLeLogRadical in
 theorem valuation_loss_le_log_radical : ValuationLossLeLogRadical := by
   intro q G a b c hab hc hG
-  unfold ArithmeticCore.SquarefreeHomogeneousForm.normalizedValuationLoss
+  unfold ArithmeticCore.Gadget.normalizedValuationLoss
   rw [hG, Module.finrank_self, Nat.cast_one, div_one]
   simp_rw [valuation_loss_iff_absNorm_dvd _ q hab]
   set S : Set (HeightOneSpectrum (𝓞 ℚ)) := {v | ((Ideal.absNorm v.asIdeal : ℕ) : ℤ) ∣ c}

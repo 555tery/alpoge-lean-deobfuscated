@@ -73,7 +73,7 @@ theorem valuation_le_one_of_mem {η ζ A : Type} {E : ζ → Type} [Fintype η] 
   · by_cases h : targetPredicate i σ
     · exact valuation_mul_le_one_of_exp_sum hq (valuation_at_most_pow_zero_iff.2 ((hScaleEstimate13 i σ).1 h).le) ((hz i σ).1 h) le_rfl
     · exact valuation_mul_le_one_of_exp_sum hq (eventually_low_gap_top i σ h) (hz i σ).2 (by omega)
-  · have hQLower2 : T.le_shifted_pow_of_exponent_le x * (T.β * T.vp ^ (k₁ + 1)) = T.be x := by rw [← mul_assoc, hT.2.1]
+  · have hQLower2 : T.coeff12 x * (T.β * T.vp ^ (k₁ + 1)) = T.be x := by rw [← mul_assoc, hT.2.1]
     rcases j with j | j | ⟨j, i⟩
     · fin_cases j
       · exact valuation_mul_le_one_of_exp_sum hq (hep x).1 one le_rfl
@@ -191,8 +191,8 @@ theorem log_height_place_primary_part_le {Ps : Finset ℕ} (hs : ∀ q ∈ Ps, q
     exact_mod_cast h q hq
   linarith [log_height_prime_power_product_le (fun q hq => (hs q hq).ne_zero) n, Nat.cast_nonneg (α := ℝ) K]
 
-theorem scaled_exponent_le_interp_bound (δ k₁ : ℕ) (badPrime : Bool) : conditionalDegreeBound δ badPrime * (k₁ + 1) + 1 ≤ uniformInterpolationBound δ k₁ := by
-  have h1 : conditionalDegreeBound δ badPrime ≤ (δ + 1) ^ 5 := by
+theorem scaled_exponent_le_interp_bound (δ k₁ : ℕ) (isActive2 : Bool) : conditionalDegreeBound δ isActive2 * (k₁ + 1) + 1 ≤ uniformInterpolationBound δ k₁ := by
+  have h1 : conditionalDegreeBound δ isActive2 ≤ (δ + 1) ^ 5 := by
     rw [conditionalDegreeBound, pow_succ' _ 4]
     split_ifs
     exacts [Nat.mul_le_mul_right _ (Nat.le_succ δ), Nat.zero_le _]
@@ -206,17 +206,17 @@ open Polynomial NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.
 theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction : ArithmeticCore.UniformSelection.Loc.finitePlaceInterpolationReduction := by
   intro _ _ _ _ hDirLatticeFormula hPairs hBase33 hLift20 δ k₁ k₂ hk₂
   refine ⟨uniformInterpolationBound δ k₁, ?_⟩
-  intro L η ζ A E _ _ _ _ _ _ _ _ 𝒞 S a₀ badPrime Ps w B hn hA hE hD v h
+  intro L η ζ A E _ _ _ _ _ _ _ _ 𝒞 S a₀ isActive2 Ps w B hn hA hE hD v h
   have hδ : 0 < δ := (Fintype.card_pos_iff.2 ⟨a₀⟩).trans_le hA
   have hs : ∀ q ∈ Ps, q.Prime := fun q hq => (h q hq).1.1
   have hDL : algebraMap ℚ L 𝒞.D ≠ 0 := (_root_.map_ne_zero _).2 hD
-  obtain ⟨C₀, hC, hC₁, hC₂⟩ : ∃ C₀ : ℕ, (C₀ = (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 ∨ C₀ = 0 ∧ badPrime = false) ∧
-      C₀ ≤ (δ + 1) ^ 4 ∧ δ * C₀ ≤ conditionalDegreeBound δ badPrime := by
-    cases badPrime
+  obtain ⟨C₀, hC, hC₁, hC₂⟩ : ∃ C₀ : ℕ, (C₀ = (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 4 ∨ C₀ = 0 ∧ isActive2 = false) ∧
+      C₀ ≤ (δ + 1) ^ 4 ∧ δ * C₀ ≤ conditionalDegreeBound δ isActive2 := by
+    cases isActive2
     · exact ⟨0, Or.inr ⟨rfl, rfl⟩, Nat.zero_le _, Nat.zero_le _⟩
     · exact ⟨_, Or.inl rfl, by gcongr, by rw [conditionalDegreeBound, if_pos rfl]; gcongr⟩
-  have ha : ∀ q ∈ Ps, δ ≤ conditionalDegreeBound δ badPrime ∨ δ < q := fun q hq => by
-    rcases Bool.eq_false_or_eq_true badPrime with hc | hc
+  have ha : ∀ q ∈ Ps, δ ≤ conditionalDegreeBound δ isActive2 ∨ δ < q := fun q hq => by
+    rcases Bool.eq_false_or_eq_true isActive2 with hc | hc
     · exact Or.inl (by rw [conditionalDegreeBound, if_pos hc]; exact Nat.le_mul_of_pos_right _ (by positivity))
     · exact Or.inr ((h q hq).2.2.2.2.2.2.2.2 hc).1
   have hsep : ∀ i q, C₀ + 1 + Fintype.card (E i) ^ 2 * (2 * B q + 1) ≤ separationExponent δ (B q) := fun i q => by
@@ -255,13 +255,13 @@ theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction
     by_contra hlt
     exact (zpow_strict_antitone_of_lt_one (valuation_prime_ne_zero_of_over (h q hq).1) (valuation_lt_one_of_over (h q hq).1)
       (not_le.1 hlt)).not_ge (le_trans h1 h2)
-  have hK : (conditionalDegreeBound δ badPrime : ℤ) * (k₁ + 1) + 1 ≤ uniformInterpolationBound δ k₁ := by exact_mod_cast scaled_exponent_le_interp_bound δ k₁ badPrime
-  have ha0 : (0 : ℤ) ≤ conditionalDegreeBound δ badPrime := Int.natCast_nonneg _
-  have hak : (0 : ℤ) ≤ conditionalDegreeBound δ badPrime * k₁ := by positivity
+  have hK : (conditionalDegreeBound δ isActive2 : ℤ) * (k₁ + 1) + 1 ≤ uniformInterpolationBound δ k₁ := by exact_mod_cast scaled_exponent_le_interp_bound δ k₁ isActive2
+  have ha0 : (0 : ℤ) ≤ conditionalDegreeBound δ isActive2 := Int.natCast_nonneg _
+  have hak : (0 : ℤ) ≤ conditionalDegreeBound δ isActive2 * k₁ := by positivity
   have hPreliminary : ∀ q, (B q : ℤ) ≤ uniformInterpolationBound δ k₁ * B q := fun q =>
     le_mul_of_one_le_left (Int.natCast_nonneg _) (by linarith)
   have hP0 := fun n => (_root_.map_ne_zero (algebraMap ℚ L)).2 (prime_power_product_ne_zero (fun q hq => (hs q hq).ne_zero) n)
-  refine ⟨θ, e', e, prodRatZPow Ps fun _ => conditionalDegreeBound δ badPrime, prodRatZPow Ps fun q => m q - conditionalDegreeBound δ badPrime * (k₁ + 1),
+  refine ⟨θ, e', e, prodRatZPow Ps fun _ => conditionalDegreeBound δ isActive2, prodRatZPow Ps fun q => m q - conditionalDegreeBound δ isActive2 * (k₁ + 1),
     ⟨?_, log_height_place_primary_part_le hs fun q _ => ?_, log_height_place_primary_part_le hs fun q hq => ?_⟩,
     ⟨hDL, hP0 _, hP0 _, hIntegral16, he0, hNonzero⟩, fun q hq => ⟨fun T hF hT => ?_, ?_⟩⟩
   · rintro a ((⟨i, rfl⟩ | ⟨i, rfl⟩) | rfl)
@@ -284,15 +284,15 @@ theorem ArithmeticCore.UniformSelection.Loc.finite_place_interpolation_reduction
       rw [← hxy, ← eq_ratCast (algebraMap ℚ L), mul_div_cancel_left₀ _ hDL]
     have hThetaEq12 : ∀ i σ, T.exceptionRateNNReal i σ = aeval (S.ρ i σ) (θ i) := fun i σ => (f₄ i σ).1
     have hEpPrimeEval : ∀ i σ, T.ep' i σ = aeval (S.ρ i σ) (e' i) := fun i σ => (f₄ i σ).2.1
-    have hSplit5 : ∀ i σ, T.z i σ = v (𝒞.traceOrthogonalCenter i) (S.ρ i σ) := fun i σ => div (f₄ i σ).2.2
+    have hSplit5 : ∀ i σ, T.z i σ = v (𝒞.extraSets i) (S.ρ i σ) := fun i σ => div (f₄ i σ).2.2
     have hEvalE : ∀ a, T.f670928 a = aeval (S.Θ a) e := fun a => (f₅ a).1
     have hBeEval : ∀ a, T.be a = v 𝒞.be (S.Θ a) := fun a => div (f₅ a).2.1
     have hScale8 : ∀ j a, T.y j a = v (𝒞.y j) (S.Θ a) := fun j a => div ((f₅ a).2.2 j)
-    have evalAlgHom2 : (w q).valuation L T.vp = (w q).valuation L (q : L) ^ (conditionalDegreeBound δ badPrime : ℤ) :=
+    have evalAlgHom2 : (w q).valuation L T.vp = (w q).valuation L (q : L) ^ (conditionalDegreeBound δ isActive2 : ℤ) :=
       f₂ ▸ valuation_place_primary_part hs _ hq' hq
-    have eβ : (w q).valuation L T.β = (w q).valuation L (q : L) ^ (m q - conditionalDegreeBound δ badPrime * (k₁ + 1)) :=
+    have eβ : (w q).valuation L T.β = (w q).valuation L (q : L) ^ (m q - conditionalDegreeBound δ isActive2 * (k₁ + 1)) :=
       f₃ ▸ valuation_place_primary_part hs _ hq' hq
-    refine valuation_le_one_of_mem T hq' hT (a := conditionalDegreeBound δ badPrime) (B := B q) (G := δ * separationExponent δ (B q))
+    refine valuation_le_one_of_mem T hq' hT (a := conditionalDegreeBound δ isActive2) (B := B q) (G := δ * separationExponent δ (B q))
       (N := interpolationExponent2 δ (B q)) (m := m q) ((S.thetaFiber a₀).ControlledApprox (w q)) (fun i => (S.coordinateFiber i (S.s i a₀)).ControlledApprox (w q))
       (fun i a ha => by rw [f₁]; exact S.coordinate_map_preserves_orbit ha i) (by rw [interpolationExponent2]; omega) (hm q hq).2.2
       (fun i σ => hThetaEq12 i σ ▸ (hθ i q hq).1 σ) (fun i σ => hEpPrimeEval i σ ▸ hOneLeE4 i q hq σ)

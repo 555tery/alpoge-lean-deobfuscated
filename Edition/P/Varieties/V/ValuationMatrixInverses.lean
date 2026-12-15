@@ -11,11 +11,11 @@ open Matrix
 namespace ProjectiveVarieties2.TensorFrameProof
 variable {K : Type} [Field K] (O : ValuationSubring K) {p m : ℕ}
 
-theorem copyIndex : Nonempty (Algebra (AlgebraicClosure ℚ) ℂ) :=
+theorem nonempty_algebra_algebraicClosure_complex : Nonempty (Algebra (AlgebraicClosure ℚ) ℂ) :=
   have : Algebra.IsAlgebraic ℚ (AlgebraicClosure ℚ) := AlgebraicClosure.isAlgebraic ℚ
   ⟨(IsAlgClosed.lift : AlgebraicClosure ℚ →ₐ[ℚ] ℂ).toRingHom.toAlgebra⟩
 
-theorem exists_eval_det_ne_zero_of_indep {S : Type} (c : Fin p → S → K) (h : ∀ v : Fin p → K, (∀ s, ∑ a, v a * c a s = 0) → v = 0) :
+theorem exists_cols_det_ne_zero_of_ker_trivial {S : Type} (c : Fin p → S → K) (h : ∀ v : Fin p → K, (∀ s, ∑ a, v a * c a s = 0) → v = 0) :
     ∃ α : Fin p → S, (of fun a b => c a (α b)).det ≠ 0 := by
   have top : Submodule.span K (Set.range fun s a => c a s) = ⊤ := by
     by_contra n
@@ -34,7 +34,7 @@ theorem exists_eval_det_ne_zero_of_indep {S : Type} (c : Fin p → S → K) (h :
 theorem hundred_le_lam {S : Type} [Finite S] (c : Fin p → S → K) (h : ∀ v : Fin p → K, (∀ s, ∑ a, v a * c a s = 0) → v = 0) :
     ∃ α : Fin p → S, (of fun a b => c a (α b))⁻¹ * (of fun a b => c a (α b)) = 1 ∧
       ∀ s i, ∑ a, (of fun a b => c a (α b))⁻¹ i a * c a s ∈ O := by
-  obtain ⟨α₀, h0⟩ := exists_eval_det_ne_zero_of_indep c h
+  obtain ⟨α₀, h0⟩ := exists_cols_det_ne_zero_of_ker_trivial c h
   have : Nonempty (Fin p → S) := ⟨α₀⟩
   obtain ⟨α, hα⟩ := Finite.exists_max fun α : Fin p → S => O.valuation (of fun a b => c a (α b)).det
   have v0 : 0 < O.valuation (of fun a b => c a (α b)).det := (zero_lt_iff.2 ((map_ne_zero _).2 h0)).trans_le (hα α₀)
@@ -50,14 +50,14 @@ theorem hundred_le_lam {S : Type} [Finite S] (c : Fin p → S → K) (h : ∀ v 
   rw [← e, Pi.smul_apply, smul_eq_mul, map_mul] at l
   exact le_of_mul_le_mul_left (l.trans_eq (mul_one _).symm) v0
 
-theorem inv2 (N : Matrix (Fin p) (Fin p) K) (h : ∀ i j, N i j ∈ O) (d : O.valuation N.det = 1) :
+theorem exists_integral_left_inv_of_det_unit (N : Matrix (Fin p) (Fin p) K) (h : ∀ i j, N i j ∈ O) (d : O.valuation N.det = 1) :
     ∃ N' : Matrix (Fin p) (Fin p) K, N' * N = 1 ∧ ∀ i j, N' i j ∈ O := by
   obtain ⟨M, rfl⟩ : ∃ M : Matrix (Fin p) (Fin p) O, O.subtype.mapMatrix M = N := ⟨of fun i j => ⟨_, h i j⟩, rfl⟩
   rw [← RingHom.map_det] at d
   refine ⟨O.subtype.mapMatrix M⁻¹, ?_, fun i j => (M⁻¹ i j).2⟩
   rw [← map_mul, nonsing_inv_mul _ ((O.valuation_eq_one_iff _).2 d), map_one]
 
-theorem transcendental_const_mul (π : (Fin m → Fin p) → K) (x : K) (N M : Matrix (Fin p) (Fin p) K) (hN : ∀ i j, N i j ∈ O)
+theorem sum_prod_mul_mem_of_integral_left (π : (Fin m → Fin p) → K) (x : K) (N M : Matrix (Fin p) (Fin p) K) (hN : ∀ i j, N i j ∈ O)
     (h : ∀ I : Fin m → Fin p, x * ∑ J, π J * ∏ t, M (I t) (J t) ∈ O) (I : Fin m → Fin p) :
     x * ∑ J, π J * ∏ t, (N * M) (I t) (J t) ∈ O := by
   have e : x * ∑ J, π J * ∏ t, (N * M) (I t) (J t) =

@@ -11,9 +11,9 @@ public import P.Arithmetic.T.TransferMasterGrowthBound
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
-open ArithmeticCore.V.FrameSpecialization (differenceChartEquations)
+open ArithmeticCore.V.Derivations2 (differenceChartEquations)
 open Fintype (card)
 
 namespace ColumnExchangeModelConstructionReduction
@@ -183,9 +183,9 @@ private theorem forward_step_bounds_of_le_base_growth (hF : GrowthIterationPrope
 
 private theorem is_standard_mono {γ Φ : Type} [Fintype γ] [Fintype Φ] {s : ℕ} {𝓜 : ImportedModel γ s Φ Unit}
     {I : Ideal (MvPolynomial γ ℤ)} {g g' : ℕ} (h : IsStandard g 𝓜 I) (hg : g ≤ g') : IsStandard g' 𝓜 I := by
-  obtain ⟨h1, h2, hc, hdl, hW, heAux, hP⟩ := h
+  obtain ⟨h1, h2, hc, hdl, hW, hAuxCondition, hP⟩ := h
   exact ⟨h1, h2, hc.trans hg, bounded_mono132 hdl hg, ⟨hW.1.trans hg, fun k => bounded_mono132 (hW.2 k) hg⟩,
-    fun f => ⟨(heAux f).1.trans hg, fun k => bounded_mono132 ((heAux f).2 k) hg⟩, fun β => bounded_mono132 (hP β) hg⟩
+    fun f => ⟨(hAuxCondition f).1.trans hg, fun k => bounded_mono132 ((hAuxCondition f).2 k) hg⟩, fun β => bounded_mono132 (hP β) hg⟩
 
 private theorem has_small_aux_polynomial_mono7 {σ F : Type} [Field F] [NumberField F] {e e' : ℕ} {r r' : ℝ} {t : σ → F}
     (h : HasBoundedRelation e r t) (he : e ≤ e') (hr : r ≤ r') : HasBoundedRelation e' r' t := by
@@ -204,12 +204,12 @@ end ColumnExchangeModelConstructionReduction
 
 open ColumnExchangeModelConstructionReduction in
 theorem regular_box_transfer : ColumnExchangeModelConstructionReduction := by
-  intro hC hMem2 hSB hL4 hStep12 hGEstimate3 hB hF a G G' hEnergy hM σ γ' _ _ _ s r r' δ g D W l' 𝓛 ε c' x V A ν Λ h0 hsr hr'
+  intro hC hMem hSB hL2 hStep hGEstimate hB hF a G G' hEnergy hM σ γ' _ _ _ s r r' δ g D W l' 𝓛 ε c' x V A ν Λ h0 hsr hr'
     hl' hD hW hsize hγ' hc' hIndexWeightEq hLocalModel5 hN hν
   classical
   have hσ : card σ = s := by simpa using (Fintype.card_congr ε).symm
   have hs : 𝓛.s ≤ card σ := by simpa using Fintype.card_le_of_embedding 𝓛.e
-  obtain ⟨hb1, hb2, hBBound, hProductEstimate, hMulLe2, hLeMul⟩ := hGEstimate3 a g (card σ + r) 𝓛.s W D l' (by omega) (by omega) hW hD hl'
+  obtain ⟨hb1, hb2, hBBound, hProductEstimate, hMulLe2, hLeMul⟩ := hGEstimate a g (card σ + r) 𝓛.s W D l' (by omega) (by omega) hW hD hl'
   set g₀ := masterBound a g
   obtain ⟨hg₀, hG1, hG2⟩ := forward_step_bounds_of_le_base_growth hF hEnergy hLeMul
   have hΛ : 0 ≤ Λ := by
@@ -238,7 +238,7 @@ theorem regular_box_transfer : ColumnExchangeModelConstructionReduction := by
     obtain ⟨y, y', h⟩ := hN.2.1 w
     exact ⟨y, y', funext h⟩
   obtain ⟨hFiniteSupport, hNonzero2, hSpec⟩ :=
-    hMem2 hB σ γ' s r r' g D W l' 𝓛 ε c' x V A ν span hsize hLocalModel5 (by omega) hν
+    hMem hB σ γ' s r r' g D W l' 𝓛 ε c' x V A ν span hsize hLocalModel5 (by omega) hν
   set P := requiredCoordinateValues 𝓛 ε W D l' x V A ν span
   let fintypeP : Fintype P := hFiniteSupport.fintype
   have hCardLe : card P ≤ agreementSizeBound (card σ + r) 𝓛.s W := by
@@ -249,30 +249,30 @@ theorem regular_box_transfer : ColumnExchangeModelConstructionReduction := by
         evaluationHom2 (Sum.elim 𝓛.c c') x d ≠ 0 ∧
           evaluationHom2 (Sum.elim 𝓛.c c') x d * f = evaluationHom2 (Sum.elim 𝓛.c c') x n := by
     intro f
-    obtain ⟨n, d, hn, hd, hdNonneg, hnd⟩ := hSpec f.1 f.2
+    obtain ⟨n, d, hn, hd, hNumEval, hnd⟩ := hSpec f.1 f.2
     exact ⟨n, d, hn, hd, by rwa [eval_params_vars_eq_aeval3], by rw [eval_params_vars_eq_aeval3, eval_params_vars_eq_aeval3]; exact hnd⟩
-  choose num den hnum hden hDenAux hnd using hq
-  have hNeZero9 : ∀ f : P, evaluationHom2 (Sum.elim 𝓛.c c') x (num f) ≠ 0 := fun f => by
+  choose num den hnum hden hNumDenEq2 hnd using hq
+  have hNumNe : ∀ f : P, evaluationHom2 (Sum.elim 𝓛.c c') x (num f) ≠ 0 := fun f => by
     rw [← hnd f]
-    exact mul_ne_zero (hDenAux f) f.2.1
-  have hComposite := hC σ γ' r g 𝓛 c' x V A hsize hLocalModel5
-  have hAux8 := hM g₀ 𝓛.s ℚ (𝓛.γ ⊕ γ') (σ ⊕ Fin r) P (Sum.elim 𝓛.c c') (𝓛.e.trans Function.Embedding.inl)
+    exact mul_ne_zero (hNumDenEq2 f) f.2.1
+  have hApplied := hC σ γ' r g 𝓛 c' x V A hsize hLocalModel5
+  have hMApplied := hM g₀ 𝓛.s ℚ (𝓛.γ ⊕ γ') (σ ⊕ Fin r) P (Sum.elim 𝓛.c c') (𝓛.e.trans Function.Embedding.inl)
     (combinedRelations 𝓛 γ') num den x h0 (by simp only [Fintype.card_sum, Fintype.card_fin]; omega)
-    (by have := hsize.1; simp only [Fintype.card_sum]; omega) (fun i => bounded_mono132 (hComposite.1 i) (by omega))
-    hComposite.2 hLocalModel5.ne_zero (fun f => ⟨bounded_mono132 (hnum f) hb2, bounded_mono132 (hden f) hb2, hNeZero9 f, hDenAux f⟩)
-  rcases hAux8 with hrel | ⟨hAux9, Φ, embedUnit, hPhiSupp, 𝓜, hProdEq4, hCommutes, ϑ, v, co, sym, hCoordIdentities, hSelect, hModelValid3, hValueEq4, hSumBound26, imported_bound_spec⟩
+    (by have := hsize.1; simp only [Fintype.card_sum]; omega) (fun i => bounded_mono132 (hApplied.1 i) (by omega))
+    hApplied.2 hLocalModel5.ne_zero (fun f => ⟨bounded_mono132 (hnum f) hb2, bounded_mono132 (hden f) hb2, hNumNe f, hNumDenEq2 f⟩)
+  rcases hMApplied with hrel | ⟨auxCount5, Φ, hNumDen, auxDim, 𝓜, kernelIdeal, coordMap11, ϑ, v, co, sym, hCoordIdentities, phiCount, hModelValid3, hValueEq4, hSumBound26, imported_bound_spec⟩
   · left
     refine has_small_aux_polynomial_mono7 hrel hG1 ?_
     rw [hsum]
     simpa only [add_zero] using mul_add_le_of_middle_le_mul (K := G g₀) (K' := G' g) (Y := 0) hNonneg hΛ le_rfl hHtSumLe hG2
   right
-  have hPreserved : VanishesOnIdeal (differenceChartEquations hProdEq4) hProdEq4 := fun p hp => RingHom.mem_ker.1 hp
-  obtain ⟨-, hquot, -⟩ := imported_bound_spec ℚ hProdEq4 _ ϑ v hPreserved hModelValid3
+  have hKernelVanishes : VanishesOnIdeal (differenceChartEquations kernelIdeal) kernelIdeal := fun p hp => RingHom.mem_ker.1 hp
+  obtain ⟨-, hquot, -⟩ := imported_bound_spec ℚ kernelIdeal _ ϑ v hKernelVanishes hModelValid3
   have hWitness : ∀ f : P, v (sym f) = f := by
     intro f
     have h := (hquot f).2
     rw [hCoordIdentities.1, hValueEq4] at h
-    apply mul_left_cancel₀ (hDenAux f)
+    apply mul_left_cancel₀ (hNumDenEq2 f)
     rw [mul_comm, h, hnd f]
   let z := normalizedColumnExchange ε x V A ν
   have hx : ∀ l, z.x l ≠ 0 := hLocalModel5.ne_zero
@@ -290,7 +290,7 @@ theorem regular_box_transfer : ColumnExchangeModelConstructionReduction := by
         ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1) → y ∈ P :=
     fun κ hκ y hy h => ⟨hy, Or.inr (Or.inr (Or.inr (Or.inr ⟨κ, hκ, h⟩)))⟩
   have hFiniteKappa : {κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}.Finite :=
-    (hL4 σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
+    (hL2 σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
   let ψ := ↥{κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}
   let fintypePsi : Fintype ψ := hFiniteKappa.fintype
   have hgmem : ∀ κ : ψ, (κ.1.auxiliary_structure_of_components z D W l').1 / (κ.1.auxiliary_structure_of_components z D W l').2.1 ∈ P := fun κ =>
@@ -326,7 +326,7 @@ theorem regular_box_transfer : ColumnExchangeModelConstructionReduction := by
           exact ⟨.inr _, rfl⟩
         · rw [show lookupSymbol (boxCoord z k) = none from dite_eq_right h] at hk'
           cases hk'
-      jacobian := ⟨.inr ⟨_, hLocalModel5.hRoots, Or.inr (Or.inl rfl)⟩, hWitness _⟩
+      jacobian := ⟨.inr ⟨_, hLocalModel5.isGood2, Or.inr (Or.inl rfl)⟩, hWitness _⟩
       etale := ⟨.inr ⟨_, jacobian_det_ne_zero_of_regular_subst 𝓛.c 𝓛.e 𝓛.R _ hLocalModel5.etale, Or.inr (Or.inr (Or.inl rfl))⟩, hWitness _⟩
       span := ⟨.inr ⟨_, normalized_span_det_ne_zero ε x hLocalModel5.ne_zero V A ν span hSpan,
         Or.inr (Or.inr (Or.inr (Or.inl rfl)))⟩, hWitness _⟩
@@ -357,13 +357,13 @@ theorem regular_box_transfer : ColumnExchangeModelConstructionReduction := by
             change (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.1 * v (sym ⟨_, hRatioMemOfNeZero κ i h⟩) = (κ.1.int_matrix_ext_of_mod_mul_vec z i).1
             rw [hWitness]
             exact mul_div_cancel₀ _ (rescaling_den_ne_zero_of_regular κ.1 z hx κ.2 i) }
-  refine ⟨hAux9, Φ, ψ, embedUnit, hPhiSupp, fintypePsi, 𝓜, differenceChartEquations hProdEq4, hProdEq4, hCommutes ∘ Sum.inl, 𝒩, ϑ, v, is_standard_mono hSelect hG1, ?_, hPreserved,
+  refine ⟨auxCount5, Φ, ψ, hNumDen, auxDim, fintypePsi, 𝓜, differenceChartEquations kernelIdeal, kernelIdeal, coordMap11 ∘ Sum.inl, 𝒩, ϑ, v, is_standard_mono phiCount hG1, ?_, hKernelVanishes,
     ?_, ?_, hModelValid3, ?_, hDecodedName, fun κ hκ => ⟨⟨κ, hκ⟩, rfl⟩⟩
   ·
     refine ⟨?_, fun κ j => ⟨?_, fun i μ hμ => ?_⟩⟩
     · have hψ : card ψ ≤ agreementCountBound (card σ + r) 𝓛.s W := by
         rw [Fintype.card_eq_nat_card, Nat.card_coe_set_eq]
-        exact (Set.ncard_le_ncard (fun κ hκ => hκ.1) (hL4 σ s 𝓛.s r W).1).trans (hL4 σ s 𝓛.s r W).2
+        exact (Set.ncard_le_ncard (fun κ hκ => hκ.1) (hL2 σ s 𝓛.s r W).1).trans (hL2 σ s 𝓛.s r W).2
       have hE := card_adapted_rescaling_index_le2 (σ := σ) (r := r) (r' := r') (by omega)
       simp only [Fintype.card_prod, Fintype.card_bool]
       linarith only [hψ, hE, hProductEstimate, hg₀]
@@ -385,8 +385,8 @@ theorem regular_box_transfer : ColumnExchangeModelConstructionReduction := by
     obtain ⟨hT, hq', hBound⟩ := imported_bound_spec S c'' T Θ v' hOmegaMem hPoint
     have hbound : 2 * (transferPolynomialSizeBound (card σ + r) g W D l' + 1) * (card P * certificateHeightBound (card σ + r) g W D l' + 1) ≤ g₀ :=
       le_trans (by gcongr) hBBound
-    exact hStep12 σ γ' hAux9 Φ ψ P s r r' δ g (certificateHeightBound (card σ + r) g W D l') W D l' 𝓛 𝒩 𝓜 (differenceChartEquations hProdEq4) c' hCommutes x V A ν
-      v num den co sym hSelect.1 hValueEq4 hSymbolSpec (fun f => ⟨hnum f, hden f, hDenAux f, by rw [hWitness]; exact hnd f⟩)
+    exact hStep σ γ' auxCount5 Φ ψ P s r r' δ g (certificateHeightBound (card σ + r) g W D l') W D l' 𝓛 𝒩 𝓜 (differenceChartEquations kernelIdeal) c' coordMap11 x V A ν
+      v num den co sym phiCount.1 hValueEq4 hSymbolSpec (fun f => ⟨hnum f, hden f, hNumDenEq2 f, by rw [hWitness]; exact hnd f⟩)
       S c'' T Θ v' hOmegaMem hPoint (fun i => congrFun hT i) hq' (fun h hh h0 => hBound h (bounded_mono132 hh hbound) h0)
   ·
     intro f

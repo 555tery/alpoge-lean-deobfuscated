@@ -75,7 +75,8 @@ theorem kaehler_d_mem_span_transcendence {k K L : Type} [Field k] [CharZero k] [
     simp [P, ← aeval_def]
   have h1 : (P.map ψ).derivative.eval (φ y') ≠ 0 := by
     rw [derivative_map, eval_map, ← hom_eval₂, ← aeval_def]
-    exact (map_ne_zero φ).mpr ((minpoly.irreducible (Algebra.IsIntegral.isIntegral y')).separable.aeval_derivative_ne_zero (minpoly.aeval hFirstFamily y'))
+    exact (map_ne_zero φ).mpr ((minpoly.irreducible (Algebra.IsIntegral.isIntegral y')).separable.aeval_derivative_ne_zero
+        (minpoly.aeval hFirstFamily y'))
   rw [h0, map_zero, zero_sub] at key
   have := W.smul_mem ((P.map ψ).derivative.eval (φ y'))⁻¹ (W.neg_mem key)
   rwa [neg_neg, inv_smul_smul₀ h1] at this

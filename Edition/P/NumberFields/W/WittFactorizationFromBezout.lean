@@ -9,7 +9,7 @@ import P.Arithmetic.B.BinaryDehomogenizationCoefficients
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open MvPolynomial ArithmeticCore.SquarefreeHomogeneousForm
+open MvPolynomial ArithmeticCore.Gadget
 
 namespace WittFactorizationOfBezout
 
@@ -24,13 +24,13 @@ end WittFactorizationOfBezout
 
 open WittFactorizationOfBezout in
 theorem exists_witt_factorization : WittFactorizationOfBezout := by
-  intro F _ _ p _ σ q G Target2 u w hq hG hrel hg hΔ
-  have hRealization : evalBinaryForm (map σ G) 0 1 = σ (eval ![0, 1] G) := eval_zero_one_map σ G
-  have hMapEq12 : u.map σ * dehomogenizeAtFirstOne (map σ G) + w.map σ * Polynomial.derivative (dehomogenizeAtFirstOne (map σ G)) =
-      Polynomial.C (σ Target2) := by
+  intro F _ _ p _ σ q G hGProp u w hq hG hrel hg hΔ
+  have hEvalMap : evalBinaryForm (map σ G) 0 1 = σ (eval ![0, 1] G) := eval_zero_one_map σ G
+  have hBezout : u.map σ * dehomogenizeAtFirstOne (map σ G) + w.map σ * Polynomial.derivative (dehomogenizeAtFirstOne (map σ G)) =
+      Polynomial.C (σ hGProp) := by
     rw [DehomogenizationIdentities.dehomogenize_first_map, Polynomial.derivative_map, ← Polynomial.map_mul, ← Polynomial.map_mul,
       ← Polynomial.map_add, hrel, Polynomial.map_C]
-  obtain ⟨θ, hinj, hfac⟩ := witt_form_splitting p q (map σ G) hq (hG.map σ) (hRealization ▸ hg) (σ Target2) (u.map σ) (w.map σ) hΔ hMapEq12
-  exact ⟨θ, hinj, by rw [hfac, hRealization]; rfl⟩
+  obtain ⟨θ, hinj, hfac⟩ := witt_form_splitting p q (map σ G) hq (hG.map σ) (hEvalMap ▸ hg) (σ hGProp) (u.map σ) (w.map σ) hΔ hBezout
+  exact ⟨θ, hinj, by rw [hfac, hEvalMap]; rfl⟩
 
 end ArithmeticCore.NumberFields.CoordDual

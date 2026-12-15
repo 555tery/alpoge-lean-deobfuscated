@@ -41,12 +41,12 @@ private theorem setOf_bounded_finite4 (σ : Type) [Finite σ] (e : ℕ) :
     H.coeff (Finsupp.equivFunOnFinite.symm fun i => (v i : ℕ))) (hT.subset ?_) ?_
   · rintro _ ⟨H, hH, rfl⟩ v -
     exact coeff_mem_Icc_of_bounded hH _
-  · intro H hH H' hHReal hMulInv8
+  · intro H hH H' hHPrime hHEq
     ext s
     by_cases hs : s ∈ H.support ∨ s ∈ H'.support
     · have key : ∀ i, s i < e + 1 := fun i =>
-        Nat.lt_succ_of_le (hs.elim (fun h => bounded_support_le hH h i) fun h => bounded_support_le hHReal h i)
-      have h := congrFun hMulInv8 fun i => ⟨s i, key i⟩
+        Nat.lt_succ_of_le (hs.elim (fun h => bounded_support_le hH h i) fun h => bounded_support_le hHPrime h i)
+      have h := congrFun hHEq fun i => ⟨s i, key i⟩
       simpa only [Fin.val_mk, Finsupp.equivFunOnFinite_symm_coe] using h
     · rw [not_or, MvPolynomial.mem_support_iff, MvPolynomial.mem_support_iff, not_not, not_not] at hs
       rw [hs.1, hs.2]
@@ -84,13 +84,13 @@ theorem exists_equivalent_closed_lattice (hU : GenericProperClosedFacts) {k : Ty
       ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F), P.pt ∉ Z →
         (∀ i, P.pt ∈ (𝒜.U i).1) ∧ (∀ f ∈ Φ, IsUnitAt2 P.pt f) ∧ (∀ a, P.pt ∉ (D a).support2) ∧
           ∀ e ∈ E, ¬ Exceptional2 e (P.value2 ∘ 𝒜.τ) := by
-  obtain ⟨hUnitAux6, hsupp, hunion⟩ := hU k V
+  obtain ⟨expSet, hsupp, hunion⟩ := hU k V
   set S : Set (MvPolynomial (Fin V.dim) ℤ) := {H | H ≠ 0 ∧ ∃ e ∈ E, Bounded2 e H}
   have hSFinite : S.Finite := by
     refine (Set.Finite.biUnion E.finite_toSet fun e _ => setOf_bounded_finite4 (Fin V.dim) e).subset ?_
     rintro H ⟨-, e, he, hH⟩
     exact Set.mem_biUnion he hH
-  have hNonzero : ∀ H ∈ S, MvPolynomial.aeval 𝒜.τ H ≠ 0 := by
+  have hAevalNe : ∀ H ∈ S, MvPolynomial.aeval 𝒜.τ H ≠ 0 := by
     rintro H ⟨hH, -⟩ h
     have h' : MvPolynomial.aeval 𝒜.τ (MvPolynomial.map (algebraMap ℤ ℚ) H) = 0 := by
       rw [MvPolynomial.aeval_map_algebraMap, h]
@@ -98,35 +98,35 @@ theorem exists_equivalent_closed_lattice (hU : GenericProperClosedFacts) {k : Ty
     exact hH (MvPolynomial.map_injective _ (algebraMap ℤ ℚ).injective_int (h0.trans (map_zero _).symm))
   set Ψ : Set V.K := (Φ : Set V.K) ∪ (fun H => MvPolynomial.aeval 𝒜.τ H) '' S
   have hPsiFinite : Ψ.Finite := Φ.finite_toSet.union (hSFinite.image _)
-  have hAtZero2 : (0 : V.K) ∉ Ψ := by
+  have hZeroNotMem : (0 : V.K) ∉ Ψ := by
     rintro (h | ⟨H, hH, h⟩)
     · exact hΦ h
-    · exact hNonzero H hH h
-  obtain ⟨Z₀, hCoeffZero, hZeroSpec4⟩ := hUnitAux6 Ψ hPsiFinite hAtZero2
-  choose scaledOrbitSet hSizeBound19 hOffMem using fun a => hsupp (D a)
-  let closedFamily2 : Unit ⊕ Fin (q + 1) ⊕ ι → Closeds V.X
+    · exact hAevalNe H hH h
+  obtain ⟨Z₀, hZ0Proper, hZeroSpec4⟩ := expSet Ψ hPsiFinite hZeroNotMem
+  choose suppClosed hSizeBound19 hOffMem using fun a => hsupp (D a)
+  let closedFamily : Unit ⊕ Fin (q + 1) ⊕ ι → Closeds V.X
     | .inl _ => Z₀
     | .inr (.inl i) => closedComplement (𝒜.U i).1
-    | .inr (.inr a) => scaledOrbitSet a
-  have imported_bound_spec : ∀ j, closedFamily2 j ≠ ⊤ := by
+    | .inr (.inr a) => suppClosed a
+  have hFamilyNeTop : ∀ j, closedFamily j ≠ ⊤ := by
     rintro (_ | i | a)
-    · exact hCoeffZero
+    · exact hZ0Proper
     · obtain ⟨x, hx⟩ := h𝒜 i
       exact closed_complement_ne_top_of_mem hx
     · exact hSizeBound19 a
-  obtain ⟨Z, hDataZ, hZLePow⟩ := hunion _ closedFamily2 imported_bound_spec
-  refine ⟨Z, hDataZ, fun F _ _ _ P hP => ?_⟩
-  have hoff : ∀ j, P.pt ∉ (closedFamily2 j : Set V.X) := fun j h => hP (hZLePow j h)
+  obtain ⟨Z, hZNeTop, hZCover⟩ := hunion _ closedFamily hFamilyNeTop
+  refine ⟨Z, hZNeTop, fun F _ _ _ P hP => ?_⟩
+  have hoff : ∀ j, P.pt ∉ (closedFamily j : Set V.X) := fun j h => hP (hZCover j h)
   have hU' : ∀ i, P.pt ∈ (𝒜.U i).1 := fun i => by
     by_contra h
     exact hoff (.inr (.inl i)) h
-  have hKer2 : ∀ f ∈ Ψ, IsUnitAt2 P.pt f := hZeroSpec4 P.pt (hoff (.inl ()))
-  refine ⟨hU', fun f hf => hKer2 f (Or.inl hf), fun a h => hoff (.inr (.inr a)) (hOffMem a h), ?_⟩
-  rintro e he ⟨H, hHNonneg, hErrorBound, hZeroTerm⟩
+  have hRegular : ∀ f ∈ Ψ, IsUnitAt2 P.pt f := hZeroSpec4 P.pt (hoff (.inl ()))
+  refine ⟨hU', fun f hf => hRegular f (Or.inl hf), fun a h => hoff (.inr (.inr a)) (hOffMem a h), ?_⟩
+  rintro e he ⟨H, hHNonneg, hErrorBound, hHouseZero⟩
   have hτ : ∀ l, IsRegularAt2 P.pt (𝒜.τ l) := fun l =>
     ((𝒜.embedCoordVars 0) _).2 (Algebra.subset_adjoin (R := k) (Set.mem_range_self (𝒜.base l))) P.pt (hU' 0)
-  have hVal2 := (isRegularAt_aeval_and_value_aeval2 P 𝒜.τ hτ H).2
-  have hunit := hKer2 _ (Or.inr ⟨H, ⟨hHNonneg, e, he, hErrorBound⟩, rfl⟩)
-  exact (P.value_ne_zero_iff_isUnitAt.2 hunit) (hVal2.trans hZeroTerm)
+  have hEvalSpec := (isRegularAt_aeval_and_value_aeval2 P 𝒜.τ hτ H).2
+  have hunit := hRegular _ (Or.inr ⟨H, ⟨hHNonneg, e, he, hErrorBound⟩, rfl⟩)
+  exact (P.value_ne_zero_iff_isUnitAt.2 hunit) (hEvalSpec.trans hHouseZero)
 
 end ArithmeticCore.Complete2.AtlasMainInequalityReduction

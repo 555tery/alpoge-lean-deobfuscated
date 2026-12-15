@@ -42,7 +42,8 @@ theorem iSup_neg_nat_step_eq_top (x : Filtration2 L) : ⨆ n : ℕ, x.step (-n) 
   obtain ⟨n, hn⟩ := exists_nat_ge (-a)
   exact le_iSup_of_le n (x.anti (neg_le.1 hn))
 
-theorem step_mem_center_of_opposite {K : Sublattice L} (closed : ValuedLattice.valClosure (K : Set L) ⊆ K) {x x' : Filtration2 L} (h : Filtration2.IsOpposite x x')
+theorem step_mem_center_of_opposite {K : Sublattice L} (closed : ValuedLattice.valClosure (K : Set L) ⊆ K) {x x' :
+    Filtration2 L} (h : Filtration2.IsOpposite x x')
     (hx : ∀ a, x.step a ∈ K) (hx' : ∀ a, x'.step a ∈ K) (eval_pairing_cancels : ∀ S ∈ K, Filtration2.IsCellSplit x x' S) (a : ℝ) :
     x.step a ∈ centerIdeal K := by
   have dense : Dense {t | 0 < x.extendedGroupLaw {b | id b = t}}ᶜ :=
@@ -115,7 +116,8 @@ theorem exists_model_at_tower_stage (x : Filtration2 L) (hx : ∀ a, ∃ E, Meas
   · filter_upwards [real] with ω hω h using (EReal.coe_le_coe_iff.2 h).trans hω.le
   · filter_upwards [real] with ω hω h using EReal.coe_le_coe_iff.1 (le_trans h hω.ge)
 
-theorem cell_neg_level_set_of_opposite {x x' : Filtration2 L} (h : Filtration2.IsOpposite x x') (hx' : ∀ a, ∃ E, MeasurableSet E ∧ C.cell E = x'.step a)
+theorem cell_neg_level_set_of_opposite {x x' : Filtration2 L} (h : Filtration2.IsOpposite x x') (hx' : ∀ a,
+    ∃ E, MeasurableSet E ∧ C.cell E = x'.step a)
     {f : Ω → ℝ} (measurable_coe_real : Measurable f) (cell : ∀ a, C.cell {ω | a ≤ f ω} = x.step a) (a : ℝ) :
     C.cell {ω | a ≤ -f ω} = x'.step a := by
   obtain ⟨E, hE, e⟩ := hx' a

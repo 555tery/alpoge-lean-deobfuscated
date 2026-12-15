@@ -9,8 +9,10 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+    AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
 private theorem isFrame_scaleWittColumn {p : ℕ} [Fact p.Prime] [NeZero p] {A σ : Type} [DecidableEq A] (l : A)
     (t : (PrimeFieldClosure p)ˣ) {w : Matrix σ A (ResidueClosureWittVectors p)} (hw : IsFrame2 w) : IsFrame2 (scaleWittColumn l t w) := by
@@ -35,7 +37,8 @@ private theorem isFrame_scaleWittColumn {p : ℕ} [Fact p.Prime] [NeZero p] {A �
   rw [hCoeffComp]
   exact hw.map' f ker
 
-private theorem controlled_approx_rename_tor {p : ℕ} [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) (h : finiteRenamingGroup) (N : GradingRep W.M) (D : ℕ)
+private theorem controlled_approx_rename_tor {p : ℕ} [Fact p.Prime] [NeZero p] (W : ResidueClosureModel p) (h :
+    finiteRenamingGroup) (N : GradingRep W.M) (D : ℕ)
     (t : (PrimeFieldClosure p)ˣ) {x y : W.M.F} {c : ℝ} (hxy : ControlledApprox (unitAction2 (N.tor p D t) • x) y c) :
     ControlledApprox (unitAction2 ((GradingRep.map (W.hActDim h) N).tor p D t) • (h • x)) (h • y) c := by
   have hk : FiniteRankModel.PreservesDim (W.act.hom h) := W.hActDim h

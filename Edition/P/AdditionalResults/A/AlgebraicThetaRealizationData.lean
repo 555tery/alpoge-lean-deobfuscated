@@ -6,9 +6,9 @@ realizations.
 
 import P.AdditionalResults.T.ThetaTorsionActionCompatibility
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic ThetaArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic ThetaArithmetic Torsion5 Transcendence.K Matrix
 variable {n : Type} [Fintype n] [DecidableEq n]
 
 def coefficientSpace (Ω : Matrix n n ℂ) (L : AddSubgroup (RatCharSpace n)) (F : V n → ℂ) : Prop :=
@@ -16,7 +16,7 @@ def coefficientSpace (Ω : Matrix n n ℂ) (L : AddSubgroup (RatCharSpace n)) (F
 
 structure AlgebraicAbsoluteValue {M : ComplexSubfield} (E : ℚ → AlgNumbers) (θ : RatCharSpace n → AlgNumbers) (Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ intLattice n)) :
     Prop where
-  twistMatrix : ∀ r, 2 ≤ r → AbstractTheta r E θ
+  thetaRel : ∀ r, 2 ≤ r → AbstractTheta r E θ
   law : ∀ g (N : ℕ), N ≠ 0 → ∃ U, IsCompatibleTorsionAction E θ g.1 N U ∧ ∀ a : RatCharSpace n, N • a ∈ intLattice n → Φ g a = U a
   cont : ∀ N : ℕ, N ≠ 0 → ∃ S : Finset AlgNumbers, ∀ g : absoluteGaloisGroup M, (∀ z ∈ S, g.1 z = z) →
     ∀ y, N • y = 0 → Φ g y = y
@@ -30,4 +30,4 @@ structure termModel (e : AlgNumbers →+* ℂ) (Ω : Matrix n n ℂ) (c : ℂ) (
   ex : ∀ t, e (E t) = ex t
   exceptionRateNNReal : ∀ a, thetaChar Ω (withTensor a) = c * e (θ a)
 
-end BoundedRepresentation
+end Jacobian2

@@ -6,26 +6,26 @@ the standard natural-number encoding of integers.
 
 import Mathlib
 
-namespace squareSlot.pairConsistencyIndicator
+namespace Computable2.pairConsistencyIndicator
 
 open Encodable
 
 variable {α : Type*} [Primcodable α]
 
-theorem encode_int_nat_cast (n : ℕ) : encode (n : ℤ) = 2 * n := by
+theorem encode_natCast_int (n : ℕ) : encode (n : ℤ) = 2 * n := by
   change Equiv.intEquivNat (Int.ofNat n) = _
   simp only [Equiv.intEquivNat, Equiv.intEquivNatSumNat, Equiv.trans_apply,
     Equiv.natSumNatEquivNat_apply, Equiv.coe_fn_mk, Sum.elim_inl]
 
-theorem encode_int_neg_succ2 (n : ℕ) : encode (Int.negSucc n) = 2 * n + 1 := by
+theorem encode_negSucc2 (n : ℕ) : encode (Int.negSucc n) = 2 * n + 1 := by
   change Equiv.intEquivNat (Int.negSucc n) = _
   simp [Equiv.intEquivNat, Equiv.intEquivNatSumNat]
 
 theorem natCast : Primrec (fun n : ℕ => (n : ℤ)) :=
-  Primrec.encode_iff.1 (Primrec.nat_double.of_eq fun n => (encode_int_nat_cast n).symm)
+  Primrec.encode_iff.1 (Primrec.nat_double.of_eq fun n => (encode_natCast_int n).symm)
 
-theorem int_neg_succ : Primrec Int.negSucc :=
-  Primrec.encode_iff.1 (Primrec.nat_double_succ.of_eq fun n => (encode_int_neg_succ2 n).symm)
+theorem primrec_negSucc : Primrec Int.negSucc :=
+  Primrec.encode_iff.1 (Primrec.nat_double_succ.of_eq fun n => (encode_negSucc2 n).symm)
 
 theorem scaled_adjoint_product_nonneg : Primrec (fun z : ℤ => z.toNat) := by
   have h : Primrec (fun e : ℕ => if e % 2 = 0 then e / 2 else 0) :=
@@ -33,8 +33,8 @@ theorem scaled_adjoint_product_nonneg : Primrec (fun z : ℤ => z.toNat) := by
       (Primrec.const 0)) (Primrec.nat_div.comp Primrec.id (Primrec.const 2)) (Primrec.const 0)
   refine (h.comp Primrec.encode).of_eq fun z => ?_
   cases z with
-  | ofNat n => rw [Int.ofNat_eq_natCast, encode_int_nat_cast]; split_ifs <;> omega
-  | negSucc n => rw [encode_int_neg_succ2]; split_ifs <;> omega
+  | ofNat n => rw [Int.ofNat_eq_natCast, encode_natCast_int]; split_ifs <;> omega
+  | negSucc n => rw [encode_negSucc2]; split_ifs <;> omega
 
 theorem neg' : Primrec (fun z : ℤ => (-z).toNat) := by
   have h : Primrec (fun e : ℕ => if e % 2 = 0 then 0 else e / 2 + 1) :=
@@ -43,34 +43,34 @@ theorem neg' : Primrec (fun z : ℤ => (-z).toNat) := by
       (Primrec.succ.comp (Primrec.nat_div.comp Primrec.id (Primrec.const 2)))
   refine (h.comp Primrec.encode).of_eq fun z => ?_
   cases z with
-  | ofNat n => rw [Int.ofNat_eq_natCast, encode_int_nat_cast]; split_ifs <;> omega
-  | negSucc n => rw [encode_int_neg_succ2]; split_ifs <;> omega
+  | ofNat n => rw [Int.ofNat_eq_natCast, encode_natCast_int]; split_ifs <;> omega
+  | negSucc n => rw [encode_negSucc2]; split_ifs <;> omega
 
-theorem int_sub_nat_cast {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
+theorem primrec_natCast_sub2 {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec (fun a => (f a : ℤ) - (g a : ℤ)) := by
   have h : Primrec (fun a => if g a ≤ f a then ((f a - g a : ℕ) : ℤ)
       else Int.negSucc (g a - f a - 1)) :=
     Primrec.ite (Primrec.nat_le.comp hg hf) (natCast.comp (Primrec.nat_sub.comp hf hg))
-      (int_neg_succ.comp (Primrec.nat_sub.comp (Primrec.nat_sub.comp hg hf) (Primrec.const 1)))
+      (primrec_negSucc.comp (Primrec.nat_sub.comp (Primrec.nat_sub.comp hg hf) (Primrec.const 1)))
   refine h.of_eq fun a => ?_
   split_ifs <;> omega
 
 theorem add {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) : Primrec (fun a => f a + g a) :=
-  (int_sub_nat_cast (Primrec.nat_add.comp (scaled_adjoint_product_nonneg.comp hf) (scaled_adjoint_product_nonneg.comp hg))
+  (primrec_natCast_sub2 (Primrec.nat_add.comp (scaled_adjoint_product_nonneg.comp hf) (scaled_adjoint_product_nonneg.comp hg))
     (Primrec.nat_add.comp (neg'.comp hf) (neg'.comp hg))).of_eq fun a => by
       push_cast; omega
 
 theorem neg2 {f : α → ℤ} (hf : Primrec f) : Primrec (fun a => - f a) :=
-  (int_sub_nat_cast (neg'.comp hf) (scaled_adjoint_product_nonneg.comp hf)).of_eq fun a => by omega
+  (primrec_natCast_sub2 (neg'.comp hf) (scaled_adjoint_product_nonneg.comp hf)).of_eq fun a => by omega
 
 theorem sub2 {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) : Primrec (fun a => f a - g a) :=
   (add hf (neg2 hg)).of_eq fun a => by ring
 
-theorem nat_abs {f : α → ℤ} (hf : Primrec f) : Primrec (fun a => (f a).natAbs) :=
+theorem natAbs2 {f : α → ℤ} (hf : Primrec f) : Primrec (fun a => (f a).natAbs) :=
   (Primrec.nat_add.comp (scaled_adjoint_product_nonneg.comp hf) (neg'.comp hf)).of_eq fun a => by omega
 
 theorem mul {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) : Primrec (fun a => f a * g a) :=
-  (int_sub_nat_cast
+  (primrec_natCast_sub2
     (Primrec.nat_add.comp (Primrec.nat_mul.comp (scaled_adjoint_product_nonneg.comp hf) (scaled_adjoint_product_nonneg.comp hg))
       (Primrec.nat_mul.comp (neg'.comp hf) (neg'.comp hg)))
     (Primrec.nat_add.comp (Primrec.nat_mul.comp (scaled_adjoint_product_nonneg.comp hf) (neg'.comp hg))
@@ -103,7 +103,7 @@ theorem int_finset_sum_range {f : α → ℕ} {g : α → ℕ → ℤ} (hf : Pri
   | zero => simp
   | succ n ih => simp only [Finset.sum_range_succ, ← ih]
 
-theorem nat_gcd {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
+theorem primrec_nat_gcd {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec (fun a => Nat.gcd (f a) (g a)) := by
   have h := Primrec.nat_findGreatest (f := fun a => f a + g a)
     (p := fun a d => f a % d = 0 ∧ g a % d = 0) (Primrec.nat_add.comp hf hg)
@@ -125,9 +125,9 @@ theorem nat_gcd {f g : α → ℕ} (hf : Primrec f) (hg : Primrec g) :
   exact absurd (Nat.le_of_dvd hp
     (Nat.dvd_gcd (Nat.dvd_of_mod_eq_zero h1) (Nat.dvd_of_mod_eq_zero h2))) (by omega)
 
-theorem nat_gcd2 {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
+theorem int_gcd {f g : α → ℤ} (hf : Primrec f) (hg : Primrec g) :
     Primrec (fun a => GCDMonoid.gcd (f a) (g a)) :=
-  (natCast.comp (nat_gcd (nat_abs hf) (nat_abs hg))).of_eq fun a => by
+  (natCast.comp (primrec_nat_gcd (natAbs2 hf) (natAbs2 hg))).of_eq fun a => by
     rw [← Int.coe_gcd]; rfl
 
 def symmetricIntRange (b : ℕ) : List ℤ := (List.range (2 * b + 1)).map fun n : ℕ => (n : ℤ) - (b : ℤ)
@@ -138,11 +138,11 @@ theorem mem_symmetric_int_range_iff {b : ℕ} {z : ℤ} : z ∈ symmetricIntRang
   · rintro ⟨n, h, rfl⟩; omega
   · intro h; exact ⟨(z + b).toNat, by omega, by omega⟩
 
-theorem symmetric_int_range : Primrec symmetricIntRange :=
+theorem primrec_symmetricIntRange : Primrec symmetricIntRange :=
   Primrec.list_map (Primrec.list_range.comp Primrec.nat_double_succ)
-    (Primrec₂.mk (int_sub_nat_cast Primrec.snd Primrec.fst))
+    (Primrec₂.mk (primrec_natCast_sub2 Primrec.snd Primrec.fst))
 
-theorem map_mem2 {β : Type*} [Primcodable β] {n : ℕ} {f : α → Fin n → β} (hf : Primrec f) (j : Fin n) :
+theorem extendSeqByList {β : Type*} [Primcodable β] {n : ℕ} {f : α → Fin n → β} (hf : Primrec f) (j : Fin n) :
     Primrec fun a => f a j :=
   Primrec.fin_app.comp hf (Primrec.const j)
 
@@ -153,16 +153,16 @@ theorem prepend {β : Type*} [Primcodable β] {n : ℕ} {f : α → β} {g : α 
     (Fin.cons (f a) (g a) : Fin (n + 1) → β) j) (Primrec.fin_curry₁.2 fun j => ?_))
   refine Fin.cases ?_ (fun i => ?_) j
   · simpa using hf
-  · simpa using map_mem2 hg i
+  · simpa using extendSeqByList hg i
 
-theorem exists_cube_factor_of_substitutions (n : ℕ) : ∃ C : ℕ → List (Fin n → ℤ), Primrec C ∧
+theorem exists_primrec_bounded_tuples_enum (n : ℕ) : ∃ C : ℕ → List (Fin n → ℤ), Primrec C ∧
     ∀ b x, x ∈ C b ↔ ∀ j, (x j).natAbs ≤ b := by
   induction n with
   | zero => exact ⟨fun _ => [default], Primrec.const _, fun b x => by simp [Subsingleton.elim x default]⟩
   | succ n ih =>
     obtain ⟨C, hC, h⟩ := ih
     refine ⟨fun b => (symmetricIntRange b).flatMap fun z => (C b).map fun y => Fin.cons z y, ?_, ?_⟩
-    · exact Primrec.list_flatMap symmetric_int_range (Primrec₂.mk
+    · exact Primrec.list_flatMap primrec_symmetricIntRange (Primrec₂.mk
         (Primrec.list_map (hC.comp Primrec.fst)
           (Primrec₂.mk (prepend (Primrec.snd.comp Primrec.fst) Primrec.snd))))
     · intro b x
@@ -173,4 +173,4 @@ theorem exists_cube_factor_of_substitutions (n : ℕ) : ∃ C : ℕ → List (Fi
       · rintro ⟨h0, h1⟩
         exact ⟨x 0, h0, Fin.tail x, h1, Fin.cons_self_tail x⟩
 
-end squareSlot.pairConsistencyIndicator
+end Computable2.pairConsistencyIndicator

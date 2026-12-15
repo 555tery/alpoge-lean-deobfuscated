@@ -129,9 +129,9 @@ theorem ratFuncDerivative_eq_xDerivation (z : RatFunc SampleDomain) : CyclicIsog
 
 theorem exists_const_of_xDerivation_eq_zero [CharZero SampleDomain] (z : RatFunc SampleDomain) (hz : hxBound3 z = 0) :
     ∃ c : SampleDomain, z = algebraMap SampleDomain (RatFunc SampleDomain) c := by
-  by_cases hZero : z = 0
-  · exact ⟨0, by rw [hZero, map_zero]⟩
-  have hNumNeZero : z.num ≠ 0 := fun h => hZero (RatFunc.num_eq_zero_iff.mp h)
+  by_cases hZNe2 : z = 0
+  · exact ⟨0, by rw [hZNe2, map_zero]⟩
+  have hNumNeZero : z.num ≠ 0 := fun h => hZNe2 (RatFunc.num_eq_zero_iff.mp h)
   rw [← ratFuncDerivative_eq_xDerivation, CyclicIsogenyBounds.ratFuncDerivative, div_eq_zero_iff] at hz
   have h1 : derivative z.num * z.denom - z.num * derivative z.denom = 0 := by
     rcases hz with h | h

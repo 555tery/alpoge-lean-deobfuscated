@@ -62,7 +62,8 @@ theorem curve_relation_of_congr_and_periods (hU : CompatiblePeriodPairExists) (h
   obtain ⟨e₁, e₂, he₁, he₂, hc⟩ := exists_compatible_complex_torsion_bases hU hF W₁ W₂ hΔ₁ hDisc σ hp hcong
   have hH : ∀ τ : ℂ ≃+* ℂ, (τ : ℂ →+* ℂ).comp σ = σ →
       ∀ β ∈ multiplierSubgroup L₁ L₂, τ β ∈ multiplierSubgroup L₁ L₂ := fun τ hτ β hβ ↦
-    map_lattice_multiplier_of_curves_fixed (τ := τ) hF (map_curve_eq_of_comp_embedding_eq W₁ hτ) (map_curve_eq_of_comp_embedding_eq W₂ hτ) hL₁ hL₂ hβ
+    map_lattice_multiplier_of_curves_fixed (τ := τ) hF (map_curve_eq_of_comp_embedding_eq W₁ hτ)
+        (map_curve_eq_of_comp_embedding_eq W₂ hτ) hL₁ hL₂ hβ
   have hω : ∀ τ : ℂ ≃+* ℂ, (τ : ℂ →+* ℂ).comp σ = σ → τ ω = ω ∨ τ ω = t - ω := by
     intro τ hτ
     have h2 : τ ω ^ 2 = t * τ ω - n := by
@@ -108,7 +109,8 @@ theorem curve_relation_of_congr_and_periods (hU : CompatiblePeriodPairExists) (h
       intro τ hτ hFixOmega
       obtain ⟨u, hu, huH⟩ := hRoot5 τ hτ hFixOmega
       rw [map_pow, huH α hα, mul_pow, hu, one_mul]
-    obtain ⟨K, hKFinite3, hKSpec15, hSigmaBase, hOmegaMap, hAlphaProp⟩ := exists_finite_extension_containing_period_data σ hOmega8 hAlgebraic23 h12
+    obtain ⟨K, hKFinite3, hKSpec15, hSigmaBase, hOmegaMap, hAlphaProp⟩ :=
+        exists_finite_extension_containing_period_data σ hOmega8 hAlgebraic23 h12
     have : NumberField K := @NumberField.mk _ _ inferInstance hKFinite3
     let f : F →+* K := σ.codRestrict K hSigmaBase
     have hf : (algebraMap K ℂ).comp f = σ := RingHom.ext fun _ ↦ rfl

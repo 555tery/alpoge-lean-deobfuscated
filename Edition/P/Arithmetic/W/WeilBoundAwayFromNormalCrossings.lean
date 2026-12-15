@@ -252,8 +252,8 @@ private theorem exists_chart_change_unit (V : SmoothProjModel k) {A : (toVariety
     (hA : IsHyperplaneDivisor V A) (g : MvPolynomial (Fin (V.M + 1)) (𝓞 k)) {d : ℕ}
     (hg : g.IsHomogeneous d) {x : V.X} {b : Fin (V.M + 1)} (hx : x ∈ (V.chart2 b).1) :
     ∃ u : V.K, IsRegularAt2 x u ∧ dehomogenizedEval V 0 g * A.eqn x ^ d = dehomogenizedEval V b g * u ^ d := by
-  have h0 : V.coord 0 ≠ 0 := V.coord_ne_zero5 0
-  have hb : V.coord b ≠ 0 := V.coord_ne_zero5 b
+  have h0 : V.coord 0 ≠ 0 := V.coordNeZero 0
+  have hb : V.coord b ≠ 0 := V.coordNeZero b
   have hAx : A.eqn x ≠ 0 := A.eqn_ne_zero x
   have hu := hA b x hx
   refine ⟨A.eqn x / (V.coord 0 / V.coord b), ?_, ?_⟩
@@ -382,7 +382,7 @@ theorem weil_bound_away_from_support_reduction : WeilBoundAwayFromSupportReducti
     intro x b hx
     have h := hA b x hx
     refine ⟨(V.coord 0 / V.coord b / A.eqn x)⁻¹, h.inv2, ?_⟩
-    have h1 : V.coord 0 / V.coord b ≠ 0 := div_ne_zero (V.coord_ne_zero5 0) (V.coord_ne_zero5 b)
+    have h1 : V.coord 0 / V.coord b ≠ 0 := div_ne_zero (V.coordNeZero 0) (V.coordNeZero b)
     rw [inv_div, ← mul_div_assoc, mul_div_cancel_left₀ _ h1]
   obtain ⟨MulGroupRing, levelCount, CA, hZBound9, hgen⟩ := hHG k (toVariety3 V) A lA2 (V.M + 1)
     (fun j => V.coord j / V.coord 0) hlAux
@@ -392,7 +392,7 @@ theorem weil_bound_away_from_support_reduction : WeilBoundAwayFromSupportReducti
       obtain ⟨u, hu, huSpec⟩ := hAEq x b hb
       have : V.coord j / V.coord 0 * A.eqn x ^ 1 = V.coord j / V.coord b * u := by
         rw [pow_one, huSpec]
-        field_simp [V.coord_ne_zero5 0, V.coord_ne_zero5 b]
+        field_simp [V.coordNeZero 0, V.coordNeZero b]
       change IsRegularAt2 x (V.coord j / V.coord 0 * A.eqn x ^ 1)
       rw [this]
       exact (localRing2 x).mul_mem ((V.mem_chart_iff2 b x).1 hb j) hu.2.1)
@@ -403,7 +403,7 @@ theorem weil_bound_away_from_support_reduction : WeilBoundAwayFromSupportReducti
       refine ⟨b, ?_⟩
       have : V.coord b / V.coord 0 * A.eqn x = u := by
         rw [huSpec]
-        field_simp [V.coord_ne_zero5 0, V.coord_ne_zero5 b]
+        field_simp [V.coordNeZero 0, V.coordNeZero b]
       rw [this]
       exact hu)
   obtain ⟨invariantSubspaceClosed, hZEval, hDivisorSpec2⟩ := (closed_set_bounds k (toVariety3 V)).2.1 D'
@@ -422,7 +422,7 @@ theorem weil_bound_away_from_support_reduction : WeilBoundAwayFromSupportReducti
   have hPs : ∀ i, P.pt ∉ scaledOrbitSet i := fun i h => hPCast (hFirstLeZ (hUpperBound24 i h))
   set u : Fin (V.M + 1) → F := fun j => P.value2 (V.coord j / V.coord 0) with hu
   have hu0 : u 0 = 1 := by
-    simp only [hu, div_self (V.coord_ne_zero5 0)]
+    simp only [hu, div_self (V.coordNeZero 0)]
     rw [← map_one (algebraMap k V.K), RationalPoint2.value_algebraMap, map_one]
   have hY2 : (c • fun i => P.value2 (V.coord i / V.coord 0)) = fun j => c * u j :=
     funext fun j => by simp [hu]

@@ -7,7 +7,8 @@ import P.Arithmetic.L.LexicographicValuationMaximumPrinciple
 
 noncomputable section
 namespace ArithmeticCore.GaussNorm.consequencesOfThetaComparison
-open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm ArithmeticCore.GaussNorm.AlgebraicOrbits ArithmeticCore.GaussNorm.ComplexDegreeBound
+open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+    ArithmeticCore.GaussNorm.AlgebraicOrbits ArithmeticCore.GaussNorm.ComplexDegreeBound
 
 variable {K F : Type} [NormedField K] [Field F] [Algebra K F] {D : Derivation K F F}
 local notation "ι" => algebraMap K F
@@ -23,7 +24,8 @@ theorem lt_of_zero_or_dim_lt {a b : Γ} (ha : a ≠ 0) (h : b = 0 ∨ size2 b < 
     · rw [hb]; exact zero_lt_iff.2 ha
     exact lt_of_le_of_ne ((le_iff_dim_lt_or_eq_and_order_ge2 hb ha).2 (Or.inl h)) fun e => by rw [e] at h; exact lt_irrefl _ h
 
-theorem valuations_add_eq_of_dim_lt (S : DirectionalValuationSystem 2 K F D) {g h : F} (hg : g ≠ 0) (hh : S.projectedUnitValuation h = 0 ∨ size2 (S.projectedUnitValuation h) < size2 (S.projectedUnitValuation g)) :
+theorem valuations_add_eq_of_dim_lt (S : DirectionalValuationSystem 2 K F D) {g h : F} (hg : g ≠ 0) (hh :
+    S.projectedUnitValuation h = 0 ∨ size2 (S.projectedUnitValuation h) < size2 (S.projectedUnitValuation g)) :
     S.projectedUnitValuation (g + h) = S.projectedUnitValuation g ∧ ∀ d, S.w d (g + h) = S.w d g := by
   have l := lt_of_zero_or_dim_lt ((Valuation.ne_zero_iff _).2 hg) hh
   exact ⟨S.projectedUnitValuation.map_add_eq_of_lt_left l, fun d => (S.w d).map_add_eq_of_lt_left (dir_lt_of_base_lt2 (S := S) d l)⟩
@@ -32,7 +34,8 @@ variable {base : Set F} {pairing_radical_bound : (F → F) → Set F}
 
 theorem edge_interp_of_dim_eq_zero (C : Complex 2 K F D base pairing_radical_bound) {z z' : C.V} {d : (C.S z).Dir} {d' : (C.S z').Dir}
     (he : C.Edge ⟨z, d⟩ ⟨z', d'⟩) {g t : F} (k : ℕ) (hg0 : g ≠ 0) (hPos12 : t ≠ 0)
-    (hT : g ∈ pairing_radical_bound ((C.S z).δ d) ∧ t ∈ pairing_radical_bound ((C.S z).δ d)) (h0 : size2 ((C.S z).projectedUnitValuation t) = 0) :
+    (hT : g ∈ pairing_radical_bound ((C.S z).δ d) ∧ t ∈ pairing_radical_bound ((C.S z).δ d)) (h0 :
+        size2 ((C.S z).projectedUnitValuation t) = 0) :
     ∃ len : ℝ, 0 < len ∧ adjustedDim (C.S z') g t k =
       adjustedDim (C.S z) g t k - len * (secondaryOrder ((C.S z).w d g) - k * min 0 (secondaryOrder ((C.S z).w d t)) : ℤ) := by
   obtain ⟨-, len, hlen, hl⟩ := C.edge _ _ he
@@ -48,8 +51,10 @@ theorem edge_interp_of_dim_eq_zero (C : Complex 2 K F D base pairing_radical_bou
   · rw [min_eq_right h, max_eq_right (by nlinarith [show (secondaryOrder ((C.S z).w d t) : ℝ) ≤ 0 by exact_mod_cast h])]
     push_cast; ring
 
-theorem movement_nonneg_of_edge_max (C : Complex 2 K F D base pairing_radical_bound) {z : C.V} (d : (C.S z).Dir) {g t : F} (k : ℕ) (hg0 : g ≠ 0)
-    (hPos12 : t ≠ 0) (htBound5 : t ∈ base) (hT : g ∈ pairing_radical_bound ((C.S z).δ d) ∧ t ∈ pairing_radical_bound ((C.S z).δ d) ∧ t⁻¹ ∈ pairing_radical_bound ((C.S z).δ d))
+theorem movement_nonneg_of_edge_max (C : Complex 2 K F D base pairing_radical_bound) {z : C.V} (d : (C.S z).Dir)
+    {g t : F} (k : ℕ) (hg0 : g ≠ 0)
+    (hPos12 : t ≠ 0) (htBound5 : t ∈ base) (hT : g ∈ pairing_radical_bound ((C.S z).δ d) ∧
+        t ∈ pairing_radical_bound ((C.S z).δ d) ∧ t⁻¹ ∈ pairing_radical_bound ((C.S z).δ d))
     (hFlat3 : size2 ((C.S z).projectedUnitValuation t) = 0 → ∀ d, secondaryOrder ((C.S z).w d t) = 0)
     (hE : ∀ z' d', C.Edge ⟨z, d⟩ ⟨z', d'⟩ → adjustedDim (C.S z') g t k ≤ adjustedDim (C.S z) g t k)
     (hF : ∀ R : Subalgebra K F, (∀ x ∈ base, x ∈ R ∧ x⁻¹ ∈ R) → (∀ x ∈ R, D x ∈ R ∧ (C.S z).δ d x ∈ R) → g ∈ R)
@@ -96,7 +101,8 @@ theorem movement_nonneg_of_edge_max (C : Complex 2 K F D base pairing_radical_bo
       · rw [hu1, dim_pow (un t hPos12), hu1, mul_zero] at h'; exact absurd h' (lt_irrefl _)
       · rw [valuation_order_pow14 (un t hPos12)] at h'; omega
 
-theorem order_lower_bound_of_edge_max (C : Complex 2 K F D base pairing_radical_bound) {z : C.V} (d : (C.S z).Dir) {g t : F} (k : ℕ) (hg0 : g ≠ 0)
+theorem order_lower_bound_of_edge_max (C : Complex 2 K F D base pairing_radical_bound) {z : C.V} (d :
+    (C.S z).Dir) {g t : F} (k : ℕ) (hg0 : g ≠ 0)
     (hPos12 : t ≠ 0) (htBound5 : t ∈ base) (hT : g ∈ pairing_radical_bound ((C.S z).δ d) ∧ t ∈ pairing_radical_bound ((C.S z).δ d))
     (h0 : size2 ((C.S z).projectedUnitValuation t) = 0)
     (hE : ∀ z' d', C.Edge ⟨z, d⟩ ⟨z', d'⟩ → adjustedDim (C.S z') g t k ≤ adjustedDim (C.S z) g t k)
@@ -131,7 +137,8 @@ theorem order_lower_bound_of_edge_max (C : Complex 2 K F D base pairing_radical_
       · rw [hu1, dim_pow (un t hPos12), hu1, mul_zero] at h'; exact absurd h' (lt_irrefl _)
       · rw [valuation_order_pow14 (un t hPos12)] at h'; exact h'
 
-theorem movement_zero_of_nonneg (S : DirectionalValuationSystem 2 K F D) {g t : F} (k : ℕ) (nonneg : ∀ d, 0 ≤ adjustedOrder S g t k d) : ∀ d, adjustedOrder S g t k d = 0 := by
+theorem movement_zero_of_nonneg (S : DirectionalValuationSystem 2 K F D) {g t : F} (k : ℕ) (nonneg : ∀ d,
+    0 ≤ adjustedOrder S g t k d) : ∀ d, adjustedOrder S g t k d = 0 := by
   have fg := S.fin g
   have exists_finite_type_of_affine := S.fin t
   have fin : (Function.support fun d => adjustedOrder S g t k d).Finite := by
@@ -154,21 +161,25 @@ theorem movement_zero_of_nonneg (S : DirectionalValuationSystem 2 K F D) {g t : 
 section reorderCoordinates
 variable (C : Complex 2 K F D base pairing_radical_bound) (equalHalvesIndicator : (F → F) → F) (t : F) (k : ℕ) (θ : ℝ)
 
-def vertexScore (z : C.V) : ℝ := if equalHalvesIndicator (C.S z).δ0 = 0 then θ else adjustedDim (C.S z) (equalHalvesIndicator (C.S z).δ0) t k
+def vertexScore (z : C.V) : ℝ := if equalHalvesIndicator (C.S z).δ0 = 0 then θ else adjustedDim (C.S z)
+    (equalHalvesIndicator (C.S z).δ0) t k
 
 structure StructuralData : Prop where
   tm : ∀ δ, equalHalvesIndicator δ ∈ pairing_radical_bound δ ∧ t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ
   hFlatRep : ∀ R : Subalgebra K F, (∀ x ∈ base, x ∈ R ∧ x⁻¹ ∈ R) → ∀ δ : F → F, (∀ x ∈ R, D x ∈ R ∧ δ x ∈ R) → equalHalvesIndicator δ ∈ R
   pl : ∀ (δ : F → F) (u : Valuation F Γ), IsGeometricValuation K u → (∀ x, u (δ x) ≤ u x) → u (equalHalvesIndicator δ) ≤ max 1 (u t) ^ k
   cl : ∀ z (d : (C.S z).Dir), (C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0) = 0 ∨
-    size2 ((C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0)) ≤ θ + k * max 0 (size2 ((C.S z).projectedUnitValuation t))
+    size2 ((C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0)) ≤
+        θ + k * max 0 (size2 ((C.S z).projectedUnitValuation t))
 end reorderCoordinates
 
 variable {C : Complex 2 K F D base pairing_radical_bound} {equalHalvesIndicator : (F → F) → F} {t : F} {k : ℕ} {θ : ℝ}
 
-theorem valuations_eq_above_threshold (hF : StructuralData C equalHalvesIndicator t k θ) {z : C.V} (h0 : equalHalvesIndicator (C.S z).δ0 ≠ 0)
+theorem valuations_eq_above_threshold (hF : StructuralData C equalHalvesIndicator t k θ) {z : C.V} (h0 :
+    equalHalvesIndicator (C.S z).δ0 ≠ 0)
     (hM : θ < adjustedDim (C.S z) (equalHalvesIndicator (C.S z).δ0) t k) (d : (C.S z).Dir) :
-    (C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d)) = (C.S z).projectedUnitValuation (equalHalvesIndicator (C.S z).δ0) ∧
+    (C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d)) = (C.S z).projectedUnitValuation
+        (equalHalvesIndicator (C.S z).δ0) ∧
       ∀ d', (C.S z).w d' (equalHalvesIndicator ((C.S z).δ d)) = (C.S z).w d' (equalHalvesIndicator (C.S z).δ0) := by
   have := valuations_add_eq_of_dim_lt (C.S z) h0 (h := equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0) (by
     rcases hF.cl z d with h | h
@@ -176,14 +187,18 @@ theorem valuations_eq_above_threshold (hF : StructuralData C equalHalvesIndicato
     · right; unfold adjustedDim at hM; linarith)
   rwa [add_sub_cancel] at this
 
-theorem direction_interp_le_max_score (hF : StructuralData C equalHalvesIndicator t k θ) (z : C.V) (d : (C.S z).Dir) (hd : equalHalvesIndicator ((C.S z).δ d) ≠ 0) :
+theorem direction_interp_le_max_score (hF : StructuralData C equalHalvesIndicator t k θ) (z : C.V) (d :
+    (C.S z).Dir) (hd : equalHalvesIndicator ((C.S z).δ d) ≠ 0) :
     adjustedDim (C.S z) (equalHalvesIndicator ((C.S z).δ d)) t k ≤ max (vertexScore C equalHalvesIndicator t k θ z) θ := by
-  have e : equalHalvesIndicator ((C.S z).δ d) = equalHalvesIndicator (C.S z).δ0 + (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0) := by ring
+  have e : equalHalvesIndicator ((C.S z).δ d) = equalHalvesIndicator (C.S z).δ0 + (equalHalvesIndicator ((C.S z).δ d) -
+      equalHalvesIndicator (C.S z).δ0) := by ring
   have nd : (C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d)) ≠ 0 := (Valuation.ne_zero_iff _).2 hd
-  have exists_level := (C.S z).projectedUnitValuation.map_add (equalHalvesIndicator (C.S z).δ0) (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0)
+  have exists_level := (C.S z).projectedUnitValuation.map_add (equalHalvesIndicator (C.S z).δ0)
+      (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0)
   rw [← e] at exists_level
   unfold vertexScore adjustedDim
-  rcases max_cases ((C.S z).projectedUnitValuation (equalHalvesIndicator (C.S z).δ0)) ((C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0)) with ⟨hm, -⟩ | ⟨hm, -⟩
+  rcases max_cases ((C.S z).projectedUnitValuation (equalHalvesIndicator (C.S z).δ0)) ((C.S z).projectedUnitValuation
+      (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0)) with ⟨hm, -⟩ | ⟨hm, -⟩
   · rw [hm] at exists_level
     by_cases h0 : equalHalvesIndicator (C.S z).δ0 = 0
     · rw [h0, map_zero] at exists_level; exact absurd (le_antisymm exists_level zero_le') nd
@@ -191,27 +206,33 @@ theorem direction_interp_le_max_score (hF : StructuralData C equalHalvesIndicato
       have := dim_le_of_le18 nd ((Valuation.ne_zero_iff _).2 h0) exists_level
       exact le_max_of_le_left (by linarith)
   · rw [hm] at exists_level
-    have newNodes : (C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator (C.S z).δ0) ≠ 0 := fun e0 => by
+    have newNodes : (C.S z).projectedUnitValuation (equalHalvesIndicator ((C.S z).δ d) - equalHalvesIndicator
+        (C.S z).δ0) ≠ 0 := fun e0 => by
       rw [e0] at exists_level; exact nd (le_antisymm exists_level zero_le')
     have l1 := dim_le_of_le18 nd newNodes exists_level
     rcases hF.cl z d with h | h
     · exact absurd h newNodes
     · exact le_max_of_le_right (by linarith)
 
-theorem movement_zero_and_score_eq_at_max (hF : StructuralData C equalHalvesIndicator t k θ) {z : C.V} (hPos12 : t ≠ 0) (htBound5 : t ∈ base)
+theorem movement_zero_and_score_eq_at_max (hF : StructuralData C equalHalvesIndicator t k θ) {z : C.V} (hPos12 :
+    t ≠ 0) (htBound5 : t ∈ base)
     (hFlat3 : size2 ((C.S z).projectedUnitValuation t) = 0 → ∀ d, secondaryOrder ((C.S z).w d t) = 0)
-    (hM : θ < vertexScore C equalHalvesIndicator t k θ z) (hmax : ∀ z', vertexScore C equalHalvesIndicator t k θ z' ≤ vertexScore C equalHalvesIndicator t k θ z) :
+    (hM : θ < vertexScore C equalHalvesIndicator t k θ z) (hmax : ∀ z', vertexScore C equalHalvesIndicator t k θ z' ≤
+        vertexScore C equalHalvesIndicator t k θ z) :
     (∀ d, adjustedOrder (C.S z) (equalHalvesIndicator (C.S z).δ0) t k d = 0) ∧
       ∀ z' d d', C.Edge ⟨z, d⟩ ⟨z', d'⟩ → vertexScore C equalHalvesIndicator t k θ z' = vertexScore C equalHalvesIndicator t k θ z := by
   have h0 : equalHalvesIndicator (C.S z).δ0 ≠ 0 := fun h => by unfold vertexScore at hM; rw [if_pos h] at hM; exact lt_irrefl _ hM
-  have hBezout3 : vertexScore C equalHalvesIndicator t k θ z = adjustedDim (C.S z) (equalHalvesIndicator (C.S z).δ0) t k := by unfold vertexScore; rw [if_neg h0]
+  have hBezout3 : vertexScore C equalHalvesIndicator t k θ z = adjustedDim (C.S z) (equalHalvesIndicator
+      (C.S z).δ0) t k := by unfold vertexScore; rw [if_neg h0]
   rw [hBezout3] at hM hmax
   have cd := valuations_eq_above_threshold hF h0 hM
   have nd : ∀ d, equalHalvesIndicator ((C.S z).δ d) ≠ 0 := fun d h => by
     have := (cd d).1; rw [h, map_zero] at this; exact h0 ((Valuation.zero_iff _).1 this.symm)
-  have pd : ∀ d, adjustedDim (C.S z) (equalHalvesIndicator ((C.S z).δ d)) t k = adjustedDim (C.S z) (equalHalvesIndicator (C.S z).δ0) t k := fun d => by
+  have pd : ∀ d, adjustedDim (C.S z) (equalHalvesIndicator ((C.S z).δ d)) t k = adjustedDim (C.S z)
+      (equalHalvesIndicator (C.S z).δ0) t k := fun d => by
     unfold adjustedDim; rw [(cd d).1]
-  have eventually_low_gap_top : ∀ d z' d', C.Edge ⟨z, d⟩ ⟨z', d'⟩ → adjustedDim (C.S z') (equalHalvesIndicator ((C.S z).δ d)) t k ≤ adjustedDim (C.S z) (equalHalvesIndicator ((C.S z).δ d)) t k := by
+  have eventually_low_gap_top : ∀ d z' d', C.Edge ⟨z, d⟩ ⟨z', d'⟩ → adjustedDim (C.S z') (equalHalvesIndicator
+      ((C.S z).δ d)) t k ≤ adjustedDim (C.S z) (equalHalvesIndicator ((C.S z).δ d)) t k := by
     intro d z' d' he
     have hDeltaEq : (C.S z).δ d = (C.S z').δ d' := (C.edge _ _ he).1
     rw [pd d, hDeltaEq]
@@ -235,11 +256,15 @@ theorem movement_zero_and_score_eq_at_max (hF : StructuralData C equalHalvesIndi
   · exact absurd h (not_le.2 hM)
 
 theorem exists_gauss_vertex_at_max (hF : StructuralData C equalHalvesIndicator t k θ) (hPos12 : t ≠ 0) (htBound5 : t ∈ base)
-    (hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 → ∀ d, secondaryOrder ((C.S z).w d t) = 0) {z : C.V}
-    (hM : θ < vertexScore C equalHalvesIndicator t k θ z) (hmax : ∀ z', vertexScore C equalHalvesIndicator t k θ z' ≤ vertexScore C equalHalvesIndicator t k θ z) {x0 : C.V} (hx0 : isGaussVertex C t x0) :
+    (hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 →
+        ∀ d, secondaryOrder ((C.S z).w d t) = 0) {z : C.V}
+    (hM : θ < vertexScore C equalHalvesIndicator t k θ z) (hmax : ∀ z', vertexScore C equalHalvesIndicator t k θ z' ≤
+        vertexScore C equalHalvesIndicator t k θ z) {x0 : C.V} (hx0 : isGaussVertex C t x0) :
     ∃ x, isGaussVertex C t x ∧ vertexScore C equalHalvesIndicator t k θ x = vertexScore C equalHalvesIndicator t k θ z := by
   have key : ∀ y, Relation.ReflTransGen (fun y z : C.V => ∃ d d', C.Edge ⟨y, d⟩ ⟨z, d'⟩) z y →
-      (∃ x, isGaussVertex C t x ∧ vertexScore C equalHalvesIndicator t k θ x = vertexScore C equalHalvesIndicator t k θ z) ∨ vertexScore C equalHalvesIndicator t k θ y = vertexScore C equalHalvesIndicator t k θ z := by
+      (∃ x, isGaussVertex C t x ∧ vertexScore C equalHalvesIndicator t k θ x =
+          vertexScore C equalHalvesIndicator t k θ z) ∨ vertexScore C equalHalvesIndicator t k θ y =
+          vertexScore C equalHalvesIndicator t k θ z := by
     intro y hy
     induction hy with
     | refl => exact Or.inr rfl
@@ -250,7 +275,8 @@ theorem exists_gauss_vertex_at_max (hF : StructuralData C equalHalvesIndicator t
         · exact Or.inl ⟨y, hWitness, h⟩
         · obtain ⟨d, d', he⟩ := hYY
           right
-          have := (movement_zero_and_score_eq_at_max hF hPos12 htBound5 (hFlat3 y hWitness) (by rw [h]; exact hM) (fun z' => by rw [h]; exact hmax z')).2 y' d d' he
+          have := (movement_zero_and_score_eq_at_max hF hPos12 htBound5 (hFlat3 y hWitness) (by rw [h]; exact hM)
+              (fun z' => by rw [h]; exact hmax z')).2 y' d d' he
           rw [this, h]
   rcases key x0 (vertex_path_connected C _ _) with h | h
   · exact h
@@ -267,8 +293,10 @@ theorem one_le_gauss_sub_const {t : F} {w : Valuation F Γ} (hw : w ∈ gaussVal
     map_one, map_sub, Polynomial.aeval_X, Polynomial.aeval_C] at this
   exact this
 
-theorem both (S : DirectionalValuationSystem 2 K F D) {A B : F} {M : ℝ} (hA : A ≠ 0) (hMAux8 : size2 (S.projectedUnitValuation A) = M) (hM : 0 < M)
-    (hB : B = 0 ∨ size2 (S.projectedUnitValuation B) ≤ M) (hs : S.projectedUnitValuation (A + B) ≤ 1) : B ≠ 0 ∧ size2 (S.projectedUnitValuation B) = M := by
+theorem both (S : DirectionalValuationSystem 2 K F D) {A B : F} {M : ℝ} (hA : A ≠ 0) (hMAux8 :
+    size2 (S.projectedUnitValuation A) = M) (hM : 0 < M)
+    (hB : B = 0 ∨ size2 (S.projectedUnitValuation B) ≤ M) (hs : S.projectedUnitValuation (A + B) ≤ 1) : B ≠ 0 ∧
+        size2 (S.projectedUnitValuation B) = M := by
   have n746359 : S.projectedUnitValuation A ≠ 0 := (Valuation.ne_zero_iff _).2 hA
   by_contra hc
   have lt : S.projectedUnitValuation B = 0 ∨ size2 (S.projectedUnitValuation B) < size2 (S.projectedUnitValuation A) := by
@@ -282,7 +310,9 @@ theorem both (S : DirectionalValuationSystem 2 K F D) {A B : F} {M : ℝ} (hA : 
   have := dim_nonpos_of_le_one n746359 hs
   linarith
 
-theorem false_of_max_attained_and_sum_small {altIndicator : (F → F) → F} (hF : StructuralData C equalHalvesIndicator t 3 θ) (hF' : StructuralData C altIndicator t 3 θ) (hθ : θ < 0) (hPos12 : t ≠ 0)
+theorem false_of_max_attained_and_sum_small {altIndicator : (F → F) →
+    F} (hF : StructuralData C equalHalvesIndicator t 3 θ) (hF' : StructuralData C altIndicator t 3 θ) (hθ :
+    θ < 0) (hPos12 : t ≠ 0)
     (htBound5 : t ∈ base) {x : C.V} (hx : isGaussVertex C t x) {M : ℝ} (hM : 0 < M)
     (hY : ∀ z, vertexScore C equalHalvesIndicator t 3 θ z ≤ M) (hY' : ∀ z, vertexScore C altIndicator t 3 θ z ≤ M)
     (hat : vertexScore C equalHalvesIndicator t 3 θ x = M ∨ vertexScore C altIndicator t 3 θ x = M)
@@ -291,19 +321,25 @@ theorem false_of_max_attained_and_sum_small {altIndicator : (F → F) → F} (hF
   have t1 : S.projectedUnitValuation t = 1 := gauss_value_parameter hx
   have relativeMass : size2 (S.projectedUnitValuation t) = 0 := by rw [t1, dim_one15]
   have ofFunction : ∀ d, S.w d t ≠ 0 := fun d => (Valuation.ne_zero_iff _).2 hPos12
-  have hSquareInterp : ∀ g : F, adjustedDim S g t 3 = size2 (S.projectedUnitValuation g) := fun g => by unfold adjustedDim; rw [relativeMass, max_self, mul_zero, sub_zero]
-  have evenLinearForm : ∀ (G : (F → F) → F), G S.δ0 ≠ 0 → vertexScore C G t 3 θ x = size2 (S.projectedUnitValuation (G S.δ0)) := fun G h => by
+  have hSquareInterp : ∀ g : F, adjustedDim S g t 3 = size2 (S.projectedUnitValuation g) :=
+      fun g => by unfold adjustedDim; rw [relativeMass, max_self, mul_zero, sub_zero]
+  have evenLinearForm : ∀ (G : (F → F) → F), G S.δ0 ≠ 0 → vertexScore C G t 3 θ x =
+      size2 (S.projectedUnitValuation (G S.δ0)) := fun G h => by
     unfold vertexScore; rw [if_neg h, hSquareInterp]
   have hAtZero3 : ∀ (G : (F → F) → F), G S.δ0 = 0 ∨ size2 (S.projectedUnitValuation (G S.δ0)) ≤ vertexScore C G t 3 θ x := fun G => by
     by_cases h : G S.δ0 = 0
     · exact Or.inl h
     · exact Or.inr (evenLinearForm G h).ge
-  have hPowSevenLe : ∀ g : F, S.projectedUnitValuation (t ^ 7 * g) = S.projectedUnitValuation g := fun g => by rw [map_mul, map_pow, t1, one_pow, one_mul]
-  obtain ⟨approxPoint, TorsionDescent, hAltNe, hAltDim⟩ : equalHalvesIndicator S.δ0 ≠ 0 ∧ size2 (S.projectedUnitValuation (equalHalvesIndicator S.δ0)) = M ∧ altIndicator S.δ0 ≠ 0 ∧ size2 (S.projectedUnitValuation (altIndicator S.δ0)) = M := by
+  have hPowSevenLe : ∀ g : F, S.projectedUnitValuation (t ^ 7 * g) = S.projectedUnitValuation g :=
+      fun g => by rw [map_mul, map_pow, t1, one_pow, one_mul]
+  obtain ⟨approxPoint, TorsionDescent, hAltNe, hAltDim⟩ : equalHalvesIndicator S.δ0 ≠ 0 ∧
+      size2 (S.projectedUnitValuation (equalHalvesIndicator S.δ0)) = M ∧ altIndicator S.δ0 ≠ 0 ∧
+      size2 (S.projectedUnitValuation (altIndicator S.δ0)) = M := by
     rcases hat with h | h
     · have h0 : equalHalvesIndicator S.δ0 ≠ 0 := fun e => by unfold vertexScore at h; rw [if_pos e] at h; linarith
       have hm : size2 (S.projectedUnitValuation (equalHalvesIndicator S.δ0)) = M := by rw [← evenLinearForm _ h0]; exact h
-      have := both S (A := t ^ 7 * equalHalvesIndicator S.δ0) (B := altIndicator S.δ0) (mul_ne_zero (pow_ne_zero _ hPos12) h0) (by rw [hPowSevenLe, hm]) hM
+      have := both S (A := t ^ 7 * equalHalvesIndicator S.δ0) (B := altIndicator S.δ0) (mul_ne_zero
+          (pow_ne_zero _ hPos12) h0) (by rw [hPowSevenLe, hm]) hM
         (by rcases hAtZero3 altIndicator with e | e; exact Or.inl e; exact Or.inr (e.trans (hY' x))) hs
       exact ⟨h0, hm, this⟩
     · have h0 : altIndicator S.δ0 ≠ 0 := fun e => by unfold vertexScore at h; rw [if_pos e] at h; linarith
@@ -331,12 +367,16 @@ theorem false_of_max_attained_and_sum_small {altIndicator : (F → F) → F} (hF
     rwa [(cd d).2 d] at this
   have hYOrder := placeOrders equalHalvesIndicator hF approxPoint TorsionDescent hY
   have hAltAux := placeOrders altIndicator hF' hAltNe hAltDim hY'
-  have equivariant_lift_exists : ∀ d, secondaryOrder (S.w d (altIndicator S.δ0)) = 7 * secondaryOrder (S.w d t) + secondaryOrder (S.w d (equalHalvesIndicator S.δ0)) := by
+  have equivariant_lift_exists : ∀ d, secondaryOrder (S.w d (altIndicator S.δ0)) = 7 * secondaryOrder (S.w d t) +
+      secondaryOrder (S.w d (equalHalvesIndicator S.δ0)) := by
     intro d
-    have a0 : S.w d (t ^ 7 * equalHalvesIndicator S.δ0) ≠ 0 := (Valuation.ne_zero_iff _).2 (mul_ne_zero (pow_ne_zero _ hPos12) approxPoint)
+    have a0 : S.w d (t ^ 7 * equalHalvesIndicator S.δ0) ≠ 0 := (Valuation.ne_zero_iff _).2 (mul_ne_zero
+        (pow_ne_zero _ hPos12) approxPoint)
     have prodB : S.w d (altIndicator S.δ0) ≠ 0 := (Valuation.ne_zero_iff _).2 hAltNe
-    have optionExtend : secondaryOrder (S.w d (t ^ 7 * equalHalvesIndicator S.δ0)) = 7 * secondaryOrder (S.w d t) + secondaryOrder (S.w d (equalHalvesIndicator S.δ0)) := by
-      rw [map_mul, map_pow, valuation_order_mul24 (pow_ne_zero _ (ofFunction d)) ((Valuation.ne_zero_iff _).2 approxPoint), valuation_order_pow14 (ofFunction d)]; push_cast; ring
+    have optionExtend : secondaryOrder (S.w d (t ^ 7 * equalHalvesIndicator S.δ0)) = 7 * secondaryOrder (S.w d t) +
+        secondaryOrder (S.w d (equalHalvesIndicator S.δ0)) := by
+      rw [map_mul, map_pow, valuation_order_mul24 (pow_ne_zero _ (ofFunction d)) ((Valuation.ne_zero_iff _).2 approxPoint),
+          valuation_order_pow14 (ofFunction d)]; push_cast; ring
     rw [← optionExtend]
     by_contra hNonzero
     have la : size2 (S.w d (t ^ 7 * equalHalvesIndicator S.δ0)) = M := by rw [S.size, hPowSevenLe, TorsionDescent]
@@ -346,13 +386,15 @@ theorem false_of_max_attained_and_sum_small {altIndicator : (F → F) → F} (hF
       by_cases z0 : t ^ 7 * equalHalvesIndicator S.δ0 + altIndicator S.δ0 = 0
       · rw [z0, map_zero]; simp [size2]
       · exact dim_nonpos_of_le_one ((Valuation.ne_zero_iff _).2 z0) hs
-    rcases lt_or_gt_of_ne (show S.w d (t ^ 7 * equalHalvesIndicator S.δ0) ≠ S.w d (altIndicator S.δ0) from fun e => hNonzero (by rw [e])) with h | h
+    rcases lt_or_gt_of_ne (show S.w d (t ^ 7 * equalHalvesIndicator S.δ0) ≠ S.w d (altIndicator S.δ0) from fun e =>
+        hNonzero (by rw [e])) with h | h
     · rw [(S.w d).map_add_eq_of_lt_right h, lb] at hs2; linarith
     · rw [(S.w d).map_add_eq_of_lt_left h, la] at hs2; linarith
   have some : ∃ d, secondaryOrder (S.w d t) ≠ 0 := by
     by_contra h
     push_neg at h
-    obtain ⟨c, hc⟩ := S.regular t fun d => le_one_of_dim_nonpos_of_order_nonneg (ofFunction d) (by rw [S.size, relativeMass]) (by rw [h d])
+    obtain ⟨c, hc⟩ := S.regular t fun d => le_one_of_dim_nonpos_of_order_nonneg (ofFunction d) (by rw [S.size,
+        relativeMass]) (by rw [h d])
     exact not_lt.2 (one_le_gauss_sub_const hx c) hc
   have nonneg : ∀ d, 0 ≤ secondaryOrder (S.w d (altIndicator S.δ0)) - 5 * secondaryOrder (S.w d t) := fun d => by
     have := hYOrder d; have := hAltAux d; have := equivariant_lift_exists d
@@ -378,28 +420,37 @@ theorem false_of_max_attained_and_sum_small {altIndicator : (F → F) → F} (hF
   · rw [min_eq_left h] at *; omega
   · rw [min_eq_right h] at *; omega
 
-theorem paired_scores_nonpos {altIndicator : (F → F) → F} (hF : StructuralData C equalHalvesIndicator t 3 θ) (hF' : StructuralData C altIndicator t 3 θ) (hθ : θ < 0) (hPos12 : t ≠ 0)
-    (htBound5 : t ∈ base) (hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 → ∀ d, secondaryOrder ((C.S z).w d t) = 0)
+theorem paired_scores_nonpos {altIndicator : (F → F) → F} (hF : StructuralData C equalHalvesIndicator t 3 θ)
+    (hF' : StructuralData C altIndicator t 3 θ) (hθ : θ < 0) (hPos12 : t ≠ 0)
+    (htBound5 : t ∈ base) (hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 →
+        ∀ d, secondaryOrder ((C.S z).w d t) = 0)
     {x0 : C.V} (hx0 : isGaussVertex C t x0)
-    (hs : ∀ x, isGaussVertex C t x → (C.S x).projectedUnitValuation (t ^ 7 * equalHalvesIndicator (C.S x).δ0 + altIndicator (C.S x).δ0) ≤ 1) :
+    (hs : ∀ x, isGaussVertex C t x → (C.S x).projectedUnitValuation (t ^ 7 * equalHalvesIndicator (C.S x).δ0 +
+        altIndicator (C.S x).δ0) ≤ 1) :
     ∀ z, vertexScore C equalHalvesIndicator t 3 θ z ≤ 0 ∧ vertexScore C altIndicator t 3 θ z ≤ 0 := by
   haveI := C.finite
   haveI : Nonempty C.V := ⟨C.root⟩
   obtain ⟨z, hz⟩ := Finite.exists_max fun z => max (vertexScore C equalHalvesIndicator t 3 θ z) (vertexScore C altIndicator t 3 θ z)
-  have hY : ∀ z', vertexScore C equalHalvesIndicator t 3 θ z' ≤ max (vertexScore C equalHalvesIndicator t 3 θ z) (vertexScore C altIndicator t 3 θ z) :=
+  have hY : ∀ z', vertexScore C equalHalvesIndicator t 3 θ z' ≤ max (vertexScore C equalHalvesIndicator t 3 θ z)
+      (vertexScore C altIndicator t 3 θ z) :=
     fun z' => (le_max_left _ _).trans (hz z')
-  have hY' : ∀ z', vertexScore C altIndicator t 3 θ z' ≤ max (vertexScore C equalHalvesIndicator t 3 θ z) (vertexScore C altIndicator t 3 θ z) :=
+  have hY' : ∀ z', vertexScore C altIndicator t 3 θ z' ≤ max (vertexScore C equalHalvesIndicator t 3 θ z)
+      (vertexScore C altIndicator t 3 θ z) :=
     fun z' => (le_max_right _ _).trans (hz z')
-  suffices h : max (vertexScore C equalHalvesIndicator t 3 θ z) (vertexScore C altIndicator t 3 θ z) ≤ 0 from fun z' => ⟨(hY z').trans h, (hY' z').trans h⟩
+  suffices h : max (vertexScore C equalHalvesIndicator t 3 θ z) (vertexScore C altIndicator t 3 θ z) ≤ 0 from fun z' =>
+      ⟨(hY z').trans h, (hY' z').trans h⟩
   by_contra hM
   push_neg at hM
   rcases max_choice (vertexScore C equalHalvesIndicator t 3 θ z) (vertexScore C altIndicator t 3 θ z) with e | e
-  · obtain ⟨x, hx, hxe⟩ := exists_gauss_vertex_at_max hF hPos12 htBound5 hFlat3 (z := z) (by rw [← e]; linarith) (fun z' => by rw [← e]; exact hY z') hx0
+  · obtain ⟨x, hx, hxe⟩ := exists_gauss_vertex_at_max hF hPos12 htBound5 hFlat3 (z := z) (by rw [← e]; linarith)
+      (fun z' => by rw [← e]; exact hY z') hx0
     exact false_of_max_attained_and_sum_small hF hF' hθ hPos12 htBound5 hx hM hY hY' (Or.inl (by rw [hxe, e])) (hs x hx)
-  · obtain ⟨x, hx, hxe⟩ := exists_gauss_vertex_at_max hF' hPos12 htBound5 hFlat3 (z := z) (by rw [← e]; linarith) (fun z' => by rw [← e]; exact hY' z') hx0
+  · obtain ⟨x, hx, hxe⟩ := exists_gauss_vertex_at_max hF' hPos12 htBound5 hFlat3 (z :=
+      z) (by rw [← e]; linarith) (fun z' => by rw [← e]; exact hY' z') hx0
     exact false_of_max_attained_and_sum_small hF hF' hθ hPos12 htBound5 hx hM hY hY' (Or.inr (by rw [hxe, e])) (hs x hx)
 
-theorem conv {w : Valuation F Γ} {g t : F} {k : ℕ} (hg : g ≠ 0) (ht : t ≠ 0) (exp_factorization_near_one : size2 (w g) = 0) (base_lt_of_all_directions_lt : size2 (w t) = 0)
+theorem conv {w : Valuation F Γ} {g t : F} {k : ℕ} (hg : g ≠ 0) (ht : t ≠ 0) (exp_factorization_near_one :
+    size2 (w g) = 0) (base_lt_of_all_directions_lt : size2 (w t) = 0)
     (ho : k * min 0 (secondaryOrder (w t)) ≤ secondaryOrder (w g)) : w g ≤ max 1 (w t) ^ k := by
   have hNormSmul : w g ≠ 0 := (Valuation.ne_zero_iff _).2 hg
   have ofFunction : w t ≠ 0 := (Valuation.ne_zero_iff _).2 ht
@@ -409,15 +460,18 @@ theorem conv {w : Valuation F Γ} {g t : F} {k : ℕ} (hg : g ≠ 0) (ht : t ≠
     exact le_one_of_dim_nonpos_of_order_nonneg hNormSmul exp_factorization_near_one.le ho
   · rw [min_eq_right h] at ho
     rw [max_eq_right (one_le_of_dim_zero_order_nonpos ofFunction base_lt_of_all_directions_lt h)]
-    refine (le_iff_dim_lt_or_eq_and_order_ge2 hNormSmul (pow_ne_zero _ ofFunction)).2 (Or.inr ⟨by rw [dim_pow ofFunction, base_lt_of_all_directions_lt, exp_factorization_near_one, mul_zero], ?_⟩)
+    refine (le_iff_dim_lt_or_eq_and_order_ge2 hNormSmul (pow_ne_zero _ ofFunction)).2 (Or.inr ⟨by rw [dim_pow ofFunction,
+        base_lt_of_all_directions_lt, exp_factorization_near_one, mul_zero], ?_⟩)
     rw [valuation_order_pow14 ofFunction]; exact ho
 
-theorem direction_bound_of_score_nonpos (hF : StructuralData C equalHalvesIndicator t k θ) (hθ : θ < 0) (hPos12 : t ≠ 0) (htBound5 : t ∈ base) (hb : ∀ z, vertexScore C equalHalvesIndicator t k θ z ≤ 0)
+theorem direction_bound_of_score_nonpos (hF : StructuralData C equalHalvesIndicator t k θ) (hθ : θ < 0) (hPos12 :
+    t ≠ 0) (htBound5 : t ∈ base) (hb : ∀ z, vertexScore C equalHalvesIndicator t k θ z ≤ 0)
     {x : C.V} (hx : isGaussVertex C t x) (d : (C.S x).Dir) :
     (C.S x).w d (equalHalvesIndicator (C.S x).δ0) ≤ max 1 ((C.S x).w d t) ^ k := by
   have t1 : (C.S x).projectedUnitValuation t = 1 := gauss_value_parameter hx
   have relativeMass : size2 ((C.S x).projectedUnitValuation t) = 0 := by rw [t1, dim_one15]
-  have hSquareInterp : ∀ g : F, adjustedDim (C.S x) g t k = size2 ((C.S x).projectedUnitValuation g) := fun g => by unfold adjustedDim; rw [relativeMass, max_self, mul_zero, sub_zero]
+  have hSquareInterp : ∀ g : F, adjustedDim (C.S x) g t k = size2 ((C.S x).projectedUnitValuation g) :=
+      fun g => by unfold adjustedDim; rw [relativeMass, max_self, mul_zero, sub_zero]
   by_cases hStepAux5 : equalHalvesIndicator (C.S x).δ0 = 0
   · rw [hStepAux5, map_zero]; exact zero_le'
   have hl : size2 ((C.S x).projectedUnitValuation (equalHalvesIndicator (C.S x).δ0)) ≤ 0 := by

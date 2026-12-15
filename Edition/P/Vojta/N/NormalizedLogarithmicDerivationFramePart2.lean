@@ -13,7 +13,7 @@ public import P.Arithmetic.S.SmallPolynomialClosureEstimates
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Matrix ArithmeticCore.V ArithmeticCore.V.AbcCriteria
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open Fintype (card)
 
 namespace DualFrameReduction
@@ -65,8 +65,8 @@ theorem degree_and_norm_var_mul_var {σ : Type} (i j : σ) :
           totalDegree_mul _ _
       _ = 2 := by simp [totalDegree_X]
   · calc coeffNatAbsSum5 (X i * X j : MvPolynomial σ ℤ) ≤ coeffNatAbsSum5 (X i : MvPolynomial σ ℤ) * coeffNatAbsSum5 (X j : MvPolynomial σ ℤ) :=
-          ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_mul_le _ _
-      _ = 1 := by simp [X, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial]
+          ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_mul_le _ _
+      _ = 1 := by simp [X, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]
 
 section
 variable {F : Type} [Field F] (𝒢 : Germ F)
@@ -74,7 +74,7 @@ variable {F : Type} [Field F] (𝒢 : Germ F)
 theorem locally_realizable_of_weighted_level_le2 {a X L k L' k' : ℕ} (h : 𝒢.Admissible4 a X L k) (ha : a ≤ L') (hL : L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k) :
     𝒢.Admissible4 a X L' k' := by
   obtain ⟨hs, -, hX, hH⟩ := h
-  exact ⟨hs, ha, hX, fun H hHNonneg hS => hH H hHNonneg (poly_bound_mono2 (by omega) (size_mono7 hL) hS)⟩
+  exact ⟨hs, ha, hX, fun H hHProp hS => hH H hHProp (poly_bound_mono2 (by omega) (size_mono7 hL) hS)⟩
 
 end
 
@@ -106,9 +106,9 @@ theorem val_matrix_mul_of_mem {μ ν ρ : Type} [Fintype ν] (M : Matrix μ ν K
   let N' : Matrix ν ρ z.A := Matrix.of fun i j => ⟨N i j, hN i j⟩
   have hM' : M = M'.map z.A.subtype := by ext; rfl
   have hN' : N = N'.map z.A.subtype := by ext; rfl
-  have hWitness : ∀ (α β : Type) (Q : Matrix α β z.A), (Q.map z.A.subtype).map z.val = Q.map z.φ := by
+  have hMapSubtype : ∀ (α β : Type) (Q : Matrix α β z.A), (Q.map z.A.subtype).map z.val = Q.map z.φ := by
     intro α β Q; ext i j; exact val_coe z (Q i j)
-  rw [hM', hN', ← Matrix.map_mul, hWitness, hWitness, hWitness, Matrix.map_mul]
+  rw [hM', hN', ← Matrix.map_mul, hMapSubtype, hMapSubtype, hMapSubtype, Matrix.map_mul]
 
 end
 
@@ -120,75 +120,75 @@ end DualFrameReduction
 
 open DualFrameReduction in
 theorem normalized_log_frame_assembly : DualFrameReduction := by
-  intro hR hHoms F _ _ 𝒢 a X L κ _ _ t v hBezout2 hU hGridBoundary hIndexJ
-  obtain ⟨hs, hLimitEq, hX, -⟩ := id hBezout2
+  intro hR hHoms F _ _ 𝒢 a X L κ _ _ t v hBezout hU hGridBoundary hBound
+  obtain ⟨hs, haCond, hX, -⟩ := id hBezout
   obtain ⟨hcard, ht⟩ := hU
   have hX1 : 1 ≤ X := by omega
   have hc := endpoint_cut_weight_three_bound a
-  have hcAux12 := endpoint_cut_weight_mono_right2 a (show 2 ≤ 3 by omega)
+  have hWeightTwoLe := endpoint_cut_weight_mono_right2 a (show 2 ≤ 3 by omega)
   have hWeightAux8 := endpoint_cut_weight_mono_right2 a (show 0 ≤ 3 by omega)
-  have hcPair : 1 ≤ endpointCutWeight a 2 := Nat.one_le_pow _ _ (by positivity)
-  have hLocalRealization : 𝒢.Admissible4 a X L 2 := locally_realizable_of_weighted_level_le2 𝒢 hBezout2 hLimitEq (by omega)
-  have hRadiusPowNonneg : 𝒢.Admissible4 a X L 0 := locally_realizable_of_weighted_level_le2 𝒢 hBezout2 hLimitEq (by omega)
+  have hOneLeCut : 1 ≤ endpointCutWeight a 2 := Nat.one_le_pow _ _ (by positivity)
+  have hLocalRealization : 𝒢.Admissible4 a X L 2 := locally_realizable_of_weighted_level_le2 𝒢 hBezout haCond (by omega)
+  have hGAux : 𝒢.Admissible4 a X L 0 := locally_realizable_of_weighted_level_le2 𝒢 hBezout haCond (by omega)
   have mono : ∀ {L₀ L₀' : ℕ} {f : 𝒢.K}, L₀ ≤ L₀' → 𝒢.weightedSimplex X L₀ f → 𝒢.weightedSimplex X L₀' f :=
     fun {L₀ L₀' f} h hf => (hR F 𝒢 a X L₀).1 X L₀' f hX1 le_rfl h hf
-  have hPos12 : ∀ k, t k ≠ 0 := fun k h => (ht k).2 (by rw [h, val_zero2])
-  have hInvPow2 : ∀ k, 𝒢.weightedSimplex X (L + 1) (t k)⁻¹ := fun k => ((hR F 𝒢 a X L).2.2.2.2.1 (t k) hRadiusPowNonneg (ht k).1).2
+  have htNeZero : ∀ k, t k ≠ 0 := fun k h => (ht k).2 (by rw [h, val_zero2])
+  have hInvMem : ∀ k, 𝒢.weightedSimplex X (L + 1) (t k)⁻¹ := fun k => ((hR F 𝒢 a X L).2.2.2.2.1 (t k) hGAux (ht k).1).2
   have hvt : ∀ b k, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (v b (t k)) := fun b k =>
     (hR F 𝒢 a X L).2.2.2.2.2.1 (t k) (v b) hLocalRealization (ht k).1 (fun i => hGridBoundary.2 b i)
   set M : Matrix κ κ 𝒢.K := Matrix.of fun b k => v b (t k) / t k with hMDef
-  have hEntries : ∀ b k, 𝒢.weightedSimplex X (L + endpointCutWeight a 2 + endpointCutWeight a 1) (M b k) := by
+  have hMMem : ∀ b k, 𝒢.weightedSimplex X (L + endpointCutWeight a 2 + endpointCutWeight a 1) (M b k) := by
     intro b k
-    have hA7 : 1 ≤ a := le_trans (Fintype.card_pos_iff.mpr ⟨b⟩) hcard
+    have hOneLeA : 1 ≤ a := le_trans (Fintype.card_pos_iff.mpr ⟨b⟩) hcard
     have h := (hR F 𝒢 a X (L + endpointCutWeight a 2)).2.2.2.1 (Fin 2) ![v b (t k), (t k)⁻¹] (MvPolynomial.X 0 * MvPolynomial.X 1) hs (by omega) hX
-      (by rw [Fintype.card_fin]; exact (Nat.pow_le_pow_right two_pos hA7 : 2 ^ 1 ≤ 2 ^ a))
-      (by intro l; fin_cases l; exacts [hvt b k, mono (by omega) (hInvPow2 k)])
+      (by rw [Fintype.card_fin]; exact (Nat.pow_le_pow_right two_pos hOneLeA : 2 ^ 1 ≤ 2 ^ a))
+      (by intro l; fin_cases l; exacts [hvt b k, mono (by omega) (hInvMem k)])
       (small_of_degree_le_two hX (degree_and_norm_var_mul_var 0 1).1 ((degree_and_norm_var_mul_var 0 1).2.trans (by omega)))
     simpa [M, div_eq_mul_inv] using h
-  have hExtendedRealization : 𝒢.Admissible4 a X (L + endpointCutWeight a 2 + endpointCutWeight a 1) 2 := locally_realizable_of_weighted_level_le2 𝒢 hBezout2 (by omega) (by omega)
-  obtain ⟨-, hMatrixSpec, hMatEq⟩ := (hHoms F 𝒢 a X _ hExtendedRealization).2.1 κ M hcard hEntries
-  have hUnit10 : IsUnit M.det := isUnit_iff_ne_zero.mpr hIndexJ
-  have hDetMap : M.map 𝒢.z.val = ratioMinorMatrix (𝒢.z.val ∘ t) (𝒢.importedIteratedJumpAckermannBound v t) id := by
+  have hExtendedRealization : 𝒢.Admissible4 a X (L + endpointCutWeight a 2 + endpointCutWeight a 1) 2 := locally_realizable_of_weighted_level_le2 𝒢 hBezout (by omega) (by omega)
+  obtain ⟨-, hMProp, hMDet⟩ := (hHoms F 𝒢 a X _ hExtendedRealization).2.1 κ M hcard hMMem
+  have hDetUnit : IsUnit M.det := isUnit_iff_ne_zero.mpr hBound
+  have hMapEq : M.map 𝒢.z.val = ratioMinorMatrix (𝒢.z.val ∘ t) (𝒢.importedIteratedJumpAckermannBound v t) id := by
     ext b k
     simp only [Matrix.map_apply, M, Matrix.of_apply, ratioMinorMatrix, Germ.importedIteratedJumpAckermannBound, Function.comp, id, div_eq_mul_inv]
-    rw [mem_and_val_mul _ (hvt b k).1 (hInvPow2 k).1, val_inv_of_ne_zero2 _ (ht k).1.1 (hInvPow2 k).1 (hPos12 k)]
-  have hBase4 : M.map 𝒢.z.val * M⁻¹.map 𝒢.z.val = 1 := by
-    rw [← val_matrix_mul_of_mem _ _ _ (fun i j => (hEntries i j).1) (fun i j => (hMatrixSpec i j).1), Matrix.mul_nonsing_inv _ hUnit10]
+    rw [mem_and_val_mul _ (hvt b k).1 (hInvMem k).1, val_inv_of_ne_zero2 _ (ht k).1.1 (hInvMem k).1 (htNeZero k)]
+  have hMulInv : M.map 𝒢.z.val * M⁻¹.map 𝒢.z.val = 1 := by
+    rw [← val_matrix_mul_of_mem _ _ _ (fun i j => (hMMem i j).1) (fun i j => (hMProp i j).1), Matrix.mul_nonsing_inv _ hDetUnit]
     exact Matrix.map_one _ (val_zero2 _) (val_one2 _)
-  have hDetValNe : (M.map 𝒢.z.val).det ≠ 0 := by
+  have hDetNe : (M.map 𝒢.z.val).det ≠ 0 := by
     intro h0
-    have h := congrArg Matrix.det hBase4
+    have h := congrArg Matrix.det hMulInv
     rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at h
     exact zero_ne_one h
   refine ⟨M⁻¹, ?_⟩
   intro v'
   have hv' : ∀ i, v' i = ∑ b, M⁻¹ i b • v b := fun i => rfl
-  have hDual : ∀ i k, v' i (t k) = if i = k then t k else 0 := by
+  have hVDiag : ∀ i k, v' i (t k) = if i = k then t k else 0 := by
     intro i k
-    have hvAux5 : ∀ b, v b (t k) = M b k * t k := fun b => by simp [M, div_mul_cancel₀ _ (hPos12 k)]
+    have hVEval : ∀ b, v b (t k) = M b k * t k := fun b => by simp [M, div_mul_cancel₀ _ (htNeZero k)]
     rw [hv', sum_smul_derivation_apply]
     calc ∑ b, M⁻¹ i b * v b (t k) = (M⁻¹ * M) i k * t k := by
           rw [Matrix.mul_apply, Finset.sum_mul]
-          exact Finset.sum_congr rfl fun b _ => by rw [hvAux5 b, mul_assoc]
-      _ = _ := by rw [Matrix.nonsing_inv_mul _ hUnit10, Matrix.one_apply]; split_ifs <;> simp
-  refine ⟨fun i b => mono (by omega) (hMatrixSpec i b), by rw [hMatEq, hDetMap], by rwa [← hDetMap], ⟨?_, fun i j => ?_⟩,
-    hDual, ?_⟩
+          exact Finset.sum_congr rfl fun b _ => by rw [hVEval b, mul_assoc]
+      _ = _ := by rw [Matrix.nonsing_inv_mul _ hDetUnit, Matrix.one_apply]; split_ifs <;> simp
+  refine ⟨fun i b => mono (by omega) (hMProp i b), by rw [hMDet, hMapEq], by rwa [← hMapEq], ⟨?_, fun i j => ?_⟩,
+    hVDiag, ?_⟩
   · rw [Fintype.linearIndependent_iff]
     intro g hg k
     have h := congrArg (fun d : Derivation ℚ 𝒢.K 𝒢.K => d (t k)) hg
-    simp only [sum_smul_derivation_apply, hDual, Derivation.zero_apply] at h
-    simpa [hPos12 k] using h
+    simp only [sum_smul_derivation_apply, hVDiag, Derivation.zero_apply] at h
+    simpa [htNeZero k] using h
   · let y : κ ⊕ κ → 𝒢.K := Sum.elim (M⁻¹ i) fun b => v b (𝒢.T j)
     let Q : MvPolynomial (κ ⊕ κ) ℤ := ∑ b, MvPolynomial.X (Sum.inl b) * MvPolynomial.X (Sum.inr b)
     have hQ : Small2 X (size (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2)) Q := by
       refine small_of_degree_le_two hX ((totalDegree_finsetSum _ _).trans (Finset.sup_le fun b _ => (degree_and_norm_var_mul_var _ _).1))
-        ((ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_sum_le _ _).trans
+        ((ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_sum_le _ _).trans
           ((Finset.sum_le_sum fun b _ => (degree_and_norm_var_mul_var _ _).2).trans ?_))
       simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one]
       omega
     have h := (hR F 𝒢 a X (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2)).2.2.2.1 (κ ⊕ κ) y Q hs (by omega) hX
       (by rw [Fintype.card_sum]; have := two_mul_le_two_pow2 a; omega)
-      (by rintro (b | b); exacts [hMatrixSpec i b, mono (by omega) (hGridBoundary.2 b j)]) hQ
+      (by rintro (b | b); exacts [hMProp i b, mono (by omega) (hGridBoundary.2 b j)]) hQ
     have he : aeval y Q = v' i (𝒢.T j) := by simp [Q, y, hv']
     rw [← he]
     exact mono (by omega) h
@@ -196,19 +196,19 @@ theorem normalized_log_frame_assembly : DualFrameReduction := by
     have hmem : ∀ i, v' i ∈ Submodule.span 𝒢.K (Set.range v) := fun i =>
       Submodule.sum_mem _ fun b _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨b, rfl⟩)
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun 𝒢.K).mp (hI _ (hmem i) _ (hmem k))
-    have hVanish2 : ∀ j, ⁅v' i, v' k⁆ (t j) = 0 := by
+    have hBracketZero : ∀ j, ⁅v' i, v' k⁆ (t j) = 0 := by
       intro j
-      rw [Derivation.commutator_apply, hDual k j, hDual i j]
-      by_cases hkj : k = j <;> by_cases hij : i = j <;> simp [hkj, hij, hDual]
+      rw [Derivation.commutator_apply, hVDiag k j, hVDiag i j]
+      by_cases hkj : k = j <;> by_cases hij : i = j <;> simp [hkj, hij, hVDiag]
     have hcM : Matrix.vecMul c M = 0 := by
       funext j
-      have h1 := hVanish2 j
+      have h1 := hBracketZero j
       rw [← hc, sum_smul_derivation_apply] at h1
       simp only [Matrix.vecMul, dotProduct, M, Matrix.of_apply, Pi.zero_apply, ← mul_div_assoc]
       rw [← Finset.sum_div, h1, zero_div]
     have hc0 : c = 0 := by
       have h := congrArg (fun w => Matrix.vecMul w M⁻¹) hcM
-      simpa only [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ hUnit10, Matrix.vecMul_one,
+      simpa only [Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ hDetUnit, Matrix.vecMul_one,
         Matrix.zero_vecMul] using h
     rw [← hc, hc0]
     simp

@@ -15,7 +15,7 @@ open MvPolynomial
 
 namespace RelativeSimpleRelationBound
 
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5)
 
 theorem bounded_mono88 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
     Bounded2 g' P :=
@@ -134,7 +134,7 @@ theorem exists_bounded_relation_with_nonzero_pderiv (n : ℕ) : ∀ H : MvPolyno
       refine ⟨Q, hQAux.trans (Nat.le_succ n), ?_, hPowNonnegQ, hQi⟩
       calc coeffNatAbsSum5 Q ≤ n ^ n * coeffNatAbsSum5 (pderiv (Sum.inl i) H) := hQAux6
         _ ≤ n ^ n * ((n + 1) * coeffNatAbsSum5 H) := Nat.mul_le_mul_left _
-            ((ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_pderiv_le4 H _).trans (Nat.mul_le_mul_right _ hIndexWeightEq))
+            ((ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_pderiv_le4 H _).trans (Nat.mul_le_mul_right _ hIndexWeightEq))
         _ ≤ (n + 1) ^ (n + 1) * coeffNatAbsSum5 H := by
             rw [← mul_assoc, pow_succ]
             exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Nat.le_succ n) n))

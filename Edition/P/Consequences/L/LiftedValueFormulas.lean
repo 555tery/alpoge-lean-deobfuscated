@@ -16,14 +16,16 @@ variable {S : Type} [Fintype S] [DecidableEq S] {r : ℕ} {k : Type} [Field k] {
   {ρ : ι → MvPolynomial (Fin (r + 1)) k}
 
 theorem liftedLambda_eq_empty {Λ : Fin (r + 1) → Finset (Fin (r + 1))} {j : Fin (dim S r + 1)}
-    (h : liftedLambda (S := S) Λ j = ∅) : ((leadingCoefficientSpace S r).symm j).2 = none ∧ Λ ((leadingCoefficientSpace S r).symm j).1 = ∅ := by
+    (h : liftedLambda (S := S) Λ j = ∅) : ((leadingCoefficientSpace S r).symm j).2 = none ∧
+        Λ ((leadingCoefficientSpace S r).symm j).1 = ∅ := by
   constructor
   · by_contra hNonzero
     have : j ∈ liftedLambda (S := S) Λ j := by simp [liftedLambda, hNonzero]
     simp [h] at this
   · rw [Finset.eq_empty_iff_forall_notMem]
     intro l hl
-    have : leadingCoefficientSpace S r (l, ((leadingCoefficientSpace S r).symm j).2) ∈ liftedLambda (S := S) Λ j := by simp [liftedLambda, hl]
+    have : leadingCoefficientSpace S r (l, ((leadingCoefficientSpace S r).symm j).2) ∈ liftedLambda (S :=
+        S) Λ j := by simp [liftedLambda, hl]
     simp [h] at this
 
 variable {L : Type} [Field L] [Algebra k L]
@@ -59,16 +61,20 @@ theorem liftedValue_inr (ω : importedLogForms ρ) (s : S) (j : Fin 2) (o : Fin 
 variable {x : Fin (dim S r + 1) → L} (hx : ∀ i, aeval x (eqns (S := S) ρ i) = 0)
 include hx
 
-theorem coord_eq_mul_base {o : Fin (r + 1)} (ho : x (leadingCoefficientSpace S r (o, none)) = 1) (l : Fin (r + 1)) (κ : ExtendedCoeffIndex S) :
+theorem coord_eq_mul_base {o : Fin (r + 1)} (ho : x (leadingCoefficientSpace S r (o, none)) = 1) (l :
+    Fin (r + 1)) (κ : ExtendedCoeffIndex S) :
     x (leadingCoefficientSpace S r (l, κ)) = x (leadingCoefficientSpace S r (l, none)) * x (leadingCoefficientSpace S r (o, κ)) := by
   have h := hx (.inl ((l, κ), (o, none)))
   simp only [eqns, Y, map_sub, map_mul, aeval_X, ho] at h
   linear_combination h
 
 theorem unit_coordinate_relations (l : Fin (r + 1)) (s : S) :
-    x (leadingCoefficientSpace S r (l, some (s, 0))) * x (leadingCoefficientSpace S r (l, some (s, 1))) = x (leadingCoefficientSpace S r (l, none)) ^ 2 ∧
-    x (leadingCoefficientSpace S r (l, some (s, 2))) + x (leadingCoefficientSpace S r (l, some (s, 0))) = x (leadingCoefficientSpace S r (l, none)) ∧
-    x (leadingCoefficientSpace S r (l, some (s, 2))) * x (leadingCoefficientSpace S r (l, some (s, 3))) = x (leadingCoefficientSpace S r (l, none)) ^ 2 := by
+    x (leadingCoefficientSpace S r (l, some (s, 0))) * x (leadingCoefficientSpace S r (l, some (s, 1))) =
+        x (leadingCoefficientSpace S r (l, none)) ^ 2 ∧
+    x (leadingCoefficientSpace S r (l, some (s, 2))) + x (leadingCoefficientSpace S r (l, some (s, 0))) =
+        x (leadingCoefficientSpace S r (l, none)) ∧
+    x (leadingCoefficientSpace S r (l, some (s, 2))) * x (leadingCoefficientSpace S r (l, some (s, 3))) =
+        x (leadingCoefficientSpace S r (l, none)) ^ 2 := by
   have h0 := hx (.inr (.inr (l, s, 0)))
   have h1 := hx (.inr (.inr (l, s, 1)))
   have h2 := hx (.inr (.inr (l, s, 2)))

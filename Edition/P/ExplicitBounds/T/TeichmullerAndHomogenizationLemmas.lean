@@ -53,7 +53,8 @@ theorem teichmuller_normalization : ∀ (p : ℕ) [Fact p.Prime], TeichmullerNor
   rw [coeff_eq_iff_truncate_eq] at h ⊢
   simp only [map_mul, map_pow] at h ⊢
   refine unit_twist_identity (w := WittVector.truncate (m + 1) v ^ (p ^ m - 1)) h ?_ ?_ ?_
-  · rw [← map_pow, ← map_pow, WittChartRepresentation.truncate_pow_eq_pow_mod hWitness, WittChartRepresentation.truncate_pow_eq_pow_mod hWitness (_ + _),
+  · rw [← map_pow, ← map_pow, WittChartRepresentation.truncate_pow_eq_pow_mod hWitness,
+      WittChartRepresentation.truncate_pow_eq_pow_mod hWitness (_ + _),
       toNat_mod_eq e (by exact_mod_cast hp), Nat.cast_pow]
   · rw [← map_mul, ← map_mul, hu, map_one, map_one]
   · rw [← pow_succ', Nat.sub_add_cancel hp, ← map_pow, truncate_pow_p_pow_eq_one hWitness]

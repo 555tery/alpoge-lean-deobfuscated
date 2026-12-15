@@ -38,7 +38,8 @@ theorem seventh_power_bound_single {B A N c a b a' o one_le_I_one : Γ} (h : B *
     _ ≤ (A * A ^ 6) * N := mul_le_mul' (mul_le_mul' hb (pow_le_pow_left₀ zero_le ha' 6)) h1
     _ = A ^ 7 * N := by rw [← pow_succ']
 
-theorem seventh_power_bound_of_max {B A N c a b a' b' o one_le_I_one three_le_two_pow_I_one : Γ} (h : B * o ≤ max (a' * one_le_I_one) (b' * three_le_two_pow_I_one))
+theorem seventh_power_bound_of_max {B A N c a b a' b' o one_le_I_one three_le_two_pow_I_one : Γ} (h :
+    B * o ≤ max (a' * one_le_I_one) (b' * three_le_two_pow_I_one))
     (h1 : a' * a * one_le_I_one ^ 7 * c ≤ N) (h2 : b' * b * three_le_two_pow_I_one ^ 7 * c ≤ N) (ha : a ≤ A) (hb : b ≤ A)
     (ha' : a' ≤ A) (hb' : b' ≤ A) : B ^ 7 * (a * b * o ^ 7 * c) ≤ A ^ 7 * N := by
   rcases max_choice (a' * one_le_I_one) (b' * three_le_two_pow_I_one) with hm | hm <;> rw [hm] at h
@@ -483,7 +484,8 @@ theorem pairing_prod_le_nu_of_lt {K F : Type} [Field K] [Field F] [Algebra K F] 
   apply le_of_eq
   simp only [map_mul, map_pow, hqPos2]
 
-theorem false_of_controlled_lt_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_controlled_lt_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type)
+    [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
@@ -663,7 +665,8 @@ theorem activeKeysBounded_comp_perm {K F : Type} [Field K] [Field F] [Algebra K 
   exact hL (σ * τ) E hE
 
 
-theorem false_of_controlled_gt_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_controlled_gt_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type)
+    [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
@@ -1037,7 +1040,8 @@ theorem maxPairing_comp_perm4 {K F : Type} [Field K] [Field F] [Algebra K F] (D 
       (Finset.mem_univ (σ.symm c.1, σ.symm c.2))
     simpa [pairing_comp_perm4] using this
 
-theorem false_of_controlled_eq_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_controlled_eq_pairing_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type)
+    [Field K] [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
@@ -1267,7 +1271,8 @@ theorem nu_lower_bound_unbalanced {K F : Type} [Field K] [Field F] [Algebra K F]
       halfSymbol D δ (v 1 / v 3) (v 0 / v 3)) + halfSymbol D δ (v 1 / v 3) (v 0 / v 3) by ring]
     exact le_trans (Valuation.map_add w _ _)
       (max_le (le_trans e (le_max_right _ _)) (le_max_left _ _))
-  have hBoundAux5 : w (auxiliaryExpression D δ q (v ∘ Equiv.swap 0 2)) ≤ max adjoinRingHom (max first_offset_add_width_le_q_one valRatio03) ^ 2 := by
+  have hBoundAux5 : w (auxiliaryExpression D δ q (v ∘ Equiv.swap 0 2)) ≤ max adjoinRingHom
+      (max first_offset_add_width_le_q_one valRatio03) ^ 2 := by
     rw [hHeightBound3]
     refine le_trans (tripleForm_le_max_sq D hq (neg_ne_zero.2 (div_ne_zero (hNonzero 1) hVal))
       (neg_ne_zero.2 (div_ne_zero (hNonzero 0) hVal))) (pow_le_pow_left₀ zero_le ?_ 2)
@@ -1369,10 +1374,13 @@ theorem logDeriv_relations_of_sum_zero {K F : Type} [Field K] [Field F] [Algebra
     logDeriv_div2 D (hNonzero 0) (hNonzero 1), logDeriv_div2 D (hNonzero 0) (hNonzero 3)]
   constructor <;> linear_combination hD - logDeriv2 D (u 3) * hsum
 
-theorem radius_branch_le {a s E N hInvBounds hPP23Le residue_partition_sum_mem xj ratioVal hBlock01Val hBlock23Val : Γ} (ha : 0 < a) (hs0 : 0 < s)
+theorem radius_branch_le {a s E N hInvBounds hPP23Le residue_partition_sum_mem xj ratioVal hBlock01Val hBlock23Val :
+    Γ} (ha : 0 < a) (hs0 : 0 < s)
     (hs : s < 1) (hE : 0 < E) (hxi : residue_partition_sum_mem = s * a) (hxj : xj ≤ residue_partition_sum_mem)
-    (h : a * hBlock23Val ≤ max (residue_partition_sum_mem * ratioVal) (xj * hBlock01Val)) (hpi : residue_partition_sum_mem * a * ratioVal ^ 7 / a ^ 2 ≤ E)
-    (hPair01 : hInvBounds = residue_partition_sum_mem * xj * hBlock01Val ^ 7 / a ^ 2) (hPair23 : hPP23Le = hBlock23Val ^ 7) (hN : N = max hInvBounds hPP23Le)
+    (h : a * hBlock23Val ≤ max (residue_partition_sum_mem * ratioVal) (xj * hBlock01Val)) (hpi :
+        residue_partition_sum_mem * a * ratioVal ^ 7 / a ^ 2 ≤ E)
+    (hPair01 : hInvBounds = residue_partition_sum_mem * xj * hBlock01Val ^ 7 / a ^ 2) (hPair23 : hPP23Le =
+        hBlock23Val ^ 7) (hN : N = max hInvBounds hPP23Le)
     (hsN : s ^ 2 * E ≤ N) : hPP23Le ≤ hInvBounds := by
   have hPowSeven2 : 0 < a ^ 7 := pow_pos ha 7
   rcases le_max_iff.1 h with h1 | h1
@@ -1421,12 +1429,14 @@ theorem no_double_cancellation {F : Type} [Field F] (w : Valuation F Γ) (u : Fi
     rcases hc k with rfl | rfl | rfl | rfl <;>
     first | exact hij rfl | exact hki rfl | exact hkj rfl | order
 
-theorem false_of_uncontrolled_low_left (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_uncontrolled_low_left (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K]
+    [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
     (hN : ¬ LocalConfiguration D w u) (hV : max (w (u 0)) (w (u 1)) < n746359 w u)
-    (hbe : w (u 0 + u 1) = pairMaxRatio w u * n746359 w u) (hFourK : pairMaxRatio w u < 1) (hR : pairingGrowth D w δ u = (f670928 D w u * o153732 D w u) ^ 7) :
+    (hbe : w (u 0 + u 1) = pairMaxRatio w u * n746359 w u) (hFourK : pairMaxRatio w u < 1) (hR : pairingGrowth D w δ u =
+        (f670928 D w u * o153732 D w u) ^ 7) :
     False := by
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have hTwoNe2 : (2 : F) ≠ 0 := two_ne_zero
@@ -1651,7 +1661,8 @@ theorem false_of_uncontrolled_low_left (hA : LocalSymbolBounds) (hS : RadiusProp
         (w (u 0) * w (u 1) * w (logDeriv2 D (u 0 / u 1)) ^ 7 / a ^ 2) := by
       rw [← hPair13Eq, ← hpp 0 1, ← hNEq, hdStep]
       exact mul_le_mul' hEThree le_rfl
-    have hUnit := nu_lower_bound_unbalanced D w δ q u hNonzero hTwoNe2 hδ hq a s X ha hArith2 h3a hLeftValLe hRightValLe hFourK hPos3 hK hP03
+    have hUnit := nu_lower_bound_unbalanced D w δ q u hNonzero hTwoNe2 hδ hq a s X ha hArith2 h3a hLeftValLe
+        hRightValLe hFourK hPos3 hK hP03
       hCombo13Eq hPEq2 hLogDeriv23Lt
     have hIs : IsAdmissibleAuxiliaryValue D w δ q u (u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 +
         logDeriv2 D (u 1 / u 3) * sumLogDerivRatios D u / u 2) :=
@@ -1707,17 +1718,20 @@ theorem matchedBasic_comp_perm10 {K F : Type} [Field K] [Field F] [Algebra K F] 
 
 theorem activeKeysBounded_comp_perm2 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ q : F → F) (u : Fin 4 → F) (τ : Perm (Fin 4))
-    (hR : pairingGrowth D w δ (u ∘ τ) = pairingGrowth D w δ u) (hL : ActiveKeysBounded D w δ q u) : ActiveKeysBounded D w δ q (u ∘ τ) := by
+    (hR : pairingGrowth D w δ (u ∘ τ) = pairingGrowth D w δ u) (hL : ActiveKeysBounded D w δ q u) :
+        ActiveKeysBounded D w δ q (u ∘ τ) := by
   intro σ E hE
   rw [hR]
   exact hL (τ * σ) E hE
 
-theorem false_of_uncontrolled_low_right (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_uncontrolled_low_right (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K]
+    [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
     (hN : ¬ LocalConfiguration D w u) (hV : max (w (u 2)) (w (u 3)) < n746359 w u)
-    (hbe : w (u 0 + u 1) = pairMaxRatio w u * n746359 w u) (hFourK : pairMaxRatio w u < 1) (hR : pairingGrowth D w δ u = (f670928 D w u * o153732 D w u) ^ 7) :
+    (hbe : w (u 0 + u 1) = pairMaxRatio w u * n746359 w u) (hFourK : pairMaxRatio w u < 1) (hR : pairingGrowth D w δ u =
+        (f670928 D w u * o153732 D w u) ^ 7) :
     False := by
   obtain ⟨τ, e0, e1, e2, e3⟩ : ∃ τ : Perm (Fin 4), τ 0 = 2 ∧ τ 1 = 3 ∧ τ 2 = 0 ∧ τ 3 = 1 :=
     ⟨Equiv.swap 0 2 * Equiv.swap 1 3, by decide, by decide, by decide, by decide⟩
@@ -2039,7 +2053,8 @@ theorem false_of_ratio_radius_case {K F : Type} [Field K] [Field F] [Algebra K F
     ← scaling_identity (w (u 1)) (w (u 3)) (w (u 0 + u 1)) X ha.ne' hc.ne'] at hLow4
   exact lt_irrefl _ hLow4
 
-theorem false_of_controlled_lt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_controlled_lt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K]
+    [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
@@ -2181,8 +2196,10 @@ theorem false_of_controlled_lt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusP
     rcases (zero_le : (0 : Γ) ≤ X).lt_or_eq with h | h
     · exact h
     · rw [← h] at hEValBound; simp at hEValBound; exact absurd hEValBound hPos10.ne'
-  have hReduction32 : pairingGrowth D w δ u = ArithmeticCore.DiophantineExamples.localValuationBound D w δ u := (hS K F D u hu w δ q h2 hδ hq).2.2 hnn
-  have hSq : (pairMaxRatio w u * f670928 D w u) ^ 6 * ArithmeticCore.DiophantineExamples.symbolOrMinorSize D w δ u ^ 8 ≤ pairingGrowth D w δ u := by
+  have hReduction32 : pairingGrowth D w δ u = ArithmeticCore.DiophantineExamples.localValuationBound D w δ u :=
+      (hS K F D u hu w δ q h2 hδ hq).2.2 hnn
+  have hSq : (pairMaxRatio w u * f670928 D w u) ^ 6 * ArithmeticCore.DiophantineExamples.symbolOrMinorSize D w δ u ^ 8 ≤
+      pairingGrowth D w δ u := by
     rw [hReduction32]; unfold ArithmeticCore.DiophantineExamples.localValuationBound; exact le_max_of_le_right (le_max_left _ _)
   have hjs : ArithmeticCore.DiophantineExamples.symbolOrMinorSize D w δ u = w (u 1) * w (u 1) * w (u 3) * w (u 3) *
       (w (u 0 + u 1) * w (halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3)) / (w (u 1) * w (u 3))) ^ 7 *
@@ -2265,7 +2282,8 @@ theorem false_of_controlled_lt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusP
   have h1b : w (1 + (u 2 + u 3) / u 1) = 1 := by
     have : 1 + (u 2 + u 3) / u 1 = -(u 0 / u 1) := by rw [hSum23Eq]; field_simp; ring
     rw [this, Valuation.map_neg, map_div₀, hw0, div_self ha.ne']
-  exact false_of_ratio_radius_case D δ q u w hL hR hnA hFourK hEValBound (hMaxPair2 1 3 rfl) hnn hStepLe9 hw0 hWeightAux4 hVal23Eq hAux7 h13
+  exact false_of_ratio_radius_case D δ q u w hL hR hnA hFourK hEValBound (hMaxPair2 1 3 rfl) hnn hStepLe9 hw0
+      hWeightAux4 hVal23Eq hAux7 h13
     ha hc hwH h1b
 
 theorem matchedBasic_comp_perm11 {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
@@ -2306,7 +2324,8 @@ theorem maxPairing_comp_perm6 {K F : Type} [Field K] [Field F] [Algebra K F] (D 
       (Finset.mem_univ (σ.symm c.1, σ.symm c.2))
     simpa [pairing_comp_perm5] using h
 
-theorem false_of_controlled_gt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_controlled_gt_ratio_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K]
+    [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
@@ -2609,7 +2628,8 @@ theorem correction_valuation_bounds {K F : Type} [Field K] [Field F] [Algebra K 
     calc w (v 3) ^ 2 * w hLogHouseBound ^ 7 = w (v 2 * v 3 * hLogHouseBound ^ 7) := by
           rw [map_mul, map_mul, map_pow, hWeightAux4, sq]
       _ ≤ N * w (v 1) ^ 2 := hn
-  obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux⟩ := correction_term_bounds hβ hBBound h31 hl' hn' hNoCurve K1 K2
+  obtain ⟨one_le_I_two, alpha_add_three_le_two_pow_I_two, one_le_second_constant, scaled_second_constant_le_aux⟩ :=
+      correction_term_bounds hβ hBBound h31 hl' hn' hNoCurve K1 K2
   have hY : 0 < Y := lt_of_le_of_lt zero_le one_le_I_two
   have hbLaLt : w (b * la) < Y := by
     rw [map_mul, hwb, div_mul_eq_mul_div, div_lt_iff₀ hc, mul_comm Y]
@@ -2718,12 +2738,14 @@ theorem nu_term_identity {F : Type} [Field F] (w : Valuation F Γ) (P H x0 a J :
   simp only [map_mul, map_pow]
   rw [← pow_mul]
 
-theorem false_of_controlled_aux_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_controlled_aux_case (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K]
+    [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
     (hN : LocalConfiguration D w u) (hRSpec13 : (f670928 D w u * o153732 D w u) ^ 7 < pairingGrowth D w δ u)
-    (hT1 : ((w (u 0 + u 1) / n746359 w u) ^ 7 * f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 < pairingGrowth D w δ u) (hIndexJ : pairMaxRatio w u * f670928 D w u ≤ symbolOrMinorSize D w δ u)
+    (hT1 : ((w (u 0 + u 1) / n746359 w u) ^ 7 * f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7 < pairingGrowth D w δ u)
+        (hIndexJ : pairMaxRatio w u * f670928 D w u ≤ symbolOrMinorSize D w δ u)
     (hR : pairingGrowth D w δ u = symbolOrMinorSize D w δ u ^ 14) :
     False := by
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
@@ -2780,7 +2802,8 @@ theorem false_of_controlled_aux_case (hA : LocalSymbolBounds) (hS : RadiusProper
       hsq hT1
     obtain ⟨hDBound6, -, hfin⟩ := correction_valuation_bounds D w δ q hq u hsum hNonzero hSum01Ne hN.2.2 h31 _ _ _ hl hn hNoCurve
       K1 K2
-    have secondStandardForm : u 1 * scaledPairSumHalfSymbol D δ u = (u 0 + u 1) / u 3 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3) := by
+    have secondStandardForm : u 1 * scaledPairSumHalfSymbol D δ u = (u 0 + u 1) / u 3 * halfSymbol D δ (u 1 /
+        u 3) ((u 0 + u 1) / u 3) := by
       have h1 := hNonzero 1
       have h3 := hNonzero 3
       unfold scaledPairSumHalfSymbol
@@ -2846,7 +2869,8 @@ theorem false_of_controlled_aux_case (hA : LocalSymbolBounds) (hS : RadiusProper
         show logDeriv2 D (u 1) - logDeriv2 D (u 3) = -(logDeriv2 D (u 3) - logDeriv2 D (u 1)) by ring, mul_neg,
         Valuation.map_neg]
     rw [hIdentity5, coordValue, hScaledLogDerivVal] at hmi
-    have secondStandardForm : u 3 * scaledPairSumHalfSymbol D δ u = -(-(u 0 + u 1) / u 1 * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3)) := by
+    have secondStandardForm : u 3 * scaledPairSumHalfSymbol D δ u = -(-(u 0 + u 1) / u 1 * halfSymbol D δ (u 1 /
+        u 3) ((u 0 + u 1) / u 3)) := by
       unfold scaledPairSumHalfSymbol
       field_simp
     have hM := Valuation.map_eq_of_sub_lt w (y := -(u 0 + u 1) / u 1 *
@@ -3080,13 +3104,16 @@ theorem high_coords_eq_sup {K F : Type} [Field K] [Field F] [Algebra K F] {D : D
     rw [Valuation.map_add_eq_of_lt_right w (hi ▸ h2), ← hi] at hb
     exact lt_irrefl _ hb
 
-theorem false_of_uncontrolled_aux_left (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_uncontrolled_aux_left (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K]
+    [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
     (hN : ¬ LocalConfiguration D w u) (hV : max (w (u 0)) (w (u 1)) < n746359 w u)
-    (hbe : w (u 0 + u 1) = pairMaxRatio w u * n746359 w u) (hFourK : pairMaxRatio w u < 1) (hRSpec13 : (f670928 D w u * o153732 D w u) ^ 7 < pairingGrowth D w δ u)
-    (hIndexJ : pairMaxRatio w u * f670928 D w u < symbolOrMinorSize D w δ u) (hR : pairingGrowth D w δ u = symbolOrMinorSize D w δ u ^ 14) :
+    (hbe : w (u 0 + u 1) = pairMaxRatio w u * n746359 w u) (hFourK : pairMaxRatio w u < 1) (hRSpec13 :
+        (f670928 D w u * o153732 D w u) ^ 7 < pairingGrowth D w δ u)
+    (hIndexJ : pairMaxRatio w u * f670928 D w u < symbolOrMinorSize D w δ u) (hR : pairingGrowth D w δ u =
+        symbolOrMinorSize D w δ u ^ 14) :
     False := by
   have hTwoNe2 : (2 : F) ≠ 0 := fun h =>
     two_ne_zero ((algebraMap K F).injective (by rw [map_ofNat, h, map_zero]))
@@ -3256,13 +3283,16 @@ theorem logDeriv_mul4 {K F : Type} [Field K] [Field F] [Algebra K F] (D : Deriva
   field_simp
   ring
 
-theorem false_of_uncontrolled_aux_right (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K] [IsAlgClosed K] [CharZero K] [Field F]
+theorem false_of_uncontrolled_aux_right (hA : LocalSymbolBounds) (hS : RadiusProperties) (K F : Type) [Field K]
+    [IsAlgClosed K] [CharZero K] [Field F]
     [Algebra K F] (D : Derivation K F F) (u : Fin 4 → F) (hu : NondegenerateSolution D u) (w : Valuation F Γ) (δ q : F → F)
     (h2 : w 2 < 1) (hδ : IsApproximateDerivation2 2 w δ) (hq : QuadraticCorrectionBounds w δ q) (hL : ActiveKeysBounded D w δ q u)
     (hnn : o153732 D w u < f670928 D w u)
     (hN : ¬ LocalConfiguration D w u) (hV : max (w (u 2)) (w (u 3)) < n746359 w u)
-    (hbe : w (u 0 + u 1) = pairMaxRatio w u * n746359 w u) (hFourK : pairMaxRatio w u < 1) (hRSpec13 : (f670928 D w u * o153732 D w u) ^ 7 < pairingGrowth D w δ u)
-    (hIndexJ : pairMaxRatio w u * f670928 D w u < symbolOrMinorSize D w δ u) (hR : pairingGrowth D w δ u = symbolOrMinorSize D w δ u ^ 14) :
+    (hbe : w (u 0 + u 1) = pairMaxRatio w u * n746359 w u) (hFourK : pairMaxRatio w u < 1) (hRSpec13 :
+        (f670928 D w u * o153732 D w u) ^ 7 < pairingGrowth D w δ u)
+    (hIndexJ : pairMaxRatio w u * f670928 D w u < symbolOrMinorSize D w δ u) (hR : pairingGrowth D w δ u =
+        symbolOrMinorSize D w δ u ^ 14) :
     False := by
   have hs : u 0 + u 1 + u 2 + u 3 = 0 := by simpa [Fin.sum_univ_four] using hu.eq
   have hle : ∀ i, w (u i) ≤ n746359 w u := fun i =>

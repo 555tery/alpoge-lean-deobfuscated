@@ -28,7 +28,7 @@ private theorem map_aeval_of_commutes3 {R A B σ : Type*} [CommRing R] [CommRing
 
 theorem independent_shifted_power_series {ι F : Type} [Field F] (T : Finset ι) (x : ι → F)
     (w : ι → MvPowerSeries T F)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t) :
+    (hShiftEq16 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t) :
     AlgebraicIndependent F (fun t : T => algebraMap _ (FractionRing (MvPowerSeries T F)) (w t)) := by
   set K := FractionRing (MvPowerSeries T F)
   have hinj : Function.Injective (algebraMap (MvPowerSeries T F) K) := IsFractionRing.injective _ _
@@ -37,7 +37,7 @@ theorem independent_shifted_power_series {ι F : Type} [Field F] (T : Finset ι)
   have hMapEq12 : aeval (fun t : T => algebraMap _ K (w t)) P = algebraMap _ K (aeval (fun t : T => w t) P) :=
     (map_aeval_of_commutes3 (algebraMap _ K) (fun r => (IsScalarTower.algebraMap_apply F _ K r).symm) _ P).symm
   rw [hMapEq12, map_eq_zero_iff _ hinj] at hP
-  simp only [hTEstimate] at hP
+  simp only [hShiftEq16] at hP
   set Q : MvPolynomial T F := aeval (fun t : T => C (x t) + X t) P with hQDef
   have hQ : MvPolynomial.coeToMvPowerSeries.ringHom Q =
       aeval (fun t : T => algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t) P := by

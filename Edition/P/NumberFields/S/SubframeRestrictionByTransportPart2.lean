@@ -17,13 +17,15 @@ namespace RowRestrictionOfTransport
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem eq_of_forall_controlled_approx2 {L : Type*} [CompleteValuedLattice L] {x y : Filtration2 L} (h : ∀ ε > 0, ControlledApprox x y ε) : x = y := by
+theorem eq_of_forall_controlled_approx2 {L : Type*} [CompleteValuedLattice L] {x y : Filtration2 L} (h : ∀ ε > 0,
+    ControlledApprox x y ε) : x = y := by
   have le : ∀ {x y : Filtration2 L}, (∀ ε > 0, ControlledApprox x y ε) → ∀ a, x.step a ≤ y.step a := fun {x y} h a => by
     rw [y.left a]
     exact le_iInf₂ fun b hb => by simpa [sub_sub_cancel] using (h (a - b) (sub_pos.2 hb)).1 a
   exact Filtration2.ext (funext fun a => le_antisymm (le h a) (le (fun ε hε => (h ε hε).symm) a))
 
-theorem nondegenerate_comp_embedding {σ τ : Type} [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] {q : ℕ} [NeZero q] {E : σ → SampleDomain → ZMod q}
+theorem nondegenerate_comp_embedding {σ τ : Type} [Fintype σ] [DecidableEq σ] [Fintype τ] [DecidableEq τ] {q :
+    ℕ} [NeZero q] {E : σ → SampleDomain → ZMod q}
     (hE : Uniform2 fun ω α => E α ω) (i : τ ↪ σ) : Uniform2 fun ω k => E (i k) ω := by
   classical
   let f : (σ → ZMod q) →+ (τ → ZMod q) :=
@@ -32,7 +34,8 @@ theorem nondegenerate_comp_embedding {σ τ : Type} [Fintype σ] [DecidableEq σ
     ⟨Function.extend i g 0, funext fun k => i.injective.extend_apply g 0 k⟩
   exact hE.comp (PrimeCoordinates.uniform_fibers_surjective_add_hom f hf)
 
-theorem is_frame_of_coeff_zero_eq_selection {σ τ : Type} [Fintype σ] [DecidableEq σ] (i : τ ↪ σ) (M : Matrix τ σ (ResidueClosureWittVectors p))
+theorem is_frame_of_coeff_zero_eq_selection {σ τ : Type} [Fintype σ] [DecidableEq σ] (i : τ ↪ σ) (M :
+    Matrix τ σ (ResidueClosureWittVectors p))
     (h : ∀ k α, (M k α).coeff 0 = if α = i k then 1 else 0) : IsFrame2 M := by
   have e : (fun k α => (M k α).coeff 0) = fun k => Pi.basisFun (PrimeCoordinates.PrimeFieldClosure p) σ (i k) := by
     funext k α

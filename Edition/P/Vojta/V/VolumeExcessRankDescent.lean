@@ -65,7 +65,7 @@ def RankDescentGrowthBounds : Prop := (∀ r r' a a', r ≤ r' → a ≤ a' → 
     elimSizeBound r a ≤ elimSizeBound r' a' ∧ 0 < convolveMatrix r a ∧ convolveMatrix r a ≤ convolveMatrix r' a') ∧
   ∀ r a, convolveMatrix r a ≤ 2 ^ ((100 * (r + 1)) ^ (10 * (r + 1)) * (Nat.log 2 a + 3))
 
-def FirstIntegralVolumeAssembly : Prop := RationalPlaces.ProductFormulaProperties → RationalLogTangentMatrixBounds → GermBasicProperties → PerturbationStabilityStatement → DualFrameNormalization → DualDerivationAlgIndepStatement →
+def FirstIntegralVolumeAssembly : Prop := stages2.ProductFormulaProperties → RationalLogTangentMatrixBounds → GermBasicProperties → PerturbationStabilityStatement → DualFrameNormalization → DualDerivationAlgIndepStatement →
   RankDescentGrowthBounds → GermLogDerivTransferStatement → TransferCertificate → FirstIntegralHeightBound
 def VolumeExcessInductionAssembly : Prop := RelativeTangentHeightTransfer → GermBasicProperties → RankDescentGrowthBounds → ExtensionOrFirstIntegrals → FirstIntegralHeightBound → VolumeExcessRankReduction2 → VolumeExcessInductionBound
 def GermRowTransformAssembly : Prop := RelativeTangentHeightTransfer → SmallCombinationOrRowTransform → GermBasicProperties → RankDescentGrowthBounds → VolumeExcessRankReduction2 → VolumeExcessInductionBound → GermRowTransformBound

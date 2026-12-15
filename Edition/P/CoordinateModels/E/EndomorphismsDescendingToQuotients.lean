@@ -31,7 +31,8 @@ theorem exists_graph_sub (t : Matrix κ κ M.endomorphismAlgebra) (B : M.Sub κ)
   refine iff_of_eq (congrArg (· ∈ B.1) (funext fun k => ?_))
   simp [endMatrixAction_apply, Fintype.sum_sum_type, Matrix.one_apply, apply_ite, ite_apply, sub_eq_neg_add]
 
-theorem exists_induced_quotient_matrix_map (hBA : B ≤ A) (t : Matrix κ κ M.endomorphismAlgebra) (hA : A.mapEndMatrix t ≤ A) (hB : B.mapEndMatrix t ≤ B) :
+theorem exists_induced_quotient_matrix_map (hBA : B ≤ A) (t : Matrix κ κ M.endomorphismAlgebra) (hA :
+    A.mapEndMatrix t ≤ A) (hB : B.mapEndMatrix t ≤ B) :
     ∃ g : (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).endomorphismAlgebra, ∀ x : A.1,
       g.1 (Submodule.Quotient.mk x) = Submodule.Quotient.mk ⟨endMatrixAction t x.1, hA ⟨x.1, x.2, rfl⟩⟩ := by
   let g : Module.End R (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).W :=
@@ -76,7 +77,8 @@ theorem mem_interval_map_iff {S : M.Sub Unit} (hS : S ≤ a) {y : Unit → (M.in
 def descendsTo (f : M.toSubmoduleModel.endomorphismAlgebra) (g : (M.interval b a h).toSubmoduleModel.endomorphismAlgebra) : Prop :=
   ∀ x y : a.1, (fun k => f.1 (x.1 k)) = y.1 → g.1 (weightLevelSet h x) = weightLevelSet h y
 
-theorem exists_descends (f : M.toSubmoduleModel.endomorphismAlgebra) (ha : a.mapEnd f ≤ a) (hb : b.mapEnd f ≤ b) : ∃ g, descendsTo h f g := by
+theorem exists_descends (f : M.toSubmoduleModel.endomorphismAlgebra) (ha : a.mapEnd f ≤ a) (hb : b.mapEnd f ≤ b) : ∃ g,
+    descendsTo h f g := by
   have act : ∀ x : Unit → M.toSubmoduleModel.W, endMatrixAction (Matrix.of fun _ _ : Unit => f) x = fun k => f.1 (x k) := fun x => by
     funext k
     simp [endMatrixAction_apply]
@@ -84,7 +86,8 @@ theorem exists_descends (f : M.toSubmoduleModel.endomorphismAlgebra) (ha : a.map
     (by rintro _ ⟨x, hx, rfl⟩; exact act x ▸ ha ⟨x, hx, rfl⟩) (by rintro _ ⟨x, hx, rfl⟩; exact act x ▸ hb ⟨x, hx, rfl⟩)
   exact ⟨g, fun x y e => (hg x).trans (congrArg (weightLevelSet h) (Subtype.ext ((act x.1).trans e)))⟩
 
-theorem quotient_endo_ext {g g' : (M.interval b a h).toSubmoduleModel.endomorphismAlgebra} (e : ∀ x, g.1 (weightLevelSet h x) = g'.1 (weightLevelSet h x)) : g = g' :=
+theorem quotient_endo_ext {g g' : (M.interval b a h).toSubmoduleModel.endomorphismAlgebra} (e : ∀ x,
+    g.1 (weightLevelSet h x) = g'.1 (weightLevelSet h x)) : g = g' :=
   Subtype.ext (LinearMap.ext fun y => by
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
     exact e x)

@@ -34,15 +34,15 @@ theorem hScaledBound (d : DifferentiableOn ℂ G (closedBall a (4 * r))) (b : �
     (z := 1) (subset_closure ⟨by norm_num, by norm_num⟩)
   rw [inv_one, one_smul, add_sub_cancel, norm_mul, ← sq] at this
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg M0 t) two_ne_zero).1 this
-theorem normalize_with_positions [NormedSpace ℝ E] (intCast_mulVec_eq : Convex ℝ Ω) (d : DifferentiableOn ℂ G Ω) (b : ∀ v, ball v ρ ⊆ Ω → ‖G v‖ ≤ M) (hu : ball u (2 * ρ) ⊆ Ω)
-    (hw : ball w (2 * ρ) ⊆ Ω) {n : ℕ} (n0 : 0 < n) (l : ‖w - u‖ ≤ n * r) (hrZeroCond : 0 < r) (q : 4 * r ≤ ρ) (t : 0 ≤ θ) (t' : θ ≤ 1)
+theorem normalize_with_positions [NormedSpace ℝ E] (hConvex7 : Convex ℝ Ω) (d : DifferentiableOn ℂ G Ω) (b : ∀ v, ball v ρ ⊆ Ω → ‖G v‖ ≤ M) (hu : ball u (2 * ρ) ⊆ Ω)
+    (hw : ball w (2 * ρ) ⊆ Ω) {n : ℕ} (n0 : 0 < n) (l : ‖w - u‖ ≤ n * r) (hrPos7 : 0 < r) (q : 4 * r ≤ ρ) (t : 0 ≤ θ) (t' : θ ≤ 1)
     (s : ∀ v ∈ closedBall u r, ∃ v' ∈ closedBall v (r * θ ^ 2 ^ n / 4), ‖G v'‖ ≤ M * θ ^ 2 ^ n / 2) : ‖G w‖ ≤ M * θ := by
   have n1 : (0 : ℝ) < n := Nat.cast_pos.2 n0
   have p : 0 < ρ := by linarith
   have k : ∀ j : ℕ, j ≤ n → ∀ v ∈ closedBall (u + (j / n : ℝ) • (w - u)) (4 * r), ball v ρ ⊆ Ω := fun j h v m =>
     (ball_subset_ball' (ε₂ := 2 * ρ) (y := u + (j / n : ℝ) • (w - u)) (by linarith [mem_closedBall.1 m])).trans fun x y => by
       rw [mem_ball_iff_norm] at y
-      have := intCast_mulVec_eq.add_smul_sub_mem (hu (add_mem_ball_iff_norm.2 y)) (hw (add_mem_ball_iff_norm.2 y))
+      have := hConvex7.add_smul_sub_mem (hu (add_mem_ball_iff_norm.2 y)) (hw (add_mem_ball_iff_norm.2 y))
         ⟨div_nonneg j.cast_nonneg n1.le, div_le_one_of_le₀ (Nat.cast_le.2 h) n1.le⟩
       rwa [add_sub_add_right_eq_sub, add_right_comm, add_sub_cancel] at this
   have c : ∀ j ≤ n, ∀ θ : ℝ, 0 ≤ θ → (∀ v ∈ closedBall u r, ‖G v‖ ≤ M * θ ^ 2 ^ j) →
@@ -57,14 +57,14 @@ theorem normalize_with_positions [NormedSpace ℝ E] (intCast_mulVec_eq : Convex
       rw [dist_add_left, dist_eq_norm, ← sub_smul, ← sub_div, Nat.cast_succ, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg (by positivity),
         one_div_mul_eq_div]
       linarith [(div_le_iff₀' n1).2 l]
-  refine c n le_rfl θ t (fun v m => ?_) w (by simp [n1.ne', hrZeroCond.le])
+  refine c n le_rfl θ t (fun v m => ?_) w (by simp [n1.ne', hrPos7.le])
   obtain ⟨v', m', s⟩ := s v m
   have k' : ∀ x ∈ ball v r, ball x ρ ⊆ Ω := fun x y => k 0 n0.le x (by
     rw [Nat.cast_zero, zero_div, zero_smul, add_zero]
     exact closedBall_subset_closedBall' (by linarith [mem_closedBall.1 m]) (ball_subset_closedBall y))
-  have M0 := (norm_nonneg _).trans (b v (k' v (mem_ball_self hrZeroCond)))
+  have M0 := (norm_nonneg _).trans (b v (k' v (mem_ball_self hrPos7)))
   have := (Complex.dist_le_div_mul_dist_of_mapsTo_ball (R₂ := M + M) (d.mono fun x y => k' x y (mem_ball_self p))
-    (fun x y => mem_closedBall_iff_norm.2 (norm_sub_le_of_le (b x (k' x y)) (b v (k' v (mem_ball_self hrZeroCond)))))
+    (fun x y => mem_closedBall_iff_norm.2 (norm_sub_le_of_le (b x (k' x y)) (b v (k' v (mem_ball_self hrPos7)))))
     (closedBall_subset_ball (by nlinarith [pow_le_one₀ (n := 2 ^ n) t t']) m')).trans
       (mul_le_mul_of_nonneg_left m' (by positivity))
   rw [dist_eq_norm', show (M + M) / r * (r * θ ^ 2 ^ n / 4) = M * θ ^ 2 ^ n / 2 by field_simp; ring] at this

@@ -29,7 +29,7 @@ def importedOffCutCosetsWith (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (e : �
           B g (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 theorem projective_coordinates_of_charts {k κ L : Type} [Field k] [Field L] [Algebra k L] {r : ℕ}
-    {ρ : κ → MvPolynomial (Fin (r + 1)) k} (T : ProjectiveGroupFunctor ρ) (all : ∀ j, T.IsChart2 j) :
+    {ρ : κ → MvPolynomial (Fin (r + 1)) k} (T : ProjectiveGroupFunctor ρ) (all : ∀ j, T.degreeBound30 j) :
     ArithmeticCore.CutOutDegree.IsCoordinates2 fun (P : T.CoordinateFamily L) x => T.Has2 P x where
   ne_zero := fun ⟨j, hj, _⟩ h => hj (congrFun h j)
   smul := fun {P x t} ⟨j, hj, h⟩ ht => ⟨j, mul_ne_zero ht hj, by
@@ -42,14 +42,14 @@ theorem projective_coordinates_of_charts {k κ L : Type} [Field k] [Field L] [Al
     exact T.ext h this
   cover := fun P => by
     obtain ⟨j, x, h⟩ := T.cover P
-    have one := (T.eq_of_heightBound h).1
+    have one := (T.pointLift h).1
     exact ⟨x, j, by rw [one]; exact one_ne_zero, by rwa [one, inv_one, one_smul]⟩
 
-theorem degree_bounded_coset_of_height_bound (hProjModel : ProjectiveGroupModel) {a : ℕ → ℕ} {B : ℕ → ℕ → ℕ} (h : importedOffCosetsWith a B) :
+theorem degree_bounded_coset_of_height_bound (projModel : ProjectiveGroupModel) {a : ℕ → ℕ} {B : ℕ → ℕ → ℕ} (h : importedOffCosetsWith a B) :
     importedOffCutCosetsWith a B fun g => (g + 2) ^ (2 * (g + 2) ^ 2) := by
   intro g F _ A r c V m n σ law hσ cut hDistEq size hDegX4 hDegLaw P z hz hP
   refine (h g F A r c V m n σ law hσ cut hDistEq size hDegX4 hDegLaw P z hz hP).imp_left fun ⟨H, inf, hH⟩ => ?_
-  obtain ⟨n₀, ρ, T, e, -, all, has_transfer⟩ := hProjModel F A r c
+  obtain ⟨n₀, ρ, T, e, -, all, has_transfer⟩ := projModel F A r c
   have t := projective_coordinates_of_charts (L := Algebraic2) T all
   have co : ArithmeticCore.CutOutDegree.IsCoordinates2 fun Q y => c.RepresentsPoint Q y :=
     { ne_zero := fun h => t.ne_zero ((has_transfer _ _).2 h)

@@ -146,7 +146,8 @@ theorem twelve_p_mul_coeff_mem (p : ℕ) [Fact (1 < p)] (v : Fin 2 → ZMod p) (
   have hk : (12 * p : ℂ) ∈ cyclotomicIntegers p := by
     exact_mod_cast natCast_mem (cyclotomicIntegers p) (12 * p)
   refine mul_mem_of_sub_mem_of_mul_mem hk
-    (wp_series_coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem_cyclotomic_integers (v 0).val) (inv_inv_root_pow_mem_cyclotomic_integers (v 0).val)) ?_
+    (wp_series_coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem_cyclotomic_integers (v 0).val)
+        (inv_inv_root_pow_mem_cyclotomic_integers (v 0).val)) ?_
   split_ifs with hN ha
   · obtain ⟨m, hm1, hmp, hprim⟩ := exists_primitive_order_inv_root_pow hWitness ha
     rw [mul_add]
@@ -179,7 +180,8 @@ private theorem mul_wp_diff_coeff_mem_of_root_bound {k : ℂ} (hk : k ∈ cyclot
           (if N = 0 then 1 / 12 else 0)) := by ring
     rw [e]
     refine Subring.add_mem _ (Subring.mul_mem _ hk
-      (wp_series_coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem_cyclotomic_integers (v 0).val) (inv_inv_root_pow_mem_cyclotomic_integers (v 0).val))) ?_
+      (wp_series_coeff_sub_constant_mem (v 1).val N (inv_root_pow_mem_cyclotomic_integers (v 0).val)
+          (inv_inv_root_pow_mem_cyclotomic_integers (v 0).val))) ?_
     split_ifs with hN h1
     · rw [add_sub_cancel_left]
       obtain ⟨m, hm1, hmp, hprim⟩ := exists_primitive_order_inv_root_pow hWitness h1

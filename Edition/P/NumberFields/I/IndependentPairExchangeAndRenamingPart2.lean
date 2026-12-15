@@ -17,13 +17,13 @@ open AuxiliaryTheory.PrimeCoordinates (pair2 ApproxEqualJointLaws)
 
 namespace EquivariantRenamingTransfer
 variable {Γ : Type}
-theorem approx_joint_laws_swap_of_indep {E₁ E₂ E₃ E₄ : SampleDomain → Γ} (h : Indep (pair2 E₄ E₃) (pair2 E₂ E₁)) (hIndepPair15 : Indep E₄ E₃) (h₂₁ : Indep E₂ E₁)
+theorem approx_joint_laws_swap_of_indep {E₁ E₂ E₃ E₄ : SampleDomain → Γ} (h : Indep (pair2 E₄ E₃) (pair2 E₂ E₁)) (hIndep63 : Indep E₄ E₃) (h₂₁ : Indep E₂ E₁)
     (l : ApproxEqualJointLaws E₃ E₁) : ApproxEqualJointLaws (pair2 (pair2 E₄ E₃) (pair2 E₂ E₁)) (pair2 (pair2 E₄ E₁) (pair2 E₂ E₃)) := by
   have all : ∀ a b c d : Γ, prob (fun ω => (E₄ ω = a ∧ E₃ ω = b) ∧ E₂ ω = c ∧ E₁ ω = d) =
       prob (fun ω => E₄ ω = a) * prob (fun ω => E₁ ω = b) * (prob (fun ω => E₂ ω = c) * prob fun ω => E₁ ω = d) := fun a b c d => by
     have e := h.2.2 (a, b) (c, d)
     simp only [Prod.mk.injEq] at e
-    rw [e, hIndepPair15.2.2, h₂₁.2.2, l b]
+    rw [e, hIndep63.2.2, h₂₁.2.2, l b]
   rintro ⟨⟨a, b⟩, c, d⟩
   simp only [Prod.mk.injEq]
   refine (all a b c d).trans (Eq.trans ?_ ((all a d c b).symm.trans (PrimeCoordinates.Locality.prob_congr fun ω => by tauto)))

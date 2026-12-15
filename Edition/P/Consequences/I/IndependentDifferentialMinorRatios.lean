@@ -41,7 +41,7 @@ theorem exists_independent_eval_det_ratios (S : ProductCompatibility) (g : ℕ) 
     (w : Derivation S.E C C → Fin p → C)
     (hy : ∀ j, 0 < n j ∧ n j ≤ g ∧ S.ω.InChart2 (o j) (fun l => y (j, l)) ∧ ∀ (D : Derivation S.E C C) i,
       ∑ b, lam (i, b) • S.ω.value2 b (o j) (fun l => y (j, l)) D = n j • w D i)
-    (hRestrict10 : ∀ D, PreservesFormImage w D → D = 0)
+    (hPreserves3 : ∀ D, PreservesFormImage w D → D = 0)
     (T₀ : Finset (Option ((Fin p × Fin S.ω.g) ⊕ (Fin N × Fin (S.r + 1))))) (hNonzero : T₀.Nonempty)
     (hind : AlgebraicIndependent ℚ fun t : T₀ => coordinateGenerators θ lam y t)
     (halg : ∀ i, IsAlgebraic (IntermediateField.adjoin ℚ (Set.range fun t : T₀ => coordinateGenerators θ lam y t))
@@ -79,11 +79,11 @@ theorem exists_independent_eval_det_ratios (S : ProductCompatibility) (g : ℕ) 
     have hc : ∀ b, D (S.ω.value2 b (o j₀) (fun l => y (j₀, l)) D') - D' (S.ω.value2 b (o j₀) (fun l => y (j₀, l)) D) =
         S.ω.value2 b (o j₀) (fun l => y (j₀, l)) (⁅D, D'⁆ : Derivation S.E C C) := by
       intro b
-      have hFun : (⇑(⁅D.restrictScalars S.k, D'.restrictScalars S.k⁆ : Derivation S.k C C) : C → C) = ⇑(⁅D, D'⁆ : Derivation S.E C C) :=
+      have hFunEq11 : (⇑(⁅D.restrictScalars S.k, D'.restrictScalars S.k⁆ : Derivation S.k C C) : C → C) = ⇑(⁅D, D'⁆ : Derivation S.E C C) :=
         funext fun a => by simp [Derivation.commutator_apply]
       have h := S.closed C (o j₀) (fun l => y (j₀, l)) (hy j₀).2.2.1 b (D.restrictScalars S.k)
         (D'.restrictScalars S.k)
-      rw [hFun] at h
+      rw [hFunEq11] at h
       exact h
     have hmul : ∀ (X : Derivation S.E C C) (c : C), X ((n j₀ : C) * c) = (n j₀ : C) * X c := fun X c => by
       simp [Derivation.leibniz, Derivation.map_natCast, smul_eq_mul]
@@ -96,9 +96,9 @@ theorem exists_independent_eval_det_ratios (S : ProductCompatibility) (g : ℕ) 
     rw [hD] at h
     simpa using h⟩
   have hinj : ∀ D : Derivation S.E C C, (fun i => ∑ l, (V i l : C) * D (z l : C)) = 0 → D = 0 :=
-    fun D h => hRestrict10 D (hStepAux10 D (by rw [hwW]; exact h))
+    fun D h => hPreserves3 D (hStepAux10 D (by rw [hwW]; exact h))
   have hPreserves : ∀ D, PreservesFormImage (fun (D : Derivation S.E C C) i => ∑ l, (V i l : C) * D (z l : C)) D → D = 0 :=
-    fun D h => hRestrict10 D (by rw [funext hwW]; exact h)
+    fun D h => hPreserves3 D (by rw [funext hwW]; exact h)
   have hNonzero19 : ∃ D : Derivation S.E C C, D ≠ 0 := by
     obtain ⟨t₀, ht₀⟩ := hNonzero
     let x : gen (coordinateGenerators θ lam y) := ⟨coordinateGenerators θ lam y t₀, IntermediateField.subset_adjoin _ _ ⟨t₀, rfl⟩⟩
@@ -134,12 +134,12 @@ theorem exists_independent_eval_det_ratios (S : ProductCompatibility) (g : ℕ) 
       selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J s) * (shiftDerivation.toMatrix integral_of_inputs).det :=
     fun s => eval_det_change_basis V z shiftDerivation integral_of_inputs (J s)
   refine ⟨J, fun h => hJNonneg (by rw [hm, h, zero_mul]), ?_⟩
-  have hFun : (fun s : Fin _ => selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J s.succ) / selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J 0)) =
+  have hFunEq11 : (fun s : Fin _ => selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J s.succ) / selectedRowDet S θ lam y hθ n o j₀ shiftDerivation (J 0)) =
       fun s => (Matrix.of fun i t => ∑ l, V (J s.succ i) l * integral_of_inputs t (z l)).det /
         (Matrix.of fun i t => ∑ l, V (J 0 i) l * integral_of_inputs t (z l)).det := by
     funext s
     rw [hm, hm, mul_div_mul_right _ _ hP]
-  rw [hFun]
+  rw [hFunEq11]
   exact hIndep44
 
 end ArithmeticResults.LogCotangent2.CoordinateHeightReduction

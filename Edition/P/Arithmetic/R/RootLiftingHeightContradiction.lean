@@ -137,7 +137,7 @@ theorem parameter_height_le_of_reductions {cm countable_algebraicClosure_rat cd 
   have hFieldTermLtHeight : auxiliary_arithmetic_input cm countable_algebraicClosure_rat cd cp (fun _ => B) a N * sourceFieldTerm F < StatementData.ht t := by linarith
   have hPL : L ≤ P * L := le_mul_of_one_le_left (by linarith) hP1
   rcases hM a N F G α β lam ((cm a N : ℝ) * X) hData6 (by rw [hX]) s t hst with
-    hOff2 | ⟨G', α', β', alpha2, s', t', hID, hres, hst', hHeightEq7, hinf⟩
+    aeval_smul_of_isHomogeneous25 | ⟨G', α', β', bivariatePoly3, s', t', hID, hres, hst', hHeightEq7, hinf⟩
   · linarith
   obtain ⟨m₀, z, hPAux⟩ := hQ a N F G' s' t' ((cm a N : ℝ) * X) hData6.a1 hData6.N2 hID.toBoundedIntegralForm hres hst' hinf
   have hMonoBC := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 (le_trans (Nat.le_succ _) hBC))

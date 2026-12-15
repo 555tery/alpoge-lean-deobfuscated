@@ -61,81 +61,81 @@ private lemma integralAt_invariants {W : WeierstrassCurve F} (h : IntegralAt2 v 
 private lemma exists_model_not_div_at_succ (W : WeierstrassCurve F) (hΔ : W.Δ ≠ 0) :
     ∃ n : ℕ, ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (n + 1) := by
   obtain ⟨ϖ, hϖ⟩ := v.valuation_exists_uniformizer F
-  have hVarpiPos : ϖ ≠ 0 := by
+  have hUnifNe : ϖ ≠ 0 := by
     intro h
     rw [h, map_zero] at hϖ
     exact WithZero.exp_ne_zero hϖ.symm
-  have hOneLeVarpi : projectiveVanishingOrder v ϖ = 1 := by simp [projectiveVanishingOrder, hϖ]
+  have hOrdUnif : projectiveVanishingOrder v ϖ = 1 := by simp [projectiveVanishingOrder, hϖ]
   set N : ℕ := (projectiveVanishingOrder v W.a₁).natAbs + (projectiveVanishingOrder v W.a₂).natAbs + (projectiveVanishingOrder v W.a₃).natAbs +
     (projectiveVanishingOrder v W.a₄).natAbs + (projectiveVanishingOrder v W.a₆).natAbs with hN
-  have hc : ϖ ^ N ≠ 0 := pow_ne_zero _ hVarpiPos
+  have hc : ϖ ^ N ≠ 0 := pow_ne_zero _ hUnifNe
   have key : ∀ (k : ℕ) (y : F), 1 ≤ k → -(N : ℤ) ≤ projectiveVanishingOrder v y → DivAt2 v ((ϖ ^ N) ^ k * y) 0 := by
     intro k y hk hy
     by_cases hy0 : y = 0
     · simp [DivAt2, hy0]
     rw [divAt_iff_le_vanishingOrder v (mul_ne_zero (pow_ne_zero _ hc) hy0), projective_vanishing_order_mul2 v (pow_ne_zero _ hc) hy0,
-      projective_vanishing_order_pow, projective_vanishing_order_pow, hOneLeVarpi]
+      projective_vanishing_order_pow, projective_vanishing_order_pow, hOrdUnif]
     have : (N : ℤ) ≤ (k : ℤ) * ((N : ℤ) * 1) := by nlinarith
     push_cast
     omega
   let C : WeierstrassCurve.VariableChange F := ⟨(Units.mk0 _ hc)⁻¹, 0, 0, 0⟩
-  have hCData : ((C.u⁻¹ : Fˣ) : F) = ϖ ^ N := by simp [C]
+  have hUInv : ((C.u⁻¹ : Fˣ) : F) = ϖ ^ N := by simp [C]
   refine ⟨(projectiveVanishingOrder v (C • W).Δ).toNat, C • W, ⟨⟨C, rfl⟩, ?_⟩, ?_⟩
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · have := key 1 W.a₁ le_rfl (by omega)
-      simpa [WeierstrassCurve.variableChange_a₁, hCData, C] using this
+      simpa [WeierstrassCurve.variableChange_a₁, hUInv, C] using this
     · have := key 2 W.a₂ (by norm_num) (by omega)
-      simpa [WeierstrassCurve.variableChange_a₂, hCData, C] using this
+      simpa [WeierstrassCurve.variableChange_a₂, hUInv, C] using this
     · have := key 3 W.a₃ (by norm_num) (by omega)
-      simpa [WeierstrassCurve.variableChange_a₃, hCData, C] using this
+      simpa [WeierstrassCurve.variableChange_a₃, hUInv, C] using this
     · have := key 4 W.a₄ (by norm_num) (by omega)
-      simpa [WeierstrassCurve.variableChange_a₄, hCData, C] using this
+      simpa [WeierstrassCurve.variableChange_a₄, hUInv, C] using this
     · have := key 6 W.a₆ (by norm_num) (by omega)
-      simpa [WeierstrassCurve.variableChange_a₆, hCData, C] using this
-  · have hDeltaAux : (C • W).Δ ≠ 0 := by
+      simpa [WeierstrassCurve.variableChange_a₆, hUInv, C] using this
+  · have hDeltaNe12 : (C • W).Δ ≠ 0 := by
       rw [WeierstrassCurve.variableChange_Δ]
       exact mul_ne_zero (pow_ne_zero _ (Units.ne_zero _)) hΔ
-    rw [divAt_iff_le_vanishingOrder v hDeltaAux]
+    rw [divAt_iff_le_vanishingOrder v hDeltaNe12]
     omega
 
 private lemma model_invariant_orders_nonneg {W W' : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hc₄ : W.c₄ ≠ 0)
-    (hC6 : W.c₆ ≠ 0) (hW' : IsModelAt2 v W W') (hMin2 : ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1)) :
+    (hC6Ne3 : W.c₆ ≠ 0) (hW' : IsModelAt2 v W W') (hIntegralMin : ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1)) :
     0 ≤ adjustedC4Order v W ∧ 0 ≤ adjustedC6Order v W := by
   obtain ⟨⟨C, rfl⟩, hint⟩ := hW'
   have hu : ((C.u⁻¹ : Fˣ) : F) ≠ 0 := Units.ne_zero _
-  have hDeltaAux : (C • W).Δ ≠ 0 := by
+  have hDeltaNe12 : (C • W).Δ ≠ 0 := by
     rw [WeierstrassCurve.variableChange_Δ]
     exact mul_ne_zero (pow_ne_zero _ hu) hΔ
-  have hNormC4 : (C • W).c₄ ≠ 0 := by
+  have hC4Ne : (C • W).c₄ ≠ 0 := by
     rw [WeierstrassCurve.variableChange_c₄]
     exact mul_ne_zero (pow_ne_zero _ hu) hc₄
-  have hNormC6 : (C • W).c₆ ≠ 0 := by
+  have hC6Ne : (C • W).c₆ ≠ 0 := by
     rw [WeierstrassCurve.variableChange_c₆]
-    exact mul_ne_zero (pow_ne_zero _ hu) hC6
-  obtain ⟨i₄, i₆, hIntC4⟩ := integralAt_invariants v hint
-  have hCFourVal := vanishingOrder_nonneg_of_divAt_zero v hNormC4 i₄
-  have hCSixVal := vanishingOrder_nonneg_of_divAt_zero v hNormC6 i₆
-  have hDiscOrd := vanishingOrder_nonneg_of_divAt_zero v hDeltaAux hIntC4
+    exact mul_ne_zero (pow_ne_zero _ hu) hC6Ne3
+  obtain ⟨i₄, i₆, hInts⟩ := integralAt_invariants v hint
+  have hOrdC4Nonneg := vanishingOrder_nonneg_of_divAt_zero v hC4Ne i₄
+  have hOrdC6Nonneg := vanishingOrder_nonneg_of_divAt_zero v hC6Ne i₆
+  have hLocalBound := vanishingOrder_nonneg_of_divAt_zero v hDeltaNe12 hInts
   have hle : projectiveVanishingOrder v (C • W).Δ ≤ minDiscOrd2 v W := by
-    rw [divAt_iff_le_vanishingOrder v hDeltaAux] at hMin2
-    push_cast at hMin2
+    rw [divAt_iff_le_vanishingOrder v hDeltaNe12] at hIntegralMin
+    push_cast at hIntegralMin
     omega
-  have hControl4 : (minDiscOrd2 v W : ℤ) ≤ projectiveVanishingOrder v (C • W).Δ := by
+  have hMinLe : (minDiscOrd2 v W : ℤ) ≤ projectiveVanishingOrder v (C • W).Δ := by
     have hmem : (projectiveVanishingOrder v (C • W).Δ).toNat ∈
         {n : ℕ | ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (n + 1)} := by
       refine ⟨C • W, ⟨⟨C, rfl⟩, hint⟩, ?_⟩
-      rw [divAt_iff_le_vanishingOrder v hDeltaAux]
+      rw [divAt_iff_le_vanishingOrder v hDeltaNe12]
       omega
     have := Nat.sInf_le hmem
     rw [← minDiscOrd2] at this
     omega
-  have hDisc2 := congrArg (projectiveVanishingOrder v) (WeierstrassCurve.variableChange_Δ W C)
+  have hDeltaChange := congrArg (projectiveVanishingOrder v) (WeierstrassCurve.variableChange_Δ W C)
   have e₄ := congrArg (projectiveVanishingOrder v) (WeierstrassCurve.variableChange_c₄ W C)
   have e₆ := congrArg (projectiveVanishingOrder v) (WeierstrassCurve.variableChange_c₆ W C)
-  rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hΔ, projective_vanishing_order_pow] at hDisc2
+  rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hΔ, projective_vanishing_order_pow] at hDeltaChange
   rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hc₄, projective_vanishing_order_pow] at e₄
-  rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hC6, projective_vanishing_order_pow] at e₆
-  push_cast at hDisc2 e₄ e₆
+  rw [projective_vanishing_order_mul2 v (pow_ne_zero _ hu) hC6Ne3, projective_vanishing_order_pow] at e₆
+  push_cast at hDeltaChange e₄ e₆
   have hs : localScaleOrder v W = -projectiveVanishingOrder v ((C.u : F))⁻¹ := by
     unfold localScaleOrder
     omega
@@ -143,10 +143,10 @@ private lemma model_invariant_orders_nonneg {W W' : WeierstrassCurve F} (hΔ : W
   exact ⟨by omega, by omega⟩
 
 private lemma common_order_nonneg {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hc₄ : W.c₄ ≠ 0)
-    (hC6 : W.c₆ ≠ 0) : 0 ≤ localCommonOrder v W := by
-  obtain ⟨W₀, hWZero, hMin2⟩ : ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) :=
+    (hC6Ne3 : W.c₆ ≠ 0) : 0 ≤ localCommonOrder v W := by
+  obtain ⟨W₀, hWEquiv, hIntegralMin⟩ : ∃ W', IsModelAt2 v W W' ∧ ¬ DivAt2 v W'.Δ (minDiscOrd2 v W + 1) :=
     Nat.sInf_mem (exists_model_not_div_at_succ v W hΔ)
-  obtain ⟨ha0, hNonneg6⟩ := model_invariant_orders_nonneg v hΔ hc₄ hC6 hWZero hMin2
+  obtain ⟨ha0, hbNe7⟩ := model_invariant_orders_nonneg v hΔ hc₄ hC6Ne3 hWEquiv hIntegralMin
   have h1728 := vanishingOrder_natCast_nonneg v 1728 (by norm_num)
   push_cast at h1728
   unfold localCommonOrder
@@ -175,20 +175,20 @@ variable {F : Type} [Field F] [NumberField F]
 private lemma finite_valuation_ne_one5 {y : F} (hy : y ≠ 0) :
     {v : HeightOneSpectrum (𝓞 F) | v.valuation F y ≠ 1}.Finite := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := 𝓞 F) y
-  have hNonneg6 : b ≠ 0 := nonZeroDivisors.ne_zero hb
+  have hbNe7 : b ≠ 0 := nonZeroDivisors.ne_zero hb
   have ha0 : a ≠ 0 := by
     rintro rfl
     simp at hy
   have hfin : ∀ c : 𝓞 F, c ≠ 0 → {v : HeightOneSpectrum (𝓞 F) | c ∈ v.asIdeal}.Finite :=
     fun c hc ↦ (Ideal.finite_factors (I := Ideal.span {c}) (by simpa using hc)).subset
       fun v hWitness ↦ Ideal.dvd_span_singleton.2 hWitness
-  have hBase4 : ∀ (v : HeightOneSpectrum (𝓞 F)) (c : 𝓞 F), c ∉ v.asIdeal →
+  have hUnitVal : ∀ (v : HeightOneSpectrum (𝓞 F)) (c : 𝓞 F), c ∉ v.asIdeal →
       v.valuation F (algebraMap (𝓞 F) F c) = 1 := fun v c hc ↦
     le_antisymm (v.valuation_le_one c) (not_lt.1 fun h ↦ hc ((v.valuation_lt_one_iff_mem c).1 h))
-  refine ((hfin a ha0).union (hfin b hNonneg6)).subset fun v hWitness ↦ ?_
+  refine ((hfin a ha0).union (hfin b hbNe7)).subset fun v hWitness ↦ ?_
   by_contra h
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or] at h
-  exact hWitness (by rw [map_div₀, hBase4 v a h.1, hBase4 v b h.2, div_one])
+  exact hWitness (by rw [map_div₀, hUnitVal v a h.1, hUnitVal v b h.2, div_one])
 
 private lemma sum_six_order_log_norm (T : Finset (HeightOneSpectrum (𝓞 F)))
     (hT : ∀ v ∉ T, v.valuation F (6 : F) = 1) :
@@ -226,7 +226,7 @@ private lemma sum_six_order_log_norm (T : Finset (HeightOneSpectrum (𝓞 F)))
   ring
 
 private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0)
-    (hc₄ : W.c₄ ≠ 0) (hC6 : W.c₆ ≠ 0) :
+    (hc₄ : W.c₄ ≠ 0) (hC6Ne3 : W.c₆ ≠ 0) :
     (∑ᶠ v : HeightOneSpectrum (𝓞 F), (localCommonOrder v W : ℝ) * log (Ideal.absNorm v.asIdeal)) /
         finrank ℚ F + logarithmicRadical2 (jInv2 W / 1728) ≤
       (∑ᶠ v : HeightOneSpectrum (𝓞 F), (adjustedC4Order v W : ℝ) * log (Ideal.absNorm v.asIdeal)) /
@@ -241,9 +241,9 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
     rw [jInv2]
     field_simp
     linear_combination (-1 : F) * W.c_relation
-  have hXTen : jInv2 W / 1728 - 1 ≠ 0 := by
+  have hJSubOneNe : jInv2 W / 1728 - 1 ≠ 0 := by
     rw [hx1]
-    exact div_ne_zero (pow_ne_zero _ hC6) (mul_ne_zero h1728 hΔ)
+    exact div_ne_zero (pow_ne_zero _ hC6Ne3) (mul_ne_zero h1728 hΔ)
   set x := jInv2 W / 1728 with hx
   let L : List F := [W.a₁, W.a₂, W.a₃, W.a₄, W.a₆, W.Δ, W.c₄, W.c₆, 6, 1728, x, x - 1]
   have hS : (⋃ y ∈ {y | y ∈ L},
@@ -266,26 +266,26 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
       · simp [DivAt2, good v hWitness y hy hy0]
     exact ⟨hd _ (by simp [L]), hd _ (by simp [L]), hd _ (by simp [L]), hd _ (by simp [L]),
       hd _ (by simp [L])⟩
-  have hZeroTerm : ∀ v ∉ T, condExp2 v W = 0 ∧ adjustedC4Order v W = 0 ∧ adjustedC6Order v W = 0 ∧
+  have hOutsideZero : ∀ v ∉ T, condExp2 v W = 0 ∧ adjustedC4Order v W = 0 ∧ adjustedC6Order v W = 0 ∧
       localCommonOrder v W = 0 := fun v hWitness ↦
     local_orders_zero_of_unit_invariants v (hint v hWitness) (good v hWitness _ (by simp [L]) hΔ) (good v hWitness _ (by simp [L]) hc₄)
-      (good v hWitness _ (by simp [L]) hC6) (good v hWitness _ (by simp [L]) h1728)
+      (good v hWitness _ (by simp [L]) hC6Ne3) (good v hWitness _ (by simp [L]) h1728)
   have hValueEq8 : ∀ v ∉ T, v.valuation F (6 : F) = 1 := fun v hWitness ↦
     good v hWitness _ (by simp [L]) (by norm_num)
   have hBadCard : ∀ v ∉ T, ¬ (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) := fun v hWitness ↦ by
     rw [not_or, not_not, not_not]
-    exact ⟨good v hWitness _ (by simp [L]) hx0, good v hWitness _ (by simp [L]) hXTen⟩
+    exact ⟨good v hWitness _ (by simp [L]) hx0, good v hWitness _ (by simp [L]) hJSubOneNe⟩
   have hsupp : ∀ φ : HeightOneSpectrum (𝓞 F) → ℝ, (∀ v ∉ T, φ v = 0) →
       ∑ᶠ v, φ v * log (Ideal.absNorm v.asIdeal) = ∑ v ∈ T, φ v * log (Ideal.absNorm v.asIdeal) := by
     intro φ hφ
     refine finsum_eq_sum_of_support_subset _ fun v hWitness ↦ ?_
     by_contra h
     exact (Function.mem_support.1 hWitness) (by simp [hφ v h])
-  have hGEq := hsupp (fun v ↦ (localCommonOrder v W : ℝ)) fun v hWitness ↦ by simp [(hZeroTerm v hWitness).2.2.2]
-  have eA := hsupp (fun v ↦ (adjustedC4Order v W : ℝ)) fun v hWitness ↦ by simp [(hZeroTerm v hWitness).2.1]
-  have eB := hsupp (fun v ↦ (adjustedC6Order v W : ℝ)) fun v hWitness ↦ by simp [(hZeroTerm v hWitness).2.2.1]
-  have hDecomp8 := hsupp (fun v ↦ (condExp2 v W : ℝ)) fun v hWitness ↦ by simp [(hZeroTerm v hWitness).1]
-  have hCancel3 : logarithmicRadical2 x = (∑ v ∈ T, if (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) then
+  have hGEq := hsupp (fun v ↦ (localCommonOrder v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).2.2.2]
+  have eA := hsupp (fun v ↦ (adjustedC4Order v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).2.1]
+  have eB := hsupp (fun v ↦ (adjustedC6Order v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).2.2.1]
+  have hDecomp8 := hsupp (fun v ↦ (condExp2 v W : ℝ)) fun v hWitness ↦ by simp [(hOutsideZero v hWitness).1]
+  have hHeightEq : logarithmicRadical2 x = (∑ v ∈ T, if (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) then
       log (Ideal.absNorm v.asIdeal : ℝ) else 0) / finrank ℚ F := by
     rw [logarithmicRadical2]
     congr 1
@@ -293,8 +293,8 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
     refine finsum_eq_sum_of_support_subset _ fun v hWitness ↦ ?_
     by_contra h
     exact (Function.mem_support.1 hWitness) (ite_eq_right (hBadCard v h))
-  rw [hGEq, eA, eB, hCancel3, logTameCond2, hDecomp8]
-  have hPoint4 : ∀ v ∈ T, (localCommonOrder v W : ℝ) * log (Ideal.absNorm v.asIdeal) +
+  rw [hGEq, eA, eB, hHeightEq, logTameCond2, hDecomp8]
+  have hLocalTerm : ∀ v ∈ T, (localCommonOrder v W : ℝ) * log (Ideal.absNorm v.asIdeal) +
       (if (v.valuation F x ≠ 1 ∨ v.valuation F (x - 1) ≠ 1) then
         log (Ideal.absNorm v.asIdeal : ℝ) else 0) ≤
       (adjustedC4Order v W : ℝ) * log (Ideal.absNorm v.asIdeal) +
@@ -302,7 +302,7 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
         (condExp2 v W : ℝ) * log (Ideal.absNorm v.asIdeal) +
         4 * ((projectiveVanishingOrder v (6 : F) : ℝ) * log (Ideal.absNorm v.asIdeal)) := by
     intro v _
-    have h := hloc F v W hΔ hc₄ hC6
+    have h := hloc F v W hΔ hc₄ hC6Ne3
     rw [← hx] at h
     have hw : 0 ≤ log (Ideal.absNorm v.asIdeal : ℝ) := Real.log_natCast_nonneg _
     split_ifs at h ⊢
@@ -314,7 +314,7 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
           (adjustedC4Order v W : ℝ) + adjustedC6Order v W + condExp2 v W + 4 * projectiveVanishingOrder v (6 : F) := by
         exact_mod_cast h
       nlinarith
-  have hsum := Finset.sum_le_sum hPoint4
+  have hsum := Finset.sum_le_sum hLocalTerm
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
   rw [sum_six_order_log_norm T hValueEq8] at hsum
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
@@ -324,38 +324,38 @@ private lemma common_order_add_radical_le (hloc : LocalRadicalOrderBound) {W : W
   exact div_le_div_of_nonneg_right (by linarith) hd.le
 
 theorem global_estimate_of_local_and_abc : CurveHeightBoundOfLocalEstimates := by
-  intro hloc hPairSumEq2 hTransfer35 hgcd F _ _ W ε B hΔ hε hEpsSmall hB habc
-  have hLogTwo3 : log 2 < 1 := by
+  intro hloc hPairSumEq hTransfer hgcd F _ _ W ε B hΔ hε hEpsSmall hB habc
+  have hLogTwoLt : log 2 < 1 := by
     have := Real.log_two_lt_d9
     norm_num at this
     linarith
   have he := Real.exp_one_gt_d9
-  have hLogLePow2 : log 6 < 2 := by
+  have hLogSixLt : log 6 < 2 := by
     have h2 : Real.exp 2 = Real.exp 1 ^ 2 := by rw [Real.exp_one_pow]; norm_num
     rw [Real.log_lt_iff_lt_exp (by norm_num), h2]
     nlinarith
-  have hLog1728 : log 1728 < 9 := by
-    have hGrowth : Real.exp 9 = Real.exp 1 ^ 9 := by rw [Real.exp_one_pow]; norm_num
-    rw [Real.log_lt_iff_lt_exp (by norm_num), hGrowth]
-    have hPow27 : (2.7 : ℝ) ^ 9 < Real.exp 1 ^ 9 :=
+  have hLog1728Lt : log 1728 < 9 := by
+    have hExpNinePow : Real.exp 9 = Real.exp 1 ^ 9 := by rw [Real.exp_one_pow]; norm_num
+    rw [Real.log_lt_iff_lt_exp (by norm_num), hExpNinePow]
+    have hPowLtExp : (2.7 : ℝ) ^ 9 < Real.exp 1 ^ 9 :=
       pow_lt_pow_left₀ (by linarith) (by norm_num) (by norm_num)
-    norm_num at hPow27 ⊢
+    norm_num at hPowLtExp ⊢
     linarith
-  have hLog6 : 0 ≤ log 6 := Real.log_nonneg (by norm_num)
+  have hLogSixNonneg : 0 ≤ log 6 := Real.log_nonneg (by norm_num)
   have hLog1728Nonneg : 0 ≤ log 1728 := Real.log_nonneg (by norm_num)
   have hf : 0 ≤ logTameCond2 W := div_nonneg (finsum_nonneg fun v ↦
     mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg _)) (Nat.cast_nonneg _)
-  have hCoeffBound : 0 ≤ (1 - 5 * ε) / 6 := by linarith
+  have hCoefNonneg : 0 ≤ (1 - 5 * ε) / 6 := by linarith
   by_cases hc : W.c₄ ≠ 0 ∧ W.c₆ ≠ 0
-  · obtain ⟨hc₄, hC6⟩ := hc
-    have hHeight := habc hc₄ hC6
-    obtain ⟨-, h3, h2⟩ := hPairSumEq2 F W hΔ hc₄ hC6
-    have hn := hgcd F W hΔ hc₄ hC6
-    have hl := common_order_add_radical_le hloc hΔ hc₄ hC6
+  · obtain ⟨hc₄, hC6Ne3⟩ := hc
+    have hAbc := habc hc₄ hC6Ne3
+    obtain ⟨-, h3, h2⟩ := hPairSumEq F W hΔ hc₄ hC6Ne3
+    have hn := hgcd F W hΔ hc₄ hC6Ne3
+    have hl := common_order_add_radical_le hloc hΔ hc₄ hC6Ne3
     have hG : 0 ≤ (∑ᶠ v : HeightOneSpectrum (𝓞 F), (localCommonOrder v W : ℝ) *
         log (Ideal.absNorm v.asIdeal)) / finrank ℚ F :=
       div_nonneg (finsum_nonneg fun v ↦ mul_nonneg
-        (by exact_mod_cast common_order_nonneg v hΔ hc₄ hC6) (Real.log_natCast_nonneg _))
+        (by exact_mod_cast common_order_nonneg v hΔ hc₄ hC6Ne3) (Real.log_natCast_nonneg _))
         (Nat.cast_nonneg _)
     generalize (∑ᶠ v : HeightOneSpectrum (𝓞 F), (localCommonOrder v W : ℝ) *
         log (Ideal.absNorm v.asIdeal)) / finrank ℚ F = G at hl hG h3 h2 hn
@@ -363,17 +363,17 @@ theorem global_estimate_of_local_and_abc : CurveHeightBoundOfLocalEstimates := b
         log (Ideal.absNorm v.asIdeal)) / finrank ℚ F = A at hl h3
     generalize (∑ᶠ v : HeightOneSpectrum (𝓞 F), (adjustedC6Order v W : ℝ) *
         log (Ideal.absNorm v.asIdeal)) / finrank ℚ F = wittMat at hl h2
-    generalize logarithmicRadical2 (jInv2 W / 1728) = N at hl hHeight
-    generalize ht (jInv2 W / 1728) = h at hHeight h3 h2 hn
+    generalize logarithmicRadical2 (jInv2 W / 1728) = N at hl hAbc
+    generalize ht (jInv2 W / 1728) = h at hAbc h3 h2 hn
     generalize logTameCond2 W = f at hl hf ⊢
     generalize naiveCurveHeight2 W = n at hn ⊢
     have e1 : N ≤ (h + G) / 3 + (h + G + log 2) / 2 + f + 4 * log 6 - G := by linarith
     have e2 := mul_le_mul_of_nonneg_left e1 (by linarith : (0 : ℝ) ≤ 1 + ε)
-    have e3 : 0 ≤ ε * G := mul_nonneg hε.le hG
-    have hEstimate12 := mul_le_mul_of_nonneg_left hn hCoeffBound
+    have hEpsGNonneg : 0 ≤ ε * G := mul_nonneg hε.le hG
+    have hMulLe65 := mul_le_mul_of_nonneg_left hn hCoefNonneg
     nlinarith
   · have hc' : W.c₄ = 0 ∨ W.c₆ = 0 := by tauto
-    have hs := hTransfer35 F W hΔ hc'
+    have hs := hTransfer F W hΔ hc'
     have hPointwise : ∀ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖) ≤ log 1728 := by
       intro σ
       rcases hc' with h | h
@@ -383,7 +383,7 @@ theorem global_estimate_of_local_and_abc : CurveHeightBoundOfLocalEstimates := b
           linear_combination (-1 : F) * W.c_relation + W.c₆ * h
         rw [hj, map_ofNat]
         norm_num
-    have hSup4 : (∑ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖)) / finrank ℚ F ≤ log 1728 := by
+    have hArchAvgLe : (∑ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖)) / finrank ℚ F ≤ log 1728 := by
       have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
       rw [div_le_iff₀ hd]
       calc ∑ σ : F →+* ℂ, log (max 1 ‖σ (jInv2 W)‖) ≤ ∑ _σ : F →+* ℂ, log 1728 :=
@@ -391,14 +391,14 @@ theorem global_estimate_of_local_and_abc : CurveHeightBoundOfLocalEstimates := b
         _ = log 1728 * finrank ℚ F := by
             rw [Finset.sum_const, Finset.card_univ, NumberField.Embeddings.card, nsmul_eq_mul]
             ring
-    have hNormV : naiveCurveHeight2 W ≤ 5 * logTameCond2 W + 12 * log 6 + log 1728 := by
+    have hHeightLe : naiveCurveHeight2 W ≤ 5 * logTameCond2 W + 12 * log 6 + log 1728 := by
       rw [naiveCurveHeight2]
       linarith
-    generalize logTameCond2 W = f at hf hNormV ⊢
-    generalize naiveCurveHeight2 W = n at hNormV ⊢
-    have hEstimate12 := mul_le_mul_of_nonneg_left hNormV hCoeffBound
-    have hRelBound : 0 ≤ ε * (5 * f + 12 * log 6 + log 1728) := mul_nonneg hε.le (by linarith)
-    have hSix2 : 0 ≤ ε * (f + 9 - log 2) := mul_nonneg hε.le (by linarith)
+    generalize logTameCond2 W = f at hf hHeightLe ⊢
+    generalize naiveCurveHeight2 W = n at hHeightLe ⊢
+    have hMulLe65 := mul_le_mul_of_nonneg_left hHeightLe hCoefNonneg
+    have hEpsMulNonneg : 0 ≤ ε * (5 * f + 12 * log 6 + log 1728) := mul_nonneg hε.le (by linarith)
+    have hEpsShiftNonneg : 0 ≤ ε * (f + 9 - log 2) := mul_nonneg hε.le (by linarith)
     nlinarith
 
 end ArithmeticResults

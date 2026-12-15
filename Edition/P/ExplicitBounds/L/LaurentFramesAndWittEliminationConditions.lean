@@ -47,7 +47,8 @@ variable {γ Φ η ψ ζ : Type} [Fintype η] {s : ℕ} (𝓜 : Construction6.Fr
   [Fact p.Prime]
   (n : ℕ) (c : γ → WittVector p (PrimeFieldClosure p))
 
-def isWittFrameRealization {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s) S) (Θ : WittVector p S)
+def isWittFrameRealization {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] (T : CoordinateFamily p
+    (Fin s) S) (Θ : WittVector p S)
     (v : CoordinateFamily p Φ S) :
     Prop := WittPerturbations.IsFrameSolution 𝓜
         (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T Θ v
@@ -139,7 +140,8 @@ def boundedBaseMultiple : Prop := ∀ (γ Φ : Type) [Fintype γ] [Fintype Φ] (
     vanishesOnIdeal I c → ∀ P ∈ weightAtMost p (fun _ : Φ => n) (PrimeFieldClosure p) 1 g, isGenericallyNonvanishing 𝓜 p n c P →
       ∃ N ∈ weightAtMost p (fun _ : Fin s => n) (PrimeFieldClosure p) 1 (G g),
         ∃ P' ∈ weightAtMost p (fun _ : Φ => n) (PrimeFieldClosure p) 1 (G g), N ≠ 0 ∧
-          ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), isWittFrameRealization 𝓜 p c T Θ v →
+          ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S),
+              isWittFrameRealization 𝓜 p c T Θ v →
               ev (PrimeFieldClosure p) _ T N = ev (PrimeFieldClosure p) _ v P * ev (PrimeFieldClosure p) _ v P'
 
 def boundedWittDifferentialOperators : Prop := ∀ (γ Φ : Type) [Fintype γ] [Fintype Φ] (s : ℕ) (𝓜 : Construction6.FrameSpecialization
@@ -152,7 +154,8 @@ def boundedWittDifferentialOperators : Prop := ∀ (γ Φ : Type) [Fintype γ] [
       (∀ (η ψ ζ : Type) [Fintype η] [Fintype ζ] (𝒞 : LaurentFrameData Φ η ψ ζ) (b E k : ℕ) P,
         IsSection2 𝓜 𝒞 p n c b E k P → IsSection2 𝓜 𝒞 p n c b (E + D') (k + D') (Δ J P)) ∧
       ∀ (N : Construction6.TruncWittPoly (PrimeFieldClosure p) n (Fin s)) P P',
-          (∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), isWittFrameRealization 𝓜 p c T Θ v →
+          (∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S),
+              isWittFrameRealization 𝓜 p c T Θ v →
               ev (PrimeFieldClosure p) _ T N = ev (PrimeFieldClosure p) _ v P * ev (PrimeFieldClosure p) _ v P') →
         ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), isWittFrameRealization 𝓜 p c T Θ v →
           ev (PrimeFieldClosure p) _ T (D p _ J N) =
@@ -174,7 +177,8 @@ def boundedMonicEquationConstruction : Prop := ∀ (γ Φ η ψ ζ : Type) [Fint
   ∃ 𝒜 : MonicEquationData γ (Fin s ⊕ η) (ζ ⊕ Option Φ) (ψ × Φ), EffectiveChain.complexityBounded
       (G g) 𝒜 ∧
     (∀ I, satisfiesFrameIdentities 𝓜 I → 𝒜.hasSimpleRootsOffDenominator I) ∧ (∀ (p : ℕ) [Fact p.Prime] (n e : ℕ)
-      (c : γ → WittVector p (PrimeFieldClosure p)), boundedFrobeniusDecomposition 𝓜 𝒞 p n c b D e → HasHomogeneousWittIdentity 𝒜 p n e e c) ∧
+      (c : γ → WittVector p (PrimeFieldClosure p)), boundedFrobeniusDecomposition 𝓜 𝒞 p n c b D e →
+          HasHomogeneousWittIdentity 𝒜 p n e e c) ∧
     ∀ (F : Type) [Field F] (c : γ → F) (t : Fin s → F) (ϑ : F) (v : Φ → F) (u : η → Fˣ),
       WittPerturbations.IsFrameSolution 𝓜 c t ϑ v → let x : Fin s ⊕ η → F := Sum.elim t fun j => u j
       evalParamsAndVars c x 𝒜.D ≠ 0 ∧ evalAtRoot c x ϑ 𝒜.W = 0 ∧

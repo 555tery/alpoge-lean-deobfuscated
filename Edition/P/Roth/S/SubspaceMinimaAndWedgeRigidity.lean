@@ -23,10 +23,10 @@ def LocalFormMatrices.Regular2 (A : LocalFormMatrices K n) : Prop :=
   (∀ w, (A.inf w).det ≠ 0) ∧ ∀ v ∈ A.T, (A.fin v).det ≠ 0
 
 def LocalFormMatrices.ofPlacewiseRows {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) : LocalFormMatrices K n where
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) : LocalFormMatrices K n where
   T := T
-  inf w := Matrix.of fun i j => L (fI2 w i) j
-  fin v := Matrix.of fun i j => L (fF2 v i) j
+  inf w := Matrix.of fun i j => L (archIndex w i) j
+  fin v := Matrix.of fun i j => L (finiteIndex3 v i) j
 
 def IntegralEntryBound {R : ℕ} (L : Fin R → Fin n → K) (h₁ : ℝ) : Prop :=
   ∀ r j, IsIntegral ℤ (L r j) ∧ house (L r j) ≤ Real.exp h₁

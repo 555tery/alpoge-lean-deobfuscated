@@ -8,10 +8,10 @@ public import P.Vojta.R.RationalExtensionEliminationStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.V.AtlasAssembly.RationalExtensions
+namespace ArithmeticCore.V.AtlasAssembly.SubstMap
 
 theorem rationalExtension_of_components (sectionFamily_exists : BaseRelationFromZeroSubstitution) (cut : CoordinateEliminationFromRegularity) (small : EliminationCoeffNormBound) (step : ForwardStepReduction2)
-    (levels : ExtensionLevelGrowth) (importedHeightGapProof : TerminalExtensionLevelBound) (controlledRatioField : RatioConstraintReduction) (forwardClosure : ExtensionSelectionFromForwardStep) (final : BoundedRationalExtensionReduction) : RationalExtensionReduction :=
-  fun hEstimate reg above => final reg above (forwardClosure (step sectionFamily_exists (cut hEstimate) small) levels (controlledRatioField levels importedHeightGapProof))
+    (levels : ExtensionLevelGrowth) (importedHeightGapProof : TerminalExtensionLevelBound) (hLevels : RatioConstraintReduction) (hFinalStep9 : ExtensionSelectionFromForwardStep) (final : BoundedRationalExtensionReduction) : RationalExtensionReduction :=
+  fun hEstimate reg above => final reg above (hFinalStep9 (step sectionFamily_exists (cut hEstimate) small) levels (hLevels levels importedHeightGapProof))
 
-end ArithmeticCore.V.AtlasAssembly.RationalExtensions
+end ArithmeticCore.V.AtlasAssembly.SubstMap

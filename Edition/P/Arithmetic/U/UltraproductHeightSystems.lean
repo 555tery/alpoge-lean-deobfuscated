@@ -48,7 +48,7 @@ structure System extends InfiniteDepthScaling where
   dense : ∀ j g, g ∈ I ↔ ∀ x, toInfiniteDepthScaling.IsMember2 (P j) x → eval x g = 0
   prime : I.IsPrime
   normal : IsIntegrallyClosed (MvPolynomial (Fin (M + 1)) 𝔸.L ⧸ I)
-  coeffs_eq_zero : ∀ g ∈ I, g.IsHomogeneous 1 → g = 0
+  noLinear : ∀ g ∈ I, g.IsHomogeneous 1 → g = 0
   isUnit_ratio : ∀ a, X a ^ β ∈ I ⊔ Ideal.span (Set.range f)
 
 namespace System

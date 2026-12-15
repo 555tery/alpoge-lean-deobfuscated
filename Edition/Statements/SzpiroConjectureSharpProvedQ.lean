@@ -24,7 +24,7 @@ theorem SharpSzpiroRationalProof.definitions_eq :
     @SzpiroConjectureSharp.Corollaries.ConductorCount.IsModelOf = @_root_.ArithmeticResults.ConductorCount2.IsModelOf2 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-theorem SharpSzpiroRationalProof.two_cubic_eq_shifted_cubic : @SzpiroConjectureSharp.Corollaries.twoCubic = @_root_.ArithmeticResults.importedTwoCubic := rfl
+theorem SharpSzpiroRationalProof.two_cubic_definition_eq : @SzpiroConjectureSharp.Corollaries.twoCubic = @_root_.ArithmeticResults.importedTwoCubic := rfl
 
 theorem SharpSzpiroRationalProof.curve_area_eq : @SzpiroConjectureSharp.Corollaries.curveArea = @_root_.ArithmeticResults.importedCurveArea := rfl
 

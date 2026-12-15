@@ -133,7 +133,8 @@ def FixedIndexSieveSumEstimate : Prop :=
       |∑ q ∈ U, signedDiscriminantCutoff f X n q.1 q.2 - archimedeanVolumeFactor * weightedResidueAverage f n * X ^ ((5 : ℝ) / 6)| ≤
         48 * (n : ℝ) ^ 13 * X ^ ((2 : ℝ) / 3)
 
-def FixedIndexEstimateFromResidueCount : Prop := UnsignedRegionResidueCount → GlobalSievePeriodicity → SieveWeightBounds → FixedIndexSieveSumEstimate
+def FixedIndexEstimateFromResidueCount : Prop := UnsignedRegionResidueCount → GlobalSievePeriodicity →
+    SieveWeightBounds → FixedIndexSieveSumEstimate
 
 def TruncatedConductorCountEstimate (C₁ C₂ : ℕ → ℕ) : Prop :=
   ∀ f : ℕ → ℤ → ℤ → ℕ, IsStableAtTwoAndThree f → ∀ (n : ℕ) (X Y : ℝ), 1 ≤ Y → Y ≤ X →

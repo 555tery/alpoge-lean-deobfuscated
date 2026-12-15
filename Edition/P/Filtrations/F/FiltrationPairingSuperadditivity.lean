@@ -44,7 +44,8 @@ theorem pairing_indicator_top (z x : Filtration2 L) : pairing5 z (indicator2 ⊤
 
 theorem pairing_eq_integrated_degree (z x : Filtration2 L) : pairing5 z x = integratedDegree (fun S => pairing5 z (indicator2 S)) x := by
   simp only [integratedDegree, pairing_indicator_step, pairing_indicator_top z x]
-  rw [integral_split_centered_at_zero (integrable_centered_inner_step measurable_snd measurable_fst (integrable_fst z x) (integrable_mul3 z x)),
+  rw [integral_split_centered_at_zero (integrable_centered_inner_step measurable_snd measurable_fst (integrable_fst z x)
+      (integrable_mul3 z x)),
     integral_centered_inner_step measurable_snd measurable_fst (integrable_fst z x) (integrable_mul3 z x), pairing5]
 
 private theorem centered_indicator_integral_eq_val (z : Filtration2 L) (S : L) (a : ℝ) :
@@ -94,7 +95,8 @@ theorem pairing_indicator_supermodular (z : Filtration2 L) (S T : L) :
 theorem pairing_add_le_pairing_sum (z : Filtration2 L) {x y : Filtration2 L} (hx : (range x.step).Finite) (hy : (range y.step).Finite) :
     pairing5 z x + pairing5 z y ≤ pairing5 z (sum2 x y) := by
   rw [pairing_eq_integrated_degree z x, pairing_eq_integrated_degree z y, pairing_eq_integrated_degree z (sum2 x y)]
-  exact integratedDegree_add_le_sum _ ⊤ (pairing_indicator_bot z) (fun S _ T _ => pairing_indicator_supermodular z S T) hx hy (fun _ => trivial)
+  exact integratedDegree_add_le_sum _ ⊤ (pairing_indicator_bot z) (fun S _ T _ =>
+      pairing_indicator_supermodular z S T) hx hy (fun _ => trivial)
     fun _ => trivial
 
 end AuxiliaryTheory.Filtration2.Pairing2

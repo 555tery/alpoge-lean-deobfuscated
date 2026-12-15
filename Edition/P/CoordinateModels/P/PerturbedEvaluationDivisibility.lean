@@ -24,7 +24,8 @@ theorem ev_rename_fst {d : ℕ} {S : Type} [CommRing S] [Algebra K S] (z : Coord
   rw [WittAuxiliary.ev, aeval_rename]
   rfl
 
-theorem exists_rename_eq_of_supported {d : ℕ} {P : MvPolynomial (WittAuxiliary.V d) K} (hP : P ∈ supported K {v : WittAuxiliary.V d | v.2 ≤ m}) :
+theorem exists_rename_eq_of_supported {d : ℕ} {P : MvPolynomial (WittAuxiliary.V d) K} (hP : P ∈ supported K {v :
+    WittAuxiliary.V d | v.2 ≤ m}) :
     ∃ Q : CoordPolynomial K (fun _ : Fin d => m + 1), rename (fun v : CoordIndex (fun _ : Fin d => m + 1) => v.1) Q = P := by
   refine exists_rename_eq_of_vars_subset_range P _ Subtype.val_injective fun v hVMem => ?_
   have hvm : v.2 ≤ m := mem_supported.1 hP hVMem
@@ -61,7 +62,8 @@ theorem X_pow_dvd_ev_perturbed {P : MvPolynomial (WittAuxiliary.V 2) K} (hP : Wi
     congr 2
     funext i
     fin_cases i <;> simp
-  have key := WittAuxiliary.PoleOrderEstimate.change_support_weight_bound (Z := W u) (S := ![W u', W l]) (η := WittAuxiliary.act2 B fun i => W (ε i)) hΦ hk hP b
+  have key := WittAuxiliary.PoleOrderEstimate.change_support_weight_bound (Z := W u) (S := ![W u', W l]) (η :=
+      WittAuxiliary.act2 B fun i => W (ε i)) hΦ hk hP b
     (e := ![e, 0]) (i0 := 0) he (E := e + m + 1) (fun i => by fin_cases i <;> simp) (hFiltrationZero u) (by rw [hCoeffEq, hu])
     (fun i => by fin_cases i <;> exact hFiltrationZero _)
     (fun i => by

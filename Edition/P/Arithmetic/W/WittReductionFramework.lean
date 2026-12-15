@@ -98,7 +98,7 @@ def ZeroExponentWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R
 def PivotWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
     (q : ChartPolynomial R s m),
   (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → ∀ (e : Fin s → ℤ) (i₀ : Fin s) (N : ℕ), ¬ (p : ℤ) ∣ e i₀ →
-    WeightedDegeneration (hHeightLe8 p i₀) N (wittPowerSubstitution p R m e i₀ q) → HasWittReduction p K V (4 * W) q e 0 (min N W)
+    WeightedDegeneration (rowPrimePowerWeight p i₀) N (wittPowerSubstitution p R m e i₀ q) → HasWittReduction p K V (4 * W) q e 0 (min N W)
 
 def UnitShiftWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R)
     (q : ChartPolynomial R s m),

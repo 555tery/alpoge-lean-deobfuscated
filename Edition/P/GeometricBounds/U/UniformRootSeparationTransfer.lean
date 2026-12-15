@@ -146,14 +146,18 @@ lemma root_difference_bounds_of_discriminant (hS : IntegerPolynomialSizeBounds) 
     rw [Real.sqrt_eq_rpow]
     norm_num
   rw [← hsq] at r2
-  have b1 := ArithmeticModel.root_separation_upper_bound.le_mul_of_cancel_positive_factor hReductionPos2 hRpowBound (by linarith) (by positivity) hP1 hBasicBound hConstBound3 r1
-  have b2 := ArithmeticModel.root_separation_upper_bound.scaled_bound_of_product hReductionPos2 hRpowBound (Real.sqrt_nonneg _) hAbsA hBasicBound hRBound3
+  have b1 := ArithmeticModel.root_separation_upper_bound.le_mul_of_cancel_positive_factor hReductionPos2 hRpowBound
+      (by linarith) (by positivity) hP1 hBasicBound hConstBound3 r1
+  have b2 := ArithmeticModel.root_separation_upper_bound.scaled_bound_of_product hReductionPos2 hRpowBound
+      (Real.sqrt_nonneg _) hAbsA hBasicBound hRBound3
     (by linarith) r2
-  obtain ⟨first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := ArithmeticModel.root_separation_upper_bound.scaled_bound_pair hReductionPos2 hRpowBound (abs_nonneg _) hAbsA hPowLe3
+  obtain ⟨first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ :=
+      ArithmeticModel.root_separation_upper_bound.scaled_bound_pair hReductionPos2 hRpowBound (abs_nonneg _) hAbsA hPowLe3
     (by linarith) hLeadingCoeffRadiusLe hRA hImageEq2
   unfold reducedDiscriminantSize
   rw [hfd]
-  exact ⟨ArithmeticModel.root_separation_upper_bound.le_mul_min_mul first_construction_cost_le_size b1, ArithmeticModel.root_separation_upper_bound.le_mul_min_mul first_index_card_le_two_pow_T b2⟩
+  exact ⟨ArithmeticModel.root_separation_upper_bound.le_mul_min_mul first_construction_cost_le_size b1,
+      ArithmeticModel.root_separation_upper_bound.le_mul_min_mul first_index_card_le_two_pow_T b2⟩
 
 end uniform_root_separation_of_bound
 
@@ -181,6 +185,7 @@ theorem uniform_root_separation_of_bound : ScaledDifferenceToRootSeparation := b
       push_cast at h1
       nlinarith [(Nat.cast_nonneg (G g) : (0 : ℝ) ≤ G g)]
     exact uniform_root_separation_of_bound.mono hS hle
-      (uniform_root_separation_of_bound.root_difference_bounds_of_discriminant hS relativeDegreeError hd hε (Nat.cast_nonneg _) hBc hfd hD hα hβ)
+      (uniform_root_separation_of_bound.root_difference_bounds_of_discriminant hS relativeDegreeError hd hε
+          (Nat.cast_nonneg _) hBc hfd hD hα hβ)
 
 end ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm

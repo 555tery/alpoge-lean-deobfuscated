@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -30,7 +31,8 @@ def HasPairGadget (D i : ℕ) (p : GadgetParams) (x x' w s : ℕ) : Prop :=
   (∀ b a θ y, A b (Sum.elim (Sum.elim a θ) y) ≠ 0 → (∀ j k, a j = 0 → θ (j, k) = 0) ∧ hWitness a ≤ 1) ∧
   (∀ y : Bool × Bool × BlockCoordinate x' w → F, IsSplitGadget D i p (∀ b k, y (b, false, k) = y (!b, true, k)) fun t =>
     ∑ a, indicator2 (IsSelectorCode a t) * ∑ θ, ∏ b, A b (Sum.elim (Sum.elim a θ) fun q => y (b, q))) ∧
-  ∀ a, CutOutInWeight2 (fun q : Bool × Bool × BlockCoordinate x' w => q.2.1) (2 * (x' * w) + 4 * w - wt a * w + (2 * x + 2) * w * hWitness a)
+  ∀ a, CutOutInWeight2 (fun q : Bool × Bool × BlockCoordinate x' w => q.2.1) (2 * (x' * w) + 4 * w - wt a *
+      w + (2 * x + 2) * w * hWitness a)
     fun y => ∑ θ, ∏ b, A b (Sum.elim (Sum.elim a θ) fun q => y (b, q))
 
 abbrev TaggedSlotIndex (x w : ℕ) := Bool × Σ c : Fin (x + 2), BlockCoordinate c w
@@ -45,7 +47,8 @@ def HasTaggedGadget (D i : ℕ) (p : GadgetParams) (x w s : ℕ) : Prop :=
   (∀ (y : Bool → BlockCoordinate x w → F) t, IsSplitGadget D i p (y false = y true ∧ ∀ k, t (false, k) = t (true, k)) fun st =>
     ∑ a, indicator2 (IsSelectorCode a st) * ∑ m, ∑ θ, ∑ σ,
       ∏ b, A b (Sum.elim (Sum.elim (Sum.elim a m) θ) (Sum.elim (Sum.elim (y b) σ) t))) ∧
-  ∀ h a m, CutOutInWeight2 (Sum.elim (fun q : Bool × (BlockCoordinate x w ⊕ TaggedSlotIndex x w) => q.2.elim (fun _ => false) fun r => !q.1 && r.1 == h)
+  ∀ h a m, CutOutInWeight2 (Sum.elim (fun q : Bool × (BlockCoordinate x w ⊕ TaggedSlotIndex x w) =>
+      q.2.elim (fun _ => false) fun r => !q.1 && r.1 == h)
       fun q : Bool × BlockCoordinate x w => q.1 == h)
     (x * w - ∑ c : Fin (x + 2), (if m (h, c) = 1 then (c.1 * w : ℝ) else 0) + 2 * w)
     fun y => ∑ θ, ∏ b, A b (Sum.elim (Sum.elim (Sum.elim a m) θ)

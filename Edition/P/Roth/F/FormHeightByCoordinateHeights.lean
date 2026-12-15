@@ -18,10 +18,10 @@ private theorem logHeight_le_sum_logHeight_one2 {K : Type} [Field K] [NumberFiel
     (x : Fin n → K) : Height.logHeight x ≤ ∑ i, Height.logHeight₁ (x i) := by
   classical
   set z : (a : Fin n) → Fin 2 → K := fun a => ![x a, 1]
-  have hZero : ∀ a, z a ≠ 0 := fun a h => by
+  have hZNe : ∀ a, z a ≠ 0 := fun a h => by
     have := congrFun h 1
     simp [z] at this
-  have hEvalEq4 := Height.mulHeight_fun_prod_eq hZero
+  have hMulHeightEq := Height.mulHeight_fun_prod_eq hZNe
   set g : Fin n → ((a : Fin n) → Fin 2) := fun i a => if a = i then 0 else 1
   have hx : x = (fun I : (a : Fin n) → Fin 2 => ∏ a, z a (I a)) ∘ g := by
     funext i
@@ -36,7 +36,7 @@ private theorem logHeight_le_sum_logHeight_one2 {K : Type} [Field K] [NumberFiel
         ≤ Height.mulHeight (fun I : (a : Fin n) → Fin 2 => ∏ a, z a (I a)) := by
           conv_lhs => rw [hx]
           exact Height.mulHeight_comp_le _ _
-      _ = ∏ a, Height.mulHeight (z a) := hEvalEq4
+      _ = ∏ a, Height.mulHeight (z a) := hMulHeightEq
       _ = ∏ a, Height.mulHeight₁ (x a) := by simp [z, Height.mulHeight₁_eq_mulHeight]
   rw [Height.logHeight_eq_log_mulHeight]
   simp_rw [Height.logHeight₁_eq_log_mulHeight₁]
@@ -57,10 +57,10 @@ private theorem affine_height_zero {K : Type} [Field K] [NumberField K] {n : ℕ
     absoluteLogProjectiveHeight (0 : Fin n → K) = 0 := by
   have hinf : ∀ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) = 0 := fun w => by
     simp [infiniteNorm2, Real.iSup_const_zero]
-  have hProdBound : ∏ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) ^ w.mult = 0 := by
+  have hProdZero : ∏ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) ^ w.mult = 0 := by
     obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
     exact Finset.prod_eq_zero (Finset.mem_univ w) (by rw [hinf w]; exact zero_pow w.mult_ne_zero)
-  simp [absoluteLogProjectiveHeight, relativeMultiplicativeHeight, hProdBound]
+  simp [absoluteLogProjectiveHeight, relativeMultiplicativeHeight, hProdZero]
 
 theorem form_and_affine_height_bounds : FormHeightComparisonSpec := by
   intro K _ _ n x

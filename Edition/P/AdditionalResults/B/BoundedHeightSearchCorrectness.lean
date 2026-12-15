@@ -73,7 +73,7 @@ theorem mem_box_of_mulHeight_le {B : ℕ} {v : Fin n → ℚ} (l : mulHeight₁ 
   unfold box
   generalize hM : ∑ i, ∑ j, ∑ k, (T i j k).natAbs = M
   have ib := basis_is_integral h
-  have hbStep := norm_embedding_basis_le h hM
+  have hBound := norm_embedding_basis_le h hM
   have tr (y : K) (i : IsIntegral ℤ y) (s : ∀ σ : K →+* ℂ, ‖σ y‖ ≤ M + B ^ 2) (j) :
       ∃ t : ℤ, (t : ℚ) = Algebra.trace ℚ K (y * b j) ∧ |t| ≤ n * (M + B ^ 2) ^ 2 := by
     obtain ⟨t, e⟩ := IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_trace (L := ℚ) (i.mul (ib j)))
@@ -81,29 +81,29 @@ theorem mem_box_of_mulHeight_le {B : ℕ} {v : Fin n → ℚ} (l : mulHeight₁ 
     have := norm_sum_le_of_le univ (f := fun σ : K →ₐ[ℚ] ℂ => σ (y * b j)) (n := fun _ => (M + B ^ 2 : ℝ) ^ 2)
       fun σ _ => by
         rw [map_mul, norm_mul, sq (_ + _)]
-        exact mul_le_mul (s σ) ((hbStep σ j).trans (le_add_of_nonneg_right (by positivity))) (norm_nonneg _)
+        exact mul_le_mul (s σ) ((hBound σ j).trans (le_add_of_nonneg_right (by positivity))) (norm_nonneg _)
           (by positivity)
     rw [← trace_eq_sum_embeddings, ← e, sum_const, card_univ, AlgHom.card, finrank_eq_card_basis b] at this
     simp only [eq_intCast, map_intCast, Complex.norm_intCast, Fintype.card_fin, nsmul_eq_mul] at this
     exact_mod_cast this
   obtain ⟨d, d0, d1, d2⟩ := exists_nat_le_mulHeight₁ x
-  have hMAux : d ≤ B := Nat.cast_le.1 (d1.trans l)
-  choose A A₁ A₂ using fun i => tr _ (ib i) fun σ => (hbStep σ i).trans (le_add_of_nonneg_right (by positivity))
+  have hdLeB : d ≤ B := Nat.cast_le.1 (d1.trans l)
+  choose A A₁ A₂ using fun i => tr _ (ib i) fun σ => (hBound σ i).trans (le_add_of_nonneg_right (by positivity))
   choose t t₁ t₂ using tr _ d2 fun σ => by
     rw [map_mul, norm_mul, map_natCast, Complex.norm_natCast, sq]
     exact (mul_le_mul (d1.trans l) ((norm_embedding_le_mulHeight2 σ x).trans l) (norm_nonneg _) (by positivity)).trans
       (le_add_of_nonneg_left (by positivity))
   have e : (Int.castRingHom ℚ).mapMatrix (of A) = Algebra.traceMatrix ℚ b := Matrix.ext A₁
   have D : ((of A).det : ℚ) = (Algebra.traceMatrix ℚ b).det := e ▸ (Int.castRingHom ℚ).map_det _
-  have D_one_pos : (of A).det ≠ 0 := Int.cast_ne_zero.1 (D.trans_ne (Algebra.discr_not_zero_of_basis ℚ b))
-  have rowSchedule (N : Matrix (Fin n) (Fin n) ℤ) (s : ∀ i j, |N i j| ≤ n * (M + B ^ 2) ^ 2) {c : ℕ} (l : c ≤ B) :
+  have hDetNe : (of A).det ≠ 0 := Int.cast_ne_zero.1 (D.trans_ne (Algebra.discr_not_zero_of_basis ℚ b))
+  have hDetBound (N : Matrix (Fin n) (Fin n) ℤ) (s : ∀ i j, |N i j| ≤ n * (M + B ^ 2) ^ 2) {c : ℕ} (l : c ≤ B) :
       |N.det * c| ≤ (n.factorial * (n * (M + B ^ 2) ^ 2) ^ n * B : ℕ) := by
     have := det_le (abv := AbsoluteValue.abs) s
     rw [abs_mul, Nat.abs_cast]
     push_cast
     exact mul_le_mul (by simpa using this) (Nat.cast_le.2 l) (by positivity) (by positivity)
-  refine Fintype.mem_piFinset.2 fun i => mem_bounded_rationals_of_bounds (mul_ne_zero D_one_pos (Nat.cast_ne_zero.2 d0)) ?_
-    (rowSchedule ((of A).updateCol i t) (fun j k => ?_) (d0.bot_lt.trans_le hMAux)) (rowSchedule _ A₂ hMAux)
+  refine Fintype.mem_piFinset.2 fun i => mem_bounded_rationals_of_bounds (mul_ne_zero hDetNe (Nat.cast_ne_zero.2 d0)) ?_
+    (hDetBound ((of A).updateCol i t) (fun j k => ?_) (d0.bot_lt.trans_le hdLeB)) (hDetBound _ A₂ hdLeB)
   · have c := congrFun (cramer_eq_adjugate_mulVec (Algebra.traceMatrix ℚ b) fun j => t j) i
     rw [cramer_apply, funext t₁, ← Algebra.traceMatrix_of_basis_mulVec, mulVec_mulVec, adjugate_mul,
       Algebra.traceMatrix_of_basis_mulVec, ← funext t₁, smul_mulVec, one_mulVec, ← nsmul_eq_mul, map_nsmul] at c
@@ -128,13 +128,13 @@ theorem exact : EffectiveArithmeticOracles := by
     simp only [ev, constraint_matrix_eq_left_mul_matrix h, e, bivariateOfCoeffLists]
     generalize ∑ i, u i • b i = x, ∑ i, v i • b i = y
     generalize hf : (fun v : Fin n → ℚ => ∑ i, v i • b i) = f
-    have hAtZero3 : f 0 = 0 := by simp [← hf]
+    have hfZero : f 0 = 0 := by simp [← hf]
     simp only [show ∀ v : Fin n → ℚ, ∑ i, v i • b i = f v from congrFun hf, map_sum, map_mul, map_pow, eval_C, eval_X,
       List.length_map]
     refine sum_congr rfl fun j _ => ?_
     rw [show (g.map fun r => r.map f).getD j [] = (g.getD j []).map f from List.getD_map (f := fun r => r.map f) g [],
       List.length_map]
-    exact sum_congr rfl fun i _ => by rw [← hAtZero3, List.getD_map]; rfl
+    exact sum_congr rfl fun i _ => by rw [← hfZero, List.getD_map]; rfl
   · let c := (RingOfIntegers.basis K).reindex (Fintype.equivFin _)
     refine ⟨_, (integralBasis K).reindex (Fintype.equivFin _), fun i => of fun k j => c.repr (c i * c j) k,
       fun i j => ?_⟩

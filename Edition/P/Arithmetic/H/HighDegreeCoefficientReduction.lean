@@ -13,8 +13,8 @@ open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCor
 theorem cone_bound_of_auxiliary_estimates : UniversalColumnCoeffReduction → DirectionalSlotDegreeBound → TranslatedWittVanishing → TranslatedWittSubmoduleReduction →
     ColumnEvaluationFiltrationBound → HighDegreeCoeffAssembly := by
   intro hG hComponentAux hPeriodInput3 hStepMap hSE hSL hL4 hMapMem2 p _ m Γ θ B T d c K S ι κ η _ _ _ _ _ _ _ Q x ν w 𝔅 I k
-    hΓ hBMax hB hQ hDir hSpan hSetAux hidx hSlotDegreeEq
-  obtain ⟨G, h1, h2, h3, h4⟩ := hG hL4 p m Γ θ d K S ι κ Q x 𝔅 I k hΓ hQ hSetAux hidx
+    hΓ hBMax hB hQ hDir hSpan hGood24 hidx hSlotDegreeEq
+  obtain ⟨G, h1, h2, h3, h4⟩ := hG hL4 p m Γ θ d K S ι κ Q x 𝔅 I k hΓ hQ hGood24 hidx
   rw [h1 ν]
   refine hSE hSL p m c d K S ι κ η ν w 𝔅 k G hSpan ?_ h4
   refine hStepMap hPeriodInput3 hMapMem2 p m B d K _ ι (coefficientSubmodule2 𝔅) G hBMax hB h3 ?_

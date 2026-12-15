@@ -62,12 +62,15 @@ def PointTupleAvoidingPolynomialZeros (G : ℕ → ℕ) : Prop := ∀ (F K : Typ
       (∀ h ∈ 𝒲, MvPolynomial.eval (fun p : M × φ => residueValue (x p.1) (Φ p.2)) h ≠ 0) ∧
       MvPolynomial.eval (fun i => residueValue (x i) t) R ≠ 0
 
-def CoordinateHeightBoundsReduction : Prop := PlaceResidueProperties → GrowthClosureProperties → PolynomialBoundProperties → BoundedPolynomialEvalHeight →
+def CoordinateHeightBoundsReduction : Prop := PlaceResidueProperties → GrowthClosureProperties →
+    PolynomialBoundProperties → BoundedPolynomialEvalHeight →
   ∀ G, Good G → FunctionArithmeticAndValueBounds G → SpecializationCoordinateHeightBounds G^[40]
 
-def PointTupleAvoidanceReduction : Prop := PlaceResidueProperties → GrowthClosureProperties → ∀ G, Good G → FunctionArithmeticAndValueBounds G → PointTupleAvoidingPolynomialZeros G^[40]
+def PointTupleAvoidanceReduction : Prop := PlaceResidueProperties → GrowthClosureProperties → ∀ G, Good G →
+    FunctionArithmeticAndValueBounds G → PointTupleAvoidingPolynomialZeros G^[40]
 
-def PointSelectionAndSmallnessAssembly : Prop := GrowthClosureProperties → TriangularLogDerivativeDeterminant → TriangularDetSmallnessReduction → BoundedPolynomialEvalHeight → CoordinateHeightBoundsReduction →
+def PointSelectionAndSmallnessAssembly : Prop := GrowthClosureProperties → TriangularLogDerivativeDeterminant →
+    TriangularDetSmallnessReduction → BoundedPolynomialEvalHeight → CoordinateHeightBoundsReduction →
   PointTupleAvoidanceReduction → AverageHeightBoundAssembly
 
 end ArithmeticResults.Curves2

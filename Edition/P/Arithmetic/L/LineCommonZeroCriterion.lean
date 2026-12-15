@@ -98,7 +98,8 @@ private lemma exists_decomp_span_sup {W : Submodule k (Fin g → k)} {v : Fin g 
   obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp hb
   exact ⟨w, hw, s, e.symm⟩
 
-private lemma baseChangeSpan_mono {W W' : Submodule k (Fin g → k)} (h : W ≤ W') : scalarExtensionSubspace Ω W ≤ scalarExtensionSubspace Ω W' :=
+private lemma baseChangeSpan_mono {W W' : Submodule k (Fin g → k)} (h : W ≤ W') : scalarExtensionSubspace Ω W ≤
+    scalarExtensionSubspace Ω W' :=
   Submodule.span_mono (Set.image_mono h)
 
 private lemma mem_baseChangeSpan {W : Submodule k (Fin g → k)} {w : Fin g → k} (h : w ∈ W) :

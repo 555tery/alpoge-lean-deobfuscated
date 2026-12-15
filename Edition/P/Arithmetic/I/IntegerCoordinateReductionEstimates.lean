@@ -85,14 +85,14 @@ theorem number_field_reduction_inequalities {d k : ℕ} (hdk : d ≤ k) (hk : 1 
   have b := scaled_generator_factor_le_bound k
   have c1 := generator_height_factor_mono hdk
   have t1 := one_le_generator_height_factor k
-  have levelStepCount : k ≤ k ^ 2 := Nat.le_self_pow (by norm_num) k
+  have hKLeSq : k ≤ k ^ 2 := Nat.le_self_pow (by norm_num) k
   have e1 : 20 * k ^ 2 * importedPrimitiveElementConstant d ≤ 32 * (k + 1) ^ 2 * importedPrimitiveElementConstant k :=
     Nat.mul_le_mul (Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_left (by omega) 2)) c1
   refine ⟨e1.trans b, ?_, (norm_form_height_factor_mono hdk).trans (norm_form_factor_le_bound k), ?_, ?_, ?_⟩
   · have := coordinate_height_factor_le_diagonal (k := k) hdk
     have := coordinate_add_generator_le_bound k
     omega
-  · exact le_trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 20 (hdk.trans levelStepCount))) (e1.trans b)
+  · exact le_trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 20 (hdk.trans hKLeSq))) (e1.trans b)
   · have e2 : 32 * (k + 1) ^ 2 * 1 ≤ 32 * (k + 1) ^ 2 * importedPrimitiveElementConstant k := Nat.mul_le_mul_left _ t1
     have hExpEqPow2 : 2 * k + 2 ≤ 32 * (k + 1) ^ 2 := by nlinarith
     omega
@@ -134,63 +134,63 @@ theorem integer_coordinate_conditions : ExistsGoodPrimeIntegerVanishing := by
   intro F _ _ d ι κ _ _ _ n s k J₀ Q θ f Δ co Nf ρ' J z ρ u g τ γ M
     hT _ _ hdk hnNonneg hnk _ hNatDeg hApply9 hEqvScaled hRhoDegree hParamBound10 hPolyEq3 hC hJ₀ hIndexJ hz hρ hst hM hLeJ
   have hk : 1 ≤ k := by omega
-  obtain ⟨f1, f2, hCombined3, hConstraint, hSpec12, hWeight4⟩ := number_field_reduction_inequalities hdk hk
+  obtain ⟨f1, f2, hFactorialBound, hReductionConstraint, hReductionSpec, hWeightBound⟩ := number_field_reduction_inequalities hdk hk
   have hD : 1 ≤ logDiscriminantScale F := one_le_log_discriminant_scale F
   have hD0 : 0 ≤ logDiscriminantScale F := by linarith only [hD]
-  have hCast : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeKReal : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hS1 : (1 : ℝ) ≤ (importedBlockSize k : ℝ) := by exact_mod_cast Nat.succ_le_of_lt (number_field_reduction_bound_pos k)
-  have hCast2 : (((Q + 1) * importedBlockSize k : ℕ) : ℝ) = ((Q : ℝ) + 1) * (importedBlockSize k : ℝ) := by push_cast; ring
+  have hCastSuccMulBlock : (((Q + 1) * importedBlockSize k : ℕ) : ℝ) = ((Q : ℝ) + 1) * (importedBlockSize k : ℝ) := by push_cast; ring
   have hQNonneg : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
-  have hDomainAux : (((Q + 1) * importedBlockSize k : ℕ) : ℝ) * logDiscriminantScale F ≤ J := hIndexJ
-  have hSumHeight : (importedBlockSize k : ℝ) * logDiscriminantScale F ≤ J := by
+  have hSuccBlockScaleLeJ : (((Q + 1) * importedBlockSize k : ℕ) : ℝ) * logDiscriminantScale F ≤ J := hIndexJ
+  have hBlockScaleLeJ : (importedBlockSize k : ℝ) * logDiscriminantScale F ≤ J := by
     have : (importedBlockSize k : ℝ) ≤ (((Q + 1) * importedBlockSize k : ℕ) : ℝ) := by
-      rw [hCast2]
+      rw [hCastSuccMulBlock]
       exact le_mul_of_one_le_left (by linarith only [hS1]) (by linarith only [hQNonneg])
-    exact (mul_le_mul_of_nonneg_right this hD0).trans hDomainAux
-  have hJNonneg : 0 < J := by nlinarith only [hSumHeight, hS1, hD]
+    exact (mul_le_mul_of_nonneg_right this hD0).trans hSuccBlockScaleLeJ
+  have hJPos : 0 < J := by nlinarith only [hBlockScaleLeJ, hS1, hD]
   have hA : ∀ c : ℕ, c ≤ importedBlockSize k → (c : ℝ) * logDiscriminantScale F ≤ J := fun c hc =>
-    (mul_le_mul_of_nonneg_right (by exact_mod_cast hc) hD0).trans hSumHeight
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast hc) hD0).trans hBlockScaleLeJ
   have hQ : ∀ y : ℝ, y ≤ (importedBlockSize k : ℝ) * logDiscriminantScale F → (Q : ℝ) * y ≤ J := by
     intro y hy
     have h1 : (Q : ℝ) * y ≤ Q * ((importedBlockSize k : ℝ) * logDiscriminantScale F) := mul_le_mul_of_nonneg_left hy hQNonneg
     have h2 : 0 ≤ (importedBlockSize k : ℝ) * logDiscriminantScale F := mul_nonneg (by positivity) hD0
-    rw [hCast2] at hDomainAux
-    linarith only [h1, h2, hDomainAux]
-  generalize hDegLe21 : (((Q + 1) * importedBlockSize k : ℕ) : ℝ) = W at hCast2 hDomainAux hParamBound10
-  have hMemO10 : inverseQuadraticExponent k * J = J / (20 * (k : ℝ) ^ 2) := by unfold inverseQuadraticExponent; ring
+    rw [hCastSuccMulBlock] at hSuccBlockScaleLeJ
+    linarith only [h1, h2, hSuccBlockScaleLeJ]
+  generalize hDegLe21 : (((Q + 1) * importedBlockSize k : ℕ) : ℝ) = W at hCastSuccMulBlock hSuccBlockScaleLeJ hParamBound10
+  have hWeightMulJEq : inverseQuadraticExponent k * J = J / (20 * (k : ℝ) ^ 2) := by unfold inverseQuadraticExponent; ring
   have hErrorLe8 : inverseQuadraticExponent k ≤ 1 / 20 := by
     unfold inverseQuadraticExponent
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith only [hCast]
+    nlinarith only [hOneLeKReal]
   have hNonneg : 0 ≤ inverseQuadraticExponent k := by unfold inverseQuadraticExponent; positivity
   have hzC : ∀ q : ι × Fin d, integerLogHeight (co (z q.1) q.2) ≤ (τ q.1 + inverseQuadraticExponent k) * J ∧ τ q.1 + inverseQuadraticExponent k ≤ 1 / 4 := by
     intro q
     have h1 := hT.heightBound3 (z q.1) q.2
     have h2 := (hz q.1).1
     have h3 : (importedPrimitiveElementConstant d : ℝ) * logDiscriminantScale F ≤ inverseQuadraticExponent k * J := by
-      rw [hMemO10, le_div_iff₀ (by positivity)]
+      rw [hWeightMulJEq, le_div_iff₀ (by positivity)]
       have := hA _ f1
       push_cast at this
       linarith only [this]
     exact ⟨by linarith only [h1, h2, h3], by linarith only [(hz q.1).2, hErrorLe8]⟩
-  have hRhoNe : ∀ q : κ × Fin d, SmallHeight (importedBlockSize k) Q J (ρ' q) := by
+  have hRhoSpec : ∀ q : κ × Fin d, SmallHeight (importedBlockSize k) Q J (ρ' q) := by
     intro q
     refine ⟨(hRhoDegree q).trans (by omega), fun m => ?_⟩
     have h1 := hParamBound10 q m
-    have hWPos : 0 < W := by rw [hCast2]; exact mul_pos (by positivity) (by linarith only [hS1])
-    have hx0 : 0 ≤ J / W := div_nonneg hJNonneg.le hWPos.le
+    have hWPos : 0 < W := by rw [hCastSuccMulBlock]; exact mul_pos (by positivity) (by linarith only [hS1])
+    have hx0 : 0 ≤ J / W := div_nonneg hJPos.le hWPos.le
     have hxW : W * (J / W) = J := mul_div_cancel₀ J hWPos.ne'
-    have hCoeff2 : logDiscriminantScale F ≤ J / W := by rw [le_div_iff₀ hWPos]; linarith only [hDomainAux]
+    have hScaleLeDiv : logDiscriminantScale F ≤ J / W := by rw [le_div_iff₀ hWPos]; linarith only [hSuccBlockScaleLeJ]
     have c2 : (1 : ℝ) + importedCRel d k ≤ importedBlockSize k := by exact_mod_cast (by omega : 1 + importedCRel d k ≤ importedBlockSize k)
     have h2 : (importedCRel d k : ℝ) * logDiscriminantScale F ≤ importedCRel d k * (J / W) :=
-      mul_le_mul_of_nonneg_left hCoeff2 (Nat.cast_nonneg _)
+      mul_le_mul_of_nonneg_left hScaleLeDiv (Nat.cast_nonneg _)
     have h3 : ((1 : ℝ) + importedCRel d k) * (J / W) ≤ importedBlockSize k * (J / W) := mul_le_mul_of_nonneg_right c2 hx0
     have h4 : integerLogHeight ((ρ' q).coeff m) ≤ importedBlockSize k * (J / W) := by linarith only [h1, h2, h3]
     have h5 : (Q : ℝ) * integerLogHeight ((ρ' q).coeff m) ≤ Q * (importedBlockSize k * (J / W)) := mul_le_mul_of_nonneg_left h4 hQNonneg
-    have hxWAux : ((Q : ℝ) + 1) * importedBlockSize k * (J / W) = J := by rw [← hCast2]; exact hxW
-    have h6 : 0 ≤ (importedBlockSize k : ℝ) * (J / W) := mul_nonneg (Nat.cast_nonneg _) hx0
-    linarith only [h5, hxWAux, h6]
-  have hZeroTerm : ∀ q : κ × Fin d, eval (fun q : ι × Fin d => co (z q.1) q.2) (ρ' q) = 0 := by
+    have hSuccBlockMulDivEqJ : ((Q : ℝ) + 1) * importedBlockSize k * (J / W) = J := by rw [← hCastSuccMulBlock]; exact hxW
+    have hBlockMulDivNonneg : 0 ≤ (importedBlockSize k : ℝ) * (J / W) := mul_nonneg (Nat.cast_nonneg _) hx0
+    linarith only [h5, hSuccBlockMulDivEqJ, hBlockMulDivNonneg]
+  have hRhoEvalZero : ∀ q : κ × Fin d, eval (fun q : ι × Fin d => co (z q.1) q.2) (ρ' q) = 0 := by
     rintro ⟨i, b⟩
     have H := congrArg (eval (fun q : ι × Fin d => ((co (z q.1) q.2 : ℤ) : 𝓞 F))) (hPolyEq3 i)
     rw [eval_aeval_eq_eval_comp] at H
@@ -211,7 +211,7 @@ theorem integer_coordinate_conditions : ExistsGoodPrimeIntegerVanishing := by
   have hnorm : ∀ x : 𝓞 F, eval (co x) Nf = Δ ^ d * Algebra.norm ℤ x := by
     intro x
     rw [hEqvScaled, ← hT.coord x, map_mul, norm_int_cast_eq_pow_finrank2, hT.rank]
-  have huMem2 : ∀ j, eval (fun q : ι × Fin d => co (z q.1) q.2) (signedNormForm co Nf z u j) =
+  have hSignedNormEval : ∀ j, eval (fun q : ι × Fin d => co (z q.1) q.2) (signedNormForm co Nf z u j) =
       |Δ ^ d * Algebra.norm ℤ (z (u j))| := by
     intro j
     unfold signedNormForm
@@ -224,7 +224,7 @@ theorem integer_coordinate_conditions : ExistsGoodPrimeIntegerVanishing := by
     · rw [one_mul, abs_of_nonneg h]
     · rw [abs_of_neg (not_le.1 h)]
       ring
-  have hScaled4 : ∀ j < s, (∀ _f : Unit, SmallHeight (importedBlockSize k) Q J (signedNormForm co Nf z u j) ∧ g j ≤ importedBlockSize k ∧
+  have hSignedNormSpec : ∀ j < s, (∀ _f : Unit, SmallHeight (importedBlockSize k) Q J (signedNormForm co Nf z u j) ∧ g j ≤ importedBlockSize k ∧
         0 < eval (fun q : ι × Fin d => co (z q.1) q.2) (signedNormForm co Nf z u j) ∧
         integerLogHeight (eval (fun q : ι × Fin d => co (z q.1) q.2) (signedNormForm co Nf z u j)) ≤ J / 4) ∧
       Pairwise (fun _f _f' : Unit => IsCoprime (eval (fun q : ι × Fin d => co (z q.1) q.2) (signedNormForm co Nf z u j))
@@ -233,27 +233,27 @@ theorem integer_coordinate_conditions : ExistsGoodPrimeIntegerVanishing := by
       γ j + inverseQuadraticExponent k * k + 1 / (importedBlockSize k : ℝ) ≤ ∑ _f : Unit, (g j : ℝ) *
         (integerLogHeight (eval (fun q : ι × Fin d => co (z q.1) q.2) (signedNormForm co Nf z u j)) / J) := by
     intro j hj
-    obtain ⟨hgk, hAbsNormNeZero, hGamma, hGapLe⟩ := hst j hj
+    obtain ⟨hgk, hStageCondition, hStageBound, hGapLe⟩ := hst j hj
     have hNormNe : Algebra.norm ℤ (z (u j)) ≠ 0 := by
       intro h0
       rw [h0, integerLogHeight_zero4, zero_div, mul_zero] at hGapLe
       have : (0 : ℝ) < 1 / k := by positivity
-      linarith only [hGapLe, hGamma, this]
-    have hNz2 : Δ ^ d * Algebra.norm ℤ (z (u j)) ≠ 0 := mul_ne_zero (pow_ne_zero _ hT.ne) hNormNe
-    have hLow4 : integerLogHeight (Algebra.norm ℤ (z (u j))) ≤ integerLogHeight (Δ ^ d * Algebra.norm ℤ (z (u j))) := by
+      linarith only [hGapLe, hStageBound, this]
+    have hScaledNormNeZero : Δ ^ d * Algebra.norm ℤ (z (u j)) ≠ 0 := mul_ne_zero (pow_ne_zero _ hT.ne) hNormNe
+    have hNormHeightLeScaled : integerLogHeight (Algebra.norm ℤ (z (u j))) ≤ integerLogHeight (Δ ^ d * Algebra.norm ℤ (z (u j))) := by
       apply integerLogHeight_le_of_abs_le
       rw [abs_mul, abs_pow]
       exact le_mul_of_one_le_left (abs_nonneg _) (one_le_pow₀ (Int.one_le_abs hT.ne))
-    have hInd2 : integerLogHeight (Δ ^ d * Algebra.norm ℤ (z (u j))) ≤ J / 4 := by
+    have hScaledNormHeightLe : integerLogHeight (Δ ^ d * Algebra.norm ℤ (z (u j))) ≤ J / 4 := by
       have e1 := integerLogHeight_mul_le3 (Δ ^ d) (Algebra.norm ℤ (z (u j)))
       have e2 := integerLogHeight_pow_le Δ d
       have hExpEqPow2 : (d : ℝ) * integerLogHeight Δ ≤ d * (importedPrimitiveElementConstant d * logDiscriminantScale F) :=
         mul_le_mul_of_nonneg_left hT.discHeight3 (Nat.cast_nonneg _)
-      have hPenaltyBound := hA _ hConstraint
+      have hPenaltyBound := hA _ hReductionConstraint
       push_cast at hPenaltyBound
-      linarith only [e1, e2, hExpEqPow2, hPenaltyBound, hAbsNormNeZero]
+      linarith only [e1, e2, hExpEqPow2, hPenaltyBound, hStageCondition]
     refine ⟨fun _ => ⟨⟨?_, fun m => ?_⟩, by omega, ?_, ?_⟩, fun a b h => (h (Subsingleton.elim a b)).elim,
-      add_nonneg hGamma (mul_nonneg hNonneg (Nat.cast_nonneg _)), ?_⟩
+      add_nonneg hStageBound (mul_nonneg hNonneg (Nat.cast_nonneg _)), ?_⟩
     · unfold signedNormForm
       refine (totalDegree_mul _ _).trans ?_
       rw [totalDegree_C, zero_add]
@@ -269,35 +269,35 @@ theorem integer_coordinate_conditions : ExistsGoodPrimeIntegerVanishing := by
           exact hApply9 b
         · rw [coeff_rename_eq_zero _ Nf m (fun b hb => (h ⟨b, hb⟩).elim), integerLogHeight_zero4]
           exact mul_nonneg (Nat.cast_nonneg _) hD0
-      have : (importedNormFormConstant d : ℝ) ≤ importedBlockSize k := by exact_mod_cast hCombined3
+      have : (importedNormFormConstant d : ℝ) ≤ importedBlockSize k := by exact_mod_cast hFactorialBound
       exact hb.trans (mul_le_mul_of_nonneg_right this hD0)
-    · rw [huMem2]
-      exact abs_pos.mpr hNz2
-    · rw [huMem2, integerLogHeight_abs]
-      exact hInd2
-    · rw [Fintype.sum_unique, huMem2, integerLogHeight_abs]
-      have hkReal : (k : ℝ) ≠ 0 := by positivity
+    · rw [hSignedNormEval]
+      exact abs_pos.mpr hScaledNormNeZero
+    · rw [hSignedNormEval, integerLogHeight_abs]
+      exact hScaledNormHeightLe
+    · rw [Fintype.sum_unique, hSignedNormEval, integerLogHeight_abs]
+      have hKCastNeZero : (k : ℝ) ≠ 0 := by positivity
       have e1 : inverseQuadraticExponent k * k = 1 / 20 * (1 / k) := by
         unfold inverseQuadraticExponent
         field_simp
-      have hTwoK : (2 * k : ℝ) ≤ importedBlockSize k := by exact_mod_cast (by omega : 2 * k ≤ importedBlockSize k)
-      have e2 : 1 / (importedBlockSize k : ℝ) ≤ 1 / (2 * k) := one_div_le_one_div_of_le (by positivity) hTwoK
+      have hTwoKLeBlock : (2 * k : ℝ) ≤ importedBlockSize k := by exact_mod_cast (by omega : 2 * k ≤ importedBlockSize k)
+      have e2 : 1 / (importedBlockSize k : ℝ) ≤ 1 / (2 * k) := one_div_le_one_div_of_le (by positivity) hTwoKLeBlock
       have hExpEqPow2 : 1 / (2 * (k : ℝ)) = 1 / 2 * (1 / k) := by ring
       have hmono : (g j : ℝ) * (integerLogHeight (Algebra.norm ℤ (z (u j))) / J) ≤
           (g j : ℝ) * (integerLogHeight (Δ ^ d * Algebra.norm ℤ (z (u j))) / J) :=
-        mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hLow4 hJNonneg.le) (Nat.cast_nonneg _)
-      have hkBound5 : (0 : ℝ) < 1 / k := by positivity
-      linarith only [hGapLe, e1, e2, hExpEqPow2, hmono, hkBound5]
-  have hMainBound2 : integerLogHeight (M * Δ) ≤ (importedBlockSize k : ℝ) * J := by
+        mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hNormHeightLeScaled hJPos.le) (Nat.cast_nonneg _)
+      have hOneDivKPos : (0 : ℝ) < 1 / k := by positivity
+      linarith only [hGapLe, e1, e2, hExpEqPow2, hmono, hOneDivKPos]
+  have hProductHeightLe : integerLogHeight (M * Δ) ≤ (importedBlockSize k : ℝ) * J := by
     have e1 := integerLogHeight_mul_le3 M Δ
     have e2 := hT.discHeight3
-    have hExpEqPow2 := hA _ hWeight4
+    have hExpEqPow2 := hA _ hWeightBound
     have hPenaltyBound : ((k : ℝ) + 1) * J ≤ importedBlockSize k * J :=
-      mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : k + 1 ≤ importedBlockSize k)) hJNonneg.le
+      mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : k + 1 ≤ importedBlockSize k)) hJPos.le
     linarith only [e1, e2, hExpEqPow2, hPenaltyBound, hLeJ]
-  obtain ⟨p, hp, hpM, hpk, hWitness⟩ := hC J (fun q => co (z q.1) q.2) ρ' (fun j _ => signedNormForm co Nf z u j)
+  obtain ⟨p, hp, hPCondition, hpk, hPConclusion⟩ := hC J (fun q => co (z q.1) q.2) ρ' (fun j _ => signedNormForm co Nf z u j)
     (fun j _ => g j) (fun q => τ q.1 + inverseQuadraticExponent k) (fun j => γ j + inverseQuadraticExponent k * k) (M * Δ) hJ₀ hzC
-    (fun q => ⟨hRhoNe q, hZeroTerm q⟩) hScaled4 (mul_ne_zero hM hT.ne) hMainBound2
-  exact ⟨p, hp, hpM, hpk, fun G hG => hWitness G hG⟩
+    (fun q => ⟨hRhoSpec q, hRhoEvalZero q⟩) hSignedNormSpec (mul_ne_zero hM hT.ne) hProductHeightLe
+  exact ⟨p, hp, hPCondition, hpk, fun G hG => hPConclusion G hG⟩
 
 end ArithmeticCore

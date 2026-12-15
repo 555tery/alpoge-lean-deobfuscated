@@ -16,13 +16,15 @@ open NumberField Module Polynomial IntermediateField ArithmeticCore.V Arithmetic
 namespace CopyEvaluationBounds
 variable {F : Type} [Field F]
 
-lemma degree_compatible_mono {K : Type} [NumberField F] [Field K] [Algebra F K] {t y f : K} {g g' : ℕ} {H H' : ℝ} (hf : DegreeCompatible F t y g H f) (hg : g ≤ g') (hH : H ≤ H') :
+lemma degree_compatible_mono {K : Type} [NumberField F] [Field K] [Algebra F K] {t y f : K} {g g' : ℕ} {H H' :
+    ℝ} (hf : DegreeCompatible F t y g H f) (hg : g ≤ g') (hH : H ≤ H') :
     DegreeCompatible F t y g' H' f := by
   obtain ⟨A, B, hB, hA, hBAux, hAH, hB8, he⟩ := hf
   exact ⟨A, B, hB, ⟨hA.1.trans hg, fun i => (hA.2 i).trans hg⟩, hBAux.trans hg,
     fun i j => (hAH i j).trans hH, fun j => (hB8 j).trans hH, he⟩
 
-lemma sized_mono_height {K : Type} [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {P : F[X][X]} {y : K} {g : ℕ} {H H' : ℝ} (hS : BoundedSmoothModel 𝓑 P y g H)
+lemma sized_mono_height {K : Type} [NumberField F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {P :
+    F[X][X]} {y : K} {g : ℕ} {H H' : ℝ} (hS : BoundedSmoothModel 𝓑 P y g H)
     (hH : H ≤ H') : BoundedSmoothModel 𝓑 P y g H' where
   saturated_of_lift_base := hS.saturated_of_lift_base
   model := hS.model
@@ -146,7 +148,8 @@ lemma constant_of_abs_le_one (hψ : ∀ j, 0 ≤ ψ j) {c : F} (hc : w c ≤ 1) 
   · subst h; simpa using hc
   · rw [map_zero]; exact Finset.prod_nonneg fun j _ => pow_nonneg (hψ j) _
 
-lemma nonarchimedean_add (hna : IsNonarchimedean w) {p q : MvPolynomial J F} (hp : CoeffWeightBounded w ψ p) (hq : CoeffWeightBounded w ψ q) :
+lemma nonarchimedean_add (hna : IsNonarchimedean w) {p q : MvPolynomial J F} (hp : CoeffWeightBounded w ψ p)
+    (hq : CoeffWeightBounded w ψ q) :
     CoeffWeightBounded w ψ (p + q) := fun β => by
   have hs : (p + q).coeff β = p.coeff β + q.coeff β := by simp
   rw [hs]
@@ -237,15 +240,19 @@ lemma finsupp_sum_single_eq_natCast {M : Type} [DecidableEq M] (β : M →₀ �
   · simp
   · simp [Finsupp.notMem_support_iff.1 h]
 
-lemma subst_form_coeff_mem_restriction (hPG : AbsoluteValueRestrictionExistence) (hSpecialization11 : SpecializationRestrictionsCriterion) (hSelect : PlaceResidueProperties)
-    (hPow : PowerCoeffLocalBound) (hGAux3 : SumIntDetClosure) (hGAux8 : PolynomialRestrictionExtension) (hTLe4 : TaylorHomAndHankelProperties) (G : ℕ → ℕ)
+lemma subst_form_coeff_mem_restriction (hPG : AbsoluteValueRestrictionExistence) (hSpecialization11 :
+    SpecializationRestrictionsCriterion) (hSelect : PlaceResidueProperties)
+    (hPow : PowerCoeffLocalBound) (hGAux3 : SumIntDetClosure) (hGAux8 : PolynomialRestrictionExtension) (hTLe4 :
+        TaylorHomAndHankelProperties) (G : ℕ → ℕ)
     (hG : Monotone G) {K : Type} [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K)
-    (q : 𝓑.Index2 → points2 F K) (stepBound : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (rankDistanceChartPoint : RationalPoint2 stepBound.L F) (Γ : Finset K)
+    (q : 𝓑.Index2 → points2 F K) (stepBound : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (rankDistanceChartPoint :
+        RationalPoint2 stepBound.L F) (Γ : Finset K)
     (g k' D₀ D₁ : ℕ)
     (hΓ : ∀ (M : Type) [Fintype M] [DecidableEq M] [Nonempty M] (x : M → points2 F K) (k D L : ℕ)
         (S : LeveledWeightedFiltration F M L), Fintype.card M ≤ g → (∀ i, ∀ f ∈ (x i).1, 𝓑.D f ∈ (x i).1) → G (g + k) ≤ D →
           4 * D ≤ L → SpecializationRestrictions 𝓑 q x Γ S → ∀ e ≤ Fintype.card 𝓑.Index2, ∀ β : M →₀ ℕ,
-            (segmentPoint (fun i a => residueValue (x i) (𝓑.s a)) (projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e D))).coeff β ∈
+            (segmentPoint (fun i a => residueValue (x i) (𝓑.s a)) (projectiveForm2 rankDistanceChartPoint
+                (taylorHankelDet stepBound e D))).coeff β ∈
               S.V (fun i => β i) (D ^ 2 / (k + 1)) (G (g + D)))
     (hDAux : G (g + k') ≤ D₀) (hPlaceOne : 1 ≤ D₀)
     (M' : Type) [Fintype M'] [DecidableEq M'] [Nonempty M'] (x' : M' → points2 F K)
@@ -274,13 +281,15 @@ lemma subst_form_coeff_mem_restriction (hPG : AbsoluteValueRestrictionExistence)
   have hHomog : (projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e D)).IsHomogeneous (D ^ 2) :=
     projective_form_homogeneous rankDistanceChartPoint ((hTLe4 F K 𝓑 Empty stepBound).2 e D).1
   have hc := hΓ M' x' k' D (4 * D₁) S hM' hst (hDAux.trans hD0) (by omega) hT e hOneLeE4
-  have hsupp : (segmentPoint (fun i a => residueValue (x' i) (𝓑.s a)) (projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e D))).support.card ≤
+  have hsupp : (segmentPoint (fun i a => residueValue (x' i) (𝓑.s a)) (projectiveForm2 rankDistanceChartPoint
+      (taylorHankelDet stepBound e D))).support.card ≤
       2 ^ ((D ^ 2 + 1) * Fintype.card M') := by
     calc _ ≤ (D ^ 2 + 1) ^ Fintype.card M' := linear_subst_support_card_le _ _ hHomog
       _ ≤ (2 ^ (D ^ 2 + 1)) ^ Fintype.card M' := Nat.pow_le_pow_left (Nat.lt_two_pow_self).le _
       _ = _ := by rw [← pow_mul]
   have hmem := hPow hGAux3 hGAux8 F M' M' 𝓑.Index2 (4 * D₁) S (fun i => Pi.single i 1)
-    (fun i a => residueValue (x' i) (𝓑.s a)) (projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e D)) ((D : ℝ) ^ 2 / (k' + 1)) (G (g + D))
+    (fun i a => residueValue (x' i) (𝓑.s a)) (projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e D))
+        ((D : ℝ) ^ 2 / (k' + 1)) (G (g + D))
     ((D ^ 2 + 1) * Fintype.card M') (D₁.factorial ^ 2 / D ^ 2) hsupp
     (fun β => by simpa only [finsupp_sum_single_eq_natCast] using hc β) β
   have hdvd : D ^ 2 ∣ D₁.factorial ^ 2 := pow_dvd_pow_of_dvd (Nat.dvd_factorial hDPos hD1) 2
@@ -305,16 +314,20 @@ lemma finsupp_sum_elim_single_apply {M B : Type} [DecidableEq M] (β : M ⊕ B �
   · intro h
     simp [Finsupp.notMem_support_iff.1 h]
 
-lemma nonarch_inverse_eval_bound (hPG : AbsoluteValueRestrictionExistence) (hWeightedLogSumBound : FactorialScaleExists) (hSpecialization11 : SpecializationRestrictionsCriterion)
-    (hSelect : PlaceResidueProperties) (hPow : PowerCoeffLocalBound) (hGAux3 : SumIntDetClosure) (hGAux8 : PolynomialRestrictionExtension) (hTLe4 : TaylorHomAndHankelProperties)
+lemma nonarch_inverse_eval_bound (hPG : AbsoluteValueRestrictionExistence) (hWeightedLogSumBound :
+    FactorialScaleExists) (hSpecialization11 : SpecializationRestrictionsCriterion)
+    (hSelect : PlaceResidueProperties) (hPow : PowerCoeffLocalBound) (hGAux3 : SumIntDetClosure) (hGAux8 :
+        PolynomialRestrictionExtension) (hTLe4 : TaylorHomAndHankelProperties)
     (hDual3 : InverseEvaluationSpecialization) (G : ℕ → ℕ) (hG : Monotone G) (hExists6 : WeightedCoordinatePowerBound G)
     {K : Type} [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K) (y : K) (H : ℝ)
-    (q : 𝓑.Index2 → points2 F K) (stepBound : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (rankDistanceChartPoint : RationalPoint2 stepBound.L F) (Γ : Finset K)
+    (q : 𝓑.Index2 → points2 F K) (stepBound : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (rankDistanceChartPoint :
+        RationalPoint2 stepBound.L F) (Γ : Finset K)
     (g k k' D₀ D₁ g'' lambdaNNReal : ℕ)
     (hΓ : ∀ (M : Type) [Fintype M] [DecidableEq M] [Nonempty M] (x : M → points2 F K) (k D L : ℕ)
         (S : LeveledWeightedFiltration F M L), Fintype.card M ≤ g → (∀ i, ∀ f ∈ (x i).1, 𝓑.D f ∈ (x i).1) → G (g + k) ≤ D →
           4 * D ≤ L → SpecializationRestrictions 𝓑 q x Γ S → ∀ e ≤ Fintype.card 𝓑.Index2, ∀ β : M →₀ ℕ,
-            (segmentPoint (fun i a => residueValue (x i) (𝓑.s a)) (projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e D))).coeff β ∈
+            (segmentPoint (fun i a => residueValue (x i) (𝓑.s a)) (projectiveForm2 rankDistanceChartPoint
+                (taylorHankelDet stepBound e D))).coeff β ∈
               S.V (fun i => β i) (D ^ 2 / (k + 1)) (G (g + D)))
     (hDAux : G (g + k') ≤ D₀) (hPlaceOne : 1 ≤ D₀) (hk' : (k' : ℝ) + 1 = 2 ^ Fintype.card 𝓑.Index2 * ((k : ℝ) + 1))
     (hAuxiliaryBound : InvariantHomogeneousSystem ⊥ (D₁.factorial ^ 2) (hankelPowerFamily stepBound rankDistanceChartPoint D₀ D₁))
@@ -322,7 +335,8 @@ lemma nonarch_inverse_eval_bound (hPG : AbsoluteValueRestrictionExistence) (hWei
     (hg2 : D₁.factorial ^ 2 * (G (g + D₁) + (D₁ ^ 2 + 1) * g) ≤ g'') (hLevelParam : G g'' ≤ lambdaNNReal)
     (M : Type) [Fintype M] [DecidableEq M] [Nonempty M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M)
     (hM : Fintype.card M ≤ g) (hMg : Fintype.card M + Fintype.card 𝓑.Index2 ≤ g'')
-    (x : M → points2 F K) (z : RationalPoint2 P.L F) (hx : ∀ i, IsGoodPoint 𝓑 y H (x i)) (hz : CompatibleSpecialization P z (Sum.elim q x))
+    (x : M → points2 F K) (z : RationalPoint2 P.L F) (hx : ∀ i, IsGoodPoint 𝓑 y H (x i)) (hz :
+        CompatibleSpecialization P z (Sum.elim q x))
     (hsx : ∀ i a, 𝓑.s a ∈ (x i).1) (hDetAux4 : (Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)).det ≠ 0) :
     ∃ (c : 𝓑.Index2 → F) (m : 𝓑.Index2 → ℕ) (e : 𝓑.Index2 → 𝓑.Index2 → ℕ),
       (∀ a, c a ≠ 0 ∧ 0 < m a ∧ ∀ b, e a b ≤ 2 ^ Fintype.card 𝓑.Index2 * m a) ∧
@@ -339,7 +353,8 @@ lemma nonarch_inverse_eval_bound (hPG : AbsoluteValueRestrictionExistence) (hWei
               max 1 (w ((2 ^ lambdaNNReal * (4 * D₁).factorial ^ lambdaNNReal : ℕ) : F)⁻¹) *
               ((∏ b, μ (j b) ^ e a b) * μ i ^ m a * ν ^ ((m a : ℝ) / (k + 1)))) ∧
         (IsNonarchimedean w →
-          (∀ e' ≤ Fintype.card 𝓑.Index2, ∀ D β, D ≤ D₁ → w ((projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e' D)).coeff β) ≤ 1) →
+          (∀ e' ≤ Fintype.card 𝓑.Index2, ∀ D β, D ≤ D₁ → w ((projectiveForm2 rankDistanceChartPoint
+              (taylorHankelDet stepBound e' D)).coeff β) ≤ 1) →
           (∀ i a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ μ i) →
           ∀ a b, w (c a * z.val (inverseEvaluationEntry P j a b) ^ m a) ≤ ∏ b', μ (j b') ^ e a b') := by
   classical
@@ -350,7 +365,8 @@ lemma nonarch_inverse_eval_bound (hPG : AbsoluteValueRestrictionExistence) (hWei
   refine ⟨c, m, e, fun a => ⟨hc a, hm a, he a⟩, fun w μ hw hμ => ⟨fun ν hν hValueBound hdiff a i => ?_,
     fun hna hint thetaLevel a b => ?_⟩⟩
   · obtain ⟨θ, hThetaLe, hGAux6, hThetaCoeff, hPowerBound18⟩ := hWeightedLogSumBound F w (4 * D₁) lambdaNNReal hw
-    obtain ⟨S, hS, hSc⟩ := subst_form_coeff_mem_restriction hPG hSpecialization11 hSelect hPow hGAux3 hGAux8 hTLe4 G hG 𝓑 q stepBound rankDistanceChartPoint Γ g k' D₀ D₁ hΓ
+    obtain ⟨S, hS, hSc⟩ := subst_form_coeff_mem_restriction hPG hSpecialization11 hSelect hPow hGAux3 hGAux8
+        hTLe4 G hG 𝓑 q stepBound rankDistanceChartPoint Γ g k' D₀ D₁ hΓ
       hDAux hPlaceOne M x hM (fun i => (hx i).1) w μ ν θ hμ hν hThetaLe hGAux6 hThetaCoeff hValueBound hdiff
     have hLogBound5 : ((D₁.factorial ^ 2 : ℕ) : ℝ) / (k' + 1) =
         1 / ((k' : ℝ) + 1) * ((D₁.factorial ^ 2 : ℕ) : ℝ) := by ring
@@ -383,7 +399,8 @@ lemma nonarch_inverse_eval_bound (hPG : AbsoluteValueRestrictionExistence) (hWei
       intro jetNorm hHeightAux17 β
       obtain ⟨⟨e', D⟩, hp, rfl⟩ := Finset.mem_image.1 hHeightAux17
       obtain ⟨hOneLeE4, hD⟩ := Finset.mem_product.1 hp
-      have hb : NonarchimedeanBounds.CoeffWeightBounded w (fun _ : 𝓑.Index2 => (1 : ℝ)) (projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e' D)) := fun β => by
+      have hb : NonarchimedeanBounds.CoeffWeightBounded w (fun _ : 𝓑.Index2 =>
+          (1 : ℝ)) (projectiveForm2 rankDistanceChartPoint (taylorHankelDet stepBound e' D)) := fun β => by
         simpa using hint e' (Nat.lt_succ_iff.1 (Finset.mem_range.1 hOneLeE4)) D β (Finset.mem_Icc.1 hD).2
       simpa using NonarchimedeanBounds.coeff_bound_pow hna (fun _ => zero_le_one) hb _ β
     have hψ : ∀ j : M ⊕ 𝓑.Index2, 0 ≤ Sum.elim μ (fun _ => (1 : ℝ)) j := by

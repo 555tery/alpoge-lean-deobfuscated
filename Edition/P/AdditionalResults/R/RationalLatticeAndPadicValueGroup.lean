@@ -7,7 +7,7 @@ import P.AdditionalResults.R.RationalThetaAxiomsAndCoords
 import P.AdditionalResults.A.AlgebraicNumberInertiaPredicates
 import P.AdditionalResults.P.PadicEmbeddingPrimesAndValuations
 
-namespace flagWeightsSatisfy.RationalLattice
+namespace Torsion5.RationalLattice
 
 open Complex Transcendence Transcendence.K AbelianVarietyArithmetic Polynomial Matrix
 
@@ -36,24 +36,24 @@ theorem mem_int_lattice_iff {a : RatCharSpace n} : a ∈ intLattice n ↔ ∃ l 
   · rintro ⟨l, rfl⟩
     exact ⟨fun i _ => ⟨l.1 i, by simp⟩, fun i _ => ⟨l.2 i, by simp⟩⟩
 
-theorem rational_to_real_injective : Function.Injective (flagWeightsSatisfy.withTensor : RatCharSpace n → V n) := fun a b h =>
+theorem rational_to_real_injective : Function.Injective (Torsion5.withTensor : RatCharSpace n → V n) := fun a b h =>
   Prod.ext (funext fun i => Rat.cast_injective (α := ℝ) (congrFun (congrArg Prod.fst h) i))
     (funext fun i => Rat.cast_injective (α := ℝ) (congrFun (congrArg Prod.snd h) i))
 
-theorem mem_lattice_iff_eq_shift_point {a : RatCharSpace n} : a ∈ intLattice n ↔ ∃ l, flagWeightsSatisfy.withTensor a = localShiftPoint l :=
+theorem mem_lattice_iff_eq_shift_point {a : RatCharSpace n} : a ∈ intLattice n ↔ ∃ l, Torsion5.withTensor a = localShiftPoint l :=
   mem_int_lattice_iff.trans (exists_congr fun l => by
     rw [← rational_to_real_injective.eq_iff]
-    exact Eq.congr_right (by ext <;> simp [flagWeightsSatisfy.withTensor, localShiftPoint]))
+    exact Eq.congr_right (by ext <;> simp [Torsion5.withTensor, localShiftPoint]))
 
-theorem exists_rational_preimage {x : V n} (h : IsRat x) : ∃ a, flagWeightsSatisfy.withTensor a = x := by
+theorem exists_rational_preimage {x : V n} (h : IsRat x) : ∃ a, Torsion5.withTensor a = x := by
   obtain ⟨m, l, m0, h⟩ := h
   have m0 : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 m0
   refine ⟨(fun i => l.1 i / m, fun i => l.2 i / m), Prod.ext (funext fun i => ?_)
     (funext fun i => ?_)⟩
   · have : (m : ℝ) * x.1 i = l.1 i := congrFun (congrArg Prod.fst h) i
-    simp [flagWeightsSatisfy.withTensor, ← this, m0]
+    simp [Torsion5.withTensor, ← this, m0]
   · have : (m : ℝ) * x.2 i = l.2 i := congrFun (congrArg Prod.snd h) i
-    simp [flagWeightsSatisfy.withTensor, ← this, m0]
+    simp [Torsion5.withTensor, ← this, m0]
 
 variable [Fintype n]
 
@@ -80,4 +80,4 @@ theorem lattice_pairing_and_dot_integral {a b : RatCharSpace n} (ha : a ∈ intL
 end
 
 variable {σ : RingAut ℂ} {M : ℕ}
-end flagWeightsSatisfy.RationalLattice
+end Torsion5.RationalLattice

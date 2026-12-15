@@ -116,10 +116,10 @@ theorem bounded_inverse_unit_identities {γ ι ω : Type} [Fintype ι] [Fintype 
       · rfl
     rw [evaluationHom2, coe_eval₂Hom, eval₂_eq, Finset.mul_sum, hbDef2, map_sum]
     refine Finset.sum_congr rfl fun s hs => ?_
-    have hs2 : (s.sum fun _ e => e) ≤ P.totalDegree := le_totalDegree hs
+    have hDegLe68 : (s.sum fun _ e => e) ≤ P.totalDegree := le_totalDegree hs
     have key : k d ^ P.totalDegree * ε ^ (s.sum fun _ e => e) =
         k d ^ (P.totalDegree - s.sum fun _ e => e) := by
-      conv_lhs => rw [← Nat.sub_add_cancel hs2, pow_add, mul_assoc, ← mul_pow, hε, one_pow, mul_one]
+      conv_lhs => rw [← Nat.sub_add_cancel hDegLe68, pow_add, mul_assoc, ← mul_pow, hε, one_pow, mul_one]
     have hProdBound : ∏ i ∈ s.support,
         Sum.elim (fun a => k (C (c a))) (fun l => k (X (.inl (some l)) * v) * ε) i ^ s i =
         (∏ i ∈ s.support, k (liftMap2 i) ^ s i) * ε ^ (s.sum fun _ e => e) := by
@@ -141,13 +141,13 @@ theorem bounded_inverse_unit_identities {γ ι ω : Type} [Fintype ι] [Fintype 
   have hbTotalDegree : b.totalDegree ≤ g * (g + 1) := by
     rw [hbDef2]
     refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun s hs => ?_)
-    have hs2 : (s.sum fun _ e => e) ≤ P.totalDegree := le_totalDegree hs
+    have hDegLe68 : (s.sum fun _ e => e) ≤ P.totalDegree := le_totalDegree hs
     have hdP : P.totalDegree ≤ g := hP.1
     refine (totalDegree_mul _ _).trans ?_
     refine (add_le_add ((totalDegree_mul _ _).trans (add_le_add (totalDegree_C _).le
       (totalDegree_prod_pow_le liftMap2 hLiftDegree s))) ((totalDegree_pow _ _).trans
         (Nat.mul_le_mul_left _ hDegree10))).trans ?_
-    obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hs2
+    obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hDegLe68
     rw [hr, Nat.add_sub_cancel_left]
     nlinarith
   have hPEq2 : IsUnit (evaluationHom2 (fun a => k (C (c a))) (fun l => k (X (.inl (some l)) * v) * ε) P) := by

@@ -50,7 +50,8 @@ private theorem two_pow_mul_le_of_add_le {a b c : ℕ} (h : a + b ≤ c) : 2 ^ a
   (Nat.mul_le_mul_left _ Nat.lt_two_pow_self.le).trans (by rw [← pow_add]; exact Nat.pow_le_pow_right (by norm_num) h)
 
 theorem three_set_estimate_of_inputs : EntropyToObstructionReduction := by
-  intro hCopyEntropyInput patchState exists_dyadic_scale_sum_le exists_delta_and_scale hSumProductInput n u R₀ hu hR₀ K _ _ hdeg A B C N hA hB hC hNonneg hCNonneg hAN hBN hScaled hN
+  intro hCopyEntropyInput patchState exists_dyadic_scale_sum_le exists_delta_and_scale hSumProductInput n u
+      R₀ hu hR₀ K _ _ hdeg A B C N hA hB hC hNonneg hCNonneg hAN hBN hScaled hN
     hAB hAC
   obtain ⟨s, hs⟩ : ∃ s, s = 70 * (n + 1) := ⟨_, rfl⟩
   obtain ⟨t, ht⟩ : ∃ t, t = 2 ^ (16000 * s ^ 2) := ⟨_, rfl⟩
@@ -152,13 +153,17 @@ theorem three_set_estimate_of_inputs : EntropyToObstructionReduction := by
     intro q hq x hx
     by_contra h
     exact hq (mem_insert_of_mem (mem_biUnion.mpr ⟨x, hx, (Set.Finite.mem_toFinset _).mpr h⟩))
-  obtain ⟨σ, hStateSpec2, hσ⟩ := exists_stable_state_of_small_growth finite_entropy_laws sum_product_state_decomposition count2 η (1 / 2 ^ (50 * s)) R₀ K P A B C N (archimedeanDyadicSetoid K)
+  obtain ⟨σ, hStateSpec2, hσ⟩ := exists_stable_state_of_small_growth finite_entropy_laws sum_product_state_decomposition
+      count2 η (1 / 2 ^ (50 * s)) R₀ K P A B C N (archimedeanDyadicSetoid K)
     hEta hEtaLe hKappaPos hCeilBound hR₀ hA hB hC hNonneg hCNonneg hAN hBN hScaled hP hA3 hR hLogLower2 hstart hAB hAC
-  have hStepError := local_concentration_of_stuck (η / 70) (1 / 2 ^ (50 * s)) (1 / t) t (1 / 2 ^ 2 ^ (200 * t ^ 3)) R₀ K P A B C σ hKappaPos hCeilBound hR₀
+  have hStepError := local_concentration_of_stuck (η / 70) (1 / 2 ^ (50 * s)) (1 / t) t (1 / 2 ^ 2 ^ (200 *
+      t ^ 3)) R₀ K P A B C σ hKappaPos hCeilBound hR₀
     hB hC hNonneg hCNonneg hA3 hStateSpec2 hσ fun q hq => by
-      obtain ⟨Δ, m', hΔ⟩ := exists_delta_and_scale (η / 70) (1 / 2 ^ (50 * s)) (1 / t) t hε0 hLeOne (by positivity) hPos12 hPatchBound2 R₀ K P
+      obtain ⟨Δ, m', hΔ⟩ := exists_delta_and_scale (η / 70) (1 / 2 ^ (50 * s)) (1 / t) t hε0 hLeOne
+          (by positivity) hPos12 hPatchBound2 R₀ K P
         A B C σ hB hC hNonneg hCNonneg hσ q hq
-      exact ⟨Δ, m', hΔ, hSumProductInput t (η / 70) (1 / 2 ^ (50 * s)) hOneLe4 hRelation23 hCopyBound R₀ K P A B C σ hB hC hCNonneg hσ q hq Δ m' hΔ⟩
+      exact ⟨Δ, m', hΔ, hSumProductInput t (η / 70) (1 / 2 ^ (50 * s)) hOneLe4 hRelation23 hCopyBound R₀ K P
+          A B C σ hB hC hCNonneg hσ q hq Δ m' hΔ⟩
   refine valuation_condition_mono ?_ (by exact_mod_cast hPartition3) hStepError
   exact one_div_le_one_div_of_le (by positivity) (by exact_mod_cast hB9)
 

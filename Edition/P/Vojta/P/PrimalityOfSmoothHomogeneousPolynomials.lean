@@ -150,16 +150,16 @@ end Approximation3
 open Approximation3
 
 theorem prime_of_smooth_homogeneous : SmoothHomogeneousPolynomialPrime := by
-  intro K _ _ n N F hn hN hF hSingle4
+  intro K _ _ n N F hn hN hF hFAux
   have hF0 : F ≠ 0 := by
     rintro rfl
-    have h0 := hSingle4 (Pi.single ⟨0, by omega⟩ 1) (fun i => by simp)
+    have h0 := hFAux (Pi.single ⟨0, by omega⟩ 1) (fun i => by simp)
     simpa using congrFun h0 ⟨0, by omega⟩
-  have hDegLt : F.totalDegree = N := hF.totalDegree hF0
+  have hTotalDeg : F.totalDegree = N := hF.totalDegree hF0
   have hNotUnit2 : ¬IsUnit F := by
     intro hu
     obtain ⟨r, -, hr⟩ := isUnit_iff_eq_C_of_isReduced.mp hu
-    rw [hr, totalDegree_C] at hDegLt
+    rw [hr, totalDegree_C] at hTotalDeg
     omega
   refine UniqueFactorizationMonoid.irreducible_iff_prime.mp
     (irreducible_iff.mpr ⟨hNotUnit2, fun a b hab => ?_⟩)
@@ -173,13 +173,13 @@ theorem prime_of_smooth_homogeneous : SmoothHomogeneousPolynomialPrime := by
     exact hF0 (by simpa using hab)
   have hAB : F = homogeneousComponent a.totalDegree a * homogeneousComponent b.totalDegree b := by
     have h1 := top_homogeneous_component_mul a b
-    rw [← totalDegree_mul_of_isDomain ha0 hBNeZero, ← hab, hDegLt,
+    rw [← totalDegree_mul_of_isDomain ha0 hBNeZero, ← hab, hTotalDeg,
       homogeneousComponent_of_mem ((mem_homogeneousSubmodule _ _).mpr hF), ite_eq_left rfl] at h1
     exact h1
   obtain ⟨x, hx0, hxA, hxB⟩ := exists_nonzero_common_zero (AlgebraicClosure K) hn _ _
     (aeval_zero_homogeneous_component_pos _ a (total_degree_pos_of_nonzero_nonunit ha0 ha))
     (aeval_zero_homogeneous_component_pos _ b (total_degree_pos_of_nonzero_nonunit hBNeZero hb))
-  refine hx0 (hSingle4 x fun i => ?_)
+  refine hx0 (hFAux x fun i => ?_)
   rw [hAB, Derivation.leibniz]
   simp [hxA, hxB]
 

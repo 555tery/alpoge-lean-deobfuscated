@@ -6,13 +6,13 @@ estimate and transfers the binary form inequality by monotonicity.
 import P.Arithmetic.C.CoordinateDualTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm ArithmeticCore.E.TowerArith
+open ArithmeticCore.Gadget ArithmeticCore.E.TowerArith
 
 theorem imported_multiplier_le_tower_nine (hD : CertificateDepthBound) (hK : EliminationBoundImport) (hS : InstanceSizeBelow) (hT : HeightMultiplierBelow)
     (hB : TowerInputBound) {q : ℕ} (hq : 3 ≤ q) (d t : ℕ) :
     importedHeightMultiplier d q t ≤ StatementData.expTower 9 (d + 50 * (q + 6) ^ 2 * (t + 2)) := by
   have h := hD d q t hq
-  exact (hT d q t hq (hS d q t hq h (hK d q t hq h))).trans (tower_mono_input 9 (hB d q t))
+  exact (hT d q t hq (hS d q t hq h (hK d q t hq h))).trans (tower_mono10 9 (hB d q t))
 
 theorem binary_form_tower_nine_of_bounds (hD : CertificateDepthBound) (hK : EliminationBoundImport) (hS : InstanceSizeBelow) (hT : HeightMultiplierBelow)
     (hB : TowerInputBound) (hM : HeightMultiplierMonotonicity) {q : ℕ} (hq : 3 ≤ q) (d t : ℕ)

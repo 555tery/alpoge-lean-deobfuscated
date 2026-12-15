@@ -32,7 +32,8 @@ theorem arithmetic_action_map_end (f : Module.End R M.W) (t : Matrix κ ι R) (x
   funext k
   simp [arithmeticAction_apply]
 
-theorem Generated.bounded_images_form_sublattice {𝒰 : Set (M.Sub Unit)} {f : Module.End R M.W} (h : ∀ U ∈ 𝒰, U.BoundedTensorSublattice f) {S : M.Sub ι}
+theorem Generated.bounded_images_form_sublattice {𝒰 : Set (M.Sub Unit)} {f : Module.End R M.W} (h : ∀ U ∈ 𝒰,
+    U.BoundedTensorSublattice f) {S : M.Sub ι}
     (hS : Generated 𝒰 ι S) : S.BoundedTensorSublattice f := by
   induction hS with
   | gen hU => exact h _ hU
@@ -96,7 +97,8 @@ theorem dimension_map_end_of_injective {f : M.toSubmoduleModel.endomorphismAlgeb
   rw [right, hInfRight] at h₂
   linarith
 
-theorem exists_isometry_fixed_iff_stable {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : Function.Bijective f.1) : ∃ φ : M.F → M.F, Isometry φ ∧
+theorem exists_isometry_fixed_iff_stable {f : M.toSubmoduleModel.endomorphismAlgebra} (hf : Function.Bijective f.1) :
+    ∃ φ : M.F → M.F, Isometry φ ∧
     ∀ y, φ y = y ↔ ∀ a, (y.step a).BoundedTensorSublattice f.1 := by
   have top : Sub.mapEnd f (⊤ : M.Sub Unit) = ⊤ := top_le_iff.1 fun y _ => by
     obtain ⟨w, hw⟩ := hf.2 (y ())
@@ -104,7 +106,8 @@ theorem exists_isometry_fixed_iff_stable {f : M.toSubmoduleModel.endomorphismAlg
   have inf : ∀ A B : M.Sub Unit, Sub.mapEnd f (A ⊓ B) = A.mapEnd f ⊓ B.mapEnd f := fun A B =>
     Subtype.ext (Submodule.map_inf _ fun x y e => funext fun i => hf.1 (congrFun e i))
   let F : M.Sub Unit →o M.Sub Unit := ⟨Sub.mapEnd f, fun _ _ => Sub.map_end_mono f⟩
-  refine ⟨Filtration2.map2 F (dimension_map_end_of_injective hf.1) top, Isometry.of_dist_eq (Filtration2.dist_map_of_preserves_inf F _ top inf), fun y => ⟨?_, ?_⟩⟩
+  refine ⟨Filtration2.map2 F (dimension_map_end_of_injective hf.1) top,
+      Isometry.of_dist_eq (Filtration2.dist_map_of_preserves_inf F _ top inf), fun y => ⟨?_, ?_⟩⟩
   · intro h a x hx
     rw [← h]
     exact ⟨x, hx, rfl⟩
@@ -116,9 +119,11 @@ theorem exists_isometry_fixed_iff_stable {f : M.toSubmoduleModel.endomorphismAlg
 section approxClosure
 variable {𝒰 𝒰' : Set (M.Sub Unit)} {𝒱 : Set (N.Sub Unit)}
 
-theorem generated_mem_closure {S : M.Sub ι} (h : Generated 𝒰 ι S) : S ∈ M.approxClosure 𝒰 ι := fun ε hε => ⟨S, h, by rwa [ValuedLattice.valDist_self]⟩
+theorem generated_mem_closure {S : M.Sub ι} (h : Generated 𝒰 ι S) : S ∈ M.approxClosure 𝒰 ι := fun ε hε =>
+    ⟨S, h, by rwa [ValuedLattice.valDist_self]⟩
 
-theorem mem_closure_of_approx {S : M.Sub ι} (h : ∀ ε > 0, ∃ T ∈ M.approxClosure 𝒰 ι, ValuedLattice.dist2 S T < ε) : S ∈ M.approxClosure 𝒰 ι := fun ε hε => by
+theorem mem_closure_of_approx {S : M.Sub ι} (h : ∀ ε > 0, ∃ T ∈ M.approxClosure 𝒰 ι, ValuedLattice.dist2 S T < ε) :
+    S ∈ M.approxClosure 𝒰 ι := fun ε hε => by
   obtain ⟨T, hT, h₁⟩ := h _ (half_pos hε)
   obtain ⟨B, hB, h₂⟩ := hT _ (half_pos hε)
   exact ⟨B, hB, by linarith [ValuedLattice.valDist_triangle S T B]⟩
@@ -132,14 +137,17 @@ include hφ
 theorem dist_app_le (S T : M.Sub ι) : ValuedLattice.dist2 (L := N.Sub ι) (φ.app ι S) (φ.app ι T) ≤ ValuedLattice.dist2 S T :=
   ValuedLattice.valDist_map_le (L := M.Sub ι) (L' := N.Sub ι) (fun _ _ => φ.mono) hφ S T
 
-theorem app_mem_generated_closure (h : ∀ U ∈ 𝒰, φ.app Unit U ∈ 𝒱) {S : M.Sub ι} (hS : S ∈ M.approxClosure 𝒰 ι) : φ.app ι S ∈ N.approxClosure 𝒱 ι :=
+theorem app_mem_generated_closure (h : ∀ U ∈ 𝒰, φ.app Unit U ∈ 𝒱) {S : M.Sub ι} (hS : S ∈ M.approxClosure 𝒰 ι) :
+    φ.app ι S ∈ N.approxClosure 𝒱 ι :=
   fun ε hε => (hS ε hε).elim fun B hB =>
     ⟨_, φ.generated_app (fun U hU => .gen (h U hU)) hB.1, (dist_app_le hφ S B).trans_lt hB.2⟩
 end approxClosure
 
-theorem app_eq_of_fix_generators {𝒰 : Set (M.Sub Unit)} {φ : M.toSubmoduleModel.Hom M.toSubmoduleModel} (hφ : ∀ S : M.Sub ι, size2 (φ.app ι S) = size2 S)
+theorem app_eq_of_fix_generators {𝒰 : Set (M.Sub Unit)} {φ : M.toSubmoduleModel.Hom M.toSubmoduleModel} (hφ :
+    ∀ S : M.Sub ι, size2 (φ.app ι S) = size2 S)
     (h : ∀ U ∈ 𝒰, φ.app Unit U = U) {S : M.Sub ι} (hS : S ∈ M.approxClosure 𝒰 ι) : φ.app ι S = S := by
-  refine ValuedLattice.eq_of_valDist_eq_zero (L := M.Sub ι) (le_antisymm (le_of_forall_pos_le_add fun ε hε => ?_) (ValuedLattice.valDist_nonneg _ _))
+  refine ValuedLattice.eq_of_valDist_eq_zero (L := M.Sub ι) (le_antisymm (le_of_forall_pos_le_add fun ε hε =>
+      ?_) (ValuedLattice.valDist_nonneg _ _))
   obtain ⟨B, hB, hd⟩ := hS _ (half_pos hε)
   have fix : φ.app ι B = B := φ.app_eq_of_eq_on_generators (ψ := Hom.id2 _) h hB
   have h₁ := dist_app_le hφ S B
@@ -177,9 +185,12 @@ theorem cell_split_of_mem_generated_closure {𝒰 : Set (M.Sub Unit)} (h𝒰 : �
   exact lt_of_pow_lt_pow_left₀ 2 hε.le hd
 end CancelsOnSteps
 
-theorem compatible_proj_of_opposite_pairs {K : Type} [Field K] {M : FiniteRankModel.{u} K} {α : K} (h₀ : α ≠ 0) (h₁ : α ≠ 1) {n n' m m' y : M.F}
-    (h : Filtration2.IsOpposite n n') (hn : n.mean2 = 0) (hm : Filtration2.IsOpposite m m') (km : Filtration2.CancelsOnSteps n n' m) (hCancelsPrime : Filtration2.CancelsOnSteps n n' m')
-    (eventually_frobenius_lift_bound : Filtration2.CancelsOnSteps n n' y) : Filtration2.CancelsOnSteps n n' (CompleteCATZeroSpace.proj {z | Orthogonal2 m m' z} y) := by
+theorem compatible_proj_of_opposite_pairs {K : Type} [Field K] {M : FiniteRankModel.{u} K} {α : K} (h₀ :
+    α ≠ 0) (h₁ : α ≠ 1) {n n' m m' y : M.F}
+    (h : Filtration2.IsOpposite n n') (hn : n.mean2 = 0) (hm : Filtration2.IsOpposite m m') (km :
+        Filtration2.CancelsOnSteps n n' m) (hCancelsPrime : Filtration2.CancelsOnSteps n n' m')
+    (eventually_frobenius_lift_bound : Filtration2.CancelsOnSteps n n' y) : Filtration2.CancelsOnSteps n n'
+        (CompleteCATZeroSpace.proj {z | Orthogonal2 m m' z} y) := by
   obtain ⟨E, idem, hE⟩ := exists_idempotents_cell_split_iff h hn
   refine fun a => (hE _).2 fun e he => ?_
   have hIdem : ∀ w, e.1 (e.1 w) = e.1 w := fun w => LinearMap.congr_fun (congrArg Subtype.val (idem e he)) w
@@ -200,7 +211,8 @@ theorem compatible_proj_of_opposite_pairs {K : Type} [Field K] {M : FiniteRankMo
   have cc := isClosedCone_compatible hm
   have hp : Orthogonal2 m m' (CompleteCATZeroSpace.proj {z | Orthogonal2 m m' z} y) := CompleteCATZeroSpace.proj_mem cc y
   refine (bounded_images_form_sublattice _).1 ((fix _).1 (CompleteCATZeroSpace.eq_proj_of_dist_le cc ?_ ?_) a)
-  · rwa [Set.mem_ofPred_eq, Orthogonal2, ← hFix m km, ← hFix m' hCancelsPrime, inner_isometry_of_map_zero iso zero, inner_isometry_of_map_zero iso zero, hFix m km,
+  · rwa [Set.mem_ofPred_eq, Orthogonal2, ← hFix m km, ← hFix m' hCancelsPrime, inner_isometry_of_map_zero iso zero,
+      inner_isometry_of_map_zero iso zero, hFix m km,
       hFix m' hCancelsPrime]
   · nth_rw 1 [← hFix y eventually_frobenius_lift_bound]
     exact (iso.dist_eq _ _).le

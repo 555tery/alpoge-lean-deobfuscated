@@ -267,10 +267,10 @@ private lemma eval_swapped_eq_dehomogenize {K : Type} [Field K] (G : MvPolynomia
 private lemma rename_swap_swap {K : Type} [Field K] (G : MvPolynomial (Fin 2) K) :
     rename (Equiv.swap (0 : Fin 2) 1) (rename (Equiv.swap (0 : Fin 2) 1) G) = G := by
   rw [rename_rename]
-  have auxiliaryBlockCompatibility : ⇑(Equiv.swap (0 : Fin 2) 1) ∘ ⇑(Equiv.swap (0 : Fin 2) 1) = id := by
+  have hSwapInvol : ⇑(Equiv.swap (0 : Fin 2) 1) ∘ ⇑(Equiv.swap (0 : Fin 2) 1) = id := by
     funext i
     simp
-  rw [auxiliaryBlockCompatibility, rename_id_apply]
+  rw [hSwapInvol, rename_id_apply]
 
 private lemma homogenize_dehomogenize_eq_swap {K : Type} [Field K] {q : ℕ} {G : MvPolynomial (Fin 2) K}
     (hG : G.IsHomogeneous q) :
@@ -281,7 +281,7 @@ private lemma eval_homogenize_one_zero {K : Type} [Field K] (p : Polynomial K) (
     eval ![1, 0] (p.homogenize n) = p.coeff n := by
   rw [Polynomial.homogenize, map_sum, Finset.sum_eq_single (n, 0)]
   · simp [eval_monomial, Finsupp.prod_fintype]
-  · rintro ⟨k, l⟩ hCeil hNonzero
+  · rintro ⟨k, l⟩ hPair hNonzero
     have hl : l ≠ 0 := by
       rintro rfl
       simp_all
@@ -309,7 +309,7 @@ theorem dehomogenize_degree_and_separable : DehomogenizedDegreeAndSeparability :
   refine ⟨hIndexWeightEq, ?_⟩
   rw [PerfectField.separable_iff_squarefree]
   rintro p ⟨g, hpg⟩
-  have hfNeZero2 : dehomogenizeAtFirstOne G ≠ 0 := fun h => hc (by simp [h])
+  have hNeZero : dehomogenizeAtFirstOne G ≠ 0 := fun h => hc (by simp [h])
   have hp0 : p ≠ 0 := by
     rintro rfl
     simp_all
@@ -319,13 +319,13 @@ theorem dehomogenize_degree_and_separable : DehomogenizedDegreeAndSeparability :
   have hsum : q = p.natDegree + p.natDegree + g.natDegree := by
     rw [← hIndexWeightEq, hpg, Polynomial.natDegree_mul (mul_ne_zero hp0 hp0) hg0,
         Polynomial.natDegree_mul hp0 hp0]
-  have hProdBound : G = rename (Equiv.swap (0 : Fin 2) 1) (p.homogenize p.natDegree) *
+  have hGEq : G = rename (Equiv.swap (0 : Fin 2) 1) (p.homogenize p.natDegree) *
       rename (Equiv.swap (0 : Fin 2) 1) (p.homogenize p.natDegree) *
       rename (Equiv.swap (0 : Fin 2) 1) (g.homogenize g.natDegree) := by
     rw [← map_mul, ← map_mul, ← Polynomial.homogenize_mul _ _ le_rfl le_rfl,
       ← Polynomial.homogenize_mul _ _ Polynomial.natDegree_mul_le le_rfl, ← hsum, ← hpg, hH,
       rename_swap_swap]
-  have hunit := (hsq _ ⟨_, hProdBound⟩).map (rename (Equiv.swap (0 : Fin 2) 1))
+  have hunit := (hsq _ ⟨_, hGEq⟩).map (rename (Equiv.swap (0 : Fin 2) 1))
   rw [rename_swap_swap] at hunit
   simpa [Polynomial.aeval_homogenize_X_one _ le_rfl] using hunit.map
       (aeval ![Polynomial.X, (1 : Polynomial K)])
@@ -352,17 +352,17 @@ end BinaryBezoutFromUnivariateBounds
 
 open BinaryBezoutFromUnivariateBounds in
 theorem binary_bezout_from_univariate_bounds : BinaryBezoutFromUnivariateBounds := by
-  intro hAC hAEstimate hConstBound3 F _ _ q G B' hq hG hsq hPairZeroOne hB' hCoeffBound
-  obtain ⟨hACLeft, hAuxConclusion⟩ := hAC (𝓞 F) q G hG
+  intro hAC hAEstimate hConstBound F _ _ q G B' hq hG hsq hPairZeroOne hB' hCoeffBound
+  obtain ⟨hFirstAC, hSecondAC⟩ := hAC (𝓞 F) q G hG
   have hinj : Function.Injective (algebraMap (𝓞 F) F) := RingOfIntegers.coe_injective
-  have hValRatio : evalBinaryForm (map (algebraMap (𝓞 F) F) G) 0 1 ≠ 0 := by
+  have hMapEvalNeZero : evalBinaryForm (map (algebraMap (𝓞 F) F) G) 0 1 ≠ 0 := by
     rw [eval_map_zero_one]
     exact fun h => hPairZeroOne (hinj (h.trans (map_zero _).symm))
-  obtain ⟨hIndexWeightEq, hsep⟩ := hAEstimate F q _ (hG.map _) hsq hValRatio
-  rw [hAuxConclusion] at hIndexWeightEq hsep
+  obtain ⟨hIndexWeightEq, hsep⟩ := hAEstimate F q _ (hG.map _) hsq hMapEvalNeZero
+  rw [hSecondAC] at hIndexWeightEq hsep
   rw [Polynomial.natDegree_map_eq_of_injective hinj] at hIndexWeightEq
-  refine hConstBound3 F q (dehomogenizeAtFirstOne G) B' hq hIndexWeightEq hsep hB' fun i => ?_
-  rw [hACLeft i]
+  refine hConstBound F q (dehomogenizeAtFirstOne G) B' hq hIndexWeightEq hsep hB' fun i => ?_
+  rw [hFirstAC i]
   split_ifs
   · exact hCoeffBound _
   · rw [log_house_zero2]; exact hB'

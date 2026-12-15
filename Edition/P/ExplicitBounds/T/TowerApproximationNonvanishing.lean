@@ -77,7 +77,8 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
   have hWeightMul : ∀ {n m : ℕ} {u v : K[X][X]}, HasWeightedDegreeBound a n u → HasWeightedDegreeBound a m v →
       HasWeightedDegreeBound a ((n + m : ℕ) : ℤ) (u * v) :=
     fun hu hWitness => hWeightCongr (by push_cast; ring) (hmul _ _ _ _ hu hWitness)
-  have hWeightSub : ∀ {n : ℕ} {u v : K[X][X]}, HasWeightedDegreeBound a n u → HasWeightedDegreeBound a n v → HasWeightedDegreeBound a n (u - v) :=
+  have hWeightSub : ∀ {n : ℕ} {u v : K[X][X]}, HasWeightedDegreeBound a n u → HasWeightedDegreeBound a n v →
+      HasWeightedDegreeBound a n (u - v) :=
     fun hu hWitness => (hCurveAux _ _ _ hu hWitness).2
   have hWeightOne : HasWeightedDegreeBound a ((0 : ℕ) : ℤ) (1 : K[X][X]) := by
     intro i hi
@@ -140,7 +141,8 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
       rw [C_pow]
       exact hWeightCongr (by congr 1; omega) (hWeightMul (hWeightPow p hWeightConstDelta) hWeightQt)
     have t2 : HasWeightedDegreeBound a ((p * δ + D - 2 * p : ℕ) : ℤ) (b ^ p * innerDerivative G ^ p * qs) :=
-      hWeightCongr (by rw [← hComparisonBound]; push_cast; ring) (hWeightMul (hWeightMul (hWeightPow p hWeightB) (hWeightPow p hWeightPartialG)) hWeightQs)
+      hWeightCongr (by rw [← hComparisonBound]; push_cast; ring) (hWeightMul (hWeightMul (hWeightPow p hWeightB)
+          (hWeightPow p hWeightPartialG)) hWeightQs)
     have h' := (hProductMembership N _ G _ hmonic hWeight hwG (hWeightSub (hWeightSub t1 t2) hWeightRPrime)).2
     rw [hSecondComparisonEq, Polynomial.mul_divByMonic_cancel_left _ hmonic] at h'
     exact hWeightCongr (by push_cast [Nat.cast_sub hANLeSubTwoP]; ring) h'
@@ -184,32 +186,38 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
   rw [← hLiftIdentity] at hCurveIdentity
   set wittEval := (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoTermWittVariables p K)
       (threeVariableEmbedding latticeInputIndex)).coeff 1
-  set renamedCompanion := renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly3 (derivative mappedPoly3)))
+  set renamedCompanion := renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3),
+      2] (normInAdjoinRoot mappedPoly3 (derivative mappedPoly3)))
   set curvePoly := renameToZerothCoordinates2 K (threeVariableEmbedding mappedPoly3)
   set liftedPartialOne := renameToZerothCoordinates2 K (MvPolynomial.pderiv 1 (threeVariableEmbedding mappedPoly3))
   set partialZ := renameToZerothCoordinates2 K (MvPolynomial.pderiv 2 (threeVariableEmbedding mappedPoly3))
   set x0 : CurveWittPolynomial K := MvPolynomial.X ((0 : Fin 3), (0 : Fin 2))
-  have hDerivativeFactorEq : renamedCompanion - weightedHomogenization2 a degProd b * liftedPartialOne = curvePoly * weightedHomogenization2 a (δ - a * N) hb1 := by
+  have hDerivativeFactorEq : renamedCompanion - weightedHomogenization2 a degProd b * liftedPartialOne =
+      curvePoly * weightedHomogenization2 a (δ - a * N) hb1 := by
     refine eq_of_eval_eq_off_hyperplane ((0 : Fin 3), (0 : Fin 2)) fun ξ hx => ?_
     obtain ⟨e0, hEvalFirst, -, -, hEvalSpec7⟩ := ev ξ hx
     have hEvalCongr := congrArg (fun u => evalBivariate2 u (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a)) hDeltaFactorEq
     simp only [chart_eval_sub, evalTwo_mul, evalTwo_C] at hEvalCongr
-    rw [map_sub, map_mul, map_mul, hEvalSpec7, hEvalFirst, e0, eval_weightedHomogenize hWeightB ξ hx, eval_weightedHomogenize hWeightDeltaQuotient ξ hx]
+    rw [map_sub, map_mul, map_mul, hEvalSpec7, hEvalFirst, e0, eval_weightedHomogenize hWeightB ξ hx,
+        eval_weightedHomogenize hWeightDeltaQuotient ξ hx]
     set x := ξ (0, 0)
     have hPowMul3 : x ^ degProd * x ^ (a * N - a) = x ^ δ := by rw [← pow_add, hPredIdentity]
     have hPowSplit3 : x ^ (a * N) * x ^ (δ - a * N) = x ^ δ := by rw [← pow_add, Nat.add_sub_cancel' hANLeANMulPred]
     linear_combination x ^ δ * hEvalCongr - (evalBivariate2 b _ _ * evalBivariate2 (derivative G) _ _) * hPowMul3 -
       (evalBivariate2 G _ _ * evalBivariate2 hb1 _ _) * hPowSplit3
-  have hB1 : renamedCompanion ^ p * weightedHomogenization2 a D q - x0 ^ p * weightedHomogenization2 a degProd b ^ p * weightedHomogenization2 a (D - (a
+  have hB1 : renamedCompanion ^ p * weightedHomogenization2 a D q - x0 ^ p * weightedHomogenization2 a degProd b ^ p *
+      weightedHomogenization2 a (D - (a
       + 1) * p) qs *
-      renameToZerothCoordinates2 K C0 - weightedHomogenization2 a (p * δ + D) R = curvePoly * weightedHomogenization2 a (p * δ + D - a * N) h1 :=
+      renameToZerothCoordinates2 K C0 - weightedHomogenization2 a (p * δ + D) R =
+          curvePoly * weightedHomogenization2 a (p * δ + D - a * N) h1 :=
           by
     refine eq_of_eval_eq_off_hyperplane ((0 : Fin 3), (0 : Fin 2)) fun ξ hx => ?_
     obtain ⟨e0, -, -, hEvalThird, hEvalSpec7⟩ := ev ξ hx
     have hEvalCongr := congrArg (fun u => evalBivariate2 u (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a)) hFirstComparisonEq
     simp only [chart_eval_sub, evalTwo_mul, chart_eval_pow, evalTwo_C, Polynomial.eval_pow] at hEvalCongr
     simp only [x0, map_sub, map_mul, map_pow, MvPolynomial.eval_X]
-    rw [hEvalSpec7, e0, hEvalThird, eval_weightedHomogenize hq ξ hx, eval_weightedHomogenize hWeightB ξ hx, eval_weightedHomogenize hWeightQs ξ hx,
+    rw [hEvalSpec7, e0, hEvalThird, eval_weightedHomogenize hq ξ hx, eval_weightedHomogenize hWeightB ξ hx,
+        eval_weightedHomogenize hWeightQs ξ hx,
       eval_weightedHomogenize hWeightR ξ hx, eval_weightedHomogenize hWeightFirstQuotient ξ hx]
     set x := ξ (0, 0)
     have hPowMul3 : (x ^ δ) ^ p * x ^ D = x ^ (p * δ + D) := by rw [← pow_mul, ← pow_add, mul_comm δ p]
@@ -222,9 +230,11 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
       congr 1
       omega
     linear_combination x ^ (p * δ + D) * hEvalCongr + (Δ.eval _ ^ p * evalBivariate2 q _ _) * hPowMul3 -
-      (evalBivariate2 b _ _ ^ p * evalBivariate2 qs _ _ * evalBivariate2 c _ _) * hPowSplit3 - (evalBivariate2 G _ _ * evalBivariate2 h1 _ _) *
+      (evalBivariate2 b _ _ ^ p * evalBivariate2 qs _ _ * evalBivariate2 c _ _) * hPowSplit3 - (evalBivariate2 G _ _ *
+          evalBivariate2 h1 _ _) *
           hPowCombine
-  have hPowComparison : renamedCompanion ^ p * weightedHomogenization2 a (D - 2 * p) qt - weightedHomogenization2 a degProd b ^ p * weightedHomogenization2 a (D -
+  have hPowComparison : renamedCompanion ^ p * weightedHomogenization2 a (D - 2 * p) qt -
+      weightedHomogenization2 a degProd b ^ p * weightedHomogenization2 a (D -
       (a + 1) * p) qs *
       partialZ ^ p - weightedHomogenization2 a (p * δ + D - 2 * p) R' = curvePoly * weightedHomogenization2 a (p * δ + D - 2 * p - a *
           N) h2 := by
@@ -233,7 +243,8 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
     have hEvalCongr := congrArg (fun u => evalBivariate2 u (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a)) hSecondComparisonEq
     simp only [chart_eval_sub, evalTwo_mul, chart_eval_pow, evalTwo_C, Polynomial.eval_pow] at hEvalCongr
     simp only [map_sub, map_mul, map_pow]
-    rw [hEvalSpec7, e0, hEvalSecond, eval_weightedHomogenize hWeightQt ξ hx, eval_weightedHomogenize hWeightB ξ hx, eval_weightedHomogenize hWeightQs ξ hx,
+    rw [hEvalSpec7, e0, hEvalSecond, eval_weightedHomogenize hWeightQt ξ hx, eval_weightedHomogenize hWeightB ξ hx,
+        eval_weightedHomogenize hWeightQs ξ hx,
       eval_weightedHomogenize hWeightRPrime ξ hx, eval_weightedHomogenize hWeightSecondQuotient ξ hx]
     set x := ξ (0, 0)
     have hPowMul3 : (x ^ δ) ^ p * x ^ (D - 2 * p) = x ^ (p * δ + D - 2 * p) := by
@@ -250,14 +261,18 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
       congr 1
       omega
     linear_combination x ^ (p * δ + D - 2 * p) * hEvalCongr + (Δ.eval _ ^ p * evalBivariate2 qt _ _) * hPowMul3 -
-      (evalBivariate2 b _ _ ^ p * evalBivariate2 qs _ _ * evalBivariate2 (innerDerivative G) _ _ ^ p) * hPowSplit3 - (evalBivariate2 G _ _ *
+      (evalBivariate2 b _ _ ^ p * evalBivariate2 qs _ _ * evalBivariate2 (innerDerivative G) _ _ ^ p) *
+          hPowSplit3 - (evalBivariate2 G _ _ *
           evalBivariate2 h2 _ _) * hPowCombine
-  have hDerivativePowEq : renamedCompanion ^ p = weightedHomogenization2 a degProd b ^ p * liftedPartialOne ^ p + curvePoly ^ p * weightedHomogenization2 a (δ - a * N) hb1 ^
+  have hDerivativePowEq : renamedCompanion ^ p = weightedHomogenization2 a degProd b ^ p * liftedPartialOne ^ p +
+      curvePoly ^ p * weightedHomogenization2 a (δ - a * N) hb1 ^
       p := by
-    rw [show renamedCompanion = weightedHomogenization2 a degProd b * liftedPartialOne + curvePoly * weightedHomogenization2 a (δ - a * N) hb1
+    rw [show renamedCompanion = weightedHomogenization2 a degProd b * liftedPartialOne + curvePoly *
+        weightedHomogenization2 a (δ - a * N) hb1
         by linear_combination hDerivativeFactorEq,
       add_pow_char, mul_pow, mul_pow]
-  have key : renamedCompanion ^ p * (weightedHomogenization2 a D q + weightedHomogenization2 a (D - (a + 1) * p) qs * weightedWittSMinor p a +
+  have key : renamedCompanion ^ p * (weightedHomogenization2 a D q + weightedHomogenization2 a (D - (a + 1) *
+      p) qs * weightedWittSMinor p a +
         weightedHomogenization2 a (D - 2 * p) qt * wittTMinor p) =
       weightedHomogenization2 a (p * δ + D) R + weightedHomogenization2 a (p * δ + D - 2 * p) R' * wittTMinor p +
         curvePoly * (weightedHomogenization2 a (p * δ + D - a * N) h1 + weightedHomogenization2 a (p * δ + D - 2 * p - a * N) h2

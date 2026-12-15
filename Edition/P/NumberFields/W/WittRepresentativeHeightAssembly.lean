@@ -28,9 +28,9 @@ private theorem block_projection_preserves_row_eval {A : LocalExpansionData} {n 
     rw [Finset.sum_eq_single α (fun β _ hβ => by simp [hβ]) (by simp)]
     simp
 
-private theorem exists_single_weight_approx_of_geodesic (hAssume : ModelPointGeometry) (hDistBound9 : FrameApproximationLawsHold) (hVectorCard : ShearFrameLaws) {A : LocalExpansionData}
+private theorem exists_single_weight_approx_of_geodesic (hModelGeom : ModelPointGeometry) (hFrameLaws : FrameApproximationLawsHold) (hShearLaws : ShearFrameLaws) {A : LocalExpansionData}
     {n : ℕ} {K : ValueContext A n} (hK : K.Std) {σ : Type} [Fintype σ] [DecidableEq σ] [IndexIntegrality σ]
-    (Z : σ × K.C → IntegerObservable) (z : σ → ℝ) (hBaseRelation : JointLawApproximation Z (K.flipFirstBlock z) 0)
+    (Z : σ × K.C → IntegerObservable) (z : σ → ℝ) (hZero20 : JointLawApproximation Z (K.flipFirstBlock z) 0)
     (hsize : ∀ α, K.Size2 (IndexIntegrality.int α) (z α)) (i : σ × Fin n) (t : ℝ≥0) :
     ∃ y, A.AdmissibleData (⌈(t : ℝ) * K.ρ₁⌉₊ + 1)
         ((t : ℝ) * (((i.2 : ℕ) + 1) * K.S.κ * z i.1 + K.invLogPow 90 * K.lam * K.J)) y ∧
@@ -38,22 +38,22 @@ private theorem exists_single_weight_approx_of_geodesic (hAssume : ModelPointGeo
         K.S.IsFrameApproximationAtPrime P Z (K.importedIteratedJumpAckermannBound σ) (Pi.single i t) y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π) := by
   obtain ⟨α, j⟩ := i
   have hV : JointLawApproximation (fun I => Z (α, I)) (fun I => max K.hXAux (z α - K.agreeOff I)) 0 :=
-    ArithmeticCore.E.CoordIndex.box_approx_restrict Z (K.flipFirstBlock z) 0 hBaseRelation ⟨Prod.mk α, Prod.mk_right_injective α⟩
+    ArithmeticCore.E.CoordIndex.box_approx_restrict Z (K.flipFirstBlock z) 0 hZero20 ⟨Prod.mk α, Prod.mk_right_injective α⟩
   obtain ⟨y₁, ⟨hfin, hPoint, hD⟩, B, hB, hrep⟩ := hK.one (IndexIntegrality.int α) (z α) j _ (hsize α) hV
   obtain ⟨y, hyMem, hySpec, hyBound, hdist⟩ := A.exists_scaled_step_approx hfin hPoint.bounded2 t
   refine ⟨y, ⟨hyMem, hySpec, hyBound.trans (mul_le_mul_of_nonneg_left hD t.2)⟩, B, hB,
-    fun P hP hBControl => ?_⟩
-  have hframe : IsFrameAtPrime P (K.importedIteratedJumpAckermannBound σ) := ((hVectorCard K).1 σ).frame P
+    fun P hP hMem56 => ?_⟩
+  have hframe : IsFrameAtPrime P (K.importedIteratedJumpAckermannBound σ) := ((hShearLaws K).1 σ).frame P
   have h1 : K.S.IsFrameApproximationAtPrime P Z (fun _ : Unit => K.importedIteratedJumpAckermannBound σ α) (Pi.single ((), j) 1) y₁ (K.invLogPow 90)
       (100 * K.π) := by
-    have := (hDistBound9 K.S P _ _ _ _ _ _ hP (hrep P hP hBControl)).carry Z
+    have := (hFrameLaws K.S P _ _ _ _ _ _ hP (hrep P hP hMem56)).carry Z
       (fun (v : σ × K.C → ℤ) (I : K.C) => v (α, I)) _ 1 0 hV.1 (is_adapted_refl_zero _) (block_projection_preserves_row_eval K α)
     rwa [one_smul, sub_zero] at this
-  have h2 := (hDistBound9 K.S P _ _ _ _ _ _ hP h1).smul t
-  have h3 := (hDistBound9 K.S P _ _ _ _ _ _ hP h2).controlled_approx_of_same_point y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π)
+  have h2 := (hFrameLaws K.S P _ _ _ _ _ _ hP h1).smul t
+  have h3 := (hFrameLaws K.S P _ _ _ _ _ _ hP h2).controlled_approx_of_same_point y ((t : ℝ) * K.invLogPow 90 + 2) (100 * K.π)
     (by linarith) le_rfl
   refine ⟨hframe, fun E hE => ?_⟩
-  have hsub := (hAssume K.S P (K.importedIteratedJumpAckermannBound σ) E hP hframe hE.1).sub (fun _ : Unit => α)
+  have hsub := (hModelGeom K.S P (K.importedIteratedJumpAckermannBound σ) E hP hframe hE.1).sub (fun _ : Unit => α)
     (Pi.single (α, j) t) (t • Pi.single ((), j) 1) (fun _ _ _ => Subsingleton.elim _ _)
     (fun _ j' => by by_cases h : j' = j <;> simp [h])
     (fun x hx => by
@@ -92,10 +92,10 @@ private theorem affine_height_eq_sum2 {A : LocalExpansionData} {n : ℕ} (K : Va
   exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun j _ => by ring
 
 theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduction := by
-  intro hInput hAssume hDistBound9 hAux hVectorCard A n K hK σ _ _ _ Z z a hBaseRelation hsize hcard hsum
+  intro hInput hModelGeom hFrameLaws hAux hShearLaws A n K hK σ _ _ _ Z z a hZero20 hsize hcard hsum
   have hN := hK.num
   choose y hobj hrep using fun i : σ × Fin n =>
-    exists_single_weight_approx_of_geodesic hAssume hDistBound9 hVectorCard hK Z z hBaseRelation hsize i (a i)
+    exists_single_weight_approx_of_geodesic hModelGeom hFrameLaws hShearLaws hK Z z hZero20 hsize i (a i)
   set N : ℕ := Fintype.card (σ × Fin n) with hNSpec
   set R : ℕ := K.Q ^ 29 * K.ρ₁ with hRDef
   have hNLeQ : N ≤ K.Q ^ 16 := by
@@ -170,7 +170,7 @@ theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduc
       have : (i.2 : ℕ) + 1 ≤ n := i.2.isLt
       exact (by exact_mod_cast this : ((i.2 : ℕ) : ℝ) + 1 ≤ n).trans hN.n_le_Q
     obtain ⟨hzLower, hz2⟩ := nonneg_and_le_two_mul_J_of_size hN (hsize i.1)
-    have hκ := K.S.hKappaNonneg
+    have hκ := K.S.kappa_nonneg3
     exact mul_le_mul (mul_le_mul hj hN.ackermannBound2.2 hκ hN.qpow_pos.le) hz2 hzLower (by positivity)
   have hAffineHeightBound : K.affineHeight2 z a ≤ (K.Q : ℝ) ^ 28 * (K.Q * (2 / 5 * K.lam ^ 2) * (2 * K.J)) := by
     rw [affine_height_eq_sum2]
@@ -212,7 +212,7 @@ theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduc
     have := (hInput K.S).all Finset.univ (K.μ / (K.Q : ℝ) ^ 20) _ fun i _ => hrep i
     rw [Finset.card_univ] at this
     exact (hInput K.S).mono this le_rfl fun P _ hP =>
-      ⟨((hVectorCard K).1 σ).frame P, fun i => hP i (Finset.mem_univ i)⟩
+      ⟨((hShearLaws K).1 σ).frame P, fun i => hP i (Finset.mem_univ i)⟩
   obtain ⟨x, ⟨hxSupport, hxAux, hxD⟩, hxSum⟩ := hAux K.S Z (K.importedIteratedJumpAckermannBound σ) (fun i => Pi.single i (a i)) y R
     (fun i => (a i : ℝ) * c i) (fun i => (a i : ℝ) * K.invLogPow 90 + 2) (100 * K.π) _ hApprox hNRBound hTotalCostBound hPolynomialFamilyBound
   have hsa : ∑ i, Pi.single i (a i) = a := Finset.univ_sum_single a
@@ -256,13 +256,13 @@ theorem bounded_witt_representatives_reduction : BoundedWittRepresentativesReduc
     linarith
   obtain ⟨B, hB, hq⟩ := hxSum
   refine ⟨x, ⟨hxSupport, hxAux.mono hNRLe, hxD.trans (hCostLeHeightAddError.trans hHeightAddErrorLeDOne)⟩,
-    ⟨⟨hxSupport, hxAux.mono (by rw [one_mul]; exact hNRLe.trans hRhoZeroLe), ?_⟩, B, ?_, fun P hP hBControl => ?_⟩,
+    ⟨⟨hxSupport, hxAux.mono (by rw [one_mul]; exact hNRLe.trans hRhoZeroLe), ?_⟩, B, ?_, fun P hP hMem56 => ?_⟩,
     hxD.trans hCostLeHeightAddError⟩
   · rw [Nat.cast_one, one_mul]
     exact (hxD.trans (hCostLeHeightAddError.trans hHeightAddErrorLeDOne)).trans hDOneLeDZero
   · rw [Nat.cast_one, one_mul]
     exact hB.trans (mul_le_mul_of_nonneg_right hTotalErrorLeMu (zero_le_one.trans A.one_le_dim2))
-  · obtain ⟨hfr, hd⟩ := hq P hP hBControl
+  · obtain ⟨hfr, hd⟩ := hq P hP hMem56
     refine ⟨hfr, fun E hE => (hd E ?_).trans hSumLeInvLogPow⟩
     simpa using hE
 

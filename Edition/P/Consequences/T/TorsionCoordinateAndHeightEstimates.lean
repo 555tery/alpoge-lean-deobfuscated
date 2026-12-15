@@ -28,7 +28,8 @@ theorem torsion_x_fixed_of_local_bounds : InertiaActionOfDiscriminantOrder :=
 
 theorem torsion_height_le_j_height_add_log : TorsionInvariantHeightBound :=
   quotient_j_height_of_local_bounds
-    (quotient_identity_of_lattice_product exists_complex_weierstrass_periods (uniformization_of_wp_fibers weierstrassP_surjective_and_fibers)
+    (quotient_identity_of_lattice_product exists_complex_weierstrass_periods (uniformization_of_wp_fibers
+        weierstrassP_surjective_and_fibers)
       (discriminant_product_of_wp_fibers weierstrassP_surjective_and_fibers))
     (infinite_x_bound_of_period_lower_bound exists_complex_weierstrass_periods
       (uniformization_of_wp_fibers weierstrassP_surjective_and_fibers) EllipticArithmetic.lattice_period_lower_bound)

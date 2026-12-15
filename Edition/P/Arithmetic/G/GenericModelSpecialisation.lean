@@ -11,8 +11,8 @@ public import P.Arithmetic.U.UniformArithmeticBoundTransfers
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.UniformCountConsequences MvPolynomial
+namespace ArithmeticCore.UniformSelection.PolyNorms
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Height4 MvPolynomial
 
 def specializeParameters2 {γ ι : Type} (c : γ → ℤ) : MvPolynomial (γ ⊕ ι) ℤ →+* MvPolynomial (Empty ⊕ ι) ℤ :=
   eval₂Hom C (Sum.elim (fun g => C (c g)) fun i => X (.inr i))
@@ -31,4 +31,4 @@ def FiniteGenericModelCover : Prop := ∀ (Φ B : Type) [Fintype Φ] [Fintype B]
 
 def GenericCoverReduction : Prop := SpecialisationTransfer → FiniteGenericModelCover → UniformTranslationBoundReduction
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

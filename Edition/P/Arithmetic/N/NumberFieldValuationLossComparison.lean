@@ -19,11 +19,11 @@ variable {F : Type} [Field F] [NumberField F]
 
 omit [NumberField F] in
 theorem cast_augmented_eval_eq_pow_mul_aeval (g : (𝓞 F)[X]) (a b : 𝓞 F) (hb : b ≠ 0) :
-    ((ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm (augmentedHomogenization2 g) a b : 𝓞 F) : F) =
+    ((ArithmeticCore.Gadget.evalBinaryForm (augmentedHomogenization2 g) a b : 𝓞 F) : F) =
       (b : F) ^ (g.natDegree + 1) * aeval ((a : F) / b) g := by
   have hb' : (b : F) ≠ 0 := by exact_mod_cast hb
   rw [aeval_eq_sum_range, Finset.mul_sum]
-  simp only [ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm, augmentedHomogenization2, MvPolynomial.eval_mul, MvPolynomial.eval_X, map_sum,
+  simp only [ArithmeticCore.Gadget.evalBinaryForm, augmentedHomogenization2, MvPolynomial.eval_mul, MvPolynomial.eval_X, map_sum,
     MvPolynomial.eval_C, map_pow, Matrix.cons_val_zero, Matrix.cons_val_one]
   push_cast
   rw [Finset.mul_sum]
@@ -38,7 +38,7 @@ theorem valuation_coe_eq_intValuation (v : HeightOneSpectrum (𝓞 F)) (x : 𝓞
   v.valuation_of_algebraMap x
 
 theorem valuation_loss_imp_pole_or_zero (g : (𝓞 F)[X]) (a b : 𝓞 F) (hb : b ≠ 0) (v : HeightOneSpectrum (𝓞 F))
-    (h : v.intValuation (ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm (augmentedHomogenization2 g) a b) <
+    (h : v.intValuation (ArithmeticCore.Gadget.evalBinaryForm (augmentedHomogenization2 g) a b) <
       max (v.intValuation a) (v.intValuation b) ^ (g.natDegree + 1)) :
     1 < v.valuation F ((a : F) / b) ∨ v.valuation F (aeval ((a : F) / b) g) < 1 := by
   have hb' : (b : F) ≠ 0 := by exact_mod_cast hb
@@ -82,12 +82,12 @@ end ValuationLossLePolynomialLogRadical
 open ValuationLossLePolynomialLogRadical in
 theorem valuation_loss_le_poly_log_radical : ValuationLossLePolynomialLogRadical := by
   intro F _ _ g a b hb hg
-  unfold ArithmeticCore.SquarefreeHomogeneousForm.normalizedValuationLoss polynomialLogRadical
+  unfold ArithmeticCore.Gadget.normalizedValuationLoss polynomialLogRadical
   refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   set Q : Set (HeightOneSpectrum (𝓞 F)) :=
     {v | 1 < v.valuation F ((a : F) / b) ∨ v.valuation F (aeval ((a : F) / b) g) < 1}
   set P : Set (HeightOneSpectrum (𝓞 F)) :=
-    {v | v.intValuation (ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm (augmentedHomogenization2 g) a b) <
+    {v | v.intValuation (ArithmeticCore.Gadget.evalBinaryForm (augmentedHomogenization2 g) a b) <
       max (v.intValuation a) (v.intValuation b) ^ (g.natDegree + 1)}
   have hQ : Q.Finite := finite_pole_or_zero_places g _ hg
   have hPQ : P ⊆ Q := fun v hWitness => valuation_loss_imp_pole_or_zero g a b hb v hWitness

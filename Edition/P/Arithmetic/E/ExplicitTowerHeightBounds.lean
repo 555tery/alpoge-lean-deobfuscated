@@ -10,7 +10,7 @@ public import P.Arithmetic.H.HeightDescentViaPolynomialRelations
 @[expose] public section
 
 namespace ArithmeticCore.One
-open NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent ArithmeticCore.UniformSelection.HeightDescent.HeightBoundAssembly2
+open NumberField ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms ArithmeticCore.UniformSelection.PolyNorms.HeightBoundAssembly2
 
 theorem transfer_ray_agreement : TangentHeightMonotonicity := by
   rintro σ ι ι' _ _ f x V G G' hG ⟨S, o, o', h₁, h₂, h₃⟩
@@ -26,7 +26,7 @@ theorem relation_height_exponent_le_pow {b : ℕ} (hb : 16 ≤ b) : Quantitative
   have h : QuantitativeMatrixDescent.relationHeightExponent b = b ^ 8 + 3 * b ^ 7 + 5 * b ^ 6 + 10 * b ^ 5 + 5 * b ^ 4 + 6 * b ^ 3 + 2 * b ^ 2 + 4 * b ^ 1 := by
     simp only [QuantitativeMatrixDescent.relationHeightExponent, QuantitativeMatrixDescent.scaledIntegralSizeBound, QuantitativeMatrixDescent.generatorSizeExponent, QuantitativeMatrixDescent.integralSizeExponent, QuantitativeMatrixDescent.constantCoeffExponent]
     ring
-  have hAuxBound : 16 ^ 8 * b ^ 8 ≤ b ^ 16 := (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hb 8)).trans_eq (by ring)
+  have hPowLe : 16 ^ 8 * b ^ 8 ≤ b ^ 16 := (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hb 8)).trans_eq (by ring)
   have := p (by norm_num : 7 ≤ 8)
   have := p (by norm_num : 6 ≤ 8)
   have := p (by norm_num : 5 ≤ 8)
@@ -59,7 +59,7 @@ theorem tower_height_bound2 : TowerHeightBound := by
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)] at this
     rw [div_le_iff₀ (by positivity)]
     linarith
-  have derivation_triangular_induction : ∀ s r L X : ℕ, s + r = d → d + n + 2 ≤ L → 2 ≤ X → SumProductState X (2 ^ 2 ^ L) s r (lmulCharpolyCoeffs d x₀) →
+  have hInduct : ∀ s r L X : ℕ, s + r = d → d + n + 2 ≤ L → 2 ≤ X → SumProductState X (2 ^ 2 ^ L) s r (lmulCharpolyCoeffs d x₀) →
       parameterBound4 d n s L * Real.log X ≤ StatementData.ht x₀ → False := by
     intro s
     induction s with
@@ -79,24 +79,24 @@ theorem tower_height_bound2 : TowerHeightBound := by
       have hLogXNonneg : 0 ≤ Real.log X := Real.log_natCast_nonneg X
       have low : ∀ {a : ℕ}, a ≤ (4 * Q + 2) ^ 2 ^ 2 ^ L' → a * Real.log X ≤ StatementData.ht x₀ := fun h =>
         (mul_le_mul_of_nonneg_right (Nat.cast_le.2 h) hLogXNonneg).trans hIndexJ
-      obtain ⟨X', hSqLe, hX1, hX2⟩ := exists_nat_log_scale_bounds (J := StatementData.ht x₀) hParamPos hX (by
+      obtain ⟨X', hXMem, hX1, hX2⟩ := exists_nat_log_scale_bounds (J := StatementData.ht x₀) hParamPos hX (by
         exact_mod_cast low (a := 4 * Q) ((Nat.le_add_right _ 2).trans (Nat.le_self_pow (by positivity) _)))
-      have hX' := hX.trans hSqLe
+      have hX' := hX.trans hXMem
       have e1 : 2 ^ 2 ^ (L' + 1) = 2 ^ 2 ^ L' * 2 ^ 2 ^ L' := by rw [pow_succ, pow_mul, sq]
-      have k1_2 := hLtDoublePow L'
+      have hLStep := hLtDoublePow L'
       have hrel : HasBoundedRelation X' (2 ^ 2 ^ (L' + 1)) S.leftCoordinateMap :=
         hM.2 _ _ _ _ _ _ hX' le_rfl (by
           rw [e1]
           exact Nat.mul_lt_mul_of_pos_left (by omega) (by positivity))
           (has_small_aux_polynomial_of_height_bound s.succ_pos (by omega) hX' hX2 (step (low (Nat.pow_le_pow_left (by omega) _))))
-      obtain ⟨S', hS'⟩ := hM.1 _ _ _ _ _ _ _ _ S hX hSqLe (hDoublePowMono (by omega : L ≤ L' + 1))
+      obtain ⟨S', hS'⟩ := hM.1 _ _ _ _ _ _ _ _ S hX hXMem (hDoublePowMono (by omega : L ≤ L' + 1))
       obtain ⟨S''⟩ := hD X' _ s r d _ S' hr hX' (by have := hLtDoublePow (L' + 1); omega) (hS' ▸ hrel)
       obtain ⟨S₃, -⟩ := hM.1 _ _ _ (2 ^ 2 ^ (L' + 6)) _ _ _ _ S'' hX' le_rfl
         ((relation_height_exponent_le_pow (hDoublePowMono (by omega : 2 ≤ L' + 1))).trans (by
           rw [← pow_mul]
           exact Nat.pow_le_pow_right two_pos (by rw [show L' + 6 = L' + 1 + 5 by ring, pow_add _ _ 5]; omega)))
       exact next X' (by omega) (by omega) hX' S₃ hX1
-  refine derivation_triangular_induction d 0 _ 2 rfl le_rfl le_rfl (initialSumProductState3 _ _) (le_trans ?_ hC)
+  refine hInduct d 0 _ 2 rfl le_rfl le_rfl (initialSumProductState3 _ _) (le_trans ?_ hC)
   exact mul_le_of_le_one_right C0 (by push_cast; linarith [Real.log_two_lt_d9])
 
 theorem tower_parameter_add_six_le {d n L : ℕ} (hL : d + 2 ≤ L) : factorialTowerBound d n L + 6 ≤ (d + 3).factorial ^ 75 * (n + 2) * L := by

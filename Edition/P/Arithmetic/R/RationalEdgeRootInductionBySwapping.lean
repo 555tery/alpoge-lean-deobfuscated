@@ -37,7 +37,8 @@ theorem degree_zero_swap (f : BinaryPolynomial2) :
   have h := degreeOf_rename_of_injective (p := f) (Equiv.swap (0 : Fin 2) 1).injective 1
   rwa [Equiv.swap_apply_right] at h
 
-theorem imported_below_subset {f : BinaryPolynomial2} {S T : Set (ℚ × ℚ)} (h : S ⊆ T) : BoundedBelowOnSublattice f T → BoundedBelowOnSublattice f S := by
+theorem imported_below_subset {f : BinaryPolynomial2} {S T : Set (ℚ × ℚ)} (h : S ⊆ T) : BoundedBelowOnSublattice f T →
+    BoundedBelowOnSublattice f S := by
   rintro ⟨M, b, hM, hb⟩
   exact ⟨M, b, hM, fun z hz => hb z (h hz)⟩
 
@@ -67,7 +68,8 @@ theorem transfer_sparse_from_swap (hT : CoordinateChangeTransport) {f : BinaryPo
 theorem integer_weight_induction_case (hAddStep : IntegerSlopeReduction) {f : BinaryPolynomial2} {n : ℕ} {μ r : ℚ} {S : Set (ℚ × ℚ)}
     (hf : IsMaxWeight f n μ) (hn : (0 : ℚ) < n) (hS : HoldsForPositiveParameters (curveNeighborhood n (r : ℝ)) (· ⊆ S))
     (h3 : 3 ≤ f.totalDegree) (hLamBound : (n : ℚ) ≤ 1 ∨ 2 ≤ f.degreeOf 0)
-    (IH : ∀ g : BinaryPolynomial2, IsMaxWeight g n μ → (edgePolynomial g n μ).natTrailingDegree = edgeRootMultiplicity f n μ r → SectorConclusion g n) :
+    (IH : ∀ g : BinaryPolynomial2, IsMaxWeight g n μ → (edgePolynomial g n μ).natTrailingDegree =
+        edgeRootMultiplicity f n μ r → SectorConclusion g n) :
     HoldsForPositiveParameters (curveNeighborhood n (r : ℝ)) (HasPowerSavingCount f) ∨ SectorExceptionalCase f S := by
   have hn1 : 1 ≤ n := Nat.cast_pos.mp hn
   refine hAddStep f n μ r S hf hn1 hS h3 ?_ IH
@@ -75,10 +77,12 @@ theorem integer_weight_induction_case (hAddStep : IntegerSlopeReduction) {f : Bi
   · exact Or.inl (le_antisymm (by exact_mod_cast h) hn1)
   · exact Or.inr h
 
-theorem reciprocal_weight_induction_case (hEstimates : PowerSavingClosure) (hT : CoordinateChangeTransport) (hAddStep : IntegerSlopeReduction) (hSM : SwapPreservesSlice)
+theorem reciprocal_weight_induction_case (hEstimates : PowerSavingClosure) (hT : CoordinateChangeTransport)
+    (hAddStep : IntegerSlopeReduction) (hSM : SwapPreservesSlice)
     (hST : SwapCurveNeighborhood) (hRS : UnitFractionMultBound) {f : BinaryPolynomial2} {q : ℕ} {μ r : ℚ} {a : ℝ} {S : Set (ℚ × ℚ)}
     (hq : 2 ≤ q) (hr : a ^ q = r) (hf : IsMaxWeight f (1 / q) μ) (ha : 0 < a)
-    (hk : 1 ≤ edgeRootMultiplicity f (1 / q) μ a) (hS : HoldsForPositiveParameters (curveNeighborhood (1 / q) a) (· ⊆ S)) (h3 : 3 ≤ f.totalDegree)
+    (hk : 1 ≤ edgeRootMultiplicity f (1 / q) μ a) (hS : HoldsForPositiveParameters (curveNeighborhood (1 / q) a)
+        (· ⊆ S)) (h3 : 3 ≤ f.totalDegree)
     (h2 : 2 ≤ f.degreeOf 1)
     (IH : ∀ (g : BinaryPolynomial2) (n : ℕ) (ν : ℚ), IsMaxWeight g n ν → 1 ≤ n →
       (edgePolynomial g n ν).natTrailingDegree = edgeRootMultiplicity f (1 / q) μ a →

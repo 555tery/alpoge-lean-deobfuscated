@@ -25,7 +25,8 @@ private theorem padic_val_three_1728 : padicValNat 3 1728 = 3 := by
   rw [show 1728 = 3 ^ 3 * 64 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
     padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
 
-theorem tate_discriminant_bound_two (h₁ : TwoTypeIIIVIVStarBounds) (h₂ : TwoTypeIIIAndIIIStarBounds) (h₃ : TwoTypeIZeroStarAndIIStarBounds)
+theorem tate_discriminant_bound_two (h₁ : TwoTypeIIIVIVStarBounds) (h₂ : TwoTypeIIIAndIIIStarBounds) (h₃ :
+    TwoTypeIZeroStarAndIIStarBounds)
     (h₄ : TwoOddTypeIStarBounds) (h₅ : TwoPositiveEvenTypeIStarBounds) {κ : KodairaSymbol2}
     (hκ : ∀ n, κ ≠ .importedTypeI n) : TateDiscriminantOrderLt 2 κ (κ.componentCount2 + 8) := by
   cases κ with
@@ -41,7 +42,8 @@ theorem tate_discriminant_bound_two (h₁ : TwoTypeIIIVIVStarBounds) (h₂ : Two
   | importedTypeIIIStar => exact h₂.2
   | importedTypeIIStar => exact h₃.2
 
-theorem tate_discriminant_bound_three (h₁ : ThreeUnstarredDiscriminantBounds) (h₂ : ThreeExceptionalStarBounds) (h₃ : ThreeTypeIStarBounds)
+theorem tate_discriminant_bound_three (h₁ : ThreeUnstarredDiscriminantBounds) (h₂ : ThreeExceptionalStarBounds)
+    (h₃ : ThreeTypeIStarBounds)
     {κ : KodairaSymbol2} (hκ : ∀ n, κ ≠ .importedTypeI n) :
     TateDiscriminantOrderLt 3 κ (κ.componentCount2 + 5) := by
   cases κ with
@@ -75,7 +77,8 @@ theorem combine_small_prime_discriminant_bounds (hTate : NonTypeITateDivisibilit
   have h := (hAdmissible2 p h5 W κ hΔ hW).2.2.2 ((dvd_pow_self _ (Nat.succ_ne_zero _)).trans hd) hc
   omega
 
-theorem exists_tate_index_lt_component_count (h₁ : TypesIIIIIIVCoverBounds) (h₂ : ExceptionalStarCoverBounds) (h₃ : TypeIZeroStarCoverBound)
+theorem exists_tate_index_lt_component_count (h₁ : TypesIIIIIIVCoverBounds) (h₂ : ExceptionalStarCoverBounds)
+    (h₃ : TypeIZeroStarCoverBound)
     (h₄ : OddTypeIStarCoverBound) (h₅ : PositiveEvenTypeIStarCoverBound) {p : ℕ} [Fact p.Prime]
     {W : WeierstrassCurve ℤ_[p]} {κ : KodairaSymbol2} (ho : HasCoefficientOrders2 W 1 1 1 1 1)
     (hW : IsTateForm2 W κ) (hκ : ∀ n, κ ≠ .importedTypeI n) :

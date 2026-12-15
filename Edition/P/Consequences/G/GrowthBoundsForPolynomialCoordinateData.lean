@@ -252,7 +252,7 @@ theorem coordinate_data_reduction_holds : CoordinateDataReduction := by
     have hLogNu : 0 ≤ Real.log (ν v) := Real.log_nonneg (hLower3 v)
     have hLogLe8 : 0 ≤ Real.log (G m₂) := Real.log_nonneg hOneAux6
     obtain ⟨b, -, hbmax⟩ := Finset.exists_max_image Finset.univ (fun l => v (z.val (ξ l))) Finset.univ_nonempty
-    have hBase4 : z.val (ξ o) = 1 := by rw [Φ.renameToChartVariables.2.1]; exact importedCharts.AdmissibleBounds.val_one2 z
+    have hBase4 : z.val (ξ o) = 1 := by rw [Φ.inChart.2.1]; exact importedCharts.AdmissibleBounds.val_one2 z
     have hNonneg6 : z.val (ξ b) ≠ 0 := fun h => by
       have := hbmax o (Finset.mem_univ _)
       rw [hBase4, h, map_zero, map_one] at this

@@ -93,7 +93,8 @@ theorem frobeniusLift_X_mem_weightAtMost3 (l : σ) :
   rw [nsmul_eq_mul] at hw
   exact (hw.trans key).le
 
-theorem frobeniusLift_eq_aeval : wittFrobeniusSubstitution p (fun _ : σ => m + 1) K = aeval fun l => wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) :=
+theorem frobeniusLift_eq_aeval : wittFrobeniusSubstitution p (fun _ : σ => m + 1) K = aeval fun l =>
+    wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) :=
   algHom_ext fun l => by rw [aeval_X]
 
 theorem frobeniusLift_C2 (c : K) : wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (C c) = algebraMap K _ c := by
@@ -134,8 +135,10 @@ theorem mem_null_succ_of_forall_mem2 {j : ℕ} {x : CoordPolynomial K fun _ : ι
   rw [ArithmeticCore.null]
   exact Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩, (Submodule.mem_iInf _).2 h3⟩)
 
-theorem mem_null_succ_of_stage_induction {d levelStepCount : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι => n) (hd : 1 ≤ d) (hk : 2 * levelStepCount ≤ k)
-    (h0 : F 0 ∈ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ))
+theorem mem_null_succ_of_stage_induction {d levelStepCount : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι =>
+    n) (hd : 1 ≤ d) (hk : 2 * levelStepCount ≤ k)
+    (h0 : F 0 ∈ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι =>
+        n) K 1 (levelStepCount : ℝ))
     (hs : ∀ j < d, ∀ f, F (j + 1) ∈ (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔
       Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ))
     (hIndexWeightEq : ∀ j, 1 ≤ j → j ≤ d →
@@ -145,7 +148,8 @@ theorem mem_null_succ_of_stage_induction {d levelStepCount : ℕ} (F : ℕ → C
   have h2 : (levelStepCount : ℝ) + levelStepCount ≤ k := by exact_mod_cast (by omega : levelStepCount + levelStepCount ≤ k)
   have hD : weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) ≤ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
     fun _ hx => mem_weightAtMost_of_le hx hStepCountLeK
-  have hWeightProductLe : weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) ≤
+  have hWeightProductLe : weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) * weightAtMost p (fun _ : ι =>
+      n) K 1 (levelStepCount : ℝ) ≤
       weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
     Submodule.mul_le.2 fun _ hQ _ hR => mem_weightAtMost_of_le (mul_mem_weightAtMost hQ hR) h2
   have key : ∀ j, 1 ≤ j → j ≤ d → F j ∈ ArithmeticCore.null p K n k rr τ γ U (j + 1) := by
@@ -170,12 +174,15 @@ theorem mem_null_succ_of_stage_induction {d levelStepCount : ℕ} (F : ℕ → C
             weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) := by
         rcases Nat.eq_zero_or_pos j with rfl | hj
         · have hs0 : Submodule.span K {F 0} ≤
-              (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) :=
+              (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι =>
+                  n) K 1 (levelStepCount : ℝ) :=
             (Submodule.span_singleton_le_iff_mem _ _).2 h0
           calc Submodule.span K {F 0} * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ)
-              ≤ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) *
+              ≤ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι =>
+                  n) K 1 (levelStepCount : ℝ) *
                   weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) := submodule_mul_mono hs0 le_rfl
-            _ = (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * (weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) *
+            _ = (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * (weightAtMost p (fun _ : ι =>
+                n) K 1 (levelStepCount : ℝ) *
                   weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ)) := mul_assoc _ _ _
             _ ≤ _ := submodule_mul_mono (sup_le hC hB) hWeightProductLe
         · have hs1 : Submodule.span K {F j} ≤

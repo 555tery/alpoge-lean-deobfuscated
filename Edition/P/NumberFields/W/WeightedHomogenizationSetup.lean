@@ -14,14 +14,16 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
-open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice2 hQIndep)
+open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount
+    ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice2 hQIndep)
 
 section
 variable {ι κ : Type} {s : ℕ}
 
 def selectedVariableFamily (u : ℕ → ι) : ℕ → Unit → MvPolynomial ι ℤ := fun j _ => X (u j)
 
-def extendedVariableWeights (n k : ℕ) (τ : ι → ℝ) (u : ℕ → ι) : ExtendedIndex2 ι Unit s → ℝ := variableWeights n k τ (selectedVariableFamily u)
+def extendedVariableWeights (n k : ℕ) (τ : ι → ℝ) (u : ℕ → ι) : ExtendedIndex2 ι Unit s → ℝ :=
+    variableWeights n k τ (selectedVariableFamily u)
 
 def unitSlotIndex (s : ℕ) (j : ℕ) : ExtendedIndex2 ι Unit s := stageChoice2 s j ()
 
@@ -77,7 +79,8 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
 open ArithmeticCore.HeightElimination (logHouse)
-open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice2 hQIndep)
+open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount
+    ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice2 hQIndep)
 
 def rootDiscriminantScale (F : Type) [Field F] [NumberField F] : ℝ :=
   2 * (Module.finrank ℚ F : ℝ) ^ 2 * Real.exp (logRootDiscriminant F)
@@ -94,7 +97,8 @@ def ExtendedSetup : Prop := ∀ (F : Type) [Field F] [NumberField F] (ι : Type)
     M ≠ 0 → logNorm2 M ≤ k * J →
   (∀ l, 0 ≤ τ l) ∧ (∀ l, 0 ≤ extendedVariableWeights (s := s) n k τ u l ∧ extendedVariableWeights (s := s) n k τ u l ≤ 1 / 4) ∧
   (∀ j < s, g j ≤ hSecondCoord k ∧ z (u j) ≠ 0 ∧ z (u j) ∣ large_level s z u M ∧ logNorm2 (z (u j)) ≤ weightDenominator k * J / 4 ∧
-    0 ≤ levelWeight3 k γ j ∧ levelWeight3 k γ j + 1 / (hSecondCoord k : ℝ) ≤ g j * (logNorm2 (z (u j)) / (weightDenominator k * J)) ∧ γ j ≤
+    0 ≤ levelWeight3 k γ j ∧ levelWeight3 k γ j + 1 / (hSecondCoord k : ℝ) ≤ g j * (logNorm2 (z (u j)) /
+        (weightDenominator k * J)) ∧ γ j ≤
         (k : ℝ) ^ 2 / 4) ∧
   large_level s z u M ≠ 0 ∧ logNorm2 (large_level s z u M) ≤ hSecondCoord k * (weightDenominator k * J)
 
@@ -104,7 +108,8 @@ def ExtendedRelationBoundsAndVanishing : Prop := ∀ (F : Type) [Field F] [Numbe
   ∀ (heightScale Q' : ℕ) (J : ℝ) (z : ι → 𝓞 F) (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (τ : ι → ℝ) (q : ℕ)
     (c : ℕ → 𝓞 F), 0 < J → Q' + 1 ≤ heightScale → (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) →
     (∀ i, hasDegreeAndHeightBound k heightScale J (ρ i) ∧ eval z (ρ i) = 0) → q.Prime →
-  (∀ i : RelationIndex κ Unit s, hasDegreeAndHeightBound (hSecondCoord k) Q' (weightDenominator k * J) (extendedRelationPolys n k τ (relationWeightSup n k τ ρ) ρ u i) ∧
+  (∀ i : RelationIndex κ Unit s, hasDegreeAndHeightBound (hSecondCoord k) Q' (weightDenominator k * J)
+      (extendedRelationPolys n k τ (relationWeightSup n k τ ρ) ρ u i) ∧
     aeval (fun l => (extendedNumerator n k q J z u c l : F) / (q : F) ^ extendedDenominatorExponent n k q J τ z u l)
         (extendedRelationPolys n k τ (relationWeightSup n k τ ρ) ρ u i) = 0) ∧
   ∀ j < s, extendedNumerator n k q J z u c (unitSlotIndex (ι := ι) s j) = z (u j)
@@ -131,7 +136,8 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice2 hQIndep)
+open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount
+    ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice2 hQIndep)
 
 def WittNullSpaceDescent : Prop := ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → 0 < n → n ≤ k → s ≤ k →
@@ -142,7 +148,8 @@ def WittNullSpaceDescent : Prop := ∀ (ι κ : Type) [Fintype ι] [Fintype κ] 
     (∀ i, (ρ i).totalDegree ≤ k ∧ (∀ a ∈ (ρ i).support, Finsupp.weight (ackermannBound2 n k τ) a ≤ E i) ∧
       E i ≤ (n + 1) * k ^ 3) →
   ∀ (m : ResidueClosureWittVectors p) (z' : ExtendedIndex2 ι Unit s → ResidueClosureWittVectors p), m * z' pairGradingTwist = 1 →
-    vanishesOnWittNullSpace p n s (hSecondCoord k) z' (extendedRelationPolys n k τ E ρ u) (unitSlotIndex s) g (extendedVariableWeights n k τ u) (levelWeight3 k γ) →
+    vanishesOnWittNullSpace p n s (hSecondCoord k) z' (extendedRelationPolys n k τ E ρ u) (unitSlotIndex s) g
+        (extendedVariableWeights n k τ u) (levelWeight3 k γ) →
     vanishesOnWittNullSpace p n s k (fun l => m ^ ackermannBound2 n k τ l * z' (Sum.inl l)) ρ u g τ γ
 
 def CoprimeNatIsWittUnit : Prop := ∀ (p : ℕ) [Fact p.Prime] (q : ℕ), q.Coprime p → IsUnit ((q : ℕ) : ResidueClosureWittVectors p)
@@ -160,7 +167,8 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
 open ArithmeticCore.HeightElimination (logHouse)
-open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice2 hQIndep)
+open ArithmeticCore.E.PositivelyHomogeneous (ExtendedIndex2 RelationIndex pairGradingTwist hQBound8 stageCount
+    ackermannBound2 hSecondCoord weightDenominator baseWeight3 variableWeights levelWeight3 stageChoice2 hQIndep)
 
 theorem infinite_place_remainder_of_bound (h : boundedIntegralRemainder) : InfinitePlaceRemainderBound :=
   fun F _ _ a u hu => h F a u hu

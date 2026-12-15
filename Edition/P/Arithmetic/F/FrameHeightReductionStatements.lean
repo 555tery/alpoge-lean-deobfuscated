@@ -32,6 +32,7 @@ def separableSplittingFieldFactorization : Prop := ∀ (F : Type) [Field F] [Num
     Function.Injective e ∧ f.map (algebraMap F L) = ∏ j, (X - C (e j))
 
 def frameBoundsFromSplitEstimates : Prop :=
-  splitRootAndArgumentBounds → SplitPolynomialCoeffHeightBound → LogHeightExtension → centeredAndTranslatedHeightExtension → separableSplittingFieldFactorization → FrameCoefficientAndArgumentBounds
+  splitRootAndArgumentBounds → SplitPolynomialCoeffHeightBound → LogHeightExtension →
+      centeredAndTranslatedHeightExtension → separableSplittingFieldFactorization → FrameCoefficientAndArgumentBounds
 
 end ArithmeticCore.ReciprocalDifferenceHeights.Frame.EffectiveMixedShimuraModelForm

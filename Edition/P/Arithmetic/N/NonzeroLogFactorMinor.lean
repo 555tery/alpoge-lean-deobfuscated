@@ -10,7 +10,7 @@ public import P.Arithmetic.T.TangentHeightFromConjugateRootBounds
 
 noncomputable section
 namespace ArithmeticCore.One
-open Polynomial ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial ArithmeticCore.UniformSelection.PolyNorms
 
 namespace TransferFromAuxiliaryEstimate
 
@@ -70,12 +70,12 @@ theorem linear_coeff_eq_neg_coeff_sum_erase_prod {L : Type} [Field L] [CharZero 
 theorem residue_ratio_indep_of_embedding_equiv (hA : RootSeriesFactorization) {F L : Type} [Field F] [NumberField F] [Field L] [CharZero L]
     [IsAlgClosed L] {d s : ℕ} (x₀ : F) (σ : Fin d ≃ (F →ₐ[ℚ] L)) (v : Matrix (Fin s) (Fin d) ℚ)
     (hd : Module.finrank ℚ F = d) (hWitness : LinearIndependent ℚ v.row)
-    (hAlong : ∀ b, ∃ γ, IsRootInvariantTangentLift (lmulCharpolyCoeffs d x₀) (v b) γ) :
+    (hAdapted19 : ∀ b, ∃ γ, IsRootInvariantTangentLift (lmulCharpolyCoeffs d x₀) (v b) γ) :
     LinearIndependent ℚ (fun b => residueRatio x₀ (v b)) := by
   have hEntryEqNegSum : ∀ b l, (v b l : L) = -(∑ i, C (σ i (residueRatio x₀ (v b))) *
       ∏ j ∈ Finset.univ.erase i, (X - C (σ j x₀))).coeff l := by
     intro b l
-    obtain ⟨γ, hγ⟩ := hAlong b
+    obtain ⟨γ, hγ⟩ := hAdapted19 b
     obtain ⟨η, hη, hEtaSpec⟩ := hA F L d x₀ σ (v b) γ hd hγ
     exact linear_coeff_eq_neg_coeff_sum_erase_prod (v b) γ (fun l => (hγ.1 l).2) η _ _ (fun i => (hEtaSpec i).1) (fun i => (hEtaSpec i).2) hη l
   rw [Fintype.linearIndependent_iff]
@@ -104,9 +104,9 @@ theorem residue_ratio_indep_of_embedding_equiv (hA : RootSeriesFactorization) {F
 theorem linear_independent_residue_ratios (hA : RootSeriesFactorization) {F : Type} [Field F] [NumberField F] (K : Type) [Field K]
     [CharZero K] [IsAlgClosed K] {d s : ℕ} (x₀ : F) (v : Matrix (Fin s) (Fin d) ℚ)
     (hd : Module.finrank ℚ F = d) (hWitness : LinearIndependent ℚ v.row)
-    (hAlong : ∀ b, ∃ γ, IsRootInvariantTangentLift (lmulCharpolyCoeffs d x₀) (v b) γ) :
+    (hAdapted19 : ∀ b, ∃ γ, IsRootInvariantTangentLift (lmulCharpolyCoeffs d x₀) (v b) γ) :
     LinearIndependent ℚ (fun b => residueRatio x₀ (v b)) :=
-  residue_ratio_indep_of_embedding_equiv hA x₀ (Fintype.equivFinOfCardEq ((AlgHom.card ℚ F K).trans hd)).symm v hd hWitness hAlong
+  residue_ratio_indep_of_embedding_equiv hA x₀ (Fintype.equivFinOfCardEq ((AlgHom.card ℚ F K).trans hd)).symm v hd hWitness hAdapted19
 
 theorem linear_independent_basis_embedding_rows {F L : Type} [Field F] [NumberField F] [Field L] [CharZero L] {d : ℕ}
     (σ : Fin d ≃ (F →ₐ[ℚ] L)) (hd : Module.finrank ℚ F = d) {T : Type} [Fintype T]
@@ -167,7 +167,7 @@ end TransferFromAuxiliaryEstimate
 
 open TransferFromAuxiliaryEstimate in
 theorem transfer_from_auxiliary_estimate : TransferFromAuxiliaryEstimate := by
-  intro hA F L _ _ _ _ d s x₀ σ v hd hWitness hAlong
-  have hy := linear_independent_residue_ratios hA (AlgebraicClosure L) x₀ v hd hWitness hAlong
+  intro hA F L _ _ _ _ d s x₀ σ v hd hWitness hAdapted19
+  have hy := linear_independent_residue_ratios hA (AlgebraicClosure L) x₀ v hd hWitness hAdapted19
   exact exists_minor_det_ne_zero_of_indep_rows _ (linear_independent_embedding_rows σ hd _ hy)
 end ArithmeticCore.One

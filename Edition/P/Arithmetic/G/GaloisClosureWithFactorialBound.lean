@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial IntermediateField
 
 theorem exists_galois_field_factorial_card_bound : BoundedGaloisFieldExists := by
@@ -59,4 +59,4 @@ theorem exists_galois_field_factorial_card_bound : BoundedGaloisFieldExists := b
       rw [hpDef, map_mul]
       exact mul_eq_zero.2 (Or.inr (by rw [Polynomial.aeval_algHom_apply, minpoly.aeval, map_zero]))⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

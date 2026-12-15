@@ -45,9 +45,11 @@ private theorem coefficient_tensor_val_le (A : ∀ v, X v → Y v → Polynomial
       rw [← Polynomial.map_prod]
       exact (Polynomial.natDegree_mul_C_le _ _).trans (Polynomial.natDegree_map_le.trans (hN x z))
     rw [coefficientTensor, TensorDegeneration.coeff_eq_sum_lagrange_evals _ hNatDegreeLt, Finset.sum_apply]
-    exact sum_congr rfl fun j _ => congrArg _ (TensorDegeneration.eval_polynomial_local_apply (fun v a b => (A v a b).map (Int.castRingHom ℚ)) t x _)
+    exact sum_congr rfl fun j _ => congrArg _ (TensorDegeneration.eval_polynomial_local_apply (fun v a b =>
+        (A v a b).map (Int.castRingHom ℚ)) t x _)
   rw [hsum] at h0 ⊢
-  simpa using F.val_sum_le_log_card _ y (s := F.val (mkLabeled t y)) (fun j _ => F.upper_companion ((RatRestricts.smul _ _).trans ⟨_, fun _ => rfl⟩) y) h0
+  simpa using F.val_sum_le_log_card _ y (s := F.val (mkLabeled t y)) (fun j _ =>
+      F.upper_companion ((RatRestricts.smul _ _).trans ⟨_, fun _ => rfl⟩) y) h0
 
 variable (hG : F.g y ≤ G) (hGPos3 : 0 < G)
 include hG hGPos3
@@ -62,11 +64,13 @@ private theorem PadicDecompBound.coefficient_tensor_preserves_decomposition_boun
   · exact (coefficient_tensor_val_le A k hN t).trans
       (add_le_add le_rfl (mul_le_mul_of_nonneg_right hG (Real.log_nonneg (by simp))))
 
-theorem PadicDecompBound.asymptotic_cost_le_of_degeneration {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} (hA : IntDegeneratesWith A e S T) (h0 : S ≠ 0)
+theorem PadicDecompBound.asymptotic_cost_le_of_degeneration {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} (hA :
+    IntDegeneratesWith A e S T) (h0 : S ≠ 0)
     (h : PadicDecompBound F ℓ G y T r) : asymptoticValuation F ℓ G S y ≤ r := by
   obtain ⟨D, hD⟩ := Finite.exists_le fun p : (∀ v, X v) × ∀ v, Y v => (∏ v, A v (p.1 v) (p.2 v)).natDegree
   refine le_of_mul_le_mul_add_log (C := G) (n := D) fun n _ => PadicDecompBound.mul_asymptotic_cost_le hGPos3 ?_ h0
-  have hn := (h.scale2 hGPos3 n).coefficient_tensor_preserves_decomposition_bound hG hGPos3 (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i))
+  have hn := (h.scale2 hGPos3 n).coefficient_tensor_preserves_decomposition_bound hG hGPos3 (fun v (a : Fin n →
+      X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i))
     (e * n) (N := n * D) fun x z => by
       rw [Finset.prod_comm]
       refine (Polynomial.natDegree_prod_le _ _).trans ?_
@@ -75,7 +79,8 @@ theorem PadicDecompBound.asymptotic_cost_le_of_degeneration {A : ∀ v, X v → 
   exact funext fun x => (((hA.scale2 n) x _ le_rfl).trans (ite_eq_left rfl)).symm
 
 omit hG hGPos3 in
-theorem IntDegeneratesWith.tensor_right {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} (hA : IntDegeneratesWith A e S T) (U : (∀ v, Z v) → ℚ) :
+theorem IntDegeneratesWith.tensor_right {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} (hA : IntDegeneratesWith A e S T)
+    (U : (∀ v, Z v) → ℚ) :
     ∃ B : ∀ v, X v × Z v → Y v × Z v → Polynomial ℤ, IntDegeneratesWith B e (tensor2 S U) (tensor2 T U) := by
   classical
   refine ⟨fun v a b => if a.2 = b.2 then A v a.1 b.1 else 0, degeneration_iff_factorization.2 fun x => ?_⟩

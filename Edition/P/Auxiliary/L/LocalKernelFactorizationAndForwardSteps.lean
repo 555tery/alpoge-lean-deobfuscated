@@ -44,10 +44,12 @@ def DependsOnLabel (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) (z : 
 def localKernelMonoid (X : V → Type) (X' : V' → Type) (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) :
     Submonoid ((∀ v, X v) → (∀ v, X' v) → ℚ) := Submonoid.closure {K | ∃ z, DependsOnLabel y y' z K}
 
-theorem DependsOnLabel.mem_hom_iff_intertwines {z : EuclideanPlane} {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : DependsOnLabel y y' z K) : K ∈ localKernelMonoid X X' y y' :=
+theorem DependsOnLabel.mem_hom_iff_intertwines {z : EuclideanPlane} {K : (∀ v, X v) → (∀ v, X' v) →
+    ℚ} (h : DependsOnLabel y y' z K) : K ∈ localKernelMonoid X X' y y' :=
   Submonoid.subset_closure ⟨z, h⟩
 
-theorem mul_mem_local_kernel_monoid {K K' : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K ∈ localKernelMonoid X X' y y') (h' : K' ∈ localKernelMonoid X X' y y') :
+theorem mul_mem_local_kernel_monoid {K K' : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K ∈ localKernelMonoid X X' y y')
+    (h' : K' ∈ localKernelMonoid X X' y y') :
     (fun x x' => K x x' * K' x x') ∈ localKernelMonoid X X' y y' := mul_mem h h'
 
 theorem prod_mem_local_kernel_monoid {J : Type} (s : Finset J) {K : J → (∀ v, X v) → (∀ v, X' v) → ℚ}
@@ -65,9 +67,11 @@ theorem indicator_mem_of_local_forall {J : Type} [Finite J] (z : J → Euclidean
     (hP : ∀ x x', P x x' ↔ ∀ j, R j x x') : (fun x x' => ratIndicator (P x x')) ∈ localKernelMonoid X X' y y' := by
   have := Fintype.ofFinite J
   simp only [hP, rat_indicator_forall]
-  exact prod_mem_local_kernel_monoid _ fun j _ => DependsOnLabel.mem_hom_iff_intertwines (z := z j) fun _ _ _ _ h₁ h₂ => by simp only [h j _ _ _ _ h₁ h₂]
+  exact prod_mem_local_kernel_monoid _ fun j _ => DependsOnLabel.mem_hom_iff_intertwines (z :=
+      z j) fun _ _ _ _ h₁ h₂ => by simp only [h j _ _ _ _ h₁ h₂]
 
-theorem local_kernel_pullback {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K ∈ localKernelMonoid X X' y y') {w : W → EuclideanPlane} {w' : W' → EuclideanPlane}
+theorem local_kernel_pullback {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K ∈ localKernelMonoid X X' y y') {w : W →
+    EuclideanPlane} {w' : W' → EuclideanPlane}
     (σ : EuclideanPlane → EuclideanPlane) (φ : (∀ v, Y v) → ∀ v, X v) (φ' : (∀ v, Y' v) → ∀ v, X' v)
     (hφ : ∀ v x₁ x₂, (∀ u, w u = σ (y v) → x₁ u = x₂ u) → φ x₁ v = φ x₂ v)
     (hφ' : ∀ v x₁ x₂, (∀ u, w' u = σ (y' v) → x₁ u = x₂ u) → φ' x₁ v = φ' x₂ v) :
@@ -89,7 +93,8 @@ theorem local_kernel_swap {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K �
   | one => exact one_mem _
   | mul K K' _ _ h h' => exact mul_mem_local_kernel_monoid h h'
 
-theorem exists_label_factorization {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K ∈ localKernelMonoid X X' y y') (Z : Finset EuclideanPlane) {z₀ : EuclideanPlane}
+theorem exists_label_factorization {K : (∀ v, X v) → (∀ v, X' v) → ℚ} (h : K ∈ localKernelMonoid X X' y y') (Z :
+    Finset EuclideanPlane) {z₀ : EuclideanPlane}
     (h₀ : z₀ ∈ Z) (hy : ∀ v, y v ∈ Z) (hy' : ∀ v, y' v ∈ Z) :
     ∃ A : EuclideanPlane → (∀ v, X v) → (∀ v, X' v) → ℚ, (∀ z, DependsOnLabel y y' z (A z)) ∧ ∀ x x', K x x' = ∏ z ∈ Z, A z x x' := by
   classical
@@ -151,10 +156,12 @@ theorem exists_factors_iff_exists_kernel [Fintype V] [Fintype V'] [Fintype (∀ 
 
 end kernels
 
-theorem WeightedTensor.forward_step_of_local_kernel {a b : WeightedTensor} {K : (∀ v, a.X v) → (∀ v, b.X v) → ℚ} (hK : K ∈ localKernelMonoid a.X b.X a.y b.y)
+theorem WeightedTensor.forward_step_of_local_kernel {a b : WeightedTensor} {K : (∀ v, a.X v) → (∀ v, b.X v) →
+    ℚ} (hK : K ∈ localKernelMonoid a.X b.X a.y b.y)
     (hT : ∀ x, a.T x = ∑ x', K x x' * b.T x') (hw : ∀ x x', b.T x' ≠ 0 → K x x' ≠ 0 → a.UpperStack x ≤ b.UpperStack x') :
     a.ForwardStep b := by
-  obtain ⟨S, h, h'⟩ := (exists_factors_iff_exists_kernel (fun _ : Unit => a.T) (fun _ => b.T) fun x x' => a.UpperStack x ≤ b.UpperStack x').2
+  obtain ⟨S, h, h'⟩ := (exists_factors_iff_exists_kernel (fun _ : Unit => a.T) (fun _ => b.T) fun x x' =>
+      a.UpperStack x ≤ b.UpperStack x').2
     ⟨K, hK, fun _ => hT, fun _ => hw⟩
   exact ⟨S, h (), h' ()⟩
 
@@ -165,7 +172,8 @@ theorem WeightedTensor.Reaches.ne_zero_of_ne_zero {a b : WeightedTensor} (h : a.
     obtain ⟨S, hT, -⟩ := hs
     exact fun hc => ih (funext fun x => by simp [hT, hc])
 
-theorem WeightedTensor.ex_eq_of_mutual_reachability (F : Flat) (G : ℝ) {a b : WeightedTensor} (h : a.Reaches b) (h' : b.Reaches a) : a.ex F G = b.ex F G := by
+theorem WeightedTensor.ex_eq_of_mutual_reachability (F : Flat) (G : ℝ) {a b : WeightedTensor} (h : a.Reaches b)
+    (h' : b.Reaches a) : a.ex F G = b.ex F G := by
   by_cases h0 : a.T = 0
   · have hb : b.T = 0 := not_not.1 fun hb => h'.ne_zero_of_ne_zero hb h0
     simp only [WeightedTensor.ex, h0, hb, ite_true]

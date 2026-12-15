@@ -76,7 +76,7 @@ theorem mem_weight_at_most_scale {c γ : ℝ} (hc : 0 ≤ c) {Q : CoordPolynomia
   exact mul_le_mul_of_nonneg_left h1 hc
 
 theorem prod_weight_bound_and_mem_sup4 {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (A : α → Submodule K (CoordPolynomial K dep))
-    (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hBetaLe : e + a ≤ β) (hbLe : b ≤ β) (hcLe4 : c ≤ β)
+    (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hSumLeTwice : e + a ≤ β) (hbLe : b ≤ β) (hcLe4 : c ≤ β)
     (hA : ∀ i, A i ≤ weightAtMost p dep K ω e)
     (hy : ∀ i, y i ∈ A i * weightAtMost p dep K ω a ⊔ M * weightAtMost p dep K ω b) (hc : ∀ i, y i ∈ weightAtMost p dep K ω c)
     (S : Finset α) :
@@ -105,7 +105,7 @@ theorem prod_weight_bound_and_mem_sup4 {α : Type} [DecidableEq α] (M : Submodu
     refine add_mem (add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)) (Submodule.mem_sup_right ?_)
     · exact mem_mul_weight_at_most_mono2 _ (mul_mem_prod_mul_weight_at_most2 _ _ hy1 hx1) (by push_cast; linarith)
     · exact mem_mul_weight_at_most_mono2 _ (mul_mem_mul_weight_at_most_right2 M hy2 hx1Weight)
-        (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hBetaLe hn])
+        (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hSumLeTwice hn])
     · exact mem_mul_weight_at_most_mono2 _ (mul_mem_mul_weight_at_most_left2 M (hc j) hx2) (by push_cast; nlinarith)
 
 end degrees
@@ -235,7 +235,7 @@ end conj
 theorem embedding_product_nonvanishing_holds : EmbeddingProductNonvanishingStatement := by
   intro a N d k p _ R _ σ G m0 z tau hτ hk hP
   classical
-  choose P hP1 hP2 hPowLe3 hPLower using hP
+  choose P hP1 hP2 hPProp3 hPNeZero3 using hP
   have hThresholdSucc : degreeBound17 a N + 1 ≤ hCompat8 a N := by unfold hCompat8; omega
   have hdThreshLe : (d : ℝ) * hCompat8 a N ≤ k := by
     have : d * hCompat8 a N ≤ k := (Nat.mul_le_mul_right (hCompat8 a N) (by omega : d ≤ 2 * d)).trans hk
@@ -264,14 +264,14 @@ theorem embedding_product_nonvanishing_holds : EmbeddingProductNonvanishingState
           SevenSlotEmbedding.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (fun _ => by norm_num) (isHomogeneous_X _ _))
         simpa using pow_mem_weight_le hx (degreeBound17 a N + 1)
       have hy := fun i : Fin d => embed_at_index_mem_ideal_weight σ G m0 (degreeBound17 a N) k (hCompat8 a N)
-        ((Nat.le_mul_of_pos_left (hCompat8 a N) (by have := i.pos; omega : 0 < 2 * d)).trans hk) i (hPowLe3 i)
+        ((Nat.le_mul_of_pos_left (hCompat8 a N) (by have := i.pos; omega : 0 < 2 * d)).trans hk) i (hPProp3 i)
       have hc : ∀ i : Fin d, embedAtIndex (PrimeFieldClosure p) i (P i) ∈ weightAtMost p (productDepth d) (PrimeFieldClosure p) 1 (hCompat8 a N : ℝ) :=
         fun i => embed_at_index_mem_weight_at_most (ω := 1) i (hP1 i)
       have h0 : (0 : ℝ) ≤ hCompat8 a N := Nat.cast_nonneg _
-      have hBetaLe : ((degreeBound17 a N + 1 : ℕ) : ℝ) + hCompat8 a N ≤ 2 * hCompat8 a N := by
+      have hSumLeTwice : ((degreeBound17 a N + 1 : ℕ) : ℝ) + hCompat8 a N ≤ 2 * hCompat8 a N := by
         have : ((degreeBound17 a N + 1 : ℕ) : ℝ) ≤ hCompat8 a N := by exact_mod_cast hThresholdSucc
         linarith
-      have key := (prod_weight_bound_and_mem_sup4 _ _ _ hBetaLe (by linarith : (hCompat8 a N : ℝ) ≤ 2 * hCompat8 a N)
+      have key := (prod_weight_bound_and_mem_sup4 _ _ _ hSumLeTwice (by linarith : (hCompat8 a N : ℝ) ≤ 2 * hCompat8 a N)
         (by linarith : (hCompat8 a N : ℝ) ≤ 2 * hCompat8 a N) hA hy hc Finset.univ).2
       rw [Finset.card_univ, Fintype.card_fin, Submodule.prod_span_singleton, Finset.prod_pow] at key
       exact SetLike.le_def.1 (sup_le
@@ -281,6 +281,6 @@ theorem embedding_product_nonvanishing_holds : EmbeddingProductNonvanishingState
     simp only [null, bot_sup_eq, sup_bot_eq]
     exact Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨hProdMem, hwt⟩, Submodule.mem_iInf _ |>.2 fun _ => hProdMemSpan⟩
   · rw [map_prod]
-    exact Finset.prod_ne_zero_iff.2 fun i _ => by rw [ev_embed_at_index]; exact hPLower i
+    exact Finset.prod_ne_zero_iff.2 fun i _ => by rw [ev_embed_at_index]; exact hPNeZero3 i
 
 end ArithmeticCore.D

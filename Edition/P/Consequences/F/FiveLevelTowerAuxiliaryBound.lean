@@ -12,6 +12,8 @@ namespace ArithmeticResults.SumProduct2.ExplicitConstantsForm2
 open ArithmeticCore.V.Vojta StatementData
 
 theorem auxiliary_bound_five_level_tower : UnitEquationBound fun g => expTower 5 (10 ^ 8 * (g + 1) ^ 3) :=
-  group_estimate_of_polynomial_bound polynomial_bound_properties2 _ (ArithmeticResults.TorusEigenfunctions.local_pair_bound_from_frames polynomial_bound_properties2 _ ArithmeticCore.V.AtlasAssembly.explicit_tangent_and_radical_bounds.1)
+  group_estimate_of_polynomial_bound polynomial_bound_properties2 _
+      (ArithmeticResults.TorusEigenfunctions.local_pair_bound_from_frames polynomial_bound_properties2 _
+      ArithmeticCore.V.AtlasAssembly.explicit_tangent_and_radical_bounds.1)
 
 end ArithmeticResults.SumProduct2.ExplicitConstantsForm2

@@ -34,7 +34,7 @@ theorem LocalTraceScalingData.IsCompatibleLineClassChart.constraint_coeffs_finit
   refine ⟨fun z hz => ?_, ?_⟩
   · rcases hz with ((hz | ⟨a, rfl⟩) | ⟨j, rfl⟩)
     · rcases Set.mem_insert_iff.1 hz with rfl | hz
-      · show FinitePlace.mk l (D.base.quotOfSize_inv ^ (h.initialData6 l).infiniteIndicator) ≤ 1
+      · show FinitePlace.mk l (D.base.scale33 ^ (h.initialData6 l).infiniteIndicator) ≤ 1
         rw [he, pow_zero, map_one]
       · obtain ⟨η, hη, hz⟩ := Set.mem_iUnion₂.1 hz
         exact (hD.table _ η).finite_place_le_one (fun c => hfin.mem η hη c) z hz
@@ -47,7 +47,7 @@ theorem LocalTraceScalingData.IsCompatibleLineClassChart.constraint_coeffs_finit
       show l.valuation _ (h.U * (h.q : (V.X o).F) ^ (8 * (h.initialData6 l).infiniteIndicator) * _ * N pivot j) ≤ 1
       rw [he, mul_zero, pow_zero, mul_one]
       exact hIndexBound17 j
-  · show D.base.invU * D.base.quotOfSize_inv ^ (h.initialData6 l).infiniteIndicator = _
+  · show D.base.invU * D.base.scale33 ^ (h.initialData6 l).infiniteIndicator = _
     rw [he, pow_zero, mul_one, hD.invU]
 
 theorem LocalTraceScalingData.uniform_infinite_place_line_bounds (s : WeightedBasisSetup) (c : ℝ) : ∃ c' : ℝ, 0 < c' ∧
@@ -78,8 +78,8 @@ theorem LocalTraceScalingData.uniform_infinite_place_line_bounds (s : WeightedBa
   refine ⟨fun z hz => ?_, ?_⟩
   · rcases hz with ((hz | ⟨a, rfl⟩) | ⟨j, rfl⟩)
     · rcases Set.mem_insert_iff.1 hz with rfl | hz
-      · show v (D.base.quotOfSize_inv ^ (h.parameterData v).infiniteIndicator) ≤ _
-        rw [he, pow_one, hD.quotOfSize_inv]
+      · show v (D.base.scale33 ^ (h.parameterData v).infiniteIndicator) ≤ _
+        rw [he, pow_one, hD.scale33]
         linarith [infinite_place_inv_nat_cast_le_one v h.q_pos]
       · obtain ⟨η, hη, hz⟩ := Set.mem_iUnion₂.1 hz
         have hz' := (hD.table ⟨_, hWitness⟩ η).infinite_place_constraint_coeff_bound (B := s.nodeErrorBound)
@@ -96,8 +96,8 @@ theorem LocalTraceScalingData.uniform_infinite_place_line_bounds (s : WeightedBa
       show v (h.U * (h.q : (V.X o).F) ^ (8 * (h.parameterData v).infiniteIndicator) * _ * N pivot j) ≤ _
       rw [he, mul_one]
       exact (hIndexBound17 j).trans hExpLeExp
-  · show D.base.invU * D.base.quotOfSize_inv ^ (h.parameterData v).infiniteIndicator = _
-    rw [he, pow_one, hD.invU, hD.quotOfSize_inv]
+  · show D.base.invU * D.base.scale33 ^ (h.parameterData v).infiniteIndicator = _
+    rw [he, pow_one, hD.invU, hD.scale33]
     push_cast
     rw [mul_inv]
 

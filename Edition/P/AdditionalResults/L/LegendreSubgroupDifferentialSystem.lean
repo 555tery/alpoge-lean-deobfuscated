@@ -20,79 +20,79 @@ variable {SampleDomain : Type*} [Field SampleDomain] [CharZero SampleDomain] [De
 
 def f (l : SampleDomain) : SampleDomain[X] := X * (X - 1) * (X - Polynomial.C l)
 
-def alpha_vanishes_on_grade_two (l : SampleDomain) : SampleDomain := -(1 + l)
+def legendreA2Coeff (l : SampleDomain) : SampleDomain := -(1 + l)
 
-def CellSide (l : SampleDomain) : WeierstrassCurve SampleDomain := { a₁ := 0, a₂ := alpha_vanishes_on_grade_two l, a₃ := 0, a₄ := l, a₆ := 0 }
+def legendreCurveAt (l : SampleDomain) : WeierstrassCurve SampleDomain := { a₁ := 0, a₂ := legendreA2Coeff l, a₃ := 0, a₄ := l, a₆ := 0 }
 
 omit [CharZero SampleDomain] [DecidableEq SampleDomain] in
-theorem legendre_nonsingular_origin {l : SampleDomain} (hl : l ≠ 0) : (CellSide l).toAffine.Nonsingular 0 0 := by
+theorem legendre_nonsingular_origin {l : SampleDomain} (hl : l ≠ 0) : (legendreCurveAt l).toAffine.Nonsingular 0 0 := by
   rw [nonsingular_iff']
-  refine ⟨by simp [equation_iff, CellSide], Or.inl ?_⟩
-  simpa [CellSide] using hl
+  refine ⟨by simp [equation_iff, legendreCurveAt], Or.inl ?_⟩
+  simpa [legendreCurveAt] using hl
 
-def falseTaggedIndex (l : SampleDomain) (hl : l ≠ 0) : (CellSide l).toAffine.Point := .some 0 0 (legendre_nonsingular_origin hl)
+def legendreAffineOrigin (l : SampleDomain) (hl : l ≠ 0) : (legendreCurveAt l).toAffine.Point := .some 0 0 (legendre_nonsingular_origin hl)
 
-def xc {W : WeierstrassCurve.Affine SampleDomain} : W.Point → SampleDomain
+def pointX2 {W : WeierstrassCurve.Affine SampleDomain} : W.Point → SampleDomain
   | .zero => 0
   | .some x _ _ => x
 
-variable (l : SampleDomain) (C : AddSubgroup (CellSide l).toAffine.Point)
+variable (l : SampleDomain) (C : AddSubgroup (legendreCurveAt l).toAffine.Point)
 
-abbrev nonzeroSubgroupPoints : Set (CellSide l).toAffine.Point := (C : Set (CellSide l).toAffine.Point) \ {0}
+abbrev nonzeroSubgroupPoints : Set (legendreCurveAt l).toAffine.Point := (C : Set (legendreCurveAt l).toAffine.Point) \ {0}
 
-def ord2 : ℕ := Nat.card C
+def legendreSubgroupCard : ℕ := Nat.card C
 
-def hStab2 : SampleDomain := ∑ᶠ T ∈ nonzeroSubgroupPoints l C, xc T
+def subgroupXSum : SampleDomain := ∑ᶠ T ∈ nonzeroSubgroupPoints l C, pointX2 T
 
-def sf : SampleDomain := ∑ᶠ T ∈ nonzeroSubgroupPoints l C, (f l).eval (xc T)
+def sf : SampleDomain := ∑ᶠ T ∈ nonzeroSubgroupPoints l C, (f l).eval (pointX2 T)
 
-def Lower2 : SampleDomain[X] := ∏ᶠ T ∈ nonzeroSubgroupPoints l C, (X - Polynomial.C (xc T))
+def subgroupXProduct : SampleDomain[X] := ∏ᶠ T ∈ nonzeroSubgroupPoints l C, (X - Polynomial.C (pointX2 T))
 
 def ratFuncDerivative (z : RatFunc SampleDomain) : RatFunc SampleDomain :=
   algebraMap SampleDomain[X] (RatFunc SampleDomain) (derivative z.num * z.denom - z.num * derivative z.denom) /
     (algebraMap SampleDomain[X] (RatFunc SampleDomain) z.denom) ^ 2
 
-def logBalancedWordCount : RatFunc SampleDomain :=
-  algebraMap SampleDomain[X] (RatFunc SampleDomain) (derivative (Lower2 l C)) /
-    ((ord2 l C : RatFunc SampleDomain) * algebraMap SampleDomain[X] (RatFunc SampleDomain) (Lower2 l C))
+def subgroupLogDerivative : RatFunc SampleDomain :=
+  algebraMap SampleDomain[X] (RatFunc SampleDomain) (derivative (subgroupXProduct l C)) /
+    ((legendreSubgroupCard l C : RatFunc SampleDomain) * algebraMap SampleDomain[X] (RatFunc SampleDomain) (subgroupXProduct l C))
 
 def M (z : RatFunc SampleDomain) : RatFunc SampleDomain :=
   algebraMap SampleDomain[X] (RatFunc SampleDomain) (derivative (f l)) * z +
     2 * algebraMap SampleDomain[X] (RatFunc SampleDomain) (f l) * ratFuncDerivative z
 
-def zilber_pink_main : SampleDomain := ∑ᶠ T ∈ nonzeroSubgroupPoints l C, (derivative (f l)).eval (xc T)
+def subgroupDerivativeSum : SampleDomain := ∑ᶠ T ∈ nonzeroSubgroupPoints l C, (derivative (f l)).eval (pointX2 T)
 
-def special_closure_of_analytic_curve : SampleDomain :=
-  ∑ᶠ T ∈ nonzeroSubgroupPoints l C, (2 * (f l).eval (xc T) + xc T * (derivative (f l)).eval (xc T))
+def subgroupCubicMoment : SampleDomain :=
+  ∑ᶠ T ∈ nonzeroSubgroupPoints l C, (2 * (f l).eval (pointX2 T) + pointX2 T * (derivative (f l)).eval (pointX2 T))
 
 def g : SampleDomain[X] :=
-  X ^ 3 + Polynomial.C (alpha_vanishes_on_grade_two l) * X ^ 2 + Polynomial.C (l - 5 * zilber_pink_main l C) * X +
-    Polynomial.C (-4 * alpha_vanishes_on_grade_two l * zilber_pink_main l C - 7 * special_closure_of_analytic_curve l C)
+  X ^ 3 + Polynomial.C (legendreA2Coeff l) * X ^ 2 + Polynomial.C (l - 5 * subgroupDerivativeSum l C) * X +
+    Polynomial.C (-4 * legendreA2Coeff l * subgroupDerivativeSum l C - 7 * subgroupCubicMoment l C)
 
-def hFiberDistSq : SampleDomain[X] :=
-  (g l C).comp (Polynomial.C (ord2 l C : SampleDomain) * X - Polynomial.C (alpha_vanishes_on_grade_two l / 3)) *
-    Polynomial.C (1 / (ord2 l C : SampleDomain) ^ 3)
+def normalizedQuotientCubic : SampleDomain[X] :=
+  (g l C).comp (Polynomial.C (legendreSubgroupCard l C : SampleDomain) * X - Polynomial.C (legendreA2Coeff l / 3)) *
+    Polynomial.C (1 / (legendreSubgroupCard l C : SampleDomain) ^ 3)
 
-def Q : SampleDomain := (alpha_vanishes_on_grade_two l ^ 2 - 3 * (l - 5 * zilber_pink_main l C)) / (9 * (ord2 l C : SampleDomain) ^ 2)
+def Q : SampleDomain := (legendreA2Coeff l ^ 2 - 3 * (l - 5 * subgroupDerivativeSum l C)) / (9 * (legendreSubgroupCard l C : SampleDomain) ^ 2)
 
 def R : SampleDomain :=
-  (2 * alpha_vanishes_on_grade_two l ^ 3 / 27 - alpha_vanishes_on_grade_two l * (l - 5 * zilber_pink_main l C) / 3 + (-4 * alpha_vanishes_on_grade_two l * zilber_pink_main l C - 7 * special_closure_of_analytic_curve l C)) /
-    (2 * (ord2 l C : SampleDomain) ^ 3)
+  (2 * legendreA2Coeff l ^ 3 / 27 - legendreA2Coeff l * (l - 5 * subgroupDerivativeSum l C) / 3 + (-4 * legendreA2Coeff l * subgroupDerivativeSum l C - 7 * subgroupCubicMoment l C)) /
+    (2 * (legendreSubgroupCard l C : SampleDomain) ^ 3)
 
-def p : SampleDomain := (alpha_vanishes_on_grade_two l / 3 - hStab2 l C) / (ord2 l C : SampleDomain)
+def p : SampleDomain := (legendreA2Coeff l / 3 - subgroupXSum l C) / (legendreSubgroupCard l C : SampleDomain)
 
 def P : SampleDomain := p l C + l
 
 def a : SampleDomain := 1 / (2 * l * (l - 1))
 
-def isVector_sum_elim : Fin 5 → SampleDomain := ![l, a l, P l C, Q l C, R l C]
+def legendreFiveTuple : Fin 5 → SampleDomain := ![l, a l, P l C, Q l C, R l C]
 
-theorem normalized_cubic_eq (hn : (ord2 l C : SampleDomain) ≠ 0) :
-    hFiberDistSq l C = X ^ 3 - Polynomial.C (3 * Q l C) * X + Polynomial.C (2 * R l C) := by
+theorem normalized_cubic_eq (hn : (legendreSubgroupCard l C : SampleDomain) ≠ 0) :
+    normalizedQuotientCubic l C = X ^ 3 - Polynomial.C (3 * Q l C) * X + Polynomial.C (2 * R l C) := by
   have : Infinite SampleDomain := Infinite.of_injective Nat.cast Nat.cast_injective
   apply Polynomial.funext
   intro r
-  simp only [hFiberDistSq, g, Q, R, eval_mul, eval_comp, eval_add, eval_sub, eval_pow, eval_X, eval_C]
+  simp only [normalizedQuotientCubic, g, Q, R, eval_mul, eval_comp, eval_add, eval_sub, eval_pow, eval_X, eval_C]
   field_simp
   ring
 
@@ -126,34 +126,34 @@ def e : Derivation k (FiveVarPoly k) (FiveVarPoly k) :=
 def h : Derivation k (FiveVarPoly k) (FiveVarPoly k) :=
   (2 * pVar k) • pderiv 2 + (4 * qVar k) • pderiv 3 + (6 * rVar k) • pderiv 4
 
-def thetaPowerProducts : Derivation k (FiveVarPoly k) (FiveVarPoly k) := pderiv 2
+def pCoordinateDerivation : Derivation k (FiveVarPoly k) (FiveVarPoly k) := pderiv 2
 
-def hFixedCone : FiveVarPoly k := aVar k * lambdaVar k * (lambdaVar k - 1)
+def aLambdaTimesLambdaSubOne : FiveVarPoly k := aVar k * lambdaVar k * (lambdaVar k - 1)
 
 def D : Derivation k (FiveVarPoly k) (FiveVarPoly k) :=
-  pderiv 0 - (2 * aVar k ^ 2 * (2 * lambdaVar k - 1)) • pderiv 1 + aVar k • e k + hFixedCone k • thetaPowerProducts k
+  pderiv 0 - (2 * aVar k ^ 2 * (2 * lambdaVar k - 1)) • pderiv 1 + aVar k • e k + aLambdaTimesLambdaSubOne k • pCoordinateDerivation k
 
-def hrZeroCond : FiveVarPoly k := 2 * lambdaVar k * (lambdaVar k - 1) * aVar k - 1
+def inverseScaleRelation : FiveVarPoly k := 2 * lambdaVar k * (lambdaVar k - 1) * aVar k - 1
 
-def HasSecondDerivAtZero : FiveVarPoly k := qVar k ^ 3 - rVar k ^ 2
+def qCubeSubRSquare : FiveVarPoly k := qVar k ^ 3 - rVar k ^ 2
 
 def Good {F : Type*} [CommRing F] (y : Fin 5 → F) : Prop :=
-  aeval y (hrZeroCond ℤ) = 0 ∧ aeval y (HasSecondDerivAtZero ℤ) ≠ 0
+  aeval y (inverseScaleRelation ℤ) = 0 ∧ aeval y (qCubeSubRSquare ℤ) ≠ 0
 
 theorem D_lambdaVar : D k (lambdaVar k) = 1 := by
-  simp [D, e, thetaPowerProducts, hFixedCone, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
+  simp [D, e, pCoordinateDerivation, aLambdaTimesLambdaSubOne, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
 
 theorem D_aVar : D k (aVar k) = -(2 * aVar k ^ 2 * (2 * lambdaVar k - 1)) := by
-  simp [D, e, thetaPowerProducts, hFixedCone, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
+  simp [D, e, pCoordinateDerivation, aLambdaTimesLambdaSubOne, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
 
-theorem D_pVar : D k (pVar k) = aVar k * (pVar k ^ 2 - qVar k) + hFixedCone k := by
-  simp [D, e, thetaPowerProducts, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
+theorem D_pVar : D k (pVar k) = aVar k * (pVar k ^ 2 - qVar k) + aLambdaTimesLambdaSubOne k := by
+  simp [D, e, pCoordinateDerivation, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
 
 theorem D_qVar : D k (qVar k) = aVar k * (4 * (pVar k * qVar k - rVar k)) := by
-  simp [D, e, thetaPowerProducts, hFixedCone, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
+  simp [D, e, pCoordinateDerivation, aLambdaTimesLambdaSubOne, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
 
 theorem D_rVar : D k (rVar k) = aVar k * (6 * (pVar k * rVar k - qVar k ^ 2)) := by
-  simp [D, e, thetaPowerProducts, hFixedCone, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
+  simp [D, e, pCoordinateDerivation, aLambdaTimesLambdaSubOne, lambdaVar, aVar, pVar, qVar, rVar, pderiv_X]
 
 end Ring
 

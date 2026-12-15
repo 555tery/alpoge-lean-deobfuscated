@@ -18,7 +18,8 @@ theorem mem_of_fixed_by_aut_over_intermediate {F E : Type} [Field F] [CharZero F
   rw [← InfiniteGalois.fixedField_fixingSubgroup L, IntermediateField.mem_fixedField_iff]
   exact fun τ hτ => h τ ((IntermediateField.mem_fixingSubgroup_iff L τ).mp hτ)
 
-theorem arithmetic_action_has_coords (S : ProductCompatibility) (τ : S.E ≃ₐ[S.k] S.E) {p : S.G.RationalPoint2 S.E} {x : Fin (S.r + 1) → S.E} (h : p.Has2 x) :
+theorem arithmetic_action_has_coords (S : ProductCompatibility) (τ : S.E ≃ₐ[S.k] S.E) {p : S.G.RationalPoint2 S.E}
+    {x : Fin (S.r + 1) → S.E} (h : p.Has2 x) :
     (S.act2 τ p).Has2 fun l => τ (x l) := by
   exact S.G.map_has_coords S.homogeneous (τ : S.E →ₐ[S.k] S.E) h
 

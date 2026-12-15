@@ -20,7 +20,8 @@ private theorem indexWeight_one_eq_add_singletons (a : WittMultiIndex (constantD
 
 private theorem sector_zero_action_eq_self (P : CoordPolynomial K (constantDepth 2 (m + 1))) :
     wittMatrixSubstitution p K m (sectorMatrix (WittVector p K) 0) P = P := by
-  rw [wittMatrixSubstitution, show sectorMatrix (WittVector p K) 0 = 1 from rfl, WittAuxiliary.arithmeticAction_one_apply, ev_witt_variables]
+  rw [wittMatrixSubstitution, show sectorMatrix (WittVector p K) 0 = 1 from rfl, WittAuxiliary.arithmeticAction_one_apply,
+      ev_witt_variables]
 
 private def swapSlots : Fin 2 → Fin 2 := ![1, 0]
 
@@ -29,7 +30,8 @@ private theorem swapSlots_injective : Function.Injective swapSlots := by decide
 private theorem sector_one_action_eq_rename (P : CoordPolynomial K (constantDepth 2 (m + 1))) :
     wittMatrixSubstitution p K m (sectorMatrix (WittVector p K) 1) P =
       rename (SevenSlotEmbedding.mapCoordIndex (dep := constantDepth 2 (m + 1)) swapSlots fun _ => rfl) P := by
-  have huni : wittVariables p (constantDepth 2 (m + 1)) K = ![wittVariables p (constantDepth 2 (m + 1)) K 0, wittVariables p (constantDepth 2 (m + 1)) K 1] := by
+  have huni : wittVariables p (constantDepth 2 (m + 1)) K = ![wittVariables p (constantDepth 2 (m + 1)) K 0,
+      wittVariables p (constantDepth 2 (m + 1)) K 1] := by
     funext l; fin_cases l <;> rfl
   have hact : WittAuxiliary.act2 (sectorMatrix (WittVector p K) 1) (wittVariables p (constantDepth 2 (m + 1)) K) =
       fun k => wittVariables p (constantDepth 2 (m + 1)) K (swapSlots k) := by
@@ -38,7 +40,8 @@ private theorem sector_one_action_eq_rename (P : CoordPolynomial K (constantDept
   rw [wittMatrixSubstitution, hact, SevenSlotEmbedding.ev_genericWitt_eq_rename]
 
 private theorem second_weight_ge_of_swap_vanishing {P : CoordPolynomial K (constantDepth 2 (m + 1))} {γ : ℝ}
-    (h : wittMatrixSubstitution p K m (sectorMatrix (WittVector p K) 1) P ∈ weightAtLeast p _ K (indicatorWeight2 {0}) γ) {a : WittMultiIndex (constantDepth 2 (m + 1))}
+    (h : wittMatrixSubstitution p K m (sectorMatrix (WittVector p K) 1) P ∈ weightAtLeast p _ K (indicatorWeight2 {0}) γ)
+        {a : WittMultiIndex (constantDepth 2 (m + 1))}
     (ha : a ∈ P.support) : γ ≤ indexWeight p (indicatorWeight2 {1}) a := by
   classical
   have hinj : Function.Injective (SevenSlotEmbedding.mapCoordIndex (dep := constantDepth 2 (m + 1)) swapSlots fun _ => rfl) := by
@@ -54,8 +57,10 @@ private theorem second_weight_ge_of_swap_vanishing {P : CoordPolynomial K (const
     funext k; fin_cases k <;> simp [indicatorWeight2, swapSlots]
   rwa [hω] at hmem
 
-private theorem eval_power_product_frame_subst (B' : Matrix (Fin 2) (Fin 2) (WittVector p K)) (e : ℕ) (Q : CoordPolynomial K (constantDepth 2 (m + 1))) :
-    ev K _ (wittSubstFamily p K m e) (wittMatrixSubstitution p K m B' Q) = ev K _ (WittAuxiliary.act2 B' (wittSubstFamily p K m e)) Q := by
+private theorem eval_power_product_frame_subst (B' : Matrix (Fin 2) (Fin 2) (WittVector p K)) (e : ℕ) (Q :
+    CoordPolynomial K (constantDepth 2 (m + 1))) :
+    ev K _ (wittSubstFamily p K m e) (wittMatrixSubstitution p K m B' Q) = ev K _ (WittAuxiliary.act2 B'
+        (wittSubstFamily p K m e)) Q := by
   rw [wittMatrixSubstitution, ev_map_eq (ev K _ (wittSubstFamily p K m e))]
   refine DFunLike.congr_fun (ev_eq_of_truncate_eq fun l => ?_) Q
   rw [CoordinateFamily.map, WittAuxiliary.map_arithmeticAction]
@@ -63,7 +68,8 @@ private theorem eval_power_product_frame_subst (B' : Matrix (Fin 2) (Fin 2) (Wit
 
 private theorem local_jet_eq_sector_action (v : Fin 3) (e : ℕ) :
     localJetTuple p K m v e = WittAuxiliary.act2 (sectorMatrix (WittVector p K) v) (wittSubstFamily p K m e) := by
-  have hWittMapId : ∀ {ι : Type} (z : CoordinateFamily p ι (CoordPolynomial K (constantDepth 3 (m + 1)))), CoordinateFamily.map (RingHom.id _) z = z :=
+  have hWittMapId : ∀ {ι : Type} (z : CoordinateFamily p ι (CoordPolynomial K (constantDepth 3 (m + 1)))),
+      CoordinateFamily.map (RingHom.id _) z = z :=
     fun z => funext fun l => WittVector.ext fun j => by simp [CoordinateFamily.map]
   have h := map_localJet_eq_action (p := p) (K := K) (m := m) (RingHom.id _) v e
   rw [hWittMapId, hWittMapId] at h

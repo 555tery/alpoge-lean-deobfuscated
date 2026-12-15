@@ -28,7 +28,7 @@ theorem exists_torus_rep_after_localization {T : ProjectiveGroupFunctor ρ} {t :
   have hField : ∀ (L : Type) [Field L] [Algebra k L] (ψ : Localization.Away h →ₐ[k] L),
       E.proj (E.map (ψ.comp ι) P) = 0 → T.FieldInequalityAt (0 : T.CoordinateFamily L) j fun l => ψ (z l) := by
     intro L _ _ ψ hψ
-    have h1 := T.map_ratio_witness_iff ψ hz
+    have h1 := T.mapsTo3 ψ hz
     rwa [← E.proj_map, E.map_map, hψ] at h1
   have hlift : ∀ (L : Type) [Field L] [Algebra k L] (ψ : B →ₐ[k] L), ψ h ≠ 0 →
       ∃ ψ' : Localization.Away h →ₐ[k] L, ψ'.comp ι = ψ := by
@@ -45,14 +45,14 @@ theorem exists_torus_rep_after_localization {T : ProjectiveGroupFunctor ρ} {t :
       hno ⟨L, inferInstance, inferInstance, ψ, hψ, hNonzero⟩)
   obtain ⟨ψ', hψ'⟩ := hlift L ψ hPsiZero
   have hZeroHas := hField L ψ' (by rw [hψ']; exact hψ)
-  have hj : T.IsChart2 j := T.isChart_ev_range hZeroHas
+  have hj : T.degreeBound30 j := T.chartOf2 hZeroHas
   obtain ⟨j₀, e, he⟩ := T.cover (0 : T.CoordinateFamily k)
   have hBasisMem2 : e j ≠ 0 := by
     intro hBasisMem2
-    have hExpAux3 := T.map_ratio_witness_iff (Algebra.ofId k L) he
+    have hExpAux3 := T.mapsTo3 (Algebra.ofId k L) he
     rw [map_zero] at hExpAux3
     have h2 := congrFun (T.compatible3 hExpAux3 hZeroHas) j₀
-    have h3 := (T.eq_of_heightBound hExpAux3).1
+    have h3 := (T.pointLift hExpAux3).1
     simp only [Algebra.ofId_apply, hBasisMem2, map_zero, Pi.smul_apply, smul_eq_mul, zero_mul] at h2 h3
     rw [h2] at h3
     exact zero_ne_one h3
@@ -66,10 +66,10 @@ theorem exists_torus_rep_after_localization {T : ProjectiveGroupFunctor ρ} {t :
       by_cases hPsiZero : ψ h = 0
       · rw [map_mul, hPsiZero, mul_zero]
       obtain ⟨ψ', hψ'⟩ := hlift L ψ hPsiZero
-      have hExpAux3 := T.map_ratio_witness_iff (Algebra.ofId k L) heBound2
+      have hExpAux3 := T.mapsTo3 (Algebra.ofId k L) heBound2
       rw [map_zero] at hExpAux3
       have h2 := congrFun (T.compatible3 (hField L ψ' (by rw [hψ']; exact hψ)) hExpAux3) l
-      rw [(T.eq_of_heightBound hz).1, map_one, one_smul] at h2
+      rw [(T.pointLift hz).1, map_one, one_smul] at h2
       have h3 : ψ' (IsLocalization.mk' (Localization.Away h) a (⟨h ^ N, N, rfl⟩ : Submonoid.powers h)) = 0 := by
         rw [ha, map_sub, h2, AlgHom.commutes, Algebra.ofId_apply, sub_self]
       have h4 := congrArg ψ' (IsLocalization.mk'_spec (Localization.Away h) a
@@ -81,7 +81,7 @@ theorem exists_torus_rep_after_localization {T : ProjectiveGroupFunctor ρ} {t :
     rw [← sub_eq_zero, ← ha, IsLocalization.mk'_eq_zero_iff]
     exact ⟨⟨h, Submonoid.mem_powers h⟩, by rw [mul_comm]; exact hDegAux⟩
   have hZeroCase4 : T.FieldInequalityAt (0 : T.CoordinateFamily (Localization.Away h)) j z := by
-    have h1 := T.map_ratio_witness_iff (Algebra.ofId k (Localization.Away h)) heBound2
+    have h1 := T.mapsTo3 (Algebra.ofId k (Localization.Away h)) heBound2
     rw [map_zero] at h1
     rwa [show z = fun l => Algebra.ofId k _ (((e j)⁻¹ • e) l) from funext fun l => by
       rw [hz4 l, Algebra.ofId_apply]]
@@ -104,9 +104,9 @@ theorem torus_units_of_integral_coords {T : ProjectiveGroupFunctor ρ} {t : ℕ}
     exact ⟨Finset.univ.biUnion T₀, fun L _ _ O hO u o y hy hY5 => hT₀ o L O
       (fun c hc => hO c (Finset.mem_biUnion.2 ⟨o, Finset.mem_univ _, hc⟩)) u y hy hY5⟩
   intro o
-  by_cases ho : T'.IsChart2 o
+  by_cases ho : T'.degreeBound30 o
   swap
-  · exact ⟨∅, fun L _ _ O _ u y hy => absurd (T'.isChart_ev_range hy) ho⟩
+  · exact ⟨∅, fun L _ _ O _ u y hy => absurd (T'.chartOf2 hy) ho⟩
   obtain ⟨J, hIndexJ⟩ : ∃ J : Ideal (MvPolynomial (Fin (r' + 1)) k), ∀ p, p ∈ J ↔
       ∀ (L : Type) [Field L] [Algebra k L] (u : Fin t → Lˣ) (y : Fin (r' + 1) → L),
         T'.FieldInequalityAt (φ L (E.torusElement (.ofMul u))) o y → aeval y p = 0 :=
@@ -126,11 +126,11 @@ theorem torus_units_of_integral_coords {T : ProjectiveGroupFunctor ρ} {t : ℕ}
     (by
       rw [← sub_eq_zero, ← map_one π, ← map_sub, hVanish2]
       intro L _ _ u y hy
-      simp [(T'.eq_of_heightBound hy).1])
+      simp [(T'.pointLift hy).1])
     (fun i => by
       rw [hAevalEq8, hVanish2]
       intro L _ _ u y hy
-      exact (T'.eq_of_heightBound hy).2 i)
+      exact (T'.pointLift hy).2 i)
   set P := (φ _).symm PB
   have hψ : ∀ (L : Type) [Field L] [Algebra k L] (u : Fin t → Lˣ) (y : Fin (r' + 1) → L),
       T'.FieldInequalityAt (φ L (E.torusElement (.ofMul u))) o y →
@@ -143,7 +143,7 @@ theorem torus_units_of_integral_coords {T : ProjectiveGroupFunctor ρ} {t : ℕ}
       DFunLike.congr_fun (Ideal.Quotient.liftₐ_comp J (aeval y) fun p hp => (hIndexJ p).1 hp L u y hy) p
     refine ⟨ψ, hPsi4, (φ L).injective ?_⟩
     rw [hφ, show φ _ P = PB from (φ _).apply_symm_apply PB]
-    have h1 := T'.map_ratio_witness_iff ψ hBControl
+    have h1 := T'.mapsTo3 ψ hBControl
     rw [show (fun l => ψ (π (X l))) = y from funext fun l => by rw [hPsi4, aeval_X]] at h1
     exact T'.ext h1 hy
   have hDetAux4 : ∀ b : MvPolynomial (Fin (r' + 1)) k ⧸ J, (∀ (L : Type) [Field L] [Algebra k L]

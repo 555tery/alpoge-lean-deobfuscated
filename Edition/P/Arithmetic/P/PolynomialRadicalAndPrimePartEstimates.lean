@@ -22,7 +22,8 @@ def polynomialRadicalBound (R : ℕ → ℕ → ℕ → ℕ) : Prop :=
       |(m : ℝ)| ^ ((f.natDegree : ℝ) - 1 - 1 / ((j : ℝ) + 1)) ≤
         (R f.natDegree H j : ℝ) * (abcRadical (f.eval m).natAbs : ℝ)
 
-def PolynomialRadicalFromFormHeight : Prop := ∀ T : ℕ → ℕ → ℕ, squarefreeFormHeightFamily T → polynomialRadicalBound (polyRadicalConstant T)
+def PolynomialRadicalFromFormHeight : Prop := ∀ T : ℕ → ℕ → ℕ, squarefreeFormHeightFamily T →
+    polynomialRadicalBound (polyRadicalConstant T)
 
 def RisingFactorialCoefficientBound : Prop :=
   ∀ (k i : ℕ), |(∏ l ∈ Finset.range k, (X + C ((l : ℤ) + 1) : ℤ[X])).coeff i| ≤

@@ -52,7 +52,8 @@ theorem model_differential_block_bounds (M : ImportedModel K δ Λ) (hδ : 1 ≤
   have hDeltaPowBound : 2 * δ ^ 3 + 6 * δ ^ 3 * (2 * δ ^ 5) ≤ 14 * δ ^ 8 := by
     have : δ ^ 3 ≤ δ ^ 8 := Nat.pow_le_pow_right hδ (by norm_num)
     nlinarith
-  obtain ⟨h1, h2, h3⟩ := iterate_model_differential_bounds M hδ l hmem A 0 (2 * δ ^ 3) (by omega) (by rw [hlen]; exact hDeltaPowBound) hA hA'
+  obtain ⟨h1, h2, h3⟩ := iterate_model_differential_bounds M hδ l hmem A 0 (2 * δ ^ 3) (by omega)
+      (by rw [hlen]; exact hDeltaPowBound) hA hA'
   rw [hlen] at h1 h2 h3
   refine ⟨h1.trans hDeltaPowBound, fun j => (h2 j).trans hDeltaPowBound, ?_⟩
   change houseSum (iterateFilterNumerator M l A 0) ≤ _

@@ -30,11 +30,14 @@ private theorem scaled_sampling_error_le {l R N : ℝ} {c : ℕ} (hl : 3 ≤ l) 
       field_simp
       ring
 theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower : 30 * c + 19 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 30 * c + 17 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower : 30 * c + 19 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ,
+        C' = 30 * c + 17 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (S : Subgroup RenamingGroup) [Finite S]
     (v : A.M.F) (R B : ℝ), IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (subgroupProj S v) ≤ 2 * s.invLambdaPow c ∧
-      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤ 2 * s.invLambdaPow c) := by
-  obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.Scales.exists_rat_approx_boxAverage hA h₀ (5 * c + 2) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+      ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J =>
+          dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤ 2 * s.invLambdaPow c) := by
+  obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.Scales.exists_rat_approx_boxAverage hA h₀ (5 * c + 2)
+      (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hC',
     ArithmeticCore.Scales.eventually_le_lambda 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -69,5 +72,6 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_subgroupProj_approx (hA : Degree
     linarith [dist_triangle w (boxAverage (orbitSample θ v) N) (subgroupProj S v)]
   · simp only [reduce_orbitSample] at h₁
     have := (sq_le_sq₀ dist_nonneg (pos c).le).1 (h₂.trans small)
-    linarith [dist_triangle (A.restrictValue p.1 w) (boxAverage (orbitSample θ (A.restrictValue p.1 v)) N) (subgroupProj S (A.restrictValue p.1 v))]
+    linarith [dist_triangle (A.restrictValue p.1 w) (boxAverage (orbitSample θ (A.restrictValue p.1 v)) N)
+        (subgroupProj S (A.restrictValue p.1 v))]
 end AuxiliaryTheory.PrimeCoordinates.Lift

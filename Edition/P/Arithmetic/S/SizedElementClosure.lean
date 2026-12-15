@@ -15,8 +15,8 @@ import P.Arithmetic.C.CoeffL1NormCalculus
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
-open ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates (coeff_l1_norm_neg coeff_l1_norm_add_le coeff_l1_norm_sum_le coeff_l1_norm_mul_le coeff_l1_norm_prod_le
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates (coeff_l1_norm_neg coeff_l1_norm_add_le coeff_l1_norm_sum_le coeff_l1_norm_mul_le coeff_l1_norm_prod_le
   coeff_l1_norm_monomial)
 open Fintype (card)
 
@@ -137,11 +137,11 @@ theorem sized_inv {L : ℕ} {τ K : Type} [Field K] {y : τ → K} {v : K} (h : 
   exact Nat.mul_le_mul_right _ (two_le_size3 L)
 
 theorem sized_of_quotient (hS : SizedClosureProperties) {a L s : ℕ} {K ι : Type} [Field K] [CharZero K] [Fintype ι] {T : Fin s → K}
-    (hT : IsTranscendenceBasis ℚ T) (hs : s ≤ a) (ha : 1 ≤ a) (hLimitEq : a ≤ L) (hι : card ι ≤ 2 ^ a) {w : ι → K}
+    (hT : IsTranscendenceBasis ℚ T) (hs : s ≤ a) (ha : 1 ≤ a) (hStage9 : a ≤ L) (hι : card ι ≤ 2 ^ a) {w : ι → K}
     (hw : ∀ l, Sized2 2 L T (w l)) {A B : MvPolynomial ι ℤ} (hA : Small2 2 (size L) A) (hB : Small2 2 (size L) B)
     (hB0 : aeval w B ≠ 0) {x : K} (hx : aeval w B * x = aeval w A) :
     Sized2 2 (L + 2 * endpointCutWeight a 1 + 1) T x := by
-  have law := hS a 2 L s K ι T w hT hs hLimitEq le_rfl hι hw
+  have law := hS a 2 L s K ι T w hT hs hStage9 le_rfl hι hw
   have hu := law.1 A hA
   have hWitness := sized_inv (law.1 B hB)
   let v : Fin 2 → K := ![aeval w A, (aeval w B)⁻¹]

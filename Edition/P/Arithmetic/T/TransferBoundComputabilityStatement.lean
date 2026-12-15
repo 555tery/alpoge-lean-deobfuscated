@@ -9,6 +9,7 @@ import P.ExplicitBounds.I.IntegralCoordinateTransferDefinitions
 
 namespace ArithmeticCore.E.AdmissibleBounds
 
-def transferBoundComputability : Prop := NatPowPrimrec → ComputableNatArithmetic → Computable ArithBounds.IntegralCoordinateTransfer.transferBound
+def transferBoundComputability : Prop := NatPowPrimrec → ComputableNatArithmetic →
+    Computable ArithBounds.IntegralCoordinateTransfer.transferBound
 
 end ArithmeticCore.E.AdmissibleBounds

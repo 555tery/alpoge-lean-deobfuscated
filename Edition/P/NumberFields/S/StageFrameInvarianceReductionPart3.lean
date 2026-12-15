@@ -8,7 +8,8 @@ import P.NumberFields.S.StageFrameInvarianceCriteriaPart3
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2
 
-theorem stage_invariance_of_identity_reduction (h₁ : StageReductionToIdentityFrame) (h₂ : IdentityFrameInvariance) : stageFrameInvariance := by
+theorem stage_invariance_of_identity_reduction (h₁ : StageReductionToIdentityFrame) (h₂ : IdentityFrameInvariance) :
+    stageFrameInvariance := by
   intro p _ _ W n ζ ξ κ σ l ι A A' _ _ _ _ _ _ dep Z w Z' w' x hc hZ2 hw hZ' hw'
   obtain ⟨E, hE, e₁⟩ := h₁ p W n ζ ξ κ l dep Z w σ x hc hZ2 hw
   obtain ⟨E', hExtension, e₂⟩ := h₁ p W n ζ ξ κ l dep Z' w' σ x hc hZ' hw'

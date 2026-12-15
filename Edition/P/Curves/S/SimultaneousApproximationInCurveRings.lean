@@ -27,7 +27,7 @@ theorem exists_simultaneous_approximation (hValuationCriterion : DedekindOverrin
     (S : Finset (ValuationSubring K)) (a : ValuationSubring K → K) (c : K) (hc : c ≠ 0)
     (hS : ∀ P ∈ S, (D : Set K) ⊆ P) (ha : ∀ P ∈ S, a P ∈ P) (hc' : ∀ P ∈ S, c⁻¹ ∈ P) :
     ∃ f ∈ D, ∀ P ∈ S, c * (f - a P) ∈ P := by
-  have : IsDedekindDomain D.toSubring := hD.dedekind
+  have : IsDedekindDomain D.toSubring := hD.isDedekind
   have : IsFractionRing D.toSubring K := hD.fraction
   obtain ⟨f, hf₁, hf₂⟩ := hPa K D.toSubring inferInstance inferInstance S a c hS
   refine ⟨f, ?_, hf₁⟩

@@ -35,11 +35,14 @@ private def coefficientFiltration (Φ : WittAuxiliary.Filtration2 S) : WittAuxil
     rw [coeff_mul]
     exact sum_mem fun x _ => Φ.mul (hf _) (hg _)
 
-private theorem coefficient_filtration_monotone {Φ : WittAuxiliary.Filtration2 S} (hm : Monotone Φ.F) : Monotone (coefficientFiltration (σ := σ) Φ).F :=
+private theorem coefficient_filtration_monotone {Φ : WittAuxiliary.Filtration2 S} (hm : Monotone Φ.F) :
+    Monotone (coefficientFiltration (σ := σ) Φ).F :=
   fun _ _ h _ hf β => hm h (hf β)
 
-private theorem witt_degree_bound_coeff_filtration {p : ℕ} [Fact p.Prime] {Φ : WittAuxiliary.Filtration2 S} {γ : ℤ} {m : ℕ} {a : WittVector p S}
-    (ha : WittAuxiliary.HasWittDegreeBound Φ γ m a) : WittAuxiliary.HasWittDegreeBound (coefficientFiltration (σ := σ) Φ) γ m (WittVector.map (C : S →+* MvPolynomial σ S) a) :=
+private theorem witt_degree_bound_coeff_filtration {p : ℕ} [Fact p.Prime] {Φ : WittAuxiliary.Filtration2 S} {γ :
+    ℤ} {m : ℕ} {a : WittVector p S}
+    (ha : WittAuxiliary.HasWittDegreeBound Φ γ m a) : WittAuxiliary.HasWittDegreeBound (coefficientFiltration (σ :=
+        σ) Φ) γ m (WittVector.map (C : S →+* MvPolynomial σ S) a) :=
   fun j hj β => by
     classical
     rw [WittVector.map_coeff, coeff_C]
@@ -56,7 +59,8 @@ private theorem index_weight_map_binary_witt_index {N m : ℕ} (j₁ j₂ : Fin 
   rw [Finsupp.weight_apply, Finsupp.weight_apply, Finsupp.sum_mapDomain_index (by simp) (by simp [add_smul])]
   rfl
 
-private theorem weight_at_most_mono19 {ι : Type} {dep : ι → ℕ} {γ γ' : ℝ} (h : γ ≤ γ') : weightAtMost p dep K 1 γ ≤ weightAtMost p dep K 1 γ' :=
+private theorem weight_at_most_mono19 {ι : Type} {dep : ι → ℕ} {γ γ' : ℝ} (h : γ ≤ γ') : weightAtMost p dep K 1 γ ≤
+    weightAtMost p dep K 1 γ' :=
   fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
 private theorem weight_at_most_mul_le6 {ι : Type} {dep : ι → ℕ} (γ γ' : ℝ) :
@@ -82,7 +86,8 @@ end Lemmas
 section WittLiftSection
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 
-private theorem ev_frobenius_lift_eq_aeval {ι S : Type} [CommRing S] [Algebra K S] {m : ℕ} (u : CoordinateFamily p ι S) (h : MvPolynomial ι K) :
+private theorem ev_frobenius_lift_eq_aeval {ι S : Type} [CommRing S] [Algebra K S] {m : ℕ} (u :
+    CoordinateFamily p ι S) (h : MvPolynomial ι K) :
     ev K (fun _ : ι => m + 1) u (wittFrobeniusSubstitution p (fun _ : ι => m + 1) K h) = aeval (fun l => (u l).coeff 0 ^ p ^ m) h := by
   rw [wittFrobeniusSubstitution, ← AlgHom.comp_apply, comp_aeval]
   refine congrArg (fun f => aeval f h) (funext fun l => ?_)
@@ -107,9 +112,12 @@ def BoundedHomogeneousDerivativeIdealLift : Prop :=
   ∀ S N₁ : ℕ, ∃ κ : ℕ, κ + 1 ≤ (N₁ + 1) ^ 2 ^ S ∧ ∀ (p : ℕ) [Fact p.Prime], κ < p →
     ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
       (Q : CoordPolynomial K dep) (γ : ℝ), (∀ l, 1 ≤ dep l) → ∑ l, (dep l - 1) ≤ S → Q ≠ 0 → Q ∈ exactWeight p dep K 1 γ → γ ≤ N₁ →
-      ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧ wittFrobeniusSubstitution p dep K h ∈ derivativeIdeal p (2 * S) Q
+      ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧ wittFrobeniusSubstitution p dep K h ∈
+          derivativeIdeal p (2 * S) Q
 
-theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivativeIdealLift) (hC : PolynomialCombinationWeightSpec) (hR : WittMinorCofactorSpec) (hE : MinimalWeightDerivativeCoeffSpec) (hI : TwoSlotCoefficientWeightSpec) : SignedMinorEliminationSpec := by
+theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivativeIdealLift) (hC :
+    PolynomialCombinationWeightSpec) (hR : WittMinorCofactorSpec) (hE : MinimalWeightDerivativeCoeffSpec) (hI :
+    TwoSlotCoefficientWeightSpec) : SignedMinorEliminationSpec := by
   intro p _ K _ _ _ ι _ _ N m degreeBound y hN hy hp P₀ γ hP0 hGammaAux hγ hGammaBound hNN j₁ j₂ hj
   have hMono6 : Monotone (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ).F := SevenSlotEmbedding.filtration_mono
   obtain ⟨huni, hReductionBound, hFrob, hReductionSpec⟩ := hR p K ι N m y hN hy
@@ -177,7 +185,8 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
   have hFirstReductionBound := hReductionBound j₁
   have htMemFiltration : t ∈ (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ).F ((N - 1 : ℕ) : ℤ) := by
     simpa using hFirstReductionBound 0 (Nat.zero_le _)
-  have hWeightBound5 : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((m : ℤ) * ((N - 1 : ℕ) : ℤ)) m xiVec := by
+  have hWeightBound5 : WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι =>
+      m + 1) K (m + 1) Finset.univ) ((m : ℤ) * ((N - 1 : ℕ) : ℤ)) m xiVec := by
     rw [hXi5, teichmullerCofactor]
     refine WittAuxiliary.HasWittDegreeBound.sum2 fun i hi => ?_
     have hi' : i < m + 1 := Finset.mem_range.1 hi
@@ -215,12 +224,14 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
     · have h0 : (0 : ℤ) ≤ ((N - 1 : ℕ) : ℤ) := by positivity
       have h1 : (0 : ℤ) ≤ (m : ℤ) := by positivity
       exact (witt_degree_bound_coeff_filtration (hIAux j₂ hj.symm b)).mono hm' (by push_cast; nlinarith)
-    · exact (((witt_degree_bound_coeff_filtration hWeightBound5).mul (hEachWittDegreeBound j)).mul (witt_degree_bound_coeff_filtration (hIAux j (hOtherIndicesNe j hjMem).1 b))).of_eq2 (by push_cast; ring)
+    · exact (((witt_degree_bound_coeff_filtration hWeightBound5).mul (hEachWittDegreeBound j)).mul
+        (witt_degree_bound_coeff_filtration (hIAux j (hOtherIndicesNe j hjMem).1 b))).of_eq2 (by push_cast; ring)
   obtain ⟨hInputAux, hex⟩ := hI p K N m j₁ j₂ hj P₀
   obtain ⟨b₀, hbSpec, hbDegree, hPb⟩ := hex hP0
   set w := offPairWeight m j₁ j₂ p b₀ with hw
   set encodedChartWitness := pairSplitCoeff m j₁ j₂ K b₀ P₀ with hxDef2
-  let u : Fin 2 → WittVector p (CoordPolynomial K fun _ : ι => m + 1) := ![∑ b, c j₂ b * wittVariables p (fun _ : ι => m + 1) K (y b j₁), ξ]
+  let u : Fin 2 → WittVector p (CoordPolynomial K fun _ : ι => m + 1) := ![∑ b, c j₂ b * wittVariables p (fun _ : ι =>
+      m + 1) K (y b j₁), ξ]
   have hK1 : ∀ I₂ : WittMultiIndex fun _ : Fin 2 => m + 1, indexWeight p 1 I₂ ≤ 4 * m →
       t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (D p K I₂ encodedChartWitness) ∈
         hGammaBound * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ) := by
@@ -234,7 +245,8 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
     · have h1 := diff_mem_weight_eq (ω := 1) (Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I₂) hGammaAux
       refine mem_weightAtMost_iff.2 fun a' ha' => ?_
       rw [mem_exactWeight_iff.1 h1 a' ha']
-      have := indexWeight_nonneg (p := p) (ω := (1 : Fin N → ℝ)) (fun _ => zero_le_one) (Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I₂)
+      have := indexWeight_nonneg (p := p) (ω := (1 : Fin N → ℝ)) (fun _ => zero_le_one) (Finsupp.mapDomain
+          (pairVariableEmbedding m j₁ j₂) I₂)
       linarith
     · intro a'
       exact hNN a' _ (by rw [index_weight_map_binary_witt_index]; exact hI₂)
@@ -255,7 +267,8 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
   obtain ⟨h₀, δ₀, hh₀, hDelta0, hδ₀, hSpec0⟩ := hκ p hkp K (Fin 2) (fun _ => m + 1) encodedChartWitness _
     (fun _ => Nat.le_add_left 1 m) (by simp) hPb hγ' (by linarith)
   have hgr := mem_span_derivative_products hγ' (homogeneous_lift_exactWeight (fun _ => Nat.le_add_left 1 m) hDelta0) hSpec0
-  have hu : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N : ℕ) : ℤ) m (u l) := by
+  have hu : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ)
+      ((N : ℕ) : ℤ) m (u l) := by
     intro l
     fin_cases l
     · show WittAuxiliary.HasWittDegreeBound _ ((N : ℕ) : ℤ) m (∑ b, c j₂ b * wittVariables p (fun _ : ι => m + 1) K (y b j₁))
@@ -282,7 +295,8 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
       exact (Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (weight_at_most_mul_le6 _ _ hb)) h3
     exact hsub hgr
   have hFrobEvalEq : ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1) K h₀) =
-      aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁)] h₀ := by
+      aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂),
+          wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁)] h₀ := by
     rw [ev_frobenius_lift_eq_aeval]
     refine congrArg (fun f => aeval f h₀) (funext fun l => ?_)
     fin_cases l
@@ -345,15 +359,19 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
     generalize (degreeBound + 1) ^ 2 ^ (2 * m) = B' at hkBound5 hkBound6
     generalize (m + 1) * degreeBound = normProduct at hEBoundSpec ⊢
     omega
-  · have e3 : ∀ H : MvPolynomial (Fin 2) K, wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (aeval ![signedMaximalMinor4 K y j₁, signedMaximalMinor4 K y j₂] H) =
-        aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂)] H := by
+  · have e3 : ∀ H : MvPolynomial (Fin 2) K, wittFrobeniusSubstitution p (fun _ : ι =>
+      m + 1) K (aeval ![signedMaximalMinor4 K y j₁, signedMaximalMinor4 K y j₂] H) =
+        aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁),
+            wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂)] H := by
       intro H
       rw [← AlgHom.comp_apply, comp_aeval]
       refine congrArg (fun f => aeval f H) (funext fun i => ?_)
       fin_cases i <;> simp
-    have hEstimate12 : aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂)]
+    have hEstimate12 : aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁),
+        wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂)]
         (aeval ![(-X 1 : MvPolynomial (Fin 2) K), X 0] h₀) =
-        aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁)] h₀ := by
+        aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₂),
+            wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j₁)] h₀ := by
       rw [← AlgHom.comp_apply, comp_aeval]
       refine congrArg (fun f => aeval f h₀) (funext fun i => ?_)
       fin_cases i <;> simp
@@ -377,7 +395,8 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
           exact_mod_cast hEBoundAux.le
         rw [e]
         exact mul_le_of_le_one_right (by positivity) h5
-      have hND : (m + 1) * (N - 1) * degreeBound + N * importedKappa2 m degreeBound + (N - 1) ≤ minorRelationWeightBound N m degreeBound := by
+      have hND : (m + 1) * (N - 1) * degreeBound + N * importedKappa2 m degreeBound + (N - 1) ≤
+          minorRelationWeightBound N m degreeBound := by
         unfold minorRelationWeightBound
         have h2 : (m + 1) * (N - 1) ≤ 4 * N * (m + 1) := by
           have := Nat.sub_le N 1
@@ -390,7 +409,8 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
             4 * N * (m + 1) * importedKappa2 m degreeBound + 4 * N * (m + 1) * degreeBound + 4 * N * (m + 1) := by ring
         rw [e]
         linarith
-      have hKappaLe4 : ((((m + 1) * (N - 1) * degreeBound + N * importedKappa2 m degreeBound + (N - 1) : ℕ)) : ℝ) ≤ minorRelationWeightBound N m degreeBound := by
+      have hKappaLe4 : ((((m + 1) * (N - 1) * degreeBound + N * importedKappa2 m degreeBound + (N - 1) : ℕ)) :
+          ℝ) ≤ minorRelationWeightBound N m degreeBound := by
         exact_mod_cast hND
       have hkAux2 : (δ₀ : ℝ) ≤ importedKappa2 m degreeBound := by
         have : δ₀ ≤ importedKappa2 m degreeBound := by unfold importedKappa2; linarith
@@ -403,7 +423,8 @@ theorem lifted_relations_of_frobenius_deriv (hELocal : BoundedHomogeneousDerivat
     have hle : hGammaBound * (weightAtMost p (fun _ : ι => m + 1) K 1 ((((m + 1) * (N - 1) : ℕ) : ℝ) * γ + (N : ℝ) * δ₀) *
         weightAtMost p (fun _ : ι => m + 1) K 1 ((r : ℝ) * (((N - 1 : ℕ) : ℝ) * p / (p : ℝ) ^ (m + 1)))) ≤
         hGammaBound * weightAtMost p (fun _ : ι => m + 1) K 1 (minorRelationWeightBound N m degreeBound : ℝ) :=
-      Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (((weight_at_most_mul_le6 _ _).trans (weight_at_most_mono19 hIndexWeightEq)) hb)
+      Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (((weight_at_most_mul_le6 _ _).trans
+          (weight_at_most_mono19 hIndexWeightEq)) hb)
     have h4 := Submodule.mul_mem_mul hMainBound hStepError
     rw [mul_assoc] at h4
     rw [show t ^ r * (t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1) K h₀)) =

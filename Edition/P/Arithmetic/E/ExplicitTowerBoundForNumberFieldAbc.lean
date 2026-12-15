@@ -33,7 +33,7 @@ theorem tower_add_le_tower_add_height (h y c : ℕ) : expTower h (y + c) ≤ exp
   | zero => exact le_rfl
   | succ c ih =>
     rw [← add_assoc, ← add_assoc, add_right_comm h]
-    exact ((tower_mono_input h Nat.lt_two_pow_self).trans (tower_succ_eq_tower_two_pow2 h _).ge).trans (ih _)
+    exact ((tower_mono10 h Nat.lt_two_pow_self).trans (tower_succ_eq_tower_two_pow2 h _).ge).trans (ih _)
 
 def RelativeGrowthBound {α : Type} (s : α → ℕ) (j c : ℕ) (f : α → ℕ) : Prop :=
   ∀ h y x, 20 ≤ y → ImportedBelow h y 0 (s x) → ImportedBelow (h + j) y c (f x)
@@ -80,7 +80,7 @@ theorem absorb_constant (hf : RelativeGrowthBound s j c f) (hc : c ≤ 10 ^ 6) :
     have : z < 2 ^ z := Nat.lt_two_pow_self
     rw [pow_add]
     omega
-  exact (hf k _ x hy hx).trans ((tower_mono_input (k + j + 2) this).trans (tower_succ_eq_tower_two_pow2 (k + j + 2) _).ge)
+  exact (hf k _ x hy hx).trans ((tower_mono10 (k + j + 2) this).trans (tower_succ_eq_tower_two_pow2 (k + j + 2) _).ge)
 theorem map_mem2 {F : ℕ → ℕ} (hF : RelativeGrowthBound (fun b => b) J C F) (hf : RelativeGrowthBound s j c f) :
     RelativeGrowthBound s (j + J) (c + C) fun x => F (f x) := hF.comp hf
 theorem log_two (hf : RelativeGrowthBound s j c f) : RelativeGrowthBound s (j - 1) c fun x => Nat.log 2 (f x) := fun k y x hy hx =>
@@ -94,7 +94,7 @@ theorem exists_root_of_pow_eq {u : α → ℕ} (hf : RelativeGrowthBound s j c f
 end RelativeGrowthBound
 
 section
-open HeightDescent HeightDescent.RelationOrModelAssembly UniformCountConsequences
+open PolyNorms PolyNorms.RelationOrModelAssembly Height4
 
 theorem auxiliary_function_tower_bounds : RelativeGrowthBound (fun b => b) 0 60 heightExponent ∧ RelativeGrowthBound (fun b => b) 0 60 HeightBounds8.coordinateHeightFactor2 ∧
     RelativeGrowthBound (fun b => b) 0 60 QuantitativeMatrixDescent.relationHeightExponent ∧ RelativeGrowthBound (fun b => b) 0 60 primitiveElementSizeBound ∧
@@ -156,7 +156,7 @@ theorem recursive_cutoff_tower_bound {G : ℕ → ℕ} {T : ℕ → ℕ → ℕ}
     exact (((t.add ((const 4).mul r)).add ((const 2).mul (hG.comp hG))).absorb_constant (by norm_num)).mono (by omega) le_rfl
 end
 
-open UniformCountConsequences Loc Loc.SizeFiltration Loc.Sized2 Loc.QuantitativeLocalizedForms IsSplitGadget HasSmallRelation3 HasSmallRelation3.SmallDeterminantLatticeExists Approximation3 Applications6 in
+open Height4 Loc Loc.SizeFiltration Loc.Sized2 Loc.QuantitativeLocalizedForms IsSplitGadget HasSmallRelation3 HasSmallRelation3.SmallDeterminantLatticeExists Approximation3 Applications6 in
 theorem elimination_function_tower_bounds : RelativeGrowthBound (fun b => b) 2 50 (frobeniusLiftExponent iteratedQuadraticStep) ∧
     (RelativeGrowthBound (fun p : ℕ × ℕ => p.1 + p.2) 3 120 fun p => integerTransferSize iteratedQuadraticStep p.1 p.2) ∧ RelativeGrowthBound (fun b => b) 0 55 rationalTransferSize ∧
     RelativeGrowthBound (fun b => b) 2 255 explicitTransferSize ∧ RelativeGrowthBound (fun b => b) 2 2150 (schemeToModelInputSize explicitTransferCost) := by
@@ -247,12 +247,12 @@ theorem elimination_function_tower_bounds : RelativeGrowthBound (fun b => b) 2 5
 open RelativeGrowthBound in
 theorem uniform_count_transform_tower_bound {z : ℕ → ℕ} {T : ℕ → ℕ → ℕ} {j c J C : ℕ} (hz : RelativeGrowthBound (fun b => b) j c z)
     (hT : RelativeGrowthBound (fun p : ℕ × ℕ => p.1 + p.2) J C fun p => T p.1 p.2) :
-    RelativeGrowthBound (fun p : ℕ × ℕ => p.1 + p.2) (j + J) (c + C + 6) fun p => UniformCountConsequences.rescaledThreshold z T p.1 p.2 := by
+    RelativeGrowthBound (fun p : ℕ × ℕ => p.1 + p.2) (j + J) (c + C + 6) fun p => Height4.rescaledThreshold z T p.1 p.2 := by
   have f := hz.comp (self.of_le2 fun p : ℕ × ℕ => Nat.le_add_right p.1 p.2)
   have t := hT.comp (u := fun p : ℕ × ℕ => (z p.1, p.2)) (f.add (self.of_le2 fun p => Nat.le_add_left p.2 p.1))
   exact ((t.add (const 1)).mul f).mono (by omega) (by omega)
 
-open RelativeGrowthBound UniformCountConsequences in
+open RelativeGrowthBound Height4 in
 theorem cutoff_le_degree_tower (d n : ℕ) : explicitAbcBound d n ≤ expTower (100 * (d + 1)) (d + n) := by
   obtain ⟨hDataZ, hH, hD, -, -, -, -, -, -, -, hF⟩ := auxiliary_function_tower_bounds
   obtain ⟨h₀, h₁, h₂, h₃, h₄⟩ := elimination_function_tower_bounds
@@ -272,7 +272,7 @@ theorem cutoff_le_degree_tower (d n : ℕ) : explicitAbcBound d n ≤ expTower (
       omega))
   have e : 100 * (d + 1) = 0 + (96 * d + 21) + 2 + (4 * d + 77) := by ring
   rw [e]
-  exact (le_trans h (tower_mono_input (0 + (96 * d + 21) + 2) (by omega))).trans (tower_add_le_tower_add_height _ _ _)
+  exact (le_trans h (tower_mono10 (0 + (96 * d + 21) + 2) (by omega))).trans (tower_add_le_tower_add_height _ _ _)
 
 end ArithmeticCore.UniformSelection.CutoffBound
 

@@ -199,14 +199,14 @@ theorem iterate_bound_of_monic_model_operation (hG : Good G) (hH : 0 ≤ H) {P A
   have a3 : (n + N) * g + 2 ≤ G^[k + 3] g :=
     hG.val_add_le (hG.val_prod_le_add (hG.val_add_le hnk le_rfl) (hG.up hg (by omega)))
       (le_iterate_add_two_of_le_thousand hG (k := k) (c := 2) (by norm_num))
-  have hMulLeftLe : (2 * g + 6) ^ (n + N) ≤ G^[k + 3] g := by
-    have b1 : 2 * g + 6 ≤ G^[k + 2] g := (by omega : 2 * g + 6 ≤ 2 * (N + 1) + 4).trans
+  have hPowLeIter : (2 * g + 6) ^ (n + N) ≤ G^[k + 3] g := by
+    have hIterGe : 2 * g + 6 ≤ G^[k + 2] g := (by omega : 2 * g + 6 ≤ 2 * (N + 1) + 4).trans
       (twice_add_four_le_next_iterate hG (succ_le_next_iterate hG le_rfl))
-    exact hG.twice_pow_le b1 (hG.up (hG.val_add_le hnk le_rfl) (by omega))
+    exact hG.twice_pow_le hIterGe (hG.up (hG.val_add_le hnk le_rfl) (by omega))
   have hX : (n + 1) * (N + 2) * ((n + N) * g + 2) * (2 * g + 6) ^ (n + N) * (N + 2) ≤
       G^[k + 7] g :=
     hG.val_prod_le_add (hG.val_prod_le_add (hG.val_prod_le_add (hG.val_prod_le_add a1 a2) (hG.up a3 (by omega)))
-      (hG.up hMulLeftLe (by omega))) (hG.up a2 (by omega))
+      (hG.up hPowLeIter (by omega))) (hG.up a2 (by omega))
   refine iterate_poly_bound_of_bounds hH h ?_ hX ?_
   · exact hG.up (hG.val_add_le (hG.up le_rfl (by omega)) (hG.val_prod_le_add (hG.val_add_le hnk le_rfl)
       (hG.up hg (by omega)))) (by omega)

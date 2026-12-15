@@ -8,7 +8,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -71,4 +71,4 @@ theorem residue_functional_affine_sum : affineResidueSum := by
       LinearMap.smul_apply, map_smul, LinearMap.sum_apply,
       sum_residue_inv_pow_eq_single hres ha hj, (hres _).high _ rfl n hn, smul_zero, smul_zero]
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

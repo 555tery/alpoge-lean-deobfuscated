@@ -63,7 +63,8 @@ structure FrobeniusData (φ : ℝ → ℝ) : Prop where
   card_weightLevel_sqrt_growth : ∃ C, ∀ a, |φ a| ≤ C * (1 + |a|)
 theorem levelSets_lp {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) : IsFiltration fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b :=
   h.card_weightLevel_sqrt_growth.elim fun _ hC => FiltrationCriteria.levelSets_lp h.mono hC x
-def comp (φ : ℝ → ℝ) (h : FrobeniusData φ) (x : Filtration2 L) : Filtration2 L := of_dist_le2 (fun a => ⨆ b ∈ {b | a ≤ φ b}, x.step b) (levelSets_lp h x)
+def comp (φ : ℝ → ℝ) (h : FrobeniusData φ) (x : Filtration2 L) : Filtration2 L := of_dist_le2 (fun a =>
+    ⨆ b ∈ {b | a ≤ φ b}, x.step b) (levelSets_lp h x)
 theorem valid_finite_sup {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h : ⨆ i ∈ s, S i = ⊤) :
     IsFiltration fun a => ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i := FiltrationCriteria.valid_finite_sup s S β h
 def join2 {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι → ℝ) (h : ⨆ i ∈ s, S i = ⊤) : Filtration2 L :=
@@ -130,7 +131,8 @@ theorem step_finite_sup {ι : Type*} (s : Finset ι) (S : ι → L) (β : ι →
     (join2 s S β h).step a = ⨆ i ∈ s, ⨆ _ : a ≤ β i, S i := rfl
 @[simp] theorem step_sup (x y : Filtration2 L) (a : ℝ) : (x ⊔ y).step a = x.step a ⊔ y.step a := rfl
 @[simp] theorem step_inf (x y : Filtration2 L) (a : ℝ) : (x ⊓ y).step a = x.step a ⊓ y.step a := rfl
-theorem coe_step_restrict (b a : L) [Fact (b ≤ a)] (x : Filtration2 L) (c : ℝ) : ((upper_companion b a x).step c).1 = x.step c ⊓ a ⊔ b := rfl
+theorem coe_step_restrict (b a : L) [Fact (b ≤ a)] (x : Filtration2 L) (c : ℝ) : ((upper_companion b a x).step c).1 =
+    x.step c ⊓ a ⊔ b := rfl
 theorem ext_of_dense {x y : Filtration2 L} {D : Set ℝ} (hD : Dense D) (h : ∀ a ∈ D, x.step a = y.step a) : x = y :=
   Filtration2.ext (funext fun a => le_antisymm (FiltrationCriteria.step_le_of_dense hD (fun b hb => (h b hb).le) a)
     (FiltrationCriteria.step_le_of_dense hD (fun b hb => (h b hb).ge) a))
@@ -147,7 +149,8 @@ theorem map_const2 (c : ℝ) : map2 f hWitness ht (const c) = const c := by
   ext a; simp only [step_map, step_const, apply_ite f, ht, map_bot_of_val_eq f hWitness]
 theorem map_indicator (S : L) : map2 f hWitness ht (indicator2 S) = indicator2 (f S) := by
   ext a; simp only [step_map, step_indicator, apply_ite f, ht, map_bot_of_val_eq f hWitness]
-theorem map_scale (t : ℝ≥0) (x : Filtration2 L) : map2 f hWitness ht (scale_transfer_props t x) = scale_transfer_props t (map2 f hWitness ht x) := by
+theorem map_scale (t : ℝ≥0) (x : Filtration2 L) : map2 f hWitness ht (scale_transfer_props t x) =
+    scale_transfer_props t (map2 f hWitness ht x) := by
   ext a; simp only [step_map, step_scale, step_const, apply_ite f, ht, map_bot_of_val_eq f hWitness]
 theorem map_truncate (A : ℝ≥0) (x : Filtration2 L) : map2 f hWitness ht (truncate2 A x) = truncate2 A (map2 f hWitness ht x) := by
   ext a; simp only [step_map, step_truncate, apply_ite f, ht, map_bot_of_val_eq f hWitness]

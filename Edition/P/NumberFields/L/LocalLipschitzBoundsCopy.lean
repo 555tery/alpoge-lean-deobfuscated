@@ -41,8 +41,10 @@ theorem local_filtration_value_lipschitz (A : LocalExpansionData) (q : Nat.Prime
 theorem local_height_lipschitz_sub (A : LocalExpansionData) (q : Nat.Primes) (n : A.X q) (hn : (A.bracket2 q).volume3 n = 0)
     (S T : A.M.Sub Unit) :
     |A.B.localHeight q S n - A.B.localHeight q T n| ≤ √(ValuedLattice.dist2 S T) * dist n ImportedChain.o := by
-  have h := ((A.bracket2 q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2 n ImportedChain.o hn (A.bracket2 q).height_origin
-  rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, sub_zero, sub_zero, LocalValueScaledIndicator.busemann_indicator_eq_local_height3 A q n S hn,
+  have h := ((A.bracket2 q).center_properties (Filtration2.indicator2 S) (Filtration2.indicator2 T)).2.2.2.2
+      n ImportedChain.o hn (A.bracket2 q).height_origin
+  rw [(A.bracket2 q).busemann_origin, (A.bracket2 q).busemann_origin, sub_zero, sub_zero,
+      LocalValueScaledIndicator.busemann_indicator_eq_local_height3 A q n S hn,
     LocalValueScaledIndicator.busemann_indicator_eq_local_height3 A q n T hn] at h
   have hc : dist (Filtration2.indicator2 S).center2 (Filtration2.indicator2 T).center2 ≤ √(ValuedLattice.dist2 S T) := by
     refine (Filtration2.dist_truncation_le (A.bracket2 q).mass_eq_one _ _).trans_eq ?_

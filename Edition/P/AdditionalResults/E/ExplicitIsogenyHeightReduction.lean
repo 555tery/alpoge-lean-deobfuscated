@@ -39,7 +39,7 @@ theorem affineHeight_nonneg {F : Type} [Field F] [CharZero F] (x : F) : 0 ≤ af
   · exact le_rfl
 
 theorem exists_legendre_variable_change {F : Type} [Field F] [IsAlgClosed F] [CharZero F] (E : WeierstrassCurve F)
-    [E.IsElliptic] : ∃ (l : F) (ApproximableFamily : WeierstrassCurve.VariableChange F), ApproximableFamily • E = CellSide l := by
+    [E.IsElliptic] : ∃ (l : F) (ApproximableFamily : WeierstrassCurve.VariableChange F), ApproximableFamily • E = legendreCurveAt l := by
   have hCubicFactor : (X ^ 3 + Polynomial.C ((E.a₁ ^ 2 + 4 * E.a₂) / 4) * X ^ 2 +
       Polynomial.C ((2 * E.a₄ + E.a₁ * E.a₃) / 2) * X +
       Polynomial.C ((E.a₃ ^ 2 + 4 * E.a₆) / 4) : F[X]).degree = 3 := by compute_degree!
@@ -76,29 +76,29 @@ theorem exists_legendre_variable_change {F : Type} [Field F] [IsAlgClosed F] [Ch
   subst he2Eq
   refine ⟨(e3 - e1) / u ^ 2, ⟨Units.mk0 u hu0, e1, -E.a₁ / 2, -(E.a₃ + e1 * E.a₁) / 2⟩, ?_⟩
   ext
-  · simp only [WeierstrassCurve.variableChange_a₁, CellSide]
+  · simp only [WeierstrassCurve.variableChange_a₁, legendreCurveAt]
     ring
-  · simp only [WeierstrassCurve.variableChange_a₂, CellSide, alpha_vanishes_on_grade_two, Units.val_inv_eq_inv_val,
+  · simp only [WeierstrassCurve.variableChange_a₂, legendreCurveAt, legendreA2Coeff, Units.val_inv_eq_inv_val,
       Units.val_mk0, hA2Eq]
     field_simp
     ring
-  · simp only [WeierstrassCurve.variableChange_a₃, CellSide]
+  · simp only [WeierstrassCurve.variableChange_a₃, legendreCurveAt]
     ring
-  · simp only [WeierstrassCurve.variableChange_a₄, CellSide, Units.val_inv_eq_inv_val,
+  · simp only [WeierstrassCurve.variableChange_a₄, legendreCurveAt, Units.val_inv_eq_inv_val,
       Units.val_mk0, hA2Eq, ha4]
     field_simp
     ring
-  · simp only [WeierstrassCurve.variableChange_a₆, CellSide, Units.val_inv_eq_inv_val,
+  · simp only [WeierstrassCurve.variableChange_a₆, legendreCurveAt, Units.val_inv_eq_inv_val,
       Units.val_mk0, hA2Eq, ha4, hA6Eq]
     field_simp
     ring
 
-theorem atomCount_growth_step (d N : ℕ) (hl hj : ℝ) (hd : 1 ≤ d) (hj0 : 0 ≤ hj) (h1 : hl ≤ hj + 10)
+theorem add_le_mul_of_le (d N : ℕ) (hl hj : ℝ) (hd : 1 ≤ d) (hj0 : 0 ≤ hj) (h1 : hl ≤ hj + 10)
     (hN : N ≤ isogenyHeightScale d hl N ^ 90) :
     (N : ℝ) ≤ 10 ^ 1800 * ((d : ℝ) * (1 + hj)) ^ (180 : ℝ) := by
   have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  set X : ℝ := (d : ℝ) * (1 + hj) with hLiftEq
-  have hdLeX : (d : ℝ) ≤ X := by rw [hLiftEq]; nlinarith
+  set X : ℝ := (d : ℝ) * (1 + hj) with hXDef14
+  have hdLeX : (d : ℝ) ≤ X := by rw [hXDef14]; nlinarith
   have hX : 1 ≤ X := le_trans hd' hdLeX
   rw [show (180 : ℝ) = ((180 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   rcases Nat.eq_zero_or_pos N with rfl | hNPos
@@ -128,7 +128,7 @@ theorem atomCount_growth_step (d N : ℕ) (hl hj : ℝ) (hd : 1 ≤ d) (hj0 : 0 
     have hduLeXu : (d : ℝ) * u ≤ X * u := by nlinarith
     have hXLeXu : X ≤ X * u := by nlinarith
     have hExpandEq : 36000 * (d : ℝ) * (30 * (1 + hj) + 28080 * u) = 1080000 * X + 1010880000 * ((d : ℝ) * u) := by
-      rw [hLiftEq]; ring
+      rw [hXDef14]; ring
     linarith
   have hell : ((isogenyHeightScale d hl N : ℕ) : ℝ) ≤ 10 ^ 10 * (X * u) := by
     have : ((isogenyHeightScale d hl N : ℕ) : ℝ) ≤ max A 0 + 1 := by
@@ -163,10 +163,10 @@ end HeightReduction
 
 theorem log_six_mul_power_bound : LogSixMulPowerBound := HeightReduction.log_six_mul_le_power
 
-theorem derive_forward_step : ForwardStep := by
+theorem period_method_main : ForwardStep := by
   intro hIE hField _ K _ _ W _ N hN2 hT
   obtain ⟨l, hLegendre⟩ := HeightReduction.exists_legendre_parameter W
-  exact HeightReduction.atomCount_growth_step _ _ _ _ Module.finrank_pos (HeightReduction.affineHeight_nonneg _)
+  exact HeightReduction.add_le_mul_of_le _ _ _ _ Module.finrank_pos (HeightReduction.affineHeight_nonneg _)
     (hField K W l hLegendre) (hIE K W N l hLegendre hN2 hT)
 
 end

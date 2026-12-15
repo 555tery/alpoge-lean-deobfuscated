@@ -276,14 +276,14 @@ private theorem exists_tangent_log_minors_with_sum_bound {F : Type} [Field F] [N
       logHeight (oneAddSumCoords x) - ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
         importedCharts.logNorm2 w ≤ placeLogSum (tangentLogMinor (oneAddSumCoords x) dualBasisEntry) (fun I s => oneAddSumCoords x (I s)) a b := by
   set z := oneAddSumCoords x with hDef9
-  set P := ∏ k, z k with hPEq
+  set P := ∏ k, z k with hPDef10
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun k _ => hz k
   set J : Option (Fin n) → F := fun k => z k / P with hJDef2
   have hJNeZero : ∀ k, J k ≠ 0 := fun k => div_ne_zero (hz k) hP
   have hJ' : ∀ k, tangentLogMinor z dualBasisEntry (replaceIndexWithNone k) = J k := tangentLogMinor_eq_div_prod z hz
-  choose selectedPoint hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
+  choose maxIndex2 hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
   choose kw hWeightAux2 using fun w : FinitePlace F => exists_eq_ciSup_of_finite (f := fun k => w (J k))
-  refine ⟨fun v => replaceIndexWithNone (selectedPoint v), fun w => replaceIndexWithNone (kw w), fun v => by rw [hJ']; exact hJNeZero _,
+  refine ⟨fun v => replaceIndexWithNone (maxIndex2 v), fun w => replaceIndexWithNone (kw w), fun v => by rw [hJ']; exact hJNeZero _,
     fun w => by rw [hJ']; exact hJNeZero _, ?_⟩
   have hfin := finite_nonunit_places2 x hz
   set S := hfin.toFinset with hS
@@ -298,7 +298,7 @@ private theorem exists_tangent_log_minors_with_sum_bound {F : Type} [Field F] [N
     | some i => exact hw.2 i
   have hJSupOne : ∀ w ∉ S, ⨆ k, w (J k) = 1 := by
     intro w hw
-    have hwP : w P = 1 := by rw [hPEq, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
+    have hwP : w P = 1 := by rw [hPDef10, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
     simp [hJDef2, map_div₀, hzUnitOutside w hw, hwP]
   have hInfSupPos : ∀ v : InfinitePlace F, 0 < ⨆ k, v (J k) := fun v =>
     (v.pos_iff.2 (hJNeZero none)).trans_le (le_ciSup (f := fun k => v (J k)) (Finite.bddAbove_range _) none)
@@ -370,10 +370,10 @@ private theorem bounded_mono42 {σ : Type} {e e' : ℕ} {H : MvPolynomial σ ℤ
 
 private theorem absorb_inductive_height_bound {g n d : ℕ} {Y N L S T FS s c : ℝ} (hY : 0 ≤ Y) (hS1 : S ≤ n * Y)
     (hc : Y ≤ d * Real.log (n + 1) + T) (affine_height_le_projection_add_const : T - N ≤ FS)
-    (hInd2 : FS ≤ (1 / 2 ^ (2 * (g + 1)) : ℝ) * S + (L + s)) (hNLe12 : (n : ℝ) * (g + 2) ≤ 2 ^ (2 * (g + 1)))
+    (hFSBound2 : FS ≤ (1 / 2 ^ (2 * (g + 1)) : ℝ) * S + (L + s)) (hNLe12 : (n : ℝ) * (g + 2) ≤ 2 ^ (2 * (g + 1)))
     (hs : 0 ≤ s) (hC : 2 * ((d : ℝ) * (n + 1) + s) ≤ c) :
     Y ≤ (1 + 1 / (g + 1 : ℝ)) * (N + L) + c := by
-  have hlog : Real.log (n + 1) ≤ n + 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
+  have hLogLeSucc : Real.log (n + 1) ≤ n + 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
   set α : ℝ := 1 / 2 ^ (2 * (g + 1)) with hAlphaEq2
   have hα0 : 0 ≤ α := by positivity
   have hNormPos8 : α * n ≤ 1 / (g + 2) := by
@@ -386,12 +386,12 @@ private theorem absorb_inductive_height_bound {g n d : ℕ} {Y N L S T FS s c : 
   have hK0 : 0 ≤ K := by positivity
   have hYLe4 : Y - 1 / (g + 2) * Y ≤ (N + L) + K := by linarith
   have hYAux : Y ≤ (1 + 1 / (g + 1 : ℝ)) * ((N + L) + K) := by
-    have auxiliaryBlockCompatibility : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
+    have hYEq : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
       field_simp
       ring
-    rw [auxiliaryBlockCompatibility]
+    rw [hYEq]
     exact mul_le_mul_of_nonneg_left hYLe4 (by positivity)
-  have hdAux2 : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg d)
+  have hdAux2 : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) := mul_le_mul_of_nonneg_left hLogLeSucc (Nat.cast_nonneg d)
   have h2 : (1 + 1 / (g + 1 : ℝ)) * K ≤ c := by
     have hgAux16 : 1 / (g + 1 : ℝ) ≤ 1 := by
       rw [div_le_one (by positivity)]
@@ -436,17 +436,17 @@ theorem unit_equation_height_bound : UnitEquationHeightStatement := by
     exact ⟨H, hHNonneg, bounded_mono42 hErrorBound (stageBound_le_finalConstant hn hDetNe6), hHx⟩
   right
   obtain ⟨a, b, ha, hb, affine_height_le_projection_add_const⟩ := exists_tangent_log_minors_with_sum_bound x hz
-  have hInd2 := imported_bound_spec (fun w => Sum.inr ∘ a w) (fun w => Sum.inr ∘ b w) ha hb
+  have hFSBound2 := imported_bound_spec (fun w => Sum.inr ∘ a w) (fun w => Sum.inr ∘ b w) ha hb
   clear imported_bound_spec
   change placeLogSum (tangentLogMinor (oneAddSumCoords x) dualBasisEntry) (fun I s => oneAddSumCoords x (I s)) a b ≤
     (1 / 2 ^ (2 * (g + 1)) : ℝ) * ∑ i, logHeight₁ (x i) +
-      (Real.log |(discr F : ℝ)| + (tangentMinorTowerBound (n + finrank ℚ F) (2 * (g + 1)) : ℝ)) at hInd2
+      (Real.log |(discr F : ℝ)| + (tangentMinorTowerBound (n + finrank ℚ F) (2 * (g + 1)) : ℝ)) at hFSBound2
   have hC := two_mul_degree_term_le_finalConstant hn hDetNe6
-  generalize tangentMinorTowerBound (n + finrank ℚ F) (2 * (g + 1)) = s at hC hInd2
+  generalize tangentMinorTowerBound (n + finrank ℚ F) (2 * (g + 1)) = s at hC hFSBound2
   generalize arithmeticTowerBound g = c at hC ⊢
   have hS1 : ∑ i, logHeight₁ (x i) ≤ n * logHeight (Fin.cons 1 x : Fin (n + 1) → F) := by
     simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => logHeight_coord_le_logHeight_cons x i
-  exact absorb_inductive_height_bound (logHeight_nonneg _) hS1 (logHeight_cons_one_le x) affine_height_le_projection_add_const hInd2 (by exact_mod_cast hNLe12)
+  exact absorb_inductive_height_bound (logHeight_nonneg _) hS1 (logHeight_cons_one_le x) affine_height_le_projection_add_const hFSBound2 (by exact_mod_cast hNLe12)
     (Nat.cast_nonneg _) (by exact_mod_cast hC)
 
 end ArithmeticCore.V.AtlasAssembly

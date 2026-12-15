@@ -8,7 +8,7 @@ import P.NumberFields.G.GenericFiberReductionEstimatesPart2
 open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace GenericFiberReductionDistanceBound
@@ -17,7 +17,7 @@ variable {A : LocalExpansionData}
 theorem red_inf_comap_le (π : A.pairConsistencyIndicator) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι A.CoordPolynomial) (S : A.M.Sub κ) :
     A.B.red π (S.comap2 (toFieldMatrix t)) ≤ (A.B.red π S).comap2 (t.map π.upper_companion) := by
   rw [← SubmoduleModel.Sub.map_le_iff_le_comap3]
-  exact (A.B.pairMatrixCompat π t _).trans ((A.B.red π).monotone (SubmoduleModel.Sub.map_comap_le2 _ _))
+  exact (A.B.red_sub2 π t _).trans ((A.B.red π).monotone (SubmoduleModel.Sub.map_comap_le2 _ _))
 
 theorem red_lam_le (π : A.pairConsistencyIndicator) {k : ℕ} (z : Fin k → A.M.F) (R : Fin k → ℕ) :
     A.B.red π (SupportReduction.lam z R) ≤ SupportReduction.lam (fun v => A.restrictValue π (z v)) R := by
@@ -50,7 +50,7 @@ theorem eval_rel_le_sectionMassDefect {k : ℕ} (E : A.B.IntegralSupportData k) 
     (e : ℕ) :
     ValuedLattice.rel ((E'.product_le_sections e).map (evalRow (π.upper_companion s, 1) e) : (A.upper_companion π).M.Sub Unit)
       (A.reduce2 π ((E.product_le_sections e).map (evalRow ((s : A.F), 1) e))) ≤ FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) := by
-  have low := A.B.pairMatrixCompat π (evalRow (s, 1) e) (E.product_le_sections e)
+  have low := A.B.red_sub2 π (evalRow (s, 1) e) (E.product_le_sections e)
   rw [LocalModels.map_evalRow, toFieldMatrix, LocalModels.map_evalRow, map_one, map_one] at low
   refine (ValuedLattice.rel_anti_right _ low).trans ?_
   rw [← FiniteRankModel.rel_toReal, ← A.B.dim_red π (E.product_le_sections e), ← FiniteRankModel.rel_toReal_eq_dim_sub (red_sections_le E h e)]
@@ -70,9 +70,9 @@ open GenericFiberReductionDistanceBound in
 theorem generic_fiber_reduction_dist_sq_bound : GenericFiberReductionDistanceBound := by
   intro A k E π E' s h hs'
   have hp := agreeOff E h hs'
-  have hRadius : E'.degree2 = E.degree2 := by rw [LocalModels.Data2.degree2, h.2.2, LocalModels.Data2.degree2]
+  have hTotalRadiusEq : E'.degree2 = E.degree2 := by rw [LocalModels.Data2.degree2, h.2.2, LocalModels.Data2.degree2]
   have hx : GridBounded (E'.eval2 (π.upper_companion s, 1)) 1 E.degree2 :=
-    grid_bounded_one_iff_integer_step.2 (hRadius ▸ E'.supportFiltration_eval_of_adapted hs' ▸ E'.supportFiltration_eval_boundedBy hs'.1)
+    grid_bounded_one_iff_integer_step.2 (hTotalRadiusEq ▸ E'.supportFiltration_eval_of_adapted hs' ▸ E'.supportFiltration_eval_boundedBy hs'.1)
   have hy : GridBounded (A.restrictValue π (E.eval2 ((s : A.F), 1))) 1 E.degree2 :=
     grid_bounded_one_iff_integer_step.2 (LocalExpansionData.bounded_by_reduce π (E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_eval_boundedBy hp.1))
   have mean : (E'.eval2 (π.upper_companion s, 1)).mean2 = (A.restrictValue π (E.eval2 ((s : A.F), 1))).mean2 := by
@@ -87,10 +87,10 @@ theorem generic_fiber_reduction_dist_sq_bound : GenericFiberReductionDistanceBou
     rw [SupportReduction.sum_Ioc_eq_sum_fin _
       fun a => ValuedLattice.rel ((E'.eval2 (π.upper_companion s, 1)).step a) ((A.restrictValue π (E.eval2 ((s : A.F), 1))).step a)]
     refine Finset.sum_le_sum fun j _ => ?_
-    rw [LocalExpansionData.step_reduce, SupportReduction.eval_step_eq_map_evalRow E.toData2 hp, ← hRadius, SupportReduction.eval_step_eq_map_evalRow E' hs']
+    rw [LocalExpansionData.step_reduce, SupportReduction.eval_step_eq_map_evalRow E.toData2 hp, ← hTotalRadiusEq, SupportReduction.eval_step_eq_map_evalRow E' hs']
     exact eval_rel_le_sectionMassDefect E h s _
   have law := (Filtration2.dist_sq_and_norm_sq_sub_le hx.bounded2 hy.bounded2).1
   rw [Filtration2.integral_abs_sub_of_degree_eq mean, dist_comm] at law
   nlinarith [mul_le_mul_of_nonneg_left l1 (E.degree2.cast_nonneg (α := ℝ))]
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths

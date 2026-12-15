@@ -124,8 +124,8 @@ theorem homogeneous_bezout_decomp_holds : HomogeneousDivisionStatement := by
     · obtain ⟨H', hHHomog, hHEval, hHSplit⟩ := homogeneous_factorization hH
       obtain ⟨m, hm⟩ : ∃ m, L - i = m + T * δ := ⟨L - i - T * δ, by omega⟩
       have h2 : M (X 0 ^ (i + 1) * H') := by
-        by_cases hL3 : L - i = 0
-        · rw [hHEval hL3, mul_zero]
+        by_cases hDiffZero : L - i = 0
+        · rw [hHEval hDiffZero, mul_zero]
           exact hMZero
         · have e : L - i - 1 = L - (i + 1) := by omega
           rw [e] at hHHomog
@@ -139,8 +139,8 @@ theorem homogeneous_bezout_decomp_holds : HomogeneousDivisionStatement := by
           ⟨_, 0, by ring, hA, hz _⟩
         have hMProduct : M (C (eval ![0, 1] Δ ^ T)⁻¹ * (X 0 ^ (i + 1) * (X 1 ^ m * G))) := by
           refine hMSmul _ _ ?_
-          by_cases hDeltaAux4 : T * δ = 0
-          · rw [hGEval hDeltaAux4, mul_zero, mul_zero]
+          by_cases hProdZero4 : T * δ = 0
+          · rw [hGEval hProdZero4, mul_zero, mul_zero]
             exact hMZero
           · have hXGHomog := (isHomogeneous_X_pow (R := K) (1 : Fin 2) m).mul hG
             have e' : m + (T * δ - 1) = L - (i + 1) := by omega

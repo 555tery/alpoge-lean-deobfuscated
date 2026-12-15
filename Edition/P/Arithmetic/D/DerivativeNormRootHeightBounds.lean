@@ -16,12 +16,15 @@ open HeightElimination (logHouse)
 section
 variable {F : Type} [Field F] [NumberField F]
 
-theorem height_root_derivative_norm_le (hS : normDegreeAndHouseBounds) (hR : RootHeightBoundFromLogHouse) {a N : ℕ} (ha : 1 ≤ a) (hN : 2 ≤ N) {ParameterInputIndex : (𝓞 F)[X][X]}
-    (hG : RectangleRepresentation a N ParameterInputIndex) {Λ : ℝ} (hΛ : Control ParameterInputIndex Λ) (hNLattice : (N : ℝ) ≤ Λ) (hNonzero : norm2 (up ParameterInputIndex) (derivative (up ParameterInputIndex)) ≠ 0)
+theorem height_root_derivative_norm_le (hS : normDegreeAndHouseBounds) (hR : RootHeightBoundFromLogHouse) {a N :
+    ℕ} (ha : 1 ≤ a) (hN : 2 ≤ N) {ParameterInputIndex : (𝓞 F)[X][X]}
+    (hG : RectangleRepresentation a N ParameterInputIndex) {Λ : ℝ} (hΛ : Control ParameterInputIndex Λ) (hNLattice :
+        (N : ℝ) ≤ Λ) (hNonzero : norm2 (up ParameterInputIndex) (derivative (up ParameterInputIndex)) ≠ 0)
     {t : F} (ht : (norm2 (up ParameterInputIndex) (derivative (up ParameterInputIndex))).eval t = 0) :
     StatementData.ht t ≤ 2 * ((a * N ^ 2 : ℕ) + 1) * (1 + base_proof a N 1 ^ 4 * (1 + 2 * Λ)) := by
   have h0 : 0 ≤ Λ := (Nat.cast_nonneg N).trans hNLattice
-  have hMapEq12 : (norm2 ParameterInputIndex (derivative ParameterInputIndex)).map (algebraMap (𝓞 F) F) = norm2 (up ParameterInputIndex) (derivative (up ParameterInputIndex)) := by
+  have hMapEq12 : (norm2 ParameterInputIndex (derivative ParameterInputIndex)).map (algebraMap (𝓞 F) F) =
+      norm2 (up ParameterInputIndex) (derivative (up ParameterInputIndex)) := by
     rw [derivative_map]
     exact D.map_adjoin_root_norm_mk (mapRingHom (algebraMap (𝓞 F) F)) hG.monic _
   have hc : ∀ i, (derivative ParameterInputIndex).coeff i = ParameterInputIndex.coeff (i + 1) * C ((i : 𝓞 F) + 1) := fun i => by

@@ -43,10 +43,10 @@ theorem finrank_le_of_linear_form_mul {Z ι : Type*} [Fintype ι] [Infinite K] (
     finrank K V ≤ finrank K W := by
   classical
   let g : Z → Module.Dual K V := fun z => (LinearMap.proj z).comp V.subtype
-  obtain ⟨b, hbs, hSpan, hli⟩ := exists_linearIndependent K (Set.range g)
+  obtain ⟨b, hbs, hSpanEq, hli⟩ := exists_linearIndependent K (Set.range g)
   haveI : Finite b := hli.finite_of_isNoetherian
-  have hPoint4 : ∀ φ : b, ∃ z, g z = φ := fun φ => hbs φ.2
-  choose pt hPoint4 using hPoint4
+  have hbRange : ∀ φ : b, ∃ z, g z = φ := fun φ => hbs φ.2
+  choose pt hbRange using hbRange
   obtain ⟨c, hc⟩ := exists_dot_product_ne_zero_forall (fun φ : b => y (pt φ)) (fun φ => hy _)
   let μ : V →ₗ[K] W := LinearMap.codRestrict W
     ((LinearMap.mulLeft K (fun z => ∑ i, c i * y z i)).domRestrict V)
@@ -60,16 +60,16 @@ theorem finrank_le_of_linear_form_mul {Z ι : Type*} [Fintype ι] [Infinite K] (
     simpa [μ] using this
   have hb : ∀ φ ∈ b, φ f = 0 := by
     intro φ hφ
-    have e : g (pt ⟨φ, hφ⟩) = φ := hPoint4 ⟨φ, hφ⟩
+    have e : g (pt ⟨φ, hφ⟩) = φ := hbRange ⟨φ, hφ⟩
     rw [← e]
     exact (mul_eq_zero.mp (h0 _)).resolve_left (hc ⟨φ, hφ⟩)
-  have homogeneous_eq_span_variable_pow : Submodule.span K b ≤ LinearMap.ker (Module.Dual.eval K V f) :=
+  have hSpanLeKer : Submodule.span K b ≤ LinearMap.ker (Module.Dual.eval K V f) :=
     Submodule.span_le.mpr fun φ hφ => by simpa using hb φ hφ
   ext z
   have hz : g z ∈ Submodule.span K b := by
-    rw [hSpan]
+    rw [hSpanEq]
     exact Submodule.subset_span ⟨z, rfl⟩
-  have := homogeneous_eq_span_variable_pow hz
+  have := hSpanLeKer hz
   simpa [g] using this
 
 theorem monomial_span_finrank_bounds {Z ι : Type*} [Fintype ι] [Infinite K] (y : Z → ι → K) (hy : ∀ z, y z ≠ 0) [Nonempty Z]
@@ -131,7 +131,7 @@ theorem exists_slow_growth_step2 (r : ℕ → ℕ) (N J : ℕ) (hN : 0 < N) (h0 
         _ = N ^ t * ((N + 1) * r t) := by ring
         _ ≤ N ^ t * (N * r (t + 1)) := Nat.mul_le_mul_left _ h2.le
         _ = N ^ (t + 1) * r (t + 1) := by ring
-  have one_add_pow_le : ∀ t, N ^ t * (N + t) ≤ (N + 1) ^ t * N := by
+  have hPowIneq : ∀ t, N ^ t * (N + t) ≤ (N + 1) ^ t * N := by
     intro t
     induction t with
     | zero => simp
@@ -144,9 +144,9 @@ theorem exists_slow_growth_step2 (r : ℕ → ℕ) (N J : ℕ) (hN : 0 < N) (h0 
   have two : 2 * N ^ N ≤ (N + 1) ^ N := by
     have h3 : 2 * N ^ N * N ≤ (N + 1) ^ N * N := by
       calc 2 * N ^ N * N = N ^ N * (N + N) := by ring
-        _ ≤ (N + 1) ^ N * N := one_add_pow_le N
+        _ ≤ (N + 1) ^ N * N := hPowIneq N
     exact Nat.le_of_mul_le_mul_right h3 hN
-  have hundred_le_lam : 2 ^ J * N ^ (J * N) ≤ (N + 1) ^ (J * N) := by
+  have hPowLe : 2 ^ J * N ^ (J * N) ≤ (N + 1) ^ (J * N) := by
     calc 2 ^ J * N ^ (J * N) = (2 * N ^ N) ^ J := by rw [mul_pow, ← pow_mul, mul_comm N J]
       _ ≤ ((N + 1) ^ N) ^ J := Nat.pow_le_pow_left two J
       _ = (N + 1) ^ (J * N) := by rw [← pow_mul, mul_comm N J]
@@ -154,7 +154,7 @@ theorem exists_slow_growth_step2 (r : ℕ → ℕ) (N J : ℕ) (hN : 0 < N) (h0 
   have h4 : 2 ^ J * N ^ (J * N) ≤ N ^ (J * N) * r (J * N) :=
     calc 2 ^ J * N ^ (J * N) = 2 ^ J * N ^ (J * N) * 1 := (mul_one _).symm
       _ ≤ 2 ^ J * N ^ (J * N) * r 0 := Nat.mul_le_mul_left _ h0
-      _ ≤ (N + 1) ^ (J * N) * r 0 := Nat.mul_le_mul_right _ hundred_le_lam
+      _ ≤ (N + 1) ^ (J * N) * r 0 := Nat.mul_le_mul_right _ hPowLe
       _ ≤ N ^ (J * N) * r (J * N) := k
   have hpos : 0 < N ^ (J * N) := pow_pos hN _
   have h5 : N ^ (J * N) * 2 ^ J ≤ N ^ (J * N) * r (J * N) := by

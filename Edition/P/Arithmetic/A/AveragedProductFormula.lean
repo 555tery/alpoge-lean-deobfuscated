@@ -12,7 +12,7 @@ public import P.Arithmetic.P.PadicLogarithmSums
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 namespace ProductFormulaProof
@@ -55,11 +55,11 @@ theorem valuation_nat_cast_eq_padic_val_mul {w : pairConsistencyIndicator L} {q 
   obtain ⟨k, m, hm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn q hq.1.ne_one
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero q)
   have hqNeZero4 : (q : L) ≠ 0 := Nat.cast_ne_zero.2 hq.1.ne_zero
-  have hPowBound8 : ord2 w ((q : L) ^ k) = k * ord2 w (q : L) := by
+  have hValPow : ord2 w ((q : L) ^ k) = k * ord2 w (q : L) := by
     unfold ord2
     rw [map_pow, WithZero.log_pow]
     simp
-  rw [Nat.cast_mul, Nat.cast_pow, valuation_order_mul w (pow_ne_zero k hqNeZero4) (Nat.cast_ne_zero.2 hm0), hPowBound8,
+  rw [Nat.cast_mul, Nat.cast_pow, valuation_order_mul w (pow_ne_zero k hqNeZero4) (Nat.cast_ne_zero.2 hm0), hValPow,
     valuation_nat_cast_eq_zero_of_not_dvd hq hm, padicValNat.mul (pow_ne_zero k hq.1.ne_zero) hm0,
     padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm]
   simp
@@ -72,13 +72,13 @@ theorem valuation_rat_cast_eq_padic_val_mul {w : pairConsistencyIndicator L} {q 
     rcases Int.natAbs_eq r.num with h | h
     · rw [h]; simp
     · rw [h]; simp [Valuation.map_neg]
-  have hDivEq2 : ord2 w (r : L) = ord2 w (r.num : L) - ord2 w (r.den : L) := by
+  have hValRat : ord2 w (r : L) = ord2 w (r.num : L) - ord2 w (r.den : L) := by
     rw [Rat.cast_def]
     unfold ord2
     rw [map_div₀, WithZero.log_div ((Valuation.ne_zero_iff _).2 (Int.cast_ne_zero.2 (Rat.num_ne_zero.2 hr)))
       ((Valuation.ne_zero_iff _).2 (Nat.cast_ne_zero.2 r.den_nz))]
     ring
-  rw [hDivEq2, habs, valuation_nat_cast_eq_padic_val_mul hq hnum, valuation_nat_cast_eq_padic_val_mul hq r.den_nz, padicValRat, padicValInt]
+  rw [hValRat, habs, valuation_nat_cast_eq_padic_val_mul hq hnum, valuation_nat_cast_eq_padic_val_mul hq r.den_nz, padicValRat, padicValInt]
   push_cast
   ring
 
@@ -87,8 +87,8 @@ theorem valuation_prime_ne_zero2 {w : pairConsistencyIndicator L} {q : ℕ} (hq 
   have hlt : w.valuation L (q : L) < 1 := by
     rw [← map_natCast (algebraMap (𝓞 L) L), HeightOneSpectrum.valuation_lt_one_iff_mem]
     exact hq.2
-  have hlog := (WithZero.log_lt_log ((Valuation.ne_zero_iff _).2 hqNeZero4) one_ne_zero).2 hlt
-  rw [WithZero.log_one] at hlog
+  have hLogLt := (WithZero.log_lt_log ((Valuation.ne_zero_iff _).2 hqNeZero4) one_ne_zero).2 hlt
+  rw [WithZero.log_one] at hLogLt
   unfold ord2
   omega
 
@@ -100,16 +100,16 @@ theorem finsum_normOrder_conj_eq_padicValRat_norm {w : pairConsistencyIndicator 
   have hsum : ∑ g : L ≃ₐ[ℚ] L, ord2 w (g y) = padicValRat q (Algebra.norm ℚ y) * ord2 w (q : L) := by
     rw [← valuation_order_prod2 w _ _ fun g _ => (map_ne_zero g).2 hy, ← Algebra.norm_eq_prod_automorphisms,
       eq_ratCast, valuation_rat_cast_eq_padic_val_mul hq hN]
-  have hNonzero : (ord2 w (q : L) : ℝ) ≠ 0 := Int.cast_ne_zero.2 (valuation_prime_ne_zero2 hq)
+  have hValNe : (ord2 w (q : L) : ℝ) ≠ 0 := Int.cast_ne_zero.2 (valuation_prime_ne_zero2 hq)
   rw [finsum_eq_sum_of_fintype]
   unfold normalizedValue2
-  rw [← Finset.sum_div, ← Int.cast_sum, hsum, Int.cast_mul, mul_div_cancel_right₀ _ hNonzero]
+  rw [← Finset.sum_div, ← Int.cast_sum, hsum, Int.cast_mul, mul_div_cancel_right₀ _ hValNe]
 
 theorem sum_normalized_valuations_eq_log_abs_norm (w : Nat.Primes → pairConsistencyIndicator L) (hw : ∀ q : Nat.Primes, Over (w q) q) {y : L} (hy : y ≠ 0) :
     ∑ᶠ q : Nat.Primes, ∑ᶠ g : L ≃ₐ[ℚ] L, normalizedValue2 (w q) q (g y) * Real.log q =
       Real.log |((Algebra.norm ℚ y : ℚ) : ℝ)| := by
   have hN : Algebra.norm ℚ y ≠ 0 := Algebra.norm_ne_zero_iff.2 hy
-  have hPointwise : ∀ q : Nat.Primes, ∑ᶠ g : L ≃ₐ[ℚ] L, normalizedValue2 (w q) q (g y) * Real.log q =
+  have hSumLog : ∀ q : Nat.Primes, ∑ᶠ g : L ≃ₐ[ℚ] L, normalizedValue2 (w q) q (g y) * Real.log q =
       (padicValRat q (Algebra.norm ℚ y) : ℝ) * Real.log (q : ℕ) := by
     intro q
     rw [finsum_eq_sum_of_fintype, ← Finset.sum_mul, ← finsum_eq_sum_of_fintype, finsum_normOrder_conj_eq_padicValRat_norm (hw q) hy]
@@ -118,7 +118,7 @@ theorem sum_normalized_valuations_eq_log_abs_norm (w : Nat.Primes → pairConsis
     (HasSmallRelation3.PadicLogSum.finite_padicValRat_ne_zero hN).subset fun q hq h => hq (by simp [h])
   have hsum := (HasSmallRelation3.PadicLogSum.hasSum_padicValRat_log hN).tsum_eq
   rw [tsum_eq_finsum hfin] at hsum
-  rw [finsum_congr hPointwise, hsum]
+  rw [finsum_congr hSumLog, hsum]
 
 theorem finsum_neg_log_conj_eq_neg_log_norm (τ : L →+* ℂ) {y : L} (hy : y ≠ 0) :
     ∑ᶠ g : L ≃ₐ[ℚ] L, -Real.log ‖τ (g y)‖ = -Real.log |((Algebra.norm ℚ y : ℚ) : ℝ)| := by
@@ -136,4 +136,4 @@ theorem product_formula_holds : GaloisAverageProductFormula := by
   simp only [id]
   rw [sum_normalized_valuations_eq_log_abs_norm w hw hy, finsum_neg_log_conj_eq_neg_log_norm τ hy, add_neg_cancel, zero_div]
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

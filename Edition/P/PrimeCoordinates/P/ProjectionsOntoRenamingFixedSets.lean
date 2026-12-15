@@ -29,7 +29,8 @@ def ConjugationStableOff (Q : RenamingGroup → Finset CoordSlot → Prop) (A : 
 theorem smul_fixed_of_conj_fixed {σ g : RenamingGroup} {y : X} (h : (σ⁻¹ * g * σ) • y = y) : g • σ • y = σ • y := by
   rw [← mul_smul, ← mul_inv_cancel_left σ (g * σ), mul_smul, ← mul_assoc, h]
 
-theorem swap_smul_mem_fixedOutside {Q : RenamingGroup → Finset CoordSlot → Prop} {A J J' : Finset CoordSlot} (hQ : ConjugationStableOff Q A) {σ : RenamingGroup}
+theorem swap_smul_mem_fixedOutside {Q : RenamingGroup → Finset CoordSlot → Prop} {A J J' : Finset CoordSlot}
+    (hQ : ConjugationStableOff Q A) {σ : RenamingGroup}
     (hσ : isInvolutiveSwap σ J J') (hA : Disjoint A (J ∪ J')) {y : X} (hy : y ∈ fixedOutside X Q J) : σ • y ∈ fixedOutside X Q J' := by
   intro g I' q hg hd
   obtain ⟨I'', hg', hIndexJ, hB⟩ := exists_conj_support_of_swap hσ hg
@@ -38,7 +39,8 @@ theorem swap_smul_mem_fixedOutside {Q : RenamingGroup → Finset CoordSlot → P
 
 variable [MetricSpace X] [CompleteCATZeroSpace X] [IsIsometricSMul RenamingGroup X]
 
-theorem fixedOutside_closed_convex_nonempty {o : X} (ho : ∀ g : RenamingGroup, g • o = o) (Q : RenamingGroup → Finset CoordSlot → Prop) (J : Finset CoordSlot) :
+theorem fixedOutside_closed_convex_nonempty {o : X} (ho : ∀ g : RenamingGroup, g • o = o) (Q : RenamingGroup →
+    Finset CoordSlot → Prop) (J : Finset CoordSlot) :
     ClosedConvexSet (fixedOutside X Q J) := by
   refine ⟨?_, fun x hx y hy t ht g I' q hg hd => ?_, o, fun g _ _ _ _ => ho g⟩
   · simp only [fixedOutside, Set.ofPred_forall]
@@ -46,7 +48,8 @@ theorem fixedOutside_closed_convex_nonempty {o : X} (ho : ∀ g : RenamingGroup,
       isClosed_iInter fun _ => isClosed_eq (isometry_smul X g).continuous continuous_id
   · rw [smul_geodesic g x y ht, hx g I' q hg hd, hy g I' q hg hd]
 
-theorem proj_fixedOutside_eq_empty {o : X} (ho : ∀ g : RenamingGroup, g • o = o) {Q : RenamingGroup → Finset CoordSlot → Prop} {A : Finset CoordSlot}
+theorem proj_fixedOutside_eq_empty {o : X} (ho : ∀ g : RenamingGroup, g • o = o) {Q : RenamingGroup →
+    Finset CoordSlot → Prop} {A : Finset CoordSlot}
     (hQ : ConjugationStableOff Q A) {u : X}
     (hu : ∀ (g : RenamingGroup) (I' : Finset CoordSlot), Renaming g.1 I' → Disjoint A I' → g • u = u)
     {J : Finset CoordSlot} (hIndexJ : Disjoint J A) : proj (fixedOutside X Q J) u = proj (fixedOutside X Q ∅) u := by

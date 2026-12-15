@@ -29,12 +29,12 @@ theorem dense_approx_of_fiber_lifting : denseApproxOfFiberLifting := by
   intro hlift B _ _ _ _ u hu y₀
   obtain ⟨d, g, hg, hgi⟩ := exists_integral_inj_algHom_of_fg ℂ B
   set t : Fin d → B := fun i => g (MvPolynomial.X i)
-  have haAux : MvPolynomial.aeval t = g := (MvPolynomial.aeval_unique g).symm
+  have hAevalEq : MvPolynomial.aeval t = g := (MvPolynomial.aeval_unique g).symm
   have hind : AlgebraicIndependent ℂ t := by
-    rw [algebraicIndependent_iff_injective_aeval, haAux]
+    rw [algebraicIndependent_iff_injective_aeval, hAevalEq]
     exact hg
   have hmem : ∀ q, g q ∈ Algebra.adjoin ℂ (Set.range t) := fun q => by
-    rw [Algebra.adjoin_range_eq_range_aeval, haAux]
+    rw [Algebra.adjoin_range_eq_range_aeval, hAevalEq]
     exact g.mem_range_self q
   let ψ := g.codRestrict (Algebra.adjoin ℂ (Set.range t)) hmem
   have hint : Algebra.IsIntegral (Algebra.adjoin ℂ (Set.range t)) B := by
@@ -48,21 +48,21 @@ theorem dense_approx_of_fiber_lifting : denseApproxOfFiberLifting := by
       (Ideal.mem_span_singleton_self u) (Algebra.IsIntegral.isIntegral u))
   have hdvd : u ∣ (c : B) := Ideal.mem_span_singleton.mp hc
   obtain ⟨p, hp⟩ : ∃ p, g p = c := by
-    have hUpper2 : (c : B) ∈ (MvPolynomial.aeval (R := ℂ) t).range := by
+    have hcRange : (c : B) ∈ (MvPolynomial.aeval (R := ℂ) t).range := by
       rw [← Algebra.adjoin_range_eq_range_aeval ℂ t]
       exact c.2
-    rw [haAux] at hUpper2
-    exact hUpper2
+    rw [hAevalEq] at hcRange
+    exact hcRange
   have hp0 : p ≠ 0 := by
     rintro rfl
     apply hc0
     ext
     simp [← hp]
-  obtain ⟨s, hs, homogeneous_eq_span_variable_pow⟩ := exists_seq_nonvanishing_tendsto hp0 fun i => y₀ (t i)
+  obtain ⟨s, hs, hsEq⟩ := exists_seq_nonvanishing_tendsto hp0 fun i => y₀ (t i)
   obtain ⟨x, hxt, hx⟩ := hlift B d t hind hint y₀ s hs
-  refine ⟨x, fun n h0 => homogeneous_eq_span_variable_pow n ?_, hx⟩
+  refine ⟨x, fun n h0 => hsEq n ?_, hx⟩
   have key : x n (g p) = MvPolynomial.eval (fun i => x n (t i)) p := by
-    rw [← haAux]
+    rw [← hAevalEq]
     change ((x n).comp (MvPolynomial.aeval t)) p = _
     rw [MvPolynomial.comp_aeval]
     rfl

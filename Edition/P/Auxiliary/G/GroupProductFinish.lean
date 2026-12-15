@@ -30,7 +30,8 @@ theorem finish [Nonempty G₁] [Nonempty G] (port : D × Bool ↪ H) (g : G₁ �
     ∃ c', ∀ (𝒜 : ExpansionContext) (X X' R Λ : Type) [Fintype X] [Fintype X'] [Fintype R] [Fintype Λ]
     (π' : D → Equiv.Perm X') (ε : X' × H ≃ X) (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly)
     (ne : D → X' → (R → F) → ℕ) (ce : D → Bool → Fin 𝒜.z → Λ) (be : X' → (R → F) → H × (G₁ ⊕ G) → ℕ)
-    (card_fin_fun_le_pow_self : H → (H × (G₁ ⊕ G)) × Fin 𝒜.z → Λ) (K N GateInput : ℕ) (Ψ : ℝ), boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V →
+    (card_fin_fun_le_pow_self : H → (H × (G₁ ⊕ G)) × Fin 𝒜.z → Λ) (K N GateInput : ℕ) (Ψ : ℝ),
+        boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V →
     (∀ k o, IsCheapDecodable 𝒜.Γ c (ne k o)) → (∀ o p, IsCheapDecodable 𝒜.Γ c (be o · p)) →
     HasLocalProductExpansion 𝒜 c N (Good 𝒜.σ₁ component2) V (fun ω (a : X → Λ → 𝒜.W) => indicator2 ((∀ k o (j : Fin 𝒜.z), j < ne k o ω →
       a (ε (o, port (k, false))) (ce k false j) = a (ε (π' k o, port (k, true))) (ce k true j)) ∧
@@ -41,11 +42,13 @@ theorem finish [Nonempty G₁] [Nonempty G] (port : D × Bool ↪ H) (g : G₁ �
       card G * ∑ u, ∑ i, be o ω (u, .inr i) ^ 2) : ℕ) : ℝ) ≤ Ψ) →
     ∃ (pm : productIndex G₁ G → H → Equiv.Perm X') (outerPerm : productIndex G₁ G → Equiv.Perm H),
       (∀ k u, pm k u = 1 ∨ ∃ i, pm k u = π' i) ∧
-      HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (normalize_permutation_endpoints fun k => fiberPerm ε (pm k) (outerPerm k)) (c' * (K + 1))
+      HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (normalize_permutation_endpoints fun k =>
+          fiberPerm ε (pm k) (outerPerm k)) (c' * (K + 1))
         (2 * (Ψ / (card G₁ * card G)) + c' * card X) := by
   obtain ⟨c', hn⟩ := norm (Option (G₁ ⊕ G)) Unit (productMultiplicity G₁ G)
     (by rintro (_ | _ | _) <;> simp [productMultiplicity, Fintype.card_pos]) c one_pos
-  refine ⟨c', fun 𝒜 X X' R Λ _ _ _ _ π' ε component2 V ne ce be card_fin_fun_le_pow_self K N GateInput Ψ hR hOneLeIOne hThreeLeTwoPowIOne h hScaledNOneLeKZeroMulTwoPowT hAMulNOneLeTagCapacity hz hW hΨ => ?_⟩
+  refine ⟨c', fun 𝒜 X X' R Λ _ _ _ _ π' ε component2 V ne ce be card_fin_fun_le_pow_self K N GateInput Ψ hR
+      hOneLeIOne hThreeLeTwoPowIOne h hScaledNOneLeKZeroMulTwoPowT hAMulNOneLeTagCapacity hz hW hΨ => ?_⟩
   have hi : Function.Injective fun k => port (k, false) := fun a b h => by simpa using h
   let fl : Equiv.Perm H := Equiv.Perm.viaEmbedding ((Equiv.refl D).prodCongr (Equiv.swap false true)) port
   let pm : H → Equiv.Perm X' := Function.extend (fun k => port (k, false)) π' 1
@@ -65,7 +68,8 @@ theorem finish [Nonempty G₁] [Nonempty G] (port : D × Bool ↪ H) (g : G₁ �
   have key := hn 𝒜 X X R Λ (normalize_permutation_endpoints fun q : Option (G₁ ⊕ G) => fiberPerm ε (q.elim pm fun _ => 1) (q.elim fl g))
     (fun q _ x ω => q.elim (mid (fun k => ne k (ε.symm x).1 ω) (ε.symm x).2) fun i =>
       (be (ε.symm x).1 ω ((ε.symm x).2, i), (false, true),
-        fun b j => card_fin_fun_le_pow_self (permutationEdgeEndpoint g ((ε.symm x).2, i) b) (((ε.symm x).2, i), j))) K N GateInput (Ψ / (card G₁ * card G))
+        fun b j => card_fin_fun_le_pow_self (permutationEdgeEndpoint g ((ε.symm x).2, i) b) (((ε.symm x).2,
+            i), j))) K N GateInput (Ψ / (card G₁ * card G))
     component2 V hR (conditional_perm_injective _) ?_ (h.congr fun ω a => ?_) ?_ hz (fun ω hω => ?_) fun ω hω => ?_
   · refine ⟨fun k => k.1.elim pm fun _ => 1, fun k => k.1.elim fl g, ?_, one_add_one_eq_two (R := ℝ) ▸ key⟩
     rintro ⟨_ | _, _⟩ u

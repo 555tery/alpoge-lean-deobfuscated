@@ -12,7 +12,7 @@ public import P.Arithmetic.D.DegreeOneWittLiftPolynomial
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.HasSmallRelation3.ExtendedRelationSystem
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs DegreeOneLift
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget DegreeOneLift
 
 variable {α β σ φ : Type} {κ : ℕ}
 
@@ -77,16 +77,16 @@ theorem denominatorPower_eq_lift (hB : FrobeniusLiftProperties) [Fintype α] [Fi
   rfl
 
 theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyDegreeEstimate) (hB : FrobeniusLiftProperties) [Fintype α] [Fintype β] [Fintype (DegreeExponent2 σ κ)]
-    (hn : 0 < n) {k a t E k' mul_c_one_eq_scaled_c : ℕ} (hk : 0 < k) {den : MvPolynomial α ℤ} {num : β → MvPolynomial α ℤ} {e : σ → α}
+    (hn : 0 < n) {k a t E k' tolerance3 : ℕ} (hk : 0 < k) {den : MvPolynomial α ℤ} {num : β → MvPolynomial α ℤ} {e : σ → α}
     {u : φ → α} (hden : den.totalDegree ≤ k) {P : JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (α ⊕ β)}
     {𝒳 : Submodule (PrimeCoordinates.PrimeFieldClosure p) (JetCoeffIndex (PrimeCoordinates.PrimeFieldClosure p) n (α ⊕ β))}
     (out : WittSubspaceConditions p (PrimeCoordinates.PrimeFieldClosure p) n (up p den) (fun l => up p (num l)) e u a t κ E k' P 𝒳)
     {τ : ExtendedVariable2 α β σ κ → ℝ} {γ₀ : ℝ} {γ : ℕ → ℝ} (hτ : ∀ l, 0 ≤ τ (.inl l) ∧ τ (.inl l) ≤ k) (hGammaNonneg2 : 0 ≤ γ₀)
     (hP : P ∈ weightAtMost p _ _ (τ ∘ .inl) γ₀) (hStepAux5 : γ 0 = k * k') (g1 : γ 1 = a * γ₀ + k * t) (g2 : 0 ≤ γ 2)
-    (hy : ∀ b i, τ (pairVar2 b i) ≤ γ 2) (hKAux3 : 2 * (k' + k * E + κ + 1) + 2 ≤ mul_c_one_eq_scaled_c) :
+    (hy : ∀ b i, τ (pairVar2 b i) ≤ γ 2) (hKAux3 : 2 * (k' + k * E + κ + 1) + 2 ≤ tolerance3) :
     ∃ h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p), h ≠ 0 ∧ h.IsHomogeneous κ ∧ ∀ b,
       ∑ i : DegreeExponent2 σ κ, h.coeff i.1 • frobeniusLiftInt p n _ (X (pairVar2 b i)) ∈
-        null p (PrimeCoordinates.PrimeFieldClosure p) n mul_c_one_eq_scaled_c (fun i => aeval (wittVariables p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p)) (extendedRelation κ den num e E i)) τ γ
+        null p (PrimeCoordinates.PrimeFieldClosure p) n tolerance3 (fun i => aeval (wittVariables p (fun _ => n) (PrimeCoordinates.PrimeFieldClosure p)) (extendedRelation κ den num e E i)) τ γ
           (slot_optional_label_card_le (frobeniusLiftInt p n _ (X (constVar 2))) fun f => frobeniusLiftInt p n _ (X (to_combined_input β σ κ (u f))) ^ a) 3 := by
   obtain ⟨-, -, -, hIterRegular, -⟩ := hT p (PrimeCoordinates.PrimeFieldClosure p) n
   obtain ⟨pd, -, -, pb, dominanceTransferBound⟩ := hIterRegular (Sum.inl : α ⊕ β → ExtendedVariable2 α β σ κ) Sum.inl_injective
@@ -136,7 +136,7 @@ theorem extended_relation_membership (hT : QuantitativeInputs) (h3 : WittFamilyD
     conv_lhs => rw [homogeneous_eq_sum_exactDegree hh]
     simp only [map_sum, map_smul, intFrobeniusLift_apply, map_rename, map_monomial, map_one]
     rfl
-  refine ⟨h, h0, hh, fun b => h3 p _ _ _ φ n transpose_killing_mul mul_c_one_eq_scaled_c r τ γ _ (frobeniusLiftInt p n _ (X (constVar 1)))
+  refine ⟨h, h0, hh, fun b => h3 p _ _ _ φ n transpose_killing_mul tolerance3 r τ γ _ (frobeniusLiftInt p n _ (X (constVar 1)))
     (frobeniusLiftInt p n _ (rename (to_combined_input β σ κ) den) ^ E) (π (wittFrobeniusSubstitution p _ _ (rename (fun s => Sum.inl (e s)) h)))
     (frobeniusLiftInt p n _ (X (tVar b))) (∑ i : DegreeExponent2 σ κ, h.coeff i.1 • frobeniusLiftInt p n _ (X (slotDegree b i))) _ _ (𝒳.map π.toLinearMap) hKAux3
     (by omega) ?_ (hVarWeightOne _) ?_ (hVarWeightOne _) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_⟩

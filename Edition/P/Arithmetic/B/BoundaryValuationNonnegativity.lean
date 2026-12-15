@@ -247,7 +247,7 @@ theorem secondary_bound_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) :
 
 end val
 
-section toImportedCharts
+section toChartAtlas
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {R : Subalgebra K F}
 
 theorem U_select_coordinate_block {a : Fin 4 → F} {ζ : F} (ha : ∀ i, U R (a i)) (hζ : U R ζ) (q : Fin 3 × Bool)
@@ -262,7 +262,7 @@ theorem U_selected_octic_difference (D : Derivation K F F) {a : Fin 4 → F} {ζ
   fin_cases j <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, octicDifference, mul_pow, hζ] <;>
     first | exact hA _ ⟨_, _, Or.inr (Or.inr (Or.inl rfl))⟩ | exact hA _ ⟨_, _, Or.inr (Or.inl rfl)⟩
 
-end toImportedCharts
+end toChartAtlas
 
 end boundary_valuation_nonneg
 

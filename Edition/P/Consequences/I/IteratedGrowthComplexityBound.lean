@@ -47,25 +47,25 @@ theorem auxComplexityBound_le_lift {G G' : ℕ → ℕ} (h : Lift G G') (d H : �
   obtain ⟨hG, hG'⟩ := h
   have hd : d ≤ G^[0] (d + H) := Nat.le_add_right d H
   have hH : H ≤ G^[0] (d + H) := Nat.le_add_left H d
-  have hG2 : G d ≤ G^[0 + 1] (d + H) := growth_iterate_bound_of_le hG 0 hd
+  have hGdLe : G d ≤ G^[0 + 1] (d + H) := growth_iterate_bound_of_le hG 0 hd
   have hg : 10 ^ 4 * (40400 * (G d + 1) + 1) ≤ G^[6 + 1] (d + H) :=
     mul_le_growth_iterate3 hG 6 (const_le_growth_iterate_three hG _ (10 ^ 4)) (pow_le_growth_iterate2 hG 5
-      (mul_le_growth_iterate3 hG 4 (const_le_growth_iterate_three hG _ 40400) (pow_le_growth_iterate2 hG 3 hG2 (const_le_growth_iterate_three hG _ 1)))
+      (mul_le_growth_iterate3 hG 4 (const_le_growth_iterate_three hG _ 40400) (pow_le_growth_iterate2 hG 3 hGdLe (const_le_growth_iterate_three hG _ 1)))
       (const_le_growth_iterate_three hG _ 1))
-  have hgGrowth : G (10 ^ 4 * (40400 * (G d + 1) + 1)) ≤ G^[7 + 1] (d + H) := growth_iterate_bound_of_le hG 7 hg
+  have hGgLe : G (10 ^ 4 * (40400 * (G d + 1) + 1)) ≤ G^[7 + 1] (d + H) := growth_iterate_bound_of_le hG 7 hg
   have hB : 25 + 6 * H + 4 * G (10 ^ 4 * (40400 * (G d + 1) + 1)) ≤ G^[9 + 1] (d + H) :=
     pow_le_growth_iterate2 hG 9 (pow_le_growth_iterate2 hG 4 (const_le_growth_iterate_three hG _ 25)
-      (mul_le_growth_iterate3 hG 3 (const_le_growth_iterate_three hG _ 6) hH)) (mul_le_growth_iterate3 hG 8 (const_le_growth_iterate_three hG _ 4) hgGrowth)
+      (mul_le_growth_iterate3 hG 3 (const_le_growth_iterate_three hG _ 6) hH)) (mul_le_growth_iterate3 hG 8 (const_le_growth_iterate_three hG _ 4) hGgLe)
   simp only [auxComplexityBound]
-  generalize 10 ^ 4 * (40400 * (G d + 1) + 1) = g at hgGrowth hB ⊢
+  generalize 10 ^ 4 * (40400 * (G d + 1) + 1) = g at hGgLe hB ⊢
   generalize 25 + 6 * H + 4 * G g = B at hB ⊢
   have hB' : 10100 * (1 + B) ≤ G^[11 + 1] (d + H) :=
     mul_le_growth_iterate3 hG 11 (const_le_growth_iterate_three hG _ 10100) (pow_le_growth_iterate2 hG 10 (const_le_growth_iterate_three hG _ 1) hB)
   have hA : 1 + 10100 * (1 + B) ≤ G^[12 + 1] (d + H) := pow_le_growth_iterate2 hG 12 (const_le_growth_iterate_three hG _ 1) hB'
   have hD : G d * (1 + 10100 * (1 + B) + H) ≤ G^[14 + 1] (d + H) :=
-    mul_le_growth_iterate3 hG 14 hG2 (pow_le_growth_iterate2 hG 13 hA hH)
+    mul_le_growth_iterate3 hG 14 hGdLe (pow_le_growth_iterate2 hG 13 hA hH)
   generalize G d * (1 + 10100 * (1 + B) + H) = D at hD ⊢
-  have h2g : 2 * G g ≤ G^[8 + 1] (d + H) := mul_le_growth_iterate3 hG 8 (const_le_growth_iterate_three hG _ 2) hgGrowth
+  have h2g : 2 * G g ≤ G^[8 + 1] (d + H) := mul_le_growth_iterate3 hG 8 (const_le_growth_iterate_three hG _ 2) hGgLe
   have hE : 10100 * (1 + B) + H + 2 * D + 2 * G g + 10 ≤ G^[18 + 1] (d + H) :=
     pow_le_growth_iterate2 hG 18 (pow_le_growth_iterate2 hG 17 (pow_le_growth_iterate2 hG 16 (pow_le_growth_iterate2 hG 12 hB' hH)
       (mul_le_growth_iterate3 hG 15 (const_le_growth_iterate_three hG _ 2) hD)) h2g) (const_le_growth_iterate_three hG _ 10)

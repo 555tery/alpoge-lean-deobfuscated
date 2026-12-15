@@ -14,9 +14,11 @@ open ArithmeticCore.E.DegreeCompatible
 def IndepRenameReduction : Prop := wittCoordinateLaws → limitEstimateLaws → IndepRename
 def IndepDisplacementReduction : Prop := wittCoordinateLaws → limitEstimateLaws → IndepDisplacement
 def DisjointMoveReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DisjointMove
-def LevelStepLiftingReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DegreeTransferLaws → IndepRename → IndepDisplacement → DisjointMove → LevelStepLifting2
+def LevelStepLiftingReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DegreeTransferLaws → IndepRename →
+    IndepDisplacement → DisjointMove → LevelStepLifting2
 def AuxiliaryLimitReduction : Prop := wittCoordinateLaws → limitEstimateLaws → LevelIndexMono
-def LevelStepConsequenceReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DegreeTransferLaws → LevelStepLifting2 → IteratedLevelLifting
+def LevelStepConsequenceReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DegreeTransferLaws →
+    LevelStepLifting2 → IteratedLevelLifting
 def IndependentApproximationReduction : Prop := wittCoordinateLaws → limitEstimateLaws → IndependentApproximation
 def InverseActionTransferReduction : Prop := wittCoordinateLaws → limitEstimateLaws → InverseActionTransfer
 def NearFixedTransformReduction : Prop := wittCoordinateLaws → limitEstimateLaws → DegreeTransferLaws → NearFixedTransform

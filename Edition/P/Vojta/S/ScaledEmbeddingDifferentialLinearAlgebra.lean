@@ -61,11 +61,11 @@ theorem minor_map2 (f : S →+* S') (c : γ → S) (t : Fin s → S) (ϑ : S) (I
   rw [← log_deriv_map, map_variable_basis_direction]
 
 omit [Fintype γ] [Fintype σ] [DecidableEq σ] in
-private theorem sub_quotients_eq_sum_weighted_sub_quotients {ι : Type} [Fintype ι] (z dA hMAux inverseScale3 : ι → S) (a b p q w : S) :
-    (∑ k, z k * dA k - p * (∑ k, z k * inverseScale3 k) / w) / a - (∑ k, z k * hMAux k - q * (∑ k, z k * inverseScale3 k) / w) / b =
-      ∑ k, z k * ((dA k - p * inverseScale3 k / w) / a - (hMAux k - q * inverseScale3 k / w) / b) := by
-  have h : ∀ k, z k * ((dA k - p * inverseScale3 k / w) / a - (hMAux k - q * inverseScale3 k / w) / b) =
-      z k * dA k / a - p / w / a * (z k * inverseScale3 k) - (z k * hMAux k / b - q / w / b * (z k * inverseScale3 k)) := fun k => by ring
+private theorem sub_quotients_eq_sum_weighted_sub_quotients {ι : Type} [Fintype ι] (z dA dB dW : ι → S) (a b p q w : S) :
+    (∑ k, z k * dA k - p * (∑ k, z k * dW k) / w) / a - (∑ k, z k * dB k - q * (∑ k, z k * dW k) / w) / b =
+      ∑ k, z k * ((dA k - p * dW k / w) / a - (dB k - q * dW k / w) / b) := by
+  have h : ∀ k, z k * ((dA k - p * dW k / w) / a - (dB k - q * dW k / w) / b) =
+      z k * dA k / a - p / w / a * (z k * dW k) - (z k * dB k / b - q / w / b * (z k * dW k)) := fun k => by ring
   rw [Finset.sum_congr rfl fun k _ => h k]
   simp only [Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.mul_sum]
   ring
@@ -183,10 +183,10 @@ theorem tangent_directions_span_iff_mem_sup [DecidableEq γ] {r' : ℕ} (c : γ 
         Submodule.span S (Set.range fun (b : Fin r') (i : σ) => 𝒮.logDeriv4 c t ϑ (Sum.elim (z b) 0) (.inl i)) := by
   constructor
   · intro h v
-    obtain ⟨y, y', hWitness⟩ := h v
+    obtain ⟨y, y', hDecomp⟩ := h v
     refine Submodule.mem_sup.2 ⟨_, (Submodule.mem_span_range_iff_exists_fun S).2 ⟨y, rfl⟩, _,
       (Submodule.mem_span_range_iff_exists_fun S).2 ⟨y', rfl⟩, funext fun i => ?_⟩
-    simp [hWitness i, log_deriv_sum_smul_eq_add_sums, Finset.sum_apply]
+    simp [hDecomp i, log_deriv_sum_smul_eq_add_sums, Finset.sum_apply]
   · intro h v
     obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.1 (h v)
     obtain ⟨y, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun S).1 ha
@@ -200,7 +200,7 @@ theorem exists_padded_spanning_subfamily {V J : Type} [AddCommGroup V] [Module S
     (hm : finrank S V ≤ m) (f : J → V) :
     ∃ selectionMatrix : Fin m → Option J, Submodule.span S (Set.range fun b => (selectionMatrix b).elim 0 f) = Submodule.span S (Set.range f) := by
   classical
-  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' S f
+  obtain ⟨κ, a, ha, hSpanEq, hli⟩ := exists_linearIndependent' S f
   have : Finite κ := Finite.of_injective a ha
   let _ := Fintype.ofFinite κ
   obtain ⟨e⟩ : Nonempty (κ ↪ Fin m) :=
@@ -213,7 +213,7 @@ theorem exists_padded_spanning_subfamily {V J : Type} [AddCommGroup V] [Module S
       exact Submodule.subset_span ⟨_, rfl⟩
     · simp only [h, dite_false, Option.elim_none]
       exact zero_mem _
-  · rw [← hSpan]
+  · rw [← hSpanEq]
     refine Submodule.span_le.2 ?_
     rintro _ ⟨k, rfl⟩
     have h : ∃ k', e k' = e k := ⟨k, rfl⟩

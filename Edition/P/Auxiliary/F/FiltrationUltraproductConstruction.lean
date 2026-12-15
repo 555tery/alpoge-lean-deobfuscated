@@ -60,7 +60,8 @@ end One
 variable {I : Type} {𝒰 : Ultrafilter I} {L : I → Type u} [∀ i, CompleteValuedLattice (L i)] {N : Type u} [CompleteValuedLattice N]
   (U : CompleteValuedLattice.UltraLimit 𝒰 L N) {x y : ∀ i, Filtration2 (L i)}
 
-theorem uniformlyApproximableAlong.exists_joint_tail_bound (hx : uniformlyApproximableAlong 𝒰 x) (hy : uniformlyApproximableAlong 𝒰 y) (ε : ℝ) (hε : 0 < ε) :
+theorem uniformlyApproximableAlong.exists_joint_tail_bound (hx : uniformlyApproximableAlong 𝒰 x) (hy :
+    uniformlyApproximableAlong 𝒰 y) (ε : ℝ) (hε : 0 < ε) :
     ∃ A, ∀ᶠ i in (𝒰 : Filter I), ∫ p, reductionDefect A p ∂jointMeasure (x i) (y i) ≤ ε := by
   obtain ⟨A, hA⟩ := hx.pair2 hy (Real.sqrt_pos.2 (half_pos hε))
   refine ⟨A, hA.mono fun i hi => (joint_tail_le_truncation_errors _ _ A).trans ?_⟩
@@ -97,14 +98,16 @@ theorem limit_measure_Ici_prod_eq {γ : Measure (ℝ × ℝ)} [IsFiniteMeasure �
     refine ⟨(key.1 _ (tendsto_jointMeasure_Ici_prod U x y a b)).trans (measureReal_mono sub), ?_⟩
     exact key.2 _ _ (tendsto_jointMeasure_Ici_prod U x y a' b') fun i => measureReal_mono sub
   refine le_antisymm ?_ ?_
-  · have lim := CompleteValuedLattice.tendsto_val_iInf (a := fun n : ℕ => forwardStep U x (a - 1 / (n + 1)) ⊓ forwardStep U y (b - 1 / (n + 1)))
+  · have lim := CompleteValuedLattice.tendsto_val_iInf (a := fun n : ℕ => forwardStep U x (a - 1 / (n + 1)) ⊓
+      forwardStep U y (b - 1 / (n + 1)))
       fun m n hmn => inf_le_inf (antitone_forwardStep U x (hSubInvMonotone a hmn)) (antitone_forwardStep U y (hSubInvMonotone b hmn))
     rw [iInf_inf_eq, ← iInf_Iio_eq_iInf_seq (antitone_forwardStep U x), ← iInf_Iio_eq_iInf_seq (antitone_forwardStep U y)] at lim
     exact ge_of_tendsto' lim fun n => (step (sub_lt_self a (pos n)) (sub_lt_self b (pos n))).2
   · have lim := tendsto_measure_iInter_atTop (μ := γ)
       (s := fun n : ℕ => Ici (a - 1 / ((n : ℝ) + 1)) ×ˢ Ici (b - 1 / ((n : ℝ) + 1)))
       (fun n => (measurableSet_Ici.prod measurableSet_Ici).nullMeasurableSet)
-      (fun m n hmn => prod_mono (Ici_subset_Ici.2 (hSubInvMonotone a hmn)) (Ici_subset_Ici.2 (hSubInvMonotone b hmn))) ⟨0, measure_ne_top _ _⟩
+      (fun m n hmn => prod_mono (Ici_subset_Ici.2 (hSubInvMonotone a hmn)) (Ici_subset_Ici.2 (hSubInvMonotone b hmn))) ⟨0,
+          measure_ne_top _ _⟩
     have meet : ∀ c : ℝ, ⋂ n : ℕ, Ici (c - 1 / ((n : ℝ) + 1)) = Ici c := fun c =>
       (iInf_Iio_eq_iInf_seq (s := fun c : ℝ => Ici c) (fun _ _ => Ici_subset_Ici.2) c).symm.trans <| by
         ext t; simpa using ⟨fun h => le_of_forall_lt_imp_le_of_dense h, fun h b hb => hb.le.trans h⟩
@@ -114,10 +117,12 @@ theorem limit_measure_Ici_prod_eq {γ : Measure (ℝ × ℝ)} [IsFiniteMeasure �
     refine ge_of_tendsto' ((ENNReal.tendsto_toReal (measure_ne_top _ _)).comp lim) fun n => ?_
     obtain ⟨a', h₁, h₂⟩ := exists_between (sub_lt_self a (pos n))
     obtain ⟨b', h₃, h₄⟩ := exists_between (sub_lt_self b (pos n))
-    exact (ValuedLattice.val_mono (inf_le_inf (leftLimitStep_le_forwardStep U x h₂) (leftLimitStep_le_forwardStep U y h₄))).trans (step h₁ h₃).1
+    exact (ValuedLattice.val_mono (inf_le_inf (leftLimitStep_le_forwardStep U x h₂)
+        (leftLimitStep_le_forwardStep U y h₄))).trans (step h₁ h₃).1
 
 include U in
-theorem exists_joint_limit_integrable_sq (hx : uniformlyApproximableAlong 𝒰 x) (hy : uniformlyApproximableAlong 𝒰 y) : ∃ γ : Measure (ℝ × ℝ), ∃ _ : IsFiniteMeasure γ,
+theorem exists_joint_limit_integrable_sq (hx : uniformlyApproximableAlong 𝒰 x) (hy : uniformlyApproximableAlong 𝒰 y) :
+    ∃ γ : Measure (ℝ × ℝ), ∃ _ : IsFiniteMeasure γ,
     WeaklyConverges (fun i => jointMeasure (x i) (y i)) 𝒰 γ ∧ Integrable (fun p => ‖p‖ ^ 2) γ := by
   obtain ⟨C, hC⟩ := U.bdd
   obtain ⟨A, hA⟩ := hx.exists_joint_tail_bound hy 1 one_pos
@@ -126,7 +131,8 @@ theorem exists_joint_limit_integrable_sq (hx : uniformlyApproximableAlong 𝒰 x
     have := secondMoment_le_add_squaredExcess (integrable_norm_sq_jointMeasure (x i) (y i)) A
     rw [jointMeasure_univ] at this
     nlinarith [sq_nonneg A]
-  obtain ⟨γ, fin, hγ⟩ := exists_weak_ultralimit_of_moment_le 𝒰 (fun i => jointMeasure (x i) (y i)) (fun i => integrable_norm_sq_jointMeasure _ _)
+  obtain ⟨γ, fin, hγ⟩ := exists_weak_ultralimit_of_moment_le 𝒰 (fun i => jointMeasure (x i) (y i)) (fun i =>
+      integrable_norm_sq_jointMeasure _ _)
     (hC.mono fun i hi => (jointMeasure_univ _ _).trans_le hi) hM
   exact ⟨γ, fin, hγ, (hγ.integrable_and_integral_le_of_nonneg (by fun_prop) (fun p => sq_nonneg _)
     (fun i => integrable_norm_sq_jointMeasure _ _) hM).1⟩
@@ -134,7 +140,8 @@ theorem exists_joint_limit_integrable_sq (hx : uniformlyApproximableAlong 𝒰 x
 theorem isFiltration_leftLimitStep (hx : uniformlyApproximableAlong 𝒰 x) : IsFiltration (leftLimitStep U x) := by
   obtain ⟨γ, _, hγ, int⟩ := exists_joint_limit_integrable_sq U hx hx
   have hm : Measurable fun p : ℝ × ℝ => min p.1 p.2 := by fun_prop
-  refine isFiltration_of_measure_tail (antitone_leftLimitStep U x) (iInf_Iio_eq_iInf_Iio_Iio _) (μ := γ.map fun p => min p.1 p.2) (fun a => ?_) ?_ ?_
+  refine isFiltration_of_measure_tail (antitone_leftLimitStep U x) (iInf_Iio_eq_iInf_Iio_Iio _) (μ :=
+      γ.map fun p => min p.1 p.2) (fun a => ?_) ?_ ?_
   · rw [map_measureReal_apply hm measurableSet_Ici, ← inf_idem (leftLimitStep U x a), ← limit_measure_Ici_prod_eq U hγ]
     congr 1
     ext p
@@ -153,20 +160,23 @@ structure isUltraproductFiltration (x : ∀ i, Filtration2 (L i)) (z : Filtratio
   hNonzero14 : uniformlyApproximableAlong 𝒰 x
   step : ∀ a, z.step a = leftLimitStep U x a
 
-theorem exists_ultraproduct_filtration (hx : uniformlyApproximableAlong 𝒰 x) : ∃ z, isUltraproductFiltration U x z := ⟨.of_dist_le2 _ (isFiltration_leftLimitStep U hx), hx, fun _ => rfl⟩
+theorem exists_ultraproduct_filtration (hx : uniformlyApproximableAlong 𝒰 x) : ∃ z, isUltraproductFiltration U x z :=
+    ⟨.of_dist_le2 _ (isFiltration_leftLimitStep U hx), hx, fun _ => rfl⟩
 
 variable {U} {z w : Filtration2 N}
 
 theorem isUltraproductFiltration.unique2 (h : isUltraproductFiltration U x z) (h' : isUltraproductFiltration U x w) : z = w :=
   Filtration2.ext (funext fun a => (h.step a).trans (h'.step a).symm)
 
-theorem isUltraproductFiltration.tendsto_integral_jointMeasure (hx : isUltraproductFiltration U x z) (hy : isUltraproductFiltration U y w) {f : ℝ × ℝ → ℝ} (hf : Continuous f) {C : ℝ}
+theorem isUltraproductFiltration.tendsto_integral_jointMeasure (hx : isUltraproductFiltration U x z) (hy :
+    isUltraproductFiltration U y w) {f : ℝ × ℝ → ℝ} (hf : Continuous f) {C : ℝ}
     (hC : ∀ p, |f p| ≤ C * (1 + p.1 ^ 2 + p.2 ^ 2)) :
     Tendsto (fun i => ∫ p, f p ∂jointMeasure (x i) (y i)) 𝒰 (𝓝 (∫ p, f p ∂jointMeasure z w)) := by
   obtain ⟨γ, _, hγ, int⟩ := exists_joint_limit_integrable_sq U hx.hNonzero14 hy.hNonzero14
   have hCNonneg : 0 ≤ C := by simpa using (abs_nonneg _).trans (hC 0)
   rw [jointMeasure_unique z w fun a b => by rw [limit_measure_Ici_prod_eq U hγ, hx.step, hy.step]]
-  refine hγ.tendsto_integral_of_quadratic_growth (fun i => integrable_norm_sq_jointMeasure _ _) int (hx.hNonzero14.exists_joint_tail_bound hy.hNonzero14) hf (K := 2 * C)
+  refine hγ.tendsto_integral_of_quadratic_growth (fun i => integrable_norm_sq_jointMeasure _ _) int
+      (hx.hNonzero14.exists_joint_tail_bound hy.hNonzero14) hf (K := 2 * C)
     fun p => (hC p).trans ?_
   nlinarith [mul_le_mul_of_nonneg_left (sq_add_sq_le_two_norm_sq p) hCNonneg]
 

@@ -231,11 +231,13 @@ private theorem universal_derivative_is_unit {I : Ideal (MvPolynomial γ ℤ)} (
     IsUnit (evalAtRoot (parameterToRootAlgebra η 𝓜 c ∘ parameterConstants η c) (parameterToRootAlgebra η 𝓜 c ∘ baseZeroVariables η p s)
       (AdjoinRoot.root (localizedFramePolynomial η 𝓜 c)) (Polynomial.derivative 𝓜.W)) := by
   have hd :
-      IsUnit (evalParamsAndVars (parameterToRootAlgebra η 𝓜 c ∘ parameterConstants η c) (parameterToRootAlgebra η 𝓜 c ∘ baseZeroVariables η p s)
+      IsUnit (evalParamsAndVars (parameterToRootAlgebra η 𝓜 c ∘ parameterConstants η c) (parameterToRootAlgebra η 𝓜 c ∘
+          baseZeroVariables η p s)
           𝓜.dl) := by
     rw [← map_evalSplit]; exact universal_denominator_is_unit η 𝓜 c
   exact (hM _ _ _ _ (fun f => ↑hd.unit⁻¹ * evalAtRoot (parameterToRootAlgebra η 𝓜 c ∘ parameterConstants η c)
-    (parameterToRootAlgebra η 𝓜 c ∘ baseZeroVariables η p s) (AdjoinRoot.root _) (𝓜.el f)) (universal_constants_vanish_on_ideal η 𝓜 c hc) hd
+    (parameterToRootAlgebra η 𝓜 c ∘ baseZeroVariables η p s) (AdjoinRoot.root _) (𝓜.el f))
+        (universal_constants_vanish_on_ideal η 𝓜 c hc) hd
     (universal_root_equation η 𝓜 c) (fun f => by rw [← mul_assoc, IsUnit.mul_val_inv, one_mul])).1
 
 private theorem localized_frame_polynomial_separable {I : Ideal (MvPolynomial γ ℤ)} (hM : satisfiesFrameIdentities 𝓜 I)
@@ -276,7 +278,8 @@ private theorem exists_universal_witt_frame {I : Ideal (MvPolynomial γ ℤ)} (h
   have : CharP (UniversalRootAlgebra η 𝓜 c) p := char_p_of_residue_closure_map ((parameterToRootAlgebra η 𝓜 c).comp C)
   have hEval10 : ∀ (a : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) (θ : WittVector p (UniversalRootAlgebra η 𝓜 c)),
       (evalAtRoot (universalParameters η 𝓜 c) (universalBaseVectors η 𝓜 c) θ a).coeff 0 =
-        evalAtRoot (parameterToRootAlgebra η 𝓜 c ∘ parameterConstants η c) (parameterToRootAlgebra η 𝓜 c ∘ baseZeroVariables η p s) (θ.coeff
+        evalAtRoot (parameterToRootAlgebra η 𝓜 c ∘ parameterConstants η c) (parameterToRootAlgebra η 𝓜 c ∘
+            baseZeroVariables η p s) (θ.coeff
             0) a := by
     intro a θ
     have := map_eval_at_root WittVector.constantCoeff (universalParameters η 𝓜 c) (universalBaseVectors η 𝓜 c) θ a
@@ -284,7 +287,8 @@ private theorem exists_universal_witt_frame {I : Ideal (MvPolynomial γ ℤ)} (h
     exact this
   have hat : ∀ f : MvPolynomial (γ ⊕ Fin s) ℤ,
       (evalParamsAndVars (universalParameters η 𝓜 c) (universalBaseVectors η 𝓜 c) f).coeff 0 =
-        evalParamsAndVars (parameterToRootAlgebra η 𝓜 c ∘ parameterConstants η c) (parameterToRootAlgebra η 𝓜 c ∘ baseZeroVariables η p s) f := by
+        evalParamsAndVars (parameterToRootAlgebra η 𝓜 c ∘ parameterConstants η c) (parameterToRootAlgebra η 𝓜 c ∘
+            baseZeroVariables η p s) f := by
     intro f
     have := map_evalSplit WittVector.constantCoeff (universalParameters η 𝓜 c) (universalBaseVectors η 𝓜 c) f
     rw [constant_coeff_universal_parameters, constant_coeff_universal_base_vectors] at this

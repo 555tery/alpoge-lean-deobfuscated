@@ -20,7 +20,7 @@ open ArithmeticCore.E.InfiniteDepthScaling (map_mem2)
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
 
 private theorem two_le_scale (h : L.ParameterConditions) : (2 : ℝ) ≤ L.U := by
-  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.hundred_le_scale.1
+  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast h.sizes2.1
   linarith
 
 private theorem two_le_scale_pow (h : L.ParameterConditions) {k : ℕ} (hk : 0 < k) : (2 : ℝ) ≤ (L.U : ℝ) ^ k :=
@@ -53,7 +53,7 @@ private theorem active_keys_bounded_of_labeled (h : L.ParameterConditions) {y : 
     (hE : E ≤ 2 * L.top) : L.S.ActiveKeysBounded y := by
   obtain ⟨fin, hyProp, hD⟩ := hy
   have hρ : L.ρ ≤ L.S.depth5 :=
-    (Nat.le_mul_of_pos_left _ (pow_pos (by linarith [h.hundred_le_scale.1]) 15)).trans h.low.1
+    (Nat.le_mul_of_pos_left _ (pow_pos (by linarith [h.sizes2.1]) 15)).trans h.low.1
   have hTopLe : 2 * L.top ≤ L.S.Db :=
     (mul_le_mul_of_nonneg_right (two_le_scale_pow h (by norm_num : 0 < 16)) (top_nonneg h)).trans
       h.low.2.1
@@ -96,25 +96,25 @@ private theorem exceptional_prime_bound_le_mu_one (h : L.ParameterConditions) (h
   (le_mul_of_one_le_left h0 (one_le_U_pow h 15)).trans h.levelBounds3.1
 
 private theorem exp_error_le_density (h : L.ParameterConditions) {k : ℕ} (hk : k ≤ L.N) :
-    2 * (k : ℝ) * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π := by
+    2 * (k : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π := by
   have hk' : (k : ℝ) ≤ L.N := by exact_mod_cast hk
-  have he := (Real.exp_pos (n * L.S.linearTerm - L.x)).le
-  calc 2 * (k : ℝ) * Real.exp (n * L.S.linearTerm - L.x)
-      ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.linearTerm - L.x) :=
+  have he := (Real.exp_pos (n * L.S.logP2 - L.x)).le
+  calc 2 * (k : ℝ) * Real.exp (n * L.S.logP2 - L.x)
+      ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) :=
         mul_le_mul_of_nonneg_right (mul_le_mul (two_le_scale_pow h (by norm_num)) hk' (Nat.cast_nonneg _)
           (pow_nonneg (Nat.cast_nonneg _) _)) he
-    _ ≤ L.π := h.hProb2.2.2.1
+    _ ≤ L.π := h.piBound2.2.2.1
 
 private theorem exp_neg_error_le_density (h : L.ParameterConditions) {k : ℕ} (hk : k ≤ L.N) :
     2 * (k : ℝ) * Real.exp (-L.x) ≤ L.π := by
   refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)) (exp_error_le_density h hk)
-  have : 0 ≤ (n : ℝ) * L.S.linearTerm := mul_nonneg (Nat.cast_nonneg _) h.hProb2.2.2.2.1
+  have : 0 ≤ (n : ℝ) * L.S.logP2 := mul_nonneg (Nat.cast_nonneg _) h.piBound2.2.2.2.1
   linarith
 
 theorem scale_assembly_reduction : ScaleAssemblyReduction := by
-  intro hSlopeInput transfer hSlopeControl hBaseStep finish A n L hL 𝒜 σ _ _ _ _ 𝒜' σ' _ _ _ _
+  intro inputAux transfer slopeBase hBaseStep finish A n L hL 𝒜 σ _ _ _ _ 𝒜' σ' _ _ _ _
     z z' w w' a a' D D' c c' hD hD' ok lift lift' Z hDataZ
-  have K := hSlopeInput L.S
+  have K := inputAux L.S
   have hGeoLeft : JointLawApproximation (Z ∘ Sum.inl) z 0 := ArithmeticCore.E.witt_coordinate_laws.1 Z _ 0 hDataZ .inl
   have hGeoRight : JointLawApproximation (Z ∘ Sum.inr) z' 0 := ArithmeticCore.E.witt_coordinate_laws.1 Z _ 0 hDataZ .inr
   obtain ⟨y₁, obj₁, hyFirstSpec⟩ := lift _ hGeoLeft
@@ -136,12 +136,12 @@ theorem scale_assembly_reduction : ScaleAssemblyReduction := by
     obtain ⟨fr, controlled_approx_of_same_point⟩ := r
     refine ⟨fr, fun E hE => controlled_approx_of_same_point E ?_⟩
     obtain ⟨u, hProfileE⟩ := hE
-    exact ⟨u, hProfileE.trans (by linarith [hL.hProb2.1])⟩
+    exact ⟨u, hProfileE.trans (by linarith [hL.piBound2.1])⟩
   have hPiProp : L.S.StructuralData Z L.π := by
     intro P hP
-    obtain ⟨E, u, hProfileE⟩ := (hSlopeControl Z _ L.x hDataZ).1 L.S ok.hundred_le_lam P hP
+    obtain ⟨E, u, hProfileE⟩ := (slopeBase Z _ L.x hDataZ).1 L.S ok.hundred_le_lam P hP
     exact ⟨E, u, hProfileE.trans (exp_error_le_density hL ok.card)⟩
-  obtain ⟨g, hg⟩ := (hSlopeControl Z _ L.x hDataZ).2 ∅ (fun _ _ => 0) (fun _ => by intro _ _ _; rfl)
+  obtain ⟨g, hg⟩ := (slopeBase Z _ L.x hDataZ).2 ∅ (fun _ _ => 0) (fun _ => by intro _ _ _; rfl)
     (fun _ _ _ => rfl) fun _ _ _ => by simpa using (Real.exp_pos _).le
   have e : map_mem2 (fun v => v + (fun _ _ => (0 : ℤ)) v) Z = Z := by
     funext β ω
@@ -211,28 +211,28 @@ end ScaledSumLift
 
 open ScaledSumLift in
 theorem scaled_sum_lift_reduction : heightReductionStatement := by
-  intro hSlopeInput hSlopeStep hSlopeControl hSlopeEstimate finish A n L hL 𝒜 _ _ z z₁ w a u D c hValid hu hz hlift
+  intro inputAux hSlopeStep slopeBase hSlopeEstimate finish A n L hL 𝒜 _ _ z z₁ w a u D c hValid hu hz hlift
     Z hDataZ
   obtain ⟨-, -, -, -, -, -, -, hComponent, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
     mod_approx_mono2, -, -, -, exists_renaming_of_common_target⟩ := ArithmeticCore.E.witt_coordinate_laws
   set z₂ : 𝒜 ⊕ 𝒜 → ℝ := Sum.elim z₁ fun α => z α - Real.log u with hz₂
-  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.hundred_le_scale.1
+  have hU : (100 : ℝ) ≤ L.U := by exact_mod_cast hL.sizes2.1
   have hHundredLeUPow : (100 : ℝ) ≤ (L.U : ℝ) ^ 20 :=
     hU.trans (le_self_pow₀ (by linarith) (by norm_num))
   have hcard : (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) ≤ L.N := by exact_mod_cast hValid.card
-  have hExpNegLe : Real.exp (-L.x) ≤ Real.exp (n * L.S.linearTerm - L.x) :=
-    Real.exp_le_exp.2 (by nlinarith [hL.hProb2.2.2.2.1, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
-  have hLBound := hL.hProb2.2.2.1
+  have hExpNegLe : Real.exp (-L.x) ≤ Real.exp (n * L.S.logP2 - L.x) :=
+    Real.exp_le_exp.2 (by nlinarith [hL.piBound2.2.2.2.1, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
+  have hLBound := hL.piBound2.2.2.1
   have hCardSumEq : (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) = 2 * Fintype.card 𝒜 := by
     rw [Fintype.card_sum]; push_cast; ring
   have hNNonneg : (0 : ℝ) ≤ L.N := le_trans (Nat.cast_nonneg _) hcard
-  have he0 := (Real.exp_pos (n * L.S.linearTerm - L.x)).le
+  have he0 := (Real.exp_pos (n * L.S.logP2 - L.x)).le
   have hCardExpNegLePi : 20 * (Fintype.card 𝒜 : ℝ) * Real.exp (-L.x) ≤ L.π := by
     have h1 : 20 * (Fintype.card 𝒜 : ℝ) ≤ (L.U : ℝ) ^ 20 * L.N := by nlinarith
-    calc _ ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.linearTerm - L.x) :=
+    calc _ ≤ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) :=
           mul_le_mul h1 hExpNegLe (Real.exp_pos _).le (by positivity)
       _ ≤ L.π := hLBound
-  have hSumCardExpLePi : 2 * (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) * Real.exp (n * L.S.linearTerm - L.x) ≤ L.π := by
+  have hSumCardExpLePi : 2 * (Fintype.card (𝒜 ⊕ 𝒜) : ℝ) * Real.exp (n * L.S.logP2 - L.x) ≤ L.π := by
     refine le_trans ?_ hLBound
     exact mul_le_mul_of_nonneg_right (by nlinarith) he0
   have hIndexJ : 0 ≤ L.J := by
@@ -256,14 +256,14 @@ theorem scaled_sum_lift_reduction : heightReductionStatement := by
     linarith
   have hVPiBound : L.S.StructuralData V L.π := by
     intro P hP
-    obtain ⟨E, hE⟩ := (hSlopeControl V z₂ L.x hVc).1 L.S hValid.hundred_le_lam P hP
+    obtain ⟨E, hE⟩ := (slopeBase V z₂ L.x hVc).1 L.S hValid.hundred_le_lam P hP
     exact ⟨E, mod_approx_mono2 _ V E _ _ hE hSumCardExpLePi⟩
   have hrep : L.S.IsWittRepresentation V (fun _ : Unit => Sum.elim w fun l => u * w l) ((1 : ℝ≥0) • a) y
       (1 * (c * L.ε)) (90 * L.π) (c * L.μ₁) := by
     rw [one_smul, one_mul]
-    refine (hSlopeInput L.S).mono hLiftSpec le_rfl fun P hP hq => ?_
+    refine (inputAux L.S).mono hLiftSpec le_rfl fun P hP hq => ?_
     exact (hSlopeStep L.S P V _ a y _ _ hP hq).controlled_approx_of_same_point y _ _ (by rw [dist_self, zero_add])
-      (by linarith [hL.hProb2.1])
+      (by linarith [hL.piBound2.1])
   have hD : A.D y ≤ (1 : ℝ≥0) * (D + ((c + 1 : ℕ) : ℝ) * L.h) := by
     rw [NNReal.coe_one, one_mul]
     push_cast
@@ -272,7 +272,7 @@ theorem scaled_sum_lift_reduction : heightReductionStatement := by
     finish L hL V Z (scaledSumCombine u) _ (fun _ : Unit => w) a y g 1 _ _ _ one_pos
     hy.1 hD hrep hVPiBound (fun α => hVc.1 α) hoff (scaled_sum_combine_lift u w)
     (by have := hValid.card; rw [Fintype.card_sum] at this; omega) hValid.sum
-  refine ⟨y', hy', (hSlopeInput L.S).mono hFinishSpec ?_ fun P hP hq => ?_⟩
+  refine ⟨y', hy', (inputAux L.S).mono hFinishSpec ?_ fun P hP hq => ?_⟩
   · push_cast
     nlinarith
   · refine (hSlopeStep L.S P Z _ a y' _ _ hP hq).controlled_approx_of_same_point y' _ _ ?_ le_rfl
@@ -349,11 +349,11 @@ theorem integral_basis_consequence : integralBasisConsequenceStep := by
   intro basis F _ _
   classical
   obtain ⟨ω, hω⟩ := basis F
-  have hdNonneg : 0 < finrank ℚ F := finrank_pos
+  have hFinrankPos : 0 < finrank ℚ F := finrank_pos
   obtain ⟨e, he⟩ := exists_option_embedding_of_le_pow (d := finrank ℚ F) (r := Nat.clog 2 (finrank ℚ F + 1))
     (Nat.le_pow_clog (by norm_num) _)
   let m : Option (Fin (finrank ℚ F)) → 𝓞 F := fun o => o.elim 1 fun j => ω j
-  refine ⟨⟨Nat.clog 2 (finrank ℚ F + 1), two_pow_clog_succ_le_four_mul _ hdNonneg, Function.extend e m 0, ?_, ?_, ?_⟩⟩
+  refine ⟨⟨Nat.clog 2 (finrank ℚ F + 1), two_pow_clog_succ_le_four_mul _ hFinrankPos, Function.extend e m 0, ?_, ?_, ?_⟩⟩
   · rw [← he, e.injective.extend_apply]
     rfl
   · intro I
@@ -393,7 +393,7 @@ theorem integral_basis_consequence : integralBasisConsequenceStep := by
         | some j =>
           have hS : integralBasisConstant F ≤ Real.exp (degreeErrorConstant F) :=
             Real.exp_le_exp.2 log_degree_sq_le_error_constant
-          calc |((ω.repr x j : ℤ) : ℝ)| ≤ integralBasisConstant F * house (x : F) := hω.reprBound x j
+          calc |((ω.repr x j : ℤ) : ℝ)| ≤ integralBasisConstant F * house (x : F) := hω.repr_le_house x j
             _ ≤ Real.exp (degreeErrorConstant F) * Real.exp (logHouse x) :=
               mul_le_mul hS (house_le_exp_log_house x) (house_nonneg _) (Real.exp_pos _).le
             _ = Real.exp (degreeErrorConstant F + logHouse x) := (Real.exp_add _ _).symm

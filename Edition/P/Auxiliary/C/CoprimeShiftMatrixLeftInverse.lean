@@ -27,7 +27,8 @@ def betaScaledLeftInverse (α β : A) (e : ℕ) : Matrix (Fin e) (Fin (e + 1)) A
 
 theorem alphaScaledLeftInverse_mul_shiftMatrix (α β : A) (e : ℕ) : alphaScaledLeftInverse α β e * shiftMatrix α β e = α ^ e • 1 := by
   ext ⟨j, hj⟩ ⟨i, hi⟩
-  simp only [mul_shiftMatrix_apply, alphaScaledLeftInverse, Fin.val_succ, Fin.val_castSucc, Matrix.smul_apply, Matrix.one_apply, Fin.mk.injEq]
+  simp only [mul_shiftMatrix_apply, alphaScaledLeftInverse, Fin.val_succ, Fin.val_castSucc, Matrix.smul_apply,
+      Matrix.one_apply, Fin.mk.injEq]
   rcases lt_trichotomy i j with h | rfl | h
   · simp [show ¬ j < i + 1 by omega, show ¬ j < i by omega, h.ne']
   · obtain ⟨e, rfl⟩ : ∃ n, e = n + 1 := ⟨e - 1, by omega⟩
@@ -60,7 +61,8 @@ theorem exists_leftInverse_shiftMatrix {α β : A} (h : IsCoprime α β) (e : �
     ∃ s : Matrix (Fin e) (Fin (e + 1)) A, s * shiftMatrix α β e = 1 := by
   obtain ⟨a, b, hab⟩ := h.pow (m := e) (n := e)
   refine ⟨a • alphaScaledLeftInverse α β e + b • betaScaledLeftInverse α β e, ?_⟩
-  rw [Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, alphaScaledLeftInverse_mul_shiftMatrix, betaScaledLeftInverse_mul_shiftMatrix, smul_smul, smul_smul, ← add_smul,
+  rw [Matrix.add_mul, Matrix.smul_mul, Matrix.smul_mul, alphaScaledLeftInverse_mul_shiftMatrix,
+      betaScaledLeftInverse_mul_shiftMatrix, smul_smul, smul_smul, ← add_smul,
     hab, one_smul]
 
 end AuxiliaryTheory.LocalModels

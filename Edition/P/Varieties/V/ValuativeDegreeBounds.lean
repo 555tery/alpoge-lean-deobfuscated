@@ -12,7 +12,7 @@ open MvPolynomial
 variable {k K ι κ : Type} [Field k] [Field K] [Algebra k K] (z : ι → K)
 def Le (k : Type) [Field k] [Algebra k K] (z : ι → K) (l : ℕ) (a : K) : Prop :=
   ∀ (O : ValuationSubring K) (γ : O.ValueGroup), (∀ c : k, algebraMap k K c ∈ O) → 1 ≤ γ → (∀ i, O.valuation (z i) ≤ γ) → O.valuation a ≤ γ ^ l
-theorem rowSchedule (P : MvPolynomial ι k) : ∃ l, Le k z l (aeval z P) := by
+theorem exists_valuation_bound2 (P : MvPolynomial ι k) : ∃ l, Le k z l (aeval z P) := by
   induction P using MvPolynomial.induction_on with
   | C a => exact ⟨0, fun O γ o _ _ => by simpa using (O.valuation_le_one_iff _).2 (o a)⟩
   | add p q hp hq =>
@@ -26,12 +26,12 @@ theorem rowSchedule (P : MvPolynomial ι k) : ∃ l, Le k z l (aeval z P) := by
     exact ⟨a + 1, fun O γ o g h => by
       rw [map_mul, map_mul, aeval_X, pow_succ]
       exact mul_le_mul' (ha O γ o g h) (h i)⟩
-theorem one2 {w : K} (h : IsAlgebraic (IntermediateField.adjoin k (Set.range z)) w) :
+theorem exists_bounded_denominator_of_isAlgebraic {w : K} (h : IsAlgebraic (IntermediateField.adjoin k (Set.range z)) w) :
     ∃ (P : MvPolynomial ι k) (l : ℕ), aeval z P ≠ 0 ∧ Le k z l (aeval z P) ∧ Le k z l (aeval z P * w) := by
   obtain ⟨p, p0, e⟩ := IntermediateField.isAlgebraic_adjoin_iff.1 h
   choose P hP using fun n => (Algebra.adjoin_range_eq_range_aeval k z).le (p.coeff n).2
   replace hP : ∀ n, aeval z (P n) = p.coeff n := hP
-  choose l hl using fun n => rowSchedule z (P n)
+  choose l hl using fun n => exists_valuation_bound2 z (P n)
   have n0 : aeval z (P p.natDegree) ≠ 0 := fun q => Polynomial.leadingCoeff_ne_zero.2 p0 (Subtype.ext ((hP _).symm.trans q))
   have b : ∀ n ≤ p.natDegree, Le k z ((Finset.range (p.natDegree + 1)).sup l) (aeval z (P n)) := fun n m O γ o g h =>
     (hl n O γ o g h).trans (pow_le_pow_right₀ g (Finset.le_sup (Finset.mem_range_succ_iff.2 m)))
@@ -53,7 +53,7 @@ theorem one2 {w : K} (h : IsAlgebraic (IntermediateField.adjoin k (Set.range z))
 theorem all [Fintype κ] {w : κ → K} (h : ∀ i, IsAlgebraic (IntermediateField.adjoin k (Set.range z)) (w i)) :
     ∃ (P : MvPolynomial ι k) (l : ℕ), aeval z P ≠ 0 ∧ Le k z l (aeval z P) ∧ ∀ i, Le k z l (aeval z P * w i) := by
   classical
-  choose P l n a b using fun i => one2 z (h i)
+  choose P l n a b using fun i => exists_bounded_denominator_of_isAlgebraic z (h i)
   refine ⟨∏ i, P i, ∑ i, l i, by simpa [Finset.prod_eq_zero_iff] using n, fun O γ o g h => ?_, fun i O γ o g h => ?_⟩
   · rw [map_prod, map_prod, ← Finset.prod_pow_eq_pow_sum]
     exact Finset.prod_le_prod' fun j _ => a j O γ o g h

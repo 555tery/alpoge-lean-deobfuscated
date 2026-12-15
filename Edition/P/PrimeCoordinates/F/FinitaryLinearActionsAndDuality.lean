@@ -83,7 +83,8 @@ theorem admissible_coordForm (n : ℕ) : IsAdmissibleForm p (coordForm2 p n) := 
   refine ⟨fun h => by simpa using LinearMap.congr_fun h (e p n), ?_⟩
   filter_upwards [eventually_gt_atTop n] with m hm
   simp [hm.ne]
-theorem IsAdmissibleForm.dualAction {φ : CoordDual p} (h : IsAdmissibleForm p φ) (g : finitaryGL p) : IsAdmissibleForm p (dualAction g φ) := by
+theorem IsAdmissibleForm.dualAction {φ : CoordDual p} (h : IsAdmissibleForm p φ) (g : finitaryGL p) :
+    IsAdmissibleForm p (dualAction g φ) := by
   refine ⟨fun h₀ => h.1 (LinearMap.ext fun v => (dualAction_eq_iff.1 h₀ v).symm), ?_⟩
   filter_upwards [h.2, eventually_fix_basis_inv p g.2] with n h₁ h₂
   rw [dualAction_apply, show g.1.symm (e p n) = e p n from h₂, h₁]
@@ -111,7 +112,8 @@ private theorem coordForm_inclusion_of_two_le {n : ℕ} (hn : 2 ≤ n) (x : Fin 
   have h₁ : n ≠ 1 := by omega
   simp [planeInclusion_apply, h₀, h₁]
 
-private theorem projectiveVector_eq_inclusion_rep (s : OnePoint (ZMod p)) : projectiveVector s = planeInclusion (ProjectiveLineAction.rep s) := by
+private theorem projectiveVector_eq_inclusion_rep (s : OnePoint (ZMod p)) : projectiveVector s =
+    planeInclusion (ProjectiveLineAction.rep s) := by
   induction s using OnePoint.rec
   · change e p 1 = _
     simp [planeInclusion_apply]
@@ -144,7 +146,8 @@ theorem admissible_projectiveForm (s : OnePoint (ZMod p)) : IsAdmissibleForm p (
   refine ⟨fun h => ht (projective_incidence_aux.1 (by rw [h, LinearMap.zero_apply])).symm, ?_⟩
   filter_upwards [eventually_ge_atTop 2] with n hn
   simp [projectiveForm_eq_wedge, planeProjection_e_of_two_le hn, ProjectiveLineAction.wedge2]
-theorem projectiveForm_vector_eq_zero_iff {s t : OnePoint (ZMod p)} : projectiveForm2 s (projectiveVector t) = 0 ↔ s = t := projective_incidence_aux
+theorem projectiveForm_vector_eq_zero_iff {s t : OnePoint (ZMod p)} : projectiveForm2 s (projectiveVector t) = 0 ↔
+    s = t := projective_incidence_aux
 theorem finitaryGL.eventually_fix_coordForm (g : finitaryGL p) : ∀ᶠ n in atTop, dualAction g (coordForm2 p n) = coordForm2 p n := by
   obtain ⟨N, hN⟩ := eventually_atTop.1 g.2
   have hsupp : ∀ᶠ n in atTop, ∀ i ∈ Finset.range N, g.1 (e p i) n = 0 :=
@@ -165,7 +168,8 @@ private theorem finitaryGL.exists_finitary_swap_of_dual_families {n : ℕ} (v w 
   have := (eventually_all.2 fun i => (hφ i).2).and (eventually_all.2 fun i => (hψ i).2)
   exact this.mono fun m hm => h₃ _ hm.1 hm.2
 
-theorem finitaryGL.exists_partition_chain_coordinates {n : ℕ} (v : Fin n → CoordSpace p) (φ : Fin n → CoordDual p) (hφ : ∀ i, IsAdmissibleForm p (φ i))
+theorem finitaryGL.exists_partition_chain_coordinates {n : ℕ} (v : Fin n → CoordSpace p) (φ : Fin n →
+    CoordDual p) (hφ : ∀ i, IsAdmissibleForm p (φ i))
     (h : ∀ i j, φ i (v j) = if i = j then 1 else 0) :
     ∃ g : finitaryGL p, ∀ i : Fin n, g.1 (e p i) = v i ∧ dualAction g (coordForm2 p i) = φ i := by
   obtain ⟨N, hN⟩ := eventually_atTop.1 (((eventually_all.2 fun i => (hφ i).2).and
@@ -203,7 +207,8 @@ theorem exists_admissible_dual_forms {n : ℕ} (v : Fin n → CoordSpace p) (hWi
     (hψ i (v j) fun m hm => hN m hm j).trans (hφ i j)
   exact ⟨ψ, fun i => ⟨fun h => by simpa [h] using hPsiDual2 i i, hfin i⟩, hPsiDual2⟩
 theorem exists_dual_vectors {n : ℕ} (φ : Fin n → CoordDual p) (hφ : LinearIndependent (ZMod p) φ) :
-    ∃ v : Fin n → CoordSpace p, ∀ i j, φ i (v j) = if i = j then 1 else 0 := ProjectiveLineAction.exists_vectors_dual_of_linearIndependent φ hφ
+    ∃ v : Fin n → CoordSpace p, ∀ i j, φ i (v j) = if i = j then 1 else 0 :=
+        ProjectiveLineAction.exists_vectors_dual_of_linearIndependent φ hφ
 theorem finitaryGL.exists_lift_projective_triple {s t u s' t' u' : OnePoint (ZMod p)} (h₁ : s ≠ t) (h₂ : s ≠ u) (h₃ : t ≠ u)
     (h₁' : s' ≠ t') (h₂' : s' ≠ u') (h₃' : t' ≠ u') :
     ∃ (g : finitaryGL p) (γ : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) (π : Equiv.Perm (OnePoint (ZMod p))),
@@ -226,7 +231,8 @@ theorem finitaryGL.exists_lift_projective_triple {s t u s' t' u' : OnePoint (ZMo
   have hDetNeZero : γ.val.det ≠ 0 := γ.det_ne_zero
   refine ⟨⟨r, hr, ?_⟩, r / γ.val.det, div_ne_zero hr hDetNeZero, dualAction_eq_iff.2 fun v => ?_⟩
   · change ρ A (projectiveVector c) = r • projectiveVector (γ • c)
-    rw [hA, projectiveVector_eq_inclusion_rep, projectiveVector_eq_inclusion_rep, planeProjection_inclusion, map_sub, add_sub_cancel, hγ, _root_.map_smul]
+    rw [hA, projectiveVector_eq_inclusion_rep, projectiveVector_eq_inclusion_rep, planeProjection_inclusion,
+        map_sub, add_sub_cancel, hγ, _root_.map_smul]
   · change (r / γ.val.det) * projectiveForm2 (γ • c) (ρ A v) = _
     have := ProjectiveLineAction.cross_mulVec γ.val (ProjectiveLineAction.rep c) (planeProjection v)
     rw [hγ, ProjectiveLineAction.cross_smul_left] at this
@@ -243,7 +249,8 @@ theorem eventually_swap_eq_self2 (i j : ℕ) : ∀ᶠ n in atTop, Equiv.swap i j
 def swapCoords (p : ℕ) [Fact p.Prime] (i j : ℕ) : finitaryGL p := ofFinitaryPerm (Equiv.swap i j) (eventually_swap_eq_self2 i j)
 @[simp] theorem ofFinitaryPerm_e (σ h n) : (ofFinitaryPerm (p := p) σ h).1 (e p n) = e p (σ n) := by
   simp [ofFinitaryPerm, e]
-@[simp] theorem dualAction_ofFinitaryPerm_coordForm (σ h n) : dualAction (ofFinitaryPerm (p := p) σ h) (coordForm2 p n) = coordForm2 p (σ n) :=
+@[simp] theorem dualAction_ofFinitaryPerm_coordForm (σ h n) : dualAction (ofFinitaryPerm (p :=
+    p) σ h) (coordForm2 p n) = coordForm2 p (σ n) :=
   dualAction_eq_of_basis fun m => by simp
 
 def embedVector (ι : ℕ ↪ ℕ) : CoordSpace p →ₗ[ZMod p] CoordSpace p := Finsupp.lmapDomain _ _ ι
@@ -265,7 +272,8 @@ private theorem embedForm_apply (ι : ℕ ↪ ℕ) (φ : CoordDual p) (v : Coord
 private theorem embedForm_e_of_notMem_range (ι : ℕ ↪ ℕ) (φ : CoordDual p) {n : ℕ} (h : n ∉ Set.range ι) : embedForm ι φ (e p n) = 0 := by
   rw [embedForm_apply, restrictVector_e_of_notMem_range ι h, map_zero]
 
-private theorem embedVector_coord_of_notMem_range (ι : ℕ ↪ ℕ) {n : ℕ} (h : n ∉ Set.range ι) (v : CoordSpace p) : coordForm2 p n (embedVector ι v) = 0 :=
+private theorem embedVector_coord_of_notMem_range (ι : ℕ ↪ ℕ) {n : ℕ} (h : n ∉ Set.range ι) (v : CoordSpace p) :
+    coordForm2 p n (embedVector ι v) = 0 :=
   Finsupp.mapDomain_of_notMem_range v n h
 
 private theorem eventually_of_range_and_complement (ι : ℕ ↪ ℕ) {P : ℕ → Prop} (h : ∀ᶠ n in atTop, P (ι n))
@@ -283,7 +291,8 @@ private theorem eventually_of_range_and_complement (ι : ℕ ↪ ℕ) {P : ℕ �
 theorem map_injective2 (ι : ℕ ↪ ℕ) : Function.Injective (embedVector (p := p) ι) :=
   Function.LeftInverse.injective (restrictVector_embedVector ι)
 theorem IsAdmissibleForm.embedForm {φ : CoordDual p} (h : IsAdmissibleForm p φ) (ι : ℕ ↪ ℕ) : IsAdmissibleForm p (embedForm ι φ) := by
-  refine ⟨fun h₀ => h.1 (LinearMap.ext fun v => ?_), eventually_of_range_and_complement ι ?_ fun n hn => embedForm_e_of_notMem_range ι φ hn⟩
+  refine ⟨fun h₀ => h.1 (LinearMap.ext fun v => ?_), eventually_of_range_and_complement ι ?_ fun n hn =>
+      embedForm_e_of_notMem_range ι φ hn⟩
   · rw [← embedForm_embedVector ι φ v, h₀, LinearMap.zero_apply, LinearMap.zero_apply]
   · filter_upwards [h.2] with n hn
     rw [← embedVector_e, embedForm_embedVector, hn]
@@ -304,11 +313,13 @@ theorem reindexHom_embedVector (ι : ℕ ↪ ℕ) (g : finitaryGL p) (v) : (rein
   ((exists_reindex_hom ι).choose_spec g).1 v
 theorem reindexHom_e_of_notMem_range (ι : ℕ ↪ ℕ) (g : finitaryGL p) {n} (h : n ∉ Set.range ι) : (reindexHom p ι g).1 (e p n) = e p n :=
   ((exists_reindex_hom ι).choose_spec g).2 n h
-theorem dualAction_reindexHom_embedForm (ι : ℕ ↪ ℕ) (g : finitaryGL p) (φ) : dualAction (reindexHom p ι g) (embedForm ι φ) = embedForm ι (dualAction g φ) := by
+theorem dualAction_reindexHom_embedForm (ι : ℕ ↪ ℕ) (g : finitaryGL p) (φ) : dualAction (reindexHom p ι g)
+    (embedForm ι φ) = embedForm ι (dualAction g φ) := by
   refine dualAction_eq_of_basis fun n => ?_
   by_cases h : n ∈ Set.range ι
   · obtain ⟨m, rfl⟩ := h
-    rw [← embedVector_e, reindexHom_embedVector, embedForm_embedVector, embedForm_embedVector, dualAction_apply, LinearEquiv.symm_apply_apply]
+    rw [← embedVector_e, reindexHom_embedVector, embedForm_embedVector, embedForm_embedVector, dualAction_apply,
+        LinearEquiv.symm_apply_apply]
   · rw [reindexHom_e_of_notMem_range ι g h, embedForm_e_of_notMem_range ι _ h, embedForm_e_of_notMem_range ι _ h]
 theorem reindexHom_fix_coordForm_off_range (ι : ℕ ↪ ℕ) (g : finitaryGL p) {n} (h : n ∉ Set.range ι) :
     dualAction (reindexHom p ι g) (coordForm2 p n) = coordForm2 p n := by
@@ -332,20 +343,26 @@ theorem reindexHom_swapCoords (ι : ℕ ↪ ℕ) (i j) : reindexHom p ι (swapCo
 private theorem notMem_range_succEmbedding {n : ℕ} : n ∉ Set.range succEmbedding ↔ n = 0 := by
   cases n <;> simp
 
-private theorem embed_restrict_succ_of_coord_zero {v : CoordSpace p} (h : coordForm2 p 0 v = 0) : embedVector succEmbedding (restrictVector succEmbedding v) = v := by
+private theorem embed_restrict_succ_of_coord_zero {v : CoordSpace p} (h : coordForm2 p 0 v =
+    0) : embedVector succEmbedding (restrictVector succEmbedding v) = v := by
   ext n
   cases n with
   | zero => exact (embedVector_coord_of_notMem_range succEmbedding (notMem_range_succEmbedding.2 rfl) _).trans h.symm
   | succ n => exact DFunLike.congr_fun (restrictVector_embedVector succEmbedding (restrictVector succEmbedding v)) n
 
-theorem exists_reindex_succ_of_fix_first (g : finitaryGL p) (h : g.1 (e p 0) = e p 0) (h' : dualAction g (coordForm2 p 0) = coordForm2 p 0) :
+theorem exists_reindex_succ_of_fix_first (g : finitaryGL p) (h : g.1 (e p 0) = e p 0) (h' :
+    dualAction g (coordForm2 p 0) = coordForm2 p 0) :
     ∃ g', reindexHom p succEmbedding g' = g := by
-  have h0 : ∀ v, coordForm2 p 0 (embedVector succEmbedding v) = 0 := embedVector_coord_of_notMem_range succEmbedding (notMem_range_succEmbedding.2 rfl)
-  have hg : ∀ v, embedVector succEmbedding (restrictVector succEmbedding (g.1 (embedVector succEmbedding v))) = g.1 (embedVector succEmbedding v) := fun v =>
+  have h0 : ∀ v, coordForm2 p 0 (embedVector succEmbedding v) = 0 := embedVector_coord_of_notMem_range succEmbedding
+      (notMem_range_succEmbedding.2 rfl)
+  have hg : ∀ v, embedVector succEmbedding (restrictVector succEmbedding (g.1 (embedVector succEmbedding v))) =
+      g.1 (embedVector succEmbedding v) := fun v =>
     embed_restrict_succ_of_coord_zero ((dualAction_eq_iff.1 h' _).trans (h0 v))
-  have hg' : ∀ v, embedVector succEmbedding (restrictVector succEmbedding (g.1.symm (embedVector succEmbedding v))) = g.1.symm (embedVector succEmbedding v) := fun v =>
+  have hg' : ∀ v, embedVector succEmbedding (restrictVector succEmbedding (g.1.symm (embedVector succEmbedding v))) =
+      g.1.symm (embedVector succEmbedding v) := fun v =>
     embed_restrict_succ_of_coord_zero ((LinearMap.congr_fun h' _).trans (h0 v))
-  let A : CoordSpace p ≃ₗ[ZMod p] CoordSpace p := LinearEquiv.ofLinearMap (restrictVector succEmbedding ∘ₗ g.1.toLinearMap ∘ₗ embedVector succEmbedding)
+  let A : CoordSpace p ≃ₗ[ZMod p] CoordSpace p := LinearEquiv.ofLinearMap (restrictVector succEmbedding ∘ₗ
+      g.1.toLinearMap ∘ₗ embedVector succEmbedding)
     (restrictVector succEmbedding ∘ₗ g.1.symm.toLinearMap ∘ₗ embedVector succEmbedding)
     (LinearMap.ext fun v => by simp [hg', restrictVector_embedVector]) (LinearMap.ext fun v => by simp [hg, restrictVector_embedVector])
   have hA : ∀ v, embedVector succEmbedding (A v) = g.1 (embedVector succEmbedding v) := hg
@@ -378,7 +395,8 @@ private theorem perm_tail_outside_or_in_image_tail {ι : ℕ ↪ ℕ} {n : ℕ} 
     omega
   · exact Or.inl h
 
-private theorem perm_eq_embedVector_of_support_lt {ι : ℕ ↪ ℕ} {n : ℕ} {σ : Equiv.Perm ℕ} (hfin) (hσ : ∀ i < n, σ i = ι i) {v : CoordSpace p}
+private theorem perm_eq_embedVector_of_support_lt {ι : ℕ ↪ ℕ} {n : ℕ} {σ : Equiv.Perm ℕ} (hfin) (hσ : ∀ i < n,
+    σ i = ι i) {v : CoordSpace p}
     (hWitness : ∀ m ≥ n, v m = 0) : (ofFinitaryPerm σ hfin).1 v = embedVector ι v := by
   have h : (ofFinitaryPerm (p := p) σ hfin).1.toLinearMap = Finsupp.lmapDomain _ _ σ :=
     ext_basis2 fun m => (ofFinitaryPerm_e σ hfin m).trans Finsupp.mapDomain_single.symm
@@ -440,7 +458,8 @@ theorem exists_vector_if_admissible (φ : CoordDual p) : ∃ u : CoordSpace p, I
   · exact (exists_vector_of_eventually_zero h.2).imp fun u hu _ => hu
   · exact ⟨0, fun h' => absurd h' h⟩
 def formToVector (φ : CoordDual p) : CoordSpace p := (exists_vector_if_admissible φ).choose
-theorem vectorToForm_formToVector {φ : CoordDual p} (h : IsAdmissibleForm p φ) : vectorToForm (formToVector φ) = φ := (exists_vector_if_admissible φ).choose_spec h
+theorem vectorToForm_formToVector {φ : CoordDual p} (h : IsAdmissibleForm p φ) : vectorToForm (formToVector φ) = φ :=
+    (exists_vector_if_admissible φ).choose_spec h
 theorem admissible_vectorToForm {u : CoordSpace p} (h : u ≠ 0) : IsAdmissibleForm p (vectorToForm u) :=
   ⟨fun h₀ => h (vectorToForm_injective (h₀.trans vectorToForm_zero.symm)),
     (eventually_coord_eq_zero u).mono fun n hn => (vectorToForm_e_apply u n).trans hn⟩
@@ -471,7 +490,8 @@ theorem vectorToForm_embedVector (ι : ℕ ↪ ℕ) (u : CoordSpace p) : vectorT
   refine ext_basis2 fun n => ?_
   by_cases h : n ∈ Set.range ι
   · obtain ⟨m, rfl⟩ := h
-    rw [vectorToForm_e_apply, ← restrictVector_apply, restrictVector_embedVector, ← embedVector_e, embedForm_embedVector, vectorToForm_e_apply]
+    rw [vectorToForm_e_apply, ← restrictVector_apply, restrictVector_embedVector, ← embedVector_e,
+        embedForm_embedVector, vectorToForm_e_apply]
   · rw [vectorToForm_e_apply, embedForm_e_of_notMem_range ι _ h, ← coordForm_apply, embedVector_coord_of_notMem_range ι h]
 
 private theorem exists_linear_dual_action (g : finitaryGL p) :
@@ -483,7 +503,8 @@ private theorem exists_linear_dual_action (g : finitaryGL p) :
       rw [vectorToForm_e, ← ht, e, Finsupp.linearCombination_single, _root_.one_smul]
   exact ⟨_, LinearMap.congr_fun h⟩
 
-theorem exists_prime_weights_pairing_lower : ∃ τ : finitaryGL p →* finitaryGL p, ∀ g u, dualAction (τ g) (vectorToForm u) = vectorToForm (g.1 u) := by
+theorem exists_prime_weights_pairing_lower : ∃ τ : finitaryGL p →* finitaryGL p, ∀ g u, dualAction (τ g)
+    (vectorToForm u) = vectorToForm (g.1 u) := by
   choose T hT using exists_linear_dual_action (p := p)
   have hmul : ∀ g h v, T (g * h) v = T g (T h v) := fun g h v =>
     vectorToForm_injective (by rw [hT, hT, hT, dualAction_mul])
@@ -499,9 +520,11 @@ theorem exists_prime_weights_pairing_lower : ∃ τ : finitaryGL p →* finitary
   change vectorToForm (g.1 u) (T g v) = vectorToForm u v
   rw [vectorToForm_symm, hT, dualAction_apply, LinearEquiv.symm_apply_apply, vectorToForm_symm]
 def tau2 (p : ℕ) [Fact p.Prime] : finitaryGL p →* finitaryGL p := exists_prime_weights_pairing_lower.choose
-theorem dualAction_tau_vectorToForm (g : finitaryGL p) (u) : dualAction (tau2 p g) (vectorToForm u) = vectorToForm (g.1 u) := exists_prime_weights_pairing_lower.choose_spec g u
+theorem dualAction_tau_vectorToForm (g : finitaryGL p) (u) : dualAction (tau2 p g) (vectorToForm u) =
+    vectorToForm (g.1 u) := exists_prime_weights_pairing_lower.choose_spec g u
 
-private theorem vectorToForm_tau_apply (g : finitaryGL p) (v : CoordSpace p) : vectorToForm ((tau2 p g).1 v) = dualAction g (vectorToForm v) := by
+private theorem vectorToForm_tau_apply (g : finitaryGL p) (v : CoordSpace p) : vectorToForm ((tau2 p g).1 v) =
+    dualAction g (vectorToForm v) := by
   refine (dualAction_eq_iff.2 fun u => ?_).symm
   rw [vectorToForm_symm, dualAction_eq_iff.1 (dualAction_tau_vectorToForm g u), vectorToForm_symm]
 
@@ -509,13 +532,15 @@ private theorem ext_of_basis {g h : finitaryGL p} (H : ∀ n, dualAction g (coor
   finitaryGL.eq_of_agree_on_coordinate_basis fun n => vectorToForm_injective (by rw [vectorToForm_tau_apply, vectorToForm_e, H])
 
 theorem tau_tau (g : finitaryGL p) : tau2 p (tau2 p g) = g := ext_of_basis fun n => by rw [← vectorToForm_e, dualAction_tau_vectorToForm]
-theorem tau_apply_formToVector (g : finitaryGL p) {φ} (h : IsAdmissibleForm p φ) : (tau2 p g).1 (formToVector φ) = formToVector (dualAction g φ) :=
+theorem tau_apply_formToVector (g : finitaryGL p) {φ} (h : IsAdmissibleForm p φ) : (tau2 p g).1 (formToVector φ) =
+    formToVector (dualAction g φ) :=
   vectorToForm_injective (by rw [vectorToForm_tau_apply, vectorToForm_formToVector h, vectorToForm_formToVector (h.dualAction g)])
 theorem tau_reindexHom (ι : ℕ ↪ ℕ) (g : finitaryGL p) : tau2 p (reindexHom p ι g) = reindexHom p ι (tau2 p g) := by
   refine ext_of_basis fun n => ?_
   by_cases h : n ∈ Set.range ι
   · obtain ⟨m, rfl⟩ := h
-    rw [← embedVector_e, reindexHom_embedVector, vectorToForm_embedVector, vectorToForm_tau_apply, vectorToForm_e, ← dualAction_reindexHom_embedForm, embedForm_coordForm]
+    rw [← embedVector_e, reindexHom_embedVector, vectorToForm_embedVector, vectorToForm_tau_apply, vectorToForm_e,
+        ← dualAction_reindexHom_embedForm, embedForm_coordForm]
   · rw [reindexHom_fix_coordForm_off_range ι g h, reindexHom_e_of_notMem_range ι _ h, vectorToForm_e]
 
 end AuxiliaryTheory.PrimeCoordinates

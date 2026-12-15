@@ -38,12 +38,15 @@ def regularKernelCoeff (l : ι) (n : ℕ) (i : ι) (j : ℕ) : P.L :=
 end Defs
 
 def RegularKernelPartExpansion : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
-  (ι : Type) [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P) (𝒪 : KernelLocalData Y) (l : ι) (n : ℕ) (i : ι)
+  (ι : Type) [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P)
+      (𝒪 : KernelLocalData Y) (l : ι) (n : ℕ) (i : ι)
     (j : ℕ), 𝒪.coeff (.inr i) j (Y.regularKernelPart l n i) = regularKernelCoeff P l n i j
 
 def KernelCorrectionMatrixIdentity : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
-  (ι : Type) [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P) (e : ℕ) (Φ : RelativeHeightBounds Y e) (l : ι) (n : ℕ),
-    Φ.matrixValue (Y.normalizedKernelTaylorCoeff l n) = ((n.factorial : ℚ)⁻¹) • ((Φ.matrixValue (Y.kernel (.inr l))).map (P.pd (.inr l))^[n] -
+  (ι : Type) [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P)
+      (e : ℕ) (Φ : RelativeHeightBounds Y e) (l : ι) (n : ℕ),
+    Φ.matrixValue (Y.normalizedKernelTaylorCoeff l n) = ((n.factorial : ℚ)⁻¹) • ((Φ.matrixValue (Y.kernel
+        (.inr l))).map (P.pd (.inr l))^[n] -
       ∑ j, (P.pd (.inr l))^[n] (kernelCorrectionCoeff P l j) • Φ.matrixValue (Y.kernel (.inl j)))
 
 def IteratedDerivativeFiltrationBound : Prop := ∀ (k K : Type) [Field k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K) (ι M : Type)
@@ -58,12 +61,15 @@ def RegularKernelCoeffFiltrationBound : Prop := ∀ (k K : Type) [Field k] [Char
       regularKernelCoeff P (p l) n (p i) j ∈ S.V (Pi.single l (n + 1 : ℤ) + Pi.single i (j : ℤ)) 3
 
 def KernelMatrixFiltrationBound : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
-  (ι M : Type) [DecidableEq ι] [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P)
+  (ι M : Type) [DecidableEq ι] [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y :
+      IndependentDifferentialExtension P)
   (p : M ↪ ι) (e : ℕ) (Φ : RelativeHeightBounds Y e), ∃ Γ : Finset P.L, ∀ S, AdmissibleCurveFiltration P p Γ S → ∀ (l : M) (n : ℕ) a b,
     Φ.matrixValue (Y.normalizedKernelTaylorCoeff (p l) n) a b ∈ S.V (Pi.single l (n + 1 : ℤ)) 3
 
 def DerivativeToRegularKernelBound : Prop := IteratedDerivativeFiltrationBound → RegularKernelCoeffFiltrationBound
-def DerivativeToKernelMatrixBound : Prop := KernelCorrectionMatrixIdentity → IteratedDerivativeFiltrationBound → KernelMatrixFiltrationBound
-def KernelCoefficientBoundsReduction : Prop := RegularKernelPartExpansion → RegularKernelCoeffFiltrationBound → KernelMatrixFiltrationBound → KernelCoefficientBounds
+def DerivativeToKernelMatrixBound : Prop := KernelCorrectionMatrixIdentity → IteratedDerivativeFiltrationBound →
+    KernelMatrixFiltrationBound
+def KernelCoefficientBoundsReduction : Prop := RegularKernelPartExpansion → RegularKernelCoeffFiltrationBound →
+    KernelMatrixFiltrationBound → KernelCoefficientBounds
 
 end ArithmeticCore.forAllCurveFunctionFields

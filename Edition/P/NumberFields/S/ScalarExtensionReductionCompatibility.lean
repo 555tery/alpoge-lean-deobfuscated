@@ -239,6 +239,6 @@ theorem scalar_extension_reduction_compatible : ScalarExtensionReductionCompatib
       _ ≤ (A.red π.1 ((E.st.e ι S).map (intMatrixCast ℚ (restrictScalarsMatrix ω t)))).map (residueBasisMatrix ω π κ) :=
           SubmoduleModel.Sub.map_mono2 _ (A.red_shift_bounds π.1 _ _).1
   · simp only [EquivariantScalarExtension.reduce2]
-    rw [E.ext_of_split, red_const_pi, map_stack_residueBasisMatrix_eq]
+    rw [E.st_ext, red_const_pi, map_stack_residueBasisMatrix_eq]
 
 end ArithmeticCore.NumberFields

@@ -7,7 +7,7 @@ project an analytic cone onto a space of minimal dimension with integral coordin
 import P.AdditionalResults.A.AbelianVarietyPointsAndFinitePlaces
 import P.AdditionalResults.A.AlgebraicDefinabilityOfProjectiveImages
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open MvPolynomial Transcendence.K
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {ι : Type}
@@ -85,10 +85,10 @@ theorem exists_lower_dim_projection (h : Cone U g) (A : E × ℂ →ₗ[ℂ] ι 
   obtain ⟨η, hη⟩ : ∃ η, η ∉ LinearMap.range (L.comp A) := by
     by_contra! k
     exact ne (Submodule.eq_top_iff'.2 k)
-  obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := ((frequently_eval_ne_zero P0 η).and_eventually
+  obtain ⟨w, hWidthBound, hNotMemRange⟩ := ((frequently_eval_ne_zero P0 η).and_eventually
     ((LinearMap.range (L.comp A)).closed_of_finiteDimensional.isOpen_compl.mem_nhds hη)).exists
-  have two_mul_dist_le_of_geodesics : w ∉ LinearMap.range (L.comp A) := two_mul_dist_le_of_geodesics
-  have w0 : w ≠ 0 := fun k => two_mul_dist_le_of_geodesics (k ▸ zero_mem _)
+  have hNotMemRange : w ∉ LinearMap.range (L.comp A) := hNotMemRange
+  have w0 : w ≠ 0 := fun k => hNotMemRange (k ▸ zero_mem _)
   have rk : Module.finrank ℂ ((Fin (m + 1) → ℂ) ⧸ Submodule.span ℂ {w}) =
       Module.finrank ℂ (Fin m → ℂ) := by
     have := (Submodule.span ℂ {w}).finrank_quotient_add_finrank
@@ -108,7 +108,7 @@ theorem exists_lower_dim_projection (h : Cone U g) (A : E × ℂ →ₗ[ℂ] ι 
   · obtain ⟨c, hc⟩ := hπ _ k
     by_cases c0 : c = 0
     · exact h₂ x (by rw [← hc, c0, zero_smul])
-    · refine absurd ⟨c⁻¹ • x, ?_⟩ two_mul_dist_le_of_geodesics
+    · refine absurd ⟨c⁻¹ • x, ?_⟩ hNotMemRange
       rw [map_smul, LinearMap.comp_apply, ← hc, inv_smul_smul₀ c0]
 
 theorem exists_tangent_injective_finite_projection (h : Cone U g) {u₀ : E} (hu : u₀ ∈ U) :
@@ -122,7 +122,7 @@ theorem exists_tangent_injective_finite_projection (h : Cone U g) {u₀ : E} (hu
   have hA : ∀ x, A x = 0 → x = 0 := by
     rintro ⟨t, c⟩ k
     have k : fderiv ℂ g u₀ t + c • g u₀ = 0 := k
-    obtain rfl := h.theta_tangent_eq_zero_of_proportional u₀ hu t (-c) (by rw [neg_smul]; exact eq_neg_of_add_eq_zero_left k)
+    obtain rfl := h.hFderivInj u₀ hu t (-c) (by rw [neg_smul]; exact eq_neg_of_add_eq_zero_left k)
     rw [map_zero, zero_add, smul_eq_zero, or_iff_left (h.ne u₀ hu)] at k
     rw [k]
     rfl
@@ -154,7 +154,7 @@ theorem exists_tangent_injective_finite_projection (h : Cone U g) {u₀ : E} (hu
     ⟨h.isOpen, h.conn, fun _ => h.hAnalytic2, fun u hu _ => h.ne u hu, by
       obtain ⟨K, a, b, c⟩ := h.hCompact2
       exact ⟨K, a, b, fun u hu => (c u hu).imp fun k hk => ⟨hk.1, fun _ => hk.2⟩⟩,
-      fun u hu t k => (k ()).elim (h.theta_tangent_eq_zero_of_proportional u hu t)⟩
+      fun u hu t k => (k ()).elim (h.hFderivInj u hu t)⟩
   obtain ⟨S, hS⟩ := cones.exists_defining_polynomials_of_auxiliary (J := Unit)
     (ι := fun _ => Fin (Module.finrank ℂ E + 1 + 1)) (f := fun _ u => T (g u))
     (fun _ u hu => (T.toContinuousLinearMap.analyticAt _).comp (h.hAnalytic2 u hu))
@@ -190,4 +190,4 @@ theorem exists_tangent_injective_finite_projection (h : Cone U g) {u₀ : E} (hu
     rfl
   simp only [Function.comp, this, Pi.smul_apply, smul_eq_mul, mul_assoc]
 
-end flagWeightsSatisfy
+end Torsion5

@@ -30,7 +30,8 @@ theorem prod_mem_exactWeight {ω : σ → ℝ} {α : Type} (s : Finset α) (g : 
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact weightedHomog_mul_mem (h i (Finset.mem_insert_self _ _)) (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-theorem X_mem_exactWeight (ω : σ → ℝ) (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ exactWeight p dep K ω (ω v.1.1 * coordWeight p v) := by
+theorem X_mem_exactWeight (ω : σ → ℝ) (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ exactWeight p dep K ω
+    (ω v.1.1 * coordWeight p v) := by
   rw [mem_exactWeight_iff]
   intro a ha
   have ha' : a ∈ (monomial (Finsupp.single v 1) (1 : K)).support := ha
@@ -79,13 +80,15 @@ theorem witt_variable_degree_bound (ω : ι → ℝ) (l : ι) (a : Fin d) (m : �
   rw [mem_exact_weight_filtration_iff2]
   simp only [wittVariables, WittVector.coeff_mk]
   split_ifs with h
-  · have hx := X_mem_exactWeight (p := p) (K := K) (dep := fun _ : ι × Fin d => n) (fun q : ι × Fin d => ω q.1) (⟨((l, a), j), h⟩ : CoordIndex (fun _ : ι × Fin d => n))
+  · have hx := X_mem_exactWeight (p := p) (K := K) (dep := fun _ : ι × Fin d => n) (fun q : ι × Fin d =>
+      ω q.1) (⟨((l, a), j), h⟩ : CoordIndex (fun _ : ι × Fin d => n))
     rw [compatible_pairing_sum_formula]
     exact hx
   · exact zero_mem _
 
 theorem witt_constant_degree_bound (ω : ι → ℝ) (l : ι) (m : ℕ) (c : WittVector p K) :
-    WittAuxiliary.HasWittDegreeBound (wittVariableFiltration p K ι d n ω l) 0 m (WittVector.map (C : K →+* CoordPolynomial K (fun _ : ι × Fin d => n)) c) := by
+    WittAuxiliary.HasWittDegreeBound (wittVariableFiltration p K ι d n ω l) 0 m (WittVector.map (C :
+        K →+* CoordPolynomial K (fun _ : ι × Fin d => n)) c) := by
   intro j _
   rw [mem_exact_weight_filtration_iff2, WittVector.map_coeff]
   simpa using constant_mem_exact_weight_zero (p := p) (dep := fun _ : ι × Fin d => n) (fun q : ι × Fin d => ω q.1) (c.coeff j)
@@ -94,7 +97,8 @@ theorem witt_linear_combination_degree_bound (ω : ι → ℝ) (l : ι) (m : ℕ
     WittAuxiliary.HasWittDegreeBound (wittVariableFiltration p K ι d n ω l) 1 m
       (∑ a : Fin d, WittVector.map (C : K →+* CoordPolynomial K (fun _ : ι × Fin d => n)) (c a) *
         wittVariables p (fun _ : ι × Fin d => n) K (l, a)) :=
-  WittAuxiliary.HasWittDegreeBound.sum2 fun a _ => ((witt_constant_degree_bound ω l m (c a)).mul (witt_variable_degree_bound ω l a m)).of_eq2 (zero_add 1)
+  WittAuxiliary.HasWittDegreeBound.sum2 fun a _ => ((witt_constant_degree_bound ω l m (c a)).mul
+      (witt_variable_degree_bound ω l a m)).of_eq2 (zero_add 1)
 
 theorem witt_linear_coeff_mem_exact_weight (ω : ι → ℝ) (c : Fin d → Fin d → WittVector p K) (v : CoordIndex (fun _ : ι × Fin d => n)) :
     (∑ a : Fin d, WittVector.map (C : K →+* CoordPolynomial K (fun _ : ι × Fin d => n)) (c v.1.1.2 a) *

@@ -38,7 +38,7 @@ private theorem univariate_unit_matrix (c : A.CoordPolynomial) :
 
 private theorem op_unit_le_lift (c : A.CoordPolynomial) (S : A.M.Sub Unit) :
     A.B.op ℓ (Matrix.of fun _ _ : Unit => c) (A.B.placeImage ℓ S) ≤ A.B.placeImage ℓ S := by
-  refine (A.B.opMatrixCompat ℓ _ S).trans ((A.B.placeImage ℓ).mono ?_)
+  refine (A.B.op_sub ℓ _ S).trans ((A.B.placeImage ℓ).mono ?_)
   rw [univariate_unit_matrix]
   exact (SubmoduleModel.Sub.map_smul_matrix_le _ _ S).trans_eq (SubmoduleModel.Sub.map_one2 S)
 
@@ -70,7 +70,7 @@ private theorem rel_inf_pow_submodule (a : A.CoordPolynomial) (ha : a ≠ 0) (S 
   have hc : 0 ≤ c := mul_nonneg (div_nonneg (Nat.cast_nonneg _) (zero_le_one.trans A.one_le_dim2)) (FiniteRankModel.dim_nonneg S)
   have scalar : ∀ n : ℕ, (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ S) (powSubmodule A ℓ a n) = ENNReal.ofReal (n * c) := by
     intro n
-    rw [powSubmodule, A.B.opNonzeroScalar ℓ (a ^ n) S (pow_ne_zero n ha), padic_val_norm_pow a n]
+    rw [powSubmodule, A.B.rel_scalar ℓ (a ^ n) S (pow_ne_zero n ha), padic_val_norm_pow a n]
     simp only [c, LocalExpansionData.dim]
     ring_nf
   have hle : powSubmodule A ℓ a (i + 1) ≤ powSubmodule A ℓ a i := pow_submodule_antitone a (Nat.le_succ i)

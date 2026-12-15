@@ -10,7 +10,7 @@ public import P.Arithmetic.P.PairToAtlasTransferStatements
 
 noncomputable section
 namespace ArithmeticCore.Complete2.AtlasInequalityTransfer
-open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
+open StatementData NumberField Height Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.SchemeSetting2 Variety2
 open MvPolynomial
 
 variable {k : Type} [Field k] [NumberField k] {V : Variety2 k} {q s : ℕ}
@@ -60,8 +60,8 @@ def atlasPair (𝒜 : V.Atlas2 q s) (shiftDerivation : Basis (Fin V.dim) V.K (De
   x := Fin.cons 1 (𝒜.t 0)
   x_zero := rfl
   x_ne := Fin.cases one_ne_zero (𝒜.ne_zero 0)
-  adjoin_eq_top := by
-    refine eq_top_iff.2 (le_trans (le_of_eq 𝒜.isUnit_ratio.symm) (IntermediateField.adjoin.mono _ _ _ ?_))
+  auxProof := by
+    refine eq_top_iff.2 (le_trans (le_of_eq 𝒜.adjoinTop.symm) (IntermediateField.adjoin.mono _ _ _ ?_))
     rintro _ ⟨j, rfl⟩
     exact ⟨j.succ, rfl⟩
   n := V.dim
@@ -91,8 +91,8 @@ theorem atlas_pair_bounded {𝒜 : V.Atlas2 q s} {g g' : ℕ} (h : 𝒜.Size2 g)
     · exact algOfSize_mono37 (by omega) (ht 0 j)
 
 theorem atlas_pair_admissible (𝒜 : V.Atlas2 q s) (shiftDerivation : Basis (Fin V.dim) V.K (Derivation ℚ V.K V.K))
-    (hDerivative : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 (atlasPair 𝒜 shiftDerivation) (atlasCoordinateIndex 𝒜) := by
+    (hDual15 : ∀ a b, shiftDerivation b (𝒜.τ a) = if a = b then 1 else 0) : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 (atlasPair 𝒜 shiftDerivation) (atlasCoordinateIndex 𝒜) := by
   intro i j
-  exact hDerivative i j
+  exact hDual15 i j
 
 end ArithmeticCore.Complete2.AtlasInequalityTransfer

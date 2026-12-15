@@ -31,7 +31,8 @@ private theorem integrable_indicator_one_Ioo (a b : ℝ) : Integrable ((Ioo a b)
   (integrableOn_const measure_Ioo_lt_top.ne).integrable_indicator measurableSet_Ioo
 
 private theorem integral_centered_step (s : ℝ) : ∫ b, centeredStep s b = s := by
-  rw [signed_tail_eq_indicator_sub, integral_sub (integrable_indicator_one_Icc _ _) (integrable_indicator_one_Ioo _ _), integral_indicator_one measurableSet_Icc,
+  rw [signed_tail_eq_indicator_sub, integral_sub (integrable_indicator_one_Icc _ _) (integrable_indicator_one_Ioo _ _),
+      integral_indicator_one measurableSet_Icc,
     integral_indicator_one measurableSet_Ioo, Real.volume_real_Icc, Real.volume_real_Ioo, sub_zero, zero_sub,
     max_zero_sub_max_neg_zero_eq_self]
 

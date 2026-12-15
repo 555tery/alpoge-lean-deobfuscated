@@ -27,12 +27,12 @@ def hModLoc (q : PrimeSpectrum A) : Subring E where
   add_mem' := fun {x y} a b => let ⟨s, u, v⟩ := den q (y := ![x, y]) (Fin.forall_fin_two.2 ⟨a, b⟩); ⟨s, u, (mul_add (s : E) x y).symm ▸ add_mem (v 0) (v 1)⟩
   zero_mem' := ⟨1, q.2.one_notMem, mul_mem (one_mem A) (zero_mem A)⟩
   neg_mem' := fun {x} ⟨s, a, b⟩ => ⟨s, a, (mul_neg (s : E) x).symm ▸ neg_mem b⟩
-theorem derivation_eq_zero_of_ratios_eq_zero {x : ι → E} (hNormSmul : IntermediateField.adjoin k (range x) = ⊤) {o b : ι} (x0 : x o = 1) (stageCost : x b ≠ 0) (D : Derivation k E E) (h : ∀ i, D (x i / x b) = 0) (w : E) :
+theorem derivation_eq_zero_of_ratios_eq_zero {x : ι → E} (hAdjTop : IntermediateField.adjoin k (range x) = ⊤) {o b : ι} (x0 : x o = 1) (hxbNe2 : x b ≠ 0) (D : Derivation k E E) (h : ∀ i, D (x i / x b) = 0) (w : E) :
     D w = 0 := by
-  induction hNormSmul.ge (IntermediateField.mem_top (x := w)) using IntermediateField.adjoin_induction with
+  induction hAdjTop.ge (IntermediateField.mem_top (x := w)) using IntermediateField.adjoin_induction with
   | mem _ m =>
     obtain ⟨i, rfl⟩ := m
-    rw [show x i = x i / x b * (x o / x b)⁻¹ by rw [x0, one_div, inv_inv, div_mul_cancel₀ _ stageCost], D.leibniz, D.leibniz_inv, h, h]
+    rw [show x i = x i / x b * (x o / x b)⁻¹ by rw [x0, one_div, inv_inv, div_mul_cancel₀ _ hxbNe2], D.leibniz, D.leibniz_inv, h, h]
     simp
   | algebraMap c => exact D.map_algebraMap c
   | add _ _ _ _ a b => rw [map_add, a, b, add_zero]
@@ -51,7 +51,7 @@ def Frame2 (p : ℕ) (A : Subalgebra k E) (e σ : E) : Prop := ∃ (D : Fin p �
 theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = Algebra.adjoin k (range γ)) (fr : ∀ D : Derivation k E E, (∀ l, D (γ l) = 0) → ∀ w, D w = 0) {τ z : Fin p → E}
     {δ : Fin p → Derivation k E E} (hδ : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (q : PrimeSpectrum A) {n : Fin p → ℕ} {e : E} (e0 : e ≠ 0)
     (hz : ∀ i, z i ∈ hModLoc q ∧ z i ≠ 0) (sp : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ KaehlerDifferential.D k E w = ∑ i, c i • KaehlerDifferential.D k E (z i))
-    (u₁ : (∏ i, z i ^ n i) / e ∈ hModLoc q) (secondVolume : e / ∏ i, z i ^ n i ∈ hModLoc q) : ∃ σ : A, σ ∉ q.asIdeal ∧ Frame2 p A e σ := by
+    (u₁ : (∏ i, z i ^ n i) / e ∈ hModLoc q) (hInvMem42 : e / ∏ i, z i ^ n i ∈ hModLoc q) : ∃ σ : A, σ ∉ q.asIdeal ∧ Frame2 p A e σ := by
   have hSpanAux : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ ∀ D : Derivation k E E, D w = ∑ i, c i * D (z i) := fun w m => (sp w m).imp fun c h => ⟨h.1, fun D => by
     simpa only [map_sum, map_smul, Derivation.liftKaehlerDifferential_comp_D, smul_eq_mul] using congrArg D.liftKaehlerDifferential h.2⟩
   have hgZero2 : ∀ l, γ l ∈ hModLoc q := fun l => ⟨1, q.2.one_notMem, mul_mem (one_mem A) (hA.ge (Algebra.subset_adjoin ⟨l, rfl⟩))⟩
@@ -76,7 +76,7 @@ theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = A
       exacts [one_mem _, zero_mem _]⟩) _
     have t := mul_mem (show e / ∏ j, z j ^ n j ∈ Q from ⟨div_ne_zero e0 m.1, by
       rw [div_eq_mul_inv _ (e / _), inv_div]
-      exact mul_mem (hCeilLe i _ secondVolume) u₁⟩) m
+      exact mul_mem (hCeilLe i _ hInvMem42) u₁⟩) m
     rw [div_mul_cancel₀ _ m.1] at t
     exact t.2
   obtain ⟨σ, s0, s⟩ := den q (y := fun l : Fin p × Option ι => l.2.elim (z l.1 * d l.1 e / e) fun j => z l.1 * d l.1 (γ j)) fun l => by

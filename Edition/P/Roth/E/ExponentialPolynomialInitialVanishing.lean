@@ -18,9 +18,9 @@ private noncomputable def weightedShiftDifference (b a : F) (P : F[X]) : F[X] :=
 
 private theorem exp_poly_sum_weighted_difference {n : ℕ} (α : Fin n → F) (P : Fin n → F[X]) (a : F)
     (k : ℕ) :
-    expPolySum2 α (fun i => weightedShiftDifference (α i) a (P i)) k =
-      expPolySum2 α P (k + 1) - a * expPolySum2 α P k := by
-  unfold expPolySum2 weightedShiftDifference
+    exponentialPolynomialValue α (fun i => weightedShiftDifference (α i) a (P i)) k =
+      exponentialPolynomialValue α P (k + 1) - a * exponentialPolynomialValue α P k := by
+  unfold exponentialPolynomialValue weightedShiftDifference
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [eval_sub, eval_mul, eval_C, eval_comp, eval_add, eval_X, Nat.cast_add,
@@ -100,7 +100,7 @@ private theorem nat_degree_zero_of_shift_invariant [CharZero F] {P : F[X]}
 private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
     ∀ (n : ℕ) (α : Fin n → F) (P : Fin n → F[X]),
       Function.Injective α → (∀ i, α i ≠ 0) → ∑ i, ((P i).natDegree + 1) ≤ N →
-      (∀ k < N, expPolySum2 α P k = 0) → ∀ i, P i = 0 := by
+      (∀ k < N, exponentialPolynomialValue α P k = 0) → ∀ i, P i = 0 := by
   induction N with
   | zero =>
     intro n α P _ _ hsum _ i
@@ -113,7 +113,7 @@ private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
     · exact fun i => i.elim0
     set a := α (Fin.last m) with ha
     set Q : Fin (m + 1) → F[X] := fun i => weightedShiftDifference (α i) a (P i) with hQDef
-    have hVanishBelow : ∀ k < N, expPolySum2 α Q k = 0 := by
+    have hVanishBelow : ∀ k < N, exponentialPolynomialValue α Q k = 0 := by
       intro k hk
       rw [hQDef, exp_poly_sum_weighted_difference, hEvalZero (k + 1) (by omega), hEvalZero k (by omega), mul_zero,
         sub_zero]
@@ -129,15 +129,15 @@ private theorem exp_poly_initial_vanishing_induction [CharZero F] (N : ℕ) :
             ∑ i : Fin m, ((P (Fin.castSucc i)).natDegree + 1) :=
           Finset.sum_le_sum fun i _ => Nat.add_le_add_right (weighted_difference_nat_degree_le _ _ _) 1
         omega
-      have hEvalVanish : ∀ k < N, expPolySum2 (α ∘ Fin.castSucc) (Q ∘ Fin.castSucc) k = 0 := by
+      have hEvalVanish : ∀ k < N, exponentialPolynomialValue (α ∘ Fin.castSucc) (Q ∘ Fin.castSucc) k = 0 := by
         intro k hk
         rw [← hVanishBelow k hk]
-        simp only [expPolySum2, Function.comp_apply]
+        simp only [exponentialPolynomialValue, Function.comp_apply]
         rw [Fin.sum_univ_castSucc (n := m), hQLastZero, eval_zero, zero_mul, add_zero]
       have hcs : ∀ i : Fin m, P (Fin.castSucc i) = 0 := fun i =>
         hNonzero i (ih m _ _ (hα.comp (Fin.castSucc_injective m)) (fun i => hα0 _) hsum' hEvalVanish i)
       have h0 := hEvalZero 0 (Nat.succ_pos N)
-      simp only [expPolySum2] at h0
+      simp only [exponentialPolynomialValue] at h0
       rw [Fin.sum_univ_castSucc] at h0
       simp only [hcs, eval_zero, Finset.sum_const_zero, zero_add, pow_zero,
         mul_one, Nat.cast_zero] at h0

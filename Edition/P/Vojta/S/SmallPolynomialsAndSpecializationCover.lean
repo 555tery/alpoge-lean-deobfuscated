@@ -11,7 +11,7 @@ public import P.Vojta.B.BlockHeightBoundAssembly
 
 noncomputable section
 namespace ArithmeticCore.V.CenteredGaussianCombinations
-open WeightedHeightBounds MvPolynomial
+open HeightFunctions MvPolynomial
 
 theorem small_of_weighted_homogeneous {ι B : Type} [DecidableEq B] (β : ι → B) (H : MvPolynomial ι ℤ)
     (h : ∃ k : B → ℕ, H.IsWeightedHomogeneous (fun l => Pi.single (β l) 1) k) :
@@ -26,9 +26,9 @@ theorem specialization_cover_from_models_holds : specializationCoverFromModels :
   intro components exit S lead hlead
   obtain ⟨k, M, hM⟩ := components S lead hlead
   refine ⟨k, M, fun G => ?_⟩
-  choose e H hHNonneg hHs hHNonneg2 using fun j => exit S lead hlead (M j) (G j)
+  choose e H hHNeZero5 hHs hExit2 using fun j => exit S lead hlead (M j) (G j)
   choose w hw using fun j => (hHs j).1
-  refine ⟨_, ∏ j, H j, Finset.prod_ne_zero_iff.mpr fun j _ => hHNonneg j,
+  refine ⟨_, ∏ j, H j, Finset.prod_ne_zero_iff.mpr fun j _ => hHNeZero5 j,
     small_of_weighted_homogeneous _ _
       ⟨∑ j, w j, IsWeightedHomogeneous.prod _ _ _ fun j _ => hw j⟩, ?_⟩
   intro F _ _ x v hx hn hH
@@ -37,7 +37,7 @@ theorem specialization_cover_from_models_holds : specializationCoverFromModels :
     rw [map_prod] at hH
     exact Finset.prod_ne_zero_iff.mp hH j (Finset.mem_univ j)
   have hVal2 : (fun s => φ ((M j).gen (.inl s))) = x ∘ Sum.inl := funext fun s => hφ (.inl s)
-  obtain ⟨z, hG, hq, hX⟩ := hHNonneg2 j F φ (hVal2 ▸ hxj)
+  obtain ⟨z, hG, hq, hX⟩ := hExit2 j F φ (hVal2 ▸ hxj)
   exact ⟨j, z, hG, hq, fun l => (hX l).imp fun _ h => h.trans (hφ l)⟩
 
 end ArithmeticCore.V.CenteredGaussianCombinations

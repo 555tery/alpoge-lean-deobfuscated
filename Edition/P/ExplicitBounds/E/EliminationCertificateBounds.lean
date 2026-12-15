@@ -93,7 +93,8 @@ private theorem map_mem_derivativeIdeal {p : ℕ} [Fact p.Prime] {K : Type} [Fie
     {e : σ → ι} (he : Function.Injective e) {c : ℝ} {A R : Construction6.TruncWittPoly K n σ} (hR : R ∈
         derivativeIdeal p c A) :
     Construction6.renameWittVariables p K n e R ∈ derivativeIdeal p c (Construction6.renameWittVariables p K n e A) := by
-  have hle : derivativeIdeal p c A ≤ (derivativeIdeal p c (Construction6.renameWittVariables p K n e A)).comap (Construction6.renameWittVariables p K n
+  have hle : derivativeIdeal p c A ≤ (derivativeIdeal p c (Construction6.renameWittVariables p K n e A)).comap
+      (Construction6.renameWittVariables p K n
       e).toRingHom := by
     refine Ideal.span_le.2 ?_
     rintro _ ⟨I, hI, rfl⟩

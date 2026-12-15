@@ -79,14 +79,17 @@ lemma finite_support_posLog_place (x : L) :
   exact hWitness (by simp [h1])
 
 lemma weight_mul_log_norm_le_of_order_bound {φ j : L} {p : ℕ} (hφ : φ ≠ 0) (hp : (p : L) ≠ 0) {g : HeightOneSpectrum (𝓞 L) → ℕ}
-    (hg : ∀ w, 3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w ≤ projectiveVanishingOrder w φ) (v : FinitePlace L) :
+    (hg : ∀ w, 3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w ≤
+        projectiveVanishingOrder w φ) (v : FinitePlace L) :
     (g (FinitePlace.maximalIdeal v) : ℝ) * log (Ideal.absNorm (FinitePlace.maximalIdeal v).asIdeal : ℝ) ≤
       -log (v φ) + 3 * posLog (v j) - 144 * log (v p) := by
   set w := FinitePlace.maximalIdeal v
   have hWitness : FinitePlace.mk w = v := FinitePlace.mk_maximalIdeal v
-  rw [← hWitness, log_finite_place_eq_neg_order_mul_log_norm w hφ, log_finite_place_eq_neg_order_mul_log_norm w hp, posLog_place_eq_neg_min_order_mul w j]
+  rw [← hWitness, log_finite_place_eq_neg_order_mul_log_norm w hφ, log_finite_place_eq_neg_order_mul_log_norm w hp,
+      posLog_place_eq_neg_min_order_mul w j]
   have hN := log_abs_norm_nonneg6 w
-  have h' : ((3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w : ℤ) : ℝ) ≤ projectiveVanishingOrder w φ := by
+  have h' : ((3 * min 0 (projectiveVanishingOrder w j) - 144 * projectiveVanishingOrder w (p : L) + g w : ℤ) :
+      ℝ) ≤ projectiveVanishingOrder w φ := by
     exact_mod_cast hg w
   have h'' := mul_le_mul_of_nonneg_right h' hN
   push_cast at h'' ⊢

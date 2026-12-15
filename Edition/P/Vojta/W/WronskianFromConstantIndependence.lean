@@ -9,7 +9,7 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.WronskianCriterion2
+namespace ArithmeticCore.V.AbcCriteria.Main9.WronskianCriterion2
 
 variable {K : Type} [Field K] [CharZero K] {r : ℕ}
 
@@ -97,9 +97,9 @@ theorem span_derivative_rows_eq_top {v : Fin r → Derivation ℚ K K} {x : τ �
   have hAtZero : ∀ l, (f fun j => if l = j then 1 else 0) = 0 := fun l => congrFun h0 l
   exact hf (LinearMap.ext fun y => by rw [hfc y]; simp [hAtZero])
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.WronskianCriterion2
+end ArithmeticCore.V.AbcCriteria.Main9.WronskianCriterion2
 
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+namespace ArithmeticCore.V.AbcCriteria.Main9
 
 open WronskianCriterion2 in
 theorem wronskian_criterion : WronskianCriterion2 := by
@@ -117,4 +117,4 @@ theorem wronskian_criterion : WronskianCriterion2 := by
   rw [hM, ← isUnit_iff_ne_zero, ← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_rows_iff_isUnit]
   exact hli.comp e e.injective
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

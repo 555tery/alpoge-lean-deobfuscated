@@ -7,7 +7,8 @@ import P.Vojta.G.GermMatrixTransferInterfaces
 
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly.GermBounds.MatrixTransfer
-open MvPolynomial NumberField Module Matrix Height ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly
+open MvPolynomial NumberField Module Matrix Height ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
+    ArithmeticCore.V.AtlasAssembly
 open Fintype (card)
 
 private theorem sq_le_base_bound (a β : ℕ) : a ^ 2 ≤ baseBudget a β := by

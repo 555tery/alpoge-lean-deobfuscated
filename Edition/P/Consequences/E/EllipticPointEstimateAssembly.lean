@@ -39,7 +39,8 @@ theorem derive_auxiliary_point_estimate (hA : DuplicationBoundHolds)
 theorem derive_uniform_point_estimate (hA : DuplicationBoundHolds) (hU : DeterminantBoundStep)
     (hP : BadPrimeSumStep) : BadPrimeSumBound baseExponent2 :=
   hP canonicalHeight_properties.1 projective_x_duplication dupMap_gcd_dvd_four_mul_disc (hU hA dupMap_gcd_dvd_four_mul_disc)
-    (det_valuation_bound_of_gcd_bound dupMap_gcd_dvd_four_mul_disc) (evaluation_det_of_independence duplication_products_linearIndependent)
+    (det_valuation_bound_of_gcd_bound dupMap_gcd_dvd_four_mul_disc) (evaluation_det_of_independence
+        duplication_products_linearIndependent)
     prime_pow_dvd_det not_prime_dvd_dupMap_gcd_nonsingular
 
 theorem point_bound_of_height_count (hA : DuplicationBoundHolds) (hComparison13 : CanonicalNaiveComparisonStep)

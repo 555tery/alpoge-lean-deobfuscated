@@ -50,7 +50,7 @@ private theorem exists_scaling_of_explicit_bounds (V : ReducedBasisFamily hT s d
         ≤ 2 * ((s.β.r * s.β.r : ℕ) : ℝ) * (d * C) * (192 * n) := by gcongr
       _ ≤ R * δ := hCastEq
   have hJ1 : 1 ≤ V.J o := V.one_le_bound3 o
-  have hLamBound := V.log_lam_le_T o
+  have hLamBound := V.valuePos o
   generalize hJDef3 : V.J o = J at *
   have hRhoLe4 : 1 ≤ D / (d + 2) * J := (V.X o).one_le_size.trans hsize
   have hd : (0 : ℝ) < d := by
@@ -121,10 +121,10 @@ private theorem exists_scaling_of_explicit_bounds (V : ReducedBasisFamily hT s d
   refine ⟨U, q, ?_⟩
   obtain ⟨v⟩ := (inferInstance : Nonempty (InfinitePlace (V.X o).F))
   refine
-    { two_le_scale := ?_
-      two_le_prime_pow_succ := hTwoLe7
+    { hUGe3 := ?_
+      hqGe3 := hTwoLe7
       small := fun l hl => ?_
-      exists_cubic_dominant := fun w i j hij => ?_
+      injective10 := fun w i j hij => ?_
       pow_le := ?_
       lam_four_le_exp := fun i => ?_
       auxiliary_structure_of_components := ?_ }
@@ -139,7 +139,7 @@ private theorem exists_scaling_of_explicit_bounds (V : ReducedBasisFamily hT s d
   · have h : 2 * (4 * n) = 8 * (8 * s.σ.g - 8) := by omega
     rw [← h]
     exact hqPow
-  · have hl := V.eventually_lam_pos o i
+  · have hl := V.coeffMem2 o i
     have hqPos : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
     rw [← Real.exp_log hl, ← Real.exp_log (pow_pos hqPos A), Real.log_pow, Real.exp_le_exp]
     have h1 : Real.log (V.lam o i) ≤ M * J :=

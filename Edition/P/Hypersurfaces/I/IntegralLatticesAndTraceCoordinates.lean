@@ -21,7 +21,7 @@ theorem finite_and_rank_bound_and_norm_lower_bound : Module.Finite ℤ (M K g) �
   obtain ⟨i, hi⟩ := Function.ne_iff.1 ((map_ne_zero_iff j inj).2 x0)
   obtain ⟨σ, h⟩ := exists_conjugate_one_le_norm hi
   exact h.trans (PiLp.norm_apply_le (Q K g x) (σ, i))
-theorem up (φ : Fin n → K) {B : ℝ} (importedConstantZero : 0 ≤ B) (h : ∀ (ι : L →+* ℂ) i, ‖ι (G K g φ i)‖ ≤ B) : ‖Q K g φ‖ ≤ (finrank ℚ L * n : ℕ) * B := by
+theorem up (φ : Fin n → K) {B : ℝ} (hBNonneg11 : 0 ≤ B) (h : ∀ (ι : L →+* ℂ) i, ‖ι (G K g φ i)‖ ≤ B) : ‖Q K g φ‖ ≤ (finrank ℚ L * n : ℕ) * B := by
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
   rw [PiLp.norm_sq_eq_of_L2, mul_pow]
   refine (Finset.sum_le_card_nsmul _ _ (B ^ 2) fun q _ => pow_le_pow_left₀ (norm_nonneg _) (h q.1 q.2) 2).trans ?_
@@ -52,8 +52,8 @@ theorem exists_gl_integral_bounded_trace_coords {m : ℕ} (b : Basis (Fin m) ℤ
     conv_lhs => rw [← b.sum_repr x]
     simp only [Submodule.coe_sum, Submodule.coe_smul, Int.cast_smul_eq_zsmul]
   let b' : Basis (Fin m) ℚ (Fin n → K) := .mk ((LinearIndependent.iff_fractionRing ℤ ℚ).1 (b.linearIndependent.map' (M K g).subtype (M K g).ker_subtype)) fun φ _ => by
-    obtain ⟨N, hPos13, q⟩ := mu φ
-    refine (Submodule.smul_mem_iff _ (Int.cast_ne_zero.2 hPos13 : (N : ℚ) ≠ 0)).1 ?_
+    obtain ⟨N, hNNe4, q⟩ := mu φ
+    refine (Submodule.smul_mem_iff _ (Int.cast_ne_zero.2 hNNe4 : (N : ℚ) ≠ 0)).1 ?_
     rw [Int.cast_smul_eq_zsmul, show N • φ = _ from scaleChain ⟨_, q⟩]
     exact sum_mem fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
   have co : ∀ (x : M K g) j, b'.coord j x.1 = b.repr x j := fun x j => by
@@ -63,20 +63,20 @@ theorem exists_gl_integral_bounded_trace_coords {m : ℕ} (b : Basis (Fin m) ℤ
   refine ⟨γ, fun φ j => ?_⟩
   rw [h]
   refine ⟨fun i => ⟨_, co ⟨φ, fun k _ => i k⟩ _⟩, ?_⟩
-  obtain ⟨N, hPos13, q⟩ := mu φ
+  obtain ⟨N, hNNe4, q⟩ := mu φ
   have u := hb ⟨_, q⟩ (a j)
   have v := congrArg (Rat.cast : ℚ → ℝ) (co ⟨_, q⟩ (a j))
   rw [Rat.cast_intCast, map_zsmul, zsmul_eq_mul, Rat.cast_mul, Rat.cast_intCast] at v
   rw [← v, map_zsmul, norm_zsmul ℝ, abs_mul, Real.norm_eq_abs, mul_left_comm] at u
-  exact le_of_mul_le_mul_left u (abs_pos.2 (Int.cast_ne_zero.2 hPos13))
+  exact le_of_mul_le_mul_left u (abs_pos.2 (Int.cast_ne_zero.2 hNNe4))
 theorem fin {r : ℕ} (c : ℕ → ℝ) (l : finrank ℚ L ≤ r) (b : Basis (Fin (finrank ℤ (M K g))) ℤ (M K g)) (hb : ∀ x j, |(b.repr x j : ℝ)| ≤ c (finrank ℤ (M K g)) * ‖Q K g x‖) :
     ∃ γ : GL (Fin n) K, ∀ (φ : Fin n → K) (j : Fin n), ((∀ i, IsIntegral ℤ (G K g φ i)) → ∃ t : ℤ, Algebra.trace ℚ K (∑ l, φ l * γ.val l j) = t) ∧
       ∀ B : ℝ, (∀ (ι : L →+* ℂ) i, ‖ι (G K g φ i)‖ ≤ B) → |(Algebra.trace ℚ K (∑ l, φ l * γ.val l j) : ℝ)| ≤ ((∑ m ∈ Finset.range (n * r + 1), ⌈c m⌉₊) * (r * n) : ℕ) * B := by
   obtain ⟨γ, h⟩ := exists_gl_integral_bounded_trace_coords K g b hb
   refine ⟨γ, fun φ j => ⟨(h φ j).1, fun B k => (h φ j).2.trans ?_⟩⟩
-  have importedConstantZero : 0 ≤ B := (norm_nonneg _).trans (k (Classical.arbitrary _) j)
+  have hBNonneg11 : 0 ≤ B := (norm_nonneg _).trans (k (Classical.arbitrary _) j)
   rw [Nat.cast_mul, mul_assoc]
   exact mul_le_mul ((Nat.le_ceil _).trans (Nat.cast_le.2 (Finset.single_le_sum (f := fun m => ⌈c m⌉₊) (fun _ _ => Nat.zero_le _)
     (Finset.mem_range.2 (Nat.lt_succ_of_le ((finite_and_rank_bound_and_norm_lower_bound K g).2.1.trans (Nat.mul_le_mul_left n l)))))))
-    ((up K g φ importedConstantZero k).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (Nat.mul_le_mul_right n l)) importedConstantZero)) (norm_nonneg _) (Nat.cast_nonneg _)
+    ((up K g φ hBNonneg11 k).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (Nat.mul_le_mul_right n l)) hBNonneg11)) (norm_nonneg _) (Nat.cast_nonneg _)
 end SmoothHypersurfaces2.IntegralTraceCoordinates

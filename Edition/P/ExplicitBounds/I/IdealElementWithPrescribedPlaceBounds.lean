@@ -39,7 +39,8 @@ open NumberField.InfinitePlace NumberField.mixedEmbedding
 theorem exists_ideal_element_place_bounds {F : Type} [Field F] [NumberField F]
     (I : Ideal (𝓞 F)) (hI : I ≠ ⊥) (t : InfinitePlace F → ℝ) (ht : ∀ w, 0 < t w)
     (hN : (Ideal.absNorm I : ℝ) ≤ ∏ w, t w ^ w.mult) :
-    ∃ u ∈ I, u ≠ 0 ∧ ∀ w : InfinitePlace F, w (u : F) ≤ Real.exp (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) * t w := by
+    ∃ u ∈ I, u ≠ 0 ∧ ∀ w : InfinitePlace F, w (u : F) ≤ Real.exp
+        (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) * t w := by
   set D : ℝ := |(discr F : ℝ)| with hDDef2
   set E : ℝ := Real.exp (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) with hEEq2
   have hD : 1 ≤ D := by

@@ -75,7 +75,7 @@ def SubsetBoundOfPeriodHeight : Prop := ∀ B C, PeriodHeightTruncatedCountBound
 
 def FullBoundOfSubsetBound : Prop := ∀ B C, SubsetPlaceVojtaBound B C → FullPlaceVojtaBound B C
 
-def UniformSubsetOfSpecialization : Prop := ∀ B C, ArithmeticCore.V.HeightBounds3.chartBoundsStatement B C →
+def UniformSubsetOfSpecialization : Prop := ∀ B C, ArithmeticCore.V.Main7.chartBoundsStatement B C →
   UniformSubsetVojtaBound (rescaledExceptionalBound B) (rescaledUniformConstant C)
 
 def UniformFullOfUniformSubset : Prop :=

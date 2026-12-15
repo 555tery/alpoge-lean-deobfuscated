@@ -16,7 +16,8 @@ variable [Val] {D i x x' w s : ℕ} {p : GadgetParams}
 theorem local_factor_bound_of_le (h : HasFourVertexRepresentation D i p x' w s) (hx : x' ≤ x) (hs : w ≤ s) :
     HasPairGadget D i p x x' w (1000 * (x + 2) ^ 2 * (s + 1)) :=
   (FourVertexGadgets.reduced_data_of_four_vertex_rep h).elim fun S => FourVertexGadgets.has_pair_gadget_of_vertex_data S hx hs
-theorem local_factor_bound (h : HasFourVertexRepresentation D i p x w s) (hs : w ≤ s) : HasTaggedGadget D i p x w (1000 * (x + 2) ^ 2 * (s + 1)) :=
+theorem local_factor_bound (h : HasFourVertexRepresentation D i p x w s) (hs : w ≤ s) : HasTaggedGadget D i p x w (1000 *
+    (x + 2) ^ 2 * (s + 1)) :=
   (FourVertexGadgets.reduced_data_of_four_vertex_rep h).elim fun S => FourVertexGadgets.has_tagged_gadget_of_vertex_data S hs
 
 end AuxiliaryTheory.SignedSumProduct

@@ -102,7 +102,7 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
   obtain ⟨hlt, -, -, hIterate, hsum, -⟩ := growth_closure_properties_hold G hG
   set d := finrank ℚ F with hdDef2
   obtain ⟨o, x, hx, hPx⟩ := importedLogForms.RationalPoint2.exists_normalized_rep S.homogeneous P
-  have hSigmaX : ∀ i, aeval x (σ i) = 0 := (hPx.on_iff_fixed_by_preserving_maps hσ).1 hSigmaAction3
+  have hSigmaX : ∀ i, aeval x (σ i) = 0 := (hPx.isOn_iff_of_chart_coordinates hσ).1 hSigmaAction3
   obtain ⟨m, Ω, _, _, _, _, _, ξ, T, hgm, hmLe5, hξ, hFixXi, hbasis, hLinIndep11, hspec, hActionAux⟩ :=
     exists_bounded_chart_lift hG hGEstimate S hS hSigmaAux5 hx hSigmaX (Nat.le_add_right g d)
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap S.E Ω).injective
@@ -416,7 +416,7 @@ theorem exists_coset_with_degree_and_height_bounds {G G' G'' : ℕ → ℕ} (hIn
   have hPHas : P.Has2 fun l => φ' ⟨ξ l, hXiMemA l⟩ := by
     convert hPx using 1
     exact funext hPhiXi2
-  obtain ⟨hPQ, hQEvalNeZero2⟩ := sub_mem_and_translates_on S φ' hPBound2 Ψ.has_transfer.2.1 hXiMemA hEtaMem4 Ψ.hHyp3 Ψ.le hσ ((hPBound2.on_iff_fixed_by_preserving_maps hσ).2 hFixXi) hPHas hQ
+  obtain ⟨hPQ, hQEvalNeZero2⟩ := sub_mem_and_translates_on S φ' hPBound2 Ψ.has_transfer.2.1 hXiMemA hEtaMem4 Ψ.hHyp3 Ψ.le hσ ((hPBound2.isOn_iff_of_chart_coordinates hσ).2 hFixXi) hPHas hQ
   let hTendstoF : Fin N × Fin (S.r + 1) → F₁ := fun q => ⟨t q.1 q.2, hTMem7 q.1 q.2⟩
   let Y_eq_A : Fin N × Fin (S.r + 1) → A := fun q => ⟨_, hyA q.1 q.2⟩
   have hValComp2 : A.val.toRingHom.comp (aeval Y_eq_A).toRingHom =

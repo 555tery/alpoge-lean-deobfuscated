@@ -21,9 +21,11 @@ variable {k : Type} [Field k] {ι : Type}
 theorem exists_jet_pair_det (n : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) (hb : Set.InjOn b N) :
     ∃ (G : ℕ) (x y x' y' : k[X]), G ≤ ∑ v ∈ N, n v ∧ SatisfiesJetConstraints n N b l (∑ v ∈ N, n v - G) x y ∧
       SatisfiesJetConstraints n N b l (∑ v ∈ N, n v + G) x' y' ∧ x * y' - y * x' = finiteVanishingProduct n N b := by
-  obtain ⟨D, D', x, y, x', y', hD, hsum, h, h', hd⟩ := ProjectiveInterpolation.exists_pair_det_eq_vanishingProduct (fun v => 2 * n v) N b l hb
+  obtain ⟨D, D', x, y, x', y', hD, hsum, h, h', hd⟩ := ProjectiveInterpolation.exists_pair_det_eq_vanishingProduct
+      (fun v => 2 * n v) N b l hb
   rw [← Finset.mul_sum] at hsum
-  refine ⟨∑ v ∈ N, n v - D, x, y, x', y', Nat.sub_le _ _, ProjectiveInterpolation.iff_coefficientSpace_double.2 ?_, ProjectiveInterpolation.iff_coefficientSpace_double.2 ?_,
+  refine ⟨∑ v ∈ N, n v - D, x, y, x', y', Nat.sub_le _ _, ProjectiveInterpolation.iff_coefficientSpace_double.2 ?_,
+      ProjectiveInterpolation.iff_coefficientSpace_double.2 ?_,
     hd.trans (ProjectiveInterpolation.vanishingProduct_double_eq n N b)⟩
   · rwa [show ∑ v ∈ N, n v - (∑ v ∈ N, n v - D) = D by omega]
   · rwa [show ∑ v ∈ N, n v + (∑ v ∈ N, n v - D) = D' by omega]
@@ -84,7 +86,8 @@ theorem projectivePairEval_eq_of_proportional {f g f' g' : k[X]} (h : IsCoprime 
 theorem abs_diagonal_score_sub_le (a a' : OnePoint k → ℕ) (N : Finset (OnePoint k)) (f g : k[X]) :
     |diagonalPairScore a N f g - diagonalPairScore a' N f g| ≤ ∑ v ∈ N, |(a v : ℤ) - a' v| := by
   rw [diagonalPairScore, diagonalPairScore, pairScore, pairScore, sub_sub_sub_cancel_right, ← Finset.sum_sub_distrib]
-  exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun v _ => ProjectiveInterpolation.local_score_weight_lipschitz _ _ _ _ f g)
+  exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun v _ =>
+      ProjectiveInterpolation.local_score_weight_lipschitz _ _ _ _ f g)
 end Split
 
 end AuxiliaryTheory.PrimeCoordinates

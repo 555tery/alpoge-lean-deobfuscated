@@ -27,9 +27,9 @@ include hG hg hgb hd hc he hE
 theorem IsFourCanonicalChart.has_bounded_derivative_ratio {c' : ℕ} (hc' : c' ≤ G^[i] b)
     (la' : Fin 3 → Fin (gridDimension g d) → Fin (c' + 1)) :
     HasBoundedRationalExpression2 X.F J (chartX (evalLinearTriple e la)) (chartY (evalLinearTriple e la)) (G^[i + 100] b)
-      (derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la')) / derivWithRespectTo X.F X.x (chartX (evalLinearTriple e la))) := by
+      (derivativeWrt X.F X.x (chartX (evalLinearTriple e la')) / derivativeWrt X.F X.x (chartX (evalLinearTriple e la))) := by
   have hSpecialized := hG.up (hE.lower_bound_projectiveStarNorm_hat_sq hG hg hgb hd hc he) (show i + 30 ≤ i + 74 by omega)
-  exact hE.plane_model.bounded_expr_derivative hG hSpecialized (derivWithRespectTo X.F X.x)
+  exact hE.plane_model.bounded_expr_derivative hG hSpecialized (derivativeWrt X.F X.x)
     (hE.bounded_chart_x hG hg hgb hd hc he hc' la')
 
 end Datum3

@@ -21,7 +21,8 @@ def CubicRootApproximationMahlerBound (β hNonneg7 : ℝ) : Prop :=
     15 * (binaryCubicComplexPoly c).mahlerMeasure * max 1 hNonneg7 ≤ y →
       ((binaryCubicComplexPoly c).mahlerMeasure * y) ^ (-cubicApproximationExponent β) / 150 < |α - x / y|
 
-def EffectiveCubicRootApproximationMahler : Prop := ∀ β : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → ∃ hNonneg7 : ℝ, CubicRootApproximationMahlerBound β hNonneg7
+def EffectiveCubicRootApproximationMahler : Prop := ∀ β : ℝ, 0 < β → β ≤ 6 - Real.sqrt 30 → ∃ hNonneg7 : ℝ,
+    CubicRootApproximationMahlerBound β hNonneg7
 
 def CubicRootApproximationMahlerWithThresholds (hNonneg7 : ℕ → ℕ) : Prop :=
   ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 6 - Real.sqrt 30 → CubicRootApproximationMahlerBound (1 / ((n : ℝ) + 1)) (hNonneg7 n)

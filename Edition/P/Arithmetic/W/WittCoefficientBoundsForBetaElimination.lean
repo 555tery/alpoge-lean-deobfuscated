@@ -10,8 +10,8 @@ public import P.Arithmetic.F.FirstStageStatementsAndDegreeBound
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace RootTaylorWeightBounds
 
@@ -26,26 +26,26 @@ theorem mem_weight_at_most_of_le25 {ω : Constraint r → ℝ} {γ γ' : ℝ} {Q
     (hγ : γ ≤ γ') : Q ∈ weightAtMost p (auxVarDepth r m) K ω γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hγ
 
-theorem HasCoeffWeightBound.mono {ω : Constraint r → ℝ} {lam alpha2 : ℝ} {x : WittVector p (CoordPolynomial K (auxVarDepth r m))}
-    (h : HasCoeffWeightBound p K r m ω lam x) (hle : lam ≤ alpha2) : HasCoeffWeightBound p K r m ω alpha2 x := fun j hj =>
+theorem HasCoeffWeightBound.mono {ω : Constraint r → ℝ} {lam lamBig : ℝ} {x : WittVector p (CoordPolynomial K (auxVarDepth r m))}
+    (h : HasCoeffWeightBound p K r m ω lam x) (hle : lam ≤ lamBig) : HasCoeffWeightBound p K r m ω lamBig x := fun j hj =>
   mem_weight_at_most_of_le25 (h j hj) (by gcongr)
 
 variable {ω : Constraint r → ℝ}
 
 theorem HasCoeffWeightBound.mul (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (auxVarDepth r m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : HasCoeffWeightBound p K r m ω lam x) (hy : HasCoeffWeightBound p K r m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg5 : 0 ≤ mu) (hx : HasCoeffWeightBound p K r m ω lam x) (hy : HasCoeffWeightBound p K r m ω mu y) :
     HasCoeffWeightBound p K r m ω (lam + mu) (x * y) := fun j hj =>
-  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).1
+  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg5 hx hy j hj).1
 
 theorem HasCoeffWeightBound.add (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (auxVarDepth r m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : HasCoeffWeightBound p K r m ω lam x) (hy : HasCoeffWeightBound p K r m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg5 : 0 ≤ mu) (hx : HasCoeffWeightBound p K r m ω lam x) (hy : HasCoeffWeightBound p K r m ω mu y) :
     HasCoeffWeightBound p K r m ω (max lam mu) (x + y) := fun j hj =>
-  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).2.1
+  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg5 hx hy j hj).2.1
 
 theorem HasCoeffWeightBound.sub2 (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) {lam mu : ℝ} {x y : WittVector p (CoordPolynomial K (auxVarDepth r m))}
-    (hLamLowerBound : 0 ≤ lam) (hmAux : 0 ≤ mu) (hx : HasCoeffWeightBound p K r m ω lam x) (hy : HasCoeffWeightBound p K r m ω mu y) :
+    (hLamLowerBound : 0 ≤ lam) (hMuNonneg5 : 0 ≤ mu) (hx : HasCoeffWeightBound p K r m ω lam x) (hy : HasCoeffWeightBound p K r m ω mu y) :
     HasCoeffWeightBound p K r m ω (max lam mu) (x - y) := fun j hj =>
-  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hmAux hx hy j hj).2.2
+  ((hW p K (auxVarDepth r m) m ω hω).1 x y lam mu hLamLowerBound hMuNonneg5 hx hy j hj).2.2
 
 theorem HasCoeffWeightBound.const (hW : WittArithmeticWeightBounds) (hω : ∀ l, 0 ≤ ω l) (c : WittVector p K) :
     HasCoeffWeightBound p K r m ω 0 (WittVector.map C c) := fun j _ => by
@@ -288,10 +288,10 @@ theorem perturbed_coordinate_weight_bounds (hW : WittArithmeticWeightBounds) (h�
         Y * w) ∧
     HasCoeffWeightBound p K r m τ (((m + 1) * ((q : ℝ) - 1) + 1) * binaryWeightBound q r τ) (Z * w) := by
   have hχ : 0 ≤ binaryWeightBound q r τ := weight_bound_nonneg hτ
-  have hqLower : (0 : ℝ) ≤ (q : ℝ) - 1 := by
+  have hqGe : (0 : ℝ) ≤ (q : ℝ) - 1 := by
     have : (1 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
-  have h0 : 0 ≤ ((q : ℝ) - 1) * binaryWeightBound q r τ := mul_nonneg hqLower hχ
+  have h0 : 0 ≤ ((q : ℝ) - 1) * binaryWeightBound q r τ := mul_nonneg hqGe hχ
   have h1 : 0 ≤ (m + 1 : ℝ) * (((q : ℝ) - 1) * binaryWeightBound q r τ) := mul_nonneg (by positivity) h0
   have h2 : 0 ≤ (m : ℝ) * (((q : ℝ) - 1) * binaryWeightBound q r τ) := mul_nonneg (by positivity) h0
   have h3 : 0 ≤ (q : ℝ) * binaryWeightBound q r τ := mul_nonneg (Nat.cast_nonneg _) hχ
@@ -307,14 +307,14 @@ theorem perturbed_coordinate_weight_bounds (hW : WittArithmeticWeightBounds) (h�
       (WittVector.teichmuller p (y.coeff 0 ^ (m + 1)) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar) :=
     hL.mono (by nlinarith [numerator_weight_le_weight_bound (q := q) (τ := τ)])
   have hProd := hY.mul hW hτ h3 h2 hw
-  have hZAux8 := hDataZ.mul hW hτ h3 h2 hw
+  have hMulBound31 := hDataZ.mul hW hτ h3 h2 hw
   have hConstMul := (HasCoeffWeightBound.const (r := r) (m := m) hW hτ θ).mul hW hτ le_rfl hΛ hL'
-  refine ⟨hc, hL', ?_, hZAux8.mono (le_of_eq (by ring))⟩
+  refine ⟨hc, hL', ?_, hMulBound31.mono (le_of_eq (by ring))⟩
   refine (hConstMul.add hW hτ (by linarith) (by linarith) hProd).mono ?_
   rw [zero_add]
   exact max_le le_rfl (le_of_eq (by ring))
 
-theorem perturbed_eval_mem_weight_at_most (hW : WittArithmeticWeightBounds) (hWeightInput : LowWeightTaylorWeightBound) (hτ : ∀ l, 0 ≤ τ l) (hq : 1 ≤ q)
+theorem perturbed_eval_mem_weight_at_most (hW : WittArithmeticWeightBounds) (auxBound11 : LowWeightTaylorWeightBound) (hτ : ∀ l, 0 ≤ τ l) (hq : 1 ≤ q)
     {y w Y Z : WittVector p (CoordPolynomial K (auxVarDepth r m))} (θ : WittVector p K)
     (hy : HasCoeffWeightBound p K r m τ (((q : ℝ) - 1) * binaryWeightBound q r τ) y)
     (hw : HasCoeffWeightBound p K r m τ (m * (((q : ℝ) - 1) * binaryWeightBound q r τ)) w)
@@ -327,13 +327,13 @@ theorem perturbed_eval_mem_weight_at_most (hW : WittArithmeticWeightBounds) (hWe
               Y * w]
           ![0, Z * w] ∈
       weightAtMost p (auxVarDepth r m) K τ ((((q : ℝ) - 1) * ((m + 1) * D) + D) * binaryWeightBound q r τ) := by
-  obtain ⟨hc, hL, hx1, hZAux8⟩ := perturbed_coordinate_weight_bounds hW hτ hq θ hy hw hY hDataZ
+  obtain ⟨hc, hL, hx1, hMulBound31⟩ := perturbed_coordinate_weight_bounds hW hτ hq θ hy hw hY hDataZ
   have hχ : 0 ≤ binaryWeightBound q r τ := weight_bound_nonneg hτ
-  have hqLower : (0 : ℝ) ≤ (q : ℝ) - 1 := by
+  have hqGe : (0 : ℝ) ≤ (q : ℝ) - 1 := by
     have : (1 : ℝ) ≤ q := by exact_mod_cast hq
     linarith
   have hΛ : 0 ≤ ((m + 1) * ((q : ℝ) - 1) + 1) * binaryWeightBound q r τ := mul_nonneg (by nlinarith) hχ
-  have hWittEval := hWeightInput p K (auxVarDepth r m) m τ P
+  have hWittEval := auxBound11 p K (auxVarDepth r m) m τ P
     ![WittVector.teichmuller p (y.coeff 0 ^ (m + 1)) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar,
       WittVector.map C θ * (WittVector.teichmuller p (y.coeff 0 ^ (m + 1)) * wittVariables p (auxVarDepth r m) K Constraint.denominatorVar) +
         Y * w] ![0, Z * w] _ _ hΛ hτ ?_ hP
@@ -354,9 +354,9 @@ theorem perturbed_eval_mem_weight_at_most (hW : WittArithmeticWeightBounds) (hWe
     fin_cases i
     · refine ⟨hL j hj, ?_⟩
       simp
-    · exact ⟨hx1 j hj, hZAux8 j hj⟩
+    · exact ⟨hx1 j hj, hMulBound31 j hj⟩
 
 end Root
 
 end RootTaylorWeightBounds
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

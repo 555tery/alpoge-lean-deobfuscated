@@ -40,7 +40,8 @@ theorem exists_finite_inertia_trace_witnesses (hLP : isogenyMatrixPowerScalar) (
     have h := f.semilinear s a
     rwa [hs] at h
   have hApprox11 : (f.J a).det ≠ 0 := anisotropic_traceless_det_ne_zero (f.height_radical_prime_bounds_hold a)
-  obtain ⟨⟨K, hDetNe7, hK⟩, Φ, hCardLe24, hΦ, exists_map_of_det_ne_zero⟩ := hStep12 p (f.J a) d (f.height_radical_prime_bounds_hold a) hFifth hDeg5
+  obtain ⟨⟨K, hDetNe7, hK⟩, Φ, hCardLe24, hΦ, exists_map_of_det_ne_zero⟩ :=
+      hStep12 p (f.J a) d (f.height_radical_prime_bounds_hold a) hFifth hDeg5
   by_cases hl : ∃ X, IsMobiusTransform X (f.τ a) (f.τ b)
   · obtain ⟨X₀, Y, M, hY, hXZero2, hDetAux7, hJComparison, hMBound, hMp, hBounds2⟩ :=
       hLP B hB F W p d L f a b hW hd hp hBMax hab hl

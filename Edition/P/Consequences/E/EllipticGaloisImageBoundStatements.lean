@@ -179,6 +179,6 @@ def LargeIntegralCurveImageContainsSL : Prop :=
 
 def DenominatorInputsImplyLargeImage : Prop := ExceptionalDenominatorBound → SzpiroInvariantBound → LargeIntegralCurveImageContainsSL
 
-def AbcImpliesLargeImage : Prop := AbcConjecture → LargeIntegralCurveImageContainsSL
+def AbcImpliesLargeImage : Prop := ExplicitEstimateStatements → LargeIntegralCurveImageContainsSL
 
 end ArithmeticResults

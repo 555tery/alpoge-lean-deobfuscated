@@ -17,8 +17,10 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 def TranslatedWeightCongruence : Prop :=
     ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] (dep : ι → ℕ) (y y' : ι → ℤ)
     (T T' : Finset ι) (θ : ℝ), (∀ l ∈ T, y l ≡ y' l [ZMOD (p : ℤ) ^ dep l]) → T ⊆ T' →
-  translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) y) (indicatorWeight2 T) θ ≤
-    translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) y') (indicatorWeight2 T') θ
+  translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p
+      (PrimeCoordinates.PrimeFieldClosure p) y) (indicatorWeight2 T) θ ≤
+    translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p
+        (PrimeCoordinates.PrimeFieldClosure p) y') (indicatorWeight2 T') θ
 
 def FiltrationTransfer : Prop := ∀ (d n M : ℕ) (p : ℕ) [Fact p.Prime], ArithmeticCore.ConstantTuple2.dimensionDepthBound d n M < p →
     ∀ (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (ι : Type) [Fintype ι] [DecidableEq ι]
@@ -35,7 +37,8 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 def TupleCongruent (p n : ℕ) {V L : Type} (y y' : V → L → ℤ) : Prop :=
     ∀ v l, y v l ≡ y' v l [ZMOD (p : ℤ) ^ n]
 
-def nullStage (p : ℕ) [Fact p.Prime] (n k : ℕ) (r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n))
+def nullStage (p : ℕ) [Fact p.Prime] (n k : ℕ) (r : CoordinateFamily p κ (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n))
     (τ : ι → ℝ) (γ : ℕ → ℝ)
     (U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) (j : ℕ) :
         Submodule (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) :=
@@ -57,18 +60,21 @@ def SatisfiesConstraint (y : PointBounds2 ι s (tupleGridBound ι n s k) → Pri
     (w : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (tupleGridBound ι n s k))))
     (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) : Prop :=
   ∃ h : Q ∈ truncatedSpace p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N,
-      (⟨Q, h⟩ : truncatedSpace p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N) ∈ ArithmeticCore.ConstantTuple2.expressionSubmodule p _ N y w
+      (⟨Q, h⟩ : truncatedSpace p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N) ∈
+          ArithmeticCore.ConstantTuple2.expressionSubmodule p _ N y w
 
 variable (n) in
 def stageCoord (i : Fin s) (v : CoordIndex (fun _ : ι => n)) : CoordIndex (defectDepth ι κ φ n s) :=
     ⟨(.inr (.inr (.inr (.inl (i, v.1.1)))), v.1.2), v.2⟩
 
 def embedStage (i : Fin s) :
-    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι =>
+        n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
     (defectDepth ι κ φ n s) :=
   rename (stageCoord (κ := κ) (φ := φ) n i)
 
-def defectVariables : CoordinateFamily p (PrimeDefects ι κ φ s) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) :=
+def defectVariables : CoordinateFamily p (PrimeDefects ι κ φ s) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+    (defectDepth ι κ φ n s)) :=
     wittVariables p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p)
 
 def stageDifference (i : Fin s) : CoordinateFamily p ι (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) :=
@@ -84,7 +90,8 @@ def RelationMonomialConstraint : Prop := TranslatedWeightCongruence →
       (N : ℝ)
     (y' : PointBounds2 ι s (tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℤ), (∀ c, (ρ c).totalDegree ≤ k) →
         TupleCongruent p n y' (evaluationTuple (s := s) (k := k) n z ρ u) →
-    ∀ (i : Fin s) (B : WittMultiIndex (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s))
+    ∀ (i : Fin s) (B : WittMultiIndex (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+        (defectDepth ι κ φ n s))
         (weightBound : ℝ),
       3 * baseMargin k s * N < indexWeight p 1 B → A ∈ weightAtMost p _ _ 1 weightBound → k * indexWeight p 1 B + weightBound < N →
       SatisfiesConstraint p N y' (gridConstraint κ n i ⊓ relationConstraint κ n)
@@ -101,7 +108,8 @@ def LiftPowerConstraint : Prop := TranslatedWeightCongruence →
     (y' : PointBounds2 ι s (tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℤ),
         (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
         TupleCongruent p n y' (evaluationTuple (s := s) (k := k) n z ρ u) →
-    ∀ (i : Fin s) (f : φ) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ n s)) (weightBound : ℝ),
+    ∀ (i : Fin s) (f : φ) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+        (defectDepth ι κ φ n s)) (weightBound : ℝ),
       0 ≤ gg → (gg + 3 * baseMargin k s) * N < E → A ∈ weightAtMost p _ _ 1 weightBound → k * (E : ℝ) + weightBound < N →
       SatisfiesConstraint p N y' (gridConstraint κ n i ⊓
           .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (gg + baseMargin k s)))

@@ -11,7 +11,8 @@ section
 
 noncomputable section
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
-open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity MvPolynomial _root_.NumberField _root_.StatementData ArithmeticCore.V.Vojta
+open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity MvPolynomial _root_.NumberField
+    _root_.StatementData ArithmeticCore.V.Vojta
   ArithmeticCore.V.ArithmeticRigidity.Interpolation
 open Fintype (card)
 
@@ -102,19 +103,24 @@ def CoreTowerCount : Prop := CountingFields2.DiscriminantSupportCountBound fun g
 
 def AllTowerCounts : Prop := CountingFieldsBounds2.UniformFieldAndTorsionBounds fun g => expTower 6 ((g + 2) ^ 27)
 
-def ClusterRelationReduction : Prop := PolynomialBoundProperties → RelationOrControlledColorPair → RigidClusterColoring → RigidClusterRelation
+def ClusterRelationReduction : Prop := PolynomialBoundProperties → RelationOrControlledColorPair →
+    RigidClusterColoring → RigidClusterRelation
 def RigidPointCountReduction : Prop := SmallRelationAvoidance → RelativeEvaluationCells → RigidClusterRelation → RigidIntegerPointCount
-def RootProductCoefficientReduction : Prop := PolynomialBoundProperties → SingleRootProductElimination → LinearFormProductCoefficientBound fun g => rootProductBound (2 * g + 1)
-def DerivativeControlReduction : Prop := PolynomialBoundProperties → DualNumberEvaluationIdentities → DualNumberProductEstimate → ShiftChainSeparation → SimultaneousLinearFormLowerBound →
+def RootProductCoefficientReduction : Prop := PolynomialBoundProperties → SingleRootProductElimination →
+    LinearFormProductCoefficientBound fun g => rootProductBound (2 * g + 1)
+def DerivativeControlReduction : Prop := PolynomialBoundProperties → DualNumberEvaluationIdentities →
+    DualNumberProductEstimate → ShiftChainSeparation → SimultaneousLinearFormLowerBound →
   (LinearFormProductCoefficientBound fun g => rootProductBound (2 * g + 1)) → PolynomialDerivativeControl
 def LinearFormControlReduction : Prop := PolynomialBoundProperties → PolynomialDerivativeControl → LinearFormDerivativeControl
 def ScaledIntegralityReduction : Prop := RationalHeights.Elimination3.FinitePlaceDiscriminantBounds → FieldCounting.integralityTransfer →
     ShiftChainConditions → weightLowerBound →
     FactorialScaledIntegrality
-def MinimalPolynomialRigidityReduction : Prop := ShiftChainConditions → RootVariationInterpolation → MinimalPolynomialSplitting → FactorialScaledIntegrality →
+def MinimalPolynomialRigidityReduction : Prop := ShiftChainConditions → RootVariationInterpolation →
+    MinimalPolynomialSplitting → FactorialScaledIntegrality →
     MinimalPolynomialRigidity
 def MinimalElementCountReduction : Prop :=
-  MinimalPolynomialCoefficientBound → LinearFormDerivativeControl → MinimalPolynomialRigidity → RigidIntegerPointCount → MinimalElementCount
+  MinimalPolynomialCoefficientBound → LinearFormDerivativeControl → MinimalPolynomialRigidity → RigidIntegerPointCount →
+      MinimalElementCount
 def CoreTowerCountReduction : Prop := FieldCounting.radicalIntegralOfDiscr → SmallConjugateFieldGenerators →
     MinimalElementCount →
     CoreTowerCount
@@ -154,10 +160,12 @@ structure AuxiliaryEstimates3 : Prop where
   core : CoreTowerCountReduction
   all : AllTowerCountsReduction
 
-theorem all_tower_counts_of_ingredients (k : CountingPrerequisites) (s : AuxiliaryEstimates3) (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
+theorem all_tower_counts_of_ingredients (k : CountingPrerequisites) (s : AuxiliaryEstimates3) (hProjectiveInput2 :
+    ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
     AllTowerCounts :=
   have deriveControlledColorPairs := s.deriveControlledColorPairs k.polynomialBoundLaws k.short
-      (s.frames s.cut (s.step s.regularFrameConstruction (s.auxiliary_structure_of_components k.rationalPlaceEquivalence) k.mono s.height hProjectiveInput2))
+      (s.frames s.cut (s.step s.regularFrameConstruction (s.auxiliary_structure_of_components k.rationalPlaceEquivalence)
+          k.mono s.height hProjectiveInput2))
   have linear := s.linear k.polynomialBoundLaws (s.speed k.polynomialBoundLaws k.roots.dual k.roots.product k.roots.separation
     k.roots.vector (s.deriveRootProductBound k.polynomialBoundLaws (k.roots.roots k.polynomialBoundLaws)))
   s.all (s.core k.discriminant k.generated (s.minimal k.minimalPolynomialCoeffBound linear

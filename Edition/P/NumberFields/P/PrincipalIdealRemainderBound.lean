@@ -16,10 +16,10 @@ theorem principal_ideal_approximation : boundedIntegralRemainder := by
   have hN : ∀ w : InfinitePlace F, 0 < w (u : F) := fun w => w.pos_iff.mpr hu'
   have hnorm : ((FractionalIdeal.absNorm I : ℚ) : ℝ) ≤ ∏ w : InfinitePlace F, w (u : F) ^ w.mult := by
     rw [hI, FractionalIdeal.absNorm_span_singleton, InfinitePlace.prod_eq_abs_norm]
-  obtain ⟨v, hWitness, hApprox2⟩ := fractional_ideal_approximation F I (fun w => w (u : F)) hI0 hN hnorm (mixedEmbedding F (a : F))
-  obtain ⟨c, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hWitness
+  obtain ⟨v, hVCondition, hVBound⟩ := fractional_ideal_approximation F I (fun w => w (u : F)) hI0 hN hnorm (mixedEmbedding F (a : F))
+  obtain ⟨c, rfl⟩ := (FractionalIdeal.mem_spanSingleton (nonZeroDivisors (𝓞 F))).mp hVCondition
   refine ⟨c, fun w => ?_⟩
-  have h := hApprox2 w
+  have h := hVBound w
   rw [← map_sub, mixedEmbedding.normAtPlace_apply] at h
   simpa [Algebra.smul_def] using h
 

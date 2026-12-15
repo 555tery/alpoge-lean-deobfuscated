@@ -37,10 +37,10 @@ theorem exists_line_frequently_ne_zero {V : Set E} (hV : IsOpen V) {x : E} (hx :
     (hb : DifferentiableOn ℂ b V) (h0 : ∃ᶠ z in 𝓝 x, b z ≠ 0) :
     ∃ v : E, ∃ᶠ ζ : ℂ in 𝓝 0, b (x + ζ • v) ≠ 0 := by
   obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 hV x hx
-  obtain ⟨y, hyPos, one_le_y⟩ := (h0.and_eventually (ball_mem_nhds x (half_pos ε0))).exists
+  obtain ⟨y, hyPos, hRel25⟩ := (h0.and_eventually (ball_mem_nhds x (half_pos ε0))).exists
   refine ⟨y - x, frequently_ne_zero_on_ball (x := 0) (y := 1) (η := 2) (f := fun ζ => b (x + ζ • (y - x)))
     (hb.comp (by fun_prop) fun ζ hζ => hε ?_) (by simp) (by simpa using hyPos) 0 (by simp)⟩
-  rw [dist_eq_norm] at one_le_y
+  rw [dist_eq_norm] at hRel25
   rw [mem_ball_iff_norm, add_sub_cancel_left, norm_smul]
   nlinarith [mem_ball_zero_iff.1 hζ, norm_nonneg ζ, norm_nonneg (y - x)]
 
@@ -121,7 +121,7 @@ theorem local_division_of_fiberwise_division {U : Set (E × ℂ)} (hU : IsOpen U
   obtain ⟨ε, η', ε0, -, hEtaSpec3, h'⟩ := exists_uniform_nonvanishing_circle hU hG hw h one_pos
   obtain ⟨s, η, s0, s1, hEtaPos, hη⟩ := exists_uniform_nonvanishing_circle hU hG hw h ε0
   refine ⟨fun z => (2 * Real.pi * I)⁻¹ * ∮ ζ in C(0, s), (ζ - 0)⁻¹ * (F (z, ζ) / G (z, ζ)), ?_⟩
-  filter_upwards [k ε ε0, isOpen_ball.mem_nhds (mem_ball_self (lt_min hEtaPos hEtaSpec3))] with y one_le_y y2
+  filter_upwards [k ε ε0, isOpen_ball.mem_nhds (mem_ball_self (lt_min hEtaPos hEtaSpec3))] with y hRel25 y2
   have m := fun {z} (hz : z ∈ ball w (min η η')) => hη z (ball_subset_ball (min_le_left _ _) hz)
   have d := (differentiableAt_cauchy_quotient hU hF hG s0 fun ζ k =>
     ⟨(m y2).1 ζ (sphere_subset_closedBall k), (m y2).2 ζ k⟩).const_mul (2 * Real.pi * I)⁻¹
@@ -129,7 +129,7 @@ theorem local_division_of_fiberwise_division {U : Set (E × ℂ)} (hU : IsOpen U
   have t : ContinuousAt (fun z : E => (z, (0 : ℂ))) y := by fun_prop
   refine ⟨d, eq_of_frequently_eq2 ((hF.continuousOn.continuousAt u).comp' (f := fun z : E => (z, (0 : ℂ))) t)
     (d.continuousAt.mul ((hG.continuousOn.continuousAt u).comp' (f := fun z : E => (z, (0 : ℂ))) t))
-    ((one_le_y.and_eventually (isOpen_ball.mem_nhds y2)).mono fun z hz => ?_)⟩
+    ((hRel25.and_eventually (isOpen_ball.mem_nhds y2)).mono fun z hz => ?_)⟩
   obtain ⟨c, c1, c2⟩ := hz.1 fun ζ k =>
     (h' z (ball_subset_ball (min_le_right _ _) hz.2)).1 ζ (ball_subset_closedBall k)
   have := (c1.mono (closedBall_subset_ball s1)).circleIntegral_sub_inv_smul (mem_ball_self s0)

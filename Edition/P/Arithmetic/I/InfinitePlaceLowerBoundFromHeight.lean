@@ -6,7 +6,7 @@ nonnegativity of the logarithmic discriminant and a weighted sum estimate.
 import P.Arithmetic.B.BinaryFormHeightAndShearStatements
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open NumberField Module ArithmeticCore.HeightElimination
 
 namespace PlaceLowerBoundFromHeight
@@ -33,14 +33,14 @@ theorem place_lower_bound_from_height : PlaceLowerBoundFromHeight := by
   set t : InfinitePlace F → ℝ := fun v => Real.log (max (v (x : F)) (v (y : F))) with ht
   have hsum := hP F x y hy
   have hN : 0 ≤ Real.log (Ideal.absNorm (Ideal.span {x, y}) : ℝ) := Real.log_natCast_nonneg _
-  have hMult : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
+  have hMultSum : ∑ v : InfinitePlace F, (v.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hExpansion : ∑ v : InfinitePlace F, (v.mult : ℝ) * (h + onePlusLogAbsDiscriminant F - t v) ≤ finrank ℚ F * onePlusLogAbsDiscriminant F := by
     have e : ∑ v : InfinitePlace F, (v.mult : ℝ) * (h + onePlusLogAbsDiscriminant F - t v) =
         (∑ v : InfinitePlace F, (v.mult : ℝ)) * (h + onePlusLogAbsDiscriminant F) - ∑ v : InfinitePlace F, (v.mult : ℝ) * t v := by
       rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun v _ => by ring
-    rw [e, hMult]
+    rw [e, hMultSum]
     simp only [ht]
     linarith
   have hw := le_weighted_sum_of_one_le (fun v : InfinitePlace F => (v.mult : ℝ)) (fun v => h + onePlusLogAbsDiscriminant F - t v)
@@ -49,4 +49,4 @@ theorem place_lower_bound_from_height : PlaceLowerBoundFromHeight := by
   simp only [ht] at hw
   linarith
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

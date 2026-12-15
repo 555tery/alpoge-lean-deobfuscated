@@ -98,7 +98,7 @@ end PrimeUnder
 section Rational
 
 lemma s_part_log_le_log_num {S : Finset ℕ} (hS : ∀ q ∈ S, q.Prime) {X : ℚ}
-    (hX9 : X ≠ 0) : sPartLog S X ≤ Real.log (primeSetPart S X.num) := by
+    (hXNe5 : X ≠ 0) : sPartLog S X ≤ Real.log (primeSetPart S X.num) := by
   unfold sPartLog primeSetPart
   push_cast
   rw [Real.log_prod fun q hq => pow_ne_zero _ (by exact_mod_cast (hS q hq).ne_zero)]
@@ -204,7 +204,7 @@ section Norms
 variable {K : Type} [Field K] [NumberField K]
 
 lemma prime_under_place_unique (w : FinitePlace K) {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (hAux3 : (p : 𝓞 K) ∈ w.maximalIdeal.asIdeal) (hqw : (q : 𝓞 K) ∈ w.maximalIdeal.asIdeal) :
+    (hpMem14 : (p : 𝓞 K) ∈ w.maximalIdeal.asIdeal) (hqw : (q : 𝓞 K) ∈ w.maximalIdeal.asIdeal) :
     p = q := by
   by_contra hNonzero
   obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hp hq).2 hNonzero)
@@ -213,16 +213,16 @@ lemma prime_under_place_unique (w : FinitePlace K) {p q : ℕ} (hp : p.Prime) (h
   have h1 : ((u * p + v * q : ℤ) : 𝓞 K) = 1 := by rw [huv]; simp
   rw [← h1]
   push_cast
-  exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ hAux3) (Ideal.mul_mem_left _ _ hqw)
+  exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ hpMem14) (Ideal.mul_mem_left _ _ hqw)
 
 open Classical in
 lemma padic_val_norm_place_log (w : FinitePlace K) {q : ℕ} (hq : q.Prime) :
     (padicValNat q (Ideal.absNorm w.maximalIdeal.asIdeal) : ℝ) * Real.log q =
       if (q : 𝓞 K) ∈ w.maximalIdeal.asIdeal then
         Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0 := by
-  obtain ⟨p, hp, hAux3⟩ := exists_prime_mem_maximal_ideal w
+  obtain ⟨p, hp, hpMem14⟩ := exists_prime_mem_maximal_ideal w
   have hdvd : Ideal.absNorm w.maximalIdeal.asIdeal ∣ p ^ finrank ℚ K := by
-    have h1 := Ideal.absNorm_dvd_absNorm_of_le ((Ideal.span_singleton_le_iff_mem _).2 hAux3)
+    have h1 := Ideal.absNorm_dvd_absNorm_of_le ((Ideal.span_singleton_le_iff_mem _).2 hpMem14)
     rw [Ideal.absNorm_span_singleton] at h1
     have h2 : Algebra.norm ℤ (p : 𝓞 K) = (p : ℤ) ^ finrank ℚ K := by
       rw [← map_natCast (algebraMap ℤ (𝓞 K)) p, Algebra.norm_algebraMap,
@@ -231,12 +231,12 @@ lemma padic_val_norm_place_log (w : FinitePlace K) {q : ℕ} (hq : q.Prime) :
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).1 hdvd
   rw [hk]
   split_ifs with hqw
-  · obtain rfl := prime_under_place_unique w hq hp hqw hAux3
+  · obtain rfl := prime_under_place_unique w hq hp hqw hpMem14
     have := Fact.mk hq
     rw [padicValNat.prime_pow]
     push_cast
     rw [Real.log_pow]
-  · have hqp : q ≠ p := fun h => hqw (h ▸ hAux3)
+  · have hqp : q ≠ p := fun h => hqw (h ▸ hpMem14)
     have := Fact.mk hq
     have := Fact.mk hp
     rw [padicValNat.pow, padicValNat_primes hqp]

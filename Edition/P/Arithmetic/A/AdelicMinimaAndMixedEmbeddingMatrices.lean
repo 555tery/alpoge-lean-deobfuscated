@@ -41,20 +41,20 @@ theorem admissible_sets_are_subgroups : AdmissibleSetsAreSubgroups := by
   · intro a ha w l
     rw [mulVec_neg, Pi.neg_apply]
     exact neg_le_one_of_le_one (ha w l)
-  · rintro a b ⟨haSpec, hao⟩ ⟨hBetaT2, hbo⟩
+  · rintro a b ⟨haMem22, hao⟩ ⟨hBetaT2, hbo⟩
     refine ⟨fun w hw l => ?_, fun w hw k => ?_⟩
     · rw [mulVec_add, Pi.add_apply]
-      exact add_le_one_of_le_one (haSpec w hw l) (hBetaT2 w hw l)
+      exact add_le_one_of_le_one (haMem22 w hw l) (hBetaT2 w hw l)
     · rw [Pi.add_apply]
       exact add_le_one_of_le_one (hao w hw k) (hbo w hw k)
   · refine ⟨fun w _ l => ?_, fun w _ k => ?_⟩
     · rw [mulVec_zero, Pi.zero_apply]
       exact zero_le_one' w
     · exact zero_le_one' w
-  · rintro a ⟨haSpec, hao⟩
+  · rintro a ⟨haMem22, hao⟩
     refine ⟨fun w hw l => ?_, fun w hw k => ?_⟩
     · rw [mulVec_neg, Pi.neg_apply]
-      exact neg_le_one_of_le_one (haSpec w hw l)
+      exact neg_le_one_of_le_one (haMem22 w hw l)
     · rw [Pi.neg_apply]
       exact neg_le_one_of_le_one (hao w hw k)
 

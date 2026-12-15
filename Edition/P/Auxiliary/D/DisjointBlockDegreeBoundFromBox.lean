@@ -137,7 +137,8 @@ private theorem bound [NeZero B] {I : Fin B → Finset CoordSlot}
     (hI : Pairwise fun i j => Disjoint (I i) (I j))
     (fixed : ∀ ℓ ∈ ν.supp, ∀ h ∈ diagonal_equalizer_stable (agreeOn (I (c ℓ))), h • ν.n ℓ = ν.n ℓ)
     (size_le : ∀ i, size ν c i ≤ a)
-    {C₀ C : ℝ} (hC₀ : d.BoxDefectLowerBound C₀) (C0 : 0 ≤ C₀) (hC : 18 * C₀ + 33 ≤ C) {R : ℕ} (compatibility_of_successive_data : A.isFiniteBasic y)
+    {C₀ C : ℝ} (hC₀ : d.BoxDefectLowerBound C₀) (C0 : 0 ≤ C₀) (hC : 18 * C₀ + 33 ≤ C) {R :
+        ℕ} (compatibility_of_successive_data : A.isFiniteBasic y)
     (hy : LocalModels.IsIntegerStep y R) : -d.adjustedD ν y ≤
       5 * (B : ℝ) ^ (3 / 4 : ℝ) * a * norm2 y.center2 + C * (B : ℝ) ^ (3 / 2 : ℝ) * R * Real.log
           (2 + R * B * a) := by
@@ -174,19 +175,24 @@ end MidpointSplitting
 namespace DegreeTheory
 variable {A : ArithmeticModel} (d : DegreeTheory A)
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.disjoint_block_degree_bound_of_box_defect {C₀ C : ℝ} (box : d.BoxDefectLowerBound C₀) (C0 : 0 ≤ C₀)
+theorem _root_.ArithmeticCore.E.DegreeConstants.disjoint_block_degree_bound_of_box_defect {C₀ C : ℝ} (box :
+    d.BoxDefectLowerBound C₀) (C0 : 0 ≤ C₀)
     (hC : 18 * C₀ + 33 ≤ C) : d.DisjointBlockDegreeBound C := by
   intro B I g ν c a hI fixed size_le y R compatibility_of_successive_data hy
   have : NeZero B := ⟨(c ⟨2, Nat.prime_two⟩).pos.ne'⟩
-  rw [← MidpointSplitting.height_move_modular_action d ν g⁻¹ compatibility_of_successive_data, ← MidpointSplitting.norm_truncation_modular_action g⁻¹ y]
+  rw [← MidpointSplitting.height_move_modular_action d ν g⁻¹ compatibility_of_successive_data,
+      ← MidpointSplitting.norm_truncation_modular_action g⁻¹ y]
   refine MidpointSplitting.bound d _ c hI (fun ℓ hℓ h hh => ?_)
       (fun i => (MidpointSplitting.size_move ν c g⁻¹ i).trans_le (size_le i)) box C0 hC
-    (compatibility_of_successive_data.modularAction g⁻¹) (grid_bounded_one_iff_integer_step.1 (MidpointSplitting.bounds_modular_action g⁻¹ (grid_bounded_one_iff_integer_step.2 hy)))
+    (compatibility_of_successive_data.modularAction g⁻¹) (grid_bounded_one_iff_integer_step.1
+        (MidpointSplitting.bounds_modular_action g⁻¹ (grid_bounded_one_iff_integer_step.2 hy)))
   change h • g⁻¹ • ν.n ℓ = g⁻¹ • ν.n ℓ
   rw [eq_inv_smul_iff, ← mul_smul, ← mul_smul, fixed ℓ hℓ h hh]
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.disjoint_block_degree_bound {C : ℝ} (hC : 18 * 96 + 33 ≤ C) : d.DisjointBlockDegreeBound C :=
-  ArithmeticCore.E.DegreeConstants.disjoint_block_degree_bound_of_box_defect d (box := ArithmeticCore.E.DegreeConstants.box_defect_lower_bound d (le_refl (96 : ℝ)))
+theorem _root_.ArithmeticCore.E.DegreeConstants.disjoint_block_degree_bound {C : ℝ} (hC : 18 * 96 + 33 ≤ C) :
+    d.DisjointBlockDegreeBound C :=
+  ArithmeticCore.E.DegreeConstants.disjoint_block_degree_bound_of_box_defect d (box :=
+      ArithmeticCore.E.DegreeConstants.box_defect_lower_bound d (le_refl (96 : ℝ)))
       (C0 := by norm_num) hC
 
 end DegreeTheory

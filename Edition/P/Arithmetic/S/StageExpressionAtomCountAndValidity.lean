@@ -84,7 +84,7 @@ private theorem auxiliary_offset_nonneg (hk : 1 ≤ k) (j : ℕ) : 0 ≤ growthS
 theorem auxiliary_offset_le_one (hk : 1 ≤ k) (j : ℕ) : growthScale k s j ≤ 1 := by
   have he0 := inverse_twelve_square_pos5 hk
   have he1 := inverse_twelve_square_le_one2 hk
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeK18 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   unfold growthScale quadraticFactor
   split_ifs
   · norm_num
@@ -102,7 +102,7 @@ theorem complex_equality_nonneg (hk : 1 ≤ k) : 0 ≤ errorThreshold2 k s := by
   exact div_nonneg (mul_nonneg (auxiliary_offset_nonneg hk 1) (inverse_twelve_square_pos5 hk).le) (by positivity)
 
 theorem complex_equality_le_one (hk : 1 ≤ k) : errorThreshold2 k s ≤ 1 := by
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hOneLeK18 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   unfold errorThreshold2
   rw [div_le_one (by positivity)]
   have := mul_le_mul (auxiliary_offset_le_one (s := s) hk 1) (inverse_twelve_square_le_one2 hk) (inverse_twelve_square_pos5 hk).le zero_le_one
@@ -149,7 +149,7 @@ theorem quadratic_le_constantSize (hTopLeftEqOne : ConstantTupleScaleBounds) (hk
   have := (hTopLeftEqOne k s hk hs).2.2.2.2.2.1
   nlinarith
 
-theorem atomCount_growth_step (W K G k : ℕ) (h : K ≤ 1 + k * (W + G + 2)) : W + K + G + 3 ≤ (k + 2) * (W + G + 3) := by
+theorem add_le_mul_of_le (W K G k : ℕ) (h : K ≤ 1 + k * (W + G + 2)) : W + K + G + 3 ≤ (k + 2) * (W + G + 3) := by
   nlinarith
 
 end size_and_grid_log_bounds
@@ -206,7 +206,7 @@ theorem extendedWeight_eq_coord_or_one (x : RuleParameters ι φ s k) (l : Auxil
 theorem extendedWeight_mem_interval (hR : 3 ≤ importedConstantSizeC k) (x : RuleParameters ι φ s k) (l : AuxiliaryBounds ι κ φ s) :
     2 / (importedConstantSizeC k : ℝ) ≤ (baseWeight3 x l : ℝ) ∧ (baseWeight3 x l : ℝ) ≤ 1 := by
   have hSizePos2 : (0 : ℝ) < importedConstantSizeC k := by exact_mod_cast (show 0 < importedConstantSizeC k by omega)
-  have hRAux3 : (3 : ℝ) ≤ importedConstantSizeC k := by exact_mod_cast hR
+  have hThreeLe8 : (3 : ℝ) ≤ importedConstantSizeC k := by exact_mod_cast hR
   rcases extendedWeight_eq_coord_or_one x l with ⟨l', h⟩ | h
   · rw [h]
     have hb := coordWeight_mem_interval hR x l'
@@ -282,7 +282,7 @@ theorem atomCount_stageExpression_le_pow (hφ : Fintype.card φ ≤ k) (x : Rule
           1 + k * (atomCount (stageExpression2 κ n x j) + (1 + (b_le_T2 ι n s k + 1) ^ Fintype.card ι) + 2) :=
         atom_count_stage_rule_K_le hφ x ⟨j, h⟩ (stageExpression2 κ n x j)
       calc atomCount (stageExpression2 κ n x j) + atomCount (leftConstraintExpr κ n x ⟨j, h⟩) + (1 + (b_le_T2 ι n s k + 1) ^ Fintype.card ι) + 3
-          ≤ (k + 2) * (atomCount (stageExpression2 κ n x j) + (1 + (b_le_T2 ι n s k + 1) ^ Fintype.card ι) + 3) := atomCount_growth_step _ _ _ _ hK
+          ≤ (k + 2) * (atomCount (stageExpression2 κ n x j) + (1 + (b_le_T2 ι n s k + 1) ^ Fintype.card ι) + 3) := add_le_mul_of_le _ _ _ _ hK
         _ ≤ (k + 2) * ((k + 2) ^ j * ((1 + (b_le_T2 ι n s k + 1) ^ Fintype.card ι) + 4)) := Nat.mul_le_mul_left _ ih
         _ = (k + 2) ^ (j + 1) * ((1 + (b_le_T2 ι n s k + 1) ^ Fintype.card ι) + 4) := by ring
     · exact ih.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by omega)))
@@ -315,7 +315,7 @@ theorem quadratic_base_le_power (hTopLeftEqOne : ConstantTupleScaleBounds) (hk :
   omega
 
 section hRelation3
-variable (hk : 1 ≤ k) (hs : s ≤ k) (hR : (k : ℝ) ^ 2 + 2 * k + 2 ≤ importedConstantSizeC k) (hRAux3 : 3 ≤ importedConstantSizeC k)
+variable (hk : 1 ≤ k) (hs : s ≤ k) (hR : (k : ℝ) ^ 2 + 2 * k + 2 ≤ importedConstantSizeC k) (hThreeLe8 : 3 ≤ importedConstantSizeC k)
 include hk hR
 
 theorem everyAtom_baseAtom_valid : (baseConstraint κ n : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))).everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k) :=
@@ -332,7 +332,7 @@ theorem everyAtom_productGrid_valid (i : Fin s) :
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact ⟨(within_bounds_t_iff2 _ _ _ _).2 ⟨⟨_, unit_mem_cover i⟩, by linarith, by nlinarith⟩, grid_vertex_mem_small_vertices _ i _⟩
 
-include hs hRAux3 in
+include hs hThreeLe8 in
 theorem everyAtom_stageRule_valid (x : RuleParameters ι φ s k) (i : Fin s) (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))))
     (hP : P.everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k)) :
     ((stageRule2 κ n x i P).K (.inl ())).everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k) := by
@@ -344,7 +344,7 @@ theorem everyAtom_stageRule_valid (x : RuleParameters ι φ s k) (i : Fin s) (P 
     · show stageWeight3 κ x i l ≤ 1
       unfold stageWeight3
       split_ifs
-      exacts [extendedWeight_le_one hRAux3 x l, zero_le_one]
+      exacts [extendedWeight_le_one hThreeLe8 x l, zero_le_one]
     · show 1 / 2 ≤ stageWeight3 κ x i (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))))
       unfold stageWeight3
       rw [if_pos (unit_mem_cover i)]
@@ -366,13 +366,13 @@ theorem everyAtom_stageRule_valid (x : RuleParameters ι φ s k) (i : Fin s) (P 
         rw [hgf]
         nlinarith
 
-include hs hRAux3 in
+include hs hThreeLe8 in
 theorem everyAtom_stageExpression_valid (x : RuleParameters ι φ s k) : ∀ j : ℕ, (stageExpression2 κ n x j).everyAtom (TaggedIndex ι κ φ s (b_le_T2 ι n s k) k)
   | 0 => everyAtom_baseAtom_valid hk hR
   | j + 1 => by
     rw [stageExpression_succ]
     split_ifs with h
-    · exact (every_atom_inf_iff4 _ _ _).2 ⟨everyAtom_stageExpression_valid x j, everyAtom_stageRule_valid hk hs hR hRAux3 x ⟨j, h⟩ _ (everyAtom_stageExpression_valid x j)⟩
+    · exact (every_atom_inf_iff4 _ _ _).2 ⟨everyAtom_stageExpression_valid x j, everyAtom_stageRule_valid hk hs hR hThreeLe8 x ⟨j, h⟩ _ (everyAtom_stageExpression_valid x j)⟩
     · exact everyAtom_stageExpression_valid x j
 end hRelation3
 
@@ -385,7 +385,7 @@ theorem constraint_size_statement_holds (hTopLeftEqOne : ConstantTupleScaleBound
   have hk : 1 ≤ k := by omega
   have hE := (hTopLeftEqOne k s hk hs).2.2.2.2.2.1
   have hR : k ^ 2 + 2 * k + 2 ≤ importedConstantSizeC k := by nlinarith
-  have hRAux3 : 3 ≤ importedConstantSizeC k := by nlinarith
+  have hThreeLe8 : 3 ≤ importedConstantSizeC k := by nlinarith
   have hQuadraticLeC : (k : ℝ) ^ 2 + 2 * k + 2 ≤ importedConstantSizeC k := by exact_mod_cast hR
   refine ⟨by nlinarith, fun x => ?_⟩
   refine ⟨⟨?_, (show n ≤ importedConstantSizeC k by omega), (show 0 < importedConstantSizeC k by omega)⟩, ⟨Sum.inr (Sum.inr (Sum.inr (Sum.inr ())))⟩, ?_, ?_, ?_, ?_, ?_⟩
@@ -400,7 +400,7 @@ theorem constraint_size_statement_holds (hTopLeftEqOne : ConstantTupleScaleBound
     exacts [⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩, ⟨Nat.one_pos, hn⟩, ⟨hn, le_rfl⟩, ⟨hn, le_rfl⟩]
   · intro l
     show 2 / ((importedConstantSizeC k : ℕ) : ℝ) ≤ (baseWeight3 x l : ℝ) ∧ (baseWeight3 x l : ℝ) ≤ 2 - 1 / ((importedConstantSizeC k : ℕ) : ℝ)
-    have h := StageExpressionBounds.extendedWeight_mem_interval hRAux3 x l
+    have h := StageExpressionBounds.extendedWeight_mem_interval hThreeLe8 x l
     have hSizePos2 : (1 : ℝ) ≤ importedConstantSizeC k := by exact_mod_cast (show 1 ≤ importedConstantSizeC k by omega)
     have : 1 / ((importedConstantSizeC k : ℕ) : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hSizePos2
     exact ⟨h.1, by linarith [h.2]⟩
@@ -411,7 +411,7 @@ theorem constraint_size_statement_holds (hTopLeftEqOne : ConstantTupleScaleBound
     exact StageExpressionBounds.quadratic_base_le_power hTopLeftEqOne hk hs hι hφ hnk x
   · intro r hr
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hr
-    refine ⟨?_, StageExpressionBounds.everyAtom_stageRule_valid hk hs hQuadraticLeC hRAux3 x i _ (StageExpressionBounds.everyAtom_stageExpression_valid hk hs hQuadraticLeC hRAux3 x i), ?_⟩
+    refine ⟨?_, StageExpressionBounds.everyAtom_stageRule_valid hk hs hQuadraticLeC hThreeLe8 x i _ (StageExpressionBounds.everyAtom_stageExpression_valid hk hs hQuadraticLeC hThreeLe8 x i), ?_⟩
     · show Constraint.withinBounds (importedConstantSizeC k) (Constraint.t (Sum.inr (Sum.inl i) : VertexInputIndex ι s (b_le_T2 ι n s k)) (stageSlots2 κ i) (errorThreshold2 k s))
       exact (StageExpressionBounds.within_bounds_t_iff2 _ _ _ _).2 ⟨⟨_, StageExpressionBounds.unit_mem_cover i⟩, StageExpressionBounds.complex_equality_nonneg hk,
         by nlinarith [StageExpressionBounds.complex_equality_le_one (s := s) hk]⟩

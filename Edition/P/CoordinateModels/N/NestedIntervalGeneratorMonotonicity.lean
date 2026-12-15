@@ -16,7 +16,8 @@ namespace AuxiliaryTheory.CoordinateModels
 open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {η l η' l' : ℝ} [W.IsDense]
 
-theorem val_add_le (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l') (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) (L : OrderedLevels D η l)
+theorem val_add_le (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l') (sub :
+    joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) (L : OrderedLevels D η l)
     (L' : OrderedLevels D η' l') (j : ℕ) : Le (L'.G j) (L.G j) := by
   induction j with
   | zero =>

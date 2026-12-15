@@ -103,8 +103,8 @@ section EffectiveMixedShimuraModelForm
 variable {F : Type} [Field F] [NumberField F]
 
 theorem ht_coord_le_tuple_height {n : ℕ} (x : Fin n → F) (i : Fin n) :
-    ht (x i) ≤ LevelBounds.normalizedLogHeight2 x := by
-  unfold LevelBounds.normalizedLogHeight2 ht
+    ht (x i) ≤ Heights7.normalizedLogHeight2 x := by
+  unfold Heights7.normalizedLogHeight2 ht
   gcongr
   rw [Height.logHeight₁_eq_logHeight]
   have h : ![x i, 1] = (Fin.cons (α := fun _ => F) 1 x) ∘ ![i.succ, 0] := by
@@ -124,7 +124,7 @@ theorem ht_mv_aeval_le_of_bounded {κ : Type} [Fintype κ] {b : ℕ} {Q : MvPoly
     (fun _ => (MvPolynomial.aeval z Q)⁻¹) (by simp [Matrix.det_unique, h0])
     (fun l => by fin_cases l; simp [h0])
   calc ht (MvPolynomial.aeval z Q) = ht ((MvPolynomial.aeval z Q)⁻¹) := (ht_inv _).symm
-    _ ≤ LevelBounds.normalizedLogHeight2 (fun _ : Fin 1 => (MvPolynomial.aeval z Q)⁻¹) :=
+    _ ≤ Heights7.normalizedLogHeight2 (fun _ : Fin 1 => (MvPolynomial.aeval z Q)⁻¹) :=
         ht_coord_le_tuple_height (fun _ : Fin 1 => (MvPolynomial.aeval z Q)⁻¹) 0
     _ ≤ _ := by simpa only [ht] using key
 
@@ -249,7 +249,7 @@ theorem ht_normalized_kernel_coord_le {κ ι ρ : Type} [Fintype κ] [Fintype ι
       exact hWitness l'
   have key := PolynomialLinearSystemHeight.polynomial_linear_system_height_bound F N b κ Pm (fun _ _ => hA' _ _) z t hDetAux4 heq
   calc ht (v i) = ht (t (e i)) := by simp [t]
-    _ ≤ LevelBounds.normalizedLogHeight2 t := ht_coord_le_tuple_height  t (e i)
+    _ ≤ Heights7.normalizedLogHeight2 t := ht_coord_le_tuple_height  t (e i)
     _ ≤ _ := by simpa only [ht] using key
 
 end BoundedLinearSystemSolution

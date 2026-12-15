@@ -21,7 +21,7 @@ def T (n : ℕ) : (Fin (n + 1) → ℂ) →L[ℂ] Fin n → ℂ := ContinuousLin
 
 theorem tailProj_cons (s : ℂ) (ξ : Fin n → ℂ) : T n (Fin.cons s ξ) = ξ := funext fun i => Fin.cons_succ (α := fun _ => ℂ) s ξ i
 
-theorem abelianProd (f : (Fin (n + 1) → ℂ) → ℝ≥0∞) :
+theorem lintegral_fin_succ_eq_prod (f : (Fin (n + 1) → ℂ) → ℝ≥0∞) :
     ∫⁻ q, f q = ∫⁻ z : (Fin n → ℂ) × ℂ, f (Fin.cons z.2 z.1) ∂(volume.prod volume) := by
   rw [← ((volume_preserving_piFinSuccAbove (fun _ : Fin (n + 1) => ℂ) 0).symm _).lintegral_comp_emb
     (MeasurableEquiv.measurableEmbedding _) f, Measure.volume_eq_prod, ← lintegral_prod_swap]
@@ -29,13 +29,13 @@ theorem abelianProd (f : (Fin (n + 1) → ℂ) → ℝ≥0∞) :
   exact Fin.insertNth_zero' z.2 z.1
 
 theorem low {Ω : Set (Fin (n + 1) → ℂ)} (o : IsOpen Ω) {f : (Fin (n + 1) → ℂ) → ℝ≥0∞} (m : Measurable (Ω.indicator f))
-    {U : Set (Fin n → ℂ)} (errorTerm16 : IsOpen U) {k : (Fin n → ℂ) → ℝ≥0∞} (h : ∀ ξ ∈ U, ∃ (c : ℂ) (ρ : ℝ) (u : ℂ → ℝ≥0∞),
+    {U : Set (Fin n → ℂ)} (hUOpen2 : IsOpen U) {k : (Fin n → ℂ) → ℝ≥0∞} (h : ∀ ξ ∈ U, ∃ (c : ℂ) (ρ : ℝ) (u : ℂ → ℝ≥0∞),
       (∀ s ∈ ball c ρ, Fin.cons s ξ ∈ Ω ∧ u s = f (Fin.cons s ξ)) ∧ k ξ ≤ ∫⁻ s in ball c ρ, u s) :
     ∫⁻ ξ in U, k ξ ≤ ∫⁻ q in Ω, f q := by
   have c : Continuous fun z : (Fin n → ℂ) × ℂ => (Fin.cons z.2 z.1 : Fin (n + 1) → ℂ) :=
     Continuous.finCons (A := fun _ => ℂ) continuous_snd continuous_fst
-  rw [← lintegral_indicator o.measurableSet, abelianProd, lintegral_prod _ (m.fun_comp c.measurable).aemeasurable]
-  refine (setLIntegral_mono' errorTerm16.measurableSet fun ξ u => ?_).trans (setLIntegral_le_lintegral _ _)
+  rw [← lintegral_indicator o.measurableSet, lintegral_fin_succ_eq_prod, lintegral_prod _ (m.fun_comp c.measurable).aemeasurable]
+  refine (setLIntegral_mono' hUOpen2.measurableSet fun ξ u => ?_).trans (setLIntegral_le_lintegral _ _)
   obtain ⟨c, ρ, v, h1, h2⟩ := h ξ u
   refine h2.trans ((setLIntegral_mono' measurableSet_ball fun s p => ?_).trans (setLIntegral_le_lintegral _ _))
   exact ((h1 s p).2.trans (indicator_of_mem (h1 s p).1 f).symm).le
@@ -44,7 +44,7 @@ theorem up {Ω : Set (Fin (n + 1) → ℂ)} (o : IsOpen Ω) {f : (Fin (n + 1) �
     {k : (Fin n → ℂ) → ℝ≥0∞} {c : (Fin n → ℂ) → ℂ} {K : NNReal}
     (h : ∀ q ∈ Ω, f q ≠ 0 → T n q ∈ B ∧ ‖q 0 - c (T n q)‖ ≤ 1 ∧ f q ≤ K * k (T n q)) :
     ∫⁻ q in Ω, f q ≤ (NNReal.pi * K : NNReal) * ∫⁻ ξ in B, k ξ := by
-  rw [← lintegral_indicator o.measurableSet, abelianProd, ← lintegral_indicator hBlockBVal.measurableSet,
+  rw [← lintegral_indicator o.measurableSet, lintegral_fin_succ_eq_prod, ← lintegral_indicator hBlockBVal.measurableSet,
     ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
   refine (lintegral_prod_le _).trans (lintegral_mono fun ξ => ?_)
   refine (lintegral_mono (g := (closedBall (c ξ) 1).indicator fun _ => K * B.indicator k ξ) fun s => ?_).trans ?_
@@ -63,7 +63,7 @@ theorem pre (c : ℂ) {ρ : ℝ} (h : 0 < ρ) : (fun z : Fin 1 → ℂ => z 0) �
   ext z
   rw [mem_preimage, mem_ball, mem_ball, dist_pi_lt_iff h, Fin.forall_fin_one]
 
-theorem additional_joint_input_proof {u : ℂ → ℝ} {c : ℂ} {γ e : ℝ} (hGammaNe : 0 < γ) (e0 : 0 ≤ e)
+theorem additional_joint_input_proof {u : ℂ → ℝ} {c : ℂ} {γ e : ℝ} (hGammaPos4 : 0 < γ) (e0 : 0 ≤ e)
     (h : ENNReal.ofReal (u c) * volume (ball (fun _ : Fin 1 => c) √γ) ≤
       ∫⁻ z in ball (fun _ : Fin 1 => c) √γ, ENNReal.ofReal (u (z 0))) :
     ENNReal.ofReal (γ * u c * e) ≤ ∫⁻ s in ball c √γ, ENNReal.ofReal (u s * e) := by
@@ -71,9 +71,9 @@ theorem additional_joint_input_proof {u : ℂ → ℝ} {c : ℂ} {γ e : ℝ} (h
   have e1 : ∫⁻ z in (fun z : Fin 1 → ℂ => z 0) ⁻¹' ball c √γ, ENNReal.ofReal (u (z 0)) = ∫⁻ s in ball c √γ, ENNReal.ofReal (u s) :=
     p.setLIntegral_comp_preimage_emb (MeasurableEquiv.measurableEmbedding _) (fun s => ENNReal.ofReal (u s)) _
   have e2 : volume ((fun z : Fin 1 → ℂ => z 0) ⁻¹' ball c √γ) = volume (ball c √γ) := p.measure_preimage_equiv _
-  rw [← pre c (Real.sqrt_pos.2 hGammaNe), e1, e2, Complex.volume_ball, ← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt hGammaNe.le] at h
+  rw [← pre c (Real.sqrt_pos.2 hGammaPos4), e1, e2, Complex.volume_ball, ← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt hGammaPos4.le] at h
   simp only [ENNReal.ofReal_mul' e0]
-  rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, ENNReal.ofReal_mul hGammaNe.le, mul_comm (ENNReal.ofReal γ)]
+  rw [lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, ENNReal.ofReal_mul hGammaPos4.le, mul_comm (ENNReal.ofReal γ)]
   refine mul_le_mul' (le_trans (mul_le_mul' le_rfl ?_) h) le_rfl
   refine le_mul_of_one_le_right' (ENNReal.one_le_coe_iff.2 ?_)
   exact (show (1 : ℝ) ≤ Real.pi from one_le_two.trans Real.two_le_pi)
@@ -107,15 +107,15 @@ theorem measurable_coe_real [MeasurableSpace X] [BorelSpace X] {Ω : Set X} (o :
     exact funext fun q => indicator_of_notMem q.2 _
 end
 
-theorem degreeBlock (a b : Fin n → ℂ) : ‖∑ j, a j * b j‖ ^ 2 ≤ (∑ j, ‖a j‖ ^ 2) * ∑ j, ‖b j‖ ^ 2 := by
+theorem norm_sum_mul_sq_le (a b : Fin n → ℂ) : ‖∑ j, a j * b j‖ ^ 2 ≤ (∑ j, ‖a j‖ ^ 2) * ∑ j, ‖b j‖ ^ 2 := by
   refine le_trans (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2) ?_
   simp only [norm_mul]
   exact Finset.sum_mul_sq_le_sq_mul_sq _ _ _
 
 theorem norm_sq_star_dotProduct_le (a b : Fin n → ℂ) : ‖star a ⬝ᵥ b‖ ^ 2 ≤ (∑ j, ‖a j‖ ^ 2) * ∑ j, ‖b j‖ ^ 2 := by
-  simpa only [Pi.star_apply, norm_star, dotProduct] using degreeBlock (star a) b
+  simpa only [Pi.star_apply, norm_star, dotProduct] using norm_sum_mul_sq_le (star a) b
 
-theorem scaleChain (L : (Fin n → ℂ) →L[ℝ] ℂ) (c : ℂ) (v : Fin n → ℂ) : L (c • v) = c.re * L v + c.im * L (I • v) := by
+theorem real_linear_map_complex_smul2 (L : (Fin n → ℂ) →L[ℝ] ℂ) (c : ℂ) (v : Fin n → ℂ) : L (c • v) = c.re * L v + c.im * L (I • v) := by
   have : c • v = c.re • v + c.im • I • v := by
     rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul, ← add_smul, re_add_im]
   rw [this, map_add, map_smul, map_smul, real_smul, real_smul]
@@ -128,13 +128,13 @@ theorem lower_left_trace_eq_zero (L : (Fin n → ℂ) →L[ℝ] ℂ) (v : Fin n 
     rw [e v, e (I • v), Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ => ?_
     have s : star (v j) = (v j).re - (v j).im * I := Complex.ext (by simp) (by simp)
-    rw [scaleChain L (v j), scaleChain L ((I • v) j), s]
+    rw [real_linear_map_complex_smul2 L (v j), real_linear_map_complex_smul2 L ((I • v) j), s]
     simp only [Pi.smul_apply, smul_eq_mul, I_mul_re, I_mul_im, ofReal_neg]
     linear_combination ((v j).im * L (I • Pi.single j 1) / 2) * I_mul_I
   rw [this]
-  simpa only [norm_star] using degreeBlock (fun j => (L (Pi.single j 1) + I * L (I • Pi.single j 1)) / 2) fun j => star (v j)
+  simpa only [norm_star] using norm_sum_mul_sq_le (fun j => (L (Pi.single j 1) + I * L (I • Pi.single j 1)) / 2) fun j => star (v j)
 
-theorem bound_log_derivative_det_mul_uniformizer (l : ℝ) {x : ℝ} (h : 0 ≤ x) : ContDiffAt ℝ 2 (fun x => l * Real.log (1 + x)) x ∧
+theorem contDiffAt_derivs_mul_log_one_add (l : ℝ) {x : ℝ} (h : 0 ≤ x) : ContDiffAt ℝ 2 (fun x => l * Real.log (1 + x)) x ∧
     deriv (fun x => l * Real.log (1 + x)) x = l / (1 + x) ∧ deriv (deriv fun x => l * Real.log (1 + x)) x = -l / (1 + x) ^ 2 := by
   have d : ∀ x : ℝ, -1 < x → deriv (fun x => l * Real.log (1 + x)) x = l / (1 + x) := fun x p => by
     have := ((((hasDerivAt_id x).const_add 1).log (by simp only [id]; linarith)).const_mul l).deriv
@@ -147,7 +147,7 @@ theorem bound_log_derivative_det_mul_uniformizer (l : ℝ) {x : ℝ} (h : 0 ≤ 
   rw [zero_mul, mul_one, zero_sub] at this
   exact this
 
-theorem discriminant_estimates_le_bound {l N V S : ℝ} (hl : 1 ≤ l) (hN : 0 ≤ N) (hV : 0 ≤ V) (h : S ≤ N * V) :
+theorem le_weight_combination_of_le_mul {l N V S : ℝ} (hl : 1 ≤ l) (hN : 0 ≤ N) (hV : 0 ≤ V) (h : S ≤ N * V) :
     V ≤ (1 + N) ^ 2 * (l / (1 + N) * V + -l / (1 + N) ^ 2 * S) := by
   have : (1 + N) ^ 2 * (l / (1 + N) * V + -l / (1 + N) ^ 2 * S) = l * (V + (N * V - S)) := by
     field_simp
@@ -163,15 +163,15 @@ theorem contDiff_log_weight_tailProj (l : ℝ) (y : Fin n → ℂ) : ContDiff �
   contDiff_const.mul ((contDiff_const.add (contDiff_sum_norm_sq.comp (contDiff_tailProj.sub contDiff_const))).log fun _ =>
     (add_pos_of_pos_of_nonneg one_pos (Finset.sum_nonneg fun _ _ => sq_nonneg _)).ne')
 
-theorem coordinateTransformDerivatives {g : (Fin n → ℂ) → ℂ} (h : ContDiff ℝ ∞ g) (q v : Fin (n + 1) → ℂ) : fderiv ℝ (g ∘ T n) q v = fderiv ℝ g (T n q) (T n v) :=
+theorem fderiv_comp_linear_projection {g : (Fin n → ℂ) → ℂ} (h : ContDiff ℝ ∞ g) (q v : Fin (n + 1) → ℂ) : fderiv ℝ (g ∘ T n) q v = fderiv ℝ g (T n q) (T n v) :=
   DFunLike.congr_fun ((h.differentiable (by simp) (T n q)).hasFDerivAt.comp q ((T n).restrictScalars ℝ).hasFDerivAt).fderiv v
 
-theorem hCompatR2 {g : (Fin n → ℂ) → ℂ} (h : ContDiff ℝ ∞ g) (e : Fin n → Fin n → ℂ) :
+theorem continuous_dbar_norm_sq_sum {g : (Fin n → ℂ) → ℂ} (h : ContDiff ℝ ∞ g) (e : Fin n → Fin n → ℂ) :
     Continuous fun ξ => ∑ j, ‖(fderiv ℝ g ξ (e j) + I * fderiv ℝ g ξ (I • e j)) / 2‖ ^ 2 := by
   have := h.continuous_fderiv (by simp)
   fun_prop
 
-theorem diagonalGeneratorSum {g : (Fin n → ℂ) → ℂ} (e : Fin n → Fin n → ℂ) {ξ : Fin n → ℂ} (h : ξ ∉ tsupport g) :
+theorem dbar_norm_sq_sum_eq_zero_of_not_mem_tsupport {g : (Fin n → ℂ) → ℂ} (e : Fin n → Fin n → ℂ) {ξ : Fin n → ℂ} (h : ξ ∉ tsupport g) :
     ∑ j, ‖(fderiv ℝ g ξ (e j) + I * fderiv ℝ g ξ (I • e j)) / 2‖ ^ 2 = 0 := by
   simp [(notMem_tsupport_iff_eventuallyEq.1 h).fderiv_eq]
 

@@ -35,16 +35,16 @@ private lemma mul_charpoly_eq_minpoly_pow (x : 𝔽) :
   refine ⟨Fintype.card (Module.Free.ChooseBasisIndex ℚ⟮x⟯ 𝔽), ?_⟩
   have hgen : algebraMap ℚ⟮x⟯ 𝔽 pb.gen = x := by
     simp [pb, IntermediateField.adjoin.powerBasis_gen]
-  have hMin2 : minpoly ℚ pb.gen = minpoly ℚ x := by
+  have hGenMinpolyEq : minpoly ℚ pb.gen = minpoly ℚ x := by
     simp [pb, IntermediateField.adjoin.powerBasis_gen, IntermediateField.minpoly_gen]
   rw [← LinearMap.charpoly_toMatrix _ (pb.basis.smulTower c)]
-  have hMapEq2 : LinearMap.toMatrix (pb.basis.smulTower c) (pb.basis.smulTower c)
+  have hToMatrixEq : LinearMap.toMatrix (pb.basis.smulTower c) (pb.basis.smulTower c)
       (LinearMap.mul ℚ 𝔽 x) = Algebra.leftMulMatrix (pb.basis.smulTower c) x := rfl
-  have hUniform2 : Algebra.leftMulMatrix (pb.basis.smulTower c) x =
+  have hLeftMulMatrixEq : Algebra.leftMulMatrix (pb.basis.smulTower c) x =
       Matrix.blockDiagonal fun _ => Algebra.leftMulMatrix pb.basis pb.gen := by
     rw [← Algebra.smulTower_leftMulMatrix_algebraMap (S := ℚ⟮x⟯) (T := 𝔽), hgen]
-  rw [hMapEq2, hUniform2, charpoly_blockDiagonal_eq_prod, Finset.prod_const, Finset.card_univ,
-    charpoly_leftMulMatrix, hMin2]
+  rw [hToMatrixEq, hLeftMulMatrixEq, charpoly_blockDiagonal_eq_prod, Finset.prod_const, Finset.card_univ,
+    charpoly_leftMulMatrix, hGenMinpolyEq]
 
 private lemma map_integral_mul_charpoly (θ : 𝓞 𝔽) :
     (LinearMap.mul ℤ (𝓞 𝔽) θ).charpoly.map (Int.castRingHom ℚ) =
@@ -64,14 +64,14 @@ theorem minpoly_degree_of_simple_root (P : Nat.Primes) (θ : 𝓞 𝔽) (y : alg
     (minpoly ℚ (θ : 𝔽)).natDegree = finrank ℚ 𝔽 := by
   obtain ⟨r, hr⟩ := mul_charpoly_eq_minpoly_pow (θ : 𝔽)
   set m := minpoly ℤ (θ : 𝔽)
-  have hQBound2 : minpoly ℚ (θ : 𝔽) = m.map (Int.castRingHom ℚ) := by
+  have hThetaMinpolyEq : minpoly ℚ (θ : 𝔽) = m.map (Int.castRingHom ℚ) := by
     rw [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ (RingOfIntegers.isIntegral_coe θ)]
     rfl
   have hχ : (LinearMap.mul ℤ (𝓞 𝔽) θ).charpoly = m ^ r := by
     apply Polynomial.map_injective (Int.castRingHom ℚ) (RingHom.injective_int _)
-    rw [map_integral_mul_charpoly, hr, hQBound2, Polynomial.map_pow]
+    rw [map_integral_mul_charpoly, hr, hThetaMinpolyEq, Polynomial.map_pow]
   rw [hχ, Polynomial.map_pow] at hy hy'
-  set hMeasB := m.map (Int.castRingHom (algClosureZMod P))
+  set mappedPoly := m.map (Int.castRingHom (algClosureZMod P))
   have hr1 : r = 1 := by
     rcases Nat.lt_or_ge r 2 with h | h
     · interval_cases r
@@ -79,11 +79,11 @@ theorem minpoly_degree_of_simple_root (P : Nat.Primes) (θ : 𝓞 𝔽) (y : alg
       · rfl
     · exfalso
       apply hy'
-      have hMeanBound : hMeasB.eval y = 0 := by
+      have hEvalYZero : mappedPoly.eval y = 0 := by
         rw [IsRoot, eval_pow] at hy
         exact pow_eq_zero_iff (by omega) |>.mp hy
       obtain ⟨s, rfl⟩ : ∃ s, r = s + 2 := ⟨r - 2, by omega⟩
-      simp [derivative_pow, hMeanBound]
+      simp [derivative_pow, hEvalYZero]
   subst hr1
   rw [← LinearMap.charpoly_natDegree (LinearMap.mul ℚ 𝔽 (θ : 𝔽)), hr, pow_one]
 

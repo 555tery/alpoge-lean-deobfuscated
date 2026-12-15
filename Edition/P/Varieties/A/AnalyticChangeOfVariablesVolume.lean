@@ -13,7 +13,7 @@ open Topology MeasureTheory Set Filter
 
 namespace ProjectiveVarieties2.AnalyticChangeOfVariablesVolume
 
-theorem left_independent_input_proof {E J : Type} [MeasurableSpace E] [Countable J] (μ : Measure E) (S : J → Set E) (V : Set E) (m : ℕ)
+theorem tsum_measure_le_mul_of_bounded_overlap {E J : Type} [MeasurableSpace E] [Countable J] (μ : Measure E) (S : J → Set E) (V : Set E) (m : ℕ)
     (hS : ∀ j, MeasurableSet (S j) ∧ S j ⊆ V) (h : ∀ w, {j | w ∈ S j}.encard ≤ m) : ∑' j, μ (S j) ≤ m * μ V := by
   have e : ∀ j, μ (S j) = ∫⁻ w, (S j).indicator 1 w ∂μ := fun j => (lintegral_indicator_one (hS j).1).symm
   simp only [e]
@@ -30,19 +30,19 @@ theorem left_independent_input_proof {E J : Type} [MeasurableSpace E] [Countable
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-theorem det_eq_complement_target (A : (ι → ℂ) →L[ℂ] (ι → ℂ)) : (Matrix.of fun a b => A (Pi.single a 1) b).det = A.det := by
+theorem det_matrix_of_eq_det (A : (ι → ℂ) →L[ℂ] (ι → ℂ)) : (Matrix.of fun a b => A (Pi.single a 1) b).det = A.det := by
   rw [← Matrix.det_transpose, ContinuousLinearMap.det, ← LinearMap.det_toMatrix']
   congr 1
 
-theorem det_complex_smul_eq_norm_sq (A : (ι → ℂ) →L[ℂ] (ι → ℂ)) :
+theorem abs_det_real_eq_normSq_det_complex (A : (ι → ℂ) →L[ℂ] (ι → ℂ)) :
     ENNReal.ofReal |(A.restrictScalars ℝ).det| = ‖(Matrix.of fun a b => A (Pi.single a 1) b).det‖ₑ ^ 2 := by
   have e : (A.restrictScalars ℝ).det = Algebra.norm ℝ A.det :=
     LinearMap.det_restrictScalars (R := ℝ) (f := (A : (ι → ℂ) →ₗ[ℂ] (ι → ℂ)))
-  rw [e, det_eq_complement_target, Algebra.norm_complex_apply, Complex.normSq_eq_norm_sq, abs_of_nonneg (sq_nonneg _),
+  rw [e, det_matrix_of_eq_det, Algebra.norm_complex_apply, Complex.normSq_eq_norm_sq, abs_of_nonneg (sq_nonneg _),
     ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
 
 omit [DecidableEq ι] in
-theorem embedInterval (u : (ι → ℂ) → ι → ℂ) : ∃ W : ℕ → Set (ι → ℂ), (∀ n, IsOpen (W n) ∧ InjOn u (W n)) ∧
+theorem exists_countable_injective_open_cover (u : (ι → ℂ) → ι → ℂ) : ∃ W : ℕ → Set (ι → ℂ), (∀ n, IsOpen (W n) ∧ InjOn u (W n)) ∧
     ∀ z, AnalyticAt ℂ u z → (fderiv ℂ u z).det ≠ 0 → ∃ n, z ∈ W n := by
   obtain ⟨W, hW⟩ := (((TopologicalSpace.countable_countableBasis (ι → ℂ)).mono
     (sep_subset _ fun B => InjOn u B)).insert ∅).exists_eq_range (insert_nonempty _ _)
@@ -59,11 +59,11 @@ theorem embedInterval (u : (ι → ℂ) → ι → ℂ) : ∃ W : ℕ → Set (�
     obtain ⟨n, e⟩ := hW.le (mem_insert_of_mem _ ⟨b1, LeftInvOn.injOn fun x hx => first_index_card_le_two_pow_T hx⟩)
     exact ⟨n, e ▸ b2⟩
 
-theorem gradedRepresentative (D : Set (ι → ℂ)) (u : (ι → ℂ) → ι → ℂ) (hD : MeasurableSet D) (hu : ∀ z ∈ D, AnalyticAt ℂ u z) :
+theorem lintegral_jacobian_sq_le_tsum_volume_image (D : Set (ι → ℂ)) (u : (ι → ℂ) → ι → ℂ) (hD : MeasurableSet D) (hu : ∀ z ∈ D, AnalyticAt ℂ u z) :
     ∃ (P : ℕ → Set (ι → ℂ)) (x : (ι → ℂ) → ℕ), (∀ n, P n ⊆ D ∧ MeasurableSet (u '' P n) ∧ ∀ z ∈ P n, x z = n) ∧
       ∫⁻ z in D, ‖(Matrix.of fun a b => fderiv ℂ u z (Pi.single a 1) b).det‖ₑ ^ 2 ≤ ∑' n, volume (u '' P n) := by
   classical
-  obtain ⟨W, hWidthBound, two_mul_dist_le_of_geodesics⟩ := embedInterval u
+  obtain ⟨W, hWidthBound, two_mul_dist_le_of_geodesics⟩ := exists_countable_injective_open_cover u
   have m : ∀ n, MeasurableSet (D ∩ disjointed W n) := fun n =>
     hD.inter (MeasurableSet.disjointed (fun n => (hWidthBound n).1.measurableSet) n)
   have d : ∀ n, ∀ z ∈ D ∩ disjointed W n,
@@ -83,23 +83,23 @@ theorem gradedRepresentative (D : Set (ι → ℂ)) (u : (ι → ℂ) → ι →
       by_cases hz : z ∈ D
       · rw [indicator_of_mem hz]
         by_cases h0 : (fderiv ℂ u z).det = 0
-        · rw [det_eq_complement_target, h0]
+        · rw [det_matrix_of_eq_det, h0]
           simp
         · obtain ⟨n, hn⟩ := mem_iUnion.1 (iUnion_disjointed.ge (mem_iUnion.2 (two_mul_dist_le_of_geodesics z (hu z hz) h0)))
           rw [indicator_of_mem (show z ∈ ⋃ n, D ∩ disjointed W n from mem_iUnion.2 ⟨n, hz, hn⟩)]
       · rw [indicator_of_notMem hz]
         exact bot_le
     · rw [← lintegral_abs_det_fderiv_eq_addHaar_image volume (m n) (d n) (i n)]
-      exact lintegral_congr fun z => (det_complex_smul_eq_norm_sq _).symm
+      exact lintegral_congr fun z => (abs_det_real_eq_normSq_det_complex _).symm
 
-theorem inverseNormIntegral (D : ℕ → Set (ι → ℂ)) (u : ℕ → (ι → ℂ) → ι → ℂ) (V : Set (ι → ℂ)) (m : ℕ)
+theorem tsum_lintegral_jacobian_sq_le_mul_volume (D : ℕ → Set (ι → ℂ)) (u : ℕ → (ι → ℂ) → ι → ℂ) (V : Set (ι → ℂ)) (m : ℕ)
     (h : ∀ i, MeasurableSet (D i) ∧ ∀ z ∈ D i, AnalyticAt ℂ (u i) z ∧ u i z ∈ V)
     (hm : ∀ w, {q : ℕ × (ι → ℂ) | q.2 ∈ D q.1 ∧ u q.1 q.2 = w}.encard ≤ m) :
     ∑' i, ∫⁻ z in D i, ‖(Matrix.of fun a b => fderiv ℂ (u i) z (Pi.single a 1) b).det‖ₑ ^ 2 ≤ m * volume V := by
-  choose P x p1 p2 using fun i => gradedRepresentative (D i) (u i) (h i).1 fun z hz => ((h i).2 z hz).1
+  choose P x p1 p2 using fun i => lintegral_jacobian_sq_le_tsum_volume_image (D i) (u i) (h i).1 fun z hz => ((h i).2 z hz).1
   refine (ENNReal.tsum_le_tsum p2).trans ?_
   rw [← ENNReal.tsum_prod (f := fun i n => volume (u i '' P i n))]
-  refine left_independent_input_proof volume (fun j : ℕ × ℕ => u j.1 '' P j.1 j.2) V m (fun j => ⟨(p1 _ _).2.1, ?_⟩) fun w => ?_
+  refine tsum_measure_le_mul_of_bounded_overlap volume (fun j : ℕ × ℕ => u j.1 '' P j.1 j.2) V m (fun j => ⟨(p1 _ _).2.1, ?_⟩) fun w => ?_
   · rintro _ ⟨z, hz, rfl⟩
     exact ((h _).2 z ((p1 _ _).1 hz)).2
   · refine le_trans (encard_le_encard ?_) ((encard_image_le (fun q : ℕ × (ι → ℂ) => (q.1, x q.1 q.2)) _).trans (hm w))

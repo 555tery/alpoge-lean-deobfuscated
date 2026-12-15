@@ -177,7 +177,8 @@ theorem ht_root_le_sum_ht_coeff_add_log_two {p : K[X]} (hp : p ≠ 0) {y : K} (h
   linarith
 
 open Height in
-theorem ht_nat_cast_add_inv_le (e : ℕ) (t : K) : StatementData.ht ((e : K) + t⁻¹) ≤ StatementData.ht t + Real.log (e + 1) + Real.log 2 := by
+theorem ht_nat_cast_add_inv_le (e : ℕ) (t : K) : StatementData.ht ((e : K) + t⁻¹) ≤ StatementData.ht t +
+    Real.log (e + 1) + Real.log 2 := by
   have h1 := logHeight₁_add_le (e : K) t⁻¹
   rw [logHeight₁_inv, totalWeight_eq_finrank K] at h1
   have h2 : logHeight₁ (e : K) ≤ finrank ℚ K * Real.log (e + 1) := by

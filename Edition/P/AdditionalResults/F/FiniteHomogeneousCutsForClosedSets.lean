@@ -11,7 +11,7 @@ open CategoryTheory AlgebraicGeometry MvPolynomial ArithmeticResults.LogCotangen
 
 namespace ClosedSetHomogeneousCuts
 
-theorem eval2_smul_of_homogeneous3 {S R ι : Type} [CommRing S] [CommRing R] (e : S →+* R) {n : ℕ}
+theorem eval_smul_of_isHomogeneous16 {S R ι : Type} [CommRing S] [CommRing R] (e : S →+* R) {n : ℕ}
     {p : MvPolynomial ι S} (h : p.IsHomogeneous n) (a : R) (x : ι → R) :
     eval₂ e (fun i => a * x i) p = a ^ n * eval₂ e x p := by
   rw [eval₂_eq, eval₂_eq, Finset.mul_sum]
@@ -24,13 +24,13 @@ variable {K : Ground2} {A : AbelianVariety2 K} {m : ℕ}
 
 theorem exists_finite_chart_equations (c : A.importedCharts m) (X : Set A.X.left) (hX : IsClosed X) (j : Fin m) :
     ∃ Q : Finset (MvPolynomial (Fin m) K), ∀ (P : A.RationalPoint2 (algebraMap K Algebraic2))
-      (h : ⊤ ≤ P.left ⁻¹ᵁ c.domain j), Set.range P.left ⊆ X ↔ ∀ q ∈ Q, evalPolynomialOverMv h (c.residueAlgHom j q) = 0 := by
+      (h : ⊤ ≤ P.left ⁻¹ᵁ c.domain j), Set.range P.left ⊆ X ↔ ∀ q ∈ Q, sectionRingHom h (c.chartEvalHom3 j q) = 0 := by
   classical
   have hU := c.affine j
   let Z : Set (PrimeSpectrum Γ(A.X.left, c.domain j)) := hU.fromSpec ⁻¹' X
   have hDataZ : IsClosed Z := hX.preimage hU.fromSpec.continuous
   haveI : IsNoetherianRing Γ(A.X.left, c.domain j) :=
-    isNoetherianRing_of_surjective _ _ (c.residueAlgHom j) (c.residue_alg_hom_surjective j)
+    isNoetherianRing_of_surjective _ _ (c.chartEvalHom3 j) (c.residue_alg_hom_surjective j)
   obtain ⟨s, hs⟩ := IsNoetherian.noetherian (PrimeSpectrum.vanishingIdeal Z)
   choose g hg using c.residue_alg_hom_surjective j
   refine ⟨s.image g, fun P h => ?_⟩
@@ -41,20 +41,20 @@ theorem exists_finite_chart_equations (c : A.importedCharts m) (X : Set A.X.left
   have hx0 : x₀.asIdeal = ⊥ := (Ideal.eq_bot_or_top x₀.asIdeal).resolve_right x₀.2.ne_top
   have e1 : Z = PrimeSpectrum.zeroLocus (PrimeSpectrum.vanishingIdeal Z : Set _) := by
     rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hDataZ.closure_eq]
-  have hx : P.left x₀ = hU.fromSpec (PrimeSpectrum.comap (evalPolynomialOverMv h) x₀) :=
+  have hx : P.left x₀ = hU.fromSpec (PrimeSpectrum.comap (sectionRingHom h) x₀) :=
     (congrArg (fun f => f x₀) (spec_map_section_eval_from_spec hU h)).symm
   rw [hrange, hx]
-  change PrimeSpectrum.comap (evalPolynomialOverMv h) x₀ ∈ Z ↔ _
+  change PrimeSpectrum.comap (sectionRingHom h) x₀ ∈ Z ↔ _
   rw [e1, PrimeSpectrum.mem_zeroLocus, SetLike.coe_subset_coe, ← hs, Submodule.span_le,
     Finset.forall_mem_image]
   constructor
   · intro H t ht
-    have : evalPolynomialOverMv h t ∈ x₀.asIdeal := H ht
+    have : sectionRingHom h t ∈ x₀.asIdeal := H ht
     rw [hx0, Ideal.mem_bot] at this
     rw [hg]
     exact this
   · intro H t ht
-    change evalPolynomialOverMv h t ∈ x₀.asIdeal
+    change sectionRingHom h t ∈ x₀.asIdeal
     rw [hx0, Ideal.mem_bot]
     have := H ht
     rwa [hg] at this
@@ -80,7 +80,7 @@ theorem closed_sets_have_homogeneous_cuts : ClosedSetHomogeneousCuts := by
     rw [c.mem_chart_iff_is_unit_ratio h₀ j, hy j, isUnit_iff_ne_zero, mul_ne_zero_iff,
       and_iff_right hAux4.ne_zero]
   have eval : ∀ (a : Σ _ : Fin (r + 1), MvPolynomial (Fin (r + 1)) K) (h : ⊤ ≤ P.left ⁻¹ᵁ c.domain a.1),
-      aeval y (MvPolynomial.X a.1 * hom a) = y a.1 * (y a.1 ^ a.2.totalDegree * evalPolynomialOverMv h (c.residueAlgHom a.1 a.2)) := by
+      aeval y (MvPolynomial.X a.1 * hom a) = y a.1 * (y a.1 ^ a.2.totalDegree * sectionRingHom h (c.chartEvalHom3 a.1 a.2)) := by
     intro a h
     let w : Fin (r + 1) → Algebraic2 := fun i => value2 P.left _ (c.ratio a.1 i)
     have hyw : y = fun i => y a.1 * w i := funext fun i => by
@@ -88,7 +88,7 @@ theorem closed_sets_have_homogeneous_cuts : ClosedSetHomogeneousCuts := by
     have hw : w a.1 = 1 := c.value_ratio_self h
     have e2 : aeval y (hom a) = aeval (fun i => y a.1 * w i) (hom a) :=
       congrArg (fun z => aeval z (hom a)) hyw
-    rw [map_mul, aeval_X, e2, aeval_def, eval2_smul_of_homogeneous3 _ (hhom a).1, ← aeval_def,
+    rw [map_mul, aeval_X, e2, aeval_def, eval_smul_of_isHomogeneous16 _ (hhom a).1, ← aeval_def,
       (hhom a).2 Algebraic2 w hw, ← value_eq_section_eval h, c.value_residue_alg_hom P h, aeval_def]
   constructor
   · intro H i

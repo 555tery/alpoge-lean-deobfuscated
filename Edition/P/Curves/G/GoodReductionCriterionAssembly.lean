@@ -31,7 +31,8 @@ theorem ring (hP : FinitePlaceValuationMembership) (F : Type) [Field F] [NumberF
     Ring.HasFiniteQuotients.finiteQuotient hNonzero
   exact Finite.of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal l.asIdeal _).toEquiv
 
-theorem stableLead (hFiniteFibre : RelativeHeightBoundsExist) (hRepr2 : ModelValuationProperties) (hCancels9 : ReductionPreservesGenus) (M : ImportedModel) (g : ℕ)
+theorem stableLead (hFiniteFibre : RelativeHeightBoundsExist) (hRepr2 : ModelValuationProperties) (hCancels9 :
+    ReductionPreservesGenus) (M : ImportedModel) (g : ℕ)
     (w : AbsoluteValue M.F ℝ) (hw : ∀ a, a ∈ (algebraMap M.O M.F).range ↔ w a ≤ 1)
     (hg : HasRiemannRochGenus M.F M.K g) : HasGoodGenusReduction M.K g w := by
   obtain ⟨Γ⟩ := hFiniteFibre M

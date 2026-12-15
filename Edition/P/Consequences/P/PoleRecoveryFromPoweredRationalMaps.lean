@@ -97,7 +97,8 @@ private theorem full_pole_pow_not_dvd_num {ι k : Type*} [Field k] {a c d : ι �
 
 theorem pole_inclusion_of_power_identity {ι k : Type*} [Field k] {a c d : ι → k}
     {s₁ s₂ : Finset ι} {e : ℕ} (he : 0 < e) {l m : k} (hl : l ≠ 0)
-    (h : C l * partialFractionNumerator a c d s₁ ^ e * partialFractionDenominator a s₂ ^ e = C m * partialFractionNumerator a c d s₂ ^ e * partialFractionDenominator a s₁ ^ e)
+    (h : C l * partialFractionNumerator a c d s₁ ^ e * partialFractionDenominator a s₂ ^ e =
+        C m * partialFractionNumerator a c d s₂ ^ e * partialFractionDenominator a s₁ ^ e)
     (hUpperEstimate : ∀ t ∈ s₁, (∑ u ∈ s₁.filter (fun u ↦ a u = a t), c u) ≠ 0 ∨
       (∑ u ∈ s₁.filter (fun u ↦ a u = a t), d u) ≠ 0) :
     ∀ t ∈ s₁, ∃ u ∈ s₂, a u = a t := by

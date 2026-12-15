@@ -21,14 +21,14 @@ theorem exists_residue_relation_of_alg_unit {O : ValuationSubring L} {E : Interm
   set P := minpoly E ε
   have hP0 : P ≠ 0 := minpoly.ne_zero hEpsAux6.isIntegral
   have hPε : aeval ε P = 0 := minpoly.aeval E ε
-  obtain ⟨i0, hiBound3, hmax⟩ := P.support.exists_max_image (fun i => O.valuation (P.coeff i : L))
+  obtain ⟨i0, hi0Mem2, hmax⟩ := P.support.exists_max_image (fun i => O.valuation (P.coeff i : L))
     (nonempty_support_iff.mpr hP0)
   set c := P.coeff i0
-  have hc : c ≠ 0 := mem_support_iff.mp hiBound3
-  have hcLarge : (c : L) ≠ 0 := by exact_mod_cast hc
-  have hvc : O.valuation (c : L) ≠ 0 := (Valuation.ne_zero_iff _).mpr hcLarge
+  have hc : c ≠ 0 := mem_support_iff.mp hi0Mem2
+  have hcNeZero : (c : L) ≠ 0 := by exact_mod_cast hc
+  have hvc : O.valuation (c : L) ≠ 0 := (Valuation.ne_zero_iff _).mpr hcNeZero
   set a : ℕ → E := fun i => c⁻¹ * P.coeff i with ha
-  have affine_height_le_sum : ∀ i, O.valuation (a i : L) ≤ 1 := by
+  have hValLeOne : ∀ i, O.valuation (a i : L) ≤ 1 := by
     intro i
     by_cases hi : i ∈ P.support
     · have h := hmax i hi
@@ -41,40 +41,40 @@ theorem exists_residue_relation_of_alg_unit {O : ValuationSubring L} {E : Interm
   set S := (Finset.range (N + 1)).filter (fun j => O.valuation (a j : L) = 1)
   have hi0Mem : i0 ∈ S := by
     simp only [S, Finset.mem_filter, Finset.mem_range, hLeadOne]
-    exact ⟨Nat.lt_succ_of_le (le_natDegree_of_mem_supp i0 hiBound3), by simp⟩
+    exact ⟨Nat.lt_succ_of_le (le_natDegree_of_mem_supp i0 hi0Mem2), by simp⟩
   set d := S.max' ⟨i0, hi0Mem⟩
-  have hDLe4 : d ∈ S := S.max'_mem _
-  have hDLe3 : d ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp hDLe4).1)
-  have hMulAux : O.valuation (a d : L) = 1 := (Finset.mem_filter.mp hDLe4).2
+  have hdMem : d ∈ S := S.max'_mem _
+  have hdLeN : d ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp hdMem).1)
+  have hValAdOne : O.valuation (a d : L) = 1 := (Finset.mem_filter.mp hdMem).2
   have hgt : ∀ j, d < j → O.valuation (a j : L) < 1 := by
     intro j hj
-    refine lt_of_le_of_ne (affine_height_le_sum j) fun h1 => ?_
-    by_cases hJMem : j ≤ N
-    · have hjS : j ∈ S := by simp [S, hJMem, h1]
-      exact absurd (S.le_max'     j hjS) (not_le.mpr hj)
-    · have h0 : P.coeff j = 0 := coeff_eq_zero_of_natDegree_lt (not_le.mp hJMem)
+    refine lt_of_le_of_ne (hValLeOne j) fun h1 => ?_
+    by_cases hjLe7 : j ≤ N
+    · have hjMem : j ∈ S := by simp [S, hjLe7, h1]
+      exact absurd (S.le_max'     j hjMem) (not_le.mpr hj)
+    · have h0 : P.coeff j = 0 := coeff_eq_zero_of_natDegree_lt (not_le.mp hjLe7)
       simp [ha, h0] at h1
   set Q : E[X] := ∑ i ∈ Finset.range (d + 1), monomial i (a i)
-  have hDenPos : ∀ i, Q.coeff i = if i ≤ d then a i else 0 := by
+  have hQCoeff : ∀ i, Q.coeff i = if i ≤ d then a i else 0 := by
     intro i
     simp [Q, coeff_monomial]
   refine ⟨Q, fun i => ?_, ?_, ?_⟩
-  · rw [hDenPos]
+  · rw [hQCoeff]
     split_ifs
-    · exact (O.valuation_le_one_iff _).mp (affine_height_le_sum i)
+    · exact (O.valuation_le_one_iff _).mp (hValLeOne i)
     · simp
-  · have hDep2 : a d ≠ 0 := by
+  · have hadNeZero : a d ≠ 0 := by
       intro h0
-      simp [h0] at hMulAux
-    have hdeg : Q.natDegree = d := by
+      simp [h0] at hValAdOne
+    have hQDeg : Q.natDegree = d := by
       refine natDegree_eq_of_le_of_coeff_ne_zero
         (natDegree_le_iff_coeff_eq_zero.mpr fun M hM => ?_) ?_
-      · rw [hDenPos]
+      · rw [hQCoeff]
         simp [not_le.mpr hM]
-      · rw [hDenPos]
-        simpa using hDep2
-    rw [leadingCoeff, hdeg, hDenPos]
-    simpa using hMulAux
+      · rw [hQCoeff]
+        simpa using hadNeZero
+    rw [leadingCoeff, hQDeg, hQCoeff]
+    simpa using hValAdOne
   · have hQe : aeval ε Q = ∑ i ∈ Finset.range (d + 1), (a i : L) * ε ^ i := by
       simp [Q, map_sum, aeval_monomial]
     have hsum : ∑ i ∈ Finset.range (N + 1), (a i : L) * ε ^ i = 0 := by
@@ -83,7 +83,7 @@ theorem exists_residue_relation_of_alg_unit {O : ValuationSubring L} {E : Interm
       rw [← h]
       refine Finset.sum_congr rfl fun i _ => ?_
       simp [ha, Algebra.smul_def, mul_assoc]
-    rw [← Finset.sum_range_add_sum_Ico _ (Nat.succ_le_succ hDLe3), ← hQe] at hsum
+    rw [← Finset.sum_range_add_sum_Ico _ (Nat.succ_le_succ hdLeN), ← hQe] at hsum
     rw [eq_neg_of_add_eq_zero_left hsum, Valuation.map_neg]
     refine Valuation.map_sum_lt _ one_ne_zero fun i hi => ?_
     rw [map_mul, map_pow, hε, one_pow, mul_one]

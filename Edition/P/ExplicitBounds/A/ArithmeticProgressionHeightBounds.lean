@@ -13,7 +13,8 @@ private theorem integerLogHeight_eq_log_of_ne_zero {x : ℤ} (hx : x ≠ 0) : Ar
 
 theorem exists_one_add_mul_pow_height_bounds {d : ℤ} (E : ℕ) {X : ℝ} (hd : d ≠ 0) (hX : 0 ≤ X) :
     ∃ a : ℤ, 0 < 1 + a * d ^ E ∧ X ≤ ArithmeticCore.integerLogHeight (1 + a * d ^ E) ∧
-      ArithmeticCore.integerLogHeight (1 + a * d ^ E) ≤ X + E * ArithmeticCore.integerLogHeight d + 2 ∧ ArithmeticCore.integerLogHeight a ≤ X + 1 := by
+      ArithmeticCore.integerLogHeight (1 + a * d ^ E) ≤ X + E * ArithmeticCore.integerLogHeight d + 2 ∧
+          ArithmeticCore.integerLogHeight a ≤ X + 1 := by
   have hDPowNeZero : d ^ E ≠ 0 := pow_ne_zero E hd
   set n := ⌈Real.exp X⌉₊
   obtain ⟨a, ha, habs⟩ : ∃ a : ℤ, a * d ^ E = n * |d ^ E| ∧ |a| = n := by
@@ -33,7 +34,8 @@ theorem exists_one_add_mul_pow_height_bounds {d : ℤ} (E : ℕ) {X : ℝ} (hd :
   · rw [ha, integerLogHeight_eq_log_of_ne_zero hv', Real.le_log_iff_exp_le (by exact_mod_cast hOneAddNMPos)]
     push_cast
     nlinarith
-  · rw [ha, hHeightMulEqLogPow, integerLogHeight_eq_log_of_ne_zero hv', Real.log_le_iff_le_exp (by exact_mod_cast hOneAddNMPos), Real.exp_add,
+  · rw [ha, hHeightMulEqLogPow, integerLogHeight_eq_log_of_ne_zero hv', Real.log_le_iff_le_exp
+      (by exact_mod_cast hOneAddNMPos), Real.exp_add,
       Real.exp_add, Real.exp_log (by positivity)]
     push_cast
     have h2 : Real.exp X + 2 ≤ Real.exp X * Real.exp 2 := by

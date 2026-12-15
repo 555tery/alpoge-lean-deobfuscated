@@ -37,7 +37,8 @@ theorem witt_add_monomial_mem_weight_span {p : ℕ} [Fact p.Prime] {K S : Type} 
     intro u s hu
     have hj : ∀ j : Fin n, (gen 0 + gen 1).coeff j ∈ (WittAuxiliary.weightFiltration2 ℤ u).F (s * (p : ℤ) ^ (j : ℕ)) :=
       fun j => ((hgen u s hu 0 j).add (hgen u s hu 1 j)) j le_rfl
-    have := WittAuxiliary.Filtration2.abelianProd (WittAuxiliary.weightFiltration2 ℤ u) (t := Finset.univ) fun j _ => WittAuxiliary.Filtration2.pow _ (hj j) (a j)
+    have := WittAuxiliary.Filtration2.abelianProd (WittAuxiliary.weightFiltration2 ℤ u) (t := Finset.univ) fun j _ =>
+        WittAuxiliary.Filtration2.pow _ (hj j) (a j)
     convert this using 2
     rw [hN]; push_cast; rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring
@@ -47,7 +48,8 @@ theorem witt_add_monomial_mem_weight_span {p : ℕ} [Fact p.Prime] {K S : Type} 
     have h2 := hQ (fun v => -(w v : ℤ)) (-1) (fun v => by simp [hw])
     rw [one_mul] at h1
     rw [neg_one_mul] at h2
-    exact le_antisymm (WittAuxiliary.mem_weightFiltration_iff_degree.1 h1 m hm) (WittAuxiliary.mem_negWeightFiltration_iff_order.1 h2 m hm)
+    exact le_antisymm (WittAuxiliary.mem_weightFiltration_iff_degree.1 h1 m hm)
+        (WittAuxiliary.mem_negWeightFiltration_iff_order.1 h2 m hm)
   let z : Fin 2 → WittVector p S := ![x, y]
   let g : Fin 2 × Fin n → S := fun v => (z v.1).coeff v.2
   let φ : MvPolynomial (Fin 2 × Fin n) ℤ →+* S := eval₂Hom (Int.castRingHom S) g

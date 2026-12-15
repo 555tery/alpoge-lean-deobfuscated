@@ -45,11 +45,11 @@ theorem IsPlaneModel.eq_zero_of_dvd_weighted_operator {x y : K} {G : k[X][Y]} {n
     (ht : G ∣ ∑ a, t a • weightedCurveOperator G (derivative G) (bivariateMonomial k n a)) : t = 0 := by
   set u := ∑ a, t a • bivariateMonomial k n a with hu
   have hpos : 0 < n := hn ▸ h.nat_degree_pos
-  have hsep : isSeparatingParameter k x := separating_of_finrank_ne_zero h.transcendental h.adjoin_eq_top2
+  have hsep : IsSeparatingElement k x := separating_of_finrank_ne_zero h.transcendental h.heightBound22
     (by rw [← h.natDegree_eq, hn]; exact Nat.cast_ne_zero.2 hpos.ne')
   have hgy : aevalAeval x y (derivative G) ≠ 0 := h.derivative_ne_zero_iff_separating.2 hsep
-  set d := derivWithRespectTo k x
-  have hBasicBound : d x = 1 := deriv_self_of_separating hsep
+  set d := derivativeWrt k x
+  have hBasicBound : d x = 1 := derivative_self hsep
   have hdNonneg : d ≠ 0 := fun e => by simp [e] at hBasicBound
   have hD : ∀ v, aevalAeval x y (curveDerivation2 G v) = aevalAeval x y (derivative G) * d (aevalAeval x y v) :=
     fun v => by

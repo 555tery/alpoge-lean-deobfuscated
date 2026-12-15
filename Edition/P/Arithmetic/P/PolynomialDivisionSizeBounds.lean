@@ -191,26 +191,31 @@ theorem div_by_monic_size_le (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) (hq : 
   · rw [divByMonic_eq_of_not_monic p hm]
     exact ν.doubleCoverPoly.size_zero_le_iterate hG
 
-theorem univariate_division_value_size_le (hn : n ≤ G^[i] b) (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hp : ν.doubleCoverPoly.size p ≤ G^[i] b) :
+theorem univariate_division_value_size_le (hn : n ≤ G^[i] b) (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hp :
+    ν.doubleCoverPoly.size p ≤ G^[i] b) :
     ν.size (polynomialTrace n q p) ≤ G^[i + 13] b := by
   unfold polynomialTrace
   refine hG.up (ν.val_sum_le_log_card hG (i := i + 12) ?_ fun j hj => ?_) (by omega)
   · rw [Finset.card_range]
     exact hG.up hn (by omega)
   · have hj' : j ≤ G^[i + 1] b := hG.up ((Finset.mem_range.mp hj).le.trans hn) (by omega)
-    have hX : ν.doubleCoverPoly.size ((X : R[X]) ^ j) ≤ G^[i + 2] b := ν.doubleCoverPoly.twice_pow_le hG (ν.polySize_X_le_iterate hG (i := i)) hj'
+    have hX : ν.doubleCoverPoly.size ((X : R[X]) ^ j) ≤ G^[i + 2] b := ν.doubleCoverPoly.twice_pow_le hG
+        (ν.polySize_X_le_iterate hG (i := i)) hj'
     have hpX : ν.doubleCoverPoly.size (p * X ^ j) ≤ G^[i + 3] b := ν.doubleCoverPoly.val_prod_le_add hG (hG.up hp (by omega)) hX
     have hCongr3 := ν.mod_by_monic_size_le hG hpX (hG.up hq (by omega))
     exact hG.up (ν.size_coeff_le_iterate hG hCongr3 j) (by omega)
 
-theorem bivariate_division_value_size_le {E P : R[X][Y]} (hn : n ≤ G^[i] b) (hm : m ≤ G^[i] b) (hE : ν.importedPlaneHeightTheorem.size E ≤ G^[i] b)
+theorem bivariate_division_value_size_le {E P : R[X][Y]} (hn : n ≤ G^[i] b) (hm : m ≤ G^[i] b) (hE :
+    ν.importedPlaneHeightTheorem.size E ≤ G^[i] b)
     (hq : ν.doubleCoverPoly.size q ≤ G^[i] b) (hP : ν.importedPlaneHeightTheorem.size P ≤ G^[i] b) :
     ν.doubleCoverPoly.size (iteratedPolynomialTrace n m E q P) ≤ G^[i + 26] b := by
   unfold iteratedPolynomialTrace
-  have h1 : ν.doubleCoverPoly.size (polynomialTrace n E P) ≤ G^[i + 13] b := ν.doubleCoverPoly.univariate_division_value_size_le hG hn hE hP
+  have h1 : ν.doubleCoverPoly.size (polynomialTrace n E P) ≤ G^[i + 13] b :=
+      ν.doubleCoverPoly.univariate_division_value_size_le hG hn hE hP
   have h2 := ν.bivariateSize_map_C_le hG h1
   have h3 : ν.importedPlaneHeightTheorem.size (q.map C) ≤ G^[i + 1] b := ν.bivariateSize_map_C_le hG (hG.up hq (by omega))
-  have h4 : ν.importedPlaneHeightTheorem.size (C (X : R[X])) ≤ G^[i + 1] b := ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.polySize_X_le_iterate hG (i := i) (b := b))
+  have h4 : ν.importedPlaneHeightTheorem.size (C (X : R[X])) ≤ G^[i + 1] b :=
+      ν.doubleCoverPoly.polySize_C_le_iterate hG (ν.polySize_X_le_iterate hG (i := i) (b := b))
   have h5 := ν.importedPlaneHeightTheorem.scheme_sub_le_sum_pair hG h3 h4
   have h6 := ν.doubleCoverPoly.univariate_division_value_size_le hG (hG.up hm (by omega : i ≤ i + 13)) (hG.up h5 (by omega)) h2
   exact hG.up h6 (by omega)

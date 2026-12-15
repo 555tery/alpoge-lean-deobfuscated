@@ -35,7 +35,8 @@ theorem exists_placeEmbedding_of_rank_eq (M : FiniteRankModel.{0} ℚ) (hm : M.m
     (V : A → T.Sub Unit) (gen : ∀ (ι : Type) [Fintype ι], M.approxClosure (Set.range U) ι = Set.univ)
     (pure : ∀ a, T.isIntegralSaturated (V a)) (top : ∃ a, U a = ⊤ ∧ V a = T.o)
     (rk : ∀ {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → A),
-      T.growthRate (T.hom_isSaturated (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => V (a i))) = FiniteRankModel.size2 (columnSpan v fun i => U (a i))) :
+      T.growthRate (T.hom_isSaturated (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => V (a i))) =
+          FiniteRankModel.size2 (columnSpan v fun i => U (a i))) :
     ∃ b : PlaceEmbedding M T, ∀ a, b.placeImage (U a) = V a := by
   obtain ⟨f, atom, hLiftPure, hLiftVal, map_f⟩ := exists_val_preserving_lift gen pure (top.imp fun _ h => h.1) rk
   have mono : ∀ (ι : Type) [Fintype ι], Monotone fun S => (f ι S).1 := fun ι _ _ _ h =>
@@ -56,26 +57,31 @@ theorem exists_placeEmbedding_of_rank_eq (M : FiniteRankModel.{0} ℚ) (hm : M.m
     have h₄ := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ t) S
     have h₅ : T.growthRate (T.hom_isSaturated ((f ι S).1.map t)) = FiniteRankModel.size2 (S.map (intMatrixCast ℚ t) : M.Sub κ) := by
       rw [← hLiftPure, map_f]; rfl
-    have h₆ : T.growthRate (T.hom_isSaturated ((f ι S).1.map t) ⊓ (f κ B).1) = FiniteRankModel.size2 (S.map (intMatrixCast ℚ t) ⊓ B : M.Sub κ) := by
+    have h₆ : T.growthRate (T.hom_isSaturated ((f ι S).1.map t) ⊓ (f κ B).1) = FiniteRankModel.size2 (S.map
+        (intMatrixCast ℚ t) ⊓ B : M.Sub κ) := by
       rw [← hLiftPure, hLiftVal, map_f]; rfl
     rw [map_inf_comap, inf_assoc, ← SubmoduleModel.Sub.comap_inf2, inf_bot_eq] at h₁ h₃
     rw [saturation_inf (T.mapMem t _ hS.1) (map_le_pow_of_le t hS.2.1) hB.1 hB.2.1, saturate_eq_of_integralSaturated hB] at h₁
     rw [hLiftPure] at h₂ ⊢
     linarith
   have hTopImage : ∀ (ι : Type) [Fintype ι], (f ι ⊤).1 = T.o.pow ι := fun ι _ =>
-    (f ι ⊤).2.eq_of_le_of_growth_rate_ge saturated_origin_pow_growth_rate.1 (f ι ⊤).2.2.1 (by rw [saturated_origin_pow_growth_rate.2, hLiftPure, FiniteRankModel.dim_top, hm, mul_one])
+    (f ι ⊤).2.eq_of_le_of_growth_rate_ge saturated_origin_pow_growth_rate.1 (f ι ⊤).2.2.1
+        (by rw [saturated_origin_pow_growth_rate.2, hLiftPure, FiniteRankModel.dim_top, hm, mul_one])
   refine ⟨⟨fun {ι} _ => ⟨fun S => (f ι S).1, mono ι⟩, fun S => ⟨(f _ S).2, hLiftPure _ S⟩, fun {ι κ} _ _ S B => ?_,
     comap_f, map_le⟩, atom⟩
   change (f _ (S.blockSum B)).1 = (f ι S).1.blockSum (f κ B).1
-  rw [prod_eq_inf_comap, ← top_inf_eq (S.comap2 _), ← castMatrix_selectionMatrix (R := ℚ), ← castMatrix_selectionMatrix (R := ℚ), comap_f, comap_f, hTopImage,
+  rw [prod_eq_inf_comap, ← top_inf_eq (S.comap2 _), ← castMatrix_selectionMatrix (R :=
+      ℚ), ← castMatrix_selectionMatrix (R := ℚ), comap_f, comap_f, hTopImage,
     inf_assoc, ← prod_eq_inf_comap, pow_sum_eq_block_sum, inf_eq_right.2 (prod_mono2 (f ι S).2.2.1 (f κ B).2.2.1)]
 
 namespace PlaceEmbedding
 variable {M : FiniteRankModel.{0} ℚ} {T : Closed2} (b : PlaceEmbedding M T) {ι κ : Type} [Fintype ι] [Fintype κ]
 theorem lift_top2 (hm : M.mass2 = 1) : b.placeImage (⊤ : M.Sub ι) = T.o.pow ι :=
-  (b.pure ⊤).1.eq_of_le_of_growth_rate_ge saturated_origin_pow_growth_rate.1 (b.pure ⊤).1.2.1 (by rw [saturated_origin_pow_growth_rate.2, (b.pure ⊤).2, FiniteRankModel.dim_top, hm, mul_one])
+  (b.pure ⊤).1.eq_of_le_of_growth_rate_ge saturated_origin_pow_growth_rate.1 (b.pure ⊤).1.2.1
+      (by rw [saturated_origin_pow_growth_rate.2, (b.pure ⊤).2, FiniteRankModel.dim_top, hm, mul_one])
 theorem lift_bot : b.placeImage (⊥ : M.Sub ι) = ⊥ :=
-  (saturated_bot_growth_rate.1.eq_of_le_of_growth_rate_ge (b.pure ⊥).1 bot_le (by rw [saturated_bot_growth_rate.2, (b.pure ⊥).2, FiniteRankModel.dim_bot])).symm
+  (saturated_bot_growth_rate.1.eq_of_le_of_growth_rate_ge (b.pure ⊥).1 bot_le (by rw [saturated_bot_growth_rate.2,
+      (b.pure ⊥).2, FiniteRankModel.dim_bot])).symm
 theorem lift_inf2 (S S' : M.Sub ι) : b.placeImage (S ⊓ S') = b.placeImage S ⊓ b.placeImage S' := by
   classical
   simpa only [castMatrix_one, comap_one] using b.comap 1 S S'
@@ -95,7 +101,8 @@ theorem lift_sup_eq_saturation (S S' : M.Sub ι) : b.placeImage (S ⊔ S') = T.h
   refine ((saturation_and_growth_limit mem (sup_le hS.2.1 hS'.2.1)).1.eq_of_le_of_growth_rate_ge (b.pure _).1
     (saturation_le_of_le_saturated mem (b.pure _).1 (b.placeImage.mono.le_map_sup S S')) (le_of_eq ?_)).symm
   have h := growth_rate_saturation_modular hS.1 hS.2.1 hS'.1 hS'.2.1
-  rw [saturate_eq_of_integralSaturated hS, saturate_eq_of_integralSaturated hS', saturate_eq_of_integralSaturated (hS.inf2 hS'), ← b.lift_inf2, (b.pure _).2, (b.pure _).2, (b.pure _).2] at h
+  rw [saturate_eq_of_integralSaturated hS, saturate_eq_of_integralSaturated hS', saturate_eq_of_integralSaturated
+      (hS.inf2 hS'), ← b.lift_inf2, (b.pure _).2, (b.pure _).2, (b.pure _).2] at h
   rw [(b.pure _).2]
   linarith [FiniteRankModel.dim_sup_add_dim_inf S S']
 theorem rel_le_mul_growth_rate_sub_inf (S S' : M.Sub ι) {φ : ℝ} (hφ : 0 ≤ φ) :
@@ -132,11 +139,13 @@ private theorem equivariant_on_generated (hm : M.mass2 = 1) {𝒰 : Set (M.Sub U
 end GroupAction2
 
 theorem act_frobeniusLift_comm (hm : M.mass2 = 1) {Γ : Type} [Group Γ] (a : SubmoduleModel.GroupAction2 Γ M.toSubmoduleModel)
-    (ha : ∀ g ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := M) ((a.hom g).app ι S) = FiniteRankModel.size2 S) (a' : T.GroupAction2 Γ)
+    (ha : ∀ g ι [Fintype ι] (S : M.Sub ι), FiniteRankModel.size2 (M := M) ((a.hom g).app ι S) =
+        FiniteRankModel.size2 S) (a' : T.GroupAction2 Γ)
     {𝒰 : Set (M.Sub Unit)} (gen : ∀ (ι : Type) [Fintype ι], M.approxClosure 𝒰 ι = Set.univ)
     (h : ∀ g, ∀ U ∈ 𝒰, a'.app g (b.placeImage U) = b.placeImage ((a.hom g).app Unit U)) (g : Γ) (S : M.Sub ι) :
     a'.app g (b.placeImage S) = b.placeImage ((a.hom g).app ι S) := by
-  let f : M.Sub ι → IntegralSaturatedSub T ι := fun S => ⟨a'.app g (b.placeImage S), (a'.preserves_normalization_and_value g (b.pure S).1).1⟩
+  let f : M.Sub ι → IntegralSaturatedSub T ι := fun S => ⟨a'.app g (b.placeImage S),
+      (a'.preserves_normalization_and_value g (b.pure S).1).1⟩
   let f' : M.Sub ι → IntegralSaturatedSub T ι := fun S => ⟨b.placeImage ((a.hom g).app ι S), (b.pure _).1⟩
   have hf : Monotone f := fun A B le => (a'.app_le_app_iff g (b.pure A).1.1 (b.pure B).1.1).2 (b.placeImage.mono le)
   have hf' : Monotone f' := fun A B le => b.placeImage.mono ((a.hom g).mono le)

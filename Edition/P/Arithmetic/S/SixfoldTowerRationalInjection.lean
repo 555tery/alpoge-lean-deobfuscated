@@ -12,7 +12,7 @@ import P.Roth.E.ExplicitSubspaceTowerBound
 namespace ArithmeticCore.Deduction2.RationalValues2
 open ArithmeticCore.Roth2.Subspace2 ArithmeticCore.E.TowerArith
 
-def InjectiveFrom2 (z : ℕ) : Prop := ∀ n : ℕ, Odd n → (fun x : ℕ => 2 ^ x)^[6] z ≤ n →
+def OddPowerInjectionFromTower (z : ℕ) : Prop := ∀ n : ℕ, Odd n → (fun x : ℕ => 2 ^ x)^[6] z ≤ n →
   Function.Injective fun p : ℚ × ℚ => p.1 ^ n + 3 * p.2 ^ n
 
 theorem radical_bound_of_constant_le {A : ℕ → ℕ → ℕ → ℕ} (hA : UniformZeroSumRadicalBound A) {B : ℕ} (hB : ∀ n ≤ 3, A n 1 0 ≤ B) : PrimitiveSumRadicalBound B := by
@@ -46,7 +46,7 @@ theorem iterate_two_pow_eq_tower (h z : ℕ) : (fun x : ℕ => 2 ^ x)^[h] z = St
   | zero => rfl
   | succ h ih => rw [Function.iterate_succ_apply', ih, StatementData.expTower]
 
-theorem tower_rat_injective_of_le (z : ℕ) (hz : 421 ≤ z) : InjectiveFrom2 z := fun n odd le => by
+theorem tower_rat_injective_of_le (z : ℕ) (hz : 421 ≤ z) : OddPowerInjectionFromTower z := fun n odd le => by
   obtain ⟨y, rfl⟩ : ∃ y, z = y + 400 + 1 := ⟨z - 401, by omega⟩
   refine rat_injective_of_radical_bound (2 ^ 2 ^ StatementData.expTower 4 (y + 400)) (radical_bound_of_constant_le (uniform_zero_sum_radical_bound_of_proximity default_kappa39_valid
     zero_sum_frame_proximity_bound zero_sum_tail_height_bounds sum_coordinate_forms_discriminant_identity list_height_and_log_bounds)
@@ -54,6 +54,6 @@ theorem tower_rat_injective_of_le (z : ℕ) (hz : 421 ≤ z) : InjectiveFrom2 z 
   rw [iterate_two_pow_eq_tower, StatementData.expTower, StatementData.expTower] at le
   exact (double_exp_dominates_threshold (le_trans (by omega) (le_tower 4 (y + 400))) (tower_add_le_tower_add_input 4 (y + 400) 1)).trans_le le
 
-theorem injectiveFromProof : InjectiveFrom2 421 := tower_rat_injective_of_le 421 le_rfl
+theorem injectiveFromProof : OddPowerInjectionFromTower 421 := tower_rat_injective_of_le 421 le_rfl
 
 end ArithmeticCore.Deduction2.RationalValues2

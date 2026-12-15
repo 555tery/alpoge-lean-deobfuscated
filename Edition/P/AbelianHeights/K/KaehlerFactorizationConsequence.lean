@@ -9,7 +9,7 @@ public import P.AbelianHeights.P.PDerivationChartStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 theorem kaehler_factorization_assembly : CotangentCoefficientReduction := by
   intro hK p _ g n n' ι B S R K A _ _ _ _ _ _ _ _ 𝒟 π h hh hB
@@ -24,4 +24,4 @@ theorem kaehler_factorization_assembly : CotangentCoefficientReduction := by
           rw [Finset.sum_comm]
           simp_rw [← Finset.smul_sum, ← 𝒟.expand, map_sum, hΛ, hD]
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

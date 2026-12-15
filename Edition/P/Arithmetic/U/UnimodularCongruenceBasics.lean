@@ -66,7 +66,8 @@ theorem exists_unimodular_reduced_form {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ
     have hr := hVCompat2 ⟨0, hg⟩
     have hst : schurComplementZero (integralCongruence V (integralCongruence U₁ Y)) ⟨0, hg⟩ ⟨0, hg⟩ =
         integralCongruence V (integralCongruence U₁ Y) (Fin.succ ⟨0, hg⟩) (Fin.succ ⟨0, hg⟩) -
-          integralCongruence V (integralCongruence U₁ Y) (Fin.succ ⟨0, hg⟩) 0 * integralCongruence V (integralCongruence U₁ Y) 0 (Fin.succ ⟨0, hg⟩) /
+          integralCongruence V (integralCongruence U₁ Y) (Fin.succ ⟨0, hg⟩) 0 * integralCongruence V
+              (integralCongruence U₁ Y) 0 (Fin.succ ⟨0, hg⟩) /
             integralCongruence V (integralCongruence U₁ Y) 0 0 := rfl
     rw [hst, hVSpec10]
     rw [hsym] at hst ⊢

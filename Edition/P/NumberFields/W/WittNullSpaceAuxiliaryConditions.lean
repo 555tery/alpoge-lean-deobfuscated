@@ -9,7 +9,8 @@ import P.Arithmetic.S.SquarefreeFormStageWeightParameters
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField
+    ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
 
 def embedSquarefreeConstraint (r : ℕ) : SquarefreeHomogeneousForm.Constraint r → witnessIndex r :=
   Sum.elim (fun i => Sum.inl ((5 : Fin 10).succAbove i)) Sum.inr
@@ -28,7 +29,8 @@ def splitBinaryForm {R : Type} [CommRing R] {q : ℕ} (g₀ : R) (θ : Fin q →
 def FrobeniusPowerInWittNullSpace : Prop :=
   ∀ q s l m κ r k : ℕ, rootAuxiliaryPolynomialExists q s l m κ → 1 ≤ q → 2 ≤ r → 5 * s + 2 ≤ l →
       annihilatingPolynomialDegreeBound 1 q r s l m κ ≤ k →
-    ∀ (p : ℕ) [Fact p.Prime], k < p → ∀ (g₀ : ResidueClosureWittVectors p) (θ : Fin q → ResidueClosureWittVectors p) (s₀ n₀ M : ResidueClosureWittVectors p),
+    ∀ (p : ℕ) [Fact p.Prime], k < p → ∀ (g₀ : ResidueClosureWittVectors p) (θ : Fin q →
+        ResidueClosureWittVectors p) (s₀ n₀ M : ResidueClosureWittVectors p),
         IsUnit g₀ →
       Function.Injective (fun v => (θ v).coeff 0) → IsUnit s₀ → IsUnit n₀ → IsUnit M →
       ∀ τ : witnessIndex r → ℝ, (∀ x, 0 ≤ τ x) →

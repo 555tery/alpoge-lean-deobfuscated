@@ -43,13 +43,13 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
     (Y W : Fin p → V.X.IdealSheafData) (c : Fin p → ℚ≥0) (hK : K.IsCanonical2) (hA : A.IsBig2)
     (hYW : ∀ i, IsLogCanonicalWithIdeal (Y i) (c i) (W i)) (ε : ℝ) (hε : 0 < ε) :
     ∃ g : ℕ, ∀ E : Finset ℕ, ∃ Z : Closeds V.X, Z ≠ ⊤ ∧
-      ∀ (lK2 lA2 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 → A.IsWeilFunction2 lA2 →
+      ∀ (lK2 hLocPair8 : V.LocalHeight2) (hYAux2 hLocW : Fin p → V.LocalHeight2), K.IsWeilFunction2 lK2 → A.IsWeilFunction2 hLocPair8 →
         (∀ i, IsWeilFunction2 (Y i) (hYAux2 i)) → (∀ i, IsWeilFunction2 (W i) (hLocW i)) → ∃ C : ℝ,
           ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F), P.pt ∉ Z →
             e g (finrank ℚ F) ∈ E → ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
               lK2.height2 P + (∑ w : T, ((c (j w) : ℝ) * hYAux2 (j w) F P w - hLocW (j w) F P w - w.1.logNorm2)) /
                   finrank k F ≤
-                err g (finrank ℚ F) (Real.log |(discr F : ℝ)|) / finrank k F + ε * lA2.height2 P + C := by
+                err g (finrank ℚ F) (Real.log |(discr F : ℝ)|) / finrank k F + ε * hLocPair8.height2 P + C := by
   classical
   obtain ⟨m, σ, hσ⟩ := hGrowth3 k V A hA
   let divisorFamily : Bool → V.Divisor2 := fun b ↦ cond b A K
@@ -71,8 +71,8 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
   have hPhiSpec : AlgOfSize2 g 𝒜.τ φ := algOfSize_mono34 (by omega) (hAtomCount2 φ)
   have hFrameEstimate : ∀ b i, AlgOfSize2 g 𝒜.τ (f b i) := fun b i ↦ algOfSize_mono34 (by have : sz (f b i) ≤ g₂ := hg₂ (b, i); omega) (hAtomCount2 _)
   have hSigmaAux5 : ∀ l, AlgOfSize2 g 𝒜.τ (σ l) := fun l ↦ algOfSize_mono34 (by have := hg₃ l; omega) (hAtomCount2 _)
-  have hProductBound3 : m ≤ g := by omega
-  have hEpsilonBound3 : 1 / ((g : ℝ) + 1) ≤ ε := by
+  have hMLeG : m ≤ g := by omega
+  have hInvLeEps : 1 / ((g : ℝ) + 1) ≤ ε := by
     have h₁ := Nat.le_ceil (1 / ε)
     have h₂ : (⌈1 / ε⌉₊ : ℝ) ≤ g := by exact_mod_cast (by omega : ⌈1 / ε⌉₊ ≤ g)
     exact (one_div_le (by positivity) hε).2 (by linarith)
@@ -98,10 +98,10 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
     · exact (hRepr2 k V (W i)).1 (hYW i).2.1
   let closedFamily2 : Option (Fin p ⊕ Fin p) → Closeds V.X := fun o ↦ o.elim Z₁ fun o' ↦ (I o').support
   obtain ⟨Z, hDataZ, hZLePow⟩ := (hBase8 k V).2.2 _ closedFamily2 (by rintro (_ | o); exacts [hFirst2, hNeTop3 o])
-  refine ⟨Z, hDataZ, fun lK2 lA2 hYAux2 hLocW hLMem2 hlAux hYBound2 hLProductBound ↦ ?_⟩
+  refine ⟨Z, hDataZ, fun lK2 hLocPair8 hYAux2 hLocW hLMem2 hlAux hYBound2 hLProductBound ↦ ?_⟩
   let N : ℕ+ := factorialPNat (G₀ g)
   obtain ⟨AlgebraicAnalyticRingCondition, hN3⟩ := AtlasMainInequalityReduction.uniform_atlas_weil_function_error hL hWeil 𝒜 K lK2 (f false) hLMem2 (hf false) N
-  obtain ⟨levelCount, hControl⟩ := AtlasMainInequalityReduction.uniform_atlas_weil_function_error hL hWeil 𝒜 A lA2 (f true) hlAux (hf true) N
+  obtain ⟨levelCount, hControl⟩ := AtlasMainInequalityReduction.uniform_atlas_weil_function_error hL hWeil 𝒜 A hLocPair8 (f true) hlAux (hf true) N
   let pairedTerm2 : Fin p ⊕ Fin p → V.LocalHeight2 := Sum.elim hYAux2 hLocW
   have hlMem4 : ∀ o, IsWeilFunction2 (I o) (pairedTerm2 o) := by
     rintro (i | i)
@@ -110,8 +110,8 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
   obtain ⟨N'', hNPrime⟩ := local_equation_sum_lower_bound hL hHeight6 𝒜 A (f true) (hf true) m (σ 0) (hσ.2.2.1 0) N
   let HasBoundedEqualityExpansion : ℕ+ := AlgebraicAnalyticRingCondition * levelCount * ∏ o, IsJetNondegenerate o
   let NT : ℕ+ := HasBoundedEqualityExpansion ^ (M₀ + 1)
-  have hdAux2 : AlgebraicAnalyticRingCondition ∣ HasBoundedEqualityExpansion := dvd_mul_of_dvd_left (dvd_mul_right AlgebraicAnalyticRingCondition levelCount) _
-  have hdBound : levelCount ∣ HasBoundedEqualityExpansion := dvd_mul_of_dvd_left (dvd_mul_left levelCount AlgebraicAnalyticRingCondition) _
+  have hKDvd : AlgebraicAnalyticRingCondition ∣ HasBoundedEqualityExpansion := dvd_mul_of_dvd_left (dvd_mul_right AlgebraicAnalyticRingCondition levelCount) _
+  have hADvd : levelCount ∣ HasBoundedEqualityExpansion := dvd_mul_of_dvd_left (dvd_mul_left levelCount AlgebraicAnalyticRingCondition) _
   have hDegSome : ∀ o, IsJetNondegenerate o ∣ HasBoundedEqualityExpansion := fun o ↦ dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ (Finset.mem_univ o)) _
   have hCardLe : HasBoundedEqualityExpansion ∣ NT := dvd_pow_self HasBoundedEqualityExpansion (Nat.succ_ne_zero M₀)
   refine ⟨2 * finrank ℚ k * ((2 + ε) * Real.log (NT : ℕ) + ε * Real.log (N'' : ℕ)),
@@ -124,7 +124,7 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
   choose b hb using fun w ↦ exists_isMaximizingPair2 𝒜 P ⟨0, imported_bound_spec 0⟩ w
   have hCoord : ∀ (w : IndexSet F) l, w.norm (P.value2 (𝒜.t (b w) l)) ≤ w.bound N := fun w ↦ hNormBound18 w (b w) (hb w)
   have hineq := ((hAB g k V q s 𝒜 K A φ (f false) (f true) m σ hSize2 hφ hPhiSpec
-    (fun i ↦ ⟨hf false i, hFrameEstimate false i⟩) hσ hProductBound3 hSigmaAux5 (fun i ↦ ⟨hf true i, hFrameEstimate true i⟩) F P imported_bound_spec).resolve_left
+    (fun i ↦ ⟨hf false i, hFrameEstimate false i⟩) hσ hMLeG hSigmaAux5 (fun i ↦ ⟨hf true i, hFrameEstimate true i⟩) F P imported_bound_spec).resolve_left
     (hNotExceptional3 _ (Finset.mem_insert_of_mem hE))) b T (fun w ↦ Y (j w)) (fun w ↦ W (j w)) (fun w ↦ c (j w))
     (fun w ↦ H (.inl (j w)) (b w)) (fun w ↦ H (.inr (j w)) (b w)) hb
     (fun w ↦ ⟨hYW (j w), hcg (j w), hLocalCondition2 (.inl (j w)) (b w), hLocalCondition2 (.inr (j w)) (b w),
@@ -133,7 +133,7 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
       u w = (c (j ⟨w, h⟩) : ℝ) * hYAux2 (j ⟨w, h⟩) F P w - hLocW (j ⟨w, h⟩) F P w :=
     ⟨fun w ↦ if h : w ∈ T then (c (j ⟨w, h⟩) : ℝ) * hYAux2 (j ⟨w, h⟩) F P w - hLocW (j ⟨w, h⟩) F P w else 0,
       fun w h ↦ by simp [h]⟩
-  obtain ⟨hUSpec3, hTControl⟩ : ∃ u : IndexSet F → ℝ, ∀ w (h : w ∈ T),
+  obtain ⟨localValA, hLocalValA⟩ : ∃ u : IndexSet F → ℝ, ∀ w (h : w ∈ T),
       u w = -(c (j ⟨w, h⟩) : ℝ) * Real.log (⨆ i, w.norm (P.value2 (H (.inl (j ⟨w, h⟩)) (b w) i))) +
         Real.log (⨆ i, w.norm (P.value2 (H (.inr (j ⟨w, h⟩)) (b w) i))) :=
     ⟨fun w ↦ if h : w ∈ T then
@@ -146,9 +146,9 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
     exact Finset.sum_congr rfl fun w _ ↦ by rw [hLogT w w.2]
   have hSum16 : ∑ w : T, (-(c (j w) : ℝ) * Real.log (⨆ i, w.1.norm (P.value2 (H (.inl (j w)) (b w) i))) +
         Real.log (⨆ i, w.1.norm (P.value2 (H (.inr (j w)) (b w) i))) - w.1.logNorm2) =
-      ∑ w ∈ T, (hUSpec3 w - w.logNorm2) := by
+      ∑ w ∈ T, (localValA w - w.logNorm2) := by
     rw [← Finset.sum_coe_sort T]
-    exact Finset.sum_congr rfl fun w _ ↦ by rw [hTControl w w.2]
+    exact Finset.sum_congr rfl fun w _ ↦ by rw [hLocalValA w w.2]
   have hLogBoundNonneg3 : ∀ w : IndexSet F, 0 ≤ Real.log (w.bound HasBoundedEqualityExpansion) := fun w ↦ Real.log_nonneg ((hL F).2.1 w HasBoundedEqualityExpansion 1).1
   have hTBound : ∀ w : IndexSet F, ((M₀ : ℝ) + 1) * Real.log (w.bound HasBoundedEqualityExpansion) = Real.log (w.bound NT) := fun w ↦ by
     rw [log_bound_pow hL w HasBoundedEqualityExpansion (M₀ + 1)]
@@ -157,15 +157,15 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
   have hKBound5 : ∀ w : IndexSet F, |lK2 F P w - -Real.log (w.norm (P.value2 (f false (b w))))| ≤ Real.log (w.bound NT) :=
     fun w ↦ by
       rw [sub_neg_eq_add]
-      exact ((hN3 F P w (b w) (hb w).1 (hsupp false) (hCoord w)).trans (log_bound_mono_of_dvd hL w hdAux2)).trans
+      exact ((hN3 F P w (b w) (hb w).1 (hsupp false) (hCoord w)).trans (log_bound_mono_of_dvd hL w hKDvd)).trans
         (log_bound_mono_of_dvd hL w hCardLe)
-  have hAStep : ∀ w : IndexSet F, |lA2 F P w - -Real.log (w.norm (P.value2 (f true (b w))))| ≤ Real.log (w.bound NT) :=
+  have hAStep : ∀ w : IndexSet F, |hLocPair8 F P w - -Real.log (w.norm (P.value2 (f true (b w))))| ≤ Real.log (w.bound NT) :=
     fun w ↦ by
       rw [sub_neg_eq_add]
-      exact ((hControl F P w (b w) (hb w).1 (hsupp true) (hCoord w)).trans (log_bound_mono_of_dvd hL w hdBound)).trans
+      exact ((hControl F P w (b w) (hb w).1 (hsupp true) (hCoord w)).trans (log_bound_mono_of_dvd hL w hADvd)).trans
         (log_bound_mono_of_dvd hL w hCardLe)
-  have hDBound6 : ∀ w ∈ T, hBasic2 w ≤ hUSpec3 w + Real.log (w.bound NT) := fun w hw ↦ by
-    rw [hLogT w hw, hTControl w hw, ← hTBound w]
+  have hDBound6 : ∀ w ∈ T, hBasic2 w ≤ localValA w + Real.log (w.bound NT) := fun w hw ↦ by
+    rw [hLogT w hw, hLocalValA w hw, ← hTBound w]
     set i := j ⟨w, hw⟩
     have hY : |hYAux2 i F P w + Real.log (⨆ l, w.norm (P.value2 (H (.inl i) (b w) l)))| ≤ Real.log (w.bound (IsJetNondegenerate (.inl i))) :=
       hAbsNormPos (.inl i) F P w (b w) (hb w).1 (hOffSupport (.inl i)) (hCoord w)
@@ -181,20 +181,20 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hApprox : FiniteAtlasEx
   have hfK := finite_support_neg_log_norm_value hL P (f false)
     (fun i ↦ isUnitAt_of_isEquationOn_not_mem_support2 (hf false i) (imported_bound_spec i) (hsupp false)) b
   have hLow4 := hNPrime F P b (fun w ↦ (hb w).1) (hsupp true) (hunit _ (Finset.mem_singleton_self _)) hCoord
-  have hest := truncated_height_sum_le hL NT N'' (fun w ↦ lK2 F P w) (fun w ↦ lA2 F P w)
+  have hest := truncated_height_sum_le hL NT N'' (fun w ↦ lK2 F P w) (fun w ↦ hLocPair8 F P w)
     (fun w ↦ -Real.log (w.norm (P.value2 (f false (b w)))))
-    (fun w ↦ -Real.log (w.norm (P.value2 (f true (b w))))) hBasic2 hUSpec3 T m g ε
-    (err g (finrank ℚ F) (Real.log |(discr F : ℝ)|)) hσ.1 hEpsilonBound3 hfK hLow4.1 hKBound5 hAStep hDBound6
+    (fun w ↦ -Real.log (w.norm (P.value2 (f true (b w))))) hBasic2 localValA T m g ε
+    (err g (finrank ℚ F) (Real.log |(discr F : ℝ)|)) hσ.1 hInvLeEps hfK hLow4.1 hKBound5 hAStep hDBound6
     (by rw [← hSum16]; exact hineq) hLow4.2
   have : FiniteDimensional k F := Module.Finite.of_restrictScalars_finite ℚ k F
   have hd : (0 : ℝ) < finrank k F := by exact_mod_cast Module.finrank_pos
-  have hdeg : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
+  have hFinrankMul : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by
     exact_mod_cast (Module.finrank_mul_finrank ℚ k F).symm
   rw [hSumD]
   unfold LocalHeight2.height2
   rw [← add_div, div_le_iff₀ hd, add_mul, add_mul, div_mul_cancel₀ _ hd.ne', mul_assoc ε,
     div_mul_cancel₀ _ hd.ne']
-  rw [hdeg] at hest
+  rw [hFinrankMul] at hest
   linarith [hest]
 
 end ArithmeticCore.Complete2.IdealSheafHeightBounds.IdealAtlasToHeightTransfer

@@ -125,7 +125,8 @@ theorem integral_normalization_coeff_bound {g : ℕ} {H : MvPolynomial (Option �
     exact (Nat.sub_le _ _).trans ((Nat.sub_le _ _).trans hn)
 
 theorem eval_two_option_equiv_left2 {K : Type} [CommRing K] (y : σ → K) (x : K) (H : MvPolynomial (Option σ) ℤ) :
-    (optionEquivLeft ℤ σ H).eval₂ ((aeval y : MvPolynomial σ ℤ →ₐ[ℤ] K) : MvPolynomial σ ℤ →+* K) x = aeval (fun o : Option σ => o.elim x y) H := by
+    (optionEquivLeft ℤ σ H).eval₂ ((aeval y : MvPolynomial σ ℤ →ₐ[ℤ] K) : MvPolynomial σ ℤ →+* K) x =
+        aeval (fun o : Option σ => o.elim x y) H := by
   induction H using MvPolynomial.induction_on with
   | C c => rw [optionEquivLeft_C, Polynomial.eval₂_C]; simp
   | add p q hp hq => rw [map_add, Polynomial.eval₂_add, hp, hq, map_add]

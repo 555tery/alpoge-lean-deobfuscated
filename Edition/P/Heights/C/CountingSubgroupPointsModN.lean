@@ -11,7 +11,8 @@ open Module
 theorem exists_mod_coloring_of_rank_le (M : Type) [AddCommGroup M] [Module.Finite ℤ M] {r : ℕ} (h : Module.rank ℤ M ≤ r) (n : ℕ) :
     ∃ r' ≤ r, ∃ f : M → Fin r' → ZMod n, ∀ a b, f a = f b → ∃ c, IsOfFinAddOrder (a - b - (n : ℤ) • c) := by
   have e := (finBasis ℤ (M ⧸ Submodule.torsion ℤ M)).equivFun
-  refine ⟨_, finrank_le_of_rank_le ((rank_quotient_le (Submodule.torsion ℤ M)).trans h), fun a i => e ((Submodule.torsion ℤ M).mkQ a) i, fun a b q => ?_⟩
+  refine ⟨_, finrank_le_of_rank_le ((rank_quotient_le (Submodule.torsion ℤ M)).trans h), fun a i =>
+      e ((Submodule.torsion ℤ M).mkQ a) i, fun a b q => ?_⟩
   choose d hd using fun i => (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (congrFun q i).symm
   obtain ⟨c, hc⟩ := (Submodule.torsion ℤ M).mkQ_surjective (e.symm d)
   have z : (Submodule.torsion ℤ M).mkQ (a - b - (n : ℤ) • c) = 0 := e.injective (funext fun i => by
@@ -21,7 +22,8 @@ theorem exists_mod_coloring_of_rank_le (M : Type) [AddCommGroup M] [Module.Finit
   exact ⟨c, isOfFinAddOrder_iff_zsmul_eq_zero.2 ⟨m, nonZeroDivisors.ne_zero m.2, hm⟩⟩
 
 variable {T : Type} [AddCommGroup T]
-theorem exists_residue_map_mod_torsion {Γ : AddSubgroup T} {r : ℕ} (h : Module.rank ℤ Γ ≤ r) (n : ℕ) {s : Finset T} (hs : ↑s ⊆ (Γ : Set T)) :
+theorem exists_residue_map_mod_torsion {Γ : AddSubgroup T} {r : ℕ} (h : Module.rank ℤ Γ ≤ r) (n : ℕ) {s :
+    Finset T} (hs : ↑s ⊆ (Γ : Set T)) :
     ∃ r' ≤ r, ∃ g : T → Fin r' → ZMod n, ∀ a ∈ s, ∀ b ∈ s, g a = g b → ∃ c, IsOfFinAddOrder (a - b - (n : ℤ) • c) := by
   classical
   have le := (AddSubgroup.closure_le Γ).2 hs
@@ -57,17 +59,20 @@ theorem low (a : T) (n : ¬ IsOfFinAddOrder a) : 1 ≤ B ^ 3 * q a := by
     _ = B ^ 3 * q a := by ring
     _ ≤ 1 := (not_le.1 l).le
 
-theorem left_independent_input_proof (hp : ∀ a b, q (a + b) + q (a - b) = 2 * q a + 2 * q b) (ht : ∀ a b, IsOfFinAddOrder b → q (a + b) = q a) (r t : ℕ) (Γ : AddSubgroup T)
+theorem left_independent_input_proof (hp : ∀ a b, q (a + b) + q (a - b) = 2 * q a + 2 * q b) (ht : ∀ a b,
+    IsOfFinAddOrder b → q (a + b) = q a) (r t : ℕ) (Γ : AddSubgroup T)
     (h : Module.rank ℤ Γ ≤ r) : {a ∈ Γ | q a ≤ t}.encard ≤ (B * ((4 * B ^ 3 * t).sqrt + 1) ^ r : ℕ) := fin fun s hs => by
   classical
   have sq : ((4 * B ^ 3 * t : ℕ) : ℝ) < ((((4 * B ^ 3 * t).sqrt + 1) ^ 2 : ℕ) : ℝ) := Nat.cast_lt.2 (Nat.lt_succ_sqrt' _)
   generalize (4 * B ^ 3 * t).sqrt = n at sq ⊢
   obtain ⟨r', l, g, hg⟩ := exists_residue_map_mod_torsion h (n + 1) (s := s) fun a m => (hs m).1
-  refine (Finset.card_le_mul_card_image_of_maps_to (f := g) (t := Finset.univ) (fun _ _ => Finset.mem_univ _) B fun y _ => ?_).trans (Nat.mul_le_mul_left _ ?_)
+  refine (Finset.card_le_mul_card_image_of_maps_to (f := g) (t := Finset.univ) (fun _ _ => Finset.mem_univ _) B fun y _ =>
+      ?_).trans (Nat.mul_le_mul_left _ ?_)
   · rcases (s.filter (g · = y)).eq_empty_or_nonempty with e | ⟨b, hb⟩
     · rw [e]
       exact Nat.zero_le _
-    have e := (Set.encard_le_encard_of_injOn (s := (s.filter (g · = y) : Set T)) (f := (· - b)) (fun a ha => ?_) sub_left_injective.injOn).trans hB
+    have e := (Set.encard_le_encard_of_injOn (s := (s.filter (g · = y) : Set T)) (f := (· - b)) (fun a ha =>
+        ?_) sub_left_injective.injOn).trans hB
     · rwa [Set.encard_coe_eq_coe_finsetCard, Nat.cast_le] at e
     obtain ⟨hMeasA2, hFactorEq2⟩ := Finset.mem_filter.1 ha
     obtain ⟨hMeasB, hIdentity5⟩ := Finset.mem_filter.1 hb

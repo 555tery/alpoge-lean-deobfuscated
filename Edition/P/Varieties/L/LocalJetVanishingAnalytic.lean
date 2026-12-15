@@ -12,11 +12,11 @@ noncomputable section
 open Filter hiding map
 open MvPolynomial Topology Asymptotics
 
-namespace ProjectiveVarieties2.HodgeDecomposition
+namespace ProjectiveVarieties2.WeierstrassDiv
 
 variable {N : ℕ} {x : Fin N → ℂ}
 
-theorem dvd_sub_entry_of_cast_eq (r : ℕ) : ∀ P : Polynomial ℂ, (fun t => P.eval t) =O[𝓝[≠] 0] (fun t : ℂ => t ^ r) → Polynomial.X ^ r ∣ P := by
+theorem X_pow_dvd_of_isBigO_pow (r : ℕ) : ∀ P : Polynomial ℂ, (fun t => P.eval t) =O[𝓝[≠] 0] (fun t : ℂ => t ^ r) → Polynomial.X ^ r ∣ P := by
   induction r with
   | zero => exact fun P _ => by simp
   | succ r ih =>
@@ -30,7 +30,7 @@ theorem dvd_sub_entry_of_cast_eq (r : ℕ) : ∀ P : Polynomial ℂ, (fun t => P
     · rw [Polynomial.eval_mul, Polynomial.eval_X, mul_comm t, mul_inv_cancel_right₀ ht]
     · rw [pow_succ, mul_inv_cancel_right₀ ht]
 
-theorem eq_zero_of_fourierCoeff_zero {r : ℕ} (q : MvPolynomial (Fin N) ℂ) (d : ∀ α ∈ q.support, α.degree < r + 1)
+theorem eq_zero_of_isBigO_pow_of_degree_lt {r : ℕ} (q : MvPolynomial (Fin N) ℂ) (d : ∀ α ∈ q.support, α.degree < r + 1)
     (h : ∀ v : Fin N → ℂ, (fun t : ℂ => eval (t • v) q) =O[𝓝 0] fun t : ℂ => t ^ (r + 1)) : q = 0 := by
   refine MvPolynomial.funext fun v => ?_
   obtain ⟨P, hCofWeight, e⟩ : ∃ P : Polynomial ℂ, P.natDegree ≤ r ∧ ∀ t, P.eval t = eval (t • v) q := by
@@ -40,16 +40,16 @@ theorem eq_zero_of_fourierCoeff_zero {r : ℕ} (q : MvPolynomial (Fin N) ℂ) (d
     refine Finset.sum_congr rfl fun α _ => ?_
     simp only [Polynomial.eval_monomial, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, Finsupp.degree_eq_sum]
     ring
-  have z := Polynomial.eq_zero_of_dvd_of_natDegree_lt (dvd_sub_entry_of_cast_eq (r + 1) P (by
+  have z := Polynomial.eq_zero_of_dvd_of_natDegree_lt (X_pow_dvd_of_isBigO_pow (r + 1) P (by
     simp only [e]
     exact (h v).mono nhdsWithin_le_nhds)) (by rw [Polynomial.natDegree_X_pow]; omega)
   rw [← one_smul ℂ v, ← e, z, Polynomial.eval_zero, map_zero]
 
-theorem boundedStepPoints (p : MvPolynomial (Fin N) ℂ) : (fun z => eval z p) =O[𝓝 x] fun _ => (1 : ℝ) := (p.continuous_eval.tendsto x).isBigO_one ℝ
+theorem eval_isBigO_one (p : MvPolynomial (Fin N) ℂ) : (fun z => eval z p) =O[𝓝 x] fun _ => (1 : ℝ) := (p.continuous_eval.tendsto x).isBigO_one ℝ
 
 theorem isBigO_of_mem_ker_eval_pow (r : ℕ) : ∀ m ∈ RingHom.ker (eval x) ^ r, (fun z => eval z m) =O[𝓝 x] fun z => ‖z - x‖ ^ r := by
   induction r with
-  | zero => exact fun m _ => by simpa using boundedStepPoints m
+  | zero => exact fun m _ => by simpa using eval_isBigO_one m
   | succ r ih =>
     intro m hm
     rw [pow_succ] at hm
@@ -58,13 +58,13 @@ theorem isBigO_of_mem_ker_eval_pow (r : ℕ) : ∀ m ∈ RingHom.ker (eval x) ^ 
     simp only [show eval x b = 0 from hb, sub_zero] at h1
     simpa only [map_mul, pow_succ] using (ih a ha).mul h1
 
-theorem diagonal2 {k : ℕ} (s : ContinuousMultilinearMap ℂ (fun _ : Fin k => Fin N → ℂ) ℂ) (w : Fin N → ℂ) :
+theorem multilinear_apply_diag_eq_sum {k : ℕ} (s : ContinuousMultilinearMap ℂ (fun _ : Fin k => Fin N → ℂ) ℂ) (w : Fin N → ℂ) :
     s (fun _ => w) = ∑ ρ : Fin k → Fin N, (∏ j, w (ρ j)) * s fun j => Pi.single (ρ j) 1 := by
   have e : w = ∑ i, w i • (Pi.single i 1 : Fin N → ℂ) := pi_eq_sum_univ' w
   exact (congrArg (fun u => s fun _ => u) e).trans ((s.map_sum fun (_ : Fin k) (i : Fin N) => w i • (Pi.single i 1 : Fin N → ℂ)).trans
     (Finset.sum_congr rfl fun ρ _ => s.map_smul_univ (fun j => w (ρ j)) fun j => Pi.single (ρ j) 1))
 
-theorem ev_add_taylor {y : (Fin N → ℂ) → ℂ} (hy : AnalyticAt ℂ y x) (r : ℕ) :
+theorem exists_polynomial_approx_analyticAt {y : (Fin N → ℂ) → ℂ} (hy : AnalyticAt ℂ y x) (r : ℕ) :
     ∃ p : MvPolynomial (Fin N) ℂ, (fun z => y z - eval z p) =O[𝓝 x] fun z => ‖z - x‖ ^ r := by
   obtain ⟨s, hs⟩ := hy
   refine ⟨∑ k ∈ Finset.range r, ∑ ρ : Fin k → Fin N, (∏ j, (X (ρ j) - C (x (ρ j)))) * C (s k fun j => Pi.single (ρ j) 1), ?_⟩
@@ -72,19 +72,19 @@ theorem ev_add_taylor {y : (Fin N → ℂ) → ℂ} (hy : AnalyticAt ℂ y x) (r
   show y (x + (z - x)) - ∑ k ∈ Finset.range r, s k (fun _ => z - x) = _
   rw [add_sub_cancel, map_sum]
   refine congrArg _ (Finset.sum_congr rfl fun k _ => ?_)
-  refine (diagonal2 (s k) (z - x)).trans ?_
+  refine (multilinear_apply_diag_eq_sum (s k) (z - x)).trans ?_
   rw [map_sum]
   refine Finset.sum_congr rfl fun ρ _ => ?_
   simp only [map_mul, map_prod, map_sub, eval_X, eval_C, Pi.sub_apply]
 
-theorem jets_zero {c r : ℕ} {G : Fin c → MvPolynomial (Fin N) ℂ} {κ : Fin c → Fin N} {f g p q : MvPolynomial (Fin N) ℂ} {y : (Fin N → ℂ) → ℂ}
+theorem eq_zero_of_mem_span_sup_ker_pow {c r : ℕ} {G : Fin c → MvPolynomial (Fin N) ℂ} {κ : Fin c → Fin N} {f g p q : MvPolynomial (Fin N) ℂ} {y : (Fin N → ℂ) → ℂ}
     {σ : (Fin N → ℂ) → Fin N → ℂ} (hσ : AnalyticAt ℂ σ x) (hBase18 : σ x = x)
     (h1 : ∀ᶠ z in 𝓝 x, (∀ i, eval (σ z) (G i) = 0) ∧ ∀ i, i ∉ Set.range κ → σ z i = z i)
     (h2 : ∀ᶠ z in 𝓝 x, (∀ i, eval z (G i) = 0) → eval z f = eval z g * y z)
     (hp : (fun z => y z - eval z p) =O[𝓝 x] fun z => ‖z - x‖ ^ (r + 1)) (hq : ∀ α ∈ q.support, α.degree < r + 1 ∧ ∀ i, α (κ i) = 0)
     (hm : f - g * p - aeval (fun i => X i - C (x i)) q ∈ Ideal.span (Set.range G) ⊔ RingHom.ker (eval x) ^ (r + 1)) : q = 0 := by
   obtain ⟨a, ha, m, hm, e⟩ := Submodule.mem_sup.1 hm
-  refine eq_zero_of_fourierCoeff_zero q (fun α h => (hq α h).1) fun v => ?_
+  refine eq_zero_of_isBigO_pow_of_degree_lt q (fun α h => (hq α h).1) fun v => ?_
   have l : Tendsto (fun t : ℂ => x + t • v) (𝓝 0) (𝓝 x) := Continuous.tendsto' (by fun_prop) _ _ (by simp)
   have l' : Tendsto (fun t : ℂ => σ (x + t • v)) (𝓝 0) (𝓝 x) := (hBase18 ▸ hσ.continuousAt.tendsto :).comp l
   have o : (fun t : ℂ => ‖σ (x + t • v) - x‖) =O[𝓝 0] fun t : ℂ => t := by
@@ -93,7 +93,7 @@ theorem jets_zero {c r : ℕ} {G : Fin c → MvPolynomial (Fin N) ℂ} {κ : Fin
     refine (this.trans (IsBigO.of_bound ‖v‖ (.of_forall fun t => ?_))).norm_left
     simp [norm_smul, mul_comm]
   have w : (fun z => eval z g * (y z - eval z p) - eval z m) =O[𝓝 x] fun z => ‖z - x‖ ^ (r + 1) :=
-    (((boundedStepPoints g).mul hp).congr_right fun _ => one_mul _).sub (isBigO_of_mem_ker_eval_pow _ m hm)
+    (((eval_isBigO_one g).mul hp).congr_right fun _ => one_mul _).sub (isBigO_of_mem_ker_eval_pow _ m hm)
   refine ((w.comp_tendsto l').trans (o.pow _)).congr' ?_ EventuallyEq.rfl
   filter_upwards [l.eventually h1, l'.eventually h2] with t u u'
   have a0 : eval (σ (x + t • v)) a = 0 := (show Ideal.span (Set.range G) ≤ RingHom.ker (eval (σ (x + t • v))) from
@@ -108,4 +108,4 @@ theorem jets_zero {c r : ℕ} {G : Fin c → MvPolynomial (Fin N) ℂ} {κ : Fin
   show eval _ g * (y _ - eval _ p) - eval _ m = _
   linear_combination -e2
 
-end ProjectiveVarieties2.HodgeDecomposition
+end ProjectiveVarieties2.WeierstrassDiv

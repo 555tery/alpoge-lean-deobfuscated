@@ -29,7 +29,7 @@ theorem card_layeredIndex_eq_ncard_points : (Fintype.card (LayeredIndex S.p dep 
   rw [← Nat.card_eq_fintype_card, ← Nat.card_coe_set_eq]
   exact congrArg Nat.cast (Nat.card_congr (Equiv.subtypeEquivRight fun _ => LatticePointCounting.mem_period_points_zero_iff.symm))
 
-private theorem GeneralPosition2.constant_nonneg {S : AffineWeightedSystem dep} {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GeneralPosition2 t C₀) : 0 ≤ C₀ :=
+private theorem GoodDegreeBlock.constant_nonneg {S : AffineWeightedSystem dep} {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GoodDegreeBlock t C₀) : 0 ≤ C₀ :=
   nonneg_of_mul_nonneg_left (nonneg_of_mul_nonneg_left ((abs_nonneg _).trans h.mass) S.ok.r_pos) S.ok.ε_pos
 
 private theorem dim_lift_bounds {Z : S.Ω.Sub Unit} (h : S.X.CoordPolynomial S.P ≤ Z) :
@@ -49,7 +49,7 @@ private theorem relativeDimensionGain_eq_sub : S.X.relativeMass S.P = size2 (S.X
   rfl
 end AffineWeightedSystem
 
-theorem total_layout_size_le (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ →
+theorem total_layout_size_le (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GoodDegreeBlock t C₀ →
     |Fintype.card (LayeredIndex S.p dep S.P.N) * size2 (S.leadingCoefficientSpace t) - S.X.relativeMass S.P| ≤ C * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C, hC, count⟩ := LatticePointCounting.exists_lattice_count_two_sided dep
   refine ⟨2 * (C + (1 + C) * |C₀| + 10 * Fintype.card (WittPolynomials.CoordIndex dep)), 1, by positivity, one_pos, fun S _ t ht => ?_⟩
@@ -82,7 +82,7 @@ theorem total_layout_size_le (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEp
   rw [abs_le]
   constructor <;> linarith
 
-private theorem uniform_slice_sum_codim_bound (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ →
+private theorem uniform_slice_sum_codim_bound (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GoodDegreeBlock t C₀ →
     size2 (⊤ : S.m.N.Sub Unit) - size2 (((S.leadingCoefficientSpace t).pow _).mapEndMatrix S.monomialActionMatrix ⊔ S.m.lift (S.X.CoordPolynomial S.P) : S.m.N.Sub Unit) ≤
       C * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C, hC, count⟩ := LatticePointCounting.exists_shrunk_lattice_count_lower dep
@@ -98,8 +98,8 @@ private theorem uniform_slice_sum_codim_bound (dep : ι → ℕ) (C₀ : ℝ) : 
   have hPolyBound2 := LatticePointCounting.base_volume_mass_le_two_rel S
   have hε := S.ok.ε_pos
   have hr := S.ok.r_pos
-  have hDimDiffNonneg : 0 ≤ size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel) := sub_nonneg.2 (dim_strictMono.monotone inf_le_left)
-  have mk : S.P.r - 2 * C₀ * S.P.ε * S.P.r ≤ S.degreeScale * (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.nsmul_eq_zero_of_mem_kernel)) := by
+  have hDimDiffNonneg : 0 ≤ size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel) := sub_nonneg.2 (dim_strictMono.monotone inf_le_left)
+  have mk : S.P.r - 2 * C₀ * S.P.ε * S.P.r ≤ S.degreeScale * (size2 (S.leadingCoefficientSpace t) - size2 (S.leadingCoefficientSpace t ⊓ S.monomialActionKernel)) := by
     linarith [(abs_le.1 ht.mass).1, ht.ker]
   rw [abs_of_nonneg hC₀]
   set V := volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N)
@@ -111,7 +111,7 @@ private theorem uniform_slice_sum_codim_bound (dep : ι → ℕ) (C₀ : ℝ) : 
       (C + 2 * C₀ + 10 * Fintype.card (WittPolynomials.CoordIndex dep)) * (S.P.ε * (2 * S.X.relativeMass S.P)) := by gcongr
   linarith [S.relativeDimensionGain_eq_sub]
 
-theorem uniform_slice_dim_error (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ Z, S.X.CoordPolynomial S.P ≤ Z → Z ≤ S.X.M S.P →
+theorem uniform_slice_dim_error (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GoodDegreeBlock t C₀ → ∀ Z, S.X.CoordPolynomial S.P ≤ Z → Z ≤ S.X.M S.P →
     |size2 (S.blockRelationSpace t Z) - (size2 Z - size2 (S.X.CoordPolynomial S.P))| ≤ C * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C₁, ε₁, hC₁, hε₁, tot⟩ := total_layout_size_le dep C₀
   obtain ⟨C₂, ε₂, hC₂, hε₂, hBoundSpec⟩ := uniform_slice_sum_codim_bound dep C₀

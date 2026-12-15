@@ -24,7 +24,7 @@ def uniformCurveHeightBound (B : ℕ → ℕ → ℕ) : Prop := ∀ a N, curveHe
 
 def planePointHeightBound (B : ℕ → ℕ) : Prop :=
   ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* PlaneModel2.AlgNumbers) (G : MvPolynomial (Fin 2) K) (H : ℝ),
-    G.totalDegree ≤ δ → PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+    G.totalDegree ≤ δ → PlaneModel2.IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ B δ * H + parameterBound4 (B δ) K
 
 section Integral
@@ -40,7 +40,7 @@ structure BoundedIntegralCurveData (α β : 𝓞 F) (lam : MvPolynomial (Fin 2) 
 structure IntegralRootLifting (h : ℝ) (m₀ : 𝓞 F) (z : Fin 5 → 𝓞 F) : Prop where
   rel : ∀ i, (rho2 G m₀ i).totalDegree ≤ hCompat8 a N ∧ (∀ m, logHouse ((rho2 G m₀ i).coeff m) ≤ Λ) ∧
     MvPolynomial.eval z (rho2 G m₀ i) = 0
-  hLift4 : logHouse m₀ ≤ Λ
+  baseBound11 : logHouse m₀ ≤ Λ
   size : ∀ l, logHouse (z l) ≤ wt a l * (h + Λ)
   norm : h - Λ ≤ logNorm2 (z 0)
   ne : m₀ ≠ 0 ∧ z 0 ≠ 0
@@ -50,8 +50,8 @@ end Integral
 def integralModelReduction (c : ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N : ℕ) (F : Type) [Field F] [NumberField F] (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) (Λ : ℝ), WeightedCurveData a N G α β lam →
     Λ = c a N * (inputHeight G α β lam + fieldConstant2 F) → ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
-    StatementData.ht t ≤ Λ ∨ ∃ (G' : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α' β' : 𝓞 F) (alpha2 : MvPolynomial (Fin 2) (𝓞 F)) (s' t' : F),
-      BoundedIntegralCurveData a N Λ G' α' β' alpha2 ∧
+    StatementData.ht t ≤ Λ ∨ ∃ (G' : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α' β' : 𝓞 F) (bivariatePoly3 : MvPolynomial (Fin 2) (𝓞 F)) (s' t' : F),
+      BoundedIntegralCurveData a N Λ G' α' β' bivariatePoly3 ∧
       MvPolynomial.eval ![1, t'] (normInAdjoinRoot (chartTransform G') (derivative (chartTransform G'))) ≠ 0 ∧
       (chartTransform G').eval₂ (MvPolynomial.eval ![1, t']) s' = 0 ∧ StatementData.ht t ≤ StatementData.ht t' + Λ ∧
       ∀ w : InfinitePlace F, w t' ≤ 2
@@ -90,7 +90,7 @@ def liftNonvanishingReductionBound (c : ℕ → ℕ → ℕ) : Prop :=
 
 def planeModelHeightTransfer : Prop :=
   ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* PlaneModel2.AlgNumbers) (G : MvPolynomial (Fin 2) K) (H : ℝ),
-    G.totalDegree ≤ δ → PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+    G.totalDegree ≤ δ → PlaneModel2.IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∃ (M : PlaneModel2.ImportedModel K δ ((δ + 2) ^ 16 * (H + fieldConstant2 K))) (Ω : Type) (_ : Field Ω) (_ : Algebra PlaneModel2.AlgNumbers Ω)
       (C : PlaneModel2.SaturatedFiltration Ω) (y : Ω) (g : ℕ), M.ForGenericSequence i C y ∧ C.SimplePolesOfT ∧ 2 ≤ g ∧ PlaneModel2.Genus2 Ω g ∧
       ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ (δ + 2) ^ 6 * (H + 1) ∨
@@ -98,7 +98,7 @@ def planeModelHeightTransfer : Prop :=
 
 def planeToCurveHeightTransfer : Prop :=
   ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* PlaneModel2.AlgNumbers) (G : MvPolynomial (Fin 2) K) (H : ℝ),
-    G.totalDegree ≤ δ → PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+    G.totalDegree ≤ δ → PlaneModel2.IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∃ N ≤ δ, ∃ (G' : (BinaryPolynomial K)[X]) (α β : K) (lam : BinaryPolynomial K), WeightedCurveData (28 * δ ^ 9) N G' α β lam ∧
       inputHeight G' α β lam ≤ (δ + 2) ^ 210 * (H + fieldConstant2 K) ∧
       ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ (δ + 2) ^ 210 * (H + fieldConstant2 K) ∨

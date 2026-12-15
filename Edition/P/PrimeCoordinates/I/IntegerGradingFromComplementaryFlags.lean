@@ -19,7 +19,8 @@ open MetricCone CompleteCATZeroSpace LocalModels Matrix
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K}
 
 omit [Infinite K] in
-theorem exists_grading_extension_of_complements (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (anti : Antitone P) (c₁ : ∀ i, IsCompl (P i) (G.lowerTail i))
+theorem exists_grading_extension_of_complements (G : IntegerGrading M) (P : ℤ → M.Sub Unit) (anti : Antitone P) (c₁ : ∀ i,
+    IsCompl (P i) (G.lowerTail i))
     (c₂ : ∀ i, IsCompl (P i) (G.upperTail (-i)))
     (k₁ : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) 0 n)) ≤ P (j - n))
     (k₂ : ∀ (n : ℕ) j, (P j).mapEnd (G.subst_computed_inputs (binomialSequence K 1 1 n)) ≤ P (j - n)) :
@@ -27,7 +28,8 @@ theorem exists_grading_extension_of_complements (G : IntegerGrading M) (P : ℤ 
       ∀ T, (∀ i, Stab (G.π i) T) → (∀ i, IsSplitAlong (P i) (G.lowerTail i) T) → (∀ i, IsSplitAlong (P i) (G.upperTail (-i)) T) →
         S.BoundedTensorSublattice T := by
   obtain ⟨U, u, hu⟩ := GradedUnipotent.exists_rounded_family G anti c₁ k₁
-  obtain ⟨V, v, hVProp⟩ := GradedUnipotent.exists_rounded_family G.reverse2 anti (fun i => GradedUnipotent.reverse_lowerTail G i ▸ c₂ i) fun n j => by
+  obtain ⟨V, v, hVProp⟩ := GradedUnipotent.exists_rounded_family G.reverse2 anti (fun i =>
+      GradedUnipotent.reverse_lowerTail G i ▸ c₂ i) fun n j => by
     have : (fun i => binomialSequence K (-1) 0 n (-i - 1)) = binomialSequence K 1 1 n := funext fun i => by
       simp only [binomialSequence]
       congr 2

@@ -7,7 +7,7 @@ characteristic-zero field to its algebraic closure.
 import Mathlib
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.hSizeBound8
+namespace SmoothHypersurfaces2.DescentLift
 open Polynomial
 section
 variable {G B κ : Type} [Group G] [CommRing B] [CommRing κ] [IsDomain κ] (ρ : G → B →+* B) (o : ∀ b, ρ 1 b = b) (m : ∀ g h b, ρ (g * h) b = ρ g (ρ h b))
@@ -42,25 +42,25 @@ variable {E Ω : Type} [Field E] [Field Ω] [Algebra E Ω]
 theorem is_closed_of_saturated_eval_fibers [Algebra.IsIntegral E Ω] (x : Ω) {Z : Set (Ω ≃ₐ[E] Ω)} (h : ∀ g ∈ Z, ∀ k : Ω ≃ₐ[E] Ω, k x = g x → k ∈ Z) : IsClosed Z :=
   isOpen_compl_iff.1 (isOpen_iff_forall_mem_open.2 fun g n => ⟨_, fun k q z => n (h k z g ((congrArg g q).symm.trans (g.apply_symm_apply _))),
     (stabilizer_isOpen_of_isIntegral x).preimage (continuous_const_mul g⁻¹), g.symm_apply_apply x⟩)
-theorem up (valSub : ValuationSubring E) : ∃ O : ValuationSubring Ω, O.comap (algebraMap E Ω) = valSub := by
-  obtain ⟨O, h, l⟩ := IsLocalRing.exists_factor_valuationRing ((algebraMap E Ω).comp valSub.subtype)
-  refine ⟨O, le_antisymm (fun x m => (valSub.mem_or_inv_mem x).elim id fun i => ?_) fun x m => h ⟨x, m⟩⟩
+theorem up (valSubring5 : ValuationSubring E) : ∃ O : ValuationSubring Ω, O.comap (algebraMap E Ω) = valSubring5 := by
+  obtain ⟨O, h, l⟩ := IsLocalRing.exists_factor_valuationRing ((algebraMap E Ω).comp valSubring5.subtype)
+  refine ⟨O, le_antisymm (fun x m => (valSubring5.mem_or_inv_mem x).elim id fun i => ?_) fun x m => h ⟨x, m⟩⟩
   rcases eq_or_ne x 0 with rfl | n
   · exact zero_mem _
-  have u := (valSub.valuation_eq_one_iff _).1 (l.1 ⟨_, i⟩ (IsUnit.of_mul_eq_one ⟨_, m⟩ (Subtype.ext ((map_mul (algebraMap E Ω) _ _).symm.trans (by
-    rw [show valSub.subtype ⟨x⁻¹, i⟩ = x⁻¹ from rfl, inv_mul_cancel₀ n, map_one]; rfl)))))
+  have u := (valSubring5.valuation_eq_one_iff _).1 (l.1 ⟨_, i⟩ (IsUnit.of_mul_eq_one ⟨_, m⟩ (Subtype.ext ((map_mul (algebraMap E Ω) _ _).symm.trans (by
+    rw [show valSubring5.subtype ⟨x⁻¹, i⟩ = x⁻¹ from rfl, inv_mul_cancel₀ n, map_one]; rfl)))))
   rw [map_inv₀, inv_eq_one] at u
-  exact (valSub.valuation_le_one_iff x).1 u.le
+  exact (valSubring5.valuation_le_one_iff x).1 u.le
 theorem valuation_map_lt_one_of_comap_lt_one (O : ValuationSubring Ω) {a : E} (h : (O.comap (algebraMap E Ω)).valuation a < 1) : O.valuation (algebraMap E Ω a) < 1 :=
   O.mem_nonunits_iff.1 (O.mem_nonunits_iff_or.2 (((O.comap _).mem_nonunits_iff_or.1 ((O.comap _).mem_nonunits_iff.2 h)).imp (fun z => by rw [z, map_zero]) fun n i =>
     n (ValuationSubring.mem_comap.2 (by rwa [map_inv₀]))))
-theorem exists_unit_clearing_denominators (valSub : ValuationSubring E) {O : ValuationSubring Ω} (l : valSub ≤ O.comap (algebraMap E Ω)) {x : Ω} (a : IsAlgebraic E x) (m : x ∈ O) :
-    ∃ s, O.valuation s = 1 ∧ ∀ O' : ValuationSubring Ω, valSub ≤ O'.comap (algebraMap E Ω) → s ∈ O' ∧ s * x ∈ O' := by
-  obtain ⟨p, i, p1, p2, z⟩ : ∃ (p : E[X]) (i : ℕ), p.coeff i = 1 ∧ (∀ j, p.coeff j ∈ valSub) ∧ aeval x p = 0 := by
+theorem exists_unit_clearing_denominators (valSubring5 : ValuationSubring E) {O : ValuationSubring Ω} (l : valSubring5 ≤ O.comap (algebraMap E Ω)) {x : Ω} (a : IsAlgebraic E x) (m : x ∈ O) :
+    ∃ s, O.valuation s = 1 ∧ ∀ O' : ValuationSubring Ω, valSubring5 ≤ O'.comap (algebraMap E Ω) → s ∈ O' ∧ s * x ∈ O' := by
+  obtain ⟨p, i, p1, p2, z⟩ : ∃ (p : E[X]) (i : ℕ), p.coeff i = 1 ∧ (∀ j, p.coeff j ∈ valSubring5) ∧ aeval x p = 0 := by
     obtain ⟨q, q0, z⟩ := a
-    obtain ⟨i, h, w⟩ := q.support.exists_max_image (fun j => valSub.valuation (q.coeff j)) (support_nonempty.2 q0)
+    obtain ⟨i, h, w⟩ := q.support.exists_max_image (fun j => valSubring5.valuation (q.coeff j)) (support_nonempty.2 q0)
     have n := mem_support_iff.1 h
-    refine ⟨q * C (q.coeff i)⁻¹, i, by rw [coeff_mul_C, mul_inv_cancel₀ n], fun j => (valSub.valuation_le_one_iff _).1 ?_, by rw [map_mul, z, zero_mul]⟩
+    refine ⟨q * C (q.coeff i)⁻¹, i, by rw [coeff_mul_C, mul_inv_cancel₀ n], fun j => (valSubring5.valuation_le_one_iff _).1 ?_, by rw [map_mul, z, zero_mul]⟩
     rw [coeff_mul_C, map_mul, map_inv₀]
     refine mul_inv_le_one_of_le₀ ?_ zero_le'
     by_cases c : j ∈ q.support
@@ -74,7 +74,7 @@ theorem exists_unit_clearing_denominators (valSub : ValuationSubring E) {O : Val
     have := congrArg (aeval x) (divX_mul_X_add (divX^[j] p))
     rw [map_add, map_mul, aeval_X, aeval_C, co, zero_add] at this
     rw [Function.iterate_succ_apply', ← this, add_sub_cancel_right]
-  have al : ∀ j (O' : ValuationSubring Ω), valSub ≤ O'.comap (algebraMap E Ω) → aeval x (divX^[j] p) ∈ O' ∧ aeval x (divX^[j] p) * x ∈ O' := fun j O' l => by
+  have al : ∀ j (O' : ValuationSubring Ω), valSubring5 ≤ O'.comap (algebraMap E Ω) → aeval x (divX^[j] p) ∈ O' ∧ aeval x (divX^[j] p) * x ∈ O' := fun j O' l => by
     by_cases c : x ∈ O'
     · have : aeval x (divX^[j] p) ∈ O' := by
         rw [aeval_eq_sum_range]
@@ -120,10 +120,10 @@ theorem exists_galois_twist_trivial_mod_maximal [IsGalois E Ω] (O : ValuationSu
   have c := O.valuation.map_sub_lt b (((map_mul _ _ x).trans_le (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 m))).trans_lt a)
   rwa [map_mul g, map_mul σ, show σ (g s) * σ (g x) - s * x - (σ (g s) - s) * x = σ (g s) * (σ (g x) - x) by ring, map_mul,
     O.valuation.map_eq_of_sub_lt (u.symm ▸ a), u, one_mul] at c
-theorem lift (K : Type) [Field K] [CharZero E] [Algebra K E] [Algebra K Ω] [IsScalarTower K E Ω] [IsAlgClosure E Ω] (valSub : ValuationSubring E) (σ₀ : E ≃ₐ[K] E)
-    (h : ∀ x ∈ valSub, valSub.valuation (σ₀ x - x) < 1) : ∃ (O : ValuationSubring Ω) (σ : Ω ≃ₐ[K] Ω), O.comap (algebraMap E Ω) = valSub ∧ (∀ x ∈ O, O.valuation (σ x - x) < 1) ∧
+theorem lift (K : Type) [Field K] [CharZero E] [Algebra K E] [Algebra K Ω] [IsScalarTower K E Ω] [IsAlgClosure E Ω] (valSubring5 : ValuationSubring E) (σ₀ : E ≃ₐ[K] E)
+    (h : ∀ x ∈ valSubring5, valSubring5.valuation (σ₀ x - x) < 1) : ∃ (O : ValuationSubring Ω) (σ : Ω ≃ₐ[K] Ω), O.comap (algebraMap E Ω) = valSubring5 ∧ (∀ x ∈ O, O.valuation (σ x - x) < 1) ∧
       ∀ x, σ (algebraMap E Ω x) = algebraMap E Ω (σ₀ x) := by
-  obtain ⟨O, rfl⟩ := up (Ω := Ω) valSub
+  obtain ⟨O, rfl⟩ := up (Ω := Ω) valSubring5
   obtain ⟨τ, t⟩ : ∃ τ : Ω ≃+* Ω, ∀ x, τ (algebraMap E Ω x) = algebraMap E Ω (σ₀ x) := ⟨_, IsAlgClosure.equivOfEquiv_algebraMap Ω Ω σ₀.toRingEquiv⟩
   obtain ⟨g, q⟩ := exists_galois_twist_trivial_mod_maximal (E := E) O (τ : Ω →+* Ω) fun a m => by
     rw [RingHom.coe_coe, t, ← map_sub]
@@ -132,4 +132,4 @@ theorem lift (K : Type) [Field K] [CharZero E] [Algebra K E] [Algebra K Ω] [IsS
   exact ⟨O, .ofRingEquiv (f := g.toRingEquiv.trans τ) fun c => by
     rw [IsScalarTower.algebraMap_apply K E Ω]
     exact (e _).trans (congrArg _ (σ₀.commutes c)), rfl, q, e⟩
-end SmoothHypersurfaces2.hSizeBound8
+end SmoothHypersurfaces2.DescentLift

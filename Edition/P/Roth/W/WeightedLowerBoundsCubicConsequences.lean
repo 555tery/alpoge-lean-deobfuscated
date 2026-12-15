@@ -50,7 +50,8 @@ theorem weighted_ineffective_of_uniform_lower_bound (h : EffectiveWeightedValueB
   refine ⟨C0 + C1 * Real.log (binaryCoeffNorm Φ), fun x y hxy hX => hC Φ hΦ x y hxy ?_⟩
   simpa using hX
 
-theorem exists_small_prime_selection_bound {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC : IntegerVanishingReduction importedConstantSizeC) (k : ℕ) (hk : 3 ≤ k) :
+theorem exists_small_prime_selection_bound {importedConstantSizeC : ℕ → ℕ} (hM : gradeExposedConj) (hC :
+    IntegerVanishingReduction importedConstantSizeC) (k : ℕ) (hk : 3 ≤ k) :
     ∃ J₀ Q : ℕ, PrimeSelectionBound (Fin 3) Unit Unit 2 1 k J₀ Q := by
   obtain ⟨𝒯, hT, h⟩ := hC (Fin 3) Unit Unit 2 1 k (by rw [Fintype.card_fin]; omega)
     (by rw [Fintype.card_unit]; omega) (by rw [Fintype.card_unit]; omega) (by norm_num) (by omega) (by omega)
@@ -70,9 +71,11 @@ theorem weighted_uniform_bound_of_prime_selection (hP : AuxiliaryParametersAchie
     linarith
   · exact ⟨0, 0, fun Φ hΦ => absurd ⟨hΦ.pos, hΦ.le, hΦ.hundred_le_lam⟩ hd⟩
 
-theorem uniform_coordinate_bounds_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP : AuxiliaryParametersAchievable) (hL : AuxiliaryConstructionImpliesWeightedBound) {a b δ n : ℕ}
+theorem uniform_coordinate_bounds_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP :
+    AuxiliaryParametersAchievable) (hL : AuxiliaryConstructionImpliesWeightedBound) {a b δ n : ℕ}
     (hn : 1 / ((n : ℝ) + 1) ≤ δ - sqrtDegreeSum a b δ) (Φ : MvPolynomial (Fin 2) ℤ) (hΦ : Data2 a b δ Φ) :
-    UniformCoordinateBounds a b δ (1 / ((n : ℝ) + 1)) (weightedConstantC0FromBound B a b δ n) (weightedConstantC1FromBound B a b δ n) Φ := by
+    UniformCoordinateBounds a b δ (1 / ((n : ℝ) + 1)) (weightedConstantC0FromBound B a b δ n)
+        (weightedConstantC1FromBound B a b δ n) Φ := by
   obtain ⟨K, e, μ, hG, hN⟩ := hP a b δ n hΦ.pos hΦ.le hΦ.hundred_le_lam hn
   have hThreeLe : 3 ≤ auxiliaryOrderParameter δ n := hG.1
   have hC := hB (Fin 3) Unit Unit 2 1 (auxiliaryOrderParameter δ n) (by rw [Fintype.card_fin]; omega)
@@ -80,7 +83,9 @@ theorem uniform_coordinate_bounds_of_vanishing {B : ℕ → ℕ} (hB : uniformIn
   have := hL a b δ n _ K _ _ e μ hΦ.pos hΦ.le hΦ.hundred_le_lam hG hN hC Φ hΦ
   simpa [weightedConstantC0FromBound, weightedConstantC1FromBound] using this
 
-theorem weighted_lower_bound_with_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP : AuxiliaryParametersAchievable) (hL : AuxiliaryConstructionImpliesWeightedBound) : WeightedValueBoundWithConstants (weightedConstantC0FromBound B) (weightedConstantC1FromBound B) :=
+theorem weighted_lower_bound_with_of_vanishing {B : ℕ → ℕ} (hB : uniformIntegerVanishing B) (hP :
+    AuxiliaryParametersAchievable) (hL : AuxiliaryConstructionImpliesWeightedBound) :
+    WeightedValueBoundWithConstants (weightedConstantC0FromBound B) (weightedConstantC1FromBound B) :=
   fun _ _ _ _ hn Φ hΦ => uniform_coordinate_bounds_of_vanishing hB hP hL hn Φ hΦ
 
 theorem computable_aux_prime_bound_last_pair : Computable fun q : ℕ × ℕ × ℕ × ℕ => auxiliaryOrderParameter q.2.2.1 q.2.2.2 := by
@@ -88,23 +93,36 @@ theorem computable_aux_prime_bound_last_pair : Computable fun q : ℕ × ℕ × 
     Computable.fst.comp (Computable.snd.comp Computable.snd)
   have hn : Computable fun q : ℕ × ℕ × ℕ × ℕ => q.2.2.2 :=
     Computable.snd.comp (Computable.snd.comp Computable.snd)
-  exact computable_nat_pow (computable_nat_add (computable_nat_add hδ (computable_nat_mul (computable_nat_add (computable_nat_mul (computable_nat_const 3) hδ) (computable_nat_const 4)) (computable_nat_add hn (computable_nat_const 1)))) (computable_nat_const 2)) (computable_nat_const 8)
+  exact computable_nat_pow (computable_nat_add (computable_nat_add hδ (computable_nat_mul (computable_nat_add
+      (computable_nat_mul (computable_nat_const 3) hδ) (computable_nat_const 4)) (computable_nat_add hn
+      (computable_nat_const 1)))) (computable_nat_const 2)) (computable_nat_const 8)
 
 theorem computable_aux_prime_bound : Computable fun q : ℕ × ℕ => auxiliaryOrderParameter q.1 q.2 :=
-  computable_nat_pow (computable_nat_add (computable_nat_add Computable.fst (computable_nat_mul (computable_nat_add (computable_nat_mul (computable_nat_const 3) Computable.fst) (computable_nat_const 4))
+  computable_nat_pow (computable_nat_add (computable_nat_add Computable.fst (computable_nat_mul (computable_nat_add
+      (computable_nat_mul (computable_nat_const 3) Computable.fst) (computable_nat_const 4))
     (computable_nat_add Computable.snd (computable_nat_const 1)))) (computable_nat_const 2)) (computable_nat_const 8)
 
-theorem weighted_computable_lower_bound_of_with {B : ℕ → ℕ} (modelInst : Computable B) (h : WeightedValueBoundWithConstants (weightedConstantC0FromBound B) (weightedConstantC1FromBound B)) : ComputableWeightedValueBound := by
-  have c0 : Computable fun q : ℕ × ℕ × ℕ × ℕ => weightedConstantC0FromBound B q.1 q.2.1 q.2.2.1 q.2.2.2 := computable_nat_add (modelInst.comp computable_aux_prime_bound_last_pair) (computable_nat_const 1)
-  have c1 : Computable fun q : ℕ × ℕ × ℕ × ℕ => weightedConstantC1FromBound B q.1 q.2.1 q.2.2.1 q.2.2.2 := computable_nat_add (modelInst.comp computable_aux_prime_bound_last_pair) (computable_nat_const 1)
+theorem weighted_computable_lower_bound_of_with {B : ℕ → ℕ} (modelInst : Computable B) (h :
+    WeightedValueBoundWithConstants (weightedConstantC0FromBound B) (weightedConstantC1FromBound B)) :
+    ComputableWeightedValueBound := by
+  have c0 : Computable fun q : ℕ × ℕ × ℕ × ℕ => weightedConstantC0FromBound B q.1 q.2.1 q.2.2.1 q.2.2.2 :=
+      computable_nat_add (modelInst.comp computable_aux_prime_bound_last_pair) (computable_nat_const 1)
+  have c1 : Computable fun q : ℕ × ℕ × ℕ × ℕ => weightedConstantC1FromBound B q.1 q.2.1 q.2.2.1 q.2.2.2 :=
+      computable_nat_add (modelInst.comp computable_aux_prime_bound_last_pair) (computable_nat_const 1)
   exact ⟨_, _, c0, c1, fun a b δ n hn Φ hΦ => h a b δ n hn Φ hΦ⟩
 
-theorem form_and_root_computable_bounds_of_with {B : ℕ → ℕ} (modelInst : Computable B) (h : FormAndDysonBoundsWithConstants (homogeneousConstantC0FromWeighted (weightedConstantC0FromBound B)) (homogeneousConstantC1FromWeighted (weightedConstantC1FromBound B))) : ComputableFormAndDysonBounds := by
+theorem form_and_root_computable_bounds_of_with {B : ℕ → ℕ} (modelInst : Computable B) (h :
+    FormAndDysonBoundsWithConstants (homogeneousConstantC0FromWeighted (weightedConstantC0FromBound B))
+    (homogeneousConstantC1FromWeighted (weightedConstantC1FromBound B))) : ComputableFormAndDysonBounds := by
   have c0 : Computable fun q : ℕ × ℕ => homogeneousConstantC0FromWeighted (weightedConstantC0FromBound B) q.1 q.2 :=
-    computable_nat_add (computable_nat_add (computable_nat_add (modelInst.comp computable_aux_prime_bound) (computable_nat_const 1)) (computable_nat_mul (computable_nat_mul (computable_nat_const 4) Computable.fst) (computable_nat_add Computable.snd (computable_nat_const 1))))
+    computable_nat_add (computable_nat_add (computable_nat_add (modelInst.comp computable_aux_prime_bound)
+        (computable_nat_const 1)) (computable_nat_mul (computable_nat_mul (computable_nat_const 4) Computable.fst)
+        (computable_nat_add Computable.snd (computable_nat_const 1))))
       (computable_nat_const 4)
   have c1 : Computable fun q : ℕ × ℕ => homogeneousConstantC1FromWeighted (weightedConstantC1FromBound B) q.1 q.2 :=
-    computable_nat_add (computable_nat_add (modelInst.comp computable_aux_prime_bound) (computable_nat_const 1)) (computable_nat_mul (computable_nat_mul (computable_nat_const 4) (computable_nat_add Computable.fst (computable_nat_const 1)))
+    computable_nat_add (computable_nat_add (modelInst.comp computable_aux_prime_bound) (computable_nat_const 1))
+        (computable_nat_mul (computable_nat_mul (computable_nat_const 4) (computable_nat_add Computable.fst
+        (computable_nat_const 1)))
       (computable_nat_add Computable.snd (computable_nat_const 1)))
   exact ⟨_, _, c0, c1, fun d n hd hn => h d n hd hn⟩
 
@@ -114,7 +132,8 @@ theorem six_sub_twice_cubic_approx_exponent (β : ℝ) : 6 - 2 * cubicApproximat
     rw [show (30 : ℝ) = 2 ^ 2 * (15 / 2) by norm_num, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
   linarith
 
-theorem covariant_bound_with_of_gap_bound_with {β hNonneg7 : ℝ} (hX : MordellDifferenceBound β hNonneg7) : CubicSyzygyValueBound β hNonneg7 := by
+theorem covariant_bound_with_of_gap_bound_with {β hNonneg7 : ℝ} (hX : MordellDifferenceBound β hNonneg7) :
+    CubicSyzygyValueBound β hNonneg7 := by
   intro c x y hD hF hCond
   have hs := binaryCubic_covariant_syzygy c x y
   have hDiscrNe : 4 * binaryCubicHessian c x y ^ 3 ≠ binaryCubicCovariant c x y ^ 2 := by
@@ -126,7 +145,8 @@ theorem covariant_bound_with_of_gap_bound_with {β hNonneg7 : ℝ} (hX : Mordell
       · exact hD h2
     · exact hF (pow_eq_zero_iff (by norm_num) |>.1 h1)
   have key := (hX (binaryCubicHessian c x y) (binaryCubicCovariant c x y)).2 hDiscrNe hCond
-  have e2 : ((4 * binaryCubicHessian c x y ^ 3 - binaryCubicCovariant c x y ^ 2 : ℤ) : ℝ) = 27 * (binaryCubicDiscriminant c : ℝ) * (binaryCubic c x y : ℝ) ^ 2 := by
+  have e2 : ((4 * binaryCubicHessian c x y ^ 3 - binaryCubicCovariant c x y ^ 2 : ℤ) : ℝ) =
+      27 * (binaryCubicDiscriminant c : ℝ) * (binaryCubic c x y : ℝ) ^ 2 := by
     rw [hs]; push_cast; ring
   rw [six_sub_twice_cubic_approx_exponent]
   refine lt_of_lt_of_eq key ?_
@@ -135,13 +155,16 @@ theorem covariant_bound_with_of_gap_bound_with {β hNonneg7 : ℝ} (hX : Mordell
 theorem cubic_covariant_bound_of_cube_square_gap (h : EffectiveMordellDifferenceBound) : EffectiveCubicSyzygyValueBound :=
   fun β hβ hβ' => (h β hβ hβ').imp fun _ hX => covariant_bound_with_of_gap_bound_with hX
 
-theorem counting_and_threshold_of_gap_seq {hNonneg7 : ℕ → ℕ} (hH : MordellDifferenceBoundWithThresholds hNonneg7) (hEval6 : CubicSyzygyImpliesRootApproximation) : CubicBoundsWithThresholds hNonneg7 ∧ CubicRootApproximationMahlerWithThresholds hNonneg7 := by
+theorem counting_and_threshold_of_gap_seq {hNonneg7 : ℕ → ℕ} (hH : MordellDifferenceBoundWithThresholds hNonneg7)
+    (hEval6 : CubicSyzygyImpliesRootApproximation) : CubicBoundsWithThresholds hNonneg7 ∧
+    CubicRootApproximationMahlerWithThresholds hNonneg7 := by
   refine ⟨fun n hn => ?_, fun n hn => ?_⟩
   · have hf := covariant_bound_with_of_gap_bound_with (hH n hn)
     exact ⟨hf, (hEval6 _ _ (by positivity) hn hf).1⟩
   · exact (hEval6 _ _ (by positivity) hn (covariant_bound_with_of_gap_bound_with (hH n hn))).2
 
-theorem cubic_root_and_threshold_of_covariant (h : EffectiveCubicSyzygyValueBound) (hEval6 : CubicSyzygyImpliesRootApproximation) : EffectiveCubicRootApproximation ∧ EffectiveCubicRootApproximationMahler :=
+theorem cubic_root_and_threshold_of_covariant (h : EffectiveCubicSyzygyValueBound) (hEval6 :
+    CubicSyzygyImpliesRootApproximation) : EffectiveCubicRootApproximation ∧ EffectiveCubicRootApproximationMahler :=
   ⟨fun β hβ hβ' => (h β hβ hβ').imp fun hNonneg7 hX => (hEval6 β hNonneg7 hβ hβ' hX).1,
    fun β hβ hβ' => (h β hβ hβ').imp fun hNonneg7 hX => (hEval6 β hNonneg7 hβ hβ' hX).2⟩
 

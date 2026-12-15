@@ -36,7 +36,8 @@ theorem weightedDistSq_nonneg (n n' : S.LocalSequence) (i : ℕ) : 0 ≤ S.weigh
   div_nonneg (Finset.sum_nonneg fun _ h => mul_nonneg (weight_pos h).le (sq_nonneg _))
     (mul_nonneg (Real.log_natCast_nonneg _) (sq_nonneg _))
 
-theorem weightedDistSq_triangle (n n' n'' : S.LocalSequence) (i : ℕ) : S.weightedDistSq u n n'' i ≤ 2 * S.weightedDistSq u n n' i + 2 * S.weightedDistSq u n' n'' i := by
+theorem weightedDistSq_triangle (n n' n'' : S.LocalSequence) (i : ℕ) : S.weightedDistSq u n n'' i ≤ 2 *
+    S.weightedDistSq u n n' i + 2 * S.weightedDistSq u n' n'' i := by
   simp only [weightedDistSq, ← mul_div_assoc, ← add_div, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun ℓ h => ?_)
     (mul_nonneg (Real.log_natCast_nonneg _) (sq_nonneg _))
@@ -58,7 +59,8 @@ theorem sq_sum_dist_log_le (n n' : S.LocalSequence) {i : ℕ} (hu : 2 ≤ u i) (
   · rw [sum_factorization_mul_log, weightedDistSq]
     field_simp
 
-theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.exists_local_data_of_coprime_blocks {A : ArithmeticModel} {m : ℕ} (hm : 0 < m) (v : Fin m → ℕ)
+theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.exists_local_data_of_coprime_blocks {A :
+    ArithmeticModel} {m : ℕ} (hm : 0 < m) (v : Fin m → ℕ)
     (n : Fin m → ∀ ℓ, A.X ℓ) (hn : ∀ k ℓ, (A.pl ℓ).volume3 (n k ℓ) = 0) :
     ∃ (ν : ArithmeticModel.LocalPointData A) (c : Nat.Primes → Fin m), (∀ ℓ ∈ ν.supp, ℓ ∈ supportFunction (v (c ℓ))) ∧
       (∀ ℓ, ν.n ℓ = n (c ℓ) ℓ) ∧ ((Pairwise fun k k' => Nat.Coprime (v k) (v k')) → ∀ f : ∀ ℓ, A.X ℓ → ℝ,
@@ -74,7 +76,8 @@ theorem _root_.AuxiliaryTheory.EffectiveMixedShimuraModelForm.exists_local_data_
     exact hc ℓ k hk
   · have hDisjoint7 : Pairwise fun k k' => Disjoint (supportFunction (v k)) (supportFunction (v k')) := fun k k' h =>
       Finset.disjoint_left.2 fun ℓ h₁ h₂ =>
-        Finset.disjoint_left.1 (wittAdditionPullback h).disjoint_primeFactors (mem_support_iff_mem_primeFactors.1 h₁) (mem_support_iff_mem_primeFactors.1 h₂)
+        Finset.disjoint_left.1 (wittAdditionPullback h).disjoint_primeFactors (mem_support_iff_mem_primeFactors.1 h₁)
+            (mem_support_iff_mem_primeFactors.1 h₂)
     rw [Finset.sum_biUnion fun k _ k' _ h => hDisjoint7 h]
     refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun ℓ hℓ => ?_
     have e : c ℓ = k := by_contra fun h => Finset.disjoint_left.1 (hDisjoint7 h) (hc ℓ k hℓ) hℓ
@@ -87,7 +90,8 @@ theorem tendsto_log_div_J :
     Tendsto (fun i => Real.log (u i) / R.J i) (R.U : Filter ℕ) (𝓝 ((Place2.fin u).depth R)) :=
   hu.2.1.tendsto_log_div.1
 
-theorem origin_family_and_model_zero : S.IsBoundedVolumeZeroFamily u (fun _ _ => ImportedChain.o) ∧ (S.stageFactor (.fin u)).ν 0 = S.point2 u fun _ _ => ImportedChain.o := by
+theorem origin_family_and_model_zero : S.IsBoundedVolumeZeroFamily u (fun _ _ => ImportedChain.o) ∧
+    (S.stageFactor (.fin u)).ν 0 = S.point2 u fun _ _ => ImportedChain.o := by
   simpa only [MetricCone.smul_zero2, IndexSet.center_zero] using (S.finite_stage_factor_spec hu).nu_family_spec 0 _ zero_represents_zero
 
 theorem exists_fixed_representative (Γ : ℕ → Subgroup finiteRenamingGroup) (p : (S.stageFactor (.fin u)).B)
@@ -96,8 +100,10 @@ theorem exists_fixed_representative (Γ : ℕ → Subgroup finiteRenamingGroup) 
   have link := S.finite_stage_factor_spec hu
   obtain ⟨n, rowSchedule, rfl⟩ := link.surj p
   have : ∀ i ℓ, IsIsometricSMul (Γ i) (S.A.X ℓ) := fun i ℓ => ⟨fun g => isometry_smul (S.A.X ℓ) g.1⟩
-  have one := fun i => CompleteCATZeroSpace.exists_fixedPoint_finset_dist_le (G := Γ i) (X := S.A.X) (supportFunction (u i)) (fun _ => weight_pos)
-    (fun ℓ => (S.A.pl ℓ).zeroHeight_closed_convex) (fun _ => ImportedChain.o) (fun g ℓ => (S.A.height_smul_origin_fixed ℓ g.1 ImportedChain.o).2) (n i)
+  have one := fun i => CompleteCATZeroSpace.exists_fixedPoint_finset_dist_le (G := Γ i) (X :=
+      S.A.X) (supportFunction (u i)) (fun _ => weight_pos)
+    (fun ℓ => (S.A.pl ℓ).zeroHeight_closed_convex) (fun _ => ImportedChain.o) (fun g ℓ =>
+        (S.A.height_smul_origin_fixed ℓ g.1 ImportedChain.o).2) (n i)
     fun g ℓ => ⟨S.A.shiftEq ℓ ▸ Set.mem_univ _, (S.A.height_smul_origin_fixed ℓ g.1 _).1.trans (rowSchedule.1 i ℓ)⟩
   choose n' h mem fix controlled_approx_of_same_point using one
   obtain ⟨exists_bounded_eigen, hEq8⟩ := link.smulCompatible (fun i => h i) n rowSchedule
@@ -115,7 +121,8 @@ theorem exists_fixed_representative (Γ : ℕ → Subgroup finiteRenamingGroup) 
   refine ⟨n', hFactorCond, ?_, fun i ℓ hℓ g hg => fix i ⟨g, hg⟩ ℓ hℓ⟩
   exact dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (tendsto_nhds_unique (link.tendsto_dist_sq _ _ hFactorCond rowSchedule) close))
 
-theorem tendsto_normalized_busemann_sum {x : S.X} {y} {n : S.LocalSequence} (hy : S.DegreeCompatible y x.1) (hn : S.IsBoundedVolumeZeroFamily u n) :
+theorem tendsto_normalized_busemann_sum {x : S.X} {y} {n : S.LocalSequence} (hy : S.DegreeCompatible y x.1) (hn :
+    S.IsBoundedVolumeZeroFamily u n) :
     Tendsto (fun i => (∑ ℓ ∈ supportFunction (u i), Real.log ℓ * (S.A.pl ℓ).b (y i) (n i ℓ)) / ((S.lam i : ℝ) ^ 2 * R.J i))
       (R.U : Filter ℕ) (𝓝 ((Place2.fin u).depth R * (S.stageFactor (.fin u)).busemannSlope x (S.point2 u n))) := by
   refine ((tendsto_log_div_J hu).mul ((S.finite_stage_factor_spec hu).weighted_sum_tendsto x y n hy hn)).congr' ?_
@@ -128,7 +135,8 @@ theorem weighted_dist_sum_le {n : S.LocalSequence} (hn : S.IsBoundedVolumeZeroFa
     ∑ ℓ ∈ supportFunction (u i), dist (n i ℓ) ImportedChain.o * Real.log ℓ ≤ a * (S.lam i * R.J i) := by
   have h0 : 0 ≤ (Place2.fin u).depth R * dist (S.point2 u n) ((S.stageFactor (.fin u)).ν 0) :=
     mul_nonneg hu.2.1.tendsto_log_div.2 dist_nonneg
-  have lim := ((tendsto_log_div_J hu).pow 2).mul ((S.finite_stage_factor_spec hu).tendsto_dist_sq _ _ hn (S.origin_family_and_model_zero hu).1)
+  have lim := ((tendsto_log_div_J hu).pow 2).mul ((S.finite_stage_factor_spec hu).tendsto_dist_sq _ _ hn
+      (S.origin_family_and_model_zero hu).1)
   rw [← (S.origin_family_and_model_zero hu).2, ← mul_pow] at lim
   filter_upwards [lim.eventually_le_const (pow_lt_pow_left₀ ha h0 two_ne_zero), hu.1, S.eventually_scale_bounds2]
     with i hi h2 ⟨hl, hIndexJ, _⟩

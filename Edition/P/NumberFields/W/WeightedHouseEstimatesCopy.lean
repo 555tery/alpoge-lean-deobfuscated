@@ -137,17 +137,17 @@ theorem weightedHouse_aeval_monomial_le (ℓ t : ℝ) (x : Fin r → MvPolynomia
   exact (weighted_house_pow_le ℓ _ _).trans (pow_le_pow_left₀ (weighted_house_nonneg ℓ _) (hx i) _)
 
 theorem weightedHouse_aeval_pderiv_le (ℓ β t : ℝ) (m : ℕ) (x : Fin r → MvPolynomial (Fin r) F)
-    (H : MvPolynomial (Fin r) F) (j : Fin r) (hPos12 : 0 ≤ t) (htLower : t ≤ 1)
-    (hx : ∀ k, weightedHouseSum ℓ (x k) ≤ t) (hEntropyLe : ∀ μ : Fin r →₀ ℕ, μ.degree < 2 → H.coeff μ = 0)
-    (hHarmonic2 : ∀ μ : Fin r →₀ ℕ, m ≤ μ.degree → H.coeff μ = 0)
-    (hHEstimate : ∀ μ, house (H.coeff μ) ≤ Real.exp β) :
+    (H : MvPolynomial (Fin r) F) (j : Fin r) (hTNonneg16 : 0 ≤ t) (hTLeOne5 : t ≤ 1)
+    (hx : ∀ k, weightedHouseSum ℓ (x k) ≤ t) (hLowCoeffZero : ∀ μ : Fin r →₀ ℕ, μ.degree < 2 → H.coeff μ = 0)
+    (hHighCoeffZero2 : ∀ μ : Fin r →₀ ℕ, m ≤ μ.degree → H.coeff μ = 0)
+    (hCoeffHouseLe4 : ∀ μ, house (H.coeff μ) ≤ Real.exp β) :
     weightedHouseSum ℓ (aeval x (pderiv j H)) ≤ (m : ℝ) ^ (r + 1) * Real.exp β * t := by
   classical
   have hsupp : ∀ μ ∈ H.support, 2 ≤ μ.degree ∧ μ.degree < m := by
     intro μ hμ
     rw [MvPolynomial.mem_support_iff] at hμ
-    exact ⟨not_lt.mp fun h => hμ (hEntropyLe μ h), not_le.mp fun h => hμ (hHarmonic2 μ h)⟩
-  have hPointwise : ∀ μ ∈ H.support, weightedHouseSum ℓ (aeval x (pderiv j (monomial μ (H.coeff μ)))) ≤
+    exact ⟨not_lt.mp fun h => hμ (hLowCoeffZero μ h), not_le.mp fun h => hμ (hHighCoeffZero2 μ h)⟩
+  have hTermBound : ∀ μ ∈ H.support, weightedHouseSum ℓ (aeval x (pderiv j (monomial μ (H.coeff μ)))) ≤
       (m : ℝ) * Real.exp β * t := by
     intro μ hμ
     obtain ⟨h2, hm⟩ := hsupp μ hμ
@@ -158,14 +158,14 @@ theorem weightedHouse_aeval_pderiv_le (ℓ β t : ℝ) (m : ℕ) (x : Fin r → 
     · rw [hj, Nat.cast_zero, zero_mul, zero_mul]; positivity
     · have hle : Finsupp.single j 1 ≤ μ :=
         Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr hj)
-      have hdeg : (μ - Finsupp.single j 1).degree + 1 = μ.degree := by
+      have hDegreeEq : (μ - Finsupp.single j 1).degree + 1 = μ.degree := by
         conv_rhs => rw [← tsub_add_cancel_of_le hle]
         rw [map_add, Finsupp.degree_single]
-      have hPowBound8 : t ^ (μ - Finsupp.single j 1).degree ≤ t :=
-        pow_le_of_le_one hPos12 htLower (by omega)
-      have hCoordBound2 : (μ j : ℝ) ≤ m := by exact_mod_cast (Finsupp.le_degree j μ).trans hm.le
-      exact mul_le_mul (mul_le_mul hCoordBound2 (hHEstimate μ) (house_nonneg _) (Nat.cast_nonneg _)) hPowBound8
-        (pow_nonneg hPos12 _) (by positivity)
+      have hPowLeSelf : t ^ (μ - Finsupp.single j 1).degree ≤ t :=
+        pow_le_of_le_one hTNonneg16 hTLeOne5 (by omega)
+      have hCoordLe : (μ j : ℝ) ≤ m := by exact_mod_cast (Finsupp.le_degree j μ).trans hm.le
+      exact mul_le_mul (mul_le_mul hCoordLe (hCoeffHouseLe4 μ) (house_nonneg _) (Nat.cast_nonneg _)) hPowLeSelf
+        (pow_nonneg hTNonneg16 _) (by positivity)
   have hcard : H.support.card ≤ m ^ r := by
     calc H.support.card = (H.support.image (fun μ : Fin r →₀ ℕ => (μ : Fin r → ℕ))).card :=
           (Finset.card_image_of_injective _ DFunLike.coe_injective).symm
@@ -181,7 +181,7 @@ theorem weightedHouse_aeval_pderiv_le (ℓ β t : ℝ) (m : ℕ) (x : Fin r → 
         conv_lhs => rw [as_sum H]
         rw [map_sum, map_sum]
     _ ≤ ∑ μ ∈ H.support, (m : ℝ) * Real.exp β * t :=
-        (weighted_house_sum_le ℓ _ _).trans (Finset.sum_le_sum hPointwise)
+        (weighted_house_sum_le ℓ _ _).trans (Finset.sum_le_sum hTermBound)
     _ = H.support.card * ((m : ℝ) * Real.exp β * t) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ (m : ℝ) ^ r * ((m : ℝ) * Real.exp β * t) := by
         gcongr
@@ -211,20 +211,20 @@ theorem aeval_add_sub_linear_mem_sq {R S σ : Type} [CommRing R] [CommRing S] [A
     have hp1 : aeval (x + δ) p - aeval x p ∈ Ideal.span (Set.range δ) := by
       have := Ideal.add_mem _ (Ideal.pow_le_self two_ne_zero hp) hs
       rwa [sub_add_cancel] at this
-    have hSingle : ∑ j, aeval x (pderiv j (X n : MvPolynomial σ R)) * δ j = δ n := by
+    have hPderivSum : ∑ j, aeval x (pderiv j (X n : MvPolynomial σ R)) * δ j = δ n := by
       simp [pderiv_X, Pi.single_apply]
     have hsum : ∑ j, aeval x (pderiv j (p * X n)) * δ j =
         aeval x p * δ n + x n * ∑ j, aeval x (pderiv j p) * δ j := by
-      rw [← hSingle, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      rw [← hPderivSum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul, aeval_X]
       ring
-    have hAux : aeval (x + δ) (p * X n) - aeval x (p * X n) -
+    have hTaylorEq : aeval (x + δ) (p * X n) - aeval x (p * X n) -
         ∑ j, aeval x (pderiv j (p * X n)) * δ j =
         x n * (aeval (x + δ) p - aeval x p - ∑ j, aeval x (pderiv j p) * δ j) +
           (aeval (x + δ) p - aeval x p) * δ n := by
       rw [hsum, map_mul, map_mul, aeval_X, aeval_X, Pi.add_apply]; ring
-    rw [hAux]
+    rw [hTaylorEq]
     refine Ideal.add_mem _ (Ideal.mul_mem_left _ _ hp) ?_
     rw [pow_two]
     exact Ideal.mul_mem_mul hp1 (Ideal.subset_span ⟨n, rfl⟩)
@@ -263,10 +263,10 @@ theorem aeval_mem_span_X {R : Type} [CommRing R] {r : ℕ}
   simpa using hx k
 
 theorem pderiv_mem_span_X {R : Type} [CommRing R] {r : ℕ} (H : MvPolynomial (Fin r) R)
-    (hEntropyLe : ∀ μ : Fin r →₀ ℕ, μ.degree < 2 → H.coeff μ = 0) (j : Fin r) :
+    (hLowCoeffZero : ∀ μ : Fin r →₀ ℕ, μ.degree < 2 → H.coeff μ = 0) (j : Fin r) :
     pderiv j H ∈ Ideal.span (Set.range (X : Fin r → MvPolynomial (Fin r) R)) := by
   refine mem_span_X_of_constantCoeff_zero _ ?_
-  rw [constantCoeff_eq, coeff_pderiv, hEntropyLe _ (by simp), zero_mul]
+  rw [constantCoeff_eq, coeff_pderiv, hLowCoeffZero _ (by simp), zero_mul]
 
 end Ideals
 
@@ -305,13 +305,13 @@ theorem exp_parameter_bounds (m r : ℕ) (ℓ β A : ℝ) (hm : 1 ≤ m) (hr : 1
       Real.exp β * Real.exp (-A) ≤ 1 / 4 ∧ 4 ≤ Real.exp A ∧ Real.exp β ≤ Real.exp A := by
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hOneLe3 : (r : ℝ) ≤ m * r := by nlinarith
+  have hRLeMR : (r : ℝ) ≤ m * r := by nlinarith
   have h12 : 12 ≤ 3 * (m : ℝ) * (r + 3) := by nlinarith
   have hExpNegTwelve : Real.exp (-12) ≤ 1 / 13 := by
     rw [Real.exp_neg, inv_eq_one_div]
     exact one_div_le_one_div_of_le (by norm_num) (by linarith [Real.add_one_le_exp (12 : ℝ)])
-  have hShiftMem2 : Real.exp (ℓ - A) ≤ 1 / 13 := (Real.exp_le_exp.mpr (by linarith)).trans hExpNegTwelve
-  have hExpSubBound : Real.exp (ℓ - A) ≤ Real.exp ℓ * (1 / 13) := by
+  have hExpLe : Real.exp (ℓ - A) ≤ 1 / 13 := (Real.exp_le_exp.mpr (by linarith)).trans hExpNegTwelve
+  have hExpMulLe : Real.exp (ℓ - A) ≤ Real.exp ℓ * (1 / 13) := by
     calc Real.exp (ℓ - A) ≤ Real.exp (ℓ + -12) := Real.exp_le_exp.mpr (by linarith)
       _ = Real.exp ℓ * Real.exp (-12) := Real.exp_add _ _
       _ ≤ Real.exp ℓ * (1 / 13) := by gcongr
@@ -323,18 +323,18 @@ theorem exp_parameter_bounds (m r : ℕ) (ℓ β A : ℝ) (hm : 1 ≤ m) (hr : 1
       _ = 2 * (Real.exp ℓ * Real.exp (-12)) := by rw [Real.exp_add]
       _ ≤ 2 * (Real.exp ℓ * (1 / 13)) := by gcongr
       _ ≤ Real.exp ℓ := by linarith
-  · have hLeExp : (m : ℝ) ≤ Real.exp m := by linarith [Real.add_one_le_exp (m : ℝ)]
-    have hrExp : (r : ℝ) ≤ Real.exp r := by linarith [Real.add_one_le_exp (r : ℝ)]
-    have hPowBound8 : (m : ℝ) ^ (r + 1) ≤ Real.exp (((r : ℝ) + 1) * m) := by
-      calc (m : ℝ) ^ (r + 1) ≤ Real.exp m ^ (r + 1) := pow_le_pow_left₀ (by positivity) hLeExp _
+  · have hMLeExp : (m : ℝ) ≤ Real.exp m := by linarith [Real.add_one_le_exp (m : ℝ)]
+    have hRLeExp : (r : ℝ) ≤ Real.exp r := by linarith [Real.add_one_le_exp (r : ℝ)]
+    have hPowLeSelf : (m : ℝ) ^ (r + 1) ≤ Real.exp (((r : ℝ) + 1) * m) := by
+      calc (m : ℝ) ^ (r + 1) ≤ Real.exp m ^ (r + 1) := pow_le_pow_left₀ (by positivity) hMLeExp _
         _ = Real.exp (((r : ℝ) + 1) * m) := by rw [← Real.exp_nat_mul]; push_cast; ring_nf
     have hExpNegEight : Real.exp (-8) ≤ 1 / 81 := by
       have h2 : (3 : ℝ) ≤ Real.exp 2 := by linarith [Real.add_one_le_exp (2 : ℝ)]
-      have hAuxBound : Real.exp 8 = Real.exp 2 ^ 4 := by rw [← Real.exp_nat_mul]; norm_num
-      have hEightyOneLe : (81 : ℝ) ≤ Real.exp 8 := by
-        rw [hAuxBound]; nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 3) h2 4]
+      have hExpEightEq : Real.exp 8 = Real.exp 2 ^ 4 := by rw [← Real.exp_nat_mul]; norm_num
+      have hExpEightGe : (81 : ℝ) ≤ Real.exp 8 := by
+        rw [hExpEightEq]; nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 3) h2 4]
       rw [Real.exp_neg, inv_eq_one_div]
-      exact one_div_le_one_div_of_le (by norm_num) hEightyOneLe
+      exact one_div_le_one_div_of_le (by norm_num) hExpEightGe
     calc (r : ℝ) * ((m : ℝ) ^ (r + 1) * Real.exp β * (2 * Real.exp (ℓ - A)))
         ≤ Real.exp r * (Real.exp (((r : ℝ) +   1) * m) * Real.exp β * (2 * Real.exp (ℓ - A))) := by
           gcongr

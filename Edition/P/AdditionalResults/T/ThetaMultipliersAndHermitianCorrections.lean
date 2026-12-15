@@ -23,7 +23,7 @@ variable {G : Type} [AddCommGroup G] {c : G → ℂ} (c0 : ∀ a, c a ≠ 0)
 include c0 q
 
 theorem pow (a b : G) (n : ℕ) : c (a + n • b) = (c (a + b) / c (a - b)) ^ n * c (a - n • b) := by
-  have hrZeroCond := div_ne_zero (c0 (a + b)) (c0 (a - b))
+  have hRNe7 := div_ne_zero (c0 (a + b)) (c0 (a - b))
   induction n using Nat.twoStepInduction with
   | zero => simp
   | one => rw [one_nsmul, pow_one, div_mul_cancel₀ _ (c0 _)]
@@ -35,7 +35,7 @@ theorem pow (a b : G) (n : ℕ) : c (a + n • b) = (c (a + b) / c (a - b)) ^ n 
     rw [show a - (n + 1) • b + b = a - n • b by simp only [succ_nsmul]; abel,
       show a - (n + 1) • b - b = a - (n + 2) • b by simp only [succ_nsmul]; abel] at e2
     generalize c (a + b) / c (a - b) = r at *
-    refine mul_right_cancel₀ (mul_ne_zero (mul_ne_zero (pow_ne_zero n hrZeroCond) (c0 (a - n • b)))
+    refine mul_right_cancel₀ (mul_ne_zero (mul_ne_zero (pow_ne_zero n hRNe7) (c0 (a - n • b)))
       (pow_ne_zero 2 (c0 0))) ?_
     linear_combination e1 - r ^ (2 * n + 2) * e2
 
@@ -45,9 +45,9 @@ theorem multiplier_neg (a : G) : c (-a) = c a := by
   refine mul_right_cancel₀ (mul_ne_zero (c0 a) (pow_ne_zero 2 (c0 0))) ?_
   linear_combination e
 
-theorem exists_lattice_matrix_factorization (b : G) (n : ℕ) : c (n • b) = (c b / c 0) ^ n ^ 2 * c 0 := by
+theorem sq_relation (b : G) (n : ℕ) : c (n • b) = (c b / c 0) ^ n ^ 2 * c 0 := by
   have z := c0 0
-  have hrZeroCond := div_ne_zero (c0 b) z
+  have hRNe7 := div_ne_zero (c0 b) z
   induction n using Nat.twoStepInduction with
   | zero => simp
   | one => simp [z]
@@ -57,15 +57,15 @@ theorem exists_lattice_matrix_factorization (b : G) (n : ℕ) : c (n • b) = (c
       ← div_mul_cancel₀ (c b) z] at e
     simp only [mul_div_cancel_right₀ _ z] at e
     generalize c b / c 0 = r at *
-    refine mul_right_cancel₀ (mul_ne_zero (pow_ne_zero (n ^ 2) hrZeroCond) (pow_ne_zero 3 z)) ?_
+    refine mul_right_cancel₀ (mul_ne_zero (pow_ne_zero (n ^ 2) hRNe7) (pow_ne_zero 3 z)) ?_
     linear_combination e
 
 theorem normalize_with_positions {ρ : G → G → ℂ} {L : AddSubgroup G} (r₁ : ∀ a a' b, ρ (a + a') b = ρ a b * ρ a' b)
     (r₂ : ∀ a b, ρ a b * ρ b a = 1) (r₃ : ∀ a, ρ a a = 1)
     (remaining_condition : ∀ a, ∀ l ∈ L, c (a + l) = ρ a l * c a) {n : ℕ} {a b : G} (ha : (n * (4 * n)) • a ∈ L)
     (hb : (n * (4 * n)) • b ∈ L) : c ((4 * n) • a) = c 0 ∧ ρ ((4 * n) • a) ((4 * n) • b) = 1 := by
-  have hrZeroCond : ∀ a b, ρ a b ≠ 0 := fun a b => left_ne_zero_of_mul_eq_one (r₂ a b)
-  have z : ∀ b, ρ 0 b = 1 := fun b => mul_left_cancel₀ (hrZeroCond 0 b) (by rw [← r₁, add_zero, mul_one])
+  have hRNe7 : ∀ a b, ρ a b ≠ 0 := fun a b => left_ne_zero_of_mul_eq_one (r₂ a b)
+  have z : ∀ b, ρ 0 b = 1 := fun b => mul_left_cancel₀ (hRNe7 0 b) (by rw [← r₁, add_zero, mul_one])
   have p1 : ∀ (k : ℕ) a b, ρ (k • a) b = ρ a b ^ k := fun k a b => by
     induction k with
     | zero => rw [zero_nsmul, z, pow_zero]
@@ -79,11 +79,11 @@ theorem normalize_with_positions {ρ : G → G → ℂ} {L : AddSubgroup G} (r�
   constructor
   · have e1 := remaining_condition 0 _ ha
     have e2 := remaining_condition a _ ha
-    rw [zero_add, z, one_mul, exists_lattice_matrix_factorization c0 q, mul_eq_right₀ (c0 0)] at e1
-    rw [p2, r₃, one_pow, one_mul, ← succ_nsmul', exists_lattice_matrix_factorization c0 q, ← eq_div_iff (c0 0),
+    rw [zero_add, z, one_mul, sq_relation c0 q, mul_eq_right₀ (c0 0)] at e1
+    rw [p2, r₃, one_pow, one_mul, ← succ_nsmul', sq_relation c0 q, ← eq_div_iff (c0 0),
       show (K + 1) ^ 2 = K ^ 2 + 2 * K + 1 by ring, pow_succ, pow_add, e1, one_mul,
       mul_eq_right₀ (div_ne_zero (c0 a) (c0 0))] at e2
-    rw [exists_lattice_matrix_factorization c0 q, show (4 * n) ^ 2 = 2 * K * 2 by rw [← hK]; ring, pow_mul, e2, one_pow, one_mul]
+    rw [sq_relation c0 q, show (4 * n) ^ 2 = 2 * K * 2 by rw [← hK]; ring, pow_mul, e2, one_pow, one_mul]
   · have k : ∀ a b, K • b ∈ L → ρ a b ^ K = (c (a + b) / c (a - b)) ^ K * ρ b a ^ K :=
       fun a b hb => by
         have e := pow c0 q a b K
@@ -93,11 +93,11 @@ theorem normalize_with_positions {ρ : G → G → ℂ} {L : AddSubgroup G} (r�
     have e1 := k a b hb
     have e2 := k b a ha
     rw [add_comm b, ← neg_sub a, multiplier_neg c0 q] at e2
-    have e3 : ρ a b ^ K * ρ b a ^ K = 1 := by rw [← mul_pow, r₂, one_pow]
+    have hCoordEq19 : ρ a b ^ K * ρ b a ^ K = 1 := by rw [← mul_pow, r₂, one_pow]
     rw [p1, p2, ← pow_mul, show 4 * n * (4 * n) = K * 4 by rw [← hK]; ring, pow_mul]
     generalize ρ a b ^ K = x, ρ b a ^ K = y, (c (a + b) / c (a - b)) ^ K = t at *
     have hEstimate12 : x * x = y * y := by linear_combination x * e1 - y * e2
-    linear_combination x ^ 2 * hEstimate12 + (x * y + 1) * e3
+    linear_combination x ^ 2 * hEstimate12 + (x * y + 1) * hCoordEq19
 
 end
 
@@ -191,14 +191,14 @@ theorem holomorphic (hPos22 : CellAssignment Ω) (h : H.IsHermitian)
     have e1 := Complex.sub_conj (hermitianForm H (P a) (P b))
     have e2 : hcLe2 b.1 ⬝ᵥ Ω *ᵥ hcLe2 a.1 = hcLe2 a.1 ⬝ᵥ Ω *ᵥ hcLe2 b.1 := by
       rw [dotProduct_mulVec, ← mulVec_transpose, hPos22.1.eq, dotProduct_comm]
-    have e3 : ((sym a b : ℝ) : ℂ) = hcLe2 a.1 ⬝ᵥ hcLe2 b.2 - hcLe2 b.1 ⬝ᵥ hcLe2 a.2 := by
+    have hCoordEq19 : ((sym a b : ℝ) : ℂ) = hcLe2 a.1 ⬝ᵥ hcLe2 b.2 - hcLe2 b.1 ⬝ᵥ hcLe2 a.2 := by
       simp [sym, hcLe2, dotProduct, mul_comm]
     rw [e, e, hermitian_pair_swap h (P a)]
     rw [hP] at e1 ⊢
     rw [k] at e1
     push_cast at e1
     simp only [remaining_condition, dotProduct_add] at e1 ⊢
-    linear_combination e1 + 32 * Complex.I * e2 + 32 * Complex.I * e3
+    linear_combination e1 + 32 * Complex.I * e2 + 32 * Complex.I * hCoordEq19
   refine ⟨fun z => ∑ i, z i * (v (Pi.single i 1) ⬝ᵥ z), ?_, fun a => ?_⟩
   · simp only [dotProduct]
     fun_prop

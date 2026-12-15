@@ -16,7 +16,7 @@ open AlgebraicGeometry Module ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Com
 
 variable {k : Type} [Field k] {V : Variety2 k}
 
-private theorem regular_form_eq_regular_smul_wedge (hGAuxiliary2 : WedgeSumCollapse) {x : V.X}
+private theorem regular_form_eq_regular_smul_wedge (hWedge4 : WedgeSumCollapse) {x : V.X}
     {z : Fin V.dim → V.K} (hz : ∀ i, IsRegularAt2 x (z i))
     (hgen : ∀ f, IsRegularAt2 x f → ∃ c : Fin V.dim → V.K, (∀ l, IsRegularAt2 x (c l)) ∧
       KaehlerDifferential.D k V.K f = ∑ l, c l • KaehlerDifferential.D k V.K (z l))
@@ -26,7 +26,7 @@ private theorem regular_form_eq_regular_smul_wedge (hGAuxiliary2 : WedgeSumColla
   choose y hy using hz
   choose c' hc' using hc
   choose a' ha' using ha
-  obtain ⟨s, hs⟩ := hGAuxiliary2 k V.K (V.X.presheaf.stalk x) V.dim y (fun b => by
+  obtain ⟨s, hs⟩ := hWedge4 k V.K (V.X.presheaf.stalk x) V.dim y (fun b => by
     obtain ⟨e, he, hD⟩ := hgen _ ⟨b, rfl⟩
     choose e' hOneLeE4 using he
     exact ⟨e', by simp only [hOneLeE4, hy]; exact hD⟩) T c' a'
@@ -80,7 +80,7 @@ private theorem exists_affine_open_mem (x : V.X) : ∃ U : V.X.affineOpens, x �
   exact ⟨⟨U, hU⟩, hxU⟩
 
 private theorem exists_divisor_of_nonzero_form (hCE : AffineCoordinatesExist) (hCB : LocalCoordDifferentialBasis)
-    (hK : KaehlerRankEqDim) (hGAuxiliary2 : WedgeSumCollapse) (ω : ⋀[V.K]^V.dim Ω[V.K⁄k]) (hω : ω ≠ 0) :
+    (hK : KaehlerRankEqDim) (hWedge4 : WedgeSumCollapse) (ω : ⋀[V.K]^V.dim Ω[V.K⁄k]) (hω : ω ≠ 0) :
     ∃ D : V.Divisor2, D.IsDivisorOf2 ω := by
   choose U hxU using fun x : V.X => exists_affine_open_mem x
   choose s t ht using fun x => hCE k V (U x) ⟨x, hxU x⟩
@@ -109,7 +109,7 @@ private theorem exists_divisor_of_nonzero_form (hCE : AffineCoordinatesExist) (h
   choose W hxW hW using hApproxDist
   have hApprox : ∀ x y, y ∈ W x → ∀ ω', IsRegularFormAt2 y ω' →
       ∃ a, IsRegularAt2 y a ∧ ω' = a • wedge2 (t x ∘ I x) := fun x y hy _ h =>
-    regular_form_eq_regular_smul_wedge hGAuxiliary2 (fun i => hreg x y (hW x y hy).1 (I x i)) (hW x y hy).2 h
+    regular_form_eq_regular_smul_wedge hWedge4 (fun i => hreg x y (hW x y hy).1 (I x i)) (hW x y hy).2 h
   have hwx : ∀ x y, y ∈ (U x).1 → IsRegularFormAt2 y (wedge2 (t x ∘ I x)) := fun x y hy =>
     ⟨1, fun _ => 1, fun _ => t x ∘ I x, fun _ => (localRing2 y).one_mem,
       fun _ i => hreg x y hy (I x i), by rw [Fin.sum_univ_one, one_smul]⟩
@@ -146,12 +146,12 @@ namespace ArithmeticCore.Complete2
 open AlgebraicGeometry ArithmeticCore.Complete2.TopFormDivisorExistence
 
 theorem top_form_divisor_existence : TopFormDivisorExistence := by
-  intro hCE _ hCB hK hGAuxiliary2 k _ V
-  refine ⟨fun ω hω => exists_divisor_of_nonzero_form hCE hCB hK hGAuxiliary2 ω hω, ?_⟩
+  intro hCE _ hCB hK hWedge4 k _ V
+  refine ⟨fun ω hω => exists_divisor_of_nonzero_form hCE hCB hK hWedge4 ω hω, ?_⟩
   obtain ⟨U, hU⟩ := exists_affine_open_mem (genericPoint V.X)
   obtain ⟨s, t, ht⟩ := hCE k V U ⟨_, hU⟩
   obtain ⟨I, hI, -⟩ := hCB k V U s t _ ht hU
-  obtain ⟨D, hD⟩ := exists_divisor_of_nonzero_form hCE hCB hK hGAuxiliary2 _
+  obtain ⟨D, hD⟩ := exists_divisor_of_nonzero_form hCE hCB hK hWedge4 _
     (wedge_ne_zero_and_spans hK (z := t ∘ I) hI).1
   exact ⟨D, _, hD⟩
 

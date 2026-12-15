@@ -40,11 +40,11 @@ private theorem jacobian_det_ne_zero_of_regular_system {ι K : Type} [Fintype ι
     {T : Finset ι} {ρ : ι → MvPolynomial ι ℤ} {w : ι → K} (h : ArithmeticCore.V.Vojta.IsRegularSystemAt T ρ w) :
     (Matrix.of fun i j : {l // l ∉ T} => aeval w (pderiv (j : ι) (ρ i))).det ≠ 0 := by
   intro hDetAux4
-  obtain ⟨v, hWitness, hMove⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
+  obtain ⟨v, hWitness, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hDetAux4
   let V : ι → K := fun l => if hl : l ∈ T then 0 else v ⟨l, hl⟩
   have hV : V = 0 := by
     refine h.2 V (fun l hl => by simp [V, hl]) fun i hi => ?_
-    have hi' := congrFun hMove ⟨i, hi⟩
+    have hi' := congrFun hMulVecZero ⟨i, hi⟩
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply] at hi'
     rw [← hi', ← Fintype.sum_subtype_add_sum_subtype (· ∈ T)]
     rw [Finset.sum_eq_zero (fun l _ => by simp [V, l.2]), zero_add]
@@ -62,10 +62,10 @@ private theorem constantCoeff_aeval_eq {ι T F : Type} [Field F] {x : ι → F}
   congr 1
 
 theorem IsRegularFraction.pderiv2 {ι F : Type} [Fintype ι] [Field F] {T : Finset ι}
-    {residueMap : ι → MvPolynomial ι ℤ} {x : ι → F} (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x)
+    {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F} (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x)
     {w : ι → MvPowerSeries T F} (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) {f : MvPowerSeries T F} (hf : IsRegularFraction x w f)
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) {f : MvPowerSeries T F} (hf : IsRegularFraction x w f)
     (t : T) : IsRegularFraction x w (MvPowerSeries.pderiv t f) := by
   classical
   set D := MvPowerSeries.pderiv (R := F) t with hD
@@ -76,7 +76,7 @@ theorem IsRegularFraction.pderiv2 {ι F : Type} [Fintype ι] [Field F] {T : Fins
     exact hPolyBound4 _
   have hVanish : ∀ l ∈ T, D (w l) ∈ regularSubalgebra x w := by
     intro l hl
-    have h := hTEstimate ⟨l, hl⟩
+    have h := hShiftX3 ⟨l, hl⟩
     simp only at h
     rw [h, map_add, Derivation.map_algebraMap, zero_add, hD, MvPowerSeries.pderiv_X,
       Pi.single_apply]
@@ -84,13 +84,13 @@ theorem IsRegularFraction.pderiv2 {ι F : Type} [Fintype ι] [Field F] {T : Fins
     · exact one_mem _
     · exact zero_mem _
   let J : Matrix {l // l ∉ T} {l // l ∉ T} (MvPowerSeries T F) :=
-    Matrix.of fun j i => aeval w (MvPolynomial.pderiv (i : ι) (residueMap j))
+    Matrix.of fun j i => aeval w (MvPolynomial.pderiv (i : ι) (polys5 j))
   let u : {l // l ∉ T} → MvPowerSeries T F := fun i => D (w i)
   let b : {l // l ∉ T} → MvPowerSeries T F :=
-    fun j => -∑ l : {l // l ∈ T}, aeval w (MvPolynomial.pderiv (l : ι) (residueMap j)) * D (w l)
+    fun j => -∑ l : {l // l ∈ T}, aeval w (MvPolynomial.pderiv (l : ι) (polys5 j)) * D (w l)
   have hJPow : J.mulVec u = b := by
     funext j
-    have h0 := derivation_aeval_of_scalar_tower D w (residueMap j)
+    have h0 := derivation_aeval_of_scalar_tower D w (polys5 j)
     rw [hw j j.2, map_zero, ← Fintype.sum_subtype_add_sum_subtype (· ∈ T)] at h0
     simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, J, u, b]
     exact eq_neg_of_add_eq_zero_left (by rw [add_comm]; convert h0.symm)

@@ -20,7 +20,8 @@ namespace ArithmeticResults
 open ArithmeticCore.ExtendedVars.RationalPlaces
 
 theorem radical_alternative_of_local_bounds_proof : RadicalAlternativeOfLocalBounds :=
-  large_prime_local_bound_of_inputs weighted_order_height_bound vanishing_order_volume_bound cyclotomic_unramified_away_from_p prime_below_and_order_scaling weighted_sum_base_change_bound
+  large_prime_local_bound_of_inputs weighted_order_height_bound vanishing_order_volume_bound
+      cyclotomic_unramified_away_from_p prime_below_and_order_scaling weighted_sum_base_change_bound
     (scaled_j_radical_bound_of_inputs height_place_estimates)
 
 end ArithmeticResults

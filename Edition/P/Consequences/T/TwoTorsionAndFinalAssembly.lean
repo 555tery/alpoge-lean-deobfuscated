@@ -62,7 +62,8 @@ theorem final_assembly_holds2 : FinalAssemblyStatement := by
   have h4 : mappedCurve.twoTorsionPolynomial.a ≠ 0 := by simp [WeierstrassCurve.twoTorsionPolynomial]
   have hcast : ∀ n : ℕ, ((n : AlgebraicNumbers2) : ℂ) = n := fun n => map_natCast (algebraMap AlgebraicNumbers2 ℂ) n
   have hRestriction6 : δ ^ 12 ∈ K := by rw [hδ, hW7, WeierstrassCurve.map_Δ]; exact hEmbeddingMemK _
-  obtain ⟨L, hKL, hFinite10, hDegLeOne, hProductAux13, hroots⟩ := exists_polynomial_data K δ mappedCurve.twoTorsionPolynomial.toPoly hKFinite3 hRestriction6
+  obtain ⟨L, hKL, hFinite10, hDegLeOne, hProductAux13, hroots⟩ :=
+      exists_polynomial_data K δ mappedCurve.twoTorsionPolynomial.toPoly hKFinite3 hRestriction6
     (Cubic.ne_zero_of_a_ne_zero h4) (Cubic.natDegree_of_a_ne_zero h4).le
     (fun i => by rw [hf, Polynomial.coeff_map]; exact hEmbeddingMemK _)
   have hEmbeddingRestrict : ∀ t, ι t ∈ L := fun t => hKL (hEmbeddingMemK t)

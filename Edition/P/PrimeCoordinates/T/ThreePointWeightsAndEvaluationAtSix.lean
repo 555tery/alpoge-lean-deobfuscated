@@ -20,7 +20,8 @@ section R
 variable {p : ℕ} [Fact p.Prime]
 theorem projective_pair_eval_six_eq_six_or_two (hp : 7 ≤ p) {a : ℕ} (ha : Even a) {f g : (ZMod p)[X]} (h : IsCoprime f g)
     (hpos : 0 < diagonalPairScore (fun _ => a) (zeroTwoThreePoints p) f g) :
-    projectivePairEval f g ((6 : ZMod p) : OnePoint _) = (6 : ZMod p) ∨ projectivePairEval f g ((6 : ZMod p) : OnePoint _) = (2 : ZMod p) :=
+    projectivePairEval f g ((6 : ZMod p) : OnePoint _) = (6 : ZMod p) ∨ projectivePairEval f g ((6 : ZMod p) :
+        OnePoint _) = (2 : ZMod p) :=
   ProjectivePairScores.projectivePairEval_six_eq_six_or_two hp ha h hpos
 variable (N : Finset (OnePoint (ZMod p))) (ω : ℝ≥0)
 theorem constant_weight_formula_le_one (h₁ : 2 ≤ (N.card : ℝ) * ω) (h₂ : ω ≤ 1) :
@@ -39,7 +40,8 @@ theorem three_point_weight_formula_ge_one (h3 : N.card = 3) (h₁ : 1 ≤ ω) (h
   rw [min_eq_right (by linarith), h3]
   push_cast
   linarith
-theorem three_point_weight_bound_outside_gaps (h3 : N.card = 3) (h : ∀ i : ℤ, ¬ (2 * (p : ℝ) ^ i < 3 * ω ∧ 3 * (ω : ℝ) < 4 * (p : ℝ) ^ i)) :
+theorem three_point_weight_bound_outside_gaps (h3 : N.card = 3) (h : ∀ i : ℤ, ¬ (2 * (p : ℝ) ^ i < 3 * ω ∧
+    3 * (ω : ℝ) < 4 * (p : ℝ) ^ i)) :
     5 * uniformLimitDensity N ω ≤ 3 * ω := by
   have := ProjectivePairScores.asymptoticScore_le_of_no_pow_window N ω h3 h
   rw [← NNReal.coe_le_coe]

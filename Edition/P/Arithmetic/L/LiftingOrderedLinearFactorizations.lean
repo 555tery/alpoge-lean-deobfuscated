@@ -9,7 +9,7 @@ public import P.Arithmetic.I.IntegralSizeAndDerivationStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial
 
 theorem exists_lift_of_monic_factorization {R L F : Type} [CommRing R] [IsDomain R] [Field L] [IsAlgClosed L]
@@ -61,10 +61,10 @@ theorem exists_lift_of_monic_factorization {R L F : Type} [CommRing R] [IsDomain
       · rw [Fin.insertNth_apply_same, hcj]
       · rw [Fin.insertNth_apply_succAbove, hχ']
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms
 
-theorem ArithmeticCore.UniformSelection.HeightDescent.character_bound : ArithmeticCore.UniformSelection.HeightDescent.MonicFactorizationLifting := by
+theorem ArithmeticCore.UniformSelection.PolyNorms.character_bound : ArithmeticCore.UniformSelection.PolyNorms.MonicFactorizationLifting := by
   intro s n q χ c hq h
-  refine ArithmeticCore.UniformSelection.HeightDescent.exists_lift_of_monic_factorization (L := ArithmeticCore.UniformSelection.HeightDescent.FunctionFieldAlgebraicClosure s) (fun a b hab => Subtype.ext hab)
+  refine ArithmeticCore.UniformSelection.PolyNorms.exists_lift_of_monic_factorization (L := ArithmeticCore.UniformSelection.PolyNorms.FunctionFieldAlgebraicClosure s) (fun a b hab => Subtype.ext hab)
     (fun z hz => ?_) χ n q c hq h
   exact ⟨⟨z, isIntegral_trans z hz⟩, rfl⟩

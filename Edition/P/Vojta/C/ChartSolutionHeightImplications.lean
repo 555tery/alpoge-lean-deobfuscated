@@ -24,7 +24,7 @@ public import P.Vojta.S.SummingLocalHeightInequalities
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses.IsChartSolution
+namespace ArithmeticCore.V.Main7.Main9.IsChartSolution
 
 theorem lift_of_expansion_and_residues : CommutingFrameStep := bounded_basis_change_of_expansion
 
@@ -91,4 +91,4 @@ theorem all : CommutingFrameStep ∧
     volume_bound_of_log_jacobian_split,
     global_height_bound_of_local_estimates⟩
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses.IsChartSolution
+end ArithmeticCore.V.Main7.Main9.IsChartSolution

@@ -29,7 +29,7 @@ theorem mem_iff_residueField_preimage_top {X : Scheme} (x : X) (U : X.Opens) : x
 variable {K : Ground2} {r : ℕ} {κ : Type} {ρ : κ → MvPolynomial (Fin (r + 1)) K} {G : AbelianGroupModel K}
   {T : ProjectiveGroupFunctor ρ}
   {ψ : ∀ (R : Type) [CommRing R] [Algebra K R], T.CoordinateFamily R ≃+ Additive (Over.mk (specMap2 (algebraMap K R)) ⟶ G.X)}
-  (hψ : GoodReductionAwayFromS T ψ)
+  (hψ : IsNatural T ψ)
 
 omit hψ in
 theorem exists_field_point_detecting_opens (x : G.X.left) : ∃ (L : Type) (_ : Field L) (_ : Algebra K L)
@@ -39,18 +39,18 @@ theorem exists_field_point_detecting_opens (x : G.X.left) : ∃ (L : Type) (_ : 
     RingHom.toAlgebra (Spec.preimage (G.X.left.fromSpecResidueField x ≫ G.X.hom)).hom,
     G.X.left.fromSpecResidueField x, (Spec.map_preimage _).symm, mem_iff_residueField_preimage_top x⟩
 
-theorem iSup_chartOpen_eq_top2 : ⨆ j : {j // T.IsChart2 j}, chartOpen2 hψ j.1 = ⊤ := by
+theorem iSup_chartOpen_eq_top2 : ⨆ j : {j // T.degreeBound30 j}, chartOpen2 hψ j.1 = ⊤ := by
   refine eq_top_iff.2 fun x _ => ?_
   obtain ⟨L, _, _, f, hK, hmem⟩ := exists_field_point_detecting_opens (G := G) x
   have hP := morphism_pointOfMorphism (ψ := ψ) f hK
-  obtain ⟨j, y, hy⟩ := T.cover (tailCoords (ψ := ψ) f hK)
+  obtain ⟨j, y, hy⟩ := T.cover (pointOfMorphism (ψ := ψ) f hK)
   have h := (preimage_chartOpen_top_iff_coords hψ _ j).2 ⟨y, hy⟩
   rw [hP] at h
-  exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨j, T.isChart_ev_range hy⟩, (hmem _).2 h⟩
+  exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨j, T.chartOf2 hy⟩, (hmem _).2 h⟩
 
-variable {j : Fin (r + 1)} (hj : T.IsChart2 j)
+variable {j : Fin (r + 1)} (hj : T.degreeBound30 j)
 
-theorem chartOpen_inf_eq_basicOpen {i : Fin (r + 1)} (hi : T.IsChart2 i) :
+theorem chartOpen_inf_eq_basicOpen {i : Fin (r + 1)} (hi : T.degreeBound30 i) :
     chartOpen2 hψ j ⊓ chartOpen2 hψ i = G.X.left.basicOpen (ratio_const_of_sq_eq hψ hj i) := by
   ext x
   obtain ⟨L, _, _, f, hK, hmem⟩ := exists_field_point_detecting_opens (G := G) x
@@ -64,20 +64,20 @@ theorem chartOpen_inf_eq_basicOpen {i : Fin (r + 1)} (hi : T.IsChart2 i) :
       hx.trans (Scheme.Hom.preimage_mono _ (G.X.left.basicOpen_le (ratio_const_of_sq_eq hψ hj i)))
     exact ⟨hxj, (mem_chart_iff_isUnit_coord hψ hj hi _ hxj).2 ((preimage_basic_open_iff_is_unit_value hxj _).1 hx)⟩
 
-theorem coord_value_mul_transition {i : Fin (r + 1)} (hi : T.IsChart2 i) {R : Type} [CommRing R]
+theorem coord_value_mul_transition {i : Fin (r + 1)} (hi : T.degreeBound30 i) {R : Type} [CommRing R]
     (P : Spec (.of R) ⟶ G.X.left) (h_i : ⊤ ≤ P ⁻¹ᵁ chartOpen2 hψ i) (hCoordJ : ⊤ ≤ P ⁻¹ᵁ chartOpen2 hψ j)
     (l : Fin (r + 1)) : value2 P _ (ratio_const_of_sq_eq hψ hj l) = value2 P _ (ratio_const_of_sq_eq hψ hj i) * value2 P _ (ratio_const_of_sq_eq hψ hi l) := by
   letI : Algebra K R := (Spec.preimage (P ≫ G.X.hom)).hom.toAlgebra
   have hK : P ≫ G.X.hom = specMap2 (algebraMap K R) := (Spec.map_preimage _).symm
   have hP := morphism_pointOfMorphism (ψ := ψ) P hK
-  have hPointJ := chart_coords_eval_spec hψ hj (tailCoords (ψ := ψ) P hK) (by rw [hP]; exact hCoordJ)
-  have hPointI := chart_coords_eval_spec hψ hi (tailCoords (ψ := ψ) P hK) (by rw [hP]; exact h_i)
+  have hPointJ := chart_coords_eval_spec hψ hj (pointOfMorphism (ψ := ψ) P hK) (by rw [hP]; exact hCoordJ)
+  have hPointI := chart_coords_eval_spec hψ hi (pointOfMorphism (ψ := ψ) P hK) (by rw [hP]; exact h_i)
   rw [hP] at hPointJ hPointI
   exact congrFun (T.compatible3 hPointJ hPointI) l
 
 omit hj in
-def toImportedCharts : G.importedCharts (r + 1) where
-  IsChart2 := T.IsChart2
+def toChartAtlas : G.importedCharts (r + 1) where
+  degreeBound30 := T.degreeBound30
   domain j := chartOpen2 hψ j.1
   ratio j := ratio_const_of_sq_eq hψ j.2
   affine j := chartOpen_isAffineOpen j.2 hψ
@@ -86,15 +86,15 @@ def toImportedCharts : G.importedCharts (r + 1) where
   inf_eq i j := chartOpen_inf_eq_basicOpen hψ j.2 i.2
   ratio_mul _ _ P i j l hi hj := coord_value_mul_transition hψ j.2 i.2 P hi hj l
   generate j s := by
-    obtain ⟨p, hp⟩ := exists_bounded_lift_of_place hψ j.2 s
+    obtain ⟨p, hp⟩ := exists_polynomial_section hψ j.2 s
     exact ⟨p, fun R _ e P h => hp R e P.left (Over.w P) h⟩
 
 omit hj in
 theorem hasCoords_iff_importedCoordinates (P : T.CoordinateFamily Algebraic2) (y : Fin (r + 1) → Algebraic2) :
-    T.Has2 P y ↔ (toImportedCharts hψ).RepresentsPoint (ψ Algebraic2 P).toMul y := by
+    T.Has2 P y ↔ (toChartAtlas hψ).RepresentsPoint (ψ Algebraic2 P).toMul y := by
   constructor
   · rintro ⟨j, hy, hat⟩
-    have hj := T.isChart_ev_range hat
+    have hj := T.chartOf2 hat
     have h := (preimage_chartOpen_top_iff_coords hψ P j).2 ⟨_, hat⟩
     refine ⟨⟨j, hj⟩, h, hy, fun i => ?_⟩
     have e := congrFun (T.compatible3 hat (chart_coords_eval_spec hψ hj P h)) i
@@ -115,7 +115,7 @@ end ProjectiveChartRealization
 open ProjectiveChartRealization in
 theorem chart_structure_holds : ProjectiveChartRealization := by
   intro K G r κ ρ T ψ hψ
-  exact ⟨⟨toImportedCharts hψ, fun _ => Iff.rfl, hasCoords_iff_importedCoordinates hψ⟩, closed_subset_cut_by_homogeneous hψ⟩
+  exact ⟨⟨toChartAtlas hψ, fun _ => Iff.rfl, hasCoords_iff_importedCoordinates hψ⟩, closed_subset_cut_by_homogeneous hψ⟩
 
 end
 

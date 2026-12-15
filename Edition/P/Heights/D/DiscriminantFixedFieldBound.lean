@@ -50,16 +50,16 @@ theorem sq_mul_le_two_mul_cube {a b : ℕ} {S Ω : ℝ} (l : a ≤ b) (h0 : 0 �
   have p : (0 : ℝ) ≤ b ^ 3 * Ω := by positivity
   linarith [mul_le_mul_of_nonneg_left h (Nat.cast_nonneg (a ^ 2) : (0 : ℝ) ≤ _)]
 
-theorem reduction_main {I : ℕ → (F ≃+* F) → Prop} (coeffDerivation : ∀ (K : Type) [Field K] [NumberField K] (p : ℕ), p.Prime → (NumberField.discr K).natAbs.factorization p ≤ finrank ℚ K ^ 2)
-    (x_of_ground_relation_and_m : ∀ (L : IntermediateField ℚ F) [NumberField L] (p : ℕ), p.Prime → p ∣ (NumberField.discr L).natAbs → ∃ s, I p s ∧ ¬ ∀ z ∈ L, s z = z)
+theorem reduction_main {I : ℕ → (F ≃+* F) → Prop} (hDiscBound4 : ∀ (K : Type) [Field K] [NumberField K] (p : ℕ), p.Prime → (NumberField.discr K).natAbs.factorization p ≤ finrank ℚ K ^ 2)
+    (hRamified : ∀ (L : IntermediateField ℚ F) [NumberField L] (p : ℕ), p.Prime → p ∣ (NumberField.discr L).natAbs → ∃ s, I p s ∧ ¬ ∀ z ∈ L, s z = z)
     (k : IntermediateField ℚ F) [FiniteDimensional ℚ k] {Ω : ℝ} (h0 : 0 ≤ Ω) {T : (F ≃+* F) → Prop}
     (hT : ∀ s (P : Finset ℕ), Ω ≤ ∑ p ∈ P, Real.log p → (∀ p ∈ P, ∃ s', I p s' ∧ ∀ z ∈ k, s' z = s z) → T s) :
     ∃ (k₁ : IntermediateField ℚ F) (_ : NumberField k₁), k₁ ≤ k ∧ (∀ z ∈ k, (∀ s, T s → s z = z) → z ∈ k₁) ∧
       Real.log |(NumberField.discr k₁ : ℝ)| ≤ 2 * finrank ℚ k ^ 3 * Ω := by
   obtain ⟨k₁, binaryEquiv, le, h⟩ := exists_fixed_subfield_finrank_le k T
   have : NumberField k := ⟨⟩
-  choose! s s1 s2 using fun p (m : p ∈ (NumberField.discr k₁).natAbs.primeFactors) => x_of_ground_relation_and_m k₁ p (Nat.prime_of_mem_primeFactors m) (Nat.dvd_of_mem_primeFactors m)
-  refine ⟨k₁, binaryEquiv, fun z m => ((h z).1 m).1, fun z a b => (h z).2 ⟨a, b⟩, (size2 (coeffDerivation k₁)).trans (sq_mul_le_two_mul_cube le h0 ?_)⟩
+  choose! s s1 s2 using fun p (m : p ∈ (NumberField.discr k₁).natAbs.primeFactors) => hRamified k₁ p (Nat.prime_of_mem_primeFactors m) (Nat.dvd_of_mem_primeFactors m)
+  refine ⟨k₁, binaryEquiv, fun z m => ((h z).1 m).1, fun z a b => (h z).2 ⟨a, b⟩, (size2 (hDiscBound4 k₁)).trans (sq_mul_le_two_mul_cube le h0 ?_)⟩
   have c := sum_log_le_card_mul_of_fiber_bound (fun p => (s p : F →+* F).comp (algebraMap k F)) h0 fun p m U u e => not_le.1 fun l => s2 p m fun z a =>
     ((h z).1 a).2 _ (hT _ U l fun q r => ⟨s q, s1 q (u r), fun y b => RingHom.congr_fun (e q r) ⟨y, b⟩⟩)
   rwa [NumberField.Embeddings.card] at c

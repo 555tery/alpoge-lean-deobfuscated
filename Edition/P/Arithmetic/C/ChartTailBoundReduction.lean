@@ -62,7 +62,7 @@ end ChartTailBoundReduction
 open ChartTailBoundReduction in
 theorem chart_tail_bound_reduction : ChartTailBoundReduction := by
   intro hL lin toPoint2 p _ m D W T θ B e t g Γ θ' k K S η _ _ _ _ s r φ P ρ Q z w 𝔅 j f hC hΓ hk _ hB I hI hdeg
-  obtain ⟨-, -, -, -, hσ, -⟩ := hC.DegreeEstimates3
+  obtain ⟨-, -, -, -, hσ, -⟩ := hC.shapeSpec
   obtain ⟨-, huv, hU⟩ := hC.units
   obtain ⟨-, -, hE⟩ := hC.elements
   obtain ⟨-, hMemAll⟩ := hC.admissibleScale_weightTarget

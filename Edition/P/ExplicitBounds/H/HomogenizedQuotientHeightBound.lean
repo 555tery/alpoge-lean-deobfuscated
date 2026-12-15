@@ -39,7 +39,8 @@ theorem le_totalDegree_of_mem_split_support {P : MvPolynomial (τ ⊕ Ψ) ℤ} {
     β f ≤ P.totalDegree := by
   obtain ⟨γ, hγ⟩ := MvPolynomial.ne_zero_iff.mp (mem_support_iff.mp hβ)
   rw [split, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_coeff_sum_alg_equiv] at hγ
-  have h := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.exponent_le_total_degree_of_mem_support _ (mem_support_iff.mpr hγ)
+  have h := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.exponent_le_total_degree_of_mem_support
+      _ (mem_support_iff.mpr hγ)
       (Sum.inl f)
   simp only [Finsupp.sumElim_apply, Sum.elim_inl] at h
   exact h.trans (totalDegree_rename_le _ _)
@@ -95,10 +96,13 @@ theorem homogenizedComp_bounded [Fintype Ψ] {g e : ℕ} {num den : Ψ → MvPol
   · exact (totalDegree_mul _ _).trans (Nat.add_le_add (hcoeff β).1 (hMonomialProductBounded β hβ).1)
   · change DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm _ ≤ _
     calc DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm (clearDenominators3 g num den P)
-        ≤ ∑ β ∈ (split P).support, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm ((split P).coeff β) * 2 ^
+        ≤ ∑ β ∈ (split P).support, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm
+            ((split P).coeff β) * 2 ^
             (card Ψ * (g * e)) :=
-          (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_l1_norm_sum_le _ _).trans (Finset.sum_le_sum fun β hβ =>
-            (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_l1_norm_mul_le _ _).trans (Nat.mul_le_mul_left _ (hMonomialProductBounded β
+          (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_l1_norm_sum_le _ _).trans
+              (Finset.sum_le_sum fun β hβ =>
+            (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeff_l1_norm_mul_le _ _).trans
+                (Nat.mul_le_mul_left _ (hMonomialProductBounded β
                 hβ).2))
       _ ≤ DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.coeffL1Norm P * 2 ^ (card Ψ * (g * e)) := by
           rw [← Finset.sum_mul]; exact Nat.mul_le_mul_right _ (split_coeff_norm_sum_le P)
@@ -131,7 +135,8 @@ theorem quotient_value_bound : QuotientSubstitutionBound := by
     nlinarith [Nat.zero_le (card Ψ * e), Nat.zero_le g]
   have hD : (∏ f, aeval w (den f)) ^ g ≠ 0 :=
     pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun f _ => hNonzero f)
-  refine ⟨clearDenominators3 g num den P, clearDenominators3 g num den Q, DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 hsize
+  refine ⟨clearDenominators3 g num den P, clearDenominators3 g num den Q,
+      DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 hsize
       (homogenizedComp_bounded hnd hP),
     DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 hsize (homogenizedComp_bounded hnd hQ), ?_, ?_⟩
   · rw [aeval_homogenizedComp w q hrel hQ.1]

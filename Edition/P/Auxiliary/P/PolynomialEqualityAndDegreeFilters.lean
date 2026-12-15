@@ -26,7 +26,8 @@ theorem coeff_mul_eval_kernel {D : ℕ} (a : ℚ) {R : ℚ[X]} (hR : R.natDegree
 
 variable {V : Type} [DecidableEq V] {M : ℕ}
 
-noncomputable def exists_rounded_average (D : ℕ) (s₀ s : V) (j : Fin M) : ℚ[X] := if s = s₀ then dualValuation D (branchSpace j) else lagrangeBasis j
+noncomputable def exists_rounded_average (D : ℕ) (s₀ s : V) (j : Fin M) : ℚ[X] := if s =
+    s₀ then dualValuation D (branchSpace j) else lagrangeBasis j
 
 theorem prod_selector_eq_basis_mul_kernel {S : Finset V} {s₀ : V} (h : s₀ ∈ S) (D : ℕ) (j : V → Fin M) :
     ∏ s ∈ S, exists_rounded_average D s₀ s (j s) = (∏ s ∈ S.erase s₀, lagrangeBasis (j s)) * dualValuation D (branchSpace (j s₀)) := by

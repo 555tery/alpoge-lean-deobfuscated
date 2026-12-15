@@ -56,10 +56,12 @@ theorem product_chain_weight_bound_quartic : EffectiveChain.productChainWeightBo
     dsimp only
     split_ifs
     · exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono
-        (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec i).2.1) (a + Γ
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec i).2.1) (a + Γ
             i)) (hEraseProdMem i))
         (Nat.add_le_add (Nat.mul_one _).le (hEraseSumLe2 i))
-    · exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec i).1) a)
+    · exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec i).1) a)
         (Nat.le_add_right_of_le (Nat.le_add_right_of_le (Nat.mul_one a).le))
   have he : ∀ i : Fin d, a + Γ i + d * Γ i ≤ S := fun i => by
     rw [hS]
@@ -70,7 +72,8 @@ theorem product_chain_weight_bound_quartic : EffectiveChain.productChainWeightBo
   have hFWeight : ∀ j' : ℕ, F j' ∈ weightAtMost p (fun _ : ι => n) K 1 (((1 + S) * c : ℕ) : ℝ) :=
     fun j' => by
     rw [hF, hS]
-    exact PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ hg) (PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum_mul univ _ _
+    exact PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ hg)
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum_mul univ _ _
         fun i _ => hfac j' i)
   refine ⟨PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono (hFWeight _) (by omega), ?_⟩
   obtain ⟨N, hN⟩ : ∃ N, N = a + Γ j := ⟨_, rfl⟩
@@ -94,16 +97,20 @@ theorem product_chain_weight_bound_quartic : EffectiveChain.productChainWeightBo
   have hRWeight : R ∈ weightAtMost p (fun _ : ι => n) K 1 (((1 + S) * c : ℕ) : ℝ) := by
     rw [hR]
     exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono
-      (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ hg) (PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum_mul _ _ _
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ hg)
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum_mul _ _ _
           fun i _ => hfac j i)) (by omega)
   have hWWeight : W ∈ weightAtMost p (fun _ : ι => n) K 1 ((S * c : ℕ) : ℝ) := by
     rw [hW]
-    exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono (hEraseProdMem j) ((hEraseSumLe2 j).trans (le_trans (Nat.le_add_left _ _)
+    exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono (hEraseProdMem j)
+        ((hEraseSumLe2 j).trans (le_trans (Nat.le_add_left _ _)
         (he j)))
   have hxm : x ∈ weightAtMost p (fun _ : ι => n) K 1 (((1 + 1) * c : ℕ) : ℝ) := by
     rw [hx]
-    exact Submodule.add_mem _ (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ (hFamilySpec j).2.2.1) (u _ (hFamilySpec j).1))
-      (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ (hFamilySpec j).2.2.2.1) (u _ (hFamilySpec j).2.2.2.2.1))
+    exact Submodule.add_mem _ (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul
+        (u _ (hFamilySpec j).2.2.1) (u _ (hFamilySpec j).1))
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ (hFamilySpec j).2.2.2.1)
+          (u _ (hFamilySpec j).2.2.2.2.1))
   have hNLeS : N ≤ S := by rw [hN]; exact le_trans (Nat.le_add_right _ _) (he j)
   set T := Submodule.span K {(∏ i, w i) ^ Γ j} ⊔ I ⊔ Submodule.span K {F (j : ℕ)}
   have hProdPowMemT : (∏ i, w i) ^ Γ j ∈ T :=
@@ -123,7 +130,8 @@ theorem product_chain_weight_bound_quartic : EffectiveChain.productChainWeightBo
       refine Submodule.sum_mem _ fun i hi => ?_
       have hiLt := mem_range.1 hi
       exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono
-        (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec j).2.1) i)
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec j).2.1) i)
             (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul hxm _))
         (by omega)
     exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul
@@ -137,7 +145,8 @@ theorem product_chain_weight_bound_quartic : EffectiveChain.productChainWeightBo
         rw [nsmul_eq_mul]; ring]
     refine nsmul_mem ?_ _
     have hwv : w j * v j ∈ weightAtMost p (fun _ : ι => n) K 1 (((1 + 1) * c : ℕ) : ℝ) :=
-      PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ (hFamilySpec j).2.2.2.1) (u _ (hFamilySpec j).2.2.2.2.1)
+      PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ (hFamilySpec j).2.2.2.1)
+          (u _ (hFamilySpec j).2.2.2.2.1)
     by_cases ham : a ≤ m
     · obtain ⟨r, rfl⟩ : ∃ r, m = a + r := ⟨m - a, by omega⟩
       rw [show R * W * ((t j * h j) ^ (a + r) * (w j * v j) ^ (N - (a + r))) =
@@ -145,7 +154,8 @@ theorem product_chain_weight_bound_quartic : EffectiveChain.productChainWeightBo
       refine Submodule.mul_mem_mul hRMulPowMemT ?_
       exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul
           (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul hWWeight
-        (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec j).2.2.1) _)) (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec j).2.2.1) _))
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u
             _ (hFamilySpec j).1) r))
         (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul hwv _)) (by omega)
     · obtain ⟨s, hs⟩ : ∃ s, N - m = Γ j + s := ⟨a - m, by omega⟩
@@ -156,7 +166,8 @@ theorem product_chain_weight_bound_quartic : EffectiveChain.productChainWeightBo
         PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (u _ (hFamilySpec j).2.2.1) (u _ (hFamilySpec j).1)
       exact PeriodBounds.QuotientAndDeterminantSizeBounds.mem_weight_at_most_mul_mono (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul
           (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul (PeriodBounds.QuotientAndDeterminantSizeBounds.mul_mem_weight_at_most_add_mul hRWeight
-        (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul hMulWeight m)) (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec
+        (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul hMulWeight m))
+            (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec
             j).2.2.2.1) s))
         (PeriodBounds.QuotientAndDeterminantSizeBounds.pow_mem_weight_at_most_mul (u _ (hFamilySpec j).2.2.2.2.1) _)) (by omega)
 

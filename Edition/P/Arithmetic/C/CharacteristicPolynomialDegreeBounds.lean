@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.One
 open Polynomial
 
-namespace InvariantDegreeBounds
+namespace DegreeBounds7
 
 variable {σ : Type}
 
@@ -226,5 +226,5 @@ theorem total_degree_generic_symbol_le (d : ℕ) :
   · exact total_degree_recursive_coeff_le d 1 _ (generic_monic_poly_degree_bounds d).1 (generic_monic_poly_degree_bounds d).2 f hf
   · exact total_degree_recursive_coeff_le d 1 _ (reflected_monic_poly_degree_bounds d).1 (reflected_monic_poly_degree_bounds d).2 f hf
 
-end InvariantDegreeBounds
+end DegreeBounds7
 end ArithmeticCore.One

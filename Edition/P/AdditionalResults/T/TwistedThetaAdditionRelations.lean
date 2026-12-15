@@ -6,7 +6,7 @@ scaling and 2r-fold product addition expansions for twisted abstract theta trans
 
 import P.AdditionalResults.R.RationalThetaAxiomsAndCoords
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open Matrix MvPolynomial Transcendence.K
 namespace TwistedTheta
@@ -178,4 +178,4 @@ end TwistedTheta
 
 open TwistedTheta
 variable {k : Type} [Field k] {r : ℕ} {e : ℚ → k} {θ : RatCharSpace (Fin 2) → k}
-end flagWeightsSatisfy
+end Torsion5

@@ -10,7 +10,7 @@ public import P.Vojta.W.WittIdentityAndHeightTransferHypotheses
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure
 open ArithmeticCore.V.Vojta
 open ArithmeticCore.V.Vojta.TransferCertificate
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
@@ -64,7 +64,7 @@ private theorem integral_root_lifting_mono {γ α β F : Type} [Field F] [Number
   discr := h.discr
   small := h.small
   size l := ⟨(h.size l).1, (h.size l).2.trans (Nat.cast_le.2 hk)⟩
-  hDenNeZero2 := h.hDenNeZero2
+  hDenom6 := h.hDenom6
   rel := h.rel
   modulus := ⟨h.modulus.1, h.modulus.2.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hk) hIndexJ)⟩
 

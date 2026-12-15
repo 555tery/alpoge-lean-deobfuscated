@@ -176,7 +176,7 @@ theorem house_norm_coeff_x_pow_mod_le (G : (MvPolynomial (Fin 2) (𝓞 F))[X]) (
     bivariateHouseNorm ((X ^ k %ₘ G).coeff i) ≤ 1 + ∑ l ∈ Finset.range (G.natDegree + 1), bivariateHouseNorm (G.coeff l) := by
   have hS : 0 ≤ ∑ l ∈ Finset.range (G.natDegree + 1), bivariateHouseNorm (G.coeff l) :=
     Finset.sum_nonneg fun l _ => bivariate_house_norm_nonneg _
-  have hXsAux : bivariateHouseNorm ((X ^ k : (MvPolynomial (Fin 2) (𝓞 F))[X]).coeff i) ≤ 1 := by
+  have hHouseCoeffLe : bivariateHouseNorm ((X ^ k : (MvPolynomial (Fin 2) (𝓞 F))[X]).coeff i) ≤ 1 := by
     rw [Polynomial.coeff_X_pow]
     split_ifs
     · exact bivariate_house_norm_one_le
@@ -187,18 +187,18 @@ theorem house_norm_coeff_x_pow_mod_le (G : (MvPolynomial (Fin 2) (𝓞 F))[X]) (
       rw [Polynomial.degree_X_pow, Polynomial.degree_eq_natDegree hG.ne_zero]
       exact_mod_cast hk)]
     linarith
-  · have hdeg : (X ^ k - G).degree < G.degree := by
+  · have hDegLt : (X ^ k - G).degree < G.degree := by
       have h := Polynomial.degree_sub_lt (p := X ^ k) (q := G)
         (by rw [Polynomial.degree_X_pow, Polynomial.degree_eq_natDegree hG.ne_zero, hk])
         (Polynomial.monic_X_pow k).ne_zero
         (by rw [(Polynomial.monic_X_pow k).leadingCoeff, hG.leadingCoeff])
       exact h.trans_eq (by rw [Polynomial.degree_X_pow, Polynomial.degree_eq_natDegree hG.ne_zero, hk])
-    have hCongr3 : X ^ k %ₘ G = X ^ k - G :=
-      (Polynomial.div_modByMonic_unique 1 (X ^ k - G) hG ⟨by ring, hdeg⟩).2
-    rw [hCongr3, Polynomial.coeff_sub, sub_eq_add_neg]
+    have hModEq : X ^ k %ₘ G = X ^ k - G :=
+      (Polynomial.div_modByMonic_unique 1 (X ^ k - G) hG ⟨by ring, hDegLt⟩).2
+    rw [hModEq, Polynomial.coeff_sub, sub_eq_add_neg]
     refine (bivariate_house_norm_add_le _ _).trans ?_
     rw [bivariate_house_norm_neg]
-    have hIntegrable : bivariateHouseNorm (G.coeff i) ≤ ∑ l ∈ Finset.range (G.natDegree + 1), bivariateHouseNorm (G.coeff l) :=
+    have hCoeffLeSum : bivariateHouseNorm (G.coeff i) ≤ ∑ l ∈ Finset.range (G.natDegree + 1), bivariateHouseNorm (G.coeff l) :=
       Finset.single_le_sum (f := fun l => bivariateHouseNorm (G.coeff l)) (fun l _ => bivariate_house_norm_nonneg _)
         (Finset.mem_range.2 (by omega))
     linarith
@@ -261,25 +261,25 @@ end Size
 theorem bound_le_aux (N : ℕ) {s E B : ℝ} (hs : 1 ≤ s) (hE : 1 ≤ E) (hB0 : 0 ≤ B)
     (hB : B ≤ 1 + (N + 1) * (s * E)) :
     ∑ k ∈ Finset.range (N + 1), s * E * (N * B) ^ k ≤ ((N + 1) * (N + 2) * s * E) ^ (N + 1) := by
-  have hStepEq2 : 1 ≤ s * E := one_le_mul_of_one_le_of_one_le hs hE
+  have hOneLeSE : 1 ≤ s * E := one_le_mul_of_one_le_of_one_le hs hE
   have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hc1 : (1 : ℝ) ≤ (N + 1) * (N + 2) := by nlinarith
-  have hqLower : 1 ≤ (N + 1) * (N + 2) * s * E := by
+  have hOneLeProd : 1 ≤ (N + 1) * (N + 2) * s * E := by
     rw [show ((N : ℝ) + 1) * (N + 2) * s * E = ((N + 1) * (N + 2)) * (s * E) by ring]
-    exact one_le_mul_of_one_le_of_one_le hc1 hStepEq2
+    exact one_le_mul_of_one_le_of_one_le hc1 hOneLeSE
   have hNB : N * B ≤ (N + 1) * (N + 2) * s * E := by
     have h1 : N * B ≤ N * (1 + (N + 1) * (s * E)) := mul_le_mul_of_nonneg_left hB hN
     have h2 : 2 * ((N : ℝ) + 1) * 1 ≤ 2 * ((N : ℝ) + 1) * (s * E) :=
-      mul_le_mul_of_nonneg_left hStepEq2 (by linarith)
+      mul_le_mul_of_nonneg_left hOneLeSE (by linarith)
     nlinarith
-  have hPointwise : ∀ k ∈ Finset.range (N + 1),
+  have hPowLe : ∀ k ∈ Finset.range (N + 1),
       s * E * (N * B) ^ k ≤ s * E * ((N + 1) * (N + 2) * s * E) ^ N := by
     intro k hk
     have hk' : k ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)
     refine mul_le_mul_of_nonneg_left ?_ (by linarith)
     calc (N * B) ^ k ≤ ((N + 1) * (N + 2) * s * E) ^ k := pow_le_pow_left₀ (mul_nonneg hN hB0) hNB k
-      _ ≤ _ := pow_le_pow_right₀ hqLower hk'
-  calc _ ≤ ∑ _k ∈ Finset.range (N + 1), s * E * ((N + 1) * (N + 2) * s * E) ^ N := Finset.sum_le_sum hPointwise
+      _ ≤ _ := pow_le_pow_right₀ hOneLeProd hk'
+  calc _ ≤ ∑ _k ∈ Finset.range (N + 1), s * E * ((N + 1) * (N + 2) * s * E) ^ N := Finset.sum_le_sum hPowLe
     _ = (N + 1) * (s * E) * ((N + 1) * (N + 2) * s * E) ^ N := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         push_cast
@@ -309,55 +309,55 @@ def quadBound (a N _d : ℕ) : ℕ :=
   N.factorial * ((N + 1) * (N + 2) * (a * N + 1) ^ 2) ^ (N * (N + 1)) + N * (N + 1)
 
 theorem norm_coeff_bound_holds : NormCoeffBoundStatement quadBound := by
-  intro a N d F _ _ _ G H L hL hG hHN hHDegree hGEstimate hHL m
-  have hGAux2 : G.Monic := hG.monic
-  have hGN : G.natDegree = N := hG.deg
+  intro a N d F _ _ _ G H L hL hG hHN hGHyp hHHyp hHL m
+  have hGMonic : G.Monic := hG.monic
+  have hGDeg : G.natDegree = N := hG.deg
   have hs1 : (1 : ℝ) ≤ ((a * N + 1) ^ 2 : ℕ) := by exact_mod_cast Nat.one_le_pow _ _ (Nat.succ_pos _)
-  have hEBound : 1 ≤ Real.exp L := Real.one_le_exp hL
-  have hGAux : ∀ k, bivariateHouseNorm (G.coeff k) ≤ ((a * N + 1) ^ 2 : ℕ) * Real.exp L := fun k =>
-    bivariate_house_norm_le_of_log_bound _ (hG.coeff_total_degree_le k) (hGEstimate k)
-  have hHEstimate : ∀ k, bivariateHouseNorm (H.coeff k) ≤ ((a * N + 1) ^ 2 : ℕ) * Real.exp L := fun k =>
-    bivariate_house_norm_le_of_log_bound _ (hHDegree k) (hHL k)
+  have hOneLeExp : 1 ≤ Real.exp L := Real.one_le_exp hL
+  have hGCoeffBound : ∀ k, bivariateHouseNorm (G.coeff k) ≤ ((a * N + 1) ^ 2 : ℕ) * Real.exp L := fun k =>
+    bivariate_house_norm_le_of_log_bound _ (hG.coeff_total_degree_le k) (hHHyp k)
+  have hHCoeffBound : ∀ k, bivariateHouseNorm (H.coeff k) ≤ ((a * N + 1) ^ 2 : ℕ) * Real.exp L := fun k =>
+    bivariate_house_norm_le_of_log_bound _ (hGHyp k) (hHL k)
   obtain ⟨B, hBDef⟩ : ∃ B : ℝ, B = 1 + ∑ k ∈ Finset.range (N + 1), bivariateHouseNorm (G.coeff k) := ⟨_, rfl⟩
   have hB0 : 0 ≤ B := by
     rw [hBDef]
     exact add_nonneg zero_le_one (Finset.sum_nonneg fun k _ => bivariate_house_norm_nonneg _)
-  have hBUpper : B ≤ 1 + (N + 1) * (((a * N + 1) ^ 2 : ℕ) * Real.exp L) := by
-    have h := Finset.sum_le_sum (s := Finset.range (N + 1)) (fun k _ => hGAux k)
+  have hBLe : B ≤ 1 + (N + 1) * (((a * N + 1) ^ 2 : ℕ) * Real.exp L) := by
+    have h := Finset.sum_le_sum (s := Finset.range (N + 1)) (fun k _ => hGCoeffBound k)
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h
     push_cast at h ⊢
     rw [hBDef]
     linarith
   have hM : ∀ i j, bivariateHouseNorm
-      (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hGAux2).basis (AdjoinRoot.root G) i j) ≤ B := by
+      (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hGMonic).basis (AdjoinRoot.root G) i j) ≤ B := by
     intro i j
-    rw [hBDef, ← hGN]
-    exact house_norm_left_mul_matrix_root_le G hGAux2 i j
-  have hcard : Fintype.card (Fin (AdjoinRoot.powerBasis' hGAux2).dim) = N := by
-    rw [Fintype.card_fin, AdjoinRoot.powerBasis'_dim, hGN]
+    rw [hBDef, ← hGDeg]
+    exact house_norm_left_mul_matrix_root_le G hGMonic i j
+  have hcard : Fintype.card (Fin (AdjoinRoot.powerBasis' hGMonic).dim) = N := by
+    rw [Fintype.card_fin, AdjoinRoot.powerBasis'_dim, hGDeg]
   have hP : ∀ i j, bivariateHouseNorm
-      (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hGAux2).basis (AdjoinRoot.mk G H) i j) ≤
+      (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hGMonic).basis (AdjoinRoot.mk G H) i j) ≤
       ∑ k ∈ Finset.range (N + 1), ((a * N + 1) ^ 2 : ℕ) * Real.exp L * (N * B) ^ k := by
     intro i j
     rw [← AdjoinRoot.aeval_eq, ← Polynomial.aeval_algHom_apply,
       Polynomial.aeval_eq_sum_range' (Nat.lt_succ_of_le hHN), Matrix.sum_apply]
     refine (bivariate_house_norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
     rw [Matrix.smul_apply, smul_eq_mul]
-    refine (bivariate_house_norm_mul_le _ _).trans (mul_le_mul (hHEstimate k) ?_ (bivariate_house_norm_nonneg _) (by positivity))
+    refine (bivariate_house_norm_mul_le _ _).trans (mul_le_mul (hHCoeffBound k) ?_ (bivariate_house_norm_nonneg _) (by positivity))
     have h := bivariate_house_norm_matrix_pow_le _ hB0 hM k i j
     rwa [hcard] at h
-  have hDetAux4 : bivariateHouseNorm (resultantNorm G H) ≤ N.factorial *
+  have hResultantBound : bivariateHouseNorm (resultantNorm G H) ≤ N.factorial *
       (∑ k ∈ Finset.range (N + 1), ((a * N + 1) ^ 2 : ℕ) * Real.exp L * (N * B) ^ k) ^ N := by
     have h := bivariate_house_norm_det_le _ hP
     rw [hcard, ← Algebra.norm_eq_matrix_det] at h
     exact h
-  have hsum := bound_le_aux N hs1 hEBound hB0 hBUpper
+  have hsum := bound_le_aux N hs1 hOneLeExp hB0 hBLe
   have hK : 1 ≤ N.factorial * ((N + 1) * (N + 2) * (a * N + 1) ^ 2) ^ (N * (N + 1)) :=
     Nat.succ_le_of_lt (by positivity)
   refine log_max_le_of_le_exp_pow _ (N * (N + 1)) hK hL ?_
   calc house (((resultantNorm G H).coeff m : 𝓞 F) : F) ≤ bivariateHouseNorm (resultantNorm G H) := house_coeff_le_bivariate_house_norm _ m
     _ ≤ N.factorial *
-        (∑ k ∈ Finset.range (N + 1), ((a * N + 1) ^ 2 : ℕ) * Real.exp L * (N * B) ^ k) ^ N := hDetAux4
+        (∑ k ∈ Finset.range (N + 1), ((a * N + 1) ^ 2 : ℕ) * Real.exp L * (N * B) ^ k) ^ N := hResultantBound
     _ ≤ N.factorial * (((N + 1) * (N + 2) * ((a * N + 1) ^ 2 : ℕ) * Real.exp L) ^ (N + 1)) ^ N := by
         refine mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ?_ hsum N) (Nat.cast_nonneg _)
         exact Finset.sum_nonneg fun k _ =>

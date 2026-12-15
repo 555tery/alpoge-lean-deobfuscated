@@ -12,7 +12,7 @@ import Mathlib.RingTheory.AlgebraicIndependent.RankAndCardinality
 
 noncomputable section
 namespace ArithmeticCore.Complete2.IdealSheafHeightBounds.DeriveValuationJacobianWitness
-open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3.HeightTransfer2 ArithmeticCore.V.TensorValuationExtension
+open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7.HeightTransfer2 ArithmeticCore.V.TensorValuationExtension
 
 theorem log_deriv_mem_algebraic_closure {G : ℕ → ℕ} (alg : AlgebraicDerivativeGrowthBound G) {P : Pair}
     {T : Fin P.n → Fin (P.M + 1)}

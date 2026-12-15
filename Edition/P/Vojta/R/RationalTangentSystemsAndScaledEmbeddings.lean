@@ -11,7 +11,7 @@ section
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
 open MvPolynomial StatementData ArithmeticCore.V.Vojta ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open ArithmeticCore.V.AbcCriteria (placeNorm)
 open Fintype (card)
 

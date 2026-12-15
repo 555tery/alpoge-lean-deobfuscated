@@ -37,7 +37,8 @@ theorem apply_eval_coeff_poly (φ : S →+* S') {ι : Type} (c : γ → S) (x : 
 omit [Fintype σ] [DecidableEq σ] in
 theorem map_log_deriv_direction (φ : S →+* S') (c : γ → S) (t : Fin s → S) (ϑ : S) (z : γ ⊕ Fin s → S) (l : σ ⊕ Fin r) :
     φ (𝒮.logDeriv4 c t ϑ z l) = 𝒮.logDeriv4 (φ ∘ c) (φ ∘ t) (φ ϑ) (φ ∘ z) l := by
-  simp only [ScaledEmbedding.logDeriv4, ScaledEmbedding.residueRatio, map_sub, map_div₀, map_mul, map_sum, apply_eval_coeff_poly, Function.comp_apply]
+  simp only [ScaledEmbedding.logDeriv4, ScaledEmbedding.residueRatio, map_sub, map_div₀, map_mul, map_sum,
+      apply_eval_coeff_poly, Function.comp_apply]
 
 def implicitPartialDeriv (c : γ → S) (t : Fin s → S) (ϑ : S) (k : γ ⊕ Fin s) (f : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) : S :=
   evalCoeffPoly c t ϑ (f.sum fun n b => Polynomial.monomial n (pderiv k b)) - evalCoeffPoly c t ϑ (Polynomial.derivative f) *
@@ -55,7 +56,8 @@ omit [Fintype σ] [DecidableEq σ] in
 theorem log_deriv_direction_eq_sum_partials (c : γ → S) (t : Fin s → S) (ϑ : S) (z : γ ⊕ Fin s → S) (l : σ ⊕ Fin r) :
     𝒮.logDeriv4 c t ϑ z l = ∑ k, z k * (implicitPartialDeriv 𝒮 c t ϑ k (𝒮.A l) / evalCoeffPoly c t ϑ (𝒮.A l) -
       implicitPartialDeriv 𝒮 c t ϑ k 𝒮.B / evalCoeffPoly c t ϑ 𝒮.B) := by
-  simp only [ScaledEmbedding.logDeriv4, directional_deriv_eq_sum_implicit_partials, Finset.sum_div, mul_sub, Finset.sum_sub_distrib, mul_div_assoc]
+  simp only [ScaledEmbedding.logDeriv4, directional_deriv_eq_sum_implicit_partials, Finset.sum_div, mul_sub,
+      Finset.sum_sub_distrib, mul_div_assoc]
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem log_deriv_direction_sum_smul2 {β : Type} [Fintype β] (c : γ → S) (t : Fin s → S) (ϑ : S) (a : β → S)
@@ -140,7 +142,8 @@ theorem spanning_of_dual_derivations : DerivationSpanningAssembly := by
       if e.symm b = i then 1 else 0 := by
     intro b
     rw [← hφc, ← hφt, ← hEvalMap4, ← DerivationSpanning.map_log_deriv_direction]
-    have h := DerivationSpanning.logDeriv_coord_eq_logDerivDirection 𝒮 ((D b).restrictScalars ℤ) c' t' thetaInField hLiftedConditions (.inl i)
+    have h := DerivationSpanning.logDeriv_coord_eq_logDerivDirection 𝒮 ((D b).restrictScalars ℤ) c' t'
+        thetaInField hLiftedConditions (.inl i)
     change (D b) (x i) / x i = 𝒮.logDeriv4 c' t' thetaInField (Sum.elim (D b ∘ c') (D b ∘ t')) (.inl i) at h
     rw [← h, hD]
     split_ifs <;> simp [hx0 i]

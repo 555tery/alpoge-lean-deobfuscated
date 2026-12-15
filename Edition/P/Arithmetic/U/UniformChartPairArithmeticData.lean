@@ -32,13 +32,13 @@ private theorem plane_degree_pos : 0 < s.σ.chartDegree2 := by
 private theorem exists_plane_equation_exact_degree (c : s.σ.Γ) :
     ∃ G : V.coefficientRing[X][Y], MonicOfDegree s.σ.chartDegree2 G ∧ ∀ o, G.map (mapRingHom (V.value2 o)) = (V.C o).G c := by
   obtain ⟨G, -, -, hG⟩ := exists_uniform_monic_plane_equation (la := V.exists_bounded_coeffs_det_ne_zero c) s.σ.two_le
-    (fun o => (V.admissible o).toIsHeightBoundedBasis) (fun o => ⟨_, (V.C o).isChart_ev_range c⟩)
+    (fun o => (V.admissible o).toIsHeightBoundedBasis) (fun o => ⟨_, (V.C o).localCharts c⟩)
   have hMapEq12 : ∀ o, G.map (mapRingHom (V.value2 o)) = (V.C o).G c := fun o =>
-    (hG o).plane_model.unique2 ((V.C o).isChart_ev_range c).plane_model
+    (hG o).plane_model.unique2 ((V.C o).localCharts c).plane_model
   refine ⟨G, heightControlledRing.values_jointly_detect_zero.polynomial.monicOfDegree_map fun o => ?_, hMapEq12⟩
   rw [hMapEq12]
-  exact monic_of_degree_of_natDegree_eq ((V.C o).isChart_ev_range c).plane_model.monic
-    (((V.C o).isChart_ev_range c).natDegree_eq3 s.σ.two_le)
+  exact monic_of_degree_of_natDegree_eq ((V.C o).localCharts c).plane_model.monic
+    (((V.C o).localCharts c).natDegree_eq3 s.σ.two_le)
 
 private theorem exists_lift_of_isLowDegreeRep (A : s.σ.Γ) {w : ∀ o, (V.X o).K}
     (hw : w ∈ rationalFamilyRing (fun o => (V.X o).F) V.J (fun o => (V.C o).chartX3 A) fun o => (V.C o).chartY3 A)
@@ -48,7 +48,7 @@ private theorem exists_lift_of_isLowDegreeRep (A : s.σ.Γ) {w : ∀ o, (V.X o).
   obtain ⟨P, Q, h⟩ := hw
   refine heightControlledRing.exists_plane_quotient_lift (x := fun o => (V.C o).chartX3 A)
     (y := fun o => (V.C o).chartY3 A) plane_degree_pos hGAux2
-    (fun o => by rw [hG]; exact ((V.C o).isChart_ev_range A).plane_model) Q P (fun o => (h o).1) N
+    (fun o => by rw [hG]; exact ((V.C o).localCharts A).plane_model) Q P (fun o => (h o).1) N
     (fun o => (hN o).degree_lt) fun o => ?_
   have h2 := (h o).2
   rw [evalBivariateAt_eq, evalBivariateAt_eq] at h2
@@ -63,14 +63,14 @@ private theorem transition_coord_mem_chartRing (A B : s.σ.Γ) (j : Fin 3) :
     simp [ChartFrameData.coordinateRatio4, evalLinearTriple, evalLinearForm, Finset.sum_div, mul_div_assoc]
   rw [this]
   exact sum_mem fun a _ => mul_mem (natCast_mem _ _) (normalized_coord_mem_chart_ring s.σ.two_le
-    (fun o => (V.admissible o).toIsHeightBoundedBasis) (fun o => ⟨_, (V.C o).isChart_ev_range A⟩) a)
+    (fun o => (V.admissible o).toIsHeightBoundedBasis) (fun o => ⟨_, (V.C o).localCharts A⟩) a)
 
 private theorem family_mem_chartRing (A c : s.σ.Γ) :
     (fun o => (V.C o).chartDerivative2 c) ∈
       rationalFamilyRing (fun o => (V.X o).F) V.J (fun o => (V.C o).chartX3 A) fun o => (V.C o).chartY3 A := by
   obtain ⟨G, -, hG⟩ := exists_plane_equation_exact_degree V c
   obtain ⟨hu, hWitness⟩ := chart_ratios_mem_chart_ring s.σ.two_le (fun o => (V.admissible o).toIsHeightBoundedBasis)
-    (fun o => ⟨_, (V.C o).isChart_ev_range A⟩) (V.exists_bounded_coeffs_det_ne_zero c)
+    (fun o => ⟨_, (V.C o).localCharts A⟩) (V.exists_bounded_coeffs_det_ne_zero c)
   convert rationalFamilyRing.eval_mem_of_mem hu hWitness (derivative G) using 1
   funext o
   rw [evalBivariateAt_eq, ← derivative_map, hG]
@@ -90,10 +90,10 @@ private theorem exists_polar_quotient_numerator (A : s.σ.Γ) (o : Ω) :
   have hle : s.σ.chartDegree2 ≤ s.coverExponent := by
     unfold WeightedBasisSetup.coverExponent
     nlinarith
-  have hP := ((V.C o).isChart_ev_range A).plane_model
-  have hdeg : ((V.C o).G A).natDegree = s.σ.chartDegree2 := ((V.C o).isChart_ev_range A).natDegree_eq3 s.σ.two_le
+  have hP := ((V.C o).localCharts A).plane_model
+  have hdeg : ((V.C o).G A).natDegree = s.σ.chartDegree2 := ((V.C o).localCharts A).natDegree_eq3 s.σ.two_le
   obtain ⟨U, W, hUW⟩ := derivative_resultant_bezout2 (n := s.σ.chartDegree2) (G := (V.C o).G A) hpd hdeg.le
-  have hY : (V.C o).chartDerivative2 A ≠ 0 := ((V.C o).isChart_ev_range A).ne_zero_of_ne_zero.2.1
+  have hY : (V.C o).chartDerivative2 A ≠ 0 := ((V.C o).localCharts A).ne_zero_of_ne_zero.2.1
   have hWitness := congrArg (aevalAeval ((V.C o).chartX3 A) ((V.C o).chartY3 A)) hUW
   rw [map_add, map_mul, map_mul, hP.aeval_eq_zero, zero_mul, zero_add, aevalAeval_C] at hWitness
   refine ⟨(derivative ((V.C o).G A) ^ (s.coverExponent - s.σ.chartDegree2) * W ^ s.coverExponent) %ₘ (V.C o).G A, ?_⟩
@@ -119,7 +119,7 @@ private theorem exists_uniform_pair_charpoly (A B : s.σ.Γ) :
     (fun o => by
       show IsPlaneModel _ _ (G.map _)
       rw [hG]
-      exact ((V.C o).isChart_ev_range A).plane_model)
+      exact ((V.C o).localCharts A).plane_model)
     (fun o => by
       show (V.C o).chartX3 A = aeval _ (Polynomial.C (V.value2 o 1) *
         (Polynomial.X.map (V.value2 o) - Polynomial.C (V.value2 o 0)))

@@ -15,7 +15,8 @@ variable {F : Type} [Field F] [NumberField F]
 private theorem ht_nonneg4 (x : F) : 0 ≤ StatementData.ht x :=
   div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
 
-private theorem curve_data_height_nonneg (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) : 0 ≤ inputHeight G α β lam := by
+private theorem curve_data_height_nonneg (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) :
+    0 ≤ inputHeight G α β lam := by
   have hP0 : ∀ {σ : Type} (P : MvPolynomial σ F), 0 ≤ multivariateCoeffHeightSum P := fun P =>
     Finset.sum_nonneg fun _ _ => ht_nonneg4 _
   have hGNonneg : 0 ≤ nestedCoeffHeightSum G := Finset.sum_nonneg fun _ _ => hP0 _

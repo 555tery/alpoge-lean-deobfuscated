@@ -394,10 +394,10 @@ lemma val_sub6 {L : Type} [Field L] (z : RationalPoint2 L F) {a b : L} (ha : a �
 
 lemma ht_add_le3 [NumberField F] (x y : F) : ht (x + y) ≤ ht x + ht y + Real.log 2 := by
   have hF : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have slotDegree : ((Height.totalWeight F : ℕ) : ℝ) = finrank ℚ F := by
+  have hTotalWeight : ((Height.totalWeight F : ℕ) : ℝ) = finrank ℚ F := by
     exact_mod_cast totalWeight_eq_finrank F
   have h := Height.logHeight₁_add_le x y
-  rw [slotDegree] at h
+  rw [hTotalWeight] at h
   unfold ht
   rw [div_le_iff₀ hF, add_mul, add_mul, div_mul_cancel₀ _ hF.ne', div_mul_cancel₀ _ hF.ne']
   linarith

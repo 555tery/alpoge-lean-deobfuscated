@@ -19,7 +19,7 @@ public import P.Vojta.V.VolumeExcessSumOverPlaces
 @[expose] public section
 
 namespace ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound
-open ArithmeticFoundations
+open Assumptions2
 
 theorem volume_excess_of_product_and_gate (product : RationalProductFormulaAndHeight) (gate : JacobianDefectAsymptotics) : FirstIntegralHeightBound :=
   volume_excess_of_first_integrals LogJacobianBounds.dual_derivations_exist LogJacobianBounds.finite_dual_derivations_exist place_residue_properties (exists_ultraproduct_points place_residue_properties)

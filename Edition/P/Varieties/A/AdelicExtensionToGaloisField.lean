@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace ProjectiveVarieties2.K
 open Matrix Set Module Submodule SubstitutionInvariance
 
-theorem exists_morphism_of_field_embedding : Local2 → SubmodularDegreeExists → ExistsMaximalDestabilizing → TensorValuationExtension := fun _ dl ex E L E' _ _ _ _ _ _ _ _ A => by
+theorem galoisCompatibility_holds : Local2 → SubmodularDegreeExists → ExistsMaximalDestabilizing → GaloisExtensionCompatibility := fun _ dl ex E L E' _ _ _ _ _ _ _ _ A => by
   classical
   have : ∀ p, ∃ e : E' →+* L, ∀ x, e (algebraMap E E' x) = A.e p x := fun p => by
     letI := (A.e p).toAlgebra
@@ -20,14 +20,14 @@ theorem exists_morphism_of_field_embedding : Local2 → SubmodularDegreeExists �
   have h1 : ∀ (q : A.P × Gal(E'/E)) x, e q.1 (q.2 (algebraMap E E' x)) = A.e q.1 x := fun q x => by rw [q.2.commutes, he]
   have fin : ∀ x, {q : A.P × Gal(E'/E) | 1 < A.v q.1 (e q.1 (q.2 x))}.Finite := fun x => by
     refine ((((minpoly E x).support.finite_toSet.biUnion fun i _ => A.fin ((minpoly E x).coeff i))).prod finite_univ).subset fun q u => ⟨by_contra fun n => ?_, trivial⟩
-    refine not_le.2 u (exists_root_of_pow_eq (A.hAtom q.1) ((minpoly.monic (Algebra.IsIntegral.isIntegral (R := E) x)).map (A.e q.1)) (fun i => ?_) ?_)
+    refine not_le.2 u (abs_le_one_of_monic_root (A.hNonarch3 q.1) ((minpoly.monic (Algebra.IsIntegral.isIntegral (R := E) x)).map (A.e q.1)) (fun i => ?_) ?_)
     · rw [Polynomial.coeff_map]
       refine not_lt.1 fun w => n (mem_biUnion (Finset.mem_coe.2 (Polynomial.mem_support_iff.2 fun z => ?_)) w)
       rw [z, map_zero, map_zero] at w
       exact not_lt.2 zero_le_one w
     · rw [Polynomial.eval_map, show A.e q.1 = (e q.1).comp (algebraMap E E') from RingHom.ext fun y => (he q.1 y).symm, ← Polynomial.hom_eval₂, ← Polynomial.aeval_def,
         Polynomial.aeval_algEquiv, AlgHom.comp_apply, minpoly.aeval, map_zero, map_zero]
-  let A' : ProductFormulaStructure E' L := ⟨A.P × Gal(E'/E), fun q => (e q.1).comp q.2, fun q => A.v q.1, fun q => A.hAtom q.1, fun q => A.nat q.1, fin, fun x x0 => by
+  let A' : ProductFormulaStructure E' L := ⟨A.P × Gal(E'/E), fun q => (e q.1).comp q.2, fun q => A.v q.1, fun q => A.hNonarch3 q.1, fun q => A.nat q.1, fin, fun x x0 => by
     have n : ∀ q : A.P × Gal(E'/E), 0 < A.v q.1 (e q.1 (q.2 x)) := fun q => (A.v q.1).pos (by simpa using x0)
     refine (finsum_curry (fun q : A.P × Gal(E'/E) => Real.log (A.v q.1 (e q.1 (q.2 x)))) (((fin x).union (fin x⁻¹)).subset fun q u => ?_)).trans
       ((finsum_congr fun p => ?_).trans (A.prod _ (Algebra.norm_ne_zero_iff.2 x0)))
@@ -42,7 +42,7 @@ theorem exists_morphism_of_field_embedding : Local2 → SubmodularDegreeExists �
   have b' : IsAdmissibleFamily A' (g ∘ Prod.fst) := ⟨fun q => b.1 q.1, (b.2.prod finite_univ).subset fun q u => ⟨u, trivial⟩⟩
   refine ⟨b', fun T a H s S l z => ?_, fun m x _ => ?_⟩
   swap
-  · rw [totalDegree_aeval_linear_le2, totalDegree_aeval_linear_le2, mul_neg, ← toFinsupp2]
+  · rw [logHeight5, logHeight5, mul_neg, ← finsum_prod_const_eq_card_mul]
     exact congrArg _ (finsum_congr fun q => congrArg (fun y => Real.log (⨆ I, A.v q.1 (act2 (g q.1) y I))) (funext fun I => h1 q (x I)))
   obtain ⟨δ, ⟨B, d1⟩, d2, d3⟩ := dl E' L ι A' _ b'
   let W : Submodule E' (ι → E') := Submodule.pi Tᶜ fun _ => ⊥
@@ -56,7 +56,7 @@ theorem exists_morphism_of_field_embedding : Local2 → SubmodularDegreeExists �
     simp only [Nat.cast_add, mul_add] at this
     rw [Submodule.map_sup, Submodule.map_inf _ W.injective_subtype]
     linarith [d2 (U.map W.subtype) (U'.map W.subtype)]
-  obtain ⟨f, S', o, sp⟩ := exists_normalized_annihilator_matrix (N.map W.subtype)
+  obtain ⟨f, S', o, sp⟩ := exists_echelon_basis_matrix (N.map W.subtype)
   have z' := (w S').1 (sp.trans_le (W.map_subtype_le N))
   have k : ∀ {s} (S : Matrix ι (Fin s) E'), LinearIndependent E' Sᵀ → (∀ i ∉ T, S i = 0) → indexWeight A' (g ∘ Prod.fst) S - c * a * s ≤ indexWeight A' (g ∘ Prod.fst) S' - c * a * finrank E' (N.map W.subtype) ∧
       (indexWeight A' (g ∘ Prod.fst) S - c * a * s = indexWeight A' (g ∘ Prod.fst) S' - c * a * finrank E' (N.map W.subtype) → span E' (range Sᵀ) ≤ span E' (range S'ᵀ)) := fun S l z => by
@@ -64,18 +64,18 @@ theorem exists_morphism_of_field_embedding : Local2 → SubmodularDegreeExists �
     have := n ((span E' (range Sᵀ)).comap W.subtype)
     beta_reduce at this
     rw [m, finrank_span_eq_card l, Fintype.card_fin] at this
-    rw [(d3 _ S l).1, (d3 _ S' (linear_independent_adjoin_trans o)).1, sp]
+    rw [(d3 _ S l).1, (d3 _ S' (linIndep_transpose_of_submatrix_eq_one o)).1, sp]
     exact ⟨this.1, fun q => m.ge.trans (map_mono (by_contra fun u => by linarith [this.2 u]))⟩
   have fx : ∀ i j, ∃ y, algebraMap E E' y = S' i j := fun i j => (IsGalois.mem_range_algebraMap_iff_fixed _).2 fun τ => by
     have o' : (S'.map τ).submatrix f id = 1 := by rw [submatrix_map, o, Matrix.map_one _ (map_zero τ) (map_one τ)]
-    refine congrFun (congrFun (target_matches o o' ((k _ (linear_independent_adjoin_trans o') fun i n => funext fun j => (congrArg τ (congrFun (z' i n) j)).trans (map_zero τ)).2 (congrArg (- · - _) ?_))) i) j
+    refine congrFun (congrFun (eq_of_submatrix_eq_one_of_span_le o o' ((k _ (linIndep_transpose_of_submatrix_eq_one o') fun i n => funext fun j => (congrArg τ (congrFun (z' i n) j)).trans (map_zero τ)).2 (congrArg (- · - _) ?_))) i) j
     exact finsum_comp_equiv ((Equiv.refl A.P).prodCongr (Equiv.mulRight τ)) (f := fun q => Real.log (norm2 (A.v q.1) (g q.1 * S'.map (A'.e q))))
   choose S₀ e₀ using fx
   have i := (algebraMap E E').injective
-  have := H _ (of S₀) (linear_independent_adjoin_trans (f := f) (Matrix.ext fun r t => i ((e₀ _ _).trans ((congrFun (congrFun o r) t).trans (by simp [one_apply]))))) fun r n => funext fun t =>
+  have := H _ (of S₀) (linIndep_transpose_of_submatrix_eq_one (f := f) (Matrix.ext fun r t => i ((e₀ _ _).trans ((congrFun (congrFun o r) t).trans (by simp [one_apply]))))) fun r n => funext fun t =>
     i ((e₀ r t).trans ((congrFun (z' r n) t).trans (map_zero _).symm))
   have q : indexWeight A' (g ∘ Prod.fst) S' = c * indexWeight A g (of S₀) := by
-    rw [indexWeight, indexWeight, mul_neg, ← hc, ← toFinsupp2]
+    rw [indexWeight, indexWeight, mul_neg, ← hc, ← finsum_prod_const_eq_card_mul]
     exact congrArg _ (finsum_congr fun q => congrArg (fun y => Real.log (norm2 (A.v q.1) (g q.1 * y))) (Matrix.ext fun r t => (congrArg (A'.e q) (e₀ r t).symm).trans (h1 q _)))
   have := mul_le_mul_of_nonneg_left this (hc ▸ Nat.cast_nonneg _ : 0 ≤ c)
   linarith [(k S l z).1]

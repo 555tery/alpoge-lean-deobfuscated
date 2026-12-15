@@ -31,7 +31,8 @@ private theorem shiftedEdge_eq (δ : ℝ) : shiftedEdge δ = ![!₂[-δ, 0], !�
   ext i
   fin_cases i <;> simp
 
-private theorem integral_shiftedEdge_increment {δ : ℝ} (hδ : 0 ≤ δ) : halfSupportIntegral (Sum.elim unitEdge (shiftedEdge δ)) - halfSupportIntegral unitEdge = δ := by
+private theorem integral_shiftedEdge_increment {δ : ℝ} (hδ : 0 ≤ δ) : halfSupportIntegral (Sum.elim unitEdge
+    (shiftedEdge δ)) - halfSupportIntegral unitEdge = δ := by
   have h0 : (0 : EuclideanPlane) = !₂[0, 0] := by
     ext i
     fin_cases i <;> simp
@@ -52,11 +53,13 @@ private theorem le_integral_increment {V : Type} [Fintype V] {δ : ℝ} (hδ : 0
   rw [zero_add] at hWitness
   conv_lhs => rw [← integral_shiftedEdge_increment hδ]
   simp only [halfSupport_eq_halfPerimeter]
-  refine PlanarSupport.half_support_sub_le_of_support_sub_le (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _)
+  refine PlanarSupport.half_support_sub_le_of_support_sub_le (PlanarSupport.bounded_finite_range _)
+      (PlanarSupport.bounded_finite_range _) (PlanarSupport.bounded_finite_range _)
     (PlanarSupport.bounded_finite_range _) fun θ => ?_
   have hmono : supportFunction (Set.range y) θ ≤ supportFunction (Set.range (Sum.elim y (shiftedEdge δ))) θ :=
     PlanarSupport.range_support_le fun w => PlanarSupport.projection_le_range_support (Sum.elim y (shiftedEdge δ)) (.inl w) θ
-  have hMaxEq : supportFunction (Set.range unitEdge) θ = max (directionalProjection θ 0) (directionalProjection θ !₂[0, 1]) := by rw [unitEdge_eq, PlanarSupport.support_pair]
+  have hMaxEq : supportFunction (Set.range unitEdge) θ = max (directionalProjection θ 0) (directionalProjection θ !₂[0,
+      1]) := by rw [unitEdge_eq, PlanarSupport.support_pair]
   rcases le_total 0 (Real.cos θ) with hc | hc
   · have : supportFunction (Set.range (Sum.elim unitEdge (shiftedEdge δ))) θ ≤ supportFunction (Set.range unitEdge) θ := by
       refine PlanarSupport.range_support_le ?_
@@ -68,7 +71,8 @@ private theorem le_integral_increment {V : Type} [Fintype V] {δ : ℝ} (hδ : 0
     linarith
   · have h1 : supportFunction (Set.range y) θ ≤ supportFunction (Set.range unitEdge) θ := hMaxEq ▸ PlanarSupport.range_support_le fun w =>
       PlanarSupport.projection_le_vertical_endpoints (mul_nonpos_of_nonneg_of_nonpos (hy w).1 hc) (hy w).2.1 (hy w).2.2
-    have h2 : supportFunction (Set.range (Sum.elim unitEdge (shiftedEdge δ))) θ ≤ supportFunction (Set.range (Sum.elim y (shiftedEdge δ))) θ := by
+    have h2 : supportFunction (Set.range (Sum.elim unitEdge (shiftedEdge δ))) θ ≤ supportFunction (Set.range
+        (Sum.elim y (shiftedEdge δ))) θ := by
       refine PlanarSupport.range_support_le ?_
       rintro (i | i)
       · rw [unitEdge_eq]
@@ -79,11 +83,14 @@ private theorem le_integral_increment {V : Type} [Fintype V] {δ : ℝ} (hδ : 0
     linarith
 
 private theorem integral_single_shift {δ : ℝ} (hδ : 0 ≤ δ) (t : EuclideanPlane) :
-    halfSupportIntegral (Sum.elim (fun _ : Unit => 0 + t) fun _ : Unit => integerLogHeight δ + t) - halfSupportIntegral (fun _ : Unit => 0 + t) = δ := by
-  have hr : Set.range (Sum.elim (fun _ : Unit => 0 + t) fun _ : Unit => integerLogHeight δ + t) = Set.range ![0 + t, integerLogHeight δ + t] := by
+    halfSupportIntegral (Sum.elim (fun _ : Unit => 0 + t) fun _ : Unit => integerLogHeight δ + t) -
+        halfSupportIntegral (fun _ : Unit => 0 + t) = δ := by
+  have hr : Set.range (Sum.elim (fun _ : Unit => 0 + t) fun _ : Unit => integerLogHeight δ + t) = Set.range ![0 + t,
+      integerLogHeight δ + t] := by
     rw [Set.Sum.elim_range, Set.range_const, Set.range_const, Matrix.range_cons, Matrix.range_cons,
       Matrix.range_empty, Set.union_empty]
-  rw [halfSupport_congr_range _ _ hr, halfSupport_pair, halfSupport_const, dist_add_right, dist_zero_left, PlanarSupport.plane_norm_eq_sqrt]
+  rw [halfSupport_congr_range _ _ hr, halfSupport_pair, halfSupport_const, dist_add_right, dist_zero_left,
+      PlanarSupport.plane_norm_eq_sqrt]
   simp [integerLogHeight, Real.sqrt_sq hδ]
 
 private theorem zero_mem_segment {δ x : ℝ} (hδ : 0 < δ) (hx : 0 ≤ x) :
@@ -101,15 +108,18 @@ def horizontalPoints (x : Fin q → ℝ) (r : Fin q) : EuclideanPlane := !₂[x 
 
 abbrev gridConfig (n : Fin q → ℕ) (m : Matrix κ ι ℚ) (p₀ : EuclideanPlane) (z : κ → Fin q → ℝ) (d : κ → ℝ) (x : ι → Fin q → ℝ)
     (c : ι → ℝ) : WeightedTensor :=
-  matrixPair 1 (fun k => tupleCompatibility n p₀ (horizontalPoints (z k)) (d k)) (fun i => tupleCompatibility n p₀ (horizontalPoints (x i)) (c i)) m
+  matrixPair 1 (fun k => tupleCompatibility n p₀ (horizontalPoints (z k)) (d k)) (fun i =>
+      tupleCompatibility n p₀ (horizontalPoints (x i)) (c i)) m
 
 abbrev gridAssignment2 (n : Fin q → ℕ) (m : Matrix κ ι ℚ) (p₀ : EuclideanPlane) (z : κ → Fin q → ℝ) (d : κ → ℝ) (x : ι → Fin q → ℝ)
     (c : ι → ℝ) : (κ × ι) × CoordinateIndex n → ∀ v, (gridConfig n m p₀ z d x c).X v :=
-  matrixPairEncoding 1 m (fun k => tupleEncoding p₀ (horizontalPoints (z k)) (d k)) fun i => tupleEncoding p₀ (horizontalPoints (x i)) (c i)
+  matrixPairEncoding 1 m (fun k => tupleEncoding p₀ (horizontalPoints (z k)) (d k)) fun i =>
+      tupleEncoding p₀ (horizontalPoints (x i)) (c i)
 
 variable (z : κ → Fin q → ℝ) (d : κ → ℝ) (x : ι → Fin q → ℝ) (c : ι → ℝ)
 
-theorem gridAssignment_spec (p₀ : EuclideanPlane) : HasWeightedRepresentation (gridConfig n m p₀ z d x c) (fun σ => m σ.1.1 σ.1.2) (gridAssignment2 n m p₀ z d x c) :=
+theorem gridAssignment_spec (p₀ : EuclideanPlane) : HasWeightedRepresentation (gridConfig n m p₀ z d x c) (fun σ =>
+    m σ.1.1 σ.1.2) (gridAssignment2 n m p₀ z d x c) :=
   matrix_pair_representation 1 m (fun _ => deterministic_tuple_compatibility _ _ _) fun _ => deterministic_tuple_compatibility _ _ _
 
 theorem gridConfig_weight (p₀ : EuclideanPlane) (σ) : (gridConfig n m p₀ z d x c).UpperStack (gridAssignment2 n m p₀ z d x c σ) =
@@ -129,7 +139,8 @@ instance : MulAction.IsPretransitive (∀ r, Equiv.Perm (Fin (n r))) (Coordinate
 theorem grid_ex_mul_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (hz : ∀ k r, 0 ≤ z k r) (hx : ∀ i r, 0 ≤ x i r) {G : ℝ} (hG : 0 < G) :
     (gridConfig n m 0 z d x c).ex F G * Real.exp (δ * Real.log (Fintype.card (CoordinateIndex n)) / G) ≤
       (extendedGridConfig n m δ z d x c).ex F G := by
-  have hC := HasWeightedRepresentation.le_ex_extension_of_transitive_action F (Γ := ∀ r, Equiv.Perm (Fin (n r))) (μ := fun σ : κ × ι => m σ.1 σ.2)
+  have hC := HasWeightedRepresentation.le_ex_extension_of_transitive_action F (Γ := ∀ r, Equiv.Perm (Fin (n r))) (μ :=
+      fun σ : κ × ι => m σ.1 σ.2)
     (gridAssignment_spec (n := n) m z d x c 0) ?_ ?_ (.inr none)
     ((matrix_pair_determines_right 1 m (component2 := id) fun _ => ⟨none, rfl, fun _ _ h => h⟩).mono fun _ _ h => (Prod.ext_iff.1 h).2)
     (shiftedEdge δ) hG
@@ -167,8 +178,10 @@ theorem extended_ex_le_grid_mul [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ :
   · rwa [integral_shiftedEdge_increment hδ] at h
   · intro u
     fin_cases u
-    · exact (matrix_pair_determines_right 1 m (component2 := id) fun _ => ⟨none, rfl, fun _ _ h => h⟩).mono fun _ _ h => (Prod.ext_iff.1 h).2
-    · exact (matrix_pair_determines_shifted_left 1 m (component2 := id) fun _ => ⟨none, rfl, fun _ _ h => h⟩).mono fun _ _ h => (Prod.ext_iff.1 h).2
+    · exact (matrix_pair_determines_right 1 m (component2 := id) fun _ => ⟨none, rfl, fun _ _ h =>
+        h⟩).mono fun _ _ h => (Prod.ext_iff.1 h).2
+    · exact (matrix_pair_determines_shifted_left 1 m (component2 := id) fun _ => ⟨none, rfl, fun _ _ h =>
+        h⟩).mono fun _ _ h => (Prod.ext_iff.1 h).2
 
 abbrev projectedLift (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : Compatibility (CoordinateIndex n) :=
   (tupleCompatibility n (integerLogHeight δ) (horizontalPoints x) c).attach2 (fun r => Fin (n r)) (fun r ω => ω r) fun _ => 0
@@ -212,12 +225,14 @@ theorem extended_ex_le_shifted [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 
       have hi : σ.1.2 = σ'.1.2 := h (.inr none) rfl
       have hω : σ.2 = σ'.2 := funext fun r => (block_encoding_eq_imp_index_and_value (ψ := ψ) (h (.inr (some ⟨σ.1.2, .inr r⟩)) rfl)).2
       exact embedCoord_congr encodedPoints hi hω (some ⟨i, none⟩)
-    · exact fun _ _ h => block_encoding_eq_of_fiber_imp (ψ := encodedPoints) (ψ' := ψ) (l := some r) (l' := .inl (some r)) (fun _ _ h => h)
+    · exact fun _ _ h => block_encoding_eq_of_fiber_imp (ψ := encodedPoints) (ψ' := ψ) (l := some r) (l' :=
+        .inl (some r)) (fun _ _ h => h)
         (h (.inr (some ⟨i, .inl (some r)⟩)) rfl)
     · fin_cases u
       · exact fun σ _ h => (block_encoding_eq_imp_index_and_value (ψ := ψ) (h (.inr (some ⟨σ.1.2, .inl none⟩)) rfl)).2
       · exact fun σ _ h => (block_encoding_eq_imp_index_and_value (ψ := χ) (h (.inl (some ⟨σ.1.1, .inl none⟩)) rfl)).2
-  · rw [upper_stack_extension_encoding, gridConfig_weight, matrix_pair_upper_stack, upper_stack_extended_encoding, upper_stack_extended_encoding, upper_stack_tuple_compatibility, upper_stack_tuple_compatibility]
+  · rw [upper_stack_extension_encoding, gridConfig_weight, matrix_pair_upper_stack, upper_stack_extended_encoding,
+      upper_stack_extended_encoding, upper_stack_tuple_compatibility, upper_stack_tuple_compatibility]
     linarith
 
 theorem shifted_ex_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (e : ℝ) {G : ℝ} (hG : 0 < G) :
@@ -253,7 +268,8 @@ theorem shifted_ex_le_extended {δ : ℝ} (hδ : 0 ≤ δ) (e : ℝ) {G : ℝ} (
       exact embedCoord_congr ψ hi hω (some ⟨i, none⟩)
     · exact block_encoding_eq_of_fiber_imp (ψ := ψ) (ψ' := encodedPoints) (l := some r) (l' := some r) (fun _ _ h => h)
         (h (.inl (.inl (.inl (.inr (some ⟨i, some r⟩))))) rfl)
-  · rw [upper_stack_extension_encoding, upper_stack_extension_encoding, upper_stack_extension_encoding, gridConfig_weight, gridConfig_weight]
+  · rw [upper_stack_extension_encoding, upper_stack_extension_encoding, upper_stack_extension_encoding,
+      gridConfig_weight, gridConfig_weight]
     linarith
 
 theorem shifted_ex_comparison [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ : 0 < δ) (hz : ∀ k r, 0 ≤ z k r) (hx : ∀ i r, 0 ≤ x i r) :

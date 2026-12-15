@@ -12,8 +12,8 @@ public import P.Vojta.W.WeightedProductsModuloSubmodules
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate.MultiBlockRelations
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.UniformSelection.HasSmallRelation3 ArithmeticCore.V.QuotientClosure
-  ArithmeticCore.V.QuotientClosure.FrobeniusLiftRelations
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.UniformSelection.HasSmallRelation3 ArithmeticCore.V.QuotientClosure
+  ArithmeticCore.V.QuotientClosure.Construction14
 
 def blockRelations (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ μ : Type} {d : ℕ}
     (den : Fin d → MvPolynomial α (WittVector p K))
@@ -93,25 +93,25 @@ theorem map_pull_rel_eq_blockRelations (n : ℕ) (i : Fin d) (l : β) :
 variable [Finite α] [Finite β] [Finite μ]
 
 omit [CharP K p] in
-theorem map_pull_relationSpace (n k : ℕ) (hPAux2 : HasInjectivePullbackProperties p K n) (i : Fin d) :
+theorem map_pull_relationSpace (n k : ℕ) (hInjPullback : HasInjectivePullbackProperties p K n) (i : Fin d) :
     (relationSpace p K n k (rel p K n (den i) (num i))).map (pull p K n (blockEmbedding (μ := μ) i)).toLinearMap ≤
       relationSpace p K n k (blockRelations p K n den num e u a E mon) := by
   have := Fintype.ofFinite α
   have := Fintype.ofFinite β
   have := Fintype.ofFinite μ
-  exact (hPAux2 (blockEmbedding i) (blockEmbedding_injective i)).2.2.2.2 (fun l => ((Sum.inl l : β ⊕ Bool ⊕ μ × μ), i))
+  exact (hInjPullback (blockEmbedding i) (blockEmbedding_injective i)).2.2.2.2 (fun l => ((Sum.inl l : β ⊕ Bool ⊕ μ × μ), i))
     _ _ k (fun _ _ h => Sum.inl_injective (Prod.mk.inj h).1) fun l j _ => by
       rw [map_pull_rel_eq_blockRelations den num e u a E mon n i l]
 
 omit [CharP K p] in
-theorem pull_rename_blockEmbedding (n : ℕ) (hPAux2 : HasInjectivePullbackProperties p K n) (i : Fin d) {γ : Type} (g : γ → α ⊕ β)
+theorem pull_rename_blockEmbedding (n : ℕ) (hInjPullback : HasInjectivePullbackProperties p K n) (i : Fin d) {γ : Type} (g : γ → α ⊕ β)
     (P : MvPolynomial γ K) :
     pull p K n (blockEmbedding (μ := μ) i) (wittFrobeniusSubstitution p _ K (rename g P)) =
       wittFrobeniusSubstitution p _ K (rename (fun x => blockEmbedding (μ := μ) i (g x)) P) := by
   have := Fintype.ofFinite α
   have := Fintype.ofFinite β
   have := Fintype.ofFinite μ
-  rw [(hPAux2 (blockEmbedding i) (blockEmbedding_injective i)).2.2.2.1, rename_rename]
+  rw [(hInjPullback (blockEmbedding i) (blockEmbedding_injective i)).2.2.2.1, rename_rename]
   rfl
 end relations
 

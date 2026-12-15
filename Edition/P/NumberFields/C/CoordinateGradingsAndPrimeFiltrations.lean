@@ -89,7 +89,7 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup
 
 open PrimeCoordinates LowBlockEstimates MixedLift in
 theorem sheared_coordinate_cancellation : CrossLevelSumCancellation := by
-  intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c pointwiseTest N N' _ hDistLe17 hunif hNSpec hNBound hDivMulLe2 hNPrimeAux2
+  intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c family10 N N' _ hDistLe17 hunif hNSpec hNBound hDivMulLe2 hNPrimeAux2
   have hγ := ok.pf
   have hγ' : isWindowWeight p (lam • windowOne p - indicatorWeight U) := (isWindowWeight_windowOne.smul lam).sub2 hγ.1.1
   have hj : o + 1 ≤ m + 1 := ho
@@ -130,12 +130,12 @@ theorem sheared_coordinate_cancellation : CrossLevelSumCancellation := by
     have hBoxV := polar_fixed_pair_generator_complement S hγ ok.le hV
     rw [(indep_product_formulas hIndepVE hGenConeV.1 hCoeffV.1 hBoxV.box hGenConeV.2 hCoeffV.2 hGenConeE.2 hCoeffE.2).2.2, S.generator_box_co_eq_smul_partition hγ ok.le hV,
       S.generator_box_co_eq_smul_partition hγ ok.le hE, ← smul_box, partition_basis_eq_pair, partition_basis_eq_pair, ← partitionElement_disjoint_union hd]
-  have hCombinedProp : Uniform2 (pair2 pointwiseTest E) := by
-    have e : shearedPair pointwiseTest E 0 false = pointwiseTest := funext fun ω => by simp [shearedPair]
+  have hCombinedProp : Uniform2 (pair2 family10 E) := by
+    have e : shearedPair family10 E 0 false = family10 := funext fun ω => by simp [shearedPair]
     have := MixedLift.nondegenerate_fin_two_iff_pair hunif (a := false) (b := true) (by decide)
     rwa [e] at this
   set κ : ZMod (p ^ (m + 1)) := (p : ZMod (p ^ (m + 1))) ^ c
-  set Y : SampleDomain → ZMod (p ^ (m + 1)) := fun ω => pointwiseTest ω + κ * E ω
+  set Y : SampleDomain → ZMod (p ^ (m + 1)) := fun ω => family10 ω + κ * E ω
   set reducedY : SampleDomain → ZMod (p ^ (o + 1)) := fun ω => reduce2 p (o + 1) (Y ω)
   have hYE : Uniform2 (pair2 Y E) := DigitCombination.nondegenerate_shear2 hCombinedProp κ
   have hY : Uniform2 Y := (nondegenerate_pair_iff.1 hYE).1
@@ -148,12 +148,12 @@ theorem sheared_coordinate_cancellation : CrossLevelSumCancellation := by
   have hGReducedEq : S.G (indicatorWeight U) (o + 1) (o + 1) reducedY = S.G (indicatorWeight U) (m + 1) (o + 1) Y := by
     rw [S.generator_full_eq_scheme]
     rfl
-  have low : ∀ γ, S.G γ (m + 1) (o + 1) pointwiseTest = S.G γ (o + 1) (o + 1) V := fun γ => by
+  have low : ∀ γ, S.G γ (m + 1) (o + 1) family10 = S.G γ (o + 1) (o + 1) V := fun γ => by
     rw [← S.generator_up le_rfl hj]
     exact congrArg _ hDistLe17
   have hSumEq : ∀ γ, isWindowWeight p γ → S.G γ (o + 1) (o + 1) V ⊞₂ S.G γ (m + 1) (m + 1) E =
       S.G γ (m + 1) (o + 1) Y ⊞₂ S.G γ (m + 1) (m + 1) E := fun γ hGammaAdm => by
-    have sh := S.generator_digit_relation_pow_mul hGammaAdm hj le_rfl (by omega : o + 1 ≤ m + 1 + c) 1 pointwiseTest E hCombinedProp
+    have sh := S.generator_digit_relation_pow_mul hGammaAdm hj le_rfl (by omega : o + 1 ≤ m + 1 + c) 1 family10 E hCombinedProp
     simp only [mul_one] at sh
     rw [← low γ]
     exact sh.symm
@@ -277,44 +277,44 @@ end LowerGradingFiltrationBound
 
 open LowerGradingFiltrationBound in
 theorem sheared_coordinate_prime_filtration : LowerGradingFiltrationBound := by
-  intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c pointwiseTest N' _ hDistLe17 _ hDivMulLe2 hNPrimeAux2
+  intro p _ _ W _ Dg S U lam m hU hI ok o ho ι c family10 N' _ hDistLe17 _ hDivMulLe2 hNPrimeAux2
   have hle : o + 1 ≤ m + 1 := ho
   set I := ({pairIndex p o ι 1, pairIndex p m ι 1} : Finset _)
-  have hCoordCharacter : PrimeCoordinates.Uniform2 fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordForm ι (basisVector 1 : LevelVector p m) ω) := by
+  have hCoordFormSpec : PrimeCoordinates.Uniform2 fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordForm ι (basisVector 1 : LevelVector p m) ω) := by
     have := (nondegenerate_basis (ι := ι) (l := 1) (m := m)).comp
       (PrimeCoordinates.uniform_fibers_surjective_add_hom (ZMod.castHom (pow_dvd_pow p hle) (ZMod (p ^ (o + 1)))).toAddMonoidHom
         (ZMod.castHom_surjective (pow_dvd_pow p hle)))
     simp only [PrimeCoordinates.reduce_eq_castHom hle]
     exact this
-  obtain ⟨g, hg, hgEq⟩ := PrimeCoordinates.conj (Z := coordForm ι (basisVector 1 : LevelVector p o))
+  obtain ⟨g, hg, hConjEq⟩ := PrimeCoordinates.conj (Z := coordForm ι (basisVector 1 : LevelVector p o))
     (Z' := fun ω => PrimeCoordinates.reduce2 p (o + 1) (coordForm ι (basisVector 1 : LevelVector p m) ω)) (I := I)
     (basis_form_dependsOn_of_mem (by simp [I]))
     (fun _ _ h => congrArg (PrimeCoordinates.reduce2 p (o + 1)) (basis_form_dependsOn_of_mem (by simp [I]) h))
-    (PrimeCoordinates.Locality.same_law_of_nondegenerate nondegenerate_basis hCoordCharacter)
+    (PrimeCoordinates.Locality.same_law_of_nondegenerate nondegenerate_basis hCoordFormSpec)
   have hd : Disjoint {pairIndex p o ι 0} I := Finset.disjoint_singleton_left.2 (by
     simp only [I, Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨fun e => zero_ne_one (ι.injective (congrArg Prod.snd e)),
       fun e => zero_ne_one (ι.injective (congrArg Prod.snd e))⟩)
-  have hFixed20 : PrimeCoordinates.rename2 g (coordForm ι (basisVector 0 : LevelVector p o)) = coordForm ι (basisVector 0) :=
+  have hFixesZeroCoord : PrimeCoordinates.rename2 g (coordForm ι (basisVector 0 : LevelVector p o)) = coordForm ι (basisVector 0) :=
     ProjectiveLineIndex.FreshCoordinateFixedByRenaming.rename_eq_self_of_disjoint hg hd (basis_form_dependsOn_of_mem (Finset.mem_singleton_self _))
   set a : LevelVector p o := basisVector 0 + (p : ZMod (p ^ (o + 1))) ^ c • basisVector 1
   have ha : a 0 = 1 := by simp [a]
   have hy : S.G (indicatorWeight U) (o + 1) (o + 1) (fun ω =>
-      PrimeCoordinates.reduce2 p (o + 1) (pointwiseTest ω + (p : ZMod (p ^ (m + 1))) ^ c *
+      PrimeCoordinates.reduce2 p (o + 1) (family10 ω + (p : ZMod (p ^ (m + 1))) ^ c *
       coordForm ι (basisVector 1 : LevelVector p m) ω)) = g • S.extendedRep (indicatorWeight U) lam ι (toFamily2 a) := by
     rw [show toFamily2 a = linearCombo a (o + 1) from (linePoint_full a).symm,
         smul_extended_rep_linear_combo3 S ok ι g (basis_image_of_coord_eq_one ha) le_rfl]
     congr 1
     funext ω
-    have e0 := congrFun hFixed20 ω
-    have e1 := congrFun hgEq ω
-    have hSplit5 := congrFun hDistLe17 ω
-    simp only [PrimeCoordinates.rename2, Function.comp_apply] at e0 e1 hSplit5 ⊢
+    have e0 := congrFun hFixesZeroCoord ω
+    have e1 := congrFun hConjEq ω
+    have hReductionAtOmega := congrFun hDistLe17 ω
+    simp only [PrimeCoordinates.rename2, Function.comp_apply] at e0 e1 hReductionAtOmega ⊢
     simp only [a, coordForm, PrimeCoordinates.linear_form_add, PrimeCoordinates.linear_form_smul] at e0 e1 ⊢
     have hp : PrimeCoordinates.reduce2 p (o + 1) ((p : ZMod (p ^ (m + 1))) ^ c) =
         (p : ZMod (p ^ (o + 1))) ^ c := by
       rw [PrimeCoordinates.reduce_eq_castHom hle, map_pow, map_natCast]
-    rw [PrimeCoordinates.reduce_add hle, PrimeCoordinates.reduce_mul hle, hSplit5, e0, e1, hp]
+    rw [PrimeCoordinates.reduce_add hle, PrimeCoordinates.reduce_mul hle, hReductionAtOmega, e0, e1, hp]
   have up := (ProjectiveLineIndex.basis_lines_supported p W Dg S U lam o hU hI ok ι 0 (o + 1) le_rfl).2 g I hg hd
   have down2 := (coordinate_filtration_renaming p W Dg S U lam o ι 0 hU hI ok).2 g I hg hd
   have hfix : N'.map (W.hActDim g) = N' := GradingRep.ext (by show g • N'.up = N'.up; rw [hDivMulLe2]; exact up)

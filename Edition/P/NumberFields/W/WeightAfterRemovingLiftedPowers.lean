@@ -40,8 +40,8 @@ theorem weight_bound_after_factor_removal : WeightBoundAfterFactorRemoval := by
   have hs : Finsupp.single (baseIndex8 r m y) (p ^ m * N) + a ∈ Q.support := by
     rw [mem_support_iff, hQ, lifted_variable_pow_eq_monomial, coeff_monomial_mul, one_mul]
     exact mem_support_iff.mp (Finset.mem_coe.mp ha)
-  have hdeg : indexWeight p ω (Finsupp.single (baseIndex8 r m y) (p ^ m * N) + a) ≤ γ := hmem (Finset.mem_coe.mpr hs)
-  rw [multiIndexWeight_add, indexWeight_single_base_mul] at hdeg
+  have hValLe : indexWeight p ω (Finsupp.single (baseIndex8 r m y) (p ^ m * N) + a) ≤ γ := hmem (Finset.mem_coe.mpr hs)
+  rw [multiIndexWeight_add, indexWeight_single_base_mul] at hValLe
   show indexWeight p ω a ≤ γ - N * ω y
   linarith
 

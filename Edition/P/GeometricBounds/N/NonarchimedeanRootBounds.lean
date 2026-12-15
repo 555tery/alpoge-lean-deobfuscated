@@ -248,7 +248,7 @@ lemma root_diff_pow_le_prime [CharZero K] (hw : IsNonarchimedean w) {d : ℕ} (h
   set A : ℤ := f.leadingCoeff with hADef
   have hNonneg : (A : K) ≠ 0 := fun h => by rw [h, map_zero] at hA; exact zero_ne_one hA
   have hT0 : 0 ≤ T := (w.nonneg _).trans (hT ⟨0, hd⟩ ⟨0, hd⟩)
-  set s : ℤ := d * A with hsDef
+  set s : ℤ := d * A with hDiscrEq4
   have hDivEq2 : C A ∣ f.scaleRoots s := (C_dvd_iff_dvd_coeff _ _).mpr fun i => by
     rw [coeff_scaleRoots]
     rcases lt_trichotomy i f.natDegree with hi | hi | hi
@@ -274,21 +274,21 @@ lemma root_diff_pow_le_prime [CharZero K] (hw : IsNonarchimedean w) {d : ℕ} (h
     rw [e]; ring
   have hGammaBound18 : ∀ i, w (γ i) ≤ T := fun i => by
     have e : γ i = (A : K) * ∑ j, (α i - α j) := by
-      simp only [hGammaDef2, hc, hsDef, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin,
+      simp only [hGammaDef2, hc, hDiscrEq4, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin,
         nsmul_eq_mul]
       push_cast; ring
     rw [e, map_mul, hA, one_mul]
     exact sum_le_of_le hw _ _ hT0 fun j _ => hT i j
-  set P : K[X] := ∏ i, (X - C (γ i)) with hPEq
+  set P : K[X] := ∏ i, (X - C (γ i)) with hMonic71
   have hgAux2 : (h'.comp (X - C c)).map (Int.castRingHom K) = P := by
     rw [Polynomial.map_comp, hMapEq12, Polynomial.prod_comp]
-    simp only [Polynomial.map_sub, map_X, eq_intCast, sub_comp, X_comp, C_comp, hPEq,
+    simp only [Polynomial.map_sub, map_X, eq_intCast, sub_comp, X_comp, C_comp, hMonic71,
       hGammaDef2, C_add]
     exact prod_congr rfl fun i _ => by
       rw [Polynomial.map_intCast, ← map_intCast (C : K →+* K[X]) c]; ring
   have hCoeffEq26 : ∀ k, P.coeff k = ((h'.comp (X - C c)).coeff k : K) := fun k => by
     rw [← hgAux2, coeff_map, eq_intCast]
-  have hNatDeg7 : P.natDegree = d := by simp [hPEq]
+  have hNatDeg7 : P.natDegree = d := by simp [hMonic71]
   have hMonic2 : P.coeff d = 1 := by
     have := (monic_prod_X_sub_C γ univ).coeff_natDegree
     change P.coeff P.natDegree = 1 at this
@@ -300,7 +300,7 @@ lemma root_diff_pow_le_prime [CharZero K] (hw : IsNonarchimedean w) {d : ℕ} (h
     exact le_of_int_dvd hw (prime_dvd_of_lt_one hw hl hwl (hb.trans_lt hT1))
   have hGammaVal2 : ∀ i, w (γ i) ^ d ≤ w (l : K) := fun i => by
     have hRealization : P.eval (γ i) = 0 := by
-      rw [hPEq, eval_prod]; exact prod_eq_zero (mem_univ i) (by simp)
+      rw [hMonic71, eval_prod]; exact prod_eq_zero (mem_univ i) (by simp)
     rw [eval_eq_sum_range, hNatDeg7, sum_range_succ, hMonic2, one_mul] at hRealization
     rw [← map_pow, eq_neg_of_add_eq_zero_right hRealization, AbsoluteValue.map_neg]
     refine sum_le_of_le hw _ _ (w.nonneg _) fun k hk => ?_
@@ -308,7 +308,7 @@ lemma root_diff_pow_le_prime [CharZero K] (hw : IsNonarchimedean w) {d : ℕ} (h
     exact (mul_le_of_le_one_right (w.nonneg _)
       (pow_le_one₀ (w.nonneg _) ((hGammaBound18 i).trans hT1.le))).trans (hLow4 k (mem_range.mp hk))
   intro i j
-  have hs1 : w (s : K) = 1 := by rw [hsDef]; push_cast; rw [map_mul, hdAux2, hA, one_mul]
+  have hs1 : w (s : K) = 1 := by rw [hDiscrEq4]; push_cast; rw [map_mul, hdAux2, hA, one_mul]
   have e : γ i - γ j = (α i - α j) * (s : K) := by simp only [hGammaDef2]; ring
   have hValEq21 : w (α i - α j) = w (γ i - γ j) := by rw [e, map_mul, hs1, mul_one]
   rw [hValEq21]

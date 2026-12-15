@@ -13,10 +13,12 @@ section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
 theorem wronskPair_zeta_twist (a : Fin 4 → F) (ζ : F) (hc : D ζ = 0) (i j : Fin 4) :
-    derivativeBracket D ![a 0, ζ * a 3, a 2, ζ * a 1] i j = ![1, ζ, 1, ζ] i * ![1, ζ, 1, ζ] j * derivativeBracket D a (![0, 3, 2, 1] i) (![0, 3, 2, 1] j) := by
+    derivativeBracket D ![a 0, ζ * a 3, a 2, ζ * a 1] i j = ![1, ζ, 1, ζ] i * ![1, ζ, 1,
+        ζ] j * derivativeBracket D a (![0, 3, 2, 1] i) (![0, 3, 2, 1] j) := by
   fin_cases i <;> fin_cases j <;> simp [derivativeBracket, Derivation.leibniz, hc] <;> ring
 
-theorem matched_swap_middle {a : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D ![a 0, a 2, a 1, a 3] := by
+theorem matched_swap_middle {a : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
+    ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D ![a 0, a 2, a 1, a 3] := by
   obtain ⟨e, n, ⟨firstPairLogDeriv, three_le_two_pow_I_one, one_le_Co⟩, m⟩ := s
   refine ⟨?_, fun k => ?_, ⟨three_le_two_pow_I_one, firstPairLogDeriv, ?_⟩, fun k l hCeil => ?_⟩
   · simp; linear_combination e
@@ -27,7 +29,8 @@ theorem matched_swap_middle {a : Fin 4 → F} (s : ExistsOcticWithUniqueSingular
     rw [this]; apply m
     fin_cases k <;> fin_cases l <;> simp_all
 
-theorem matched_zeta_twist {a : Fin 4 → F} {ζ : F} (hz : ζ ^ 8 = -1) (hc : D ζ = 0) (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
+theorem matched_zeta_twist {a : Fin 4 → F} {ζ : F} (hz : ζ ^ 8 = -1) (hc : D ζ = 0) (s :
+    ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
     ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D ![a 0, ζ * a 3, a 2, ζ * a 1] := by
   obtain ⟨e, n, ⟨firstPairLogDeriv, three_le_two_pow_I_one, one_le_Co⟩, m⟩ := s
   have hZero : ζ ≠ 0 := by rintro rfl; norm_num at hz
@@ -42,14 +45,17 @@ theorem matched_zeta_twist {a : Fin 4 → F} {ζ : F} (hz : ζ ^ 8 = -1) (hc : D
     refine mul_ne_zero (mul_ne_zero (hWitness k) (hWitness l)) (m _ _ ?_)
     fin_cases k <;> fin_cases l <;> simp_all
 
-theorem matched_weightedColumnBlocks {a : Fin 4 → F} {ζ : F} (hz : ζ ^ 8 = -1) (hc : D ζ = 0) (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) (i : Fin 3) :
+theorem matched_weightedColumnBlocks {a : Fin 4 → F} {ζ : F} (hz : ζ ^ 8 = -1) (hc : D ζ = 0) (s :
+    ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) (i : Fin 3) :
     ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D (ExistsOcticWithUniqueSingularRoot.reorderCoordinates ζ i a) := by
   fin_cases i
   · exact s
   · exact matched_swap_middle s
   · exact matched_zeta_twist hz hc s
 
-theorem balancedPairMaxima_of_matched [CharZero K] {a : Fin 4 → F} (hf : RegularDerivationWithConstantKernel D) (w : ExistsOcticWithUniqueSingularRoot.OcticMinorNonvanishingAndPlaceRegularity) (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
+theorem balancedPairMaxima_of_matched [CharZero K] {a : Fin 4 → F} (hf : RegularDerivationWithConstantKernel D)
+    (w : ExistsOcticWithUniqueSingularRoot.OcticMinorNonvanishingAndPlaceRegularity) (s :
+    ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D a) :
     ExistsOcticWithUniqueSingularRoot.HasBalancedPairMaxima K a := by
   obtain ⟨e, n, ⟨firstPairLogDeriv, three_le_two_pow_I_one, one_le_Co⟩, m⟩ := s
   have h := w K F D ![1, -1, -1, 1] a hf (fun i => ⟨by fin_cases i <;> simp, n i⟩)

@@ -9,7 +9,7 @@ public import P.Arithmetic.M.MovingCoordinateReductionStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 theorem index_weight_eq_slot_weight_div : IndexWeightSlotWeightFormula := by
@@ -21,4 +21,4 @@ theorem index_weight_eq_slot_weight_div : IndexWeightSlotWeightFormula := by
   simp only [WittAuxiliary.slotVectorWeight, smul_eq_mul, nsmul_eq_mul, Pi.one_apply, Nat.cast_mul, Nat.cast_pow, pow_succ]
   field_simp
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

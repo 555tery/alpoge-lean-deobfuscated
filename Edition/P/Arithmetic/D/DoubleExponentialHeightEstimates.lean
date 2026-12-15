@@ -10,7 +10,7 @@ section
 noncomputable section
 namespace ArithmeticCore.One
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 
 namespace TowerExponentReduction2
 

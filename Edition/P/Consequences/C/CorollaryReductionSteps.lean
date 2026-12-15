@@ -14,7 +14,7 @@ namespace ArithmeticResults.DiscriminantCounting
 
 open StatementData
 
-theorem abc_family_of_abc (h : AbcConjecture) : ∃ K : ℕ → ℕ, ReciprocalNaturalInequalities K := by
+theorem abc_family_of_abc (h : ExplicitEstimateStatements) : ∃ K : ℕ → ℕ, ReciprocalNaturalInequalities K := by
   choose K hK using fun n : ℕ => h (1 / ((n : ℝ) + 1)) (by positivity)
   refine ⟨fun n => ⌈K n⌉₊, fun n a b c ha hb hab habc => ?_⟩
   refine (hK n a b c ha hb hab habc).trans ?_

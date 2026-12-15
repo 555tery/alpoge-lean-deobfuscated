@@ -19,7 +19,8 @@ open FiniteRankModel SubmoduleModel
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
 omit [DecidableEq ι] in
-theorem weighted_degree_one_eq_sum (p : ℕ) (a : WittPolynomials.WittMultiIndex dep) : WittPolynomials.dualIndexWeight p 1 a = ∑ β, (a β : ℝ) / (p : ℝ) ^ β.1.2 := by
+theorem weighted_degree_one_eq_sum (p : ℕ) (a : WittPolynomials.WittMultiIndex dep) :
+    WittPolynomials.dualIndexWeight p 1 a = ∑ β, (a β : ℝ) / (p : ℝ) ^ β.1.2 := by
   rw [WittPolynomials.dualIndexWeight, Finsupp.weight_eq_sum]
   exact Finset.sum_congr rfl fun β _ => by rw [nsmul_eq_mul, Pi.one_apply, mul_one_div]
 
@@ -30,7 +31,8 @@ theorem mem_period_points_zero_iff {p : ℕ} {N : ℝ} {a : WittPolynomials.Witt
   refine ⟨fun h => h.2.1, fun h => ⟨fun β => by positivity, h, ?_⟩⟩
   simp
 
-theorem region_zero_weights_eq_base {B : Type} [Fintype B] {c : ℝ} (hc : 0 ≤ c) (N : ℝ) : weightedSimplex (0 : B → ℝ) c N = simplex B N := by
+theorem region_zero_weights_eq_base {B : Type} [Fintype B] {c : ℝ} (hc : 0 ≤ c) (N : ℝ) : weightedSimplex (0 : B →
+    ℝ) c N = simplex B N := by
   ext x
   simp [simplex, weightedSimplex, hc]
 
@@ -47,7 +49,8 @@ theorem epsilon_le_one : S.P.ε ≤ 1 := by
 theorem card_mul_epsilon_le_hundredth : Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ≤ 1 / 100 := by
   nlinarith [S.ok.epsilon_le_one_div_hundred, S.ok.ε_pos]
 
-theorem base_volume_mass_le_two_rel : S.P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤ 2 * S.X.relativeMass S.P := by
+theorem base_volume_mass_le_two_rel : S.P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤
+    2 * S.X.relativeMass S.P := by
   have h := (abs_le.1 S.relativeMass_simplex_error).1
   have h₀ : 0 ≤ S.P.r * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) := mul_nonneg S.ok.r_pos.le measureReal_nonneg
   have h₁ := mul_le_mul_of_nonneg_right (card_mul_epsilon_le_hundredth S) h₀
@@ -79,7 +82,8 @@ theorem exists_lattice_count_two_sided (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C
 theorem exists_shrunk_lattice_count_lower (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ S : AffineWeightedSystem dep, ∃ V' : ℝ,
     S.degreeScale * V' ≤ (periodPoints2 (fun β : WittPolynomials.CoordIndex dep => (S.p : ℝ) ^ β.1.2) 0 0
         (S.P.N - 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)).ncard ∧ 0 ≤ V' ∧
-      V' ≤ volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ∧ (1 - C * S.P.ε) * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤ V' := by
+      V' ≤ volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ∧ (1 - C * S.P.ε) * volume.real (simplex
+          (WittPolynomials.CoordIndex dep) S.P.N) ≤ V' := by
   obtain ⟨C, hC, distBound2⟩ := exists_simplex_expansion_bound (WittPolynomials.CoordIndex dep)
   set b : ℝ := ((Fintype.card (WittPolynomials.CoordIndex dep) : ℕ) : ℝ)
   have hNonneg6 : 0 ≤ b := Nat.cast_nonneg _
@@ -91,9 +95,11 @@ theorem exists_shrunk_lattice_count_lower (dep : ι → ℕ) : ∃ C : ℝ, 0 �
   have hs0 : 0 ≤ s := by rw [hs']; positivity
   have hsN : s ≤ S.P.N / 2 := by rw [hs']; nlinarith [card_mul_epsilon_le_hundredth S]
   have hN' : 0 < S.P.N - s := by linarith
-  have hle : volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)) ≤ volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) :=
+  have hle : volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)) ≤ volume.real (simplex
+      (WittPolynomials.CoordIndex dep) S.P.N) :=
     weightedSimplex_volume_mono le_rfl (by linarith)
-  refine ⟨volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)), scaled_volume_le_ncard_points (one_le_prime_pow S) (fun _ => le_rfl) 0 _,
+  refine ⟨volume.real (simplex (WittPolynomials.CoordIndex dep) (S.P.N - s)), scaled_volume_le_ncard_points
+      (one_le_prime_pow S) (fun _ => le_rfl) 0 _,
     measureReal_nonneg, hle, ?_⟩
   have h := (distBound2 _ s hN' hs0 (by linarith)).1
   rw [sub_add_cancel] at h

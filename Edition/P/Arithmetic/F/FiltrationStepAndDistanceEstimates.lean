@@ -59,7 +59,7 @@ end ArithmeticCore.E.Preliminaries
 namespace ArithmeticCore.E.Preliminaries
 
 def evalDegreeFromPairBounds : Prop := degreeAndJoinDefectBounds → hWLe3
-def conjugationReduction : Prop := extendLie → degreeAndJoinDefectBounds → hWLe3 → ConjugationEstimates
+def conjugationReduction : Prop := extendLie → degreeAndJoinDefectBounds → hWLe3 → ExistsLocalChart
 def evalReductionFromSupInf : Prop := ReductionSupInfDistBound → hVolumeBound
 def stepEstimateFromGaussianTailBounds : Prop := UnipotentCriterion → totalVGram → HasBoundedEqualityExpansion
 def reducedStepFromStepEstimate : Prop := HasBoundedEqualityExpansion → reducedFiltrationStepEstimate

@@ -213,7 +213,7 @@ theorem coeff_support_exponent_sum_le {R : Type} [CommRing R] {a N : ℕ} {G : (
     simp at hm
 
 theorem derivative_coeff_log_house_le {a N : ℕ} {ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : HomogeneousMonicForm a N ParameterInputIndex) {Λ : ℝ}
-    (hΛ : 0 ≤ Λ) (hMonoEq : ∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) (i : ℕ)
+    (hΛ : 0 ≤ Λ) (hCoeffLogHouse : ∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) (i : ℕ)
     (m : Fin 2 →₀ ℕ) :
     Real.log (max 1 (house ((((derivative ParameterInputIndex).coeff i).coeff m : 𝓞 F) : F))) ≤ Λ + N := by
   have hc : ((i : MvPolynomial (Fin 2) (𝓞 F)) + 1) = MvPolynomial.C ((i : 𝓞 F) + 1) := by simp
@@ -225,7 +225,7 @@ theorem derivative_coeff_log_house_le {a N : ℕ} {ParameterInputIndex : (MvPoly
       push_cast at this
       exact this.trans (by exact_mod_cast hi)
     push_cast
-    linarith [hMonoEq (i + 1) m]
+    linarith [hCoeffLogHouse (i + 1) m]
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [hG.deg]; omega)]
     have h0 : Real.log (max 1 (house ((0 : 𝓞 F) : F))) = 0 := by simp [house_zero]
     simp only [MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, mul_zero]
@@ -262,7 +262,7 @@ theorem log_house_nat_cast_add_one_le (n : ℕ) : Real.log (max 1 (house (((n : 
 
 theorem log_house_vector_field_coeff_le {a N : ℕ} {ParameterInputIndex : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : HomogeneousMonicForm a N ParameterInputIndex) (ha : 1 ≤ a)
     {α β : 𝓞 F} {lam : MvPolynomial (Fin 2) (𝓞 F)} (lambdaHomogeneous : lam.IsHomogeneous (a - 1)) {Λ : ℝ} (hΛ : 0 ≤ Λ)
-    (hMonoEq : ∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ)
+    (hCoeffLogHouse : ∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ)
     (hα : Real.log (max 1 (house ((α : 𝓞 F) : F))) ≤ Λ) (hβ : Real.log (max 1 (house ((β : 𝓞 F) : F))) ≤ Λ)
     (hl : ∀ m, Real.log (max 1 (house ((lam.coeff m : 𝓞 F) : F))) ≤ Λ) (i : ℕ) (m : Fin 2 →₀ ℕ) :
     Real.log (max 1 (house ((((vectorFieldDeriv ParameterInputIndex α β lam).coeff i).coeff m : 𝓞 F) : F))) ≤
@@ -287,7 +287,7 @@ theorem log_house_vector_field_coeff_le {a N : ℕ} {ParameterInputIndex : (MvPo
       have h2 := log_house_integral_mul_le ((ParameterInputIndex.coeff i).coeff (m + Finsupp.single k 1)) ((m k : 𝓞 F) + 1)
       have h3 := log_house_nat_cast_add_one_le (F := F) (m k)
       have h4 : ((m k : ℕ) : ℝ) + 1 ≤ (a : ℝ) * N := by exact_mod_cast hSuccExponentLe
-      linarith [hMonoEq i (m + Finsupp.single k 1)]
+      linarith [hCoeffLogHouse i (m + Finsupp.single k 1)]
   have hL : Real.log (max 1 (house (((lam * (ParameterInputIndex.coeff (i + 1) * ((i : MvPolynomial (Fin 2) (𝓞 F)) + 1))).coeff m :
       𝓞 F) : F))) ≤ b + 2 := by
     have hc : ((i : MvPolynomial (Fin 2) (𝓞 F)) + 1) = MvPolynomial.C ((i : 𝓞 F) + 1) := by simp
@@ -308,7 +308,7 @@ theorem log_house_vector_field_coeff_le {a N : ℕ} {ParameterInputIndex : (MvPo
         have h2 := log_house_integral_mul_le ((i : 𝓞 F) + 1) ((ParameterInputIndex.coeff (i + 1)).coeff (m - v))
         have h3 := log_house_nat_cast_add_one_le (F := F) i
         have h4 : (i : ℝ) + 1 ≤ N := by exact_mod_cast hi
-        linarith [hl v, hMonoEq (i + 1) (m - v)]
+        linarith [hl v, hCoeffLogHouse (i + 1) (m - v)]
       · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [hG.deg]; omega)]
         simp only [MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, mul_zero]
         rw [logHouse_zero2]
@@ -344,7 +344,7 @@ def resultantHeightConstant (cr : ℕ → ℕ → ℕ → ℕ) (a N d : ℕ) : �
 
 theorem divisor_degree_mod_p_of_auxiliary {cr : ℕ → ℕ → ℕ → ℕ} (hrk : RankPreservingDenominatorStatement) (hMapEq12 : NormMapCommutesStatement) (hAtomCount2 : NormCoeffBoundStatement cr) :
     DivisorDegreeModPStatement (resultantHeightConstant cr) := by
-  intro a N d F _ _ hd ParameterInputIndex α₁ β₁ lamInt Λ hΛ hFBound hData hDataAux hMonoEq hAlphaAux hBetaStep hLamStep
+  intro a N d F _ _ hd ParameterInputIndex α₁ β₁ lamInt Λ hΛ hFBound hData hDataAux hCoeffLogHouse hAlphaAux hBetaStep hLamStep
   classical
   have hIntAlgMapInj : Function.Injective (algebraMap (𝓞 F) F) := IsFractionRing.injective (𝓞 F) F
   obtain ⟨e, he⟩ : ∃ e, N * (a * N - 1) = e := ⟨_, rfl⟩
@@ -376,18 +376,18 @@ theorem divisor_degree_mod_p_of_auxiliary {cr : ℕ → ℕ → ℕ → ℕ} (hr
   set L : ℝ := 2 * Λ + ((a * N + N + a + 4 : ℕ) : ℝ) with hL
   have hLNonneg : 0 ≤ L := by positivity
   have hCoeffLogHouseLe : ∀ i m, Real.log (max 1 (house (((ParameterInputIndex.coeff i).coeff m : 𝓞 F) : F))) ≤ L := fun i m => by
-    have := hMonoEq i m
+    have := hCoeffLogHouse i m
     linarith
   have hDerivResultantBound := hAtomCount2 a N d F hd ParameterInputIndex (derivative ParameterInputIndex) L hLNonneg hFBound
     ((Polynomial.natDegree_derivative_le ParameterInputIndex).trans (by rw [hFBound.deg]; omega))
     (fun i => (coeff_is_homogeneous2 hFBound i).totalDegree_le.trans
       ((Nat.sub_le _ _).trans (Nat.mul_le_mul_left a (Nat.sub_le N 1))))
-    hCoeffLogHouseLe (fun i m => by have := derivative_coeff_log_house_le hFBound hΛ hMonoEq i m; linarith)
+    hCoeffLogHouseLe (fun i m => by have := derivative_coeff_log_house_le hFBound hΛ hCoeffLogHouse i m; linarith)
   have hVectorResultantBound := hAtomCount2 a N d F hd ParameterInputIndex (vectorFieldDeriv ParameterInputIndex α₁ β₁ lamInt) L hLNonneg hFBound
     (Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun i hi => vector_field_deriv_coeff_eq_zero_of_ge hFBound hi.le)
     (fun i => (vector_field_deriv_coeff_homogeneous hFBound hData.a1 hLambdaHom α₁ β₁ i).totalDegree_le.trans
       ((Nat.sub_le _ _).trans (Nat.sub_le _ _)))
-    hCoeffLogHouseLe (fun i m => by have := log_house_vector_field_coeff_le hFBound hData.a1 hLambdaHom hΛ hMonoEq hAlphaAux hBetaStep hLamStep i m; linarith)
+    hCoeffLogHouseLe (fun i m => by have := log_house_vector_field_coeff_le hFBound hData.a1 hLambdaHom hΛ hCoeffLogHouse hAlphaAux hBetaStep hLamStep i m; linarith)
   set l : ℝ := (cr a N d : ℝ) * (1 + L) with hl
   have hEllNonneg : 0 ≤ l := by positivity
   have hentry : ∀ P : MvPolynomial (Fin 2) (𝓞 F), ∀ n, P.IsHomogeneous n →

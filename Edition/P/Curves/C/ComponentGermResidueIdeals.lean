@@ -52,7 +52,7 @@ theorem exists_maximal_factor_of_val_lt_one (hG : ModelValuationProperties) (hA 
     have h3 := valuation_mul_lt_one_of_lt_one_of_mem Γ.V hva (Γ.base ↑u⁻¹)
     rw [← map_mul, Units.mul_inv, map_one, map_one] at h3
     exact lt_irrefl _ h3
-  · apply hA.countable_saturation_internal _ _ a (fun h => ha0 (by simp [h]))
+  · apply hA.saturated _ _ a (fun h => ha0 (by simp [h]))
     · rw [Algebra.smul_def, mul_div_cancel₀ _ ha0]; exact hf
     · rw [← Γ.V.valuation_le_one_iff, map_div₀, ← hb, div_self hNz2]
   · rw [Algebra.smul_def, mul_div_cancel₀ _ ha0]
@@ -257,7 +257,7 @@ theorem component_germ_main : LocalPoleEquationsOfGenericRoots := by
           rw [Algebra.smul_def]; ring
         rw [this]; exact mul_mem (hPAux2 c) hx
     obtain ⟨c, hc, hMemA⟩ := hA.normal (t ^ m * f) (fun P hPAux2 hAAux => hVanishAll P hPAux2 hAAux f hfp)
-    exact hA.countable_saturation_internal _ (mul_mem (pow_mem (hA.le ht.1) m) hMapAux2) c hc hMemA
+    exact hA.saturated _ (mul_mem (pow_mem (hA.le ht.1) m) hMapAux2) c hc hMemA
   · intro W hAAux4 hWAux2 hWIntegral2
     refine ⟨hAAux4, fun f hf hWAux8 => ?_⟩
     apply hA.unit ⟨f, hA.le hf⟩ hf

@@ -71,8 +71,10 @@ theorem double_degree_bound_le_eight_iterates (hG : Good G) {g n d : ℕ} (hn : 
   have two : 2 ≤ G^[3] (g + d) := small hG (Or.inr (by norm_num))
   have c1 : g + 1 ≤ G^[4] (g + d) := (arith_le_iterate_succ hG hg one).1
   have c2 : g + 1 + g ≤ G^[5] (g + d) := (arith_le_iterate_succ hG c1 (lift hG hg (by norm_num))).1
-  have finiteness_branch_of_auxiliary_results : n * (g + 1 + g) ≤ G^[6] (g + d) := (arith_le_iterate_succ hG (lift hG hn' (by norm_num)) c2).2.1
-  have slotLabels : d * (n * (g + 1 + g)) ≤ G^[7] (g + d) := (arith_le_iterate_succ hG (lift hG hd (by norm_num)) finiteness_branch_of_auxiliary_results).2.1
+  have finiteness_branch_of_auxiliary_results : n * (g + 1 + g) ≤ G^[6] (g + d) :=
+      (arith_le_iterate_succ hG (lift hG hn' (by norm_num)) c2).2.1
+  have slotLabels : d * (n * (g + 1 + g)) ≤ G^[7] (g + d) := (arith_le_iterate_succ hG (lift hG hd
+      (by norm_num)) finiteness_branch_of_auxiliary_results).2.1
   exact (arith_le_iterate_succ hG (lift hG two (by norm_num)) slotLabels).2.1
 
 theorem log_local_product_eq_sum_pos_log {F γ : Type} [Field F] [Fintype γ] (w : AbsoluteValue F ℝ) (c : γ → F) :

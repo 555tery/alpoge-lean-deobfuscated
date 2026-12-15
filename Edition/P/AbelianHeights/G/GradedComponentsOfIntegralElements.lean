@@ -10,7 +10,7 @@ public import P.AbelianHeights.G.GradedAlgebraIntegralityStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open DirectSum Polynomial
 
@@ -87,4 +87,4 @@ theorem integral_graded_components : gradedComponentsIntegralStatement := by
   exact Finset.sum_induction _ (IsIntegral S) (fun _ _ ↦ IsIntegral.add) isIntegral_zero
     fun n _ ↦ (hIntegral n).smul _
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

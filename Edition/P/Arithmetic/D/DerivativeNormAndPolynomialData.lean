@@ -248,7 +248,7 @@ private lemma derivation_eval_eq_eval_pderiv (C : SaturatedFiltration Ω) (i : K
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p n hp =>
     have hX : C.d (ψ (MvPolynomial.X n)) = ψ (MvPolynomial.pderiv 1 (MvPolynomial.X n)) := by
-      fin_cases n <;> simp [ψ, MvPolynomial.pderiv_X, C.leadCoeff_eq_one]
+      fin_cases n <;> simp [ψ, MvPolynomial.pderiv_X, C.hDOne5]
     rw [map_mul, Derivation.leibniz, hp, Derivation.leibniz, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul,
       map_add, map_mul, map_mul, hX]
 

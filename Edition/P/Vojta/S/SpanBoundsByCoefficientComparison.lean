@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial
 
-section PolynomialDecomposition
+section MvPolynomialFacts
 variable {σ : Type}
 
 private theorem bounded_mono76 {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) : Bounded2 g' P :=
@@ -23,8 +23,8 @@ private theorem bounded_mono76 {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤
 private theorem bounded_mul22 {g g' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g' Q) :
     Bounded2 (g + g') (P * Q) := by
   refine ⟨(totalDegree_mul P Q).trans (Nat.add_le_add hP.1 hQ.1), ?_⟩
-  have h := ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_mul_le P Q
-  unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h
+  have h := ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_mul_le P Q
+  unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h
   calc _ ≤ _ := h
     _ ≤ 2 ^ g * 2 ^ g' := Nat.mul_le_mul hP.2 hQ.2
     _ = 2 ^ (g + g') := (pow_add 2 g g').symm
@@ -35,8 +35,8 @@ private theorem bounded_finset_prod {ι : Type} {h : ℕ} (s : Finset ι) (f : �
   induction s using Finset.induction_on with
   | empty =>
     refine ⟨by simp, ?_⟩
-    have h1 := ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_one (σ := σ)
-    unfold ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 at h1
+    have h1 := ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_one (σ := σ)
+    unfold ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 at h1
     simp at h1 ⊢
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, Nat.succ_mul, add_comm]
@@ -107,7 +107,7 @@ private theorem aeval_map_sum_alg_equiv {τ γ L K : Type} [CommRing L] [CommRin
     simp only [AlgHom.toRingHom_eq_coe] at ih ⊢
     rcases n with b | b <;> simp [sumAlgEquiv_X_inl, sumAlgEquiv_X_inr, ih]
 
-end PolynomialDecomposition
+end MvPolynomialFacts
 
 section Compare
 variable {K : Type} [Field K]

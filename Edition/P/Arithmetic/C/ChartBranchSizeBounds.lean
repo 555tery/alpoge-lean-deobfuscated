@@ -90,7 +90,7 @@ theorem eventual_base_mem {sc : ExtendedBasisIndex s.σ.g → R} (hScaled8 : ∀
     refine hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG hC ?_) (show i + 18 ≤ i + 20 by omega)
     rcases c with k | _ | _
     · have hw : k.1.1 ≤ G^[i + 10] b := hG.up (index_le_iterate2 hG hs.model.genus2 k.1) (by omega)
-      have hp := ν.importedPlaneHeightTheorem.twice_pow_le hG (hG.up (ht.deflatedFiber η) (show i ≤ i + 10 by omega)) hw
+      have hp := ν.importedPlaneHeightTheorem.twice_pow_le hG (hG.up (ht.numer3 η) (show i ≤ i + 10 by omega)) hw
       exact hG.up (ν.importedPlaneHeightTheorem.val_prod_le_add hG (hG.up (ht.size_coordinateNumerator_le hG hs _ _) (by omega)) hp) (by omega)
     · exact hG.up (ν.doubleCoverPoly.polySize_X_le_iterate hG (i := i)) (by omega)
     · exact hG.up (ht.size_auxiliaryNumerator_le hG hs η) (by omega)

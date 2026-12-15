@@ -12,7 +12,7 @@ public import P.Consequences.V.ValuationOrdersAndWeightedSizes
 
 noncomputable section
 namespace ArithmeticResults.TorusEigenfunctions
-open Finset NumberField IsDedekindDomain Height Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open Finset NumberField IsDedekindDomain Height Module MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 variable {K : Type} [Field K] {k : ℕ}
 

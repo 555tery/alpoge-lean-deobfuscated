@@ -8,7 +8,7 @@ import P.AdditionalResults.M.MultihomogeneousLawGaloisDescent
 import P.AdditionalResults.C.ComplexTorusEmbeddingProperties
 import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open AbelianVarietyArithmetic
 variable {E E' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup E'] [NormedSpace ℂ E']
@@ -63,7 +63,7 @@ theorem diagonal_torsion_pi_prod (h : ThetaCoordinateProperties e Λ f) : ThetaC
       Finset.prod_ne_zero_iff.2 fun k _ => hx k
     have hHAux7 := (differentiable_finset_prod (Finset.univ.erase j) (fun k => d k (x k)) z).hasFDerivAt
     generalize fderiv ℂ (fun z : J → E => ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) z = H at hHAux7
-    refine h.theta_tangent_eq_zero_of_proportional (z j) (t j) (c - H t / ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) (funext fun i => ?_)
+    refine h.hFderivInj (z j) (t j) (c - H t / ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) (funext fun i => ?_)
     have a := hasFDerivAt_pi'.1 (hSplitBound z).hasFDerivAt (Function.update x j i)
     have b := ((hasFDerivAt_pi'.1 (h.diff (z j)).hasFDerivAt i).comp z
       (hasFDerivAt_apply (𝕜 := ℂ) j z)).fun_mul hHAux7
@@ -79,10 +79,10 @@ theorem diagonal_torsion_pi_prod (h : ThetaCoordinateProperties e Λ f) : ThetaC
     linear_combination -k1_2
   · obtain ⟨C, c1, c2⟩ := h.hCompact2
     refine ⟨Set.pi Set.univ fun _ => C, isCompact_univ_pi fun _ => c1, fun z => ?_⟩
-    choose w hWidthBound two_mul_dist_le_of_geodesics using fun j => c2 (z j)
-    exact ⟨w, fun j _ => hWidthBound j, fun j _ => two_mul_dist_le_of_geodesics j⟩
+    choose w hMem115 hNotMemRange using fun j => c2 (z j)
+    exact ⟨w, fun j _ => hMem115 j, fun j _ => hNotMemRange j⟩
   · choose c y hy using fun j => h.alg (z j) n hn (hz j trivial)
     exact ⟨∏ j, c j, fun x => ∏ j, y j (x j), funext fun x => by
       simp [hy, Finset.prod_mul_distrib]⟩
 
-end flagWeightsSatisfy
+end Torsion5

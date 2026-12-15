@@ -119,7 +119,7 @@ public theorem derive_big_divisor_section_estimates : BigDivisorSectionEstimates
     rw [eq_top_iff]
     intro y _
     have hy : y ∈ IntermediateField.adjoin ℚ (Set.range (𝒜.t 0)) := by
-      have hgen := 𝒜.isUnit_ratio
+      have hgen := 𝒜.adjoinTop
       simp only [ArithmeticCore.V.Vojta.gen] at hgen
       rw [hgen]
       trivial

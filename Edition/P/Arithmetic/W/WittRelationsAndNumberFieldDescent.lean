@@ -38,7 +38,7 @@ def RelationBoundFromWittCertificate (good : ∀ (F : Type) [Field F] [NumberFie
 
 def HasLargePrimePrimitiveRoot (F : Type) [Field F] [NumberField F] : Prop :=
   ∃ (m j : ℕ) (ζ : F), m.Prime ∧ IsPrimitiveRoot ζ m ∧ finrank ℚ F = j * (m - 1) ∧ j ^ 2 < m
-def RemovePrimitiveRootRestriction : Prop := sourceSuperelliptic.SimpleRootDiscriminantBound → RelationBoundFromWittCertificate HasLargePrimePrimitiveRoot → RelationBoundFromWittCertificate fun _ _ _ => True
+def RemovePrimitiveRootRestriction : Prop := WittRelations2.SimpleRootDiscriminantBound → RelationBoundFromWittCertificate HasLargePrimePrimitiveRoot → RelationBoundFromWittCertificate fun _ _ _ => True
 
 structure GaussianRayAgreement (E F : Type) [Field E] [Field F] [Algebra E F] (d : ℕ) {φ ζ : Type} (z : φ → ζ → F) where
   θ : F
@@ -46,7 +46,7 @@ structure GaussianRayAgreement (E F : Type) [Field E] [Field F] [Algebra E F] (d
   g : Fin d → E
   a : φ × Option ζ → Fin d → E
   root : θ ^ d + ∑ j, g j • θ ^ (j : ℕ) = 0
-  isUnit_ratio : IntermediateField.adjoin E {θ} = ⊤
+  adjoinTop : IntermediateField.adjoin E {θ} = ⊤
   embedCoordVars : ∀ f o, o.elim 1 (z f) * ε f = ∑ j, a (f, o) j • θ ^ (j : ℕ)
 
 namespace GaussianRayAgreement

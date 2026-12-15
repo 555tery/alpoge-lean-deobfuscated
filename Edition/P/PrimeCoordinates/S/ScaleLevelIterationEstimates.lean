@@ -114,7 +114,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_total_iteration_error_le (a : �
       _ = 26 * (ArithmeticCore.Scales.invLogPow s) (a + 3) := by field_simp; ring
       _ ≤ (ArithmeticCore.Scales.invLogPow s) a := hScaleCondition3.trans (anti (by omega))
 theorem _root_.ArithmeticCore.Scales.exists_iteration_degree_exponent (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (C₁ : ℝ) (c c' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C₁ : ℝ)] (hOffNe : c + c' + 6 ≤ ArithmeticCore.Scales.logT.be) : ∃ M : ℕ, M = c + c' + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C₁ : ℝ)] (hBeLower2 : c + c' + 6 ≤ ArithmeticCore.Scales.logT.be) : ∃ M : ℕ, M = c + c' + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
     s.lam ^ c + s.lam ^ c' + (ArithmeticCore.Scales.residueRatio s) * (n * (s.logSizeBound n C₀ + 1)) ≤ s.lam ^ M ∧
     ∀ j z r : ℝ, j ≤ n → 0 ≤ z → z ≤ C₁ * s.J → r ≤ 5 * (ArithmeticCore.Scales.encoding_of_combined_input s) →
       (r + 1) * s.lam ^ M ≤ s.lam ^ (M + 1) ∧ (ArithmeticCore.Scales.residueRatio s) * j * z + (r + 1) * s.lam ^ M ≤ s.J ^ 2 / 2) := by
@@ -128,7 +128,7 @@ theorem _root_.ArithmeticCore.Scales.exists_iteration_degree_exponent (n : ℕ) 
     ArithmeticCore.Scales.eventually_scale_pos,
     ArithmeticCore.Scales.eventually_le_J 4 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s ⟨σ₀, σ⟩ ⟨hScaleParam3, hΔ, _⟩ hn h6 hC hM ⟨ht, hLe3, _⟩ hIndexJ
-  clear hOffNe
+  clear hBeLower2
   have hl : 2 ≤ s.lam := ht.trans hLe3
   rw [pow_one] at hn h6 hC
   refine ⟨?_, fun j z r hj hz hzJ hr => ?_⟩

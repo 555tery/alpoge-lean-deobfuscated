@@ -9,7 +9,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField
 
 private lemma as_ideal_eq_span_nat_generator3 (v : IsDedekindDomain.HeightOneSpectrum (𝓞 ℚ)) :
@@ -74,4 +74,4 @@ theorem rational_finite_place_prime_equivalence : RationalFinitePlacePrimeEquiva
   ⟨FinitePlace.equivHeightOneSpectrum.trans Rat.HeightOneSpectrum.primesEquiv,
     fun w => ⟨abs_norm_eq_nat_generator w.maximalIdeal, fun x => finite_place_eq_padic_norm2 w x⟩⟩
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

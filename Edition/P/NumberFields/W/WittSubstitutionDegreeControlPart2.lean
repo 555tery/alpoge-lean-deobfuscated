@@ -8,7 +8,7 @@ import P.CoordinateModels.P.PolynomialSubstitutionWeightBounds
 
 open scoped NNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.PrimeSelectionBound.PolynomialPullback
+namespace ArithmeticCore.NumberFields.PrimeSelectionBound.GridInterpolation
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace DegreeTheory
@@ -67,4 +67,4 @@ theorem compose_weight_bound_holds : ComposeWeightBound := by
   rw [weight_intCast_eq_natCast, Int.le_floor, le_div_iff₀ hp, Int.cast_natCast, truncDegWeight_eq_indexWeight] at h1
   exact le_of_mul_le_mul_right h1 (by positivity)
 
-end ArithmeticCore.NumberFields.PrimeSelectionBound.PolynomialPullback
+end ArithmeticCore.NumberFields.PrimeSelectionBound.GridInterpolation

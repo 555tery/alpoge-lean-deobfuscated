@@ -44,7 +44,8 @@ theorem base_mem_square (e : Compatibility κ) : base_proof e ∈ gradedFamily �
   simp only [mem_box_iff2, base_proof]
   split_ifs <;> omega
 
-theorem dist_paired_base_eq (i : Fin 2) (j : Fin κ) : dist (stageFactor (base_proof (i, true, j))) (stageFactor (base_proof (i, false, j))) = κ := by
+theorem dist_paired_base_eq (i : Fin 2) (j : Fin κ) : dist (stageFactor (base_proof (i, true,
+    j))) (stageFactor (base_proof (i, false, j))) = κ := by
   refine dist_stageFactor_eq_of_coord_eq ?_ ?_
   · simp [base_proof]
   · simp only [base_proof, ite_true, Bool.false_eq_true, ite_false]
@@ -59,7 +60,8 @@ theorem box_fine_coordinates_mem_square (hs : s < h) (e : GridEdge (κ * h)) : b
   have e₁ : (-(2 * κ) : ℤ) * h = -(2 * (κ * h)) := by ring
   have e₂ : (2 * κ : ℤ) * h = 2 * (κ * h) := by ring
   rw [mem_box_iff2]
-  refine ⟨⟨le_boxCoord_of_mul_le hh ?_, le_boxCoord_of_mul_le hh ?_⟩, boxCoord_le_of_le_mul hs ?_, boxCoord_le_of_le_mul hs ?_⟩ <;> simp only [fineCoordinates, e₁, e₂]
+  refine ⟨⟨le_boxCoord_of_mul_le hh ?_, le_boxCoord_of_mul_le hh ?_⟩, boxCoord_le_of_le_mul hs ?_,
+      boxCoord_le_of_le_mul hs ?_⟩ <;> simp only [fineCoordinates, e₁, e₂]
   · omega
   · split_ifs <;> omega
   · omega
@@ -82,7 +84,8 @@ theorem dist_box_fine_base_le_one (hs : s < h) (e : Compatibility (κ * h)) :
         if i = 0 then 2 * (a * h) - 2 * (j : ℕ) - 1 else 2 * (j : ℕ) + 1 - 2 * (a * h)) ∧
       base_proof (coarsenBoundary (i, c, j)) = (a + (j / h : ℕ), if i = 0 then a - (j / h : ℕ) - 1 else (j / h : ℕ) - a) :=
     ⟨(if c then κ else 0 : ℕ), by cases c <;> simp [fineCoordinates, boundaryEdge], rfl⟩
-  have := dist_stageFactor_le_of_coord_le (p := box h s (fineCoordinates (boundaryEdge (i, c, j)))) (q := base_proof (coarsenBoundary (i, c, j))) (m := 1)
+  have := dist_stageFactor_le_of_coord_le (p := box h s (fineCoordinates (boundaryEdge (i, c, j)))) (q :=
+      base_proof (coarsenBoundary (i, c, j))) (m := 1)
     (abs_box_coordinate_sub_le_one hs ?_ ?_) (abs_box_coordinate_sub_le_one hs ?_ ?_)
   · exact_mod_cast this
   all_goals simp only [hCoordEq, hbase]

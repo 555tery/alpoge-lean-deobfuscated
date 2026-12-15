@@ -31,7 +31,8 @@ lemma linear_subst_comp {ι κ μ S : Type} [Fintype κ] [Fintype μ] [CommRing 
     (J : ι → κ → S) (B : κ → μ → S) (P : CoordPolynomial S fun _ : ι => m + 1) :
     ratio_scalar_descends p m B (ratio_scalar_descends p m J P) = ratio_scalar_descends p m (fun l a => ∑ k, J l k * B k a) P := by
   have : ExpChar S p := ExpChar.prime (Fact.out)
-  have h : (ratio_scalar_descends p m B).comp (ratio_scalar_descends p m J) = ratio_scalar_descends p m (fun l a => ∑ k, J l k * B k a) := by
+  have h : (ratio_scalar_descends p m B).comp (ratio_scalar_descends p m J) = ratio_scalar_descends p m (fun l a =>
+      ∑ k, J l k * B k a) := by
     apply MvPolynomial.algHom_ext
     intro v
     rw [AlgHom.comp_apply, linear_subst_var, linear_subst_var, map_sum]
@@ -76,7 +77,8 @@ lemma map_shift2 {ι K S S' : Type} [Field K] [CommRing S] [CommRing S'] [Algebr
       CoordPolynomial S (fun _ : ι => m + 1) →ₐ[K] CoordPolynomial S' fun _ : ι => m + 1) :
       CoordPolynomial S (fun _ : ι => m + 1) →+* CoordPolynomial S' fun _ : ι => m + 1)
       (CoordinateFamily.map (C : S →+* CoordPolynomial S fun _ : ι => m + 1) x + wittVariables p _ S) =
-      CoordinateFamily.map (C : S' →+* CoordPolynomial S' fun _ : ι => m + 1) (CoordinateFamily.map (f : S →+* S') x) + wittVariables p _ S' := by
+      CoordinateFamily.map (C : S' →+* CoordPolynomial S' fun _ : ι => m + 1) (CoordinateFamily.map (f :
+          S →+* S') x) + wittVariables p _ S' := by
     funext l
     simp only [CoordinateFamily.map, Pi.add_apply, map_add]
     congr 1
@@ -340,7 +342,8 @@ lemma sum_slot_degree_linear_subst_le {ι κ S : Type} [Fintype κ] [DecidableEq
       intro a ha
       rw [MvPolynomial.algebraMap_eq, C_apply] at ha
       rw [Finset.mem_singleton.mp (support_monomial_subset ha)]; simp
-    have h2 := weight_le_of_mem_prod_support uWeight b.support (fun v => (ratio_scalar_descends p m J (X v)) ^ b v) (fun v => b v * vWeight v)
+    have h2 := weight_le_of_mem_prod_support uWeight b.support (fun v => (ratio_scalar_descends p m J (X v)) ^ b v)
+        (fun v => b v * vWeight v)
       (fun v _ => weight_le_of_mem_pow_support uWeight (hX v) (b v))
     have := weight_le_of_mem_mul_support uWeight h1 (by simpa [Finsupp.prod, ratio_scalar_descends] using h2) a ha
     rw [zero_add] at this

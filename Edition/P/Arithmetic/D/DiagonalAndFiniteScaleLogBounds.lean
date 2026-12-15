@@ -11,7 +11,7 @@ namespace ArithmeticCore.FixedDegree2
 open NumberField Module
 open ArithmeticCore.One (lead LeadingMinorPivotBounds)
 
-section nonvanishingMinorIndex
+section MatrixSection
 variable {R ι : Type} [CommRing R] {n : ℕ}
 
 private lemma lead_mul_diagonal (N : Matrix ι (Fin n) R) (D : Fin n → R) (τ : Fin n → ι)
@@ -89,7 +89,7 @@ private lemma sum_log_diag_tail_eq_log_lead_sub {L : Type} [Field L] (w : Absolu
         rw [Fin.sum_univ_eq_sum_range (fun m => f (max (m + 1) j) - f (max m j)) n]
         exact Finset.sum_range_sub (fun m => f (max m j)) n
     _ = f n - f j := by rw [max_eq_left hj, max_eq_right (Nat.zero_le _)]
-end nonvanishingMinorIndex
+end MatrixSection
 
 section Point
 variable {F : Type} [Field F] [NumberField F] {s r : ℕ} {φ : Type} (d : HeightSetup F s r)
@@ -155,7 +155,7 @@ private lemma log_abs_lead_scaled_stage_matrix (ch : StageChoices s r φ) (w : A
     Real.log_mul hA hB, Real.log_prod fun k _ => hC k]
   simp only [map_pow, Real.log_pow]
 
-private lemma scaled_stage_pivot_properties (hAbsoluteValue : LeadingMinorPivotBounds) (hInput15 : TriangularFactorization) {g : ℕ}
+private lemma scaled_stage_pivot_properties (hMinorBound2 : LeadingMinorPivotBounds) (hPivotFactor : TriangularFactorization) {g : ℕ}
     {ch : StageChoices s r φ} (hC : AdmissibleChartChoices d g ch) (w : AbsoluteValue F ℝ)
     {κ : RectangleRepresentation (Fin s ⊕ Fin r)} (hκ : κ.IsAdmissible12 d.W) (hu : d.u κ.real ≠ 0) (j : Fin (s + 1)) :
     (∀ i, lead (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i ≠ 0) ∧
@@ -170,7 +170,7 @@ private lemma scaled_stage_pivot_properties (hAbsoluteValue : LeadingMinorPivotB
     rw [hM, det_scaled_stage_matrix]
     exact mul_ne_zero (mul_ne_zero (det_rectangle_place_matrix_ne_zero hκ hu) (hC.2.2.1 j))
       (Finset.prod_ne_zero_iff.mpr fun k _ => pow_ne_zero _ (scale_ne_zero3 d _))
-  obtain ⟨τ, hτ, hTau3⟩ := hAbsoluteValue F _ w _ M _ hDetAux4
+  obtain ⟨τ, hτ, hTau3⟩ := hMinorBound2 F _ w _ M _ hDetAux4
   have hspec : (∀ i, lead M (choosePivotOrder w M) i ≠ 0) ∧
       ∀ i l, w (ArithmeticCore.One.minor3 M (choosePivotOrder w M) i l) ≤ w (lead M (choosePivotOrder w M) i.succ) :=
     Classical.epsilon_spec (p := fun τ : Fin (s + r) ≃ Fin s ⊕ Fin r =>
@@ -185,7 +185,7 @@ private lemma scaled_stage_pivot_properties (hAbsoluteValue : LeadingMinorPivotB
   rw [(hC.2.1 κ hκ _).1, hValEq, ← hM]
   unfold reductionPair
   rw [ite_eq_left_of_eq_true _ _ (eq_true hspec.1)]
-  obtain ⟨Y, B, hYBound3⟩ := hInput15 F _ _ M _ hspec.1
+  obtain ⟨Y, B, hYBound3⟩ := hPivotFactor F _ _ M _ hspec.1
   exact Classical.epsilon_spec (p := fun p : _ × _ => PivotedFactorizationConditions M (choosePivotOrder w M) p.1 p.2)
     ⟨(Y, B), hYBound3⟩
 
@@ -206,14 +206,14 @@ end Point
 
 theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
   classical
-  intro hAbsoluteValue hInput15 F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC j
+  intro hMinorBound2 hPivotFactor F _ _ s r φ _ d k θ g 𝓛 c V A S ch hP hC j
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hK, hMin, -, -⟩ := hP
   obtain ⟨hu, hKappa3, hκ₁, -⟩ := hK
   have hjn : (j : ℕ) ≤ s + r := by omega
   have hjs : (j : ℕ) ≤ s := by omega
   have hδ := hC.2.2.1 j
-  have hI := fun w : InfinitePlace F => scaled_stage_pivot_properties d hAbsoluteValue hInput15 hC w.1 (hKappa3 w).1 (hu _).1 j
-  have hF := fun w : FinitePlace F => scaled_stage_pivot_properties d hAbsoluteValue hInput15 hC w.1 (hκ₁ w).1 (hu _).1 j
+  have hI := fun w : InfinitePlace F => scaled_stage_pivot_properties d hMinorBound2 hPivotFactor hC w.1 (hKappa3 w).1 (hu _).1 j
+  have hF := fun w : FinitePlace F => scaled_stage_pivot_properties d hMinorBound2 hPivotFactor hC w.1 (hκ₁ w).1 (hu _).1 j
   obtain ⟨T, hST, hT⟩ : ∃ T : Finset (FinitePlace F), S ⊆ T ∧ ∀ w ∉ T,
       ∀ τ i, lead (d.eventual_base_mem (ch.π j) j) τ i ≠ 0 → w (lead (d.eventual_base_mem (ch.π j) j) τ i) = 1 := by
     have hX : (⋃ p : (Fin (s + r) → Fin s ⊕ Fin r) × Fin (s + r + 1),

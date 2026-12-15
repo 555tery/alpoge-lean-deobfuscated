@@ -36,10 +36,10 @@ theorem nonarchimedean_det_le {β : Type} [Fintype β] [DecidableEq β] {A : Abs
         exact hX _ _
     _ = X ^ card β := by simp
 
-theorem placeNorm_det_le (hP : RationalPlaces.ProductFormulaProperties) {β : Type} [Fintype β] [DecidableEq β] (w : Option Nat.Primes)
+theorem placeNorm_det_le (hP : stages2.ProductFormulaProperties) {β : Type} [Fintype β] [DecidableEq β] (w : Option Nat.Primes)
     {M : Matrix β β ℚ} {X : ℝ} (hX : ∀ i j, placeNorm w (M i j) ≤ X) :
     placeNorm w M.det ≤ detPlaceFactor (card β) w * X ^ card β := by
-  have hX' : ∀ i j, RationalPlaces.stageFactor w (M i j) ≤ X := fun i j => by rw [hP.1]; exact hX i j
+  have hX' : ∀ i j, stages2.stageFactor w (M i j) ≤ X := fun i j => by rw [hP.1]; exact hX i j
   rw [← hP.1]
   cases w with
   | none => simpa [detPlaceFactor, nsmul_eq_mul] using Matrix.det_le hX'
@@ -55,7 +55,7 @@ theorem congruence_entry_eq_pairing {β : Type} [Fintype β] (C B : Matrix β β
   rw [Finset.sum_comm]
   simp only [mul_assoc]
 
-theorem det_sq_mul_pairing_det_le (hP : RationalPlaces.ProductFormulaProperties) {ι κ β : Type} [Fintype κ] [Fintype β] [DecidableEq β] {x : ι → ℚ}
+theorem det_sq_mul_pairing_det_le (hP : stages2.ProductFormulaProperties) {ι κ β : Type} [Fintype κ] [Fintype β] [DecidableEq β] {x : ι → ℚ}
     {V : Matrix κ ι ℚ} {U : Matrix β ι ℚ} {B : Matrix β β ℚ} {w : Option Nat.Primes} {s : ℝ}
     (hs : ∀ c c' y y', WittCoeffFiltrationBound2 w 1 x (c ᵥ* V + y ᵥ* U) → WittCoeffFiltrationBound2 w 1 x (c' ᵥ* V + y' ᵥ* U) →
       placeNorm w (y ⬝ᵥ B *ᵥ y') ≤ Real.exp s)
@@ -74,20 +74,20 @@ open PairingDeterminantBound in
 theorem assemble_pairing_determinant_bound : PairingDeterminantBound := by
   intro hP ι κ β _ _ _ x V U B b hB hb hbound
   set n := card β
-  obtain ⟨hL, hLBound, -⟩ := hP.2.2 _ hB
+  obtain ⟨hL, hP2, -⟩ := hP.2.2 _ hB
   set L : Option Nat.Primes → ℝ := fun w => Real.log (placeNorm w B.det)
   set K : Option Nat.Primes → ℝ := fun w => Real.log (detPlaceFactor n w)
   have hK : (Function.support K).Finite := (Set.finite_singleton none).subset fun w hw => by
     cases w with
     | none => rfl
     | some q => exact absurd (log_det_place_factor_prime n q) hw
-  have hSumK : ∑ᶠ w, K w = Real.log n.factorial := by
+  have hFinsumEq : ∑ᶠ w, K w = Real.log n.factorial := by
     rw [finsum_eq_single K none fun w hw => by
       cases w with
       | none => exact absurd rfl hw
       | some q => exact log_det_place_factor_prime n q]
     simp [K, detPlaceFactor]
-  have hFactor2 : Real.log n.factorial ≤ 2 * n ^ 2 := by
+  have hLogFactLe : Real.log n.factorial ≤ 2 * n ^ 2 := by
     calc Real.log n.factorial ≤ Real.log ((n : ℝ) ^ n) :=
           Real.log_le_log (by exact_mod_cast n.factorial_pos) (by exact_mod_cast n.factorial_le_pow)
       _ = n * Real.log n := Real.log_pow _ _
@@ -104,22 +104,22 @@ theorem assemble_pairing_determinant_bound : PairingDeterminantBound := by
         exact right_ne_zero_of_mul hw
     have hFiniteSupportSub : (Function.support fun w => (n : ℝ) * b w - L w).Finite :=
       (hnb.union hL).subset (Function.support_sub _ _)
-    rw [← mul_finsum, finsum_add_distrib hFiniteSupportSub hK, finsum_sub_distrib hnb hL, ← mul_finsum, hLBound, hSumK]
+    rw [← mul_finsum, finsum_add_distrib hFiniteSupportSub hK, finsum_sub_distrib hnb hL, ← mul_finsum, hP2, hFinsumEq]
     nlinarith
   · intro w C' C hC
     show placeNorm w C.det ≤ Real.exp (-(-1 / 2 * (n * b w - Real.log (placeNorm w B.det) + Real.log (detPlaceFactor n w))))
-    by_cases hCNonneg : C.det = 0
-    · rw [hCNonneg, ← hP.1, map_zero]
+    by_cases hDetZero6 : C.det = 0
+    · rw [hDetZero6, ← hP.1, map_zero]
       exact (Real.exp_pos _).le
-    have hD : 0 < placeNorm w C.det := by rw [← hP.1]; exact (RationalPlaces.stageFactor w).pos hCNonneg
-    have hE : 0 < placeNorm w B.det := by rw [← hP.1]; exact (RationalPlaces.stageFactor w).pos hB
+    have hD : 0 < placeNorm w C.det := by rw [← hP.1]; exact (stages2.stageFactor w).pos hDetZero6
+    have hE : 0 < placeNorm w B.det := by rw [← hP.1]; exact (stages2.stageFactor w).pos hB
     have hk := det_place_factor_pos n w
-    have hlog := Real.log_le_log (by positivity) (det_sq_mul_pairing_det_le hP (hbound w) hC)
+    have hLogBound := Real.log_le_log (by positivity) (det_sq_mul_pairing_det_le hP (hbound w) hC)
     rw [Real.log_mul (by positivity) hE.ne', Real.log_pow, Real.log_mul hk.ne' (Real.exp_pos _).ne',
-      Real.log_exp] at hlog
+      Real.log_exp] at hLogBound
     have hn : ((card β : ℕ) : ℝ) = n := rfl
-    rw [hn] at hlog
+    rw [hn] at hLogBound
     calc placeNorm w C.det = Real.exp (Real.log (placeNorm w C.det)) := (Real.exp_log hD).symm
-      _ ≤ _ := Real.exp_le_exp.2 (by push_cast at hlog ⊢; linarith)
+      _ ≤ _ := Real.exp_le_exp.2 (by push_cast at hLogBound ⊢; linarith)
 
 end ArithmeticCore.V.AtlasAssembly

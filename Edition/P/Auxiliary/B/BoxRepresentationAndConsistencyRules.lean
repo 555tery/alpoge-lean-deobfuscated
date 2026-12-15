@@ -19,16 +19,19 @@ noncomputable section
 variable [Val]
 
 section
-variable {D i u m m' : ℕ} {p : GadgetParams} {X A TriBits : Type} [Fintype A] [Fintype TriBits] {f : X → LaurentPoly} {f' : X → A → LaurentPoly}
+variable {D i u m m' : ℕ} {p : GadgetParams} {X A TriBits : Type} [Fintype A] [Fintype TriBits] {f : X →
+    LaurentPoly} {f' : X → A → LaurentPoly}
   {n : X → A → Bool → ℕ}
-lemma orbit_factor_expansion (h : ∀ x, batchedBoxRep D i p u m (fun _ : Unit => f x) (fun _ => f' x) fun _ => n x) : batchedBoxRep D i p u m f f' n :=
+lemma orbit_factor_expansion (h : ∀ x, batchedBoxRep D i p u m (fun _ : Unit => f x) (fun _ => f' x) fun _ =>
+    n x) : batchedBoxRep D i p u m f f' n :=
   fun x => h x ()
 lemma batched_box_rep_at (h : batchedBoxRep D i p u m f f' n) (x : X) :
     batchedBoxRep D i p u m (fun _ : Unit => f x) (fun _ => f' x) fun _ => n x := fun _ => h x
 lemma batched_box_rep_of_zero (h : ∀ x, f x = 0) (h' : ∀ x a, f' x a = 0) : batchedBoxRep D i p u m f f' n :=
   ((batchedBoxRep.const (f := fun _ : X => 0) (m := m) (fun _ => VarsInRange.topPath) fun _ => by simp).mono u.zero_le le_rfl).congr h
     fun x k => by simp [h']
-lemma batched_box_rep_mul_left (h : batchedBoxRep D i p u m f f' n) (M : X → LaurentPoly) (he : ∀ x, VarsInRange 0 i (M x)) (hn : ∀ x, norm2 D (M x) ≤ 2 ^ m') :
+lemma batched_box_rep_mul_left (h : batchedBoxRep D i p u m f f' n) (M : X → LaurentPoly) (he : ∀ x,
+    VarsInRange 0 i (M x)) (hn : ∀ x, norm2 D (M x) ≤ 2 ^ m') :
     batchedBoxRep D i p u (m' + m) (fun x => M x * f x) (fun x a => M x * f' x a) n :=
   (h.weighted_sum2 (B := Unit) (fun x _ => M x) (fun x _ => x) (fun x _ => he x) fun x => by simpa using hn x).congr
     (fun x => by simp) fun x k => by simp [Fintype.sum_prod_type]
@@ -87,7 +90,8 @@ lemma tagged_pair_consistency_eq_prod {I : K → Type} (ν : ∀ κ, I κ → J)
     (hs : ∀ j, ∃ i, ν (indexMap7 j) i = j) (y : J × ((Bool ⊕ T) ⊕ V) → F) :
     pairConsistencyIndicator (extend5 e indexMap7 y) = ∏ κ, pairConsistencyIndicator fun p : I κ × _ => y (ν κ p.1, p.2) := by
   have tg : ∀ i j, (∀ k, extend5 e indexMap7 y (i, .inl (.inr k)) = extend5 e indexMap7 y (j, .inl (.inr k))) ↔
-      (∀ κ, (indicator2 (κ = indexMap7 i) : F) = indicator2 (κ = indexMap7 j)) ∧ ∀ t, y (i, .inl (.inr t)) = y (j, .inl (.inr t)) := fun i j =>
+      (∀ κ, (indicator2 (κ = indexMap7 i) : F) = indicator2 (κ = indexMap7 j)) ∧ ∀ t, y (i, .inl (.inr t)) =
+          y (j, .inl (.inr t)) := fun i j =>
     (extend_zero_eq_iff e (Sum.elim (fun κ => indicator2 (κ = indexMap7 i)) fun t => y (i, .inl (.inr t)))
       (Sum.elim (fun κ => indicator2 (κ = indexMap7 j)) fun t => y (j, .inl (.inr t)))).trans Sum.forall
   refine pair_indicator_eq_prod_of_embedding _ _ ν (fun j m => ?_) fun κ i _ => ⟨fun _ => rfl, fun _ => rfl, fun κ' j m => ?_,
@@ -98,7 +102,8 @@ lemma tagged_pair_consistency_eq_prod {I : K → Type} (ν : ∀ κ, I κ → J)
     simp only [hk, boolIndicator_true] at this
     exact indicator_eq_one_iff.1 this.symm
   · simp [tg, hk]
-lemma tagging_depends_on_one_coord {ι : Type} [Nonempty ι] {y : (ι → F) → J × ((Bool ⊕ T) ⊕ V) → F} (h : ∀ p, DependsOnOneCoord (y · p)) (p) :
+lemma tagging_depends_on_one_coord {ι : Type} [Nonempty ι] {y : (ι → F) → J × ((Bool ⊕ T) ⊕ V) → F} (h : ∀ p,
+    DependsOnOneCoord (y · p)) (p) :
     DependsOnOneCoord fun z => extend5 e indexMap7 (y z) p := by
   rcases p with ⟨j, (b | t) | v⟩
   · exact h _
@@ -112,7 +117,8 @@ end
 
 lemma tagged_pair_consistency_sum_type {K K' I I' T T' V : Type} [Fintype K] [Fintype K'] (e : (K ⊕ K') ⊕ T ↪ T')
     (y : (K × I ⊕ K' × I') × ((Bool ⊕ T) ⊕ V) → F) : pairConsistencyIndicator (extend5 e (Sum.map Prod.fst Prod.fst) y) =
-      (∏ κ, pairConsistencyIndicator fun p : I × _ => y (.inl (κ, p.1), p.2)) * ∏ κ, pairConsistencyIndicator fun p : I' × _ => y (.inr (κ, p.1), p.2) := by
+      (∏ κ, pairConsistencyIndicator fun p : I × _ => y (.inl (κ, p.1), p.2)) * ∏ κ, pairConsistencyIndicator fun p :
+          I' × _ => y (.inr (κ, p.1), p.2) := by
   rw [tagged_pair_consistency_eq_prod e _ (I := Sum.elim (fun _ => I) fun _ => I')
     (Sum.rec (fun κ i => .inl (κ, i)) fun κ i => .inr (κ, i)) (by rintro (_ | _) _ <;> rfl)
     (by rintro (_ | _) a b h <;> exact congrArg Prod.snd (by simpa using h))

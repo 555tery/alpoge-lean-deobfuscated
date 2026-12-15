@@ -10,7 +10,7 @@ public import P.Arithmetic.E.EliminationTreeFrameworkStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core MvPolynomial IntermediateField
 
 namespace RelationOrModelAssembly
@@ -23,7 +23,7 @@ def frameLabelCardBound (b : ℕ) : ℕ :=
 def addGrowthBound (G : ℕ → ℕ) (b : ℕ) : ℕ := b + G b
 
 theorem card_orbit_index_le {d b : ℕ} (h : d ≤ b) : Fintype.card (OrbitIndex d) ≤ frameLabelCardBound2 b := by
-  have inj : Function.Injective fun a : OrbitIndex d => (a.perm, a.coord, a.start, a.normalizeTransport, a.shift) := by
+  have inj : Function.Injective fun a : OrbitIndex d => (a.perm, a.coord, a.start, a.permIndex2, a.shift) := by
     rintro ⟨_, _, _, _, _⟩ ⟨_, _, _, _, _⟩ e
     simp only [Prod.mk.injEq] at e
     obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := e
@@ -131,4 +131,4 @@ theorem small_relation_or_model_of_bound {G G' : ℕ → ℕ} (hH : ComplexGrowt
 theorem eventually_small_relation_or_model : SmallRelationOrModelOfInputs := fun G _ hH hS hF hD hT hR hV hA hM hP hQ =>
   ⟨iteratedModelBound G, fun _ _ hG => small_relation_or_model_of_bound hH hS hF hD hT hR hV hA hM hP hQ hG⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

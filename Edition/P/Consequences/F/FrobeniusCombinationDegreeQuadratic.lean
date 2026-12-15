@@ -314,7 +314,8 @@ private lemma quadratic_form_expansion {F : ℤ × ℤ × ℤ → ℤ}
   have hPolarThreeOne : polarHom hf e₃ e₁ = F (1, 0, 1) - F (1, 0, -1) := by rw [val]; simp [e₁, e₃]
   have hPair23Estimate : polarHom hf e₂ e₃ = F (0, 1, 1) - F (0, 1, -1) := by rw [val]; simp [e₂, e₃, n₃]
   have hPolarThreeTwo : polarHom hf e₃ e₂ = F (0, 1, 1) - F (0, 1, -1) := by rw [val]; simp [e₂, e₃]
-  rw [← commute_iff v, lin v, sym e₁ v, sym e₂ v, sym e₃ v, lin e₁, lin e₂, lin e₃, commute_iff, commute_iff, commute_iff, hPsi2_2, hPolarTwoOne, frobenius_bounded, hPolarThreeOne, hPair23Estimate, hPolarThreeTwo]
+  rw [← commute_iff v, lin v, sym e₁ v, sym e₂ v, sym e₃ v, lin e₁, lin e₂, lin e₃, commute_iff, commute_iff,
+      commute_iff, hPsi2_2, hPolarTwoOne, frobenius_bounded, hPolarThreeOne, hPair23Estimate, hPolarThreeTwo]
   ring
 
 end Polarization

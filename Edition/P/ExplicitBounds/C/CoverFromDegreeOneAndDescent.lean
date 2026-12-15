@@ -9,7 +9,8 @@ section
 
 noncomputable section
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
-open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module ArithmeticCore.V.Vojta MonicEquationData
+open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField
+    Module ArithmeticCore.V.Vojta MonicEquationData
 open Fintype (card)
 
 private lemma add_two_sq_le_growth {a : ℕ} {G : ℕ → ℕ} (hG : AdmissibleGrowth a G) (b : ℕ) : (b + 2) ^ 2 ≤ G b := by

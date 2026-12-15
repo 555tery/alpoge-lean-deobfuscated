@@ -22,7 +22,7 @@ namespace ArithmeticResults.DegreeTheory
 open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix
 open scoped MatrixGroups Classical
 
-section ChainRestrict
+section ChartDerivations
 
 variable {L : Type} [Field L] [NumberField L] {p : ℕ} [Fact p.Prime] {ι : L →+* ℂ} {ζ : L}
   {w : HeightOneSpectrum (𝓞 L)} {τ : ℍ} {isAction_right : L} {ξ : Fin 3 → (Fin 2 → ZMod p) → L}
@@ -143,7 +143,7 @@ private lemma inertia_mul_vec_eq_self_or_neg (hζ : IsPrimitiveRoot ζ p) (hOrde
   rw [hSigma13, hsep] at hApprox2
   exact lt_irrefl _ hApprox2
 
-end ChainRestrict
+end ChartDerivations
 
 variable {F : Type} [Field F] {W : WeierstrassCurve F} {p : ℕ} [Fact p.Prime] {L : Type} [Field L]
   [NumberField L]

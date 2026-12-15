@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
-open MvPolynomial Finset ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial Finset ArithmeticCore.UniformSelection.PolyNorms
 
 private theorem aeval_eq_sum_option_equiv_left_coeff {τ K : Type} [CommRing K] (y : τ → K) (x : K) (H : MvPolynomial (Option τ) ℤ) :
     aeval (fun o : Option τ => o.elim x y) H =

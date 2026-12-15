@@ -36,7 +36,7 @@ public theorem theta_ideal_prime_of_differentiable : thetaIdealPrimeOfDiff := by
   intro hθ g M L _ i τ hτ
   set φ := MvPolynomial.eval₂Hom ((Pi.constRingHom (Fin g → ℂ) ℂ).comp i)
     (fun c z => thetaSeries M τ z c) with hφ
-  have hSAux : ∀ (P : MvPolynomial (ThetaCharacteristic g M) L) (z w : Fin g → ℂ),
+  have hPolyEval : ∀ (P : MvPolynomial (ThetaCharacteristic g M) L) (z w : Fin g → ℂ),
       Differentiable ℂ fun t : ℂ => φ P (z + t • w) :=
     differentiable_eval_theta_poly_line i τ (fun c z w => hθ g M τ hτ c z w)
   refine ⟨?_, ?_⟩
@@ -58,21 +58,21 @@ public theorem theta_ideal_prime_of_differentiable : thetaIdealPrimeOfDiff := by
     obtain ⟨z₁, hz₁⟩ := Function.ne_iff.mp hQ'
     set p : ℂ → ℂ := fun t => φ P (z₀ + t • (z₁ - z₀)) with hp
     set q : ℂ → ℂ := fun t => φ Q (z₀ + t • (z₁ - z₀)) with hq
-    have hpd : Differentiable ℂ p := hSAux P z₀ (z₁ - z₀)
-    have hqBound : Differentiable ℂ q := hSAux Q z₀ (z₁ - z₀)
+    have hpd : Differentiable ℂ p := hPolyEval P z₀ (z₁ - z₀)
+    have hqDiff : Differentiable ℂ q := hPolyEval Q z₀ (z₁ - z₀)
     have hp0 : p 0 ≠ 0 := by simpa [hp] using hz₀
-    have hqLower : q 1 ≠ 0 := by simpa [hq] using hz₁
+    have hqOneNe : q 1 ≠ 0 := by simpa [hq] using hz₁
     have hpq : ∀ t, p t * q t = 0 := fun t => by
       have := congrFun hPQ' (z₀ + t • (z₁ - z₀))
       simpa [hp, hq] using this
-    have hApproxDist : ∀ᶠ t in 𝓝 (0 : ℂ), p t ≠ 0 :=
+    have hpEventuallyNe : ∀ᶠ t in 𝓝 (0 : ℂ), p t ≠ 0 :=
       hpd.continuous.continuousAt.eventually_ne hp0
     have hQEventuallyZero : q =ᶠ[𝓝 (0 : ℂ)] 0 := by
-      filter_upwards [hApproxDist] with t ht
+      filter_upwards [hpEventuallyNe] with t ht
       exact (mul_eq_zero.mp (hpq t)).resolve_left ht
-    have han : AnalyticOnNhd ℂ q Set.univ := fun t _ => hqBound.analyticAt t
-    have hZeroTerm := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
+    have han : AnalyticOnNhd ℂ q Set.univ := fun t _ => hqDiff.analyticAt t
+    have hEqOnZero := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
       (Set.mem_univ 0) hQEventuallyZero
-    exact hqLower (hZeroTerm (Set.mem_univ 1))
+    exact hqOneNe (hEqOnZero (Set.mem_univ 1))
 
 end ArithmeticCore.AbelianHeights2

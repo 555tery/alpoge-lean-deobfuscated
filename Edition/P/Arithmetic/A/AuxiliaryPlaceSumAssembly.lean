@@ -52,9 +52,9 @@ end ValuationPowerRelation
 
 open Classical in
 theorem exists_local_stage_and_exponent (hFI : InertiaFixedValuationInteger) (hProp4 : NormalizedOrderDenominatorBound) (hArithmetic : NormalizedOrderLaws) (hConstBound3 : BoundedRounding)
-    {Φ B : Type} {s A l c W D₀ GateVarIndex δ : ℕ} {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
+    {Φ B : Type} {s A l c W D₀ classOffset δ : ℕ} {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
     {x : Φ → L} {inv : Φ → Φ} (fr : B → Fin s → Φ) (twistedBlock : B → Φ) {β₀ : B} {w : pairConsistencyIndicator L} {q : ℕ} {v E : ℤ}
-    (hs : 0 < s) (hW : 0 < W) (hA : W + GateVarIndex ≤ A) (hWitness : v ≠ 0) (hw : Over w q)
+    (hs : 0 < s) (hW : 0 < W) (hA : W + classOffset ≤ A) (hWitness : v ≠ 0) (hw : Over w q)
     (hx : ∀ a, x a * x (inv a) = 1 ∧ IsIntegral ℤ ((v : L) * x a))
     (huAux : ¬ (q : ℤ) ∣ E → ∀ i, IsFixedByInertia w (x (fr β₀ i))) :
     ∃ (f : PrimeClassIndex B s A) (k : ℕ), (q : ℤ) ∣ v → f.1 = β₀ ∧ k ≤ 2 * padicValInt q v ∧ f.2.1 ≠ 2 ∧
@@ -67,7 +67,7 @@ theorem exists_local_stage_and_exponent (hFI : InertiaFixedValuationInteger) (hP
         (l : ℝ) * (normalizedValue2 w q (x (twistedBlock β₀)) - if ∀ i, w.valuation L (x (fr β₀ i)) = 1 then 0 else 1) -
             (D₀ + s + c + 1) * (padicValInt q v : ℝ) - (if f.2.1 = 0 then 0 else (A : ℝ)) ≤
           normalizedValue2 w q (x (twistedBlock f.1) ^ l / (((v : ℚ) : L) ^ D₀ * (u : L) ^ f.scalingExponent l c W)) - 1 -
-            if f.2.1 = 0 then 0 else (GateVarIndex : ℝ) := by
+            if f.2.1 = 0 then 0 else (classOffset : ℝ) := by
   by_cases hqv : (q : ℤ) ∣ v
   swap
   · exact ⟨(β₀, 0, fun _ => ⟨0, by simp⟩), 0, fun h => absurd h hqv⟩
@@ -203,7 +203,7 @@ theorem exists_local_stage_and_exponent (hFI : InertiaFixedValuationInteger) (hP
       rw [h1 u hu, hku]
       norm_cast
     have hRadical : (W : ℝ) * k ≤ padicValInt q v + W := by exact_mod_cast hMulLe41
-    have hA' : (W : ℝ) + GateVarIndex ≤ A := by exact_mod_cast hA
+    have hA' : (W : ℝ) + classOffset ≤ A := by exact_mod_cast hA
     refine ⟨⟨hPx, hPApply, ?_, fun i => ⟨?_, ?_⟩⟩, ?_⟩
     · rw [hValEq14 _ hU3, hUo]
       positivity
@@ -238,7 +238,7 @@ theorem combine_weighted_place_bounds {ι : Type} (Ps : Finset ι) (X R Y n g : 
 theorem valuation_bound_of_arithmetic_inputs : ValuationBoundOfArithmeticInputs := by
   intro hFI hProp4 hArithmetic hConstBound3 hMAux3 hCF hComponentAux
   unfold PrimeClassValuationInequality
-  intro Φ B _ s A l c W D₀ GateVarIndex δ L _ _ _ x inv fr twistedBlock w β τ βi v E H hs hW hA hWitness hE hInitial3 hx hwq
+  intro Φ B _ s A l c W D₀ classOffset δ L _ _ _ x inv fr twistedBlock w β τ βi v E H hs hW hA hWitness hE hInitial3 hx hwq
   classical
   have hLogHeight2 : 0 ≤ integerLogHeight v := Real.log_nonneg (le_max_left _ _)
   have hH : 0 ≤ H := hLogHeight2.trans hInitial3
@@ -254,9 +254,9 @@ theorem valuation_bound_of_arithmetic_inputs : ValuationBoundOfArithmeticInputs 
   have hStageNeZero : bounds_pull.2.1 ≠ 0 := by rw [hStageTwo]; decide
   have key := fun q : Nat.Primes => exists_local_stage_and_exponent hFI hProp4 hArithmetic hConstBound3 (l := l) (c := c) (D₀ := D₀)
     (δ := δ) fr twistedBlock hs hW hA hWitness (hwq q).1 (fun a => ⟨(hx a).1, (hx a).2.1⟩) (hwq q).2
-  choose cls queryMap hRel using key
+  choose cls multiplier4 hRel using key
   obtain ⟨Ps, hCoordNeZero, hPs, hsum, hum, hValEq14⟩ :=
-    hMAux3 (PrimeClassIndex B s A) v cls queryMap hWitness fun q hq => (hRel q hq).2.1
+    hMAux3 (PrimeClassIndex B s A) v cls multiplier4 hWitness fun q hq => (hRel q hq).2.1
   obtain ⟨U, hUAt, hUo⟩ : ∃ U : PrimeClassIndex B s A → ℚ, U bounds_pull = auxVars ∧ ∀ f, f ≠ bounds_pull → U f = hCoordNeZero f :=
     ⟨fun f => if f = bounds_pull then auxVars else hCoordNeZero f, ite_eq_left rfl, fun f h => ite_eq_right h⟩
   obtain ⟨P, hPAt, hPderivDegree⟩ : ∃ P : PrimeClassIndex B s A → ℚ, P bounds_pull = auxVal ∧ ∀ f, f ≠ bounds_pull → P f = v :=

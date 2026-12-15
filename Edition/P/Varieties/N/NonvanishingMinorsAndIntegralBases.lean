@@ -12,9 +12,9 @@ noncomputable section
 
 open MvPolynomial
 
-namespace ProjectiveVarieties2.LocalEquivalenceHeightBounds
+namespace ProjectiveVarieties2.Homogenization2
 
-theorem exists_minor_rank_le {L ι : Type} [Field L] {m : ℕ} (c : ι → Fin m → L)
+theorem exists_nonsingular_minor_of_spanning {L ι : Type} [Field L] {m : ℕ} (c : ι → Fin m → L)
     (h : ∀ u : Fin m → L, (∀ β, ∑ j, u j * c β j = 0) → u = 0) :
     ∃ α : Fin m → ι, (Matrix.of fun j l => c (α l) j).det ≠ 0 := by
   have htop : Submodule.span L (Set.range c) = ⊤ := by
@@ -66,7 +66,7 @@ theorem exists_integral_basis3 {L σ : Type} [Field L] {m : ℕ} (O : ValuationS
   classical
   obtain ⟨D, hD⟩ : ∃ D : (Fin m → σ →₀ ℕ) → L, ∀ α, D α = (Matrix.of fun j l => (G j).coeff (α l)).det :=
     ⟨_, fun _ => rfl⟩
-  obtain ⟨α₀, h₀⟩ := exists_minor_rank_le (fun (β : σ →₀ ℕ) j => (G j).coeff β) fun u hu => hli u (by
+  obtain ⟨α₀, h₀⟩ := exists_nonsingular_minor_of_spanning (fun (β : σ →₀ ℕ) j => (G j).coeff β) fun u hu => hli u (by
     ext β
     rw [coeff_sum]
     simpa [coeff_smul] using hu β)
@@ -127,4 +127,4 @@ theorem exists_integral_basis3 {L σ : Type} [Field L] {m : ℕ} (O : ValuationS
       simp only [coeff_smul, smul_eq_mul, mul_smul]
       rw [← Finset.smul_sum, ← hx]
 
-end ProjectiveVarieties2.LocalEquivalenceHeightBounds
+end ProjectiveVarieties2.Homogenization2

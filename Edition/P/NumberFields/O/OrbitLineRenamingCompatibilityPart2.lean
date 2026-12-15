@@ -8,19 +8,27 @@ import P.NumberFields.W.WittOrbitLineExtensionConditionsPart2
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+    ArithmeticCore.NumberFields
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
-private theorem smul_apply_zero_of_apply_zero {p : ℕ} [Fact p.Prime] {v : WittCoordinates3 p} {l : ℕ} (c : ResidueClosureWittVectors p) (h : v l = 0) :
+private theorem smul_apply_zero_of_apply_zero {p : ℕ} [Fact p.Prime] {v : WittCoordinates3 p} {l : ℕ} (c :
+    ResidueClosureWittVectors p) (h : v l = 0) :
     (c • v) l = 0 := by
   rw [Finsupp.smul_apply, h, _root_.smul_zero]
 
-private theorem apply_ne_zero_of_smul_apply_ne_zero {p : ℕ} [Fact p.Prime] {v : WittCoordinates3 p} {l : ℕ} {c : ResidueClosureWittVectors p} (h : (c • v) l ≠ 0) :
+private theorem apply_ne_zero_of_smul_apply_ne_zero {p : ℕ} [Fact p.Prime] {v : WittCoordinates3 p} {l : ℕ} {c :
+    ResidueClosureWittVectors p} (h : (c • v) l ≠ 0) :
     v l ≠ 0 := fun e => h (smul_apply_zero_of_apply_zero c e)
 
-theorem orbitLineRenaming_of_inputs (eventually_low_gap_top : SwappedLineLaw) (hSwapGen : SwapGeneratorExists) (hLiftedAction : LiftedActionBasicProperties) (fname : FreshCoordinateFixedByRenaming)
-    (hBasisLines : BasisLinesSupported) (hLineCompat : RenamingLineCompatibility) (cmFieldPropertiesProof : SupportedTeichmullerWords) (hSwapWordCompat : SwapRenamingWordCompatibility) (hOrbitPointCompat : RenamingOrbitPointCompatibility)
-    (hz : CoordinateFiltrationRenaming) (hStepCancel : SupportedStepCancellation) (hPreservesSteps : RenamingPreservesSteps) (hShiftedLine : ShiftedLineCancellation) : OrbitLineRenamingCompatibility := by
+theorem orbitLineRenaming_of_inputs (eventually_low_gap_top : SwappedLineLaw) (hSwapGen : SwapGeneratorExists)
+    (hLiftedAction : LiftedActionBasicProperties) (fname : FreshCoordinateFixedByRenaming)
+    (hBasisLines : BasisLinesSupported) (hLineCompat : RenamingLineCompatibility) (cmFieldPropertiesProof :
+        SupportedTeichmullerWords) (hSwapWordCompat : SwapRenamingWordCompatibility) (hOrbitPointCompat :
+        RenamingOrbitPointCompatibility)
+    (hz : CoordinateFiltrationRenaming) (hStepCancel : SupportedStepCancellation) (hPreservesSteps :
+        RenamingPreservesSteps) (hShiftedLine : ShiftedLineCancellation) : OrbitLineRenamingCompatibility := by
   intro lim p _ _ W _ D S U lam m hU hI ok ι Ω κ X φ hφ Λ h g v j link h0 hu hj hg0 hgh hFinalCondition
   obtain ⟨i, hiNotMem, hiSpec, hfix⟩ := fname p W m ι h
     (insert 0 (v.support ∪ v.support.biUnion fun l => (g.1 (basisVector l)).support))
@@ -36,8 +44,10 @@ theorem orbitLineRenaming_of_inputs (eventually_low_gap_top : SwappedLineLaw) (h
   obtain ⟨hAtZero, hu', hi', hTransformedSpec⟩ := hLiftedAction p m g v i h0 hg0 hgh hu
   obtain ⟨gapThreshold, e1⟩ := eventually_low_gap_top p m Ω κ X Λ s i v j hs h0 hviZero hu hj
   obtain ⟨transformedGapThreshold, e2⟩ := eventually_low_gap_top p m Ω κ X Λ s i (liftedGeneratorAction g v) j hs hAtZero (hi' hgi) hu' hj
-  have hLimitAux := hOrbitPointCompat lim cmFieldPropertiesProof hSwapWordCompat hz hLineCompat p W D S U lam m hU hI ok ι Ω κ X φ hφ link Λ.toWittOrbitPoints h g s i
-    ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) hs hiNeZero (smul_apply_zero_of_apply_zero _ h0) (smul_apply_zero_of_apply_zero _ hviZero) hg0 hgh
+  have hLimitAux := hOrbitPointCompat lim cmFieldPropertiesProof hSwapWordCompat hz hLineCompat p W D S U lam
+      m hU hI ok ι Ω κ X φ hφ link Λ.toWittOrbitPoints h g s i
+    ((p : ResidueClosureWittVectors p) ^ (m + 1 - j) • v) hs hiNeZero (smul_apply_zero_of_apply_zero _ h0)
+        (smul_apply_zero_of_apply_zero _ hviZero) hg0 hgh
     (fun l hl => ⟨hgi l (apply_ne_zero_of_smul_apply_ne_zero hl), hFinalCondition l (apply_ne_zero_of_smul_apply_ne_zero hl)⟩) hiSpec hfix
   rw [hTransformedSpec] at hLimitAux
   have hLevelTame : isTame (linearCombo (basisVector i : LevelVector p m) (m + 1 - j)) := .inl (linePoint_fg _ _)

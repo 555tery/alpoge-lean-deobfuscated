@@ -9,12 +9,12 @@ public import P.Arithmetic.A.AuxiliaryParameterEstimateAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+namespace ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates
 open MvPolynomial NumberField Module ArithmeticCore.V.QuotientClosure
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open ArithmeticCore.V (evaluationHom2)
 
-namespace LogHouseEstimates
+namespace Assembly2
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -63,14 +63,14 @@ theorem logHouse_det_le (additionLawsExistIff : HouseBoundsStatement) {μ : Type
     (hB : 0 ≤ B) (h : ∀ i j, logHouse (A i j) ≤ B) :
     logHouse A.det ≤ Fintype.card μ * B + (Fintype.card μ).factorial := by
   rw [Matrix.det_apply]
-  have hPointwise : ∀ π : Equiv.Perm μ, logHouse (Equiv.Perm.sign π • ∏ i, A (π i) i) ≤ Fintype.card μ * B := by
+  have hPermTermBound : ∀ π : Equiv.Perm μ, logHouse (Equiv.Perm.sign π • ∏ i, A (π i) i) ≤ Fintype.card μ * B := by
     intro π
     have hp : logHouse (∏ i, A (π i) i) ≤ Fintype.card μ * B :=
       (logHouse_prod_le additionLawsExistIff _ _).trans ((Finset.sum_le_sum fun i _ => h (π i) i).trans (by simp))
     rcases Int.units_eq_one_or (Equiv.Perm.sign π) with hs | hs
     · rwa [hs, one_smul]
     · rwa [hs, Units.neg_smul, one_smul, ((additionLawsExistIff F).2 _ 0).2.2.1]
-  refine (logHouse_sum_le3 additionLawsExistIff _ _ (by positivity) fun π _ => hPointwise π).trans (le_of_eq ?_)
+  refine (logHouse_sum_le3 additionLawsExistIff _ _ (by positivity) fun π _ => hPermTermBound π).trans (le_of_eq ?_)
   rw [Finset.card_univ, Fintype.card_perm]
 
 theorem log_house_coeff_sub_le (additionLawsExistIff : HouseBoundsStatement) {ι : Type} {P Q : MvPolynomial ι (𝓞 F)} {A B : ℝ}
@@ -156,7 +156,7 @@ theorem cleared_substitution_coeff_bound (additionLawsExistIff : HouseBoundsStat
 
 theorem cleared_substitution_degree_bound {α β σ μ R : Type} [CommRing R] [Nontrivial R] (den : MvPolynomial α R)
     (num : β → MvPolynomial α R) (e : σ → α) (u : α) (a E : ℕ) (mon : μ → σ →₀ ℕ) {N D : ℕ}
-    (hden : den.totalDegree ≤ N) (hnum : ∀ l, (num l).totalDegree ≤ N) (hMon : ∀ i, Finsupp.degree (mon i) ≤ D)
+    (hden : den.totalDegree ≤ N) (hnum : ∀ l, (num l).totalDegree ≤ N) (hMonDeg2 : ∀ i, Finsupp.degree (mon i) ≤ D)
     (q : β ⊕ Bool ⊕ μ × μ) : (clearedSubstitution den num e u a E mon q).totalDegree ≤ N + a + E + D + 2 := by
   rcases q with l | s | ⟨b, i⟩
   · simp only [clearedSubstitution]
@@ -185,92 +185,92 @@ theorem cleared_substitution_degree_bound {α β σ μ R : Type} [CommRing R] [N
       have h2 : ((mon i).sum fun _ => id) = Finsupp.degree (mon i) := by
         rw [Finsupp.degree_apply]
         rfl
-      have := hMon i
+      have := hMonDeg2 i
       omega
     · rw [totalDegree_X, totalDegree_X]
       omega
 
-end LogHouseEstimates
+end Assembly2
 
-open LogHouseEstimates in
+open Assembly2 in
 theorem auxiliary_point_bounds_of_inputs : AuxiliaryPointBoundsFromInputs := by
-  intro additionLawsExistIff short bound exists_weight_balancing_permutation hReduction14 γ α β σ _ _ _ den num e u k d a E μ _ _ mon r hr
-  obtain ⟨smallCols, hCs⟩ := short d μ
-  obtain ⟨DeductionBoxBound, hCB⟩ := exists_weight_balancing_permutation d
-  obtain ⟨boxTensor, hNBound2⟩ := bound γ α den
-  choose sizeCeiling hSizeCeilingEq using fun l => bound γ α (num l)
-  set N : ℕ := boxTensor + ∑ l, sizeCeiling l
-  have hBaseLeN : boxTensor ≤ N := Nat.le_add_right _ _
-  have hTermLeN : ∀ l, sizeCeiling l ≤ N := fun l =>
+  intro additionLawsExistIff short bound exists_weight_balancing_permutation hLemma γ α β σ _ _ _ den num e u k d a E μ _ _ mon r hr
+  obtain ⟨shortConst, hCs⟩ := short d μ
+  obtain ⟨boxBound, hCB⟩ := exists_weight_balancing_permutation d
+  obtain ⟨denConst, hDenBound⟩ := bound γ α den
+  choose numBound2 hSizeCeilingEq using fun l => bound γ α (num l)
+  set N : ℕ := denConst + ∑ l, numBound2 l
+  have hBaseLeN : denConst ≤ N := Nat.le_add_right _ _
+  have hTermLeN : ∀ l, numBound2 l ≤ N := fun l =>
     (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ l)).trans (Nat.le_add_left _ _)
-  set Db : ℕ := ∑ i, Finsupp.degree (mon i)
-  have hMonDegree : ∀ i, Finsupp.degree (mon i) ≤ Db := fun i =>
+  set totalDegree2 : ℕ := ∑ i, Finsupp.degree (mon i)
+  have hMonDegree : ∀ i, Finsupp.degree (mon i) ≤ totalDegree2 := fun i =>
     Finset.single_le_sum (f := fun i => Finsupp.degree (mon i)) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
   set K : ℝ := k + 1 with hK
-  set W : ℝ := r + Db * k + |smallCols| + 1 with hW
-  set cG : ℝ := N * K + |DeductionBoxBound| with hMonoEq
-  set cm : ℝ := W + |smallCols| with hExpFactor
+  set W : ℝ := r + totalDegree2 * k + |shortConst| + 1 with hW
+  set cG : ℝ := N * K + |boxBound| with hcGDef
+  set cm : ℝ := W + |shortConst| with hExpFactor
   set detReContinuousAt : ℝ := Fintype.card μ * cm + (Fintype.card μ).factorial with hDetNe2
-  set C : ℝ := k + N * K + (d * (N * K) + |DeductionBoxBound|) + cG + (a * k + E * cG) + 2 * W + cm + detReContinuousAt + (d + 1) * |DeductionBoxBound| +
-    (N + 2) + ((N + a + E + Db + 2 : ℕ) : ℝ) + |smallCols| with hC
-  have hCoeffNonneg3 := abs_nonneg DeductionBoxBound
-  have hCsNonneg := abs_nonneg smallCols
+  set C : ℝ := k + N * K + (d * (N * K) + |boxBound|) + cG + (a * k + E * cG) + 2 * W + cm + detReContinuousAt + (d + 1) * |boxBound| +
+    (N + 2) + ((N + a + E + totalDegree2 + 2 : ℕ) : ℝ) + |shortConst| with hC
+  have hAbsBoxNonneg := abs_nonneg boxBound
+  have hAbsCoordNonneg := abs_nonneg shortConst
   have n1 : 0 ≤ (k : ℝ) := by positivity
-  have hFirstBound4 : 0 ≤ (N : ℝ) * K := by positivity
-  have sampleDegrees : 0 ≤ (d : ℝ) * (N * K) := by positivity
-  have hPeriod2 : 0 ≤ cG := by rw [hMonoEq]; positivity
-  have hPeriod3 : 0 ≤ (a : ℝ) * k + E * cG := by positivity
-  have hMonoLeft : 0 ≤ W := by
-    have : 0 ≤ (Db : ℝ) * k := by positivity
+  have hNKNonneg : 0 ≤ (N : ℝ) * K := by positivity
+  have hDNKNonneg : 0 ≤ (d : ℝ) * (N * K) := by positivity
+  have hCGNonneg : 0 ≤ cG := by rw [hcGDef]; positivity
+  have hAkEcGNonneg : 0 ≤ (a : ℝ) * k + E * cG := by positivity
+  have hWNonneg : 0 ≤ W := by
+    have : 0 ≤ (totalDegree2 : ℝ) * k := by positivity
     linarith
-  have hSmall : 0 ≤ cm := by linarith
-  have hDenomNeZero : 0 ≤ detReContinuousAt := by rw [hDetNe2]; positivity
-  have hSmallVal : 0 ≤ ((d : ℝ) + 1) * |DeductionBoxBound| := by positivity
-  have hRatioZeroOne : 0 ≤ ((N + a + E + Db + 2 : ℕ) : ℝ) := by positivity
+  have hCmNonneg : 0 ≤ cm := by linarith
+  have hCDetNonneg : 0 ≤ detReContinuousAt := by rw [hDetNe2]; positivity
+  have hDBoxNonneg : 0 ≤ ((d : ℝ) + 1) * |boxBound| := by positivity
+  have hSumCastNonneg : 0 ≤ ((N + a + E + totalDegree2 + 2 : ℕ) : ℝ) := by positivity
   have hCNonneg : 0 ≤ C := by linarith
   refine ⟨C, hCNonneg, ?_⟩
-  intro F _ _ hd ρ J c z τ M hρ hRhoIneq hP hrel
+  intro F _ _ hd ρ J c z τ M hρ hJ hP hrel
   have hOneLeDiscr : 1 ≤ onePlusLogAbsDiscriminant F := (additionLawsExistIff F).1
-  have hRhoLe4 : 1 ≤ ρ * J := hOneLeDiscr.trans hP.discr
+  have hOneLeRhoJ : 1 ≤ ρ * J := hOneLeDiscr.trans hP.discr
   have hJPos : 0 < J := pos_of_mul_pos_right (by linarith) hρ.le
-  have hRhoMulJLeJ : ρ * J ≤ J := mul_le_of_le_one_left hJPos.le hRhoIneq
+  have hRhoMulJLeJ : ρ * J ≤ J := mul_le_of_le_one_left hJPos.le hJ
   have hJ1 : 1 ≤ J := by linarith
-  have hDiscrBound2 : onePlusLogAbsDiscriminant F ≤ J := hP.discr.trans hRhoMulJLeJ
+  have hDiscrLeJ : onePlusLogAbsDiscriminant F ≤ J := hP.discr.trans hRhoMulJLeJ
   have hMulBound : ∀ c' : ℝ, c' ≤ C → c' * J ≤ C * J := fun c' h => mul_le_mul_of_nonneg_right h hJPos.le
-  have hkNotMem : 0 ≤ (k : ℝ) * J := by positivity
-  have hIdealLe : K * J = k * J + J := by rw [hK]; ring
+  have hKJNonneg : 0 ≤ (k : ℝ) * J := by positivity
+  have hKJEq : K * J = k * J + J := by rw [hK]; ring
   have hz : ∀ l, logHouse (z l) ≤ k * J := fun l =>
     (hP.size l).1.trans (mul_le_mul_of_nonneg_right (hP.size l).2 hJPos.le)
-  have hCastC : ∀ g, logHouse (c g) ≤ K * J := fun g => by linarith [hP.small g]
-  have hAlgebraic : ∀ l, logHouse (z l) ≤ K * J := fun l => by linarith [hz l]
-  have hCoeffMulLe : DeductionBoxBound * onePlusLogAbsDiscriminant F ≤ |DeductionBoxBound| * J :=
-    (mul_le_mul_of_nonneg_right (le_abs_self DeductionBoxBound) (by linarith)).trans (mul_le_mul_of_nonneg_left hDiscrBound2 hCoeffNonneg3)
-  have hMulLeAbsMul2 : smallCols * onePlusLogAbsDiscriminant F ≤ |smallCols| * onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right (le_abs_self smallCols) (by linarith)
-  have hAbsMulLe : |smallCols| * onePlusLogAbsDiscriminant F ≤ |smallCols| * J := mul_le_mul_of_nonneg_left hDiscrBound2 hCsNonneg
+  have hCoeffHouse : ∀ g, logHouse (c g) ≤ K * J := fun g => by linarith [hP.small g]
+  have hZHouseKJ : ∀ l, logHouse (z l) ≤ K * J := fun l => by linarith [hz l]
+  have hCoeffMulLe : boxBound * onePlusLogAbsDiscriminant F ≤ |boxBound| * J :=
+    (mul_le_mul_of_nonneg_right (le_abs_self boxBound) (by linarith)).trans (mul_le_mul_of_nonneg_left hDiscrLeJ hAbsBoxNonneg)
+  have hMulLeAbsMul2 : shortConst * onePlusLogAbsDiscriminant F ≤ |shortConst| * onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right (le_abs_self shortConst) (by linarith)
+  have hAbsMulLe : |shortConst| * onePlusLogAbsDiscriminant F ≤ |shortConst| * J := mul_le_mul_of_nonneg_left hDiscrLeJ hAbsCoordNonneg
   set D := evaluationHom2 c (z ∘ Sum.inl) den with hDDef
-  have hDBound2 : logHouse D ≤ N * K * J := by
-    have h := (hNBound2.2 F c (K * J) (by linarith) hCastC).2 (z ∘ Sum.inl) fun l => hAlgebraic _
-    have : (boxTensor : ℝ) * (K * J) ≤ N * (K * J) :=
+  have hDHouse : logHouse D ≤ N * K * J := by
+    have h := (hDenBound.2 F c (K * J) (by linarith) hCoeffHouse).2 (z ∘ Sum.inl) fun l => hZHouseKJ _
+    have : (denConst : ℝ) * (K * J) ≤ N * (K * J) :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hBaseLeN) (by linarith)
     linarith
-  obtain ⟨ζ, hZeta, hζ, hG, hnorm⟩ := hCB F hd D (logHouse D) hP.hDenNeZero2 le_rfl
-  have hGLe : logHouse (ζ * D) ≤ cG * J := by rw [hMonoEq]; linarith
-  have hZetaBound5 : logHouse ζ ≤ (d * (N * K) + |DeductionBoxBound|) * J := by
-    have := mul_le_mul_of_nonneg_left hDBound2 (Nat.cast_nonneg d)
+  obtain ⟨ζ, hZetaSpec, hζ, hG, hnorm⟩ := hCB F hd D (logHouse D) hP.hDenom6 le_rfl
+  have hZetaDHouse : logHouse (ζ * D) ≤ cG * J := by rw [hcGDef]; linarith
+  have hZetaHouse : logHouse ζ ≤ (d * (N * K) + |boxBound|) * J := by
+    have := mul_le_mul_of_nonneg_left hDHouse (Nat.cast_nonneg d)
     linarith
   set y : μ → 𝓞 F := fun i => (mon i).prod fun j m => z (.inl (e j)) ^ m
-  have hy : ∀ i, logHouse (y i) ≤ Db * k * J := fun i =>
+  have hy : ∀ i, logHouse (y i) ≤ totalDegree2 * k * J := fun i =>
     (logHouse_monomial_le additionLawsExistIff (mon i) (fun j => z (.inl (e j))) fun j => hz _).trans (by
       rw [mul_assoc]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hMonDegree i) (by positivity))
-  set heightBudget : ℝ := r * J + Db * k * J + |smallCols| * onePlusLogAbsDiscriminant F with hwX
-  have hrLe3 : 0 < r * J := mul_pos hr hJPos
-  have hBudgetNonneg2 : 0 ≤ heightBudget := by
-    have : 0 ≤ (Db : ℝ) * k * J := by positivity
-    have : 0 ≤ |smallCols| * onePlusLogAbsDiscriminant F := mul_nonneg hCsNonneg (by linarith)
+  set heightBudget : ℝ := r * J + totalDegree2 * k * J + |shortConst| * onePlusLogAbsDiscriminant F with hwX
+  have hRJPos : 0 < r * J := mul_pos hr hJPos
+  have hBudgetNonneg : 0 ≤ heightBudget := by
+    have : 0 ≤ (totalDegree2 : ℝ) * k * J := by positivity
+    have : 0 ≤ |shortConst| * onePlusLogAbsDiscriminant F := mul_nonneg hAbsCoordNonneg (by linarith)
     linarith
   set w : ℕ := ⌈Real.exp heightBudget⌉₊
-  have hOneLeExp : 1 ≤ Real.exp heightBudget := Real.one_le_exp hBudgetNonneg2
+  have hOneLeExp : 1 ≤ Real.exp heightBudget := Real.one_le_exp hBudgetNonneg
   have hExpLeW : Real.exp heightBudget ≤ w := Nat.le_ceil _
   have hw1 : 1 ≤ w := by exact_mod_cast hOneLeExp.trans hExpLeW
   have hw0 : 0 < w := hw1
@@ -283,43 +283,43 @@ theorem auxiliary_point_bounds_of_inputs : AuxiliaryPointBoundsFromInputs := by
       have := mul_le_mul_of_nonneg_left (Real.add_one_le_exp 1) (Real.exp_pos heightBudget).le
       linarith
     exact (Real.log_le_log hwPos h2).trans (Real.log_exp _).le
-  have hLogWLe3 : Real.log w ≤ W * J := by
+  have hLogWLe : Real.log w ≤ W * J := by
     rw [hW]
     linarith
-  have hLogHouse : logHouse (w : 𝓞 F) = Real.log w := by
+  have hHouseW : logHouse (w : 𝓞 F) = Real.log w := by
     rw [logHouse_natCast additionLawsExistIff]
     unfold integerLogHeight
     rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _), max_eq_right (by exact_mod_cast hw1)]
-  obtain ⟨t, v, hDetAux4, hBounded3⟩ := hCs F hd y w (r * J) (Db * k * J) hrLe3.le hy (by linarith) hrel
-  have hMaxBound2 : ∀ b i, logHouse (t b * y i + (w : 𝓞 F) * v b i) ≤ cm * J := fun b i => by
+  obtain ⟨t, v, hTVSpec, hBounded⟩ := hCs F hd y w (r * J) (totalDegree2 * k * J) hRJPos.le hy (by linarith) hrel
+  have hCombHouse : ∀ b i, logHouse (t b * y i + (w : 𝓞 F) * v b i) ≤ cm * J := fun b i => by
     rw [hExpFactor]
-    linarith [(hBounded3 b i).1]
-  have hLe2 : ∀ b, logHouse (t b) ≤ 2 * W * J := fun b => by linarith [(hBounded3 b b).2.1]
-  have hValMax : ∀ b i, logHouse (v b i) ≤ 2 * W * J := fun b i => by linarith [(hBounded3 b i).2.2]
+    linarith [(hBounded b i).1]
+  have hTHouse : ∀ b, logHouse (t b) ≤ 2 * W * J := fun b => by linarith [(hBounded b b).2.1]
+  have hVHouse : ∀ b i, logHouse (v b i) ≤ 2 * W * J := fun b i => by linarith [(hBounded b i).2.2]
   set x : AuxiliaryRelationVar α β μ → 𝓞 F := Sum.elim z (Sum.elim ![ζ, ζ * D, z (.inl u) ^ a * (ζ * D) ^ E, (w : 𝓞 F)]
     (Sum.elim t fun p => if p.2.2 then t p.1 * y p.2.1 + (w : 𝓞 F) * v p.1 p.2.1 else v p.1 p.2.1))
-  have hRealization : ∀ g, eval (z ∘ Sum.inl) (specialize c g) = evaluationHom2 c (z ∘ Sum.inl) g := fun g =>
-    hReduction14 γ α _ _ (RingHom.id _) c (z ∘ Sum.inl) g
+  have hEvalSpecialize : ∀ g, eval (z ∘ Sum.inl) (specialize c g) = evaluationHom2 c (z ∘ Sum.inl) g := fun g =>
+    hLemma γ α _ _ (RingHom.id _) c (z ∘ Sum.inl) g
   have hden : ∀ m, logHouse ((specialize c den).coeff m) ≤ N * (ρ * J) := fun m =>
-    ((hNBound2.2 F c (ρ * J) hRhoLe4 hP.small).1 m).trans
+    ((hDenBound.2 F c (ρ * J) hOneLeRhoJ hP.small).1 m).trans
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hBaseLeN) (by linarith))
   have hnum : ∀ l m, logHouse ((specialize c (num l)).coeff m) ≤ N * (ρ * J) := fun l m =>
-    (((hSizeCeilingEq l).2 F c (ρ * J) hRhoLe4 hP.small).1 m).trans
+    (((hSizeCeilingEq l).2 F c (ρ * J) hOneLeRhoJ hP.small).1 m).trans
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hTermLeN l) (by linarith))
-  refine ⟨x, w, fun l => rfl, ?_, rfl, rfl, rfl, hw0, hZeta, hDetAux4, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨x, w, fun l => rfl, ?_, rfl, rfl, rfl, hw0, hZetaSpec, hTVSpec, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     rintro (l | s | ⟨b, i⟩)
     · show eval x (rename (Sum.inl ∘ Sum.inl) (specialize c den) * X (Sum.inl (Sum.inr l)) -
         rename (Sum.inl ∘ Sum.inl) (specialize c (num l))) = 0
       rw [map_sub, map_mul, eval_rename, eval_rename, eval_X]
       show eval (z ∘ Sum.inl) (specialize c den) * z (.inr l) - eval (z ∘ Sum.inl) (specialize c (num l)) = 0
-      rw [hRealization, hRealization, hP.rel l, sub_self]
+      rw [hEvalSpecialize, hEvalSpecialize, hP.rel l, sub_self]
     · cases s
       · show eval x (X (Sum.inr (Sum.inl 1)) - X (Sum.inr (Sum.inl 0)) * rename (Sum.inl ∘ Sum.inl)
           (specialize c den)) = 0
         rw [map_sub, map_mul, eval_X, eval_X, eval_rename]
         show ζ * D - ζ * eval (z ∘ Sum.inl) (specialize c den) = 0
-        rw [hRealization, ← hDDef, sub_self]
+        rw [hEvalSpecialize, ← hDDef, sub_self]
       · show eval x (X (Sum.inr (Sum.inl 2)) - X (Sum.inl (Sum.inl u)) ^ a * X (Sum.inr (Sum.inl 1)) ^ E) = 0
         rw [map_sub, map_mul, map_pow, map_pow, eval_X, eval_X, eval_X]
         exact sub_self _
@@ -332,12 +332,12 @@ theorem auxiliary_point_bounds_of_inputs : AuxiliaryPointBoundsFromInputs := by
     rintro (l | i | b | ⟨b, i, s⟩)
     · exact (hz l).trans (hMulBound _ (by linarith))
     · fin_cases i
-      · exact hZetaBound5.trans (hMulBound _ (by linarith))
-      · exact hGLe.trans (hMulBound _ (by linarith))
+      · exact hZetaHouse.trans (hMulBound _ (by linarith))
+      · exact hZetaDHouse.trans (hMulBound _ (by linarith))
       · show logHouse (z (.inl u) ^ a * (ζ * D) ^ E) ≤ C * J
         have h1 := ((additionLawsExistIff F).2 (z (.inl u) ^ a) ((ζ * D) ^ E)).1
         have h2 := (logHouse_pow_le additionLawsExistIff (z (.inl u)) a).trans (mul_le_mul_of_nonneg_left (hz (.inl u)) (Nat.cast_nonneg a))
-        have h3 := (logHouse_pow_le additionLawsExistIff (ζ * D) E).trans (mul_le_mul_of_nonneg_left hGLe (Nat.cast_nonneg E))
+        have h3 := (logHouse_pow_le additionLawsExistIff (ζ * D) E).trans (mul_le_mul_of_nonneg_left hZetaDHouse (Nat.cast_nonneg E))
         have h4 := hMulBound (a * k + E * cG) (by linarith)
         linarith
       · show logHouse (w : 𝓞 F) ≤ C * J
@@ -345,26 +345,26 @@ theorem auxiliary_point_bounds_of_inputs : AuxiliaryPointBoundsFromInputs := by
         linarith
     · show logHouse (t b) ≤ C * J
       have := hMulBound (2 * W) (by linarith)
-      linarith [hLe2 b]
+      linarith [hTHouse b]
     · cases s
       · show logHouse (v b i) ≤ C * J
         have := hMulBound (2 * W) (by linarith)
-        linarith [hValMax b i]
-      · exact (hMaxBound2 b i).trans (hMulBound _ (by linarith))
+        linarith [hVHouse b i]
+      · exact (hCombHouse b i).trans (hMulBound _ (by linarith))
   ·
     have := hMulBound W (by linarith)
     linarith
   ·
     intro b j
     show logHouse (t b * y j + (w : 𝓞 F) * v b j) ≤ Real.log w - r * J / 2 + C * onePlusLogAbsDiscriminant F
-    have := mul_le_mul_of_nonneg_right (show |smallCols| ≤ C by linarith) (show 0 ≤ onePlusLogAbsDiscriminant F by linarith)
-    linarith [(hBounded3 b j).1]
+    have := mul_le_mul_of_nonneg_right (show |shortConst| ≤ C by linarith) (show 0 ≤ onePlusLogAbsDiscriminant F by linarith)
+    linarith [(hBounded b j).1]
   ·
     show (d : ℝ) * logHouse (ζ * D) ≤ integerLogHeight (Algebra.norm ℤ (ζ * D)) + C * onePlusLogAbsDiscriminant F
     have h1 := mul_le_mul_of_nonneg_left hG (Nat.cast_nonneg d)
-    have h2 : ((d : ℝ) + 1) * DeductionBoxBound * onePlusLogAbsDiscriminant F ≤ ((d : ℝ) + 1) * |DeductionBoxBound| * onePlusLogAbsDiscriminant F :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_abs_self DeductionBoxBound) (by positivity)) (by linarith)
-    have h3 := mul_le_mul_of_nonneg_right (show ((d : ℝ) + 1) * |DeductionBoxBound| ≤ C by linarith) (show 0 ≤ onePlusLogAbsDiscriminant F by linarith)
+    have h2 : ((d : ℝ) + 1) * boxBound * onePlusLogAbsDiscriminant F ≤ ((d : ℝ) + 1) * |boxBound| * onePlusLogAbsDiscriminant F :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_abs_self boxBound) (by positivity)) (by linarith)
+    have h3 := mul_le_mul_of_nonneg_right (show ((d : ℝ) + 1) * |boxBound| ≤ C by linarith) (show 0 ≤ onePlusLogAbsDiscriminant F by linarith)
     linarith
   ·
     show logHouse (ζ * D * D * (w : 𝓞 F) * (Matrix.of fun b j => t b * y j + (w : 𝓞 F) * v b j).det) ≤ C * J
@@ -372,25 +372,25 @@ theorem auxiliary_point_bounds_of_inputs : AuxiliaryPointBoundsFromInputs := by
     have h2 := ((additionLawsExistIff F).2 (ζ * D * D) (w : 𝓞 F)).1
     have h3 := ((additionLawsExistIff F).2 (ζ * D) D).1
     have h4 := logHouse_det_le additionLawsExistIff (Matrix.of fun b j => t b * y j + (w : 𝓞 F) * v b j)
-      (mul_nonneg hSmall hJPos.le) fun b j => hMaxBound2 b j
+      (mul_nonneg hCmNonneg hJPos.le) fun b j => hCombHouse b j
     have h5 : (Fintype.card μ : ℝ) * (cm * J) + (Fintype.card μ).factorial ≤ detReContinuousAt * J := by
       have : ((Fintype.card μ).factorial : ℝ) * 1 ≤ (Fintype.card μ).factorial * J :=
         mul_le_mul_of_nonneg_left hJ1 (Nat.cast_nonneg _)
       rw [hDetNe2]
       linarith
-    have h6 := hMulBound (cG + N * K + W + detReContinuousAt) (by linarith)
+    have hSumMulLe := hMulBound (cG + N * K + W + detReContinuousAt) (by linarith)
     linarith
   ·
     intro q
     refine ⟨?_, fun m => ?_⟩
     · have h := cleared_substitution_degree_bound (specialize c den) (fun l => specialize c (num l)) e u a E mon
-        ((hNBound2.1 _ c).trans hBaseLeN) (fun l => ((hSizeCeilingEq l).1 _ c).trans (hTermLeN l)) hMonDegree q
+        ((hDenBound.1 _ c).trans hBaseLeN) (fun l => ((hSizeCeilingEq l).1 _ c).trans (hTermLeN l)) hMonDegree q
       have h' : ((clearedSubstitution (specialize c den) (fun l => specialize c (num l)) e u a E mon q).totalDegree : ℝ) ≤
-          ((N + a + E + Db + 2 : ℕ) : ℝ) := by exact_mod_cast h
+          ((N + a + E + totalDegree2 + 2 : ℕ) : ℝ) := by exact_mod_cast h
       linarith
     · have h := cleared_substitution_coeff_bound additionLawsExistIff (specialize c den) (fun l => specialize c (num l)) e u a E mon
         (by positivity) hden hnum q m
       have h2 := mul_le_mul_of_nonneg_right (show (N : ℝ) + 2 ≤ C by linarith) (show 0 ≤ ρ * J by linarith)
       linarith
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates
+end ArithmeticCore.ExtendedVars.Constants2.AuxiliaryParameterEstimates

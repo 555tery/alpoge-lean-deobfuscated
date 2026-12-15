@@ -9,7 +9,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -88,4 +88,4 @@ theorem chart_factor_laws : chartFactorProperties :=
     aeval_chart_factor_affine t ha hij hi, fun _ _ _ _ _ F _ _ _ _ _ hBounds2 hout =>
     chart_factor_mem_level_two F hBounds2 hout⟩
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

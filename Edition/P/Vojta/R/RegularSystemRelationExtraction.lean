@@ -128,11 +128,11 @@ private theorem kill_compl_iterated_pderiv {σ τ : Type*} [DecidableEq τ] {f :
 private theorem bounded_of_coeff_embedding {σ τ : Type} {g : ℕ} {P : MvPolynomial τ ℤ}
     (hP : Bounded2 g P) (H : MvPolynomial σ ℤ) (e : (σ →₀ ℕ) → τ →₀ ℕ)
     (he : Function.Injective e) (hcoeff : ∀ r, H.coeff r = P.coeff (e r))
-    (hdeg : ∀ r, (r.sum fun _ k => k) ≤ (e r).sum fun _ k => k) : Bounded2 g H := by
+    (hDegMono2 : ∀ r, (r.sum fun _ k => k) ≤ (e r).sum fun _ k => k) : Bounded2 g H := by
   have hsupp : ∀ r ∈ H.support, e r ∈ P.support := fun r hr => by
     rw [mem_support_iff, ← hcoeff]
     exact mem_support_iff.mp hr
-  refine ⟨Finset.sup_le fun r hr => (hdeg r).trans ((le_totalDegree (hsupp r hr)).trans hP.1), ?_⟩
+  refine ⟨Finset.sup_le fun r hr => (hDegMono2 r).trans ((le_totalDegree (hsupp r hr)).trans hP.1), ?_⟩
   calc ∑ r ∈ H.support, (H.coeff r).natAbs
       = ∑ s ∈ H.support.map ⟨e, he⟩, (P.coeff s).natAbs := by simp [hcoeff]
     _ ≤ ∑ s ∈ P.support, (P.coeff s).natAbs := Finset.sum_le_sum_of_subset fun s hs => by

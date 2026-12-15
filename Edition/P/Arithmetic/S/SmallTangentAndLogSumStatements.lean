@@ -18,7 +18,8 @@ def SmallTangentOfZeroCodimension : Prop := ∀ (F : Type) [Field F] [NumberFiel
   (V : Matrix (Fin s) (Fin s ⊕ Fin 0) F) (X : ℝ), 0 < s → 0 ≤ X → (∀ l, x l ≠ 0) →
   (∀ i j, V i (.inl j) = if i = j then 1 else 0) → hasSmallTangentRelation x V X
 
-def LargeCoordinateOfNoSmallTangent : Prop := GrowthIterationProperties → IntegralScalingEstimates → QuotientHeightBound (importedProjectiveLevelBound 0 1) →
+def LargeCoordinateOfNoSmallTangent : Prop := GrowthIterationProperties → IntegralScalingEstimates →
+    QuotientHeightBound (importedProjectiveLevelBound 0 1) →
   ∀ (F : Type) [Field F] [NumberField F] (k s r g : ℕ) (𝓛 : RationalPolynomialData (Fin s) r) (c : 𝓛.γ → F)
     (x : Fin s ⊕ Fin r → F) V A (J : ℝ), 0 < k → 0 < s → k ≤ g → s + r ≤ g → FieldInequalityAt 𝓛 c x V A →
     (∀ a l, QuotOfSize2 ((g + 1) ^ 3) (Sum.elim c x) (V a l)) →
@@ -40,6 +41,7 @@ def FiniteScaleLogSumBound : Prop := ∀ (F ι : Type) [Field F] [NumberField F]
   -(∑ w ∈ S with (κ₁ w).kind = 1, Real.log (w (u false))) ≤ 2 * finrank ℚ F * ∑ l, ht (x l)
 
 def StageConstructionFromScaling : Prop := GrowthIterationProperties → PolynomialBoundProperties → IntegralScalingEstimates →
-  QuotientHeightBound (importedProjectiveLevelBound 0 1) → LeadingMinorPivotBounds → TriangularFactorization → RectangleOrderEnumeration → StageRepresentativeConstruction (importedProjectiveLevelBound 0 2)
+  QuotientHeightBound (importedProjectiveLevelBound 0 1) → LeadingMinorPivotBounds → TriangularFactorization →
+      RectangleOrderEnumeration → StageRepresentativeConstruction (importedProjectiveLevelBound 0 2)
 
 end ArithmeticCore.FixedDegree2

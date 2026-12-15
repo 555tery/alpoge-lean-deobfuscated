@@ -6,7 +6,7 @@ primality testing.
 
 import P.AdditionalResults.P.PrimitiveRecursiveIntArithmeticAndBoxes
 
-namespace squareSlot.tailComplementSum
+namespace Computable2.tailComplementSum
 
 attribute [fun_prop] Computable
 
@@ -28,13 +28,13 @@ variable {α β γ σ : Type} [Primcodable α] [Primcodable β] [Primcodable γ]
 @[fun_prop] theorem snd {f : α → β × γ} (hf : Computable f) : Computable fun a => (f a).2 :=
   Computable.snd.comp hf
 
-@[fun_prop] theorem fin_eval {n : ℕ} (i : Fin n) : Computable fun f : Fin n → σ => f i :=
-  (pairConsistencyIndicator.map_mem2 Primrec.id i).to_comp
+@[fun_prop] theorem computable_fin_eval {n : ℕ} (i : Fin n) : Computable fun f : Fin n → σ => f i :=
+  (pairConsistencyIndicator.extendSeqByList Primrec.id i).to_comp
 
 theorem eq_zero_of_zsmul_eq_zero {f : β → γ → σ} (h : Primrec₂ f) {g : α → β} {k : α → γ} (hg : Computable g)
     (hk : Computable k) : Computable fun a => f (g a) (k a) := h.to_comp.comp hg hk
 
-@[fun_prop] theorem fin_tuple {n : ℕ} {f : α → Fin n → σ} (hf : ∀ i, Computable fun a => f a i) :
+@[fun_prop] theorem computable_fin_pi {n : ℕ} {f : α → Fin n → σ} (hf : ∀ i, Computable fun a => f a i) :
     Computable fun a i => f a i := by
   induction n with
   | zero => exact (Computable.const default).of_eq fun _ => Subsingleton.elim _ _
@@ -47,16 +47,16 @@ section Nat
 variable {f g : α → ℕ} (hf : Computable f) (hg : Computable g)
 include hf
 
-@[fun_prop] theorem succ_of_scale_by_q : Computable fun a => (f a).succ := Computable.succ.comp hf
-@[fun_prop] theorem range_bound : Computable fun a => List.range (f a) :=
+@[fun_prop] theorem computable_succ : Computable fun a => (f a).succ := Computable.succ.comp hf
+@[fun_prop] theorem computable_list_range4 : Computable fun a => List.range (f a) :=
   Primrec.list_range.to_comp.comp hf
 @[fun_prop] theorem natCast : Computable fun a => (f a : ℤ) := pairConsistencyIndicator.natCast.to_comp.comp hf
-@[fun_prop] theorem symmetricIntRange : Computable fun a => pairConsistencyIndicator.symmetricIntRange (f a) := pairConsistencyIndicator.symmetric_int_range.to_comp.comp hf
-@[fun_prop] theorem nat_unpair : Computable fun a => (f a).unpair := Computable.unpair.comp hf
+@[fun_prop] theorem symmetricIntRange : Computable fun a => pairConsistencyIndicator.symmetricIntRange (f a) := pairConsistencyIndicator.primrec_symmetricIntRange.to_comp.comp hf
+@[fun_prop] theorem computable_unpair : Computable fun a => (f a).unpair := Computable.unpair.comp hf
 
 @[fun_prop] theorem factorial2 : Computable fun a => (f a).factorial :=
   (Computable.nat_rec hf (Computable.const 1) (h := fun _ x => (x.1 + 1) * x.2)
-    (eq_zero_of_zsmul_eq_zero Primrec.nat_mul (succ_of_scale_by_q (toPaired Computable.snd)) (snd Computable.snd))).of_eq fun a => by
+    (eq_zero_of_zsmul_eq_zero Primrec.nat_mul (computable_succ (toPaired Computable.snd)) (snd Computable.snd))).of_eq fun a => by
     induction f a with
     | zero => rfl
     | succ n ih => simp [Nat.factorial, ← ih]
@@ -69,12 +69,12 @@ include hg
 @[fun_prop] theorem nat_mod2 : Computable fun a => f a % g a := eq_zero_of_zsmul_eq_zero Primrec.nat_mod hf hg
 @[fun_prop] theorem max : Computable fun a => max (f a) (g a) := eq_zero_of_zsmul_eq_zero Primrec.nat_max hf hg
 @[fun_prop] theorem min : Computable fun a => min (f a) (g a) := eq_zero_of_zsmul_eq_zero Primrec.nat_min hf hg
-@[fun_prop] theorem nat_pair : Computable fun a => Nat.pair (f a) (g a) :=
+@[fun_prop] theorem computable_natPair : Computable fun a => Nat.pair (f a) (g a) :=
   eq_zero_of_zsmul_eq_zero Primrec₂.natPair hf hg
 @[fun_prop] theorem pow : Computable fun a => f a ^ g a :=
   eq_zero_of_zsmul_eq_zero (Primrec₂.unpaired'.1 Nat.Primrec.pow) hf hg
-@[fun_prop] theorem nat_gcd2 : Computable fun a => Nat.gcd (f a) (g a) :=
-  (pairConsistencyIndicator.nat_gcd Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
+@[fun_prop] theorem int_gcd : Computable fun a => Nat.gcd (f a) (g a) :=
+  (pairConsistencyIndicator.primrec_nat_gcd Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
 
 end Nat
 
@@ -82,24 +82,24 @@ section Int
 variable {f g : α → ℤ} (hf : Computable f) (hg : Computable g)
 include hf
 
-@[fun_prop] theorem int_neg : Computable fun a => -f a := (pairConsistencyIndicator.neg2 Primrec.id).to_comp.comp hf
-@[fun_prop] theorem nat_abs : Computable fun a => (f a).natAbs :=
-  (pairConsistencyIndicator.nat_abs Primrec.id).to_comp.comp hf
-@[fun_prop] theorem int_to_nat : Computable fun a => (f a).toNat := pairConsistencyIndicator.scaled_adjoint_product_nonneg.to_comp.comp hf
-@[fun_prop] theorem int_pow {n : α → ℕ} (hn : Computable n) : Computable fun a => f a ^ n a :=
+@[fun_prop] theorem computable_int_neg2 : Computable fun a => -f a := (pairConsistencyIndicator.neg2 Primrec.id).to_comp.comp hf
+@[fun_prop] theorem natAbs2 : Computable fun a => (f a).natAbs :=
+  (pairConsistencyIndicator.natAbs2 Primrec.id).to_comp.comp hf
+@[fun_prop] theorem computable_toNat : Computable fun a => (f a).toNat := pairConsistencyIndicator.scaled_adjoint_product_nonneg.to_comp.comp hf
+@[fun_prop] theorem computable_pow8 {n : α → ℕ} (hn : Computable n) : Computable fun a => f a ^ n a :=
   (pairConsistencyIndicator.pow Primrec.fst Primrec.snd).to_comp.comp (hf.pair hn)
 
 include hg
-@[fun_prop] theorem int_add : Computable fun a => f a + g a :=
+@[fun_prop] theorem computable_int_add2 : Computable fun a => f a + g a :=
   (pairConsistencyIndicator.add Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
-@[fun_prop] theorem int_sub : Computable fun a => f a - g a :=
+@[fun_prop] theorem computable_int_sub : Computable fun a => f a - g a :=
   (pairConsistencyIndicator.sub2 Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
-@[fun_prop] theorem int_mul2 : Computable fun a => f a * g a :=
+@[fun_prop] theorem computable_int_mul2 : Computable fun a => f a * g a :=
   (pairConsistencyIndicator.mul Primrec.fst Primrec.snd).to_comp.comp (hf.pair hg)
 
 end Int
 
-@[fun_prop] theorem encode2 {f : α → β} (hf : Computable f) :
+@[fun_prop] theorem computable_encode {f : α → β} (hf : Computable f) :
     Computable fun a => Encodable.encode (f a) := Computable.encode.comp hf
 
 @[fun_prop] theorem cond2 {c : α → Bool} {f g : α → σ} (hc : Computable c) (hf : Computable f)
@@ -128,13 +128,13 @@ include hf
   Computable.list_append.comp hf hg
 @[fun_prop] theorem list_length2 : Computable fun a => (f a).length := Computable.list_length.comp hf
 @[fun_prop] theorem list_reverse2 : Computable fun a => (f a).reverse := Computable.list_reverse.comp hf
-@[fun_prop] theorem coordinateTail : Computable fun a => (f a).tail := Primrec.list_tail.to_comp.comp hf
+@[fun_prop] theorem computable_tail : Computable fun a => (f a).tail := Primrec.list_tail.to_comp.comp hf
 
 @[fun_prop] theorem list_get_default {n : α → ℕ} {d : α → β} (hn : Computable n) (hd : Computable d) :
     Computable fun a => (f a).getD (n a) (d a) :=
   (Computable.option_getD (Computable.list_getElem?.comp hf hn) hd).of_eq fun a => by simp
 
-@[fun_prop] theorem list_idx_of [DecidableEq β] {x : α → β} (hx : Computable x) :
+@[fun_prop] theorem computable_idxOf [DecidableEq β] {x : α → β} (hx : Computable x) :
     Computable fun a => (f a).idxOf (x a) := eq_zero_of_zsmul_eq_zero Primrec.list_idxOf hx hf
 
 @[fun_prop] theorem foldl {h : α → σ → β → σ} {s : α → σ}
@@ -199,13 +199,13 @@ end List
   (foldr hf (h := fun _ b s => b + s) (s := fun _ => 0) (by fun_prop) (by fun_prop)).of_eq
     fun a => by induction f a <;> simp [*]
 
-@[fun_prop] theorem list_int_sum {f : α → List ℤ} (hf : Computable f) : Computable fun a => (f a).sum :=
+@[fun_prop] theorem computable_int_list_sum {f : α → List ℤ} (hf : Computable f) : Computable fun a => (f a).sum :=
   (foldr hf (h := fun _ b s => b + s) (s := fun _ => 0) (by fun_prop) (by fun_prop)).of_eq
     fun a => by induction f a <;> simp [*]
 
-@[fun_prop] theorem list_replicate {n : α → ℕ} {x : α → β} (hn : Computable n) (hx : Computable x) :
+@[fun_prop] theorem computable_replicate {n : α → ℕ} {x : α → β} (hn : Computable n) (hx : Computable x) :
     Computable fun a => List.replicate (n a) (x a) :=
-  (map (range_bound hn) (h := fun a _ => x a) (by fun_prop)).of_eq fun a => by simp
+  (map (computable_list_range4 hn) (h := fun a _ => x a) (by fun_prop)).of_eq fun a => by simp
 
 section Pred
 variable {p q : α → Prop}
@@ -225,27 +225,27 @@ theorem pred_or (hp : ComputablePred p) (hq : ComputablePred q) : ComputablePred
 theorem pred_imp (hp : ComputablePred p) (hq : ComputablePred q) : ComputablePred fun a => p a → q a :=
   (pred_and hp hq.not).not.of_eq fun _ => by tauto
 
-theorem pred_iff (hp : ComputablePred p) (hq : ComputablePred q) : ComputablePred fun a => p a ↔ q a :=
+theorem computablePred_iff (hp : ComputablePred p) (hq : ComputablePred q) : ComputablePred fun a => p a ↔ q a :=
   (pred_and (pred_imp hp hq) (pred_imp hq hp)).of_eq fun _ => by tauto
 
 theorem pred_eq {f g : α → β} (hf : Computable f) (hg : Computable g) :
     ComputablePred fun a => f a = g a :=
   pred_comp (PrimrecPred.computablePred (Primrec.eq (α := β))) (hf.pair hg)
 
-theorem pred_nat_le {f g : α → ℕ} (hf : Computable f) (hg : Computable g) :
+theorem computablePred_nat_le {f g : α → ℕ} (hf : Computable f) (hg : Computable g) :
     ComputablePred fun a => f a ≤ g a :=
   pred_comp (PrimrecPred.computablePred Primrec.nat_le) (hf.pair hg)
 
 theorem pred_nat_lt {f g : α → ℕ} (hf : Computable f) (hg : Computable g) :
-    ComputablePred fun a => f a < g a := pred_nat_le (succ_of_scale_by_q hf) hg
+    ComputablePred fun a => f a < g a := computablePred_nat_le (computable_succ hf) hg
 
 theorem pred_nat_dvd {f g : α → ℕ} (hf : Computable f) (hg : Computable g) :
     ComputablePred fun a => f a ∣ g a :=
   (pred_eq (nat_mod2 hg hf) (const 0)).of_eq fun _ => (Nat.dvd_iff_mod_eq_zero ..).symm
 
-theorem pred_int_dvd {f g : α → ℤ} (hf : Computable f) (hg : Computable g) :
+theorem computablePred_int_dvd {f g : α → ℤ} (hf : Computable f) (hg : Computable g) :
     ComputablePred fun a => f a ∣ g a :=
-  (pred_nat_dvd (nat_abs hf) (nat_abs hg)).of_eq fun _ => Int.natAbs_dvd_natAbs
+  (pred_nat_dvd (natAbs2 hf) (natAbs2 hg)).of_eq fun _ => Int.natAbs_dvd_natAbs
 
 theorem pred_forall_mem_list {r : α → β → Prop} (hr : ComputablePred fun x : α × β => r x.1 x.2) {l : α → List β}
     (hl : Computable l) : ComputablePred fun a => ∀ b ∈ l a, r a b := by
@@ -260,7 +260,7 @@ theorem pred_list_mem {x : α → β} {l : α → List β} (hx : Computable x) (
     ComputablePred fun a => x a ∈ l a :=
   (pred_exists_mem_list (r := fun a b => b = x a) (pred_eq (by fun_prop) (by fun_prop)) hl).of_eq fun _ => by simp
 
-theorem pred_forall_finite {ι : Type} [Finite ι] {r : ι → α → Prop} (hr : ∀ i, ComputablePred (r i)) :
+theorem computablePred_forall_finite {ι : Type} [Finite ι] {r : ι → α → Prop} (hr : ∀ i, ComputablePred (r i)) :
     ComputablePred fun a => ∀ i, r i a := by
   classical
   have := Fintype.ofFinite ι
@@ -272,8 +272,8 @@ theorem pred_forall_finite {ι : Type} [Finite ι] {r : ι → α → Prop} (hr 
   | insert i s _ ih => exact (pred_and (hr i) ih).of_eq fun _ => by simp
 
 theorem pred_nat_prime {f : α → ℕ} (hf : Computable f) : ComputablePred fun a => (f a).Prime :=
-  (pred_and (pred_nat_le (const 2) hf) (pred_forall_mem_list (r := fun a m => m ∣ f a → m = 1)
-    (pred_imp (pred_nat_dvd (by fun_prop) (by fun_prop)) (pred_eq (by fun_prop) (by fun_prop))) (range_bound hf))).of_eq
+  (pred_and (computablePred_nat_le (const 2) hf) (pred_forall_mem_list (r := fun a m => m ∣ f a → m = 1)
+    (pred_imp (pred_nat_dvd (by fun_prop) (by fun_prop)) (pred_eq (by fun_prop) (by fun_prop))) (computable_list_range4 hf))).of_eq
     fun _ => by simp [Nat.prime_def_lt]
 
 end Pred
@@ -284,4 +284,4 @@ example (R : ℕ → List β) (hR : Computable R) (d : β) :
         fun i j : Fin 2 => x.2.2 j i, [x.1.1, x.1.2.factorial]) := by
   fun_prop
 
-end squareSlot.tailComplementSum
+end Computable2.tailComplementSum

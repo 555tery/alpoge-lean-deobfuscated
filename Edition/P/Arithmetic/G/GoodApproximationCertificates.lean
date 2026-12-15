@@ -14,7 +14,7 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 
-namespace ArithmeticCore.E.ScaleApproximation
+namespace ArithmeticCore.E.scaleParams
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 abbrev etaOfScale (t : ℝ) : ℝ := t⁻¹ ^ 2
@@ -213,4 +213,4 @@ theorem scale_estimates_of_approx_property {b : ℕ} {θ : ℝ} (h0 : 1 / 2 ≤ 
     exact dite_eq_left ⟨h, h'⟩
   · refine (frameApproximation P ⟨h, h'⟩).congr ?_ ?_ <;> funext σ _ <;> exact dite_eq_left ⟨h, h'⟩
 
-end ArithmeticCore.E.ScaleApproximation
+end ArithmeticCore.E.scaleParams

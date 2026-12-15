@@ -103,7 +103,7 @@ theorem grid_extension_of_vanishing : SpanOfLiftAndSizeBounds := by
       have ha : AlgOfSize2 (G g) E.y (a : E.K) := hi ▸ hyi i
       exact alg_of_size_mono2 hGCube (hOver _ ha)
     | inr i => exact alg_of_size_mono2 hGCube (hUpper _ (hc.2.2 i))
-  choose P Q hP hQ hQNonneg hPQ using fun k b => hQuot E' (G (G (G g))) (Y₂ ⊕ γ) w (β k b)
+  choose P Q hP hQ hNeZero73 hPQ using fun k b => hQuot E' (G (G (G g))) (Y₂ ⊕ γ) w (β k b)
     ⟨by change Fintype.card J ≤ _; omega, by rw [Fintype.card_sum]; have := hc.2.1; omega,
       hwAlg⟩
     (hβ k b).2 (hβ k b).1
@@ -123,7 +123,7 @@ theorem grid_extension_of_vanishing : SpanOfLiftAndSizeBounds := by
       ← map_mul]
   have hD0 : ∀ b, aeval w (∏ k', Q k' b) ≠ 0 := fun b => by
     rw [map_prod]
-    exact Finset.prod_ne_zero_iff.mpr fun k _ => hQNonneg k b
+    exact Finset.prod_ne_zero_iff.mpr fun k _ => hNeZero73 k b
   have hComposite : ∀ a : ι → E.K, ∑ j, a j * z j = ∑ b : B, (∑ j, a j * β (some j) b) * b := by
     intro a
     calc ∑ j, a j * z j = ∑ j, a j * ∑ b : B, β (some j) b * b :=

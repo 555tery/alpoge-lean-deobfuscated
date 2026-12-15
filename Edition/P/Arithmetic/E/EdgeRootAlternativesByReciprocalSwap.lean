@@ -18,11 +18,14 @@ namespace ReciprocalEdgeAlternatives
 theorem rename_swap_transport_eq_swap (z : ℚ × ℚ) : automorphismPointMap (renameEquiv ℚ (Equiv.swap (0 : Fin 2) 1)) z = z.swap := by
   simp [automorphismPointMap, ev, renameEquiv_apply, Prod.swap]
 
-theorem small (hEval2 : ExceptionalRootCases) (hG : SmallEdgeMultiplicityPowerSaving) (hCS : TwoThirdsCasePowerSaving) (hSubring : OddMultiplicityLineCase) (hSAux5 : EvenCaseReduction)
-    (hSE : QuadraticIrrationalEvenCase) (hQF : TrailingZeroQuadraticForm) {f : BinaryPolynomial2} {lam μ : ℚ} {a : ℝ} (htop : IsMaxWeight f lam μ)
+theorem small (hEval2 : ExceptionalRootCases) (hG : SmallEdgeMultiplicityPowerSaving) (hCS : TwoThirdsCasePowerSaving)
+    (hSubring : OddMultiplicityLineCase) (hSAux5 : EvenCaseReduction)
+    (hSE : QuadraticIrrationalEvenCase) (hQF : TrailingZeroQuadraticForm) {f : BinaryPolynomial2} {lam μ :
+        ℚ} {a : ℝ} (htop : IsMaxWeight f lam μ)
     (hLamBound : 0 < lam) (hOneLeLam : lam ≤ 1) (ha : 0 < a) (hk : 1 ≤ edgeRootMultiplicity f lam μ a)
     (hirr : lam = 1 → Irrational a) (hnum : ¬ (lam.num = 1 ∧ ∃ r : ℚ, a ^ lam.den = r)) :
-    HoldsForPositiveParameters (curveNeighborhood lam a) (HasPowerSavingCount f) ∨ IsCompositeOrQuadraticNorm f ∨ (HasQuadraticNormalForm f ∧ edgeRootMultiplicity f lam μ a = 1) := by
+    HoldsForPositiveParameters (curveNeighborhood lam a) (HasPowerSavingCount f) ∨ IsCompositeOrQuadraticNorm f ∨
+        (HasQuadraticNormalForm f ∧ edgeRootMultiplicity f lam μ a = 1) := by
   rcases hEval2 f lam μ a htop hLamBound hOneLeLam ha hk hnum with
     h | ⟨rfl, rfl, h2⟩ | ⟨rfl, hμ, hdeg⟩ | ⟨rfl, hμ, hkBound6, hdeg⟩ | ⟨rfl, h1, ht⟩
   · exact Or.inl (hG f lam μ a htop hLamBound hOneLeLam ha hk h)
@@ -56,11 +59,14 @@ theorem swap_excludes_rational_power_case {lam : ℚ} {a : ℝ} (hLamBound : 0 <
     show -(1 / (lam : ℝ)) * lam = -1 by field_simp, Real.rpow_neg_one] at hr
   exact hden ⟨hd, r⁻¹, by rw [Rat.cast_inv, ← hr, inv_inv]⟩
 
-theorem transfer_edge_alternatives_from_swap (hSL : PowerSavingClosure) (hT : CoordinateChangeTransport) (hST : SwapCurveNeighborhood) {f : BinaryPolynomial2} {lam : ℚ} {a : ℝ}
+theorem transfer_edge_alternatives_from_swap (hSL : PowerSavingClosure) (hT : CoordinateChangeTransport) (hST :
+    SwapCurveNeighborhood) {f : BinaryPolynomial2} {lam : ℚ} {a : ℝ}
     {P : Prop} (hLamBound : 0 < lam) (ha : 0 < a)
-    (h : HoldsForPositiveParameters (curveNeighborhood (1 / lam) (a ^ (-(1 / lam : ℝ)))) (HasPowerSavingCount (rename (Equiv.swap 0 1) f)) ∨
+    (h : HoldsForPositiveParameters (curveNeighborhood (1 / lam) (a ^ (-(1 / lam : ℝ)))) (HasPowerSavingCount
+        (rename (Equiv.swap 0 1) f)) ∨
       IsCompositeOrQuadraticNorm (rename (Equiv.swap 0 1) f) ∨ (HasQuadraticNormalForm (rename (Equiv.swap 0 1) f) ∧ P)) :
-    HoldsForPositiveParameters (curveNeighborhood lam a) (HasPowerSavingCount f) ∨ IsCompositeOrQuadraticNorm f ∨ (HasQuadraticNormalForm f ∧ P) := by
+    HoldsForPositiveParameters (curveNeighborhood lam a) (HasPowerSavingCount f) ∨ IsCompositeOrQuadraticNorm f ∨
+        (HasQuadraticNormalForm f ∧ P) := by
   have hSigmaApply2 : renameEquiv ℚ (Equiv.swap (0 : Fin 2) 1) f = rename (Equiv.swap 0 1) f :=
     renameEquiv_apply _ _ _
   have h0 : automorphismPointMap (renameEquiv ℚ (Equiv.swap (0 : Fin 2) 1)) 0 = 0 := by

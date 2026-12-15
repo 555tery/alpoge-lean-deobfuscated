@@ -17,7 +17,7 @@ open scoped Polynomial.Bivariate
 namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 variable {k F : Type} [Field k] [Field F] [Algebra k F]
-variable {t y : F} {G : k[X][Y]} (hG : IsPlaneModel t y G) (ht : isSeparatingParameter k t)
+variable {t y : F} {G : k[X][Y]} (hG : IsPlaneModel t y G) (ht : IsSeparatingElement k t)
 include hG ht
 
 theorem IsPlaneModel.trace_mul_tail_div_deriv_eq_coeff (A : k[X][Y]) (j : ℕ) :

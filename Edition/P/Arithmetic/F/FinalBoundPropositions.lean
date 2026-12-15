@@ -8,7 +8,7 @@ import P.Vojta.E.ExplicitAckermannArithmeticBounds
 import P.Vojta.A.AckermannBoundsForEffectiveGrowth
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.E ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.E ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 def FinalBoundGrowth : Prop := Good weakAckermannBound
 

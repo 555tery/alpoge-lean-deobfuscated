@@ -15,7 +15,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open Matrix ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 
 structure ValuationCharData {Ω : Type} [Field Ω] (O : ValuationSubring Ω) (n : ℕ) where
@@ -95,7 +95,7 @@ def MultiVarElimApproxStatement : Prop := ∀ (Ω γ ι : Type) [Field Ω] [Char
       (∀ s ∈ S, 𝒲.ControlledApprox D (MvPolynomial.aeval y s)) → ∃ c : Fin r → Ω, ∀ l, 𝒲.ControlledApprox (D + ∑ i, c i • v i) (ξ l)
 
 def NonarchValuationCharStatement : Prop := ∀ (K F : Type) [Field K] [CharZero K] [Field F] [CharZero F] (z : RationalPoint2 K F) (n q : ℕ) (ρ : ℚ)
-  (w : AbsoluteValue F ℝ), HeightBounds3.InvMemOfValNeZero z → q.Prime → n < q → IsNonarchimedean w → w q < 1 → w ρ ≤ 1 →
+  (w : AbsoluteValue F ℝ), Main7.InvMemOfValNeZero z → q.Prime → n < q → IsNonarchimedean w → w q < 1 → w ρ ≤ 1 →
     ∃ (O : ValuationSubring (AlgebraicClosure K)) (𝒲 : ValuationCharData O n), (∀ y, ∃ e : ℚ, 𝒲.ch y = e) ∧ ∀ f ∈ z.A,
       let f' := algebraMap K (AlgebraicClosure K) f
       (w (z.val f) ≤ 1 ↔ f' ∈ O) ∧ (w (z.val f) < 1 ↔ O.valuation f' < 1) ∧

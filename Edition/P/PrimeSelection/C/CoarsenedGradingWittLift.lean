@@ -14,10 +14,13 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT ratIndicator respectsWeights GradedWittRepresentation GeometricPoint2 Orthogonal2 evaluate2 coordLevel)
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.CommutingPolynomialEvaluation (set_proj_empty set_proj_mul_set_proj_of_maps_to set_proj_mul_eq_zero_of_maps_out
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT ratIndicator respectsWeights
+    GradedWittRepresentation GeometricPoint2 Orthogonal2 evaluate2 coordLevel)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.CommutingPolynomialEvaluation
+    (set_proj_empty set_proj_mul_set_proj_of_maps_to set_proj_mul_eq_zero_of_maps_out
   eq_zero_of_mul_proj_eq_zero map_sub_le_of_maps_to transporterSpace graded_pieces_commute weighted_degree_eq_of_single_eq)
-open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial integerWittPoint dualIndexWeight affineHeight2 indicatorWeight2 Lift gradedPiece scaledGradedPiece slotDegree val)
+open AuxiliaryTheory.CoordinateModels.WittPolynomials (WittMultiIndex CoordIndex CoordPolynomial integerWittPoint
+    dualIndexWeight affineHeight2 indicatorWeight2 Lift gradedPiece scaledGradedPiece slotDegree val)
 
 section Basis3
 variable {K : Type} [Field K] {N : FiniteRankModel.{0} K} {B : Type}
@@ -90,7 +93,8 @@ private theorem coarsen_respects {p D : ℕ} {G : respectsWeights N (B → ℕ)}
     (coarsenGrading p G D).weightedCoeffBound S :=
   fun t => by rw [coarsenGrading_proj]; exact proj_image_le_of_respects h _
 
-private theorem coarsen_shift_commute {p : ℕ} (hp : 0 < p) {G : respectsWeights N (B → ℕ)} {D : ℕ} {f : N.toSubmoduleModel.endomorphismAlgebra}
+private theorem coarsen_shift_commute {p : ℕ} (hp : 0 < p) {G : respectsWeights N (B → ℕ)} {D : ℕ} {f :
+    N.toSubmoduleModel.endomorphismAlgebra}
     {s : B → ℕ} (h : ∀ d, f * G.π d = G.π (d + p ^ D • s) * f) (t : B → ℕ) :
     f * (coarsenGrading p G D).π t = (coarsenGrading p G D).π (t + s) * f := by
   rw [coarsenGrading_proj, coarsenGrading_proj]
@@ -174,7 +178,8 @@ private theorem gradedPiece_mono {E : Type} [Ring E] [Algebra (PrimeFieldClosure
   Submodule.span_mono fun _ ⟨I, hI, e⟩ => ⟨I, h _ hI, e⟩
 
 omit [Finite ι] in
-private theorem scaledPiece_shift_commute (a : GradedWittRepresentation N (coordLevel dep)) {D : ℕ} {s : WittMultiIndex dep} {f : N.toSubmoduleModel.endomorphismAlgebra}
+private theorem scaledPiece_shift_commute (a : GradedWittRepresentation N (coordLevel dep)) {D : ℕ} {s :
+    WittMultiIndex dep} {f : N.toSubmoduleModel.endomorphismAlgebra}
     (h : f ∈ scaledGradedPiece p (PrimeFieldClosure2 p) D a.T s) (d : CoordIndex dep → ℕ) :
     f * a.G.π d = a.G.π (d + p ^ D • ⇑s) * f := by
   induction h using Submodule.span_induction with
@@ -196,14 +201,16 @@ private theorem gradedPiece_image_le (a : GradedWittRepresentation N (coordLevel
 
 omit [Finite ι] in
 private theorem gradedPiece_eq_zero (a : GradedWittRepresentation N (coordLevel dep)) {Q : (CoordIndex dep → ℕ) → Prop}
-    (hQ : ∀ d w, Q w → a.G.π (d + w) = 0) {f : N.toSubmoduleModel.endomorphismAlgebra} (h : f ∈ gradedPiece p (PrimeFieldClosure2 p) a.T Q) :
+    (hQ : ∀ d w, Q w → a.G.π (d + w) = 0) {f : N.toSubmoduleModel.endomorphismAlgebra} (h : f ∈ gradedPiece p
+        (PrimeFieldClosure2 p) a.T Q) :
     f = 0 := by
   refine (Submodule.mem_bot (PrimeFieldClosure2 p)).1 ((Submodule.span_le (p := ⊥)).2 ?_ h)
   rintro _ ⟨I, hI, rfl⟩
   exact (Submodule.mem_bot (PrimeFieldClosure2 p)).2
     (eq_zero_of_mul_proj_eq_zero a.G fun d => by rw [a.shiftDegree, hQ d _ hI, zero_mul])
 
-variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} {X : GeometricPoint2 p Ω (coordLevel dep) κ} {P : Orthogonal2} {D : ℕ} {η : ℝ}
+variable {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} {X : GeometricPoint2 p Ω (coordLevel dep) κ}
+    {P : Orthogonal2} {D : ℕ} {η : ℝ}
 
 private theorem tensor_vanishes_high_degree (g : CoarseGradedLift X P D η) (hp : P.R + P.Δ + 2 < p)
     (I : WittMultiIndex (AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.slotLengths (coordLevel dep))) (β : CoordIndex dep)
@@ -230,7 +237,8 @@ private theorem high_weight_piece_zero (g : CoarseGradedLift X P D η)
   by_contra hNonzero
   have up : ∑ β, CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p (coordLevel dep) D (d + w) β ≤
       Fintype.card (CoordIndex dep) * (P.R + P.Δ + 2) := by
-    calc ∑ β, CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p (coordLevel dep) D (d + w) β ≤ ∑ _β : CoordIndex dep, (P.R + P.Δ + 2) :=
+    calc ∑ β, CoordinateModels.AuxiliaryEstimate.relativeDimensionGain p (coordLevel dep) D (d + w) β ≤ ∑ _β :
+        CoordIndex dep, (P.R + P.Δ + 2) :=
           Finset.sum_le_sum fun β _ => g.L.top _ hNonzero β
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have low : ∑ β, (w β : ℝ) / (p : ℝ) ^ (D + β.1.2) ≤
@@ -359,8 +367,10 @@ private theorem support_level_of_height_lt {β : CoordIndex dep} {s : WittMultiI
 
 omit [Finite ι] in
 private theorem exists_generator_decomp [Fintype ι] {E : Type} [Ring E] [Algebra (PrimeFieldClosure2 p) E]
-    {T : WittMultiIndex (AuxiliaryTheory.CoordinateModels.WittPolynomials.slotLengths dep) →₀ E} {e : (ι → ℤ) → CoordPolynomial (PrimeFieldClosure2 p) dep}
-    {ϱ : CoordPolynomial (PrimeFieldClosure2 p) dep →ₐ[PrimeFieldClosure2 p] E} {ν : CoordIndex dep → E} (hl : Lift p (PrimeFieldClosure2 p) D T e ϱ ν) (β : CoordIndex dep) :
+    {T : WittMultiIndex (AuxiliaryTheory.CoordinateModels.WittPolynomials.slotLengths dep) →₀ E} {e : (ι →
+        ℤ) → CoordPolynomial (PrimeFieldClosure2 p) dep}
+    {ϱ : CoordPolynomial (PrimeFieldClosure2 p) dep →ₐ[PrimeFieldClosure2 p] E} {ν : CoordIndex dep →
+        E} (hl : Lift p (PrimeFieldClosure2 p) D T e ϱ ν) (β : CoordIndex dep) :
     ∃ r : WittMultiIndex dep →₀ E, ϱ (MvPolynomial.X β) = ν β + (r.sum fun _ f => f) ∧
       ∀ s, r s ∈ scaledGradedPiece p (PrimeFieldClosure2 p) D T s ∧ (s ∈ r.support →
         (∀ l, dualIndexWeight p (indicatorWeight2 {l}) s = dualIndexWeight p (indicatorWeight2 {l}) (Finsupp.single β 1)) ∧

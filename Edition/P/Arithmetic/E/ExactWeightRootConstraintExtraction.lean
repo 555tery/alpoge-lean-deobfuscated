@@ -9,7 +9,7 @@ public import P.Arithmetic.R.RootConstraintReductionStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace ExactWeightRootComponentExists
@@ -132,4 +132,4 @@ theorem exists_exact_weight_root_component : ExactWeightRootComponentExists := b
   rw [add_sub_cancel]
   exact h.2 v e he hEval
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

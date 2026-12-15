@@ -53,7 +53,8 @@ private lemma weierstrassPoint_add_period (z : ℂ) {l : ℂ} (hl : l ∈ L.latt
     simp only [uniformizationPoint, hz, hz4, dite_false, Point.some.injEq]
     exact ⟨hX, hY⟩
 
-private lemma weierstrassPoint_add_of_good_shift (hF : WeierstrassPFiberDescription) (hCBound : UniformizationCoordinateAddition) (z : ℂ) {t : ℂ}
+private lemma weierstrassPoint_add_of_good_shift (hF : WeierstrassPFiberDescription) (hCBound :
+    UniformizationCoordinateAddition) (z : ℂ) {t : ℂ}
     (ht : t ∉ exceptionalShifts L z) :
     uniformizationPoint hW (z + t) = uniformizationPoint hW z + uniformizationPoint hW t := by
   simp only [exceptionalShifts, Set.mem_ofPred_eq, not_or] at ht

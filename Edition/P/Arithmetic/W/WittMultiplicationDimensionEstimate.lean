@@ -17,7 +17,8 @@ section
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {dep : ι → ℕ} {N : ℝ}
   {K : Type} [Field K]
 
-theorem finrank_weightBelow_le_dimensionGain {b : Submodule K (TruncatedDual p dep K N)} {F : CoordPolynomial K dep} {z : CoordinateFamily p ι K} {θ : ℝ}
+theorem finrank_weightBelow_le_dimensionGain {b : Submodule K (TruncatedDual p dep K N)} {F : CoordPolynomial K dep}
+    {z : CoordinateFamily p ι K} {θ : ℝ}
     (hF : ev K dep z F ≠ 0) (hb : ∀ Q ∈ weightBelow p dep K 1 θ, F * Q ∈ boundedCoannihilator p dep K N b) :
     (Module.finrank K (weightBelow p dep K 1 θ) : ℝ) ≤
         dimensionGain (truncatedAnnihilator p dep K N (translatedWeightAbove dep K z (indicatorWeight2 Finset.univ) θ)) b := by
@@ -28,7 +29,8 @@ theorem finrank_weightBelow_le_dimensionGain {b : Submodule K (TruncatedDual p d
   have h1 : indicatorWeight2 (Finset.univ : Finset ι) = 1 := by
     funext l
     simp [indicatorWeight2]
-  have := finrank_add_le_sup_of_disjoint (a := truncatedAnnihilator p dep K N (translatedWeightAbove dep K z (indicatorWeight2 Finset.univ) θ)) (b := b)
+  have := finrank_add_le_sup_of_disjoint (a := truncatedAnnihilator p dep K N (translatedWeightAbove dep K z
+      (indicatorWeight2 Finset.univ) θ)) (b := b)
     (M := (weightBelow p dep K 1 θ).map (LinearMap.mulLeft K F))
         (by rintro _ ⟨Q, hQ, rfl⟩; exact hb Q hQ) (by
       rw [bounded_coannihilator_annihilator, h1, Submodule.disjoint_def]

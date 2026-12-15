@@ -18,7 +18,8 @@ variable {Ω α γ : Type}
 theorem exists_predictor_error_le_disagreement [Nonempty α] (μ : FiniteDistribution Ω) (hμ : μ.IsProbability) (X : Ω → α) (W : Ω → γ) :
     ∃ m : γ → α, μ.hProb2 (fun ω => X ω ≠ m (W ω)) ≤ (μ.copyFiltration W).hProb2 (fun p => X p.1 ≠ X p.2) := by
   have hw := hμ.1
-  obtain ⟨hasCubeInputSize, hPBound2⟩ : ∃ hasCubeInputSize : γ → ℝ, ∀ b, hasCubeInputSize b = μ.hProb2 fun ω => W ω = b := ⟨_, fun _ => rfl⟩
+  obtain ⟨hasCubeInputSize, hPBound2⟩ : ∃ hasCubeInputSize : γ → ℝ, ∀ b, hasCubeInputSize b = μ.hProb2 fun ω =>
+      W ω = b := ⟨_, fun _ => rfl⟩
   obtain ⟨joint2, hJointDef2⟩ : ∃ joint2 : α → γ → ℝ, ∀ a b, joint2 a b = μ.hProb2 fun ω => X ω = a ∧ W ω = b :=
     ⟨_, fun _ _ => rfl⟩
   have hex : ∀ b, ∃ a : α, ∀ ω ∈ μ.supp, W ω = b → joint2 (X ω) b ≤ joint2 a b := by
@@ -38,7 +39,8 @@ theorem exists_predictor_error_le_disagreement [Nonempty α] (μ : FiniteDistrib
     rw [hJointDef2]; exact Finset.sum_nonneg fun ω _ => hw ω
   have hinner : ∀ a b, (∑ ω' ∈ μ.supp, if W ω' = b ∧ X ω' ≠ a then μ.w ω' else 0) = hasCubeInputSize b - joint2 a b := by
     intro a b
-    rw [hPBound2, hJointDef2, FiniteDistribution.hProb2, FiniteDistribution.hProb2, Finset.sum_filter, Finset.sum_filter, ← Finset.sum_sub_distrib]
+    rw [hPBound2, hJointDef2, FiniteDistribution.hProb2, FiniteDistribution.hProb2, Finset.sum_filter,
+        Finset.sum_filter, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun ω' _ => ?_
     by_cases h1 : W ω' = b <;> by_cases h2 : X ω' = a <;> simp [h1, h2]
   have hSqSum : (μ.copyFiltration W).hProb2 (fun p => X p.1 ≠ X p.2) =

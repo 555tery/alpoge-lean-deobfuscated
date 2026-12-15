@@ -13,7 +13,7 @@ import P.Vojta.E.EffectiveTangentAndRadicalBoundTargets
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial NumberField Module Matrix Height ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 open StatementData (expTower)
 open Fintype (card)
 
@@ -103,7 +103,7 @@ def SpecializationDenominatorAssembly : Prop := GermBasicProperties → GermEmbe
   RowDenominatorBound → SpecializationDenominatorBound
 def ExceptionalDichotomyAssembly : Prop := PolynomialBoundProperties → GermBasicProperties → RankDescentGrowthBounds → RealizabilityTransfer → NonexceptionalLiftExists → SpecializationDenominatorBound → TriangularEliminationExists → TangentComplementTrichotomy →
   HasDeterminantBound → ExceptionalOrPlaceSumBound
-def IteratedExceptionalBound : Prop := HeightBounds3.Compatibility.MinpolyCoefficientHeightBound → GermBasicProperties → GermEmbeddingBase → RankDescentGrowthBounds → RationalExtensionExistence → ExceptionalOrPlaceSumBound →
+def IteratedExceptionalBound : Prop := Main7.Compatibility.MinpolyCoefficientHeightBound → GermBasicProperties → GermEmbeddingBase → RankDescentGrowthBounds → RationalExtensionExistence → ExceptionalOrPlaceSumBound →
   LargeHeightDichotomy
 def PlaceSumLinearAssembly : Prop := GrowthIterationProperties → PolynomialBoundProperties → SmallHeight.PlaceLogJacobianBound → holdsAfterForwardStep QuotientHeightBound → holdsAfterForwardStep TangentUniquenessAndQuotientBounds →
   holdsAfterForwardStep Lang2.ImplicitDerivativeHeightBound → PlaceSumBoundLinear

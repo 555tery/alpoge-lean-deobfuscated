@@ -20,9 +20,9 @@ theorem weil_function_bound_of_places_facts : WeilFiniteSupportReduction := by
   have hD : Variety2.IsUnitAt2 P.pt (D.eqn P.pt) := not_not.1 hP
   have hu : Variety2.IsUnitAt2 P.pt f := by
     simpa [div_mul_cancel₀ _ (D.eqn_ne_zero P.pt)] using (hf P.pt hxU).mul hD
-  have hWitness : P.value2 f ≠ 0 := P.value_ne_zero_iff_isUnitAt.2 hu
-  have hNPrimeNeZero2 : ((N' : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 N'.ne_zero
-  refine (((hL F).2.2.1 _ hWitness).1.union ((hL F).2.2.1 _ hNPrimeNeZero2).1).subset fun w hw => ?_
+  have hValNe : P.value2 f ≠ 0 := P.value_ne_zero_iff_isUnitAt.2 hu
+  have hNNe : ((N' : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 N'.ne_zero
+  refine (((hL F).2.2.1 _ hValNe).1.union ((hL F).2.2.1 _ hNNe).1).subset fun w hw => ?_
   by_contra hc
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at hc
   have hB : w.bound N' = 1 := by simp [IndexSet.bound, hc.2]

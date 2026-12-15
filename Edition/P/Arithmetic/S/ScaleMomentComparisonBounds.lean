@@ -18,39 +18,39 @@ theorem perturbed_three_eighths_le_two_fifths {η : ℝ} (h0 : 0 ≤ η) (h1 : �
 
 theorem scaleMomentBounds_holds : AckermannAndIntervalFirstMomentBounds := by
   intro A d n W
-  have hB := W.hGrowth3
-  have hTwentyLe : (20 : ℝ) ≤ Real.log W.J := by
+  have hB := W.special_linear
+  have hLogJGe : (20 : ℝ) ≤ Real.log W.J := by
     have h := hB.t_lower_bound.2.1
     have : (0 : ℝ) ≤ 11 * (n : ℝ) := by positivity
     linarith
   have tpos : 0 < Real.log W.J := by linarith
-  have b1 : 1 ≤ W.b := by have := hB.hTwentyLeB; omega
+  have hbPos : 1 ≤ W.b := by have := hB.twenty_le_b; omega
   have hη : etaOfScale W.J = (Real.log W.J ^ 2)⁻¹ := by
     show (Real.log W.J)⁻¹ ^ 2 = _
     rw [inv_pow]
-  have hEtaPos3 : 0 < etaOfScale W.J := by rw [hη]; positivity
-  have hEtaMulSq : etaOfScale W.J * Real.log W.J ^ 2 = 1 := by rw [hη]; field_simp
-  have hSqLower : (400 : ℝ) ≤ Real.log W.J ^ 2 := by nlinarith
-  have hEtaLe2 : etaOfScale W.J ≤ 1 / 400 := by nlinarith [mul_le_mul_of_nonneg_left hSqLower hEtaPos3.le]
+  have hEtaPos : 0 < etaOfScale W.J := by rw [hη]; positivity
+  have hEtaLogSq : etaOfScale W.J * Real.log W.J ^ 2 = 1 := by rw [hη]; field_simp
+  have hLogSqGe : (400 : ℝ) ≤ Real.log W.J ^ 2 := by nlinarith
+  have hEtaLe : etaOfScale W.J ≤ 1 / 400 := by nlinarith [mul_le_mul_of_nonneg_left hLogSqGe hEtaPos.le]
   have hEtaLtQuarter : etaOfScale W.J < 1 / 4 := by linarith
-  have hPowLower : (20 : ℝ) ≤ Real.log W.J ^ W.b := by
-    have := pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ Real.log W.J) b1
+  have hLogPowGe : (20 : ℝ) ≤ Real.log W.J ^ W.b := by
+    have := pow_le_pow_right₀ (by linarith : (1 : ℝ) ≤ Real.log W.J) hbPos
     rw [pow_one] at this
     linarith
-  have hPowPos2 : 0 < Real.log W.J ^ W.b := by linarith
+  have hLogPowPos : 0 < Real.log W.J ^ W.b := by linarith
   have hs := quadratic_scale_sum_approx (θ := 1 / 2) (η := etaOfScale W.J) (L := Real.log W.J ^ W.b) (by norm_num) (by norm_num)
-    hEtaPos3 hEtaLtQuarter hPowPos2
+    hEtaPos hEtaLtQuarter hLogPowPos
   have hmem := mem_scales_bounds (θ := 1 / 2) (η := etaOfScale W.J) (L := Real.log W.J ^ W.b) (by norm_num) (by norm_num)
-    hEtaPos3 hEtaLtQuarter hPowPos2
+    hEtaPos hEtaLtQuarter hLogPowPos
   have hΛ : ∀ l ∈ W.Λ, 0 < l := fun l hl => by have := (hmem l hl).1; linarith
-  have hX := CoordinateModels.FrameApproximation.second_window_moment_bounds hEtaPos3 hEtaLtQuarter hΛ
+  have hX := CoordinateModels.FrameApproximation.second_window_moment_bounds hEtaPos hEtaLtQuarter hΛ
   have hk : ackermannBound2 W.J W.Λ = ∑ l ∈ geometricGrid (1 / 2) (etaOfScale W.J) (Real.log W.J ^ W.b),
       PrimeCoordinates.lo (etaOfScale W.J) l ^ 2 * PrimeCoordinates.dyadicScale (etaOfScale W.J) := rfl
   rw [← hk] at hs
   replace hX : ackermannBound2 W.J W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ∧
       CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ ≤ (1 + etaOfScale W.J) ^ 2 * ackermannBound2 W.J W.Λ := hX
-  have hLeLam : Real.log W.J ^ W.b ≤ ((ceilLogPow W.b W.J : ℕ) : ℝ) := log_pow_le_ceil
-  have hLamLt : ((ceilLogPow W.b W.J : ℕ) : ℝ) < Real.log W.J ^ W.b + 1 := Nat.ceil_lt_add_one hPowPos2.le
+  have hCeilGe : Real.log W.J ^ W.b ≤ ((ceilLogPow W.b W.J : ℕ) : ℝ) := log_pow_le_ceil
+  have hCeilLt : ((ceilLogPow W.b W.J : ℕ) : ℝ) < Real.log W.J ^ W.b + 1 := Nat.ceil_lt_add_one hLogPowPos.le
   set L := Real.log W.J ^ W.b with hL
   set K := ackermannBound2 W.J W.Λ with hK
   set X := CoordinateModels.intervalFirstMomentSum (etaOfScale W.J) W.Λ with hDef8
@@ -75,8 +75,8 @@ theorem scaleMomentBounds_holds : AckermannAndIntervalFirstMomentBounds := by
     exact hX.2.trans (mul_le_mul_of_nonneg_right hOneAddEtaSqLe K0)
   have four : X ≤ 2 / 5 * lam ^ 2 := by
     have a := mul_le_mul_of_nonneg_left hKUpper (sq_nonneg (1 + η))
-    have b := mul_le_mul_of_nonneg_right (perturbed_three_eighths_le_two_fifths hEtaPos3.le hEtaLe2) (sq_nonneg L)
-    have c : L ^ 2 ≤ lam ^ 2 := by rw [sq, sq]; exact mul_le_mul hLeLam hLeLam hPowPos2.le hLamNonneg
+    have b := mul_le_mul_of_nonneg_right (perturbed_three_eighths_le_two_fifths hEtaPos.le hEtaLe) (sq_nonneg L)
+    have c : L ^ 2 ≤ lam ^ 2 := by rw [sq, sq]; exact mul_le_mul hCeilGe hCeilGe hLogPowPos.le hLamNonneg
     have a' : (1 + η) ^ 2 * ((3 / 8 + 3 * η) * L ^ 2) = (1 + η) ^ 2 * (3 / 8 + 3 * η) * L ^ 2 := by ring
     linarith [hX.2]
   exact ⟨one, hX.1, three, four⟩

@@ -13,8 +13,8 @@ public import P.Vojta.S.SpecializedPolynomialDerivativeStepsPart2
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
-open ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates (coeff_l1_norm_pderiv_le4 total_degree_pderiv_le coeff_l1_norm_zero coeff_l1_norm_neg coeff_l1_norm_add_le
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates (coeff_l1_norm_pderiv_le4 total_degree_pderiv_le coeff_l1_norm_zero coeff_l1_norm_neg coeff_l1_norm_add_le
   coeff_l1_norm_monomial)
 open Fintype (card)
 
@@ -176,13 +176,13 @@ theorem exists_nonvanishing_pderiv_at_root {σ K : Type} [Field K] [CharZero K] 
   set q := Size2.HasFiniteDegreeSteps.specializeToUnivariate4 T H with hq
   have hinj : Function.Injective (aeval T : MvPolynomial σ ℤ →ₐ[ℤ] K) :=
     algebraicIndependent_iff_injective_aeval.mp (hT.restrictScalars (K := ℚ) Int.cast_injective)
-  have hqPos2 : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr (EmbeddingLike.map_ne_zero_iff.mpr hHNonneg)
+  have hqNeZero : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr (EmbeddingLike.map_ne_zero_iff.mpr hHNonneg)
   have hRoot5 : q.IsRoot g := by rw [Polynomial.IsRoot, hq, Size2.HasFiniteDegreeSteps.eval_specialize_to_univariate3]; exact hHx
   set m := q.rootMultiplicity g with hmDef
-  have hm : 0 < m := (Polynomial.rootMultiplicity_pos hqPos2).mpr hRoot5
+  have hm : 0 < m := (Polynomial.rootMultiplicity_pos hqNeZero).mpr hRoot5
   have hNonzero : (Polynomial.derivative^[m] q).eval g ≠ 0 := by
     rw [hmDef, Polynomial.eval_iterate_derivative_rootMultiplicity]
-    exact smul_ne_zero (Nat.factorial_ne_zero _) (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero g hqPos2)
+    exact smul_ne_zero (Nat.factorial_ne_zero _) (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero g hqNeZero)
   have hProductBound3 : m ≤ size L := by
     have hIndexWeightEq : m ≤ q.natDegree := by
       by_contra h
@@ -279,8 +279,8 @@ theorem directional_deriv_renamed_relation {s : ℕ} {ι K : Type} [Fintype ι] 
   rw [sum_mul_aeval_pderiv_rename2 (relation_variable_embedding_injective l), Fintype.sum_option]
   rfl
 
-theorem sized_aeval_of_small (hLimit : RegularSystemValueBound) {a X L s : ℕ} {K ι : Type} [Field K] [CharZero K] [Fintype ι]
-    {T : Fin s → K} {y : ι → K} (hT : AlgebraicIndependent ℚ T) (hsa : s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X)
+theorem sized_aeval_of_small (hRegularBound3 : RegularSystemValueBound) {a X L s : ℕ} {K ι : Type} [Field K] [CharZero K] [Fintype ι]
+    {T : Fin s → K} {y : ι → K} (hT : AlgebraicIndependent ℚ T) (hsa : s ≤ a) (hStage9 : a ≤ L) (hX : 2 ≤ X)
     (hι : card ι ≤ 2 ^ a) (hy : ∀ l, Sized2 X L T (y l)) (P : MvPolynomial ι ℤ) (hP : Small2 X (size L) P) :
     Sized2 X (L + endpointCutWeight a 1) T (aeval y P) := by
   classical
@@ -340,7 +340,7 @@ theorem sized_aeval_of_small (hLimit : RegularSystemValueBound) {a X L s : ℕ} 
       · exact hnone
       · exact hinl j
       · exact hinr l
-  have hS := hLimit a X (L + 1) K (Option (Fin s ⊕ ι)) U ρ (MvPolynomial.X none) x (card_le_of_hypotheses hsa hι) (by omega) hX hρ
+  have hS := hRegularBound3 a X (L + 1) K (Option (Fin s ⊕ ι)) U ρ (MvPolynomial.X none) x (card_le_of_hypotheses hsa hι) (by omega) hX hρ
     (poly_bound_x (by omega) (one_le_size _) none) hSolves
   rw [aeval_X] at hS
   have hS' := sized_of_finset_covered U x (g := fun j : Fin s => some (Sum.inl j))
@@ -349,10 +349,10 @@ theorem sized_aeval_of_small (hLimit : RegularSystemValueBound) {a X L s : ℕ} 
   simp only [endpointCutWeight, pow_one]
   omega
 
-theorem sized_of_algebraic_over_independent (hDual3 : DualDerivationsExist) (hFiber : LogJacobianBounds.DerivationBasisExtensionality) (hLimit : RegularSystemValueBound) {a X L s : ℕ}
+theorem sized_of_algebraic_over_independent (hDualDerivs : DualDerivationsExist) (hJacobianExt : LogJacobianBounds.DerivationBasisExtensionality) (hRegularBound3 : RegularSystemValueBound) {a X L s : ℕ}
     {K ι : Type} [Field K] [CharZero K] [Fintype ι] {T : Fin s → K} {y : ι → K} (hT : IsTranscendenceBasis ℚ T)
-    (hsa : s ≤ a) (hLimitEq : a ≤ L) (hX : 2 ≤ X) (hι : card ι ≤ 2 ^ a) (hy : ∀ l, Sized2 X L T (y l)) {f : K}
-    (hf : Sized2 X L T f) (hyi : AlgebraicIndependent ℚ y) (hfa2 : IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) f) :
+    (hsa : s ≤ a) (hStage9 : a ≤ L) (hX : 2 ≤ X) (hι : card ι ≤ 2 ^ a) (hy : ∀ l, Sized2 X L T (y l)) {f : K}
+    (hf : Sized2 X L T f) (hyi : AlgebraicIndependent ℚ y) (hfAlgebraic : IsAlgebraic (Algebra.adjoin ℚ (Set.range y)) f) :
     Sized2 X (L + endpointCutWeight a 1) y f := by
   classical
   have halg : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range y ∪ Set.range T)) K :=
@@ -394,7 +394,7 @@ theorem sized_of_algebraic_over_independent (hDual3 : DualDerivationsExist) (hFi
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ K)).1 hT
   have hgbot : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) (Sum.elim w y) :=
     (Algebra.IsIntegral.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ K)).1 hbasis
-  obtain ⟨D, -, hD⟩ := hDual3 K ⊥ s T hbot
+  obtain ⟨D, -, hD⟩ := hDualDerivs K ⊥ s T hbot
   choose Q hQs hQNonneg hQLower using fun l => exists_nonvanishing_pderiv_at_root hT.1 hX (hy l)
   obtain ⟨IsQuadraticBound, hFSpec9, hFNonneg3, hFBound7⟩ := exists_nonvanishing_pderiv_at_root hT.1 hX hf
   set x : Option (Fin s ⊕ ι) → K := fun v => v.elim f (Sum.elim T y)
@@ -446,7 +446,7 @@ theorem sized_of_algebraic_over_independent (hDual3 : DualDerivationsExist) (hFi
       have hd : ∀ z, d z = ∑ j, c (some (Sum.inl j)) * D j z := fun z => by
         simp [d]
       have hdNonneg : d = 0 := by
-        refine hFiber K ⊥ K (B ⊕ ι) (Sum.elim w y) hgbot d (fun z hz => ?_) (fun i => ?_)
+        refine hJacobianExt K ⊥ K (B ⊕ ι) (Sum.elim w y) hgbot d (fun z hz => ?_) (fun i => ?_)
         · obtain ⟨q, rfl⟩ := IntermediateField.mem_bot.mp hz
           exact d.map_algebraMap q
         · rcases i with b | l
@@ -471,7 +471,7 @@ theorem sized_of_algebraic_over_independent (hDual3 : DualDerivationsExist) (hFi
       · exact hnone
       · exact hinl j
       · exact hinr l
-  have hS := hLimit a X (L + 1) K (Option (Fin s ⊕ ι)) U ρ (MvPolynomial.X none) x (card_le_of_hypotheses hsa hι) (by omega) hX hρ
+  have hS := hRegularBound3 a X (L + 1) K (Option (Fin s ⊕ ι)) U ρ (MvPolynomial.X none) x (card_le_of_hypotheses hsa hι) (by omega) hX hρ
     (poly_bound_x (by omega) (one_le_size _) none) hSolves
   rw [aeval_X] at hS
   have hS' := sized_of_finset_covered U x (g := Sum.elim (fun b : B => some (Sum.inl b.1)) fun l => some (Sum.inr l))
@@ -486,7 +486,7 @@ theorem sized_of_algebraic_over_independent (hDual3 : DualDerivationsExist) (hFi
   set R := Algebra.adjoin ℚ (Set.range y)
   have hW6 : AlgebraicIndependent R w := (AlgebraicIndependent.sumElim_iff.mp hbasis.1).2
   have : Algebra.IsAlgebraic R (Algebra.adjoin R {f}) :=
-    (Subalgebra.isAlgebraic_iff _).mp (Algebra.isAlgebraic_adjoin_singleton_iff.mpr hfa2)
+    (Subalgebra.isAlgebraic_iff _).mp (Algebra.isAlgebraic_adjoin_singleton_iff.mpr hfAlgebraic)
   have hwAux4 : AlgebraicIndependent (Algebra.adjoin R {f}) w := hW6.extendScalars _
   have hT' := sized_drop_independent_parameters hwAux4
     (fun o => o.elim ⟨f, Algebra.self_mem_adjoin_singleton R f⟩
@@ -499,8 +499,8 @@ theorem sized_of_algebraic_over_independent (hDual3 : DualDerivationsExist) (hFi
 end SizedClosureReduction
 
 theorem assemble_sized_relation_bounds : SizedClosureReduction := by
-  intro hDual3 hFiber hLimit a X L s K ι _ _ _ T y hT hsa hLimitEq hX hι hy
-  exact ⟨fun P hP => SizedClosureReduction.sized_aeval_of_small hLimit hT.1 hsa hLimitEq hX hι hy P hP,
-    fun f hf hyi hfa2 => SizedClosureReduction.sized_of_algebraic_over_independent hDual3 hFiber hLimit hT hsa hLimitEq hX hι hy hf hyi hfa2⟩
+  intro hDualDerivs hJacobianExt hRegularBound3 a X L s K ι _ _ _ T y hT hsa hStage9 hX hι hy
+  exact ⟨fun P hP => SizedClosureReduction.sized_aeval_of_small hRegularBound3 hT.1 hsa hStage9 hX hι hy P hP,
+    fun f hf hyi hfAlgebraic => SizedClosureReduction.sized_of_algebraic_over_independent hDualDerivs hJacobianExt hRegularBound3 hT hsa hStage9 hX hι hy hf hyi hfAlgebraic⟩
 
 end ArithmeticCore.V.AtlasAssembly

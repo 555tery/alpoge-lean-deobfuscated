@@ -5,7 +5,7 @@ cone closure onto a homogeneous hypersurface of degree at most r.
 
 import P.AdditionalResults.L.LinearProjectionAndGenericFibreEquations
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial Module Filter Topology
 
@@ -103,4 +103,4 @@ theorem exists_projection_with_hypersurfaces {κ τ γ E : Type} [Fintype κ] [F
       exact ⟨p, hp, h⟩⟩
   exact ⟨G, _, deg, hG⟩
 
-end BoundedFourierSystems
+end HeightConstants

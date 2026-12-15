@@ -12,7 +12,7 @@ import P.AdditionalResults.T.ThetaDataAndBihomogeneousAddition
 
 namespace ThetaArithmetic.T
 
-open CategoryTheory AlgebraicGeometry Matrix AbelianVarietyArithmetic Transcendence.K flagWeightsSatisfy Filter Topology
+open CategoryTheory AlgebraicGeometry Matrix AbelianVarietyArithmetic Transcendence.K Torsion5 Filter Topology
 variable {g : ℕ} {I : Type} [Fintype I] {Λ : AddSubgroup (Fin g → ℂ)}
   {R : Set (Fin g → ℂ) → ((Fin g → ℂ) → I → ℂ) → Prop} {Ω H N : Matrix (Fin g) (Fin g) ℂ}
   {s : Matrix (Fin g) (Fin g) ℤ} {M : ComplexSubfield} {e : AlgNumbers →+* ℂ} {B : AbelianVariety3 M} {w : B.X ⟶ B.X}
@@ -24,18 +24,18 @@ open MvPolynomial TwistedTheta
 
 theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ → k} {θ : RatCharSpace (Fin g) → k} (h : AbstractTheta r e θ)
     (hr : 2 ≤ r) (h₀ : (r : k) ≠ 0) (hs : NonvanishingOnTorsionCosets r θ) : HasBihomogeneousAdditionLaw r (levelThetaCoord (r ^ 2) e θ) := by
-  have hrZeroCond : r ≠ 0 := by omega
-  have m0 : r ^ 2 ≠ 0 := pow_ne_zero 2 hrZeroCond
-  have hValEqOne : ∀ a (b : LayeredIndex (Fin g) (r ^ 2)), levelThetaCoord (r ^ 2) e θ a b = T e θ (r ^ 2 • a) (hpq2 b) :=
+  have hRNeZero : r ≠ 0 := by omega
+  have m0 : r ^ 2 ≠ 0 := pow_ne_zero 2 hRNeZero
+  have hThetaEq : ∀ a (b : LayeredIndex (Fin g) (r ^ 2)), levelThetaCoord (r ^ 2) e θ a b = T e θ (r ^ 2 • a) (hpq2 b) :=
     fun _ _ => rfl
   have : NeZero (r ^ 2) := ⟨m0⟩
-  have coordWeight : ∀ x : Fin (r ^ 2), ((r ^ 2 : ℕ) : ℤ) ∣ ((-x : Fin _) : ℕ) + (x : ℕ) := fun x => by
+  have hDvdNeg : ∀ x : Fin (r ^ 2), ((r ^ 2 : ℕ) : ℤ) ∣ ((-x : Fin _) : ℕ) + (x : ℕ) := fun x => by
     rw [Fin.val_neg]
     split_ifs with q
     · simp [q]
     · rw [Nat.cast_sub x.2.le, sub_add_cancel]
-  have hFailure : ∀ b : LayeredIndex (Fin g) (r ^ 2), -hpq2 (-b) - hpq2 b ∈ intLattice (Fin g) := fun b => by
-    choose f hf using coordWeight
+  have hNegMem : ∀ b : LayeredIndex (Fin g) (r ^ 2), -hpq2 (-b) - hpq2 b ∈ intLattice (Fin g) := fun b => by
+    choose f hf using hDvdNeg
     have m1 : ((r ^ 2 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.2 m0
     have k : ∀ x : Fin (r ^ 2), -(((-x : Fin _) : ℕ) / ((r ^ 2 : ℕ) : ℚ)) - (x : ℕ) / (r ^ 2 : ℕ) =
         ((-f x : ℤ) : ℚ) := fun x => by
@@ -46,31 +46,31 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
       linear_combination -this
     exact mem_int_lattice_iff.2 ⟨(fun i => -f (b.1 i), fun i => -f (b.2 i)),
       Prod.ext (funext fun i => k _) (funext fun i => k _)⟩
-  choose u u0 hu using fun b => twisted_theta_shift_lattice h (hFailure b)
-  have infinitePlace_natCast2 : ∀ a (b : LayeredIndex (Fin g) (r ^ 2)), T e θ (-(r ^ 2 • a)) (hpq2 b) =
+  choose u u0 hu using fun b => twisted_theta_shift_lattice h (hNegMem b)
+  have hTNeg : ∀ a (b : LayeredIndex (Fin g) (r ^ 2)), T e θ (-(r ^ 2 • a)) (hpq2 b) =
       u (-b) * levelThetaCoord (r ^ 2) e θ a (-b) := fun a b => by
-    rw [hValEqOne, ← hu, neg_neg, ← twisted_theta_neg h, neg_neg]
+    rw [hThetaEq, ← hu, neg_neg, ← twisted_theta_neg h, neg_neg]
   obtain ⟨c, c1, c2⟩ := hs 0
   rw [zero_add] at c2
   have cd : Fintype.card (Unit ⊕ Unit ⊕ Fin r ⊕ Fin (r - 2)) = 2 * r := by simp; omega
-  have project2 : ∀ B : RatCharSpace (Fin g), (r - 2) • B = r • B - 2 • B := fun B => by
+  have hSubSmul : ∀ B : RatCharSpace (Fin g), (r - 2) • B = r • B - 2 • B := fun B => by
     rw [eq_sub_iff_add_eq, ← add_smul, Nat.sub_add_cancel hr]
   refine ⟨fun a q => ?_, fun i j l => ?_⟩
-  · obtain ⟨b, b1, b2⟩ := hs (r ^ 2 • a)
-    obtain ⟨z, hz⟩ := mem_int_lattice_iff.1 (sq_smul_mem_int_lattice b1)
+  · obtain ⟨b, hStep63, hNormSub3⟩ := hs (r ^ 2 • a)
+    obtain ⟨z, hz⟩ := mem_int_lattice_iff.1 (sq_smul_mem_int_lattice hStep63)
     obtain ⟨i, h1, -⟩ := exists_torsion_rep_mod m0 hz
-    obtain ⟨v, -, hWitness⟩ := twisted_theta_shift_lattice h h1
-    have := hWitness (r ^ 2 • a)
-    rw [← hValEqOne, q, Pi.zero_apply, mul_zero] at this
-    exact mul_ne_zero (ne_zero3 h _) b2 this
-  · obtain ⟨b, b1, b2⟩ := hs (hpq2 i - hpq2 j + ∑ s, hpq2 (l s))
+    obtain ⟨v, -, hVSpec⟩ := twisted_theta_shift_lattice h h1
+    have := hVSpec (r ^ 2 • a)
+    rw [← hThetaEq, q, Pi.zero_apply, mul_zero] at this
+    exact mul_ne_zero (ne_zero3 h _) hNormSub3 this
+  · obtain ⟨b, hStep63, hNormSub3⟩ := hs (hpq2 i - hpq2 j + ∑ s, hpq2 (l s))
     let o : Fin r := ⟨0, by omega⟩
     let γ : Fin r → RatCharSpace (Fin g) := Function.update (fun _ => c) o (hpq2 i - hpq2 j + ∑ s, hpq2 (l s) + b)
     have g1 : ∏ s, θ (γ s) ≠ 0 := Finset.prod_ne_zero_iff.2 fun s _ => by
       rcases eq_or_ne s o with rfl | q
-      · simpa [γ] using b2
+      · simpa [γ] using hNormSub3
       · simpa [γ, q] using c2
-    obtain ⟨κ, ι, H⟩ := exists_complex_compatible_form h hrZeroCond h₀ cd
+    obtain ⟨κ, ι, H⟩ := exists_complex_compatible_form h hRNeZero h₀ cd
       (Sum.elim (fun _ => hpq2 j) (Sum.elim (fun _ => -hpq2 i) (Sum.elim γ fun s => -hpq2 (l s))))
       (by
         rintro (_ | _ | s | s)
@@ -81,13 +81,13 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
             rw [show γ o = _ from Function.update_self .., smul_add, smul_add, smul_sub,
               Finset.smul_sum]
             exact add_mem (add_mem (sub_mem (nsmul_torsion_rep_mem m0 i) (nsmul_torsion_rep_mem m0 j))
-              (sum_mem fun s _ => nsmul_torsion_rep_mem m0 _)) (sq_smul_mem_int_lattice b1)
+              (sum_mem fun s _ => nsmul_torsion_rep_mem m0 _)) (sq_smul_mem_int_lattice hStep63)
           · change r ^ 2 • γ s ∈ _
             rw [show γ s = c from Function.update_of_ne q ..]
             exact sq_smul_mem_int_lattice c1
         · exact smul_neg (r ^ 2) (hpq2 (l s)) ▸ neg_mem (nsmul_torsion_rep_mem m0 _))
       (by
-        convert add_mem b1 (nsmul_mem c1 (Finset.univ \ {o}).card) using 1
+        convert add_mem hStep63 (nsmul_mem c1 (Finset.univ \ {o}).card) using 1
         simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, γ,
           Finset.sum_update_of_mem (Finset.mem_univ o), Finset.sum_const, Finset.sum_neg_distrib,
           Finset.card_univ, Fintype.card_unit]
@@ -104,12 +104,12 @@ theorem addition_law_of_theta_relations {k : Type} [Field k] {r : ℕ} {e : ℚ 
     · have := H (Sum.elim (fun _ => r ^ 2 • (a - b)) (Sum.elim (fun _ => -(r ^ 2 • (a + b)))
         (Sum.elim 0 fun _ => -(r ^ 2 • b)))) (-(r ^ 2 • b)) (by
           simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Finset.sum_const,
-          Finset.card_univ, Fintype.card_unit, Fintype.card_fin, Pi.zero_apply, project2]
+          Finset.card_univ, Fintype.card_unit, Fintype.card_fin, Pi.zero_apply, hSubSmul]
           module)
       simp only [Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.prod_unique, twisted_theta_neg h,
         Pi.zero_apply, twisted_theta_zero h, sub_self, zero_sub, neg_neg,
         show r ^ 2 • (a - b) - -(r ^ 2 • b) = r ^ 2 • a by module,
-        show -(r ^ 2 • (a + b)) - -(r ^ 2 • b) = -(r ^ 2 • a) by module, infinitePlace_natCast2, ← hValEqOne] at this
+        show -(r ^ 2 • (a + b)) - -(r ^ 2 • b) = -(r ^ 2 • a) by module, hTNeg, ← hThetaEq] at this
       simp only [map_sum, map_mul, map_prod, eval_C, eval_X, Sum.elim_inl, Sum.elim_inr]
       refine mul_left_cancel₀ g1 (Eq.trans ?_ (this.symm.trans (by ring)))
       rw [Finset.mul_sum]
@@ -153,10 +153,10 @@ theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : mul_vec_eq
       rw [hl, latticePoint_add, latticePoint_zsmul, smul_add, Int.cast_natCast, torsionPoint_eq_inv_smul]; simp [smul_smul]] at e
     have e1 := congrFun e ((4 : ℝ) • a)
     have e2 := congrFun e ((4 : ℝ) • a')
-    have e3 : translateWitt 1 (point2 r) (thetaChar Ω) ((4 : ℝ) • a) = c * translateWitt 1 (point2 r) (thetaChar Ω) ((4 : ℝ) • a') := congrFun k r
+    have hScaleEq : translateWitt 1 (point2 r) (thetaChar Ω) ((4 : ℝ) • a) = c * translateWitt 1 (point2 r) (thetaChar Ω) ((4 : ℝ) • a') := congrFun k r
     simp only [Pi.smul_apply, smul_eq_mul] at e1 e2
     refine mul_left_cancel₀ (ex_ne_zero _) (e1.symm.trans ?_)
-    rw [mul_left_comm, ← e2, e3, mul_left_comm]
+    rw [mul_left_comm, ← e2, hScaleEq, mul_left_comm]
   have k₂ : ∀ x a i, mul_vec_eq_of_cm_fixed_torsion 2 Ω ((2 : ℝ) • a + (8 : ℝ)⁻¹ • localShiftPoint x) i =
       ex (sym (point2 i) ((4 : ℝ)⁻¹ • localShiftPoint x) : ℝ) * ex (-sym (localShiftPoint x) a : ℝ) *
         translateWitt 1 ((4 : ℝ)⁻¹ • localShiftPoint (x + (2 : ℤ) • hBetaLe5.up i)) (thetaChar Ω) ((4 : ℝ) • a) := fun x a i => by
@@ -189,7 +189,7 @@ theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : mul_vec_eq
     congr 1
     push_cast
     ring
-  have hTwoAux : ∀ x : (Fin g → ℤ) × (Fin g → ℤ), ∃ z : ℤ, x.1 ⬝ᵥ l.2 - x.2 ⬝ᵥ l.1 = 2 * z := fun x => by
+  have hEven : ∀ x : (Fin g → ℤ) × (Fin g → ℤ), ∃ z : ℤ, x.1 ⬝ᵥ l.2 - x.2 ⬝ᵥ l.1 = 2 * z := fun x => by
     have e0 := k₄ 0
     have e1 := k₄ x
     simp only [latticePoint_zero, show ∀ y : V (Fin g), sym 0 y = 0 by simp [sym], Complex.ofReal_zero, ex_zero,
@@ -198,8 +198,8 @@ theorem inj (h : CellAssignment Ω) {a a' : V (Fin g)} {c : ℂ} (k : mul_vec_eq
     obtain ⟨z, hz⟩ := exists_int_of_ex_two_mul (r := sym (localShiftPoint x) (localShiftPoint l) / 2) (by rw [mul_div_cancel₀ _ two_ne_zero, e1])
     rw [sym_latticePoint, div_eq_iff two_ne_zero, mul_comm] at hz
     exact ⟨z, by exact_mod_cast hz⟩
-  choose p hp using fun i => hTwoAux (0, -Pi.single i 1)
-  choose q hq using fun i => hTwoAux (Pi.single i 1, 0)
+  choose p hp using fun i => hEven (0, -Pi.single i 1)
+  choose q hq using fun i => hEven (Pi.single i 1, 0)
   refine ⟨(p, q), congrArg _ ?_⟩
   simp only [zero_dotProduct, neg_dotProduct, single_dotProduct, one_mul, zero_sub, neg_neg,
     sub_zero] at hp hq
@@ -237,14 +237,14 @@ theorem level_four_addition_law (h : CellAssignment Ω) : HasBihomogeneousAdditi
 theorem exists_level_four_parametrization (h : CellAssignment Ω) : ∃ Λ, (∀ a, remaining_condition Ω a ∈ Λ ↔ a ∈ standardLattice2 g) ∧
     IsProjectiveTorusParametrization (RingHom.id ℂ) Λ (thetaLevel 4 Ω) := by
   obtain ⟨P, hP⟩ := h.exists_differential_equiv_rat
-  obtain ⟨K, k1_2, k2⟩ := exists_compact_fundamental_domain (n := Fin g)
-  have logDetDefect : ∀ m, Differentiable ℂ (thetaLevel m Ω) := fun m => differentiableOn_univ.1
+  obtain ⟨K, hAdjPairs, hKAddTwo⟩ := exists_compact_fundamental_domain (n := Fin g)
+  have hThetaDiff : ∀ m, Differentiable ℂ (thetaLevel m Ω) := fun m => differentiableOn_univ.1
     (analyticOnNhd_thetaLevel (Ω := fun _ => Ω) (z := fun z => z) isOpen_univ (fun _ _ => differentiableOn_const _)
       differentiableOn_id (fun _ _ => h) m).differentiableOn
   have mem : ∀ a, P a ∈ (standardLattice2 g).map (P : V (Fin g) →+ Fin g → ℂ) ↔ a ∈ standardLattice2 g := fun a =>
     AddSubgroup.mem_map_iff_mem (f := (P : V (Fin g) →+ Fin g → ℂ)) P.injective
-  refine ⟨_, fun a => hP ▸ mem a, logDetDefect 4, fun z => ?_, fun z w => ?_, fun z t c k => ?_,
-    ⟨P '' K, k1_2.image P.continuous, fun z => ?_⟩, fun z _ _ _ => ⟨1, _, (one_smul _ _).symm⟩⟩
+  refine ⟨_, fun a => hP ▸ mem a, hThetaDiff 4, fun z => ?_, fun z w => ?_, fun z t c k => ?_,
+    ⟨P '' K, hAdjPairs.image P.continuous, fun z => ?_⟩, fun z _ _ _ => ⟨1, _, (one_smul _ _).symm⟩⟩
   · obtain ⟨a, rfl⟩ := P.surjective z
     rw [hP, level_theta_eq_inv_ex_smul h]
     exact smul_ne_zero (inv_ne_zero (ex_ne_zero2 _)) (h.thetaTorsion_ne_zero (by decide) four_ne_zero a)
@@ -265,15 +265,15 @@ theorem exists_level_four_parametrization (h : CellAssignment Ω) : ∃ Λ, (∀
     have e2 : ∀ z, thetaLevel 2 Ω ((2 : ℂ) • z) = fun b => thetaLevel 4 Ω z (D b) := fun z => funext fun b => by
       simp only [thetaLevel, e1, smul_smul]
       norm_num
-    have d1 := ((logDetDefect 2 ((2 : ℂ) • z)).hasFDerivAt.comp z ((hasFDerivAt_id z).const_smul (2 : ℂ))).unique
-      (funext e2 ▸ hasFDerivAt_pi.2 fun b => hasFDerivAt_pi'.1 (logDetDefect 4 z).hasFDerivAt (D b) :
+    have d1 := ((hThetaDiff 2 ((2 : ℂ) • z)).hasFDerivAt.comp z ((hasFDerivAt_id z).const_smul (2 : ℂ))).unique
+      (funext e2 ▸ hasFDerivAt_pi.2 fun b => hasFDerivAt_pi'.1 (hThetaDiff 4 z).hasFDerivAt (D b) :
         HasFDerivAt (fun z => thetaLevel 2 Ω ((2 : ℂ) • z)) _ z)
     refine (smul_eq_zero.1 (h.eq_zero_of_fderiv_levelTwo_proportional (z := (2 : ℂ) • z) (t := (2 : ℂ) • t) (c := c)
       ((DFunLike.congr_fun d1 t).trans ?_))).resolve_left two_ne_zero
     rw [e2]
     exact funext fun b => congrFun k (D b)
   · obtain ⟨a, rfl⟩ := P.surjective z
-    obtain ⟨x, hx, l, rfl⟩ := k2 a
+    obtain ⟨x, hx, l, rfl⟩ := hKAddTwo a
     exact ⟨_, ⟨x, hx, rfl⟩, by rw [← map_sub, mem, add_sub_cancel_left]; exact mem_lattice_iff_exists_shift.2 ⟨l, rfl⟩⟩
 
 end ThetaArithmetic.T

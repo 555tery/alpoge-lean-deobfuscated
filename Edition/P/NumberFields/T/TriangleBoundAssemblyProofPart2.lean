@@ -22,7 +22,7 @@ end TriangleAssembly
 
 open TriangleAssembly in
 theorem assemble_triangle : TriangleAssembly := by
-  intro sup inf lower hAssemblyAux index_formula_away_from A q a U U' V ha hU hU'
+  intro sup inf lower upper index_formula_away_from A q a U U' V ha hU hU'
   classical
   set s := (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ a).natAbs).erase q with hs
   have hq : q ∉ s := Finset.notMem_erase q _
@@ -44,10 +44,10 @@ theorem assemble_triangle : TriangleAssembly := by
       exact sum_log_mul_le_sum_log_mul2 s fun ℓ => inf A ℓ a U U' V ha hU hU'
     rw [hlen, hlen, hlen]
     linarith
-  · have hDepthOne := (hAssemblyAux A.F q a ha).2
+  · have hRel := (upper A.F q a ha).2
     have key : logNormAwayFrom q a * ValuedLattice.rel U U' ≤
         ∑ ℓ ∈ s, Real.log ℓ * A.B.frobeniusRelativeValue ℓ a U U' + ∑ ℓ ∈ s, Real.log ℓ * A.B.localJoinDefect ℓ U U' := by
-      rw [hDepthOne, Finset.sum_mul, ← Finset.sum_add_distrib]
+      rw [hRel, Finset.sum_mul, ← Finset.sum_add_distrib]
       refine Finset.sum_le_sum fun ℓ _ => ?_
       rw [mul_assoc, ← mul_add]
       exact mul_le_mul_of_nonneg_left (lower A ℓ a U U' ha hU hU')

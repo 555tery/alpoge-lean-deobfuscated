@@ -19,7 +19,8 @@ set_option linter.unusedSectionVars false
 variable {P V : Type} {X Y : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
   [Fintype P] [DecidableEq P] [Inhabited P] {φ : TensorRestrictions.FiniteTensor ℚ P → ℝ}
 
-def labeledHeight (φ : TensorRestrictions.FiniteTensor ℚ P → ℝ) (y : V → P) (T : (∀ v, X v) → ℚ) : ℝ := φ (TensorRestrictions.ofFunction (push y T))
+def labeledHeight (φ : TensorRestrictions.FiniteTensor ℚ P → ℝ) (y : V → P) (T : (∀ v, X v) → ℚ) : ℝ :=
+    φ (TensorRestrictions.ofFunction (push y T))
 
 variable (h : TensorRestrictions.SubFamily φ) (y : V → P)
 include h

@@ -40,15 +40,15 @@ private theorem valuation_aeval_eq_pow_of_one_lt {K : Type} [Field K] [Algebra k
         nsmul_eq_mul, nsmul_eq_mul]
       exact mul_lt_mul_of_pos_right (by exact_mod_cast hi) hz
 
-theorem norm_poly_eval_ne_zero_of_units (hx : isSeparatingParameter k x) (hc : Algebra.norm k⟮x⟯ u = aeval (AdjoinSimple.gen k x) c) {a : k}
+theorem norm_poly_eval_ne_zero_of_units (hx : IsSeparatingElement k x) (hc : Algebra.norm k⟮x⟯ u = aeval (AdjoinSimple.gen k x) c) {a : k}
     (h : ∀ Q : Place2 k L, Q.1 (x - algebraMap k L a) < 1 → Q.1 u = 1) : c.eval a ≠ 0 := by
-  have := simple_subfield_is_function_field (k := k) hx
-  obtain ⟨b, ⟨hb, -⟩, -⟩ := exists_unique_generator_sub_const_zero hx a
+  have := functionField_adjoin_simple (k := k) hx
+  obtain ⟨b, ⟨hb, -⟩, -⟩ := existsUnique_zero_place hx a
   have hb1 : b.1 (AdjoinSimple.gen k x - algebraMap k k⟮x⟯ a) < 1 :=
     (b.order_pos_iff_valuation_lt_one fun e => by simp [e, Place2.ord2] at hb).1 hb
-  have hn : b.1 ((simpleSubfieldInclusion (k := k) x).digitIndex u) = 1 :=
-    val_norm_eq_one_of_fiber (simpleSubfieldInclusion x) fun Q hQ => h Q <| by
-      have h0 := (generator_sub_const_zero_fiber_order hx a Q b hb).1 hQ
+  have hn : b.1 ((placeRestriction (k := k) x).digitIndex u) = 1 :=
+    val_norm_eq_one_of_fiber (placeRestriction x) fun Q hQ => h Q <| by
+      have h0 := (residue_over_zero_place hx a Q b hb).1 hQ
       exact (Q.order_pos_iff_valuation_lt_one fun e => by simp [e, Place2.ord2] at h0).1 h0
   change b.1 (Algebra.norm k⟮x⟯ u) = 1 at hn
   rw [hc] at hn
@@ -57,15 +57,15 @@ theorem norm_poly_eval_ne_zero_of_units (hx : isSeparatingParameter k x) (hc : A
   rw [hd, map_mul, map_mul, map_sub, aeval_X, aeval_C] at hn
   exact lt_irrefl _ (hn ▸ (mul_le_of_le_one_right' (valuation_aeval_le_one4 b (val_le_one_of_sub_constant_lt_one b hb1) d)).trans_lt hb1)
 
-theorem norm_poly_degree_of_pole_growth (hx : isSeparatingParameter k x) (hc : Algebra.norm k⟮x⟯ u = aeval (AdjoinSimple.gen k x) c) {D : ℕ}
+theorem norm_poly_degree_of_pole_growth (hx : IsSeparatingElement k x) (hc : Algebra.norm k⟮x⟯ u = aeval (AdjoinSimple.gen k x) c) {D : ℕ}
     (h : ∀ Q : Place2 k L, 1 < Q.1 x → Q.1 u = Q.1 x ^ D) : c ≠ 0 ∧ c.natDegree = finrank k⟮x⟯ L * D := by
-  have := simple_subfield_is_function_field (k := k) hx
+  have := functionField_adjoin_simple (k := k) hx
   have := finite_dimensional_over_parameter hx.1
-  obtain ⟨b, ⟨hb, hb1⟩, -⟩ := exists_unique_generator_pole hx
-  have hUpperEstimate : ∀ Q, (simpleSubfieldInclusion (k := k) x).upper_companion Q = b → 1 < Q.1 x := fun Q hQ => by
-    have := (generator_pole_fiber_order hx Q b hb).1 hQ
+  obtain ⟨b, ⟨hb, hb1⟩, -⟩ := existsUnique_pole_place hx
+  have hUpperEstimate : ∀ Q, (placeRestriction (k := k) x).upper_companion Q = b → 1 < Q.1 x := fun Q hQ => by
+    have := (residue_over_pole_place hx Q b hb).1 hQ
     exact not_le.1 fun h' => by have := (Q.order_nonneg_iff_valuation_le_one2 x).2 h'; omega
-  obtain ⟨Q, hQ⟩ := (simpleSubfieldInclusion (k := k) x).induced_place_surjective b
+  obtain ⟨Q, hQ⟩ := (placeRestriction (k := k) x).induced_place_surjective b
   have hQLower := hUpperEstimate Q hQ
   have hx0 : x ≠ 0 := by rintro rfl; simp at hQLower
   have hu0 : u ≠ 0 := by
@@ -78,8 +78,8 @@ theorem norm_poly_degree_of_pole_growth (hx : isSeparatingParameter k x) (hc : A
     rw [map_zero] at hc
     exact Algebra.norm_ne_zero_iff.2 hu0 hc
   refine ⟨hc0, ?_⟩
-  have hn : b.1 ((simpleSubfieldInclusion (k := k) x).digitIndex (u * (x ^ D)⁻¹)) = 1 :=
-    val_norm_eq_one_of_fiber (simpleSubfieldInclusion x) fun Q' hQ' => by
+  have hn : b.1 ((placeRestriction (k := k) x).digitIndex (u * (x ^ D)⁻¹)) = 1 :=
+    val_norm_eq_one_of_fiber (placeRestriction x) fun Q' hQ' => by
       rw [map_mul, map_inv₀, map_pow, h Q' (hUpperEstimate Q' hQ'),
         mul_inv_cancel₀ (pow_ne_zero D ((_root_.map_ne_zero _).2 hx0))]
   change b.1 (Algebra.norm k⟮x⟯ (u * (x ^ D)⁻¹)) = 1 at hn

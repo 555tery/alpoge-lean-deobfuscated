@@ -42,7 +42,7 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : TowerAuxiliary.Shi
     ((E.eval2 ((s : A.F), 1)).step ((a : ℝ) - G * k)) with hf
   have hI0 : LocalModels.IsIntegerStep (E.eval2 (0, 1)) E.degree2 := E.supportFiltration_eval_of_adapted h0 ▸ E.supportFiltration_eval_boundedBy h0.1
   have hI1 : LocalModels.IsIntegerStep (E.eval2 ((s : A.F), 1)) E.degree2 := E.supportFiltration_eval_of_adapted h1 ▸ E.supportFiltration_eval_boundedBy h1.1
-  have hGrowth5 : (0 : ℝ) ≤ G * k := by positivity
+  have hGkNonneg : (0 : ℝ) ≤ G * k := by positivity
   set I : Finset ℤ := (Finset.range (2 * E.degree2)).image (fun j : ℕ => (E.degree2 : ℤ) - j) with hI
   have hout : ∀ a, a ∉ I → f a = 0 := by
     intro a ha
@@ -71,13 +71,13 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : TowerAuxiliary.Shi
         exact le_bot_iff.1 h'
       simp only [hf, ArithmeticModel2.frobeniusRelativeValue, e0]
       rw [(A.bracket2 ℓ).T.rel_eq_zero_of_le (((A.B.placeImage ℓ).mono bot_le).trans le_sup_left), ENNReal.toReal_zero]
-  have hBounds2 : ∀ j ∈ Finset.range (2 * E.degree2),
+  have hFBound : ∀ j ∈ Finset.range (2 * E.degree2),
       f ((E.degree2 : ℤ) - j) ≤ (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))).toReal := by
     intro j _
-    have hStep17 := rescaledSupportFiber A E ℓ s u j G hk hs hu h0 h1
+    have hStepBound := rescaledSupportFiber A E ℓ s u j G hk hs hu h0 h1
     simp only [hf, ArithmeticModel2.frobeniusRelativeValue]
     push_cast
-    exact ENNReal.toReal_mono (local_map_defect_ev_ne_top E ℓ (j + 1)) hStep17
+    exact ENNReal.toReal_mono (local_map_defect_ev_ne_top E ℓ (j + 1)) hStepBound
   calc ∑ a ∈ W, f a = ∑ a ∈ W ∩ I, f a :=
         (Finset.sum_subset Finset.inter_subset_left fun a ha hna =>
           hout a fun hI' => hna (Finset.mem_inter.2 ⟨ha, hI'⟩)).symm
@@ -88,20 +88,20 @@ theorem sum_rel_height_le_tower_bound (rescaledSupportFiber : TowerAuxiliary.Shi
         Finset.sum_image fun x _ y _ hxy => by simpa using hxy
     _ ≤ ∑ j ∈ Finset.range (2 * E.degree2), (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1))
         (E.product_le_sections (j + 1))).toReal :=
-        Finset.sum_le_sum hBounds2
+        Finset.sum_le_sum hFBound
     _ = TowerAuxiliary.totalZeroEvalDefect A E ℓ := rfl
 
 theorem tower_error_le (k R H : ℕ) :
     400 * ((k * R : ℕ) : ℝ) ^ 2 * Real.log (2 * (H : ℝ) * (k * R : ℕ)) ≤
         boxErrorTerm 2000 k R H := by
-  have hlog : 0 ≤ Real.log (2 * (H : ℝ) * (k * R : ℕ)) := by
+  have hLogNonneg : 0 ≤ Real.log (2 * (H : ℝ) * (k * R : ℕ)) := by
     have h := Real.log_natCast_nonneg (2 * H * (k * R))
     push_cast at h ⊢
     exact h
   have hsq : (0 : ℝ) ≤ ((k * R : ℕ) : ℝ) ^ 2 := by positivity
   unfold boxErrorTerm
-  push_cast at hlog hsq ⊢
-  nlinarith [mul_nonneg hsq hlog]
+  push_cast at hLogNonneg hsq ⊢
+  nlinarith [mul_nonneg hsq hLogNonneg]
 
 end TowerComparison
 
@@ -112,16 +112,16 @@ theorem tower_comparison_holds (hSumAux : TowerAuxiliary.TotalZeroEvalDefectBoun
     have h := GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C (s := 0) fun v e => hN v (by exact_mod_cast e.symm)
     simpa using h
   have h1 : C.E.IsAdapted ((s : A.F), 1) := GenericFiberDegreeEstimates.GenericFiberFiniteIntegerStep.agreeOff C hsN
-  have hFiberAux2 : C.eval2 0 = C.E.eval2 (0, 1) := by simp [LocalExpansionData.SaturatedFiltration.eval2]
-  have hRadius : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
-  set HasPlaceSum : ℝ := ∑ v, A.D (z v) - A.D (C.eval2 0) + boxErrorTerm 2000 k R H with hSumBound8
+  have hFiberZero : C.eval2 0 = C.E.eval2 (0, 1) := by simp [LocalExpansionData.SaturatedFiltration.eval2]
+  have hRadiusEq : C.E.degree2 = k * R := by simp [LocalModels.Data2.degree2, C.range]
+  set heightSum : ℝ := ∑ v, A.D (z v) - A.D (C.eval2 0) + boxErrorTerm 2000 k R H with hSumBound8
   set f : ℤ → ℝ := fun a => A.B.relativeHeightAwayFrom q (u ^ G) ((C.eval2 0).step a)
       ((C.eval2 s).step ((a : ℝ) - G * k)) with hf
-  have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ HasPlaceSum := by
+  have hsum : ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a ≤ heightSum := by
     classical
     set S := (EffectiveMixedShimuraModelForm.FinitePlace2.supportFunction (Algebra.norm ℤ (u ^ G)).natAbs).erase q with hS
     have hT := hSumAux A C.E h0 S
-    rw [hRadius, C.H_eq_map_weight] at hT
+    rw [hRadiusEq, C.H_eq_map_weight] at hT
     simp only [C.component2] at hT
     calc ∑ a ∈ Finset.Ioc a₀ (a₀ + L), f a
         = ∑ ℓ ∈ S, Real.log ℓ * ∑ a ∈ Finset.Ioc a₀ (a₀ + L),
@@ -134,12 +134,12 @@ theorem tower_comparison_holds (hSumAux : TowerAuxiliary.TotalZeroEvalDefectBoun
             (sum_rel_height_le_tower_bound rescaledSupportFiber C.E hk hs hu h0 h1 ℓ _) (Real.log_natCast_nonneg _)
       _ = ∑ ℓ ∈ S, TowerAuxiliary.totalZeroEvalDefect A C.E ℓ * Real.log ℓ :=
           Finset.sum_congr rfl fun ℓ _ => mul_comm _ _
-      _ ≤ HasPlaceSum := by
-          rw [hSumBound8, hFiberAux2]
+      _ ≤ heightSum := by
+          rw [hSumBound8, hFiberZero]
           linarith [tower_error_le k R H]
   have hNonzero : (Finset.Ioc a₀ (a₀ + L)).Nonempty := ⟨a₀ + 1, Finset.mem_Ioc.2 ⟨by omega, by omega⟩⟩
   obtain ⟨a, ha, hle⟩ := Finset.exists_le_of_sum_le hNonzero (f := fun a => (L : ℝ) * f a)
-    (g := fun _ => HasPlaceSum) (by
+    (g := fun _ => heightSum) (by
       rw [← Finset.mul_sum, Finset.sum_const, Int.card_Ioc, nsmul_eq_mul]
       have hc : ((a₀ + L - a₀).toNat : ℝ) = L := by simp
       rw [hc]

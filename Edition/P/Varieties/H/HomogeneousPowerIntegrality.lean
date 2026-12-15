@@ -7,7 +7,7 @@ integrality of coordinates.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.W.hLtMulDivSucc
+namespace ProjectiveVarieties2.W.hInput57
 open MvPolynomial IsLocalRing
 variable {σ A B : Type} [CommRing A] [CommRing B]
 
@@ -20,7 +20,7 @@ theorem scale2 {f : MvPolynomial σ A} {d : ℕ} (h : f.IsHomogeneous d) : f ∈
 
 variable [IsLocalRing A] [Finite σ]
 
-theorem radius2 (J : Ideal (MvPolynomial σ A)) (m : ∀ a ∈ maximalIdeal A, C a ∈ J) (h : ∀ (k : Type) [Field k] (φ : ResidueField A →+* k) (x : σ → k),
+theorem exists_degree_all_homogeneous_mem (J : Ideal (MvPolynomial σ A)) (m : ∀ a ∈ maximalIdeal A, C a ∈ J) (h : ∀ (k : Type) [Field k] (φ : ResidueField A →+* k) (x : σ → k),
     (∀ f ∈ J, eval₂ (φ.comp (residue A)) x f = 0) → x = 0) : ∃ n, ∀ d ≥ n, ∀ f : MvPolynomial σ A, f.IsHomogeneous d → f ∈ J := by
   refine (Ideal.exists_pow_le_of_le_radical_of_fg (I := Ideal.span (Set.range (X : σ → MvPolynomial σ A))) (J := J)
     (Ideal.span_le.2 (Set.range_subset_iff.2 fun l => ?_)) (Submodule.fg_span (Set.finite_range _))).imp
@@ -31,30 +31,30 @@ theorem radius2 (J : Ideal (MvPolynomial σ A)) (m : ∀ a ∈ maximalIdeal A, C
     (algebraMap (MvPolynomial σ A) P.ResidueField ∘ X) fun f u => ?_) _)
   exact (eval₂_comp_left (algebraMap (MvPolynomial σ A) P.ResidueField) C X f).symm.trans (by rw [eval₂_eta]; exact Ideal.algebraMap_residueField_eq_zero.2 (l u))
 
-theorem reduction_main [Algebra A B] (I : Ideal (MvPolynomial σ A)) (S : Set σ) (ξ : σ → B) (hI : ∀ f ∈ I, ∀ m, aeval ξ (homogeneousComponent m f) = 0)
+theorem isIntegral_of_homogeneous_nilpotence [Algebra A B] (I : Ideal (MvPolynomial σ A)) (S : Set σ) (ξ : σ → B) (hI : ∀ f ∈ I, ∀ m, aeval ξ (homogeneousComponent m f) = 0)
     {n : ℕ} (h : ∀ d ≥ n, ∀ f : MvPolynomial σ A, f.IsHomogeneous d → f ∈ Ideal.span ((I ∪ X '' S) ∪ C '' (maximalIdeal A : Set A)))
-    (Z : Subring B) (hOneLeZ2 : ∀ a, algebraMap A B a ∈ Z) (topGram : ∀ i ∈ S, ξ i ∈ Z) (three_term_ratio_bound : ∀ z ∈ Z, ∃ f : MvPolynomial σ A, aeval ξ f = z) (i : σ) :
+    (Z : Subring B) (hAlgMem8 : ∀ a, algebraMap A B a ∈ Z) (hMemZ7 : ∀ i ∈ S, ξ i ∈ Z) (hSurj25 : ∀ z ∈ Z, ∃ f : MvPolynomial σ A, aeval ξ f = z) (i : σ) :
     IsIntegral Z (ξ i) := by
   obtain ⟨M, hM⟩ : ∃ M, M = Submodule.span Z ((fun α => aeval ξ (monomial α (1 : A))) '' {α | α.degree ≤ n}) := ⟨_, rfl⟩
-  let MeasureStatement : Submodule A B := ⟨M.toAddSubmonoid, fun a b u => (Algebra.smul_def a b).symm ▸ M.smul_mem ⟨_, hOneLeZ2 a⟩ u⟩
+  let subMod : Submodule A B := ⟨M.toAddSubmonoid, fun a b u => (Algebra.smul_def a b).symm ▸ M.smul_mem ⟨_, hAlgMem8 a⟩ u⟩
   obtain ⟨V, hV⟩ : ∃ V : ℕ → Submodule A B, ∀ d, V d = (homogeneousSubmodule σ A d).map (aeval ξ).toLinearMap := ⟨_, fun _ => rfl⟩
   have v : ∀ d (f : MvPolynomial σ A), f.IsHomogeneous d → aeval ξ f ∈ V d := fun d f u => hV d ▸ ⟨f, u, rfl⟩
-  have low : ∀ d ≤ n, V d ≤ MeasureStatement := fun d l => by
+  have low : ∀ d ≤ n, V d ≤ subMod := fun d l => by
     rw [hV]
     rintro _ ⟨f, u, rfl⟩
     rw [f.as_sum, map_sum]
     refine sum_mem fun α a => ?_
     rw [← mul_one (f.coeff α), ← smul_eq_mul, map_smul, map_smul]
-    exact MeasureStatement.smul_mem _ (hM.ge (Submodule.subset_span ⟨α, (le_of_eq (by_contra fun e =>
+    exact subMod.smul_mem _ (hM.ge (Submodule.subset_span ⟨α, (le_of_eq (by_contra fun e =>
       mem_support_iff.1 a (IsHomogeneous.coeff_eq_zero u e))).trans l, rfl⟩))
-  have all : ∀ d, V d ≤ MeasureStatement := fun d => by
+  have all : ∀ d, V d ≤ subMod := fun d => by
     induction d with
     | zero => exact low 0 n.zero_le
     | succ d ih =>
       rcases le_total (d + 1) n with l | l
       · exact low _ l
       have key : ∀ f ∈ Ideal.span ((I ∪ X '' S) ∪ C '' (maximalIdeal A : Set A)), ∀ r,
-          aeval ξ (homogeneousComponent (d + 1) (r * f)) ∈ MeasureStatement ⊔ maximalIdeal A • V (d + 1) := fun f u => by
+          aeval ξ (homogeneousComponent (d + 1) (r * f)) ∈ subMod ⊔ maximalIdeal A • V (d + 1) := fun f u => by
         induction u using Submodule.span_induction with
         | zero => simp
         | add _ _ _ _ p q => exact fun r => by rw [mul_add, map_add, map_add]; exact add_mem (p r) (q r)
@@ -71,7 +71,7 @@ theorem reduction_main [Algebra A B] (I : Ideal (MvPolynomial σ A)) (S : Set σ
               rw [homogeneousComponent_of_mem (w.mul (isHomogeneous_X A j))]
               split_ifs with e
               · rw [map_mul, aeval_X, mul_comm]
-                exact Submodule.mem_sup_left (M.smul_mem ⟨_, topGram j u⟩ (ih (v d _ (Nat.succ_injective e ▸ w))))
+                exact Submodule.mem_sup_left (M.smul_mem ⟨_, hMemZ7 j u⟩ (ih (v d _ (Nat.succ_injective e ▸ w))))
               · rw [map_zero]
                 exact zero_mem _
           · rw [mul_comm, C_mul', map_smul, map_smul]
@@ -80,7 +80,7 @@ theorem reduction_main [Algebra A B] (I : Ideal (MvPolynomial σ A)) (S : Set σ
       obtain ⟨f, w, rfl⟩ := (hV _).le u
       have := key f (h _ l f w) 1
       rwa [one_mul, homogeneousComponent_of_mem w, if_pos rfl] at this
-  let Y : Subalgebra Z B := ⟨(aeval ξ : MvPolynomial σ A →ₐ[A] B).range.toSubsemiring, fun z => three_term_ratio_bound z z.2⟩
+  let Y : Subalgebra Z B := ⟨(aeval ξ : MvPolynomial σ A →ₐ[A] B).range.toSubsemiring, fun z => hSurj25 z z.2⟩
   refine IsIntegral.of_mem_of_fg Y ?_ _ ⟨X i, aeval_X ξ i⟩
   rw [show Subalgebra.toSubmodule Y = M from le_antisymm ?_ (hM.trans_le (Submodule.span_le.2 ?_)), hM]
   · exact Submodule.fg_span ((Finsupp.finite_of_degree_le n).image _)
@@ -90,4 +90,4 @@ theorem reduction_main [Algebra A B] (I : Ideal (MvPolynomial σ A)) (S : Set σ
   · rintro _ ⟨α, -, rfl⟩
     exact ⟨_, rfl⟩
 
-end ProjectiveVarieties2.W.hLtMulDivSucc
+end ProjectiveVarieties2.W.hInput57

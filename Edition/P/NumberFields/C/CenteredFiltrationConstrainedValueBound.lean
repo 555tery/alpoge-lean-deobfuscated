@@ -28,7 +28,7 @@ private theorem centered_sum_eq_sum_centered {L : Type*} [CompleteValuedLattice 
     Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
 
 private theorem quadratic_cross_term_bound {a v e s k δ : ℝ} (a0 : 0 ≤ a) (v0 : 0 ≤ v) (e0 : 0 ≤ e) (e1 : e ≤ 1) (hK6 : 0 ≤ k)
-    (δ0 : 0 ≤ δ) (hVSpec3 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s)) (hcs : s ≤ e * a) :
+    (δ0 : 0 ≤ δ) (hNormSq13 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s)) (hcs : s ≤ e * a) :
     -a ^ 2 + δ * a + v * a + δ * v ≤ k * s + k ^ 2 / 2 + δ * (2 * a + k) := by
   have hMulSLe : k * s ≤ k * (e * a) := mul_le_mul_of_nonneg_left hcs hK6
   have h1 : v ^ 2 ≤ (a + k * e) ^ 2 := by nlinarith
@@ -68,7 +68,7 @@ theorem upper_length_reduction : upperLengthBoundStatement := by
     exact (Filtration2.norm_truncation_le hm _).trans (by simpa using bounded2)
   have hV : (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 = x.center2 ⊞₂ (k : ℝ≥0) • (Filtration2.indicator2 T).center2 := by
     rw [← centered_sum_eq_sum_centered, Filtration2.truncation_smul]
-  have hVSpec3 : norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ^ 2 =
+  have hNormSq13 : norm2 (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ^ 2 =
       norm2 x.center2 ^ 2 + (k : ℝ) ^ 2 * norm2 (Filtration2.indicator2 T).center2 ^ 2 + 2 * ((k : ℝ) * pairing2 (Filtration2.indicator2 T).center2 x.center2) := by
     rw [hV, normOf_box_sq, normOf_smul, inner_smul_right2, inner_comm x.center2, NNReal.coe_natCast, mul_pow]
   have hcs : pairing2 (Filtration2.indicator2 T).center2 x.center2 ≤ norm2 x.center2 * norm2 (Filtration2.indicator2 T).center2 :=
@@ -81,7 +81,7 @@ theorem upper_length_reduction : upperLengthBoundStatement := by
   have v0 : 0 ≤ v := normOf_nonneg _
   have e0 : 0 ≤ e := normOf_nonneg _
   have hK6 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have key := quadratic_cross_term_bound a0 v0 e0 e1 hK6 hδ hVSpec3 (by rw [mul_comm]; exact hcs)
+  have key := quadratic_cross_term_bound a0 v0 e0 e1 hK6 hδ hNormSq13 (by rw [mul_comm]; exact hcs)
   have hScaledKey := mul_le_mul_of_nonneg_left key hPointSpec
   have hScaledDistLe := mul_le_mul_of_nonneg_left hLogMulDistLe v0
   have hValueLe : A.localFiltrationValue q p x ≤ Y - J * a ^ 2 + δ * J * a := by linarith

@@ -96,7 +96,8 @@ private lemma torsion_scale_cast_eq (K : ℕ) :
   ring
 
 private lemma torsion_order_le_of_large_height {K : ℕ} (hDataZ : CanonicalHeightZeroIffTorsion)
-    (hEstimate50 : BadPrimeSumBound baseExponent2) (hLBound : NonsingularReductionClosedUnderSub) (hLBound2 : FactorialMultipleNonsingular)
+    (hEstimate50 : BadPrimeSumBound baseExponent2) (hLBound : NonsingularReductionClosedUnderSub) (hLBound2 :
+        FactorialMultipleNonsingular)
     (hL2 : TwelveMultipleNonsingular) (hDivisibility : BadPrimeLogLowerBound (radicalScaledConstant K)) {A B : ℤ}
     (hd : shortDiscriminantFactor A B ≠ 0) (hr : IsFourthSixthPrimitive A B)
     (hIndexJ : (torsionScale K : ℝ) < shortCurveHeight A B) {P : ShortCurvePoint A B}

@@ -53,7 +53,8 @@ theorem rel_pow_eq_card_mul (ι : Type) [Fintype ι] (U V : M.toSubmoduleModel.S
     rw [M.rel_pow_equiv (Equiv.optionEquivSumPUnit.{0} α).symm, pow_sum_eq_block_sum, pow_sum_eq_block_sum, M.rel_blockSum, ih, pow_unit,
       pow_unit, Fintype.card_option, Nat.cast_succ, add_mul, one_mul]
 
-theorem rel_sup_eq_right_of_le {A C : M.toSubmoduleModel.Sub ι} (h : A ≤ C) (B : M.toSubmoduleModel.Sub ι) : M.rel (A ⊔ B) C = M.rel B C := by
+theorem rel_sup_eq_right_of_le {A C : M.toSubmoduleModel.Sub ι} (h : A ≤ C) (B : M.toSubmoduleModel.Sub ι) :
+    M.rel (A ⊔ B) C = M.rel B C := by
   rw [← M.rel_sup_left, sup_right_comm, sup_eq_right.2 h, M.rel_sup_left_comm]
 
 theorem rel_submodular (A B N : M.toSubmoduleModel.Sub ι) :
@@ -69,7 +70,8 @@ theorem rel_submodular (A B N : M.toSubmoduleModel.Sub ι) :
     _ = M.rel A N + (M.rel B (A ⊔ N) + M.rel (A ⊓ B) N) := by ring
     _ ≤ _ := add_le_add le_rfl h₂
 
-theorem rel_map_add_kernel_le (t : Matrix κ ι R) (A : M.toSubmoduleModel.Sub ι) {N : M.toSubmoduleModel.Sub ι} {N' : M.toSubmoduleModel.Sub κ}
+theorem rel_map_add_kernel_le (t : Matrix κ ι R) (A : M.toSubmoduleModel.Sub ι) {N : M.toSubmoduleModel.Sub ι}
+    {N' : M.toSubmoduleModel.Sub κ}
     (h : N.map t ≤ N') : M.rel (A.map t) N' + M.rel (A ⊓ comap2 t ⊥) N ≤ M.rel A N := by
   rw [← M.rel_refl A N, M.rel_eq_rel_map_add_rel_kernel t (inf_le_left : A ⊓ N ≤ A)]
   exact add_le_add (M.rel_anti_right _ ((map_mono2 t inf_le_right).trans h)) (M.rel_anti_right _ inf_le_right)

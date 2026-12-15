@@ -6,14 +6,14 @@ a common denominator whose symplectic pairings sum to the original pairing.
 import P.AdditionalResults.T.ThetaTorsionActionCompatibility
 import P.AdditionalResults.C.ComplexLinearityOnRationalPeriods
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic ThetaArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic ThetaArithmetic Torsion5 Transcendence.K Matrix
 open Hypotheses NumberField Height
 
 structure Lw {n : Type} [Fintype n] [DecidableEq n] {M : ComplexSubfield} (E : ℚ → AlgNumbers) (θ : RatCharSpace n → AlgNumbers)
-    (Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ flagWeightsSatisfy.intLattice n)) : Prop where
-  law : ∀ g (N : ℕ), N ≠ 0 → ∃ U, IsCompatibleTorsionAction E θ g.1 N U ∧ ∀ a : RatCharSpace n, N • a ∈ flagWeightsSatisfy.intLattice n → Φ g a = U a
+    (Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ Torsion5.intLattice n)) : Prop where
+  law : ∀ g (N : ℕ), N ≠ 0 → ∃ U, IsCompatibleTorsionAction E θ g.1 N U ∧ ∀ a : RatCharSpace n, N • a ∈ Torsion5.intLattice n → Φ g a = U a
   cont : ∀ N : ℕ, N ≠ 0 → ∃ S : Finset AlgNumbers, ∀ g : absoluteGaloisGroup M, (∀ z ∈ S, g.1 z = z) →
     ∀ y, N • y = 0 → Φ g y = y
 
@@ -22,7 +22,7 @@ structure EquivariantBasisChanges {n n' ι : Type} [Fintype n] [Fintype n'] [Fin
   lin : ∀ i, IsPeriodLinear Ω Ω' (φ i)
   sum : ∀ a b, ∑ i, hyPolar (φ i a) (φ i b) = hyPolar a b
   ne : N ≠ 0
-  den : ∀ i, ∀ a ∈ flagWeightsSatisfy.intLattice n, N • φ i a ∈ flagWeightsSatisfy.intLattice n'
+  den : ∀ i, ∀ a ∈ Torsion5.intLattice n, N • φ i a ∈ Torsion5.intLattice n'
 
 variable {k M : ComplexSubfield} {e : AlgNumbers →+* ℂ} {E : ℚ → AlgNumbers}
-end BoundedRepresentation
+end Jacobian2

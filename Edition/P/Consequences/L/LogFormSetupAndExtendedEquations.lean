@@ -63,7 +63,8 @@ theorem extended_equations_result : ExtendedEquationsStatement := by
   have hon : P.On2 (Sum.elim ρ σ) := by
     rintro (i | i)
     exacts [P.2.1 i, hSigmaAction3 i]
-  rcases hG (setupOfLogForms hρ ω GroundRelation hs hc E) g ω.g (ι ⊕ ι') (Sum.elim ρ σ) ω.c hσ' (extended_equations_condition hρ ω GroundRelation hs hc E σ) hCardCast
+  rcases hG (setupOfLogForms hρ ω GroundRelation hs hc E) g ω.g (ι ⊕ ι') (Sum.elim ρ σ) ω.c hσ'
+      (extended_equations_condition hρ ω GroundRelation hs hc E σ) hCardCast
     hd hcd z P hP hon with ⟨H, hH, hProductAux5⟩ | h
   · exact Or.inl ⟨H, hH, fun b hb i => hProductAux5 b hb (Sum.inr i)⟩
   · refine Or.inr (h.trans (le_of_eq ?_))

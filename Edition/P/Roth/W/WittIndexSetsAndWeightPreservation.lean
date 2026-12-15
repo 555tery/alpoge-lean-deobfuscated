@@ -17,15 +17,19 @@ def firstSlotWeight : Fin 2 → ℝ := fun l => if l = 0 then 1 else 0
 
 def exactWeightIndices (p n : ℕ) (e : ℝ) : Set (WittMultiIndex (binaryDepth n)) := {a | indexWeight p 1 a = e}
 
-def restrictedWeightIndices (p n : ℕ) (e ν : ℝ) : Set (WittMultiIndex (binaryDepth n)) := {a | indexWeight p 1 a = e ∧ indexWeight p firstSlotWeight a < ν}
+def restrictedWeightIndices (p n : ℕ) (e ν : ℝ) : Set (WittMultiIndex (binaryDepth n)) := {a | indexWeight p 1 a = e ∧
+    indexWeight p firstSlotWeight a < ν}
 
 def weightPreservingLinearFormEmbedding : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (α β : WittVector p (PrimeCoordinates.PrimeFieldClosure p)), (α.coeff 0 ≠ 0 ∨ β.coeff 0 ≠ 0) →
-    ∃ σ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n), Function.Injective σ ∧
-      (∀ (γ : ℝ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)), Q ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 γ →
+    ∃ σ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →ₐ[PrimeCoordinates.PrimeFieldClosure
+        p] CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n), Function.Injective σ ∧
+      (∀ (γ : ℝ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)),
+          Q ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 γ →
         σ Q ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 γ) ∧
       ∀ (t : ℝ) (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)),
-        Q ∈ weightIdeal2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittVariables p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 0) t →
+        Q ∈ weightIdeal2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittVariables p (binaryDepth n)
+            (PrimeCoordinates.PrimeFieldClosure p) 0) t →
         σ Q ∈ weightIdeal2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) t
 
 def binomialWittCountComparison : Prop :=

@@ -28,7 +28,7 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.ExplicitBoundsAndTwoVarietyInputs
 
-theorem specialization_norm_bounds2 : CyclicIsogenyBounds.X.SpecializationNormBounds := CyclicIsogenyBounds.X.specialization_norm_bounds CyclicIsogenyBounds.M.taylor_remainder_valuation_bound CyclicIsogenyBounds.X.bounded_homogeneous_ratio_relation CyclicIsogenyBounds.X.bounded_kernel_test_construction2
+theorem specialization_norm_bounds2 : CyclicIsogenyBounds.X.HeightBoundStatement3 := CyclicIsogenyBounds.X.specialization_norm_bounds CyclicIsogenyBounds.M.taylor_remainder_valuation_bound CyclicIsogenyBounds.X.bounded_homogeneous_ratio_relation CyclicIsogenyBounds.X.bounded_kernel_test_construction2
 
 theorem core_of_specialization_bounds : CyclicIsogenyBounds.Core.Core := CyclicIsogenyBounds.X.core_of_presentation_and_bounds CyclicIsogenyBounds.E.exists_bounded_polynomial_data specialization_norm_bounds2
 
@@ -38,7 +38,7 @@ theorem lambda_discriminant_trichotomy (h2 : CyclicIsogenyBounds.F.BinaryField) 
   CyclicIsogenyBounds.F.discriminant_from_prime_sum large_discriminant_prime_sum_bound2 h2 CyclicIsogenyBounds.F.auxiliary_galois_field_properties CyclicIsogenyBounds.G.normalized_log_radical_formula CyclicIsogenyBounds.G.adic_absolute_value_properties
 
 theorem order_or_j_height_bound2 (h2 : CyclicIsogenyBounds.F.BinaryField) : CyclicIsogenyBounds.OrderOrJHeightBound :=
-  CyclicIsogenyBounds.F.exists_integral_scaling_height_bound CyclicIsogenyBounds.F.frame_exists CyclicIsogenyBounds.F.lambda_radical_bound (lambda_discriminant_trichotomy h2)
+  CyclicIsogenyBounds.F.main_theorem_F CyclicIsogenyBounds.F.frame_exists CyclicIsogenyBounds.F.lambda_radical_bound (lambda_discriminant_trichotomy h2)
 
 theorem conditional_isogeny_order_bound2 (h2 : CyclicIsogenyBounds.F.BinaryField) : CyclicIsogenyBounds.ConditionalIsogenyOrderBound := CyclicIsogenyBounds.F.isogeny_order_of_order_or_j_height (order_or_j_height_bound2 h2)
 

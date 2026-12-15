@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxioms
 
 open scoped ENNReal
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory NumberField ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates SubmoduleModel SubmoduleModel.Sub
 
 namespace LocalDefectSmul
@@ -39,4 +39,4 @@ theorem local_defect_smul_of_lift (placeImage : frobeniusLiftCompat) : LocalDefe
     (A.bracket2 ℓ).T.rel_add (map_smul_matrix_le q t _) (placeImage A ℓ t S).2.2.2, e',
     LocalDefectSmul.rel_map_lift_shift A ℓ t S (placeImage A ℓ t S).2.2.1 (Nat.cast_nonneg _), ArithmeticModel2.localMapDefect]
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

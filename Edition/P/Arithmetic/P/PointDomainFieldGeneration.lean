@@ -10,7 +10,7 @@ public import P.Arithmetic.R.RegularLiftExtensionCriteria
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
-open ArithmeticCore.V ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V ArithmeticCore.V.Main7
 
 theorem point_domain_generates_field : PointDomainGeneratesField := by
   intro X g hX

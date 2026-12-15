@@ -46,9 +46,9 @@ section Nat
 variable {f g : α → ℕ} (hf : Computable f) (hg : Computable g)
 include hf
 
-@[fun_prop] theorem succ_of_scale_by_q : Computable fun a => (f a).succ := Computable.succ.comp hf
+@[fun_prop] theorem computable_succ : Computable fun a => (f a).succ := Computable.succ.comp hf
 
-@[fun_prop] theorem range_bound : Computable fun a => List.range (f a) :=
+@[fun_prop] theorem computable_list_range4 : Computable fun a => List.range (f a) :=
   Primrec.list_range.to_comp.comp hf
 
 @[fun_prop] theorem natCast : Computable fun a => (f a : ℤ) := pairConsistencyIndicator.natCast.to_comp.comp hf
@@ -59,7 +59,7 @@ include hf
 
 @[fun_prop] theorem factorial2 : Computable fun a => (f a).factorial :=
   (Computable.nat_rec hf (Computable.const 1) (h := fun _ x => (x.1 + 1) * x.2)
-    (eq_zero_of_zsmul_eq_zero Primrec.nat_mul (succ_of_scale_by_q (toPaired Computable.snd)) (snd Computable.snd))).of_eq fun a => by
+    (eq_zero_of_zsmul_eq_zero Primrec.nat_mul (computable_succ (toPaired Computable.snd)) (snd Computable.snd))).of_eq fun a => by
     induction f a with
     | zero => rfl
     | succ n ih => simp [Nat.factorial, ← ih]
@@ -228,7 +228,7 @@ end List
 
 @[fun_prop] theorem list_replicate {n : α → ℕ} {x : α → β} (hn : Computable n) (hx : Computable x) :
     Computable fun a => List.replicate (n a) (x a) :=
-  (map (range_bound hn) (h := fun a _ => x a) (by fun_prop)).of_eq fun a => by simp
+  (map (computable_list_range4 hn) (h := fun a _ => x a) (by fun_prop)).of_eq fun a => by simp
 
 section Pred
 variable {p q : α → Prop}
@@ -260,7 +260,7 @@ theorem pred_nat_le {f g : α → ℕ} (hf : Computable f) (hg : Computable g) :
   pred_comp (PrimrecPred.computablePred Primrec.nat_le) (hf.pair hg)
 
 theorem pred_nat_lt {f g : α → ℕ} (hf : Computable f) (hg : Computable g) :
-    ComputablePred fun a => f a < g a := pred_nat_le (succ_of_scale_by_q hf) hg
+    ComputablePred fun a => f a < g a := pred_nat_le (computable_succ hf) hg
 
 theorem pred_nat_dvd {f g : α → ℕ} (hf : Computable f) (hg : Computable g) :
     ComputablePred fun a => f a ∣ g a :=
@@ -296,7 +296,7 @@ theorem pred_forall_finite {ι : Type} [Finite ι] {r : ι → α → Prop} (hr 
 
 theorem pred_nat_prime {f : α → ℕ} (hf : Computable f) : ComputablePred fun a => (f a).Prime :=
   (pred_and (pred_nat_le (const 2) hf) (pred_forall_mem_list (r := fun a m => m ∣ f a → m = 1)
-    (pred_imp (pred_nat_dvd (by fun_prop) (by fun_prop)) (pred_eq (by fun_prop) (by fun_prop))) (range_bound hf))).of_eq
+    (pred_imp (pred_nat_dvd (by fun_prop) (by fun_prop)) (pred_eq (by fun_prop) (by fun_prop))) (computable_list_range4 hf))).of_eq
     fun _ => by simp [Nat.prime_def_lt]
 
 end Pred

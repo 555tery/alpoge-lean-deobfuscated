@@ -18,7 +18,7 @@ open scoped MatrixGroups
 
 namespace ThetaShellNormalizerReduction
 
-section Reduction2
+section AlgebraicIntegers3
 
 variable {L : Subfield ℂ} (v : AbsoluteValue L ℝ) (hWitness : IsNonarchimedean v)
 
@@ -146,7 +146,7 @@ theorem exists_unit_lift_of_reduce_ne_zero {z : ℂ} (hz : z ∈ complexValuatio
   rw [reduce_coe_eq_quotient_mk v hWitness ha, Ideal.Quotient.eq_zero_iff_mem]
   exact hlt
 
-end Reduction2
+end AlgebraicIntegers3
 
 section PeriodTransforms
 

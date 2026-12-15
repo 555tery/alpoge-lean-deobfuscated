@@ -184,7 +184,7 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
     (hSA : ArithmeticCore.SquarefreeHomogeneousForm.ShearIdentities) (hSK : ArithmeticCore.SquarefreeHomogeneousForm.ShearCoeffLogHouseBound)
     (hV : ArithmeticCore.SquarefreeHomogeneousForm.HomogeneousEvalLogHouseBound)
     (hR : ArithmeticCore.SquarefreeHomogeneousForm.EvaluationRadicalBound) (hTS : ArithmeticCore.SquarefreeHomogeneousForm.ProjectiveLossInvariance)
-    (hTH : ArithmeticCore.SquarefreeHomogeneousForm.ShearLossInvariance) : BoundedShearedPairExists := by
+    (hRel17 : ArithmeticCore.SquarefreeHomogeneousForm.ShearLossInvariance) : BoundedShearedPairExists := by
   intro F _ _ q G H a b hG hH hcoeff hb hWitness hL
   obtain ⟨-, hμ, -, -, -⟩ := hC F
   obtain ⟨a₁, b₁, hb₁, hab, hSpan2, hnorm⟩ := hB F a b hb
@@ -213,7 +213,7 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
   have hSpanEq : Ideal.span {a₁ + (j : 𝓞 F) * b₁, b₁} = Ideal.span {a₁, b₁} :=
     Ideal.span_pair_add_mul_right a₁ b₁ _
   have hjBound : ((j : ℝ) + 1) ≤ finrank ℚ F + q + 1 := by exact_mod_cast Nat.succ_le_succ hj
-  have hdPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hCoeffHouse : ∀ i, logHouse (G.coeff i) ≤ H := fun i => log_house_le_of_house_le_exp4 hH (hcoeff i)
   have hUpper : ∀ c : 𝓞 F, (∀ w : InfinitePlace F, w (c : F) ≤ 3 * μ * Real.exp h) → logHouse c ≤
       h + logApproximationFactor F :=
@@ -255,8 +255,8 @@ theorem bounded_sheared_pair_of_components (hB : BalancedIntegralPairExists) (hC
     nlinarith [max_le ha₁ hb1House]
   · have hMemRadical := hR F q (ArithmeticCore.SquarefreeHomogeneousForm.shearMatrix (j : 𝓞 F) G) _ _ hb₁
       (show ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm _ _ _ ≠ 0 by rw [hEvalShift]; exact hv₁)
-    rw [hTH, hTS F q G a b a₁ b₁ hG hb hb₁ hab, hSpanEq] at hMemRadical
-    rw [div_le_iff₀ hdPos]
+    rw [hRel17, hTS F q G a b a₁ b₁ hG hb hb₁ hab, hSpanEq] at hMemRadical
+    rw [div_le_iff₀ hFinrankPos]
     have : binaryFormRadical q G a b = ArithmeticCore.SquarefreeHomogeneousForm.normalizedValuationLoss q G a b := rfl
     rw [this]
     exact hMemRadical.trans (by linarith)
@@ -353,7 +353,7 @@ theorem integral_graph_data_of_components : ∀ (_ : NumberFieldConstantBounds) 
       point := ⟨hLogX, hlBound, hHtLe⟩
       unit := ⟨hBetaAux, hSplit⟩
       auxiliary_structure_of_components := ?_
-      houseBound := ?_
+      logHouseBound2 := ?_
       sizes := ⟨hRhoSpec, (by linarith : logHouse ρ' ≤ logHouse β + 3 * logApproximationFactor F), hHeightYLower, hOneLeKappa, hlt', hlu⟩ }
   · intro i
     fin_cases i <;>

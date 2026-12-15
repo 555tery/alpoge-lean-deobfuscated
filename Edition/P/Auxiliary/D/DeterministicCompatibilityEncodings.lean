@@ -19,7 +19,8 @@ variable {A B ι κ : Type}
 def IsDeterministic2 (e : Compatibility A) (ψ : A → ∀ l, e.X l) : Prop :=
   ∀ ω z, e.T ω z = haveI := Classical.propDecidable (z = ψ ω); if z = ψ ω then 1 else 0
 
-theorem deterministic_of_one_and_support {e : Compatibility A} {ψ : A → ∀ l, e.X l} (h1 : ∀ ω, e.T ω (ψ ω) = 1) (h0 : ∀ ω z, e.T ω z ≠ 0 → z = ψ ω) :
+theorem deterministic_of_one_and_support {e : Compatibility A} {ψ : A → ∀ l, e.X l} (h1 : ∀ ω, e.T ω (ψ ω) =
+    1) (h0 : ∀ ω z, e.T ω z ≠ 0 → z = ψ ω) :
     IsDeterministic2 e ψ := fun ω z => by
   split_ifs with h
   · rw [h, h1]
@@ -28,7 +29,8 @@ theorem deterministic_of_one_and_support {e : Compatibility A} {ψ : A → ∀ l
 theorem IsDeterministic2.one2 {e : Compatibility A} {ψ : A → ∀ l, e.X l} (h : IsDeterministic2 e ψ) (ω : A) : e.T ω (ψ ω) = 1 :=
   (h ω _).trans (ite_eq_left rfl)
 
-theorem IsDeterministic2.eq {e : Compatibility A} {ψ : A → ∀ l, e.X l} (h : IsDeterministic2 e ψ) {ω : A} {z} (hz : e.T ω z ≠ 0) : z = ψ ω :=
+theorem IsDeterministic2.eq {e : Compatibility A} {ψ : A → ∀ l, e.X l} (h : IsDeterministic2 e ψ) {ω : A} {z}
+    (hz : e.T ω z ≠ 0) : z = ψ ω :=
   not_not.1 fun hNonzero => hz ((h ω z).trans (ite_eq_right hNonzero))
 
 section tell
@@ -37,7 +39,8 @@ variable {e : Compatibility A} {ψ : A → ∀ l, e.X l} {Q : Type} [Fintype Q] 
 
 def extendedEncoding (ψ : A → ∀ l, e.X l) (ω : A) : ∀ l, (e.attach2 M component2 q).X l := Sum.rec (ψ ω) fun p => component2 p ω
 
-theorem IsDeterministic2.attach2 (h : IsDeterministic2 e ψ) : IsDeterministic2 (e.attach2 M component2 q) (extendedEncoding M component2 q ψ) := by
+theorem IsDeterministic2.attach2 (h : IsDeterministic2 e ψ) : IsDeterministic2 (e.attach2 M component2 q)
+    (extendedEncoding M component2 q ψ) := by
   refine deterministic_of_one_and_support (fun ω => (ite_eq_left fun _ => rfl).trans (h.one2 ω)) fun ω z hz => ?_
   have h1 : ∀ p, z (.inr p) = component2 p ω := not_not.1 fun hNonzero => hz (ite_eq_right hNonzero)
   have h2 := h.eq fun h0 => hz ((ite_eq_left h1).trans h0)
@@ -45,7 +48,8 @@ theorem IsDeterministic2.attach2 (h : IsDeterministic2 e ψ) : IsDeterministic2 
   rcases l with l | p
   exacts [congrFun h2 l, h1 p]
 
-theorem upper_stack_extended_encoding (ω : A) : (e.attach2 M component2 q).UpperStack (extendedEncoding M component2 q ψ ω) = e.UpperStack (ψ ω) :=
+theorem upper_stack_extended_encoding (ω : A) : (e.attach2 M component2 q).UpperStack (extendedEncoding M component2 q ψ ω) =
+    e.UpperStack (ψ ω) :=
   congrArg (· + e.w0) <| (Fintype.sum_sum_type _).trans <| (congrArg (_ + ·) sum_const_zero).trans (add_zero _)
 end tell
 
@@ -62,7 +66,8 @@ theorem block_encoding_same (i : ι) (ω : A) (l : (a i).L) : blockEncoding a ψ
 theorem block_encoding_other {i j : ι} (h : j ≠ i) (ω : A) (l : (a j).L) : blockEncoding a ψ (i, ω) (some ⟨j, l⟩) = none :=
   ite_eq_right h
 
-theorem deterministic_matrix_block (h : ∀ i, IsDeterministic2 (a i) (ψ i)) : IsDeterministic2 (Compatibility.matrixBlock a) (blockEncoding a ψ) := by
+theorem deterministic_matrix_block (h : ∀ i, IsDeterministic2 (a i) (ψ i)) : IsDeterministic2
+    (Compatibility.matrixBlock a) (blockEncoding a ψ) := by
   classical
   refine deterministic_of_one_and_support (fun ⟨i, ω⟩ => ?_) fun ⟨i, ω⟩ z hz => ?_
   · refine (ite_eq_left rfl).trans ((ite_eq_left fun j l hj => block_encoding_other hj ω l).trans ?_)
@@ -83,7 +88,8 @@ theorem deterministic_matrix_block (h : ∀ i, IsDeterministic2 (a i) (ψ i)) : 
         exact (h3 l).trans (block_encoding_same j ω l).symm
       · exact (h2 j l hj).trans (block_encoding_other hj ω l).symm
 
-theorem upper_stack_block_encoding (i : ι) (ω : A) : (Compatibility.matrixBlock a).UpperStack (blockEncoding a ψ (i, ω)) = (a i).UpperStack (ψ i ω) := by
+theorem upper_stack_block_encoding (i : ι) (ω : A) : (Compatibility.matrixBlock a).UpperStack (blockEncoding a ψ (i,
+    ω)) = (a i).UpperStack (ψ i ω) := by
   classical
   refine (add_zero _).trans ((Fintype.sum_option _).trans ((add_comm _ _).trans (congrArg (· + (a i).w0) ?_)))
   rw [Fintype.sum_sigma, sum_eq_single i (fun j _ hj => sum_eq_zero fun l _ => ?_) (by simp)]
@@ -142,7 +148,8 @@ variable [Fintype A] (s : ℝ) {t u : Compatibility A} {χ : A → ∀ l, t.X l}
 
 def pairEncoding (χ : A → ∀ l, t.X l) (ψ : A → ∀ l, u.X l) (ω : A) : ∀ v, (pair2 s t u).X v := Sum.rec (χ ω) (ψ ω)
 
-theorem pair_representation (ht : IsDeterministic2 t χ) (hu : IsDeterministic2 u ψ) : HasWeightedRepresentation (pair2 s t u) (fun _ => 1) (pairEncoding s χ ψ) := by
+theorem pair_representation (ht : IsDeterministic2 t χ) (hu : IsDeterministic2 u ψ) : HasWeightedRepresentation
+    (pair2 s t u) (fun _ => 1) (pairEncoding s χ ψ) := by
   classical
   have h := (weighted_product_representation s (fun β α => if β = α then 1 else 0) ht hu).restrict2 (f := fun ω : A => (ω, ω))
     (fun _ _ h => congrArg Prod.fst h) fun σ hσ => ite_eq_right fun h => hσ ⟨σ.1, Prod.ext rfl h⟩
@@ -166,7 +173,8 @@ def matrixPairEncoding (χ : ∀ k, A → ∀ l, (b k).X l) (ψ : ∀ i, A → �
 theorem matrix_pair_representation (hb : ∀ k, IsDeterministic2 (b k) (χ k)) (ha : ∀ i, IsDeterministic2 (a i) (ψ i)) :
     HasWeightedRepresentation (matrixPair s b a m) (fun σ => m σ.1.1 σ.1.2) (matrixPairEncoding s m χ ψ) := by
   classical
-  have h := (weighted_product_representation s (fun β α => if β.2 = α.2 then m β.1 α.1 else 0) (deterministic_matrix_block hb) (deterministic_matrix_block ha)).restrict2
+  have h := (weighted_product_representation s (fun β α => if β.2 = α.2 then m β.1 α.1 else 0)
+      (deterministic_matrix_block hb) (deterministic_matrix_block ha)).restrict2
     (f := fun σ : (κ × ι) × A => ((σ.1.1, σ.2), (σ.1.2, σ.2)))
     (fun _ _ h => by simp only [Prod.ext_iff] at h ⊢; exact ⟨⟨h.1.1, h.2.1⟩, h.1.2⟩)
     fun σ hσ => ite_eq_right fun h => hσ ⟨((σ.1.1, σ.2.1), σ.1.2), Prod.ext rfl (Prod.ext rfl h)⟩

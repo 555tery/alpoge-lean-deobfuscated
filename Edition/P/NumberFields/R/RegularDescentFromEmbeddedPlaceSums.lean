@@ -13,7 +13,7 @@ import P.Arithmetic.T.TangentSpecializationByUniqueness
 import P.Arithmetic.T.TangentMinorsOverGeneratedFields
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
 open NumberField Height MvPolynomial Module ArithmeticCore.V
 open StatementData (ht)
 open ArithmeticCore.V.Vojta (Good Lift Bounded2 Exceptional2 AlgOfSize2 Specialises2 IsTangentData tangentLogMinor SumProductState TangentUniquenessAndQuotientBounds IndependentParameterField)
@@ -170,9 +170,9 @@ private theorem specialises_right_of_sum_elim {γ τ K F : Type} [CommRing K] [C
 
 private theorem small_aux_polynomial_of_embedded_place_sum (hTLe4 : heightRecursionProperties) (G : ℕ → ℕ) (hG : Good G) (hL : Vojta.Size2.BoxEstimates G)
     (hSR : ChartMergeStatement G) (g : ℕ) (σ ν : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν]
-    (S : SumProductState σ) (X : DerivationFrame) (c' : S.γ → X.K) (x' : σ ⊕ ν → X.K) (v' : σ → σ ⊕ ν → X.K) (IsChartData : Fin X.s ≃ S.T)
+    (S : SumProductState σ) (X : DerivationFrame) (c' : S.γ → X.K) (x' : σ ⊕ ν → X.K) (v' : σ → σ ⊕ ν → X.K) (embed15 : Fin X.s ≃ S.T)
     (K₀ : Type) [Field K₀] [CharZero K₀] (ι : K₀ →+* X.K) (shiftDerivation : Basis (Fin (card σ)) K₀ (Derivation ℚ K₀ K₀))
-    (x₀ : σ ⊕ ν → K₀) (e : Fin (card σ) ≃ σ) (hcard : card (σ ⊕ ν) ≤ g) (hT : ∀ i, X.T i = x' (.inl (IsChartData i)))
+    (x₀ : σ ⊕ ν → K₀) (e : Fin (card σ) ≃ σ) (hcard : card (σ ⊕ ν) ≤ g) (hT : ∀ i, X.T i = x' (.inl (embed15 i)))
     (hS : Sized2 (G g) X (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x')
     (hWitness : ∀ s l, AlgOfSize2 (G^[5] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) (v' s l))
     (hIndexJ : ∀ I, AlgOfSize2 (G^[5] g) (S.linear_combination_not_torsion c' (x' ∘ .inl)) (tangentLogMinor x' v' I))
@@ -192,11 +192,11 @@ private theorem small_aux_polynomial_of_embedded_place_sum (hTLe4 : heightRecurs
   let u : B → Fin (card σ) → K₀ := fun I => x₀ ∘ I.1 ∘ e
   have hIotaU3 : ∀ a i, ι (u a i) = x' (a.1 (e i)) := fun a i => (hx' _).symm
   have hIotaDeriv : ∀ a, ι (logJacobianDet shiftDerivation (u a)) = tangentLogMinor x' v' a.1 := fun a => hfr a.1
-  have hT₀ : X.T = ι ∘ fun i => x₀ (.inl (IsChartData i)) := funext fun i => by simp [hT, hx']
+  have hT₀ : X.T = ι ∘ fun i => x₀ (.inl (embed15 i)) := funext fun i => by simp [hT, hx']
   have hnB : card σ + card B ≤ G^[5] g :=
     (card_add_card_le_growth2 hG B (Fintype.card_subtype_le _) hcard).trans hPowLe2
   obtain ⟨pts, hWitness3, hrel⟩ := hSR (G^[5] g) X (S.U ⊕ S.T) S.γ (σ ⊕ ν) (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x'
-    (sized_mono4 hS hPowLe2) K₀ hfg ι (card σ) shiftDerivation (fun i => x₀ (.inl (IsChartData i))) hT₀ B u hnB
+    (sized_mono4 hS hPowLe2) K₀ hfg ι (card σ) shiftDerivation (fun i => x₀ (.inl (embed15 i))) hT₀ B u hnB
     (fun a i => by rw [hIotaU3]; exact alg_of_size_mono3 (hS.size.2.1 _) hPowLe2)
     (fun a => ⟨fun h0 => a.2 (by rw [← hIotaDeriv, h0, map_zero]), by rw [hIotaDeriv]; exact hIndexJ a.1⟩)
   let E : IndependentParameterField := { K := X.K, τ := S.U ⊕ S.T, y := S.linear_combination_not_torsion c' (x' ∘ .inl), indep := hS.indep }
@@ -282,10 +282,10 @@ private theorem small_aux_polynomial_of_embedded_place_sum (hTLe4 : heightRecurs
     (fun j => by rw [(hc j).2]; exact (mul_le_mul_of_nonneg_right hIterateLe4 (ht_nonneg _)).trans (hcj j))
     (fun l => by rw [(hx l).2]; exact Finset.single_le_sum (fun i _ => ht_nonneg (x i)) (Finset.mem_univ l))
     a b (by rw [hFrameEstimate]; exact_mod_cast hineq _ hlt)
-  · have hTMul2 : (fun i => z.val (X.T i)) = (fun i : S.T => x (.inl i)) ∘ IsChartData :=
+  · have hTMul2 : (fun i => z.val (X.T i)) = (fun i : S.T => x (.inl i)) ∘ embed15 :=
       funext fun i => by rw [hT]; exact (hx _).2
     rw [hTMul2, ← Function.iterate_succ_apply' G 5] at hSumZero3
-    obtain ⟨H, hH, hIndexWeightEq, hHeight, homogeneousEvaluation⟩ := has_small_aux_polynomial_of_comp_equiv IsChartData hSumZero3
+    obtain ⟨H, hH, hIndexWeightEq, hHeight, homogeneousEvaluation⟩ := has_small_aux_polynomial_of_comp_equiv embed15 hSumZero3
     exact ⟨H, hH, hIndexWeightEq.trans (growth_iterate_mono17 hG (by norm_num) le_rfl), hHeight, homogeneousEvaluation⟩
   · exact growth_iterate_mono17 hG (by norm_num) hg'
   · have h1 : (g' : ℝ) ≤ G^[6] g' := by exact_mod_cast self_le_iterate11 hG 6 g'
@@ -295,7 +295,7 @@ private theorem small_aux_polynomial_of_embedded_place_sum (hTLe4 : heightRecurs
 theorem place_specialization_step : FieldReductionOfFrameEstimates := by
   intro hTLe4 hTB G G' hL hEstimates hPowLeT hFiniteFibre hPBound2 hSR g σ ν _ _ _ _ ρ S hcard hρ hS F _ _ g' r hg' hr x v c hT hApprox hV hdisc hc
   have hG := hL.1
-  obtain ⟨X, c', x', IsChartData, hTLe2, hSizeAux5, hSp, hRhoPos⟩ := hFiniteFibre g σ ν F ρ S x v c hcard hρ hS hT hApprox
+  obtain ⟨X, c', x', embed15, hTLe2, hSizeAux5, hSp, hRhoPos⟩ := hFiniteFibre g σ ν F ρ S x v c hcard hρ hS hT hApprox
   by_cases hind : AlgebraicIndependent ℚ (x' ∘ .inl)
   swap
   · exact .inl (exceptional_mono6 (exceptional_of_algebraic_dependence G hG hEstimates g σ ν F S X c' x' c x hSizeAux5 hSp hind)
@@ -304,7 +304,7 @@ theorem place_specialization_step : FieldReductionOfFrameEstimates := by
     (jacobian_ne_zero_of_specialization σ ν X.K F ρ x' x (specialises_right_of_sum_elim hSp) hT.2.1)
   obtain ⟨K₀, _, _, ι, shiftDerivation, x₀, e, hFG, hIotaX2, hJac⟩ := tangent_minors_over_generated_field tangent_uniqueness hTB σ ν X.K ρ x' v' hT' hind
   obtain ⟨𝒢, hFewOpt, hFamilySpec16, hrel⟩ :=
-    small_aux_polynomial_of_embedded_place_sum hTLe4 G hG hEstimates hSR g σ ν S X c' x' v' IsChartData K₀ ι shiftDerivation x₀ e hcard hTLe2 hSizeAux5 hv' hIndexJ hFG hIotaX2 hJac
+    small_aux_polynomial_of_embedded_place_sum hTLe4 G hG hEstimates hSR g σ ν S X c' x' v' embed15 K₀ ι shiftDerivation x₀ e hcard hTLe2 hSizeAux5 hv' hIndexJ hFG hIotaX2 hJac
   rcases exists_specialisation_of_finset G hG hEstimates hPBound2 g σ ν S X c' x' 𝒢 hSizeAux5 hFewOpt F c x hSp with hE | ⟨z, hGeneratorsMem2, hInput5, hzx⟩
   · exact .inr (.inl (exceptional_mono6 hE (iterate_le_lift_of_le_ninety_nine hL (by norm_num) g)))
   have hValEq14 := tangent_specialization_of_uniqueness tangent_uniqueness σ ν X.K F ρ z x' v' x v hT' hT hzx fun s l => hGeneratorsMem2 _ (hFamilySpec16 s l)
@@ -314,4 +314,4 @@ theorem place_specialization_step : FieldReductionOfFrameEstimates := by
   · exact ((hTLe4 F).2.1 _ _ hle).trans hdisc
   · exact fun j => (mul_le_mul_of_nonneg_right (by exact_mod_cast hle) (ht_nonneg _)).trans (hc j)
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

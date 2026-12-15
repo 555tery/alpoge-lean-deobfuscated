@@ -128,7 +128,8 @@ private lemma specialize_affine_add_eq_zero (hτ : Function.Injective τ) {x₁ 
   exact Point.add_of_Y_eq rfl (by rw [map_negY])
 
 private lemma specialize_prime_order_multiples (hτ : Function.Injective τ) (p : ℕ) (hp : p.Prime)
-    (EffectiveAlgebra : WeierstrassCurve K) (hW : W.map τ = EffectiveAlgebra) (HasThreeStepBoxReduction : WeierstrassCurve L) (hW8 : W.map σ = HasThreeStepBoxReduction)
+    (EffectiveAlgebra : WeierstrassCurve K) (hW : W.map τ = EffectiveAlgebra) (HasThreeStepBoxReduction :
+        WeierstrassCurve L) (hW8 : W.map σ = HasThreeStepBoxReduction)
     (T : EffectiveAlgebra.toAffine.Point) (hValEq : addOrderOf T = p) (x y : ℕ → A)
     (hxy : ∀ k, 0 < k → k < p → ∃ h, k • T = Point.some (W' := EffectiveAlgebra.toAffine) (τ (x k)) (τ (y k)) h)
     (hΔ : IsUnit W.Δ)

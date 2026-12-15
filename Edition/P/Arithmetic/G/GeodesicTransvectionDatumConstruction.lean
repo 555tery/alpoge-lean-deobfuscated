@@ -8,7 +8,8 @@ import P.Arithmetic.T.TransvectionFiberLawDependencies
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.WindowWeightTheory.isWindowWeight.Datum3
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore.E
+    ArithmeticCore.E.DegreeCompatible ArithmeticCore.E.WindowWeightTheory
 
 theorem discriminant_second_factor_adapted : AdaptedOfWithinBounds := by
   intro A σ _ _ Z α γ y ρ k H N π' F s hs
@@ -32,7 +33,8 @@ theorem auxiliary_estimate_of_coordinate_laws (hV : wittCoordinateLaws) : DatumO
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hMono, hCore, hExistsE⟩ := hV
   intro A σ _ _ Z z α γ y ρ k H N π hC hαγ hinj hle hH hfin hint
   classical
-  have key : ∀ v, ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) (transvectionElem Z α γ 1 (N v)) (2 * π + 2 * H * Real.exp (z γ - z α)) := by
+  have key : ∀ v, ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) (transvectionElem Z α γ 1 (N v))
+      (2 * π + 2 * H * Real.exp (z γ - z α)) := by
     intro v
     have h1 := hCore Z z π hC α γ hαγ (N v)
     have hAbsLe : |((N v : ℤ) : ℝ)| ≤ (H : ℝ) := by

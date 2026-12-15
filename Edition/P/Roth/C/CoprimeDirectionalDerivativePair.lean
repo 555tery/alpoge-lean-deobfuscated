@@ -92,8 +92,8 @@ private theorem pderiv_eq_zero_of_self_dvd {q : BivariatePolynomial p} (i : Fin 
   have hi : 0 < degreeOf i q := by omega
   have hlt : degreeOf i (pderiv i q) < degreeOf i q := by
     rw [degreeOf_lt_iff hi]
-    intro m' hmLtZ
-    have h1 : (pderiv i q).coeff m' ≠ 0 := mem_support_iff.mp hmLtZ
+    intro m' hmMem
+    have h1 : (pderiv i q).coeff m' ≠ 0 := mem_support_iff.mp hmMem
     rw [coeff_pderiv] at h1
     have h3 := monomial_le_degreeOf i (mem_support_iff.mpr (left_ne_zero_of_mul h1))
     rw [Finsupp.add_apply, Finsupp.single_eq_same] at h3

@@ -8,7 +8,7 @@ import P.Arithmetic.N.NamedPointAndTransferSpecifications
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 open ArithmeticCore.ExtendedVars.PrimeDefects.TransferCertificate
 variable {F : Type} [Field F]
@@ -90,7 +90,7 @@ theorem tangent_vector_eq_zero {x : σ ⊕ Fin r → F} {V : Matrix σ (σ ⊕ F
   set J : Matrix (Fin r) (Fin r) F :=
     Matrix.of fun i m => aeval (Sum.elim c₀ x) (pderiv (.inr (.inr m)) (𝓛.ρ i)) with hIndexJ
   have hDetJNeZero : J.det ≠ 0 := by
-    have h := hBound27.hRoots
+    have h := hBound27.isGood2
     rw [jacobian5, ← AlgHom.coe_toRingHom, RingHom.map_det] at h
     convert h using 2
     ext i m
@@ -160,13 +160,13 @@ theorem sum_fullTangentJacobian_mul_column (hBound27 : FieldInequalityAt 𝓛 c�
   rcases a with j | i'
   · by_cases hj : j ∈ Finset.univ.map 𝓛.e
     · obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hj
-      simp [fullTangentJacobian, embeddedIndicator, apply_ite, hBound27.hIdentityBlock k i, 𝓛.e.injective.eq_iff, eq_comm]
+      simp [fullTangentJacobian, embeddedIndicator, apply_ite, hBound27.A_inl k i, 𝓛.e.injective.eq_iff, eq_comm]
     · have hJNeImage : j ≠ 𝓛.e k := fun h => hj (h ▸ Finset.mem_map_of_mem _ (Finset.mem_univ k))
-      have h := (hBound27.hTangent k).2 j hj
+      have h := (hBound27.hSolutions2 k).2 j hj
       simp only [evalParamsVars_eq_aeval2] at h
       simp only [fullTangentJacobian, Matrix.of_apply, Sum.elim_inl, hj, ↓reduceIte]
       simp [embeddedIndicator, hJNeImage, Fintype.sum_sum_type, aeval_rename, Sum.elim_comp_map, h]
-  · simpa [fullTangentJacobian, embeddedIndicator, evalParamsVars_eq_aeval2] using (hBound27.hTangent k).1 i'
+  · simpa [fullTangentJacobian, embeddedIndicator, evalParamsVars_eq_aeval2] using (hBound27.hSolutions2 k).1 i'
 
 theorem eq_zero_of_fullTangentJacobian_mulVec_eq_zero (hBound27 : FieldInequalityAt 𝓛 c₀ x V A) (u : σ ⊕ Fin r → F)
     (hu : ∀ a, ∑ l, aeval (Sum.elim c₀ x) (fullTangentJacobian 𝓛 a l) * u l = 0) : u = 0 := by

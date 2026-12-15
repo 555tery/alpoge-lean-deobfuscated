@@ -112,7 +112,7 @@ structure StandardEtaleChart (A : AbelianVariety4 F) (n : ℕ) where
   [expTower : IsScalarTower F (MvPolynomial (Fin n) F) S]
   [intervalProjection2 : Algebra.IsStandardEtale (MvPolynomial (Fin n) F) S]
   θ : Complex.specOverField F S ⟶ A.X
-  [theta_tangent_eq_zero_of_proportional : IsOpenImmersion (Complex.underlyingSchemeHom θ)]
+  [vanishing4 : IsOpenImmersion (Complex.underlyingSchemeHom θ)]
   o : S →ₐ[F] F
   one : 1 = Complex.specOverMap2 o ≫ θ
   U : A.X.left.Opens
@@ -121,7 +121,7 @@ structure StandardEtaleChart (A : AbelianVariety4 F) (n : ℕ) where
   mem : ∀ x ∈ U, x ∈ Set.range (Complex.underlyingSchemeHom θ)
 
 attribute [instance] StandardEtaleChart.ring StandardEtaleChart.alg StandardEtaleChart.isAlgebraic_of_separating_polynomial StandardEtaleChart.expTower StandardEtaleChart.intervalProjection2
-    StandardEtaleChart.theta_tangent_eq_zero_of_proportional
+    StandardEtaleChart.vanishing4
 
 theorem exists_standard_etale_chart (A : AbelianVariety4 F) : ∃ n, Nonempty (StandardEtaleChart A n) := by
   obtain ⟨R, _, _, θ, _, w, hw⟩ :=
@@ -173,10 +173,10 @@ theorem trdeg_localization_away [IsDomain S] {f : S} (h : f ≠ 0) :
     rw [← map_pow, mul_comm] at hp
     exact .of_mul (mem_nonZeroDivisors_of_ne_zero (by
       rw [map_pow]; exact (P.hasMap.2.pow k).ne_zero)) (hi _) (hp ▸ hi p)⟩
-  have hAtZero3 : Submonoid.powers f ≤ nonZeroDivisors _ := powers_le_nonZeroDivisors_of_noZeroDivisors h
-  have := IsLocalization.isDomain_localization hAtZero3
+  have hfNe : Submonoid.powers f ≤ nonZeroDivisors _ := powers_le_nonZeroDivisors_of_noZeroDivisors h
+  have := IsLocalization.isDomain_localization hfNe
   have : FaithfulSMul S (Localization.Away f) :=
-    (faithfulSMul_iff_algebraMap_injective _ _).2 (IsLocalization.injective _ hAtZero3)
+    (faithfulSMul_iff_algebraMap_injective _ _).2 (IsLocalization.injective _ hfNe)
   have := IsLocalization.isAlgebraic (Localization.Away f) (Submonoid.powers f)
   rw [← trdeg_add_eq F S, trdeg_eq_zero (R := S), add_zero,
     ← trdeg_add_eq F (MvPolynomial (Fin n) F), trdeg_eq_zero (R := MvPolynomial _ _), add_zero,
@@ -212,8 +212,8 @@ theorem StandardEtaleChart.affine_open_ringKrullDim_le {A : AbelianVariety4 F} (
       rfl⟩ ⟨_, y, rfl⟩
   obtain ⟨f, h4, h5⟩ := Affine.exists_basic_open_neighborhood (S := C.S)
     (θ.isOpenEmbedding.isOpen_range.preimage (Complex.underlyingSchemeHom C.θ).continuous) h3
-  have hAtZero3 : f ≠ 0 := fun e => h4 (e ▸ zero_mem _)
-  have := IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hAtZero3)
+  have hfNe : f ≠ 0 := fun e => h4 (e ▸ zero_mem _)
+  have := IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hfNe)
   obtain ⟨w, hw⟩ :=
     Affine.factor_through_affine_open θ
     (Affine.specMap5 (algebraMap C.S (Localization.Away f)) ≫ Complex.underlyingSchemeHom C.θ) (by
@@ -230,9 +230,9 @@ theorem StandardEtaleChart.affine_open_ringKrullDim_le {A : AbelianVariety4 F} (
       ← PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical]
     exact (Affine.specMap5 w).isOpenEmbedding.isOpen_range.dense ⟨_, ⟨⊥, Ideal.isPrime_bot⟩, rfl⟩
   exact ring_krull_dim_le_of_trdeg_le2 (K := F) ((trdeg_le_of_injective u (funext hu ▸ inj)).trans_eq
-    (trdeg_localization_away hAtZero3))
+    (trdeg_localization_away hfNe))
 
-theorem StandardEtaleChart.dim_eq_num_coordinates {A : AbelianVariety4 F} (C : StandardEtaleChart A n) : dimension2 A = n := by
+theorem StandardEtaleChart.dimension_eq2 {A : AbelianVariety4 F} (C : StandardEtaleChart A n) : dimension2 A = n := by
   have e : topologicalKrullDim A.X.left = n := by
     refine le_antisymm ?_ ((num_coordinates_le_ringKrullDim C.o).trans
       ((PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim C.S).symm.trans_le
@@ -253,6 +253,6 @@ theorem StandardEtaleChart.dim_eq_num_coordinates {A : AbelianVariety4 F} (C : S
 
 theorem exists_jacobian_chart_of_dimension (A : AbelianVariety4 F) : Nonempty (StandardEtaleChart A (dimension2 A)) := by
   obtain ⟨n, ⟨C⟩⟩ := exists_standard_etale_chart A
-  exact C.dim_eq_num_coordinates ▸ ⟨C⟩
+  exact C.dimension_eq2 ▸ ⟨C⟩
 
 end ArithBounds.AbelianVariety2

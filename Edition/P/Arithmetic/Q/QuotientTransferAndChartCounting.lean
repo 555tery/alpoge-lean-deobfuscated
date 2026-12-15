@@ -122,7 +122,8 @@ theorem quotient_transfer_certificate : QuotientOfSizeTransfer := by
     nlinarith [Nat.zero_le (card Ψ * e), Nat.zero_le g]
   have hD : (∏ f, aeval w (den f)) ^ g ≠ 0 :=
     pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun f _ => hNonzero f)
-  refine ⟨clearedQuotientSubst3 g num den P, clearedQuotientSubst3 g num den Q, polynomial_bound_mono hsize (bounded_cleared_quotient_subst3 hnd hP),
+  refine ⟨clearedQuotientSubst3 g num den P, clearedQuotientSubst3 g num den Q, polynomial_bound_mono hsize
+      (bounded_cleared_quotient_subst3 hnd hP),
     polynomial_bound_mono hsize (bounded_cleared_quotient_subst3 hnd hQ), ?_, ?_⟩
   · rw [aeval_cleared_quotient_subst3 w q hrel hQ.1]
     exact mul_ne_zero hD hPolyRelation
@@ -307,7 +308,8 @@ theorem certificate_map_compatibility : CertificateMapCompatibility := by
   intro σ _ _ s s' r r' D W l' κ S S' _ _ f z
   refine ⟨active_ratio_variable_map f κ z, base_det_map f κ z, ?_, ?_⟩
   · rintro ((((_ | l) | l) | ⟨(_ | l), (a | j)⟩) | (_ | j)) <;>
-      simp [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, map_x_apply, active_ratio_variable_map, base_det_map, forms_map, row_replacement_det_map, snoc_matrix_map, lead_map,
+      simp [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, map_x_apply, active_ratio_variable_map,
+          base_det_map, forms_map, row_replacement_det_map, snoc_matrix_map, lead_map,
           apply_ite f, map_ofNat]
   · simp [GaussianRayAgreement.auxiliary_structure_of_components, map_x_apply, active_ratio_variable_map, map_prod]
 

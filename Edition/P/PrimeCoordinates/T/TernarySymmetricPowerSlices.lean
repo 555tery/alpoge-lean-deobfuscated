@@ -61,7 +61,8 @@ theorem rowFormProduct_homogeneous2 (g : Matrix (Fin 3) (Fin 3) K) (m : WittMult
     simpa using (linearForm_homogeneous g r).pow (m.1 r)
   rwa [sum_exponents_eq_degree] at this
 
-theorem rowForm_eq_X_of_single {g : Matrix (Fin 3) (Fin 3) K} {r i : Fin 3} (h : g r = Pi.single i 1) : ratio_scalar_descends g r = X i := by
+theorem rowForm_eq_X_of_single {g : Matrix (Fin 3) (Fin 3) K} {r i : Fin 3} (h : g r = Pi.single i 1) :
+    ratio_scalar_descends g r = X i := by
   rw [ratio_scalar_descends, Finset.sum_eq_single i (fun k _ hk => by simp [h, hk]) (by simp)]
   simp [h]
 
@@ -73,16 +74,20 @@ theorem homogeneous_substitution_matrix_one : homogeneousSubstitutionMatrix (1 :
   ext m m'
   have : ∀ r, ratio_scalar_descends (1 : Matrix (Fin 3) (Fin 3) K) r = X r := fun r =>
     rowForm_eq_X_of_single (funext fun i => by simp [Matrix.one_apply, Pi.single_apply, eq_comm])
-  simp [symPow_apply_eq_coeff, mapVector, this, prod_X_pow_eq_monomial3, coeff_monomial, Matrix.one_apply, toFinsupp_injective2.eq_iff, eq_comm]
+  simp [symPow_apply_eq_coeff, mapVector, this, prod_X_pow_eq_monomial3, coeff_monomial, Matrix.one_apply,
+      toFinsupp_injective2.eq_iff, eq_comm]
 
-theorem aeval_rowForm_eq_mul (g γ : Matrix (Fin 3) (Fin 3) K) (r : Fin 3) : aeval (ratio_scalar_descends γ) (ratio_scalar_descends g r) = ratio_scalar_descends (g * γ) r := by
+theorem aeval_rowForm_eq_mul (g γ : Matrix (Fin 3) (Fin 3) K) (r : Fin 3) : aeval (ratio_scalar_descends γ)
+    (ratio_scalar_descends g r) = ratio_scalar_descends (g * γ) r := by
   simp only [ratio_scalar_descends, map_sum, map_mul, aeval_C, aeval_X, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul,
     algebraMap_eq, mul_assoc]
   exact Finset.sum_comm
 
-theorem homogeneous_substitution_matrix_mul (g γ : Matrix (Fin 3) (Fin 3) K) : homogeneousSubstitutionMatrix (g * γ) n = homogeneousSubstitutionMatrix γ n * homogeneousSubstitutionMatrix g n := by
+theorem homogeneous_substitution_matrix_mul (g γ : Matrix (Fin 3) (Fin 3) K) : homogeneousSubstitutionMatrix (g * γ) n =
+    homogeneousSubstitutionMatrix γ n * homogeneousSubstitutionMatrix g n := by
   ext m m'
-  have e : mapVector (g * γ) m'.1 = aeval (ratio_scalar_descends γ) (mapVector g m'.1) := by simp only [mapVector, map_prod, map_pow, aeval_rowForm_eq_mul]
+  have e : mapVector (g * γ) m'.1 = aeval (ratio_scalar_descends γ) (mapVector g m'.1) := by simp only [mapVector,
+      map_prod, map_pow, aeval_rowForm_eq_mul]
   rw [symPow_apply_eq_coeff, e, eq_sum_monomial_of_homogeneous (rowFormProduct_homogeneous2 g m'), map_sum, coeff_sum, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [aeval_monomial, algebraMap_eq, coeff_C_mul, Finsupp.prod_fintype _ _ (by simp), mul_comm]
@@ -121,8 +126,10 @@ theorem symPow_up_of_single_row {g : Matrix (Fin 3) (Fin 3) K} {r i : Fin 3} (h 
 
 variable {W : Type} [AddCommGroup W] [Module K W]
 
-theorem symPow_action_up_of_single_row {g : Matrix (Fin 3) (Fin 3) K} {r i : Fin 3} (h : g r = Pi.single i 1) {y : WittMultiIndex (n + 1) → W}
-    (hy : ∀ m, m.1 r = 0 → y m = 0) : act2 W (homogeneousSubstitutionMatrix g (n + 1)) y ∘ up i = act2 W (homogeneousSubstitutionMatrix g n) (y ∘ up r) := by
+theorem symPow_action_up_of_single_row {g : Matrix (Fin 3) (Fin 3) K} {r i : Fin 3} (h : g r = Pi.single i 1)
+    {y : WittMultiIndex (n + 1) → W}
+    (hy : ∀ m, m.1 r = 0 → y m = 0) : act2 W (homogeneousSubstitutionMatrix g (n + 1)) y ∘ up i =
+        act2 W (homogeneousSubstitutionMatrix g n) (y ∘ up r) := by
   funext m
   rw [Function.comp_apply, arithmeticAction_apply, arithmeticAction_apply]
   refine (Fintype.sum_of_injective (up r) (up_injective r) _ _ (fun m' hm' => ?_) fun m' => ?_).symm
@@ -183,9 +190,11 @@ def IsPermutedBlock (g : Matrix (Fin 3) (Fin 3) K) (σ τ : Equiv.Perm (Fin 3)) 
 
 variable {g : Matrix (Fin 3) (Fin 3) K} {σ τ : Equiv.Perm (Fin 3)} {h : Matrix (Fin 2) (Fin 2) K}
 
-theorem IsPermutedBlock.dehomogenize_rowFormProduct (hg : IsPermutedBlock g σ τ h) (a : Fin 3 → ℕ) : dehomogenizePermuted K τ (mapVector g a) =
+theorem IsPermutedBlock.dehomogenize_rowFormProduct (hg : IsPermutedBlock g σ τ h) (a : Fin 3 →
+    ℕ) : dehomogenizePermuted K τ (mapVector g a) =
     Polynomial.monomial (a (σ 2)) (linearForm h 0 ^ a (σ 0) * linearForm h 1 ^ a (σ 1)) := by
-  have e : ∀ r, dehomogenizePermuted K τ (ratio_scalar_descends g (σ r)) = ![Polynomial.C (linearForm h 0), Polynomial.C (linearForm h 1), Polynomial.X] r := by
+  have e : ∀ r, dehomogenizePermuted K τ (ratio_scalar_descends g (σ r)) = ![Polynomial.C (linearForm h 0),
+      Polynomial.C (linearForm h 1), Polynomial.X] r := by
     intro r
     have hr : ∀ i, g (σ r) (τ i) = !![h 0 0, h 0 1, 0; h 1 0, h 1 1, 0; 0, 0, 1] r i := fun i =>
       congrFun (congrFun hg r) i
@@ -199,7 +208,8 @@ theorem IsPermutedBlock.symPow_action_slice (hg : IsPermutedBlock g σ τ h) {d 
   funext r
   have e : ∀ m', homogeneousSubstitutionMatrix g n (slice τ hd r) m' =
       if m'.1 (σ 2) = n - d then (linearForm h 0 ^ m'.1 (σ 0) * linearForm h 1 ^ m'.1 (σ 1)).coeff r else 0 := fun m' => by
-    rw [symPow_apply_eq_coeff, ← coeff_dehomogenizePermuted τ (rowFormProduct_homogeneous2 g m'), hg.dehomogenize_rowFormProduct, slice_zero, slice_two,
+    rw [symPow_apply_eq_coeff, ← coeff_dehomogenizePermuted τ (rowFormProduct_homogeneous2 g m'),
+        hg.dehomogenize_rowFormProduct, slice_zero, slice_two,
       Polynomial.coeff_monomial]
     split_ifs <;> rfl
   rw [Function.comp_apply, arithmeticAction_apply, arithmeticAction_apply]

@@ -64,7 +64,8 @@ theorem weighted_error_div_le {A : Type} [Fintype A] (r ℓ : W → ℝ) (lam : 
   have h3 : η * m * ∑ w, wt w * ℓ w ≤ η * m * V := mul_le_mul_of_nonneg_left hℓ (by positivity)
   nlinarith
 
-theorem weighted_positive_mixed_difference_le (hDivBound : WeightedMixedDifferenceBound) (hwt : ∀ w, 0 ≤ wt w) {A I : Type} [Fintype A] [Fintype I]
+theorem weighted_positive_mixed_difference_le (hDivBound : WeightedMixedDifferenceBound) (hwt : ∀ w,
+    0 ≤ wt w) {A I : Type} [Fintype A] [Fintype I]
     (L : A → I → W → ℝ) (lam : I → W → ℝ) (c R : A → W → ℝ) (m : A → ℝ) (Q U : ℝ) (hm : ∀ a, 0 < m a)
     (hc : ∀ a, ∑ w, wt w * c a w = 0) (hL : ∀ a i, ∑ w, wt w * L a i w = 0)
     (hloc : ∀ a i w, c a w + m a * (L a i w - lam i w) ≤ R a w) (hQ : ∀ a, (∑ w, wt w * R a w) / m a ≤ Q)
@@ -108,7 +109,8 @@ theorem omega_add_le_local_slacks {A I : Type} {L : A → I → W → ℝ} {lam 
   unfold localSlack at g1 g2 hComp10 ⊢
   rcases h with h | h <;> linarith
 
-theorem weighted_positive_omega_difference_le (hFactor : WeightedPositiveDifferenceBound) (hwt : ∀ w, 0 ≤ wt w) {A I : Type} (L : A → I → W → ℝ) (lam : I → W → ℝ)
+theorem weighted_positive_omega_difference_le (hFactor : WeightedPositiveDifferenceBound) (hwt : ∀ w,
+    0 ≤ wt w) {A I : Type} (L : A → I → W → ℝ) (lam : I → W → ℝ)
     (c R : A → W → ℝ) (m : A → ℝ) (Q U : ℝ) (a₀ a₁ : A) (o i i' : I) (Ω Ω' : W → ℝ) (hm : ∀ a, 0 < m a)
     (hc : ∀ a, ∑ w, wt w * c a w = 0) (hL : ∀ a i, ∑ w, wt w * L a i w = 0)
     (hloc : ∀ a i w, c a w + m a * (L a i w - lam i w) ≤ R a w) (hQ : ∀ a, (∑ w, wt w * R a w) / m a ≤ Q)
@@ -144,7 +146,8 @@ theorem weighted_positive_omega_difference_le (hFactor : WeightedPositiveDiffere
     linarith [hsg a₀ i, hsg a₁ o]
   linarith [hs i, hs i']
 
-theorem eight_mul_add_add_le_height_bound {towerBound4 g₂ G E η H ρ n V U Q : ℝ} (hPowerBound : 0 ≤ towerBound4) (hg : 0 ≤ g₂) (hG : 0 ≤ G) (hE : 0 ≤ E)
+theorem eight_mul_add_add_le_height_bound {towerBound4 g₂ G E η H ρ n V U Q : ℝ} (hPowerBound : 0 ≤ towerBound4)
+    (hg : 0 ≤ g₂) (hG : 0 ≤ G) (hE : 0 ≤ E)
     (hη : 0 ≤ η) (hH : 0 ≤ H) (hρ : 0 ≤ ρ) (hn : 0 < n) (hV : V ≤ G * H) (hV0 : 0 ≤ V)
     (hU : U = 2 * E + (2 * towerBound4 + 1) * (η * V + ρ / n)) (hQ : Q = ρ + g₂ * U + η * V) :
     8 * (Q + U) + U ≤ (16 + (8 * g₂ + 9) * (2 * towerBound4 + 2)) * (1 + G) * (E + η * H) +

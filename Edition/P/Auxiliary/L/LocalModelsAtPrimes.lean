@@ -39,7 +39,8 @@ theorem nonempty_local_of_prime {ℓ : ℕ} (hℓ : ℓ.Prime) : Nonempty (Z.Loc
   obtain ⟨R⟩ := nonempty_realization finite_support_chain_closure Z.model hf
   obtain ⟨a, ha⟩ := R.exists_lifted_group_action finite_support_chain_closure hf.additionLawsExistIff
   have hp := Z.adapted_delta_condition_of_realization hℓ R
-  obtain ⟨b, hb⟩ := exists_placeEmbedding_of_rank_eq Z.M Z.rep.mass R.T (stepAt PartitionPath.IsAdapted2 Z.F) (fun p => R.upperRay p.1.1 p.2)
+  obtain ⟨b, hb⟩ := exists_placeEmbedding_of_rank_eq Z.M Z.rep.mass R.T (stepAt PartitionPath.IsAdapted2 Z.F) (fun p =>
+      R.upperRay p.1.1 p.2)
     (fun ι _ => by rw [Z.range_labeled_eq_image]; exact Z.gen ι)
     (fun p => (R.upper_ray_saturated_and_growth finite_support_chain_closure hf.additionLawsExistIff hp p.1.2 p.2).1)
     ⟨(⟨_, finite_support_chain_closure.zero⟩, 0), by
@@ -61,7 +62,8 @@ theorem act_frobeniusLift_comm (g : finiteRenamingGroup CoordSlot) {ι : Type} [
     Z.toEquivariantModel2.act_filtration_step g x b hx
   refine Eq.trans ?_ (congrArg D.placeEmbedding.placeImage e).symm
   rw [D.step_eq_of_adapted x b hx, D.step_eq_of_adapted _ b (hx.move g.2)]
-  exact D.R.upper_ray_equivariant finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) D.act D.act_on_move g hx b
+  exact D.R.upper_ray_equivariant finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff
+      (Z.adapted_delta_condition_of_realization hℓ D.R) D.act D.act_on_move g hx b
 end Local2
 end Full2
 

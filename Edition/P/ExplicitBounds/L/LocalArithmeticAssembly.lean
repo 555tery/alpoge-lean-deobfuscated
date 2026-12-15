@@ -45,13 +45,19 @@ namespace ArithBounds.ProjectiveEstimates.LevelPolynomials
 open ProjectiveEstimates.LevelBounds ProjectiveEstimates.IdealPrimes
 
 theorem local_arithmetic_main : LevelPolynomials :=
-  level_bound_of_auxiliary_bounds exists_power_series_root_of_simple universal_symbol_scaling coeff_bound_of_derivative_roots charpoly_aeval_split_companion invariants_factorization
-    (root_bounds_of_components taylor_log_ratio_identity root_constant_coeff_ne_zero normalize_root_and_critical_distances nearest_critical_shift_exists max_one_inv_factorial_abv_mono root_norm_has_prime_integral_exponent
+  level_bound_of_auxiliary_bounds exists_power_series_root_of_simple universal_symbol_scaling
+      coeff_bound_of_derivative_roots charpoly_aeval_split_companion invariants_factorization
+    (root_bounds_of_components taylor_log_ratio_identity root_constant_coeff_ne_zero normalize_root_and_critical_distances
+        nearest_critical_shift_exists max_one_inv_factorial_abv_mono root_norm_has_prime_integral_exponent
       log_ratio_congruence general_root_bound_step unit_root_bound_step root_congruence_step)
-    root_variation_bound_of_basic_and_splitting (localLogFactorBound_of exists_alg_closed_abv_extension residue_ratio_place_bound) logFactorMinor_holds exists_padic_row_reduction
-    (main_of_hypotheses ⟨residue_ratio_smul_add, log_factor_det_mul_of_linearity, det_order_lower_bound, norm_det_le_factorial_mul_column_prod, finite_place_bound_of_residue_bound, large_prime_det_order_bound,
-      small_prime_det_bound, archimedean_det_bound_of_components, local_height_estimate_of_components, exists_galois_embedding_enumeration,
-      height_lower_bound⟩ Construction6.galois_product_formula Construction6.galois_prime_restriction_count Construction6.height_le_averaged_positive_part
+    root_variation_bound_of_basic_and_splitting (localLogFactorBound_of exists_alg_closed_abv_extension
+        residue_ratio_place_bound) logFactorMinor_holds exists_padic_row_reduction
+    (main_of_hypotheses ⟨residue_ratio_smul_add, log_factor_det_mul_of_linearity, det_order_lower_bound,
+        norm_det_le_factorial_mul_column_prod, finite_place_bound_of_residue_bound, large_prime_det_order_bound,
+      small_prime_det_bound, archimedean_det_bound_of_components, local_height_estimate_of_components,
+          exists_galois_embedding_enumeration,
+      height_lower_bound⟩ Construction6.galois_product_formula Construction6.galois_prime_restriction_count
+          Construction6.height_le_averaged_positive_part
           Construction6.ramified_prime_sum_bound)
     level_bound_of_basic_and_growth
 

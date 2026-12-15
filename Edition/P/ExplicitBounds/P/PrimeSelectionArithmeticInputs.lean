@@ -22,7 +22,8 @@ namespace ArithBounds.AbcCriteria
 theorem log_height_eval_bound : Construction6.IntegerLogHeightEvalBound :=
     fun _ _ F z _ _ _ hF hA hB hc hz => log_height_eval_le F z hF hA hB hc hz
 
-theorem exists_controlled_congruence_integer : Construction6.ExistsHeightInCongruenceClass := fun _ E _ hd hX => exists_one_add_mul_pow_height_bounds E hd hX
+theorem exists_controlled_congruence_integer : Construction6.ExistsHeightInCongruenceClass := fun _ E _ hd hX =>
+    exists_one_add_mul_pow_height_bounds E hd hX
 
 theorem common_finite_place_denominator : Construction6.BoundedCommonDenominator2 :=
     fun _ _ t _ hB hB₀ => exists_integral_scaling_logHeight_bound t hB hB₀

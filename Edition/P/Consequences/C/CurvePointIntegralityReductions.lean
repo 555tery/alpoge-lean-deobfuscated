@@ -33,7 +33,8 @@ def LocalHankelCoefficientIntegrality : Prop := ∀ (F K : Type) [Field F] [Numb
         w ((projectiveForm2 z (taylorHankelDet P e D)).coeff β) ≤ 1
 
 def CurvePointBoundsReduction : Prop :=
-  PlaceResidueProperties → MultiplicationTableRigidity → ∀ G G' : ℕ → ℕ, Lift G G' → FunctionArithmeticAndValueBounds G → CurvePointBounds G'
+  PlaceResidueProperties → MultiplicationTableRigidity → ∀ G G' : ℕ → ℕ, Lift G G' → FunctionArithmeticAndValueBounds G →
+      CurvePointBounds G'
 
 def IntegralityReductionAssembly : Prop :=
   TableRigidityFromResidueProperties → CurvePointBoundsReduction → LocalHankelCoefficientIntegrality → IntegralityReduction

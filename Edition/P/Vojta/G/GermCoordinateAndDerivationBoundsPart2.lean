@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SmallPolynomialClosureEstimates
 
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 
 namespace GermCoordinateBounds
 

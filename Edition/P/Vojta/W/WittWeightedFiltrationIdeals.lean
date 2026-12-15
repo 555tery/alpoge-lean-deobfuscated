@@ -12,7 +12,7 @@ public import P.Vojta.W.WeightedWittPerturbationHypotheses
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.WittPerturbationFiltrations
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.Approximation3 ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
@@ -229,7 +229,7 @@ theorem ev_coeff_evalWittPolynomial_wittVariables2 {K ι S : Type} [Field K] [Co
         (evalWittPolynomial p K (AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables p (fun _ : ι => m + 1) K) f)).coeff j := by
     rw [WittVector.map_coeff]; rfl
   rw [h1]
-  simp only [ArithmeticCore.UniformSelection.WittPolynomialInputs.evalWittPolynomial, coe_eval₂Hom]
+  simp only [ArithmeticCore.UniformSelection.SplitGadget.evalWittPolynomial, coe_eval₂Hom]
   rw [eval₂_comp_left, hMapEq12]
   refine coeff_eval_congr_of_coeff_eq_le _ _ _ f j fun l r hr => ?_
   simp only [Function.comp_apply, WittVector.map_coeff, AuxiliaryTheory.CoordinateModels.WittPolynomials.wittVariables,

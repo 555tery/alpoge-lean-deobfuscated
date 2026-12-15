@@ -408,14 +408,14 @@ theorem core_reduction_of_local_inputs : coreReductionFromLocalInputs := by
         simp
     rw [hfin]
     have hPointwise : ∀ q ∈ Ps, (normalizedValue2 (w q) q (𝒜.normalizedBe c t ϑ (cls q)) - 1 -
-        if 𝒜.badPrime (cls q) then ((δ * (δ + 1) ^ 4 * (combinedOffset + 1) : ℕ) : ℝ) * (kappa + 1) else 0) * Real.log (q : ℕ) ≤
+        if 𝒜.isActive2 (cls q) then ((δ * (δ + 1) ^ 4 * (combinedOffset + 1) : ℕ) : ℝ) * (kappa + 1) else 0) * Real.log (q : ℕ) ≤
         (padicValRat q (HasModel2 (cls q) (.inr (.inr 1))) : ℝ) * Real.log (q : ℕ) := by
       intro q hq
       refine mul_le_mul_of_nonneg_right ?_ (Real.log_natCast_nonneg _)
       have h1 := hValEq19 (cls q) q (Finset.mem_filter.2 ⟨hq, rfl⟩)
       refine le_trans ?_ h1
-      have : (conditionalDegreeBound δ (𝒜.badPrime (cls q)) : ℝ) * (((combinedOffset * kappa : ℕ) : ℝ) + 1) ≤
-          if 𝒜.badPrime (cls q) then ((δ * (δ + 1) ^ 4 * (combinedOffset + 1) : ℕ) : ℝ) * (kappa + 1) else 0 := by
+      have : (conditionalDegreeBound δ (𝒜.isActive2 (cls q)) : ℝ) * (((combinedOffset * kappa : ℕ) : ℝ) + 1) ≤
+          if 𝒜.isActive2 (cls q) then ((δ * (δ + 1) ^ 4 * (combinedOffset + 1) : ℕ) : ℝ) * (kappa + 1) else 0 := by
         unfold conditionalDegreeBound
         split_ifs
         · push_cast

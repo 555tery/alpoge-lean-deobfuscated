@@ -18,7 +18,8 @@ open MetricCone CompleteCATZeroSpace LocalModels SubmoduleModel.Sub FiniteRankMo
 variable {K : Type} [Field K]
 
 theorem jets_inverse_rows {H : Matrix (Fin 3) (Fin 3) K} (hH : H.det ≠ 0) :
-    jets H (ratio_scalar_descends (H⁻¹ 0)) = X * C X ∧ jets H (ratio_scalar_descends (H⁻¹ 1)) = X ∧ jets H (ratio_scalar_descends (H⁻¹ 2)) = 1 := by
+    jets H (ratio_scalar_descends (H⁻¹ 0)) = X * C X ∧ jets H (ratio_scalar_descends (H⁻¹ 1)) = X ∧
+        jets H (ratio_scalar_descends (H⁻¹ 2)) = 1 := by
   have h : ∀ r, Matrix.vecMul (H⁻¹ r) H = (1 : Matrix (Fin 3) (Fin 3) K) r := fun r =>
     congrFun (Matrix.nonsing_inv_mul H hH.isUnit) r
   simp [jets_linear_form, h]
@@ -36,7 +37,8 @@ theorem exists_homogeneous_jet_one_zero {H H' : Matrix (Fin 3) (Fin 3) K} (hH : 
   · simp only [map_sub, _root_.map_pow, (jets_inverse_rows hH).2.2, one_pow, sub_sub_cancel_left, dvd_neg, jets_linear_form H l, h₁,
       C_1, sub_add_cancel_left]
     exact pow_dvd_pow_of_dvd (dvd_neg.2 (dvd_mul_right _ _)) q
-  · have h := map_dvd (jets H') (sub_dvd_pow_sub_pow (ratio_scalar_descends (H⁻¹ 2)) (ratio_scalar_descends (H⁻¹ 2) - ratio_scalar_descends l) q)
+  · have h := map_dvd (jets H') (sub_dvd_pow_sub_pow (ratio_scalar_descends (H⁻¹ 2)) (ratio_scalar_descends (H⁻¹ 2) -
+      ratio_scalar_descends l) q)
     rw [sub_sub_cancel, jets_linear_form, h₀, C_0, C_0, zero_add] at h
     exact (dvd_mul_right _ _).trans h
 

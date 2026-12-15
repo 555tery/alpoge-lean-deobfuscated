@@ -63,7 +63,7 @@ theorem AsympMonotone.coordinate_bounds_and_support (h : S.AsympMonotone q l₁ 
     (triple_dependsOn_support (q := q i) (l₁ := l₁ i) (l₂ := l₂ i) v)
   rw [← triple_eq_shiftedStep] at f hD w
   refine ⟨⟨f, by rw [one_mul]; exact isIntegerStep_discretize _ _, hD.trans ?_⟩, w⟩
-  have hProd5 : MetricCone.norm2 (flipFirstBlock S.A.toEquivariantModel (S.lam i) (q i) (l₁ i) (l₂ i) v) ≤ R.encoding_of_combined_input i ^ 2 := by
+  have hNormLe : MetricCone.norm2 (flipFirstBlock S.A.toEquivariantModel (S.lam i) (q i) (l₁ i) (l₂ i) v) ≤ R.encoding_of_combined_input i ^ 2 := by
     refine (pow_le_pow_iff_left₀ (normOf_nonneg _) (by positivity) two_ne_zero).1 ?_
     rw [((triple_pair_norms_and_gram _ _ (by omega) hl).2 v).1, ← pow_mul]
     exact hc.trans (mul_pow_le_pow_of_lt hScaledBound t1 (by norm_num))
@@ -92,17 +92,17 @@ theorem AsympMonotone.residue_zero_iff_exists_nsmul (h : S.AsympMonotone q l₁ 
     S.ControlledApprox (fun p => residueTripleFiltration S.A p.2 fun v => w v p ⊞₂ flipFirstBlock (S.A.res p.2) (S.lam p.1) (q p.1) (l₁ p.1) (l₂ p.1) v)
       fun p => residueTripleFiltration S.A p.2 (w · p) ⊞₂ scaledPairFiltration (S.A.res p.2) (S.lam p.1) (q p.1) (l₁ p.1) (l₂ p.1) := by
   have my := fun v => growth_bounds_of_admissible (hy v)
-  have nf := fun v => (h.coordinate_bounds_and_support v).1
+  have hRow := fun v => (h.coordinate_bounds_and_support v).1
   have add : ∀ᶠ i in (R.U : Filter ℕ), rationalTripleFiltration S.A (fun v => y v i ⊞₂ S.coordinateApproximation q l₁ l₂ v i) =
       rationalTripleFiltration S.A (y · i) ⊞₂ rationalTripleFiltration S.A (S.coordinateApproximation q l₁ l₂ · i) := by
-    filter_upwards [eventually_all.2 my, eventually_all.2 nf, eventually_all.2 fun v => (h.coordinate_bounds_and_support v).2] with i my nf wf
-    exact triple_box_of_disjoint_support (fun v => (my v).2.1) (fun v => (nf v).2.1) (hI i) (copyTailWeight i) wf
-  have h₁ := eventually_all.2 fun v => eventually_reduce_box_dist_le_one (my v).deriv_le_of_monomial_bound (nf v).deriv_le_of_monomial_bound
-  have h₂ := (triple_growth_and_reduction_bounds le_rfl fun v => (my v).box (nf v)).2
+    filter_upwards [eventually_all.2 my, eventually_all.2 hRow, eventually_all.2 fun v => (h.coordinate_bounds_and_support v).2] with i my hRow wf
+    exact triple_box_of_disjoint_support (fun v => (my v).2.1) (fun v => (hRow v).2.1) (hI i) (copyTailWeight i) wf
+  have h₁ := eventually_all.2 fun v => eventually_reduce_box_dist_le_one (my v).deriv_le_of_monomial_bound (hRow v).deriv_le_of_monomial_bound
+  have h₂ := (triple_growth_and_reduction_bounds le_rfl fun v => (my v).box (hRow v)).2
   obtain ⟨ty, h₄⟩ := triple_growth_and_reduction_bounds one_le_two my
-  have atomEval := (triple_growth_and_reduction_bounds one_le_two nf).1
-  simp only [one_mul] at ty atomEval
-  have h₃ := eventually_reduce_box_dist_le_one ty atomEval
+  have hTwoLe := (triple_growth_and_reduction_bounds one_le_two hRow).1
+  simp only [one_mul] at ty hTwoLe
+  have h₃ := eventually_reduce_box_dist_le_one ty hTwoLe
   have small : (fun p : ℕ × Nat.Primes => 2 * ∑ v, dist (S.A.restrictValue p.2 (y v p.1)) (w v p) + (6 + 3 * (2 + 2 * c) +
       dist (rationalTripleFiltration S.A (S.coordinateApproximation q l₁ l₂ · p.1)) (scaledPairFiltration S.A.toEquivariantModel (S.lam p.1) (q p.1) (l₁ p.1) (l₂ p.1))))
       =o[R.indexedPrimeFilter] fun p => (S.lam p.1 : ℝ) :=

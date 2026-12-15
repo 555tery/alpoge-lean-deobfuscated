@@ -37,8 +37,10 @@ def BoundaryFreeDivisionCosetCover (A : ℕ → ℕ) : Prop :=
         (∀ c ∈ s, ∀ b ∈ c.2, (c.1 + b).On2 σ) ∧ ∀ (P : G.RationalPoint2 E) (n : ℕ) (z : Fin (r + 1) → F), P.On2 σ → n ≠ 0 →
           (n • P).Has2 (fun l => algebraMap F E (z l)) → ∃ c ∈ s, P - c.1 ∈ c.2
 
-def BoundaryCoverFromHeightBound : Prop := ∀ G G', IteratedLift 1 G G' → importedCosetListWith G (growthValue G) → BoundedBoundaryCosetCover G'
+def BoundaryCoverFromHeightBound : Prop := ∀ G G', IteratedLift 1 G G' → importedCosetListWith G (growthValue G) →
+    BoundedBoundaryCosetCover G'
 
-def DivisionCoverFromHeightBound : Prop := ∀ G G', IteratedLift 1 G G' → BoundaryFreeCosetHeightBound G → BoundaryFreeDivisionCosetCover G'
+def DivisionCoverFromHeightBound : Prop := ∀ G G', IteratedLift 1 G G' → BoundaryFreeCosetHeightBound G →
+    BoundaryFreeDivisionCosetCover G'
 
 end ArithmeticResults.LogCotangent2

@@ -47,12 +47,12 @@ theorem exists_analytic_etale_chart [Algebra.IsStandardEtale (MvPolynomial (Fin 
         ((congrArg (P.lift z.2 ⟨a, b.isUnit⟩) P.equivRing_x).trans (P.lift_X _ _))⟩
   have := Nonempty.intro o
   choose! m hm using h3
-  obtain ⟨φ₀, f1, f2, hCombined3⟩ := exists_analytic_inverse_of_deriv_ne P.f (z := c o)
+  obtain ⟨φ₀, f1, f2, hAnalytic47⟩ := exists_analytic_inverse_of_deriv_ne P.f (z := c o)
     (h1 o _ ▸ (P.hasMap.isUnit_derivative_f.map o).ne_zero)
-  obtain ⟨φ, f1, f2, hCombined3, hConstraint⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
+  obtain ⟨φ, f1, f2, hAnalytic47, hConstraint⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
       c o ∈ φ.source ∧ (∀ y, φ y = (y.1, ev P.f y)) ∧ AnalyticAt ℂ φ.symm (φ (c o)) ∧
       ∀ y ∈ φ.source, ev P.g y ≠ 0 :=
-    ⟨φ₀.restrOpen _ (isOpen_ne_fun (continuous_ev P.g) continuous_const), ⟨f1, hg o⟩, f2, hCombined3,
+    ⟨φ₀.restrOpen _ (isOpen_ne_fun (continuous_ev P.g) continuous_const), ⟨f1, hg o⟩, f2, hAnalytic47,
       fun _ h => h.2⟩
   let j : (Fin n → ℂ) → (Fin n → ℂ) × ℂ := fun x => (x + (c o).1, 0)
   have hj3 : ∀ x, AnalyticAt ℂ j x := fun x => (analyticAt_id.add analyticAt_const).prod analyticAt_const
@@ -75,16 +75,16 @@ theorem exists_analytic_etale_chart [Algebra.IsStandardEtale (MvPolynomial (Fin 
       open_target := φ.open_target.preimage powAct
       continuousOn_toFun := (cc.fst.sub continuous_const).continuousOn
       continuousOn_invFun := copyIndex.continuousOn_iff.2 (continuousOn_pi.2 fun a => by
-        have h6 := φ.continuousOn_symm.comp powAct.continuousOn (Set.mapsTo_preimage _ _)
-        exact (((continuous_ev (p a)).comp_continuousOn h6).div
-          (((continuous_ev P.g).comp_continuousOn h6).pow (k a))
+        have hAnalytic48 := φ.continuousOn_symm.comp powAct.continuousOn (Set.mapsTo_preimage _ _)
+        exact (((continuous_ev (p a)).comp_continuousOn hAnalytic48).div
+          (((continuous_ev P.g).comp_continuousOn hAnalytic48).pow (k a))
           fun x hx => pow_ne_zero _ (hConstraint _ (φ.map_target hx))).congr fun x hx =>
             (h2 _ a).trans (by rw [h5 x hx]; rfl)) }
   have e0 : e o = 0 := sub_self _
   have e1 : ∀ᶠ x in 𝓝 0, x ∈ e.target := e.open_target.mem_nhds (e0 ▸ e.map_source f1)
   refine ⟨e, f1, fun _ _ => rfl, fun a => ?_⟩
-  · have h6 := hCombined3.comp_of_eq (hj3 0) (by rw [← h4, sub_self])
-    exact (((analyticAt_ev (p a) _).comp h6).div (((analyticAt_ev P.g _).comp h6).pow (k a))
+  · have hAnalytic48 := hAnalytic47.comp_of_eq (hj3 0) (by rw [← h4, sub_self])
+    exact (((analyticAt_ev (p a) _).comp hAnalytic48).div (((analyticAt_ev P.g _).comp hAnalytic48).pow (k a))
       (pow_ne_zero _ (hConstraint _ (φ.map_target e1.self_of_nhds)))).congr (e1.mono fun x hx =>
         ((h2 _ a).trans (by rw [show c (e.symm x) = _ from h5 x hx]; rfl)).symm)
 
@@ -146,10 +146,10 @@ theorem exists_exponential_of_compact_group {G : Type} [CommGroup G] [Topologica
   obtain ⟨F, hF⟩ := exists_add_hom_of_locally_additive (E := fun v => Additive.ofMul (e.symm (k v))) (by
     have h1 := tm (t2.comp p1) (t2.comp p2)
     filter_upwards [(pair (t2.comp p1) (t2.comp p2)).eventually a2, p1.eventually k2,
-      p2.eventually k2, h1.eventually l1, (t1.comp h1).eventually k1_2] with z h2 h3 h4 h5 h6
-    simp only [Function.comp] at h2 h5 h6
+      p2.eventually k2, h1.eventually l1, (t1.comp h1).eventually k1_2] with z h2 h3 h4 h5 hAnalytic48
+    simp only [Function.comp] at h2 h5 hAnalytic48
     rw [h3, h4] at h2
-    rw [← h2, h6, h5]
+    rw [← h2, hAnalytic48, h5]
     rfl)
   have zilber_pink_of_orthogonal_to_both : Tendsto (fun v => (F v).toMul) (𝓝 0) (𝓝 1) :=
     (t0.comp t2).congr' (hF.mono fun v h => by simp [h])
@@ -196,8 +196,8 @@ theorem exists_exponential_of_compact_group {G : Type} [CommGroup G] [Topologica
       simp only [Function.comp] at h3 h4 h5
       rw [← h3, h4, h5, map_add, toMul_add])
     have h3 : HasFDerivAt F' L 0 := by
-      have h6 : (fun v => e (w v).toMul) 0 = 0 := by simp [he.zero]
-      have h4 := HasFDerivAt.comp (0 : E) (h6.symm ▸ a1.hasFDerivAt) h2
+      have hAnalytic48 : (fun v => e (w v).toMul) 0 = 0 := by simp [he.zero]
+      have h4 := HasFDerivAt.comp (0 : E) (hAnalytic48.symm ▸ a1.hasFDerivAt) h2
       exact (h4.congr_of_eventuallyEq hF').congr_fderiv (by ext; simp)
     refine ext4 (F := w) (F' := F.comp L.toLinearMap.toAddMonoidHom) ?_
     filter_upwards [hF', all_statements_of_orthogonal_to_both.eventually b1] with v h4 h5

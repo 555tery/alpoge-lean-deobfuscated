@@ -10,8 +10,8 @@ import P.Vojta.L.LogHouseAndIdealElementBounds
 
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.UniformSelection.SplitGadget HeightElimination
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open ArithmeticCore.V.QuotientClosure (specialize QuotientRepresentation GridBoundary HasTranscendenceBound)
 open ArithmeticCore.V.Vojta (Bounded2 QuotientHeightBound)
 open StatementData (ht)
@@ -37,9 +37,9 @@ private theorem evalParamsVars_rename_slice {γ ι φ μ S : Type} [CommRing S] 
 
 
 theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (denominator : IntegralScalingEstimates) (additionLawsExistIff : Vojta.PolynomialBoundProperties)
-    {ParameterInputIndex IsSpecializationGraph ControlAssignment : ℕ → ℕ} (input : PeriodEncodingForwardChainBound ParameterInputIndex) (formula : NumberFieldForwardChainObstruction IsSpecializationGraph) (merge : ExplicitInequalities2.AuxiliaryLinearCombinationNormBound ControlAssignment)
+    {ParameterInputIndex exponentFn2 ControlAssignment : ℕ → ℕ} (input : PeriodEncodingForwardChainBound ParameterInputIndex) (formula : NumberFieldForwardChainObstruction exponentFn2) (merge : ExplicitInequalities2.AuxiliaryLinearCombinationNormBound ControlAssignment)
     {γ ι ζ φ μ κ : Type} [Fintype γ] [Fintype ι] [Fintype ζ] [Fintype φ] [Fintype μ] [DecidableEq μ] [Fintype κ]
-    [Nonempty μ] (𝒜 : IsBasis2 γ ι ζ φ μ κ) (n k len hSupp g₀ perm2 weierstrassY2 B B' H : ℕ) (P : ℝ) (weightedColumnBlocks : ℕ → μ)
+    [Nonempty μ] (𝒜 : IsBasis2 γ ι ζ φ μ κ) (n k len sizeBound15 g₀ levelBound8 baseParam3 B B' H : ℕ) (P : ℝ) (weightedColumnBlocks : ℕ → μ)
     (den cof : μ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
     (num : μ → HasTranscendenceBound ζ φ → MvPolynomial (Option γ ⊕ GridBoundary ι φ) ℤ)
     (ρ' : κ → MvPolynomial (Option γ ⊕ Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ℤ) (hn : 0 < n)
@@ -47,17 +47,17 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
     (hpres : ∀ j, QuotientRepresentation (𝒜.embedInterval j) (n * k) 0 (den j) (cof j) (num j))
     (hRhoLeLam : ∀ (R : Type) [CommRing R] (c' : Option γ → R) (x : Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2) → R) (c : γ → R)
       (t : ι → R), (∀ a, c' (some a) = c' none * c a) → (∀ l, x (.inl (some l)) = x (.inl none) * t l) →
-      ∀ i, evaluationHom2 c' x (ρ' i) = (c' none * x (.inl none)) ^ hSupp * evaluationHom2 c t (𝒜.ρ i))
-    (hgAux3 : n + k + card φ + card μ ≤ hSupp) (hSize15 : 𝒜.Size2 hSupp)
-    (hDataBounded : ∀ j, Bounded2 hSupp (den j) ∧ Bounded2 hSupp (cof j) ∧ ∀ l, Bounded2 hSupp (num j l)) (hIntegrable : ParameterInputIndex hSupp ≤ perm2)
-    (hyL : n + len + card (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) + card (μ × HasTranscendenceBound ζ φ) + card κ ≤ weierstrassY2)
-    (hyg : weierstrassY2 ≤ perm2) (hden : Bounded2 perm2 (∏ j, rename (boundaryIndexEmbed j) (den j)))
-    (hnum : ∀ l : μ × HasTranscendenceBound ζ φ, Bounded2 perm2
+      ∀ i, evaluationHom2 c' x (ρ' i) = (c' none * x (.inl none)) ^ sizeBound15 * evaluationHom2 c t (𝒜.ρ i))
+    (hSizeLe22 : n + k + card φ + card μ ≤ sizeBound15) (hSize15 : 𝒜.Size2 sizeBound15)
+    (hBoundedParts : ∀ j, Bounded2 sizeBound15 (den j) ∧ Bounded2 sizeBound15 (cof j) ∧ ∀ l, Bounded2 sizeBound15 (num j l)) (hParamLe4 : ParameterInputIndex sizeBound15 ≤ levelBound8)
+    (hyL : n + len + card (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) + card (μ × HasTranscendenceBound ζ φ) + card κ ≤ baseParam3)
+    (hyg : baseParam3 ≤ levelBound8) (hden : Bounded2 levelBound8 (∏ j, rename (boundaryIndexEmbed j) (den j)))
+    (hnum : ∀ l : μ × HasTranscendenceBound ζ φ, Bounded2 levelBound8
       (rename (boundaryIndexEmbed l.1) (num l.1 l.2) * ∏ j ∈ Finset.univ.erase l.1, rename (boundaryIndexEmbed j) (den j)))
-    (hPowerEstimate8 : ∀ i, Bounded2 perm2 (ρ' i)) (hB : IsSpecializationGraph weierstrassY2 = B) (hB1 : 1 ≤ B)
-    (hg₀ : card ζ + card φ + n * k ≤ g₀) (hH : H ≤ g₀) (hN : 4 * ControlAssignment g₀ + 4 ≤ perm2)
-    (hKLe4 : k < perm2) (hGammaMem3 : card γ + 2 ≤ perm2) (htBound4 : card ι * k + 2 ≤ perm2) (hBB' : B ≤ B')
-    (hP : 3 * ((perm2 : ℝ) + 2) ^ B ≤ P)
+    (hRhoBounded : ∀ i, Bounded2 levelBound8 (ρ' i)) (hB : exponentFn2 baseParam3 = B) (hB1 : 1 ≤ B)
+    (hg₀ : card ζ + card φ + n * k ≤ g₀) (hH : H ≤ g₀) (hN : 4 * ControlAssignment g₀ + 4 ≤ levelBound8)
+    (hKLt4 : k < levelBound8) (hCardGammaLe2 : card γ + 2 ≤ levelBound8) (hCardIotaLe2 : card ι * k + 2 ≤ levelBound8) (hBB' : B ≤ B')
+    (hP : 3 * ((levelBound8 : ℝ) + 2) ^ B ≤ P)
     (hFieldEstimate2 : ∀ (F : Type) [Field F] [NumberField F] (J : ℝ) (c : γ → F) (t : ι → F), 1 ≤ J →
       (∀ a, ht (c a) ≤ J) → (∀ l, ht (t l) ≤ k * J) → evaluationHom2 c t 𝒜.D ≠ 0 →
       (∀ j f i, ht (evaluationHom2 c t (𝒜.z j f i) / evaluationHom2 c t 𝒜.D) ≤ H * J) ∧
@@ -74,23 +74,23 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
   obtain ⟨N, hNG, hSumBound27⟩ := merge ζ φ (n * k) g₀ (H : ℝ) hg₀ (by exact_mod_cast hH)
   intro F _ _ J c t a b hIndexJ hTMul hD hβ hρ hinf hfin horder
   have house := ArithmeticCore.V.QuotientClosure.period_height_bounds
-  have hBaseAux : ∀ x : 𝓞 F, 0 ≤ logHouse x := fun x => ((house F).2 x 0).2.2.2.1
+  have hHouseNonneg : ∀ x : 𝓞 F, 0 ≤ logHouse x := fun x => ((house F).2 x 0).2.2.2.1
   have inj := IsFractionRing.injective (𝓞 F) F
   have hMapNeZero : ∀ {u : 𝓞 F}, u ≠ 0 → algebraMap (𝓞 F) F u ≠ 0 :=
     fun hu h => hu (inj (by rw [h, map_zero]))
-  have hdNonneg : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hs1 : 1 ≤ logDegreeDiscScale B' F := ((transferCost F).2 B').1
   have hfE : fieldConstant2 F ≤ logDegreeDiscScale B' F := by
     rw [← (transferCost F).1]; exact ((transferCost F).2 1).2.2 _ (hB1.trans hBB')
   have hOneLeCost : 1 ≤ fieldConstant2 F := by rw [← (transferCost F).1]; exact ((transferCost F).2 1).1
-  have hsB : logDegreeDiscScale (IsSpecializationGraph weierstrassY2) F ≤ logDegreeDiscScale B' F := ((transferCost F).2 _).2.2 _ hBB'
-  obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = ((perm2 : ℝ) + 2) ^ IsSpecializationGraph weierstrassY2 := ⟨_, rfl⟩
-  have hZeroAux7 : (0 : ℝ) ≤ perm2 := Nat.cast_nonneg perm2
-  have hInitial5 : (perm2 : ℝ) + 2 ≤ Q := by
+  have hsB : logDegreeDiscScale (exponentFn2 baseParam3) F ≤ logDegreeDiscScale B' F := ((transferCost F).2 _).2.2 _ hBB'
+  obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = ((levelBound8 : ℝ) + 2) ^ exponentFn2 baseParam3 := ⟨_, rfl⟩
+  have hZeroAux7 : (0 : ℝ) ≤ levelBound8 := Nat.cast_nonneg levelBound8
+  have hInitial5 : (levelBound8 : ℝ) + 2 ≤ Q := by
     rw [hQ]; exact le_self_pow₀ (by linarith) (by omega)
   have hQNonneg : 0 < Q := by linarith
-  have hN' : 4 * (N : ℝ) + 4 ≤ perm2 := by
-    have : 4 * N + 4 ≤ perm2 := by omega
+  have hN' : 4 * (N : ℝ) + 4 ≤ levelBound8 := by
+    have : 4 * N + 4 ≤ levelBound8 := by omega
     exact_mod_cast this
   have hSum : 0 ≤ ∑ x, ht (c x) := Finset.sum_nonneg fun x _ => ht_nonneg4 _
   have hFunAux : UniformExplicitBoundsForm.height2 c = 1 + ∑ x, ht (c x) := rfl
@@ -108,8 +108,8 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
       mul_le_mul_of_nonneg_left (by linarith) hQNonneg.le
     have h2 : Q * fieldConstant2 F ≤ Q * logDegreeDiscScale B' F := mul_le_mul_of_nonneg_left hfE hQNonneg.le
     linarith
-  have hQMulLeJ : Q * logDegreeDiscScale (IsSpecializationGraph weierstrassY2) F ≤ J := by
-    have h1 : Q * logDegreeDiscScale (IsSpecializationGraph weierstrassY2) F ≤ Q * logDegreeDiscScale B' F := mul_le_mul_of_nonneg_left hsB hQNonneg.le
+  have hQMulLeJ : Q * logDegreeDiscScale (exponentFn2 baseParam3) F ≤ J := by
+    have h1 : Q * logDegreeDiscScale (exponentFn2 baseParam3) F ≤ Q * logDegreeDiscScale B' F := mul_le_mul_of_nonneg_left hsB hQNonneg.le
     linarith
   have hDivEq2 : ∀ x : ℝ, Q * x ≤ J → x ≤ 1 / Q * J := fun x h => by
     rw [one_div_mul_eq_div, le_div_iff₀' hQNonneg]; exact h
@@ -118,53 +118,53 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
     have h1 : ht (c x) ≤ ∑ x, ht (c x) :=
       Finset.single_le_sum (fun y _ => ht_nonneg4 (c y)) (Finset.mem_univ x)
     linarith
-  have hcg : ∑ x, ht (c x) + 2 * fieldConstant2 F ≤ perm2 * J := by
+  have hcg : ∑ x, ht (c x) + 2 * fieldConstant2 F ≤ levelBound8 * J := by
     have h1 : 1 / Q * J ≤ J := by
       rw [one_div_mul_eq_div, div_le_iff₀ hQNonneg]
       have := mul_le_mul_of_nonneg_left (show (1 : ℝ) ≤ Q by linarith) hJNonneg.le
       linarith
-    have h2 : 1 * J ≤ perm2 * J := mul_le_mul_of_nonneg_right (by linarith) hJNonneg.le
+    have h2 : 1 * J ≤ levelBound8 * J := mul_le_mul_of_nonneg_right (by linarith) hJNonneg.le
     linarith
   have h12 : 12 * (N * fieldConstant2 F) ≤ J := by
     have h1 : 4 * (N : ℝ) * fieldConstant2 F ≤ Q * fieldConstant2 F :=
       mul_le_mul_of_nonneg_right (by linarith) (by linarith)
     have h2 : Q * fieldConstant2 F ≤ Q * logDegreeDiscScale B' F := mul_le_mul_of_nonneg_left hfE hQNonneg.le
     linarith
-  have hAbsNormNeZero : (N : ℝ) * J ≤ perm2 * J := mul_le_mul_of_nonneg_right (by linarith) hJNonneg.le
-  have hgStep : 1 / (perm2 : ℝ) * J ≤ J / 4 := by
+  have hAbsNormNeZero : (N : ℝ) * J ≤ levelBound8 * J := mul_le_mul_of_nonneg_right (by linarith) hJNonneg.le
+  have hgStep : 1 / (levelBound8 : ℝ) * J ≤ J / 4 := by
     rw [one_div_mul_eq_div, div_le_div_iff₀ (by linarith) (by norm_num)]
     exact mul_le_mul_of_nonneg_left (by linarith) hJNonneg.le
-  obtain ⟨hMem8, hInvLogMulLe, hDenomSpec, hDenomLe, hyc⟩ := denominator F γ Finset.univ c
+  obtain ⟨denC, scaledC, hDenCSpec, hDenCBound, hyc⟩ := denominator F γ Finset.univ c
   obtain ⟨mt, hInvLogMulLe2, hMtAux, hDenominatorBound, hDenom2⟩ := denominator F ι Finset.univ t
-  have hSumLe2 : ∑ l ∈ Finset.univ, ht (t l) + 2 * fieldConstant2 F ≤ perm2 * J := by
+  have hSumLe2 : ∑ l ∈ Finset.univ, ht (t l) + 2 * fieldConstant2 F ≤ levelBound8 * J := by
     have hSt : ∑ l ∈ Finset.univ, ht (t l) ≤ card ι * (k * J) :=
       calc ∑ l ∈ Finset.univ, ht (t l) ≤ ∑ _l : ι, (k : ℝ) * J := Finset.sum_le_sum fun l _ => hTMul l
         _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    have hCardMulAddLe : (card ι : ℝ) * k + 2 ≤ perm2 := by exact_mod_cast htBound4
+    have hCardMulAddLe : (card ι : ℝ) * k + 2 ≤ levelBound8 := by exact_mod_cast hCardIotaLe2
     have h1 := mul_le_mul_of_nonneg_right hCardMulAddLe hJNonneg.le
     linarith
   obtain ⟨hz, hBetaScaleLeH⟩ := hFieldEstimate2 F J c t hJ1 hCoeffBound3 hTMul hD
   have hm := fun j : μ => hSumBound27 F J (fun f i => evaluationHom2 c t (𝒜.z j f i) / evaluationHom2 c t 𝒜.D)
     (fun f => evaluationHom2 c t (𝒜.β j f) / evaluationHom2 c t 𝒜.D) (a j) (b j) hCostLeJ (hz j)
     (fun f => ⟨div_ne_zero (hβ j f) hD, hBetaScaleLeH j f⟩) (hfin j) (hinf j)
-  choose nn ww coordFunction gg MaskAssignmentIndex relMatrix hLeftCase logScale3 logWeight hMJ using hm
-  have hSignBound : ∀ j, 0 ≤ logScale3 j ∧ 0 ≤ logWeight j := fun j => by
-    obtain ⟨hNormEq, hyg, -, -, -, -, -, -, -, hS0, -, -⟩ := hMJ j
+  choose nn ww thirdCoord gg MaskAssignmentIndex houseIndex baseVal2 degreeCost offsetCost hColumnSpec using hm
+  have hSignBound : ∀ j, 0 ≤ degreeCost j ∧ 0 ≤ offsetCost j := fun j => by
+    obtain ⟨hGenSpec9, hyg, -, -, -, -, -, -, -, hS0, -, -⟩ := hColumnSpec j
     obtain ⟨nonzeroIndex, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero hS0
-    exact ⟨(hBaseAux _).trans (hNormEq nonzeroIndex true).2.1, (hBaseAux _).trans (hyg nonzeroIndex).1⟩
-  let cs : Option γ → 𝓞 F := fun o => o.elim hMem8 hInvLogMulLe
+    exact ⟨(hHouseNonneg _).trans (hGenSpec9 nonzeroIndex true).2.1, (hHouseNonneg _).trans (hyg nonzeroIndex).1⟩
+  let cs : Option γ → 𝓞 F := fun o => o.elim denC scaledC
   let traceOrthogonalCenter : (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × HasTranscendenceBound ζ φ → 𝓞 F := Sum.elim
     (Sum.elim (fun o => o.elim mt hInvLogMulLe2)
       (fun q => Sum.elim
-        (fun r => if r.2 = 2 then coordFunction q.1 r.1 else if r.2 = 3 then gg q.1 r.1 else nn q.1 r.1 (decide (r.2 = 1)))
-        (fun r => if r = 0 then MaskAssignmentIndex q.1 else relMatrix q.1) q.2))
-    (fun l => l.2.elim (hLeftCase l.1) fun r => ww l.1 r.1 r.2.1 r.2.2)
+        (fun r => if r.2 = 2 then thirdCoord q.1 r.1 else if r.2 = 3 then gg q.1 r.1 else nn q.1 r.1 (decide (r.2 = 1)))
+        (fun r => if r = 0 then MaskAssignmentIndex q.1 else houseIndex q.1) q.2))
+    (fun l => l.2.elim (baseVal2 l.1) fun r => ww l.1 r.1 r.2.1 r.2.2)
   let τ : (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) ⊕ μ × HasTranscendenceBound ζ φ → ℝ := Sum.elim
-    (Sum.elim (fun _ => (perm2 : ℝ))
+    (Sum.elim (fun _ => (levelBound8 : ℝ))
       (fun q => Sum.elim
-        (fun r => if r.2 = 2 then logWeight q.1 / J else if r.2 = 3 then (perm2 : ℝ) else logScale3 q.1 / J)
-        (fun r => if r = 0 then (perm2 : ℝ) else logHouse (relMatrix q.1) / J) q.2))
-    (fun l => l.2.elim (perm2 : ℝ) fun _ => logScale3 l.1 / J)
+        (fun r => if r.2 = 2 then offsetCost q.1 / J else if r.2 = 3 then (levelBound8 : ℝ) else degreeCost q.1 / J)
+        (fun r => if r = 0 then (levelBound8 : ℝ) else logHouse (houseIndex q.1) / J) q.2))
+    (fun l => l.2.elim (levelBound8 : ℝ) fun _ => degreeCost l.1 / J)
   let xj : μ → GridBoundary ι φ → 𝓞 F := fun j =>
     Sum.elim (fun o => traceOrthogonalCenter (.inl (.inl o))) fun v => traceOrthogonalCenter (.inl (.inr (j, v)))
   have hAux : ∀ j P, evaluationHom2 cs (traceOrthogonalCenter ∘ Sum.inl) (rename (boundaryIndexEmbed j) P) = evaluationHom2 cs (xj j) P :=
@@ -172,9 +172,9 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
   have hFrameCond : ∀ j, evaluationHom2 cs (xj j) (den j) ≠ 0 ∧
       ∀ o, evaluationHom2 cs (xj j) (den j) * traceOrthogonalCenter (.inr (j, o)) = evaluationHom2 cs (xj j) (num j o) := by
     intro j
-    obtain ⟨hNormEq, hyg, hNuLe3, hNuPrime, hU3, hMuLeHi, hMBound, hRewrite4, hMuDivPos, hS0, auxiliaryBlockCompatibility, hnorm⟩ := hMJ j
+    obtain ⟨hGenSpec9, hyg, hRowSpec3, hDegSpec5, hU3, hRowBound3, hMBound, hNormPart, hOptionSpec, hS0, auxiliaryBlockCompatibility, hnorm⟩ := hColumnSpec j
     have hxd : ∀ f s, xj j (GridBoundary.exists_shift_large_norm_denominator f s) = nn j f s := by intro f s; cases s <;> rfl
-    have hx2 : ∀ f, xj j (.inr (.inl (f, 2))) = coordFunction j f := fun f => rfl
+    have hx2 : ∀ f, xj j (.inr (.inl (f, 2))) = thirdCoord j f := fun f => rfl
     have hx3 : ∀ f, xj j (.inr (.inl (f, 3))) = gg j f := fun f => rfl
     have hP := (hpres j F (fun o => algebraMap (𝓞 F) F (cs o)) (fun v => algebraMap (𝓞 F) F (xj j v))).2 c t 0
       (fun g => (hyc g (Finset.mem_univ _)).1) (fun l => (hDenom2 l (Finset.mem_univ _)).1)
@@ -186,7 +186,7 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
     have hS : ∑ f, algebraMap (𝓞 F) F (xj j (.inr (.inl (f, 2)))) *
         algebraMap (𝓞 F) F (xj j (GridBoundary.exists_shift_large_norm_denominator f true)) ^ (n * k) /
           (evaluationHom2 c t (𝒜.β j f) / evaluationHom2 c t 𝒜.D) =
-        ∑ f, (coordFunction j f : F) * nn j f true ^ (n * k) / (evaluationHom2 c t (𝒜.β j f) / evaluationHom2 c t 𝒜.D) := by
+        ∑ f, (thirdCoord j f : F) * nn j f true ^ (n * k) / (evaluationHom2 c t (𝒜.β j f) / evaluationHom2 c t 𝒜.D) := by
       simp only [hx2, hxd]
       try rfl
     have hSBound : ∑ f, algebraMap (𝓞 F) F (xj j (.inr (.inl (f, 3)))) *
@@ -200,11 +200,11 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
         (fun v => algebraMap (𝓞 F) F (xj j v)) (den j)) := by
       refine hPLeft.mpr ⟨?_, ?_, isUnit_iff_ne_zero.mpr hD, fun f => isUnit_iff_ne_zero.mpr (hβ j f),
         ?_, ?_, ?_⟩
-      · exact isUnit_iff_ne_zero.mpr (hMapNeZero hDenomSpec)
+      · exact isUnit_iff_ne_zero.mpr (hMapNeZero hDenCSpec)
       · exact isUnit_iff_ne_zero.mpr (hMapNeZero hMtAux)
       · intro f s
         rw [hxd]
-        exact isUnit_iff_ne_zero.mpr (hMapNeZero (hNormEq f s).1)
+        exact isUnit_iff_ne_zero.mpr (hMapNeZero (hGenSpec9 f s).1)
       · intro r
         fin_cases r
         · exact isUnit_iff_ne_zero.mpr (hMapNeZero hU3)
@@ -217,73 +217,73 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
     have hrel := (hPRight hunit (fun l => algebraMap (𝓞 F) F (traceOrthogonalCenter (.inr (j, l))))).mpr ⟨fun f s i => by
         change evaluationHom2 c t 𝒜.D * algebraMap (𝓞 F) F (ww j f s i) = _
         have hw : algebraMap (𝓞 F) F (ww j f s i) = algebraMap (𝓞 F) F (nn j f s) *
-            (evaluationHom2 c t (𝒜.z j f i) / evaluationHom2 c t 𝒜.D) := ((hNormEq f s).2.2 i).1
+            (evaluationHom2 c t (𝒜.z j f i) / evaluationHom2 c t 𝒜.D) := ((hGenSpec9 f s).2.2 i).1
         rw [hxd, hw]
         field_simp, by
         rw [hScale, hScale, hS, hSBound]
-        change algebraMap (𝓞 F) F (relMatrix j) * _ =
-          algebraMap (𝓞 F) F (MaskAssignmentIndex j) * (_ + algebraMap (𝓞 F) F (hLeftCase j) * _)
+        change algebraMap (𝓞 F) F (houseIndex j) * _ =
+          algebraMap (𝓞 F) F (MaskAssignmentIndex j) * (_ + algebraMap (𝓞 F) F (baseVal2 j) * _)
         linear_combination (∏ f, evaluationHom2 c t (𝒜.β j f)) * auxiliaryBlockCompatibility⟩
     refine ⟨fun h0 => hunit.ne_zero (by rw [← hden, h0, map_zero]), fun o => inj ?_⟩
     rw [map_mul, hden, ArithmeticCore.V.QuotientClosure.HeightEstimates2.coe_eval_params_and_vars]
     exact hrel o
   have hPoint4 : IntegralPresentationData (∏ j, rename (boundaryIndexEmbed j) (den j))
       (fun l : μ × HasTranscendenceBound ζ φ => rename (boundaryIndexEmbed l.1) (num l.1 l.2) * ∏ j ∈ Finset.univ.erase l.1,
-        rename (boundaryIndexEmbed j) (den j)) perm2 (IsSpecializationGraph weierstrassY2) (1 / ((perm2 : ℝ) + 2) ^ IsSpecializationGraph weierstrassY2) J cs traceOrthogonalCenter τ hMem8 := by
+        rename (boundaryIndexEmbed j) (den j)) levelBound8 (exponentFn2 baseParam3) (1 / ((levelBound8 : ℝ) + 2) ^ exponentFn2 baseParam3) J cs traceOrthogonalCenter τ denC := by
     rw [← hQ]
-    refine ⟨hDivEq2 _ hQMulLeJ, ?_, ?_, ?_, ?_, ⟨hDenomSpec, (logNorm_le_logHouse2 hMem8).trans (hDenomLe.trans hcg)⟩⟩
+    refine ⟨hDivEq2 _ hQMulLeJ, ?_, ?_, ?_, ?_, ⟨hDenCSpec, (logNorm_le_logHouse2 denC).trans (hDenCBound.trans hcg)⟩⟩
     · intro o
       cases o with
-      | none => exact hDenomLe.trans hCLe5
+      | none => exact hDenCBound.trans hCLe5
       | some g => exact (hyc g (Finset.mem_univ _)).2.trans hCLe5
     · rintro ((o | ⟨j, ⟨f, r⟩ | r⟩) | ⟨j, o⟩)
       · cases o with
         | none => exact ⟨hDenominatorBound.trans hSumLe2, le_rfl⟩
         | some l => exact ⟨(hDenom2 l (Finset.mem_univ _)).2.trans hSumLe2, le_rfl⟩
-      · obtain ⟨hNormEq, hyg, hNuLe3, hNuPrime, -⟩ := hMJ j
+      · obtain ⟨hGenSpec9, hyg, hRowSpec3, hDegSpec5, -⟩ := hColumnSpec j
         fin_cases r
         · refine ⟨?_, ?_⟩
-          · change logHouse (nn j f false) ≤ logScale3 j / J * J
-            rw [div_mul_cancel₀ _ hJNonneg.ne']; exact (hNormEq f false).2.1
-          · change logScale3 j / J ≤ perm2
-            rw [div_le_iff₀ hJNonneg]; exact hNuLe3.trans hAbsNormNeZero
+          · change logHouse (nn j f false) ≤ degreeCost j / J * J
+            rw [div_mul_cancel₀ _ hJNonneg.ne']; exact (hGenSpec9 f false).2.1
+          · change degreeCost j / J ≤ levelBound8
+            rw [div_le_iff₀ hJNonneg]; exact hRowSpec3.trans hAbsNormNeZero
         · refine ⟨?_, ?_⟩
-          · change logHouse (nn j f true) ≤ logScale3 j / J * J
-            rw [div_mul_cancel₀ _ hJNonneg.ne']; exact (hNormEq f true).2.1
-          · change logScale3 j / J ≤ perm2
-            rw [div_le_iff₀ hJNonneg]; exact hNuLe3.trans hAbsNormNeZero
+          · change logHouse (nn j f true) ≤ degreeCost j / J * J
+            rw [div_mul_cancel₀ _ hJNonneg.ne']; exact (hGenSpec9 f true).2.1
+          · change degreeCost j / J ≤ levelBound8
+            rw [div_le_iff₀ hJNonneg]; exact hRowSpec3.trans hAbsNormNeZero
         · refine ⟨?_, ?_⟩
-          · change logHouse (coordFunction j f) ≤ logWeight j / J * J
+          · change logHouse (thirdCoord j f) ≤ offsetCost j / J * J
             rw [div_mul_cancel₀ _ hJNonneg.ne']; exact (hyg f).1
-          · change logWeight j / J ≤ perm2
-            rw [div_le_iff₀ hJNonneg]; exact hNuPrime.trans hAbsNormNeZero
+          · change offsetCost j / J ≤ levelBound8
+            rw [div_le_iff₀ hJNonneg]; exact hDegSpec5.trans hAbsNormNeZero
         · refine ⟨?_, le_rfl⟩
-          change logHouse (gg j f) ≤ perm2 * J
+          change logHouse (gg j f) ≤ levelBound8 * J
           exact (hyg f).2.trans hAbsNormNeZero
-      · obtain ⟨-, -, -, -, -, hMuLeHi, -, hRewrite4, -⟩ := hMJ j
+      · obtain ⟨-, -, -, -, -, hRowBound3, -, hNormPart, -⟩ := hColumnSpec j
         fin_cases r
         · refine ⟨?_, le_rfl⟩
-          change logHouse (MaskAssignmentIndex j) ≤ perm2 * J
-          exact hMuLeHi.trans hAbsNormNeZero
+          change logHouse (MaskAssignmentIndex j) ≤ levelBound8 * J
+          exact hRowBound3.trans hAbsNormNeZero
         · refine ⟨?_, ?_⟩
-          · change logHouse (relMatrix j) ≤ logHouse (relMatrix j) / J * J
+          · change logHouse (houseIndex j) ≤ logHouse (houseIndex j) / J * J
             rw [div_mul_cancel₀ _ hJNonneg.ne']
-          · change logHouse (relMatrix j) / J ≤ perm2
+          · change logHouse (houseIndex j) / J ≤ levelBound8
             rw [div_le_iff₀ hJNonneg]
-            exact (hRewrite4.trans (mul_le_mul_of_nonneg_left hCostLeJ (Nat.cast_nonneg N))).trans hAbsNormNeZero
-      · obtain ⟨hNormEq, -, hNuLe3, -, -, -, -, -, hMuDivPos, -⟩ := hMJ j
+            exact (hNormPart.trans (mul_le_mul_of_nonneg_left hCostLeJ (Nat.cast_nonneg N))).trans hAbsNormNeZero
+      · obtain ⟨hGenSpec9, -, hRowSpec3, -, -, -, -, -, hOptionSpec, -⟩ := hColumnSpec j
         cases o with
         | none =>
           refine ⟨?_, le_rfl⟩
-          change logHouse (hLeftCase j) ≤ perm2 * J
-          exact hMuDivPos.trans hAbsNormNeZero
+          change logHouse (baseVal2 j) ≤ levelBound8 * J
+          exact hOptionSpec.trans hAbsNormNeZero
         | some q =>
           obtain ⟨f, s, i⟩ := q
           refine ⟨?_, ?_⟩
-          · change logHouse (ww j f s i) ≤ logScale3 j / J * J
-            rw [div_mul_cancel₀ _ hJNonneg.ne']; exact ((hNormEq f s).2.2 i).2
-          · change logScale3 j / J ≤ perm2
-            rw [div_le_iff₀ hJNonneg]; exact hNuLe3.trans hAbsNormNeZero
+          · change logHouse (ww j f s i) ≤ degreeCost j / J * J
+            rw [div_mul_cancel₀ _ hJNonneg.ne']; exact ((hGenSpec9 f s).2.2 i).2
+          · change degreeCost j / J ≤ levelBound8
+            rw [div_le_iff₀ hJNonneg]; exact hRowSpec3.trans hAbsNormNeZero
     · rw [map_prod]
       exact Finset.prod_ne_zero_iff.mpr fun j _ => by rw [hAux]; exact (hFrameCond j).1
     · rintro ⟨j, o⟩
@@ -300,37 +300,37 @@ theorem not_all_local_log_sums_large (transferCost : heightScaleProperties) (den
     have h := hRhoLeLam F (fun g => algebraMap (𝓞 F) F (cs g)) (fun l => algebraMap (𝓞 F) F ((traceOrthogonalCenter ∘ Sum.inl) l)) c t
       (fun g => (hyc g (Finset.mem_univ _)).1) (fun l => (hDenom2 l (Finset.mem_univ _)).1) i
     rw [ArithmeticCore.V.QuotientClosure.HeightEstimates2.coe_eval_params_and_vars, h, hρ i, mul_zero, map_zero]
-  have hγ : ∀ i < len, 0 ≤ logHouse (relMatrix (weightedColumnBlocks i)) / J + logWeight (weightedColumnBlocks i) / J + ((n * k : ℕ) : ℝ) * (logScale3 (weightedColumnBlocks i) / J) ∧
-      (logHouse (relMatrix (weightedColumnBlocks i)) / J + logWeight (weightedColumnBlocks i) / J + ((n * k : ℕ) : ℝ) * (logScale3 (weightedColumnBlocks i) / J) + 1 / perm2) * J ≤
+  have hγ : ∀ i < len, 0 ≤ logHouse (houseIndex (weightedColumnBlocks i)) / J + offsetCost (weightedColumnBlocks i) / J + ((n * k : ℕ) : ℝ) * (degreeCost (weightedColumnBlocks i) / J) ∧
+      (logHouse (houseIndex (weightedColumnBlocks i)) / J + offsetCost (weightedColumnBlocks i) / J + ((n * k : ℕ) : ℝ) * (degreeCost (weightedColumnBlocks i) / J) + 1 / levelBound8) * J ≤
         logNorm2 (traceOrthogonalCenter (.inl (.inr (weightedColumnBlocks i, .inr 0)))) := by
     intro i hi
-    obtain ⟨-, -, -, -, -, -, -, hRewrite4, -, -, -, hnorm⟩ := hMJ (weightedColumnBlocks i)
-    refine ⟨add_nonneg (add_nonneg (div_nonneg (hBaseAux _) hJNonneg.le) (div_nonneg (hSignBound _).2 hJNonneg.le))
+    obtain ⟨-, -, -, -, -, -, -, hNormPart, -, -, -, hnorm⟩ := hColumnSpec (weightedColumnBlocks i)
+    refine ⟨add_nonneg (add_nonneg (div_nonneg (hHouseNonneg _) hJNonneg.le) (div_nonneg (hSignBound _).2 hJNonneg.le))
       (mul_nonneg (Nat.cast_nonneg _) (div_nonneg (hSignBound _).1 hJNonneg.le)), ?_⟩
     change _ ≤ logNorm2 (MaskAssignmentIndex (weightedColumnBlocks i))
     have reduction_main2 : J ≤ negativeLocalLogSum (fun f => evaluationHom2 c t (𝒜.β (weightedColumnBlocks i) f) / evaluationHom2 c t 𝒜.D) (a (weightedColumnBlocks i)) (b (weightedColumnBlocks i)) /
         finrank ℚ F := by
-      rw [le_div_iff₀ hdNonneg]; linarith only [horder i hi]
-    have expand : (logHouse (relMatrix (weightedColumnBlocks i)) / J + logWeight (weightedColumnBlocks i) / J + ((n * k : ℕ) : ℝ) * (logScale3 (weightedColumnBlocks i) / J) + 1 / perm2) * J =
-        logHouse (relMatrix (weightedColumnBlocks i)) + logWeight (weightedColumnBlocks i) + ((n * k : ℕ) : ℝ) * logScale3 (weightedColumnBlocks i) + 1 / perm2 * J := by
+      rw [le_div_iff₀ hFinrankPos]; linarith only [horder i hi]
+    have expand : (logHouse (houseIndex (weightedColumnBlocks i)) / J + offsetCost (weightedColumnBlocks i) / J + ((n * k : ℕ) : ℝ) * (degreeCost (weightedColumnBlocks i) / J) + 1 / levelBound8) * J =
+        logHouse (houseIndex (weightedColumnBlocks i)) + offsetCost (weightedColumnBlocks i) + ((n * k : ℕ) : ℝ) * degreeCost (weightedColumnBlocks i) + 1 / levelBound8 * J := by
       rw [add_mul, add_mul, add_mul, div_mul_cancel₀ _ hJNonneg.ne', div_mul_cancel₀ _ hJNonneg.ne', mul_assoc,
         div_mul_cancel₀ _ hJNonneg.ne']
     refine expand.trans_le ?_
-    have h1 : logWeight (weightedColumnBlocks i) + ((n * k : ℕ) : ℝ) * logScale3 (weightedColumnBlocks i) + J - N * fieldConstant2 F ≤ logNorm2 (MaskAssignmentIndex (weightedColumnBlocks i)) := by
+    have h1 : offsetCost (weightedColumnBlocks i) + ((n * k : ℕ) : ℝ) * degreeCost (weightedColumnBlocks i) + J - N * fieldConstant2 F ≤ logNorm2 (MaskAssignmentIndex (weightedColumnBlocks i)) := by
       linarith only [hnorm, reduction_main2]
-    linarith only [h1, hRewrite4, h12, hgStep, hJNonneg]
+    linarith only [h1, hNormPart, h12, hgStep, hJNonneg]
   refine formula (Option γ) (Option ι ⊕ μ × (φ × Fin 4 ⊕ Fin 2)) (μ × HasTranscendenceBound ζ φ) κ _ _ ρ'
-    (fun a => .inr (weightedColumnBlocks a, .inr 0)) n len weierstrassY2 perm2 hn hyL hyg hden hnum hPowerEstimate8 F J
-    (fun a => logHouse (relMatrix (weightedColumnBlocks a)) / J + logWeight (weightedColumnBlocks a) / J + ((n * k : ℕ) : ℝ) * (logScale3 (weightedColumnBlocks a) / J)) cs traceOrthogonalCenter τ hMem8 hPoint4
+    (fun a => .inr (weightedColumnBlocks a, .inr 0)) n len baseParam3 levelBound8 hn hyL hyg hden hnum hRhoBounded F J
+    (fun a => logHouse (houseIndex (weightedColumnBlocks a)) / J + offsetCost (weightedColumnBlocks a) / J + ((n * k : ℕ) : ℝ) * (degreeCost (weightedColumnBlocks a) / J)) cs traceOrthogonalCenter τ denC hPoint4
     hRelationAux hγ ?_
   intro p _ s hp hsN
-  have hu : s hMem8 * ↑hsN.unit⁻¹ = 1 := hsN.mul_val_inv
-  have hCoeff4 : ∀ g, (s ∘ cs) (some g) = (s ∘ cs) none * (↑hsN.unit⁻¹ * s (hInvLogMulLe g)) := fun g => by
-    change s (hInvLogMulLe g) = s hMem8 * (↑hsN.unit⁻¹ * s (hInvLogMulLe g))
+  have hu : s denC * ↑hsN.unit⁻¹ = 1 := hsN.mul_val_inv
+  have hCoeff4 : ∀ g, (s ∘ cs) (some g) = (s ∘ cs) none * (↑hsN.unit⁻¹ * s (scaledC g)) := fun g => by
+    change s (scaledC g) = s denC * (↑hsN.unit⁻¹ * s (scaledC g))
     rw [← mul_assoc, hu, one_mul]
-  exact input γ ι ζ φ μ κ 𝒜 n k len hSupp weightedColumnBlocks den cof num ρ' hn hpres hgAux3 hSize15 hDataBounded hRhoLeLam p (s ∘ cs) _ hCoeff4
-    (hchain p (hKLe4.trans hp) _) τ (fun j => logScale3 j / J) (fun j => logWeight j / J)
+  exact input γ ι ζ φ μ κ 𝒜 n k len sizeBound15 weightedColumnBlocks den cof num ρ' hn hpres hSizeLe22 hSize15 hBoundedParts hRhoLeLam p (s ∘ cs) _ hCoeff4
+    (hchain p (hKLt4.trans hp) _) τ (fun j => degreeCost j / J) (fun j => offsetCost j / J)
     (fun j => ⟨div_nonneg (hSignBound j).1 hJNonneg.le, fun f => ⟨le_of_eq rfl, le_of_eq rfl, fun i => le_of_eq rfl⟩⟩)
-    perm2 hIntegrable
+    levelBound8 hParamLe4
 
 end ArithmeticCore.FixedDegree2

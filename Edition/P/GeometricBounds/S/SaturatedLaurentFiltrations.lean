@@ -28,7 +28,7 @@ structure IsStandard : Prop where
   range : ∀ i ∈ C.order_nonpos_and_gap_encard_eq, 1 ≤ i ∧ i < 2 * g
   one : C.f 0 = 1
   zero : ∀ j ∈ C.order_nonpos_and_gap_encard_eq, C.f j = 0
-  exists_integral_basis3 : ∀ j ∉ C.order_nonpos_and_gap_encard_eq, ∀ i ∉ C.order_nonpos_and_gap_encard_eq, (C.f j).coeff (-(i : ℤ)) = if i = j then 1 else 0
+  coeffSingle : ∀ j ∉ C.order_nonpos_and_gap_encard_eq, ∀ i ∉ C.order_nonpos_and_gap_encard_eq, (C.f j).coeff (-(i : ℤ)) = if i = j then 1 else 0
   mul : ∀ i j, C.f i * C.f j ∈ Submodule.span R (Set.range C.f)
 
 def map (ρ : R →+* R') : SaturatedFiltration R' g := ⟨C.order_nonpos_and_gap_encard_eq, fun j => (C.f j).map ρ⟩

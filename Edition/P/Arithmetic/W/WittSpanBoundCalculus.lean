@@ -40,13 +40,16 @@ theorem weighted_span_bound_int_cast3 (hL : weightedSpanLawsStatement) (w : η �
     WittWeightBound p K n w c (z : WittVector p S) :=
   weighted_span_bound_mono6 hL w (Nat.cast_nonneg c) ((hL p K n η S w).2.2.2.2.1 z)
 
-theorem weighted_span_bound_zero (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (c : ℕ) : WittWeightBound p K n w c (0 : WittVector p S) := by
+theorem weighted_span_bound_zero (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (c : ℕ) :
+    WittWeightBound p K n w c (0 : WittVector p S) := by
   simpa using weighted_span_bound_int_cast3 (K := K) hL w c 0
 
-theorem weighted_span_bound_one (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (c : ℕ) : WittWeightBound p K n w c (1 : WittVector p S) := by
+theorem weighted_span_bound_one (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (c : ℕ) :
+    WittWeightBound p K n w c (1 : WittVector p S) := by
   simpa using weighted_span_bound_int_cast3 (K := K) hL w c 1
 
-theorem weighted_span_bound_generator (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (l : η) : WittWeightBound p K n w 1 (w l) :=
+theorem weighted_span_bound_generator (hL : weightedSpanLawsStatement) (w : η → WittVector p S) (l : η) :
+    WittWeightBound p K n w 1 (w l) :=
   (hL p K n η S w).2.2.2.1 l
 
 theorem weighted_span_bound_add3 (hL : weightedSpanLawsStatement) (w : η → WittVector p S) {c : ℕ} {a b : WittVector p S}
@@ -110,7 +113,8 @@ theorem weighted_span_bound_det (hL : weightedSpanLawsStatement) (w : η → Wit
     (witt_span_bound_prod_card hL w Finset.univ fun i _ => h (σ i) i)
   simpa [Finset.card_univ] using h1
 
-theorem weighted_span_bound_adjugate_entry (hL : weightedSpanLawsStatement) (w : η → WittVector p S) {ι : Type} [Fintype ι] [DecidableEq ι] {c : ℕ}
+theorem weighted_span_bound_adjugate_entry (hL : weightedSpanLawsStatement) (w : η → WittVector p S) {ι :
+    Type} [Fintype ι] [DecidableEq ι] {c : ℕ}
     (M : Matrix ι ι (WittVector p S)) (h : ∀ i j, WittWeightBound p K n w c (M i j)) (i j : ι) :
     WittWeightBound p K n w (Fintype.card ι * c : ℕ) (M.adjugate i j) := by
   rw [Matrix.adjugate_apply]
@@ -151,7 +155,8 @@ theorem isBoundedUnit_mul (hL : weightedSpanLawsStatement) {m : ℕ} (w : η →
     (ha : isBoundedUnit p m K w c a) (hb : isBoundedUnit p m K w c' b) : isBoundedUnit p m K w (c + c') (a * b) := by
   obtain ⟨ha, a', haLe, ha'⟩ := ha
   obtain ⟨hb, b', hbSq, hb'⟩ := hb
-  exact ⟨weighted_span_bound_mul3 hL w ha hb, a' * b', by rw [mul_mul_mul_comm, haLe, hbSq, one_mul], weighted_span_bound_mul3 hL w ha' hb'⟩
+  exact ⟨weighted_span_bound_mul3 hL w ha hb, a' * b', by rw [mul_mul_mul_comm, haLe, hbSq, one_mul],
+      weighted_span_bound_mul3 hL w ha' hb'⟩
 
 theorem isBoundedUnit_pow (hL : weightedSpanLawsStatement) {m : ℕ} (w : η → WittVector p S) {c : ℕ} {a : WittVector p S}
     (ha : isBoundedUnit p m K w c a) (k : ℕ) : isBoundedUnit p m K w (k * c) (a ^ k) := by
@@ -176,7 +181,8 @@ theorem witt_span_bound_matrix_mul_entry (hL : weightedSpanLawsStatement) (w : �
   rw [Matrix.mul_apply]
   exact weighted_span_bound_sum3 hL w _ fun k _ => weighted_span_bound_mul3 hL w (hA i k) (hB k j)
 
-theorem exists_bounded_inverse_of_bounded_unit_det (hL : weightedSpanLawsStatement) {m : ℕ} (w : η → WittVector p S) {ι : Type} [Fintype ι]
+theorem exists_bounded_inverse_of_bounded_unit_det (hL : weightedSpanLawsStatement) {m : ℕ} (w : η →
+    WittVector p S) {ι : Type} [Fintype ι]
     [DecidableEq ι] {c c₀ : ℕ} (M : Matrix ι ι (WittVector p S)) (h : ∀ i j, WittWeightBound p K (m + 1) w c (M i j))
     (hd : isBoundedUnit p m K w c₀ M.det) : ∃ N : Matrix ι ι (WittVector p S), M * N = 1 ∧ N * M = 1 ∧
       ∀ i j, WittWeightBound p K (m + 1) w (c₀ + Fintype.card ι * c : ℕ) (N i j) := by

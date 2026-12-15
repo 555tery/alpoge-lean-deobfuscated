@@ -89,7 +89,8 @@ private theorem one_le_relative_height_cons_one {n : ℕ} (x : Fin n → K) : 1 
   one_le_mul_of_one_le_of_one_le (Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infiniteNorm_cons w x))
     (one_le_finprod fun v => one_le_finiteNorm_cons v x)
 
-theorem relative_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeMultiplicativeHeight x ≤ relativeMultiplicativeHeight (Fin.cons 1 x : Fin (n + 1) →
+theorem relative_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeMultiplicativeHeight x ≤
+    relativeMultiplicativeHeight (Fin.cons 1 x : Fin (n + 1) →
     K) :=
   mul_le_mul
     (Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)

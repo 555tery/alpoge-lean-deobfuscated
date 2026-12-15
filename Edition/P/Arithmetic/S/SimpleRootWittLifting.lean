@@ -69,7 +69,7 @@ theorem exists_witt_curve_model_of_simple_root {G : (WittTwo p k)[X][Y]} {x y : 
   refine ⟨A, inferInstance, inferInstance,
     { red := red
       coord := f (C X)
-      reduction_algebraMap := fun l => by rw [halg, hReductionBound]; simp [reduceCoeffs2]
+      red_algebraMap := fun l => by rw [halg, hReductionBound]; simp [reduceCoeffs2]
       isUnitOfRedNeZero := fun u hu => by
         obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective J.primeCompl u
         rw [IsLocalization.AtPrime.isUnit_mk'_iff]

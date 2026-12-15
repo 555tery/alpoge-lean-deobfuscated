@@ -29,7 +29,7 @@ private theorem _root_.ArithmeticCore.canTransfer.eventually_sqrt_le_inv_log_pow
   rw [mul_pow, show s.invLogPow b ^ 2 = s.invLogPow (2 * b) from (pow_mul' _ 2 b).symm]
   exact mul_le_mul_of_nonneg_right (by simpa only [pow_one] using h) (sq_nonneg _)
 theorem _root_.ArithmeticCore.canTransfer.exists_box_witness (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hCoeffAux3 : 2 * a' + 5 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = 2 * a' + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J)
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hAlpha8 : 2 * a' + 5 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = 2 * a' + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J)
     (W : ResidueClosureModel p.1) [W.IsDense] (T : TowerConstants2 W n s.lam s.etaOfScale) (j : ℕ), j < n →
     ∀ B : Box (s.budget n C₀ (ex n j + 1)) (s.budget n C₀ (ex n j)), ∃ z : W.M.F, Invariant2 (pair2 B.X B.Y) z ∧
       (∀ E, PrimePowerApproximation s E (lift2 B.Y) → dist z (s.lambdaNNReal • partitionValue W B.X ⊞₂ s.lambdaNNReal • T.G j E) ≤ 1) ∧
@@ -44,7 +44,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_box_witness (n : ℕ) {C₀ : �
     ArithmeticCore.canTransfer.eventually_log_power_absorption 3 0 a' (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda (2 * (a' + 1) + 1 + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))] with s hp ok sz ⟨ht, hLe3, _⟩ root last one one' p W _ T j hj B
-  clear hCoeffAux3
+  clear hAlpha8
   have hl : 0 < s.lam := by linarith
   have endpointCutWeight : s.lam * (20 * s.lam)⁻¹ = 1 / 20 := by field_simp
   obtain ⟨z, hFixedPair, controlled_approx_of_same_point, main⟩ := exists_pair_fixed_tower_approximation (T := T) (ok p) (hp p) hj B (sz p _ _ (by unfold ex; omega) (lt_add_one _))
@@ -56,7 +56,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_box_witness (n : ℕ) {C₀ : �
   simp only [pow_zero, mul_one, add_zero] at this
   linarith
 theorem _root_.ArithmeticCore.canTransfer.exists_box_witness_step (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (a' : ℕ)
-    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hCoeffAux3 : 4 * a' + 11 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = 4 * a' + 10 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J)
+    [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] (hAlpha8 : 4 * a' + 11 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = 4 * a' + 10 ∧ (∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ (p : PowerOfTwoConstraints C₀ s.J)
     (W : ResidueClosureModel p.1) [W.IsDense] (T : TowerConstants2 W n s.lam s.etaOfScale) (j : ℕ), j < n →
     ∀ (B : Box (s.budget n C₀ (ex n (j + 1) + 1)) (s.budget n C₀ 1)) (δ : ℝ) (yh), TowerSandwichBounds T j δ yh →
     ∃ z : W.M.F, Invariant2 (pair2 B.X B.Y) z ∧
@@ -78,7 +78,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_box_witness_step (n : ℕ) {C�
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone,
     ArithmeticCore.canTransfer.eventually_le_log (2 * √(n + 1)) (ArithmeticCore.canTransfer.two_mul_sqrt_succ_le_T n)] with
     s hp ok sz ⟨ht, hLe3, _⟩ root hErrorBound13 last one ⟨_, anti, _⟩ hn p W _ T j hj B δ yh mid
-  clear hCoeffAux3
+  clear hAlpha8
   have hl : 0 < s.lam := by linarith
   have endpointCutWeight : s.lam * (20 * s.lam)⁻¹ = 1 / 20 := by field_simp
   obtain ⟨z, hFixedPair, controlled_approx_of_same_point, main⟩ := exists_fixed_box_with_cut_bound (ok p) (hp p) hj B (sz p _ _ le_rfl (by unfold ex; omega)) mid

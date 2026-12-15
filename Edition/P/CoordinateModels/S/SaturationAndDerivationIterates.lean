@@ -31,7 +31,8 @@ def hom_isSaturated (W : Submodule A M) : Submodule A M where
 
 theorem le_saturation2 (W : Submodule A M) : W ≤ hom_isSaturated W := fun x hx => ⟨1, one_ne_zero, by simpa using hx⟩
 
-theorem mem_saturation_of_smul {W : Submodule A M} {a : A} {x : M} (ha : a ≠ 0) (h : a • x ∈ hom_isSaturated W) : x ∈ hom_isSaturated W := by
+theorem mem_saturation_of_smul {W : Submodule A M} {a : A} {x : M} (ha : a ≠ 0) (h : a • x ∈ hom_isSaturated W) :
+    x ∈ hom_isSaturated W := by
   obtain ⟨b, hb, hx⟩ := h
   exact ⟨b * a, mul_ne_zero hb ha, by rwa [mul_smul]⟩
 

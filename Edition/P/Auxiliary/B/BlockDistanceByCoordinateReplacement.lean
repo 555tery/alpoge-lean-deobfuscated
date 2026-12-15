@@ -13,7 +13,7 @@ public import P.Auxiliary.C.CompatibleLevelPointComparison
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.RenamingInvariance
+namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.OffsetChoice
 open GrowthScale HeightModel AuxiliarySummandComparison
 
 variable {R : GrowthScale} (W : HeightModel R) {σ : Type} [Fintype σ]
@@ -95,4 +95,4 @@ theorem eventually_exists_delta_sq_bounds (c c' : ℝ) {M η : ℝ} (hM : 0 ≤ 
       _ ≤ η ^ 2 * r ^ 2 := by rw [mul_one]; gcongr
       _ = (η * r) ^ 2 := by ring
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.RenamingInvariance
+end AuxiliaryTheory.EffectiveMixedShimuraModelForm.OffsetChoice

@@ -20,9 +20,12 @@ def squareEnvelope (F : ℕ → ℕ → ℕ) (a k : ℕ) : ℕ := (10 ^ 4 * k ^ 
 
 def enlargeGrowth : ℕ → ℕ → ℕ := squareEnvelope (amplifiedGrowth InfiniteDepthScaling.ruleSystemThreshold)
 
-def rectangleParameter (d t : ℕ) : ℕ := max ((17 + 3 * exponentR d t ^ 2) * d) (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) + 1)
+def rectangleParameter (d t : ℕ) : ℕ := max ((17 + 3 * exponentR d t ^ 2) * d)
+    (LocalCertificateExistence.basePowerFourBound (certificateScaleIndex
+    LocalCertificateExistence.mul_integer_log_height_zero_le2 d t) + 1)
 
-def size (d t : ℕ) : ℕ := importedBlockSize (encodedLevelBound LocalCertificateExistence.mul_integer_log_height_zero_le2 LocalCertificateExistence.basePowerFourBound LocalCertificateExistence.auxiliaryDegreeBound d t)
+def size (d t : ℕ) : ℕ := importedBlockSize (encodedLevelBound LocalCertificateExistence.mul_integer_log_height_zero_le2
+    LocalCertificateExistence.basePowerFourBound LocalCertificateExistence.auxiliaryDegreeBound d t)
 
 def stageHeightThreshold (B : ℕ → ℕ → ℕ) (d t : ℕ) : ℕ :=
   auxiliaryBound4 F.auxParamThreshold d t (B (rectangleParameter d t) (size d t)) ((B (rectangleParameter d t) (size d t) + 1) * size d t)

@@ -32,18 +32,18 @@ structure IsChartReduction (c : s.σ.Γ) (e' : Fin (gridDimension s.σ.g d) → 
     fun j : Fin s.σ.chartDegree2 => algebraMap X.K X.L (C.chartY3 c) ^ (j : ℕ)
   isPrimitive : (X.place l hl).reduction.IsSeparatingReduction (algebraMap X.K X.L (C.chartX3 c))
   hYMem11 : algebraMap X.K X.L (C.chartY3 c) ∈ (X.place l hl).reduction.W
-  hXReduction : (X.place l hl).reduction.localBallFamily (algebraMap X.K X.L (C.chartX3 c)) = chartX (evalLinearTriple e' (la c))
-  hYReduction : (X.place l hl).reduction.localBallFamily (algebraMap X.K X.L (C.chartY3 c)) = chartY (evalLinearTriple e' (la c))
+  hXReduction : (X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (C.chartX3 c)) = chartX (evalLinearTriple e' (la c))
+  hYReduction : (X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (C.chartY3 c)) = chartY (evalLinearTriple e' (la c))
   hValOne14 : (X.place l hl).reduction.valuation4 (algebraMap X.K X.L (C.chartDerivative2 c)) = 1
 
 include he
 
 theorem chart_reduction_of_separating_plane_chart (c : s.σ.Γ) {e' : Fin (gridDimension s.σ.g d) → (X.place l hl).functionField3}
     {G : (X.place l hl).derivationConstants[X][Y]}
-    (hOneLeE4 : ∀ a, e' a = (X.place l hl).reduction.localBallFamily
-      (algebraMap X.K X.L (e a / derivWithRespectTo X.F X.x (X.place l hl).coord ^ 4)))
+    (hOneLeE4 : ∀ a, e' a = (X.place l hl).reduction.residueMap8
+      (algebraMap X.K X.L (e a / derivativeWrt X.F X.x (X.place l hl).coord ^ 4)))
     (hG : IsSeparatingPlaneChart (((4 : ℕ) : ℤ) • differentialDivisor (X.place l hl).derivationConstants
-      ((X.place l hl).reduction.localBallFamily (algebraMap X.K X.L (X.place l hl).coord))) (evalLinearTriple e' (la c)) G) :
+      ((X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (X.place l hl).coord))) (evalLinearTriple e' (la c)) G) :
     C.IsChartReduction hl c e' G := by
   classical
   obtain rfl : e' = _ := funext hOneLeE4
@@ -51,21 +51,21 @@ theorem chart_reduction_of_separating_plane_chart (c : s.σ.Γ) {e' : Fin (gridD
   have hz := (X.place l hl).isPrimitive
   have hGood := (X.place l hl).good.is_good_reduction
   obtain ⟨sp, homogeneous_eq_span_variable_pow⟩ := hGood.exists_preserving_specialization
-  have hD : derivWithRespectTo X.F X.x (X.place l hl).coord ≠ 0 := FrobeniusPointReduction.IsSeparatingReduction.differential_x_functional_ne_zero hx hz
+  have hD : derivativeWrt X.F X.x (X.place l hl).coord ≠ 0 := FrobeniusPointReduction.IsSeparatingReduction.differential_x_functional_ne_zero hx hz
   have hSection : ∀ a, e a ∈ X.indexedComponent 4 := fun a => he.span_eq ▸ Submodule.subset_span ⟨a, rfl⟩
   have hExpAux3 : ∀ a, e a ∈ X.levelLattice l hl 4 := fun a => by
     rw [← he.unitSublatticeEq l hl]
     exact ⟨Pi.single a 1, fun b => by by_cases h : b = a <;> simp [h], by
       simp [Pi.single_apply]⟩
-  have heAux5 : ∀ a, algebraMap X.K X.L (e a / derivWithRespectTo X.F X.x (X.place l hl).coord ^ 4) ∈
+  have heAux5 : ∀ a, algebraMap X.K X.L (e a / derivativeWrt X.F X.x (X.place l hl).coord ^ 4) ∈
       (X.place l hl).reduction.W := fun a =>
     (show (X.place l hl).reduction.IsIntegralSection X.F X.x (X.place l hl).coord 4 (e a) from hExpAux3 a).mem
   have hCoordsMem3 : ∀ i, evalLinearTriple e (la c) i ∈ X.indexedComponent 4 := fun i => by
     simp only [evalLinearTriple, evalLinearForm]
     exact Submodule.sum_mem _ fun a _ => by rw [← nsmul_eq_mul]; exact nsmul_mem (hSection a) _
-  set w : Fin 3 → X.K := fun i => evalLinearTriple e (la c) i / derivWithRespectTo X.F X.x (X.place l hl).coord ^ 4 with hw
+  set w : Fin 3 → X.K := fun i => evalLinearTriple e (la c) i / derivativeWrt X.F X.x (X.place l hl).coord ^ 4 with hw
   have hMapCoords : ∀ i, algebraMap X.K X.L (w i) =
-      evalLinearForm (fun a => algebraMap X.K X.L (e a / derivWithRespectTo X.F X.x (X.place l hl).coord ^ 4)) (la c i) := fun i => by
+      evalLinearForm (fun a => algebraMap X.K X.L (e a / derivativeWrt X.F X.x (X.place l hl).coord ^ 4)) (la c i) := fun i => by
     simp only [hw, evalLinearTriple, evalLinearForm, Finset.sum_div, mul_div_assoc, map_sum, map_mul, map_natCast]
   have hsAux3 : ∀ i, algebraMap X.K X.L (w i) ∈ (X.place l hl).reduction.W := fun i => by
     rw [hMapCoords]; exact (FrobeniusPointReduction.reduce_eval_linear_form heAux5 _).1
@@ -74,17 +74,17 @@ theorem chart_reduction_of_separating_plane_chart (c : s.σ.Γ) {e' : Fin (gridD
     have h := (FrobeniusPointReduction.div_deriv_pow_mem_sections_iff (k := X.closure2) (L := X.L) hx
       (FrobeniusPointReduction.IsSeparatingReduction.transcendental_of_map X.F hz) (n := 4)).2 (hCoordsMem3 i)
     exact h
-  have hres : (fun i => (X.place l hl).reduction.localBallFamily (algebraMap X.K X.L (w i))) =
-      evalLinearTriple (fun a => (X.place l hl).reduction.localBallFamily
-        (algebraMap X.K X.L (e a / derivWithRespectTo X.F X.x (X.place l hl).coord ^ 4))) (la c) := funext fun i => by
+  have hres : (fun i => (X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (w i))) =
+      evalLinearTriple (fun a => (X.place l hl).reduction.residueMap8
+        (algebraMap X.K X.L (e a / derivativeWrt X.F X.x (X.place l hl).coord ^ 4))) (la c) := funext fun i => by
     rw [hMapCoords, (FrobeniusPointReduction.reduce_eval_linear_form heAux5 _).2]
     rfl
   have hA : (((4 : ℕ) : ℤ) • differentialDivisor X.closure2 (algebraMap X.K X.L (X.place l hl).coord)).mapDomain sp =
       ((4 : ℕ) : ℤ) • differentialDivisor (X.place l hl).derivationConstants
-        ((X.place l hl).reduction.localBallFamily (algebraMap X.K X.L (X.place l hl).coord)) := by
+        ((X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (X.place l hl).coord)) := by
     rw [Finsupp.mapDomain_smul, homogeneous_eq_span_variable_pow.differential_divisor_reduction hGood hz]
   have hc : IsSeparatingPlaneChart ((((4 : ℕ) : ℤ) • differentialDivisor X.closure2 (algebraMap X.K X.L (X.place l hl).coord)).mapDomain sp)
-      (fun i => (X.place l hl).reduction.localBallFamily (algebraMap X.K X.L (w i))) G := by
+      (fun i => (X.place l hl).reduction.residueMap8 (algebraMap X.K X.L (w i))) G := by
     rw [hA, hres]
     exact hG
   obtain ⟨G₀, hG₀, hCoeffBound, hfr, hyAux8, hprim, hWitness⟩ := homogeneous_eq_span_variable_pow.lift_separating_chart_over_base X.F hsL hsAux3 hc
@@ -97,14 +97,14 @@ theorem chart_reduction_of_separating_plane_chart (c : s.σ.Γ) {e' : Fin (gridD
     rw [← hy1, map_div₀]; rfl
   have hPlaneHeight := hG₀.importedPlaneHeightTheorem
   rw [hxL, hyL] at hPlaneHeight
-  have hCurveHeight := (show IsSeparatingPlaneChart _ _ _ from C.isChart_ev_range c).importedPlaneHeightTheorem
+  have hCurveHeight := (show IsSeparatingPlaneChart _ _ _ from C.localCharts c).importedPlaneHeightTheorem
   rw [show chartX (fun i => algebraMap X.K X.L (evalLinearTriple e (la c) i)) = algebraMap X.K X.L (C.chartX3 c) from
       (map_div₀ _ _ _).symm,
     show chartY (fun i => algebraMap X.K X.L (evalLinearTriple e (la c) i)) = algebraMap X.K X.L (C.chartY3 c) from
       (map_div₀ _ _ _).symm] at hCurveHeight
   obtain rfl : G₀ = C.G c :=
     map_injective _ (map_injective _ (algebraMap X.F X.closure2).injective) (hPlaneHeight.unique2 hCurveHeight)
-  have hIndexWeightEq : (C.G c).natDegree = s.σ.chartDegree2 := (C.isChart_ev_range c).natDegree_eq3 s.σ.two_le
+  have hIndexWeightEq : (C.G c).natDegree = s.σ.chartDegree2 := (C.localCharts c).natDegree_eq3 s.σ.two_le
   rw [hIndexWeightEq, hx1, hy1] at hfr
   rw [hx1, hy1] at hWitness
   rw [hxL, hres] at hxr
@@ -121,8 +121,8 @@ theorem selected_frame_good_reduction : (C.eventual_base_mem (.inl (C.pair l).1)
     ((X.place l hl).reduction.W.comap (algebraMap X.K X.L)) (C.chartY3 (C.pair l).1) (C.G (C.pair l).1) := by
   obtain ⟨e', G, hr⟩ := C.exists_selected_chart_reduction he hl
   have hLabelBound : IsPlaneModel (C.chartX3 (C.pair l).1) (C.chartY3 (C.pair l).1) (C.G (C.pair l).1) :=
-    (C.isChart_ev_range _).plane_model
-  have hIndexWeightEq : (C.G (C.pair l).1).natDegree = s.σ.chartDegree2 := (C.isChart_ev_range _).natDegree_eq3 s.σ.two_le
+    (C.localCharts _).plane_model
+  have hIndexWeightEq : (C.G (C.pair l).1).natDegree = s.σ.chartDegree2 := (C.localCharts _).natDegree_eq3 s.σ.two_le
   have hfd : (C.eventual_base_mem (.inl (C.pair l).1)).degree3 = s.σ.chartDegree2 := hLabelBound.natDegree_eq.symm.trans hIndexWeightEq
   refine ⟨hLabelBound, fun a ha => ?_, hr.isPrimitive.mem, hr.hYMem11, fun A hA hW j => ?_, ?_⟩
   · rw [ValuationSubring.mem_comap, ← IsScalarTower.algebraMap_apply]
@@ -163,15 +163,15 @@ theorem local_lattice_eq_unit_sublattice (hT : ChartTreeHypotheses) (k : ℕ) : 
   obtain ⟨e', G, hr⟩ := C.exists_selected_chart_reduction he hl
   have hc : (C.selectedLineFrames hT).initialData6 l = {.inl (C.pair l).1} := by simp [selectedLineFrames, hl]
   have hd := (C.line_differential_reciprocal (.inl (C.pair l).1)).2
-  have ha : derivWithRespectTo X.F (C.chartX3 (C.pair l).1) X.x = (derivWithRespectTo X.F X.x (C.chartX3 (C.pair l).1))⁻¹ :=
+  have ha : derivativeWrt X.F (C.chartX3 (C.pair l).1) X.x = (derivativeWrt X.F X.x (C.chartX3 (C.pair l).1))⁻¹ :=
     eq_inv_of_mul_eq_one_left hd
   have hWitness : (X.place l hl).reduction.valuation4
       (algebraMap X.K X.L (C.chartDerivative2 (C.pair l).1 ^ (s.σ.chartDegree2 * k))) = 1 := by
     rw [map_pow, map_pow, hr.hValOne14, one_pow]
   ext u
   have hμ : (C.eventual_base_mem (.inl (C.pair l).1)).triv k u =
-      u / derivWithRespectTo X.F X.x (C.chartX3 (C.pair l).1) ^ k * C.chartDerivative2 (C.pair l).1 ^ (s.σ.chartDegree2 * k) := by
-    change u * (C.lineMultiplier (.inl (C.pair l).1) * derivWithRespectTo X.F (C.chartX3 (C.pair l).1) X.x) ^ k = _
+      u / derivativeWrt X.F X.x (C.chartX3 (C.pair l).1) ^ k * C.chartDerivative2 (C.pair l).1 ^ (s.σ.chartDegree2 * k) := by
+    change u * (C.lineMultiplier (.inl (C.pair l).1) * derivativeWrt X.F (C.chartX3 (C.pair l).1) X.x) ^ k = _
     rw [ha, lineMultiplier, mul_pow, ← pow_mul, inv_pow, div_eq_mul_inv]
     ring
   rw [FrameSystem.mem_local_lattice_iff_of_singleton hc (C.selected_frame_good_reduction he hl) (C.pluricanonical_frame_bounds hT k)]

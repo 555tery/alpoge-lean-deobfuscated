@@ -13,7 +13,7 @@ public import P.Arithmetic.M.MultivariateDerivationChainRule
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs
-open WeightedHeightBounds NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.CenteredGaussianCombinations System
+open HeightFunctions NumberField Height MvPolynomial Module ArithmeticCore.V.Vojta ArithmeticCore.V.CenteredGaussianCombinations System
 open Fintype (card)
 
 namespace NormalizedSystemHeightBound
@@ -62,7 +62,7 @@ theorem aeval_pderiv_dehomogenize {F : Type} [Field F] {x : S.σ ⊕ S.ν → F}
     aeval (x ∘ includeBoundaryVariables lead) (pderiv m (aeval (normalizedVariable lead) P)) = aeval x (pderiv (includeBoundaryVariables lead m) P) := by
   have h : pderiv m (aeval (normalizedVariable lead) P) =
       ∑ o, aeval (normalizedVariable lead) (pderiv o P) * pderiv m (normalizedVariable lead o) := by
-    convert ArithmeticCore.UniformSelection.HeightDescent.derivation_chain_rule _ _ (pderiv m) (normalizedVariable lead) P <;> congr
+    convert ArithmeticCore.UniformSelection.PolyNorms.derivation_chain_rule _ _ (pderiv m) (normalizedVariable lead) P <;> congr
   rw [h]
   simp only [pderiv_dehomogenized_variable, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq' Finset.univ (includeBoundaryVariables lead m)]
@@ -181,18 +181,18 @@ theorem include_boundary_variables_injective : Function.Injective (includeBounda
 
 theorem bounded_mono116 {ι : Type} {a b : ℕ} {P : MvPolynomial ι ℤ} (h : Bounded2 a P) (hab : a ≤ b) :
     Bounded2 b P :=
-  (ArithmeticCore.UniformSelection.HeightDescent.small_poly_closure ι 2 a b P 0 le_rfl).1 h hab
+  (ArithmeticCore.UniformSelection.PolyNorms.small_poly_closure ι 2 a b P 0 le_rfl).1 h hab
 
 theorem bounded_const_of_nat_abs_le_two {ι : Type} {c : ℤ} (hc : c.natAbs ≤ 2) : Bounded2 1 (C c : MvPolynomial ι ℤ) := by
   refine ⟨(totalDegree_C c).trans_le (Nat.zero_le 1), ?_⟩
-  change ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (monomial 0 c) ≤ 2 ^ 1
-  rw [ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_monomial]
+  change ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (monomial 0 c) ≤ 2 ^ 1
+  rw [ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_monomial]
   omega
 
 theorem bounded_X {ι : Type} (i : ι) : Bounded2 1 (X i : MvPolynomial ι ℤ) := by
   refine ⟨by simp, ?_⟩
-  change ArithmeticCore.UniformSelection.HeightDescent.coeffNatAbsSum5 (monomial _ 1) ≤ 2 ^ 1
-  rw [ArithmeticCore.UniformSelection.HeightDescent.coeff_l1_norm_monomial]
+  change ArithmeticCore.UniformSelection.PolyNorms.coeffNatAbsSum5 (monomial _ 1) ≤ 2 ^ 1
+  rw [ArithmeticCore.UniformSelection.PolyNorms.coeff_l1_norm_monomial]
   omega
 
 variable (lead) in
@@ -206,11 +206,11 @@ theorem bounded_dehomogenized_variable (o : S.σ ⊕ S.ν) : Bounded2 1 (normali
   · exact bounded_X _
 
 theorem bounded_of_small_of_card_le {ι B : Type} [Fintype ι] [DecidableEq B] {β : ι → B} {n : ℕ} {P : MvPolynomial ι ℤ}
-    (hP : WeightedHeightBounds.Small2 β n P) (hι : card ι ≤ n) : Bounded2 ((n + 1) ^ 2) P := by
+    (hP : HeightFunctions.Small2 β n P) (hι : card ι ≤ n) : Bounded2 ((n + 1) ^ 2) P := by
   classical
   refine ⟨hP.2.1.trans (by nlinarith), ?_⟩
   have hle : ∀ m ∈ P.support, ∀ i, m i ≤ n := fun m hm i =>
-    (ArithmeticCore.UniformSelection.HeightDescent.exponent_le_sum m i).trans ((le_totalDegree hm).trans hP.2.1)
+    (ArithmeticCore.UniformSelection.PolyNorms.exponent_le_sum m i).trans ((le_totalDegree hm).trans hP.2.1)
   have hcard : P.support.card ≤ (n + 1) ^ n := by
     calc P.support.card ≤ (Finset.univ : Finset (ι → Fin (n + 1))).card := by
           refine Finset.card_le_card_of_injOn (fun a i => ⟨min (a i) n, by omega⟩) ?_ ?_

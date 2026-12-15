@@ -29,11 +29,13 @@ theorem AsympRestricts.of_ratRestricts (hT : Integral T) (h : RatRestricts S T) 
   refine AsympRestricts.of_exp_approx hT (H + coeffAbsSum2 S) fun η hη => (O.holdsAbove_const_le 0).mono fun C _ n _ θ => ?_
   have h1 : H ^ n ≤ Real.exp ((H + coeffAbsSum2 S) * n) :=
     (pow_le_exp_mul hH n).trans (by gcongr; linarith [coeffAbsSum_nonneg S])
-  have h2 : coeffAbsSum2 (scale2 n S) ≤ Real.exp ((H + coeffAbsSum2 S) * n) := (coeffAbsSum_tensorPow_le_exp n S).trans (by gcongr; linarith)
+  have h2 : coeffAbsSum2 (scale2 n S) ≤ Real.exp ((H + coeffAbsSum2 S) * n) :=
+      (coeffAbsSum_tensorPow_le_exp n S).trans (by gcongr; linarith)
   exact (((h.scale2 n).mono h1).to_boundedExpansion (fun x => (abs_coeff_le_coeffAbsSum _ x).trans h2) θ).mono (Real.exp_pos _).le
     (Real.one_le_exp (by positivity)) le_rfl
 
-protected theorem AsympRestricts.trans (hU : Integral U) (h : AsympRestricts O S T) (h' : AsympRestricts O T U) : AsympRestricts O S U := by
+protected theorem AsympRestricts.trans (hU : Integral U) (h : AsympRestricts O S T) (h' : AsympRestricts O T U) :
+    AsympRestricts O S U := by
   obtain ⟨r, hr, h'⟩ := h'.approx
   set b : ℝ := (Fintype.card (∀ v, Y v) : ℝ) with hb
   have hBNonneg : 0 ≤ b := Nat.cast_nonneg _
@@ -74,7 +76,8 @@ theorem AsympRestricts.smul_left2 (h : AsympRestricts O S T) (c : ℚ) : AsympRe
   have : scale2 n (c • S) x = c ^ n * scale2 n S x := by simp [scale2, prod_mul_distrib]
   simpa only [this, Rat.cast_mul, Rat.cast_pow, mul_assoc] using h x
 
-theorem AsympRestricts.ratRestricts_trans (hU : Integral U) (h : RatRestricts S T) (h' : AsympRestricts O T U) : AsympRestricts O S U := by
+theorem AsympRestricts.ratRestricts_trans (hU : Integral U) (h : RatRestricts S T) (h' : AsympRestricts O T U) :
+    AsympRestricts O S U := by
   obtain ⟨q, hq, hT⟩ := exists_integral_scaling T
   have hq' : (q : ℚ) ≠ 0 := by positivity
   have h1 := RatRestricts.smul (q : ℚ)⁻¹ ((q : ℚ) • T)
@@ -104,7 +107,8 @@ protected theorem AsympRestricts.push [Fintype V'] [DecidableEq V'] (f : V → V
 
 protected theorem AsympRestricts.scale2 (h : AsympRestricts O S T) (k : ℕ) : AsympRestricts O (scale2 k S) (scale2 k T) := by
   rcases k.eq_zero_or_pos with rfl | hk
-  · exact AsympRestricts.of_ratRestricts (fun _ => ⟨1, by simp [scale2]⟩) (RatRestricts.sub' (fun _ _ => Fin.elim0) fun _ => by simp [scale2])
+  · exact AsympRestricts.of_ratRestricts (fun _ => ⟨1, by simp [scale2]⟩) (RatRestricts.sub' (fun _ _ =>
+      Fin.elim0) fun _ => by simp [scale2])
   have hk' : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
   refine fun η hη => (GrowthClass.HoldsAbove.scale_transfer_props (h (η / k) (by positivity)) le_rfl).mono ?_
   rintro C hC n ⟨-, hn⟩ θ
@@ -166,14 +170,16 @@ theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠
   have hExpEstimate : ∀ θ, BoundedExpansion θ (Real.exp (-(4 * m * C) * l)) (Real.exp (η / 3 * n) * Real.exp (η / 3 * n))
       (Real.exp (coeffAbsSum2 T * n)) (scale2 l (scale2 m S)) (scale2 n T) := fun θ => by
     obtain ⟨J', hJ', hA⟩ := h l (by linarith) θ
-    have h1 : SignedDyadicApprox θ _ J' (scale2 l (scale2 m S)) (tensor2 (diagonalIndicator (A := Fin l → Fin J) univ) (scale2 l (scale2 m T))) :=
+    have h1 : SignedDyadicApprox θ _ J' (scale2 l (scale2 m S)) (tensor2 (diagonalIndicator (A := Fin l →
+        Fin J) univ) (scale2 l (scale2 m T))) :=
       hA.rename (fun _ x => x) (fun v => (Equiv.arrowProdEquivProdArrow _ _ _).symm) (fun _ => rfl) fun y => by
         simp only [tensorPow_tensor2, Equiv.apply_symm_apply, tensorPow_diagonalIndicator]
     have h2 : coeffAbsSum2 (scale2 l (scale2 m T)) ≤ Real.exp (coeffAbsSum2 T * (l * m : ℕ)) := by
       rw [coeffAbsSum_tensorPow, coeffAbsSum_tensorPow, ← pow_mul']
       exact pow_le_exp_mul ht _
     have h3 : HeightRestricts (coeffAbsSum2 T ^ r) (scale2 l (scale2 m T)) (scale2 n T) := by
-      simpa [hn] using (tensorPow_mul T l m).2.intRestricts_trans (HeightRestricts.power_le_power hT h0 (abs_coeff_le_coeffAbsSum T) (Nat.le_add_right _ r))
+      simpa [hn] using (tensorPow_mul T l m).2.intRestricts_trans (HeightRestricts.power_le_power hT h0
+          (abs_coeff_le_coeffAbsSum T) (Nat.le_add_right _ r))
     refine ((h1.transfer_tensor_factor (Real.one_le_exp (by positivity)) h2).right h3).mono le_rfl ?_ ?_
     · refine mul_le_mul (hJ'.trans (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith) hEtaBound11.le)))
         ?_ (by positivity) (by positivity)
@@ -196,7 +202,8 @@ theorem AsympRestricts.of_amortized_power_diagonal (hT : Integral T) (h0 : T ≠
     congr 1
     ring
 
-theorem TensorValuation.AsympMonotone.le {P : Type} {F : TensorValuation P} (hF : F.AsympMonotone O) (hT : Integral T) (h0 : T ≠ 0) (h : AsympRestricts O S T)
+theorem TensorValuation.AsympMonotone.le {P : Type} {F : TensorValuation P} (hF : F.AsympMonotone O) (hT :
+    Integral T) (h0 : T ≠ 0) (h : AsympRestricts O S T)
     (hS : Integral S) (hS0 : S ≠ 0) (y : V → P) : F.val (mkLabeled S y) ≤ F.val (mkLabeled T y) := hF S T y hS hT hS0 h0 h
 
 end AuxiliaryTheory

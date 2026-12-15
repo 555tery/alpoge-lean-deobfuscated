@@ -60,7 +60,8 @@ private theorem weight_eq_zero_of_mem_support [Fact p.Prime] {f : ι → ℤ} (h
   linarith
 
 private theorem witt_degree_bound_variable [Fact p.Prime] (f : ι → ℤ) (l : ι) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight (dep := dep) p f)) (f l) m (wittVariables p dep K l) := by
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight (dep :=
+        dep) p f)) (f l) m (wittVariables p dep K l) := by
   intro j _
   by_cases hj : j < dep l
   · have h : (wittVariables p dep K l).coeff j = X (⟨(l, j), hj⟩ : CoordIndex dep) := dite_eq_left hj
@@ -71,14 +72,16 @@ private theorem witt_degree_bound_variable [Fact p.Prime] (f : ι → ℤ) (l : 
     exact zero_mem _
 
 private theorem witt_degree_bound_map_constant [Fact p.Prime] (f : ι → ℤ) (c : WittVector p K) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight (dep := dep) p f)) 0 m (WittVector.map (C : K →+* CoordPolynomial K dep) c) := by
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight (dep :=
+        dep) p f)) 0 m (WittVector.map (C : K →+* CoordPolynomial K dep) c) := by
   intro j _
   rw [WittVector.map_coeff, zero_mul]
   exact WittAuxiliary.C_mem_weightFiltration _ _
 
 private theorem support_weight_eq_of_opposite_bounds [Fact p.Prime] {x : WittVector p (CoordPolynomial K dep)} {f : ι → ℤ} {γ : ℤ} {m : ℕ}
     (h₁ : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight p f)) γ m x)
-    {γ' : ℤ} (h₂ : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight p (-f))) γ' m x) (hγ : γ' = -γ) {j : ℕ} (hj : j ≤ m)
+    {γ' : ℤ} (h₂ : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight p
+        (-f))) γ' m x) (hγ : γ' = -γ) {j : ℕ} (hj : j ≤ m)
     {a : WittMultiIndex dep} (ha : a ∈ (x.coeff j).support) :
     Finsupp.weight (wittCoordinateWeight p f) a = γ * (p : ℤ) ^ j := by
   subst hγ
@@ -134,7 +137,8 @@ theorem linear_combination_weight_spec : WittLinearCombinationSupportWeight := b
     ring
 
 private theorem witt_degree_bound_homogenized_family [Fact p.Prime] {K : Type} [Field K] (m N : ℕ) (i : Fin N) (f : Fin (N + 1) → ℤ) :
-    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight p f)) (f 0 * m + f i.succ) m (cofactorFamily p K m N i) :=
+    WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K (wittCoordinateWeight p f)) (f 0 * m +
+        f i.succ) m (cofactorFamily p K m N i) :=
   ((witt_degree_bound_approx_inverse (witt_degree_bound_variable (K := K) (dep := fun _ : Fin (N + 1) => m + 1) f 0 m) (m + 1)).mul
     (witt_degree_bound_variable f i.succ m)).of_eq2 (by simp)
 

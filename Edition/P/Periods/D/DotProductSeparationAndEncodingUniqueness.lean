@@ -10,7 +10,7 @@ import P.Periods.P.ProjectiveEquationEncodingOfVarieties
 section
 
 open ArithBounds ArithBounds.IsArithmeticSubgroup ArithBounds.EffectiveBounds
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Submodule
 
@@ -30,22 +30,22 @@ theorem mem_span_iff_dotProduct_vanishes {w : ι → F} :
 
 end
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
-theorem QuotientRepresentation.isomorphic_of_equivariant_period_equiv {K : AlgebraicIntermediateField2} {x : VarietyEncoding} {A B : AbelianVariety5 K}
-    (h : QuotientRepresentation x A) (k : QuotientRepresentation x B) :
-    Isomorphic2 A B := by
+theorem EncodesVariety.isomorphic_of_equivariant_period_equiv {K : AlgebraicIntermediateField2} {x : PeriodPolynomialCode} {A B : AbelianVariety5 K}
+    (h : EncodesVariety x A) (k : EncodesVariety x B) :
+    AreIsomorphic A B := by
   obtain ⟨-, -, c, z, h⟩ := h
   obtain ⟨-, -, c', z', k⟩ := k
   exact isomorphic_of_same_coordinates c c' (fun y => (h y).trans (k y).symm) z z'
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

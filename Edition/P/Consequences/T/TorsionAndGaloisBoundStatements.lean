@@ -13,8 +13,8 @@ open NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta
 
 def ProductCompatibility.HasFullPairWitness (S : ProductCompatibility) (g : ℕ) (θ : S.k) : Prop :=
   S.DataAndLawsOfSize g θ ∧ ∃ (K₀ : Type) (_ : Field K₀) (_ : Algebra S.k K₀) (_ : Algebra S.E K₀) (_ : IsScalarTower S.k S.E K₀)
-    (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
-    S.PointOfSize g Z pt0 ζ T₀ ∧ S.specialisations Z = Set.univ
+    (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
+    S.PointOfSize g Z chartIndex4 ζ T₀ ∧ S.specialisations Z = Set.univ
 
 def ProductCompatibility.IntegralAwayFrom (S : ProductCompatibility) (N : ℕ) (x : S.G.RationalPoint2 S.E) : Prop :=
   ∀ O : ValuationSubring S.E, (N : S.E)⁻¹ ∈ O → S.Integral O x

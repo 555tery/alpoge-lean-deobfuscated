@@ -26,7 +26,8 @@ theorem atomCount_map {α β : Type} (f : α → β) (x : LatticeExpression α) 
   | sup x y ih ih' => exact congrArg₂ (· + ·) ih ih'
   | inf x y ih ih' => exact congrArg₂ (· + ·) ih ih'
 
-variable {L L' : Type} [CompleteValuedLattice L] [CompleteValuedLattice L'] {O M : L} {f : L → L'} {c e : ℝ} {α : Type} {s : α → L} {b : α → L'}
+variable {L L' : Type} [CompleteValuedLattice L] [CompleteValuedLattice L'] {O M : L} {f : L →
+    L'} {c e : ℝ} {α : Type} {s : α → L} {b : α → L'}
 
 theorem one_le_atomCount (x : LatticeExpression α) : 1 ≤ atomCount x := by
   induction x with
@@ -40,12 +41,14 @@ private theorem exists_of_everyAtom {q : α → Prop} {x : LatticeExpression α}
   | sup x y ih _ => exact ih hx.1
   | inf x y ih _ => exact ih hx.1
 
-private theorem dist_sup_le_add2 (a a' b b' : L) : ValuedLattice.dist2 (a ⊔ b) (a' ⊔ b') ≤ ValuedLattice.dist2 a a' + ValuedLattice.dist2 b b' := by
+private theorem dist_sup_le_add2 (a a' b b' : L) : ValuedLattice.dist2 (a ⊔ b) (a' ⊔ b') ≤ ValuedLattice.dist2 a a' +
+    ValuedLattice.dist2 b b' := by
   have h := ValuedLattice.valDist_sup_le b b' a'
   rw [sup_comm b, sup_comm b'] at h
   linarith [ValuedLattice.valDist_triangle (a ⊔ b) (a' ⊔ b) (a' ⊔ b'), ValuedLattice.valDist_sup_le a a' b]
 
-private theorem dist_inf_le_add2 (a a' b b' : L) : ValuedLattice.dist2 (a ⊓ b) (a' ⊓ b') ≤ ValuedLattice.dist2 a a' + ValuedLattice.dist2 b b' := by
+private theorem dist_inf_le_add2 (a a' b b' : L) : ValuedLattice.dist2 (a ⊓ b) (a' ⊓ b') ≤ ValuedLattice.dist2 a a' +
+    ValuedLattice.dist2 b b' := by
   have h := ValuedLattice.valDist_inf_le b b' a'
   rw [inf_comm b, inf_comm b'] at h
   linarith [ValuedLattice.valDist_triangle (a ⊓ b) (a' ⊓ b) (a' ⊓ b'), ValuedLattice.valDist_inf_le a a' b]

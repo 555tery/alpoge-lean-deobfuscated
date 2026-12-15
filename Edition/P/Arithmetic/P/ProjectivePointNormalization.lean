@@ -50,7 +50,8 @@ theorem normalize_of_point_count_gt_two : MinimalConjugateReduction := by
   have hR : f.isPreperiodic R.rep := htSpec (by simp)
   obtain ⟨g₀, M₀, hg₀, hgZeroSpec3⟩ := hMainStep4 F δ f P.rep Q.rep R.rep hP hQ hR
     (det_rep_ne_zero_of_ne hPQ) (det_rep_ne_zero_of_ne hPR) (det_rep_ne_zero_of_ne hQR)
-  set V : Set ℝ := {s | s ≤ g₀.size ∧ ∃ (g : HomogeneousMap2 F δ) (M : GL (Fin 2) F), f.IsConjugateBy g M ∧ g.PreperiodicAtStandardPoints ∧ g.size = s}
+  set V : Set ℝ := {s | s ≤ g₀.size ∧ ∃ (g : HomogeneousMap2 F δ) (M : GL (Fin 2) F), f.IsConjugateBy g M ∧
+      g.PreperiodicAtStandardPoints ∧ g.size = s}
   have hV : V.Finite := (hDegTau F δ g₀.size).subset fun s ⟨hs, g, _, _, _, hgs⟩ => ⟨hs, g, hgs⟩
   have hNonzero : V.Nonempty := ⟨g₀.size, le_rfl, g₀, M₀, hg₀, hgZeroSpec3, rfl⟩
   obtain ⟨s, ⟨hs, g, M, hg, hgf, rfl⟩, hMin2⟩ := Set.exists_min_image V id hV hNonzero

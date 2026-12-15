@@ -10,7 +10,9 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2
 open AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.NumberFields
 
-def SingleRowBoundOfAveraging : Prop := FiltrationApproximationLaws → teichmullerExpansionModPow → ExpandedFrameAveraging → AuxiliaryWittRowDistanceBound →
-  ForAllAdmissibleFrameData fun ζ ξ κ => WittFrameCombinationLaws ζ ξ κ → ∀ κ₁ l, PrimePowerCombinationLaws ζ κ κ₁ l → SingleRowDistanceBound ξ l
+def SingleRowBoundOfAveraging : Prop := FiltrationApproximationLaws → teichmullerExpansionModPow →
+    ExpandedFrameAveraging → AuxiliaryWittRowDistanceBound →
+  ForAllAdmissibleFrameData fun ζ ξ κ => WittFrameCombinationLaws ζ ξ κ → ∀ κ₁ l, PrimePowerCombinationLaws ζ κ κ₁ l →
+      SingleRowDistanceBound ξ l
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2

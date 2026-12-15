@@ -17,7 +17,7 @@ open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open Fintype (card)
 
 section TranscendenceBasisAlgSize
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 variable {σ τ : Type}
 
 private def totalCoeffL1Norm (q : Polynomial (MvPolynomial σ ℤ)) : ℕ :=
@@ -164,7 +164,7 @@ private theorem coefficient_bound_of_total_bound {n : ℕ} {q : Polynomial (MvPo
 end TranscendenceBasisAlgSize
 
 section Cover
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 variable {γ Φ B : Type} {s : ℕ}
 
 private theorem scaled_value_polynomial_total_bound {g : ℕ} (𝓜 : ImportedModel γ s Φ B) (heAux : ∀ f, UnivariateCoefficientBound g (𝓜.el f))

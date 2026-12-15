@@ -22,9 +22,9 @@ theorem definable_subst (hG : ShiftChainCondition G) (L : DefinabilityClosure G)
   refine ⟨fun π => G (G (max (G (max (max (G 0) (d' π)) (c π))) (c π) + 2)),
     hG.comp (hG.comp (((hG.comp hb).max hc).add (.const 2))), fun π => ?_⟩
   obtain ⟨hSizeBound8, ⟨E, v, hE, hR1⟩, e1⟩ := h π
-  choose T hTDep eT using fun j : W π => ha ⟨π, j⟩
+  choose T hTMem18 eT using fun j : W π => ha ⟨π, j⟩
   have hQ : IsBoundedDiophantine (G (max (max (G 0) (d' π)) (c π))) fun y : Γ.V π ⊕ Fin (c π) → ℂ => ∀ i, slotConstraint v T i y :=
-    L.all _ _ _ _ (by simp) fun i => boundedDiophantine_slotConstraint L (fun j => bounded_definability_mono (hTDep j)
+    L.all _ _ _ _ (by simp) fun i => boundedDiophantine_slotConstraint L (fun j => bounded_definability_mono (hTMem18 j)
       (le_max_of_le_left (le_max_of_le_right (le π j)))) (le_max_of_le_left (le_max_left _ _)) i
   have hS : IsBoundedDiophantine (c π) fun y : Γ.V π ⊕ Fin (c π) → ℂ => HasAuxiliarySolution E fun i => (truncateAndIndexAuxiliaries (c π) v i).elim 0 y :=
     ⟨E, truncateAndIndexAuxiliaries (c π) v, hE, fun _ => Iff.rfl⟩
@@ -43,7 +43,7 @@ theorem definable_subst (hG : ShiftChainCondition G) (L : DefinabilityClosure G)
     refine SL.controlled_approx_of_same_point E _ _ (fun i hi => cutOut_eval_eq (lt_of_lt_of_le hi hE) fun j hWitness => ?_) hs
     exact (key j _).1 ((slotConstraint_iff (i := ⟨i, lt_of_lt_of_le hi hE⟩) hWitness).1 (hw _))
 
-theorem relation_transfer_of_comparable (LiftConsistency : ComplexEmbeddingFacts) {P : Type} [HasSize P] {V : P → Type} {R : ∀ π, (V π → ℂ) → Prop} (h : IsDefinableRelation V R)
+theorem relation_transfer_of_comparable (hShadow : ComplexEmbeddingFacts) {P : Type} [HasSize P] {V : P → Type} {R : ∀ π, (V π → ℂ) → Prop} (h : IsDefinableRelation V R)
     (π : P) (y y' : V π → ℂ) (hs : MutuallyComparable y y') (hy : R π y) : R π y' := by
   obtain ⟨c, -, h⟩ := h
   obtain ⟨R', ⟨E, v, -, hR'⟩, e⟩ := h π
@@ -59,7 +59,7 @@ theorem relation_transfer_of_comparable (LiftConsistency : ComplexEmbeddingFacts
       cases s with
       | inl k => exact k.elim
       | inr k => simp
-  refine (key y').2 (LiftConsistency.shadow E _ _ (fun p => ?_) ((key y).1 hy))
+  refine (key y').2 (hShadow.shadow E _ _ (fun p => ?_) ((key y).1 hy))
   rw [hf y, hf y', ← aeval_bind₁, ← aeval_bind₁]
   exact hs _
 

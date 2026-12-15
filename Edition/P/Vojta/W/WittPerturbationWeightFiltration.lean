@@ -17,7 +17,7 @@ public import Q.AdditionalResults.T.TeichmullerScalingAndFilteredWitt
 noncomputable section
 namespace ArithmeticCore.V.WittConstruction.TruncCongr
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 section weights
 
@@ -38,13 +38,13 @@ theorem perturbationWeight_nonneg {ι : Type} {dep : ι → ℕ} (a : WittMultiI
 theorem one_le_weight_of_ne_zero {ι : Type} {dep : ι → ℕ} {a : WittMultiIndex dep} (ha : a ≠ 0) :
     1 ≤ Finsupp.weight (pPowerWeight3 p) a := by
   obtain ⟨v, hmem⟩ := Finsupp.support_nonempty_iff.2 ha
-  have hWitness := Finsupp.mem_support_iff.1 hmem
+  have hCoeffNe := Finsupp.mem_support_iff.1 hmem
   rw [Finsupp.weight_apply, Finsupp.sum]
   have hnn : ∀ w ∈ a.support, 0 ≤ a w • pPowerWeight3 p w := fun w _ => by
     simp only [pPowerWeight3, nsmul_eq_mul]; positivity
   refine le_trans ?_ (Finset.single_le_sum hnn hmem)
   simp only [pPowerWeight3, nsmul_eq_mul]
-  have h1 : (1 : ℤ) ≤ a v := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hWitness
+  have h1 : (1 : ℤ) ≤ a v := by exact_mod_cast Nat.one_le_iff_ne_zero.2 hCoeffNe
   have h2 : (1 : ℤ) ≤ (p : ℤ) ^ v.1.2 := one_le_pow₀ (by exact_mod_cast (Fact.out : p.Prime).one_lt.le)
   nlinarith
 
@@ -173,8 +173,8 @@ theorem coeff_ev_add_wittVariables {ι : Type} {dep : ι → ℕ} {B : Type} [Co
   rw [ev_add_taylor (CoordinateFamily.map C x) (wittVariables p dep B) R (s := insert I (wittAdditionPullback p dep K R).support) (Finset.subset_insert _ _),
     coeff_sum, Finset.sum_eq_single I]
   · rw [ev_map_C, ev_wittVariables_monomial, coeff_C_mul, coeff_monomial, if_pos rfl, mul_one]
-  · intro J _ hIndexJ
-    rw [ev_map_C, ev_wittVariables_monomial, coeff_C_mul, coeff_monomial, if_neg hIndexJ, mul_zero]
+  · intro J _ hJNe
+    rw [ev_map_C, ev_wittVariables_monomial, coeff_C_mul, coeff_monomial, if_neg hJNe, mul_zero]
   · intro h
     exact absurd (Finset.mem_insert_self _ _) h
 

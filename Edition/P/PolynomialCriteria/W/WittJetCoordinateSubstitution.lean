@@ -59,7 +59,7 @@ theorem coordinate_substitution_spec : CoordinateSubstitutionSpec := by
     exact this
   · intro P
     refine DFunLike.congr_fun (ev_eq_of_truncate_eq fun i => ?_) P
-    have hMapEq12 : ∀ l : Fin 3, WittVector.truncate (m + 1)
+    have hTruncMap : ∀ l : Fin 3, WittVector.truncate (m + 1)
         (WittVector.map (ev K (constantDepth 3 (m + 1)) z : CoordPolynomial K (constantDepth 3 (m + 1)) →+* _) (wittVariables p (constantDepth 3 (m + 1)) K l)) =
           WittVector.truncate (m + 1) (z l) := fun l => truncate_map_ev_genericWitt (K := K) (dep := constantDepth 3 (m + 1)) z l
     have hR : aeval U ((X (.inr (.inl v)) : MvPolynomial (PointIndex r) ℤ) *
@@ -82,6 +82,6 @@ theorem coordinate_substitution_spec : CoordinateSubstitutionSpec := by
       simp [hz, coordinateSubstitutionPolys]
     show WittVector.truncate (m + 1) (U (.inl i)) = WittVector.truncate (m + 1) _
     simp only [Pi.add_apply, CoordinateFamily.map, localJetTuple]
-    fin_cases v <;> fin_cases i <;> simp [AuxiliaryTheory.CoordinateModels.sig] <;> simp only [hMapEq12, h0] <;> simp_all [tripleForm]
+    fin_cases v <;> fin_cases i <;> simp [AuxiliaryTheory.CoordinateModels.sig] <;> simp only [hTruncMap, h0] <;> simp_all [tripleForm]
 
 end ArithmeticCore.AbcCriteria

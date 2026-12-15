@@ -48,7 +48,8 @@ theorem mem_step_succ_iff_fixed {m : ℤ} {x : ι → M.W} :
   rw [← c.mem_step_iff_fixed, Int.cast_add, Int.cast_one]
 
 theorem mem_dual_step_iff_kernel {m : ℤ} {x : ι → M.W} : x ∈ (productSub fun _ : ι => z'.step (-m)).1 ↔ ∀ i, (e (m + 1)).1 (x i) = 0 := by
-  simp only [mem_sigmaTensor_iff, ← c.range_one_sub_projector_succ, mem_endoMap_top_iff_fixed (c.one_sub_projector_idempotent _), forall_const]
+  simp only [mem_sigmaTensor_iff, ← c.range_one_sub_projector_succ, mem_endoMap_top_iff_fixed
+      (c.one_sub_projector_idempotent _), forall_const]
   exact forall_congr' fun i => sub_eq_self
 
 omit [Fintype ι] in
@@ -59,7 +60,8 @@ theorem sum_diffProj_eq_self (x : ι → M.W) : ∑ m ∈ Finset.Icc (-(R : ℤ)
   rw [Finset.sum_apply]
   exact h
 
-theorem gradedPiece_eq_image (m : ℤ) (S : M.Sub ι) : gradedPiece z z' m S = (S ⊓ productSub fun _ => z.step m).mapEnd (leadingCoefficientSpace e m) := by
+theorem gradedPiece_eq_image (m : ℤ) (S : M.Sub ι) : gradedPiece z z' m S = (S ⊓ productSub fun _ =>
+    z.step m).mapEnd (leadingCoefficientSpace e m) := by
   refine le_antisymm ?_ (endoMap_le_iff.2 fun s hs => ⟨mem_sup2.2 ⟨s, hs, fun i => -(e (m + 1)).1 (s i), ?_, ?_⟩, ?_⟩)
   · rintro x ⟨hx, hx'⟩
     obtain ⟨s, hs, t, ht, rfl⟩ := mem_sup2.1 hx
@@ -110,9 +112,11 @@ theorem rank_inf_step_eq_add (m : ℤ) (S : M.Sub ι) : FiniteRankModel.size2 (M
   exact ⟨fix, fun i => (fix i).trans (hx i).symm⟩
 
 theorem rank_split_inf_step_eq (m : ℤ) (S : M.Sub ι) :
-    FiniteRankModel.size2 (M := M) (inducedMap z z' S ⊓ productSub fun _ => z.step m) = FiniteRankModel.size2 (M := M) (S ⊓ productSub fun _ => z.step m) := by
+    FiniteRankModel.size2 (M := M) (inducedMap z z' S ⊓ productSub fun _ => z.step m) = FiniteRankModel.size2 (M :=
+        M) (S ⊓ productSub fun _ => z.step m) := by
   have high : ∀ l : ℤ, R < l →
-      FiniteRankModel.size2 (M := M) (inducedMap z z' S ⊓ productSub fun _ => z.step l) = FiniteRankModel.size2 (M := M) (S ⊓ productSub fun _ => z.step l) :=
+      FiniteRankModel.size2 (M := M) (inducedMap z z' S ⊓ productSub fun _ => z.step l) = FiniteRankModel.size2 (M :=
+          M) (S ⊓ productSub fun _ => z.step l) :=
     fun l hl => by rw [step_eq_bot_of_radius_lt c.int hl, sigmaTensor_bot, inf_bot_eq, inf_bot_eq]
   rcases le_or_gt m (R + 1) with hm | hm
   · induction m, hm using Int.leInductionDown with

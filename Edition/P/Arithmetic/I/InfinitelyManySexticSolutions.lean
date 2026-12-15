@@ -8,7 +8,8 @@ import Mathlib
 
 namespace ArithmeticCore.DiophantineExamples
 
-theorem exists_quadratic_pair_solution_divisible (n : ℕ) : ∃ x y z w : ℤ, x ^ 2 + x * y - y ^ 2 = 5 * z ^ 2 ∧ x ^ 2 - x * y - y ^ 2 = w ^ 2 ∧
+theorem exists_quadratic_pair_solution_divisible (n : ℕ) : ∃ x y z w : ℤ, x ^ 2 + x * y - y ^ 2 = 5 * z ^ 2 ∧
+    x ^ 2 - x * y - y ^ 2 = w ^ 2 ∧
     Even x ∧ Odd y ∧ ¬ 3 ∣ y ∧ 3 ^ (n + 1) ∣ x + y := by
   induction n with
   | zero => exact ⟨2, 1, 1, 1, by decide⟩
@@ -32,7 +33,8 @@ theorem exists_quadratic_pair_solution_divisible (n : ℕ) : ∃ x y z w : ℤ, 
       rw [pow_succ]
       exact (mul_dvd_mul h3 this).trans (dvd_of_eq (by ring))
 
-theorem sextic_equation_infinite_primitive_solutions : {v : Fin 4 → ℤ | 125 * v 0 ^ 6 + v 1 ^ 6 + 2 * v 2 ^ 6 = 2 * v 3 ^ 6 ∧ (∀ i, v i ≠ 0) ∧
+theorem sextic_equation_infinite_primitive_solutions : {v : Fin 4 → ℤ | 125 * v 0 ^ 6 + v 1 ^ 6 + 2 * v 2 ^ 6 =
+    2 * v 3 ^ 6 ∧ (∀ i, v i ≠ 0) ∧
     Finset.univ.gcd v = 1}.Infinite := by
   refine Set.Infinite.of_image (fun v => (v 3 + v 2).natAbs) (Set.infinite_of_forall_exists_gt fun n => ?_)
   obtain ⟨x, y, z, w, h1, h2, ex, hySpec, hCubeAux, h3⟩ := exists_quadratic_pair_solution_divisible n

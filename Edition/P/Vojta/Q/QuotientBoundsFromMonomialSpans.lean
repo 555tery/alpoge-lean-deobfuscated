@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SmallPolynomialClosureEstimates
 
 noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates
 
 private theorem bounded_mono78 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
     Bounded2 g' P :=

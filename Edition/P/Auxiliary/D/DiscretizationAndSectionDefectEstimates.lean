@@ -22,7 +22,8 @@ open MetricCone CompleteCATZeroSpace
 namespace DegreeTheory
 open ArithmeticModel
 variable {A : ArithmeticModel} (d : DegreeTheory A) {y z : A.M.F} {δ R : ℝ}
-theorem _root_.ArithmeticCore.E.DegreeConstants.bound_of_pi_mul_le {C : ℝ} (hC : (3 + 4 * √gaussianFourthMoment) * Real.pi ≤ C) : d.DiscretizationBound C := by
+theorem _root_.ArithmeticCore.E.DegreeConstants.bound_of_pi_mul_le {C : ℝ} (hC : (3 + 4 * √gaussianFourthMoment) *
+    Real.pi ≤ C) : d.DiscretizationBound C := by
   intro x δ θ hδ a hx
   have fin : A.isFiniteBasic (((A.F x).discretize δ θ hδ).truncate2 a) := by
     refine ⟨Filtration2.discretize_truncate_finite_range _ θ hδ a, fun b => ?_⟩
@@ -83,9 +84,11 @@ private theorem weighted_section_defect_sum_le {C : ℝ} (hC : 90 ≤ C) {k : �
   rw [Finset.sum_neg_distrib] at law
   linarith [d.nonpos _ (generated_sections_of_finite_basic E.toData2 E.fin e), quadratic_log_cost_mono hC E.H E.degree2]
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound {C : ℝ} (hC : 90 ≤ C) : d.SectionDegreeAndDefectBound C := by
+theorem _root_.ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound {C : ℝ} (hC : 90 ≤ C) :
+    d.SectionDegreeAndDefectBound C := by
   intro k E e he hR
-  refine ⟨?_, fun P => A.localDefect P (SupportReduction.jointJetMatrix E e) (SupportReduction.jointJetDomain E e), fun _ => ENNReal.toReal_nonneg,
+  refine ⟨?_, fun P => A.localDefect P (SupportReduction.jointJetMatrix E e) (SupportReduction.jointJetDomain E e),
+      fun _ => ENNReal.toReal_nonneg,
     d.weighted_section_defect_sum_le hC E hR he, fun P E' h => SupportReduction.dim_sections_jump_le_localDefect E d h e⟩
   have law := SupportReduction.degree_sections_lower_with_defects E d hR he ∅
   rw [Finset.sum_empty, add_zero] at law

@@ -19,7 +19,8 @@ noncomputable def normalizedLogNormSum3 {F : Type} [Field F] [NumberField F]
 
 def exceptionalJZeroPlacesAwayFrom {F : Type} [Field F] [NumberField F] (n : ℕ) (j : F) :
     Set (HeightOneSpectrum (𝓞 F)) :=
-  {v | (n : 𝓞 F) ∉ v.asIdeal ∧ (projectiveVanishingOrder v j = 1 ∨ projectiveVanishingOrder v j = 2 ∨ projectiveVanishingOrder v (j - 1728) = 1)}
+  {v | (n : 𝓞 F) ∉ v.asIdeal ∧ (projectiveVanishingOrder v j = 1 ∨ projectiveVanishingOrder v j = 2 ∨
+      projectiveVanishingOrder v (j - 1728) = 1)}
 
 def smallPolePlacesAwayFrom {F : Type} [Field F] [NumberField F] (n M : ℕ) (j : F) :
     Set (HeightOneSpectrum (𝓞 F)) :=

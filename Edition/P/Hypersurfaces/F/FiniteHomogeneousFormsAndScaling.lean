@@ -28,7 +28,8 @@ theorem exists_gl_val_eq_smul {n : ℕ} {K : Type} [Field K] (b : K) (hb : b ≠
     by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hb, one_smul]; exact g.mul_inv,
     by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hb, one_smul]; exact g.inv_mul⟩, rfl⟩
 
-theorem mul_eq_map_inv_of_inv_eq_mul_map {n : ℕ} {R K : Type} [CommRing R] [Field K] (f : R →+* K) (g g₀ : GL (Fin n) K) (u : GL (Fin n) R)
+theorem mul_eq_map_inv_of_inv_eq_mul_map {n : ℕ} {R K : Type} [CommRing R] [Field K] (f : R →+* K) (g g₀ :
+    GL (Fin n) K) (u : GL (Fin n) R)
     (h : (g⁻¹).val = g₀.val * u.val.map f) : g.val * g₀.val = (u⁻¹).val.map f := by
   have h1 : g.val * (g₀.val * u.val.map f) = 1 := by rw [← h]; exact g.mul_inv
   have h2 : u.val.map f * (u⁻¹).val.map f = 1 := by

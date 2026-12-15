@@ -10,7 +10,7 @@ public import P.Arithmetic.W.WittAuxiliaryGrowthParameters
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 def RootConstraintDerivativeStability : Prop :=
@@ -27,4 +27,4 @@ def RootAuxiliaryFromConstraintsAndElimination : Prop :=
   ∀ q s m l κ : ℕ, NonzeroRootConstraintExists q s m l → BoundedDerivativeIdealCertificate m (2 * (8 * (m + 1) ^ 2 * (l + s))) κ →
     rootAuxiliaryPolynomialExists q (s + 1) l m κ
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

@@ -88,9 +88,11 @@ theorem char8Weight_perm_decomp {n : ℕ} (hn : n = 1 ∨ n = 7 ∨ n = 13 ∨ n
 
 theorem char8_fiber_shift (c : Fin 6) (s x : ZMod 8) (hs : s ^ 2 = 1) (k : ZMod 8) :
     (∑ a ∈ univ.filter (fun a => s * x * a = k + 4), thetaCharacterTable c a) -
-        thetaCharacterTable (charTablePerm c) x * ∑ a ∈ univ.filter (fun a => s * thetaWeightResidues c * a = k + 4), thetaCharacterTable c a =
+        thetaCharacterTable (charTablePerm c) x * ∑ a ∈ univ.filter (fun a => s * thetaWeightResidues c * a =
+            k + 4), thetaCharacterTable c a =
       (∑ a ∈ univ.filter (fun a => s * x * a = k), thetaCharacterTable c a) -
-        thetaCharacterTable (charTablePerm c) x * ∑ a ∈ univ.filter (fun a => s * thetaWeightResidues c * a = k), thetaCharacterTable c a := by
+        thetaCharacterTable (charTablePerm c) x * ∑ a ∈ univ.filter (fun a => s * thetaWeightResidues c * a =
+            k), thetaCharacterTable c a := by
   revert c s x k; decide +kernel
 
 theorem char3_fiber_const (t a b c : ZMod 3) (ht : t ≠ 0) (k : ZMod 3) :

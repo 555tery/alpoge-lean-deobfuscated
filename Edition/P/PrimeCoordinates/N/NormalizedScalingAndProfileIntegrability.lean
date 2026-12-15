@@ -47,7 +47,8 @@ theorem normalized_scaling_mem_of_mul_pos (h : 0 < c * μ) : fractionalScale p c
 theorem normalized_scaling_mem_of_mem (hc : 0 < c) (h : μ ∈ Set.Ico (1 : ℝ) p) : fractionalScale p c μ ∈ Set.Ico (1 : ℝ) p :=
   normalized_scaling_mem_of_mul_pos (mul_pos hc (one_pos.trans_le h.1))
 
-theorem profile_comp_normalized_scaling {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) (hc : 0 < c) : isAdmissibleWeight p (γ ∘ fractionalScale p c) :=
+theorem profile_comp_normalized_scaling {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) (hc : 0 < c) :
+    isAdmissibleWeight p (γ ∘ fractionalScale p c) :=
   ⟨h.1.comp (measurable_normalized_scaling c), h.2.mono (by
     rintro _ ⟨μ, hμ, rfl⟩
     exact ⟨_, normalized_scaling_mem_of_mem hc hμ, rfl⟩)⟩

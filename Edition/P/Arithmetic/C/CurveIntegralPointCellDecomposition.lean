@@ -34,7 +34,8 @@ def restrictedCellEquations (ρ : Fin s → MvPolynomial (Z ⊕ (Fin r ⊕ Fin s
 def cellHeightThreshold (G : ℕ → ℕ) (g : ℕ) (z : Z → ℚ) [Fintype Z] (m : ℕ) (X : ℝ) : ℝ :=
   (1 / (g + 1) : ℝ) * (∑ j, Height.logHeight₁ (z j) + m * Real.log X) + G (g + 1)
 
-def CellRestrictionPointBound : Prop := ∀ (G V : ℕ → ℕ), UnrestrictedDenseHeightBound G → IntegralPointBound V → ∀ (g r s : ℕ) (Z : Type) [Fintype Z]
+def CellRestrictionPointBound : Prop := ∀ (G V : ℕ → ℕ), UnrestrictedDenseHeightBound G → IntegralPointBound V →
+    ∀ (g r s : ℕ) (Z : Type) [Fintype Z]
   (ρ : Fin s → MvPolynomial (Z ⊕ (Fin r ⊕ Fin s)) ℤ) (z : Z → ℚ) (X : ℝ) (T : Finset (Fin r ⊕ Fin s → ℤ)),
     Fintype.card (Z ⊕ (Fin r ⊕ Fin s)) ≤ g → (∀ i, Bounded2 g (ρ i)) → 1 ≤ X →
     (∀ x ∈ T, ∀ l, |(x l : ℝ)| ≤ X) → (∀ x ∈ T, ∃ v, IsRegularPointWithTangentBasis ρ z (fun l => (x l : ℚ)) v) →

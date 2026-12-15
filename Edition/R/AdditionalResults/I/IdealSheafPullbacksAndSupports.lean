@@ -98,7 +98,7 @@ private theorem exists_factor_through_pullback_app (I : Y.IdealSheafData) (f : X
     (U : Y.affineOpens) (V : X.affineOpens) (e : (V : X.Opens) ≤ f ⁻¹ᵁ (U : Y.Opens))
     (C : CommRingCat.{u}) (q : Γ(X, (V : X.Opens)) ⟶ C)
     (ψ : Γ(I.subscheme, I.subschemeι ⁻¹ᵁ (U : Y.Opens)) ⟶ C)
-    (hMulEq : I.subschemeι.app (U : Y.Opens) ≫ ψ
+    (hAppLE : I.subschemeι.app (U : Y.Opens) ≫ ψ
       = f.appLE (U : Y.Opens) (V : X.Opens) e ≫ q) :
     ∃ θ : Γ(Limits.pullback f I.subschemeι,
         Limits.pullback.fst f I.subschemeι ⁻¹ᵁ (V : X.Opens)) ⟶ C,
@@ -111,7 +111,7 @@ private theorem exists_factor_through_pullback_app (I : Y.IdealSheafData) (f : X
   have hsq : (Spec.map q ≫ hV.fromSpec) ≫ f
       = (Spec.map ψ ≫ (hU.preimage I.subschemeι).fromSpec) ≫ I.subschemeι := by
     rw [Category.assoc, Category.assoc, ← hf, ← hι, ← Category.assoc, ← Category.assoc,
-      ← Spec.map_comp, ← Spec.map_comp, Scheme.Hom.appLE_eq_app, hMulEq]
+      ← Spec.map_comp, ← Spec.map_comp, Scheme.Hom.appLE_eq_app, hAppLE]
   obtain ⟨g, hlift⟩ : ∃ g : Spec C ⟶ Limits.pullback f I.subschemeι,
       g ≫ Limits.pullback.fst f I.subschemeι = Spec.map q ≫ hV.fromSpec :=
     ⟨Limits.pullback.lift _ _ hsq, Limits.pullback.lift_fst _ _ _⟩
@@ -436,14 +436,14 @@ private theorem is_reduced_of_ring_equiv {A B : Type u} [CommRing A] [CommRing B
   exact ⟨fun a ha => e.injective (by simpa using (ha.map (e : A →+* B)).eq_zero)⟩
 
 private theorem stalk_reduced_of_radical_ideals (I : X.IdealSheafData)
-    (hMemRadical : ∀ U : X.affineOpens, (I.ideal U).IsRadical) (y : ↥I.subscheme) :
+    (hRadical8 : ∀ U : X.affineOpens, (I.ideal U).IsRadical) (y : ↥I.subscheme) :
     _root_.IsReduced (I.subscheme.presheaf.stalk y) := by
   obtain ⟨U, hU⟩ := Scheme.exists_affineOpen_mem (I.subschemeι.base y)
   have hAffine2 : IsAffineOpen (U : X.Opens) := U.2
   have hy : y ∈ I.subschemeι ⁻¹ᵁ (U : X.Opens) := hU
   have hV : IsAffineOpen (I.subschemeι ⁻¹ᵁ (U : X.Opens)) :=
     IsAffineOpen.preimage hAffine2 I.subschemeι
-  have hquot := (Ideal.isRadical_iff_quotient_reduced (I.ideal U)).mp (hMemRadical U)
+  have hquot := (Ideal.isRadical_iff_quotient_reduced (I.ideal U)).mp (hRadical8 U)
   have hInvariant15 := is_reduced_of_ring_equiv (I.subschemeObjIso U).commRingCatIsoToRingEquiv hquot
   have hTop := is_reduced_of_ring_equiv (Scheme.Opens.topIso
     (I.subschemeι ⁻¹ᵁ (U : X.Opens))).commRingCatIsoToRingEquiv hInvariant15

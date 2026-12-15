@@ -13,7 +13,7 @@ open scoped BigOperators
 noncomputable section
 
 namespace ArithmeticCore.One
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 
 namespace FormalTangentLiftDichotomyReduction
 
@@ -85,10 +85,10 @@ theorem exists_nonzero_coeff_with_zero_constant (Q : Polynomial (PowerSeries ℚ
   have hcoeff : Q.coeff k = Q'.coeff 0 := by
     rw [hQ', Polynomial.coeff_X_pow_mul']
     simp
-  have hRoot5 : Q'.eval π = 0 := by
+  have hEvalZero41 : Q'.eval π = 0 := by
     rw [hQ', Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X] at h
     exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero _ hπ)
-  have hcc : PowerSeries.constantCoeff (Q'.eval π) = 0 := by rw [hRoot5, map_zero]
+  have hcc : PowerSeries.constantCoeff (Q'.eval π) = 0 := by rw [hEvalZero41, map_zero]
   rw [← Polynomial.eval₂_hom, hConstCoeffZero, Polynomial.eval₂_at_zero] at hcc
   rw [hcoeff]
   exact hcc
@@ -160,7 +160,7 @@ theorem triple_form_bounds (S : SumProductState X b s r a) (hX : 2 ≤ X) (hsr :
     refine (add_le_add (Finset.sum_le_sum fun j _ => (?_ : _ ≤ X ^ b * X ^ b))
       (Finset.sum_le_sum fun i _ => (?_ : _ ≤ X ^ b * X ^ b))).trans ?_
     · rw [(hLinearTermBounds _ _).2, Int.natAbs_mul]
-      exact Nat.mul_le_mul (S.inv.2.2.2 l _) S.scaleBounds.2
+      exact Nat.mul_le_mul (S.inv.2.2.2 l _) S.leadingBound.2
     · rw [(hLinearTermBounds _ _).2]
       exact (S.inv.2.2.2 l _).trans (Nat.le_mul_of_pos_right _ hpos)
     · simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
@@ -205,7 +205,7 @@ theorem small_lift2 (S : SumProductState X b s r a) (hX : 2 ≤ X) (hsr : s + r 
           rw [C_apply, SmallPolynomialEstimates.coeff_l1_norm_monomial, Int.natAbs_mul, Int.natAbs_pow, mul_assoc]
           refine Nat.mul_le_mul_left _ (Nat.mul_le_mul ?_ ?_)
           · calc S.scale.natAbs ^ (c - m.sum fun _ e => e) ≤ (X ^ b) ^ c :=
-                  (Nat.pow_le_pow_left S.scaleBounds.2 _).trans
+                  (Nat.pow_le_pow_left S.leadingBound.2 _).trans
                     (Nat.pow_le_pow_right (Nat.one_le_pow _ _ (by omega)) (Nat.sub_le _ _))
               _ = X ^ (b * c) := (pow_mul _ _ _).symm
           · refine (SmallPolynomialEstimates.coeff_l1_norm_prod_le _ _).trans ?_
@@ -226,14 +226,14 @@ theorem small_mono7 {σ : Type} {Y b b' : ℕ} (hY : 1 ≤ Y) (h : b ≤ b') {P 
     Small2 Y b' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right hY h)⟩
 
-theorem coeff_one_root_eq_sum_tangent (S : SumProductState X b s r a) (w : Fin s → Fin r → ℚ) (hsAux7 : IsImplicitDerivative S w) (e : Fin s → ℚ)
+theorem coeff_one_root_eq_sum_tangent (S : SumProductState X b s r a) (w : Fin s → Fin r → ℚ) (hTangent7 : IsImplicitDerivative S w) (e : Fin s → ℚ)
     (i : Fin r) {η : PowerSeries ℚ} (hη : (S.eqn i).eval₂ (aeval (joinedRays S e)).toRingHom η = 0)
-    (hChartAux : PowerSeries.constantCoeff η = scaledDependentCoord S i) :
+    (hConstCoeff6 : PowerSeries.constantCoeff η = scaledDependentCoord S i) :
     PowerSeries.coeff 1 η = ∑ j, e j * w j i := by
   have h1 := congrArg (PowerSeries.coeff 1) hη
-  rw [coeff_one_eval_two, map_zero, hChartAux] at h1
+  rw [coeff_one_eval_two, map_zero, hConstCoeff6] at h1
   simp only [constant_coeff_joined_rays, coeff_one_aeval3, coeff_one_joined_rays] at h1
-  obtain ⟨hD, hw⟩ := hsAux7 i
+  obtain ⟨hD, hw⟩ := hTangent7 i
   set D := (S.eqn i).derivative.eval₂ (aeval S.leftCoordinateMap).toRingHom (scaledDependentCoord S i) with hDDef
   have hsum : (S.eqn i).sum (fun k P => (∑ j, aeval S.leftCoordinateMap (pderiv j P) * e j) * scaledDependentCoord S i ^ k) =
       -(D * ∑ j, e j * w j i) := by
@@ -252,7 +252,7 @@ end FormalTangentLiftDichotomyReduction
 
 open FormalTangentLiftDichotomyReduction in
 theorem tangent_relation : FormalTangentLiftDichotomyReduction := by
-  intro hRoot5 hVal X b c s r d N a S w ξ hX hsr hdb hsAux7 hξ
+  intro hEvalZero41 hVal X b c s r d N a S w ξ hX hsr hdb hTangent7 hξ
   by_cases hrel : HasBoundedRelation X ((4 * (c + 1) * (b + 1)) ^ 16 ^ (d + 1)) S.leftCoordinateMap
   · exact Or.inl hrel
   refine Or.inr fun e => ?_
@@ -265,15 +265,15 @@ theorem tangent_relation : FormalTangentLiftDichotomyReduction := by
       rw [Polynomial.map_map]
       congr 1
       exact MvPolynomial.ringHom_ext (fun k => by simp) (fun j => by simp [constant_coeff_joined_rays])
-    obtain ⟨η, h0, hc⟩ := hRoot5 ℚ ((S.eqn i).map (aeval (joinedRays S e)).toRingHom) (scaledDependentCoord S i)
-      (by rw [hMapEqnConstant, Polynomial.eval_map]; exact (S.compat2 i).2.2)
-      (by rw [hMapEqnConstant, Polynomial.derivative_map, Polynomial.eval_map]; exact (hsAux7 i).1)
+    obtain ⟨η, h0, hc⟩ := hEvalZero41 ℚ ((S.eqn i).map (aeval (joinedRays S e)).toRingHom) (scaledDependentCoord S i)
+      (by rw [hMapEqnConstant, Polynomial.eval_map]; exact (S.entries2 i).2.2)
+      (by rw [hMapEqnConstant, Polynomial.derivative_map, Polynomial.eval_map]; exact (hTangent7 i).1)
     exact ⟨η, by rwa [Polynomial.eval_map] at h0, hc⟩
-  choose η hη hChartAux using hlift
-  have hEtaLe : ∀ i, PowerSeries.coeff 1 (η i) = ∑ j, e j * w j i := fun i => coeff_one_root_eq_sum_tangent S w hsAux7 e i (hη i) (hChartAux i)
+  choose η hη hConstCoeff6 using hlift
+  have hEtaLe : ∀ i, PowerSeries.coeff 1 (η i) = ∑ j, e j * w j i := fun i => coeff_one_root_eq_sum_tangent S w hTangent7 e i (hη i) (hConstCoeff6 i)
   set z : Fin s ⊕ Fin r → PowerSeries ℚ := Sum.elim (joinedRays S e) η with hz
   set γ : Fin d → PowerSeries ℚ := fun l => PowerSeries.C ((S.scale : ℚ)⁻¹) * aeval z (tripleForm S l) with hγ
-  have hScaleRatNeZero : (S.scale : ℚ) ≠ 0 := Int.cast_ne_zero.mpr S.scaleBounds.1
+  have hScaleRatNeZero : (S.scale : ℚ) ≠ 0 := Int.cast_ne_zero.mpr S.leadingBound.1
   have hScaleEqConst : (S.scale : PowerSeries ℚ) = PowerSeries.C (S.scale : ℚ) := by simp
   have hEvalEqScaleGamma : ∀ l, aeval z (tripleForm S l) = (S.scale : PowerSeries ℚ) * γ l := by
     intro l
@@ -285,7 +285,7 @@ theorem tangent_relation : FormalTangentLiftDichotomyReduction := by
     intro l
     rw [hcoeff, coeff_aeval_triple_form]
     simp only [hz, Sum.elim_inl, Sum.elim_inr, PowerSeries.coeff_zero_eq_constantCoeff_apply, constant_coeff_joined_rays,
-      hChartAux, scaledDependentCoord, SumProductState.leftCoordinateMap]
+      hConstCoeff6, scaledDependentCoord, SumProductState.leftCoordinateMap]
     rw [← sum_right_mul_left_eq_coordinate S l, Fintype.sum_sum_type, mul_add, Finset.mul_sum, Finset.mul_sum]
     congr 1 <;> refine Finset.sum_congr rfl fun _ _ => ?_ <;> field_simp
   have hGammaCoeffOne : ∀ l, PowerSeries.coeff 1 (γ l) = ∑ j, e j * Matrix.of (tangentVector S w) j l := by
@@ -300,8 +300,8 @@ theorem tangent_relation : FormalTangentLiftDichotomyReduction := by
   refine ⟨γ, fun l => ⟨hGammaCoeffZero l, hGammaCoeffOne l⟩, fun j hj => ?_⟩
   by_contra hNonzero
   have hG : ∀ i, (S.eqn i).Monic ∧ SmallUnivariate X (c + 4 * b * c + b) (S.eqn i) := fun i =>
-    ⟨(S.compat2 i).1, (S.compat2 i).2.1.1.trans (by omega),
-      fun k => small_mono7 hX1 (by omega) ((S.compat2 i).2.1.2 k)⟩
+    ⟨(S.entries2 i).1, (S.entries2 i).2.1.1.trans (by omega),
+      fun k => small_mono7 hX1 (by omega) ((S.entries2 i).2.1.2 k)⟩
   obtain ⟨R, hRNonzero, hRs, hR⟩ := hVal X (c + 4 * b * c + b) s r S.eqn (lift S c (ξ j)) hX hG
     (small_lift2 S hX hsr hdb (hξ j))
   have hπ : aeval z (lift S c (ξ j)) = (S.scale : PowerSeries ℚ) ^ c * aeval γ (ξ j) :=

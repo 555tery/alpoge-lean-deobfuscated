@@ -17,7 +17,7 @@ variable (S : System)
 
 theorem exists_frame_minor_bound {F : Type} [Field F] {x : S.σ ⊕ S.ν → F} {v : S.σ → S.σ ⊕ S.ν → F}
     (h : S.satisfiesStageHypotheses x v) {lead : S.B → S.σ} (hl : S.IsCompatibleLead lead) (hN : S.isNormalized lead x)
-    (abv : AbsoluteValue F ℝ) (κ : ℝ) (hKappaLe : 1 ≤ κ)
+    (abv : AbsoluteValue F ℝ) (κ : ℝ) (hOneLeCard3 : 1 ≤ κ)
     (hκ : ∀ (f : S.σ → F) (m : ℝ), 0 ≤ m → (∀ i, abv (f i) ≤ m) → abv (∑ i, f i) ≤ κ * m) :
     ∃ (shiftedVertexProduct : S.B → S.σ ⊕ S.ν) (I : S.σ → S.σ ⊕ S.ν),
       (∀ t, abv (x (I t)) ≤ abv (x (shiftedVertexProduct (S.β (.inl t))))) ∧ (∀ t, x (shiftedVertexProduct (S.β (.inl t))) ≠ 0) ∧
@@ -48,7 +48,7 @@ theorem exists_frame_minor_bound {F : Type} [Field F] {x : S.σ ⊕ S.ν → F} 
     have := hOneLeAbv s
     rw [h0, map_zero] at this
     linarith
-  obtain ⟨I, hI, hlead, hIProp⟩ := exists_near_maximal_minor S (lead := lead) h abv κ hKappaLe hκ shiftedVertexProduct hb hmax hxb
+  obtain ⟨I, hI, hlead, hIProp⟩ := exists_near_maximal_minor S (lead := lead) h abv κ hOneLeCard3 hκ shiftedVertexProduct hb hmax hxb
   refine ⟨shiftedVertexProduct, I, fun t => hmax t (I t) (hI t), hxb, fun s => ?_, fun c hu => ?_⟩
   · apply le_antisymm
     · exact le_ciSup (f := fun l : {l // S.β l = S.β (.inl s)} => abv (x l)) (Finite.bddAbove_range _)
@@ -69,10 +69,10 @@ theorem exists_frame_minor_bound {F : Type} [Field F] {x : S.σ ⊕ S.ν → F} 
     have h2 : κ ^ Fintype.card S.σ * abv (exists_eval_det_ne_zero_of_indep S v I) ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by positivity) hle
     linarith
-  refine ⟨fun hJNonneg => ?_, fun J => ?_⟩
+  refine ⟨fun hCMem5 => ?_, fun J => ?_⟩
   · have : exists_eval_det_ne_zero_of_indep S v I = 0 := by
       show exists_eval_det_ne_zero_of_indep S v (shiftedVertexProduct, I, c).2.1 = 0
-      rw [hfac, hJNonneg, mul_zero]
+      rw [hfac, hCMem5, mul_zero]
     rw [this, map_zero] at hpos
     exact lt_irrefl _ hpos
   · have hBetaEq : ∀ t, S.β (J.1 t) = S.β (.inl t) := fun t => congrFun J.2 t
@@ -107,16 +107,16 @@ theorem exists_frame_bound_infinite_place {F : Type} [Field F] [NumberField F] {
       ∀ J, w (S.restrictedTuple v J) ≤ (((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ) *
         ((∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) * w (S.frameLogJacobian lead x v k)) := by
   classical
-  have hKappaLe : (1 : ℝ) ≤ (Fintype.card S.σ : ℝ) + 1 := by linarith [(Nat.cast_nonneg _ : (0 : ℝ) ≤ Fintype.card S.σ)]
-  obtain ⟨shiftedVertexProduct, I, hle, hxb, hsup, hfr⟩ := exists_frame_minor_bound S h hl hN w.1 _ hKappaLe (abv_sum_le_card_succ_mul S w.1)
+  have hOneLeCard3 : (1 : ℝ) ≤ (Fintype.card S.σ : ℝ) + 1 := by linarith [(Nat.cast_nonneg _ : (0 : ℝ) ≤ Fintype.card S.σ)]
+  obtain ⟨shiftedVertexProduct, I, hle, hxb, hsup, hfr⟩ := exists_frame_minor_bound S h hl hN w.1 _ hOneLeCard3 (abv_sum_le_card_succ_mul S w.1)
   set c : S.σ → Fin 3 := fun t => if x (I t) / x (shiftedVertexProduct (S.β (.inl t))) + 1 = 0 then 2 else 1 with hc
-  have hcSpec : ∀ t, (((c t : ℕ)) : F) = if x (I t) / x (shiftedVertexProduct (S.β (.inl t))) + 1 = 0 then 2 else 1 := by
+  have hCastEq16 : ∀ t, (((c t : ℕ)) : F) = if x (I t) / x (shiftedVertexProduct (S.β (.inl t))) + 1 = 0 then 2 else 1 := by
     intro t
     simp only [hc]
     split_ifs <;> simp
   have hu : ∀ t, S.frameRatio2 lead x (shiftedVertexProduct, I, c) t ≠ 0 := by
     intro t
-    simp only [System.frameRatio2, hcSpec]
+    simp only [System.frameRatio2, hCastEq16]
     split_ifs with h0
     · intro h2
       have : (1 : F) = 0 := by linear_combination h2 - h0
@@ -124,7 +124,7 @@ theorem exists_frame_bound_infinite_place {F : Type} [Field F] [NumberField F] {
     · exact h0
   have hu3 : ∀ t, w.1 (S.frameRatio2 lead x (shiftedVertexProduct, I, c) t) ≤ 3 := by
     intro t
-    simp only [System.frameRatio2, hcSpec]
+    simp only [System.frameRatio2, hCastEq16]
     have hr : w.1 (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) ≤ 1 := by
       rw [map_div₀]
       exact (div_le_one (w.1.pos (hxb t))).mpr (hle t)
@@ -135,8 +135,8 @@ theorem exists_frame_bound_infinite_place {F : Type} [Field F] [NumberField F] {
     split_ifs
     · linarith [w.1.add_le (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) 2]
     · linarith [w.1.add_le (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) 1, map_one w.1]
-  obtain ⟨hJNonneg, hbound⟩ := hfr c hu
-  refine ⟨(shiftedVertexProduct, I, c), ⟨hJNonneg, hu⟩, fun J => ?_⟩
+  obtain ⟨hCMem5, hbound⟩ := hfr c hu
+  refine ⟨(shiftedVertexProduct, I, c), ⟨hCMem5, hu⟩, fun J => ?_⟩
   have hProdLe : ∏ t, w.1 (S.frameRatio2 lead x (shiftedVertexProduct, I, c) t) ≤ 3 ^ Fintype.card S.σ := by
     calc ∏ t, w.1 (S.frameRatio2 lead x (shiftedVertexProduct, I, c) t) ≤ ∏ _t : S.GridBoundary lead, (3 : ℝ) :=
           Finset.prod_le_prod₀ (fun t _ => w.1.nonneg _) (fun t _ => hu3 t)
@@ -164,13 +164,13 @@ theorem exists_frame_bound_finite_place {F : Type} [Field F] [NumberField F] {x 
   obtain ⟨shiftedVertexProduct, I, hle, hxb, hsup, hfr⟩ := exists_frame_minor_bound S h hl hN w.1 1 le_rfl
     (fun f m hm hf => by rw [one_mul]; exact finite_place_sum_le_of_forall_le w univ f m hm hf)
   set c : S.σ → Fin 3 := fun t => if w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) = 1 then 0 else 1 with hc
-  have hcSpec : ∀ t, (((c t : ℕ)) : F) = if w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) = 1 then 0 else 1 := by
+  have hCastEq16 : ∀ t, (((c t : ℕ)) : F) = if w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) = 1 then 0 else 1 := by
     intro t
     simp only [hc]
     split_ifs <;> simp
   have hu1 : ∀ t, w (S.frameRatio2 lead x (shiftedVertexProduct, I, c) t) = 1 := by
     intro t
-    simp only [System.frameRatio2, hcSpec]
+    simp only [System.frameRatio2, hCastEq16]
     have hr : w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) ≤ 1 := by
       rw [map_div₀]
       exact (div_le_one (w.1.pos (hxb t))).mpr (hle t)
@@ -179,20 +179,20 @@ theorem exists_frame_bound_finite_place {F : Type} [Field F] [NumberField F] {x 
     · have hlt : w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) < 1 := lt_of_le_of_ne hr h1
       apply le_antisymm
       · exact (FinitePlace.add_le w _ _).trans (max_le hr (by simp))
-      · by_contra hStrict
-        push_neg at hStrict
+      · by_contra hNotLt6
+        push_neg at hNotLt6
         have h3 : w (1 : F) ≤ max (w (x (I t) / x (shiftedVertexProduct (S.β (.inl t))) + 1)) (w (-(x (I t) / x (shiftedVertexProduct (S.β (.inl t)))))) := by
           have := FinitePlace.add_le w (x (I t) / x (shiftedVertexProduct (S.β (.inl t))) + 1) (-(x (I t) / x (shiftedVertexProduct (S.β (.inl t)))))
           simpa using this
         rw [map_one, map_neg_eq_map] at h3
-        have := max_lt hStrict hlt
+        have := max_lt hNotLt6 hlt
         linarith
   have hu : ∀ t, S.frameRatio2 lead x (shiftedVertexProduct, I, c) t ≠ 0 := fun t h0 => by
     have := hu1 t
     rw [h0, map_zero] at this
     exact zero_ne_one this
-  obtain ⟨hJNonneg, hbound⟩ := hfr c hu
-  refine ⟨(shiftedVertexProduct, I, c), ⟨hJNonneg, hu⟩, hu1, fun J => ?_⟩
+  obtain ⟨hCMem5, hbound⟩ := hfr c hu
+  refine ⟨(shiftedVertexProduct, I, c), ⟨hCMem5, hu⟩, hu1, fun J => ?_⟩
   have hb2 := hbound J
   have hU : ∏ t, w.1 (S.frameRatio2 lead x (shiftedVertexProduct, I, c) t) = 1 := Finset.prod_eq_one fun t _ => hu1 t
   calc w (S.restrictedTuple v J) = w.1 (S.restrictedTuple v J) := rfl

@@ -137,42 +137,42 @@ private theorem mul_one_add_le_admissible_growth {a : ℕ} {G : ℕ → ℕ} (hG
     _ ≤ (a + b + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (by omega) h2
 
 theorem nonvanishing_specialization_assembly : NonvanishingSpecializationAssembly := by
-  intro a G hG hinv hquot γ _ s g W f c H K _ _ T Θ t ϑ hγ hWAux hW hf hH hc hT hRootsSpec hMin2 hThetaAux10 hEvalW
-  obtain ⟨q, b', hq, -, hqPos2, hqb⟩ := hinv g K γ (Fin s) (algebraMap ℚ K ∘ c) T Θ W f hWAux hW hf hRootsSpec hMin2 hThetaAux10
-  by_cases hEvalZero8 : evalCoeffPoly c t ϑ f = 0
+  intro a G hG hinv hquot γ _ s g W f c H K _ _ T Θ t ϑ hγ hWAux hW hf hH hc hT hRootsSpec hMin hThetaAux hEvalW
+  obtain ⟨q, b', hq, -, hBSpec, hqb⟩ := hinv g K γ (Fin s) (algebraMap ℚ K ∘ c) T Θ W f hWAux hW hf hRootsSpec hMin hThetaAux
+  by_cases hZero28 : evalCoeffPoly c t ϑ f = 0
   swap
-  · exact Or.inr hEvalZero8
+  · exact Or.inr hZero28
   left
   set R := Polynomial.C q - b' * f with hR
-  have hCongr3 := Polynomial.modByMonic_add_div R W
-  have hEvalRZero : evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ R = 0 := by
+  have hModDiv := Polynomial.modByMonic_add_div R W
+  have hEvalR : evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ R = 0 := by
     simp only [evalCoeffPoly, hR, Polynomial.eval₂_sub, Polynomial.eval₂_C, Polynomial.eval₂_mul] at hqb ⊢
     rw [hqb, sub_self]
-  have hEvalModZero : evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ (R %ₘ W) = 0 := by
-    rw [← hCongr3] at hEvalRZero
-    simp only [evalCoeffPoly, Polynomial.eval₂_add, Polynomial.eval₂_mul] at hEvalRZero hRootsSpec ⊢
-    rwa [hRootsSpec, zero_mul, add_zero] at hEvalRZero
-  have hCoeffBound := hMin2 (R %ₘ W) (Polynomial.degree_modByMonic_lt R hWAux) hEvalModZero
-  have hRemEvalZero : evalCoeffPoly c t ϑ (R %ₘ W) = 0 :=
-    eval_coeff_poly_eq_zero_of_coeffs ϑ fun k => eval_params_vars_eq_zero_of_independent2 hT t (hCoeffBound k)
+  have hEvalMod : evalCoeffPoly (algebraMap ℚ K ∘ c) T Θ (R %ₘ W) = 0 := by
+    rw [← hModDiv] at hEvalR
+    simp only [evalCoeffPoly, Polynomial.eval₂_add, Polynomial.eval₂_mul] at hEvalR hRootsSpec ⊢
+    rwa [hRootsSpec, zero_mul, add_zero] at hEvalR
+  have hRemCoeffs := hMin (R %ₘ W) (Polynomial.degree_modByMonic_lt R hWAux) hEvalMod
+  have hEvalRemBase : evalCoeffPoly c t ϑ (R %ₘ W) = 0 :=
+    eval_coeff_poly_eq_zero_of_coeffs ϑ fun k => eval_params_vars_eq_zero_of_independent2 hT t (hRemCoeffs k)
   have hqt : evaluationHom2 c t q = 0 := by
-    have hREvalZero : evalCoeffPoly c t ϑ R = 0 := by
-      rw [← hCongr3]
-      simp only [evalCoeffPoly, Polynomial.eval₂_add, Polynomial.eval₂_mul] at hRemEvalZero hEvalW ⊢
-      rw [hRemEvalZero, hEvalW, zero_mul, add_zero]
-    simp only [evalCoeffPoly, hR, Polynomial.eval₂_sub, Polynomial.eval₂_C, Polynomial.eval₂_mul] at hREvalZero hEvalZero8
-    rwa [hEvalZero8, mul_zero, sub_zero] at hREvalZero
-  have hGrowthLe3 : ∀ b, b ≤ G b := fun b => le_trans (Nat.le_mul_of_pos_right b (by omega)) (mul_one_add_le_admissible_growth hG b)
+    have hEvalRBase : evalCoeffPoly c t ϑ R = 0 := by
+      rw [← hModDiv]
+      simp only [evalCoeffPoly, Polynomial.eval₂_add, Polynomial.eval₂_mul] at hEvalRemBase hEvalW ⊢
+      rw [hEvalRemBase, hEvalW, zero_mul, add_zero]
+    simp only [evalCoeffPoly, hR, Polynomial.eval₂_sub, Polynomial.eval₂_C, Polynomial.eval₂_mul] at hEvalRBase hZero28
+    rwa [hZero28, mul_zero, sub_zero] at hEvalRBase
+  have hLeG : ∀ b, b ≤ G b := fun b => le_trans (Nat.le_mul_of_pos_right b (by omega)) (mul_one_add_le_admissible_growth hG b)
   have hB : G (G g) * (1 + g) ≤ G^[3] g :=
-    le_trans (Nat.mul_le_mul_left _ (Nat.add_le_add_left ((hGrowthLe3 g).trans (hGrowthLe3 (G g))) 1)) (mul_one_add_le_admissible_growth hG _)
+    le_trans (Nat.mul_le_mul_left _ (Nat.add_le_add_left ((hLeG g).trans (hLeG (G g))) 1)) (mul_one_add_le_admissible_growth hG _)
   have hsum : ∑ l, ht (c l) ≤ g * H := by
     refine (Finset.sum_le_sum fun l _ => hc l).trans ?_
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hγ) (by linarith)
-  have hBReal : (G (G g) : ℝ) * (1 + g) ≤ (G^[3] g : ℕ) := by exact_mod_cast hB
-  refine ⟨specializeParams6 c q, fun h0 => hqPos2 ?_, ?_, fun α => ?_, ?_⟩
+  have hGProductLeIterate : (G (G g) : ℝ) * (1 + g) ≤ (G^[3] g : ℕ) := by exact_mod_cast hB
+  refine ⟨specializeParams6 c q, fun h0 => hBSpec ?_, ?_, fun α => ?_, ?_⟩
   · rw [eval_params_vars_eq_aeval_specialize2, h0, map_zero]
-  · exact (total_degree_specialize_params_le c q).trans (hq.1.trans ((hGrowthLe3 _).trans (hGrowthLe3 _)))
+  · exact (total_degree_specialize_params_le c q).trans (hq.1.trans ((hLeG _).trans (hLeG _)))
   · have hQ : QuotOfSize2 (G g) c (aeval c (parameterCoeffPoly q α)) :=
       ⟨parameterCoeffPoly q α, 1, bounded_parameter_coeff_poly hq α, by simp [Bounded2, Nat.one_le_two_pow], by simp, by simp⟩
     rw [coeff_specialize_params_eq_aeval]
@@ -180,7 +180,7 @@ theorem nonvanishing_specialization_assembly : NonvanishingSpecializationAssembl
     calc (G (G g) : ℝ) * (1 + ∑ l, ht (c l)) ≤ G (G g) * ((1 + g) * H) :=
           mul_le_mul_of_nonneg_left (by nlinarith) (Nat.cast_nonneg _)
       _ = (G (G g) * (1 + g)) * H := by ring
-      _ ≤ (G^[3] g : ℕ) * H := mul_le_mul_of_nonneg_right hBReal (by linarith)
+      _ ≤ (G^[3] g : ℕ) * H := mul_le_mul_of_nonneg_right hGProductLeIterate (by linarith)
   · rw [← eval_params_vars_eq_eval_specialize2]
     exact hqt
 

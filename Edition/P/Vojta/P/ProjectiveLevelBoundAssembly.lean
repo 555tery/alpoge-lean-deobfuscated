@@ -47,7 +47,7 @@ structure LaurentFrameAuxiliaryInputs : Prop where
   norm : PowerBasisExpansionToBaseMultiple
   taylor : WittProductDerivativeStep
   family : SectionExpansionStep
-  hLeaf : holdsAfterForwardStep MonomialChartPeriodRepresentation
+  formulaSize : holdsAfterForwardStep MonomialChartPeriodRepresentation
   formula : LaurentFrameAuxiliaryReduction
 
 theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs)
@@ -61,10 +61,10 @@ theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs
     rwa [Nat.sub_add_cancel (by norm_num)] at this
   have wi := s.wide a _ _ (up 1 2 (by norm_num)) (leaf (s.prime_selection_bound_holds prime_selection_bound_holds pass) 0)
   have st := s.slope_one_ingredients a _ _ (up 2 3 (by norm_num)) hLevelAddBound wi (leaf s.preliminary_hypotheses.algebra 1) (leaf s.preliminary_hypotheses.short 1)
-    (leaf s.preliminary_hypotheses.importedLogarithmicSpecialBound 1)
-  have hTreeLeft := s.decomposition2 a _ _ (up 3 4 (by norm_num)) (leaf s.preliminary_hypotheses.hForward 2) (leaf s.preliminary_hypotheses.importedLogarithmicSpecialBound 2) st
+    (leaf s.preliminary_hypotheses.specializationHeight 1)
+  have hTreeLeft := s.decomposition2 a _ _ (up 3 4 (by norm_num)) (leaf s.preliminary_hypotheses.wittMembership 2) (leaf s.preliminary_hypotheses.specializationHeight 2) st
   have hTreeMerge := s.independence a _ _ (up 4 5 (by norm_num)) hTreeLeft (leaf s.preliminary_hypotheses.merge 3) (leaf s.preliminary_hypotheses.jacobianMatrix 3)
-    (leaf s.preliminary_hypotheses.input 3) (leaf s.preliminary_hypotheses.importedLogarithmicSpecialBound 3) (leaf s.preliminary_hypotheses.height 3)
+    (leaf s.preliminary_hypotheses.input 3) (leaf s.preliminary_hypotheses.specializationHeight 3) (leaf s.preliminary_hypotheses.height 3)
   have hRoot := s.root a _ _ (up 0 1 (by norm_num))
   have de := s.three_step_transfer a _ _ (up 2 5 (by norm_num)) (s.trace a _ _ (up 1 2 (by norm_num)) hRoot)
   have pr := s.cover lifts a _ _ (up 5 6 (by norm_num)) (leaf s.preliminary_hypotheses.weights 4) (leaf s.preliminary_hypotheses.base 4) de hTreeMerge
@@ -73,7 +73,7 @@ theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs
     (s.norm a _ _ (up 2 3 (by norm_num)) (s.embedCoordVars2 a _ _ (up 1 2 (by norm_num)) hRoot))
     (s.taylor clear a _ _ (up 1 3 (by norm_num)) (leaf s.preliminary_hypotheses.wittGeomLift 0))
     (s.elimination_bounds_of_lift clear elim a _ _ (up 0 3 (by norm_num)))
-  exact fun _ h => s.formula sizes a _ _ (step_eq_top_of_le_neg s.additionLawsExistIff h) fa (leaf s.hLeaf 5) pr
+  exact fun _ h => s.formula sizes a _ _ (step_eq_top_of_le_neg s.additionLawsExistIff h) fa (leaf s.formulaSize 5) pr
 
 theorem main_conclusions_of_inputs (initial : LeadingComponentPullback) (linear : WeightedLinearPartCalculus) (triangular : Basic2)
     (wittGeomLift : WittApproximationFromChainRule) (hSupplyInst : GenericApproximationFromWittApproximation) (degreeBounds : TranslationInvarianceFromPullback) (order : NormalDegreeFromWittApproximation)

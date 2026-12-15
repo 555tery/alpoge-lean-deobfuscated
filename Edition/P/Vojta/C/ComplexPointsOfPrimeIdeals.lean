@@ -124,11 +124,11 @@ theorem clear : SearchHeights2.CommonDenominatorStep := by
     obtain ⟨d, hdNonneg, g', hg'⟩ := exists_int_mul_eq_map2 g
     obtain ⟨D, hD, -⟩ := (hC [] []).2.2.2.2.2.2 (rename Fin.val g')
     refine ⟨D, ?_, ?_⟩
-    · have hFun : (selectCoordinates (List.range T.length) (X : ℕ → MvPolynomial ℕ ℤ) ∘
+    · have hCompEq21 : (selectCoordinates (List.range T.length) (X : ℕ → MvPolynomial ℕ ℤ) ∘
           (Fin.val : Fin T.length → ℕ)) = X ∘ (Fin.val : Fin T.length → ℕ) := by
         funext l
         simp [selectCoordinates, l.2]
-      rw [val_eq_aeval_of_correctness hC, hD, aeval_rename, hFun, ← aeval_rename, aeval_X_left_apply]
+      rw [val_eq_aeval_of_correctness hC, hD, aeval_rename, hCompEq21, ← aeval_rename, aeval_X_left_apply]
       intro h
       have h₀ : g' = 0 := rename_injective _ Fin.val_injective (h.trans (map_zero _).symm)
       rw [h₀, map_zero] at hg'
@@ -144,10 +144,10 @@ theorem clear : SearchHeights2.CommonDenominatorStep := by
         rw [← val_eq_aeval_of_correctness hC]
         exact hy c hc
       have h₁ : aeval (interleave6 x y) (ρ g) = 0 := hJ₀ hIndexJ
-      have hFun : (interleave6 x y ∘ fun l : Fin T.length => 2 * T.get l) = fun l => x (T.get l) := by
+      have hCompEq21 : (interleave6 x y ∘ fun l : Fin T.length => 2 * T.get l) = fun l => x (T.get l) := by
         funext l
         simp [interleave6]
-      rw [aeval_rename, hFun] at h₁
+      rw [aeval_rename, hCompEq21] at h₁
       have hRepresentativeEq : (selectCoordinates T x ∘ Fin.val : Fin T.length → ℂ) = fun l => x (T.get l) := by
         funext l
         simp [selectCoordinates]

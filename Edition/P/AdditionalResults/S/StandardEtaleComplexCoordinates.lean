@@ -75,12 +75,12 @@ theorem exists_standard_etale_coordinates [Algebra.IsStandardEtale (MvPolynomial
         ((congrArg (P.lift z.2 ⟨a, b.isUnit⟩) P.equivRing_x).trans (P.lift_X _ _))⟩
   have := Nonempty.intro o
   choose! m hm using h3
-  obtain ⟨φ₀, f1, f2, hCombined3⟩ := exists_analytic_inverse_of_deriv_ne P.f (z := c o)
+  obtain ⟨φ₀, f1, f2, hAnalytic47⟩ := exists_analytic_inverse_of_deriv_ne P.f (z := c o)
     (h1 o _ ▸ (P.hasMap.isUnit_derivative_f.map o).ne_zero)
-  obtain ⟨φ, f1, f2, hCombined3, hConstraint⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
+  obtain ⟨φ, f1, f2, hAnalytic47, hConstraint⟩ : ∃ φ : OpenPartialHomeomorph ((Fin n → ℂ) × ℂ) ((Fin n → ℂ) × ℂ),
       c o ∈ φ.source ∧ (∀ y, φ y = (y.1, ev P.f y)) ∧ AnalyticAt ℂ φ.symm (φ (c o)) ∧
       ∀ y ∈ φ.source, ev P.g y ≠ 0 :=
-    ⟨φ₀.restrOpen _ (isOpen_ne_fun (continuous_ev P.g) continuous_const), ⟨f1, hg o⟩, f2, hCombined3,
+    ⟨φ₀.restrOpen _ (isOpen_ne_fun (continuous_ev P.g) continuous_const), ⟨f1, hg o⟩, f2, hAnalytic47,
       fun _ h => h.2⟩
   let j : (Fin n → ℂ) → (Fin n → ℂ) × ℂ := fun x => (x + (c o).1, 0)
   have hj3 : ∀ x, AnalyticAt ℂ j x := fun x => (analyticAt_id.add analyticAt_const).prod analyticAt_const
@@ -103,32 +103,32 @@ theorem exists_standard_etale_coordinates [Algebra.IsStandardEtale (MvPolynomial
       open_target := φ.open_target.preimage powAct
       continuousOn_toFun := (cc.fst.sub continuous_const).continuousOn
       continuousOn_invFun := copyIndex.continuousOn_iff.2 (continuousOn_pi.2 fun a => by
-        have h6 := φ.continuousOn_symm.comp powAct.continuousOn (Set.mapsTo_preimage _ _)
-        exact (((continuous_ev (p a)).comp_continuousOn h6).div
-          (((continuous_ev P.g).comp_continuousOn h6).pow (k a))
+        have hAnalytic48 := φ.continuousOn_symm.comp powAct.continuousOn (Set.mapsTo_preimage _ _)
+        exact (((continuous_ev (p a)).comp_continuousOn hAnalytic48).div
+          (((continuous_ev P.g).comp_continuousOn hAnalytic48).pow (k a))
           fun x hx => pow_ne_zero _ (hConstraint _ (φ.map_target hx))).congr fun x hx =>
             (h2 _ a).trans (by rw [h5 x hx]; rfl)) }
   have e0 : e o = 0 := sub_self _
   have e1 : ∀ᶠ x in 𝓝 0, x ∈ e.target := e.open_target.mem_nhds (e0 ▸ e.map_source f1)
   refine ⟨t, e, f1, fun _ _ => rfl, fun a => ?_, fun _ a ha => ?_⟩
-  · have h6 := hCombined3.comp_of_eq (hj3 0) (by rw [← h4, sub_self])
-    exact (((analyticAt_ev (p a) _).comp h6).div (((analyticAt_ev P.g _).comp h6).pow (k a))
+  · have hAnalytic48 := hAnalytic47.comp_of_eq (hj3 0) (by rw [← h4, sub_self])
+    exact (((analyticAt_ev (p a) _).comp hAnalytic48).div (((analyticAt_ev P.g _).comp hAnalytic48).pow (k a))
       (pow_ne_zero _ (hConstraint _ (φ.map_target e1.self_of_nhds)))).congr (e1.mono fun x hx =>
         ((h2 _ a).trans (by rw [show c (e.symm x) = _ from h5 x hx]; rfl)).symm)
   · by_contra a0
     have hi : IsIntegral (MvPolynomial (Fin n) F) (aeval P.x (p a)) :=
       adjoin_le_integralClosure ⟨P.f, P.monic_f, P.hasMap.1⟩ (aeval_mem_adjoin_singleton _ _)
-    obtain ⟨r, hrZeroCond, b, hb⟩ := hi.isAlgebraic.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero
+    obtain ⟨r, hrNeZero, b, hb⟩ := hi.isAlgebraic.exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero
       (hp a ▸ mul_ne_zero a0 (P.hasMap.2.pow _).ne_zero))
-    have h6 : ev (C r) ∘ j = 0 := AnalyticOnNhd.eq_of_eventuallyEq (z₀ := 0)
+    have hAnalytic48 : ev (C r) ∘ j = 0 := AnalyticOnNhd.eq_of_eventuallyEq (z₀ := 0)
       (fun x _ => (analyticAt_ev _ _).comp (hj3 x)) analyticOnNhd_const (by
-        filter_upwards [e1, (e0 ▸ e.tendsto_symm f1).eventually ha] with x x1 scaled_C_zero_add_beta_le_C_zero_aux
+        filter_upwards [e1, (e0 ▸ e.tendsto_symm f1).eventually ha] with x x1 hxMem16
         have := h1 (e.symm x) (C r)
-        rw [aeval_C, hb, ← hp, map_mul, map_mul, scaled_C_zero_add_beta_le_C_zero_aux, zero_mul, zero_mul, ev, eval₂_C,
+        rw [aeval_C, hb, ← hp, map_mul, map_mul, hxMem16, zero_mul, zero_mul, ev, eval₂_C,
           sub_eq_iff_eq_add.1 (e.right_inv x1)] at this
         simpa [ev] using this.symm)
-    refine hrZeroCond (MvPolynomial.map_injective _ (algebraMap F ℂ).injective
+    refine hrNeZero (MvPolynomial.map_injective _ (algebraMap F ℂ).injective
       (MvPolynomial.funext fun x => ?_))
-    simpa [ev, j, MvPolynomial.aeval_def] using congrFun h6 (x - (c o).1)
+    simpa [ev, j, MvPolynomial.aeval_def] using congrFun hAnalytic48 (x - (c o).1)
 
 end AbelianVarietyArithmetic.ComplexPoints

@@ -136,14 +136,14 @@ private lemma hasSmallAuxPolynomial_of_logJacobian_bound {G : ℕ → ℕ} (hG :
     have h0 : placeLogSum (fun _ : B => (1 : F)) (fun β i => z.val (ξ β i)) a b = 0 := by simp [placeLogSum]
     rw [h1, h0] at hle
     have hg₁ : (0 : ℝ) ≤ g₁ := Nat.cast_nonneg _
-    have hDeltaNonneg : 0 < δ := by
+    have hDeltaPos : 0 < δ := by
       by_contra h
       have := mul_nonpos_of_nonneg_of_nonpos hg₁ (not_lt.1 h)
       linarith
     have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
     have hGSq : (2 : ℝ) ≤ G g₂ := by exact_mod_cast (by omega : 2 ≤ g₂ + 2).trans (add_two_le_apply4 hG g₂)
     have hJNonneg : 0 < J := lt_of_lt_of_le (mul_pos (by linarith) (by linarith [log_abs_discr_nonneg26 F])) hIndexJ
-    have := mul_pos (mul_pos hDeltaNonneg hd) hJNonneg
+    have := mul_pos (mul_pos hDeltaPos hd) hJNonneg
     linarith
   · exact gate g X τ γ μ y c w hS hs B ξ hB hξ hNonzero
 

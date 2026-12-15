@@ -70,11 +70,11 @@ theorem norm_charpoly_root_le [IsAlgClosed F] [CharZero F] (S : Submodule ℚ F)
   have hWitness : ∀ ν, ∀ v ∈ X.maxGenEigenspace ν, toLin' (z * y) v = (f ν : F) • X v := fun ν v hWitness => by
     rw [toLin'_apply, ← mulVec_mulVec, hy ν v hWitness, mulVec_smul, hX, toLin'_apply]
   have fin := WellFoundedGT.finite_ne_bot_of_iSupIndep X.independent_maxGenEigenspace
-  have hHalfBound : ∀ ν, Set.MapsTo (toLin' (z * y)) (X.maxGenEigenspace ν) (X.maxGenEigenspace ν) :=
+  have hPreservesGenEigenspaces : ∀ ν, Set.MapsTo (toLin' (z * y)) (X.maxGenEigenspace ν) (X.maxGenEigenspace ν) :=
     fun ν v h => hWitness ν v h ▸ Submodule.smul_mem _ _ (hm ν h)
-  rw [← trace_toLin'_eq, LinearMap.trace_eq_sum_trace_restrict' hds fin hHalfBound, sum_congr rfl (g := fun ν =>
+  rw [← trace_toLin'_eq, LinearMap.trace_eq_sum_trace_restrict' hds fin hPreservesGenEigenspaces, sum_congr rfl (g := fun ν =>
       (f ν * finrank F (X.maxGenEigenspace ν)) • ν) fun ν _ => by
-      rw [show (toLin' (z * y)).restrict (hHalfBound ν) = (f ν : F) • (LinearMap.id ∘ₗ X.restrict (hm ν)) from
+      rw [show (toLin' (z * y)).restrict (hPreservesGenEigenspaces ν) = (f ν : F) • (LinearMap.id ∘ₗ X.restrict (hm ν)) from
         LinearMap.ext fun v => Subtype.ext (hWitness ν v v.2), map_smul,
         LinearMap.trace_comp_eq_mul_of_commute_of_isNilpotent (f := LinearMap.id) ν (Commute.one_left _)
           (X.isNilpotent_restrict_maxGenEigenspace_sub_algebraMap ν), LinearMap.trace_id,

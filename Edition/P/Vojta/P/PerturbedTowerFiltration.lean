@@ -18,7 +18,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate.PerturbedTowerFiltration
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 section Tower
 variable {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B) (κ : FrameExponentData Φ B s)
@@ -335,8 +335,8 @@ theorem exists_cleared_tower_rep [Finite Φ] (clear : HomogeneousClearing) {n : 
   classical
   have := Fintype.ofFinite Φ
   have hc := fun (h : CoordPolynomial K fun _ : Φ => n) (hh : h ∈ weightAtMost p _ K 1 c) => clear p K Φ n c h hn hh
-  choose OutputIndex hDegR hCF4 using hc
-  refine ⟨∑ a ∈ H.support, monomial a 1 * optionVarEmbedding p n (OutputIndex (H.coeff a) (hH a).1),
+  choose lift20 hLiftSpec23 hCF4 using hc
+  refine ⟨∑ a ∈ H.support, monomial a 1 * optionVarEmbedding p n (lift20 (H.coeff a) (hH a).1),
     sum_mem fun a ha => ?_, ?_⟩
   · have hk : indexWeight p 1 a ≤ k := by
       rw [index_weight_le_iff_int_weight_le_mul_pow p hn]
@@ -348,7 +348,7 @@ theorem exists_cleared_tower_rep [Finite Φ] (clear : HomogeneousClearing) {n : 
       rw [Finset.mem_singleton.1 (support_monomial_subset hb)]
       exact hk
     have h2 := option_var_embedding_mem_weight (s := s) hn (c := ((n * c : ℕ) : ℝ))
-      (mem_weightAtMost_iff.2 fun b hb => le_of_eq (mem_exactWeight_iff.1 (hDegR (H.coeff a) (hH a).1) b hb))
+      (mem_weightAtMost_iff.2 fun b hb => le_of_eq (mem_exactWeight_iff.1 (hLiftSpec23 (H.coeff a) (hH a).1) b hb))
     simpa using mul_mem_weightAtMost h1 h2
   · intro S _ _ v u
     have hm : ∀ (a : WittMultiIndex fun _ : TowerConstants2 Φ s => n) (r : CoordPolynomial K fun _ : Φ => n),

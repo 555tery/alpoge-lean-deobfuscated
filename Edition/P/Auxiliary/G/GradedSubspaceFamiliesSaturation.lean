@@ -27,6 +27,7 @@ def StructuralData.saturation2 (a : StructuralData M) : StructuralData M := fun 
     (a (e + m)).comap2 (multMatrix (∏ i, (C (l i).1 * X + C (l i).2)) e (e + m))
 def representativeOrZero (K : Type) [Field K] (q r e : ℕ) : Matrix (Fin ((e + q - 1 - r) / q)) (Fin e) K :=
   fun j i => if (i : ℕ) = q * j + r then 1 else 0
-def StructuralData.pull (q : ℕ) (a : StructuralData M) : StructuralData M := fun e => ⨅ r : Fin q, (a _).comap2 (representativeOrZero K q r e)
+def StructuralData.pull (q : ℕ) (a : StructuralData M) : StructuralData M := fun e => ⨅ r : Fin q,
+    (a _).comap2 (representativeOrZero K q r e)
 end LocalModels
 end AuxiliaryTheory

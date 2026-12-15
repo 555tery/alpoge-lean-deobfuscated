@@ -13,18 +13,18 @@ open Transcendence.K Matrix Complex Topology
 
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ}
 
-def parameterTimesShear (a : V ν) (l : ν → ℤ) (i : ν) : ℂ := (l i : ℂ) + a.1 i
+def characteristicShift (a : V ν) (l : ν → ℤ) (i : ν) : ℂ := (l i : ℂ) + a.1 i
 
 noncomputable def term (Ω : Matrix ν ν ℂ) (a : V ν) (l : ν → ℤ) : ℂ :=
-  ex (parameterTimesShear a l ⬝ᵥ Ω *ᵥ parameterTimesShear a l + (fun i => 2 * (l i : ℂ) + a.1 i) ⬝ᵥ hcLe2 a.2)
+  ex (characteristicShift a l ⬝ᵥ Ω *ᵥ characteristicShift a l + (fun i => 2 * (l i : ℂ) + a.1 i) ⬝ᵥ hcLe2 a.2)
 
 omit [DecidableEq ν] in
-theorem jet_eq_truncatedFamily_split (a : V ν) (j : Option ν) : jets Ω a j = ∑' l, j.elim 1 (parameterTimesShear a l) * term Ω a l := rfl
+theorem jet_eq_truncatedFamily_split (a : V ν) (j : Option ν) : jets Ω a j = ∑' l, j.elim 1 (characteristicShift a l) * term Ω a l := rfl
 
 omit [DecidableEq ν] in
 theorem norm_term_eq2 (a : V ν) (l : ν → ℤ) : ‖term Ω a l‖ =
     Real.exp (-(Real.pi * ((fun i => (l i : ℝ) + a.1 i) ⬝ᵥ Ω.map im *ᵥ fun i => (l i : ℝ) + a.1 i))) := by
-  have e : parameterTimesShear a l = hcLe2 fun i => (l i : ℝ) + a.1 i := by funext i; simp [parameterTimesShear, hcLe2]
+  have e : characteristicShift a l = hcLe2 fun i => (l i : ℝ) + a.1 i := by funext i; simp [characteristicShift, hcLe2]
   have e' : (fun i => 2 * (l i : ℂ) + a.1 i) = hcLe2 fun i => 2 * (l i : ℝ) + a.1 i := by funext i; simp [hcLe2]
   rw [term, norm_ex, e, e', complexify_dotProduct, add_im, ofReal_im, add_zero, im_complexify_dotProduct, im_mulVec_complexify]
 
@@ -61,7 +61,7 @@ theorem term_bound_near_period (h : (Ω.map im).PosDef) (a : V ν) (R : ℝ) : �
 
 omit [DecidableEq ν] in
 theorem monomial_growth_bound (a : V ν) (m : List ν) : ∃ K : ℝ, ∀ l : ν → ℤ,
-    ‖(m.map (parameterTimesShear a l)).prod‖ ≤ K * Real.exp (m.length * ∑ i, |(l i : ℝ)|) := by
+    ‖(m.map (characteristicShift a l)).prod‖ ≤ K * Real.exp (m.length * ∑ i, |(l i : ℝ)|) := by
   induction m with
   | nil => exact ⟨1, by simp⟩
   | cons i m ih =>
@@ -71,7 +71,7 @@ theorem monomial_growth_bound (a : V ν) (m : List ν) : ∃ K : ℝ, ∀ l : ν
     have h1 : |(l i : ℝ)| ≤ ∑ i, |(l i : ℝ)| :=
       Finset.single_le_sum (f := fun i => |(l i : ℝ)|) (fun _ _ => abs_nonneg _) (Finset.mem_univ i)
     have h2 := Real.add_one_le_exp (∑ i, |(l i : ℝ)|)
-    have h3 : ‖parameterTimesShear a l i‖ ≤ (1 + |a.1 i|) * Real.exp (∑ i, |(l i : ℝ)|) := by
+    have h3 : ‖characteristicShift a l i‖ ≤ (1 + |a.1 i|) * Real.exp (∑ i, |(l i : ℝ)|) := by
       refine (norm_add_le _ _).trans ?_
       rw [norm_intCast, norm_real, Real.norm_eq_abs]
       nlinarith [abs_nonneg (a.1 i)]
@@ -80,7 +80,7 @@ theorem monomial_growth_bound (a : V ν) (m : List ν) : ∃ K : ℝ, ∀ l : ν
     exact (mul_le_mul h3 (hK l) (norm_nonneg _) (by positivity)).trans_eq (by ring)
 
 theorem summable_monomial_mul_term (h : (Ω.map im).PosDef) (a : V ν) (m : List ν) :
-    Summable fun l => ‖(m.map (parameterTimesShear a l)).prod * term Ω a l‖ := by
+    Summable fun l => ‖(m.map (characteristicShift a l)).prod * term Ω a l‖ := by
   obtain ⟨K, hK⟩ := monomial_growth_bound a m
   obtain ⟨ε, ε0, K', hK'⟩ := term_bound_near_period h a m.length
   refine (summable_exp_neg_abs.mul_left (|K| * K')).of_nonneg_of_le (fun _ => norm_nonneg _) fun l => ?_
@@ -91,14 +91,14 @@ theorem summable_monomial_mul_term (h : (Ω.map im).PosDef) (a : V ν) (m : List
     (mul_le_mul_of_nonneg_right (le_abs_self K) (Real.exp_pos _).le)) (norm_nonneg _)
 
 theorem summable_jet_term (h : (Ω.map im).PosDef) (a : V ν) (j : Option ν) :
-    Summable fun l => ‖j.elim 1 (parameterTimesShear a l) * term Ω a l‖ := by
+    Summable fun l => ‖j.elim 1 (characteristicShift a l) * term Ω a l‖ := by
   simpa using summable_monomial_mul_term h a j.toList |>.congr fun l => by cases j <;> simp
 
 omit [DecidableEq ν] in
 theorem jets_none_eq_theta (h : Ω.IsSymm) (a : V ν) : jets Ω a none = thetaChar Ω a := by
   rw [jet_eq_truncatedFamily_split, thetaChar, doubleLowerThreshold, ← tsum_mul_left]
   refine tsum_congr fun l => ?_
-  have e : parameterTimesShear a l = (fun i => (l i : ℂ)) + hcLe2 a.1 := rfl
+  have e : characteristicShift a l = (fun i => (l i : ℂ)) + hcLe2 a.1 := rfl
   have e' : (fun i => 2 * (l i : ℂ) + a.1 i) = (fun i => (l i : ℂ)) + (fun i => (l i : ℂ)) + hcLe2 a.1 := by
     funext i; simp [hcLe2, two_mul]
   rw [Option.elim_none, one_mul, term, ← ex_add2, e, e']
@@ -108,16 +108,16 @@ theorem jets_none_eq_theta (h : Ω.IsSymm) (a : V ν) : jets Ω a none = thetaCh
   ring
 
 omit [DecidableEq ν] in
-theorem tag_value_of_importedBelow (h : Ω.IsSymm) (N : ℕ) (a : V ν) (b : LayeredIndex ν N) : trivialAbelianVariety N Ω a b = translateWitt 1 (point2 b) (thetaChar Ω) a := by
+theorem trivialAbelianVariety_eq_translate (h : Ω.IsSymm) (N : ℕ) (a : V ν) (b : LayeredIndex ν N) : trivialAbelianVariety N Ω a b = translateWitt 1 (point2 b) (thetaChar Ω) a := by
   simp [trivialAbelianVariety, eventual_base_mem, translateWitt, jets_none_eq_theta h]
 
 omit [DecidableEq ν] in
 theorem jets_translate_lattice (a : V ν) (l : (ν → ℤ) × (ν → ℤ)) (j : Option ν) :
     jets Ω (a + localShiftPoint l) j = ex ((l.1 ⬝ᵥ l.2 : ℤ) + sym a (localShiftPoint l)) * jets Ω a j := by
-  rw [jet_eq_truncatedFamily_split, jet_eq_truncatedFamily_split, ← (Equiv.addRight l.1).tsum_eq (fun n => j.elim 1 (parameterTimesShear a n) * term Ω a n), ← tsum_mul_left]
+  rw [jet_eq_truncatedFamily_split, jet_eq_truncatedFamily_split, ← (Equiv.addRight l.1).tsum_eq (fun n => j.elim 1 (characteristicShift a n) * term Ω a n), ← tsum_mul_left]
   refine tsum_congr fun n => ?_
-  have e : parameterTimesShear (a + localShiftPoint l) n = parameterTimesShear a (n + l.1) := by
-    funext i; simp [parameterTimesShear, localShiftPoint]; ring
+  have e : characteristicShift (a + localShiftPoint l) n = characteristicShift a (n + l.1) := by
+    funext i; simp [characteristicShift, localShiftPoint]; ring
   have e' : (fun i => 2 * (n i : ℂ) + (a + localShiftPoint l).1 i) ⬝ᵥ hcLe2 (a + localShiftPoint l).2 =
       ((l.1 ⬝ᵥ l.2 : ℤ) + sym a (localShiftPoint l)) + (fun i => 2 * ((n + l.1) i : ℂ) + a.1 i) ⬝ᵥ hcLe2 a.2 +
         2 * (n ⬝ᵥ l.2 : ℤ) := by

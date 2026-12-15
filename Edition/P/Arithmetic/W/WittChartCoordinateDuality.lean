@@ -12,7 +12,7 @@ public import P.Arithmetic.U.UniformArithmeticBoundTransfers
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences.Applications6
+namespace ArithmeticCore.UniformSelection.Height4.Applications6
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.Approximation3
 
 section Evaluation
@@ -115,8 +115,8 @@ theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : �
       par := 𝓜.par
       rk := 𝓜.rk
       pos := 𝓜.pos
-      hRankLe3 := 𝓜.hRankLe3
-      rkRoot := 𝓜.rkRoot
+      rank_le_s := 𝓜.rank_le_s
+      base_eq := 𝓜.base_eq
       step := 𝓜.step
       P := fun β => evalParameters c X (𝓜.P β)
       u := 𝓜.u
@@ -148,8 +148,8 @@ theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : �
         exact transfer_relation_using_inverses _ _ _ _ _ _ _ _ _ hph (hinv _).1 (hinv _).1
       δ := specializedDl2 𝓜 c
       ω := fun a => AdjoinRoot.root _ ^ (a : ℕ)
-      s_zero := by simp
-      scaleBounds2 := ⟨by rw [hT, aeval_specialized_poly]; exact is_unit_chart_denominator 𝓜 c,
+      atZero := by simp
+      bounds8 := ⟨by rw [hT, aeval_specialized_poly]; exact is_unit_chart_denominator 𝓜 c,
         (total_degree_specialized_poly_le c _).trans (by omega)⟩
       table := fun x a => ⟨fun b => evalParameters c X (((𝓜.el x * Polynomial.X ^ (a : ℕ)) %ₘ 𝓜.W).coeff (b : ℕ)),
         fun b => (total_degree_specialized_poly_le c _).trans ((Finset.le_sup
@@ -257,4 +257,4 @@ theorem exists_weighted_coordinate_duals (hLAuxiliary2 : ∀ (p : ℕ) [Fact p.P
     exact Nat.le_mul_of_pos_left _ (by positivity)
   linarith
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences.Applications6
+end ArithmeticCore.UniformSelection.Height4.Applications6

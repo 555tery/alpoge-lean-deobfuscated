@@ -8,17 +8,21 @@ import P.Arithmetic.F.FourPolynomialDegreeAndPlaceReductions
 namespace ArithmeticCore.DiophantineExamples
 open ArithmeticCore.ValuationComplexes Classical
 
-theorem le_iff_dim_lt_or_eq_and_order_ge2 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : a ≤ b ↔ size2 a < size2 b ∨ (size2 a = size2 b ∧ secondaryOrder b ≤ secondaryOrder a) := by
+theorem le_iff_dim_lt_or_eq_and_order_ge2 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : a ≤ b ↔ size2 a < size2 b ∨
+    (size2 a = size2 b ∧ secondaryOrder b ≤ secondaryOrder a) := by
   obtain ⟨x, rfl⟩ := WithZero.ne_zero_iff_exists.1 ha
   obtain ⟨y, rfl⟩ := WithZero.ne_zero_iff_exists.1 hb
   simp only [size2, secondaryOrder, WithZero.coe_ne_zero, dif_neg, not_false_eq_true, WithZero.unzero_coe, WithZero.coe_le_coe,
     neg_le_neg_iff]
   exact Prod.Lex.le_iff
 
-theorem eq_of_dim_eq_of_valuation_order_eq4 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (h : size2 a = size2 b) (h' : secondaryOrder a = secondaryOrder b) : a = b :=
-  le_antisymm ((le_iff_dim_lt_or_eq_and_order_ge2 ha hb).2 (.inr ⟨h, h'.ge⟩)) ((le_iff_dim_lt_or_eq_and_order_ge2 hb ha).2 (.inr ⟨h.symm, h'.le⟩))
+theorem eq_of_dim_eq_of_valuation_order_eq4 {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) (h : size2 a = size2 b) (h' :
+    secondaryOrder a = secondaryOrder b) : a = b :=
+  le_antisymm ((le_iff_dim_lt_or_eq_and_order_ge2 ha hb).2 (.inr ⟨h, h'.ge⟩)) ((le_iff_dim_lt_or_eq_and_order_ge2 hb ha).2
+      (.inr ⟨h.symm, h'.le⟩))
 
-theorem lt_iff_dim_lt_or_eq_and_order_gt {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : a < b ↔ size2 a < size2 b ∨ (size2 a = size2 b ∧ secondaryOrder b < secondaryOrder a) := by
+theorem lt_iff_dim_lt_or_eq_and_order_gt {a b : Γ} (ha : a ≠ 0) (hb : b ≠ 0) : a < b ↔ size2 a < size2 b ∨
+    (size2 a = size2 b ∧ secondaryOrder b < secondaryOrder a) := by
   rw [← not_le, le_iff_dim_lt_or_eq_and_order_ge2 hb ha]
   constructor
   · intro h
@@ -88,11 +92,13 @@ theorem coord_mem_comparison_list (D : Derivation K F F) (δ : F → F) (u : Fin
   exact List.mem_append_left _ (List.mem_append_left _ (List.mem_cons_of_mem _ (List.mem_ofFn.2 ⟨i, rfl⟩)))
 
 theorem normalized_coord_order_eq_of_agree {D : Derivation K F F} {δ : F → F} {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) {w v : Valuation F Γ}
-    (h : ∀ g ∈ pairing_radical_bound D δ u, secondaryOrder (w g) = secondaryOrder (v g) ∧ (w g ≤ 1 → v g ≤ 1)) (i : Fin 4) : normalizedCoordOrder w u i = normalizedCoordOrder v u i := by
+    (h : ∀ g ∈ pairing_radical_bound D δ u, secondaryOrder (w g) = secondaryOrder (v g) ∧ (w g ≤ 1 →
+        v g ≤ 1)) (i : Fin 4) : normalizedCoordOrder w u i = normalizedCoordOrder v u i := by
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (u i)
   have hWitness : n746359 v u = v (u j) := by
     refine le_antisymm (Finset.sup_le fun k _ => ?_) (Finset.le_sup (f := fun i => v (u i)) (Finset.mem_univ j))
-    have h1 := (h _ (div_mem_bounded_products (by norm_num) (coord_mem_comparison_list D δ u k) (coord_mem_comparison_list D δ u j) (hu j))).2
+    have h1 := (h _ (div_mem_bounded_products (by norm_num) (coord_mem_comparison_list D δ u k)
+        (coord_mem_comparison_list D δ u j) (hu j))).2
     rw [map_div₀, map_div₀, div_le_one₀ (zero_lt_iff.2 (by simp [hu j])), div_le_one₀ (zero_lt_iff.2 (by simp [hu j]))] at h1
     exact h1 (hj ▸ Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ k))
   have e := fun k => (h _ (mem_bounded_products_of_mem4 (by norm_num) (coord_mem_comparison_list D δ u k))).1

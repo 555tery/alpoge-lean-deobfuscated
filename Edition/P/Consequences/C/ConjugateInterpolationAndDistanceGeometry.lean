@@ -46,7 +46,8 @@ def ConjugateRelationTruncCountBound : Prop :=
               ∑ ρ ∈ pointsAndConjugates τ p \ Finset.univ.image p, ht (z - ρ) + C
 
 def LocalToConjugateTruncCount : Prop :=
-  ConjugateRelationLocalCountBound → PrimeLogHeightBounds → NumeratorSupportHeightBound → DenominatorSupportHeightBound → QuadraticMinpolyProductFactorization →
+  ConjugateRelationLocalCountBound → PrimeLogHeightBounds → NumeratorSupportHeightBound → DenominatorSupportHeightBound →
+      QuadraticMinpolyProductFactorization →
     ConjugateRelationTruncCountBound
 
 def LinearFirstEvalHeightBound : Prop :=
@@ -63,7 +64,8 @@ def HeightBoundOffConjugateRelation : Prop :=
             z ∉ pointsAndConjugates τ p → linearFirstEval A B z (τ z) ≠ 0 → ht z ≤ C
 
 def ConjugateHeightBoundAssembly : Prop :=
-  AllQuadraticFieldsSatisfy → ConjugateRelationTruncCountBound → LinearFirstEvalHeightBound → QuadraticMinpolyProductFactorization → HeightAutomorphismInvariant →
+  AllQuadraticFieldsSatisfy → ConjugateRelationTruncCountBound → LinearFirstEvalHeightBound →
+      QuadraticMinpolyProductFactorization → HeightAutomorphismInvariant →
     HeightSubBound → HeightNonneg → HeightBoundOffConjugateRelation
 
 def LinearFirstInterpolation : Prop :=
@@ -95,7 +97,8 @@ def InfiniteRelationDegreeAtMostOne : Prop :=
     IsCoprime A B → {z ∈ T | linearFirstEval A B z (τ z) = 0}.Infinite →
       A.natDegree ≤ 1 ∧ B.natDegree ≤ 1
 
-def RationalHeightToRelationDegree : Prop := RationalFunctionHeightLowerBound → HeightAutomorphismInvariant → InfiniteRelationDegreeAtMostOne
+def RationalHeightToRelationDegree : Prop := RationalFunctionHeightLowerBound → HeightAutomorphismInvariant →
+    InfiniteRelationDegreeAtMostOne
 
 def BilinearLocusToLineOrCircle : Prop :=
   ∀ (S : Set ℂ) (a b α β γ δ : ℂ), a ≠ 0 → (α ≠ 0 ∨ β ≠ 0 ∨ γ ≠ 0 ∨ δ ≠ 0) →
@@ -110,7 +113,8 @@ def ComplexInfiniteLineOrCircle : Prop :=
       ∃ (c : ℂ) (r : ℝ), 0 < r ∧ (S ∩ Metric.sphere c r).Infinite
 
 def ComplexLineOrCircleAssembly : Prop :=
-  CollinearOrImaginaryQuadraticSimilarity → InfiniteCoprimeConjugateRelation → InfiniteRelationDegreeAtMostOne → BilinearLocusToLineOrCircle →
+  CollinearOrImaginaryQuadraticSimilarity → InfiniteCoprimeConjugateRelation → InfiniteRelationDegreeAtMostOne →
+      BilinearLocusToLineOrCircle →
     ComplexInfiniteLineOrCircle
 
 def ComplexToEuclideanLineOrCircle : Prop := ComplexInfiniteLineOrCircle → EuclideanInfiniteLineOrCircle

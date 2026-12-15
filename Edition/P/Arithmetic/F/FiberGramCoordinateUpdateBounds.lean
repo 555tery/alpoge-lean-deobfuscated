@@ -44,8 +44,8 @@ theorem fiber_identity_gram_estimate : fiberIdentityGramEstimate := by
   nlinarith [mul_le_mul_of_nonneg_right hsum (mul_nonneg hη.le hκ)]
 
 theorem coordinate_update_error_bounds (n k t J lam L ackermannBound2 card s P : ℝ) (hn : 0 ≤ n) (hnt : n ≤ t) (ht : 20 ≤ t) (hIndexJ : 20 ≤ J)
-    (hPowSevenLeJ : t ^ 7 ≤ J) (hL : 0 ≤ L) (hLLeLam : L ≤ lam)
-    (hErrorBound4 : |ackermannBound2 - (1 - (1 / 2 : ℝ) ^ 2) / 2 * L ^ 2| ≤ 3 * (t⁻¹ ^ 2) * L ^ 2)
+    (hLogPowLe5 : t ^ 7 ≤ J) (hL : 0 ≤ L) (hLLeLam : L ≤ lam)
+    (hApproxErr : |ackermannBound2 - (1 - (1 / 2 : ℝ) ^ 2) / 2 * L ^ 2| ≤ 3 * (t⁻¹ ^ 2) * L ^ 2)
     (hc0 : 0 ≤ card) (hc : card ≤ 2 * t ^ 2) (hkReal : 0 ≤ k) (hk : k ≤ J) (hs0 : 0 ≤ s) (hs : s ≤ J)
     (hP : J ^ 10 ≤ P) :
     0 ≤ t⁻¹ ^ 2 * (n * ackermannBound2) + 2 * n * k * (2 + 2 * n + n * s) * (card + 1) ^ 2 * lam ^ 2 / P ∧
@@ -58,7 +58,7 @@ theorem coordinate_update_error_bounds (n k t J lam L ackermannBound2 card s P :
     rw [inv_pow, ← one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith
   have L2 : L ^ 2 ≤ lam ^ 2 := pow_le_pow_left₀ hL hLLeLam 2
-  rw [abs_le] at hErrorBound4
+  rw [abs_le] at hApproxErr
   have hInvTSqMulLSqBound : t⁻¹ ^ 2 * L ^ 2 ≤ 1 / 400 * L ^ 2 := mul_le_mul_of_nonneg_right hInvTSqBound (sq_nonneg L)
   have hAckermannBoundNonneg : 0 ≤ ackermannBound2 := by nlinarith [sq_nonneg L]
   have hAckermannBoundLe : ackermannBound2 ≤ 2 / 5 * lam ^ 2 := by nlinarith [sq_nonneg L]
@@ -83,7 +83,7 @@ theorem coordinate_update_error_bounds (n k t J lam L ackermannBound2 card s P :
       mul_le_mul_of_nonneg_right hQ (by positivity)
     have e2 : 2 * J * (3 * t * J) * (3 * t ^ 2) ^ 2 * (10 * t ^ 2) = 540 * t ^ 7 * J ^ 2 := by ring
     have hTPowSevenMulBound : 540 * t ^ 7 * J ^ 2 ≤ 540 * J * J ^ 2 := by
-      have := mul_le_mul_of_nonneg_right hPowSevenLeJ (sq_nonneg J)
+      have := mul_le_mul_of_nonneg_right hLogPowLe5 (sq_nonneg J)
       nlinarith
     have hScaledJCubeLePowTen : 540 * J * J ^ 2 ≤ J ^ 10 := by
       have : J ^ 10 = J ^ 7 * J ^ 3 := by ring
@@ -112,20 +112,20 @@ theorem coordinate_update_error_bounds (n k t J lam L ackermannBound2 card s P :
 
 theorem updateGramBound_of_fiberEstimate : GramBoundsOfFiberIdentityEstimate := by
   intro baseParam A d n W
-  have hB := W.hGrowth3
-  have hT := W.hValid4
+  have hB := W.special_linear
+  have hT := W.hScheme2
   have hIndexJ : (0 : ℝ) ≤ W.J := by linarith [hB.powerBound3]
   have hη := eta_of_scale_bounds hT.hLogLarge
-  obtain ⟨𝒥, hJMeas, -⟩ := hT.spanningFamily
+  obtain ⟨𝒥, hJSpec2, -⟩ := hT.spanningFamily
   have hl : ∀ x ∈ W.Λ, 0 < x ∧ PrimeCoordinates.upperWindow (etaOfScale W.J) x ≤ ((ceilLogPow W.b W.J : ℕ) : ℝ) := fun x hx =>
     ⟨(hT.mem x hx).1, (hT.mem x hx).2.trans (by exact_mod_cast log_pow_le_ceil)⟩
   refine ⟨?_, ?_⟩
   · intro P hP σ _ _ α γ a k hNonzero ha hk
     obtain ⟨hc, h1, h2⟩ := primeInterval_mem_bounds hIndexJ hP
-    obtain ⟨zeta, hζ⟩ := hJMeas P h1 h2
-    have hkLe4 : 2 * k + 8 ≤ (P : ℕ) := hk.trans hc
+    obtain ⟨zeta, hζ⟩ := hJSpec2 P h1 h2
+    have hTwoKMulAddLeP : 2 * k + 8 ≤ (P : ℕ) := hk.trans hc
     have key := baseParam hNonzero a ha k (P : ℕ) (A.res P) (etaOfScale W.J) W.Λ (𝒥 P h1 h2) ((ceilLogPow W.b W.J : ℕ) : ℝ) zeta hη.1 hη.2
-      hl hkLe4
+      hl hTwoKMulAddLeP
     rw [hζ]
     intro E N β χ s hE hN hβ hs
     refine le_trans ?_ (key E N β χ s hE hN hβ hs)
@@ -145,15 +145,15 @@ theorem updateGramBound_of_fiberEstimate : GramBoundsOfFiberIdentityEstimate := 
   · intro k s hk hs0 hs
     have ht : 11 * (n : ℝ) + 20 ≤ Real.log W.J := hB.t_lower_bound.2.1
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    have hTwentyLeT : (20 : ℝ) ≤ Real.log W.J := by linarith
-    have hPowSevenLeJ : Real.log W.J ^ 7 ≤ W.J :=
-      le_trans (pow_le_pow_right₀ (by linarith) (by have := hB.hTwentyLeB; omega)) hB.hTPowLargeLeJ
+    have hTwentyLeLogJ : (20 : ℝ) ≤ Real.log W.J := by linarith
+    have hLogPowLe5 : Real.log W.J ^ 7 ≤ W.J :=
+      le_trans (pow_le_pow_right₀ (by linarith) (by have := hB.twenty_le_b; omega)) hB.t_pow_le_j
     have hL : 0 < Real.log W.J ^ W.b := by positivity
     have hsq := quadratic_scale_sum_approx (θ := 1 / 2) (by norm_num) (by norm_num) hη.1 hη.2 hL
     have hcard : (W.Λ.card : ℝ) ≤ 2 * Real.log W.J ^ 2 := hT.card
     have hP : W.J ^ 10 ≤ (⌈W.J ^ 10⌉₊ : ℝ) := Nat.le_ceil _
     have := coordinate_update_error_bounds n k (Real.log W.J) W.J ((ceilLogPow W.b W.J : ℕ) : ℝ) (Real.log W.J ^ W.b) (ackermannBound2 W.J W.Λ) W.Λ.card s
-      (⌈W.J ^ 10⌉₊ : ℝ) hn (by linarith) hTwentyLeT hB.powerBound3 hPowSevenLeJ hL.le log_pow_le_ceil hsq (Nat.cast_nonneg _) hcard
+      (⌈W.J ^ 10⌉₊ : ℝ) hn (by linarith) hTwentyLeLogJ hB.powerBound3 hLogPowLe5 hL.le log_pow_le_ceil hsq (Nat.cast_nonneg _) hcard
       (Nat.cast_nonneg _) hk hs0 hs hP
     exact this
 

@@ -132,7 +132,7 @@ theorem taylorOperator_mul_rho [CharP K p] (hp : p.Prime) (hρ : E ρ = δ₀) (
           rw [Ne, CharP.cast_eq_zero_iff K (n + 1)]
           exact (Nat.Prime.dvd_factorial hp).not.2 (by omega)
         field_simp
-      have hPowBound8 : δ₀ ^ (2 * (n + 1 - 1 - (m + 1))) * δ₀ ^ 2 = δ₀ ^ (2 * (n + 1 - 1 - m)) := by
+      have hPowSplit9 : δ₀ ^ (2 * (n + 1 - 1 - (m + 1))) * δ₀ ^ 2 = δ₀ ^ (2 * (n + 1 - 1 - m)) := by
         rw [← pow_add]
         congr 1
         omega
@@ -142,7 +142,7 @@ theorem taylorOperator_mul_rho [CharP K p] (hp : p.Prime) (hρ : E ρ = δ₀) (
           (((m + 1 : ℕ) : A) * δ₀ ^ 2 * weightedDerivIterate E δ₀ m F)) =
           (m.factorial : K)⁻¹ • ((-ρ) ^ (m + 1) * δ₀ ^ (2 * (n + 1 - 1 - m)) *
             weightedDerivIterate E δ₀ m F) := by
-        rw [← hfac, mul_smul, ← hPowBound8]
+        rw [← hfac, mul_smul, ← hPowSplit9]
         congr 1
         rw [← map_natCast (algebraMap K A), Algebra.smul_def]
         ring
@@ -223,7 +223,7 @@ theorem taylorOperator_mem_filtration
   nlinarith [mul_nonneg (sub_nonneg.2 hj') hr, mul_nonneg (sub_nonneg.2 hj') he,
     mul_nonneg (sub_nonneg.2 hj') hc, mul_nonneg (Nat.cast_nonneg j : (0 : ℝ) ≤ j) hc]
 
-theorem taylorCoeff_mul_rho1_decomp (hRhoAux3 : E ρ = δ₀) (hRho6 : E ρ₁ = -(ρ ^ (p - 1) * δ₀))
+theorem taylorCoeff_mul_rho1_decomp (hERho : E ρ = δ₀) (hERhoOne : E ρ₁ = -(ρ ^ (p - 1) * δ₀))
     (hmul : ∀ a b x y, x ∈ Filtration2 a → y ∈ Filtration2 b → x * y ∈ Filtration2 (a + b))
     (hmono : ∀ a b, a ≤ b → Filtration2 a ≤ Filtration2 b) {c e r d : ℝ} (hc : 0 ≤ c) (he : 0 ≤ e) (hr : 0 ≤ r)
     (hδ : δ₀ ∈ Filtration2 c) (hρ : ρ ∈ Filtration2 r) (hE : ∀ a x, x ∈ Filtration2 a → E x ∈ Filtration2 (a + e)) {F : A}
@@ -236,7 +236,7 @@ theorem taylorCoeff_mul_rho1_decomp (hRhoAux3 : E ρ = δ₀) (hRho6 : E ρ₁ =
     set G := weightedDerivIterate E δ₀ j F with hGEq2
     refine ⟨-(ρ ^ j * (δ₀ * (δ₀ * G))) + ((p - j : ℕ) : A) * (δ₀ * (δ₀ * Y)) +
       ρ * (δ₀ * E Y) - ((2 * j : ℕ) : A) * (ρ * (E δ₀ * Y)), fun hj => ?_⟩
-    obtain ⟨hY3, hAction2⟩ := hY (by omega)
+    obtain ⟨hTermMem4, hTermEq9⟩ := hY (by omega)
     have hG := weighted_deriv_iterate_mem_filtration (E := E) (δ₀ := δ₀) (Filtration2 := Filtration2) hmul hmono hδ hE hF j
     rw [← hGEq2] at hG
     constructor
@@ -248,15 +248,15 @@ theorem taylorCoeff_mul_rho1_decomp (hRhoAux3 : E ρ = δ₀) (hRho6 : E ρ₁ =
         refine hmono _ _ ?_ this
         push_cast
         nlinarith [mul_nonneg hjn hc, mul_nonneg hjn hr, mul_nonneg hjn he]
-      · have h5 := nsmul_mem (hmul _ _ _ _ hδ (hmul _ _ _ _ hδ hY3)) (p - j)
+      · have h5 := nsmul_mem (hmul _ _ _ _ hδ (hmul _ _ _ _ hδ hTermMem4)) (p - j)
         rw [nsmul_eq_mul] at h5
         refine hmono _ _ ?_ h5
         push_cast
         nlinarith
-      · refine hmono _ _ ?_ (hmul _ _ _ _ hρ (hmul _ _ _ _ hδ (hE _ _ hY3)))
+      · refine hmono _ _ ?_ (hmul _ _ _ _ hρ (hmul _ _ _ _ hδ (hE _ _ hTermMem4)))
         push_cast
         nlinarith
-      · have h5 := nsmul_mem (hmul _ _ _ _ hρ (hmul _ _ _ _ (hE _ _ hδ) hY3)) (2 * j)
+      · have h5 := nsmul_mem (hmul _ _ _ _ hρ (hmul _ _ _ _ (hE _ _ hδ) hTermMem4)) (2 * j)
         rw [nsmul_eq_mul] at h5
         refine hmono _ _ ?_ h5
         push_cast
@@ -265,33 +265,33 @@ theorem taylorCoeff_mul_rho1_decomp (hRhoAux3 : E ρ = δ₀) (hRho6 : E ρ₁ =
       have e1 : p - j = m + 1 := by omega
       have e2 : p - (j + 1) = m := by omega
       have e3 : p - 1 = m + j := by omega
-      rw [e1] at hAction2
+      rw [e1] at hTermEq9
       rw [e2]
       simp only [weightedDerivIterate]
-      rw [hAction2, ← hGEq2, map_add, Derivation.leibniz, Derivation.leibniz, Derivation.leibniz_pow,
-        hRho6, hRhoAux3, e3, e1]
+      rw [hTermEq9, ← hGEq2, map_add, Derivation.leibniz, Derivation.leibniz, Derivation.leibniz_pow,
+        hERhoOne, hERho, e3, e1]
       simp only [smul_eq_mul, nsmul_eq_mul]
       push_cast
       ring
 
-theorem taylorOperator_mul_rho1_decomp (hRhoAux3 : E ρ = δ₀)
-    (hRho6 : E ρ₁ = -(ρ ^ (p - 1) * δ₀))
+theorem taylorOperator_mul_rho1_decomp (hERho : E ρ = δ₀)
+    (hERhoOne : E ρ₁ = -(ρ ^ (p - 1) * δ₀))
     (hmul : ∀ a b x y, x ∈ Filtration2 a → y ∈ Filtration2 b → x * y ∈ Filtration2 (a + b))
     (hmono : ∀ a b, a ≤ b → Filtration2 a ≤ Filtration2 b) {c e r d : ℝ} (hc : 0 ≤ c) (he : 0 ≤ e) (hr : 0 ≤ r)
     (hδ : δ₀ ∈ Filtration2 c) (hρ : ρ ∈ Filtration2 r) (hE : ∀ a x, x ∈ Filtration2 a → E x ∈ Filtration2 (a + e)) {F : A}
     (hF : F ∈ Filtration2 d) : ∃ Y ∈ Filtration2 (d + ((p - 1 : ℕ) : ℝ) * (r + 2 * c + e)),
       taylorOperator p E δ₀ ρ (ρ₁ * F) = ρ₁ * taylorOperator p E δ₀ ρ F + ρ ^ p * Y := by
-  have key := fun j => taylorCoeff_mul_rho1_decomp p E δ₀ ρ ρ₁ Filtration2 hRhoAux3 hRho6 hmul hmono hc he hr hδ hρ
+  have key := fun j => taylorCoeff_mul_rho1_decomp p E δ₀ ρ ρ₁ Filtration2 hERho hERhoOne hmul hmono hc he hr hδ hρ
     hE hF j
-  choose equalHalvesIndicator hFinitePlus using key
+  choose termCoeff termSpec using key
   refine ⟨∑ j ∈ Finset.range p, ((j.factorial : K)⁻¹) •
-    ((-1 : A) ^ j * (δ₀ ^ (2 * (p - 1 - j)) * equalHalvesIndicator j)), ?_, ?_⟩
+    ((-1 : A) ^ j * (δ₀ ^ (2 * (p - 1 - j)) * termCoeff j)), ?_, ?_⟩
   · refine Submodule.sum_mem _ fun j hj => Submodule.smul_mem _ _ ?_
     have hJLe6 : j ≤ p - 1 := by have := Finset.mem_range.1 hj; omega
-    obtain ⟨hY3, -⟩ := hFinitePlus j (by omega)
-    have h1 := pow_mul_mem_filtration Filtration2 hmul hδ hY3 (2 * (p - 1 - j))
-    have hSignCancel : (-1 : A) ^ j * (δ₀ ^ (2 * (p - 1 - j)) * equalHalvesIndicator j) =
-        ((-1 : K) ^ j) • (δ₀ ^ (2 * (p - 1 - j)) * equalHalvesIndicator j) := by
+    obtain ⟨hTermMem4, -⟩ := termSpec j (by omega)
+    have h1 := pow_mul_mem_filtration Filtration2 hmul hδ hTermMem4 (2 * (p - 1 - j))
+    have hSignCancel : (-1 : A) ^ j * (δ₀ ^ (2 * (p - 1 - j)) * termCoeff j) =
+        ((-1 : K) ^ j) • (δ₀ ^ (2 * (p - 1 - j)) * termCoeff j) := by
       rw [Algebra.smul_def]; simp
     rw [hSignCancel]
     refine Submodule.smul_mem _ _ (hmono _ _ ?_ h1)
@@ -305,11 +305,11 @@ theorem taylorOperator_mul_rho1_decomp (hRhoAux3 : E ρ = δ₀)
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hJLe6 : j ≤ p := (Finset.mem_range.1 hj).le
-    obtain ⟨-, hAction2⟩ := hFinitePlus j hJLe6
-    rw [hAction2, mul_smul_comm, mul_smul_comm, ← smul_add]
+    obtain ⟨-, hTermEq9⟩ := termSpec j hJLe6
+    rw [hTermEq9, mul_smul_comm, mul_smul_comm, ← smul_add]
     congr 1
-    have hPowBound8 : ρ ^ p = ρ ^ (p - j) * ρ ^ j := by rw [← pow_add, Nat.sub_add_cancel hJLe6]
-    rw [hPowBound8, neg_pow]
+    have hPowSplit9 : ρ ^ p = ρ ^ (p - j) * ρ ^ j := by rw [← pow_add, Nat.sub_add_cancel hJLe6]
+    rw [hPowSplit9, neg_pow]
     ring
 
 end Taylor

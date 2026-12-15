@@ -28,7 +28,7 @@ private theorem sum_log_norm_denominator_le_log_height (x : F) :
   rw [NumberField.logHeight₁_eq]
   have hinf : 0 ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.posLog (v x) :=
     Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) Real.posLog_nonneg
-  have hpos := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.finite_support_pos_log_abs x
+  have hpos := ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.finite_support_pos_log_abs x
   have hfin : ∑ᶠ w : FinitePlace F,
       (if 1 < w x then Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) ≤
         ∑ᶠ w : FinitePlace F, Real.posLog (w x) := by
@@ -38,7 +38,7 @@ private theorem sum_log_norm_denominator_le_log_height (x : F) :
         exact hw (if_neg h)
       exact ne_of_gt (lt_of_lt_of_le (Real.log_pos h1) (le_max_right _ _))
     · split_ifs with h
-      · exact (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlace4.log_norm_le_log_of_one_lt w h).trans (le_max_right _ _)
+      · exact (ArithmeticResults.GeneratedCotangent2.Vojta.FinitePlaceExt.log_norm_le_log_of_one_lt w h).trans (le_max_right _ _)
       · exact Real.posLog_nonneg
   linarith
 

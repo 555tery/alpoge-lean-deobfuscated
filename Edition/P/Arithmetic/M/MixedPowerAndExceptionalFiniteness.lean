@@ -15,10 +15,12 @@ def BasicProperties : Prop := ∀ (F : Type) [Field F] [NumberField F] (S : Set 
     (∀ i, 7 ≤ n i ∧ s i = c i * x i ^ n i / (c 0 * x 0 ^ n 0)) ∧
     ∀ v ∉ S, (Finset.univ.sup fun i => v.valuation F (x i)) = 1}.Finite
 def ExceptionalValuationFiniteness : Prop := ∀ (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F))) (i : Fin 4),
-  S.Finite → {s : Fin 4 → F | s 0 = 1 ∧ NondegenerateZeroSum s ∧ (OctavicParametrization fun j => algebraMap F (AlgebraicClosure F) (s j)) ∧
+  S.Finite → {s : Fin 4 → F | s 0 = 1 ∧ NondegenerateZeroSum s ∧ (OctavicParametrization fun j =>
+      algebraMap F (AlgebraicClosure F) (s j)) ∧
     ∀ v ∉ S, v.valuation F (s i) ≠ WithZero.exp (-8 : ℤ) * Finset.univ.sup fun j => v.valuation F (s j)}.Finite
 
 def ExceptionalFinitenessOfDiscriminant : Prop := ∀ A, LinearDiscriminantPolynomialBound A → ExceptionalValuationFiniteness
-def MixedPowerFinitenessReduction : Prop := ∀ e C G G' A, HeightBoundStatement2 e C G G' A → ExceptionalValuationFiniteness → BasicProperties
+def MixedPowerFinitenessReduction : Prop := ∀ e C G G' A, HeightBoundStatement2 e C G G' A →
+    ExceptionalValuationFiniteness → BasicProperties
 
 end ArithmeticCore.DiophantineExamples.Field

@@ -11,10 +11,10 @@ public import P.Vojta.L.LogJacobianTranscendenceCriterion
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+namespace ArithmeticCore.V.Main7.Main9
 open ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria ArithmeticCore.V.TensorValuationExtension ArithmeticCore.V.AbcCriteria.FirstIntegralHeightBound.DerivationCriterion Matrix
 
-section TranscendenceBasisAlgSize
+section Homogeneous5
 variable {τ K : Type} [Field K]
 
 private theorem alg_of_size_mono2 (y : τ → K) {a a' : ℕ} {x : K} (h : AlgOfSize2 a y x)
@@ -28,7 +28,7 @@ private theorem alg_of_size_zero (y : τ → K) : AlgOfSize2 1 y 0 := by
   rw [MvPolynomial.support_X, Finset.sum_singleton, MvPolynomial.coeff_X]
   norm_num
 
-end TranscendenceBasisAlgSize
+end Homogeneous5
 
 variable {G : ℕ → ℕ}
 
@@ -53,8 +53,8 @@ private theorem alg_of_size_inv_matrix_entry (hL : Size2.BoxEstimates G) (hG : G
       split_ifs
       exacts [hPairZeroOne.2, hPairZeroOne.1]
     · exact hM k l
-  have hDetAux4 : AlgOfSize2 (G a) E.y M.det := (hL.2.1 E a (Fin n)).2 M hn' hM
-  have hinv := (hL.1 E (G a) _ _ hDetAux4 hDetAux4).2.2.2.1
+  have hDetSize4 : AlgOfSize2 (G a) E.y M.det := (hL.2.1 E a (Fin n)).2 M hn' hM
+  have hinv := (hL.1 E (G a) _ _ hDetSize4 hDetSize4).2.2.2.1
   have hAdjoinEq3 := alg_of_size_mono2 E.y hadj (hG.lowerTail (G a)).le
   rw [inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv']
   exact (hL.1 E (G (G a)) _ _ hinv hAdjoinEq3).2.1
@@ -126,9 +126,9 @@ theorem bounded_derivations_of_dual_expansion : DerivationDetCriterionStep := by
   have hInd2 : ∀ {x : X.K} (i : ℕ), i ≤ 99 → AlgOfSize2 (G^[i] g) X.y x →
       AlgOfSize2 (G' g) X.y x :=
     fun i hi hx => alg_of_size_mono2 X.y hx (hLift2.le le_rfl hi)
-  refine ⟨fun ξ hξ hDetAux4 => ?_, fun b t ht hind => ?_⟩
+  refine ⟨fun ξ hξ hDetSize4 => ?_, fun b t ht hind => ?_⟩
   · set M : Matrix (Fin X.s) (Fin X.s) X.K := Matrix.of fun a i => X.D a (ξ i) / ξ i with hM
-    have hdet' : M.det ≠ 0 := hDetAux4
+    have hdet' : M.det ≠ 0 := hDetSize4
     let D : Fin X.s → Derivation ℚ X.K X.K := fun c => ∑ a, M⁻¹ c a • X.D a
     have hD : relativeDerivationSpace X.κ D ξ := by
       refine ⟨fun c x hx => ?_, fun c j => ?_⟩
@@ -156,7 +156,7 @@ theorem bounded_derivations_of_dual_expansion : DerivationDetCriterionStep := by
       simp [X.dual]
     rw [hValEq14]
     have hg1 : 1 ≤ g := le_trans (Nat.one_le_iff_ne_zero.mpr (Fin.pos c).ne') hsg
-    have hEntryBound : ∀ a i, AlgOfSize2 (G (G (G (G g)))) X.y (M a i) := fun a i => by
+    have hEntrySize2 : ∀ a i, AlgOfSize2 (G (G (G (G g)))) X.y (M a i) := fun a i => by
       have hEvalNe := alg_of_size_coordinate_derivation hL hG X hS a (hξ i)
       have hXi := alg_of_size_mono2 X.y (hξ i) (hG.le_growth_iterate 2 g)
       have hinv := (hL.1 E (G (G g)) _ _ hXi hXi).2.2.2.1
@@ -166,7 +166,7 @@ theorem bounded_derivations_of_dual_expansion : DerivationDetCriterionStep := by
       exact this
     have hPairZeroOne := alg_of_size_zero_and_one hL hG E (a := G (G (G (G g))))
       ((hG.1 hg1).trans (hG.le_growth_iterate 3 (G g)))
-    exact hInd2 7 (by norm_num) (alg_of_size_inv_matrix_entry hL hG E M (hsg.trans (hG.le_growth_iterate 4 g)) hPairZeroOne hEntryBound c i)
+    exact hInd2 7 (by norm_num) (alg_of_size_inv_matrix_entry hL hG E M (hsg.trans (hG.le_growth_iterate 4 g)) hPairZeroOne hEntrySize2 c i)
   · classical
     obtain ⟨B, hsub, hB⟩ :=
       exists_isTranscendenceBasis_superset (R := X.κ) (s := Set.range t) hind.to_subtype_range
@@ -218,11 +218,11 @@ theorem bounded_derivations_of_dual_expansion : DerivationDetCriterionStep := by
           change (∑ r, Q⁻¹ k r • X.D (R r)) (X.T (R r₀)) = _
           simp [X.dual, hRInjective.eq_iff]
         rw [hValEq14]
-        have hEntryBound : ∀ r l, AlgOfSize2 (G (G g)) X.y (Q r l) := fun r l =>
+        have hEntrySize2 : ∀ r l, AlgOfSize2 (G (G g)) X.y (Q r l) := fun r l =>
           alg_of_size_coordinate_derivation hL hG X hS (R r) (ht l)
         have hPairZeroOne := alg_of_size_zero_and_one hL hG E (a := G (G g)) ((hG.1 hg1).trans (hG.lowerTail _).le)
         exact hInd2 5 (by norm_num)
-          (alg_of_size_inv_matrix_entry hL hG E Q ((hbs.trans hsg).trans (hG.le_growth_iterate 2 g)) hPairZeroOne hEntryBound k r₀)
+          (alg_of_size_inv_matrix_entry hL hG E Q ((hbs.trans hsg).trans (hG.le_growth_iterate 2 g)) hPairZeroOne hEntrySize2 k r₀)
       · simp only [not_exists] at h
         have hValEq14 : D k (X.T i) = 0 := by
           change (∑ r, Q⁻¹ k r • X.D (R r)) (X.T i) = _
@@ -232,4 +232,4 @@ theorem bounded_derivations_of_dual_expansion : DerivationDetCriterionStep := by
         exact alg_of_size_mono2 X.y (alg_of_size_zero X.y)
           (hLift2.le (i := 0) hg1 (by norm_num))
 
-end ArithmeticCore.V.HeightBounds3.PreliminaryHeightHypotheses
+end ArithmeticCore.V.Main7.Main9

@@ -27,7 +27,7 @@ private theorem rel_eval_row_le_dim_sub_dim {k : ℕ} (E : A.B.IntegralSupportDa
     ValuedLattice.rel ((E'.product_le_sections e).map (evalRow (π.upper_companion s, π.upper_companion q) e) : (A.upper_companion π).M.Sub Unit)
       (A.reduce2 π ((E.product_le_sections e).map (evalRow ((s : A.F), (q : A.F)) e))) ≤
           FiniteRankModel.size2 (E'.product_le_sections e) - FiniteRankModel.size2 (E.product_le_sections e) := by
-  have low := A.B.pairMatrixCompat π (evalRow (s, q) e) (E.product_le_sections e)
+  have low := A.B.red_sub2 π (evalRow (s, q) e) (E.product_le_sections e)
   rw [LocalModels.map_evalRow, toFieldMatrix, LocalModels.map_evalRow] at low
   refine (ValuedLattice.rel_anti_right _ low).trans ?_
   rw [← FiniteRankModel.rel_toReal, ← A.B.dim_red π (E.product_le_sections e),
@@ -53,9 +53,9 @@ private theorem dist_reduce_generic_fiber_sq_le {k : ℕ} (E : A.B.IntegralSuppo
       4 * E.degree2 * ∑ j ∈ Finset.range (2 * E.degree2),
           (FiniteRankModel.size2 (E'.product_le_sections (j + 1)) - FiniteRankModel.size2 (E.product_le_sections (j + 1))) := by
   have hp := adapted_of_reduction_adapted E h hs'
-  have hRadius : E'.degree2 = E.degree2 := by rw [LocalModels.Data2.degree2, h.2.2, LocalModels.Data2.degree2]
+  have hTotalRadiusEq : E'.degree2 = E.degree2 := by rw [LocalModels.Data2.degree2, h.2.2, LocalModels.Data2.degree2]
   have hx : GridBounded (E'.eval2 (π.upper_companion s, π.upper_companion q)) 1 E.degree2 :=
-    grid_bounded_one_iff_integer_step.2 (hRadius ▸ E'.supportFiltration_eval_of_adapted hs' ▸ E'.supportFiltration_eval_boundedBy hs'.1)
+    grid_bounded_one_iff_integer_step.2 (hTotalRadiusEq ▸ E'.supportFiltration_eval_of_adapted hs' ▸ E'.supportFiltration_eval_boundedBy hs'.1)
   have hy : GridBounded (A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))) 1 E.degree2 :=
     grid_bounded_one_iff_integer_step.2 (LocalExpansionData.bounded_by_reduce π (E.supportFiltration_eval_of_adapted hp ▸ E.supportFiltration_eval_boundedBy hp.1))
   have mean : (E'.eval2 (π.upper_companion s, π.upper_companion q)).mean2 =
@@ -73,7 +73,7 @@ private theorem dist_reduce_generic_fiber_sq_le {k : ℕ} (E : A.B.IntegralSuppo
     rw [SupportReduction.sum_Ioc_eq_sum_fin _ fun a => ValuedLattice.rel ((E'.eval2 (π.upper_companion s, π.upper_companion q)).step a)
       ((A.restrictValue π (E.eval2 ((s : A.F), (q : A.F)))).step a)]
     refine Finset.sum_le_sum fun j _ => ?_
-    rw [LocalExpansionData.step_reduce, SupportReduction.eval_step_eq_map_evalRow E.toData2 hp, ← hRadius,
+    rw [LocalExpansionData.step_reduce, SupportReduction.eval_step_eq_map_evalRow E.toData2 hp, ← hTotalRadiusEq,
         SupportReduction.eval_step_eq_map_evalRow E' hs']
     exact rel_eval_row_le_dim_sub_dim E h s q _
   have law := (Filtration2.dist_sq_and_norm_sq_sub_le hx.bounded2 hy.bounded2).1
@@ -115,15 +115,15 @@ theorem fiber_reduction_estimates : FiberReductionEstimates := by
     nlinarith
   obtain ⟨hex, inj⟩ := GenericFiberDegreeEstimates.reduction_exists_and_cast_injective A C P hP
   have hE := hex.choose_spec
-  have hCompanionQ : P.upper_companion (Q : A.CoordPolynomial) = (Q : algClosureZMod P.1) := by simp [Pair.upper_companion]
+  have hUpperQ : P.upper_companion (Q : A.CoordPolynomial) = (Q : algClosureZMod P.1) := by simp [Pair.upper_companion]
   have hc : (Q : algClosureZMod P.1) ≠ 0 := by
     have := (hQ.map (WittVector.constantCoeff (p := P.1))).ne_zero
     simpa using this
-  have hCompanionS : P.upper_companion s = (Q : algClosureZMod P.1) * σ.coeff 0 := by
+  have hUpperS : P.upper_companion s = (Q : algClosureZMod P.1) * σ.coeff 0 := by
     show WittVector.constantCoeff (P.2 s) = _
     rw [← hσ, map_mul, map_natCast]
     rfl
-  have hPowMul2 : (Q : algClosureZMod P.1) ^ ((P.1 : ℕ) - 2) * (Q : algClosureZMod P.1) = 1 := by
+  have hQPowMul : (Q : algClosureZMod P.1) ^ ((P.1 : ℕ) - 2) * (Q : algClosureZMod P.1) = 1 := by
     have := Fact.mk P.1.2
     have hz : (Q : ZMod P.1) ≠ 0 := by
       intro h
@@ -134,26 +134,26 @@ theorem fiber_reduction_estimates : FiberReductionEstimates := by
       ← map_natCast (algebraMap (ZMod P.1) (algClosureZMod P.1)), ← map_pow, ZMod.pow_card_sub_one_eq_one hz,
           map_one]
   set s' : A.CoordPolynomial := ((Q ^ ((P.1 : ℕ) - 2) : ℕ) : A.CoordPolynomial) * s with hSEq2
-  have hCompanionCoeff : P.upper_companion s' = σ.coeff 0 := by
-    rw [hSEq2, map_mul, map_natCast, hCompanionS, Nat.cast_pow, ← mul_assoc, hPowMul2, one_mul]
-  have hAdaptedTop : hex.choose.IsAdapted (P.upper_companion s', 1) := by
+  have hUpperSPrime : P.upper_companion s' = σ.coeff 0 := by
+    rw [hSEq2, map_mul, map_natCast, hUpperS, Nat.cast_pow, ← mul_assoc, hQPowMul, one_mul]
+  have hPairValid : hex.choose.IsAdapted (P.upper_companion s', 1) := by
     refine ⟨fun h => one_ne_zero (congrArg Prod.snd h), fun v => ?_⟩
     have hu := ((unit v).map (WittVector.constantCoeff (p := P.1))).ne_zero
     rw [map_sub, map_intCast] at hu
     change σ.coeff 0 - _ ≠ 0 at hu
-    simpa [LocalModels.Data2.ratio_scalar_descends, hE.1 v, C.mappedLift v, ClassWordReduction.branchSpace, hCompanionCoeff, sub_eq_add_neg] using hu
-  have hPoint4 : (P.upper_companion s, P.upper_companion (Q : A.CoordPolynomial)) = (Q : algClosureZMod P.1) • (P.upper_companion s', (1 : algClosureZMod P.1)) := by
-    rw [hCompanionCoeff, hCompanionS, hCompanionQ]
+    simpa [LocalModels.Data2.ratio_scalar_descends, hE.1 v, C.mappedLift v, ClassWordReduction.branchSpace, hUpperSPrime, sub_eq_add_neg] using hu
+  have hPairSmul : (P.upper_companion s, P.upper_companion (Q : A.CoordPolynomial)) = (Q : algClosureZMod P.1) • (P.upper_companion s', (1 : algClosureZMod P.1)) := by
+    rw [hUpperSPrime, hUpperS, hUpperQ]
     simp [Prod.smul_mk]
-  obtain ⟨hRightAdapted, height_consequence_of_right_step⟩ := adapted_smul_and_generic_fiber_eq hex.choose (P.upper_companion s', 1) hc hAdaptedTop
-  rw [← hPoint4] at hRightAdapted height_consequence_of_right_step
-  have d := dist_reduce_generic_fiber_sq_le C.E P hex.choose s (Q : A.CoordPolynomial) hE hRightAdapted
+  obtain ⟨hEvalFst, hEvalSnd⟩ := adapted_smul_and_generic_fiber_eq hex.choose (P.upper_companion s', 1) hc hPairValid
+  rw [← hPairSmul] at hEvalFst hEvalSnd
+  have d := dist_reduce_generic_fiber_sq_le C.E P hex.choose s (Q : A.CoordPolynomial) hE hEvalFst
   have hres : wittResiduePoint σ = wittResiduePoint (P.2 s') := by
     simp only [wittResiduePoint]
-    rw [← hCompanionCoeff]
+    rw [← hUpperSPrime]
     rfl
-  have twice_score_sub_norm_sq_le := GenericFiberDegreeEstimates.perfect_filtration_eq_reduced_fiber A C P hex.choose s' hE inj hAdaptedTop
-  rw [hres, twice_score_sub_norm_sq_le, ← height_consequence_of_right_step, TowerExcessBound.tower_excess_eq_sum C.E hex, ← rr]
+  have hPairEval := GenericFiberDegreeEstimates.perfect_filtration_eq_reduced_fiber A C P hex.choose s' hE inj hPairValid
+  rw [hres, hPairEval, ← hEvalSnd, TowerExcessBound.tower_excess_eq_sum C.E hex, ← rr]
   simpa [vectorJet] using d
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
@@ -302,8 +302,8 @@ private theorem sym_pow_mul_shift_matrix {R : Type} [CommRing R] (g : Matrix (Fi
   exact congrArg (coeff · i) (by ring)
 
 theorem exists_coprime_eval_basis_change : EvalShiftChangeOfBasis := by
-  intro R _ s Q hsAux4
-  obtain ⟨u, v, huv⟩ := hsAux4
+  intro R _ s Q hExists
+  obtain ⟨u, v, huv⟩ := hExists
   refine ⟨fun e => symPowMatrix !![v, s; -u, Q] e, fun e => symPowMatrix !![Q, -s; u, v] e, fun e =>
       ⟨?_, ?_, ?_⟩⟩
   · have hg : !![v, s; -u, Q] * !![Q, -s; u, v] = (1 : Matrix (Fin 2) (Fin 2) R) := by

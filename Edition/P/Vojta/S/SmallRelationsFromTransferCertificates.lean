@@ -37,7 +37,7 @@ private lemma logJacobianDet_eq_logJacobian2 (P : Pair) (u : Fin P.n → P.K) : 
 
 private lemma top_fg (P : Pair) : (⊤ : IntermediateField ℚ P.K).FG := by
   classical
-  exact ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.adjoin_eq_top]⟩
+  exact ⟨Finset.univ.image P.x, by rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, P.auxProof]⟩
 
 private lemma place_log_sum_one_of_is_empty {F B ι : Type} [Field F] [NumberField F] [IsEmpty ι] (u : B → ι → F)
     (a : InfinitePlace F → B) (b : FinitePlace F → B) : placeLogSum (fun _ => (1 : F)) u a b = 0 := by
@@ -59,10 +59,10 @@ private abbrev NondegenerateIndices (P : Pair) (𝒰 : Frames2 P) (X : Derivatio
 
 private lemma exists_vanishing_aux_polynomial (𝒟 : Set ℕ) (gate : TransferCertificate 𝒟) (P : Pair) (𝒰 : Frames2 P) (X : DerivationFrame)
     (ι : P.K →+* X.K) [Fintype (NondegenerateIndices P 𝒰 X ι)] :
-    ∃ CellAssignment Gg : Finset X.K, (∀ y ∈ CellAssignment, y ∈ X.κ) ∧ ∀ δ > (0 : ℝ), ∀ C : ℝ, ∃ e : ℕ, ∀ d ∈ 𝒟, ∀ c > (0 : ℝ),
+    ∃ extraSet Gg : Finset X.K, (∀ y ∈ extraSet, y ∈ X.κ) ∧ ∀ δ > (0 : ℝ), ∀ C : ℝ, ∃ e : ℕ, ∀ d ∈ 𝒟, ∀ c > (0 : ℝ),
       ∃ ρ > (0 : ℝ), ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ (z : RationalPoint2 X.K F) (J : ℝ),
         0 < J → (∀ g ∈ Gg, g ∈ z.A) → 1 + Real.log |(discr F : ℝ)| ≤ ρ * J →
-        (∀ y ∈ CellAssignment, ht (z.val y) ≤ ρ * J) → (∀ g ∈ Gg, ht (z.val g) ≤ C * J) → ∀ a b,
+        (∀ y ∈ extraSet, ht (z.val y) ≤ ρ * J) → (∀ g ∈ Gg, ht (z.val g) ≤ C * J) → ∀ a b,
         δ * d * J ≤ placeLogSum (fun β : NondegenerateIndices P 𝒰 X ι => z.val (logJacobianDet X.D (ι ∘ 𝒰.u β.1.1 ∘ β.1.2)))
           (fun β i => z.val (ι (𝒰.u β.1.1 (β.1.2 i)))) a b →
         ∃ H : MvPolynomial (Fin X.s) F, H ≠ 0 ∧ H.totalDegree ≤ e ∧ (∀ α, ht (H.coeff α) ≤ c * J) ∧
@@ -76,9 +76,9 @@ private lemma exists_vanishing_aux_polynomial (𝒟 : Set ℕ) (gate : TransferC
     rw [h1, place_log_sum_one_of_is_empty] at hle
     have hdPos : (0 : ℝ) < d := by rw [← hd]; exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
     exact absurd hle (not_le.mpr (mul_pos (mul_pos hδ hdPos) hIndexJ))
-  · obtain ⟨CellAssignment, Gg, hSAux6, -, -, hg⟩ := gate X hs (NondegenerateIndices P 𝒰 X ι) (fun β => ι ∘ 𝒰.u β.1.1 ∘ β.1.2)
+  · obtain ⟨extraSet, Gg, hGate2, -, -, hg⟩ := gate X hs (NondegenerateIndices P 𝒰 X ι) (fun β => ι ∘ 𝒰.u β.1.1 ∘ β.1.2)
       (fun β i => (map_ne_zero ι).mpr (𝒰.ne_zero _ _)) (fun β => β.2)
-    refine ⟨CellAssignment, Gg, hSAux6, fun δ hδ C => ?_⟩
+    refine ⟨extraSet, Gg, hGate2, fun δ hδ C => ?_⟩
     obtain ⟨e, he⟩ := hg δ hδ C
     refine ⟨e, fun d hd c hc => ?_⟩
     obtain ⟨ρ, hρ, h⟩ := he d hd c hc
@@ -88,13 +88,13 @@ theorem small_relation_of_transfer : SmallRelationFromTransfer := by
   intro independence coordinate compare contraction 𝒟 gate P 𝒰 ε hε γ _ X c ι T₀ hκ hT hgen
   classical
   obtain ⟨hG7, C0, hCNonneg, hRBound⟩ := independence P.K (Fin (P.M + 1)) P.x (Finset.univ.image 𝒰.gen)
-    (fun f _ => by rw [P.adjoin_eq_top]; exact IntermediateField.mem_top)
+    (fun f _ => by rw [P.auxProof]; exact IntermediateField.mem_top)
   obtain ⟨ψ, Sc, Gc, N, hContractionData, -, -, hcon⟩ := contraction X P.K (top_fg P) ι P.n P.shiftDerivation T₀ hT 𝒰.B 𝒰.u 𝒰.ne_zero
     (fun a => by rw [logJacobianDet_eq_logJacobian2]; exact 𝒰.jacobian_det_ne_zero2 a)
-  obtain ⟨CellAssignment, Gg, hSAux6, hg⟩ := exists_vanishing_aux_polynomial 𝒟 gate P 𝒰 X ι
-  obtain ⟨hOneLe11, C1, hOneLe2, hR1⟩ := independence X.K γ c (Sc ∪ CellAssignment) (fun f hf => by
+  obtain ⟨extraSet, Gg, hGate2, hg⟩ := exists_vanishing_aux_polynomial 𝒟 gate P 𝒰 X ι
+  obtain ⟨hOneLe11, C1, hOneLe2, hR1⟩ := independence X.K γ c (Sc ∪ extraSet) (fun f hf => by
     rw [← hκ]; rcases Finset.mem_union.1 hf with h | h
-    exacts [hContractionData f h, hSAux6 f h])
+    exacts [hContractionData f h, hGate2 f h])
   obtain ⟨G2, hTwoLeC, hCTwoLe, hSqBound⟩ := independence X.K (γ ⊕ 𝒰.Index2) (Sum.elim c (ι ∘ 𝒰.gen)) Gg
     (fun f _ => by rw [hgen]; exact IntermediateField.mem_top)
   obtain ⟨generatedGroup, hSwap3, hGammaPow⟩ : ∃ generatedGroup : Finset P.K, (∀ β i, 𝒰.u β i ∈ generatedGroup) ∧ ∀ β, P.logJacobian2 (𝒰.u β) ∈ generatedGroup :=
@@ -138,7 +138,7 @@ theorem small_relation_of_transfer : SmallRelationFromTransfer := by
   have hSumLe3 : ∑ j, ht (z.val (c j)) ≤ gammaSize * (ρ * s0) := by
     calc ∑ j, ht (z.val (c j)) ≤ ∑ _j : γ, ρ * s0 := Finset.sum_le_sum fun j _ => hcst j
       _ = gammaSize * (ρ * s0) := by simp [gammaSize]
-  have hS1 : ∀ f ∈ Sc ∪ CellAssignment, ht (z.val f) ≤ A * (ρ * s0) := fun f hf =>
+  have hS1 : ∀ f ∈ Sc ∪ extraSet, ht (z.val f) ≤ A * (ρ * s0) := fun f hf =>
     calc ht (z.val f) ≤ C1 * (1 + ∑ j, ht (z.val (c j))) := hR1 F z hGOne f hf
       _ ≤ C1 * ((1 + gammaSize) * (ρ * s0)) := mul_le_mul_of_nonneg_left (by linarith) hOneLe2
       _ = A * (ρ * s0) := by ring
@@ -176,7 +176,7 @@ theorem small_relation_of_transfer : SmallRelationFromTransfer := by
   have hRhoLe7 : ρ ≤ bigConst2 := by linarith
   have hD : 1 + Real.log |(discr F : ℝ)| ≤ bigConst2 * s0 :=
     hdisc.trans (mul_le_mul_of_nonneg_right hRhoLe7 hsPosPrime.le)
-  have hHtBound2 : ∀ y ∈ CellAssignment, ht (z.val y) ≤ bigConst2 * s0 := fun y hy => by
+  have hHtBound2 : ∀ y ∈ extraSet, ht (z.val y) ≤ bigConst2 * s0 := fun y hy => by
     have := hS1 y (Finset.mem_union_right _ hy)
     have h2 : A * ρ ≤ bigConst2 := by linarith
     have h4 := mul_le_mul_of_nonneg_right h2 hsPosPrime.le

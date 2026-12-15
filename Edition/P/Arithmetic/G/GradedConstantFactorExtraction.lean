@@ -64,7 +64,8 @@ local notation "T" => encoding_of_combined_input K t
 theorem constLift_coe {c : K} {h : ‖c‖ ≤ 1} : ((constOfNormLeOne c h : A) : F) = algebraMap K F c := rfl
 theorem coe_T2 : ((T : A) : F) = t := rfl
 
-theorem norm_le_of_quadratic_approx {f c w : A} {r : ℝ} (hc : o153732 c ≤ r) (hw : o153732 w ≤ r ^ 2) (h : o153732 (f ^ 2 + c * f - w) < r ^ 2)
+theorem norm_le_of_quadratic_approx {f c w : A} {r : ℝ} (hc : o153732 c ≤ r) (hw : o153732 w ≤ r ^ 2) (h :
+    o153732 (f ^ 2 + c * f - w) < r ^ 2)
     (hr : 0 ≤ r) : o153732 f ≤ r := by
   by_contra b
   push_neg at b

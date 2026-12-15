@@ -53,8 +53,8 @@ theorem most_primes_witt_reduction_close (primeDensityFilter : ForMostGoodPrimes
     have := int q L.J (by linarith) (by
       simpa using (Real.log_le_iff_le_exp (by exact_mod_cast hq)).1 (hEvalQ2.trans un.range.2.2.2.2))
     rwa [Int.cast_natCast] at this))
-  refine M.mono (M.and (M.of_bound2 below ⟨sum.1, fun 𝒮 => (sum.2 𝒮).trans (mul_le_mul_of_nonneg_left
-    ((add_le_add hu le_rfl).trans un.height.2.2.2.2.2.1) (by positivity))⟩ L.S.etaPos)
+  refine M.mono (M.and (M.bound_of_rel below ⟨sum.1, fun 𝒮 => (sum.2 𝒮).trans (mul_le_mul_of_nonneg_left
+    ((add_le_add hu le_rfl).trans un.height.2.2.2.2.2.1) (by positivity))⟩ L.S.inv_sq_pos)
         (M.and units prime))
     (by rw [Finset.card_fin]; exact un.levelBounds3.1) fun P hP ⟨small, nodes, hq'⟩ => ?_
   rw [map_natCast] at hq'
@@ -90,7 +90,7 @@ theorem long_chain_step : longChainStep := by
   have hCAddTenLeU : (c : ℝ) + 10 ≤ L.U := by exact_mod_cast width_params_exist.left_independent_input_proof
   have hSumLeU : ∑ α, o α ≤ L.U := le_of_add_le_left width_params_exist.sum
   have card : Fintype.card 𝒜 ≤ L.N := le_of_add_le_left width_params_exist.card
-  have hNCond := hN.hProb2.1
+  have hNCond := hN.piBound2.1
   have hUnitCond := un.hPointwiseEstimate4.1
   have hMuPos2 : 0 ≤ L.μ₁ := by linarith
   have hEpsSumLe : c * L.ε + 10 * L.ε ≤ L.U * L.ε :=
@@ -101,7 +101,7 @@ theorem long_chain_step : longChainStep := by
       fun p hp P hP => ((box_of_final_interval_bounds Z _ L.x hCoordFamily).1 L.S width_params_exist.hundred_le_lam P hP).imp fun E h =>
     ⟨h.1, h.2.trans (((mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (Nat.cast_le.2 card) zero_le_two)
-      (Real.exp_pos _).le).trans un.hProb2).trans hp)⟩
+      (Real.exp_pos _).le).trans un.piBound2).trans hp)⟩
   have frames : ∀ P ∈ L.S.W, IsFrameAtPrime P w → ∀ t, IsFrameAtPrime P (addRowsWithCoefficients top bot (fun _ => t) w) :=
       fun P hP f t =>
     let ⟨E, hE⟩ := hBoxForLargeP _ le_rfl P hP
@@ -114,7 +114,7 @@ theorem long_chain_step : longChainStep := by
     rw [((point L.S P w E hP h.1 hE.1).shearMatrix top bot _ sep).2 _ fun β =>
         .inr fun l => by rw [levels, levels, none, none]]
     exact (h.2 E hE).trans (by push_cast; linarith)
-  have hKappaNonneg2 := L.S.hKappaNonneg
+  have hKappaNonneg2 := L.S.kappa_nonneg3
   have hCastSumLeU : ((∑ α, o α : ℕ) : ℝ) ≤ L.U := Nat.cast_le.2 hSumLeU
   have hMulKappaLeSq : activeTopCount top o * L.S.κ ≤ weightDist L.S (orderIndicator o) 0 ^ 2 :=
     sq ▸ mul_le_mul_of_nonneg_right (Nat.cast_le.2 (card_active_top_le_sum sep.1 o)) hKappaNonneg2
@@ -212,7 +212,7 @@ theorem long_chain_step : longChainStep := by
     exact eventually_sizeParams_of_large_radius v
   choose p gradedPiece close using exists_graded_approx_scaled_filtration fin hyCond un.weight.2.2.2 (K := K)
   obtain ⟨G, hG⟩ : ∃ G : Fin (K + 2) → finiteRenamingGroup, G = fun v => g (N v * ((q : ℕ) ^ m : ℕ)) := ⟨_, rfl⟩
-  obtain ⟨C⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.of_dense (K + 2) L.ρ (K + 2) N (fun v => G v • p v)
+  obtain ⟨C⟩ := L.S.additionLawsExistIff.saturated_of_lift_base.exists_of_lt_card (K + 2) L.ρ (K + 2) N (fun v => G v • p v)
     (fun v v' h => Fin.ext (by rw [hAbsNLe] at h; simp only at h; omega))
         (fun v => by rw [hAbsNLe]; exact_mod_cast node v.2) (by omega)
     fun v => ⟨(gradedPiece v).1.modularAction _, FiltrationApproximation.isIntegerStep_modularAction (gradedPiece v).2.1 _⟩
@@ -261,7 +261,7 @@ theorem long_chain_step : longChainStep := by
       rw [hSumEqK, ← hRewrite7] at this
       rw [IntervalDimensionModel.point2, (L.S.cont P hP).spanningFamily.smul E _ k _ hE.1 (frames P hP h.1 s), NNReal.coe_natCast]
       exact this.trans (by linarith [un.hPointwiseEstimate4.2.2])⟩
-  obtain ⟨P, hP, ⟨⟨h, t, unit, ht, nodes, hx⟩, h'⟩, us⟩ := M.of_dense (M.and (M.and good hStep18)
+  obtain ⟨P, hP, ⟨⟨h, t, unit, ht, nodes, hx⟩, h'⟩, us⟩ := M.exists_of_lt_card (M.and (M.and good hStep18)
     (M.unit s (2 * L.J) sne ((house s 0).2.1.trans (by linarith)))) (by linarith)
   obtain ⟨E, hE⟩ := hBoxForLargeP (90 * L.π) (by linarith) P hP
   have hRelaxedE : ModApprox ((P.1 : ℕ) ^ n) Z E (100 * L.π) := ⟨hE.1, hE.2.trans (by linarith)⟩

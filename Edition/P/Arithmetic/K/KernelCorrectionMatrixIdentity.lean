@@ -45,7 +45,8 @@ theorem iterate_pd_smul_kernel (l : ι) (j : 𝓑.Index2) (n : ℕ) (c : P.L) :
   | succ n ih =>
     rw [Function.iterate_succ_apply, Function.iterate_succ_apply, pd_smul, pd_kernel_eq_zero, smul_zero, zero_add, ih]
 
-theorem iterate_map_sum {A F : Type} [AddCommGroup A] [FunLike F A A] [AddMonoidHomClass F A A] (g : F) (n : ℕ) {α : Type} (s : Finset α) (f : α → A) :
+theorem iterate_map_sum {A F : Type} [AddCommGroup A] [FunLike F A A] [AddMonoidHomClass F A A] (g : F) (n :
+    ℕ) {α : Type} (s : Finset α) (f : α → A) :
     (⇑g)^[n] (∑ a ∈ s, f a) = ∑ a ∈ s, (⇑g)^[n] (f a) := by
   induction n generalizing f with
   | zero => rfl
@@ -83,7 +84,8 @@ theorem matrixValue_iterate_pd (p : 𝓑.Index2 ⊕ ι) (n : ℕ) {f : Y.E} (hf 
   | zero => simp
   | succ n ih =>
     have h : Φ.mat ⟨Y.pd p f, Φ.bounded_images_form_sublattice p f hf⟩ = (Φ.mat ⟨f, hf⟩).map (P.pd p) := Φ.matPd p ⟨f, hf⟩
-    rw [Function.iterate_succ_apply, ih (Φ.bounded_images_form_sublattice p f hf), matrixValue_of_mem Φ (Φ.bounded_images_form_sublattice p f hf), matrixValue_of_mem Φ hf, h,
+    rw [Function.iterate_succ_apply, ih (Φ.bounded_images_form_sublattice p f hf),
+        matrixValue_of_mem Φ (Φ.bounded_images_form_sublattice p f hf), matrixValue_of_mem Φ hf, h,
       Matrix.map_map]
     rfl
 

@@ -22,7 +22,7 @@ structure ValueContext {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wher
   D₀ : ℝ
   D₁ : ℝ
   hXAux : ℝ
-  zInW : ℝ
+  kernelMap : ℝ
   ρ : ℕ
   ρ₀ : ℕ
   k : ℕ
@@ -49,7 +49,7 @@ def affineHeight2 {σ : Type} [Fintype σ] (z : σ → ℝ) (a : σ × Fin n →
 
 structure Admissible6 : Prop where
   Q_lower_bound : 100 ≤ K.Q
-  hNPos5 : 0 < n
+  bitsBound : 0 < n
   scaled_linear_term_le_fourth_pow : n ≤ K.Q
   powerBound3 : (K.Q : ℝ) ^ 60 ≤ K.J
   logEventually : (K.Q : ℝ) ^ 60 ≤ K.lam
@@ -60,10 +60,10 @@ structure Admissible6 : Prop where
   low : K.Q ^ 60 * K.ρ ≤ K.S.depth5 ∧ (K.Q : ℝ) ^ 60 * K.ρ * K.D₀ ≤ K.S.Db ∧ K.J ≤ K.D₀ ∧ K.lam ≤ K.ρ
   levelBounds3 : 0 ≤ K.S.levelBounds3 ∧ K.S.levelBounds3 ≤ K.μ ∧ (K.Q : ℝ) ^ 20 * K.D₀ ≤ K.S.η * K.μ
   width_params_exist : (K.Q : ℝ) ^ 60 * K.μ < K.S.W.card
-  hProb2 : 0 < K.π ∧ (K.Q : ℝ) ^ 60 * Real.exp (-K.hXAux) ≤ K.π ∧ (K.Q : ℝ) ^ 60 * Real.exp (n * K.S.linearTerm - K.hXAux) ≤ K.π
-  xs2 : 0 ≤ K.hXAux ∧ 0 ≤ K.S.linearTerm ∧ K.hXAux + K.S.linearTerm ≤ K.J / (K.Q : ℝ) ^ 60 ∧
-    K.J / (K.Q : ℝ) ^ 12 + 2 * K.hXAux ≤ K.zInW ∧ K.zInW ≤ 2 * (K.J / (K.Q : ℝ) ^ 12)
-  sizes : K.hXAux ∈ K.S.sizes ∧ ∀ i : ℕ, i ≤ K.Q ^ 13 + 1 → K.zInW + i * K.L ∈ K.S.sizes
+  piBound2 : 0 < K.π ∧ (K.Q : ℝ) ^ 60 * Real.exp (-K.hXAux) ≤ K.π ∧ (K.Q : ℝ) ^ 60 * Real.exp (n * K.S.logP2 - K.hXAux) ≤ K.π
+  xs2 : 0 ≤ K.hXAux ∧ 0 ≤ K.S.logP2 ∧ K.hXAux + K.S.logP2 ≤ K.J / (K.Q : ℝ) ^ 60 ∧
+    K.J / (K.Q : ℝ) ^ 12 + 2 * K.hXAux ≤ K.kernelMap ∧ K.kernelMap ≤ 2 * (K.J / (K.Q : ℝ) ^ 12)
+  sizes : K.hXAux ∈ K.S.sizes ∧ ∀ i : ℕ, i ≤ K.Q ^ 13 + 1 → K.kernelMap + i * K.L ∈ K.S.sizes
   joinShiftedUnit : ∀ P ∈ K.S.W, K.lam ^ 3 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * K.J ^ 10
   nodes : 2 ≤ K.k ∧ K.k * K.ρ₀ ≤ K.ρ ∧ K.k * K.D₁ ≤ K.D₀
 
@@ -79,7 +79,7 @@ structure TransvectionHypotheses {σ : Type} [Fintype σ] [DecidableEq σ] (Z : 
   importedHeightGapProof : z γ + K.hXAux ≤ z α
   hCardBound4 : K.UniformlyBounded y
   shifted_power_root_bound : K.WittRepresentable Z a y (K.invLogPow 60) 100 1
-  interleave2 : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)
+  isPairCompatible : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)
   sum : ∑ x, (a x : ℝ) ≤ (K.Q : ℝ) ^ 28
 def hasPrimePowerTransvectionControl : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (α γ : σ) (a : σ × Fin n → ℝ≥0)
   (y : A.M.F), K.TransvectionHypotheses Z z α γ a y → ∃ h : ℕ → A.M.F,
@@ -94,7 +94,7 @@ def hasShiftedTransvectionBound : Prop := ∀ {σ : Type} [Fintype σ] [Decidabl
       L * Preliminaries.weightedShiftedRelation A u G ((h 0).step c) ((h s).step ((c : ℝ) - G * K.k)) ≤ K.k * d.D y - d.D (h 0) + K.J
 structure Std : Prop where
   num : K.Admissible6
-  exists_level_constant : K.hasBoundedWittRepresentatives
+  lift16 : K.hasBoundedWittRepresentatives
   step : K.hasPrimePowerTransvectionControl
   con : K.hasShiftedTransvectionBound
 end ValueContext
@@ -112,7 +112,7 @@ def frameValueContext {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : 
   D₀ := J ^ 2
   D₁ := J ^ (5 / 4 : ℝ)
   hXAux := t ^ 2
-  zInW := baseSize J t Q
+  kernelMap := baseSize J t Q
   ρ := ⌊J ^ (1 / 10 : ℝ)⌋₊
   ρ₀ := ⌊t ^ (b + 16)⌋₊
   k := Q ^ 122
@@ -120,7 +120,7 @@ structure FrameReduction {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S
   num : ParameterSet S b J t
   hundred_le_lam : ContainsSpecialLinear2 n b C S.c₀ J t
   Q_lower_bound : 100 ≤ Q
-  hNPos5 : 0 < n
+  bitsBound : 0 < n
   scaled_linear_term_le_fourth_pow : n ≤ Q
   t_lower_bound : (Q : ℝ) ^ 200 ≤ t
   sizes : S.sizes = sizeGrid J t Q

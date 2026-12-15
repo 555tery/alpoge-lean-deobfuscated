@@ -47,7 +47,7 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.valuation_pairing_lower_bound {C
   ArithmeticCore.E.DegreeConstants.pairing_lower_bound_of_section_and_defect d (hC₀ := ArithmeticCore.E.DegreeConstants.section_degree_and_defect_bound d (le_refl (90 : ℝ))) hC
 
 
-theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliary_bounds {C₁ C₂ C₃ C : ℝ} (star : d.DisjointPrimeEvaluationBound C₁) (hC₁ : 0 ≤ C₁) (indicatorWeight : d.AdjustedSectionDegreeBound C₂) (hC₂ : 0 ≤ C₂) (hC3 : 0 ≤ C₃)
+theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliary_bounds {C₁ C₂ C₃ C : ℝ} (star : d.DisjointPrimeEvaluationBound C₁) (hC₁ : 0 ≤ C₁) (indicatorWeight : d.AdjustedSectionDegreeBound C₂) (hC₂ : 0 ≤ C₂) (hCThreeNonneg5 : 0 ≤ C₃)
     (hTower : ∀ (z : A.M.F) (R : ℕ) (x : ℚ), A.isFiniteBasic z → LocalModels.IsIntegerStep z R → 1 ≤ |x| →
       d.rationalVolume (ArithmeticModel.stepTensor z R) (laurentEvaluation x R) ≤ z.mean2 * Real.log |(x : ℝ)| + C₃ * R ^ 2 * Real.log (2 * R)) (hC : C₁ + 8 * C₂ + 2 * C₃ + 329 ≤ C) : d.FourPointAbcBound C := by
   intro a b c E R₀ R₁ ν ha hab add hNu hR₀ hR₁
@@ -97,7 +97,7 @@ theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliar
 
 
 theorem _root_.ArithmeticCore.E.DegreeConstants.four_point_abc_bound {C : ℝ} (hC : 200 + 8 * 90 + 2 * 160 + 329 ≤ C) : d.FourPointAbcBound C :=
-  ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliary_bounds d (star := ArithmeticCore.E.DegreeConstants.disjoint_prime_evaluation_bound d (le_refl (200 : ℝ))) (hC₁ := by norm_num) (indicatorWeight := ArithmeticCore.E.DegreeConstants.adjusted_section_degree_bound d (le_refl (90 : ℝ))) (hC₂ := by norm_num) (hC3 := by norm_num)
+  ArithmeticCore.E.DegreeConstants.four_point_abc_bound_of_auxiliary_bounds d (star := ArithmeticCore.E.DegreeConstants.disjoint_prime_evaluation_bound d (le_refl (200 : ℝ))) (hC₁ := by norm_num) (indicatorWeight := ArithmeticCore.E.DegreeConstants.adjusted_section_degree_bound d (le_refl (90 : ℝ))) (hC₂ := by norm_num) (hCThreeNonneg5 := by norm_num)
     (hTower := fun _ _ _ hfin hz hx => DegreeEstimates2.degree_tower_le d hfin hz hx) hC
 
 end DegreeTheory

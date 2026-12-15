@@ -10,7 +10,7 @@ public import P.CoordinateModels.S.SectorMatrixVanishingOrder
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+namespace ArithmeticCore.Gadget.LocalCertificateExistence
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
 namespace MovingDerivativeExponentBound
@@ -34,4 +34,4 @@ theorem exponent_bound_of_action_formula (hF : MovingCoordinatesActionFormula) :
   · rw [SectorVanishing.wittVariables_coeff_zero_map]; exact SectorVanishing.parameterSplitFrac_eval_zero_ne (hNe 2 (by decide))
   · rw [SectorVanishing.wittVariables_coeff_zero_map]; exact SectorVanishing.parameterSplitFrac_eval_zero_ne (hNe 0 (by decide))
 
-end ArithmeticCore.SquarefreeHomogeneousForm.LocalCertificateExistence
+end ArithmeticCore.Gadget.LocalCertificateExistence

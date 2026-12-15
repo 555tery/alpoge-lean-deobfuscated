@@ -169,7 +169,8 @@ theorem coeff_ev_add_witt_variables_eq_ev_D {ι : Type} {dep : ι → ℕ} {B : 
   · exact fun h => absurd (Finset.mem_insert_self _ _) h
 
 omit [Fact p.Prime] in
-theorem witt_variables_degree_bound_of_X_mem {ι : Type} {dep : ι → ℕ} {R : Type} [CommRing R] (Φ : WittAuxiliary.Filtration2 (CoordPolynomial R dep)) {γ : ℤ}
+theorem witt_variables_degree_bound_of_X_mem {ι : Type} {dep : ι → ℕ} {R : Type} [CommRing R] (Φ :
+    WittAuxiliary.Filtration2 (CoordPolynomial R dep)) {γ : ℤ}
     (l : ι) (m : ℕ) (h : ∀ v : CoordIndex dep, v.1.1 = l → X v ∈ Φ.F (γ * (p : ℤ) ^ v.1.2)) :
     WittAuxiliary.HasWittDegreeBound Φ γ m (wittVariables p dep R l) := by
   intro j _

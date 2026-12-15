@@ -8,7 +8,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial
 
 theorem charpoly_diagonal_eq_prod {R : Type} [CommRing R] {n : ℕ} (v : Fin n → R) :
@@ -54,4 +54,4 @@ theorem charpoly_splits_over_embeddings : EmbeddingHeightEstimate := by
     ← Matrix.charpoly_map, hM, Matrix.charpoly_mul_comm, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hQ,
     Matrix.mul_one, charpoly_diagonal_eq_prod]
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

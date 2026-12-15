@@ -51,9 +51,9 @@ theorem reduction_top (P : A.pairConsistencyIndicator) : A.reduce2 P ⊤ = ⊤ :
 theorem map_renaming_eq_action (P : A.pairConsistencyIndicator) (g : finiteRenamingGroup) (S : A.M.Sub Unit) : A.reduce2 P (A.actOnSub g S) = ((A.upper_companion P).act.hom g).app Unit (A.reduce2 P S) :=
   A.B.map_renaming_eq_action P g Unit S
 theorem deg_top : A.indexWeight ⊤ = 0 := by
-  rw [indexWeight, ← A.B.ext_top, A.dg.hDegExt _ ArithmeticModel.generated_top, A.d₀.deg_top]
+  rw [indexWeight, ← A.B.ext_top, A.dg.deg_ext _ ArithmeticModel.generated_top, A.d₀.deg_top]
 theorem deg_bot : A.indexWeight ⊥ = 0 := by
-  rw [indexWeight, ← Filtration2.map_bot_of_val_eq (L' := A.M.Sub Unit) A.B.ext A.B.hExtDim, A.dg.hDegExt _ ArithmeticModel.generated_bot, A.d₀.deg_bot]
+  rw [indexWeight, ← Filtration2.map_bot_of_val_eq (L' := A.M.Sub Unit) A.B.ext A.B.dim_ext2, A.dg.deg_ext _ ArithmeticModel.generated_bot, A.d₀.deg_bot]
 theorem score_nonpos_of_limit_norm_zero {S : A.M.Sub Unit} (h : A.Generated S) : A.indexWeight S ≤ 0 := A.dg.nonpos S h
 theorem deg_action_of_generated (g : finiteRenamingGroup) {S : A.M.Sub Unit} (h : A.Generated S) : A.indexWeight (A.actOnSub g S) = A.indexWeight S := A.dg.act g S h
 theorem height_smul_origin_fixed (ℓ) (g : finiteRenamingGroup) (n : A.X ℓ) :
@@ -135,7 +135,7 @@ theorem bounded_by_reduce {y : A.M.F} {R : ℕ} (h : LocalModels.IsIntegerStep y
     (congrArg (A.reduce2 P) h.2.2).trans (Filtration2.map_bot_of_val_eq _ (A.dim_red P))⟩
 
 
-theorem reduce_filtration_extension (y : A.A₀.M.F) : A.restrictValue P (A.B.extendFiltration y) = A.A₀.restrictValue P.1 y := Filtration2.ext (funext fun _ => A.B.dimCompat P _)
+theorem reduce_filtration_extension (y : A.A₀.M.F) : A.restrictValue P (A.B.extendFiltration y) = A.A₀.restrictValue P.1 y := Filtration2.ext (funext fun _ => A.B.red_ext P _)
 end Reduction
 
 section Height

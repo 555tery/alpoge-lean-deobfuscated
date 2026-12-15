@@ -40,15 +40,18 @@ theorem mul_pow_le_pow_of_sqrt_bound {t X l : ℝ} {b : ℕ} (ht : 1 ≤ t) (h :
 end densityApproxOfAllLevels
 
 open densityApproxOfAllLevels in
-theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A : ArithmeticModel} (d : DegreeTheory A) (h : d.DegreeEstimates 2000) (n : ℕ) (J t : ℝ)
+theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A : ArithmeticModel} (d :
+    DegreeTheory A) (h : d.DegreeEstimates 2000) (n : ℕ) (J t : ℝ)
     {Q : ∀ (p : Nat.Primes) (n : ℕ) (η : ℝ) (Λ : Finset ℝ), CombinationSystem (p := p) (A.res p) n η Λ → Prop}
     (spanningFamily : ∀ (p : Nat.Primes) (η : ℝ) (Λ : Finset ℝ), 0 < η → η < 1 / 4 → (∀ l ∈ Λ, 2 ≤ l ∧ 2 * l ≤ (p : ℕ)) →
       (∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') → 7 ≤ (p : ℕ) →
-      ∃ 𝒥 : CombinationSystem (p := p) (A.res p) n η Λ, (𝒥.SatisfiesFiberIdentity ∧ Q p n η Λ 𝒥) ∧ ∀ l : Λ, ∃ S : ImportedHeightTransferSite (p := p) (A.res p) n l η,
+      ∃ 𝒥 : CombinationSystem (p := p) (A.res p) n η Λ, (𝒥.SatisfiesFiberIdentity ∧ Q p n η Λ 𝒥) ∧ ∀ l : Λ,
+          ∃ S : ImportedHeightTransferSite (p := p) (A.res p) n l η,
         PreliminaryApproximation.hasLevelRealization S ∧ ∀ (j : Fin n) E, Uniform2 E →
           𝒥.comb (fun _ : Unit => E) (fun q => if q.2 = (l, j) then 1 else 0) = S.shiftIncrement (S.T.G (j + 1) E))
     (hn : 0 < n) (hT : 10 ^ 6 * ((hWMeasurable 2000 n : ℝ) + 1) ^ 3 ≤ t) (hIndexJ : t ^ (levelParameter2 n * 530) ≤ J)
-    (hCoordinateDependence : 5 * (2 * Real.log J + 4) ^ n ≤ √t) : Scales.hasPrimeCombinationLifts d Q n 10 2 (levelParameter2 n) (levelParameter2 n * 530) J t := by
+    (hCoordinateDependence : 5 * (2 * Real.log J + 4) ^ n ≤ √t) : Scales.hasPrimeCombinationLifts d Q n 10 2
+        (levelParameter2 n) (levelParameter2 n * 530) J t := by
   have hb : 1 ≤ levelParameter2 n ∧ (12 * 6 + 12) * (n + 1) + 9 ≤ levelParameter2 n - 1 ∧
       hWMeasurable 2000 n + 4 ≤ levelParameter2 n - 1 ∧ 10 * ((n + 4) * 10 + 21) ≤ levelParameter2 n * 530 := by
     unfold levelParameter2; omega
@@ -59,8 +62,10 @@ theorem lift_family_of_all_levels_with_aux (sizes : allLevelsApproximation) {A :
   have : Scales.Control (n : ℝ) := ⟨Nat.cast_le.2 m₁⟩
   have : Scales.Control ((10 : ℕ) : ℝ) := ⟨Nat.cast_le.2 m₃⟩
   have : Scales.Control (2000 : ℝ) := ⟨by exact_mod_cast m₂⟩
-  have all := eventually_scale_iff.1 ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ := 10) (by omega)).and (ArithmeticCore.Scales.eventually_scale_pos.and
-    (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))))
+  have all := eventually_scale_iff.1 ((ArithmeticCore.Scales.eventually_size_and_log_bounds n (C₀ :=
+      10) (by omega)).and (ArithmeticCore.Scales.eventually_scale_pos.and
+    (ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 2 1 (le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))))
   have hSevenLeT : (7 : ℝ) ≤ t := (le_T_of_le_million (by norm_num)).trans hT
   have ht : (3 : ℝ) ≤ t := by linarith
   have hSevenLeJ : (7 : ℝ) ≤ J :=

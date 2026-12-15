@@ -212,7 +212,8 @@ theorem local_to_global_membership_bound (hR : IntegerRoundingBound) (hN :
       have hOneAddCardLeExp : 1 + (Fintype.card ι : ℝ) ≤ Real.exp (Fintype.card ι : ℝ) := by
         linarith [Real.add_one_le_exp (Fintype.card ι : ℝ)]
       calc Real.exp (ArithmeticCore.integerLogHeight x) + (Fintype.card ι : ℝ) * Real.exp (discLogBound F d + L)
-          ≤ Real.exp (ArithmeticCore.integerLogHeight x + discLogBound F d + L) + (Fintype.card ι : ℝ) * Real.exp (ArithmeticCore.integerLogHeight x +
+          ≤ Real.exp (ArithmeticCore.integerLogHeight x + discLogBound F d + L) + (Fintype.card ι :
+              ℝ) * Real.exp (ArithmeticCore.integerLogHeight x +
               discLogBound F d + L) :=
             add_le_add e1 (mul_le_mul_of_nonneg_left e2 (Nat.cast_nonneg _))
         _ = Real.exp (ArithmeticCore.integerLogHeight x + discLogBound F d + L) * (1 + (Fintype.card ι : ℝ)) := by ring

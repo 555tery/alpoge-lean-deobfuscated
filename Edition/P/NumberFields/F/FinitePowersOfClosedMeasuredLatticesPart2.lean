@@ -68,7 +68,8 @@ theorem inf_comap_mem_powerSublattice (t : Matrix κ ι ℤ) (A : (T.toSubmodule
   exact T.inf_comap _ _ hA _ hB
 
 omit [DecidableEq n] [Nonempty n] in
-theorem sum_mem_powerSublattice (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice T n ι) (B : (T.toSubmoduleModel.power2 n).Sub κ)
+theorem sum_mem_powerSublattice (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice T n ι) (B :
+    (T.toSubmoduleModel.power2 n).Sub κ)
     (hB : B ∈ powerSublattice T n κ) : A.blockSum B ∈ powerSublattice T n (ι ⊕ κ) := by
   rw [mem_powerSublattice_iff, flat_blockSum]
   exact Closed2.comap_equiv_mem T _ (T.sumMem _ hA _ hB)
@@ -105,14 +106,16 @@ theorem sup_shifted_origin_mem_base (φ : ℝ) (A : (T.toSubmoduleModel.power2 n
   exact T.supShiftedOriginMem φ _ hA
 
 omit [DecidableEq n] [Nonempty n] in
-theorem power_rel_eq_iSup_truncations (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice T n ι) (B : (T.toSubmoduleModel.power2 n).Sub ι)
+theorem power_rel_eq_iSup_truncations (A : (T.toSubmoduleModel.power2 n).Sub ι) (hA : A ∈ powerSublattice T n ι)
+    (B : (T.toSubmoduleModel.power2 n).Sub ι)
     (hB : B ∈ powerSublattice T n ι) : powerRel T.toStrictMeasuredSystem n A B = ⨆ φ : ℕ, powerRel T.toStrictMeasuredSystem n
       (A ⊔ B ⊔ powerShift T n φ ((powerBase n T.o).pow ι)) (B ⊔ powerShift T n φ ((powerBase n T.o).pow ι)) := by
   simp only [powerRel, OrderIso.map_sup, flat_powerShift_origin]
   rw [← ENNReal.iSup_div, T.rel_span_sup_level_pow _ hA _ hB]
 
 omit [DecidableEq n] [Nonempty n] in
-theorem exists_power_truncation_limit (A : ℕ → (T.toSubmoduleModel.power2 n).Sub ι) (hA : ∀ k, A k ∈ powerSublattice2 T.toMeasuredLattice n ι)
+theorem exists_power_truncation_limit (A : ℕ → (T.toSubmoduleModel.power2 n).Sub ι) (hA : ∀ k,
+    A k ∈ powerSublattice2 T.toMeasuredLattice n ι)
     (h : ∀ k, A k = A (k + 1) ⊔ powerShift T n k ((powerBase n T.o).pow ι)) :
     ∃ B ∈ powerSublattice T n ι, ∀ k : ℕ, B ⊔ powerShift T n k ((powerBase n T.o).pow ι) = A k := by
   obtain ⟨B, hB, hk⟩ := T.limit (fun k => flat (A k)) hA fun k => by

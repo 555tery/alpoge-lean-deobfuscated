@@ -20,10 +20,12 @@ theorem exists_nat_not_root_of_degree_le (s : Finset ι) (p : ι → ℂ[X]) {d 
       rw [Fintype.card_fin, Nat.lt_succ_iff]
       exact (natDegree_prod_le _ _).trans (sum_le_card_nsmul _ _ _ fun i hi => (h i hi).2)))
 
-theorem card_avoiding_permutations_bound {M : Type} [AddCommGroup M] [Module ℚ M] {r : ℕ} {f : Fin r → M} (hf : Submodule.span ℚ (Set.range f) = ⊤)
+theorem card_avoiding_permutations_bound {M : Type} [AddCommGroup M] [Module ℚ M] {r : ℕ} {f : Fin r →
+    M} (hf : Submodule.span ℚ (Set.range f) = ⊤)
     (V : Finset ι) (g : ι → M →ₗ[ℚ] ℂ) (hg : ∀ v ∈ V, LinearMap.ker (g v) ≠ ⊤) :
     ∃ u ≤ V.card * r, ∀ v ∈ V, g v (∑ k : Fin r, (u : ℚ) ^ k.1 • f k) ≠ 0 := by
-  obtain ⟨u, a, b⟩ := exists_nat_not_root_of_degree_le V (fun v => ∑ k : Fin r, monomial k.1 (g v (f k))) (d := r) fun v hWitness => ⟨fun e => hg v hWitness (by
+  obtain ⟨u, a, b⟩ := exists_nat_not_root_of_degree_le V (fun v => ∑ k : Fin r, monomial k.1 (g v (f k))) (d :=
+      r) fun v hWitness => ⟨fun e => hg v hWitness (by
       rw [eq_top_iff, ← hf, Submodule.span_le]
       rintro _ ⟨k, rfl⟩
       simpa [coeff_monomial, Fin.val_inj] using congrArg (·.coeff k.1) e),
@@ -35,7 +37,8 @@ theorem card_avoiding_permutations_bound {M : Type} [AddCommGroup M] [Module ℚ
 def IsAdditiveOnSums (Λ : Finset ℂ) (φ : Λ → ℤ) : Prop := ∀ a b c : Λ, (c : ℂ) = a + b → φ c = φ a + φ b
 
 theorem exists_equivariant_multiplicative_map (Λ : Finset ℂ) (B : ℕ) (hΛ : ∀ σ : ℂ ≃+* ℂ, ∀ a ∈ Λ, σ a ∈ Λ)
-    (sep : ∀ a a' : Λ, a ≠ a' → ∃ φ, IsAdditiveOnSums Λ φ ∧ (∀ b, |φ b| ≤ B) ∧ φ a ≠ φ a') {M : ℕ} (hM : (2 * B + 1) ^ Λ.card * (B * B) ≤ M) :
+    (sep : ∀ a a' : Λ, a ≠ a' → ∃ φ, IsAdditiveOnSums Λ φ ∧ (∀ b, |φ b| ≤ B) ∧ φ a ≠ φ a') {M : ℕ} (hM :
+        (2 * B + 1) ^ Λ.card * (B * B) ≤ M) :
     ∃ u ≤ Λ.card * Λ.card * (Λ.card * (M + M) + 1), ∃ χ : ℂ → ℂ, (∀ σ : ℂ ≃+* ℂ, ∀ a ∈ Λ, σ (χ a) = χ (σ a)) ∧ Set.InjOn χ Λ ∧
       ∀ a ∈ Λ, (∃ k : Λ → ℤ, (∀ b, |k b| ≤ M) ∧ χ a = ∏ b : Λ, (u + b : ℂ) ^ k b) ∧ χ a ≠ 0 ∧
         ∀ b ∈ Λ, a + b ∈ Λ → χ (a + b) = χ a * χ b := by
@@ -81,7 +84,8 @@ theorem exists_equivariant_multiplicative_map (Λ : Finset ℂ) (B : ℕ) (hΛ :
   have x0 : ∀ t : Λ, (u : ℂ) + t ≠ 0 := fun t => by simpa using hRoots (t, t) (mem_univ _)
   have c0 : ∀ e : Λ → ℤ, ∏ t : Λ, ((u : ℂ) + t) ^ e t ≠ 0 := fun e => prod_ne_zero_iff.2 fun t _ => zpow_ne_zero _ (x0 t)
   refine ⟨u, by simpa using u1, fun a => if h : a ∈ Λ then ∏ t : Λ, ((u : ℂ) + t) ^ m ⟨a, h⟩ t else 0, fun σ a h => ?_,
-    fun a (h : a ∈ Λ) a' (h' : a' ∈ Λ) e => by_contra fun n => hRoots (⟨a, h⟩, ⟨a', h'⟩) (mem_univ _) ?_, fun a h => ?_⟩ <;> beta_reduce at *
+    fun a (h : a ∈ Λ) a' (h' : a' ∈ Λ) e => by_contra fun n => hRoots (⟨a, h⟩, ⟨a', h'⟩) (mem_univ _) ?_, fun a h =>
+        ?_⟩ <;> beta_reduce at *
   · let e : Λ ≃ Λ := σ.toEquiv.subtypeEquiv fun a => ⟨hΛ σ a, fun h => by simpa using hΛ σ.symm _ h⟩
     rw [dif_pos h, dif_pos (hΛ σ a h), map_prod]
     refine Fintype.prod_equiv e _ _ fun t => ?_

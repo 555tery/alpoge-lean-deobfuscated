@@ -25,7 +25,8 @@ structure IsGenericNormalizedPeriodicPolynomial (k : Type) {K : Type} [Field k] 
 def GeneralType2 : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (d n : ℕ) (f : K[X]),
   3 ≤ d → d + 2 ≤ n → IsGenericNormalizedPeriodicPolynomial k d n f → IsGeneralType2 k K (d - 1)
 
-def NormalizedCycleFieldIsPurelyTranscendental : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (d n : ℕ) (f : K[X]),
+def NormalizedCycleFieldIsPurelyTranscendental : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K]
+    [Algebra k K] (d n : ℕ) (f : K[X]),
   2 ≤ n → n ≤ d + 1 → IsGenericNormalizedPeriodicPolynomial k d n f →
     ∃ s : Fin (d - 1) → K, AlgebraicIndependent k s ∧ IntermediateField.adjoin k (Set.range s) = ⊤
 

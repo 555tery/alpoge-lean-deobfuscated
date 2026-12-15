@@ -195,7 +195,7 @@ theorem count_elliptic_case (common : CommonZeroBound) (meet : NewPrimeLogBound)
   have hRankLogLe : (finrank ℚ F : ℝ) * log 2 ≤ n := by
     simpa using mul_le_mul hfin hLogTwo (log_nonneg (by norm_num)) hn
   have hzBound3 : ∀ z ∈ T, ∀ i, logHeight₁ ((z i : ℤ) : F) ≤ n * J := fun z hz i =>
-    (ArithmeticCore.ExceptionalCubicIntegralPointBound.CubicCrossRatioHeightBound.logHeight_intCast_le3 (F := F) (z i) (one_le_exp hJNonneg)
+    (ArithmeticCore.Heights6.CubicCrossRatioHeightBound.logHeight_intCast_le3 (F := F) (z i) (one_le_exp hJNonneg)
       ((hT z hz).1 i)).trans (by rw [log_exp]; exact mul_le_mul_of_nonneg_right hfin hJNonneg)
   have hdNonneg : e 1 - e 0 ≠ 0 := sub_ne_zero.mpr (he.ne (by decide))
   have hHeightSub : ∀ x a, logHeight₁ (x - e a) ≤ n + logHeight₁ x + J := fun x a => by

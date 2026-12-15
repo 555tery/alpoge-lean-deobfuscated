@@ -45,8 +45,8 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
   have he : ∀ p, (e (algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p) : K) =
       MvPolynomial.aeval x p := hx.aevalEquivField_algebraMap_apply_coe
   let L := IntermediateField.adjoin F (Set.range x)
-  let sigmaLift : L →+* TrivSqZeroExt K K := σ1.comp e.symm.toRingHom
-  have hfst : ∀ l : L, (sigmaLift l).fst = l := by
+  let sigmaDual : L →+* TrivSqZeroExt K K := σ1.comp e.symm.toRingHom
+  have hfst : ∀ l : L, (sigmaDual l).fst = l := by
     intro l
     obtain ⟨a, rfl⟩ := e.surjective l
     have key : (TrivSqZeroExt.fstHom F K K).toRingHom.comp σ1 = L.val.toRingHom.comp e.toRingHom :=
@@ -59,7 +59,7 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
     rw [RingEquiv.symm_apply_apply]
     exact RingHom.congr_fun key a
   have hVal2 : ∀ (p : MvPolynomial Unit F) (z : K) (hz : z ∈ L), MvPolynomial.aeval x p = z →
-      sigmaLift ⟨z, hz⟩ = hSigmaNonneg p := by
+      sigmaDual ⟨z, hz⟩ = hSigmaNonneg p := by
     intro p z hz hpz
     have : e.symm ⟨z, hz⟩ = algebraMap (MvPolynomial Unit F) (FractionRing (MvPolynomial Unit F)) p
         := by
@@ -74,11 +74,11 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
   have : Algebra.IsAlgebraic L K := Algebra.IsAlgebraic.of_finite L K
   have : Algebra.IsSeparable L K := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have : Algebra.FormallyEtale L K := Algebra.FormallyEtale.of_isSeparable L K
-  let : Algebra L (TrivSqZeroExt K K) := sigmaLift.toAlgebra
+  let : Algebra L (TrivSqZeroExt K K) := sigmaDual.toAlgebra
   let π : TrivSqZeroExt K K →ₐ[L] K :=
     { (TrivSqZeroExt.fstHom F K K).toRingHom with commutes' := fun l => hfst l }
   have hπ : Function.Surjective π := fun z => ⟨TrivSqZeroExt.inl z, rfl⟩
-  have hKer : IsNilpotent (RingHom.ker π) := by
+  have hKerNilpotent : IsNilpotent (RingHom.ker π) := by
     refine ⟨2, ?_⟩
     rw [pow_two, Ideal.zero_eq_bot, eq_bot_iff, Ideal.mul_le]
     intro a ha b hb
@@ -88,10 +88,10 @@ theorem exists_derivation_apply_param_eq_one {F K : Type} [Field F] [NumberField
     rw [Ideal.mem_bot]
     ext <;> simp [ha, hb]
   let σ : K →ₐ[L] TrivSqZeroExt K K :=
-    Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKer
+    Algebra.FormallySmooth.liftOfSurjective (AlgHom.id L K) π hπ hKerNilpotent
   have hσ : ∀ z, (σ z).fst = z := fun z => Algebra.FormallySmooth.liftOfSurjective_apply _ π hπ
-      hKer z
-  have hLAux5 : ∀ (z : K) (hz : z ∈ L), σ z = sigmaLift ⟨z, hz⟩ := fun z hz => σ.commutes ⟨z, hz⟩
+      hKerNilpotent z
+  have hLAux5 : ∀ (z : K) (hz : z ∈ L), σ z = sigmaDual ⟨z, hz⟩ := fun z hz => σ.commutes ⟨z, hz⟩
   have hconst : ∀ c : F, σ (algebraMap F K c) = TrivSqZeroExt.inl (algebraMap F K c) := by
     intro c
     have hcLarge : algebraMap F K c ∈ L := L.algebraMap_mem c

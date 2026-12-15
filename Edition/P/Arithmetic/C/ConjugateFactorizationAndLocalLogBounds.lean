@@ -110,33 +110,33 @@ end ConjugateRootFactorization
 
 open ConjugateRootFactorization in
 theorem conjugate_root_factorization : ConjugateRootFactorization := by
-  intro hSBasic hSplit4 k F L _ _ _ _ _ _ _ _ _ d x₀ σ u γ hd hCSpec2
+  intro hBase2 hExt k F L _ _ _ _ _ _ _ _ _ d x₀ σ u γ hd hRoots
   classical
   set t := lmulCharpolyCoeffs k d x₀ with ht
   set U : k[X] := ∑ l, C (u l) * X ^ (l : ℕ) with hU
   set G : (PowerSeries L)[X] := monicOfCoeffs (fun l => PowerSeries.map (algebraMap k L) (γ l)) with hG
-  have hgSpec : (monicOfCoeffs t).map (algebraMap k L) = ∏ i, (X - C (σ i x₀)) := by
+  have hMinpolyMap : (monicOfCoeffs t).map (algebraMap k L) = ∏ i, (X - C (σ i x₀)) := by
     rw [ht, coeff_poly_eq_lmul_charpoly x₀ hd, lmul_charpoly_map_eq_prod σ x₀ hd]
   have hsym : ∀ s ∈ recursiveCoeffs d G, PowerSeries.coeff 0 s = 0 → s = 0 := by
     intro s hs h0
     let φ : PowerSeries k →ₐ[ℚ] PowerSeries L := (PowerSeries.map (algebraMap k L)).toRatAlgHom
     have hmem : s ∈ reflectedAuxiliaryList (φ ∘ γ) := List.mem_append_left _ hs
-    rw [hSBasic.1 _ _ φ d γ] at hmem
+    rw [hBase2.1 _ _ φ d γ] at hmem
     obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hmem
-    have hfNeZero2 : PowerSeries.coeff 0 f = 0 := by
+    have hCoeffZero : PowerSeries.coeff 0 f = 0 := by
       apply (algebraMap k L).injective
       simpa [φ] using h0
-    rw [hCSpec2.2 f hf hfNeZero2, map_zero]
-  obtain ⟨a, hASpec, -, hARoots⟩ := hSplit4 L d G (monic_poly_monic_and_nat_degree _).1 (monic_poly_monic_and_nat_degree _).2 hsym
+    rw [hRoots.2 f hf hCoeffZero, map_zero]
+  obtain ⟨a, hASpec, -, hARoots⟩ := hExt L d G (monic_poly_monic_and_nat_degree _).1 (monic_poly_monic_and_nat_degree _).2 hsym
   have hconst : ∏ j, (X - C (PowerSeries.coeff 0 (a j))) = ∏ i, (X - C (σ i x₀)) := by
     have h := congrArg (Polynomial.map (PowerSeries.constantCoeff (R := L))) hASpec
     have h1 : ∀ l, PowerSeries.constantCoeff (PowerSeries.map (algebraMap k L) (γ l)) =
         algebraMap k L (t l) :=
-      fun l => by rw [← (hCSpec2.1 l).1, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
+      fun l => by rw [← (hRoots.1 l).1, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
                     PowerSeries.coeff_map]
     rw [hG, map_monic_poly] at h
     simp only [h1] at h
-    rw [← hgSpec, map_monic_poly, h]
+    rw [← hMinpolyMap, map_monic_poly, h]
     simp [Polynomial.map_prod]
   have hroots : Multiset.map (fun j => PowerSeries.coeff 0 (a j)) Finset.univ.val =
       Multiset.map (fun i => σ i x₀) Finset.univ.val := by
@@ -148,7 +148,7 @@ theorem conjugate_root_factorization : ConjugateRootFactorization := by
   set y := σ i x₀ with hy
   set m := rootMultiplicity x₀ ((monicOfCoeffs t).map (algebraMap k F)) with hm
   have hMultCount : m = Multiset.count y (Multiset.map (fun i => σ i x₀) Finset.univ.val) := by
-    rw [← roots_prod_X_sub_C2, ← hgSpec, count_roots, hm,
+    rw [← roots_prod_X_sub_C2, ← hMinpolyMap, count_roots, hm,
       eq_rootMultiplicity_map (σ i : F →+* L).injective x₀, Polynomial.map_map]
     congr 2
     exact (σ i).comp_algebraMap
@@ -177,14 +177,14 @@ theorem conjugate_root_factorization : ConjugateRootFactorization := by
       have h2 := congrArg (PowerSeries.coeff 0) h
       simp [Nat.factorial_ne_zero] at h2
     exact (mul_eq_zero.1 h1).resolve_left hFactNe
-  have hMapG : G.map (powerSeriesToDual L) =
+  have hGMap : G.map (powerSeriesToDual L) =
       ((monicOfCoeffs t).map (algebraMap k L)).map (TrivSqZeroExt.inlHom L L) +
         C DualNumber.eps * (U.map (algebraMap k L)).map (TrivSqZeroExt.inlHom L L) := by
     have h1 : ∀ l, powerSeriesToDual L (PowerSeries.map (algebraMap k L) (γ l)) =
         TrivSqZeroExt.inl (algebraMap k L (t l)) + DualNumber.eps * TrivSqZeroExt.inl
             (algebraMap k L (u l)) :=
-      fun l => by rw [power_series_to_dual_apply, PowerSeries.coeff_map, PowerSeries.coeff_map, (hCSpec2.1 l).1,
-                    (hCSpec2.1 l).2,
+      fun l => by rw [power_series_to_dual_apply, PowerSeries.coeff_map, PowerSeries.coeff_map, (hRoots.1 l).1,
+                    (hRoots.1 l).2,
         inr_eq_eps_mul_inl]
     rw [hG, map_monic_poly, map_monic_poly, map_monic_poly, hU]
     simp only [h1, monicOfCoeffs, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_pow, map_X,
@@ -197,7 +197,7 @@ theorem conjugate_root_factorization : ConjugateRootFactorization := by
     ring
   have hfo := congrArg (fun z => (powerSeriesToDual L z).snd) hDerivEval
   simp only [map_zero, TrivSqZeroExt.snd_zero] at hfo
-  rw [← eval_map_apply, ← hasseDeriv_map, hMapG, power_series_to_dual_apply, he i, map_add, ← smul_eq_C_mul,
+  rw [← eval_map_apply, ← hasseDeriv_map, hGMap, power_series_to_dual_apply, he i, map_add, ← smul_eq_C_mul,
       map_smul,
     smul_eq_C_mul, hasseDeriv_map (TrivSqZeroExt.inlHom L L),
         hasseDeriv_map (TrivSqZeroExt.inlHom L L), snd_eval_dual_perturbation,
@@ -292,7 +292,7 @@ theorem exists_symbol_poly_with_coeff_data (hS : ReflectedAuxiliaryListPropertie
   have hc : (fun l => PowerSeries.constantCoeff (γ l)) = t :=
     funext fun l => by simpa using (hγ.1 l).1
   have hu : ∀ l, PowerSeries.coeff 1 (γ l) = u l := fun l => (hγ.1 l).2
-  have hCoeffZero : PowerSeries.coeff 0 (MvPolynomial.aeval γ f) = MvPolynomial.aeval t f := by
+  have hCoeffZero2 : PowerSeries.coeff 0 (MvPolynomial.aeval γ f) = MvPolynomial.aeval t f := by
     rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, constantCoeff_aeval3, hc]
   have hLinearCoeffEval : PowerSeries.coeff 1 (MvPolynomial.aeval γ f) =
       ∑ l, MvPolynomial.aeval t (MvPolynomial.pderiv l f) * u l := by
@@ -303,10 +303,10 @@ theorem exists_symbol_poly_with_coeff_data (hS : ReflectedAuxiliaryListPropertie
       algebraMap k L (PowerSeries.coeff n (MvPolynomial.aeval γ f)) :=
           fun n => PowerSeries.coeff_map _ _ _
   refine ⟨f, hf, fun h0 => ?_, ?_, ?_⟩
-  · rw [hm, hCoeffZero, map_eq_zero_iff _ (algebraMap k L).injective] at h0
-    rw [hγ.2 _ hs₀ (hCoeffZero.trans h0), map_zero]
-  · rw [hm, hCoeffZero]
-  · rw [logDerivativeAtZero, hm, hm, hCoeffZero, hLinearCoeffEval, directionalLogDeriv2, map_div₀]
+  · rw [hm, hCoeffZero2, map_eq_zero_iff _ (algebraMap k L).injective] at h0
+    rw [hγ.2 _ hs₀ (hCoeffZero2.trans h0), map_zero]
+  · rw [hm, hCoeffZero2]
+  · rw [logDerivativeAtZero, hm, hm, hCoeffZero2, hLinearCoeffEval, directionalLogDeriv2, map_div₀]
 
 theorem prod_linear_monic_degree_roots {R : Type} [CommRing R] [IsDomain R] {d : ℕ} (a : Fin d → R) :
     (∏ i, (X - C (a i))).Monic ∧ (∏ i, (X - C (a i))).natDegree = d ∧
@@ -349,7 +349,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
     (hd : Module.finrank k F = d) (hx0 : x₀ ≠ 0) (hx1 : x₀ ≠ 1)
     (hAlong : IsRootInvariantTangentLift2 (lmulCharpolyCoeffs k d x₀) u γ)
     {L : Type} [Field L] [CharZero L] [IsAlgClosed L] (ι : F →+* L) (w' : AbsoluteValue L ℝ)
-    (hLimit4 : ∀ z, w' (ι z) = w z) (hna : IsNonarchimedean w' ∨ ∀ n : ℕ, w (n : F) = n)
+    (hExtend6 : ∀ z, w' (ι z) = w z) (hna : IsNonarchimedean w' ∨ ∀ n : ℕ, w (n : F) = n)
     (hLogBound28 : ∀ f ∈ reflectedAuxiliaryList (MvPolynomial.X : Fin d → MvPolynomial (Fin d) ℚ),
       w (algebraMap k F (directionalLogDeriv2 (lmulCharpolyCoeffs k d x₀) u f)) ≤ 1) :
     w (residueRatio x₀ u) ≤ (4 * d * 4 ^ d * max 1 (w (d.factorial : F))⁻¹) ^ d * min (w x₀) (w (1 - x₀)) ∧
@@ -361,7 +361,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
             w (algebraMap k F (directionalLogDeriv2 (lmulCharpolyCoeffs k d x₀) u f - ρ * e)) < 1) →
         w x₀ = 1 → w (residueRatio x₀ u) < 1 := by
   let : Algebra k L := (ι.comp (algebraMap k F)).toAlgebra
-  have hk : ∀ z : k, w' (algebraMap k L z) = w (algebraMap k F z) := fun z => hLimit4 _
+  have hk : ∀ z : k, w' (algebraMap k L z) = w (algebraMap k F z) := fun z => hExtend6 _
   let iotaAlg : F →ₐ[k] L := { ι with commutes' := fun _ => rfl }
   have hcard : Fintype.card (F →ₐ[k] L) = d := (AlgHom.card k F L).trans hd
   obtain ⟨η, hη, hEta2⟩ := hA k F L d x₀ (Fintype.equivFinOfCardEq hcard).symm u γ hd hAlong
@@ -389,19 +389,19 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
   have hy : 1 - η i₀ ≠ 0 := fun h => sub_ne_zero.2 hx1.symm
       (ι.injective (by rw [← hy0, h, map_zero, map_zero]))
   have hj₁ : w' (logDerivativeAtZero (η i₀)) = w (residueRatio x₀ u) / w x₀ := by
-    rw [logDerivativeAtZero, hEtaConstCoeff, hCoeffOne, map_div₀, hLimit4, hLimit4]
+    rw [logDerivativeAtZero, hEtaConstCoeff, hCoeffOne, map_div₀, hExtend6, hExtend6]
   have hj₂ : w' (logDerivativeAtZero (1 - η i₀)) = w (residueRatio x₀ u) / w (1 - x₀) := by
-    rw [logDerivativeAtZero, hy0, hy1, map_div₀, AbsoluteValue.map_neg, hLimit4, hLimit4]
+    rw [logDerivativeAtZero, hy0, hy1, map_div₀, AbsoluteValue.map_neg, hExtend6, hExtend6]
   have hw0 : 0 < w x₀ := w.pos hx0
   have hw1 : 0 < w (1 - x₀) := w.pos (sub_ne_zero.2 hx1.symm)
-  have hfac : w' (d.factorial : L) = w (d.factorial : F) := by rw [← map_natCast ι, hLimit4]
+  have hfac : w' (d.factorial : L) = w (d.factorial : F) := by rw [← map_natCast ι, hExtend6]
   refine ⟨?_, fun q hq hqAux hwq => ?_⟩
   · have h₁ := (hR L w' d d _ (η i₀) le_rfl hm₁ hn₁ (he₁ i₀) hx hSymLeft).1
     have h₂ := (hR L w' d d _ (1 - η i₀) le_rfl hm₂ hn₂ (he₂ i₀) hy hSymRight).1
     rw [hj₁, hfac, div_le_iff₀ hw0] at h₁
     rw [hj₂, hfac, div_le_iff₀ hw1] at h₂
     exact (le_min h₁ h₂).trans_eq (mul_min_of_nonneg _ _ (by positivity)).symm
-  have hwqLt : w' (q : L) < 1 := by rw [← map_natCast ι, hLimit4]; exact hwq
+  have hwqLt : w' (q : L) < 1 := by rw [← map_natCast ι, hExtend6]; exact hwq
   have hNonarch : IsNonarchimedean w' := by
     refine hna.resolve_right fun h => ?_
     have h1 : (1 : ℝ) < q := by exact_mod_cast hq.one_lt
@@ -430,7 +430,7 @@ theorem bounds2 (hS : ReflectedAuxiliaryListProperties) (hA : RootSeriesFactoriz
   obtain ⟨e, -, he0, he1⟩ := hC L w' d d q N (algebraMap k L ρ) _ (η i₀) le_rfl hm₁ hn₁
       (he₁ i₀) hx hSymLeft hq hqAux
     hNonarch hwqLt hN hRhoLe hc
-  rw [hEtaConstCoeff, hLimit4, hBound] at he0
+  rw [hEtaConstCoeff, hExtend6, hBound] at he0
   have he : e = 0 := by
     have h := congrArg Real.log he0
     rw [Real.log_one, Real.log_rpow (by linarith)] at h
@@ -447,9 +447,9 @@ end LocalLogFactorBound
 
 theorem local_log_factor_bound : LocalLogFactorBound := by
   intro hS hA hR hT hC k F _ _ _ _ _ w d x₀ u γ hd hx0 hx1 hAlong hw 𝒮 hLogBound28
-  obtain ⟨L, _, _, _, ι, w', hLimit4, hna⟩ :=
+  obtain ⟨L, _, _, _, ι, w', hExtend6, hna⟩ :=
     LocalLogFactorBound.exists_abs_extension_alg_closed ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound.extend_nonarchimedean_absolute_value w hw
-  exact LocalLogFactorBound.bounds2 hS hA hR hT hC w x₀ u γ hd hx0 hx1 hAlong ι w' hLimit4 hna hLogBound28
+  exact LocalLogFactorBound.bounds2 hS hA hR hT hC w x₀ u γ hd hx0 hx1 hAlong ι w' hExtend6 hna hLogBound28
 
 end ArithmeticCore.UniformExplicitBoundsForm
 

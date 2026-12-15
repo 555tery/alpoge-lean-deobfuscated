@@ -72,9 +72,9 @@ theorem local_log_sum_bound_of_lift (additionLawsExistIff : GrowthClosurePropert
 
 theorem NegativeLocalLogSumBound.to_projective_filtration_bound {G : ℕ → ℕ} (h : NegativeLocalLogSumBound G) : ArithmeticCore.FrobeniusProjectiveFiltration.IsWittGluingLogBound G := h
 
-theorem local_log_sum_bound_of_prime_selection (s : AuxiliaryParameterEstimates) {G : ℕ → ℕ} (hG : Good G) (prime_selection_bound_holds : EffectivePrimeSelectionBound G) :
+theorem local_log_sum_bound_of_prime_selection (s : AuxiliaryParameterEstimates) {G : ℕ → ℕ} (hG : Good G) (hBase47 : EffectivePrimeSelectionBound G) :
     NegativeLocalLogSumBound (jump2^[8] G) :=
   local_log_sum_bound_of_lift s.additionLawsExistIff (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG 7 0).2 (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG 8 0).2.1
-    (place_sum_bound_iterate s hG prime_selection_bound_holds)
+    (place_sum_bound_iterate s hG hBase47)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration.Vojta

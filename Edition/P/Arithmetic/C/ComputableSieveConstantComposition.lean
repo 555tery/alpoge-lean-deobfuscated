@@ -35,7 +35,8 @@ theorem computable_composite_sieve_constant :
     ∀ (_ : SieveErrorConstantComputable) (_ : PolynomialCountConstantComputable), PowerFreeErrorConstantComputable := by
   intro hS hB T hT
   exact (hS.comp (Computable.fst.pair ((Computable.fst.comp Computable.snd).pair
-    ((Computable.snd.comp Computable.snd).pair ((computable_saving_denominator hT).pair (computable_specialized_count_constant hB hT)))))).of_eq
+    ((Computable.snd.comp Computable.snd).pair ((computable_saving_denominator hT).pair
+        (computable_specialized_count_constant hB hT)))))).of_eq
     fun _ => rfl
 
 end ArithmeticCore.PolynomialValues2.ExplicitInequalities2

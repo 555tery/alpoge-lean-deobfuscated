@@ -198,7 +198,8 @@ theorem params_step_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
         rw [padicValInt.of_nat, padicValNat.prime_pow]
       have hs := hFNextWeight q ((q : ℕ) ^ m) (pow_pos q.2.pos m)
       simp only [hValPow, NNReal.coe_natCast] at hs
-      exact hs.trans (two_mul_add_sqrt_quad_le_mul (Nat.one_le_cast.2 hm) hOneLeK hX                     (Nat.cast_nonneg _) hq hSqrtAddLe)
+      exact hs.trans (two_mul_add_sqrt_quad_le_mul (Nat.one_le_cast.2 hm) hOneLeK hX                     (Nat.cast_nonneg
+          _) hq hSqrtAddLe)
 
 end CanonicalScaleConditions
 

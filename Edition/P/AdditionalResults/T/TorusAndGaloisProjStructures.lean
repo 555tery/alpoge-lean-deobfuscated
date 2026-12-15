@@ -8,7 +8,7 @@ varieties.
 import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs
 import P.AdditionalResults.N.NormalizedComplexExponentialMap
 
-namespace flagWeightsSatisfy
+namespace Torsion5
 
 open CategoryTheory AlgebraicGeometry MvPolynomial AbelianVarietyArithmetic Hypotheses Topology
 section
@@ -35,7 +35,7 @@ structure ThetaCoordinateProperties (e : AlgNumbers →+* ℂ) (Λ : AddSubgroup
   diff : Differentiable ℂ f
   ne : ∀ z, f z ≠ 0
   inj : ∀ z w, (∃ c : ℂ, f z = c • f w) ↔ z - w ∈ Λ
-  theta_tangent_eq_zero_of_proportional : ∀ z t (c : ℂ), fderiv ℂ f z t = c • f z → t = 0
+  hFderivInj : ∀ z t (c : ℂ), fderiv ℂ f z t = c • f z → t = 0
   hCompact2 : ∃ C : Set E, IsCompact C ∧ ∀ z, ∃ w ∈ C, z - w ∈ Λ
   alg : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (y : ι → AlgNumbers), f z = c • fun i => e (y i)
 
@@ -49,4 +49,4 @@ structure ProjectiveUniformization (e : AlgNumbers →+* ℂ) {k : ComplexSubfie
   ker : u.ker = Λ
   co : ∀ z, c.FieldInequalityAt (u z).exists_morphism_of_point_map (f z)
 
-end flagWeightsSatisfy
+end Torsion5

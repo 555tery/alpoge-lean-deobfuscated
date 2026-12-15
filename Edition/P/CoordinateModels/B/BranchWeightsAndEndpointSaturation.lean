@@ -66,10 +66,10 @@ theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' leftWei
     funext i
     rw [transitionWeights, add_assoc]
     simp [ω]
-  have V : pairedWindowLift D η l j X Y = weighted_digit_sum_mem D (j + 1) ω (bracket2 1 6 X Y) ⊞₂ weighted_digit_sum_mem D (j + 1) ω (bracket2 1 2 X Y) := by
+  have V : pairedWindowLift D η l j X Y = weightedDigitConeSum D (j + 1) ω (bracket2 1 6 X Y) ⊞₂ weightedDigitConeSum D (j + 1) ω (bracket2 1 2 X Y) := by
     rw [pairedWindowLift, windowDigitSum, weighted_digit_sum_up j.le_succ (fun _ => window_indicator_admissible η l) (nondegenerate_pair_iff.1 hE).1,
       weighted_digit_sum_up j.le_succ (fun _ => window_indicator_admissible η l) (nondegenerate_pair_iff.1 hE).2.1,
-      ← weighted_digit_sum_combo_eq D hω hω (fun _ _ _ => le_rfl) hE one_ne_zero 6, box_comm, box_comm (weighted_digit_sum_mem D _ ω (bracket2 1 6 X Y)),
+      ← weighted_digit_sum_combo_eq D hω hω (fun _ _ _ => le_rfl) hE one_ne_zero 6, box_comm, box_comm (weightedDigitConeSum D _ ω (bracket2 1 6 X Y)),
       ← e, weighted_digit_sum_combo_eq D hω hω (fun _ _ _ => le_rfl) (nondegenerate_pair_swap hIndepLeft) (neg_ne_zero.2 (four_ne_zero2 h)) 1]
   have p₁ := hb.hp.indicator3 (hS.diff hw)
   have p₂ := hb.hm.indicator3 (hS.diff hw)

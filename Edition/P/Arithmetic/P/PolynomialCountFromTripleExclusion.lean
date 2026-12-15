@@ -35,7 +35,8 @@ theorem savingExponent_le_half {r : ℕ} (hr : 1 ≤ r) (A : ℕ) : windowExpone
 end ExplicitPolynomialCountBound
 
 open ExplicitPolynomialCountBound in
-theorem count_bound_of_triple_exclusion (hS : HeightSeparatedTranslateSeparable) (h3 : SeparatedTripleExclusion) (hW : CountBoundOfTripleExclusion) : ExplicitPolynomialCountBound := by
+theorem count_bound_of_triple_exclusion (hS : HeightSeparatedTranslateSeparable) (h3 : SeparatedTripleExclusion)
+    (hW : CountBoundOfTripleExclusion) : ExplicitPolynomialCountBound := by
   intro f H A hsep hr hH hL X
   have hC := hW (hasLargePrimeSquareDivisor f) (windowExponent f.natDegree (A : ℝ)) (2 * H + 2) (windowThreshold f.natDegree H A)
     (savingExponent_pos hr A) (savingExponent_le_half hr A)

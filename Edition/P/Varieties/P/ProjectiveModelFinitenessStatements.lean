@@ -19,7 +19,7 @@ def IsSaturated2 (I : Ideal (MvPolynomial (Fin N) A)) (f : MvPolynomial (Fin N) 
 def tangent2 (I : Ideal (MvPolynomial (Fin N) A)) {k : Type} [Field k] (φ : A →+* k) (x : Fin N → k) : Set (Fin N → k) :=
   {w | ∀ f ∈ I, ∑ i, eval₂ φ x (pderiv i f) * w i = 0}
 
-def IsCanonical2 (n a b e : ℕ) (I : Ideal (MvPolynomial (Fin N) A))
+def DeterminantChartData (n a b e : ℕ) (I : Ideal (MvPolynomial (Fin N) A))
     (γ : Fin N → (Fin a → Fin (n + 1) → Fin N) → MvPolynomial (Fin N) A) : Prop :=
   (∀ l S, (γ l S).IsHomogeneous (e + a * (n + 1) + b)) ∧
     ∀ (k : Type) [Field k] (φ : A →+* k) (x : Fin N → k), x ≠ 0 → (∀ f ∈ I, eval₂ φ x f = 0) →
@@ -31,7 +31,7 @@ structure importedIsModel (n d a b : ℕ) (I : Ideal (MvPolynomial (Fin N) A)) :
   cut : ∀ f, f ∈ I ↔ IsSaturated2 (Ideal.span {g | g ∈ I ∧ g.IsHomogeneous d}) f
   integral : ∀ (k : Type) [Field k] (φ : A →+* k), ∃ P : Ideal (MvPolynomial (Fin N) k), P.IsPrime ∧
     (∀ f, f ∈ P ↔ IsSaturated2 (I.map (map φ)) f) ∧ ∀ f ∈ P, f.IsHomogeneous 1 → f = 0
-  canonical : ∃ e γ, IsCanonical2 n a b e I γ
+  canonical : ∃ e γ, DeterminantChartData n a b e I γ
 
 def IsLinearlyNormal (I : Ideal (MvPolynomial (Fin N) A)) : Prop := ∀ (e : ℕ) (g : Fin N → MvPolynomial (Fin N) A),
   (∀ l, (g l).IsHomogeneous (e + 1)) → (∀ l l', X l' ^ e * g l - X l ^ e * g l' ∈ I) →

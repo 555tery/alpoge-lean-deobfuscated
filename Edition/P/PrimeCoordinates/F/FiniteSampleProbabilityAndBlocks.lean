@@ -71,7 +71,8 @@ def isLocalOffBlock {Γ : Type} (B : SignedDigitExpansion) (Z : SampleDomain →
 def move (g : RenamingGroup) (B : SignedDigitExpansion) : SignedDigitExpansion := ⟨g * B.g, B.I⟩
 def copySupport (I : Finset CoordSlot) : SignedDigitExpansion := ⟨1, I⟩
 def Split2 (B B₁ B₂ : SignedDigitExpansion) : Prop :=
-  ∃ (g : RenamingGroup) (I₁ I₂ : Finset CoordSlot), Disjoint I₁ I₂ ∧ B₁.coord3 = (SignedDigitExpansion.mk g I₁).coord3 ∧ B₁.cast_val_of_dvd = (SignedDigitExpansion.mk g I₁).cast_val_of_dvd ∧
+  ∃ (g : RenamingGroup) (I₁ I₂ : Finset CoordSlot), Disjoint I₁ I₂ ∧ B₁.coord3 = (SignedDigitExpansion.mk g I₁).coord3 ∧
+      B₁.cast_val_of_dvd = (SignedDigitExpansion.mk g I₁).cast_val_of_dvd ∧
     B₂.coord3 = (SignedDigitExpansion.mk g I₂).coord3 ∧ B₂.cast_val_of_dvd = (SignedDigitExpansion.mk g I₂).cast_val_of_dvd ∧
     B.coord3 = (SignedDigitExpansion.mk g (I₁ ∪ I₂)).coord3 ∧ B.cast_val_of_dvd = (SignedDigitExpansion.mk g (I₁ ∪ I₂)).cast_val_of_dvd
 end SignedDigitExpansion

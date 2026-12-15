@@ -14,7 +14,8 @@ import P.Auxiliary.P.PartitionPathRenamingInvariance
 noncomputable section
 namespace AuxiliaryTheory.PartitionRenaming
 
-theorem exists_disjoint_support_renaming (I : Finset CoordSlot) : ∃ (I' : Finset CoordSlot) (g : finiteRenamingGroup CoordSlot), Disjoint I I' ∧
+theorem exists_disjoint_support_renaming (I : Finset CoordSlot) : ∃ (I' : Finset CoordSlot) (g :
+    finiteRenamingGroup CoordSlot), Disjoint I I' ∧
     Renaming g.1 (I ∪ I') ∧ (agreeOn I).move g.1 = agreeOn I' ∧ (agreeOff I).move g.1 = agreeOff I' := by
   obtain ⟨σ, size, -, hSigmaAux, fix⟩ := exists_disjoint_copy_involution I ∅
   obtain ⟨g, hg, -, move⟩ := exists_renaming_of_index_perm σ (fun n => congrArg (· + 2) (size n)) _ fix
@@ -40,7 +41,8 @@ private theorem prob_renaming {g : Equiv.Perm (Config N)} (hg : Renaming g I) (p
   exact Finset.card_bijective e inj.bijective_of_finite fun a => by simp [comm]
 
 private theorem prob_pair_eq_mul_of_partition_add {α β : Type} (f : Config N → α) (f' : Config N → β)
-    (h : partitionEntropy I (Setoid.ker f ⊓ Setoid.ker f') = partitionEntropy I (Setoid.ker f) + partitionEntropy I (Setoid.ker f')) (a : α) (b : β) :
+    (h : partitionEntropy I (Setoid.ker f ⊓ Setoid.ker f') = partitionEntropy I (Setoid.ker f) +
+        partitionEntropy I (Setoid.ker f')) (a : α) (b : β) :
     FiniteEntropy.prob (fun c => (f (extend2 I c), f' (extend2 I c)) = (a, b)) =
       FiniteEntropy.prob (fun c => f (extend2 I c) = a) * FiniteEntropy.prob fun c => f' (extend2 I c) = b := by
   have ker : ∀ {γ : Type} (k : Config N → γ), partitionEntropy I (Setoid.ker k) = FiniteEntropy.H fun c => k (extend2 I c) := fun k =>
@@ -61,7 +63,8 @@ theorem exists_renaming_fix_and_move {Y Y' : CoordIndex N} (hY : Y.On2 I) (hY' :
     (fun ω => (Quotient.mk Y ω, Quotient.mk Y' (g.symm ω)))
     (fun _ _ e => Prod.ext (Quotient.sound (hY e)) (Quotient.sound (hY' e)))
     (fun _ _ e => Prod.ext (Quotient.sound (hY e)) (Quotient.sound (on e))) fun ⟨a, b⟩ => by
-      have law := prob_pair_eq_mul_of_partition_add (I := I) (Quotient.mk Y) (Quotient.mk Y') (by simpa only [Setoid.ker_mk_eq] using h) a b
+      have law := prob_pair_eq_mul_of_partition_add (I := I) (Quotient.mk Y) (Quotient.mk Y') (by simpa only
+          [Setoid.ker_mk_eq] using h) a b
       have hQuotientAux := prob_pair_eq_mul_of_partition_add (I := I) (Quotient.mk Y) (fun ω => Quotient.mk Y' (g.symm ω))
         (by simpa only [Setoid.ker_mk_eq, ker] using h') a b
       rw [show FiniteEntropy.prob (fun c => Quotient.mk Y' (g.symm (extend2 I c)) = b) = _ from
@@ -84,8 +87,10 @@ theorem exists_move_to_disjoint_support {I : Finset CoordSlot} {Y Y' : CoordInde
   have on : (Y'.move g.1).On2 I' := hPairAux.ge.trans ((CoordIndex.move_le_move_iff _).2 hY')
   obtain ⟨k, hk, keep, move⟩ := exists_renaming_fix_and_move ((PartitionPathRenaming.agree_on_antitone left).trans hY)
     ((PartitionPathRenaming.agree_on_antitone left).trans hY') hg
-    (by rw [entropy_eq_of_support_subset left (le_inf hY hY'), entropy_eq_of_support_subset left hY, entropy_eq_of_support_subset left hY', h])
-    (by rw [entropy_inf_of_disjoint_support hd hY on, entropy_eq_of_support_subset left hY, entropy_eq_of_support_subset Finset.subset_union_right on])
+    (by rw [entropy_eq_of_support_subset left (le_inf hY hY'), entropy_eq_of_support_subset left hY,
+        entropy_eq_of_support_subset left hY', h])
+    (by rw [entropy_inf_of_disjoint_support hd hY on, entropy_eq_of_support_subset left hY,
+        entropy_eq_of_support_subset Finset.subset_union_right on])
   exact ⟨⟨k, _, hk⟩, I', hd, keep, move ▸ on⟩
 
 end AuxiliaryTheory.PartitionRenaming

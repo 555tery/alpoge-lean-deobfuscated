@@ -45,7 +45,7 @@ public import P.Arithmetic.R.RamificationWeightsAndDiscriminant
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open ArithmeticCore.One ArithmeticCore.UniformSelection.HeightDescent
+open ArithmeticCore.One ArithmeticCore.UniformSelection.PolyNorms
 
 theorem rootInvariants2 : InvariantTangentHeightBound :=
   invariant_tangent_height_bound_of_inputs power_series_simple_root_lifting reflected_auxiliary_list_properties coeff_bound_of_critical_points_away_from_one split_companion_aeval_charpoly splitting_from_root_lift_and_companion

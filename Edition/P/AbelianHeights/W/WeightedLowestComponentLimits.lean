@@ -46,17 +46,17 @@ private lemma tendsto_aeval_sum_elim {α β : Type} (F : MvPolynomial (α ⊕ β
   | inr b => exact tendsto_pi_nhds.1 hy b
 
 theorem lowest_component_vanishes_at_limit {α β : Type} [Fintype α] [Fintype β] {P : MvPolynomial (α ⊕ β) ℤ}
-    {j : ℕ} (hLow4 : ∀ i < j, weightedHomogeneousComponent (rightSummandWeight α β) i P = 0) (a : ℝ → α → ℂ)
+    {j : ℕ} (hLowerZero : ∀ i < j, weightedHomogeneousComponent (rightSummandWeight α β) i P = 0) (a : ℝ → α → ℂ)
     (b : ℝ → β → ℂ) (q : ℝ → ℂ) (a₀ : α → ℂ) (b₀ : β → ℂ)
     (ha : Tendsto a atTop (𝓝 a₀)) (hb : Tendsto (fun t => (q t)⁻¹ • b t) atTop (𝓝 b₀))
-    (hq : Tendsto q atTop (𝓝 0)) (hqPos2 : ∀ᶠ t in atTop, q t ≠ 0)
-    (hZeroTerm : ∀ᶠ t in atTop, aeval (Sum.elim (a t) (b t)) P = 0) :
+    (hq : Tendsto q atTop (𝓝 0)) (hqNe7 : ∀ᶠ t in atTop, q t ≠ 0)
+    (hEventuallyZero4 : ∀ᶠ t in atTop, aeval (Sum.elim (a t) (b t)) P = 0) :
     aeval (Sum.elim a₀ b₀) (weightedHomogeneousComponent (rightSummandWeight α β) j P) = 0 := by
   classical
   set c : ℝ → β → ℂ := fun t => (q t)⁻¹ • b t
   set E : ℕ → ℝ → ℂ := fun i t => aeval (Sum.elim (a t) (c t)) (weightedHomogeneousComponent (rightSummandWeight α β) i P)
   set s : Finset ℕ := P.support.image (Finsupp.weight (rightSummandWeight α β)) ∪ Finset.range (j + 1)
-  have hDecomp : P = ∑ i ∈ s, weightedHomogeneousComponent (rightSummandWeight α β) i P := by
+  have hPDecomp : P = ∑ i ∈ s, weightedHomogeneousComponent (rightSummandWeight α β) i P := by
     conv_lhs => rw [← sum_weightedHomogeneousComponent (rightSummandWeight α β) P]
     refine finsum_eq_sum_of_support_subset _ fun m hm => ?_
     by_contra hms
@@ -65,15 +65,15 @@ theorem lowest_component_vanishes_at_limit {α β : Type} [Fintype α] [Fintype 
   have hj : j ∈ s := Finset.mem_union_right _ (Finset.mem_range.2 (Nat.lt_succ_self j))
   set g : ℝ → ℂ := fun t => ∑ i ∈ s, q t ^ (i - j) * E i t
   have hg0 : ∀ᶠ t in atTop, g t = 0 := by
-    filter_upwards [hqPos2, hZeroTerm] with t ht hz
+    filter_upwards [hqNe7, hEventuallyZero4] with t ht hz
     have hb : b t = q t • c t := by simp [c, smul_smul, mul_inv_cancel₀ ht]
     have hsum : q t ^ j * g t = aeval (Sum.elim (a t) (b t)) P := by
-      conv_rhs => rw [hDecomp, hb, map_sum]
+      conv_rhs => rw [hPDecomp, hb, map_sum]
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [aeval_scale_weighted_homogeneous (weightedHomogeneousComponent_isWeightedHomogeneous i P)]
       rcases lt_or_ge i j with hij | hij
-      · simp [E, hLow4 i hij]
+      · simp [E, hLowerZero i hij]
       · rw [← mul_assoc, ← pow_add, Nat.add_sub_cancel' hij]
     rw [hz] at hsum
     exact (mul_eq_zero.1 hsum).resolve_left (pow_ne_zero _ ht)
@@ -81,16 +81,16 @@ theorem lowest_component_vanishes_at_limit {α β : Type} [Fintype α] [Fintype 
       aeval (Sum.elim a₀ b₀) (weightedHomogeneousComponent (rightSummandWeight α β) i P))) :=
     tendsto_finsetSum _ fun i _ =>
       (hq.pow _).mul (tendsto_aeval_sum_elim _ ha hb)
-  have hVal2 : (∑ i ∈ s, (0 : ℂ) ^ (i - j) * aeval (Sum.elim a₀ b₀) (weightedHomogeneousComponent (rightSummandWeight α β) i P)) =
+  have hEvalSum : (∑ i ∈ s, (0 : ℂ) ^ (i - j) * aeval (Sum.elim a₀ b₀) (weightedHomogeneousComponent (rightSummandWeight α β) i P)) =
       aeval (Sum.elim a₀ b₀) (weightedHomogeneousComponent (rightSummandWeight α β) j P) := by
     rw [Finset.sum_eq_single j]
     · simp
     · intro i _ hij
       rcases lt_or_gt_of_ne hij with h | h
-      · simp [hLow4 i h]
+      · simp [hLowerZero i h]
       · simp [zero_pow (Nat.sub_ne_zero_of_lt h)]
     · exact fun h => absurd hj h
-  rw [← hVal2]
+  rw [← hEvalSum]
   exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' (hg0.mono fun t ht => ht.symm))
 
 end ArithmeticCore.AbelianHeights2.BoundedDifferenceChartEquations

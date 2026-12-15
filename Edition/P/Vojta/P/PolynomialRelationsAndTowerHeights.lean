@@ -130,10 +130,10 @@ def JacobianHeightFromFiberExclusion : Prop := GeneratedFieldHeightBound → Hei
   ∀ 𝒟, AllFiberExclusionBounds 𝒟 → LogJacobianHeightBound3 𝒟 fun C L => C * (1 + L)
 
 theorem tower_height_bound (independence : GeneratedFieldHeightBound) (coordinate : HeightProductStatement) (le : PlaceLogJacobianBound)
-    (compare : numberFieldTransferStatement) (point : OpenLocusPointLifting) (hAlgebraic2 : OpenLocusAlgebraicityTransfer)
+    (compare : numberFieldTransferStatement) (point : OpenLocusPointLifting) (logDeriv6 : OpenLocusAlgebraicityTransfer)
     (exchange : AlgebraicDependenceTransfer) (generic2 : GenericFrameFromDualDerivations) (relation : SmallRelationFromTransfer)
     (part : PrimeExclusionFromSmallRelation) (all : FiberExclusionInduction) (final : JacobianHeightFromFiberExclusion) : TowerHeightBound :=
   fun dual contraction 𝒟 gate => final independence coordinate le 𝒟 (all 𝒟
-    (part point hAlgebraic2 exchange (generic2 dual) 𝒟 (relation independence coordinate compare contraction 𝒟 gate)))
+    (part point logDeriv6 exchange (generic2 dual) 𝒟 (relation independence coordinate compare contraction 𝒟 gate)))
 
 end ArithmeticCore.V.SmallHeight

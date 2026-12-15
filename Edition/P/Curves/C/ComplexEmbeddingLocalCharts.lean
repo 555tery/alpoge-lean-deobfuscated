@@ -48,7 +48,7 @@ theorem embedding_mem_generic {F K : Type} [Field F] [Field K] [Algebra F K] {σ
   exact (injective_iff_map_eq_zero χ.1).1 χ.1.injective _ h
 
 theorem embedding_ext_of_two_generators {F K : Type} [Field F] [Field K] [Algebra F K] {σ : F →+* ℂ} {t y : K}
-    (hScaledY : IntermediateField.adjoin F {t, y} = ⊤) {χ χ' : embeddingsOver K σ}
+    (hAdjoinTop27 : IntermediateField.adjoin F {t, y} = ⊤) {χ χ' : embeddingsOver K σ}
     (ht : χ.1 t = χ'.1 t) (hy : χ.1 y = χ'.1 y) : χ = χ' := by
   let S : IntermediateField F K := (RingHom.eqLocusField χ.1 χ'.1).toIntermediateField
     fun x => by
@@ -61,24 +61,24 @@ theorem embedding_ext_of_two_generators {F K : Type} [Field F] [Field K] [Algebr
     · exact hy
   apply Subtype.ext
   ext x
-  have hx : x ∈ S := hS (hScaledY ▸ IntermediateField.mem_top)
+  have hx : x ∈ S := hS (hAdjoinTop27 ▸ IntermediateField.mem_top)
   exact hx
 
 theorem chart2 (hB : GoodReductionData) {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K]
-    (hK : IsFunctionField2 F K) (σ : F →+* ℂ) {t y u s d hyBound2 readIdx : K} (ht : Transcendental F t)
-    (hScaledY : IntermediateField.adjoin F {t, y} = ⊤) (hd : d ≠ 0)
+    (hK : IsFunctionField2 F K) (σ : F →+* ℂ) {t y u s d dy ds : K} (ht : Transcendental F t)
+    (hAdjoinTop27 : IntermediateField.adjoin F {t, y} = ⊤) (hd : d ≠ 0)
     (hu : KaehlerDifferential.D F K u = d • KaehlerDifferential.D F K t)
-    (hy : KaehlerDifferential.D F K y = hyBound2 • KaehlerDifferential.D F K t)
-    (hs : KaehlerDifferential.D F K s = readIdx • KaehlerDifferential.D F K t)
+    (hy : KaehlerDifferential.D F K y = dy • KaehlerDifferential.D F K t)
+    (hs : KaehlerDifferential.D F K s = ds • KaehlerDifferential.D F K t)
     (χ₀ : embeddingsOver K σ) :
-    ∃ (U V : Set ℂ) (hFixE hFixed7 fs : ℂ → ℂ), IsOpen U ∧ IsOpen V ∧ χ₀.1 t ∈ U ∧ χ₀.1 y ∈ V ∧
-      ContinuousOn hFixE U ∧ DifferentiableOn ℂ hFixed7 U ∧ ContinuousOn fs U ∧ Set.InjOn hFixed7 U ∧
-      (∀ χ : embeddingsOver K σ, χ.1 t ∈ U → χ.1 y ∈ V → χ.1 y = hFixE (χ.1 t) ∧
-        χ.1 u = hFixed7 (χ.1 t) ∧ χ.1 d = deriv hFixed7 (χ.1 t) ∧ χ.1 s = fs (χ.1 t)) ∧
+    ∃ (U V : Set ℂ) (yFun uFun fs : ℂ → ℂ), IsOpen U ∧ IsOpen V ∧ χ₀.1 t ∈ U ∧ χ₀.1 y ∈ V ∧
+      ContinuousOn yFun U ∧ DifferentiableOn ℂ uFun U ∧ ContinuousOn fs U ∧ Set.InjOn uFun U ∧
+      (∀ χ : embeddingsOver K σ, χ.1 t ∈ U → χ.1 y ∈ V → χ.1 y = yFun (χ.1 t) ∧
+        χ.1 u = uFun (χ.1 t) ∧ χ.1 d = deriv uFun (χ.1 t) ∧ χ.1 s = fs (χ.1 t)) ∧
       ∀ z ∈ U, z ∈ generic2 σ → ∃ χ : embeddingsOver K σ, χ.1 t = z ∧ χ.1 y ∈ V := by
-  obtain ⟨hNeg, halfSupportIntegral, f1, hStepLe2, hV1, htLower, hy1, hf1, h1, e1⟩ := hB F K hK σ t y y hyBound2 χ₀ ht hScaledY hy
-  obtain ⟨hSq2, hTransformEq, f2, hScaledSum4, hV2, hSq, hy2, hf2, h2, -⟩ := hB F K hK σ t y u d χ₀ ht hScaledY hu
-  obtain ⟨ScaledFormElimination, ChartMaximality, hCombined3, hJoint3, hV3, hCube2, hCubeBound3, hDerivEq9, h3, -⟩ := hB F K hK σ t y s readIdx χ₀ ht hScaledY hs
+  obtain ⟨hNeg, halfSupportIntegral, f1, hStepLe2, hV1, htLower, hy1, hf1, h1, e1⟩ := hB F K hK σ t y y dy χ₀ ht hAdjoinTop27 hy
+  obtain ⟨hSq2, hTransformEq, f2, hScaledSum4, hV2, hSq, hy2, hf2, h2, -⟩ := hB F K hK σ t y u d χ₀ ht hAdjoinTop27 hu
+  obtain ⟨ScaledFormElimination, ChartMaximality, hCombined3, hJoint3, hV3, hCube2, hCubeBound3, hDerivEq9, h3, -⟩ := hB F K hK σ t y s ds χ₀ ht hAdjoinTop27 hs
   have hdNonneg : deriv f2 (χ₀.1 t) ≠ 0 := by
     rw [← (h2 χ₀ hSq hy2).2]
     exact (map_ne_zero_iff _ χ₀.1.injective).2 hd
@@ -99,15 +99,15 @@ theorem chart2 (hB : GoodReductionData) {F K : Type} [Field F] [NumberField F] [
     have hA : hstrict.localInverse f2 _ _ hdNonneg (f2 a) = a := hWRange ha.2
     have hB' : hstrict.localInverse f2 _ _ hdNonneg (f2 b) = b := hWRange hb.2
     rw [← hA, hab, hB']
-  · intro χ hCharpolyRoot hChiValue
-    exact ⟨(h1 χ hCharpolyRoot.1.1.1.1 hChiValue.1.1).1, (h2 χ hCharpolyRoot.1.1.2 hChiValue.1.2).1,
-      (h2 χ hCharpolyRoot.1.1.2 hChiValue.1.2).2, (h3 χ hCharpolyRoot.1.2 hChiValue.2).1⟩
+  · intro χ hChiMem4 hChiY
+    exact ⟨(h1 χ hChiMem4.1.1.1.1 hChiY.1.1).1, (h2 χ hChiMem4.1.1.2 hChiY.1.2).1,
+      (h2 χ hChiMem4.1.1.2 hChiY.1.2).2, (h3 χ hChiMem4.1.2 hChiY.2).1⟩
   · intro z hz hg
-    obtain ⟨χ, hCharpolyRoot, hChiValue⟩ := e1 z hz.1.1.1.1 hg
-    refine ⟨χ, hCharpolyRoot, ?_⟩
+    obtain ⟨χ, hChiMem4, hChiY⟩ := e1 z hz.1.1.1.1 hg
+    refine ⟨χ, hChiMem4, ?_⟩
     have : χ.1 y = f1 z := by
-      rw [← hCharpolyRoot]
-      exact (h1 χ (hCharpolyRoot ▸ hz.1.1.1.1) hChiValue).1
+      rw [← hChiMem4]
+      exact (h1 χ (hChiMem4 ▸ hz.1.1.1.1) hChiY).1
     rw [this]
     exact hz.1.1.1.2
 
@@ -125,13 +125,13 @@ theorem complex_embedding_charts : CommonPointwiseOfComplexBranches := by
   have : Algebra.IsSeparable (IntermediateField.adjoin F {t}) K :=
     Algebra.IsAlgebraic.isSeparable_of_perfectField
   obtain ⟨y, hy⟩ := Field.exists_primitive_element (IntermediateField.adjoin F {t}) K
-  have hScaledY : IntermediateField.adjoin F {t, y} = ⊤ := by
+  have hAdjoinTop27 : IntermediateField.adjoin F {t, y} = ⊤ := by
     rw [← IntermediateField.adjoin_simple_adjoin_simple, hy, IntermediateField.restrictScalars_top]
   have hsep := hbij t ⟨ht, inferInstance⟩
-  obtain ⟨hyBound2, hdy⟩ := hsep.2 (KaehlerDifferential.D F K y)
-  obtain ⟨readIdx, hds⟩ := hsep.2 (KaehlerDifferential.D F K s)
-  choose U V hFixE hFixed7 fs hUo hVo htU hyV hfy hfu hFrameEstimate hinj hVal2 hex using
-    fun χ₀ => complex_embedding_charts.chart2 hB hK σ ht hScaledY hd hu hdy.symm hds.symm χ₀
+  obtain ⟨dy, hdy⟩ := hsep.2 (KaehlerDifferential.D F K y)
+  obtain ⟨ds, hds⟩ := hsep.2 (KaehlerDifferential.D F K s)
+  choose U V yFun uFun fs hUo hVo htU hyV hfy hfu hAnalytic59 hinj hVal2 hex using
+    fun χ₀ => complex_embedding_charts.chart2 hB hK σ ht hAdjoinTop27 hd hu hdy.symm hds.symm χ₀
   by_cases hE : IsEmpty (embeddingsOver K σ)
   · refine ⟨fun _ => ∅, fun _ => id, fun _ => id, fun _ => id,
       { toFun := fun χ => hE.elim χ, invFun := fun x => (Set.notMem_empty _ x.2.2).elim,
@@ -159,7 +159,7 @@ theorem complex_embedding_charts : CommonPointwiseOfComplexBranches := by
     obtain ⟨n, rfl⟩ := hT
     exact ⟨n, h⟩
   let M : ℕ → Set ℂ := fun n => {z | z ∈ U (g n) ∧ z ∈ complex_embedding_charts.generic2 σ ∧
-    ∀ k < n, ¬ (z ∈ U (g k) ∧ hFixE (g n) z ∈ V (g k))}
+    ∀ k < n, ¬ (z ∈ U (g k) ∧ yFun (g n) z ∈ V (g k))}
   have hmem : ∀ χ : embeddingsOver K σ, χ.1 t ∈ M (Nat.find (hcov' χ)) := by
     intro χ
     have sp := Nat.find_spec (hcov' χ)
@@ -175,7 +175,7 @@ theorem complex_embedding_charts : CommonPointwiseOfComplexBranches := by
         have sp := Nat.find_spec (hcov' χ)
         have hc := Classical.choose_spec
           (hex (g (Nat.find (hcov' χ))) (χ.1 t) (hmem χ).1 (hmem χ).2.1)
-        refine complex_embedding_charts.embedding_ext_of_two_generators hScaledY hc.1 ?_
+        refine complex_embedding_charts.embedding_ext_of_two_generators hAdjoinTop27 hc.1 ?_
         have ht' : (Classical.choose
             (hex (g (Nat.find (hcov' χ))) (χ.1 t) (hmem χ).1 (hmem χ).2.1)).1 t ∈
             U (g (Nat.find (hcov' χ))) := by
@@ -196,16 +196,16 @@ theorem complex_embedding_charts : CommonPointwiseOfComplexBranches := by
           rw [← hc.1, ← (hVal2 _ χ hP.1 hP.2).1]
           exact sp.2
         exact Sigma.subtype_ext hAbsBound hc.1 }
-  refine ⟨M, fun n => hFixed7 (g n), fun n => deriv (hFixed7 (g n)), fun n => fs (g n), e, ?_, ?_⟩
+  refine ⟨M, fun n => uFun (g n), fun n => deriv (uFun (g n)), fun n => fs (g n), e, ?_, ?_⟩
   · intro n
     have hM : M n = U (g n) ∩ complex_embedding_charts.generic2 σ ∩
-        ⋂ k, ⋂ (_ : k < n), (U (g n) ∩ U (g k) ∩ hFixE (g n) ⁻¹' V (g k))ᶜ := by
+        ⋂ k, ⋂ (_ : k < n), (U (g n) ∩ U (g k) ∩ yFun (g n) ⁻¹' V (g k))ᶜ := by
       ext z
       simp only [M, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter, Set.mem_compl_iff,
         Set.mem_preimage]
       exact ⟨fun ⟨a, b, c⟩ => ⟨⟨a, b⟩, fun k hk h => c k hk ⟨h.1.2, h.2⟩⟩,
         fun ⟨⟨a, b⟩, c⟩ => ⟨a, b, fun k hk h => c k hk ⟨⟨a, h.1⟩, h.2⟩⟩⟩
-    refine ⟨?_, (hinj (g n)).mono fun z hz => hz.1, (hFrameEstimate (g n)).mono fun z hz => hz.1,
+    refine ⟨?_, (hinj (g n)).mono fun z hz => hz.1, (hAnalytic59 (g n)).mono fun z hz => hz.1,
       ((hfu (g n)).deriv (hUo (g n))).continuousOn.mono fun z hz => hz.1,
       fun z hz => ((hfu (g n)).differentiableAt ((hUo (g n)).mem_nhds hz.1)).hasDerivAt⟩
     rw [hM]

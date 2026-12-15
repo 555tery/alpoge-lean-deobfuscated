@@ -222,7 +222,8 @@ theorem sum_paired_entropy_gaps_le {ε θ : ℝ} (hε : 0 < ε) (hLeOne : ε ≤
     positivity
   · have hm : 0 < m := lt_of_lt_of_le hp hpPow
     have hCD := sum_entropy_gap_small_left s n hs C D hCNonneg hD0 hUpperBound2 hTheta hTheta8 hp hpPow hC
-    have hAB := sum_entropy_gap_small_right s n hs A B hNonneg hB0 hAMem hε hLeOne hTheta hTheta8 hTauNonneg hLogBound28 hξ hPhiXiEq hp hpPow hw0 hw hB
+    have hAB := sum_entropy_gap_small_right s n hs A B hNonneg hB0 hAMem hε hLeOne hTheta hTheta8 hTauNonneg
+        hLogBound28 hξ hPhiXiEq hp hpPow hw0 hw hB
     rw [sum_add_distrib]
     have hM : p ≤ m * tailWeight (p / m) := by
       have hφ2 : m * tailWeight (p / m) = p * (1 + (Real.log m - Real.log p)) := by

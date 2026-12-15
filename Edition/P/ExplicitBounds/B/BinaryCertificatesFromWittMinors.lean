@@ -24,7 +24,8 @@ theorem certificateDegreeBound : FrobeniusHomogeneousInDerivIdeal := by
   push_cast
   ring
 
-theorem bounded_binary_minor_certificate : SignedMinorReductionStatement := binary_reduction_assembly certificateDegreeBound generic_specialization_filtration
+theorem bounded_binary_minor_certificate : SignedMinorReductionStatement :=
+    binary_reduction_assembly certificateDegreeBound generic_specialization_filtration
     witt_signed_minor_properties min_weight_coeff_eval_pair_derivative pair_coeff_weight_and_nonvanishing
 
 end ArithBounds.SubspaceTheorem2

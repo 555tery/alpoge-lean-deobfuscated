@@ -38,13 +38,13 @@ theorem block_weighted_tangent_sum {F : Type} [Field F] {x : S.σ ⊕ S.ν → F
     (h : S.satisfiesStageHypotheses x v) (B : S.B) (l : S.σ ⊕ S.ν) :
     ∑ r ∈ univ.filter (fun r => S.β (.inl r) = B), x (.inl r) * v r l =
       if S.β l = B then x l else 0 := by
-  obtain ⟨hz, hDetAux4, hWitness, htan⟩ := h
+  obtain ⟨hz, hInner, hOuter, htan⟩ := h
   obtain ⟨w, hw⟩ : ∃ w : S.σ ⊕ S.ν → F, ∀ l, w l = (if S.β l = B then x l else 0) -
       ∑ r ∈ univ.filter (fun r => S.β (.inl r) = B), x (.inl r) * v r l := ⟨_, fun _ => rfl⟩
   have hwl : ∀ t, w (.inl t) = 0 := by
     intro t
     rw [hw]
-    simp only [hWitness, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_filter, Finset.mem_univ,
+    simp only [hOuter, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_filter, Finset.mem_univ,
       true_and]
     split_ifs <;> simp
   have hwt : ∀ i, ∑ l, w l * aeval x (pderiv l (S.ρ i)) = 0 := by
@@ -59,7 +59,7 @@ theorem block_weighted_tangent_sum {F : Type} [Field F] {x : S.σ ⊕ S.ν → F
       simp only [mul_assoc, ← Finset.mul_sum, htan r i, mul_zero]
     rw [h1, Finset.sum_eq_zero fun r _ => h2 r, sub_zero]
   have hwr : (fun j => w (.inr j)) = 0 := by
-    apply Matrix.eq_zero_of_mulVec_eq_zero hDetAux4
+    apply Matrix.eq_zero_of_mulVec_eq_zero hInner
     funext i
     have e := hwt i
     rw [Fintype.sum_sum_type] at e
@@ -113,16 +113,16 @@ theorem minor_le_mul_update_max_coord {F : Type} [Field F] {x : S.σ ⊕ S.ν �
       rfl
     rw [← lhs, ← rhs]
     exact e.symm
-  obtain ⟨t0, hPos12, hMaximal6⟩ := Finset.exists_max_image (univ.filter fun t => S.β (.inl t) = S.β (.inl s))
+  obtain ⟨t0, ht0Mem, ht0Max⟩ := Finset.exists_max_image (univ.filter fun t => S.β (.inl t) = S.β (.inl s))
     (fun t => abv (exists_eval_det_ne_zero_of_indep S v (Function.update I t b))) ⟨s, by simp⟩
-  refine ⟨t0, (Finset.mem_filter.mp hPos12).2, ?_⟩
-  have hBase27 : 0 < abv (x b) := abv.pos hxb
+  refine ⟨t0, (Finset.mem_filter.mp ht0Mem).2, ?_⟩
+  have hAbvPos : 0 < abv (x b) := abv.pos hxb
   have hsum := hκ (fun t => (if S.β (I t) = S.β (.inl s) then x (I t) else 0) *
       exists_eval_det_ne_zero_of_indep S v (Function.update I t b)) (abv (x b) * abv (exists_eval_det_ne_zero_of_indep S v (Function.update I t0 b)))
     (by positivity) (fun t => by
-      split_ifs with hLimitAux
+      split_ifs with hInLambda
       · rw [map_mul]
-        exact mul_le_mul (hmax _ hLimitAux) (hMaximal6 t (by simp [← hI t, hLimitAux])) (abv.nonneg _) (abv.nonneg _)
+        exact mul_le_mul (hmax _ hInLambda) (ht0Max t (by simp [← hI t, hInLambda])) (abv.nonneg _) (abv.nonneg _)
       · simp only [zero_mul, map_zero]
         positivity)
   rw [← key, map_mul] at hsum
@@ -130,7 +130,7 @@ theorem minor_le_mul_update_max_coord {F : Type} [Field F] {x : S.σ ⊕ S.ν �
       (κ * abv (exists_eval_det_ne_zero_of_indep S v (Function.update I t0 b))) * abv (x b) := by
     calc _ ≤ κ * (abv (x b) * abv (exists_eval_det_ne_zero_of_indep S v (Function.update I t0 b))) := hsum
       _ = _ := by ring
-  exact le_of_mul_le_mul_right h2 hBase27
+  exact le_of_mul_le_mul_right h2 hAbvPos
 
 theorem abs_minor_comp_perm {F : Type} [Field F] (abv : AbsoluteValue F ℝ) (v : S.σ → S.σ ⊕ S.ν → F)
     (I : S.σ → S.σ ⊕ S.ν) (e : Equiv.Perm S.σ) : abv (exists_eval_det_ne_zero_of_indep S v (I ∘ e)) = abv (exists_eval_det_ne_zero_of_indep S v I) := by
@@ -141,7 +141,7 @@ theorem abs_minor_comp_perm {F : Type} [Field F] (abv : AbsoluteValue F ℝ) (v 
   rcases Int.units_eq_one_or (Equiv.Perm.sign e) with he | he <;> simp [he]
 
 theorem exists_near_maximal_minor {F : Type} [Field F] {x : S.σ ⊕ S.ν → F} {v : S.σ → S.σ ⊕ S.ν → F}
-    (h : S.satisfiesStageHypotheses x v) {lead : S.B → S.σ} (abv : AbsoluteValue F ℝ) (κ : ℝ) (hKappaLe : 1 ≤ κ)
+    (h : S.satisfiesStageHypotheses x v) {lead : S.B → S.σ} (abv : AbsoluteValue F ℝ) (κ : ℝ) (hOneLeCard3 : 1 ≤ κ)
     (hκ : ∀ (f : S.σ → F) (m : ℝ), 0 ≤ m → (∀ i, abv (f i) ≤ m) → abv (∑ i, f i) ≤ κ * m)
     (b : S.B → S.σ ⊕ S.ν) (hb : ∀ s, S.β (b (S.β (.inl s))) = S.β (.inl s))
     (hmax : ∀ s l, S.β l = S.β (.inl s) → abv (x l) ≤ abv (x (b (S.β (.inl s)))))
@@ -153,46 +153,46 @@ theorem exists_near_maximal_minor {F : Type} [Field F] {x : S.σ ⊕ S.ν → F}
   classical
   set good : Finset (S.σ → S.σ ⊕ S.ν) := univ.filter fun I => (∀ t, S.β (I t) = S.β (.inl t)) ∧
     ∀ s, lead (S.β (.inl s)) = s → I s = b (S.β (.inl s)) with hGood
-  have hNonzero : good.Nonempty := by
+  have hGoodNonempty : good.Nonempty := by
     refine ⟨fun t => if lead (S.β (.inl t)) = t then b (S.β (.inl t)) else .inl t, ?_⟩
     simp only [hGood, Finset.mem_filter, Finset.mem_univ, true_and]
     refine ⟨fun t => ?_, fun s hs => by simp [hs]⟩
     split_ifs
     · exact hb t
     · rfl
-  obtain ⟨I, hIndexCardLe2, hISpec2⟩ := Finset.exists_max_image good (fun I => abv (exists_eval_det_ne_zero_of_indep S v I)) hNonzero
-  have hFilterMem2 := hIndexCardLe2
-  simp only [hGood, Finset.mem_filter, Finset.mem_univ, true_and] at hFilterMem2
-  refine ⟨I, hFilterMem2.1, hFilterMem2.2, ?_⟩
-  set badLocus : (S.σ → S.σ ⊕ S.ν) → Finset S.σ := fun J =>
-    univ.filter fun r => lead (S.β (.inl r)) = r ∧ J r ≠ b (S.β (.inl r)) with hBadCard
-  have hMBound : 0 ≤ abv (exists_eval_det_ne_zero_of_indep S v I) := abv.nonneg _
-  have isGeneric_of_cover : ∀ J, (∀ t, S.β (J t) = S.β (.inl t)) → badLocus J = ∅ → abv (exists_eval_det_ne_zero_of_indep S v J) ≤ abv (exists_eval_det_ne_zero_of_indep S v I) := by
-    intro J hIndexJ hbAux4
-    apply hISpec2
+  obtain ⟨I, hIMem, hIMax⟩ := Finset.exists_max_image good (fun I => abv (exists_eval_det_ne_zero_of_indep S v I)) hGoodNonempty
+  have hIGood := hIMem
+  simp only [hGood, Finset.mem_filter, Finset.mem_univ, true_and] at hIGood
+  refine ⟨I, hIGood.1, hIGood.2, ?_⟩
+  set badSet : (S.σ → S.σ ⊕ S.ν) → Finset S.σ := fun J =>
+    univ.filter fun r => lead (S.β (.inl r)) = r ∧ J r ≠ b (S.β (.inl r)) with hSDef9
+  have hAbvNonneg : 0 ≤ abv (exists_eval_det_ne_zero_of_indep S v I) := abv.nonneg _
+  have hMaxEmpty : ∀ J, (∀ t, S.β (J t) = S.β (.inl t)) → badSet J = ∅ → abv (exists_eval_det_ne_zero_of_indep S v J) ≤ abv (exists_eval_det_ne_zero_of_indep S v I) := by
+    intro J hIndexJ hEmpty
+    apply hIMax
     simp only [hGood, Finset.mem_filter, Finset.mem_univ, true_and]
     refine ⟨hIndexJ, fun s hs => ?_⟩
-    by_contra hNonzero
-    have hmem : s ∈ badLocus J := by simp [hBadCard, hs, hNonzero]
-    rw [hbAux4] at hmem
+    by_contra hGoodNonempty
+    have hmem : s ∈ badSet J := by simp [hSDef9, hs, hGoodNonempty]
+    rw [hEmpty] at hmem
     simp at hmem
-  have step : ∀ n : ℕ, ∀ J, (∀ t, S.β (J t) = S.β (.inl t)) → (badLocus J).card ≤ n →
+  have step : ∀ n : ℕ, ∀ J, (∀ t, S.β (J t) = S.β (.inl t)) → (badSet J).card ≤ n →
       abv (exists_eval_det_ne_zero_of_indep S v J) ≤ κ ^ n * abv (exists_eval_det_ne_zero_of_indep S v I) := by
     intro n
     induction n with
     | zero =>
       intro J hIndexJ hc
-      simpa using isGeneric_of_cover J hIndexJ (Finset.card_eq_zero.mp (Nat.le_zero.mp hc))
+      simpa using hMaxEmpty J hIndexJ (Finset.card_eq_zero.mp (Nat.le_zero.mp hc))
     | succ n ih =>
       intro J hIndexJ hc
-      by_cases hbAux4 : badLocus J = ∅
-      · calc abv (exists_eval_det_ne_zero_of_indep S v J) ≤ abv (exists_eval_det_ne_zero_of_indep S v I) := isGeneric_of_cover J hIndexJ hbAux4
-          _ ≤ κ ^ (n + 1) * abv (exists_eval_det_ne_zero_of_indep S v I) := le_mul_of_one_le_left hMBound (one_le_pow₀ hKappaLe)
-      obtain ⟨s, hs⟩ := Finset.nonempty_iff_ne_empty.mpr hbAux4
-      have hs' : lead (S.β (.inl s)) = s ∧ J s ≠ b (S.β (.inl s)) := by simpa [hBadCard] using hs
+      by_cases hEmpty : badSet J = ∅
+      · calc abv (exists_eval_det_ne_zero_of_indep S v J) ≤ abv (exists_eval_det_ne_zero_of_indep S v I) := hMaxEmpty J hIndexJ hEmpty
+          _ ≤ κ ^ (n + 1) * abv (exists_eval_det_ne_zero_of_indep S v I) := le_mul_of_one_le_left hAbvNonneg (one_le_pow₀ hOneLeCard3)
+      obtain ⟨s, hs⟩ := Finset.nonempty_iff_ne_empty.mpr hEmpty
+      have hs' : lead (S.β (.inl s)) = s ∧ J s ≠ b (S.β (.inl s)) := by simpa [hSDef9] using hs
       obtain ⟨t, ht, hle⟩ := minor_le_mul_update_max_coord S h abv κ hκ hIndexJ s (hb s) (hmax s) (hxb s)
       set J' : S.σ → S.σ ⊕ S.ν := Function.update J t (b (S.β (.inl s))) ∘ Equiv.swap s t with hJ'
-      have hJPrimeAux : ∀ r, S.β (J' r) = S.β (.inl r) := by
+      have hJSwapBeta : ∀ r, S.β (J' r) = S.β (.inl r) := by
         intro r
         simp only [hJ', Function.comp_apply]
         by_cases hrs : r = s
@@ -201,9 +201,9 @@ theorem exists_near_maximal_minor {F : Type} [Field F] {x : S.σ ⊕ S.ν → F}
         · have hst : s ≠ t := fun hh => hrs (hSmallPowLeHalf.trans hh.symm)
           rw [hSmallPowLeHalf, Equiv.swap_apply_right, Function.update_of_ne hst, hIndexJ s, ← ht]
         · rw [Equiv.swap_apply_of_ne_of_ne hrs hSmallPowLeHalf, Function.update_of_ne hSmallPowLeHalf, hIndexJ r]
-      have hsub : badLocus J' ⊆ (badLocus J).erase s := by
+      have hsub : badSet J' ⊆ (badSet J).erase s := by
         intro r hr
-        have hr' : lead (S.β (.inl r)) = r ∧ J' r ≠ b (S.β (.inl r)) := by simpa [hBadCard] using hr
+        have hr' : lead (S.β (.inl r)) = r ∧ J' r ≠ b (S.β (.inl r)) := by simpa [hSDef9] using hr
         have hrs : r ≠ s := by
           intro hh
           apply hr'.2
@@ -212,17 +212,17 @@ theorem exists_near_maximal_minor {F : Type} [Field F] {x : S.σ ⊕ S.ν → F}
           intro hh
           apply hrs
           rw [← hr'.1, hh, ht, hs'.1]
-        have hJEq5 : J' r = J r := by
+        have hJSwapEq : J' r = J r := by
           rw [hJ', Function.comp_apply, Equiv.swap_apply_of_ne_of_ne hrs hSmallPowLeHalf, Function.update_of_ne hSmallPowLeHalf]
         rw [Finset.mem_erase]
         refine ⟨hrs, ?_⟩
-        simp only [hBadCard, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨hr'.1, hJEq5 ▸ hr'.2⟩
-      have hc' : (badLocus J').card ≤ n := by
+        simp only [hSDef9, Finset.mem_filter, Finset.mem_univ, true_and]
+        exact ⟨hr'.1, hJSwapEq ▸ hr'.2⟩
+      have hc' : (badSet J').card ≤ n := by
         have h1 := Finset.card_le_card hsub
         rw [Finset.card_erase_of_mem hs] at h1
         omega
-      have h2 := ih J' hJPrimeAux hc'
+      have h2 := ih J' hJSwapBeta hc'
       rw [hJ', abs_minor_comp_perm S] at h2
       calc abv (exists_eval_det_ne_zero_of_indep S v J) ≤ κ * abv (exists_eval_det_ne_zero_of_indep S v (Function.update J t (b (S.β (.inl s))))) := hle
         _ ≤ κ * (κ ^ n * abv (exists_eval_det_ne_zero_of_indep S v I)) := mul_le_mul_of_nonneg_left h2 (by linarith)

@@ -46,7 +46,7 @@ theorem BoundedRepresentation.fin (a : BoundedRepresentation g I) : ∃ m ≤ (g
   exact Submodule.span_le_restrictScalars k _ _ (p2.ge (Submodule.subset_span m))
 theorem liftToGenericFiber (H : TwistedTorsionFiberOfHeightBounds k b h) {α : Type} [Fintype α] {q : α → MvPolynomial σ k} {I : α → Ideal (MvPolynomial σ k)} {R : ℕ}
     (hq : ∀ a, (q a).totalDegree ≤ g) (hI : ∀ a, BoundedRepresentation g (I a)) (hIndexJ : ∀ y, y ∈ J ↔ ∀ a, y * q a ∈ I a) (r1 : b ≤ R)
-    (r2 : Fintype.card σ ≤ R) (hImageEq2 : g ≤ R) (evalFour : Fintype.card α * (g + 1) ^ Fintype.card σ + 1 ≤ R) : BoundedRepresentation (h R) J := by
+    (r2 : Fintype.card σ ≤ R) (hPowLe45 : g ≤ R) (hDegreeLe11 : Fintype.card α * (g + 1) ^ Fintype.card σ + 1 ≤ R) : BoundedRepresentation (h R) J := by
   classical
   choose m m1 p p1 p2 using fun a => (hI a).fin
   let M : Matrix α (Option (Σ a, Fin (m a))) (MvPolynomial σ k) := fun a o => o.elim (q a) fun c => if c.1 = a then -p c.1 c.2 else 0
@@ -59,9 +59,9 @@ theorem liftToGenericFiber (H : TwistedTorsionFiberOfHeightBounds k b h) {α : T
     (Ideal.span {p | p ∈ J ∧ p.totalDegree ≤ h R}))).2
     (fun x m => Ideal.subset_span (show x none ∈ J ∧ _ from ⟨(hIndexJ _).2 fun a => (p2 a).le
       (Ideal.mem_span_range_iff_exists_fun.2 ⟨_, (e x).1 m.1 a⟩), m.2 none⟩))
-    (H σ _ _ R M r1 r2 ?_ (fun a o => le_trans ?_ hImageEq2) (fun o => o.elim y fun i => c i.1 i.2) ((e _).2 hc))
+    (H σ _ _ R M r1 r2 ?_ (fun a o => le_trans ?_ hPowLe45) (fun o => o.elim y fun i => c i.1 i.2) ((e _).2 hc))
   · rw [Fintype.card_option, Fintype.card_sigma]
-    exact le_trans (Nat.succ_le_succ (by simpa using Finset.sum_le_card_nsmul Finset.univ m _ fun a _ => m1 a)) evalFour
+    exact le_trans (Nat.succ_le_succ (by simpa using Finset.sum_le_card_nsmul Finset.univ m _ fun a _ => m1 a)) hDegreeLe11
   · cases o
     · exact hq a
     · simp only [M, Option.elim]
@@ -88,7 +88,7 @@ theorem boundedGenerated_integralClosure_ideal (H : TwistedTorsionFiberOfHeightB
     (g1 : q.totalDegree ≤ g₀) (g2 : d.totalDegree + e.totalDegree ≤ g₀) (hComp10 : b ≤ g₀) (hComp11 : Fintype.card σ ≤ g₀) :
     BoundedRepresentation ((intStep h)^[2 * N] g₀) (genericFiberMap π e (integralClosure S L).toSubmodule) := by
   have n0 := r.algebraMap_ne_zero4
-  have complexInvariant_minPrime : ∀ (W : Submodule S L) p, p ∈ genericFiberMap π e W ↔ algebraMap S L (π p) / algebraMap S L (π e) ∈ W := fun W p => by
+  have hMemIffQuotientMem : ∀ (W : Submodule S L) p, p ∈ genericFiberMap π e W ↔ algebraMap S L (π p) / algebraMap S L (π e) ∈ W := fun W p => by
     rw [div_eq_mul_inv, ← Algebra.smul_def]; rfl
   have slotDegree : ∀ e (I : Ideal _) w, w ∈ Ideal.span {e} * I ⊔ Ideal.span {q} ↔
       ∃ p ∈ I, algebraMap S L (π e) * algebraMap S L (π p) = algebraMap S L (π w) := fun e I w => by
@@ -96,7 +96,7 @@ theorem boundedGenerated_integralClosure_ideal (H : TwistedTorsionFiberOfHeightB
     exact ⟨by rintro ⟨_, ⟨p, m, rfl⟩, z, z0, rfl⟩; exact ⟨p, m, by rw [map_add, z0, add_zero]⟩, fun ⟨p, m, a⟩ =>
       ⟨_, ⟨p, m, rfl⟩, w - e * p, by rw [map_sub, a, sub_self], add_sub_cancel _ _⟩⟩
   have rep : ∀ x : L, IsIntegral S x → ∃ p, algebraMap S L (π p) / algebraMap S L (π e) = x := fun x m => by
-    obtain ⟨p, a⟩ := unitaryLieAlgebra.exists.1 (r.hDecomp7 x m)
+    obtain ⟨p, a⟩ := unitaryLieAlgebra.exists.1 (r.integral_mul_mem x m)
     exact ⟨p, by rw [a, Algebra.smul_def, mul_div_cancel_left₀ _ n0]⟩
   rw [← r.top]
   suffices ∀ i, g₀ ≤ (intStep h)^[2 * i] g₀ ∧ BoundedRepresentation ((intStep h)^[2 * i] g₀) (genericFiberMap π e (Or (π e) (π d) i : Subalgebra S L).toSubmodule) from (this N).2
@@ -104,7 +104,7 @@ theorem boundedGenerated_integralClosure_ideal (H : TwistedTorsionFiberOfHeightB
   induction i with
   | zero =>
     refine ⟨le_rfl, (congrArg (BoundedRepresentation g₀) (Ideal.ext fun w => ?_)).mpr ((boundedGenerated_top (g := 0)).slotDegree (e := e) (by omega) g1)⟩
-    rw [complexInvariant_minPrime, slotDegree]
+    rw [hMemIffQuotientMem, slotDegree]
     refine Algebra.mem_bot.trans (unitaryLieAlgebra.exists.trans (exists_congr fun p => ?_))
     rw [eq_div_iff n0, mul_comm]
     simp
@@ -123,11 +123,11 @@ theorem boundedGenerated_integralClosure_ideal (H : TwistedTorsionFiberOfHeightB
           refine unitaryLieAlgebra.exists.trans (exists_congr fun p => ?_)
           simp only [Algebra.smul_def, map_mul, Submodule.mem_top, true_and]
           rw [← mul_assoc, mul_div_cancel₀ _ n0, mul_div_assoc', eq_div_iff n0, mul_right_comm]
-        simp only [complexInvariant_minPrime, ← k]
+        simp only [hMemIffQuotientMem, ← k]
         exact and_congr_right fun _ => ⟨fun a w m => a _ m, fun a x m => (rep x (l m)).elim fun w z => z ▸ a w (z.symm ▸ m)⟩)
       (by omega) (by omega)
     refine ⟨v.trans (u _), boundedGenerated_colon_ideal H boundedGenerated_top h1 (h1.slotDegree (e := e) (q := q) (by omega) (by omega)) (fun y => ?_) (by omega) (by omega)⟩
-    simp only [complexInvariant_minPrime, slotDegree, map_mul, Submodule.mem_top, true_and]
+    simp only [hMemIffQuotientMem, slotDegree, map_mul, Submodule.mem_top, true_and]
     refine ⟨fun a w m => ?_, fun a x m => ?_⟩
     · obtain ⟨p, z⟩ := rep _ (l (a _ m).1)
       refine ⟨p, by rw [z]; exact a _ m, ?_⟩
@@ -147,7 +147,7 @@ theorem hqMem3 [FaithfulSMul A S] {q : Polynomial A} (m : q.Monic) (i : Irreduci
 attribute [local instance] FractionRing.liftAlgebra in
 theorem gatherAt [Algebra ℚ A] (pb : PowerBasis A S) {A' : Type} [CommRing A'] [IsDomain A'] (ψ : A ≃+* Polynomial A') {D d : A} (normExponent : (ψ D).Monic)
     {μ m : ℕ} (hμ : (ψ D).natDegree ≤ μ) (r : IsRadical d) (d1 : d ∣ D) (d2 : D ∣ d ^ m) (d0 : d ≠ 0) {𝒟 : S}
-    (hNormalize : 𝒟 = (minpoly A pb.gen).derivative.aeval pb.gen) (d3 : 𝒟 ∣ algebraMap A S D) :
+    (hDenomDef : 𝒟 = (minpoly A pb.gen).derivative.aeval pb.gen) (d3 : 𝒟 ∣ algebraMap A S D) :
     LevelFunction (FractionRing S) 𝒟 (algebraMap A S d) ((algebraMap A S).comp (ψ.symm.toRingHom.comp Polynomial.C)) (pb.dim * μ) := by
   have := Module.Free.of_basis pb.basis
   have := pb.finite
@@ -157,12 +157,12 @@ theorem gatherAt [Algebra ℚ A] (pb : PowerBasis A S) {A' : Type} [CommRing A']
   let ι := IsScalarTower.toAlgHom A S L
   have ii : Function.Injective (algebraMap S L) := IsFractionRing.injective S L
   have iA := FaithfulSMul.algebraMap_injective A S
-  have D_one_pos : algebraMap A S D ≠ 0 := (map_ne_zero_iff _ iA).2 fun z => normExponent.ne_zero (by rw [z, map_zero])
-  have n0 := (map_ne_zero_iff _ ii).2 (ne_zero_of_dvd_ne_zero D_one_pos d3)
+  have hMapDNeZero : algebraMap A S D ≠ 0 := (map_ne_zero_iff _ iA).2 fun z => normExponent.ne_zero (by rw [z, map_zero])
+  have n0 := (map_ne_zero_iff _ ii).2 (ne_zero_of_dvd_ne_zero hMapDNeZero d3)
   have it : ∀ s, IsIntegral A (algebraMap S L s) := fun s => (Algebra.IsIntegral.isIntegral s).map ι
   have t1 : Algebra.adjoin A {algebraMap S L pb.gen} = ι.range := by
     rw [← Algebra.map_top, ← pb.adjoin_gen_eq_top, AlgHom.map_adjoin_singleton]; rfl
-  have zilber_pink_of_orthogonal_to_both : Algebra.adjoin K {algebraMap S L pb.gen} = ⊤ := by
+  have hAdjoinGenTop : Algebra.adjoin K {algebraMap S L pb.gen} = ⊤ := by
     rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic (it _).tower_top.isAlgebraic]
     have t2 := fun s => t1.ge.trans (Algebra.adjoin_le (S := (IntermediateField.adjoin K {algebraMap S L pb.gen}).toSubalgebra.restrictScalars A)
       (Set.singleton_subset_iff.2 (IntermediateField.mem_adjoin_simple_self K _))) ⟨s, rfl⟩
@@ -170,47 +170,47 @@ theorem gatherAt [Algebra ℚ A] (pb : PowerBasis A S) {A' : Type} [CommRing A']
     obtain ⟨a, b, -, rfl⟩ := IsFractionRing.div_surjective (A := S) x
     exact IntermediateField.div_mem _ (t2 a) (t2 b)
   have du : ∀ x : L, (∀ s, ∃ t, algebraMap A K t = Algebra.trace K L (x * algebraMap S L s)) ↔ ∃ s, algebraMap S L s = 𝒟 • x := fun x => by
-    have e := SetLike.ext_iff.1 (traceForm_dualSubmodule_adjoin A K zilber_pink_of_orthogonal_to_both (it _)) x
+    have e := SetLike.ext_iff.1 (traceForm_dualSubmodule_adjoin A K hAdjoinGenTop (it _)) x
     rw [minpoly.isIntegrallyClosed_eq_field_fractions K L (Algebra.IsIntegral.isIntegral (R := A) pb.gen), Polynomial.derivative_map,
-      Polynomial.aeval_map_algebraMap, Polynomial.aeval_algebraMap_apply, ← hNormalize, t1, LinearMap.BilinForm.mem_dualSubmodule,
+      Polynomial.aeval_map_algebraMap, Polynomial.aeval_algebraMap_apply, ← hDenomDef, t1, LinearMap.BilinForm.mem_dualSubmodule,
       Submodule.mem_smul_pointwise_iff_exists] at e
     refine ⟨fun a => ?_, fun ⟨s, a⟩ w => Submodule.mem_one.1 (e.2 ⟨_, ⟨s, rfl⟩, ?_⟩ _ ⟨w, rfl⟩)⟩
     · obtain ⟨_, ⟨s, rfl⟩, rfl⟩ := e.1 (by rintro _ ⟨s, rfl⟩; exact Submodule.mem_one.2 (a s))
       exact ⟨s, by rw [Algebra.smul_def, smul_eq_mul, mul_inv_cancel_left₀ n0]; rfl⟩
     · exact (inv_mul_eq_iff_eq_mul₀ n0).2 (a.trans (Algebra.smul_def _ _))
   have δ0 := (map_ne_zero_iff _ (IsFractionRing.injective A K)).2 d0
-  have hInvol : ∀ x : L, (∀ s, ∃ t, algebraMap A K (d * t) = Algebra.trace K L (x * algebraMap S L s)) ↔
+  have hTraceConditionIff : ∀ x : L, (∀ s, ∃ t, algebraMap A K (d * t) = Algebra.trace K L (x * algebraMap S L s)) ↔
       ∃ s, algebraMap A S d • algebraMap S L s = 𝒟 • x := fun x => by
     have := du ((algebraMap A K d)⁻¹ • x)
     simp only [smul_mul_assoc, map_smul, Algebra.smul_def 𝒟, mul_smul_comm, eq_inv_smul_iff₀ δ0, algebraMap_smul] at this
     simpa only [algebraMap_smul, map_mul, Algebra.smul_def 𝒟, Algebra.smul_def (A := K) d] using this
-  have coordWeight : ∀ s, algebraMap A S D ∣ s ↔ ∀ i, ψ (pb.basis.repr s i) %ₘ ψ D = 0 := fun s => by
+  have hDvdIffModZero : ∀ s, algebraMap A S D ∣ s ↔ ∀ i, ψ (pb.basis.repr s i) %ₘ ψ D = 0 := fun s => by
     simp only [Polynomial.modByMonic_eq_zero_iff_dvd normExponent, map_dvd_iff]
     refine ⟨by rintro ⟨c, rfl⟩ i; rw [← Algebra.smul_def, map_smul]; exact dvd_mul_right _ _, fun a => ?_⟩
     rw [← pb.basis.sum_repr s]
     exact Finset.dvd_sum fun i _ => by rw [Algebra.smul_def]; exact (map_dvd _ (a i)).mul_right _
-  have shifted_power_root_bound : ∀ a s i, ψ (pb.basis.repr (((algebraMap A S).comp (ψ.symm.toRingHom.comp Polynomial.C)) a * s) i) =
+  have hReprScalarMul : ∀ a s i, ψ (pb.basis.repr (((algebraMap A S).comp (ψ.symm.toRingHom.comp Polynomial.C)) a * s) i) =
       a • ψ (pb.basis.repr s i) := fun a s i => by
     rw [RingHom.comp_apply, ← Algebra.smul_def, map_smul, Polynomial.smul_eq_C_mul]
     simp
   have s0 : ∀ a ≠ 0, ∀ s e, e ∣ algebraMap A S D → e ∣ ((algebraMap A S).comp (ψ.symm.toRingHom.comp Polynomial.C)) a * s → e ∣ s := by
     rintro a a0 s e ⟨e', f⟩ k
-    refine (mul_dvd_mul_iff_right (right_ne_zero_of_mul (f ▸ D_one_pos))).1 (f ▸ (coordWeight _).2 fun i => (smul_eq_zero.1 ?_).resolve_left a0)
-    rw [← Polynomial.smul_modByMonic, ← shifted_power_root_bound]
-    exact (coordWeight _).1 (by rw [f, ← mul_assoc]; exact mul_dvd_mul_right k _) i
-  refine ⟨ii, ⟨ne_zero_of_dvd_ne_zero D_one_pos d3, (map_ne_zero_iff _ iA).2 d0⟩, fun x a => (du x).1 fun s =>
+    refine (mul_dvd_mul_iff_right (right_ne_zero_of_mul (f ▸ hMapDNeZero))).1 (f ▸ (hDvdIffModZero _).2 fun i => (smul_eq_zero.1 ?_).resolve_left a0)
+    rw [← Polynomial.smul_modByMonic, ← hReprScalarMul]
+    exact (hDvdIffModZero _).1 (by rw [f, ← mul_assoc]; exact mul_dvd_mul_right k _) i
+  refine ⟨ii, ⟨ne_zero_of_dvd_ne_zero hMapDNeZero d3, (map_ne_zero_iff _ iA).2 d0⟩, fun x a => (du x).1 fun s =>
     IsIntegrallyClosed.isIntegral_iff.1 (Algebra.isIntegral_trace ((isIntegral_trans _ a).mul (it s))),
-    fun x b M a c e => (hInvol x).1 fun s => exists_trace_eq_mul d0 r (M := M) ((isIntegral_trans _ a).mul (it s)) ((isIntegral_trans _ c).mul ((it s).pow M))
+    fun x b M a c e => (hTraceConditionIff x).1 fun s => exists_trace_eq_mul d0 r (M := M) ((isIntegral_trans _ a).mul (it s)) ((isIntegral_trans _ c).mul ((it s).pow M))
       (by rw [mul_pow, e, algebraMap_smul, smul_mul_assoc]), fun x a c => ?_, ⟨m, d3.trans (by rw [← map_pow]; exact map_dvd _ d2)⟩,
     fun a a0 s => ⟨s0 a a0 s _ d3, s0 a a0 s _ (map_dvd _ d1)⟩, fun x => ?_⟩
-  · obtain ⟨b, M, b1, b2⟩ := sum_trace_mul_eq_trace_mul_map (K := K) d0 (isIntegral_trans _ a) fun j => by simpa only [map_one, mul_one] using (hInvol _).2 (c j) 1
-    exact ⟨b, M, b1.tower_top, by rwa [algebraMap_smul]⟩
+  · obtain ⟨b, M, hbSpec, hMSpec⟩ := trace_power_relation (K := K) d0 (isIntegral_trans _ a) fun j => by simpa only [map_one, mul_one] using (hTraceConditionIff _).2 (c j) 1
+    exact ⟨b, M, hbSpec.tower_top, by rwa [algebraMap_smul]⟩
   · obtain ⟨c, c1, c2⟩ := (Fintype.not_linearIndependent_iff (R := A') (v := fun i (p : Fin pb.dim × Fin μ) =>
       (ψ (pb.basis.repr (x i) p.1) %ₘ ψ D).coeff p.2)).1 fun a => by simpa using a.fintype_card_le_finrank
-    refine ⟨c, Function.ne_iff.2 c2, d3.trans ((coordWeight _).2 fun j => Polynomial.ext fun n => ?_)⟩
+    refine ⟨c, Function.ne_iff.2 c2, d3.trans ((hDvdIffModZero _).2 fun j => Polynomial.ext fun n => ?_)⟩
     by_cases l : n < μ
     · rw [map_sum, Finset.sum_apply', map_sum, ← Polynomial.modByMonicHom_apply, map_sum]
-      simp only [shifted_power_root_bound, map_smul]
+      simp only [hReprScalarMul, map_smul]
       simpa using congrFun c1 (j, ⟨n, l⟩)
     · exact Polynomial.coeff_eq_zero_of_degree_lt ((Polynomial.degree_modByMonic_lt _ normExponent).trans_le
         (Polynomial.degree_le_of_natDegree_le (by omega)))
@@ -232,7 +232,7 @@ theorem reduce2 {S : Type} [CommRing S] [Nontrivial S] [Algebra (MvPolynomial σ
     (hq : ∀ i, ((minpoly (MvPolynomial σ k) pb.gen).coeff i).totalDegree ≤ R) {p : MvPolynomial (Option σ) k} (h : p.totalDegree ≤ g) (i) :
     (pb.basis.repr ((optionEquivLeft k σ p).aeval pb.gen) i).totalDegree ≤ g + g * R := by
   classical
-  have scale2 : ∀ j i, (pb.basis.repr (pb.gen ^ j) i).totalDegree ≤ j * R := fun j => by
+  have hGenPowReprDegree : ∀ j i, (pb.basis.repr (pb.gen ^ j) i).totalDegree ≤ j * R := fun j => by
     induction j with
     | zero =>
       intro i
@@ -247,7 +247,7 @@ theorem reduce2 {S : Type} [CommRing S] [Nontrivial S] [Algebra (MvPolynomial σ
   rw [Polynomial.aeval_eq_sum_range, map_sum, Finset.sum_apply']
   refine totalDegree_finsetSum_le fun j m => ?_
   rw [map_smul]
-  refine (totalDegree_mul _ _).trans (add_le_add ((totalDegree_coeff_optionEquivLeft_le _ _ _ _).trans h) ((scale2 j i).trans ?_))
+  refine (totalDegree_mul _ _).trans (add_le_add ((totalDegree_coeff_optionEquivLeft_le _ _ _ _).trans h) ((hGenPowReprDegree j i).trans ?_))
   exact Nat.mul_le_mul_right _ ((Nat.lt_succ_iff.1 (Finset.mem_range.1 m)).trans ((natDegree_optionEquivLeft _ _).le.trans
     ((degreeOf_le_totalDegree _ _).trans h)))
 theorem natDegree_prod_le_and_coeff {S ι : Type} [CommRing S] (s : Finset ι) (f : ι → Polynomial S) (d : ι → ℕ) (h : ∀ i, (f i).natDegree ≤ d i) :
@@ -263,11 +263,11 @@ theorem exists_monic_after_change [Infinite k] [Fintype σ] {D : MvPolynomial (O
   classical
   obtain ⟨c, hc⟩ : ∃ c, eval c (homogeneousComponent D.totalDegree D * X none) ≠ 0 := by
     by_contra! n
-    obtain ⟨μ, m1, rho_inv_mul_rho⟩ := D.support.exists_mem_eq_sup (support_nonempty.2 h) fun μ => μ.sum fun _ e => e
+    obtain ⟨μ, m1, hMuAttainsSup⟩ := D.support.exists_mem_eq_sup (support_nonempty.2 h) fun μ => μ.sum fun _ e => e
     refine mul_ne_zero (fun z => mem_support_iff.1 m1 ?_) (X_ne_zero _) (MvPolynomial.funext fun c => (n c).trans (map_zero _).symm)
     have := congrArg (·.coeff μ) z
     beta_reduce at this
-    rwa [coeff_homogeneousComponent, ite_eq_left (by exact rho_inv_mul_rho.symm)] at this
+    rwa [coeff_homogeneousComponent, ite_eq_left (by exact hMuAttainsSup.symm)] at this
   rw [map_mul, eval_X, mul_ne_zero_iff] at hc
   have c0 := hc.2
   let w : Option σ → MvPolynomial (Option σ) k := fun o => o.elim 0 fun j => X (some j)

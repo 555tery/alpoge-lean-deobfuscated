@@ -18,7 +18,8 @@ namespace Data2
 variable {ι κ μ ν F : Type} [Field F] [NumberField F] (D : Data2 ι κ μ ν F)
   [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν]
 
-theorem den_mul_x_eq_num_and_den_ne_zero (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c)) (l : D.T) :
+theorem den_mul_x_eq_num_and_den_ne_zero (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧
+    (D.den c).IsHomogeneous (D.indexWeight c)) (l : D.T) :
     aeval D.t (D.den l.1) * D.x l = aeval D.t (D.numerator5 l.1) ∧ aeval D.t (D.den l.1) ≠ 0 := by
   obtain ⟨hN, hD⟩ := hom l.1
   have hx := D.x_mul_den_eq_num l
@@ -27,7 +28,8 @@ theorem den_mul_x_eq_num_and_den_ne_zero (hom : ∀ c, (D.numerator5 c).IsHomoge
   refine ⟨mul_left_cancel₀ hc (by linear_combination hx), fun h => l.2.2 ?_⟩
   rw [D.aeval_eq_base_pow_mul hD, h, mul_zero]
 
-theorem logHeight_x_le_projective (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c))
+theorem logHeight_x_le_projective (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧
+    (D.den c).IsHomogeneous (D.indexWeight c))
     {G : ℕ → ℕ} {g : ℕ} (hQ : QuotientHeightBound G) (hg1 : 1 ≤ g)
     (hp : ∀ j k, (D.p j k).IsHomogeneous (D.e j) ∧ Bounded2 g (D.p j k))
     (hf : ∀ i, Bounded2 g (D.f i).1 ∧ Bounded2 g (D.f i).2) (hι : card ι ≤ g) (hIndexWeightEq : finrank ℚ F ≤ g)
@@ -64,7 +66,8 @@ theorem logHeight_x_le_projective (hom : ∀ c, (D.numerator5 c).IsHomogeneous (
         linarith
     _ = g * G g * (1 + logHeight D.y) := by ring
 
-theorem sum_coordinate_log_heights_le (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧ (D.den c).IsHomogeneous (D.indexWeight c))
+theorem sum_coordinate_log_heights_le (hom : ∀ c, (D.numerator5 c).IsHomogeneous (D.indexWeight c) ∧
+    (D.den c).IsHomogeneous (D.indexWeight c))
     {G : ℕ → ℕ} {g : ℕ} (hQ : QuotientHeightBound G) (hg1 : 1 ≤ g)
     (hp : ∀ j k, (D.p j k).IsHomogeneous (D.e j) ∧ Bounded2 g (D.p j k))
     (hf : ∀ i, Bounded2 g (D.f i).1 ∧ Bounded2 g (D.f i).2) (hι : card ι ≤ g) (hIndexWeightEq : finrank ℚ F ≤ g) :

@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open NumberField Module Height ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.Complete2 Variety2
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 open Fintype (card)
 
 namespace LogJacobianWitnessAssembly
@@ -155,9 +155,9 @@ private theorem thousand_mul_endpoint_weight_le (a k : ℕ) : 1000 * endpointCut
   exact Nat.mul_le_mul_right _ (by omega)
 
 private theorem locally_realizable_of_weight_le {F : Type} [Field F] {𝒢 : Germ F} {a X L L' k k' : ℕ}
-    (h : 𝒢.Admissible4 a X L k) (hLimitEq : a ≤ L') (hle : L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k) :
+    (h : 𝒢.Admissible4 a X L k) (hStage9 : a ≤ L') (hle : L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k) :
     𝒢.Admissible4 a X L' k' :=
-  ⟨h.1, hLimitEq, h.2.2.1, fun H hH hs =>
+  ⟨h.1, hStage9, h.2.2.1, fun H hH hs =>
     h.2.2.2 H hH (small_mono10 (by have := h.2.2.1; omega) le_rfl (size_mono10 hle) hs)⟩
 
 section TranscendenceBasisAlgSize
@@ -168,42 +168,42 @@ private theorem weighted_simplex_mono_level {L₁ L₂ : ℕ} (h : L₁ ≤ L₂
     𝒢.weightedSimplex 2 L₂ f :=
   (hR F 𝒢 0 2 L₁).1 2 L₂ f (by norm_num) le_rfl h hf
 
-private theorem weighted_simplex_derivation (hStageBound : 𝒢.Admissible4 a 2 L 3) {f : 𝒢.K} (hf : 𝒢.weightedSimplex 2 L f)
+private theorem weighted_simplex_derivation (hRealizable4 : 𝒢.Admissible4 a 2 L 3) {f : 𝒢.K} (hf : 𝒢.weightedSimplex 2 L f)
     (k : Fin 𝒢.s) : 𝒢.weightedSimplex 2 (L + endpointCutWeight a 2) (𝒢.D k f) :=
-  (hR F 𝒢 a 2 L).2.2.2.2.2.1 f (𝒢.D k) (𝒢.locallyRealizable_mono_k (by norm_num) hStageBound) hf
+  (hR F 𝒢 a 2 L).2.2.2.2.2.1 f (𝒢.D k) (𝒢.locallyRealizable_mono_k (by norm_num) hRealizable4) hf
     fun i => ((hR F 𝒢 a 2 L).2.1 le_rfl).1.2 k i
 
-private theorem weighted_simplex_mul (hsa : 𝒢.s ≤ a) (ha : 0 < a) (hLimitEq : a ≤ L) {f g : 𝒢.K}
+private theorem weighted_simplex_mul (hsa : 𝒢.s ≤ a) (ha : 0 < a) (hStage9 : a ≤ L) {f g : 𝒢.K}
     (hf : 𝒢.weightedSimplex 2 L f) (hg : 𝒢.weightedSimplex 2 L g) : 𝒢.weightedSimplex 2 (L + endpointCutWeight a 1) (f * g) :=
-  weightedSimplex_mul 𝒢 (hR F 𝒢 a 2 L).2.2.2.1 hsa ha hLimitEq le_rfl hf hg
+  weightedSimplex_mul 𝒢 (hR F 𝒢 a 2 L).2.2.2.1 hsa ha hStage9 le_rfl hf hg
 
 omit hR in
-private theorem weighted_simplex_det (hHoms : PerturbationStabilityStatement) (hStageBound : 𝒢.Admissible4 a 2 L 3)
+private theorem weighted_simplex_det (hChainRule4 : PerturbationStabilityStatement) (hRealizable4 : 𝒢.Admissible4 a 2 L 3)
     (M : Matrix (Fin 𝒢.s) (Fin 𝒢.s) 𝒢.K) (hM : ∀ i j, 𝒢.weightedSimplex 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1) (M i j)) :
     𝒢.weightedSimplex 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2) M.det := by
   have c2 : 1000 * endpointCutWeight a 2 ≤ endpointCutWeight a 3 := thousand_mul_endpoint_weight_le a 2
   have c1 : 1000 * endpointCutWeight a 1 ≤ endpointCutWeight a 2 := thousand_mul_endpoint_weight_le a 1
-  have hLimitEq := hStageBound.2.1
-  have h := hHoms F 𝒢 a 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1) (locally_realizable_of_weight_le hStageBound (by omega) (by omega))
-  exact (h.2.1 (Fin 𝒢.s) M (by simpa using hStageBound.1) hM).1
+  have hStage9 := hRealizable4.2.1
+  have h := hChainRule4 F 𝒢 a 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1) (locally_realizable_of_weight_le hRealizable4 (by omega) (by omega))
+  exact (h.2.1 (Fin 𝒢.s) M (by simpa using hRealizable4.1) hM).1
 
-private theorem weighted_simplex_log_jacobian (hHoms : PerturbationStabilityStatement) (hStageBound : 𝒢.Admissible4 a 2 L 3) (ha : 0 < a)
+private theorem weighted_simplex_log_jacobian (hChainRule4 : PerturbationStabilityStatement) (hRealizable4 : 𝒢.Admissible4 a 2 L 3) (ha : 0 < a)
     {u : Fin 𝒢.s → 𝒢.K} (hu : ∀ i, 𝒢.weightedSimplex 2 L (u i)) :
     𝒢.weightedSimplex 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2) (logJacobianDet 𝒢.D u) := by
   have hc := endpointCutWeight_pos a 2
-  have hLimitEq := hStageBound.2.1
-  have h := weighted_simplex_det 𝒢 hHoms hStageBound (Matrix.of fun k i => 𝒢.D k (u i) / u i) fun k i => by
-    have hinv := ((hR F 𝒢 a 2 L).2.2.2.2.1 (u i) (𝒢.locallyRealizable_mono_k (by norm_num) hStageBound) (hu i)).2
+  have hStage9 := hRealizable4.2.1
+  have h := weighted_simplex_det 𝒢 hChainRule4 hRealizable4 (Matrix.of fun k i => 𝒢.D k (u i) / u i) fun k i => by
+    have hinv := ((hR F 𝒢 a 2 L).2.2.2.2.1 (u i) (𝒢.locallyRealizable_mono_k (by norm_num) hRealizable4) (hu i)).2
     rw [Matrix.of_apply, div_eq_mul_inv]
-    exact weighted_simplex_mul hR 𝒢 hStageBound.1 ha (by omega) (weighted_simplex_derivation hR 𝒢 hStageBound (hu i) k)
+    exact weighted_simplex_mul hR 𝒢 hRealizable4.1 ha (by omega) (weighted_simplex_derivation hR 𝒢 hRealizable4 (hu i) k)
       (weighted_simplex_mono_level hR 𝒢 (by omega) hinv)
   exact h
 
-private theorem weighted_simplex_jacobian (hHoms : PerturbationStabilityStatement) (hStageBound : 𝒢.Admissible4 a 2 L 3)
+private theorem weighted_simplex_jacobian (hChainRule4 : PerturbationStabilityStatement) (hRealizable4 : 𝒢.Admissible4 a 2 L 3)
     {u : Fin 𝒢.s → 𝒢.K} (hu : ∀ i, 𝒢.weightedSimplex 2 L (u i)) :
     𝒢.weightedSimplex 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2) (jacobianDet4 𝒢.D u) := by
-  have h := weighted_simplex_det 𝒢 hHoms hStageBound (Matrix.of fun i k => 𝒢.D k (u i)) fun i k =>
-    weighted_simplex_mono_level hR 𝒢 (by omega) (weighted_simplex_derivation hR 𝒢 hStageBound (hu i) k)
+  have h := weighted_simplex_det 𝒢 hChainRule4 hRealizable4 (Matrix.of fun i k => 𝒢.D k (u i)) fun i k =>
+    weighted_simplex_mono_level hR 𝒢 (by omega) (weighted_simplex_derivation hR 𝒢 hRealizable4 (hu i) k)
   exact h
 
 end TranscendenceBasisAlgSize
@@ -212,11 +212,11 @@ end LogJacobianWitnessAssembly
 
 open LogJacobianWitnessAssembly in
 theorem assemble_log_jacobian_witness : LogJacobianWitnessAssembly := by
-  intro hPL hR hHoms hPLe F _ _ 𝒢 a L s t b w N hStageBound ht hb hSlotAdd
+  intro hPL hR hChainRule4 hPLe F _ _ 𝒢 a L s t b w N hRealizable4 ht hb hSlotAdd
   dsimp only
   unfold Germ.HasLocalLogJacobianWitness
-  have hsa : 𝒢.s ≤ a := hStageBound.1
-  have hLimitEq : a ≤ L := hStageBound.2.1
+  have hsa : 𝒢.s ≤ a := hRealizable4.1
+  have hStage9 : a ≤ L := hRealizable4.2.1
   have c1 : 1000 * endpointCutWeight a 1 ≤ endpointCutWeight a 2 := thousand_mul_endpoint_weight_le a 1
   have c2 : 1000 * endpointCutWeight a 2 ≤ endpointCutWeight a 3 := thousand_mul_endpoint_weight_le a 2
   have finiteness_branch_of_auxiliary_results : 1000 * endpointCutWeight a 3 ≤ endpointCutWeight a 4 := thousand_mul_endpoint_weight_le a 3
@@ -224,7 +224,7 @@ theorem assemble_log_jacobian_witness : LogJacobianWitnessAssembly := by
   have c0 := endpointCutWeight_pos a 1
   have hc0 : endpointCutWeight a 0 = 1 := by simp [endpointCutWeight]
   have hLocalZero : 𝒢.Admissible4 a 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2 + endpointCutWeight a 1) 0 :=
-    locally_realizable_of_weight_le hStageBound (by omega) (by omega)
+    locally_realizable_of_weight_le hRealizable4 (by omega) (by omega)
   have hTotalBound2 := log_transfer_cost_bound_mono hPL w N (size_mono10
     (show L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 4 ≤ L + endpointCutWeight a 5 by omega))
   have hN' : Real.log (w.bound (N ^ (𝒢.s + 1) * transferCost N (size (L + endpointCutWeight a 5)))) =
@@ -242,83 +242,83 @@ theorem assemble_log_jacobian_witness : LogJacobianWitnessAssembly := by
   have htA : ∀ j, t j ∈ 𝒢.z.A := fun j => (ht j).1
   have hLamBound2 := (hPL F).1 w
   have hNormZero2 : w.norm 0 = 0 := ((hLamBound2 0 0).2.2.2.1).2 rfl
-  refine ⟨fun Φ hΦ hCount hSimplex4 hMainStep4 => ?_, fun hCount hO => ?_⟩
+  refine ⟨fun Φ hΦ hPowEq26 hSimplex4 hMainStep4 => ?_, fun hPowEq26 hO => ?_⟩
   · have ha : 0 < a := by
       by_contra h0
       have h1 : 𝒢.s = 0 := by omega
-      rw [h1, pow_zero] at hCount
+      rw [h1, pow_zero] at hPowEq26
       omega
     have : Fintype Φ := hΦ.fintype
     have hcard : card (Fin s) + card (Fin 𝒢.s → Φ) ≤ a := by
       rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, ← Set.toFinset_card,
         ← Set.ncard_eq_toFinset_card']
-      exact hCount
+      exact hPowEq26
     have hsize : ∀ j : Fin 𝒢.s → Φ, 𝒢.weightedSimplex 2 (L + endpointCutWeight a 2 + endpointCutWeight a 1 + endpointCutWeight a 2 + endpointCutWeight a 1)
         (b * logJacobianDet 𝒢.D fun i => (j i : 𝒢.K)) := fun j =>
       weighted_simplex_mul hR 𝒢 hsa ha (by omega) (weighted_simplex_mono_level hR 𝒢 (by omega) hb)
-        (weighted_simplex_log_jacobian hR 𝒢 hHoms hStageBound ha fun i => hSimplex4 _ (j i).2)
+        (weighted_simplex_log_jacobian hR 𝒢 hChainRule4 hRealizable4 ha fun i => hSimplex4 _ (j i).2)
     obtain ⟨j, hj0, hj⟩ := hPLe F (Fin s) (Fin 𝒢.s → Φ) 𝒢 a _ t
       (fun j => b * logJacobianDet 𝒢.D fun i => (j i : 𝒢.K)) hLocalZero hcard htT hsize
       (fun O hO => by
         obtain ⟨u, hu, h1⟩ := hMainStep4 O hO
         exact ⟨fun i => ⟨u i, hu i⟩, h1⟩) w N hSlotAdd
     set u : Fin 𝒢.s → 𝒢.K := fun i => (j i : 𝒢.K) with hu
-    have hExists5 : logJacobianDet 𝒢.D u ∈ 𝒢.z.A := (weighted_simplex_log_jacobian hR 𝒢 hHoms hStageBound ha fun i => hSimplex4 _ (j i).2).1
-    have hJNonneg : logJacobianDet 𝒢.D u ≠ 0 := right_ne_zero_of_mul hj0
-    rw [mem_and_val_mul 𝒢.z hScaleEq hExists5, (hLamBound2 _ _).1] at hj
+    have hJacMem2 : logJacobianDet 𝒢.D u ∈ 𝒢.z.A := (weighted_simplex_log_jacobian hR 𝒢 hChainRule4 hRealizable4 ha fun i => hSimplex4 _ (j i).2).1
+    have hJacNe2 : logJacobianDet 𝒢.D u ≠ 0 := right_ne_zero_of_mul hj0
+    rw [mem_and_val_mul 𝒢.z hScaleEq hJacMem2, (hLamBound2 _ _).1] at hj
     have hpos : 0 < w.norm (𝒢.z.val b) * w.norm (𝒢.z.val (logJacobianDet 𝒢.D u)) := by
       by_contra h
       push Not at h
       exact absurd (hj.trans (mul_nonpos_of_nonneg_of_nonpos (zero_le_one.trans hΛ) h))
         (by norm_num)
-    have hNonneg6 : 0 < w.norm (𝒢.z.val b) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
+    have hNormPos18 : 0 < w.norm (𝒢.z.val b) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
       rw [← h, zero_mul] at hpos
       exact lt_irrefl _ hpos
     have hJNonzero : 0 < w.norm (𝒢.z.val (logJacobianDet 𝒢.D u)) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
       rw [← h, mul_zero] at hpos
       exact lt_irrefl _ hpos
     have hLogBound28 := Real.log_le_log one_pos hj
-    rw [Real.log_one, Real.log_mul (by linarith) (by positivity), Real.log_mul hNonneg6.ne' hJNonzero.ne']
+    rw [Real.log_one, Real.log_mul (by linarith) (by positivity), Real.log_mul hNormPos18.ne' hJNonzero.ne']
       at hLogBound28
-    refine ⟨u, fun i => (j i).2, hJNonneg, ?_⟩
+    refine ⟨u, fun i => (j i).2, hJacNe2, ?_⟩
     have hch := nonunit_penalty_le_log_norm hPL w (𝒢.z.val ∘ u)
     rw [hN']
     linarith
   · have ha : 0 < a := by
       by_contra h0
       have h1 : 𝒢.s = 0 := by omega
-      rw [h1, pow_zero] at hCount
+      rw [h1, pow_zero] at hPowEq26
       omega
     have hcard : card (Fin s) + card (Fin 𝒢.s → Fin s) ≤ a := by
-      simpa [Fintype.card_fun, Fintype.card_fin] using hCount
+      simpa [Fintype.card_fun, Fintype.card_fin] using hPowEq26
     obtain ⟨I, hI0, hI⟩ := hPLe F (Fin s) (Fin 𝒢.s → Fin s) 𝒢 a _ t
       (fun I => b * jacobianDet4 𝒢.D (t ∘ I)) hLocalZero hcard htT
       (fun I => weighted_simplex_mul hR 𝒢 hsa ha (by omega) (weighted_simplex_mono_level hR 𝒢 (by omega) hb)
-        (weighted_simplex_jacobian hR 𝒢 hHoms hStageBound fun i => ht (I i))) hO w N hSlotAdd
+        (weighted_simplex_jacobian hR 𝒢 hChainRule4 hRealizable4 fun i => ht (I i))) hO w N hSlotAdd
     set J := jacobianDet4 𝒢.D (t ∘ I) with hIndexJ
-    have hExists5 : J ∈ 𝒢.z.A := (weighted_simplex_jacobian hR 𝒢 hHoms hStageBound fun i => ht (I i)).1
-    have hJNonneg : J ≠ 0 := right_ne_zero_of_mul hI0
-    have hPos12 : ∀ i, t (I i) ≠ 0 := fun i h0 => hJNonneg (by
+    have hJacMem2 : J ∈ 𝒢.z.A := (weighted_simplex_jacobian hR 𝒢 hChainRule4 hRealizable4 fun i => ht (I i)).1
+    have hJacNe2 : J ≠ 0 := right_ne_zero_of_mul hI0
+    have hPos12 : ∀ i, t (I i) ≠ 0 := fun i h0 => hJacNe2 (by
       rw [hIndexJ, jacobianDet4]
       exact Matrix.det_eq_zero_of_row_eq_zero i fun k => by simp [h0])
-    rw [mem_and_val_mul 𝒢.z hScaleEq hExists5, (hLamBound2 _ _).1] at hI
+    rw [mem_and_val_mul 𝒢.z hScaleEq hJacMem2, (hLamBound2 _ _).1] at hI
     have hpos : 0 < w.norm (𝒢.z.val b) * w.norm (𝒢.z.val J) := by
       by_contra h
       push Not at h
       exact absurd (hI.trans (mul_nonpos_of_nonneg_of_nonpos (zero_le_one.trans hΛ) h))
         (by norm_num)
-    have hNonneg6 : 0 < w.norm (𝒢.z.val b) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
+    have hNormPos18 : 0 < w.norm (𝒢.z.val b) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
       rw [← h, zero_mul] at hpos
       exact lt_irrefl _ hpos
     have hJNonzero : 0 < w.norm (𝒢.z.val J) := lt_of_le_of_ne (hLamBound2 _ 1).2.2.1 fun h => by
       rw [← h, mul_zero] at hpos
       exact lt_irrefl _ hpos
     have hLogBound28 := Real.log_le_log one_pos hI
-    rw [Real.log_one, Real.log_mul (by linarith) (by positivity), Real.log_mul hNonneg6.ne' hJNonzero.ne']
+    rw [Real.log_one, Real.log_mul (by linarith) (by positivity), Real.log_mul hNormPos18.ne' hJNonzero.ne']
       at hLogBound28
     have hzJ : 𝒢.z.val J ≠ 0 := fun h => by rw [h, hNormZero2] at hJNonzero; exact lt_irrefl _ hJNonzero
     have hCompMem4 : logJacobianDet 𝒢.D (t ∘ I) ∈ 𝒢.z.A :=
-      (weighted_simplex_log_jacobian hR 𝒢 hHoms hStageBound ha fun i => ht (I i)).1
+      (weighted_simplex_log_jacobian hR 𝒢 hChainRule4 hRealizable4 ha fun i => ht (I i)).1
     have hy0 : ∀ i, 𝒢.z.val (t (I i)) ≠ 0 := by
       have hProdBound : 𝒢.z.val J = 𝒢.z.val (logJacobianDet 𝒢.D (t ∘ I)) * ∏ i, 𝒢.z.val (t (I i)) := by
         rw [hIndexJ, ← log_jacobian_mul_prod_eq_jacobian 𝒢.D (t ∘ I) hPos12,
@@ -358,8 +358,8 @@ theorem assemble_log_jacobian_witness : LogJacobianWitnessAssembly := by
     have hProd3 : ∏ i, u i ≠ 0 := Finset.prod_ne_zero_iff.2 fun i _ => hu0 i
     have hLogA : logJacobianDet 𝒢.D u ∈ 𝒢.z.A := by
       rw [eq_div_of_mul_eq hProd3 hAux, div_eq_mul_inv, ← Finset.prod_inv_distrib]
-      exact 𝒢.z.A.mul_mem hExists5 (𝒢.z.A.prod_mem fun i _ => 𝒢.isLocal _ (hUAux i) (hValZero i))
-    have hLogNonneg : logJacobianDet 𝒢.D u ≠ 0 := fun h0 => hJNonneg (by rw [← hAux, h0, zero_mul])
+      exact 𝒢.z.A.mul_mem hJacMem2 (𝒢.z.A.prod_mem fun i _ => 𝒢.isLocal _ (hUAux i) (hValZero i))
+    have hLogNonneg : logJacobianDet 𝒢.D u ≠ 0 := fun h0 => hJacNe2 (by rw [← hAux, h0, zero_mul])
     have hVecMulZero : 𝒢.z.val J = 𝒢.z.val (logJacobianDet 𝒢.D u) * ∏ i, 𝒢.z.val (u i) := by
       rw [← hAux, mem_and_val_mul 𝒢.z hLogA (prod_mem_and_val_prod2 𝒢.z Finset.univ _ fun i _ => hUAux i).1,
         (prod_mem_and_val_prod2 𝒢.z Finset.univ _ fun i _ => hUAux i).2]

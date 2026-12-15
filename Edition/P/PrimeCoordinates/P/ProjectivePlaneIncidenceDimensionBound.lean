@@ -62,7 +62,8 @@ theorem point_chart_det_ne_zero (x : RationalPoint2 p) : (eventual_base_mem K x)
   · induction j using OnePoint.rec <;> simp [eventual_base_mem, Matrix.det_fin_three]
   · simp [eventual_base_mem, Matrix.det_fin_three]
 
-theorem incident_line_chart_row (x : RationalPoint2 p) (t : OnePoint (ZMod p)) : ∃ c : K, Matrix.vecMul (lineChartMatrix K (incidentLine x t) 0) (eventual_base_mem K x) =
+theorem incident_line_chart_row (x : RationalPoint2 p) (t : OnePoint (ZMod p)) : ∃ c : K,
+    Matrix.vecMul (lineChartMatrix K (incidentLine x t) 0) (eventual_base_mem K x) =
     ![c * chartMatrix (embed2 p t) 0 0, c * chartMatrix (embed2 p t) 0 1, 0] := by
   induction t using OnePoint.rec with
   | infty =>
@@ -70,13 +71,16 @@ theorem incident_line_chart_row (x : RationalPoint2 p) (t : OnePoint (ZMod p)) :
     rcases x with j | x
     · induction j using OnePoint.rec <;> fin_cases i <;>
         simp [lineChartMatrix, incidentLine, eventual_base_mem, embed2, chartMatrix, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
-    · fin_cases i <;> simp [lineChartMatrix, lineChartMatrix2, incidentLine, eventual_base_mem, embed2, chartMatrix, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
+    · fin_cases i <;> simp [lineChartMatrix, lineChartMatrix2, incidentLine, eventual_base_mem, embed2,
+        chartMatrix, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
   | coe s =>
     refine ⟨1, funext fun i => ?_⟩
     rcases x with j | x
     · induction j using OnePoint.rec <;> fin_cases i <;>
-        simp [lineChartMatrix, lineChartMatrix2, incidentLine, eventual_base_mem, embed2, chartMatrix, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
-    · fin_cases i <;> simp [lineChartMatrix, lineChartMatrix2, incidentLine, eventual_base_mem, embed2, chartMatrix, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
+        simp [lineChartMatrix, lineChartMatrix2, incidentLine, eventual_base_mem, embed2, chartMatrix,
+            Matrix.vecMul, dotProduct, Fin.sum_univ_three]
+    · fin_cases i <;> simp [lineChartMatrix, lineChartMatrix2, incidentLine, eventual_base_mem, embed2,
+        chartMatrix, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
 
 theorem exists_separator_of_minor_ne_zero {H H' : Matrix (Fin 3) (Fin 3) K} (h : ∃ i j, H i 2 * H' j 2 ≠ H j 2 * H' i 2) :
     ∃ l, Matrix.vecMul l H 2 = 1 ∧ Matrix.vecMul l H' 2 = 0 := by
@@ -105,19 +109,25 @@ theorem exists_point_chart_separator (x y : RationalPoint2 p) (h : x ≠ y) :
   · induction j' using OnePoint.rec <;> simp [eventual_base_mem] at h₁ h₂
   · simp_all [eventual_base_mem, Prod.ext_iff]
 
-theorem model_integral_pos [Infinite K] {z : ProjectiveLineIndex p → M.F} {R : ℕ} (hz : ∀ l, IsIntegerStep (z l) R) : ∀ᶠ n : ℕ in Filter.atTop,
+theorem model_integral_pos [Infinite K] {z : ProjectiveLineIndex p → M.F} {R : ℕ} (hz : ∀ l,
+    IsIntegerStep (z l) R) : ∀ᶠ n : ℕ in Filter.atTop,
     ((n + 2).choose 2 : ℕ) * M.mass2 - (n + 1) * ∑ l, linearMomentDeficit (z l) R - p * ∑ l, quadraticMomentDeficit (z l) R +
-      ∑ x, quadraticMomentDeficit (truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p fun t => z (incidentLine x t)) R OnePoint.infty) ((p + 1) * R) ≤
+      ∑ x, quadraticMomentDeficit (truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p fun t =>
+          z (incidentLine x t)) R OnePoint.infty) ((p + 1) * R) ≤
     size2 (⨅ l, transformedStepSubmodule (lineChartMatrix K l) (z l) R n : M.Sub (WittMultiIndex n)) := by
   classical
   set q := 2 * ((p + 1) * R)
   filter_upwards [Filter.eventually_ge_atTop ((Fintype.card (RationalPoint2 p) - 1) * (q * q) + q),
     Filter.eventually_ge_atTop (2 * R)] with n hn hn'
   obtain ⟨S, hS⟩ := exists_dual_jet_matrices (point_chart_det_ne_zero (K := K)) exists_point_chart_separator q hn
-  have key := sum_intersection_defects_le (fun l => transformedStepSubmodule (lineChartMatrix K l) (z l) R n) incidentLine incident_line_injective
-    (fun x => monomialJetMatrix (eventual_base_mem K x) q n) S hS (fun x t => transformedChartSubmodule (chartMatrix (embed2 p t)) (z (incidentLine x t)) R q)
-    fun x t => map_monomialJetMatrix_le_jet_blocks (by rw [det_chartMatrix]; exact one_ne_zero) (incident_line_chart_row x t).choose_spec _ R q n
-  have line : ∀ l, codim2 (transformedStepSubmodule (lineChartMatrix K l) (z l) R n) = (n + 1) * linearMomentDeficit (z l) R - quadraticMomentDeficit (z l) R := fun l =>
+  have key := sum_intersection_defects_le (fun l => transformedStepSubmodule (lineChartMatrix K l)
+      (z l) R n) incidentLine incident_line_injective
+    (fun x => monomialJetMatrix (eventual_base_mem K x) q n) S hS (fun x t =>
+        transformedChartSubmodule (chartMatrix (embed2 p t)) (z (incidentLine x t)) R q)
+    fun x t => map_monomialJetMatrix_le_jet_blocks (by rw [det_chartMatrix]; exact one_ne_zero)
+        (incident_line_chart_row x t).choose_spec _ R q n
+  have line : ∀ l, codim2 (transformedStepSubmodule (lineChartMatrix K l) (z l) R n) =
+      (n + 1) * linearMomentDeficit (z l) R - quadraticMomentDeficit (z l) R := fun l =>
     codim_symPow_integer_steps (line_chart_det_ne_zero l) (hz l) (by omega)
   rw [Finset.sum_congr rfl fun x _ => prime_field_chart_codim_defect (fun t => hz (incidentLine x t)) le_rfl, Finset.sum_sub_distrib,
     sum_incident_lines fun l => quadraticMomentDeficit (z l) R, Finset.sum_congr rfl fun l _ => line l, Finset.sum_sub_distrib,

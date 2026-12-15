@@ -104,7 +104,8 @@ theorem cond_entropy_le_cross_entropy (μ : FiniteDistribution Ω) (X : Ω → �
         rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
     _ ≤ _ := by rw [hμ.2]; linarith
 
-theorem prod_is_probability {μ₁ : FiniteDistribution Ω₁} {μ₂ : FiniteDistribution Ω₂} (h₁ : μ₁.IsProbability) (h₂ : μ₂.IsProbability) : (μ₁.abelianProd μ₂).IsProbability := by
+theorem prod_is_probability {μ₁ : FiniteDistribution Ω₁} {μ₂ : FiniteDistribution Ω₂} (h₁ : μ₁.IsProbability)
+    (h₂ : μ₂.IsProbability) : (μ₁.abelianProd μ₂).IsProbability := by
   refine ⟨fun ω => mul_nonneg (h₁.1 _) (h₂.1 _), ?_⟩
   show ∑ p ∈ μ₁.supp ×ˢ μ₂.supp, μ₁.w p.1 * μ₂.w p.2 = 1
   rw [Finset.sum_product, ← Finset.sum_mul_sum, h₁.2, h₂.2, one_mul]

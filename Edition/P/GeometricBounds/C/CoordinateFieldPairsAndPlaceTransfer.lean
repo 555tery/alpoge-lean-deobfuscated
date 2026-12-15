@@ -20,7 +20,7 @@ abbrev DifferentialField.toPair2 (X : DifferentialField n) (x : Fin (r + 1) → 
   x := x
   x_zero := h₀
   x_ne := hx
-  adjoin_eq_top := top
+  auxProof := top
   n := n
   shiftDerivation := X.D
   r := 1

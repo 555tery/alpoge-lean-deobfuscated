@@ -39,7 +39,8 @@ def GaloisPointRelated {W : WeierstrassCurve AlgebraicNumbers2} (σ : AlgebraicN
   (P = 0 ∧ Q = 0) ∨ ∃ x y h h', P = .some x y h ∧ Q = .some (σ x) (σ y) h'
 
 def GaloisAdditionCompatible : Prop :=
-  ∀ (W : WeierstrassCurve AlgebraicNumbers2) (σ : AlgebraicNumbers2 ≃ₐ[ℚ] AlgebraicNumbers2), W.map (σ : AlgebraicNumbers2 →+* AlgebraicNumbers2) = W →
+  ∀ (W : WeierstrassCurve AlgebraicNumbers2) (σ : AlgebraicNumbers2 ≃ₐ[ℚ] AlgebraicNumbers2), W.map (σ :
+      AlgebraicNumbers2 →+* AlgebraicNumbers2) = W →
     ∀ P Q P' Q' : W.toAffine.Point, GaloisPointRelated σ P P' → GaloisPointRelated σ Q Q' → GaloisPointRelated σ (P + Q) (P' + Q')
 
 def TorsionCoordsAlgebraic : Prop :=
@@ -47,7 +48,8 @@ def TorsionCoordsAlgebraic : Prop :=
     p • (.some x y h : (W.map (algebraMap AlgebraicNumbers2 ℂ)).toAffine.Point) = 0 →
       (∃ x' : AlgebraicNumbers2, (x' : ℂ) = x) ∧ ∃ y' : AlgebraicNumbers2, (y' : ℂ) = y
 
-def TorsionAlgebraicity : Prop := CompatiblePeriodPairExists → ComplexUniformization3 → GeometricTorsionProductIdentity → TorsionCoordsAlgebraic
+def TorsionAlgebraicity : Prop := CompatiblePeriodPairExists → ComplexUniformization3 → GeometricTorsionProductIdentity →
+    TorsionCoordsAlgebraic
 
 def TorsionGaloisCoordinates : Prop :=
   ∀ (W : WeierstrassCurve AlgebraicNumbers2) (Λ : PeriodPair) (p : ℕ) [Fact p.Prime], W.Δ ≠ 0 → 3 ≤ p →

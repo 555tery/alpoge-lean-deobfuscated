@@ -106,11 +106,11 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
   classical
   set m := (j : ℕ) - i + 1 with hm
   have hij' : (i : ℕ) ≤ j := hij
-  have hjBound2 : (j : ℕ) < d := j.2
+  have hjLtD : (j : ℕ) < d := j.2
   let s : Fin m → Fin d := fun k => ⟨i + k, by have := k.2; omega⟩
-  have hSqrtPos : ∀ k, (s k : ℕ) = i + k := fun _ => rfl
+  have hsVal : ∀ k, (s k : ℕ) = i + k := fun _ => rfl
   have hs : StrictMono s := fun a b h => by
-    rw [Fin.lt_def, hSqrtPos, hSqrtPos]
+    rw [Fin.lt_def, hsVal, hsVal]
     have : (a : ℕ) < b := h
     omega
   set K := span ℝ (b '' Set.Iio i) with hK
@@ -121,7 +121,7 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
   have hP : ∀ v, ((Kᗮ.starProjection : E →ₗ[ℝ] E).restrictScalars ℤ) v = v - K.starProjection v :=
     fun v => by rw [LinearMap.restrictScalars_apply, ContinuousLinearMap.coe_coe,
                   starProjection_orthogonal_val]
-  have hPointwise10 : ∀ n : Fin d, ∀ w ∈ span ℝ (b '' Set.Iio n), ⟪w, gramSchmidt ℝ b n⟫_ℝ = 0 := by
+  have hGramSchmidtOrth : ∀ n : Fin d, ∀ w ∈ span ℝ (b '' Set.Iio n), ⟪w, gramSchmidt ℝ b n⟫_ℝ = 0 := by
     intro n w hw
     have hle : span ℝ (b '' Set.Iio n) ≤ (ℝ ∙ gramSchmidt ℝ b n)ᗮ := by
       rw [span_le]
@@ -130,13 +130,13 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
           (gramSchmidt_inv_triangular ℝ b hl)
     rw [real_inner_comm]
     exact (mem_orthogonal_singleton_iff_inner_right (𝕜 := ℝ)).1 (hle hw)
-  have hKUpper : ∀ k, K ≤ span ℝ (b '' Set.Iio (s k)) := fun k =>
-    span_mono (Set.image_mono (Set.Iio_subset_Iio (by rw [Fin.le_def, hSqrtPos]; omega)))
+  have hKLeSpan : ∀ k, K ≤ span ℝ (b '' Set.Iio (s k)) := fun k =>
+    span_mono (Set.image_mono (Set.Iio_subset_Iio (by rw [Fin.le_def, hsVal]; omega)))
   have hgs : ∀ k, gramSchmidt ℝ c k = gramSchmidt ℝ b (s k) := by
     intro k
     apply gram_schmidt_eq_of_mem_span_orthogonal
     · have hfix : Kᗮ.starProjection (gramSchmidt ℝ b (s k)) = gramSchmidt ℝ b (s k) :=
-        starProjection_eq_self_iff.2 ((mem_orthogonal _ _).2 fun u hu => hPointwise10 _ u (hKUpper k hu))
+        starProjection_eq_self_iff.2 ((mem_orthogonal _ _).2 fun u hu => hGramSchmidtOrth _ u (hKLeSpan k hu))
       have hle : span ℝ (b '' Set.Iio (s k)) ≤
           (span ℝ (c '' Set.Iio k)).comap (Kᗮ.starProjection : E →ₗ[ℝ] E) := by
         rw [span_le]
@@ -147,43 +147,43 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
               (subset_span (Set.mem_image_of_mem b hli)), sub_self]
           exact zero_mem _
         · have hl' : (l : ℕ) < s k := hl
-          have hLinIndep : (i : ℕ) ≤ l := not_lt.1 (fun h => hli (Fin.lt_def.2 h))
-          rw [hSqrtPos] at hl'
+          have hiLeL : (i : ℕ) ≤ l := not_lt.1 (fun h => hli (Fin.lt_def.2 h))
+          rw [hsVal] at hl'
           refine subset_span ⟨⟨l - i, by have := k.2; omega⟩, ?_, ?_⟩
           · show (l : ℕ) - i < k
             omega
           · show Kᗮ.starProjection (b (s _)) = _
             congr 2
-            exact Fin.ext (by rw [hSqrtPos]; show (i : ℕ) + (l - i) = l; omega)
+            exact Fin.ext (by rw [hsVal]; show (i : ℕ) + (l - i) = l; omega)
       have h := hle (sub_gram_schmidt_mem_span_iio2 b (s k))
       rwa [mem_comap, ContinuousLinearMap.coe_coe, map_sub, hfix] at h
     · intro l hl
-      rw [scaling_eq_pow_mul_eval, inner_sub_left, hPointwise10 (s k) _ (subset_span ⟨s l, hs hl, rfl⟩),
-        hPointwise10 (s k) _ (hKUpper k (K.starProjection_apply_mem _)), sub_zero]
+      rw [scaling_eq_pow_mul_eval, inner_sub_left, hGramSchmidtOrth (s k) _ (subset_span ⟨s l, hs hl, rfl⟩),
+        hGramSchmidtOrth (s k) _ (hKLeSpan k (K.starProjection_apply_mem _)), sub_zero]
   have hc : LinearIndependent ℝ c := by
     refine (hb.comp s hs.injective).map (f := (Kᗮ.starProjection : E →ₗ[ℝ] E)) ?_
     rw [Submodule.disjoint_def]
     intro v hWitness hNz2
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, starProjection_orthogonal_val,
         sub_eq_zero] at hNz2
-    have hVControl : v ∈ K := by rw [hNz2]; exact K.starProjection_apply_mem v
+    have hvMemK : v ∈ K := by rw [hNz2]; exact K.starProjection_apply_mem v
     have hdis := hb.disjoint_span_image (s := Set.range s) (t := Set.Iio i) (by
       rw [Set.disjoint_left]
       rintro _ ⟨k, rfl⟩ (h : s k < i)
-      rw [Fin.lt_def, hSqrtPos] at h
+      rw [Fin.lt_def, hsVal] at h
       omega)
     rw [Set.range_comp] at hWitness
-    exact Submodule.disjoint_def.1 hdis v hWitness hVControl
+    exact Submodule.disjoint_def.1 hdis v hWitness hvMemK
   have hProdBound : ∏ k, ‖gramSchmidt ℝ c k‖ = ∏ k ∈ Finset.Icc i j, ‖gramSchmidt ℝ b k‖ := by
     simp_rw [hgs]
     refine Finset.prod_nbij s (fun a _ => ?_) (fun a _ a' _ h => hs.injective h)
         (fun l hl => ?_) fun _ _ => rfl
-    · rw [Finset.mem_Icc, Fin.le_def, Fin.le_def, hSqrtPos]
+    · rw [Finset.mem_Icc, Fin.le_def, Fin.le_def, hsVal]
       have := a.2
       omega
     · rw [Finset.mem_coe, Finset.mem_Icc, Fin.le_def, Fin.le_def] at hl
       exact ⟨⟨l - i, by omega⟩, Finset.mem_coe.2 (Finset.mem_univ _),
-        Fin.ext (by rw [hSqrtPos]; show (i : ℕ) + (l - i) = l; omega)⟩
+        Fin.ext (by rw [hsVal]; show (i : ℕ) + (l - i) = l; omega)⟩
   obtain ⟨x, hx, hx0, hxLe⟩ := exists_short_lattice_vector3 E m c (by omega) hc
   have hSpan : span ℤ (Set.range c) =
       (span ℤ (Set.range (b ∘ s))).map ((Kᗮ.starProjection : E →ₗ[ℝ] E).restrictScalars ℤ) := by
@@ -192,9 +192,9 @@ theorem gram_schmidt_pow_le_interval_prod {d : ℕ} (b : Fin d → E) (hb : Line
   rw [hSpan] at hx
   obtain ⟨x', hx', rfl⟩ := Submodule.mem_map.1 hx
   rw [hP] at hx0 hxLe
-  have hxPrimeAux : x' ∈ span ℤ (Set.range b) := span_mono (Set.range_comp_subset_range s b) hx'
-  have hXPrime5 : x' ∉ K := fun h => hx0 (by rw [starProjection_eq_self_iff.2 h, sub_self])
-  have hle := hkz i x' hxPrimeAux hXPrime5 (K.starProjection x') (K.starProjection_apply_mem x')
+  have hxPrimeMemSpan : x' ∈ span ℤ (Set.range b) := span_mono (Set.range_comp_subset_range s b) hx'
+  have hxPrimeNotMemK : x' ∉ K := fun h => hx0 (by rw [starProjection_eq_self_iff.2 h, sub_self])
+  have hle := hkz i x' hxPrimeMemSpan hxPrimeNotMemK (K.starProjection x') (K.starProjection_apply_mem x')
   calc ‖gramSchmidt ℝ b i‖ ^ m ≤ ‖x' - K.starProjection x'‖ ^ m :=
         pow_le_pow_left₀ (norm_nonneg _) hle m
     _ ≤ √(m : ℝ) ^ m * ∏ k, ‖gramSchmidt ℝ c k‖ := hxLe

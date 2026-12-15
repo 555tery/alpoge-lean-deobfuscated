@@ -178,7 +178,8 @@ def doubleCoverPoly : RingSize2 R[X] where
 
 abbrev importedPlaneHeightTheorem : RingSize2 R[X][Y] := ν.doubleCoverPoly.doubleCoverPoly
 
-theorem polySize_add_le_max (p q : R[X]) : ν.doubleCoverPoly.size (p + q) ≤ max (ν.doubleCoverPoly.size p) (ν.doubleCoverPoly.size q) + 1 :=
+theorem polySize_add_le_max (p q : R[X]) : ν.doubleCoverPoly.size (p + q) ≤ max (ν.doubleCoverPoly.size p)
+    (ν.doubleCoverPoly.size q) + 1 :=
   ν.weighted_poly_size_add_le p q
 
 theorem natDegree_le_polySize (p : R[X]) : p.natDegree ≤ ν.doubleCoverPoly.size p := by
@@ -196,7 +197,8 @@ theorem natDegree_le_polySize (p : R[X]) : p.natDegree ≤ ν.doubleCoverPoly.si
   · omega
   · rfl
 
-theorem size_coeff_le_polySize (p : R[X]) (k : ℕ) : ν.size (p.coeff k) ≤ 2 ^ ν.doubleCoverPoly.size p * (ν.doubleCoverPoly.size p + 1) := by
+theorem size_coeff_le_polySize (p : R[X]) (k : ℕ) : ν.size (p.coeff k) ≤ 2 ^ ν.doubleCoverPoly.size p *
+    (ν.doubleCoverPoly.size p + 1) := by
   show _ ≤ 2 ^ ν.weightedPolySize p * (ν.weightedPolySize p + 1)
   obtain ⟨l, hl, hs, e⟩ := ν.weightedPolySize_le_iff.1 (le_refl (ν.weightedPolySize p))
   generalize ν.weightedPolySize p = N at hl hs ⊢

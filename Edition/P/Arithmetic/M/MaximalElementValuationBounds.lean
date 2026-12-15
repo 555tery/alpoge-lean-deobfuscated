@@ -11,12 +11,15 @@ namespace ArithmeticCore.E.LiftedConstraints.isWindowWeight
 open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels (LatticeExpression InfiniteDepthScaling)
 
-theorem coordinate_eval_le_max (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏] (val : FieldInequalityAt T → 𝔏) :
-    (G.InfiniteDepthScaling.CoordPolynomial T.dep s (V := CoordinateFamily T)).eval val ≤ (G.InfiniteDepthScaling.M T.dep s (V := CoordinateFamily T)).eval val := by
+theorem coordinate_eval_le_max (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏]
+    (val : FieldInequalityAt T → 𝔏) :
+    (G.InfiniteDepthScaling.CoordPolynomial T.dep s (V := CoordinateFamily T)).eval val ≤
+        (G.InfiniteDepthScaling.M T.dep s (V := CoordinateFamily T)).eval val := by
   rw [G.InfiniteDepthScaling.CoordPolynomial, LatticeExpression.eval_inf]
   exact inf_le_left
 
-theorem special_eval_le_max (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏] (val : FieldInequalityAt T → 𝔏)
+theorem special_eval_le_max (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏]
+    (val : FieldInequalityAt T → 𝔏)
     (a : ArithmeticCore.Constraint T.ι (CoordinateFamily T)) :
     (G.InfiniteDepthScaling.S T.dep s a).eval val ≤ (G.InfiniteDepthScaling.M T.dep s (V := CoordinateFamily T)).eval val := by
   cases a <;>
@@ -31,9 +34,11 @@ theorem up_eval_le_max : liftedEvalLeM := by
   | sup x y ih ih' => exact sup_le ih ih'
   | inf x y ih _ => exact inf_le_left.trans ih
 
-theorem slotCell_eval_le_max (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏] (val : FieldInequalityAt T → 𝔏)
+theorem slotCell_eval_le_max (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthScaling) {𝔏 : Type} [Lattice 𝔏]
+    (val : FieldInequalityAt T → 𝔏)
     (β : G.SignedDigitExpansion T.dep) :
-    (G.InfiniteDepthScaling.slotCell T.dep s β (V := CoordinateFamily T)).eval val ≤ val ⟨(0 : CoordinateFamily T), 0, Pi.single β 1, 0⟩ := by
+    (G.InfiniteDepthScaling.slotCell T.dep s β (V := CoordinateFamily T)).eval val ≤ val ⟨(0 : CoordinateFamily T),
+        0, Pi.single β 1, 0⟩ := by
   rw [G.InfiniteDepthScaling.slotCell, LatticeExpression.eval_inf, LatticeExpression.eval_atom, LatticeExpression.eval_atom]
   exact inf_le_right
 
@@ -48,7 +53,8 @@ theorem max_eval_le_digit_val : evalMLeSingle := by
   · next β₀ l h =>
     rw [h] at hβ
     have hle := (LatticeExpression.le_infList_eval_iff val).1
-      (le_refl ((LatticeExpression.infList (G.InfiniteDepthScaling.slotCell T.dep s β₀ (V := CoordinateFamily T)) (l.map (G.InfiniteDepthScaling.slotCell T.dep s))).eval val))
+      (le_refl ((LatticeExpression.infList (G.InfiniteDepthScaling.slotCell T.dep s β₀ (V :=
+          CoordinateFamily T)) (l.map (G.InfiniteDepthScaling.slotCell T.dep s))).eval val))
     rcases List.mem_cons.1 hβ with rfl | hm
     · exact hle.1.trans (slotCell_eval_le_max T s val _)
     · exact (hle.2 _ (List.mem_map_of_mem hm)).trans (slotCell_eval_le_max T s val _)

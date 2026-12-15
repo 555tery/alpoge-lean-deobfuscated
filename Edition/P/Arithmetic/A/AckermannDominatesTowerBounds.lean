@@ -6,7 +6,7 @@ concluding the final bound b ↦ ack 13 (b+5) is a growth function.
 import P.Arithmetic.F.FinalBoundPropositions
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 private theorem mul_self_le_two_pow_two_mul (n : ℕ) : n * n ≤ 2 ^ (2 * n) := by
   have h : n ≤ 2 ^ n := (Nat.lt_two_pow_self).le

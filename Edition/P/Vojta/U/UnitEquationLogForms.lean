@@ -81,7 +81,7 @@ theorem scaled_coord_eq_sum (i b : Fin (k + 2)) :
   have hP : ∏ j, hyperplaneCoords k j ≠ 0 := Finset.prod_ne_zero_iff.2 fun j _ => hyperplane_coords_ne_zero k j
   have hb := hyperplane_coords_ne_zero k b
   simp only [basis_log_form_eq, scaledCoord3, logFormCoeff]
-  have hPointwise : ∀ o : Fin (k + 2), (if o = b then (0 : RationalFunctionField k) else
+  have hEntryEq : ∀ o : Fin (k + 2), (if o = b then (0 : RationalFunctionField k) else
       if o = Fin.last (k + 1) then -(hyperplaneCoords k i / hyperplaneCoords k b)
         else hyperplaneCoords k i / hyperplaneCoords k b) *
         (omissionSign k o * hyperplaneCoords k o / ∏ j, hyperplaneCoords k j) =
@@ -91,7 +91,7 @@ theorem scaled_coord_eq_sum (i b : Fin (k + 2)) :
     intro o
     unfold omissionSign
     split_ifs <;> push_cast <;> ring
-  rw [Finset.sum_congr rfl fun o _ => hPointwise o, Finset.sum_sub_distrib, Finset.sum_ite_eq' Finset.univ b,
+  rw [Finset.sum_congr rfl fun o _ => hEntryEq o, Finset.sum_sub_distrib, Finset.sum_ite_eq' Finset.univ b,
     if_pos (Finset.mem_univ b), ← Finset.sum_div, ← Finset.mul_sum, sum_hyperplane_coords]
   field_simp
   ring

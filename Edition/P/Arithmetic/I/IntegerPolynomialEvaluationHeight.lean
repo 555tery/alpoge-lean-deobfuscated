@@ -41,9 +41,9 @@ theorem support_card_le_pow_of_degree_bound {ι : Type} [Fintype ι] {k : ℕ} (
 
 theorem integer_polynomial_eval_height_bound : GridEvaluationLogHeightBound := by
   intro ι _ k Q B J F x hι hQ hx hS
-  obtain ⟨hdeg, hc⟩ := hS
-  have hIndexJ : 0 ≤ J := le_trans (mul_nonneg (Nat.cast_nonneg _) (integerLogHeight_nonneg3 _)) (hc 0)
-  have hkReal : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  obtain ⟨hDegreeBound, hc⟩ := hS
+  have hJNonneg : 0 ≤ J := le_trans (mul_nonneg (Nat.cast_nonneg _) (integerLogHeight_nonneg3 _)) (hc 0)
+  have hkNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   have hB0 : (0 : ℝ) ≤ B := Nat.cast_nonneg B
   have hsum : ∀ d ∈ F.support, ∑ i, d i ≤ k := fun d hd => by
     have h := le_totalDegree hd
@@ -59,7 +59,7 @@ theorem integer_polynomial_eval_height_bound : GridEvaluationLogHeightBound := b
       _ = ((B : ℝ) + 1) ^ (∑ i, d i) := Finset.prod_pow_eq_pow_sum _ _ _
       _ ≤ ((B : ℝ) + 1) ^ k := pow_le_pow_right₀ (by linarith) (hsum d hd)
   have hcard := support_card_le_pow_of_degree_bound F hι hsum
-  have hWitness : |((eval (fun m => (x m : ℤ)) F : ℤ) : ℝ)| ≤ ((k : ℝ) + 1) ^ k * ((B : ℝ) + 1) ^ k * Real.exp (J / Q) := by
+  have hAbsEvalBound : |((eval (fun m => (x m : ℤ)) F : ℤ) : ℝ)| ≤ ((k : ℝ) + 1) ^ k * ((B : ℝ) + 1) ^ k * Real.exp (J / Q) := by
     rw [eval_eq']
     push_cast
     calc |∑ d ∈ F.support, (F.coeff d : ℝ) * ∏ i, ((x i : ℝ)) ^ d i|
@@ -77,24 +77,24 @@ theorem integer_polynomial_eval_height_bound : GridEvaluationLogHeightBound := b
       _ = ((k : ℝ) + 1) ^ k * ((B : ℝ) + 1) ^ k * Real.exp (J / Q) := by ring
   have h1 : (1 : ℝ) ≤ ((k : ℝ) + 1) ^ k := one_le_pow₀ (by linarith)
   have h2 : (1 : ℝ) ≤ ((B : ℝ) + 1) ^ k := one_le_pow₀ (by linarith)
-  have h3 : (1 : ℝ) ≤ Real.exp (J / Q) := Real.one_le_exp (div_nonneg hIndexJ (Nat.cast_nonneg Q))
+  have h3 : (1 : ℝ) ≤ Real.exp (J / Q) := Real.one_le_exp (div_nonneg hJNonneg (Nat.cast_nonneg Q))
   have hM1 : 1 ≤ ((k : ℝ) + 1) ^ k * ((B : ℝ) + 1) ^ k * Real.exp (J / Q) :=
     one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le h1 h2) h3
-  have hlog : integerLogHeight (eval (fun m => (x m : ℤ)) F) ≤
+  have hLogEvalBound : integerLogHeight (eval (fun m => (x m : ℤ)) F) ≤
       Real.log (((k : ℝ) + 1) ^ k * ((B : ℝ) + 1) ^ k * Real.exp (J / Q)) := by
     unfold integerLogHeight
-    exact Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le hM1 hWitness)
+    exact Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) (max_le hM1 hAbsEvalBound)
   have n1 : ((k : ℝ) + 1) ^ k ≠ 0 := by positivity
-  have hFirstBound4 : ((B : ℝ) + 1) ^ k ≠ 0 := by positivity
-  have hFirstBound2 : ((k : ℝ) + 1) ^ k * ((B : ℝ) + 1) ^ k ≠ 0 := mul_ne_zero n1 hFirstBound4
-  have sampleDegrees : Real.exp (J / Q) ≠ 0 := (Real.exp_pos _).ne'
-  rw [Real.log_mul hFirstBound2 sampleDegrees, Real.log_mul n1 hFirstBound4, Real.log_pow, Real.log_pow, Real.log_exp] at hlog
-  have hPeriod2 : ((B : ℝ) + 2) ≠ 0 := by positivity
-  have hPeriod3 : ((k : ℝ) + 1) ≠ 0 := by positivity
-  rw [Real.log_mul hPeriod2 hPeriod3]
+  have hBPowNe : ((B : ℝ) + 1) ^ k ≠ 0 := by positivity
+  have hProdNe : ((k : ℝ) + 1) ^ k * ((B : ℝ) + 1) ^ k ≠ 0 := mul_ne_zero n1 hBPowNe
+  have hExpNe : Real.exp (J / Q) ≠ 0 := (Real.exp_pos _).ne'
+  rw [Real.log_mul hProdNe hExpNe, Real.log_mul n1 hBPowNe, Real.log_pow, Real.log_pow, Real.log_exp] at hLogEvalBound
+  have hBTwoNe : ((B : ℝ) + 2) ≠ 0 := by positivity
+  have hkOneNe : ((k : ℝ) + 1) ≠ 0 := by positivity
+  rw [Real.log_mul hBTwoNe hkOneNe]
   have la : 0 ≤ Real.log ((k : ℝ) + 1) := Real.log_nonneg (by linarith)
   have lb : 0 ≤ Real.log ((B : ℝ) + 1) := Real.log_nonneg (by linarith)
   have lc : Real.log ((B : ℝ) + 1) ≤ Real.log ((B : ℝ) + 2) := Real.log_le_log (by linarith) (by linarith)
-  nlinarith [mul_nonneg hkReal (sub_nonneg.2 lc), la, lb, lc]
+  nlinarith [mul_nonneg hkNonneg (sub_nonneg.2 lc), la, lb, lc]
 
 end ArithmeticCore.ConstantTuple2

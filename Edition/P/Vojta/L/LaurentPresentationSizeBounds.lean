@@ -254,7 +254,7 @@ variable [Fintype ψ] [Fintype ζ]
 
 private theorem evalCoeffPoly_beta (𝓜 : ImportedModel γ s Φ Unit) (𝒞 : MonomialChartData Φ η ψ ζ) {b D g : ℕ} (h𝒞 :
     𝒞.Size2 g)
-    (hbBound2 : b + D ≤ g)
+    (hSumLe47 : b + D ≤ g)
     (hWitness : ∀ f, evalParamsVars c (fun l => x (.inl l)) 𝓜.dl * v f = evalCoeffPoly c (fun l => x (.inl l)) Θ (𝓜.el
              f))
     (f : ψ × Φ) :
@@ -329,30 +329,30 @@ private theorem coeffL1Norm_extraMonomial_le (k : η → ℕ) : coeffNatAbsSum5 
   (coeff_l1_norm_prod_le _ _).trans ((Finset.prod_le_prod fun j _ =>
     (coeff_l1_norm_pow_le _ _).trans (by rw [coeffL1Norm_X, one_pow])).trans (by rw [Finset.prod_const_one]))
 
-private theorem denominator_power_degree_norm_bound (𝓜 : ImportedModel γ s Φ Unit) {g : ℕ} (hGen : ImportedModelSize g 𝓜) (r : ℕ) (k : η → ℕ)
+private theorem denominator_power_degree_norm_bound (𝓜 : ImportedModel γ s Φ Unit) {g : ℕ} (hModelSize : ImportedModelSize g 𝓜) (r : ℕ) (k : η → ℕ)
     :
     (rename (inlVarEmbedding η) 𝓜.dl ^ r * extraMonomial k).totalDegree ≤ r * g + ∑ j, k j ∧
       coeffNatAbsSum5 (rename (inlVarEmbedding η) 𝓜.dl ^ r * extraMonomial k) ≤ 2 ^ (r * g) := by
   refine ⟨(totalDegree_mul _ _).trans (Nat.add_le_add ((totalDegree_pow _ _).trans
-    (Nat.mul_le_mul_left _ ((totalDegree_rename_le _ _).trans hGen.2.1.1))) (totalDegree_extraMonomial_le
+    (Nat.mul_le_mul_left _ ((totalDegree_rename_le _ _).trans hModelSize.2.1.1))) (totalDegree_extraMonomial_le
         k)), ?_⟩
   calc _ ≤ coeffNatAbsSum5 (rename (inlVarEmbedding η) 𝓜.dl ^ r) * coeffNatAbsSum5 (extraMonomial (γ := γ) (s := s) k) :=
       coeff_l1_norm_mul_le _ _
     _ ≤ (2 ^ g) ^ r * 1 := Nat.mul_le_mul ((coeff_l1_norm_pow_le _ _).trans
-        (Nat.pow_le_pow_left ((coeffL1Norm_rename_le _ _).trans hGen.2.1.2) r)) (coeffL1Norm_extraMonomial_le k)
+        (Nat.pow_le_pow_left ((coeffL1Norm_rename_le _ _).trans hModelSize.2.1.2) r)) (coeffL1Norm_extraMonomial_le k)
     _ = 2 ^ (r * g) := by rw [mul_one, ← pow_mul, mul_comm]
 
-private theorem degreeHeightBound_clearedFactor (𝓜 : ImportedModel γ s Φ Unit) {g : ℕ} (hGen : ImportedModelSize g 𝓜) (φ₁ : Φ) (a₁ : ℕ)
+private theorem degreeHeightBound_clearedFactor (𝓜 : ImportedModel γ s Φ Unit) {g : ℕ} (hModelSize : ImportedModelSize g 𝓜) (φ₁ : Φ) (a₁ : ℕ)
     (φ₂ : Φ) (a₂ : ℕ) (k : η → ℤ) :
     DegreeHeightBound3 (a₁ * g + a₂ * g + 0)
       (a₁ * g + a₂ * g + ((g + 2 - a₁ - a₂) * g + ∑ j, (k j + (g * g + g + 1 : ℕ)).toNat))
       (a₁ * (2 * g) + a₂ * (2 * g) + (g + 2 - a₁ - a₂) * g) (clearedFactor 𝓜 g φ₁ a₁ φ₂ a₂ k) := by
   have hElBound : ∀ f, DegreeHeightBound3 g g (2 * g) (liftPoly3 η (𝓜.el f)) := fun f =>
-    (degreeHeightBound_of_univariate (hGen.2.2.2.1 f)).map_rename2 _
-  have hC := denominator_power_degree_norm_bound 𝓜 hGen (g + 2 - a₁ - a₂) fun j => (k j + (g * g + g + 1 : ℕ)).toNat
+    (degreeHeightBound_of_univariate (hModelSize.2.2.2.1 f)).map_rename2 _
+  have hC := denominator_power_degree_norm_bound 𝓜 hModelSize (g + 2 - a₁ - a₂) fun j => (k j + (g * g + g + 1 : ℕ)).toNat
   exact (((hElBound φ₁).pow a₁).mul ((hElBound φ₂).pow a₂)).mul (degreeHeightBound_C hC.1 hC.2)
 
-private theorem univariate_bound_clearedFactor (𝓜 : ImportedModel γ s Φ Unit) {g : ℕ} (hGen : ImportedModelSize g 𝓜)
+private theorem univariate_bound_clearedFactor (𝓜 : ImportedModel γ s Φ Unit) {g : ℕ} (hModelSize : ImportedModelSize g 𝓜)
     (hη : Fintype.card η ≤ g) (φ₁ : Φ) (a₁ : ℕ) (φ₂ : Φ) (a₂ : ℕ) (k : η → ℤ) (ha : a₁ + a₂ ≤ g + 2)
     (hk : ∀ j, (k j).natAbs ≤ g * g + g + 1) :
     UnivariateCoefficientBound (8 * (g + 2) ^ 3) (clearedFactor 𝓜 g φ₁ a₁ φ₂ a₂ k) := by
@@ -367,11 +367,11 @@ private theorem univariate_bound_clearedFactor (𝓜 : ImportedModel γ s Φ Uni
     nlinarith [Nat.zero_le (g * g), Nat.zero_le (g * g * g)]
   have hP' : 3 * ((g + 2) * g) ≤ 8 * (g + 2) ^ 3 := by
     nlinarith [Nat.zero_le (g * g), Nat.zero_le (g * g * g)]
-  refine (degreeHeightBound_clearedFactor 𝓜 hGen φ₁ a₁ φ₂ a₂ k).to_univariate_bound ?_ ?_ ?_ <;> omega
+  refine (degreeHeightBound_clearedFactor 𝓜 hModelSize φ₁ a₁ φ₂ a₂ k).to_univariate_bound ?_ ?_ ?_ <;> omega
 
-private theorem bounded_clearing_denominator (𝓜 : ImportedModel γ s Φ Unit) {g : ℕ} (hGen : ImportedModelSize g 𝓜)
+private theorem bounded_clearing_denominator (𝓜 : ImportedModel γ s Φ Unit) {g : ℕ} (hModelSize : ImportedModelSize g 𝓜)
     (hη : Fintype.card η ≤ g) : Bounded2 (8 * (g + 2) ^ 3) (clearingDenominator η 𝓜.dl g) := by
-  have h := denominator_power_degree_norm_bound (η := η) 𝓜 hGen (g + 2) fun _ => g * g + g + 1
+  have h := denominator_power_degree_norm_bound (η := η) 𝓜 hModelSize (g + 2) fun _ => g * g + g + 1
   have hsum : ∑ _j : η, (g * g + g + 1) ≤ g * (g * g + g + 1) := by
     rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
     exact Nat.mul_le_mul_right _ hη
@@ -413,27 +413,27 @@ private theorem forward_step_eight_cube_le {a : ℕ} {G G' : ℕ → ℕ} (h : F
     _ ≤ G' g := hGrowthAux g
 
 theorem bounded_monic_equation_step : holdsAfterForwardStep MonomialChartPeriodRepresentation := by
-  intro a G G' growthParam γ Φ η ψ ζ _ _ _ _ _ s 𝓜 𝒞 b D g hGen h𝒞 hbBound2
+  intro a G G' growthParam γ Φ η ψ ζ _ _ _ _ _ s 𝓜 𝒞 b D g hModelSize h𝒞 hSumLe47
   have hN := forward_step_eight_cube_le growthParam g
   have hη : Fintype.card η ≤ g := by have := h𝒞.1; omega
   refine ⟨periodRepresentationOfModel 𝓜 𝒞 b D g, ⟨?_, ?_, fun f i => ?_, fun f => ?_⟩, ?_, ?_, ?_⟩
-  · have h := bounded_clearing_denominator 𝓜 hGen hη
+  · have h := bounded_clearing_denominator 𝓜 hModelSize hη
     exact ⟨h.1.trans hN, h.2.trans (Nat.pow_le_pow_right two_pos hN)⟩
   · have hg : 2 * g ≤ G' g :=
       le_trans (by have := Nat.le_self_pow (n := 3) (by norm_num) (g + 2); omega) hN
-    exact ((degreeHeightBound_of_univariate hGen.2.2.1).map_rename2 _).to_univariate_bound (by omega) (by omega) hg
+    exact ((degreeHeightBound_of_univariate hModelSize.2.2.1).map_rename2 _).to_univariate_bound (by omega) (by omega) hg
   · refine univariate_coeff_bound_mono3 ?_ hN
     rcases i with i | _ | φ
     · change UnivariateCoefficientBound _ ((𝒞.z f.1 i).elim 0 fun μ => clearedFactor 𝓜 g μ.1 1 μ.1 0 μ.2)
       cases hz : 𝒞.z f.1 i with
       | none => exact ⟨by simp, fun k => ⟨by simp, by simp⟩⟩
       | some μ =>
-        refine univariate_bound_clearedFactor 𝓜 hGen hη _ _ _ _ _ (by omega) fun j => ?_
+        refine univariate_bound_clearedFactor 𝓜 hModelSize hη _ _ _ _ _ (by omega) fun j => ?_
         have := (h𝒞.2 f.1 j).2 i μ hz
         omega
-    · exact univariate_bound_clearedFactor 𝓜 hGen hη _ _ _ _ _ (by omega) fun j => by simp
-    · exact univariate_bound_clearedFactor 𝓜 hGen hη _ _ _ _ _ (by omega) fun j => by simp
-  · refine univariate_coeff_bound_mono3 (univariate_bound_clearedFactor 𝓜 hGen hη _ _ _ _ _ (by omega) fun j => ?_) hN
+    · exact univariate_bound_clearedFactor 𝓜 hModelSize hη _ _ _ _ _ (by omega) fun j => by simp
+    · exact univariate_bound_clearedFactor 𝓜 hModelSize hη _ _ _ _ _ (by omega) fun j => by simp
+  · refine univariate_coeff_bound_mono3 (univariate_bound_clearedFactor 𝓜 hModelSize hη _ _ _ _ _ (by omega) fun j => ?_) hN
     have h1 := (h𝒞.2 f.1 j).1
     have h2 : ((b : ℤ) * (𝒞.β f.1).2 j).natAbs ≤ g * g := by
       rw [Int.natAbs_mul, Int.natAbs_natCast]
@@ -481,7 +481,7 @@ theorem bounded_monic_equation_step : holdsAfterForwardStep MonomialChartPeriodR
     change ev (PrimeFieldClosure p) _ v (P i) = _
     rw [hAction i f S _ Θ v u hFrame]
     have hBetaEq : β f = 𝒞.frameScale b D v u f :=
-      hIsUnit.mul_left_cancel ((hβ f).trans (evalCoeffPoly_beta c' x u hx Θ v 𝓜 𝒞 h𝒞 hbBound2 hWitness f))
+      hIsUnit.mul_left_cancel ((hβ f).trans (evalCoeffPoly_beta c' x u hx Θ v 𝓜 𝒞 h𝒞 hSumLe47 hWitness f))
     have hZPointwise : ∀ i, Z f i = 𝒞.normalizedFrameCoords 𝓜.inv v u f i := fun i => by
       have h1 : evalParamsVars c' x (clearingDenominator η 𝓜.dl g) * Z f i = evalCoeffPoly c' x Θ ((periodRepresentationOfModel 𝓜 𝒞 b D
           g).z f i) :=
@@ -502,7 +502,7 @@ theorem bounded_monic_equation_step : holdsAfterForwardStep MonomialChartPeriodR
     refine ⟨hD0, (evalCoeffPoly_liftPoly c x ϑ 𝓜.W).trans hP.2.1, fun f i => ?_, fun f => ?_⟩
     · rw [evalCoeffPoly_z c x u hx ϑ v 𝓜 𝒞 h𝒞 hWitness f i]
       exact mul_div_cancel_left₀ _ hD0
-    · rw [evalCoeffPoly_beta c x u hx ϑ v 𝓜 𝒞 h𝒞 hbBound2 hWitness f]
+    · rw [evalCoeffPoly_beta c x u hx ϑ v 𝓜 𝒞 h𝒞 hSumLe47 hWitness f]
       exact mul_div_cancel_left₀ _ hD0
 
 end ArithmeticCore.V.FourPointHypotheses

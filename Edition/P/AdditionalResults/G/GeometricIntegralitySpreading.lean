@@ -30,7 +30,7 @@ private theorem exists_geom_domain_specialization_aux (A R Ω : Type*) [CommRing
     [IsDomain (Ω ⊗[A] R)] :
     ∃ a : A, a ≠ 0 ∧ ∀ (k : Type w) [Field k] [Algebra A k], algebraMap A k a ≠ 0 →
       IsDomain (k ⊗[A] R) := by
-  have hAlgInj := FaithfulSMul.algebraMap_injective A Ω
+  have hInj31 := FaithfulSMul.algebraMap_injective A Ω
   have : IsDomain A := IsDomain.of_faithfulSMul A Ω
   have := flat_of_faithful_field A Ω
   obtain ⟨n, F, ψ, g, hF, hg, hψ, hPresentationSpec⟩ := exists_adjoin_root_presentation A R
@@ -41,7 +41,7 @@ private theorem exists_geom_domain_specialization_aux (A R Ω : Type*) [CommRing
     refine mem_nonZeroDivisors_of_ne_zero fun h0 ↦ ?_
     rw [map_eq_zero_iff ψ hψ] at h0
     obtain ⟨b, hb, hSpecialization⟩ := exists_domain_specialization_adjoin_root Ω F hF hg
-    refine (hSpecialization Ω ((map_ne_zero_iff _ hAlgInj).2 hb)).2 ?_
+    refine (hSpecialization Ω ((map_ne_zero_iff _ hInj31).2 hb)).2 ?_
     rw [h0, TensorProduct.tmul_zero]
   obtain ⟨a₂, ha₂, h₂⟩ := exists_domain_specialization_adjoin_root Ω F hF hg
   obtain ⟨a₃, ha₃, h₃⟩ := exists_nonzero_divisor_base_change (A := A) hg'
@@ -55,7 +55,7 @@ theorem exists_geom_domain_specialization (A R Ω : Type*) [CommRing A] [CharZer
     [FaithfulSMul A Ω] [IsDomain (Ω ⊗[A] R)] :
     ∃ a : A, a ≠ 0 ∧ ∀ (k : Type w) [Field k] [Algebra A k], algebraMap A k a ≠ 0 →
       IsDomain (k ⊗[A] R) := by
-  have hAlgInj := FaithfulSMul.algebraMap_injective A Ω
+  have hInj31 := FaithfulSMul.algebraMap_injective A Ω
   have : IsDomain A := IsDomain.of_faithfulSMul A Ω
   obtain ⟨a₁, ha₁, hLocalizationSpec⟩ := exists_generic_flatness_away A R
   let R' := Localization.Away (algebraMap A R a₁)
@@ -63,18 +63,18 @@ theorem exists_geom_domain_specialization (A R Ω : Type*) [CommRing A] [CharZer
     .trans (S := R) inferInstance
       (IsLocalization.finiteType_of_monoid_fg (Submonoid.powers (algebraMap A R a₁)) R')
   have hBaseChangeLocalization := tensor_away_map_bijective (k := Ω) (R := R) (R' := R') a₁
-    ((map_ne_zero_iff _ hAlgInj).2 ha₁).isUnit
+    ((map_ne_zero_iff _ hInj31).2 ha₁).isUnit
   have : IsDomain (Ω ⊗[A] R') :=
     (AlgEquiv.ofBijective _ hBaseChangeLocalization).symm.injective.isDomain (AlgEquiv.ofBijective _ hBaseChangeLocalization).symm
   have hR' : Function.Injective
       (Algebra.TensorProduct.includeRight : R' →ₐ[A] Ω ⊗[A] R') :=
-    Algebra.TensorProduct.includeRight_injective hAlgInj
+    Algebra.TensorProduct.includeRight_injective hInj31
   have : IsDomain R' := hR'.isDomain _
   have : FaithfulSMul A R' := by
     rw [faithfulSMul_iff_algebraMap_injective]
     have h : Function.Injective (algebraMap A (Ω ⊗[A] R')) := by
       rw [IsScalarTower.algebraMap_eq A Ω (Ω ⊗[A] R'), RingHom.coe_comp]
-      exact (algebraMap Ω (Ω ⊗[A] R')).injective.comp hAlgInj
+      exact (algebraMap Ω (Ω ⊗[A] R')).injective.comp hInj31
     rw [← (Algebra.TensorProduct.includeRight : R' →ₐ[A] Ω ⊗[A] R').comp_algebraMap,
       RingHom.coe_comp] at h
     exact h.of_comp

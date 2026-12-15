@@ -15,7 +15,8 @@ namespace AuxiliaryTheory.PrimeCoordinates
 open SubmoduleModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
-theorem endo_range_smul_le (c : K) (f : M.toSubmoduleModel.endomorphismAlgebra) : endoRange (c • f) ≤ endoRange f := Sub.endoMap_smul_le c f ⊤
+theorem endo_range_smul_le (c : K) (f : M.toSubmoduleModel.endomorphismAlgebra) : endoRange (c • f) ≤ endoRange f :=
+    Sub.endoMap_smul_le c f ⊤
 
 theorem endo_range_zero : endoRange (0 : M.toSubmoduleModel.endomorphismAlgebra) = ⊥ := Sub.mapEnd_zero ⊤
 
@@ -94,7 +95,8 @@ theorem upper_tail_eq_graded_span (i : ℤ) : G.upperTail i = G.leadingCoefficie
 
 theorem lower_tail_eq_graded_span (i : ℤ) : G.lowerTail i = G.leadingCoefficientSpace (Set.Iio i) := rfl
 
-theorem endo_map_graded_span (f : M.toSubmoduleModel.endomorphismAlgebra) (s : Set ℤ) : (G.leadingCoefficientSpace s).mapEnd f = ⨆ l ∈ s, endoRange (f * G.π l) := by
+theorem endo_map_graded_span (f : M.toSubmoduleModel.endomorphismAlgebra) (s : Set ℤ) :
+    (G.leadingCoefficientSpace s).mapEnd f = ⨆ l ∈ s, endoRange (f * G.π l) := by
   simp only [leadingCoefficientSpace, FiniteRankModel.endoMap_iSup, endoRange_mul]
 
 theorem proj_range_le_graded_span {s : Set ℤ} {l : ℤ} (h : l ∈ s) : endoRange (G.π l) ≤ G.leadingCoefficientSpace s :=

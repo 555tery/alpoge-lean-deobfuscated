@@ -25,13 +25,15 @@ def logHeightThresholdConstant (J₀ Q k : ℕ) : ℕ := (J₀ + Q + 1) * (k + 1
 
 def fullRangeConstant (C d : ℕ) : ℕ := (C + 1) * (d + 2) ^ 2
 
-def rothConstantFromSelection (B : ℕ → ℕ) (n d t : ℕ) : ℕ := fullRangeConstant (logHeightThresholdConstant (B (rothIndexBound n d t)) (B (rothIndexBound n d t)) (rothIndexBound n d t)) d
+def rothConstantFromSelection (B : ℕ → ℕ) (n d t : ℕ) : ℕ := fullRangeConstant (logHeightThresholdConstant (B
+    (rothIndexBound n d t)) (B (rothIndexBound n d t)) (rothIndexBound n d t)) d
 
 def chernoffDimensionParameter (d t : ℕ) : ℕ := 12 * (Nat.log 2 d + 1) * (t + 1) ^ 2 + 2
 
 def chernoffStepParameter (t : ℕ) : ℕ := 12 * t + 11
 
-def rothConstantFromChernoff (C : ℕ → ℕ → ℕ → ℕ) (d t : ℕ) : ℕ := (d + 4) * (C (chernoffDimensionParameter d t) d (chernoffStepParameter t) + 8 * (d + 2) * (t + 1))
+def rothConstantFromChernoff (C : ℕ → ℕ → ℕ → ℕ) (d t : ℕ) : ℕ := (d + 4) * (C (chernoffDimensionParameter d t) d
+    (chernoffStepParameter t) + 8 * (d + 2) * (t + 1))
 
 end ArithmeticCore.Roth2
 
@@ -53,10 +55,13 @@ def rothVanishingThresholds (γ₀ γ₁ : ℝ) : ℕ → ℝ
 
 def RothAuxiliaryNonvanishingAtGraphPoint (p : ℕ) [Fact p.Prime] (n k K h : ℕ) (F : MvPolynomial (Fin 2) ℤ) (x y : ℤ) (τ : Fin 3 → ℝ)
     (γ₀ γ₁ : ℝ) : Prop :=
-  ∃ P ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (fun j => aeval (wittVariables p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)) (graphRelationPoly F j)) τ
+  ∃ P ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (fun j => aeval (wittVariables p (fun _ : Fin 3 =>
+      n) (PrimeCoordinates.PrimeFieldClosure p)) (graphRelationPoly F j)) τ
       (rothVanishingThresholds γ₀ γ₁)
-      (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents K (3 * h) j f) 2,
-    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (binaryEvalTriple F x y)) P ≠ 0
+      (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _)
+          (rothCoordinateMonomials j f)) ^ rothMonomialExponents K (3 * h) j f) 2,
+    ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 =>
+        n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (binaryEvalTriple F x y)) P ≠ 0
 
 def RothNonvanishingHypothesis (n d k K h e t₀ : ℕ) (κ : ℝ) : Prop :=
   ∀ F : MvPolynomial (Fin 2) ℤ, SquarefreeHomogeneousForm d F → evalBinary F 1 0 ≠ 0 →
@@ -90,13 +95,15 @@ def RestrictedRangeFormValueBound (d : ℕ) (κ C : ℝ) (F : MvPolynomial (Fin 
 def SelectionImpliesRestrictedRangeBound : Prop :=
   ∀ (n d k K h e t₀ J₀ Q : ℕ) (κ : ℝ), 3 ≤ d → RothParameterConditions n d k K h e t₀ κ → RothNonvanishingHypothesis n d k K h e t₀ κ →
     PrimeSelectionBound (Fin 3) Unit (Fin 2) n 2 k J₀ Q →
-    ∀ F : MvPolynomial (Fin 2) ℤ, SquarefreeHomogeneousForm d F → evalBinary F 1 0 ≠ 0 → RestrictedRangeFormValueBound d κ (logHeightThresholdConstant J₀ Q k) F
+    ∀ F : MvPolynomial (Fin 2) ℤ, SquarefreeHomogeneousForm d F → evalBinary F 1 0 ≠ 0 →
+        RestrictedRangeFormValueBound d κ (logHeightThresholdConstant J₀ Q k) F
 
 def RestrictedRangeImpliesFullBound : Prop :=
   ∀ (d C : ℕ) (κ : ℝ), 3 ≤ d →
     (∀ F : MvPolynomial (Fin 2) ℤ, SquarefreeHomogeneousForm d F → evalBinary F 1 0 ≠ 0 → RestrictedRangeFormValueBound d κ C F) →
     ∀ F : MvPolynomial (Fin 2) ℤ, SquarefreeHomogeneousForm d F → BinaryFormValueLowerBound2 d κ 0 (fullRangeConstant C d) F
 
-def ChernoffImpliesRothApproximation : Prop := ∀ C : ℕ → ℕ → ℕ → ℕ, CoprimeFormValueBoundWithConstantChernoff C → RothTypeApproximationWithConstant (rothConstantFromChernoff C)
+def ChernoffImpliesRothApproximation : Prop := ∀ C : ℕ → ℕ → ℕ → ℕ, CoprimeFormValueBoundWithConstantChernoff C →
+    RothTypeApproximationWithConstant (rothConstantFromChernoff C)
 
 end ArithmeticCore.Roth2

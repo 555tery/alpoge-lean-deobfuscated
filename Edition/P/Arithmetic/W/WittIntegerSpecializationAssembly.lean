@@ -12,7 +12,7 @@ public import P.Arithmetic.Q.QuantitativeWittRelationInputs
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.UniformSelection.HasSmallRelation3
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.SplitGadget
 
 def TaylorSpanEstimate : Prop := QuantitativeInputs → ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ) (α β : Type) [Fintype α] [Fintype β]
   (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) (c e θ b : ℕ) (A C Y : JetCoeffIndex K n (α ⊕ β))
@@ -84,11 +84,11 @@ def refactorParamBound (k κ E k' m C a : ℕ) : ℕ :=
   (C + 1) * (k + 1) ^ 2 * (k * k' + κ * k + E * (k ^ 2 + 2) + k + 4) + 4 * m + 2 * (k' + E + κ + 1) + a + 2
 
 def IntegerRelationAssembly : Prop := QuantitativeInputs → WittFamilyDegreeEstimate → FrobeniusLiftProperties → PowerShiftStatement → HeightEvalBound →
-  ∀ (α β σ φ : Type) [Fintype α] [Fintype β] [Fintype σ] [Fintype φ] [Nonempty σ] (n k t κ E k' m J₁ C₁ mul_c_one_eq_scaled_c baseBound7 heightScale : ℕ)
+  ∀ (α β σ φ : Type) [Fintype α] [Fintype β] [Fintype σ] [Fintype φ] [Nonempty σ] (n k t κ E k' m J₁ C₁ tolerance3 baseBound7 innerBound2 : ℕ)
     [Fintype (DegreeExponent2 σ κ)] [DecidableEq (DegreeExponent2 σ κ)], 0 < n → 0 < k → 0 < m →
     WittSubspaceExistence (Fintype.card σ) n k t (k * (k * t + 1)) κ E k' → SmallDeterminantLatticeAt σ κ m k J₁ C₁ →
-    RescaledPrimeSelectionBound (ExtendedVariable2 α β σ κ) (RelationIndex5 β σ κ) (Option φ) n 3 mul_c_one_eq_scaled_c baseBound7 heightScale → refactorParamBound k κ E k' m C₁ (k * (k * t + 1)) ≤ mul_c_one_eq_scaled_c →
-    HasSmallVanishingForm α β σ φ n k κ m (baseBound7 + J₁ + k * Fintype.card α + 4 * heightScale + 1) (2 * heightScale + 1)
+    RescaledPrimeSelectionBound (ExtendedVariable2 α β σ κ) (RelationIndex5 β σ κ) (Option φ) n 3 tolerance3 baseBound7 innerBound2 → refactorParamBound k κ E k' m C₁ (k * (k * t + 1)) ≤ tolerance3 →
+    HasSmallVanishingForm α β σ φ n k κ m (baseBound7 + J₁ + k * Fintype.card α + 4 * innerBound2 + 1) (2 * innerBound2 + 1)
 
 def IntegerStageFromLemmas : Prop := WittFamilyDegreeEstimate → FrobeniusLiftProperties → PowerShiftStatement → HeightEvalBound → SmallDeterminantLatticeExists → integerVanishingFromWittInputs
 
@@ -149,16 +149,16 @@ def GadgetPolynomialAt (σ ν ζ φ : Type) [Fintype σ] [Fintype ν] [Fintype �
       ∀ (τ : GridBoundary σ ν φ ⊕ DependsOnAtMost ζ φ → ℝ) (t₀ : ℝ), τ (.inl (.inr (.inl none))) = t₀ → (∀ w, τ (.inr (.inl (none, w))) = t₀) →
         P ∈ weightAtMost p _ _ τ (t₀ * (n * k : ℕ))
 
-def gadgetDegreeBound (n k k' hCardLe9 hMuBound boundParam hLiftId : ℕ) : ℕ :=
-  8 * (n * k + 2) * (boundParam + 1) * (hCardLe9 + hMuBound + 2) ^ 2 * (k + 1) ^ 3 + k' + 2 * k + 2 * hLiftId + n * k + 3
+def gadgetDegreeBound (n k k' leftDegree2 rightDegree2 coeffDegree2 extraDegree : ℕ) : ℕ :=
+  8 * (n * k + 2) * (coeffDegree2 + 1) * (leftDegree2 + rightDegree2 + 2) ^ 2 * (k + 1) ^ 3 + k' + 2 * k + 2 * extraDegree + n * k + 3
 
 def GadgetReductionAssembly : Prop := HomogenizationProperties → PolynomialBoundRenameMonomial → CommonDenominatorBound → ScaledLevelEstimates → PrimeValuationSumScaling → HeightEvalBound →
-  ∀ (σ ν ζ φ : Type) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [DecidableEq φ] (n k k' hkMAux κ m kBound specialize2 : ℕ),
+  ∀ (σ ν ζ φ : Type) [Fintype σ] [Fintype ν] [Fintype ζ] [Fintype φ] [DecidableEq φ] (n k k' hkMAux κ m kBound outputBound : ℕ),
     0 < n → 0 < k → GadgetPolynomialAt σ ν ζ φ n k k' →
-    HasSmallVanishingForm (GridBoundary σ ν φ) (DependsOnAtMost ζ φ) (Option σ) φ n hkMAux κ m kBound specialize2 →
+    HasSmallVanishingForm (GridBoundary σ ν φ) (DependsOnAtMost ζ φ) (Option σ) φ n hkMAux κ m kBound outputBound →
     gadgetDegreeBound n k k' (Fintype.card σ) (Fintype.card ν) (Fintype.card ζ) (Fintype.card φ) ≤ hkMAux →
-    rationalPointCriterion σ ν ζ φ n k κ m (kBound + hkMAux * (Fintype.card σ + Fintype.card ν + Fintype.card ζ + Fintype.card φ + 2) + 3 * specialize2 + 1)
-      (3 * specialize2 + 2 * n * k ^ 2 + 1)
+    rationalPointCriterion σ ν ζ φ n k κ m (kBound + hkMAux * (Fintype.card σ + Fintype.card ν + Fintype.card ζ + Fintype.card φ + 2) + 3 * outputBound + 1)
+      (3 * outputBound + 2 * n * k ^ 2 + 1)
 
 def GadgetStageFromLemmas : Prop := GadgetReductionAssembly → HomogenizationProperties → PolynomialBoundRenameMonomial → CommonDenominatorBound → ScaledLevelEstimates → PrimeValuationSumScaling → HeightEvalBound → GadgetPolynomialExists → rationalBoundFromIntegerVanishing
 

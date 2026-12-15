@@ -132,7 +132,8 @@ private theorem exists_nonexceptional_extension_of_dense {α σ ν F : Type} [Fi
     ∃ p ∈ T, ¬ Exceptional2 e (Sum.elim y fun s => p.1 (.inl s)) := by
   classical
   let Q : MvPolynomial σ F := ∏ c : (α ⊕ σ → Fin (e + 1)) → Finset.Icc (-(2 ^ e : ℤ)) (2 ^ e),
-    if polynomialOfBoundedCoefficients e c ≠ 0 ∧ Bounded2 e (polynomialOfBoundedCoefficients e c) then partialEvalLeft y (polynomialOfBoundedCoefficients e c) else 1
+    if polynomialOfBoundedCoefficients e c ≠ 0 ∧ Bounded2 e (polynomialOfBoundedCoefficients e c) then partialEvalLeft y
+        (polynomialOfBoundedCoefficients e c) else 1
   have hQ : Q ≠ 0 := Finset.prod_ne_zero_iff.2 fun c _ => by
     split_ifs with h
     exacts [partial_eval_left_ne_zero hy h.1 h.2, one_ne_zero]

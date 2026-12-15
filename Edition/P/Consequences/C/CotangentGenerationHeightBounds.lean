@@ -12,7 +12,7 @@ public import P.Arithmetic.T.TangentFormFinitenessFramework
 noncomputable section
 namespace ArithmeticResults
 namespace GeneratedCotangent2
-open NumberField Height Module MvPolynomial IsDedekindDomain ArithmeticCore.AmpleCotangent2
+open NumberField Height Module MvPolynomial IsDedekindDomain ArithmeticCore.Specialization16
 variable {k : Type} [Field k] {r : ℕ} {ι : Type}
 
 structure CotangentGenerators (ρ : ι → MvPolynomial (Fin (r + 1)) k) where

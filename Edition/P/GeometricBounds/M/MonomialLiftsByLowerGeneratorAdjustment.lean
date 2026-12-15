@@ -44,7 +44,7 @@ private theorem coeff_f_neg_of_two_mul_genus_le {g : ℕ} {C : SaturatedFiltrati
   · have := (hC.range l hl).2
     rw [hC.zero l hl]
     simp [show i ≠ l by omega]
-  · exact hC.exists_integral_basis3 l hl i hi'
+  · exact hC.coeffSingle l hl i hi'
 
 private def triangularCombination {g : ℕ} (C : SaturatedFiltration R g) (j : ℕ) (c : ℕ → R) : R⸨X⸩ :=
   C.f j + ∑ l ∈ Finset.range j, c l • C.f l

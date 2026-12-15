@@ -40,10 +40,10 @@ private lemma j_ne_special_of_lattice_end_int (hT : KroneckerFrickeInputs) {F : 
     (hΛ : IsCompatiblePeriodPair (W.map σ) Λ) (τ : ℍ) (hLambdaSpec7 : (τ : ℂ) = Λ.ω₁ / Λ.ω₂)
     (hLatticeEndomorphism : ∀ α : ℂ, (∀ ω ∈ (periodPairOf τ).lattice, α * ω ∈ (periodPairOf τ).lattice) → ∃ n : ℤ, α = n) :
     jInv2 W ≠ 0 ∧ jInv2 W ≠ 1728 := by
-  have hDeltaAux : (W.map σ).Δ ≠ 0 := by
+  have hMapDeltaNe : (W.map σ).Δ ≠ 0 := by
     rw [WeierstrassCurve.map_Δ]
     exact (map_ne_zero σ).2 hΔ
-  have hIndexJ := jFunction_eq_jInvariant_of_ratio hT.latticeJ _ hDeltaAux Λ hΛ τ hLambdaSpec7
+  have hIndexJ := jFunction_eq_jInvariant_of_ratio hT.latticeJ _ hMapDeltaNe Λ hΛ τ hLambdaSpec7
   have hMapEq12 : jInv2 (W.map σ) = σ (jInv2 W) := by
     simp only [jInv2, WeierstrassCurve.map_c₄, WeierstrassCurve.map_Δ, map_div₀, map_pow]
   by_contra hcon

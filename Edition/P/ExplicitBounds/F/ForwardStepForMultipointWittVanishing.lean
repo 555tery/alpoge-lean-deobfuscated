@@ -53,8 +53,10 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
   unfold PeriodBounds.QuotientAndDeterminantSizeBounds.BoundedFrobeniusLiftReduction at hBound
   choose 𝒳 hXMem hXSpec2 hloc form hSumEq4 hSurjI hIdeal8 using hBound
   set τ' := fun q : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => τ q.1 with hτ'
-  set U : ℕ → Unit → CoordPolynomial K (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) := fun j _ =>
-    (∏ i, wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+  set U : ℕ → Unit → CoordPolynomial K (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable
+      α β μ × Fin d => m + 1) := fun j _ =>
+    (∏ i, wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable
+        α β μ × Fin d => m + 1) K
         (X (.inr (.inl (if j = 0 then 2 else 3)), i))) ^
       (if j = 0 then 1 else Γ (j - 1)) with hU
   set baseSubmodule := relationSpace p K (m + 1) k' (EffectiveChain.MultiBlockRelations.liftedRelationFamily p K (m + 1) den num e u a E
@@ -63,20 +65,27 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
       (m + 1) den num e u a E mon) τ' γ U j with hDataZ
   have hx' : ∀ Q ∈ Z (d + 1), ev K
       (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) x Q = 0 := hx
-  set frobLifts6 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+  set frobLifts6 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
       (X (.inr (.inl 1), i)) with hCoeffBound2
-  set frobLifts := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+  set frobLifts := fun i : Fin d => wittFrobeniusSubstitution p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
       (X (.inr (.inl 0), i)) with hFamilyAux
-  set frobLifts5 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+  set frobLifts5 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
       (X (.inr (.inl 2), i)) with hUEq3
-  set frobLifts2 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+  set frobLifts2 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
       (X (.inr (.inl 3), i)) with hFrame
-  set ub := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+  set ub := fun i : Fin d => wittFrobeniusSubstitution p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
       (X (.inl (.inl u), i)) with hUpperBound7
-  set frobLifts3 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+  set frobLifts3 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
     (rename (fun l => EffectiveChain.MultiBlockRelations.blockEmbedding (μ := μ) i (Sum.inl l))
         (map (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff2 K m) (den i))) with hDen2
-  set frobLifts4 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+  set frobLifts4 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
     (rename (fun s => EffectiveChain.MultiBlockRelations.blockEmbedding (μ := μ) i (Sum.inl (e s)))
         (form i)) with hForm
   set P := fun i : Fin d => Construction6.renameWittVariables p K (m + 1)
@@ -90,7 +99,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
               (X (l, i)) ∈ weightAtMost p _ K 1 1 :=
     fun l i => PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_lift_variable_mem_weight_at_most m 1 (l, i) zero_le_one
   have hCoordProp : ∀ (l : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ) (i : Fin d),
-      wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (l, i)) ∈ weightAtMost p _ K τ'
+      wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable
+          α β μ × Fin d => m + 1) K (X (l, i)) ∈ weightAtMost p _ K τ'
               (τ l) :=
     fun l i => PeriodBounds.QuotientAndDeterminantSizeBounds.frobenius_lift_variable_mem_weight_at_most m τ' (l, i) (hTauNonneg l)
   have hDenWeightOne : ∀ i, frobLifts3 i ∈ weightAtMost p
@@ -101,7 +111,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
       fun _ _ => le_rfl)
     have h1 := (totalDegree_rename_le
         (fun l => EffectiveChain.MultiBlockRelations.blockEmbedding (μ := μ) (β := β) i (Sum.inl l)) _).trans
-      ((PeriodBounds.QuotientAndDeterminantSizeBounds.total_degree_map_le (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff2 K m) (den i)).trans (hden i))
+      ((PeriodBounds.QuotientAndDeterminantSizeBounds.total_degree_map_le
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff2 K m) (den i)).trans (hden i))
     rw [one_mul]
     exact_mod_cast h1
   have hDenWeightTau : ∀ i, frobLifts3 i ∈ weightAtMost p
@@ -113,7 +124,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
           _ => (hτ l.1).2)
     have h1 := (totalDegree_rename_le
         (fun l => EffectiveChain.MultiBlockRelations.blockEmbedding (μ := μ) (β := β) i (Sum.inl l)) _).trans
-      ((PeriodBounds.QuotientAndDeterminantSizeBounds.total_degree_map_le (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff2 K m) (den i)).trans (hden i))
+      ((PeriodBounds.QuotientAndDeterminantSizeBounds.total_degree_map_le
+          (PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff2 K m) (den i)).trans (hden i))
     exact mul_le_mul_of_nonneg_left (by exact_mod_cast h1) htNonneg
   have hFormWeightOne : ∀ i, frobLifts4 i ∈ weightAtMost p
       (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 κ := fun i => by
@@ -142,7 +154,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
     fun i => EffectiveChain.MultiBlockRelations.frobenius_power_relation_mem den num e u a E mon m k' hOneLeK i
   have hPdeg : ∀ i (ω : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d → ℝ) (c : ℝ) A,
       A ∈ weightAtMost p (fun _ : α ⊕ β => m + 1) K (ω ∘ EffectiveChain.MultiBlockRelations.blockEmbedding (μ := μ) i) c →
-        P i A ∈ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K ω c :=
+        P i A ∈ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d =>
+            m + 1) K ω c :=
     fun i => (hkBound (EffectiveChain.MultiBlockRelations.blockEmbedding i)
         (EffectiveChain.MultiBlockRelations.blockEmbedding_injective i)).1
   have hMapSub : ∀ i,
@@ -170,17 +183,20 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
         (by rw [rename_X]; try rfl)
   have hMapForm : ∀ i, P i (wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) (form i))) = frobLifts4 i :=
     fun i => EffectiveChain.MultiBlockRelations.rename_block_frobeniusLift (m + 1) hkBound i _ _
-  have hVWeightOne : ∀ i, V i ≤ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 k :=
+  have hVWeightOne : ∀ i, V i ≤ weightAtMost p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 k :=
     fun i => Submodule.map_le_iff_le_comap.2 fun Q hQ => Submodule.mem_comap.2
         (hPdeg i 1 k Q (hXMem i hQ))
-  have hVWeightTau : ∀ i, V i ≤ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K τ' γ' :=
+  have hVWeightTau : ∀ i, V i ≤ weightAtMost p (fun _ :
+      PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K τ' γ' :=
     fun i => Submodule.map_le_iff_le_comap.2 fun Q hQ => Submodule.mem_comap.2
         (hPdeg i τ' γ' Q (hXSpec2 i hQ))
   have hAllMemV : ∀ q : Fin d → CoordPolynomial K
       (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1), (∀ i, q i ∈ V i) →
       ∏ i, frobLifts6 i ^ E * q i ∈ Z 1 := by
     intro q hq
-    have hqWeightOne : ∀ i, q i ∈ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 k :=
+    have hqWeightOne : ∀ i, q i ∈ weightAtMost p (fun _ :
+        PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 k :=
       fun i => hVWeightOne i (hq i)
     have hrep : ∀ i, ∃ B, B ∈ weightAtMost p
         (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 k ∧
@@ -206,7 +222,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
       have hy1 : frobLifts i * frobLifts3 i ∈ weightAtMost p
           (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 (N + 1) :=
         Construction6.weightAtMost_mono6 (by linarith) (mul_mem_weightAtMost (hX1 _ i) (hDenWeightOne i))
-      have hStepMem := PeriodBounds.QuotientAndDeterminantSizeBounds.pow_sub_pow_mem_mul_weight_at_most2 (M := baseSubmodule) (by positivity) hx1 hy1 (hR1 i) E
+      have hStepMem := PeriodBounds.QuotientAndDeterminantSizeBounds.pow_sub_pow_mem_mul_weight_at_most2 (M :=
+          baseSubmodule) (by positivity) hx1 hy1 (hR1 i) E
       have hdiff : q i - ub i ^ a * P i B ∈ weightAtMost p
           (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1
           (a + k) := by
@@ -228,7 +245,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
               (Construction6.mem_product_weightAtMost_of_mem le_rfl (hSubMem i)) hPBWeightOne)
     choose B hB hDiffBound4 using hrep
     have hc0 : (0 : ℝ) ≤ E + k + 1 := by positivity
-    have hdiff := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_sub_prod_mem_mul_weight_at_most (M := baseSubmodule) Finset.univ (fun i => frobLifts6 i ^ E * q i)
+    have hdiff := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_sub_prod_mem_mul_weight_at_most (M :=
+        baseSubmodule) Finset.univ (fun i => frobLifts6 i ^ E * q i)
         (fun i => frobLifts5 i * B i) hc0
       (fun i _ => Construction6.weightAtMost_mono6 (by linarith)
           (mul_mem_weightAtMost (pow_mem_weight_le (hX1 _ i) E) (hqWeightOne i)))
@@ -241,7 +259,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
             (d * k) := by
       rw [Finset.prod_mul_distrib]
       refine Submodule.mul_mem_mul (Submodule.mem_span_singleton_self _) ?_
-      have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum Finset.univ B (fun _ => (k : ℝ)) fun i _ => hB i
+      have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum Finset.univ B (fun _ =>
+          (k : ℝ)) fun i _ => hB i
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h1
       exact h1
     refine Construction6.mem_null_succ2 (j := 0) ?_ ?_ ?_
@@ -276,10 +295,12 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
     rw [hMapDen, hMapForm, Submodule.map_sup] at h1
     exact mul_le_mul' (sup_le_sup le_rfl (hMapSub i)) le_rfl h1
   have hProdMem : ∏ i, frobLifts6 i ^ E * (frobLifts3 i ^ E * frobLifts4 i ^ a') ∈
-      (Z 1 ⊔ baseSubmodule) * weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1
+      (Z 1 ⊔ baseSubmodule) * weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable
+          α β μ × Fin d => m + 1) K 1
           (d * (k + (E * N + κ * a' + k) + E)) := by
     have hc₁ : (0 : ℝ) ≤ E * N + κ * a' + k := by positivity
-    have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mul_mem_sup_mul_weight_at_most V baseSubmodule (Z 1) (fun i => frobLifts6 i ^ E)
+    have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mul_mem_sup_mul_weight_at_most V baseSubmodule (Z 1)
+        (fun i => frobLifts6 i ^ E)
         (fun i => frobLifts3 i ^ E * frobLifts4 i ^ a')
       (c := (k : ℝ)) (c₁ := (E * N + κ * a' + k : ℝ)) (c₂ := (E : ℝ)) hkNonneg hc₁ hENonneg
       (fun i => (hVWeightOne i).trans (Construction6.weightAtMost_mono6 (by
@@ -314,7 +335,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
           (monomial (mon j) (1 : K))) :=
       fun i => by
     have h1 := congrArg
-        (fun F => wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+        (fun F => wittFrobeniusSubstitution p (fun _ :
+            PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
       (rename (fun s => EffectiveChain.MultiBlockRelations.blockEmbedding (μ := μ) i (Sum.inl (e s))) F))
           (EffectiveChain.MultiBlockRelations.homogeneous_eq_sum_monomials mon hMon hsurj (hSurjI i))
     simp only [map_sum, map_smul] at h1
@@ -330,9 +352,11 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
   have hCastEq : ((d * (E + E * N) + κ + 1 : ℕ) : ℝ) = d * (E + E * N) + κ + 1 := by push_cast; ring
   have hTermNonneg : (0 : ℝ) ≤ d * (E + E * N) := by positivity
   have hOneLeBound : (1 : ℝ) ≤ ((d * (E + E * N) + κ + 1 : ℕ) : ℝ) := by rw [hCastEq]; linarith
-  have hgWeightOne : g ∈ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1
+  have hgWeightOne : g ∈ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable
+      α β μ × Fin d => m + 1) K 1
       ((d * (E + E * N) + κ + 1 : ℕ) : ℝ) := by
-    have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum Finset.univ (fun i => frobLifts6 i ^ E * frobLifts3 i ^ E)
+    have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum Finset.univ (fun i =>
+        frobLifts6 i ^ E * frobLifts3 i ^ E)
         (fun _ => (E + E * N : ℝ))
         fun i _ =>
       Construction6.weightAtMost_mono6 (le_of_eq
@@ -348,15 +372,19 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
         (Construction6.weightAtMost_mono6 hOneLeBound (hX1 _ i))
   have hFStepWeight : ∀ (b : Fin d → μ) (j : Fin d), F' b (j + 1) ∈ weightAtMost p _ K 1 offset9 ∧
       F' b (j + 1) ∈ (Submodule.span K {(∏ i, frobLifts2 i) ^ Γ j} ⊔ baseSubmodule ⊔ Submodule.span K {F' b j}) *
-        weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 offset9 :=
-    fun b => hD p K (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d) (m + 1) baseSubmodule g frobLifts4 (ℓ b) (tt b) frobLifts2
+        weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d =>
+            m + 1) K 1 offset9 :=
+    fun b => hD p K (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d) (m +
+        1) baseSubmodule g frobLifts4 (ℓ b) (tt b) frobLifts2
         (linComb b) hgWeightOne fun i =>
       ⟨Construction6.weightAtMost_mono6 (by rw [hCastEq]; linarith) (hFormWeightOne i), hSumFlag b i true,
         Construction6.weightAtMost_mono6 hOneLeBound (hX1 _ i), Construction6.weightAtMost_mono6 hOneLeBound (hX1 _ i),
             hSumFlag b i false, hEllSubMem b i⟩
-  have hgWeightTau : g ∈ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K τ'
+  have hgWeightTau : g ∈ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable
+      α β μ × Fin d => m + 1) K τ'
       (d * (E * t + E * (t * N))) := by
-    have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum Finset.univ (fun i => frobLifts6 i ^ E * frobLifts3 i ^ E)
+    have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum Finset.univ (fun i =>
+        frobLifts6 i ^ E * frobLifts3 i ^ E)
       (fun _ => (E * t + E * (t * N) : ℝ)) fun i _ =>
         mul_mem_weightAtMost (Construction6.weightAtMost_mono6 (mul_le_mul_of_nonneg_left (hτ _).2 hENonneg) (pow_mem_weight_le
             (hCoordProp _ i) E))
@@ -375,7 +403,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
     have hTailNonneg : 0 ≤ tailWeight := by positivity
     have hfac : ∀ i : Fin d,
         (if (i : ℕ) < j + 1 then ℓ b i ^ (a' + Γ i) * ∏ i' ∈ Finset.univ.erase i, frobLifts2 i' ^ Γ i
-        else frobLifts4 i ^ a') ∈ weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K τ'
+        else frobLifts4 i ^ a') ∈ weightAtMost p (fun _ :
+            PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K τ'
           (if (i : ℕ) < j + 1 then Af i else tailWeight) := by
       intro i
       by_cases hi : (i : ℕ) < j + 1
@@ -384,7 +413,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
             (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K τ' s :=
           Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _
               (Construction6.weightAtMost_mono6 (hParam (b i) j) (hCoordProp _ i))
-        have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum (Finset.univ.erase i) (fun i' => frobLifts2 i' ^ Γ i)
+        have h1 := PeriodBounds.QuotientAndDeterminantSizeBounds.prod_mem_weight_at_most_sum (Finset.univ.erase i)
+            (fun i' => frobLifts2 i' ^ Γ i)
           (fun _ => (Γ i : ℝ) * τ (.inr (.inl 3))) fun i' _ => pow_mem_weight_le (hCoordProp _ i') (Γ i)
         rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
             Fintype.card_fin,
@@ -443,9 +473,11 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
       have ih1 := (ih hjLt4.le).1
       obtain ⟨hIndexWeightEq, hFProp⟩ := hFStepWeight b ⟨j, hjLt4⟩
       have hle : (Submodule.span K {(∏ i, frobLifts2 i) ^ Γ j} ⊔ baseSubmodule ⊔ Submodule.span K {F' b j}) *
-            weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 offset9 ≤
+            weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d =>
+                m + 1) K 1 offset9 ≤
           (Submodule.span K {(∏ i, frobLifts2 i) ^ Γ j} ⊔ baseSubmodule ⊔ Z (j + 1)) *
-            weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K 1 k' := by
+            weightAtMost p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d =>
+                m + 1) K 1 k' := by
         rw [Submodule.sup_mul, Submodule.sup_mul]
         refine sup_le (sup_le ?_ ?_) ?_
         · exact mul_le_mul' (le_sup_left.trans le_sup_left) (Construction6.weightAtMost_mono6 hOffsetLe4)
@@ -462,7 +494,8 @@ private theorem multipoint_vanishing_of_bounds {G : ℕ → ℕ}
         exact hle hFProp
       exact ⟨Construction6.mem_product_weightAtMost_of_mem hs₀ (Submodule.mem_sup_left hmem), fun _ => hmem⟩
   have hEvAll : ∀ l, ev K (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) x
-      (wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X l)) =
+      (wittFrobeniusSubstitution p (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryGraphVariable
+          α β μ × Fin d => m + 1) K (X l)) =
           (x l).coeff 0 ^ p ^ m :=
       fun l => by
     rw [EffectiveChain.MultiBlockRelations.ev_frobeniusLift_eq, eval_X]
@@ -556,7 +589,8 @@ end ArithBounds.ProjectiveEstimates.CommonModelForValuationBounds
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
 open ArithmeticCore ProjectiveEstimates.CommonModelForValuationBounds
 
-theorem ForwardStepInputs.multipoint_vanishing_of_forward_step : holdsAfterForwardStep EffectiveChain.multiPointWittVanishing := fun _ _ _ h =>
+theorem ForwardStepInputs.multipoint_vanishing_of_forward_step :
+    holdsAfterForwardStep EffectiveChain.multiPointWittVanishing := fun _ _ _ h =>
   multipoint_vanishing_of_bounds (degree_product_le_next_growth h) (chain_complexity_le_next_growth h)
 
 end ArithBounds.ProjectiveEstimates.OrderedLevels

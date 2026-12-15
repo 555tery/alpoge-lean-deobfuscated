@@ -42,7 +42,7 @@ private theorem reduction_cost_le_pow_sixteen (a N : ℕ) :
 private theorem lift_error_sum_le {a N D Q K Λ h x m e1 e2 E : ℝ} (hΛ : 0 ≤ Λ) (hHeightSumNonneg : 0 ≤ h + Λ) (hD0 : 0 ≤ D)
     (hDBound2 : D ≤ a * N ^ 2) (hNPos7 : 0 ≤ N) (hQPos7 : 1 ≤ Q) (hK : 1 + 2 * (a * N ^ 2) + 2 * (N * (N + 2) * (Q + N)) ≤ K)
     (hx : x ≤ h + Λ) (hm : m ≤ Λ) (he1 : e1 ≤ Real.log (D + 1) + N * (N + 2) * (Q + (Λ + N)) + D * 0)
-    (hESq : e2 ≤ Real.log (D + 1) + N * (N + 2) * (Q + (Λ + N)) + D * (h + Λ)) (hE : E ≤ x + m + e1 + e2) :
+    (hExpLower2 : e2 ≤ Real.log (D + 1) + N * (N + 2) * (Q + (Λ + N)) + D * (h + Λ)) (hE : E ≤ x + m + e1 + e2) :
     E ≤ K * (1 + Λ) + 2 * (a * N ^ 2 + 1) * (h + Λ) := by
   have hLogNonneg5 : Real.log (D + 1) ≤ D := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < D + 1 by linarith)
@@ -54,7 +54,7 @@ private theorem lift_error_sum_le {a N D Q K Λ h x m e1 e2 E : ℝ} (hΛ : 0 �
   have hMulLambdaPos : (1 + 2 * (N * (N + 2))) * Λ ≤ K * Λ := mul_le_mul_of_nonneg_right (by linarith) hΛ
   have hBe : N * (N + 2) * (Q + (Λ + N)) = N * (N + 2) * (Q + N) + N * (N + 2) * Λ := by ring
   have hProdBound : 0 ≤ a * N ^ 2 * (h + Λ) := mul_nonneg haN hHeightSumNonneg
-  rw [hBe] at he1 hESq
+  rw [hBe] at he1 hExpLower2
   linarith
 
 theorem lift_nonvanishing_bound_pow_sixteen : liftNonvanishingReductionBound degreeSixteenBound := by
@@ -96,7 +96,7 @@ theorem lift_nonvanishing_bound_pow_sixteen : liftNonvanishingReductionBound deg
       have := hP.size 2
       rw [show wt a 2 = 1 from rfl, one_mul] at this
       exact this
-    have hm : Real.log (max 1 (house ((m₀ : 𝓞 F) : F))) ≤ Λ := hP.hLift4
+    have hm : Real.log (max 1 (house ((m₀ : 𝓞 F) : F))) ≤ Λ := hP.baseBound11
     have hHeightSumNonneg : 0 ≤ h + Λ := (Real.log_nonneg (le_max_left _ _)).trans hZero
     have hPair2 : ∀ i, Real.log (max 1 (house (((![0, 1] : Fin 2 → 𝓞 F) i : 𝓞 F) : F))) ≤ 0 := by
       intro i

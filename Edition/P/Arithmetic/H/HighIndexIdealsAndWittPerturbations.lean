@@ -8,14 +8,14 @@ import P.Arithmetic.W.WittJetRescalingStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 open ArithmeticCore.V.PeriodRepresentation (evalSpace WittWeightBound)
 open Fintype (card)
 
-namespace ClearedDenominatorPerturbation
+namespace PrimePowerBounds
 
-section coefficientIdealExists
+section WittVectorBasics
 variable {p m Γ : ℕ} {κ S : Type} [CommRing S]
 
 def highIndexMonomialIdeal (p m Γ : ℕ) (κ S : Type) [CommRing S] (B : ℕ) :
@@ -106,7 +106,7 @@ private lemma isUnit_mk_of_constantCoeff_ne_zero [Fact p.Prime] (hΓ : 2 * m + 2
   have := hn.isUnit_add_left_of_commute hu (Commute.all _ _)
   rwa [← map_add, add_sub_cancel] at this
 
-end coefficientIdealExists
+end WittVectorBasics
 
 section Vanishing
 variable {p : ℕ} [Fact p.Prime] {m Γ : ℕ} {K S κ : Type} [Field K] [CharP K p] [CommRing S]
@@ -184,8 +184,8 @@ lemma witt_coeff_index_bound_variable (hΓ : 2 * m + 2 ≤ Γ) (o : κ) :
   obtain ⟨v, hWitness⟩ : ∃ v : CoordIndex fun _ : κ => m + 1, v.1 = (o, j) :=
     ⟨⟨(o, j), Nat.lt_succ_of_le hj⟩, rfl⟩
   have ho : o = v.1.1 := by rw [hWitness]
-  have hjNe : j = v.1.2 := by rw [hWitness]
-  rw [ho, hjNe, witt_variable_coeff_of_lt v, coeff_X']
+  have hjEq : j = v.1.2 := by rw [hWitness]
+  rw [ho, hjEq, witt_variable_coeff_of_lt v, coeff_X']
   split_ifs with h
   · subst h
     unfold trivialCoeffFiltration
@@ -209,14 +209,14 @@ lemma neg_scaled_var_pow_coeff_mem_ideal (hSub : WittFiltrationCriterion) (hΓ :
     (b : WittVector p S) (n B : ℕ) (hn : B < n) {j : ℕ} (hj : j ≤ m) :
     ((-(WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1) b * wittVariables p (fun _ : κ => m + 1) S o)) ^
       n).coeff j ∈ highIndexMonomialIdeal p m Γ κ S B := by
-  obtain ⟨hAdd2, hmul, -⟩ := hSub p m K S κ (trivialCoeffFiltration K S) (coordIndexWeight p m Γ) trivial_coeff_filtration_mono
+  obtain ⟨hSubSpec, hmul, -⟩ := hSub p m K S κ (trivialCoeffFiltration K S) (coordIndexWeight p m Γ) trivial_coeff_filtration_mono
     one_mem_trivial_coeff_filtration trivial_coeff_filtration_mul_le
   have hh : CechVanishing p m Γ K (κ := κ) Γ
       (-(WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1) b * wittVariables p (fun _ : κ => m + 1) S o)) := by
     have := hmul 0 Γ _ _ (witt_coeff_index_bound_constant (K := K) (Γ := Γ) b) (witt_coeff_index_bound_variable (K := K) (S := S) hΓ o)
     rw [zero_add] at this
-    exact (hAdd2 _ _ _ this this).2
-  have hPowBound8 : ∀ r : ℕ, CechVanishing p m Γ K (κ := κ) ((r : ℤ) * Γ)
+    exact (hSubSpec _ _ _ this this).2
+  have hScaled : ∀ r : ℕ, CechVanishing p m Γ K (κ := κ) ((r : ℤ) * Γ)
       ((-(WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1) b * wittVariables p (fun _ : κ => m + 1) S o)) ^
         r) := by
     intro r
@@ -232,7 +232,7 @@ lemma neg_scaled_var_pow_coeff_mem_ideal (hSub : WittFiltrationCriterion) (hΓ :
   intro I hI
   by_contra hlt
   push Not at hlt
-  refine (mem_support_iff.mp hI) ((hPowBound8 n).map_coeff_eq_zero_of_eval hj ?_)
+  refine (mem_support_iff.mp hI) ((hScaled n).map_coeff_eq_zero_of_eval hj ?_)
   have h1 : (1 : ℤ) ≤ (p : ℤ) ^ j := one_le_pow₀ (by exact_mod_cast (Fact.out : p.Prime).one_le)
   have h2 : (n : ℤ) ≤ (n : ℤ) * Γ - 2 * j := by
     have : (2 * j + 2 : ℤ) ≤ Γ := by exact_mod_cast (by omega : 2 * j + 2 ≤ Γ)
@@ -298,7 +298,7 @@ lemma rescaled_coordinate_identity (x u' : CoordinateFamily p ι S) (u u₁ : Wi
   exact mul_pow_factorization _ _ _ _ _ _ _ _ _ hx hg
 end GaussianRayAgreement
 
-section LevelBounds
+section WittVectorField
 variable {p : ℕ} [Fact p.Prime] {m Γ : ℕ} {K S ι : Type} [Field K] [CommRing S] [Algebra K S]
 
 def wittPolynomialConstantCoeff (p m : ℕ) [Fact p.Prime] (S κ : Type) [CommRing S] :
@@ -330,7 +330,7 @@ lemma rescaled_coord_constant_coeff (x : CoordinateFamily p ι S) (u₁ : WittVe
   simp only [rescaledWittFamily, truncatedOneAddZPow, map_mul, map_add, map_pow, map_sum, map_neg,
     map_one, witt_poly_constant_coeff_map_C, witt_poly_constant_coeff_variable, mul_zero, add_zero, neg_zero, one_pow, one_mul,
     mul_one, sum_zero_pow_eq_one hn]
-end LevelBounds
+end WittVectorField
 
 section Identity
 variable {p : ℕ} [Fact p.Prime] {m Γ : ℕ} {K S ι : Type} [Field K] [CharP K p] [CommRing S]
@@ -376,20 +376,20 @@ lemma rescaling_identity_mod_high_index (hSub : WittFiltrationCriterion) (hΓ : 
   set J := highIndexMonomialIdeal p m Γ (Option ι) S B with hIndexJ
   set mk := Ideal.Quotient.mk J with hAuxBound6
   have hnNonneg : 0 < n := by omega
-  have hZeroTerm : ∀ w : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1),
+  have hWitt : ∀ w : WittVector p (CoordPolynomial S fun _ : Option ι => m + 1),
       constantCoeff (w.coeff 0) = wittPolynomialConstantCoeff p m S (Option ι) w := fun w => rfl
   have hxU : ∀ l, IsUnit ((CoordinateFamily.map mk (rescaledWittFamily p m x u₁ e δ n) l).coeff 0) := fun l => by
     rw [CoordinateFamily.map, WittVector.map_coeff]
-    exact isUnit_mk_of_constantCoeff_ne_zero hΓ (by rw [hZeroTerm, rescaled_coord_constant_coeff _ _ _ _ _ hnNonneg]; exact hx l)
-  have hUNondegenerate : IsUnit ((WittVector.map mk (perturbedScale p m ι u δ)).coeff 0) := by
+    exact isUnit_mk_of_constantCoeff_ne_zero hΓ (by rw [hWitt, rescaled_coord_constant_coeff _ _ _ _ _ hnNonneg]; exact hx l)
+  have hUnitCoeff : IsUnit ((WittVector.map mk (perturbedScale p m ι u δ)).coeff 0) := by
     rw [WittVector.map_coeff]
     refine isUnit_mk_of_constantCoeff_ne_zero hΓ ?_
-    rw [hZeroTerm]
+    rw [hWitt]
     simp only [perturbedScale, map_add, map_mul, map_natCast, witt_poly_constant_coeff_map_C, witt_poly_constant_coeff_variable, mul_zero, add_zero]
     exact hu0
-  have hNegCoeffPowMem : ∀ l, ((-(wittVariables p (fun _ : Option ι => m + 1) S (some l)).coeff 0) ^ n) ∈ J := fun l => by
+  have hPowMem : ∀ l, ((-(wittVariables p (fun _ : Option ι => m + 1) S (some l)).coeff 0) ^ n) ∈ J := fun l => by
     have hc : constantCoeff (-(wittVariables p (fun _ : Option ι => m + 1) S (some l)).coeff 0) = 0 := by
-      rw [map_neg, hZeroTerm, witt_poly_constant_coeff_variable, neg_zero]
+      rw [map_neg, hWitt, witt_poly_constant_coeff_variable, neg_zero]
     rw [show n = B + (n - B) by omega, pow_add]
     exact Ideal.mul_mem_right _ _ (pow_mem_ideal_of_constant_zero hΓ hc B)
   have htU : ∀ l, mk (truncatedInverseFactors p m n t l) * (CoordinateFamily.map mk (perturbedNormalizedFamily p m u') l).coeff 0 =
@@ -408,11 +408,11 @@ lemma rescaling_identity_mod_high_index (hSub : WittFiltrationCriterion) (hΓ : 
       have := mul_neg_geom_sum (-(wittVariables p (fun _ : Option ι => m + 1) S (some l)).coeff 0) n
       rw [sub_neg_eq_add] at this
       linear_combination (C ((t l).coeff 0) * C ((u' l).coeff 0)) * this
-    rw [hg, map_sub, map_mul, (Ideal.Quotient.eq_zero_iff_mem).mpr (hNegCoeffPowMem l), mul_zero, sub_zero]
+    rw [hg, map_sub, map_mul, (Ideal.Quotient.eq_zero_iff_mem).mpr (hPowMem l), mul_zero, sub_zero]
     rcases hεδ with h | h
     · simp [h]
     · simp [perturbedScale, h, WittVector.map_coeff]
-  have hLiftAux9 : ∀ l, WittCoeffAgreement (m + 1) (CoordinateFamily.map mk (rescaledWittFamily p m x u₁ e δ n) l *
+  have hLocalEq : ∀ l, WittCoeffAgreement (m + 1) (CoordinateFamily.map mk (rescaledWittFamily p m x u₁ e δ n) l *
       WittVector.map mk (perturbedScale p m ι u δ) ^ (-e l).toNat)
       (WittVector.map mk (perturbedScale p m ι u δ) ^ (e l).toNat * CoordinateFamily.map mk (perturbedNormalizedFamily p m u') l) :=
       fun l => by
@@ -421,7 +421,7 @@ lemma rescaling_identity_mod_high_index (hSub : WittFiltrationCriterion) (hΓ : 
         wittVariables p (fun _ : Option ι => m + 1) S none =
         WittVector.map C ((δ : WittVector p S) * u₁) * wittVariables p (fun _ : Option ι => m + 1) S none := by
       rw [map_mul, map_natCast]
-    have hSumZero3 : rescaledWittFamily p m x u₁ e δ n l * perturbedScale p m ι u δ ^ (-e l).toNat =
+    have hFactorEq : rescaledWittFamily p m x u₁ e δ n l * perturbedScale p m ι u δ ^ (-e l).toNat =
         perturbedScale p m ι u δ ^ (e l).toNat * perturbedNormalizedFamily p m u' l *
           (1 - (-(WittVector.map C ((δ : WittVector p S) * u₁) *
             wittVariables p (fun _ : Option ι => m + 1) S none)) ^ n) ^ (-e l).toNat := by
@@ -435,13 +435,13 @@ lemma rescaling_identity_mod_high_index (hSub : WittFiltrationCriterion) (hΓ : 
       exact neg_scaled_var_pow_coeff_mem_ideal (K := K) hSub hΓ none _ n B hn (Nat.le_of_lt_succ hj)
     rw [truncEq_iff2]
     simp only [CoordinateFamily.map]
-    rw [← map_pow, ← map_mul, hSumZero3, ← map_pow, ← map_mul, map_mul (WittVector.map mk),
+    rw [← map_pow, ← map_mul, hFactorEq, ← map_pow, ← map_mul, map_mul (WittVector.map mk),
       map_mul (WittVector.truncate (m + 1)), map_pow (WittVector.map mk),
       map_pow (WittVector.truncate (m + 1)), map_sub (WittVector.map mk),
       map_sub (WittVector.truncate (m + 1)), map_one, map_one, hg0, sub_zero, one_pow, mul_one]
   have key := hR ((CoordPolynomial S fun _ : Option ι => m + 1) ⧸ J) (CoordinateFamily.map mk (rescaledWittFamily p m x u₁ e δ n))
     (CoordinateFamily.map mk (perturbedNormalizedFamily p m u')) (WittVector.map mk (perturbedScale p m ι u δ))
-    (fun l => mk (truncatedInverseFactors p m n t l)) hxU hUNondegenerate htU hLiftAux9
+    (fun l => mk (truncatedInverseFactors p m n t l)) hxU hUnitCoeff htU hLocalEq
   have hMkEq : (Ideal.Quotient.mkₐ K J).toRingHom = mk := RingHom.ext fun _ => rfl
   have e1 : ev K _ (CoordinateFamily.map mk (rescaledWittFamily p m x u₁ e δ n)) Q =
       mk (rescaledWittJet p m Q x u₁ e δ n) := by
@@ -462,6 +462,6 @@ lemma rescaling_identity_mod_high_index (hSub : WittFiltrationCriterion) (hΓ : 
   simpa only [map_mul, map_pow, map_prod, CoordinateFamily.map, WittVector.map_coeff] using key
 end Identity
 
-end ClearedDenominatorPerturbation
+end PrimePowerBounds
 
 end ArithmeticCore.FixedDegree2

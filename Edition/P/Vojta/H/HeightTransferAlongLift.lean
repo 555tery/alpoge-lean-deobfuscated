@@ -88,7 +88,7 @@ private theorem cone_even_coord_eq_div {k : Type} [Field k] [NumberField k]
 private theorem cone_coord_one_eq_algebra_map {k : Type} [Field k] [NumberField k]
     (V : SmoothProjModel k) (θ : 𝓞 k) :
     V.thetaInterleavedCoords θ ⟨1, by omega⟩ = algebraMap k V.K (θ : k) := by
-  simp [thetaInterleavedCoords, interleaveWithTheta, div_self (V.coord_ne_zero5 0)]
+  simp [thetaInterleavedCoords, interleaveWithTheta, div_self (V.coordNeZero 0)]
 
 
 private theorem four_mul_succ_sq_le_growth {G : ℕ → ℕ} (hG : Good G) (g : ℕ) : 4 * (g + 1) ^ 2 ≤ G g := by

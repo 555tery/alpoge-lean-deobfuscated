@@ -99,8 +99,8 @@ theorem exists_analytic_tangent_curve (F : MvPolynomial (Fin 2) AlgNumbers) (x y
   have hrank : finrank AlgNumbers⟮t⟯ Ω = (toBivariate4 F).natDegree := by rw [heq]; exact hOmegaFinrank
   have : coordinateData.V.hasGraphSizeBound AlgNumbers Ω := ⟨⟨t, hTTranscendental, hfin⟩⟩
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap AlgNumbers Ω).injective
-  have hsep : FunctionFields.isSeparatingParameter AlgNumbers t := ⟨hTTranscendental, inferInstance⟩
-  exact ⟨⟨t, hTTranscendental, hfin, FunctionFields.derivWithRespectTo AlgNumbers t, FunctionFields.deriv_self_of_separating hsep⟩, rfl, hrank⟩
+  have hsep : FunctionFields.IsSeparatingElement AlgNumbers t := ⟨hTTranscendental, inferInstance⟩
+  exact ⟨⟨t, hTTranscendental, hfin, FunctionFields.derivativeWrt AlgNumbers t, FunctionFields.derivative_self hsep⟩, rfl, hrank⟩
 
 theorem adjoin_inv_sub_and_mul_eq_top (x y a : Ω) (e : AlgNumbers) (hgen : AlgNumbers⟮x, y⟯ = ⊤) (ha : a ≠ 0) (hax : a ∈ AlgNumbers⟮x⟯) :
     AlgNumbers⟮(x - algebraMap AlgNumbers Ω e)⁻¹, a * y⟯ = ⊤ := by

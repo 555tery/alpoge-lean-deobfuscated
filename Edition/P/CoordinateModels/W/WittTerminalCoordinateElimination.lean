@@ -111,7 +111,8 @@ theorem exists_block_pderiv_zero_elimination [CharP K p] [Infinite K] (hy : y.1.
   have hi1 : i * indexWeight p 1 I ≤ 1 := by
     rw [hWeightEqInvPow, mul_one_div, div_le_one (by positivity)]
     exact_mod_cast hi.le
-  refine ⟨(D p K I ^ i) Q, γ - i * indexWeight p 1 I, hIndexSpec, D_pow_mem_exactWeight I i hγ, ?_, eliminationSpace_mono hi1 Q (D_pow_mem_eliminationSpace I i Q), ?_, ?_⟩
+  refine ⟨(D p K I ^ i) Q, γ - i * indexWeight p 1 I, hIndexSpec, D_pow_mem_exactWeight I i hγ, ?_,
+      eliminationSpace_mono hi1 Q (D_pow_mem_eliminationSpace I i Q), ?_, ?_⟩
   · exact sub_le_self _ (mul_nonneg (Nat.cast_nonneg i) (unit_index_weight_nonneg I))
   · clear hi hIndexSpec hz hi1
     induction i with

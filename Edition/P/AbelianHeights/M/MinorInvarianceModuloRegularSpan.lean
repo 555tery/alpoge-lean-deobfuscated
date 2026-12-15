@@ -9,7 +9,7 @@ public import P.AbelianHeights.D.DeterminantMinorAndFrameStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open Matrix
 
@@ -32,13 +32,13 @@ private theorem coefficientMinor_update_eq_det (u : Fin g → L → A) (a : Fin 
         Function.update_of_ne h]
   · rw [updateCol_ne Sum.inr_ne_inl, of_apply, of_apply, Sum.elim_inr, Sum.elim_inr]
 
-private theorem coefficientMinor_update_eval_eq_zero (hEvalZero : laplaceMinorVanishing) (hr : μ.FormRankAtMost r)
+private theorem coefficientMinor_update_eval_eq_zero (hLaplace2 : laplaceMinorVanishing) (hr : μ.FormRankAtMost r)
     (u : Fin g → L → A) (a : Fin g) (z : 𝒟.poleBoundedSubmodule2 n) :
     μ.formDeterminant y β γ (Function.update u a (μ.evalForm2 y (𝒟.derivVector z))) = 0 := by
   let e : Fin (r + 1) ↪ Fin g ⊕ Fin r :=
     ⟨Fin.cons (Sum.inl a) Sum.inr, Fin.cons_injective_iff.2 ⟨by simp, Sum.inr_injective⟩⟩
   rw [DifferentialReductionData.FormData.formDeterminant]
-  refine hEvalZero A _ _ e _ fun ρ => ?_
+  refine hLaplace2 A _ _ e _ fun ρ => ?_
   have h : ((Matrix.of fun i j : Fin g ⊕ Fin r =>
       Sum.elim (Function.update u a (μ.evalForm2 y (𝒟.derivVector z)))
         (fun b => μ.evalForm2 y (𝒟.derivVector (μ.func (β b)))) j (γ i)).submatrix ρ e) =
@@ -51,14 +51,14 @@ private theorem coefficientMinor_update_eval_eq_zero (hEvalZero : laplaceMinorVa
         Function.update_self, DifferentialReductionData.FormData.evalForm2]
   rw [h, ← RingHom.map_det, hr, map_zero]
 
-private theorem coefficientMinor_update_span_eq_zero (hEvalZero : laplaceMinorVanishing) (hr : μ.FormRankAtMost r)
+private theorem coefficientMinor_update_span_eq_zero (hLaplace2 : laplaceMinorVanishing) (hr : μ.FormRankAtMost r)
     (u : Fin g → L → A) (a : Fin g) {v : L → A}
     (hWitness : v ∈ Submodule.span A (Set.range fun z => μ.evalForm2 y (𝒟.derivVector z))) :
     μ.formDeterminant y β γ (Function.update u a v) = 0 := by
   induction hWitness using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨z, rfl⟩ := hx
-    exact coefficientMinor_update_eval_eq_zero μ y β γ hEvalZero hr u a z
+    exact coefficientMinor_update_eval_eq_zero μ y β γ hLaplace2 hr u a z
   | zero =>
     rw [coefficientMinor_update_eq_det]
     exact det_eq_zero_of_column_eq_zero (Sum.inl a) fun i => by simp
@@ -71,18 +71,18 @@ private theorem coefficientMinor_update_span_eq_zero (hEvalZero : laplaceMinorVa
     rw [show (fun i => (c • x) (γ i)) = c • fun i => x (γ i) from rfl, det_updateCol_smul, hx,
       mul_zero]
 
-private theorem coefficientMinor_update_congr (hEvalZero : laplaceMinorVanishing) (hr : μ.FormRankAtMost r)
+private theorem coefficientMinor_update_congr (hLaplace2 : laplaceMinorVanishing) (hr : μ.FormRankAtMost r)
     (u : Fin g → L → A) (a : Fin g) {v : L → A}
     (hWitness : v - u a ∈ Submodule.span A (Set.range fun z => μ.evalForm2 y (𝒟.derivVector z))) :
     μ.formDeterminant y β γ (Function.update u a v) = μ.formDeterminant y β γ u := by
-  have h := coefficientMinor_update_span_eq_zero μ y β γ hEvalZero hr u a hWitness
+  have h := coefficientMinor_update_span_eq_zero μ y β γ hLaplace2 hr u a hWitness
   conv_rhs => rw [← Function.update_eq_self a u]
   simp only [coefficientMinor_update_eq_det] at h ⊢
   rw [show (fun i => v (γ i)) = (fun i => u a (γ i)) + fun i => (v - u a) (γ i) by ext; simp,
     det_updateCol_add, h, add_zero]
 
 theorem laplace_implies_minor_invariance : laplaceImpliesMinorInvariance := by
-  intro hEvalZero g n n' r ι B S R K J L A _ _ _ _ _ _ _ 𝒟 μ y β γ u u' hr hu
+  intro hLaplace2 g n n' r ι B S R K J L A _ _ _ _ _ _ _ 𝒟 μ y β γ u u' hr hu
   have key : ∀ s : Finset (Fin g),
       μ.formDeterminant y β γ (fun a => if a ∈ s then u' a else u a) = μ.formDeterminant y β γ u := by
     intro s
@@ -95,8 +95,8 @@ theorem laplace_implies_minor_invariance : laplaceImpliesMinorInvariance := by
         by_cases hb : b = i
         · subst hb; simp
         · simp [hb]
-      rw [h, coefficientMinor_update_congr μ y β γ hEvalZero hr _ i, ih]
+      rw [h, coefficientMinor_update_congr μ y β γ hLaplace2 hr _ i, ih]
       simpa [hi] using Submodule.neg_mem _ (hu i)
   simpa using (key Finset.univ).symm
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

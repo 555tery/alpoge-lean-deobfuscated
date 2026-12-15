@@ -24,19 +24,23 @@ def relativeHeightPositive : Prop :=
 
 def listHeightAndLogBounds : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n R : ℕ) (L : Fin R → Fin n → K) (T : Finset (FinitePlace K)),
-    0 ≤ listHeight2 L ∧ 0 ≤ Real.log |(discr K : ℝ)| ∧ 0 ≤ Real.log (placesNormProduct T) ∧ ∀ r, absoluteLogProjectiveHeight (L r) ≤ listHeight2 L
+    0 ≤ listHeight2 L ∧ 0 ≤ Real.log |(discr K : ℝ)| ∧ 0 ≤ Real.log (placesNormProduct T) ∧
+        ∀ r, absoluteLogProjectiveHeight (L r) ≤ listHeight2 L
 
 def zeroSumFrameProximityBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), 2 ≤ n → ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 →
     NoVanishingSubsum x → ∃ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin (n + 1))
-      (hSmulFixed5 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 ∧
+      (hSmulFixed5 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms
+          n) T matrixIndex2 hSmulFixed5 ∧
       Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ) = logRadical2 x ∧
-      ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ frameProximitySum (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 (fun j : Fin n => x j.succ)
+      ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ frameProximitySum
+          (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 (fun j : Fin n => x j.succ)
 
 def zeroSumTailHeightBounds : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), 1 ≤ n → ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 →
     NoVanishingSubsum x →
-      absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) ≤ absoluteLogProjectiveHeight x ∧ absoluteLogProjectiveHeight x ≤ absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) + Real.log n
+      absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) ≤ absoluteLogProjectiveHeight x ∧
+          absoluteLogProjectiveHeight x ≤ absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) + Real.log n
 
 def sumCoordinateFormsDiscriminantIdentity : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), hhNonneg2 (sumAndCoordinateForms (K := K) n) = 1 + Real.log |(discr K : ℝ)|

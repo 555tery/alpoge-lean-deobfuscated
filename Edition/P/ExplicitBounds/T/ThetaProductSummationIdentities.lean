@@ -130,7 +130,7 @@ theorem complex_theta_product_sum {n : Type} [Fintype n] [DecidableEq n] {Ω : M
 end ArithBounds.CoordinateBoundParameters
 
 section
-open ArithBounds.importedTwoVarietyStatement
+open ArithBounds.Embedding6
 namespace ArithBounds.CoordinateBoundParameters
 
 open Matrix
@@ -142,7 +142,7 @@ variable {M : AlgebraicIntermediateField} [NumberField M] {E : ℚ → RationalA
 theorem theta_scale_ne_zero (m : ComplexThetaRealization e₀ Ω c E θ) : c ≠ 0 := by
   obtain ⟨j, hj⟩ := exists_uniform_nonzero_theta_shift m.sg le_rfl
   obtain ⟨b, -, hb⟩ := hj 0
-  rw [zero_add, m.exceptionRateNNReal] at hb
+  rw [zero_add, m.hFourier] at hb
   exact left_ne_zero_of_mul hb
 
 theorem algebraic_theta_four_product_sum (m : ComplexThetaRealization e₀ Ω c E θ) (a : Fin 4 → RationalCoordinatePair n) :
@@ -150,7 +150,7 @@ theorem algebraic_theta_four_product_sum (m : ComplexThetaRealization e₀ Ω c 
       ∑ b : BoundedCoordinatePair n 2, E (rationalSymplecticPairing (boundedToRationalPair b) (∑ j, a j)) * ∏ i,
         θ (a i + boundedToRationalPair b) := by
   have : _ * ∏ i : Fin 4, _ = ∑ b, _ * ∏ i : Fin 4, _ := complex_theta_product_sum m.sg two_ne_zero a
-  simp only [m.exceptionRateNNReal, ← m.ex, Pi.zero_apply, zero_add, Finset.prod_mul_distrib, Finset.prod_const,
+  simp only [m.hFourier, ← m.ex, Pi.zero_apply, zero_add, Finset.prod_mul_distrib, Finset.prod_const,
     mul_left_comm _ (c ^ _), ← Finset.mul_sum] at this
   refine e₀.injective ?_
   simpa only [map_mul, map_pow, map_ofNat, map_prod, map_sum, Nat.cast_ofNat] using

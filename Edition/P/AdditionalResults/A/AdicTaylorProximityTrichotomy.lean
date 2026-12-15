@@ -24,7 +24,7 @@ abbrev adicAbs2 (w : HeightOneSpectrum (𝓞 F)) (x : F) : ℝ := NumberField.He
 def jointHeightCoordinates (y q : Fin 5 → F) : Fin 11 → F :=
   ![1, y 0, y 1, y 2, y 3, y 4, q 0, q 1, q 2, q 3, q 4]
 
-def WittConstruction (w : HeightOneSpectrum (𝓞 F)) (y q : Fin 5 → F) (T : ℕ) : Prop :=
+def TaylorCongruence (w : HeightOneSpectrum (𝓞 F)) (y q : Fin 5 → F) (T : ℕ) : Prop :=
   (∀ i, w.valuation F (y i) ≤ 1) ∧ (∀ i, w.valuation F (q i) ≤ 1) ∧
     adicAbs2 w (q 0 - y 0) < 1 ∧
     ∀ i ∈ ({2, 3, 4} : Finset (Fin 5)),
@@ -42,7 +42,7 @@ def Core : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (y q : Fin 5 → F), Good y → Good q → q 0 - y 0 ≠ 0 →
     ∀ K : ℕ, 1024 ≤ K →
       affineHeight2 (y 0) ≤ (towerBound4 K : ℝ) ∨ holdsAfterForwardStep y (towerBound4 K) ∨
-        ∀ S : Finset (HeightOneSpectrum (𝓞 F)), (∀ w ∈ S, ∀ T ≤ towerBound4 K, WittConstruction w y q T) →
+        ∀ S : Finset (HeightOneSpectrum (𝓞 F)), (∀ w ∈ S, ∀ T ≤ towerBound4 K, TaylorCongruence w y q T) →
           ∑ w ∈ S, Real.log (adicAbs2 w (q 0 - y 0))⁻¹ / (Module.finrank ℚ F : ℝ) ≤
             Height.logHeight (jointHeightCoordinates y q) / (Module.finrank ℚ F : ℝ) / (K : ℝ) + (towerBound4 K : ℝ)
 

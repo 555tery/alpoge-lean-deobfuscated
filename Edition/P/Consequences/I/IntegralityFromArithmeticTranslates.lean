@@ -154,16 +154,16 @@ private theorem bounded_prod_leadingCoeff {G : ℕ → ℕ} (hG : Good G) {g r :
 theorem integral_of_arithmetic_translates {G : ℕ → ℕ} (hAC : UsesStepsOfStabilizerClosure) (hG : Good G) (hT : QuantitativeInputs G) (hRS : AlgebraicRootSizeBound G)
     (hFP : BoundedSubgroupDecomposition G) (hSLe7 : BoundedDifferenceEquations G)
     (S : ProductCompatibility) (g : ℕ) (θ : S.k) (hS : S.DataAndLawsOfSize g θ) (K₀ : Type) [Field K₀] [Algebra S.k K₀] [Algebra S.E K₀]
-    [IsScalarTower S.k S.E K₀] (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀)
-    (T₀ : Finset (Fin (S.r + 1))) (hDataZ : S.PointOfSize g Z pt0 ζ T₀) (hZNondeg : S.specialisations Z = Set.univ)
+    [IsScalarTower S.k S.E K₀] (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀)
+    (T₀ : Finset (Fin (S.r + 1))) (hDataZ : S.PointOfSize g Z chartIndex4 ζ T₀) (hZNondeg : S.specialisations Z = Set.univ)
     (Ω C : Type) [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω] [Algebra S.E Ω]
     [IsScalarTower S.k S.E Ω] [Field C] [Algebra S.k C] [Algebra S.E C] [IsScalarTower S.k S.E C] [Algebra C Ω]
     [IsScalarTower S.E C Ω] [IsScalarTower S.k C Ω] (P : S.G.RationalPoint2 Ω) (o : Fin (S.r + 1)) (ξ : Fin (S.r + 1) → Ω)
     (Γ : S.DifferentialBasisData g θ P o ξ C) :
     ∃ q : MvPolynomial (Fin (S.r + 1)) ℤ, Bounded2 (G^[3] g) q ∧ aeval ζ q ≠ 0 ∧
-      ∀ (s : S.G.RationalPoint2 S.E) (cutAtSix : Fin (S.r + 1) → S.E), s.Has2 cutAtSix →
-        (∀ l, Exceptional2 (G^[4] g) fun _ : Unit => cutAtSix l) →
-        (∀ τ, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x pt0 = 1 ∧ aeval x q ≠ 0) →
+      ∀ (s : S.G.RationalPoint2 S.E) (gens8 : Fin (S.r + 1) → S.E), s.Has2 gens8 →
+        (∀ l, Exceptional2 (G^[4] g) fun _ : Unit => gens8 l) →
+        (∀ τ, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x q ≠ 0) →
         ∃ A : Finset (S.G.RationalPoint2 Ω), A.Nonempty ∧ A.card ≤ G^[20] g ∧
           (∀ σ : Ω ≃ₐ[S.k] Ω, (∀ l, σ (ξ l) = ξ l) → ∀ a ∈ A, S.G.map S.homogeneous (σ : Ω →ₐ[S.k] Ω) a ∈ A) ∧
           (∀ a ∈ A, ∃ (a' : S.G.RationalPoint2 C) (o' : Fin (S.r + 1)) (y : Fin (S.r + 1) → C),
@@ -172,28 +172,28 @@ theorem integral_of_arithmetic_translates {G : ℕ → ℕ} (hAC : UsesStepsOfSt
           (∀ a ∈ A, ∀ (D : Derivation S.E Ω Ω) i,
             ∑ b, Γ.lam i b • S.logDerivative D a b = ∑ b, Γ.lam i b • S.logDerivative D P b) ∧
           ∀ O : ValuationSubring Ω, (∀ c, algebraMap S.E Ω c ∈ O) →
-            (∀ τ, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x pt0 = 1 ∧ aeval x q ≠ 0 ∧ (∀ l, x l ∈ O) ∧
+            (∀ τ, ∃ x, (P - S.const Ω (S.act2 τ s)).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x q ≠ 0 ∧ (∀ l, x l ∈ O) ∧
               (aeval x q)⁻¹ ∈ O) →
             ∀ a ∈ A, ∃ x, a.Has2 x ∧ HasIntegralChartWithEmptyBoundary S.ω.Λ O x := by
   classical
   obtain ⟨Q, η, H, δ, o', b, T, -, -, -, -, hδ, hH, hCompat3, hDeltaS⟩ := hFP S g θ hS Ω C P o ξ Γ
   have hgLe : g ≤ G g := (hG.lowerTail g).le
   obtain ⟨R, K₁, _, _, _, κ, hR, hsAux7⟩ :=
-    hSLe7 S (G g) θ (dataAndLawsOfSize_of_le hgLe hS) K₀ Z pt0 ζ T₀ (point_data_of_size_mono hgLe hDataZ) hZNondeg Ω δ o' b T hDeltaS
+    hSLe7 S (G g) θ (dataAndLawsOfSize_of_le hgLe hS) K₀ Z chartIndex4 ζ T₀ (point_data_of_size_mono hgLe hDataZ) hZNondeg Ω δ o' b T hDeltaS
   have hSqBound : ∀ l, UnivariateCoefficientBound (G^[2] g) (R l) := fun l => (hR l).1
   have hLogEq : S.r + 1 ≤ g := by have := Γ.card; omega
   refine ⟨∏ l, (R l).leadingCoeff, bounded_prod_leadingCoeff hG hLogEq R hSqBound, ?_, ?_⟩
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 fun l _ => (hR l).2
-  intro s cutAtSix hs hBoundE2 hStepError
+  intro s gens8 hs hBoundE2 hStepError
   have hlc : ∀ x : Fin (S.r + 1) → Ω, aeval x (∏ l, (R l).leadingCoeff) ≠ 0 → ∀ l, aeval x (R l).leadingCoeff ≠ 0 :=
     fun x hx l => by
       rw [map_prod] at hx
       exact Finset.prod_ne_zero_iff.1 hx l (Finset.mem_univ _)
   set X : (S.E ≃ₐ[S.k] S.E) → S.G.RationalPoint2 Ω := fun τ => P - S.const Ω (S.act2 τ s) with hX
   set BoxRow : (S.E ≃ₐ[S.k] S.E) → Set (S.G.RationalPoint2 Ω) := fun τ =>
-    {a | κ.Specialises2 S.E a ∧ δ.Specialises2 S.E (X τ - a) ∧ ∃ y, a.Has2 y ∧ y pt0 = 1}
-  set firstRadius : Set (S.G.RationalPoint2 Ω) := {a | ∃ τ y, a.Has2 y ∧ y pt0 = 1 ∧ ∀ x, (X τ).Has2 x → x pt0 = 1 →
+    {a | κ.Specialises2 S.E a ∧ δ.Specialises2 S.E (X τ - a) ∧ ∃ y, a.Has2 y ∧ y chartIndex4 = 1}
+  set firstRadius : Set (S.G.RationalPoint2 Ω) := {a | ∃ τ y, a.Has2 y ∧ y chartIndex4 = 1 ∧ ∀ x, (X τ).Has2 x → x chartIndex4 = 1 →
     ∀ l, (R l).eval₂ (aeval x).toRingHom (y l) = 0}
   set A' : Set (S.G.RationalPoint2 Ω) := {a | ∃ σ : Ω ≃ₐ[S.k] Ω, (∀ l, σ (ξ l) = ξ l) ∧ ∃ τ, ∃ a₀ ∈ BoxRow τ,
     a = S.G.map S.homogeneous (σ : Ω →ₐ[S.k] Ω) a₀}
@@ -227,7 +227,7 @@ theorem integral_of_arithmetic_translates {G : ℕ → ℕ} (hAC : UsesStepsOfSt
     rintro _ ⟨σ, hσ, τ, a₀, ha₀, rfl⟩
     exact hFixCoords σ hσ a₀ (hRowsSubset τ ha₀)
   obtain ⟨hCoordsFinite, hCoordsCard⟩ : firstRadius.Finite ∧ firstRadius.ncard ≤ G^[20] g := by
-    obtain ⟨U, hUc, hU⟩ := exists_bounded_conjugate_root_set P hs hBoundE2 pt0 R (fun l => (hSqBound l).1) fun τ => by
+    obtain ⟨U, hUc, hU⟩ := exists_bounded_conjugate_root_set P hs hBoundE2 chartIndex4 R (fun l => (hSqBound l).1) fun τ => by
       obtain ⟨x, hx, hxo, hq⟩ := hStepError τ
       exact ⟨x, hx, hxo, hlc x hq⟩
     let f : S.G.RationalPoint2 Ω → Fin (S.r + 1) → Ω := fun a =>
@@ -293,14 +293,14 @@ theorem integral_of_arithmetic_translates {G : ℕ → ℕ} (hAC : UsesStepsOfSt
     rw [map_sub, hFactor20, hPQ, map_add, hMapSymm]
     abel
   have hOver : ∀ τ, ∀ a ∈ BoxRow τ, ∃ (a' : S.G.RationalPoint2 C) (y : Fin (S.r + 1) → C),
-      a = S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) a' ∧ S.ω.InChart2 pt0 y ∧ a'.Has2 y ∧
+      a = S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) a' ∧ S.ω.InChart2 chartIndex4 y ∧ a'.Has2 y ∧
         ∀ l, AlgOfSize2 (G^[20] g) Γ.u (y l) := by
     intro τ a ha
     obtain ⟨hKappaAtA, hDeltaA, y, hay, hyo⟩ := ha
     let c : S.G.RationalPoint2 Ω → Fin (S.r + 1) → Ω := fun a' =>
-      if h : ∃ y', a'.Has2 y' ∧ y' pt0 = 1 then Classical.choose h else 0
-    have hc : ∀ a' y', a'.Has2 y' → y' pt0 = 1 → c a' = y' := fun a' y' h1 h2 => by
-      have h : ∃ y', a'.Has2 y' ∧ y' pt0 = 1 := ⟨y', h1, h2⟩
+      if h : ∃ y', a'.Has2 y' ∧ y' chartIndex4 = 1 then Classical.choose h else 0
+    have hc : ∀ a' y', a'.Has2 y' → y' chartIndex4 = 1 → c a' = y' := fun a' y' h1 h2 => by
+      have h : ∃ y', a'.Has2 y' ∧ y' chartIndex4 = 1 := ⟨y', h1, h2⟩
       simp only [c, dif_pos h]
       exact normalized_rep_unique (Classical.choose_spec h).1 h1 (Classical.choose_spec h).2 h2
     have hYMem : ∀ l, y l ∈ (algebraMap C Ω).range := fun l => by
@@ -313,18 +313,18 @@ theorem integral_of_arithmetic_translates {G : ℕ → ℕ} (hAC : UsesStepsOfSt
     choose y' hy' using hYMem
     have hι := (algebraMap C Ω).injective
     have hYY : ∀ l, (IsScalarTower.toAlgHom S.k C Ω) (y' l) = y l := fun l => hy' l
-    have hYPrimeChart : S.ω.InChart2 pt0 y' := ⟨hDataZ.1.1, hι (by rw [hy', hyo, map_one]), fun i => hι (by
+    have hYPrimeChart : S.ω.InChart2 chartIndex4 y' := ⟨hDataZ.1.1, hι (by rw [hy', hyo, map_one]), fun i => hι (by
       rw [map_zero, ← IsScalarTower.toAlgHom_apply S.k C Ω, ← SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4]
       simp only [hYY]
       exact hay.satisfies_equations S.homogeneous i)⟩
     obtain ⟨a', ha'⟩ : ∃ a' : S.G.RationalPoint2 C, a'.Has2 y' :=
-      importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous hYPrimeChart.2.2 ⟨pt0, hDataZ.1.1, by rw [hYPrimeChart.2.1]; exact one_ne_zero⟩
+      importedLogForms.RationalPoint2.exists_point_of_equations S.homogeneous hYPrimeChart.2.2 ⟨chartIndex4, hDataZ.1.1, by rw [hYPrimeChart.2.1]; exact one_ne_zero⟩
     have hMapEq12 : (S.G.map S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) a').Has2 y := by
       have h1 := S.G.map_has_coords S.homogeneous (IsScalarTower.toAlgHom S.k C Ω) ha'
       simp only [hYY] at h1
       exact h1
     obtain ⟨x, hx, hxo, hq⟩ := hStepError τ
-    have hsBound8 : (S.act2 τ s).Has2 fun l => τ (cutAtSix l) := S.G.map_has_coords S.homogeneous (τ : S.E →ₐ[S.k] S.E) hs
+    have hsBound8 : (S.act2 τ s).Has2 fun l => τ (gens8 l) := S.G.map_has_coords S.homogeneous (τ : S.E →ₐ[S.k] S.E) hs
     refine ⟨a', y', importedLogForms.RationalPoint2.Has2.ext hay hMapEq12, hYPrimeChart, ha', fun l => ?_⟩
     have h := algOfSize_root_of_bounded_coeffs hG hT hRS hS Γ hsBound8 (fun l => exceptional_singleton_alg_equiv τ (hBoundE2 l)) hx hxo (R l) (hSqBound l)
       (hlc x hq l) ((hsAux7 Ω (X τ) x hx hxo).1 a y hKappaAtA hDeltaA hay hyo l) ((Γ.closure (y l)).1 ⟨y' l, hy' l⟩)
@@ -393,7 +393,7 @@ theorem integral_of_arithmetic_translates {G : ℕ → ℕ} (hAC : UsesStepsOfSt
     simp only [hzAux] at h1
     exact h1
   have hint : ∀ O : ValuationSubring Ω, (∀ c, algebraMap S.E Ω c ∈ O) →
-      (∀ τ, ∃ x, (X τ).Has2 x ∧ x pt0 = 1 ∧ aeval x (∏ l, (R l).leadingCoeff) ≠ 0 ∧ (∀ l, x l ∈ O) ∧
+      (∀ τ, ∃ x, (X τ).Has2 x ∧ x chartIndex4 = 1 ∧ aeval x (∏ l, (R l).leadingCoeff) ≠ 0 ∧ (∀ l, x l ∈ O) ∧
         (aeval x (∏ l, (R l).leadingCoeff))⁻¹ ∈ O) →
       ∀ a ∈ firstRadius, ∃ x, a.Has2 x ∧ HasIntegralChartWithEmptyBoundary S.ω.Λ O x := by
     rintro O - hValuation8 a ⟨τ, y, hay, hyo, hRoot5⟩
@@ -422,7 +422,7 @@ theorem integral_of_arithmetic_translates {G : ℕ → ℕ} (hAC : UsesStepsOfSt
         exact hCAux8 _
       · rw [Polynomial.eval_map]
         exact hRoot5 x hx hxo l
-    exact ⟨y, hay, pt0, hDataZ.1.1, by rw [hyo]; exact one_ne_zero, fun l => by rw [hyo, div_one]; exact hY5 l⟩
+    exact ⟨y, hay, chartIndex4, hDataZ.1.1, by rw [hyo]; exact one_ne_zero, fun l => by rw [hyo, div_one]; exact hY5 l⟩
   have hrefl : ∀ a : S.G.RationalPoint2 Ω, S.G.map S.homogeneous ((AlgEquiv.refl : Ω ≃ₐ[S.k] Ω) : Ω →ₐ[S.k] Ω) a = a :=
     fun a => importedLogForms.RationalPoint2.Has2.ext (S.G.map_has_coords S.homogeneous _ (importedLogForms.RationalPoint2.has_rep a))
       (importedLogForms.RationalPoint2.has_rep a)
@@ -441,8 +441,8 @@ theorem integral_of_arithmetic_translates {G : ℕ → ℕ} (hAC : UsesStepsOfSt
     rw [hOrbitFinite3.mem_toFinset] at ha
     obtain ⟨σ, hσ, τ, a₀, ha₀, rfl⟩ := ha
     obtain ⟨a', y, rfl, hy, hChartCoord, hBoundE2⟩ := hOver τ a₀ ha₀
-    obtain ⟨a'', y', e, hy', hChartCoordPrime, hInjLoc⟩ := hChartTransport σ hσ a' pt0 y hy hChartCoord hBoundE2
-    exact ⟨a'', pt0, y', e, hy', hChartCoordPrime, hInjLoc⟩
+    obtain ⟨a'', y', e, hy', hChartCoordPrime, hInjLoc⟩ := hChartTransport σ hσ a' chartIndex4 y hy hChartCoord hBoundE2
+    exact ⟨a'', chartIndex4, y', e, hy', hChartCoordPrime, hInjLoc⟩
   · intro a ha D i
     rw [hOrbitFinite3.mem_toFinset] at ha
     obtain ⟨σ, hσ, τ, a₀, ha₀, rfl⟩ := ha

@@ -30,7 +30,8 @@ private theorem integral_neg_pos_part_eq_hinge (d ϑ : ℝ) : ∫ z, max (-(d * 
 theorem integral_hinge_eq_sq (d : ℝ) :
     2 * ∫ ϑ in Ioi (0 : ℝ), (gaussianHinge d ϑ + gaussianHinge d ϑ) = d ^ 2 := by
   have anti : Antitone (gaussianHinge d) := fun ϑ thetaTwo h =>
-    integral_mono (PositivePartMoments.integrable_pos_part_sub (integrable_const_mul_gaussian2 d) _) (PositivePartMoments.integrable_pos_part_sub (integrable_const_mul_gaussian2 d) _)
+    integral_mono (PositivePartMoments.integrable_pos_part_sub (integrable_const_mul_gaussian2 d) _)
+        (PositivePartMoments.integrable_pos_part_sub (integrable_const_mul_gaussian2 d) _)
       fun z => max_le_max_right 0 (sub_le_sub_left h _)
   have int := integrableOn_of_le_gaussianHinge anti (gaussianHinge_nonneg d) fun _ => le_rfl
   have second : ∫ t : ℝ, t ^ 2 ∂gaussianReal 0 1 = 1 := by

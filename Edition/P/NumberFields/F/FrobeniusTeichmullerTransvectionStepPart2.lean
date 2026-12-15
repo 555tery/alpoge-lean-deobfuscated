@@ -49,20 +49,20 @@ theorem eq_of_has_geometric_approximation_const (lim : FiltrationApproximationLa
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration.IdentityDepthWitnessOfBlockTorus
 
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
-open IdentityDepthWitnessOfBlockTorus WittTorusCoordinateApproximation ThreePointModelBounds TransvectionBaseCase
+open IdentityDepthWitnessOfBlockTorus WittTorusCoordinateApproximation hLift31 TransvectionBaseCase
 
 open Classical in
 theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
-  intro lim relfinrank_bounds_of_orbit_card p _ _ W n ζ ξ κ hn hp ex rule tr fr act A _ _ Z α γ j F hαγ hDataZ
-  obtain ⟨b, hb⟩ := act (fun _ : Unit => (j : ℕ)) (fun _ => j.2) (pairCoordinates Z α γ) (pairCoordinates_nondegenerate hDataZ hαγ)
+  intro lim limitParam p _ _ W n ζ ξ κ hn hp ex rule tr fr act A _ _ Z α γ j F hαγ hPairCondition
+  obtain ⟨b, hb⟩ := act (fun _ : Unit => (j : ℕ)) (fun _ => j.2) (pairCoordinates Z α γ) (pairCoordinates_nondegenerate hPairCondition hαγ)
   set X := b.X ()
-  have hX : WordCongruenceApproximation X := relfinrank_bounds_of_orbit_card p _ _ _ X hp
-  have hUpZero : ((X.importedPlaneHeightTheorem 0).map (b.size2 ())).up = mapFilt (b.size2 ()) (X.ζ (toFamily2 (basisVector 0))) := by
+  have hX : WordCongruenceApproximation X := limitParam p _ _ _ X hp
+  have hMapUpEqMapFilt : ((X.importedPlaneHeightTheorem 0).map (b.size2 ())).up = mapFilt (b.size2 ()) (X.ζ (toFamily2 (basisVector 0))) := by
     simp [GradingRep.map, TorusOrbits.slope_grading_up, CoordinateModels.linearCombo]
   have fibre : ∀ t : PrimeFieldClosure p, mapFilt (b.size2 ()) (TwistedBlockOrbits.orbitPoint2 X 0 1 (t : OnePoint (PrimeFieldClosure p))) =
       ξ Z (rowShear α γ (WittVector.teichmuller p t) 1) (adjacentPairWeights α γ j) := by
     intro t
-    rw [transvection_value_split fr hDataZ hαγ, ← mapped_scaled_basis_true b fr hDataZ]
+    rw [transvection_value_split fr hPairCondition hαγ, ← mapped_scaled_basis_true b fr hPairCondition]
     obtain ⟨c₂, hc₂⟩ := hb () (WittVector.teichmuller p t)
     by_cases ht : t = 0
     · subst ht
@@ -70,58 +70,58 @@ theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
           ξ (pairCoordinates Z α γ) (blockPairRow () (WittVector.teichmuller p 0)) (Pi.single ((), j) 1) := by
         refine eq_of_has_geometric_approximation_const lim ⟨c₂, hc₂.mono fun D hD => ?_⟩
         have := hD 0 (by rw [WittVector.teichmuller_zero]; exact Function.iterate_fixed (map_zero _) _)
-        rwa [wittTorusProduct_zero, map_one, one_smul, hUpZero] at this
+        rwa [wittTorusProduct_zero, map_one, one_smul, hMapUpEqMapFilt] at this
       rw [fin_coord_zero_eq_basis_box, mapFilt, FiniteRankModel.isoTransfer_add, ← mapFilt, ← mapFilt, h0]
     · obtain ⟨c₁, hc₁⟩ := fin_coord_approx_of_word_congruence X hp hX (Units.mk0 t ht)
       refine (eq_of_has_geometric_approximation_const lim ⟨c₂ + c₁, (hc₂.and hc₁).mono fun D ⟨h₂, h₁⟩ => ?_⟩).symm
       have e₂ := (h₂ _ (frobenius_iterate_teichmuller_inverse (D + j) t)).symm.box (ControlledApprox.refl2 (mapFilt (b.size2 ())
         ((b.X ()).ζ (toFamily2 ((p : ZMod (p ^ ((j : ℕ) + 1))) • basisVector 1)))) le_rfl)
       have e₁ := (approx_mapFilt_iff (b.size2 ())).2 h₁
-      rw [mapFilt, FiniteRankModel.isoTransfer_add, ← mapFilt, ← mapFilt, map_filt_witt_torus_smul, ← hUpZero] at e₁
+      rw [mapFilt, FiniteRankModel.isoTransfer_add, ← mapFilt, ← mapFilt, map_filt_witt_torus_smul, ← hMapUpEqMapFilt] at e₁
       refine (e₂.trans e₁).mono (le_of_eq ?_)
       ring
-  have series_eq_zero_iff : rowShear α γ (WittVector.teichmuller p (0 : PrimeFieldClosure p)) (1 : Matrix A A (ResidueClosureWittVectors p)) = 1 := by
+  have hTeichZeroOne : rowShear α γ (WittVector.teichmuller p (0 : PrimeFieldClosure p)) (1 : Matrix A A (ResidueClosureWittVectors p)) = 1 := by
     ext x l
     simp [rowShear, inverseBasisMatrix, WittVector.teichmuller_zero]
-  have exists_homogeneous_lift2 : mapFilt (b.size2 ()) (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) = ξ Z 1 (adjacentPairWeights α γ j) := by
-    rw [fibre, series_eq_zero_iff]
-  have exists_unit_character : norm2 (ThreePointModelBounds.saturated_of_lift_base X) = norm2 (ξ Z 1 (adjacentPairWeights α γ j)) := by
-    rw [← exists_homogeneous_lift2, mapFilt, norm_map_filtration, ← ThreePointModelBounds.model_generic_fiber_eq_star, LocalModels.ProjectiveFiltration.normFromZero_genericFiber]
-  have hGramEq9 : ∀ x y : (b.Ω ()).F, pairing2 x y = pairing2 (mapFilt (b.size2 ()) x) (mapFilt (b.size2 ()) y) := fun x y =>
+  have hMapFiltEqXi : mapFilt (b.size2 ()) (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) = ξ Z 1 (adjacentPairWeights α γ j) := by
+    rw [fibre, hTeichZeroOne]
+  have hXiImageEq : norm2 (hLift31.saturated_of_lift_base X) = norm2 (ξ Z 1 (adjacentPairWeights α γ j)) := by
+    rw [← hMapFiltEqXi, mapFilt, norm_map_filtration, ← hLift31.model_generic_fiber_eq_star, LocalModels.ProjectiveFiltration.normFromZero_genericFiber]
+  have hMapFiltPreservesPairing : ∀ x y : (b.Ω ()).F, pairing2 x y = pairing2 (mapFilt (b.size2 ()) x) (mapFilt (b.size2 ()) y) := fun x y =>
     (FiniteRankModel.inner_isoTransfer _ _ x y).symm
-  obtain ⟨g₁, g₂, g₃⟩ := gram_single_depthWeight (j := j) fr hDataZ hαγ
+  obtain ⟨g₁, g₂, g₃⟩ := gram_single_depthWeight (j := j) fr hPairCondition hαγ
   have hsum : pairing2 (X.coordGrading 0).up (TwistedBlockOrbits.orbitPoint2 X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) +
       pairing2 (X.coordGrading 0).down2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) ≤ κ := by
     have of_equiv2 : pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) (X.coordGrading 0).up + pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) (X.coordGrading 0).down2 ≤ 0 := by
       have := inner_box_left_of_compatible (TwistedBlockOrbits.orbitPoint2 X 0 1 ∞) (X.coordGrading 0).up (X.coordGrading 0).down2
       rwa [(X.coordGrading 0).of_equiv2, inner_zero_right2] at this
-    rw [inner_comm (X.coordGrading 0).down2, hGramEq9, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, exists_homogeneous_lift2, g₁]
-    rw [inner_comm, hGramEq9 (X.coordGrading 0).up, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hDataZ, fin_coord_infty_eq_basis_box, mapped_sum_eq_swapped b fr hDataZ, g₂] at of_equiv2
+    rw [inner_comm (X.coordGrading 0).down2, hMapFiltPreservesPairing, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hPairCondition, hMapFiltEqXi, g₁]
+    rw [inner_comm, hMapFiltPreservesPairing (X.coordGrading 0).up, TorusOrbits.coordGrading_up, mapped_basis_zero_eq_single b fr hPairCondition, fin_coord_infty_eq_basis_box, mapped_sum_eq_swapped b fr hPairCondition, g₂] at of_equiv2
     rw [fin_coord_infty_eq_basis_box]
     linarith
   have hgen : ∃ a c : PrimeFieldClosure p, a ≠ c ∧ a ≠ 0 ∧ a ≠ 1 ∧ c ≠ 0 ∧ c ≠ 1 ∧
-      κ ≤ norm2 (ThreePointModelBounds.saturated_of_lift_base X) ^ 2 - pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 (a : PrimeFieldClosure p)) (TwistedBlockOrbits.orbitPoint2 X 0 1 (c : PrimeFieldClosure p)) := by
+      κ ≤ norm2 (hLift31.saturated_of_lift_base X) ^ 2 - pairing2 (TwistedBlockOrbits.orbitPoint2 X 0 1 (a : PrimeFieldClosure p)) (TwistedBlockOrbits.orbitPoint2 X 0 1 (c : PrimeFieldClosure p)) := by
     obtain ⟨a, ha⟩ := Infinite.exists_notMem_finset ({0, 1} : Finset (PrimeFieldClosure p))
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, a} : Finset (PrimeFieldClosure p))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha hc
     refine ⟨a, c, Ne.symm hc.2.2, ha.1, ha.2, hc.1, hc.2.1, ?_⟩
-    rw [hGramEq9, fibre, fibre, gram_distinct_teichmuller fr hDataZ hαγ (Ne.symm hc.2.2), exists_unit_character, g₃]
+    rw [hMapFiltPreservesPairing, fibre, fibre, gram_distinct_teichmuller fr hPairCondition hαγ (Ne.symm hc.2.2), hXiImageEq, g₃]
     linarith
-  obtain ⟨fin, dg, con⟩ := ThreePointModelBounds.model_degree_and_pairing_bounds X (fin_coord_infty_eq_basis_box X) hsum hgen
-  have hKey := extended_degree_hom_le (b.φ ()) (b.size2 ()) (ThreePointModelBounds.saturated_of_lift_base X)
-  refine ⟨(ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit), ne_top_of_le_ne_top fin hKey, ?_, ∅, Finset.disjoint_empty_left F,
+  obtain ⟨fin, dg, con⟩ := hLift31.model_degree_and_pairing_bounds X (fin_coord_infty_eq_basis_box X) hsum hgen
+  have hMapFiltCompatibility := extended_degree_hom_le (b.φ ()) (b.size2 ()) (hLift31.saturated_of_lift_base X)
+  refine ⟨(hLift31.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit), ne_top_of_le_ne_top fin hMapFiltCompatibility, ?_, ∅, Finset.disjoint_empty_left F,
     fun t _ t' ht' => ?_⟩
   · rw [mass_depthWeight_sub hαγ]
-    exact (ENNReal.toReal_mono fin hKey).trans dg
-  · have hf : ((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).eval2 (t : OnePoint (PrimeFieldClosure p)) =
+    exact (ENNReal.toReal_mono fin hMapFiltCompatibility).trans dg
+  · have hf : ((hLift31.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).eval2 (t : OnePoint (PrimeFieldClosure p)) =
         ξ Z (rowShear α γ t' 1) (adjacentPairWeights α γ j) := by
-      rw [LocalModels.ProjectiveFiltration.generic_fiber_hom, ThreePointModelBounds.model_generic_fiber_eq_star, ← mapFilt, fibre, value_eq_teichmuller_transvection fr hDataZ hαγ t', ht']
+      rw [LocalModels.ProjectiveFiltration.generic_fiber_hom, hLift31.model_generic_fiber_eq_star, ← mapFilt, fibre, value_eq_teichmuller_transvection fr hPairCondition hαγ t', ht']
     refine ⟨hf, ?_⟩
-    have key : norm2 (ThreePointModelBounds.saturated_of_lift_base X) ^ 2 ≤
-        ((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).localPairing t (((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).eval2 t) := by
+    have key : norm2 (hLift31.saturated_of_lift_base X) ^ 2 ≤
+        ((hLift31.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).localPairing t (((hLift31.saturated_of_lift_base X).hom (b.φ ()) (b.size2 () Unit)).eval2 t) := by
       rw [LocalModels.ProjectiveFiltration.generic_fiber_hom, LocalModels.ProjectiveFiltration.local_pairing_hom]
       exact con t
-    rw [hf, exists_unit_character] at key
+    rw [hf, hXiImageEq] at key
     exact key
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration

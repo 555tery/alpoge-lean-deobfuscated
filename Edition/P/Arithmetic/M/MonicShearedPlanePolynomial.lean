@@ -48,12 +48,14 @@ theorem NestedTotalDegreeLE.mono {A : R[X][X]} {e f : ℕ} (h : NestedTotalDegre
 
 theorem nestedTotalDegreeLE_zero (e : ℕ) : NestedTotalDegreeLE (0 : R[X][X]) e := fun j ↦ by simp
 
-theorem NestedTotalDegreeLE.add {A B : R[X][X]} {e : ℕ} (ha : NestedTotalDegreeLE A e) (hb : NestedTotalDegreeLE B e) : NestedTotalDegreeLE (A + B) e := fun j ↦ by
+theorem NestedTotalDegreeLE.add {A B : R[X][X]} {e : ℕ} (ha : NestedTotalDegreeLE A e) (hb : NestedTotalDegreeLE B e) :
+    NestedTotalDegreeLE (A + B) e := fun j ↦ by
   rw [coeff_add]
   exact ⟨(natDegree_add_le _ _).trans (max_le (ha j).1 (hb j).1),
     fun hj ↦ by rw [(ha j).2 hj, (hb j).2 hj, add_zero]⟩
 
-theorem NestedTotalDegreeLE.mul {A B : R[X][X]} {e f : ℕ} (ha : NestedTotalDegreeLE A e) (hb : NestedTotalDegreeLE B f) : NestedTotalDegreeLE (A * B) (e + f) := fun j ↦ by
+theorem NestedTotalDegreeLE.mul {A B : R[X][X]} {e f : ℕ} (ha : NestedTotalDegreeLE A e) (hb : NestedTotalDegreeLE B f) :
+    NestedTotalDegreeLE (A * B) (e + f) := fun j ↦ by
   rw [coeff_mul]
   constructor
   · refine natDegree_sum_le_of_forall_le _ _ (fun x hx ↦ ?_)
@@ -124,11 +126,13 @@ theorem sheared_coeff_degree_bound (G : MvPolynomial (Fin 2) R) (N : ℕ) (a c :
   · have hs := sum_exponents_le_of_total_degree_le2 hG hd
     unfold term
     split_ifs with h
-    · exact (((nestedTotalDegreeLE_C _ (natDegree_C _).le).mul ((nestedTotalDegreeLE_shearLinear a c).pow _)).mul (nestedTotalDegreeLE_X.pow _)).mono (by omega)
+    · exact (((nestedTotalDegreeLE_C _ (natDegree_C _).le).mul ((nestedTotalDegreeLE_shearLinear a c).pow _)).mul
+        (nestedTotalDegreeLE_X.pow _)).mono (by omega)
     · rcases Nat.eq_zero_or_pos (d 0) with h0 | h0
       · rw [h0, show aggregate a c 0 = 0 by simp [aggregate], mul_zero, zero_mul]
         exact nestedTotalDegreeLE_zero N
-      · exact (((nestedTotalDegreeLE_C _ ((natDegree_C_mul_le _ _).trans natDegree_X_le)).mul (nestedTotalDegreeLE_shearGeomSum a c _)).mul
+      · exact (((nestedTotalDegreeLE_C _ ((natDegree_C_mul_le _ _).trans natDegree_X_le)).mul
+          (nestedTotalDegreeLE_shearGeomSum a c _)).mul
           (nestedTotalDegreeLE_X.pow _)).mono (by omega)
 
 theorem natDegree_linear_le_one (a c : R) : (ratio_scalar_descends a c).natDegree ≤ 1 :=
@@ -170,7 +174,8 @@ theorem sheared_monic_and_natDegree [Nontrivial R] (G : MvPolynomial (Fin 2) R) 
 
 theorem eval_sheared_polynomial {L : Type*} [CommRing L] (φ : R →+* L) (G : MvPolynomial (Fin 2) R) (N : ℕ) (c : R)
     (hN : 1 ≤ N) (hG : G.totalDegree ≤ N) (t y : L) :
-    φ ((topDegreeSpecialization G N).eval c) * (shearMatrix G N ((topDegreeSpecialization G N).eval c) c).eval₂ (eval₂RingHom φ t) (φ ((topDegreeSpecialization G N).eval c) * y)
+    φ ((topDegreeSpecialization G N).eval c) * (shearMatrix G N ((topDegreeSpecialization G N).eval c) c).eval₂
+        (eval₂RingHom φ t) (φ ((topDegreeSpecialization G N).eval c) * y)
       = φ ((topDegreeSpecialization G N).eval c) ^ N * MvPolynomial.eval₂ φ ![t + φ c * y, y] G := by
   set a := (topDegreeSpecialization G N).eval c with ha
   set A := φ a with hA

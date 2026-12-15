@@ -82,25 +82,25 @@ theorem infinite_squarefree_of_bad_count : InfiniteSquarefreePrimesOfBadCount :=
     prime_power_root_count_bound2)) dirichlet_bound_of_partial_sums (positive_good_residue_density (squarefree_power_root_count_bound root_count_multiplicative integral_bezout_with_derivative prime_root_count_degree_bound
     prime_power_root_count_bound2)) mangoldt_residue_series_lower_bound nonprime_mangoldt_series_bound
 
-theorem log_radical_bound_of_form_bound {n : ℕ} {δ A : ℝ} (hn : 1 ≤ n) (hF : ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound 1 (n + 1) δ A) :
+theorem log_radical_bound_of_form_bound {n : ℕ} {δ A : ℝ} (hn : 1 ≤ n) (hF : ArithmeticCore.Gadget.squarefreeFormHeightBound 1 (n + 1) δ A) :
     LogRadicalHeightBound2 n δ A :=
   log_radical_height_of_form_bound rational_form_homogeneous rational_form_squarefree int_form_coeff_log_house_le rational_form_eval_identity valuation_loss_le_log_radical coprime_fraction_height rational_field_basic_facts hn hF
 
 theorem power_free_asymptotic_of_form_bound2 {f : ℤ[X]} (hsep : (f.map (Int.castRingHom ℚ)).Separable) (hr : 1 ≤ f.natDegree)
-    {k : ℕ} (hk : 2 ≤ k) {A : ℝ} (hF : ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound 1 (3 * f.natDegree + 1) (1 / 4) A) :
+    {k : ℕ} (hk : 2 ≤ k) {A : ℝ} (hF : ArithmeticCore.Gadget.squarefreeFormHeightBound 1 (3 * f.natDegree + 1) (1 / 4) A) :
     ∃ C : ℝ, ∀ X : ℕ, |(powerFreeValueCount f k X : ℝ) - powerFreeDensitySeries f k * X| ≤ C * (X : ℝ) ^ (1 - windowExponent f.natDegree A / 2) :=
   power_free_asymptotic_of_form_bound rational_form_homogeneous rational_form_squarefree int_form_coeff_log_house_le rational_form_eval_identity valuation_loss_le_log_radical coprime_fraction_height rational_field_basic_facts
     separated_translate_product_separable no_three_large_square_values_full integer_window_counting power_free_asymptotic_of_bad_count hsep hr hk hF
 
 theorem infinite_squarefree_of_form_bound {f : ℤ[X]} (hsep : (f.map (Int.castRingHom ℚ)).Separable) (hr : 1 ≤ f.natDegree)
-    (hl : locallyAdmissible f) {A : ℝ} (hF : ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound 1 (3 * f.natDegree + 1) (1 / 4) A) :
+    (hl : locallyAdmissible f) {A : ℝ} (hF : ArithmeticCore.Gadget.squarefreeFormHeightBound 1 (3 * f.natDegree + 1) (1 / 4) A) :
     {p : ℕ | p.Prime ∧ Squarefree (f.eval (p : ℤ))}.Infinite :=
   infinite_squarefree_primes_of_form rational_form_homogeneous rational_form_squarefree int_form_coeff_log_house_le rational_form_eval_identity valuation_loss_le_log_radical coprime_fraction_height
     rational_field_basic_facts separated_translate_product_separable no_three_large_square_values_full integer_window_counting infinite_squarefree_of_bad_count hsep hr hl hF
 
 theorem prime_density_limit_of_form_bound (hInput20 : PrimeNumberTheoremInProgressions) {f : ℤ[X]}
     (hsep : (f.map (Int.castRingHom ℚ)).Separable) (hr : 1 ≤ f.natDegree) {A : ℝ}
-    (hF : ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound 1 (3 * f.natDegree + 1) (1 / 4) A) :
+    (hF : ArithmeticCore.Gadget.squarefreeFormHeightBound 1 (3 * f.natDegree + 1) (1 / 4) A) :
     ∃ c : ℝ, (locallyAdmissible f → 0 < c) ∧ Filter.Tendsto (sieveDensity f) Filter.atTop (nhds c) ∧
       Filter.Tendsto (fun X : ℕ => (squarefreePrimeValueCount f X : ℝ) * Real.log X / X) Filter.atTop (nhds c) :=
   squarefree_prime_density_of_form rational_form_homogeneous rational_form_squarefree int_form_coeff_log_house_le rational_form_eval_identity valuation_loss_le_log_radical coprime_fraction_height
@@ -110,12 +110,12 @@ theorem prime_density_limit_of_form_bound (hInput20 : PrimeNumberTheoremInProgre
     (positive_good_residue_density (squarefree_power_root_count_bound root_count_multiplicative integral_bezout_with_derivative prime_root_count_degree_bound prime_power_root_count_bound2)) hInput20 hsep hr hF
 
 theorem field_height_bound_of_form_bound {d n : ℕ} {δ A : ℝ} (hn : 2 ≤ n) (hδ : δ ≤ 1) (hA : 0 ≤ A)
-    (hF : ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound d (n + 1) δ A) : NumberFieldPolynomialHeightBound d n δ A :=
+    (hF : ArithmeticCore.Gadget.squarefreeFormHeightBound d (n + 1) δ A) : NumberFieldPolynomialHeightBound d n δ A :=
   number_field_height_of_form_bound augmented_homogenization_homogeneous number_field_form_squarefree form_coeff_log_house_le number_field_form_eval_identity valuation_loss_le_poly_log_radical number_field_basic_facts
     hn hδ hA hF
 
 theorem exp_radical_bound_of_form_bound {n : ℕ} {δ A : ℝ} (hn : 2 ≤ n) (hδ : δ ≤ 1) (hA : 0 ≤ A)
-    (hF : ArithmeticCore.SquarefreeHomogeneousForm.squarefreeFormHeightBound 1 (n + 1) δ A) {g : ℤ[X]} (hg : g.natDegree = n)
+    (hF : ArithmeticCore.Gadget.squarefreeFormHeightBound 1 (n + 1) δ A) {g : ℤ[X]} (hg : g.natDegree = n)
     (hsep : (g.map (Int.castRingHom ℚ)).Separable) {B : ℝ} (hB : ∀ i, Real.log (max 1 |(g.coeff i : ℝ)|) ≤ B)
     {a b : ℤ} (hab : IsCoprime a b) (hNonzero : b * ArithmeticResults.homogenizedEval2 g a b ≠ 0) :
     Real.exp (-(((n : ℝ) - 1 - δ) * A * (1 + B))) * max |(a : ℝ)| |(b : ℝ)| ^ ((n : ℝ) - 1 - δ) ≤

@@ -14,7 +14,7 @@ import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.RingTheory.Valuation.Integral
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 section Jacobian
 variable {Ω : Type} [Field Ω]
@@ -47,9 +47,9 @@ def IsInertiaAboveBound (m : ℕ) (g : RingAut RationalAlgebraicClosure) : Prop 
 def ContainsFiniteSetFixer {k : AlgebraicIntermediateField} (N : Subgroup (absoluteFixingGroup k)) : Prop :=
   ∃ S : Finset RationalAlgebraicClosure, ∀ g : absoluteFixingGroup k, (∀ z ∈ S, g.1 z = z) → g ∈ N
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 section KernelLocalData
 variable (k : Type) [Field k] (p : ℕ) [Fact p.Prime]
@@ -59,9 +59,9 @@ def HasIntegralPadicNormExponents : Prop :=
 
 end KernelLocalData
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Filter
 
@@ -90,9 +90,9 @@ theorem eventually_padic_norm_le_one {M : Type} [Field M] [NumberField M] (z : M
     omega), one_mul] at this
   exact this
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -126,9 +126,9 @@ theorem exists_nonzero_pow_fixes_finset (S : Finset RationalAlgebraicClosure) (g
   rw [map_pow, pow_card_eq_one'] at this
   exact this.symm
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open NumberField Module IntermediateField
 
@@ -166,18 +166,18 @@ theorem fixing_subgroup_fixed_field_of_open {k : AlgebraicIntermediateField} [Nu
     Subgroup.isClosed_of_isOpen _
     (Subgroup.isOpen_mono h1 (IntermediateField.fixingSubgroup_isOpen _))⟩
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 def InertiaFixedNormDescent2 : Prop :=
   ∀ (k : AlgebraicIntermediateField) [NumberField k] (p : ℕ) [Fact p.Prime] (e : RationalAlgebraicClosure →+* PadicAlgCl p)
     (z : RationalAlgebraicClosure),
     (∀ g : absoluteFixingGroup k, IsResiduePowerAction e 1 g.1 → g.1 z = z) → ∃ w : k, ‖e z‖ = ‖e w‖
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open NumberField Module IntermediateField
 
@@ -201,9 +201,9 @@ theorem normal_closure_finrank_le_self_pow (k : Type) [Field k] [NumberField k] 
     f.fieldRange by
     simp [normalClosure_def]]
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open Filter
 
@@ -215,4 +215,4 @@ theorem mem_of_fixed_by_absolute_fixing_group (k : AlgebraicIntermediateField) {
   intro f hf
   exact h ⟨f.toRingEquiv, (IntermediateField.mem_fixingSubgroup_iff _ _).1 hf⟩
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6

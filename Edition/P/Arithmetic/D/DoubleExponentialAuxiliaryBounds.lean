@@ -30,23 +30,23 @@ theorem log_imported_auxiliary_constant (m : ℕ) : Real.log (importedAuxiliaryC
   simp only [importedAuxiliaryConstant, Nat.cast_pow, Nat.cast_ofNat, Real.log_pow]
 
 theorem auxiliary_constant_growth_bounds : auxiliaryThresholdBounds := by
-  intro n m J hnm hIndexJ
+  intro n m J hnm hPLeJ
   have hP : (0 : ℝ) < (importedAuxiliaryConstant m : ℝ) := by
     have : 0 < importedAuxiliaryConstant m := by unfold importedAuxiliaryConstant; exact Nat.pos_of_ne_zero (pow_ne_zero _ two_ne_zero)
     exact_mod_cast this
-  refine ⟨((Nat.cast_le (α := ℝ)).2 (ArithmeticCore.E.Setup2.scale_threshold_2000_le_uniform_bound n m hnm)).trans hIndexJ, ?_, ?_⟩
-  · have hlog : Real.log (importedAuxiliaryConstant m : ℝ) ≤ Real.log J := Real.log_le_log hP hIndexJ
-    rw [log_imported_auxiliary_constant] at hlog
+  refine ⟨((Nat.cast_le (α := ℝ)).2 (ArithmeticCore.E.Setup2.scale_threshold_2000_le_uniform_bound n m hnm)).trans hPLeJ, ?_, ?_⟩
+  · have hLogLe : Real.log (importedAuxiliaryConstant m : ℝ) ≤ Real.log J := Real.log_le_log hP hPLeJ
+    rw [log_imported_auxiliary_constant] at hLogLe
     have hR : (2 : ℝ) * ((100 * m ^ 3 : ℕ) : ℝ) ^ 200 ≤ (2 : ℝ) ^ (100000 * m + 100000) := by
       exact_mod_cast twice_cube_pow_two_hundred_le_two_pow m
     have hl : (1 : ℝ) / 2 ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
-    have hNonneg : (0 : ℝ) ≤ (2 : ℝ) ^ (100000 * m + 100000) := pow_nonneg zero_le_two _
-    have hXZero : (0 : ℝ) ≤ ((100 * m ^ 3 : ℕ) : ℝ) ^ 200 := pow_nonneg (Nat.cast_nonneg _) _
-    generalize (2 : ℝ) ^ (100000 * m + 100000) = A at hR hNonneg hlog
-    generalize ((100 * m ^ 3 : ℕ) : ℝ) ^ 200 = X at hR hXZero ⊢
+    have hPowTwoNonneg : (0 : ℝ) ≤ (2 : ℝ) ^ (100000 * m + 100000) := pow_nonneg zero_le_two _
+    have hCastPowNonneg : (0 : ℝ) ≤ ((100 * m ^ 3 : ℕ) : ℝ) ^ 200 := pow_nonneg (Nat.cast_nonneg _) _
+    generalize (2 : ℝ) ^ (100000 * m + 100000) = A at hR hPowTwoNonneg hLogLe
+    generalize ((100 * m ^ 3 : ℕ) : ℝ) ^ 200 = X at hR hCastPowNonneg ⊢
     calc X ≤ A * (1 / 2) := by linarith
-      _ ≤ A * Real.log 2 := mul_le_mul_of_nonneg_left hl hNonneg
-      _ ≤ Real.log J := hlog
+      _ ≤ A * Real.log 2 := mul_le_mul_of_nonneg_left hl hPowTwoNonneg
+      _ ≤ Real.log J := hLogLe
   · have hE : (3 * m + 7) * 12 ≤ 2 ^ (100000 * m + 100000) := by
       have := Nat.lt_two_pow_self (n := 100000 * m + 100000)
       omega

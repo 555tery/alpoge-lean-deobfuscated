@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
 open StatementData NumberField MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly ArithmeticCore.EffectiveHeights ArithmeticCore.ProofSteps Real
 open ArithmeticCore.Complete2 Height
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 
 namespace GermAssembly
 
@@ -144,7 +144,7 @@ private theorem log_height_coord_le_log_height2 {F : Type} [Field F] [NumberFiel
   exact logHeight_comp_le _ _
 
 def germOfTranscendenceBasis (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (hT : IsTranscendenceBasis ℚ (P.x ∘ T)) (hD : ExplicitBoundsAndTwoVarietyInputs.IsAdmissiblePair2 P T)
-    {F : Type} [Field F] (z : RationalPoint2 P.K F) (hloc : HeightBounds3.InvMemOfValNeZero z) (hRatioBound : Subfield.closure (z.A : Set P.K) = ⊤)
+    {F : Type} [Field F] (z : RationalPoint2 P.K F) (hloc : Main7.InvMemOfValNeZero z) (hRatioBound : Subfield.closure (z.A : Set P.K) = ⊤)
     (hmem : ∀ b, P.x b ∈ z.A) : Germ F where
   K := P.K
   s := P.n
@@ -159,7 +159,7 @@ def germOfTranscendenceBasis (P : Pair) (T : Fin P.n → Fin (P.M + 1)) (hT : Is
     · simp [hij, Ne.symm hij]
   z := z
   isLocal := hloc
-  rescaleUnit := hRatioBound
+  bound28 := hRatioBound
   mem i := hmem (T i)
 
 end GermAssembly
@@ -167,7 +167,7 @@ end GermAssembly
 open GermAssembly in
 theorem germ_assembly : EffectiveTranscendence.GermAssembly := by
   intro _ hSR hPLe hCe hProdAux e err hGBound2 g P T hFewOpt hBControl hDual3 F _ _ y hy
-  obtain ⟨z, hAnalyticAux, hzx, hloc, hRatioBound⟩ := hProdAux P.K F (Fin (P.M + 1)) P.x y P.adjoin_eq_top hy
+  obtain ⟨z, hAnalyticAux, hzx, hloc, hRatioBound⟩ := hProdAux P.K F (Fin (P.M + 1)) P.x y P.auxProof hy
   let 𝒢 := germOfTranscendenceBasis P T hFewOpt.1 hDual3 z hloc hRatioBound hAnalyticAux
   have hVal2 : 𝒢.z.val ∘ 𝒢.T = y ∘ T := funext fun i => congrFun hzx (T i)
   have hn : P.n ≤ g + 1 := hFewOpt.2.1
@@ -189,7 +189,7 @@ theorem germ_assembly : EffectiveTranscendence.GermAssembly := by
   have hCardCast := hcard.trans (Nat.pow_le_pow_right two_pos (size_pow_le_level g P.n hn))
   have hreg : ∀ f, AlgOfSize2 (size (depth g)) (P.x ∘ T) f → 𝒢.weightedSimplex 2 (depth g) f := fun f hf =>
     hSR F (Fin (P.M + 1)) 𝒢 (g + 1) 2 (depth g) P.x hRAux3
-      (fun b => ⟨hAnalyticAux b, sized_of_alg_of_size (le_size_depth g) (hBControl.2.2.1 b)⟩) P.adjoin_eq_top f
+      (fun b => ⟨hAnalyticAux b, sized_of_alg_of_size (le_size_depth g) (hBControl.2.2.1 b)⟩) P.auxProof f
       (sized_of_alg_of_size le_rfl hf)
   rcases hGBound2 F 𝒢 (g + 1) (g + 1) (depth g) (auxiliarySizeBound2 g) hfin.toFinset hn hRAux3 (two_pow_depth_cut_le_level g)
     (by have h := Set.ncard_eq_toFinset_card _ hfin; rw [h] at hCardCast; exact hCardCast)

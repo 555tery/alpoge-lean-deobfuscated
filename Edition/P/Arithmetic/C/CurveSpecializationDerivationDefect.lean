@@ -120,10 +120,10 @@ theorem defect_eval_of_flat_coeffs {y : K} (hy : y ∈ diffRegularSubsemiring D 
   rw [p.as_sum_support_C_mul_X_pow]
   refine Finset.sum_induction _ (fun q : K[X] => q.eval y ∈ diffRegularSubsemiring D z ∧ (derivative q).eval y ∈ z.A ∧
       sectionMassDefect D D' z s (q.eval y) = z.val ((derivative q).eval y) * sectionMassDefect D D' z s y) ?_ ?_ ?_
-  · rintro q r ⟨hq, hq', hqBound⟩ ⟨hr, hr', hrd⟩
+  · rintro q r ⟨hq, hq', hQDeriv⟩ ⟨hr, hr', hrd⟩
     simp only [eval_add, derivative_add]
     refine ⟨add_mem hq hr, add_mem hq' hr', ?_⟩
-    rw [section_mass_defect_add hq hr, hqBound, hrd, mem_and_val_add z hq' hr', add_mul]
+    rw [section_mass_defect_add hq hr, hQDeriv, hrd, mem_and_val_add z hq' hr', add_mul]
   · refine ⟨by rw [eval_zero]; exact zero_mem _, by rw [derivative_zero, eval_zero]; exact zero_mem _, ?_⟩
     rw [eval_zero, derivative_zero, eval_zero, vectorJet_defect_zero_le, val_zero2, zero_mul]
   · intro i _
@@ -210,25 +210,25 @@ theorem curve_specialization_derivation_spec : CurveSpecializationDerivation := 
   intro hP k K _ _ _ _ G t y D hM Γ
   classical
   choose P Q hQ hPQ using exists_eq_div3 hM
-  obtain ⟨Γ', hGammaBound9⟩ : ∃ Γ' : Finset K, Γ' = ({t, y, D y, (evalAtPoint2 t y (derivative G))⁻¹} : Finset K) ∪ Γ ∪
+  obtain ⟨Γ', hGammaDef⟩ : ∃ Γ' : Finset K, Γ' = ({t, y, D y, (evalAtPoint2 t y (derivative G))⁻¹} : Finset K) ∪ Γ ∪
       Γ.image (fun g => (evalAtPoint2 t y (Q g))⁻¹) ∪ Γ.image (fun g => D (evalAtPoint2 t y (Q g))⁻¹) := ⟨_, rfl⟩
-  obtain ⟨BlockCoords, hCircleLift2⟩ : ∃ BlockCoords : Finset k, BlockCoords = bivariateCoeffs G ∪ Γ.biUnion (fun g => bivariateCoeffs (P g) ∪ bivariateCoeffs (Q g)) :=
+  obtain ⟨blockCoords, hBlockDef⟩ : ∃ blockCoords : Finset k, blockCoords = bivariateCoeffs G ∪ Γ.biUnion (fun g => bivariateCoeffs (P g) ∪ bivariateCoeffs (Q g)) :=
     ⟨_, rfl⟩
-  obtain ⟨Γ₀, B, hsub, hB, hBc, hStep17⟩ := hP k K G t y hM Γ' BlockCoords
+  obtain ⟨Γ₀, B, hsub, hB, hBc, hBProp⟩ := hP k K G t y hM Γ' blockCoords
   refine ⟨Γ₀, B, hB, hBc, fun F _ z₀ hz₀ t' y' hG hBt => ?_⟩
-  obtain ⟨z, hz, hOver, ht, hy⟩ := hStep17 F z₀ hz₀ t' y' hG hBt
+  obtain ⟨z, hz, hZProp, ht, hy⟩ := hBProp F z₀ hz₀ t' y' hG hBt
   have hA : ∀ x ∈ Γ', x ∈ z.A := hz.1
-  have hAbsBound : ∀ x ∈ ({t, y, D y, (evalAtPoint2 t y (derivative G))⁻¹} : Finset K), x ∈ z.A := fun x hx =>
-    hA x (by rw [hGammaBound9]; exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ hx)))
-  have hGammaA2 : ∀ g ∈ Γ, g ∈ z.A := fun g hg =>
-    hA g (by rw [hGammaBound9]; exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ hg)))
-  refine ⟨z, ⟨hGammaA2, hz.2⟩, hOver, ht, hy, fun D' hDNe hD' g hg => ?_⟩
-  have hconst : ∀ c ∈ BlockCoords, algebraMap k K c ∈ flat D D' z (D' t') := by
+  have hGenMem : ∀ x ∈ ({t, y, D y, (evalAtPoint2 t y (derivative G))⁻¹} : Finset K), x ∈ z.A := fun x hx =>
+    hA x (by rw [hGammaDef]; exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ hx)))
+  have hGammaMem : ∀ g ∈ Γ, g ∈ z.A := fun g hg =>
+    hA g (by rw [hGammaDef]; exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ hg)))
+  refine ⟨z, ⟨hGammaMem, hz.2⟩, hZProp, ht, hy, fun D' hDFlat hD' g hg => ?_⟩
+  have hconst : ∀ c ∈ blockCoords, algebraMap k K c ∈ flat D D' z (D' t') := by
     intro c hc
-    obtain ⟨hMemA, hcSpec⟩ := hOver c (hz₀.1 c (hsub hc))
-    refine ⟨⟨hMemA, by rw [Derivation.map_algebraMap]; exact zero_mem _⟩, ?_⟩
+    obtain ⟨hcMem, hcSpec⟩ := hZProp c (hz₀.1 c (hsub hc))
+    refine ⟨⟨hcMem, by rw [Derivation.map_algebraMap]; exact zero_mem _⟩, ?_⟩
     simp only [sectionMassDefect, Derivation.map_algebraMap, val_zero2, zero_mul, sub_zero, hcSpec, hD']
-  have hcoeff : ∀ R : k[X][X], bivariateCoeffs R ⊆ BlockCoords → ∀ i j,
+  have hcoeff : ∀ R : k[X][X], bivariateCoeffs R ⊆ blockCoords → ∀ i j,
       algebraMap k K ((R.coeff i).coeff j) ∈ flat D D' z (D' t') := by
     intro R hR i j
     by_cases h0 : (R.coeff i).coeff j = 0
@@ -236,44 +236,44 @@ theorem curve_specialization_derivation_spec : CurveSpecializationDerivation := 
       exact zero_mem _
     · exact hconst _ (hR (coeff_mem_bivariate_coeffs R i j h0))
   have htf : t ∈ flat D D' z (D' t') := by
-    refine ⟨⟨hAbsBound t (by simp), by rw [hDNe]; exact one_mem _⟩, ?_⟩
-    simp only [sectionMassDefect, hDNe, val_one2, one_mul, ht, sub_self]
-  have hcf : ∀ R : k[X][X], bivariateCoeffs R ⊆ BlockCoords → ∀ i, aeval t (R.coeff i) ∈ flat D D' z (D' t') := by
+    refine ⟨⟨hGenMem t (by simp), by rw [hDFlat]; exact one_mem _⟩, ?_⟩
+    simp only [sectionMassDefect, hDFlat, val_one2, one_mul, ht, sub_self]
+  have hcf : ∀ R : k[X][X], bivariateCoeffs R ⊆ blockCoords → ∀ i, aeval t (R.coeff i) ∈ flat D D' z (D' t') := by
     intro R hR i
     rw [aeval_def, ← eval_map]
     exact eval_mem2 htf _ fun j => by rw [coeff_map]; exact hcoeff R hR i j
-  have hGAux : bivariateCoeffs G ⊆ BlockCoords := by
-    rw [hCircleLift2]
+  have hGCoeffSub : bivariateCoeffs G ⊆ blockCoords := by
+    rw [hBlockDef]
     exact Finset.subset_union_left
-  have hyw : y ∈ diffRegularSubsemiring D z := ⟨hAbsBound y (by simp), hAbsBound (D y) (by simp)⟩
-  obtain ⟨-, hG2, hExpansion⟩ := defect_eval_of_flat_coeffs hyw (G.map (aeval t).toRingHom)
-    (fun i => by rw [coeff_map]; exact hcf G hGAux i)
-  rw [derivative_map, ← eval_params_vars_eq_eval_map2] at hG2 hExpansion
-  rw [← eval_params_vars_eq_eval_map2, show evalAtPoint2 t y G = 0 from hM.root, vectorJet_defect_zero_le] at hExpansion
-  have hNonzero := val_ne_zero10 z hG2 (hAbsBound _ (by simp)) (eval_model_derivative_ne_zero hM)
-  have hyf : y ∈ flat D D' z (D' t') := ⟨hyw, (mul_eq_zero.mp hExpansion.symm).resolve_left hNonzero⟩
-  have hVal2 : ∀ R : k[X][X], bivariateCoeffs R ⊆ BlockCoords → evalAtPoint2 t y R ∈ flat D D' z (D' t') := by
+  have hyw : y ∈ diffRegularSubsemiring D z := ⟨hGenMem y (by simp), hGenMem (D y) (by simp)⟩
+  obtain ⟨-, hGFlat, hGEval⟩ := defect_eval_of_flat_coeffs hyw (G.map (aeval t).toRingHom)
+    (fun i => by rw [coeff_map]; exact hcf G hGCoeffSub i)
+  rw [derivative_map, ← eval_params_vars_eq_eval_map2] at hGFlat hGEval
+  rw [← eval_params_vars_eq_eval_map2, show evalAtPoint2 t y G = 0 from hM.root, vectorJet_defect_zero_le] at hGEval
+  have hFlatApply := val_ne_zero10 z hGFlat (hGenMem _ (by simp)) (eval_model_derivative_ne_zero hM)
+  have hyf : y ∈ flat D D' z (D' t') := ⟨hyw, (mul_eq_zero.mp hGEval.symm).resolve_left hFlatApply⟩
+  have hEvalFlat : ∀ R : k[X][X], bivariateCoeffs R ⊆ blockCoords → evalAtPoint2 t y R ∈ flat D D' z (D' t') := by
     intro R hR
     rw [eval_params_vars_eq_eval_map2]
     exact eval_mem2 hyf _ fun i => by rw [coeff_map]; exact hcf R hR i
-  have hPc : bivariateCoeffs (P g) ⊆ BlockCoords := fun c hc => by
-    rw [hCircleLift2]
+  have hPc : bivariateCoeffs (P g) ⊆ blockCoords := fun c hc => by
+    rw [hBlockDef]
     exact Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨g, hg, Finset.mem_union_left _ hc⟩)
-  have hDenPos : bivariateCoeffs (Q g) ⊆ BlockCoords := fun c hc => by
-    rw [hCircleLift2]
+  have hQCoeffSub : bivariateCoeffs (Q g) ⊆ blockCoords := fun c hc => by
+    rw [hBlockDef]
     exact Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨g, hg, Finset.mem_union_right _ hc⟩)
-  have hQf := hVal2 _ hDenPos
+  have hQf := hEvalFlat _ hQCoeffSub
   have hinv : (evalAtPoint2 t y (Q g))⁻¹ ∈ diffRegularSubsemiring D z := by
-    refine ⟨hA _ ?_, hA _ ?_⟩ <;> rw [hGammaBound9]
+    refine ⟨hA _ ?_, hA _ ?_⟩ <;> rw [hGammaDef]
     · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hg))
     · exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ hg)
-  have hDeltaInv4 := section_mass_defect_mul (D' := D') (s := D' t') hQf.1 hinv
-  rw [mul_inv_cancel₀ (hQ g), vectorJet_defect_one_eq_zero_index, hQf.2, mul_zero, add_zero] at hDeltaInv4
+  have hFlatEq := section_mass_defect_mul (D' := D') (s := D' t') hQf.1 hinv
+  rw [mul_inv_cancel₀ (hQ g), vectorJet_defect_one_eq_zero_index, hQf.2, mul_zero, add_zero] at hFlatEq
   have hFlatAux : (evalAtPoint2 t y (Q g))⁻¹ ∈ flat D D' z (D' t') :=
-    ⟨hinv, (mul_eq_zero.mp hDeltaInv4.symm).resolve_left (val_ne_zero10 z hQf.1.1 hinv.1 (hQ g))⟩
+    ⟨hinv, (mul_eq_zero.mp hFlatEq.symm).resolve_left (val_ne_zero10 z hQf.1.1 hinv.1 (hQ g))⟩
   have hgf : g ∈ flat D D' z (D' t') := by
     rw [hPQ g, div_eq_mul_inv]
-    exact mul_mem (hVal2 _ hPc) hFlatAux
+    exact mul_mem (hEvalFlat _ hPc) hFlatAux
   exact sub_eq_zero.mp hgf.2
 
 end ArithmeticCore.forAllCurveFunctionFields

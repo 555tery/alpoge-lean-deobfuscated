@@ -67,7 +67,8 @@ def DyadicSquarefreeGapTailBound : Prop :=
       C * x / (t : ℝ) ^ k
 
 def DyadicGapTailReduction : Prop :=
-  LargePrimeSquarePattern → SquarefreeGapLengthBound → PrimeSquareCongruenceCount → ReciprocalSquareTailBound → DyadicSquarefreeGapTailBound
+  LargePrimeSquarePattern → SquarefreeGapLengthBound → PrimeSquareCongruenceCount → ReciprocalSquareTailBound →
+      DyadicSquarefreeGapTailBound
 
 def GlobalSquarefreeGapTailBound : Prop :=
   ∀ k : ℕ, 1 ≤ k → ∃ C : ℝ, ∃ x₀ : ℕ, 1 ≤ x₀ ∧ ∀ N t : ℕ, 1 ≤ t →
@@ -97,9 +98,11 @@ def FixedSquarefreeGapDensity : Prop :=
     Tendsto (fun N : ℕ => ({m : ℕ | 1 ≤ m ∧ m ≤ N ∧ Squarefree m ∧ nextSquarefreeGap m = g}.ncard : ℝ) / N) atTop (𝓝 δ)
 
 def FixedGapDensityReduction : Prop :=
-  NextSquarefreeGapCharacterization → PeriodicPredicateDensity → DensityByApproximation → LargePrimeSquareShiftCount → FixedSquarefreeGapDensity
+  NextSquarefreeGapCharacterization → PeriodicPredicateDensity → DensityByApproximation → LargePrimeSquareShiftCount →
+      FixedSquarefreeGapDensity
 
 def GapMomentConvergenceReduction : Prop :=
-  SquarefreeGapMomentReindexing → NextSquarefreeGapCharacterization → GlobalSquarefreeGapTailBound → FixedSquarefreeGapDensity → SquarefreeGapMomentConvergence
+  SquarefreeGapMomentReindexing → NextSquarefreeGapCharacterization → GlobalSquarefreeGapTailBound →
+      FixedSquarefreeGapDensity → SquarefreeGapMomentConvergence
 
 end ArithmeticCore.ExplicitTowerInstances

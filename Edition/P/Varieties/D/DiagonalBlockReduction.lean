@@ -10,7 +10,7 @@ set_option autoImplicit false
 open Matrix
 namespace ProjectiveVarieties2.K
 
-theorem block_reduction_of_tensor_action : TensorActionLaws → DiagonalBlocks → ValuativeSemistabilityBound := by
+theorem block_reduction_of_tensor_action : TensorActionLaws → BlockSmithDecomposition → ValuativeSemistabilityBound := by
   intro al scaleChain Ω ι Λ _ _ _ _ m d n κ x hn hull K _ φ O l phiO b z
   obtain ⟨k, k', c, scaledBoxBudget, hEquivAux2, u, u', rfl⟩ := scaleChain K ι Λ O κ l b
   obtain ⟨φ', hφ⟩ : ∃ φ' : Ω →+* O, φ ∘ x = O.subtype ∘ φ' ∘ x := ⟨φ.codRestrict O phiO, rfl⟩
@@ -21,7 +21,7 @@ theorem block_reduction_of_tensor_action : TensorActionLaws → DiagonalBlocks �
   obtain ⟨I, -, l⟩ := Finset.univ.exists_max_image (fun I => O.valuation (act2 (k.map O.subtype * diagonal c * k'.map O.subtype) (φ ∘ x) I))
     ⟨J, Finset.mem_univ J⟩
   refine ⟨I, ?_⟩
-  have ch : O.valuation (ratIndicator n (k.map O.subtype * diagonal c * k'.map O.subtype)) ≤ ∏ i, O.valuation (c i) ^ n i := by
+  have ch : O.valuation (nestedMinorProduct n (k.map O.subtype * diagonal c * k'.map O.subtype)) ≤ ∏ i, O.valuation (c i) ^ n i := by
     rw [((al K ι m d n _ (k'.map O.subtype) 0).2.2.2.1 fun i j h => (congrArg O.subtype (hEquivAux2 i j fun t => h (hn i j t))).trans (map_zero _)).1,
       ((al K ι m d n _ (diagonal c) 0).2.2.2.1 fun i j h => diagonal_apply_ne c fun t => h (congrArg n t)).1, ((al K ι m d n 1 1 0).2.2.1 c).1,
       ← ((al O ι m d n k 1 0).2.2.2.2.1 K O.subtype).2, ← ((al O ι m d n k' 1 0).2.2.2.2.1 K O.subtype).2, map_mul, map_mul, map_prod]

@@ -16,9 +16,9 @@ namespace ArithmeticResults.LogCotangent2.DerivePolynomialDerivativeExpansion
 open MvPolynomial
 
 private theorem exists_linear_independent_eval_expansion {E L σ : Type} [Field E] [Field L] [Algebra E L] (Q : MvPolynomial σ L) :
-    ∃ (h : ℕ) (l : Fin h → L) (quadRelation : Fin h → MvPolynomial σ E), LinearIndependent E l ∧
+    ∃ (h : ℕ) (l : Fin h → L) (polys6 : Fin h → MvPolynomial σ E), LinearIndependent E l ∧
       ∀ (A : Type) [CommRing A] [Algebra E A] (f : L →+* A), (∀ a : E, f (algebraMap E L a) = algebraMap E A a) →
-        ∀ z : σ → A, eval₂ f z Q = ∑ u, f (l u) * aeval z (quadRelation u) := by
+        ∀ z : σ → A, eval₂ f z Q = ∑ u, f (l u) * aeval z (polys6 u) := by
   classical
   let V : Submodule E L := Submodule.span E (Set.range fun α : Q.support => Q.coeff α)
   haveI : Module.Finite E V := FiniteDimensional.span_of_finite E (Set.finite_range _)
@@ -49,19 +49,19 @@ theorem eval_eq_zero_of_specialises3 {E L K₀ M σ : Type} [Field E] [Field L] 
     (hwe : ∀ q : MvPolynomial σ E, aeval w q = 0 → aeval e q = 0) (Q : MvPolynomial σ L)
     (hQ : eval₂ (i : L →+* M) (fun s => i' (w s)) Q = 0) :
     eval₂ (RingHom.id L) (fun s => algebraMap E L (e s)) Q = 0 := by
-  obtain ⟨h, l, quadRelation, hl, hExp⟩ := exists_linear_independent_eval_expansion (E := E) Q
+  obtain ⟨h, l, polys6, hl, hExp⟩ := exists_linear_independent_eval_expansion (E := E) Q
   have h1 := hExp M (i : L →+* M) (fun a => i.commutes a) fun s => i' (w s)
   rw [hQ] at h1
-  have h2 : ∀ u, aeval (fun s => i' (w s)) (quadRelation u) = i' (aeval w (quadRelation u)) := fun u =>
+  have h2 : ∀ u, aeval (fun s => i' (w s)) (polys6 u) = i' (aeval w (polys6 u)) := fun u =>
     SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 i' w _
-  have h3 := UsesStepsOfStabilizerClosure.coeff_eq_zero_of_productMap_inj i' i hi hl (κ := fun u => aeval w (quadRelation u)) (by
+  have h3 := UsesStepsOfStabilizerClosure.coeff_eq_zero_of_productMap_inj i' i hi hl (κ := fun u => aeval w (polys6 u)) (by
     rw [h1]
     refine Finset.sum_congr rfl fun u _ => ?_
     rw [h2, mul_comm]
     rfl)
   rw [hExp L (RingHom.id L) (fun _ => rfl)]
   refine Finset.sum_eq_zero fun u _ => ?_
-  have h4 : aeval (fun s => algebraMap E L (e s)) (quadRelation u) = algebraMap E L (aeval e (quadRelation u)) :=
+  have h4 : aeval (fun s => algebraMap E L (e s)) (polys6 u) = algebraMap E L (aeval e (polys6 u)) :=
     SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4 (Algebra.ofId E L) e _
   rw [h4, hwe _ (congrFun h3 u), map_zero, mul_zero]
 
@@ -111,20 +111,20 @@ theorem derivation_aeval_chain_rule4 {k L A σ : Type} [CommRing k] [CommRing L]
   exact mul_comm _ _
 
 theorem deriv_quotient_homogenized_identity {k F : Type} [Field k] [Field F] [Algebra k F] {r g : ℕ} (Δ : Derivation k F F)
-    (u : Fin (r + 1) → F) {b : Fin (r + 1)} (hu : u b ≠ 0) (N : ℕ) (d dehomogenize11 : Fin g → MvPolynomial (Fin (r + 1)) k)
-    (hDerivAux : ∀ a, (dehomogenize11 a).IsHomogeneous N ∧
-      ∀ (R : Type) [CommRing R] [Algebra k R] (x : Fin (r + 1) → R), x b = 1 → aeval x (dehomogenize11 a) = aeval x (d a))
+    (u : Fin (r + 1) → F) {b : Fin (r + 1)} (hu : u b ≠ 0) (N : ℕ) (d homog : Fin g → MvPolynomial (Fin (r + 1)) k)
+    (hHomogSpec2 : ∀ a, (homog a).IsHomogeneous N ∧
+      ∀ (R : Type) [CommRing R] [Algebra k R] (x : Fin (r + 1) → R), x b = 1 → aeval x (homog a) = aeval x (d a))
     (v : Fin g → F) (l : Fin (r + 1)) :
-    (Δ (u l) * u b - u l * Δ (u b)) * u b ^ N - u b ^ 2 * ∑ a, v a * aeval u (dehomogenize11 a) =
+    (Δ (u l) * u b - u l * Δ (u b)) * u b ^ N - u b ^ 2 * ∑ a, v a * aeval u (homog a) =
       u b ^ (N + 2) * (Δ (u l / u b) - ∑ a, v a * aeval (fun m => u m / u b) (d a)) := by
   have hy : (fun m => u m / u b) b = 1 := div_self hu
   have hOff2 : u = u b • fun m => u m / u b := funext fun m => by
     simp only [Pi.smul_apply, smul_eq_mul]
     field_simp
-  have hA : ∀ a, aeval u (dehomogenize11 a) = u b ^ N * aeval (fun m => u m / u b) (d a) := fun a => by
+  have hA : ∀ a, aeval u (homog a) = u b ^ N * aeval (fun m => u m / u b) (d a) := fun a => by
     conv_lhs => rw [hOff2]
-    rw [SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 (hDerivAux a).1, (hDerivAux a).2 F _ hy]
-  have hS : ∑ a, v a * aeval u (dehomogenize11 a) = u b ^ N * ∑ a, v a * aeval (fun m => u m / u b) (d a) := by
+    rw [SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 (hHomogSpec2 a).1, (hHomogSpec2 a).2 F _ hy]
+  have hS : ∑ a, v a * aeval u (homog a) = u b ^ N * ∑ a, v a * aeval (fun m => u m / u b) (d a) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun a _ => by rw [hA]; ring
   rw [hS, Derivation.leibniz_div]

@@ -126,7 +126,8 @@ theorem fricke_estimate_of_intertwined_actions (hAssume : PairedTorsionEvaluatio
     (hScale : wpDifferenceUnits) (hTranslate2 : orbitPolynomialIntegral) (hHoms : matrixAgreementRigidity) (hGen4 : jSurjectiveOrbits)
     (hJsubO : jRamificationOrder) (hIndexJ : latticeJEqJ) (hExistsCoeff2 : frickeFirstCoeffDifference) (hSubset2 : puiseuxRootBound)
     (hQLower : QExpansionPolynomialInJ) (hQProp : SymmetricFunctionsPolynomialInJ) (hQBound : TwoVariableQExpansionPolynomialInJ)
-    (hInputs : intertwinerCompatibleMultiples) (hHeights2 : twistedCommutatorCompatibleMultiples) : AuxiliaryDataImpliesPairPrimeBound := by
+    (hInputs : intertwinerCompatibleMultiples) (hHeights2 : twistedCommutatorCompatibleMultiples) :
+        AuxiliaryDataImpliesPairPrimeBound := by
   intro hLift2 F _ _ W₁ W₂ p M hΔ₁ hDisc hNLe hpp hPowerAux6 hM1 hMp hComparison36
   have hp : 37 ≤ p := by omega
   have : Fact p.Prime := ⟨hpp⟩
@@ -163,7 +164,8 @@ theorem fricke_estimate_of_intertwined_actions (hAssume : PairedTorsionEvaluatio
     · obtain ⟨σ, X₁, hσ, hX₁, hValEq⟩ := exists_inertia_action_order_eq_prime hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2
         hHoms hGen4 hJsubO hIndexJ hExistsCoeff2 hSubset2 hQLower hQProp hQBound hΔ₁ hp hζ (P 0) hwv hvSix ⟨by omega, by omega⟩
       obtain ⟨X₂, hX₂⟩ := hMapEq2 1 σ
-      refine largePrimeDetBound_of_le (order_bound_of_traceless_inertia_relation hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
+      refine largePrimeDetBound_of_le (order_bound_of_traceless_inertia_relation hW8 hWBound hGAuxiliary2
+          hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
         hQLower hQProp hQBound hΔ₁ hDisc hp hζ (P 0) (P 1) hR ψ rfl hPsiNonneg ρ hρ hRhoNeZero hwv hvSix M hMp
         ⟨by omega, by omega⟩ ⟨by omega, by omega⟩
         ⟨σ, X₁, X₂, hσ, hX₁, hX₂, nonscalar_of_order_eq_prime hValEq,
@@ -197,8 +199,10 @@ theorem fricke_estimate_of_intertwined_actions (hAssume : PairedTorsionEvaluatio
           obtain ⟨X₁, hX₁⟩ := hMapEq2 0 σ
           exact ⟨σ, X₁, X₂, hσ, hX₁, hX₂,
             not_scalar_of_intertwined hPsiNonneg (hψ σ X₁ X₂ hX₁ hX₂) hns, Or.inl (hψ σ X₁ X₂ hX₁ hX₂)⟩
-      refine largePrimeDetBound_of_le (order_bound_of_intertwining_inertia hW8 hWBound hGAuxiliary2 hWAux4 hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
-        hQLower hQProp hQBound hInputs hHeights2 hΔ₁ hDisc hPowerAux6 hζ (P 0) (P 1) hR ψ rfl hPsiNonneg ρ hρ hRhoNeZero hwv hvSix h₁ h₂ hspec
+      refine largePrimeDetBound_of_le (order_bound_of_intertwining_inertia hW8 hWBound hGAuxiliary2 hWAux4
+          hScale hTranslate2 hHoms hGen4 hJsubO hIndexJ hSubset2
+        hQLower hQProp hQBound hInputs hHeights2 hΔ₁ hDisc hPowerAux6 hζ (P 0)
+            (P 1) hR ψ rfl hPsiNonneg ρ hρ hRhoNeZero hwv hvSix h₁ h₂ hspec
         hMapCompat (Or.inr fun σ X₁ X₂ hX₁ hX₂ => hψ σ X₁ X₂ hX₁ hX₂)) ?_
       rw [mul_comm ((p : ℝ) ^ (1 / 4 : ℝ) / 18)]
       exact mul_le_mul_of_nonneg_left (fourth_root_div_le_fourth_threshold hPowerAux6) (Nat.cast_nonneg _)

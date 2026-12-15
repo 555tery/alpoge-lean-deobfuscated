@@ -14,7 +14,7 @@ namespace ArithmeticResults.GeneratedCotangent2
 open MvPolynomial
 
 variable {ι F : Type} [Fintype ι] [Field F] {T : Finset ι}
-  {residueMap : ι → MvPolynomial ι ℤ} {x : ι → F} {w : ι → MvPowerSeries T F} {r d : ℕ}
+  {polys5 : ι → MvPolynomial ι ℤ} {x : ι → F} {w : ι → MvPowerSeries T F} {r d : ℕ}
 variable {k : Type} [Field k] [Algebra k F] {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
 
 omit [Fintype ι] in
@@ -44,23 +44,23 @@ private theorem aeval_mapped_coords_eq_map_aeval (indexedWittVariables : Fin (r 
     simp
 
 theorem kaehler_pairing_eq_map_formal_sum (ω : CotangentGenerators ρ) (o : Fin (r + 1))
-    (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T residueMap x) (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) (indexedWittVariables : Fin (r + 1) → ι)
-    (cLift : Fin d → T → MvPowerSeries T F) (hcU : ∀ j t, IsRegularFraction x w (cLift j t))
+    (hx : ArithmeticCore.V.Vojta.IsRegularSystemAt T polys5 x) (hw0 : ∀ i, MvPowerSeries.constantCoeff (w i) = x i)
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) (indexedWittVariables : Fin (r + 1) → ι)
+    (coeffMatrix17 : Fin d → T → MvPowerSeries T F) (hcU : ∀ j t, IsRegularFraction x w (coeffMatrix17 j t))
     (Φ : MvPowerSeries T F →ₐ[F] MvPowerSeries (Fin d) (AlgebraicClosure F))
     (ψ : regularSubalgebra x w →ₐ[F] formalCoordinateField Φ w indexedWittVariables)
     (Θ : Fin d → Derivation (AlgebraicClosure F) (formalCoordinateField Φ w indexedWittVariables) (formalCoordinateField Φ w indexedWittVariables))
-    (hΘ : ∀ j f, Θ j (ψ f) = ψ ⟨∑ t, cLift j t * MvPowerSeries.pderiv t (f : MvPowerSeries T F),
+    (hΘ : ∀ j f, Θ j (ψ f) = ψ ⟨∑ t, coeffMatrix17 j t * MvPowerSeries.pderiv t (f : MvPowerSeries T F),
       isRegularAt_sum_mul (hcU j) fun t =>
-        (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hTEstimate hw t⟩)
+        (mem_regular_subalgebra_iff.mp f.2).pderiv2 hx hw0 hShiftX3 hw t⟩)
     (j : Fin d) (a : Fin ω.g) :
     (Θ j).liftKaehlerDifferential (∑ l, aeval (fun l => ψ ⟨w (indexedWittVariables l), isRegularAt_coordinate (indexedWittVariables l)⟩)
       (map (algebraMap k (AlgebraicClosure F)) (ω.c a o l)) •
         KaehlerDifferential.D (AlgebraicClosure F) (formalCoordinateField Φ w indexedWittVariables)
           (ψ ⟨w (indexedWittVariables l), isRegularAt_coordinate (indexedWittVariables l)⟩)) =
-      ψ ⟨∑ t, cLift j t * formalCotangentEntry ω o w indexedWittVariables a t,
-        isRegularAt_sum_mul (hcU j) fun t => isRegularAt_formalCotangentEntry ω o hx hw0 hTEstimate hw indexedWittVariables a t⟩ := by
+      ψ ⟨∑ t, coeffMatrix17 j t * formalCotangentEntry ω o w indexedWittVariables a t,
+        isRegularAt_sum_mul (hcU j) fun t => isRegularAt_formalCotangentEntry ω o hx hw0 hShiftX3 hw indexedWittVariables a t⟩ := by
   simp_rw [map_sum, map_smul, Derivation.liftKaehlerDifferential_comp_D, aeval_mapped_coords_eq_map_aeval indexedWittVariables Φ ψ,
     hΘ, smul_eq_mul, ← map_mul, ← map_sum]
   congr 1

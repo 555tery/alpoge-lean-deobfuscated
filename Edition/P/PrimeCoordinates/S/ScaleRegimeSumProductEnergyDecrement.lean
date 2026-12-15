@@ -25,7 +25,7 @@ open MetricCone ForwardStep
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ} (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 theorem _root_.ArithmeticCore.Scales.dist_proj_le_of_lift (a c : ℕ) (ha : 1 ≤ a)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hCoeffAux3 : a + 1 ≤ ArithmeticCore.Scales.logT.al) (hOffNe : c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : a + 1 ≤ ArithmeticCore.Scales.logT.al) (hBeLower2 : c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G : A.M.F), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ((ArithmeticCore.Scales.invLogPow s) a) (s.lam ^ c) → dist G (stabilizerProj B.Y G) ≤ 3 * (ArithmeticCore.Scales.invLogPow s) a := by
   filter_upwards [ArithmeticCore.Scales.dist_le_reduced_dist_mostPrimes hA h₀ 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_integerLift_sizeParams n (le_trans (by norm_num) h₀),
@@ -37,7 +37,7 @@ theorem _root_.ArithmeticCore.Scales.dist_proj_le_of_lift (a c : ℕ) (ha : 1 �
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 2 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hd eventually_sizeParams_of_large_radius hat hP invLambdaPow invLogPow ht hl hIndexJ hJ₁ 𝒮 j hj B G hG
-  clear hCoeffAux3 hOffNe
+  clear hAlBound2 hBeLower2
   have size : s.base_proof n C₀ ≤ s.budget n C₀ (ex n j) := (Nat.le_self_pow (by unfold ex; omega) _).trans (Nat.le_add_right _ _)
   have exists_uniform_multiplier_of_lifts : Uniform2 B.Y := (nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts (s.two_le_budget ..) (s.two_le_budget ..))).2.1
   have hBound := eventually_sizeParams_of_large_radius _ B.Y size exists_uniform_multiplier_of_lifts
@@ -46,7 +46,7 @@ theorem _root_.ArithmeticCore.Scales.dist_proj_le_of_lift (a c : ℕ) (ha : 1 �
   rw [show rename2 g (lift2 B.Y) = lift2 (rename2 g B.Y) from rfl, hg] at lift
   have read := hd (g • G) G _ _ (hG.rat.g hA g) hG.rat (by linarith)
     (by linarith [le_self_pow₀ hJ₁ (by norm_num : 3 ≠ 0)])
-  have hInvLogQuarter : (ArithmeticCore.Scales.invLogPow s) a ≤ 1 / 4 := (invLogPow.2.1 ha).trans (by rw [ArithmeticCore.Scales.invLogPow, pow_one, one_div]; gcongr)
+  have hInvLogLe : (ArithmeticCore.Scales.invLogPow s) a ≤ 1 / 4 := (invLogPow.2.1 ha).trans (by rw [ArithmeticCore.Scales.invLogPow, pow_one, one_div]; gcongr)
   obtain ⟨p, ⟨h₁, h₂⟩, h₃⟩ := ((lift.conj2 hG.lift).conj2 read).exists_of_lt_one (by linarith) hP
   obtain ⟨E, hE⟩ := hat hBound p
   linarith [h₁ E hE, h₂ E hE, dist_triangle_right (A.restrictValue p.1 (g • G)) (A.restrictValue p.1 G) ((𝒮 p).shiftIncrement ((𝒮 p).T.G j E))]
@@ -124,7 +124,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_exists_good_injective_sa
   linarith [sample_correction_nonneg A.mass (ν := castSuccIndex ℚ) (ϑ := s.exceptionRateNNReal 16) (z := z) σ]
 omit hA in
 private theorem _root_.ArithmeticCore.Scales.eventually_shift_increment_dist_le2 (a' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hCoeffAux3 : 2 * a' + 3 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] (hAlBound2 : 2 * a' + 3 ≤ ArithmeticCore.Scales.logT.al) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G y z₀ : A.M.F) (R D D' D'' ε ς : ℝ) (r : ℕ), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ς D' → ArithmeticCore.Scales.SumProductState d 𝒮 B y R D ε →
     ArithmeticCore.Scales.GridApproximation d C₀ s y G R D'' r z₀ → ε ≤ 1 / 2 → norm2 y ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam → (r : ℝ) * s.exceptionRateNNReal 16 ≤ s.lam ^ 4 →
     ∃ (u : ∀ p, (𝒮 p).W.M.F) (err : PowerOfTwoConstraints C₀ s.J → (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ), (∀ p σ, 0 ≤ err p σ) ∧
@@ -139,7 +139,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_shift_increment_dist_le2
     ArithmeticCore.Scales.eventually_le_log 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s loc ht hl 𝒮 j hj B G y z₀ R D D' D'' ε ς r
     hG hy hz hε hn hr
-  clear hCoeffAux3
+  clear hAlBound2
   obtain ⟨hRed, card, good⟩ := (hy.shadow.conj2 hG.lift).conj2 hz.red
   have one : ∀ p : PowerOfTwoConstraints C₀ s.J, ∃ (u : (𝒮 p).W.M.F) (err : (Fin (2 * r) → Fin (s.floorJPower C₀ + 1)) → ℝ),
       (∀ σ, 0 ≤ err σ) ∧ (𝔼 σ, err σ) ≤ 5 * r * (s.exceptionRateNNReal 16 : ℝ) ^ 2 ∧ (p.1.1 ∉ hRed →
@@ -168,7 +168,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_shift_increment_dist_le2
   choose u err e₀ e₁ e₂ using one
   exact ⟨u, err, e₀, e₁, hRed, card, e₂⟩
 private theorem _root_.ArithmeticCore.Scales.eventually_norm_sq_decrease2 (a c : ℕ) (ha : 1 ≤ a)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hCoeffAux3 : a + 1 ≤ ArithmeticCore.Scales.logT.al) (hOffNe : c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : a + 1 ≤ ArithmeticCore.Scales.logT.al) (hBeLower2 : c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G y z₀ u y' : A.M.F) (R D D' ε Ψ : ℝ) (r : ℕ), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ((ArithmeticCore.Scales.invLogPow s) a) (s.lam ^ c) →
     ArithmeticCore.Scales.SumProductState d 𝒮 B y R D ε → ArithmeticCore.Scales.GridApproximation d C₀ s y G R D' r z₀ → norm2 y ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam → norm2 u ≤ s.lam ^ 4 →
     u.mean2 = z₀.mean2 → pairing2 z₀ (stabilizerProj B.Y G) ≤ pairing2 u (stabilizerProj B.Y G) → dist y' (stabilizerProj B.X u.center2) ≤ s.invLambdaPow 16 →
@@ -180,7 +180,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_norm_sq_decrease2 (a c :
     ArithmeticCore.Scales.eventually_one_le_invLogPow_mul_lambda a (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s offCoordinateLift_of_bounded_lifts ht hl hl' one anti 𝒮 j hj B G y z₀ u y' R D D' ε Ψ r hG hy hz hn hu mean pos controlled_approx_of_same_point hΨ
-  clear hCoeffAux3 hOffNe
+  clear hAlBound2 hBeLower2
   have l₀ : 0 < s.lam := by linarith
   have ϱ := ArithmeticCore.Scales.upperScaleNN_le_two_mul l₀.le (by linarith)
   have t₁ : s.invLambdaPow 1 * s.lam = 1 := by rw [Sc.invLambdaPow, pow_one, inv_mul_cancel₀ l₀.ne']
@@ -193,9 +193,9 @@ private theorem _root_.ArithmeticCore.Scales.eventually_norm_sq_decrease2 (a c :
   have hAnti := anti.2.2.1 16
   have hRateLeTenth : 10 * s.invLambdaPow 1 ≤ 1 := by nlinarith
   have clippedFloor : 3 * s.invLambdaPow 16 ≤ s.invLambdaPow 2 := by nlinarith
-  have hGBound : norm2 G ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) + 1 := (hG.rat.range.norm_le_of_boundedBy A.mass).1
+  have hNormLe : norm2 G ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) + 1 := (hG.rat.range.norm_le_of_boundedBy A.mass).1
   have total : norm2 y + upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * norm2 G + 1 ≤ 7 * (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam := by
-    have := mul_le_mul ϱ hGBound (normOf_nonneg G) (by positivity)
+    have := mul_le_mul ϱ hNormLe (normOf_nonneg G) (by positivity)
     nlinarith
   have hMean := norm_proj_sq_le B (s.two_le_budget ..) (s.two_le_budget ..) hy.rat.mean hG.rat.mean hy.hDistLeInvLamSq (offCoordinateLift_of_bounded_lifts 𝒮 j hj B G hG)
     hG.off (hz.controlled_approx_of_same_point.trans clippedFloor) pos (by rw [mean]; linarith [hz.mean]) (anti.2.2.2 (Nat.zero_le 2)) total
@@ -221,14 +221,14 @@ private theorem _root_.ArithmeticCore.Scales.eventually_norm_sq_decrease2 (a c :
   have e₇ : s.invLambdaPow 1 * (10 * s.invLambdaPow 1) ≤ s.invLambdaPow 1 * 1 := by gcongr
   linarith
 theorem _root_.ArithmeticCore.Scales.exists_energy_decrement (a' : ℕ)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hCoeffAux3 : 2 * a' + 3 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = a' + 1 ∧ (∀ c : ℕ, c + 95 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = c + 622 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : 2 * a' + 3 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = a' + 1 ∧ (∀ c : ℕ, c + 95 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = c + 622 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G y : A.M.F) (R D ε : ℝ), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ((ArithmeticCore.Scales.invLogPow s) a) (s.lam ^ c) → ArithmeticCore.Scales.SumProductState d 𝒮 B y R D ε →
     R ≤ s.lam ^ 3 → D ≤ s.J → ε ≤ 1 / 2 → norm2 y ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam →
     ∃ (y' : A.M.F) (Ψ : ℝ), 0 ≤ Ψ ∧ ArithmeticCore.Scales.SumProductState d 𝒮 B y' (R + 4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) (D + s.lam ^ C') (ε + (ArithmeticCore.Scales.invLogPow s) a') ∧
       norm2 y' ^ 2 ≤ norm2 y ^ 2 - Ψ + (ArithmeticCore.Scales.invLogPow s) a' * s.lam ^ 2 ∧ ArithmeticCore.Scales.HasLabelSymmetry B y G ((ArithmeticCore.Scales.invLogPow s) a') (3 * √Ψ + 1))) := by
-  refine ⟨a' + 1, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C₁, hConstPos, label⟩ := ArithmeticCore.Scales.exists_grid_approximation2 hA h₀ c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, proj⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ 16 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  refine ⟨a' + 1, by omega, fun c hBeLower2 => ?_⟩
+  obtain ⟨C₁, hC1Pos, label⟩ := ArithmeticCore.Scales.exists_grid_approximation2 hA h₀ c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hC2Pos, proj⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ 16 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C₁ + C₂ + 43, by omega, ?_⟩
   filter_upwards [label,
     proj,
@@ -248,14 +248,14 @@ theorem _root_.ArithmeticCore.Scales.exists_energy_decrement (a' : ℕ)
     ArithmeticCore.Scales.eventually_invLambda_le_invLogPow 4 (a' + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))]
     with s label proj exists_shadow_approx nodes hNodeBounds drop sizes ht hl hl' hIndexJ hJ' anti invLogPow one invLambdaPow
       𝒮 j hj B G y R D ε hG hy hR hD hε hn
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos
+  clear hAlBound2 hBeLower2 hC1Pos hC2Pos
   have l₀ : 0 < s.lam := by linarith
   have l₁ : 1 ≤ s.lam := by linarith
   have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h
   have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_cut_weight l₀.le]; exact anti.2.2.1 16
   have hRateLeTenth : ∀ k, 1 ≤ k → s.invLambdaPow k ≤ 1 / 10 := fun k hk =>
     (anti.2.2.2 hk).trans (by rw [Sc.invLambdaPow, pow_one, one_div]; gcongr)
-  have hRateMono := hRateLeTenth 16 (by norm_num)
+  have hLamBound := hRateLeTenth 16 (by norm_num)
   have lt : 20 ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by nlinarith
   simp only [pow_zero, mul_one, add_zero, pow_one] at invLogPow hl
   have hAntiStep := anti.1 (a' + 1)
@@ -297,8 +297,8 @@ theorem _root_.ArithmeticCore.Scales.exists_energy_decrement (a' : ℕ)
     have d₁ := (lipschitz_reduce p.1 (ξ 0).center2 (ξ 0)).trans_eq (dist_centered_eq_abs_first_moment _)
     have d₂ := h₇ h₅ 0 fun v => Nat.cast_zero.trans_ne (h₆ v).symm
     have d₃ := h₃ σ h₅
-    have hTri : √(err p σ) ≤ 1 := Real.sqrt_le_one.2 h₄
-    have hMulLe4 := mul_le_mul_of_nonneg_right (ArithmeticCore.Scales.upperScaleNN_le_two_mul l₀.le (by linarith)) hAntiStep.le
+    have hSqrtErrLe : √(err p σ) ≤ 1 := Real.sqrt_le_one.2 h₄
+    have hMulLe := mul_le_mul_of_nonneg_right (ArithmeticCore.Scales.upperScaleNN_le_two_mul l₀.le (by linarith)) hAntiStep.le
     have hInvMul := mul_le_mul_of_nonneg_right invLogPow l₀.le
     rw [Nat.cast_zero, Nat.cast_zero] at d₂
     have chain := (dist_triangle4 _ _ _ _).trans (add_le_add_three (d₁.trans small) d₂ d₃)

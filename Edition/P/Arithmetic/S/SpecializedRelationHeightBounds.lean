@@ -9,8 +9,8 @@ import P.Vojta.G.GenericRootSpecialization
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions.RegularPointHeightFromSmallSolutions (coeff_subst_eq_aeval_coeff bounded_coeff_splitVariables)
+open ArithmeticCore.V.Main7.SubstMap (subst)
+open ArithmeticCore.V.Main7.SubstMap.RegularPointHeightFromSmallSolutions (coeff_subst_eq_aeval_coeff bounded_coeff_splitVariables)
 
 namespace SpecializedRelationHeightBound
 

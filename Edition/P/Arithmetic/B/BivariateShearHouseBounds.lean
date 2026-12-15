@@ -68,7 +68,8 @@ theorem bivariate_support_card_le2 {R : Type*} [CommSemiring R] (G : MvPolynomia
 theorem shear_coefficient_and_house_norm_bounds (G₀ : MvPolynomial (Fin 2) (𝓞 K)) {δ N κ : ℕ} (hN : 1 ≤ N) (hDegLeDelta : N ≤ δ)
     (hG : G₀.totalDegree ≤ N) (hκ : κ ≤ N) {E : ℝ} (hEBound : 1 ≤ E) (hE : ∀ d, house ((G₀.coeff d : 𝓞 K) : K) ≤ E) :
     house (((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K) : 𝓞 K) : K) ≤ 2 * E * ((δ : ℝ) + 1) ^ (δ + 2) ∧
-      houseSum (shearMatrix G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ) ≤ (2 * E * ((δ : ℝ) + 1) ^ (δ + 2)) ^ (2 * δ + 2) := by
+      houseSum (shearMatrix G₀ N ((topDegreeSpecialization G₀ N).eval (κ : 𝓞 K)) κ) ≤ (2 * E * ((δ :
+          ℝ) + 1) ^ (δ + 2)) ^ (2 * δ + 2) := by
   set D : ℝ := (δ : ℝ) + 1 with hDDef
   set a : 𝓞 K := (topDegreeSpecialization G₀ N).eval (κ : 𝓞 K) with ha
   set B : ℝ := 2 * E * D ^ (δ + 2) with hB

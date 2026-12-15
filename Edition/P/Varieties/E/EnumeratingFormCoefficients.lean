@@ -7,9 +7,9 @@ variables.
 import Mathlib
 set_option autoImplicit false
 
-namespace ProjectiveVarieties2.E.ModelGenericPoints
+namespace ProjectiveVarieties2.E.CoeffBounds
 
-theorem initialLabelSet {V K : Type} [Fintype V] [Zero K] (d : ℕ) (a : Bool → (V →₀ ℕ) → K) (h : ∀ b α, a b α ≠ 0 → ∀ q, α q ≤ d) :
+theorem exists_coefficient_enumeration {V K : Type} [Fintype V] [Zero K] (d : ℕ) (a : Bool → (V →₀ ℕ) → K) (h : ∀ b α, a b α ≠ 0 → ∀ q, α q ≤ d) :
     ∃ (T : ℕ) (y : Fin T → K), T ≤ 2 * (d + 1) ^ Fintype.card V ∧ (∀ b α, a b α = 0 ∨ ∃ i, y i = a b α) ∧
       ∀ i, ∃ b α, y i = a b α := by
   classical
@@ -24,4 +24,4 @@ theorem size {s N d σ : ℕ} (a : s ≤ σ) (b : N ≤ σ) (c : d ≤ σ) :
   exact Nat.mul_le_mul_left 2 ((Nat.pow_le_pow_left (by omega) _).trans
     (Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul (by omega) b)))
 
-end ProjectiveVarieties2.E.ModelGenericPoints
+end ProjectiveVarieties2.E.CoeffBounds

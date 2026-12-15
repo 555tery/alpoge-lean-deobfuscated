@@ -9,7 +9,7 @@ import P.Auxiliary.R.RelativeMeasureModularity
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace GrowthFunctionLatticeLaws
@@ -84,4 +84,4 @@ theorem growth_function_lattice_laws : GrowthFunctionLatticeLaws := fun _ =>
   ⟨fun _ h => canonicalLift_isGrowthFunction h, fun _ _ ha hb =>
     ⟨Good.sup2 ha hb, Good.inf2 ha hb, fun _ _ hw => weighted_index_sup_add_inf ha hb hw⟩⟩
 
-end ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+end ArithmeticCore.NumberFields.BoxEstimates.BoxBounds

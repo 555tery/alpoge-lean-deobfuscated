@@ -15,6 +15,7 @@ def degreeTwentyFourSummand (a N : ℕ) : ℕ := (a + N + 2) ^ 24
 def equalDegreeTwentyFourSummand (a N : ℕ) : ℕ := (a + N + 2) ^ 24
 def combinedHeightConstant (a N : ℕ) : ℕ := degreeTwentyFourSummand a N + equalDegreeTwentyFourSummand a N
 def degreeSixteenBound (a N : ℕ) : ℕ := (a + N + 2) ^ 16
-def explicitMainBound (B : ℕ → ℕ) (a N : ℕ) : ℕ := auxiliary_arithmetic_input combinedBound2 eliminationHeightConstant combinedHeightConstant degreeSixteenBound B a N
+def explicitMainBound (B : ℕ → ℕ) (a N : ℕ) : ℕ := auxiliary_arithmetic_input combinedBound2 eliminationHeightConstant
+    combinedHeightConstant degreeSixteenBound B a N
 
 end ArithmeticCore.NumberFields

@@ -15,7 +15,8 @@ public import P.Arithmetic.F.FiniteSupportOfProjectiveVanishingOrders
 
 noncomputable section
 namespace ArithmeticResults.IntegralPointCounting
-open NumberField Height Real Module Polynomial IsDedekindDomain ArithmeticCore.V.Vojta ArithmeticCore.ReciprocalDifferenceHeights ArithmeticCore.ProjectiveVanishingOrders
+open NumberField Height Real Module Polynomial IsDedekindDomain ArithmeticCore.V.Vojta
+    ArithmeticCore.ReciprocalDifferenceHeights ArithmeticCore.ProjectiveVanishingOrders
   ArithmeticResults.Curves2
 
 namespace CrossRatioPointBounds
@@ -221,10 +222,12 @@ section Line
 variable {F : Type} [Field F] [NumberField F]
 
 omit [NumberField F] in
-theorem zero_one_points_zero : ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ : Fin 1 => (1 : F)) 0 = 0 := rfl
+theorem zero_one_points_zero : ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ :
+    Fin 1 => (1 : F)) 0 = 0 := rfl
 
 omit [NumberField F] in
-theorem zero_one_points_one : ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ : Fin 1 => (1 : F)) 1 = 1 := rfl
+theorem zero_one_points_one : ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ : Fin 1 =>
+    (1 : F)) 1 = 1 := rfl
 
 theorem zero_one_points_admissible : IsNormalizedRootConfiguration (fun _ : Fin 1 => (1 : F)) := by
   refine ⟨rfl, fun a b h => ?_⟩
@@ -235,7 +238,8 @@ theorem zero_one_product_eq (x : F) : rootDifferenceProduct4 (fun _ : Fin 1 => (
   simp [rootDifferenceProduct4, Fin.prod_univ_two, zero_one_points_zero, zero_one_points_one]
 
 theorem zero_one_support_eq (x : F) :
-    pointDifferencePlaces (fun _ : Fin 1 => (1 : F)) x = {v | projectiveVanishingOrder v x ≠ 0 ∨ projectiveVanishingOrder v (x - 1) ≠ 0} := by
+    pointDifferencePlaces (fun _ : Fin 1 => (1 : F)) x = {v | projectiveVanishingOrder v x ≠ 0 ∨
+        projectiveVanishingOrder v (x - 1) ≠ 0} := by
   ext v
   simp [pointDifferencePlaces, Fin.exists_fin_two, zero_one_points_zero, zero_one_points_one]
 
@@ -243,7 +247,9 @@ theorem zero_one_height_eq {x : F} (h0 : x ≠ 0) (h1 : x ≠ 1) :
     reciprocalDifferenceHeight (fun _ : Fin 1 => (1 : F)) x = logHeight₁ ((x - 1) / x) := by
   rw [logHeight₁_div_eq_logHeight, reciprocalDifferenceHeight]
   have hx1 : x - 1 ≠ 0 := sub_ne_zero.2 h1
-  have : ![x - 1, x] = (x * (x - 1)) • (fun a : Fin 2 => (x - ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ : Fin 1 => (1 : F)) a)⁻¹) := by
+  have : ![x - 1, x] = (x * (x - 1)) • (fun a : Fin 2 =>
+      (x - ArithmeticCore.ReciprocalDifferenceHeights.exists_fourth_root_of_vanishing (fun _ : Fin 1 =>
+      (1 : F)) a)⁻¹) := by
     ext a
     fin_cases a <;> simp [zero_one_points_zero, zero_one_points_one] <;> field_simp
   rw [this, logHeight_smul_eq_logHeight _ (mul_ne_zero h0 hx1)]
@@ -260,7 +266,8 @@ theorem support_weight_le_logHeight {y : F} (hy : y ≠ 0) {S : Set (HeightOneSp
     intro h
     apply hWitness
     simp [h]
-  have hDataZ := zero_order_sum_le_height_of_pole_bound (pole_order_sum_le_height poslog_eq_pole_order_mul_log_norm) projective_vanishing_order_inv F y
+  have hDataZ := zero_order_sum_le_height_of_pole_bound (pole_order_sum_le_height poslog_eq_pole_order_mul_log_norm)
+      projective_vanishing_order_inv F y
   rw [finsum_eq_sum_of_support_subset _ hsupp] at hDataZ
   rw [placeLogNormSum, finsum_mem_eq_finite_toFinset_sum _ hFinite5]
   refine le_trans ?_ hDataZ
@@ -331,7 +338,8 @@ theorem growth_poly_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (n : ℕ) :
     h.val_prod_le_add hMul2 (h.up (by omega : n + 1 ≤ G^[2] n) (by norm_num : 2 ≤ 4))
   have hGLe4 : G (32 * (n + 1) ^ 4 * (n + 1)) ≤ G^[6] n := h.growth_le_step hStep
   have finiteness_branch_of_auxiliary_results : n ^ 3 ≤ G^[3] n := h.twice_pow_le (by omega : n ≤ G^[2] n) (by omega : 3 ≤ G^[2] n)
-  have slotLabels : 16 * n ^ 3 ≤ G^[4] n := h.val_prod_le_add (h.up (by omega : 16 ≤ G^[2] n) (by norm_num : 2 ≤ 3)) finiteness_branch_of_auxiliary_results
+  have slotLabels : 16 * n ^ 3 ≤ G^[4] n := h.val_prod_le_add (h.up (by omega : 16 ≤ G^[2] n) (by norm_num :
+      2 ≤ 3)) finiteness_branch_of_auxiliary_results
   have hLowerBound6 : 16 * n ^ 3 * G (32 * (n + 1) ^ 4 * (n + 1)) ≤ G^[7] n :=
     h.val_prod_le_add (h.up slotLabels (by norm_num : 4 ≤ 6)) hGLe4
   have hSumEstimate3 : n * n ≤ G^[3] n := h.val_prod_le_add (by omega : n ≤ G^[2] n) (by omega : n ≤ G^[2] n)
@@ -468,14 +476,16 @@ theorem integral_point_bound_of_line (common : CommonZeroBound) (G G' : ℕ → 
   set X := hMulLe17.image u
   set ρ : Fin 1 → F := fun _ => 1
   set w := paddedCrossRatioData p r α β n n'
-  have hCoeffEstimate := logHeight_dataList_entry_le hIndexJ hF.1 hpd (fun i => (hCoeffPair i).1) (fun i => (hCoeffPair i).2) hSα hSPowLeBeta
+  have hCoeffEstimate := logHeight_dataList_entry_le hIndexJ hF.1 hpd (fun i => (hCoeffPair i).1) (fun i =>
+      (hCoeffPair i).2) hSα hSPowLeBeta
   have hwH : ∀ j, logHeight₁ (w j) ≤ J' := fun j => by
     change logHeight₁ (paddedCrossRatioData p r α β n n' j) ≤ J'
     rcases padded_entry_mem_or_zero (p := p) (r := r) (α := α) (β := β) (n := n) j with h | h
     · exact hCoeffEstimate _ h
     · rw [h, logHeight₁_zero]; linarith
   have hX : ∀ x ∈ X, rootDifferenceProduct4 ρ x ≠ 0 ∧ logHeight₁ x ≤ J' ∧ ∀ x₀ ∈ X,
-      placeLogNormSum (pointDifferencePlaces ρ x \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀ ∪ coordinatePrimeSupport w)) ≤ reciprocalDifferenceHeight ρ x + n' := by
+      placeLogNormSum (pointDifferencePlaces ρ x \ (badRootPlaces ρ ∪ pointDifferencePlaces ρ x₀ ∪
+          coordinatePrimeSupport w)) ≤ reciprocalDifferenceHeight ρ x + n' := by
     intro x hx
     obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hx
     have hsa : s z - α ≠ 0 := sub_ne_zero.2 (hsα z hz)
@@ -487,7 +497,8 @@ theorem integral_point_bound_of_line (common : CommonZeroBound) (G G' : ℕ → 
     refine ⟨by rw [zero_one_product_eq]; exact mul_ne_zero hu0 (sub_ne_zero.2 hu1), ?_, fun x₀ _ => ?_⟩
     · have hzb := (hDataZ z (Finset.mem_filter.1 hz).1).1
       have hd : (finrank ℚ F : ℝ) * J ≤ n * J := mul_le_mul_of_nonneg_right (by exact_mod_cast hF.1) hJNonneg
-      exact logHeight_cross_ratio_le hIndexJ hF.1 hIndexWeightEq.1 hAB hSα hSPowLeBeta ((logHeight_intCast_le_of_abs_le_exp hJNonneg (hzb 0)).trans hd)
+      exact logHeight_cross_ratio_le hIndexJ hF.1 hIndexWeightEq.1 hAB hSα hSPowLeBeta
+          ((logHeight_intCast_le_of_abs_le_exp hJNonneg (hzb 0)).trans hd)
         ((logHeight_intCast_le_of_abs_le_exp hJNonneg (hzb 1)).trans hd)
     · rw [zero_one_height_eq hu0 hu1]
       refine (support_weight_le_logHeight (div_ne_zero (sub_ne_zero.2 hu1) hu0) fun v hWitness => ?_).trans
@@ -507,11 +518,13 @@ theorem integral_point_bound_of_line (common : CommonZeroBound) (G G' : ℕ → 
         by_cases hi : i ≤ n
         · exact valuation_le_one_of_vanishingOrder_eq_zero v (hValEq _ (right_coeff_mem_dataList hi))
         · rw [coeff_eq_zero_of_natDegree_lt (by omega)]; simp
-      exact cross_ratio_quotient_order_pos v (z 0) hp hr (valuation_le_one_of_vanishingOrder_eq_zero v (hValEq α (by simp [crossRatioDataList])))
+      exact cross_ratio_quotient_order_pos v (z 0) hp hr (valuation_le_one_of_vanishingOrder_eq_zero v (hValEq α
+          (by simp [crossRatioDataList])))
         (valuation_le_one_of_vanishingOrder_eq_zero v (hValEq β (by simp [crossRatioDataList])))
         (valuation_eq_one_of_order_zero v (sub_ne_zero.2 hαβ) (hValEq _ (by simp [crossRatioDataList])))
         (valuation_eq_one_of_order_zero v hpα (hValEq _ (by simp [crossRatioDataList])))
-        (valuation_eq_one_of_order_zero v hpDvd3 (hValEq _ (by simp [crossRatioDataList]))) (hsα z hz) (hBetaSpec z hz) (hSpecialization z hz).2 hvm
+        (valuation_eq_one_of_order_zero v hpDvd3 (hValEq _ (by simp [crossRatioDataList]))) (hsα z hz)
+            (hBetaSpec z hz) (hSpecialization z hz).2 hvm
   have hSAux := line 0 n' J' F ρ w X (Nat.zero_le _) ⟨hF.1.trans hnn', hF.2.trans hJLe12⟩ (hIndexJ.trans hJLe12)
     zero_one_points_admissible (fun _ => by show logHeight₁ (1 : F) ≤ J'; rw [logHeight₁_one]; linarith) hwH hX
   have h1 := card_exceptional_fibres_le_sq E hMon hIndexWeightEq hDataZ hE

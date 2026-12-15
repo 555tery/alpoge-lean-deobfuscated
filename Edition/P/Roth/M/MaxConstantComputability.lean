@@ -38,11 +38,14 @@ theorem rec_bound_computable2 : RecBoundComputable := by
   have hM : Computable fun p : ℕ × ℕ × ℕ => maxConstantUpTo (fun n d t => A (n, d, t)) p.1 p.2.2 :=
     ((computable_max_constant_up_to hA).comp (hn.pair hd)).of_eq fun _ => rfl
   have hq : Computable fun p : ℕ × ℕ × ℕ => 2 * (p.1 ^ 2 + 2) :=
-    computable_nat_mul (computable_nat_const 2) (computable_nat_add (computable_nat_pow hn (computable_nat_const 2)) (computable_nat_const 2))
+    computable_nat_mul (computable_nat_const 2) (computable_nat_add (computable_nat_pow hn (computable_nat_const 2))
+        (computable_nat_const 2))
   have hE : Computable fun p : ℕ × ℕ × ℕ =>
       2 * c1_2 p.2.2 * (2 * (p.1 ^ 2 + 2) * (p.1 + 1 + p.1 * p.2.1) + maxConstantUpTo (fun n d t => A (n, d, t)) p.1 p.2.2) +
         (c1_2 p.2.2 * (2 * (p.1 ^ 2 + 2) * p.1 * p.2.1)) ^ 2 :=
-    computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_const 2) hc) (computable_nat_add (computable_nat_mul hq (computable_nat_add (computable_nat_add hn (computable_nat_const 1)) (computable_nat_mul hn he))) hM))
+    computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_const 2) hc) (computable_nat_add
+        (computable_nat_mul hq (computable_nat_add (computable_nat_add hn (computable_nat_const 1))
+        (computable_nat_mul hn he))) hM))
       (computable_nat_pow (computable_nat_mul hc (computable_nat_mul (computable_nat_mul hq hn) he)) (computable_nat_const 2))
   exact hE.of_eq fun p => by rw [exponentialZeroBoundConstant]
 

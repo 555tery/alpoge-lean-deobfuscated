@@ -6,7 +6,7 @@ admissible rectangle representations, and computes and bounds its cardinality by
 
 import P.Arithmetic.S.StageChainSmallTangentRelations
 
-namespace ArithmeticCore.FixedDegree2.RectangleOrderCodes
+namespace ArithmeticCore.FixedDegree2.Packing
 open Fintype (card)
 
 abbrev RectangleCode (s r W : ℕ) : Type :=
@@ -75,18 +75,18 @@ theorem card_codeSpace_le {K s r W : ℕ} (hs : 0 < s) (hK : s + r ≤ K) (hW : 
         _ = 2 ^ K * A ^ K := mul_pow 2 A K
         _ ≤ A * A ^ K := Nat.mul_le_mul_right _ htwo
         _ = A ^ (K + 1) := by ring
-    have hRewrite2 : n.factorial ^ (s + 1) ≤ A ^ (K + 1) :=
+    have hFacPowLe : n.factorial ^ (s + 1) ≤ A ^ (K + 1) :=
       (Nat.pow_le_pow_left hfac _).trans (Nat.pow_le_pow_right hA1 (by omega))
-    have h6 : 6 * K ≤ A ^ (2 * K - 2) :=
+    have hSixKLe : 6 * K ≤ A ^ (2 * K - 2) :=
       (six_mul_le_four_pow K h2).trans (Nat.pow_le_pow_left ((Nat.pow_le_pow_right (by norm_num) h2).trans htwo) _)
     calc 3 * (2 * ((2 * W + 1) ^ n * (n * n.factorial ^ (s + 1))))
         = 6 * n * ((2 * W + 1) ^ n * n.factorial ^ (s + 1)) := by ring
       _ ≤ 6 * K * (A ^ (K + 1) * A ^ (K + 1)) :=
-          Nat.mul_le_mul (Nat.mul_le_mul_left 6 hK) (Nat.mul_le_mul hbase hRewrite2)
-      _ ≤ A ^ (2 * K - 2) * (A ^ (K + 1) * A ^ (K + 1)) := Nat.mul_le_mul_right _ h6
+          Nat.mul_le_mul (Nat.mul_le_mul_left 6 hK) (Nat.mul_le_mul hbase hFacPowLe)
+      _ ≤ A ^ (2 * K - 2) * (A ^ (K + 1) * A ^ (K + 1)) := Nat.mul_le_mul_right _ hSixKLe
       _ = A ^ (4 * K) := by
           rw [← pow_add, ← pow_add]
           congr 1
           omega
 
-end ArithmeticCore.FixedDegree2.RectangleOrderCodes
+end ArithmeticCore.FixedDegree2.Packing

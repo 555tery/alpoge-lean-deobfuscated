@@ -18,7 +18,8 @@ variable {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F
 local notation "K" => PadicAlgCl p
 
 def hUpperBound7 (x : Q.V) : CenteredRadiusStar A j x.1.1 x.1.2 (chooseDiscRepresentative Q.Z x.1.2) :=
-  (nonempty_centered_radius_star A j x.2.2.2.1 _ (Q.representative_close_and_supported x) fun _ _ h => by rw [chooseDiscRepresentative, chooseDiscRepresentative, open_disc_eq_of_norm_sub_lt h]).some
+  (nonempty_centered_radius_star A j x.2.2.2.1 _ (Q.representative_close_and_supported x) fun _ _
+      h => by rw [chooseDiscRepresentative, chooseDiscRepresentative, open_disc_eq_of_norm_sub_lt h]).some
 abbrev GridDirection : Type := Σ x : Q.V, (hUpperBound7 Q x).S.Dir
 def IsGridEdge (e e' : GridDirection Q) : Prop := e.2 = (hUpperBound7 Q e.1).top ∧ Q.ConsecutiveRadii e.1.1.2 e'.1.1.2 ∧
   ‖e.1.1.1 - e'.1.1.1‖ ≤ ‖e'.1.1.2‖ ∧ e'.2 = (hUpperBound7 Q e'.1).directionOfPoint e.1.1.1
@@ -31,7 +32,8 @@ theorem top_direction_spec (x : Q.V) : AdmissibleRadiusDirection (A.c j) x.1.1 x
   exact ⟨⟨a.1, a.2.1, by simpa using ⟨a.2.2.1, by simpa using a.2.2.2.le⟩⟩, by simpa using h⟩
 
 theorem non_top_direction_spec (x : Q.V) (d : (hUpperBound7 Q x).S.Dir) (hd : d ≠ (hUpperBound7 Q x).top) :
-    chooseDiscRepresentative Q.Z x.1.2 ((hUpperBound7 Q x).center2 d) = (hUpperBound7 Q x).center2 d ∧ AdmissibleRadiusDirection (A.c j) ((hUpperBound7 Q x).center2 d) x.1.2 false ∧
+    chooseDiscRepresentative Q.Z x.1.2 ((hUpperBound7 Q x).center2 d) = (hUpperBound7 Q x).center2 d ∧
+        AdmissibleRadiusDirection (A.c j) ((hUpperBound7 Q x).center2 d) x.1.2 false ∧
     IsDirectionalGermValuation A j ((hUpperBound7 Q x).center2 d) x.1.2 false ((hUpperBound7 Q x).S.w d) := by
   obtain ⟨h1, h2⟩ := (hUpperBound7 Q x).all d hd
   have e := ((hUpperBound7 Q x).downSpec _ h1).2
@@ -41,27 +43,32 @@ theorem non_top_direction_spec (x : Q.V) (d : (hUpperBound7 Q x).S.Dir) (hd : d 
   rw [if_neg Bool.false_ne_true]
   exact ⟨a.2.2.1.le, move a.2.2.2 (by rwa [norm_sub_rev])⟩
 
-theorem upper_target_not_top_and_center {e e' : GridDirection Q} (h : IsGridEdge Q e e') : e'.2 ≠ (hUpperBound7 Q e'.1).top ∧ (hUpperBound7 Q e'.1).center2 e'.2 = e.1.1.1 := by
+theorem upper_target_not_top_and_center {e e' : GridDirection Q} (h : IsGridEdge Q e e') : e'.2 ≠
+    (hUpperBound7 Q e'.1).top ∧ (hUpperBound7 Q e'.1).center2 e'.2 = e.1.1.1 := by
   have := (hUpperBound7 Q e'.1).downSpec _ h.2.2.1
   rw [Q.representative_at_next_radius e.1 h.2.1, ← h.2.2.2] at this
   exact this
 
 theorem down_zero_not_top_and_center (x : Q.V) (h : x.1.1 = 0) :
-    (hUpperBound7 Q x).directionOfPoint 0 ≠ (hUpperBound7 Q x).top ∧ (hUpperBound7 Q x).center2 ((hUpperBound7 Q x).directionOfPoint 0) = 0 := by
+    (hUpperBound7 Q x).directionOfPoint 0 ≠ (hUpperBound7 Q x).top ∧
+        (hUpperBound7 Q x).center2 ((hUpperBound7 Q x).directionOfPoint 0) = 0 := by
   have hm : (0 : K) ∈ Q.Z ∩ openDisc 0 x.1.2 := ⟨Q.zero, center_mem_open_ball x.2.2.2.1.2.1⟩
   have := (hUpperBound7 Q x).downSpec 0 (by simp [h])
   rwa [chooseDiscRepresentative, if_pos ⟨0, hm⟩, chosen_eq_zero_of_zero_mem hm] at this
 
-theorem rat_restricts_and_drop_nonpos_at_zero (hc : A.c j ≠ 0) (x : Q.V) (h : x.1.1 = 0) (d : (hUpperBound7 Q x).S.Dir) (hd : (hUpperBound7 Q x).center2 d = 0) :
+theorem rat_restricts_and_drop_nonpos_at_zero (hc : A.c j ≠ 0) (x : Q.V) (h : x.1.1 = 0) (d : (hUpperBound7 Q x).S.Dir)
+    (hd : (hUpperBound7 Q x).center2 d = 0) :
     IsLogDerivativeCompatible (hUpperBound7 Q x).S d ∧ A.drop (j, (hUpperBound7 Q x).center2 d) ((hUpperBound7 Q x).S.w d) ≤ 0 := by
-  refine ⟨rat_restricts_of_zero_center A j hc (h ▸ x.2.2.2.1) _ d (by rw [(hUpperBound7 Q x).projectedUnitValuation, h]) (hd ▸ ((hUpperBound7 Q x).side d).1), ?_⟩
+  refine ⟨rat_restricts_of_zero_center A j hc (h ▸ x.2.2.2.1) _ d (by rw [(hUpperBound7 Q x).projectedUnitValuation,
+      h]) (hd ▸ ((hUpperBound7 Q x).side d).1), ?_⟩
   by_cases e : d = (hUpperBound7 Q x).top
   · subst e
     rw [(hUpperBound7 Q x).centeredTop]
     exact (direction_compatible_and_drop_bounds A j (top_direction_spec Q x).1 (top_direction_spec Q x).2).2.2.2 rfl
   · exact (direction_compatible_and_drop_bounds A j (non_top_direction_spec Q x d e).2.1 (non_top_direction_spec Q x d e).2.2).2.2.1 hc hd
 
-theorem exists_upper_edge_of_larger_radius (x : Q.V) (h : ∃ g ∈ Q.G, ‖x.1.2‖ < ‖g‖) : ∃ e', IsGridEdge Q ⟨x, (hUpperBound7 Q x).top⟩ e' := by
+theorem exists_upper_edge_of_larger_radius (x : Q.V) (h : ∃ g ∈ Q.G, ‖x.1.2‖ < ‖g‖) : ∃ e', IsGridEdge Q ⟨x,
+    (hUpperBound7 Q x).top⟩ e' := by
   obtain ⟨g, hg, hn⟩ := Q.exists_next_radius _ h
   obtain ⟨y, e, hy⟩ := Q.exists_vertex_covering_center x.2.1 hg (x.2.2.2.1.2.2.2.trans_le (max_le_max le_rfl hn.1.le))
   exact ⟨⟨y, (hUpperBound7 Q y).directionOfPoint x.1.1⟩, rfl, e ▸ hn, e ▸ hy, rfl⟩
@@ -69,9 +76,11 @@ theorem exists_upper_edge_of_larger_radius (x : Q.V) (h : ∃ g ∈ Q.G, ‖x.1.
 theorem nonempty_chart_piece_of_grid (base : Set F) (T : A.I × K → Set F) (T' : K → Set F) (hT : ∀ a, T (j, a) ⊆ T' a)
     (hq : ∀ a, ∀ g ∈ base, ∀ h ∈ base, h / g ∈ T' a)
     (hDataZ : ∀ a, InOpenDiscOrAnnulus (A.c j) a → (∃ g ∈ base, secondaryOrder ((A.H j).u a g) ≠ 0) → a ∈ Q.Z)
-    (hL : ∀ a ∈ Q.Z, ∀ σ w' ρ w, AdmissibleRadiusDirection (A.c j) a σ false → IsDirectionalGermValuation A j a σ false w' → AdmissibleRadiusDirection (A.c j) a ρ true →
+    (hL : ∀ a ∈ Q.Z, ∀ σ w' ρ w, AdmissibleRadiusDirection (A.c j) a σ false →
+        IsDirectionalGermValuation A j a σ false w' → AdmissibleRadiusDirection (A.c j) a ρ true →
       IsDirectionalGermValuation A j a ρ true w → Q.ConsecutiveRadii ρ σ → AffineValuationTransition (T' a) w w')
-    (hE : ∀ a ∈ Q.Z, ∀ σ w', AdmissibleRadiusDirection (A.c j) a σ false → IsDirectionalGermValuation A j a σ false w' → InOpenDiscOrAnnulus (A.c j) a →
+    (hE : ∀ a ∈ Q.Z, ∀ σ w', AdmissibleRadiusDirection (A.c j) a σ false → IsDirectionalGermValuation A j a σ false w' →
+        InOpenDiscOrAnnulus (A.c j) a →
       (¬ ∃ g ∈ Q.G, ‖g‖ < ‖σ‖) → A.agreesWithPlaceOn (T' a) (j, a) w') : Nonempty (ChartPiece A base T j) := by
   obtain ⟨guardedPhi, t0, ofFunction, real_translation_iff_imaginary_sum⟩ := Q.top
   obtain ⟨xl, relativeMass, ln, hLabelCoord⟩ := Q.low
@@ -80,7 +89,8 @@ theorem nonempty_chart_piece_of_grid (base : Set F) (T : A.I × K → Set F) (T'
   have hTransfer38 : ∀ {a w}, A.agreesWithPlaceOn (T' a) (j, a) w → A.agreesWithPlaceOn (T (j, a)) (j, a) w :=
     fun h => ⟨h.1, fun g hg => h.2 g (hT _ hg)⟩
   have liftExponent : ∀ e e', IsGridEdge Q e e' → (hUpperBound7 Q e.1).center2 e.2 = (hUpperBound7 Q e'.1).center2 e'.2 ∧
-      AffineValuationTransition (T (j, (hUpperBound7 Q e.1).center2 e.2)) ((hUpperBound7 Q e.1).S.w e.2) ((hUpperBound7 Q e'.1).S.w e'.2) := by
+      AffineValuationTransition (T (j, (hUpperBound7 Q e.1).center2 e.2)) ((hUpperBound7 Q e.1).S.w e.2)
+          ((hUpperBound7 Q e'.1).S.w e'.2) := by
     rintro ⟨x, d⟩ e' h
     obtain rfl : d = (hUpperBound7 Q x).top := h.1
     obtain ⟨h1, h2⟩ := upper_target_not_top_and_center Q h
@@ -91,7 +101,8 @@ theorem nonempty_chart_piece_of_grid (base : Set F) (T : A.I × K → Set F) (T'
     exact ⟨rfl, mono (hL _ x.2.1 _ _ _ _ h3.1 h3.2 (top_direction_spec Q x).1 (top_direction_spec Q x).2 h.2.1)⟩
   have firstCoord2 : ∀ e e', IsGridEdge Q e e' → e.1.1.1 = 0 → e'.1.1.1 = 0 := fun e e' h h0 =>
     Q.center_eq_zero_of_norm_le_radius _ (by simpa [h0] using h.2.2.1)
-  have sum_abs_log_le_twice_height : ∀ a ∈ Q.Z, InOpenDiscOrAnnulus (A.c j) a → ∃ e : GridDirection Q, (hUpperBound7 Q e.1).center2 e.2 = a ∧
+  have sum_abs_log_le_twice_height : ∀ a ∈ Q.Z, InOpenDiscOrAnnulus (A.c j) a → ∃ e : GridDirection Q,
+      (hUpperBound7 Q e.1).center2 e.2 = a ∧
       A.agreesWithPlaceOn (T' a) (j, a) ((hUpperBound7 Q e.1).S.w e.2) := by
     intro a ha hi
     obtain ⟨hStepAux5, h0, -⟩ := Q.hundred_le_lam
@@ -211,7 +222,8 @@ theorem nonempty_chart_piece_of_grid (base : Set F) (T : A.I × K → Set F) (T'
         exact Or.inr (Or.inr ⟨hc, ⟨hc.1, firstCoord2 e e' h hc.2⟩, h0.1, h0.2, true, h.1⟩)
       · exact Or.inr (Or.inl ⟨hc, h.1⟩)
     · by_cases hc : A.c j ≠ 0 ∧ e'.1.1.1 = 0
-      · have h0 := rat_restricts_and_drop_nonpos_at_zero Q hc.1 e.1 (firstCoord2 e' e h hc.2) e.2 ((upper_target_not_top_and_center Q h).2.trans hc.2)
+      · have h0 := rat_restricts_and_drop_nonpos_at_zero Q hc.1 e.1 (firstCoord2 e' e h hc.2) e.2
+          ((upper_target_not_top_and_center Q h).2.trans hc.2)
         exact Or.inr (Or.inr ⟨⟨hc.1, firstCoord2 e' e h hc.2⟩, hc, h0.1, h0.2, false, by simpa [hc.2] using h.2.2.2⟩)
       · refine Or.inl ⟨hc, h.1, Finset.card_lt_card ⟨fun g hg => ?_, fun hs => ?_⟩⟩
         · rw [Finset.mem_filter] at hg ⊢
@@ -247,7 +259,8 @@ theorem nonempty_chart_graph (A : SquareStepRayCover l D) (base : Set F) (T : A.
   have hDataZ := (finite_base_nonzero_order_centers A j base hb).insert 0
   obtain ⟨G, g1, g2, hComp10, hComp11⟩ := exists_finite_radius_representatives (A.c j) (A.H j).thin _
     ((hDataZ.biUnion fun a _ => hR a).union (hDataZ.image2 (· - ·) hDataZ))
-  have ok : ∀ z ∈ insert 0 {a | InOpenDiscOrAnnulus (A.c j) a ∧ ∃ g ∈ base, secondaryOrder ((A.H j).u a g) ≠ 0}, InOpenDiscOrAnnulus (A.c j) z ∨ z = 0 :=
+  have ok : ∀ z ∈ insert 0 {a | InOpenDiscOrAnnulus (A.c j) a ∧ ∃ g ∈ base, secondaryOrder ((A.H j).u a g) ≠ 0},
+      InOpenDiscOrAnnulus (A.c j) z ∨ z = 0 :=
     fun z hz => hz.elim Or.inr fun h => Or.inl h.1
   refine nonempty_chart_piece_of_grid ⟨_, G, hDataZ, Set.mem_insert _ _, ok, g1, g2, hComp10, fun z hz z' hz' hNonzero => hComp11 _
     (Or.inr (Set.mem_image2_of_mem hz hz')) (sub_ne_zero.2 hNonzero) ((norm_sub_le_max_norm_sub z 0 z').trans_lt (max_lt

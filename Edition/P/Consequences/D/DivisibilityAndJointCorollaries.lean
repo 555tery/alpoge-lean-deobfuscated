@@ -1,6 +1,7 @@
 /- Reading edition
-Combines preliminary results to derive divisibility and a companion conclusion, then
-assembles further joint conclusions from several intermediate implications.
+For globally minimal models, the weighted discriminant product divides the conductor,
+which divides 1728 times that product. Also bounds Tamagawa indices and verifies an
+example with conductor 11 and Tamagawa product 5.
 -/
 
 module
@@ -72,10 +73,10 @@ theorem joint_input_of_auxiliary_results : AdditiveDiscValuationBound :=
 theorem paired_result_of_joint_inputs : MinimalModelConductorExponentBounds :=
   conductor_bounds_of_tate_data conductor_component_formula divisibility_assembly_input joint_input_of_auxiliary_results
 
-theorem divisibility_of_paired_result : RadicalDividesConductor :=
+theorem conductor_pos_and_weighted_radical_dvd : PositiveConductorAndWeightedRadicalDvd :=
   (conductor_radical_bounds_of_local paired_result_of_joint_inputs).1
 
-theorem secondary_input_of_paired_result : ConductorDividesRadical :=
+theorem conductor_dvd_1728_mul_weighted_radical : ConductorDivides1728WeightedRadical :=
   (conductor_radical_bounds_of_local paired_result_of_joint_inputs).2
 
 theorem auxiliary_corollary_of_composition : NonsingularPointsSubgroup :=
@@ -110,7 +111,7 @@ theorem second_joint_implication : multiplicativeTamagawaReduction :=
 theorem second_joint_of_common_input : MultiplicativeTamagawaBound :=
   second_joint_implication common_input_of_three_results truncated_x_addition_law
 
-theorem combined_input_of_joint_results : TamagawaDivisorBound :=
+theorem local_index_and_tamagawa_divisor_bounds : TamagawaDivisorBound :=
   global_index_bounds divisibility_assembly_input joint_input_of_auxiliary_results common_input_of_three_results
     first_joint_of_common_input second_joint_of_common_input
 

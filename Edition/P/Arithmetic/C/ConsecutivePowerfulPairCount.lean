@@ -13,7 +13,8 @@ noncomputable section
 
 namespace ArithmeticCore.ExplicitTowerInstances.ExplicitInequalities2
 
-open StatementData ArithmeticResults ArithmeticCore.ExplicitTowerInstances ArithmeticCore.ExplicitTowerInstances.AbcToConsecutivePowerfulCount
+open StatementData ArithmeticResults ArithmeticCore.ExplicitTowerInstances
+    ArithmeticCore.ExplicitTowerInstances.AbcToConsecutivePowerfulCount
 
 namespace PowerfulPairCountFromEstimates
 
@@ -33,7 +34,8 @@ theorem cube_bases_product_le_sq (hPrelim4 : AbcCubeBaseProductBound) (δ K : �
       (Real.rpow_le_rpow (by positivity) hn2 hδ.le) hK0)
   exact le_sq_of_half_add_rpow_le δ _ _ hδ.le hOneLeCast hB
 
-theorem adjacent_powerful_pair_count_le (hSBound2 : PowerfulSquareCubeDecomposition) (hP : CubicCoeffPellCountBound) (hPrelim4 : AbcCubeBaseProductBound)
+theorem adjacent_powerful_pair_count_le (hSBound2 : PowerfulSquareCubeDecomposition) (hP : CubicCoeffPellCountBound)
+    (hPrelim4 : AbcCubeBaseProductBound)
     (δ K : ℝ) (hδ : 0 < δ) (hK0 : 0 ≤ K) (hK : AbcInequalityAt δ K) (x : ℕ) (hx : 1 ≤ x) :
     ({n : ℕ | 1 ≤ n ∧ n ≤ x ∧ IsPowerful2 n ∧ IsPowerful2 (n + 1)}.ncard : ℝ) ≤
       K ^ 4 * (2 ^ δ) ^ 4 * (1 / (δ * Real.log 2) + 1) * ((x : ℝ) ^ δ) ^ 5 := by

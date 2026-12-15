@@ -19,7 +19,7 @@ theorem factor_system_eval_compat : FactorSystemEvalCompat := by
   funext v
   simp only [Function.comp_apply, integerWittPoint]
   have h : factorSystemPoint r F x y (binaryVarEmbedding (r ^ 2 + 1) v.1.1) = ![x, y] v.1.1 := by
-    obtain ⟨⟨i, j⟩, hWitness⟩ := v
+    obtain ⟨⟨i, j⟩, hEq⟩ := v
     fin_cases i <;> rfl
   exact congrArg (fun t : ℤ => (t : WittVector p (PrimeCoordinates.PrimeFieldClosure p)).coeff v.1.2) h
 

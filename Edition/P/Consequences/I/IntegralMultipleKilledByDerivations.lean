@@ -16,16 +16,16 @@ open MvPolynomial
 private theorem exists_point_with_scaled_log_values {k : Type} [Field k] [CharZero k] {r : ℕ} {ι : Type}
     {ρ : ι → MvPolynomial (Fin (r + 1)) k} (hρ : Homogeneous2 ρ) {ω : importedLogForms ρ} (G : ω.importedGroupLaw)
     (homogeneous_eq_span_variable_pow : ω.Spanning2) {E K : Type} [Field E] [Field K] [Algebra k E] [Algebra k K] [Algebra E K]
-    [IsScalarTower k E K] {p : ℕ} (lam : Fin p → Fin ω.g → E) {pt0 : Fin (r + 1)} {x : Fin (r + 1) → K}
-    {oDoublePrime : Fin (r + 1)} {η : Fin (r + 1) → AlgebraicClosure K} (hη : ω.InChart2 oDoublePrime η)
+    [IsScalarTower k E K] {p : ℕ} (lam : Fin p → Fin ω.g → E) {chartIndex4 : Fin (r + 1)} {x : Fin (r + 1) → K}
+    {chartIdx : Fin (r + 1)} {η : Fin (r + 1) → AlgebraicClosure K} (hη : ω.InChart2 chartIdx η)
     (hGenMem : ∀ D : Derivation E (AlgebraicClosure K) (AlgebraicClosure K),
-      (∀ i, ∑ a, lam i a • ω.value2 a oDoublePrime η D =
-        ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K (AlgebraicClosure K) (x l)) D) ∧
-      ((∀ i, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K (AlgebraicClosure K) (x l)) D = 0) →
+      (∀ i, ∑ a, lam i a • ω.value2 a chartIdx η D =
+        ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K (AlgebraicClosure K) (x l)) D) ∧
+      ((∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K (AlgebraicClosure K) (x l)) D = 0) →
         ∀ l, D (η l) = 0)) :
     ∃ (n : ℕ) (o' : Fin (r + 1)) (y : Fin (r + 1) → K) (Q : G.RationalPoint2 K), 0 < n ∧ ω.InChart2 o' y ∧ Q.Has2 y ∧
-      (∀ (D : Derivation E K K) i, ∑ a, lam i a • ω.value2 a o' y D = n • ∑ a, lam i a • ω.value2 a pt0 x D) ∧
-      ∀ D : Derivation E K K, (∀ i, ∑ a, lam i a • ω.value2 a pt0 x D = 0) → ∀ l, D (y l) = 0 := by
+      (∀ (D : Derivation E K K) i, ∑ a, lam i a • ω.value2 a o' y D = n • ∑ a, lam i a • ω.value2 a chartIndex4 x D) ∧
+      ∀ D : Derivation E K K, (∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 x D = 0) → ∀ l, D (y l) = 0 := by
   classical
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap k E).injective
   let L := AlgebraicClosure K
@@ -34,12 +34,12 @@ private theorem exists_point_with_scaled_log_values {k : Type} [Field k] [CharZe
     IntermediateField.finiteDimensional_adjoin fun z _ => Algebra.IsIntegral.isIntegral z
   haveI : IsScalarTower k K₁ L := IsScalarTower.of_algebraMap_eq fun _ => rfl
   let η₁ : Fin (r + 1) → K₁ := fun l => ⟨η l, IntermediateField.subset_adjoin K _ ⟨l, rfl⟩⟩
-  have hη₁ : ω.InChart2 oDoublePrime η₁ := by
+  have hη₁ : ω.InChart2 chartIdx η₁ := by
     refine ⟨hη.1, Subtype.ext (by rw [IntermediateField.coe_one]; exact hη.2.1), fun i => ?_⟩
     have e := DifferentialDescentStatement.aeval_comp_alg_hom4 (IsScalarTower.toAlgHom k K₁ L) η₁ (ρ i)
     exact (map_eq_zero_iff (algebraMap K₁ L) (algebraMap K₁ L).injective).1 (e.symm.trans (hη.2.2 i))
   obtain ⟨P₁, hP₁⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hη₁.2.2
-    ⟨oDoublePrime, hη₁.1, by rw [hη₁.2.1]; exact one_ne_zero⟩
+    ⟨chartIdx, hη₁.1, by rw [hη₁.2.1]; exact one_ne_zero⟩
   obtain ⟨Q, hQ⟩ := FormCombinationDescent.exists_trace_point hρ G (C := K) (P₁ : G.RationalPoint2 K₁)
   obtain ⟨o', hKLe5, hyAux, hQLe8⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (Q : ω.RationalPoint2 K)
   haveI : Nonempty (K₁ →ₐ[K] L) := ⟨IsAlgClosed.lift⟩
@@ -57,10 +57,10 @@ private theorem exists_point_with_scaled_log_values {k : Type} [Field k] [CharZe
     have h := G.map_has_coords hρ (σ.restrictScalars k) hP₁
     have e : (fun l => (σ.restrictScalars k) (η₁ l)) = fun l => τ σ (η l) := funext fun l => hEtaCompat σ l
     rwa [e] at h
-  have hRecover : ∀ σ : K₁ →ₐ[K] L, ω.InChart2 oDoublePrime fun l => τ σ (η l) := fun σ =>
+  have hRecover : ∀ σ : K₁ →ₐ[K] L, ω.InChart2 chartIdx fun l => τ σ (η l) := fun σ =>
     FormCombinationDescent.inChart_map (((τ σ : L ≃ₐ[E] L) : L →ₐ[E] L).restrictScalars k) hη
   have hEvalEq6 : ∀ (coordinateChart : Derivation E L L) a, ω.value2 a o' (fun l => algebraMap K L (hKLe5 l)) coordinateChart =
-      ∑ σ : K₁ →ₐ[K] L, ω.value2 a oDoublePrime (fun l => τ σ (η l)) coordinateChart := by
+      ∑ σ : K₁ →ₐ[K] L, ω.value2 a chartIdx (fun l => τ σ (η l)) coordinateChart := by
     intro coordinateChart a
     have h1 := G.sum_term_eq_triple_form hρ a (coordinateChart.restrictScalars k) (G.map_has_coords hρ (IsScalarTower.toAlgHom k K L) hQLe8)
       (FormCombinationDescent.inChart_map _ hyAux)
@@ -68,21 +68,21 @@ private theorem exists_point_with_scaled_log_values {k : Type} [Field k] [CharZe
     refine h1.symm.trans (Finset.sum_congr rfl fun σ _ => ?_)
     exact G.sum_term_eq_triple_form hρ a (coordinateChart.restrictScalars k) (hHas4 σ) (hRecover σ)
   have hsum : ∀ (coordinateChart : Derivation E L L) i, ∑ a, lam i a • ω.value2 a o' (fun l => algebraMap K L (hKLe5 l)) coordinateChart =
-      Fintype.card (K₁ →ₐ[K] L) • ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) coordinateChart := by
+      Fintype.card (K₁ →ₐ[K] L) • ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) coordinateChart := by
     intro coordinateChart i
-    calc _ = ∑ σ : K₁ →ₐ[K] L, ∑ a, lam i a • ω.value2 a oDoublePrime (fun l => τ σ (η l)) coordinateChart := by
+    calc _ = ∑ σ : K₁ →ₐ[K] L, ∑ a, lam i a • ω.value2 a chartIdx (fun l => τ σ (η l)) coordinateChart := by
           simp only [hEvalEq6, Finset.smul_sum]; exact Finset.sum_comm
-      _ = ∑ σ : K₁ →ₐ[K] L, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) coordinateChart :=
+      _ = ∑ σ : K₁ →ₐ[K] L, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) coordinateChart :=
           Finset.sum_congr rfl fun σ _ => (hconj σ coordinateChart).1 i
       _ = _ := by rw [Finset.sum_const, Finset.card_univ]
   refine ⟨Fintype.card (K₁ →ₐ[K] L), o', hKLe5, Q, Fintype.card_pos, hyAux, hQLe8, fun D i => ?_, fun D hD l => ?_⟩
   · obtain ⟨coordinateChart, hDL⟩ := FieldDerivations.exists_derivation_extension (E := E) (C := K) (K := L) D
     apply (algebraMap K L).injective
     rw [DifferentialDescentStatement.algebraMap_sum_value ω lam o' hKLe5 D coordinateChart hDL i, hsum coordinateChart i, map_nsmul,
-      DifferentialDescentStatement.algebraMap_sum_value ω lam pt0 x D coordinateChart hDL i]
+      DifferentialDescentStatement.algebraMap_sum_value ω lam chartIndex4 x D coordinateChart hDL i]
   · obtain ⟨coordinateChart, hDL⟩ := FieldDerivations.exists_derivation_extension (E := E) (C := K) (K := L) D
-    have hvx : ∀ i, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) coordinateChart = 0 := fun i => by
-      rw [← DifferentialDescentStatement.algebraMap_sum_value ω lam pt0 x D coordinateChart hDL i, hD i, map_zero]
+    have hvx : ∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) coordinateChart = 0 := fun i => by
+      rw [← DifferentialDescentStatement.algebraMap_sum_value ω lam chartIndex4 x D coordinateChart hDL i, hD i, map_zero]
     have hVal2 : ∀ a, ω.value2 a o' hKLe5 D = 0 := fun a => by
       apply (algebraMap K L).injective
       rw [map_zero, ← FormCombinationDescent.value_map_of_compatible_derivations ω a o' hKLe5 D coordinateChart hDL, hEvalEq6 coordinateChart a]
@@ -129,7 +129,7 @@ theorem exists_descended_point (SL : IntegralDifferentialLift) (Y : S.G.Rational
       aeval (fun l => algebraMap K₀ (AlgebraicClosure K₀) (ξ l)) q' =
         algebraMap K₀ (AlgebraicClosure K₀) (aeval ξ q') := fun q' =>
     DifferentialDescentStatement.aeval_comp_alg_hom4 (IsScalarTower.toAlgHom S.E K₀ (AlgebraicClosure K₀)) ξ q'
-  obtain ⟨oDoublePrime, η, hη, -, hGenMem⟩ := hsAux7 (AlgebraicClosure K₀) (fun l => algebraMap K₀ _ (ξ l))
+  obtain ⟨chartIdx, η, hη, -, hGenMem⟩ := hsAux7 (AlgebraicClosure K₀) (fun l => algebraMap K₀ _ (ξ l))
     (fun q' h => by rw [hRealization, h, map_zero]) (by rw [hRealization]; exact (map_ne_zero _).2 hq)
   obtain ⟨n, o', y, Q, hn, hy, hQLe8, hsum, hVanish2⟩ := exists_point_with_scaled_log_values S.homogeneous S.G S.spanning lam hη hGenMem
   refine ⟨n, Q, hn.ne', fun alpha2 hLamEq D => ?_, o', y, hQLe8, hy.2.1, fun D hD l => hVanish2 D (fun i => ?_) l⟩

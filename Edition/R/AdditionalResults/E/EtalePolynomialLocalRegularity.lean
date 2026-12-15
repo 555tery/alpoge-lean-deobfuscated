@@ -52,16 +52,16 @@ private theorem etale_local_regular_and_dim (P S : Type u) [CommRing P] [CommRin
   have : Algebra.EssFiniteType P S := inferInstance
   have : Algebra.EssFiniteType S A := Algebra.EssFiniteType.of_isLocalization A q.primeCompl
   have : Algebra.EssFiniteType P A := Algebra.EssFiniteType.comp P S A
-  have hUnitAux6 : ∀ y : (q.comap (algebraMap P S)).primeCompl, IsUnit (algebraMap P A (y : P)) := by
+  have hUnitCompl : ∀ y : (q.comap (algebraMap P S)).primeCompl, IsUnit (algebraMap P A (y : P)) := by
     rintro ⟨y, hy⟩
     have hy' : algebraMap P S y ∈ q.primeCompl := hy
     have h := IsLocalization.map_units A ⟨algebraMap P S y, hy'⟩
     rw [IsScalarTower.algebraMap_apply P S A]
     exact h
   let : Algebra (Localization.AtPrime (q.comap (algebraMap P S))) A :=
-    (IsLocalization.lift hUnitAux6).toAlgebra
+    (IsLocalization.lift hUnitCompl).toAlgebra
   have : IsScalarTower P (Localization.AtPrime (q.comap (algebraMap P S))) A :=
-    IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq hUnitAux6 x).symm
+    IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq hUnitCompl x).symm
   have : Module.Flat (Localization.AtPrime (q.comap (algebraMap P S))) A :=
     (Module.flat_iff_of_isLocalization (Localization.AtPrime (q.comap (algebraMap P S)))
       (q.comap (algebraMap P S)).primeCompl A).mpr ‹_›
@@ -87,17 +87,17 @@ private theorem etale_local_regular_and_dim (P S : Type u) [CommRing P] [CommRin
       exact h
     have h2 : IsUnit (algebraMap P A x) := by
       rw [← hxA]
-      exact hr.mul (hUnitAux6 s)
+      exact hr.mul (hUnitCompl s)
     have h3 : IsUnit (algebraMap S A (algebraMap P S x)) := by
       rw [← IsScalarTower.algebraMap_apply P S A]
       exact h2
     have h4 : algebraMap P S x ∈ q.primeCompl :=
       (IsLocalization.AtPrime.isUnit_to_map_iff A q (algebraMap P S x)).mp h3
     have h5 : x ∈ (q.comap (algebraMap P S)).primeCompl := h4
-    have h6 : IsUnit (algebraMap P (Localization.AtPrime (q.comap (algebraMap P S))) x) :=
+    have hUnitX : IsUnit (algebraMap P (Localization.AtPrime (q.comap (algebraMap P S))) x) :=
       IsLocalization.map_units _ ⟨x, h5⟩
-    rw [← hx] at h6
-    exact (IsUnit.mul_iff.mp h6).1
+    rw [← hx] at hUnitX
+    exact (IsUnit.mul_iff.mp hUnitX).1
   exact ⟨regular_local_of_flat_unramified
       (Localization.AtPrime (q.comap (algebraMap P S))) A,
     krull_dim_eq_of_flat_unramified

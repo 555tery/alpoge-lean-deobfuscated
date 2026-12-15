@@ -42,7 +42,8 @@ def SeparatedTripleExclusion : Prop :=
     (∀ S : Finset ℤ, (∀ s ∈ S, ∀ t ∈ S, s ≠ t → (l₀ : ℤ) < |s - t|) →
       ((shiftedProduct f S).map (Int.castRingHom ℚ)).Separable) →
     ∀ m s t : ℕ, windowThreshold f.natDegree H A ≤ m → l₀ < s → s + l₀ < t →
-      (t : ℝ) ≤ (m : ℝ) ^ windowExponent f.natDegree A → ¬ (hasLargePrimeSquareDivisor f m ∧ hasLargePrimeSquareDivisor f (m + s) ∧ hasLargePrimeSquareDivisor f (m + t))
+      (t : ℝ) ≤ (m : ℝ) ^ windowExponent f.natDegree A → ¬ (hasLargePrimeSquareDivisor f m ∧
+          hasLargePrimeSquareDivisor f (m + s) ∧ hasLargePrimeSquareDivisor f (m + t))
 
 open scoped Classical in
 def CountBoundOfTripleExclusion : Prop :=

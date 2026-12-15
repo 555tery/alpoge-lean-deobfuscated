@@ -84,7 +84,8 @@ theorem common_zeros_card_le_of_natDegree_zero {r : ℕ} {G H : ℚ[X][X]} (hG :
     {p : ℚ × ℚ | G.evalEval p.1 p.2 = 0 ∧ H.evalEval p.1 p.2 = 0}.encard ≤ (r * r : ℕ) := by
   have hGAux8 : G = C (G.coeff 0) := eq_C_of_natDegree_eq_zero h0
   have hg : G.coeff 0 ≠ 0 := fun h => hG.ne_zero (by rw [hGAux8, h, C_0])
-  refine encard_le_mul_of_fibre_root_counts _ (G.coeff 0) (fun x => H.map (evalRingHom x)) r r hg (nat_degree_coeff_le_of_total_degree_le hGBound3 0)
+  refine encard_le_mul_of_fibre_root_counts _ (G.coeff 0) (fun x => H.map (evalRingHom x)) r r hg
+      (nat_degree_coeff_le_of_total_degree_le hGBound3 0)
     (fun x hx hH => hGH ?_) (fun x => (natDegree_map_le).trans (natDegree_le2 hHBound)) ?_
   · obtain ⟨u, hu⟩ := (dvd_iff_isRoot).2 hx
     have hk : G = C (X - C x) * C u := by rw [hGAux8, hu, C_mul]
@@ -111,7 +112,8 @@ theorem common_zeros_card_le_of_natDegree_ne_zero {r : ℕ} {G H : ℚ[X][X]} (h
   obtain ⟨p, q, -, -, hpq⟩ := exists_mul_add_mul_eq_C_resultant G H le_rfl le_rfl (Or.inl h0)
   refine encard_le_mul_of_fibre_root_counts _ (resultant G H) (fun x => G.map (evalRingHom x)) (2 * r ^ 2) r hR ?_
     (fun x _ => map_eval_ne_zero_of_irreducible2 hG h0 x) (fun x => (natDegree_map_le).trans (natDegree_le2 hGBound3)) ?_
-  · refine (nat_degree_resultant_le5 _ _ (nat_degree_coeff_le_of_total_degree_le hGBound3) (nat_degree_coeff_le_of_total_degree_le hHBound)).trans ?_
+  · refine (nat_degree_resultant_le5 _ _ (nat_degree_coeff_le_of_total_degree_le hGBound3)
+      (nat_degree_coeff_le_of_total_degree_le hHBound)).trans ?_
     have := Nat.mul_le_mul_right r (Nat.add_le_add (natDegree_le2 hGBound3) (natDegree_le2 hHBound))
     nlinarith
   · rintro ⟨x, y⟩ ⟨h1, h2⟩

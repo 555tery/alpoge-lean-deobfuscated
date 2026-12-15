@@ -35,11 +35,11 @@ theorem field_point_ext_of_base_change {p : ℕ} {d y : ℂ} {B : ℝ} {ξ : Fin
     (l : ‖d * y‖ ^ 2 ≤ B * ∑ j, ‖d * (Fin.cons 1 ξ : Fin (p + 1) → ℂ) j‖ ^ 2) : ‖y‖ ^ 2 ≤ B * (1 + ∑ i, ‖ξ i‖ ^ 2) := by
   simp only [norm_mul, mul_pow, ← Finset.mul_sum, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, norm_one, one_pow] at l
   exact le_of_mul_le_mul_left (l.trans_eq (by ring)) (pow_pos (norm_pos_iff.2 h) 2)
-theorem bound {ι κ : Type} [Fintype ι] [Fintype κ] {W n B : ℝ} {g c : ℂ} {x X : ι → ℂ} {z : κ → ℂ} {D : κ → ℝ} {o : ι} (hExponentPos : 0 < W) (hStepAux5 : g ≠ 0)
+theorem bound {ι κ : Type} [Fintype ι] [Fintype κ] {W n B : ℝ} {g c : ℂ} {x X : ι → ℂ} {z : κ → ℂ} {D : κ → ℝ} {o : ι} (hWPos9 : 0 < W) (hgNeZero9 : g ≠ 0)
     (n0 : 0 ≤ n) (x0 : x o ≠ 0) (e : ∀ b, g * x b = X b * c) (h : W * ∑ b, ‖X b‖ ^ 2 ≤ B * ∑ i, ‖z i‖ ^ 2) (d : ∀ i, ‖z i * c‖ ^ 2 ≤ D i * (1 + n)) :
     Real.log (W * ‖g‖ ^ 2) ≤ |B| * ∑ i, D i + Real.log (1 + n) - Real.log (∑ b, ‖x b‖ ^ 2) := by
   have N : 0 < ∑ b, ‖x b‖ ^ 2 := Finset.sum_pos' (fun _ _ => sq_nonneg _) ⟨o, Finset.mem_univ _, pow_pos (norm_pos_iff.2 x0) 2⟩
-  have G : 0 < W * ‖g‖ ^ 2 := mul_pos hExponentPos (pow_pos (norm_pos_iff.2 hStepAux5) 2)
+  have G : 0 < W * ‖g‖ ^ 2 := mul_pos hWPos9 (pow_pos (norm_pos_iff.2 hgNeZero9) 2)
   have p : 0 < 1 + n := by linarith
   have u : ‖g‖ ^ 2 * ∑ b, ‖x b‖ ^ 2 = (∑ b, ‖X b‖ ^ 2) * ‖c‖ ^ 2 := by
     rw [Finset.mul_sum, Finset.sum_mul]

@@ -186,7 +186,7 @@ private def twistedLift (K : Type) [Field K] {ι : Type} {n : ℕ} (m P N₀ : �
 private theorem eval_twisted_lift {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι A : Type}
     [CommRing A] [Algebra K A] {n m : ℕ} (N₀ : ℕ) (e : ι ≃ Fin n) (c : Fin n → ℤ)
     (liftedSum : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
-    (hTenBound : ∀ b, liftedSum.coeff b ∈ wittCoeffSpace p K n m)
+    (hCoeffMem37 : ∀ b, liftedSum.coeff b ∈ wittCoeffSpace p K n m)
     (u : WittVector p A) (u' : ι → WittVector p A) (t : ι → A) (x : Fin n → A)
     (h : ∀ i, x i * u.coeff 0 ^ (-c i).toNat = u.coeff 0 ^ (c i).toNat * (u' (e.symm i)).coeff 0) :
     ev K (liftedLevels ι m)
@@ -196,36 +196,36 @@ private theorem eval_twisted_lift {p : ℕ} [Fact p.Prime] {K : Type} [Field K] 
           (wittVarEval p u (fun i => u' (e.symm i)) fun i => t (e.symm i)) liftedSum := by
   rw [twistedLift, map_mul, map_pow, ev_X, map_sum, eval₂_eq, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [map_mul, eval_twistedCoeffPoly m e c _ (hTenBound b) u u' t x h, map_prod]
+  rw [map_mul, eval_twistedCoeffPoly m e c _ (hCoeffMem37 b) u u' t x h, map_prod]
   simp only [map_pow, ev_X, coeff_liftedCoord, baseCoord3, Sum.elim_inl, Option.elim_none,
     AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
   ring
 
 private theorem weighted_degeneration_twistedLift {p : ℕ} {K : Type} [Field K] {ι : Type} {n m : ℕ} (N₀ κ : ℕ)
     (e : ι ≃ Fin n) (c : Fin n → ℤ) (liftedSum : MvPolynomial (WittReductionVar n m) (MvPolynomial (Fin n) K))
-    (hTenBound : ∀ b, liftedSum.coeff b ∈ wittCoeffSpace p K n m) (hW : WeightedDegeneration (wittReductionWeight p) κ liftedSum) :
+    (hCoeffMem37 : ∀ b, liftedSum.coeff b ∈ wittCoeffSpace p K n m) (hW : WeightedDegeneration (wittReductionWeight p) κ liftedSum) :
     WeightedDegeneration (frobeniusWeight p) (N₀ + (2 * (p ^ m * ∑ i, (c i).natAbs) + n * p ^ m + κ))
       (twistedLift K m (p ^ m) N₀ e c liftedSum) := by
   refine weighted_degeneration_mul (weighted_degeneration_mono (weighted_degeneration_pow2 (weighted_degeneration_X _ _) N₀) (by simp [frobeniusWeight, baseCoord3])) ?_
-  refine WeightedDegeneration.sum2 fun b hb => weighted_degeneration_mul (weighted_degeneration_twistedCoeffPoly m e c _ (hTenBound b)) ?_
+  refine WeightedDegeneration.sum2 fun b hb => weighted_degeneration_mul (weighted_degeneration_twistedCoeffPoly m e c _ (hCoeffMem37 b)) ?_
   refine weighted_degeneration_mono (weighted_degeneration_prod fun v _ => weighted_degeneration_pow2 (weighted_degeneration_X _ _) (b v)) ?_
   refine le_of_eq_of_le ?_ (hW b hb)
   simp only [weight_liftedCoord, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]
 
 private theorem prod_pow_eq_weight {p : ℕ} {A : Type} [CommRing A] {n m : ℕ} (y : Fin n → A)
     (b : Fin n × Fin m →₀ ℕ) :
-    ∏ v ∈ b.support, (y v.1 ^ p ^ (v.2 + 1 : ℕ)) ^ b v = ∏ i, y i ^ Finsupp.weight (hHeightLe8 p i) b := by
+    ∏ v ∈ b.support, (y v.1 ^ p ^ (v.2 + 1 : ℕ)) ^ b v = ∏ i, y i ^ Finsupp.weight (rowPrimePowerWeight p i) b := by
   simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, ← Finset.prod_pow_eq_pow_sum]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun v _ => ?_
-  rw [Finset.prod_eq_single v.1 (fun i _ hi => by simp [hHeightLe8, Ne.symm hi]) (by simp)]
-  simp only [hHeightLe8, ↓reduceIte]
+  rw [Finset.prod_eq_single v.1 (fun i _ hi => by simp [rowPrimePowerWeight, Ne.symm hi]) (by simp)]
+  simp only [rowPrimePowerWeight, ↓reduceIte]
   rw [← pow_mul, mul_comm]
 
 private theorem eval_weighted_witt_expansion {p : ℕ} {K : Type} [Field K] {ι A : Type} [Fintype ι]
     [CommRing A] [Algebra K A] {n : ℕ} (e : ι ≃ Fin n) (m D : ℕ)
     (q : ChartPolynomial (MvPolynomial (Fin n) K) n m)
-    (hD : ∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ m) (x : CoordinateFamily p ι A)
+    (hD : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) (x : CoordinateFamily p ι A)
     (x' : Fin n → A) (hx : ∀ i, (x (e.symm i)).coeff 0 * x' i = 1) :
     ev K (fun _ : ι => m + 1) x (homogenizedWittLift p K e m D q) = (∏ l, (x l).coeff 0) ^ (D * p ^ m) *
       eval₂ (aeval fun i => (x (e.symm i)).coeff 0).toRingHom
@@ -234,7 +234,7 @@ private theorem eval_weighted_witt_expansion {p : ℕ} {K : Type} [Field K] {ι 
   refine Finset.sum_congr rfl fun b hb => ?_
   have key : (∏ l, (x l).coeff 0) ^ (D * p ^ m) *
       ∏ v ∈ b.support, (x' v.1 ^ p ^ (v.2 + 1 : ℕ)) ^ b v =
-      ∏ i, (x (e.symm i)).coeff 0 ^ (D * p ^ m - Finsupp.weight (hHeightLe8 p i) b) := by
+      ∏ i, (x (e.symm i)).coeff 0 ^ (D * p ^ m - Finsupp.weight (rowPrimePowerWeight p i) b) := by
     rw [prod_pow_eq_weight, ← e.symm.prod_comp (fun l => (x l).coeff 0), ← Finset.prod_pow,
       ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun i _ => ?_
@@ -249,12 +249,12 @@ private theorem eval_weighted_witt_expansion {p : ℕ} {K : Type} [Field K] {ι 
 private theorem bounded_rescaling_formula {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}
     [Fintype ι] (e : ι ≃ Fin (card ι)) (m D k : ℕ)
     (q : ChartPolynomial (MvPolynomial (Fin (card ι)) K) (card ι) m)
-    (hD : ∀ b ∈ q.support, ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ D * p ^ m) (c : ι → ℤ) (ε N κ N' N₀ : ℕ)
+    (hD : ∀ b ∈ q.support, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ D * p ^ m) (c : ι → ℤ) (ε N κ N' N₀ : ℕ)
     (hC : HasWittReduction p K (wittCoeffSpace p K (card ι) m) κ q (fun i => c (e.symm i)) ε N')
     (hN : N * p ^ m = N₀ + p ^ m * ∑ l, (c l).natAbs + N')
     (hk : κ + N₀ + 2 * (p ^ m * ∑ l, (c l).natAbs) + card ι * p ^ m ≤ k * p ^ m) :
     HasWeightedRescaling p m K (homogenizedWittLift p K e m D q) D k c ε N := by
-  obtain ⟨liftedSum, hCoeffBound, hCoeffSum, hTenBound⟩ := hC
+  obtain ⟨liftedSum, hCoeffBound, hCoeffSum, hCoeffMem37⟩ := hC
   have hsum : ∑ i, (c (e.symm i)).natAbs = ∑ l, (c l).natAbs :=
     e.symm.sum_comp fun l => (c l).natAbs
   refine ⟨twistedLift K m (p ^ m) N₀ e (fun i => c (e.symm i)) liftedSum, ?_, ?_⟩
@@ -276,7 +276,7 @@ private theorem bounded_rescaling_formula {p : ℕ} [Fact p.Prime] {K : Type} [F
       have h0 := hxu l 0 (Nat.succ_pos m)
       rwa [WittVector.mul_coeff_zero, WittVector.mul_coeff_zero, coeff_zero_pow6,
         coeff_zero_pow6] at h0
-    have hApplied := hTenBound A (aeval fun i => (x (e.symm i)).coeff 0) (fun i => x (e.symm i))
+    have hApplied := hCoeffMem37 A (aeval fun i => (x (e.symm i)).coeff 0) (fun i => x (e.symm i))
       (fun i => u' (e.symm i)) u (fun i => ↑(hx (e.symm i)).unit⁻¹) (fun i => t (e.symm i)) hx' hu
       (fun i => ht (e.symm i)) (fun i j hj => hxu (e.symm i) j (Nat.lt_succ_of_le hj))
     rw [eval_weighted_witt_expansion e m D q hD x _ hx',

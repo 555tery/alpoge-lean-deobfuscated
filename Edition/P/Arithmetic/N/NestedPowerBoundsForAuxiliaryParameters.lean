@@ -8,7 +8,7 @@ import P.Arithmetic.P.ProjectiveHeightEstimateReductions
 
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
-open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields.PeriodBounds AuxiliaryParameterEstimates
+open NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields.Constants2 AuxiliaryParameterEstimates
 open ArithmeticCore.V.Vojta (Bounded2)
 open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (FixedDegreeExponent card_fixed_degree_exponent_le)
 open Fintype (card)
@@ -79,7 +79,7 @@ set_option maxHeartbeats 800000 in
 theorem auxiliary_bound_of_polynomial_growth : WeightedHomogeneousRelationReduction := by
   intro additionLawsExistIff cancel a G G' step tagCoordMap wide algebra short bound γ α β σ _ _ _ _ den num e u n k b a' κ
       E g₀ Q r hσ hn hsize
-    hden hnum hQReal
+    hden hnum hOneLe48
   classical
   have poly : ∀ x c, c ≤ (a + 10) ^ 2 → (x + 2) ^ c ≤ G x := fun x c hc => le_trans
     ((Nat.pow_le_pow_left (by omega) c).trans (Nat.pow_le_pow_right (by omega) hc)) (step.1.2 x)
@@ -90,9 +90,9 @@ theorem auxiliary_bound_of_polynomial_growth : WeightedHomogeneousRelationReduct
   have hg : 1 ≤ g := by omega
   have hOneLeG : (1 : ℝ) ≤ g := by exact_mod_cast hg
   have hg0 : (0 : ℝ) < g := by linarith
-  have hgr : 1 ≤ g * r := hQReal.trans (mul_le_mul_of_nonneg_right
+  have hgr : 1 ≤ g * r := hOneLe48.trans (mul_le_mul_of_nonneg_right
       (by exact_mod_cast (by omega : Q + 1 ≤ g))
-    (pos_of_mul_pos_right (one_pos.trans_le hQReal) (by positivity)).le)
+    (pos_of_mul_pos_right (one_pos.trans_le hOneLe48) (by positivity)).le)
   have hBoundedMono : ∀ {P : MvPolynomial (γ ⊕ α) ℤ}, Bounded2 g₀ P → Bounded2 g P := fun h =>
     ⟨h.1.trans (by omega), h.2.trans (Nat.pow_le_pow_right two_pos (by omega))⟩
   set μ := FixedDegreeExponent σ κ with hμ

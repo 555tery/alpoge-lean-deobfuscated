@@ -11,7 +11,7 @@ public import P.Vojta.W.WeightedWittPerturbationHypotheses
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses.GenericWittApproximation
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V.Vojta
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex evalWittPolynomial)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex evalWittPolynomial)
 open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 
 section Weight

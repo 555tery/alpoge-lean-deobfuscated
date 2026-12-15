@@ -12,7 +12,7 @@ public section
 
 noncomputable section
 namespace ArithmeticResults.IntegralPointCounting
-open NumberField Height Real Module Polynomial ArithmeticCore.V.Vojta ArithmeticCore.ExceptionalCubicIntegralPointBound.ExplicitInequalities2.Sized2
+open NumberField Height Real Module Polynomial ArithmeticCore.V.Vojta ArithmeticCore.Heights6.ExplicitInequalities2.Sized2
 
 namespace SplitCubicDescent
 

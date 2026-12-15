@@ -18,17 +18,21 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 section chain
 variable {ι κ φ : Type} {n s k : ℕ}
 
-theorem null_succ_eq_sup_stage_submodule (p : ℕ) [Fact p.Prime] (r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n))
+theorem null_succ_eq_sup_stage_submodule (p : ℕ) [Fact p.Prime] (r : CoordinateFamily p κ (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n))
     (τ : ι → ℝ)
     (γ : ℕ → ℝ) (U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) (j : ℕ) :
     null p (PrimeCoordinates.PrimeFieldClosure p) n k r τ γ U (j + 1) =
         null p (PrimeCoordinates.PrimeFieldClosure p) n k r τ γ U j ⊔ stageSubmodule p n k r τ γ U j :=
   rfl
 
-theorem exists_stage_eval_ne_zero_of_mem_null (p : ℕ) [Fact p.Prime] (r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n))
+theorem exists_stage_eval_ne_zero_of_mem_null (p : ℕ) [Fact p.Prime] (r : CoordinateFamily p κ (CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n))
     (τ : ι → ℝ)
-    (γ : ℕ → ℝ) (U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n) (w : CoordinateFamily p ι (PrimeCoordinates.PrimeFieldClosure p)) :
-    ∀ (j : ℕ) (F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n), F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k r τ γ U j →
+    (γ : ℕ → ℝ) (U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
+        n) (w : CoordinateFamily p ι (PrimeCoordinates.PrimeFieldClosure p)) :
+    ∀ (j : ℕ) (F : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι =>
+        n), F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k r τ γ U j →
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w F ≠ 0 →
       ∃ i < j, ∃ G ∈ stageSubmodule p n k r τ γ U i, ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) w G ≠ 0
   | 0, F, hF, hNonzero => by
@@ -114,9 +118,11 @@ theorem card_coordIndex_le (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ 
 
 theorem finrank_truncatedDual_pos {ι : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime]
     (dep : ι → ℕ) {N : ℝ}
-    (hN : 0 < N) : 0 < Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep (PrimeCoordinates.PrimeFieldClosure p) N) := by
+    (hN : 0 < N) : 0 < Module.finrank (PrimeCoordinates.PrimeFieldClosure p) (TruncatedDual p dep
+        (PrimeCoordinates.PrimeFieldClosure p) N) := by
   rw [Subspace.dual_finrank_eq]
-  have h1 : (1 : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep) ∈ truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N := by
+  have h1 : (1 : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) dep) ∈ truncatedSpace p dep
+      (PrimeCoordinates.PrimeFieldClosure p) N := by
     rw [mem_weight_lt_iff]
     intro a ha
     rw [support_one, Finset.mem_singleton] at ha

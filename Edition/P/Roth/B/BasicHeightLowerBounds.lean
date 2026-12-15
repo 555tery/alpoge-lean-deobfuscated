@@ -15,7 +15,8 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K]
 
-theorem one_le_relative_log_height_of_apply_eq_one {n : ℕ} (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ = 1) : 1 ≤ relativeMultiplicativeHeight x := by
+theorem one_le_relative_log_height_of_apply_eq_one {n : ℕ} (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ =
+    1) : 1 ≤ relativeMultiplicativeHeight x := by
   unfold relativeMultiplicativeHeight
   have hI : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w x := fun w => by
     unfold infiniteNorm2

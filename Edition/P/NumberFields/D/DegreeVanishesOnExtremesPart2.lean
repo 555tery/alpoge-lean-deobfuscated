@@ -8,7 +8,7 @@ import P.NumberFields.M.MatrixVolumeAndLocalDefectAxiomsPart2
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+namespace ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms
 open AuxiliaryTheory NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates AuxiliaryTheory.LocalModels
 
 namespace DegBotTopZero
@@ -62,4 +62,4 @@ theorem deg_bot_top_zero : DegBotTopZero := fun A ι _ => by
   rw [DegBotTopZero.deg_bot_congr A (Fintype.equivFin ι), DegBotTopZero.deg_top_congr_equiv A (Fintype.equivFin ι)]
   exact DegBotTopZero.deg_bot_top_fin_zero A _
 
-end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates.VolumeAxioms
+end ArithmeticCore.NumberFields.BoxEstimates.Lengths.ClosureAxioms

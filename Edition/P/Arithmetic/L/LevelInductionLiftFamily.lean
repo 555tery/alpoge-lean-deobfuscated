@@ -43,8 +43,8 @@ theorem all_levels_approximation : allLevelsApproximation := by
     iterate_pre single_pre_step hPreBounds (preserve_relation_under_pre pre_addition hPreBounds) commute_pre_and_scaling
   have hPrimeApproxAux : SuccessorColumn := successor_column hPrimeBounds hScaleBounds (combine_adjacent_models hPrimeBounds hScaleBounds hExtend preserve_distance_under_projection) hExtensionAux
     choose_fourth_term control_fourth_term choose_intermediate_model hPreTransformAux transfer_model_error (scaled_model_estimates hExtend) choose_model compare_approximation_to_model compare_scaled_model
-  have hInvariant : DiagonalApproximation := approximation_on_diagonal hPrimeBounds hScaleBounds compare_scales
-  exact @all_levels_of_induction_estimates hPrimeBounds hApproxAux hPrimeApproxAux hInvariant half_scale_distance choose_test_family tail_distance level_induction_of_width_params adjacent_level_order line_norm_bounds parameters_at_each_prime
+  have coreInst : DiagonalApproximation := approximation_on_diagonal hPrimeBounds hScaleBounds compare_scales
+  exact @all_levels_of_induction_estimates hPrimeBounds hApproxAux hPrimeApproxAux coreInst half_scale_distance choose_test_family tail_distance level_induction_of_width_params adjacent_level_order line_norm_bounds parameters_at_each_prime
     approximate_weighted_points reduction_distance control_sum_defect two_point_identities normalized_average_distance approximate_weighted_sum approximate_fibre extend_to_larger_size small_size_lifts
     induct_on_size
 

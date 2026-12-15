@@ -37,8 +37,8 @@ structure ChartBranchData.PolynomialSizeBound (t : ChartBranchData s R) (n : ℕ
   U : ν.size t.U ≤ n
   invU : ν.size t.invU ≤ n
   q : ν.size t.q ≤ n
-  quotOfSize_inv : ν.size t.quotOfSize_inv ≤ n
-  deflatedFiber : ∀ η, ν.importedPlaneHeightTheorem.size (t.deflatedFiber η) ≤ n
+  scale33 : ν.size t.scale33 ≤ n
+  numer3 : ∀ η, ν.importedPlaneHeightTheorem.size (t.numer3 η) ≤ n
   denom : ∀ η, ν.doubleCoverPoly.size (t.denom η) ≤ n
   numerator4 : ∀ η, ν.doubleCoverPoly.size (t.numerator4 η) ≤ n
   degree12 : ∀ η, t.degree12 η ≤ n
@@ -84,7 +84,7 @@ theorem EquationTraceTable.PolynomialSizeBound.mono {κ : Type} {N : ℕ} {t : E
 
 theorem ChartBranchData.PolynomialSizeBound.mono {t : ChartBranchData s R} (h : t.PolynomialSizeBound ν m) (hm : m ≤ n) : t.PolynomialSizeBound ν n :=
   ⟨fun l => (h.core l).trans hm, fun l => (h.branch l).trans hm, fun k a c => (h.left k a c).trans hm,
-    h.U.trans hm, h.invU.trans hm, h.q.trans hm, h.quotOfSize_inv.trans hm, fun η => (h.deflatedFiber η).trans hm,
+    h.U.trans hm, h.invU.trans hm, h.q.trans hm, h.scale33.trans hm, fun η => (h.numer3 η).trans hm,
     fun η => (h.denom η).trans hm, fun η => (h.numerator4 η).trans hm, fun η => (h.degree12 η).trans hm⟩
 
 theorem ScaledChartTables.PolynomialSizeBound.mono {t : ScaledChartTables s φ R} (h : t.PolynomialSizeBound ν m) (hm : m ≤ n) : t.PolynomialSizeBound ν n :=

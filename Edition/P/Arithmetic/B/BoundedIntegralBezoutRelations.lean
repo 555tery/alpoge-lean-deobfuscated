@@ -284,10 +284,10 @@ theorem exists_bounded_integral_representative : BezoutRelationBound := by
     have hA : (0 : ℝ) ≤ 2 * ((finrank ℚ F : ℝ) * (finrank ℚ F : ℝ)) := by positivity
     have f1 := mul_le_mul_of_nonneg_left (add_le_add hLogTwoLeOne hLogHouseBound2) hA
     have f2 := mul_le_mul_of_nonneg_left hOneLeLD hA
-    have hPolyBound4 : 2 * ((finrank ℚ F : ℝ) * (finrank ℚ F : ℝ)) * ((finrank ℚ F : ℝ) + 4) ≤
+    have hFinrankBound4 : 2 * ((finrank ℚ F : ℝ) * (finrank ℚ F : ℝ)) * ((finrank ℚ F : ℝ) + 4) ≤
         100 * ((finrank ℚ F : ℝ) + 1) ^ 3 := by
       nlinarith [mul_nonneg (mul_nonneg hFinrankNonneg hFinrankNonneg) hFinrankNonneg, mul_nonneg hFinrankNonneg hFinrankNonneg]
-    have hMulLeL := mul_le_mul_of_nonneg_right hPolyBound4 (by linarith : (0 : ℝ) ≤ onePlusLogAbsDiscriminant F)
+    have hMulLeL := mul_le_mul_of_nonneg_right hFinrankBound4 (by linarith : (0 : ℝ) ≤ onePlusLogAbsDiscriminant F)
     nlinarith
   · have hOneLeRank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
     have hOneLeNormC : (1 : ℝ) ≤ (Ideal.absNorm (Ideal.span {c}) : ℝ) := by
@@ -304,9 +304,9 @@ theorem exists_bounded_integral_representative : BezoutRelationBound := by
     have hLogRankLe := Real.log_le_sub_one_of_pos  (by linarith : (0 : ℝ) < finrank ℚ F)
     have g1 := mul_le_mul_of_nonneg_left hLogHouseBound2 hFinrankNonneg
     have g2 := mul_le_mul_of_nonneg_left hOneLeLD hFinrankNonneg
-    have hPolyBound4 : (finrank ℚ F : ℝ) * ((finrank ℚ F : ℝ) + 4) ≤ 100 * ((finrank ℚ F : ℝ) + 1) ^ 3 := by
+    have hFinrankBound4 : (finrank ℚ F : ℝ) * ((finrank ℚ F : ℝ) + 4) ≤ 100 * ((finrank ℚ F : ℝ) + 1) ^ 3 := by
       nlinarith [mul_nonneg (mul_nonneg hFinrankNonneg hFinrankNonneg) hFinrankNonneg, mul_nonneg hFinrankNonneg hFinrankNonneg]
-    have hMulLeL2 := mul_le_mul_of_nonneg_right hPolyBound4 (by linarith : (0 : ℝ) ≤ onePlusLogAbsDiscriminant F)
+    have hMulLeL2 := mul_le_mul_of_nonneg_right hFinrankBound4 (by linarith : (0 : ℝ) ≤ onePlusLogAbsDiscriminant F)
     unfold logHouse
     rw [heB]
     calc Real.log (max 1 (house (s : F)))

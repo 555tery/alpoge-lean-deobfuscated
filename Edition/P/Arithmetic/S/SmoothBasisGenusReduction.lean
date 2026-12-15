@@ -16,7 +16,8 @@ open Polynomial ArithmeticResults.Curves2
 namespace GenusReductionFromBasisInputs
 
 theorem smooth_of_reindexed_regular {F K' : Type} [Field F] [Field K'] [Algebra F K'] {ι : Type} (baseData17 : IntegralBasisData F K')
-    (e : ι ≃ baseData17.Index2) (f : ι → K') (hf : ∀ a, f a = baseData17.s (e a)) (hreg : ∀ a, IsRegularDifferentialCoeff F baseData17.t (f a)) :
+    (e : ι ≃ baseData17.Index2) (f : ι → K') (hf : ∀ a, f a = baseData17.s (e a)) (hreg : ∀ a,
+        IsRegularDifferentialCoeff F baseData17.t (f a)) :
     baseData17.Smooth2 := by
   intro a'
   have h := hreg (e.symm a')

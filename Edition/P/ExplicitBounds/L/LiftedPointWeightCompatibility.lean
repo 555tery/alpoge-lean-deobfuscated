@@ -30,7 +30,8 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
     (ω : ι → ℝ≥0) (hω : ∀ l, ω l = τ l ∨ ω l = 0) (hc : R.hasSmallPairing q ω) :
     supportsWeight K q (R.scaledBasePoint q m) R.eventual_base_mem ω (R.weightedPoint q m ω) := by
   intro x hx
-  have hAuxBound := (ScaleParameters.frame_conditions_of_size_bounds h (Z' := R.eventual_base_mem) 1 R.approxUniform (fun α => (scaleAt_mem_sizes_and_ge_base h _).2)
+  have hAuxBound := (ScaleParameters.frame_conditions_of_size_bounds h (Z' :=
+      R.eventual_base_mem) 1 R.approxUniform (fun α => (scaleAt_mem_sizes_and_ge_base h _).2)
     (card_indexTypes_le_pow h hs).2.2).2.1
   have hWeightLeOne : ∀ β : SignedDigitExpansion dep, (0 : ℝ≥0) ≤ 1 ∧ ω (G.SignedDigitExpansion.slot β) ≤ 1 := fun β =>
     ⟨zero_le_one, by rcases hω (G.SignedDigitExpansion.slot β) with e | e <;> simp [e, hs.tauLeOne]⟩
@@ -43,7 +44,8 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
   have hDoubleQPowLe : K.Q ^ 10 + K.Q ^ 10 ≤ K.Q ^ 59 := by
     have := h.hundred_mul_q_pow_le_nat (show 10 < 59 by norm_num)
     omega
-  have hWeightEstimate := ((R.extRepresents ω).distance_gram_and_norm_bounds h hAuxBound (hx.shift_nsmul h (K.Q ^ 13)) (by norm_num) le_rfl hQPowSumLe).1
+  have hWeightEstimate := ((R.extRepresents ω).distance_gram_and_norm_bounds h hAuxBound (hx.shift_nsmul h (K.Q ^ 13))
+      (by norm_num) le_rfl hQPowSumLe).1
   have hxx := (hx.distance_gram_and_norm_bounds h hAuxBound hx le_rfl le_rfl hDoubleQPowLe).2.2.1
   have hOmegaEstimate := gramDist_targetWeight_scaledWt_le h hs ω hω
   have hwt := (gramNorm_and_sum_scaledWt_le h hs 1 0 _ hWeightLeOne).1
@@ -89,7 +91,8 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
       unfold ChainFrame.weightedPoint ChainFrame.scaledBasePoint
       rw [MetricCone.smul_box]
       refine ((A.pl q).center_properties _ _).1.trans_eq ?_
-      rw [← FiltrationCentering.centered_box_centered, dist_comm, MetricCone.dist_self_box, Filtration2.truncation_smul, MetricCone.normOf_smul,
+      rw [← FiltrationCentering.centered_box_centered, dist_comm, MetricCone.dist_self_box, Filtration2.truncation_smul,
+          MetricCone.normOf_smul,
         NNReal.coe_natCast]
     calc Real.log (q : ℕ) * dist (R.weightedPoint q m ω) (R.scaledBasePoint q m)
         ≤ m * Real.log (q : ℕ) * norm2 (R.Θ ω).center2 := by

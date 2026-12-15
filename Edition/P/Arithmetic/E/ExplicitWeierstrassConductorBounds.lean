@@ -1,6 +1,7 @@
 /- Reading edition
-Combines estimates to bound the invariants, Faltings height and Tamagawa product of a
-nonsingular globally minimal integral Weierstrass curve using its conductor.
+Specializes a conditional abc estimate to bound the Weierstrass invariants, Faltings
+height and Tamagawa product using the conductor. The separate modular parametrization
+estimate still requires a modularity hypothesis.
 -/
 
 import P.Consequences.D.DivisibilityAndJointCorollaries
@@ -11,11 +12,11 @@ namespace ArithmeticCore.EllipticCurves.ConductorBounds
 
 open StatementData ArithmeticResults ArithmeticResults.ConductorCount2  Real
 
-theorem combined_bounds : AbcCurveSizeBounds :=
-  combined_bounds_of_divisibility divisibility_of_paired_result combined_input_of_joint_results
+theorem szpiro_bounds_given_abc : AbcCurveSizeBounds :=
+  szpiro_bounds_of_divisibility_and_tamagawa conductor_pos_and_weighted_radical_dvd local_index_and_tamagawa_divisor_bounds
 
-theorem secondary_bound : ModularParametrizationBound :=
-  secondary_bound_of_divisibility divisibility_of_paired_result secondary_input_of_paired_result
+theorem conditional_modular_fiber_bound : ConditionalModularFiberBound :=
+  modular_fiber_bound_of_conductor_divisibilities conductor_pos_and_weighted_radical_dvd conductor_dvd_1728_mul_weighted_radical
 
 theorem importedRationalSzpiroBounds (n : ℕ) (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0) (hW : ImportedIsGloballyMinimal W)
     (B : ℝ) (hB : B = importedSizeRoot (1 / ((n + 5 : ℕ) + 1)) (ArithmeticCore.ExplicitConstantsForm2.importedIntegerConstant (n + 5))
@@ -23,7 +24,7 @@ theorem importedRationalSzpiroBounds (n : ℕ) (W : WeierstrassCurve ℤ) (hΔ :
     ((max (max (|W.c₄| ^ 3) (W.c₆ ^ 2)) (1728 * |W.Δ|) : ℤ) : ℝ) ≤ B ^ 12 ∧ importedFaltingsHeightInt W ≤ log B ∧
       ∀ k : ℕ, 1 ≤ k → (importedTamagawaProduct W : ℝ) ≤ (2 * k) ^ 2 ^ k * B ^ (12 / k : ℝ) := by
   subst hB
-  refine combined_bounds _ _ (by positivity) ?_ ?_ (ArithmeticCore.ExplicitConstantsForm2.natural_inequality_holds (n + 5)) W hΔ hW _ rfl
+  refine szpiro_bounds_given_abc _ _ (by positivity) ?_ ?_ (ArithmeticCore.ExplicitConstantsForm2.natural_inequality_holds (n + 5)) W hΔ hW _ rfl
   · have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     push_cast
     exact one_div_lt_one_div_of_lt (by norm_num) (by linarith)

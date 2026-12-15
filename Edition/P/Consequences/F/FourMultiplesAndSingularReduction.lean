@@ -105,7 +105,7 @@ private lemma exists_negative_exp_valuation_step (v : Valuation K ℤᵐ⁰) {z�
 
 end Values
 
-section SaturatedFiltration
+section CurveCells
 
 variable {K : Type} [Field K] {A B : K}
 
@@ -290,7 +290,7 @@ private lemma not_all_four_multiples_singular [DecidableEq K] {v : Valuation K �
     exact hγ.mono (hγ.sub2 (hγ.sub2 (valuation_pow_le_pow_mul hy1Le 2) (valuation_pow_le_pow_mul hx1Le 3)) (valuation_mul_le_pow_add hAuxBound3 hx1Le))
       (by norm_num)
 
-end SaturatedFiltration
+end CurveCells
 
 theorem four_multiples_of_subgroup_condition : ShortTwelveOfSubClosure := by
   intro hsub K _ _ v A B hVSpec3 hVal hA hB hReductionBound P

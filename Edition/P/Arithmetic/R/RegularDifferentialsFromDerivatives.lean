@@ -18,15 +18,15 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 variable {k L : Type} [Field k] [Field L] [Algebra k L] [IsAlgClosed k] [hasGraphSizeBound k L] {z t : L}
 
-theorem valuation_deriv_le_exp_divisor (hz : isSeparatingParameter k z) {P : Place2 k L} {f : L} (hf : P.1 f ≤ 1) :
-    P.1 (derivWithRespectTo k z f) ≤ WithZero.exp (differentialDivisor k z P) := by
-  rw [normalized_deriv_chain_rule hz (uniformizer_is_separating P) f, map_mul, valuation_deriv_uniformizer hz P]
-  exact mul_le_of_le_one_right' (uniformizer_deriv_preserves_integral P hf)
+theorem valuation_deriv_le_exp_divisor (hz : IsSeparatingElement k z) {P : Place2 k L} {f : L} (hf : P.1 f ≤ 1) :
+    P.1 (derivativeWrt k z f) ≤ WithZero.exp (differentialDivisor k z P) := by
+  rw [derivative_chain_rule2 hz (uniformizer_isSeparating P) f, map_mul, valuation_deriv_uniformizer hz P]
+  exact mul_le_of_le_one_right' (valuation_derivative_le_one P hf)
 
-private theorem exists_unit_mul_differential_repr (hz : isSeparatingParameter k z) (ht : Transcendental k t) {h : L}
+private theorem exists_unit_mul_differential_repr (hz : IsSeparatingElement k z) (ht : Transcendental k t) {h : L}
     (hh : h ∈ combinedStageValue (differentialDivisor k z)) {P : Place2 k L} (hP : P.1 t ≤ 1) :
     ∃ a ∈ affineRegularRing k t, P.1 a = 1 ∧ ∃ c ∈ affineRegularRing k t, ∃ b ∈ affineRegularRing k t,
-      a * h = c * derivWithRespectTo k z b := by
+      a * h = c * derivativeWrt k z b := by
   classical
   rcases eq_or_ne h 0 with rfl | h0
   · exact ⟨1, one_mem _, map_one _, 0, zero_mem _, 0, zero_mem _, by simp⟩
@@ -36,7 +36,7 @@ private theorem exists_unit_mul_differential_repr (hz : isSeparatingParameter k 
   have hScaleEq : b ∈ affineRegularRing k t := ((mem_pole_space_iff_regular_both t0 m₀).1 hbL).1
   obtain ⟨hZBound5, -⟩ := deriv_order_of_order_one hz hb1
   have hdb := (deriv_order_of_order_one hz hb1).2
-  obtain ⟨w, hHtBound⟩ : ∃ w, w * derivWithRespectTo k z b = h := ⟨_, div_mul_cancel₀ h hZBound5⟩
+  obtain ⟨w, hHtBound⟩ : ∃ w, w * derivativeWrt k z b = h := ⟨_, div_mul_cancel₀ h hZBound5⟩
   have w0 : w ≠ 0 := by
     rintro rfl
     exact h0 (by rw [← hHtBound, zero_mul])
@@ -71,18 +71,18 @@ private theorem exists_unit_mul_differential_repr (hz : isSeparatingParameter k 
   refine ⟨a, ((mem_pole_space_iff_regular_both t0 m).1 hAMem6).1, by rw [P.v_eq_sum_V a0, hPMem4, neg_zero,
     WithZero.exp_zero], a * w, ((mem_pole_space_iff_regular_both t0 m).1 hAWMem).1, b, hScaleEq, ?_⟩
   rw [mul_assoc, hHtBound]
-theorem exists_sum_regular_mul_deriv (hz : isSeparatingParameter k z) (ht : Transcendental k t) {h : L}
+theorem exists_sum_regular_mul_deriv (hz : IsSeparatingElement k z) (ht : Transcendental k t) {h : L}
     (hh : h ∈ combinedStageValue (differentialDivisor k z)) : ∃ (n : ℕ) (a b : Fin n → L), (∀ i, a i ∈ affineRegularRing k t) ∧
-      (∀ i, b i ∈ affineRegularRing k t) ∧ h = ∑ i, a i * derivWithRespectTo k z (b i) := by
+      (∀ i, b i ∈ affineRegularRing k t) ∧ h = ∑ i, a i * derivativeWrt k z (b i) := by
   classical
   let A := affineRegularRing k t
-  let N : Submodule A L := Submodule.span A (derivWithRespectTo k z '' (A : Set L))
+  let N : Submodule A L := Submodule.span A (derivativeWrt k z '' (A : Set L))
   let I : Ideal A := N.comap (LinearMap.toSpanSingleton A L h)
   have key (P : Place2 k L) (hP : P.1 t ≤ 1) : ∃ a ∈ I, P.1 (a : L) = 1 := by
-    obtain ⟨a, ha, hA7, c, hc, b, hb, e⟩ := exists_unit_mul_differential_repr hz ht hh hP
-    refine ⟨⟨a, ha⟩, ?_, hA7⟩
+    obtain ⟨a, ha, haEq9, c, hc, b, hb, e⟩ := exists_unit_mul_differential_repr hz ht hh hP
+    refine ⟨⟨a, ha⟩, ?_, haEq9⟩
     change (⟨a, ha⟩ : A) • h ∈ N
-    have e' : (⟨a, ha⟩ : A) • h = (⟨c, hc⟩ : A) • derivWithRespectTo k z b := e
+    have e' : (⟨a, ha⟩ : A) • h = (⟨c, hc⟩ : A) • derivativeWrt k z b := e
     rw [e']
     exact N.smul_mem _ (Submodule.subset_span ⟨b, hb, rfl⟩)
   have htA : t ∈ A := fun _ hP => hP
@@ -95,8 +95,8 @@ theorem exists_sum_regular_mul_deriv (hz : isSeparatingParameter k z) (ht : Tran
       rw [ha₀] at hAZeroLeOne
       simp at hAZeroLeOne
     obtain ⟨P, hA3, hIntegrable2⟩ := exists_place_over_nonzero_ideal A I hbot hNonzero
-    obtain ⟨a, ha, hA7⟩ := key P (hA3 t htA)
-    exact (hIntegrable2 a ha).ne hA7
+    obtain ⟨a, ha, haEq9⟩ := key P (hA3 t htA)
+    exact (hIntegrable2 a ha).ne haEq9
   have h1 : h ∈ N := by
     have h2 : (1 : A) ∈ I := hI ▸ Submodule.mem_top
     simpa [I] using h2

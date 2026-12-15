@@ -18,7 +18,8 @@ noncomputable section
 
 variable {V : Val} {Frame2 : Frame} {T h i N N' τ u v : ℕ}
 
-lemma exists_dyadic_global_box_reduction (hT : 10 ^ 8 ≤ T) (hN : N ≤ N') (h1 : 2 ^ (T / 2 + 1) ≤ N') (h2 : 16 * N' ≤ 2 ^ T) (hu : (τ + T) ^ 12 ≤ u)
+lemma exists_dyadic_global_box_reduction (hT : 10 ^ 8 ≤ T) (hN : N ≤ N') (h1 : 2 ^ (T / 2 + 1) ≤ N') (h2 :
+    16 * N' ≤ 2 ^ T) (hu : (τ + T) ^ 12 ≤ u)
     (hWitness : N' * u ≤ v) (hv' : v ≤ 2 ^ T) : ∃ W k, k ≤ T / 4 + 4 ∧ W * 2 ^ k ≤ 24576 * N' ∧ ∀ p : BoxBudget,
       Frame2.Flat i (i + p.f670928) h → FlaggedBoxBound Frame2 T h i p W (2 ^ k) k u →
       GlobalFlaggedBoxBound Frame2 T h i (p + ⟨0, 10 ^ 19 * v, 10 ^ 19 * v, N' * (τ + T) ^ 11, 0⟩) N τ u := by
@@ -56,7 +57,8 @@ lemma exists_dyadic_global_box_reduction (hT : 10 ^ 8 ≤ T) (hN : N ≤ N') (h1
     (calc 3 * 2 ^ (2 * η) * u ≤ 3 * (64 * N') * u := by gcongr
       _ = 192 * (N' * u) := by ring
       _ ≤ 192 * v := by omega) second
-  refine global_flagged_box_budget_mono (global_flagged_box_of_three_boxes hT hN h1 hu hWitness hv' first) ⟨le_rfl, ?_, ?_, le_rfl, le_rfl⟩ hF
+  refine global_flagged_box_budget_mono (global_flagged_box_of_three_boxes hT hN h1 hu hWitness hv' first) ⟨le_rfl,
+      ?_, ?_, le_rfl, le_rfl⟩ hF
   · show p.cm + 40 * (3072 * v) + 40 * (192 * v) + 200 * v ≤ p.cm + 10 ^ 19 * v
     omega
   · show p.s + (2 * 10 ^ 15 * (3072 * v) + 40 * (3072 * v)) + (2 * 10 ^ 15 * (192 * v) + 40 * (192 * v)) +

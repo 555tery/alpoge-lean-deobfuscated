@@ -23,9 +23,9 @@ section Ring
 
 variable (k : Type*) [CommRing k]
 
-def polynomialConnectionMatrix : Matrix (Fin 3) (Fin 3) (FiveVarPoly k) := connectionMatrix (aVar k) (hFixedCone k)
+def polynomialConnectionMatrix : Matrix (Fin 3) (Fin 3) (FiveVarPoly k) := connectionMatrix (aVar k) (aLambdaTimesLambdaSubOne k)
 
-def V : Fin 3 → Derivation k (FiveVarPoly k) (FiveVarPoly k) := ![e k, h k, thetaPowerProducts k]
+def V : Fin 3 → Derivation k (FiveVarPoly k) (FiveVarPoly k) := ![e k, h k, pCoordinateDerivation k]
 
 def parameterIndex3 : Fin 3 → Fin 5 := ![2, 3, 4]
 
@@ -43,42 +43,42 @@ noncomputable def transportMatrixIterate : ℕ → Matrix (Fin 3) (Fin 3) (FiveV
   | 0 => 1
   | j + 1 => (transportMatrixIterate j).map (D ℚ) + transportMatrixIterate j * polynomialConnectionMatrix ℚ
 
-def adjustedDegree : Matrix (Fin 3) (Fin 3) (PowerSeries (FiveVarPoly ℚ)) :=
+def exponentialTransportMatrix : Matrix (Fin 3) (Fin 3) (PowerSeries (FiveVarPoly ℚ)) :=
   Matrix.of fun m k => PowerSeries.mk fun j => ((j.factorial : ℚ)⁻¹) • transportMatrixIterate j m k
 
-def periodicity : Prop := ∀ (k : Type) [CommRing k] (b : FiveVarPoly k), D k (e k b) - e k (D k b) = hFixedCone k * h k b
+def CommutatorDEFormula : Prop := ∀ (k : Type) [CommRing k] (b : FiveVarPoly k), D k (e k b) - e k (D k b) = aLambdaTimesLambdaSubOne k * h k b
 
-def transformLaw : Prop := ∀ (k : Type) [CommRing k] (b : FiveVarPoly k),
-  D k (h k b) - h k (D k b) = -2 * aVar k * e k b + 2 * hFixedCone k * thetaPowerProducts k b
+def CommutatorDHFormula : Prop := ∀ (k : Type) [CommRing k] (b : FiveVarPoly k),
+  D k (h k b) - h k (D k b) = -2 * aVar k * e k b + 2 * aLambdaTimesLambdaSubOne k * pCoordinateDerivation k b
 
-def nondegeneracy2 : Prop := ∀ (k : Type) [CommRing k] (b : FiveVarPoly k), D k (thetaPowerProducts k b) - thetaPowerProducts k (D k b) = -(aVar k * h k b)
+def CommutatorDFormula : Prop := ∀ (k : Type) [CommRing k] (b : FiveVarPoly k), D k (pCoordinateDerivation k b) - pCoordinateDerivation k (D k b) = -(aVar k * h k b)
 
-def detRelation : Prop := ∀ (k : Type) [CommRing k], (parameterDerivativeMatrix k).det = 24 * HasSecondDerivAtZero k
+def ParameterMatrixDetFormula : Prop := ∀ (k : Type) [CommRing k], (parameterDerivativeMatrix k).det = 24 * qCubeSubRSquare k
 
-def ThetaTransformation : Prop := ∀ (k : Type) [CommRing k], D k (hrZeroCond k) = -2 * aVar k * (2 * lambdaVar k - 1) * hrZeroCond k
+def DerivRelationEquation : Prop := ∀ (k : Type) [CommRing k], D k (inverseScaleRelation k) = -2 * aVar k * (2 * lambdaVar k - 1) * inverseScaleRelation k
 
 def TransportRightEquation : Prop :=
-  adjustedDegree.map (PowerSeries.derivative (R := FiveVarPoly ℚ)) =
-    adjustedDegree.map (deriveCoefficients (D ℚ)) + adjustedDegree * (polynomialConnectionMatrix ℚ).map (PowerSeries.C (R := FiveVarPoly ℚ))
+  exponentialTransportMatrix.map (PowerSeries.derivative (R := FiveVarPoly ℚ)) =
+    exponentialTransportMatrix.map (deriveCoefficients (D ℚ)) + exponentialTransportMatrix * (polynomialConnectionMatrix ℚ).map (PowerSeries.C (R := FiveVarPoly ℚ))
 
-def TransportLeftEquation : Prop := adjustedDegree.map (PowerSeries.derivative (R := FiveVarPoly ℚ)) = (polynomialConnectionMatrix ℚ).map formalTaylorSeries * adjustedDegree
+def TransportLeftEquation : Prop := exponentialTransportMatrix.map (PowerSeries.derivative (R := FiveVarPoly ℚ)) = (polynomialConnectionMatrix ℚ).map formalTaylorSeries * exponentialTransportMatrix
 
 def TaylorDerivationTransport : Prop := ∀ (k : Fin 3) (b : FiveVarPoly ℚ),
-  deriveCoefficients (V ℚ k) (formalTaylorSeries b) = ∑ m : Fin 3, adjustedDegree m k * formalTaylorSeries (V ℚ m b)
+  deriveCoefficients (V ℚ k) (formalTaylorSeries b) = ∑ m : Fin 3, exponentialTransportMatrix m k * formalTaylorSeries (V ℚ m b)
 
 def TransportEntryInitialCoefficients : Prop :=
-  PowerSeries.coeff 0 (adjustedDegree 0 2) = 0 ∧ PowerSeries.coeff 1 (adjustedDegree 0 2) = 0 ∧
-    PowerSeries.coeff 2 (adjustedDegree 0 2) = aVar ℚ ^ 2
+  PowerSeries.coeff 0 (exponentialTransportMatrix 0 2) = 0 ∧ PowerSeries.coeff 1 (exponentialTransportMatrix 0 2) = 0 ∧
+    PowerSeries.coeff 2 (exponentialTransportMatrix 0 2) = aVar ℚ ^ 2
 
-def hSqLeCube : Prop := periodicity ∧ transformLaw ∧ nondegeneracy2 ∧ detRelation ∧ ThetaTransformation ∧ TransportRightEquation ∧ TransportLeftEquation ∧ TaylorDerivationTransport ∧ TransportEntryInitialCoefficients
+def hSqLeCube : Prop := CommutatorDEFormula ∧ CommutatorDHFormula ∧ CommutatorDFormula ∧ ParameterMatrixDetFormula ∧ DerivRelationEquation ∧ TransportRightEquation ∧ TransportLeftEquation ∧ TaylorDerivationTransport ∧ TransportEntryInitialCoefficients
 
-section ProductCompatibility
+section AdmissibleSetup
 
 variable {ackermannBound2 K : Type*} [Field ackermannBound2] [Field K] [Algebra ackermannBound2 K]
 
 def legendreConnectionMatrix (l : K) : Matrix (Fin 3) (Fin 3) K := connectionMatrix (CyclicIsogenyBounds.a l) (1 / 2)
 
-def ProductCompatibility (s : K) (hInvol : Derivation ackermannBound2 K K) (l : K) : Prop :=
+def AdmissibleSetup (s : K) (hInvol : Derivation ackermannBound2 K K) (l : K) : Prop :=
   Transcendental ackermannBound2 s ∧ Module.Finite (IntermediateField.adjoin ackermannBound2 {s}) K ∧
     hInvol l ≠ 0 ∧ l ≠ 0 ∧ l ≠ 1
 
@@ -88,21 +88,21 @@ def delta5 (hInvol : Derivation ackermannBound2 K K) (l : K) (n : Fin 3 → K) :
 def covariantDerivativeMatrix (hInvol : Derivation ackermannBound2 K K) (l : K) (n : Fin 3 → K) : Matrix (Fin 3) (Fin 3) K :=
   Matrix.of fun i j => (![n, delta5 hInvol l n, delta5 hInvol l (delta5 hInvol l n)] : Fin 3 → Fin 3 → K) j i
 
-def IsUltrametricNorm (d : Derivation ackermannBound2 K K) (y : Fin 5 → K) (n : Fin 3 → K) : Prop :=
+def DerivationCoordinateFormula (d : Derivation ackermannBound2 K K) (y : Fin 5 → K) (n : Fin 3 → K) : Prop :=
   ∀ i : Fin 3, d (y (parameterIndex3 i)) =
     d (y 0) * aeval y (D ℤ (X (parameterIndex3 i))) + ∑ m : Fin 3, n m * aeval y (V ℤ m (X (parameterIndex3 i)))
 
-end ProductCompatibility
+end AdmissibleSetup
 
 def ConjugationEstimates : Prop :=
   ∀ (ackermannBound2 K : Type) [Field ackermannBound2] [CharZero ackermannBound2] [Field K] [Algebra ackermannBound2 K]
-    (s : K) (hInvol : Derivation ackermannBound2 K K) (l l' : K), ProductCompatibility s hInvol l → l' ≠ 0 → l' ≠ 1 →
+    (s : K) (hInvol : Derivation ackermannBound2 K K) (l l' : K), AdmissibleSetup s hInvol l → l' ≠ 0 → l' ≠ 1 →
     ∀ Ψ : Matrix (Fin 3) (Fin 3) K,
       Ψ.map hInvol = hInvol l' • (legendreConnectionMatrix l' * Ψ) - hInvol l • (Ψ * legendreConnectionMatrix l) → Ψ 0 2 = 0
 
 def hCubeMul : Prop :=
   ∀ (ackermannBound2 K : Type) [Field ackermannBound2] [CharZero ackermannBound2] [Field K] [Algebra ackermannBound2 K]
-    (s : K) (hInvol : Derivation ackermannBound2 K K) (l : K), ProductCompatibility s hInvol l →
+    (s : K) (hInvol : Derivation ackermannBound2 K K) (l : K), AdmissibleSetup s hInvol l →
     ∀ n : Fin 3 → K, n ≠ 0 → (covariantDerivativeMatrix hInvol l n).det ≠ 0
 
 end

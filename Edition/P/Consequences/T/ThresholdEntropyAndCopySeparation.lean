@@ -46,10 +46,12 @@ theorem card_threshold_disagreements_le (a b : ℤ) (r : ℕ) :
     rw [Int.toNat_of_nonneg h0, max_sub_min_eq_abs, abs_sub_comm]
   omega
 
-theorem copyFiltration_weight_nonneg (ν : FiniteDistribution Ω) (hν : ν.IsProbability) (W : Ω → γ) (p : Ω × Ω) : 0 ≤ (ν.copyFiltration W).w p :=
+theorem copyFiltration_weight_nonneg (ν : FiniteDistribution Ω) (hν : ν.IsProbability) (W : Ω →
+    γ) (p : Ω × Ω) : 0 ≤ (ν.copyFiltration W).w p :=
   div_nonneg (mul_nonneg (hν.1 _) (hν.1 _)) (Finset.sum_nonneg fun ω _ => hν.1 ω)
 
-theorem copy_separation_of_threshold_entropy (ν : FiniteDistribution Ω) (hν : ν.IsProbability) (W : Ω → γ) (D : Ω → ℤ) (r : ℕ) (hr : 1 ≤ r)
+theorem copy_separation_of_threshold_entropy (ν : FiniteDistribution Ω) (hν : ν.IsProbability) (W : Ω →
+    γ) (D : Ω → ℤ) (r : ℕ) (hr : 1 ≤ r)
     (κ c : ℝ) (hκ : 0 < κ) (hKappaLe : 2 * κ ≤ 1) (hc : tailWeight (2 * κ) ≤ c)
     (hCardEq3 : ∀ j < r, c < ν.condEntropy (fun ω => (j : ℝ) + 1 / 2 < D ω) W) :
     κ ≤ (ν.copyFiltration W).hProb2 (fun p => (⌈κ * r⌉₊ : ℤ) ≤ |D p.1 - D p.2|) := by
@@ -96,7 +98,8 @@ theorem copy_separation_of_threshold_entropy (ν : FiniteDistribution Ω) (hν :
         nlinarith [hw p]
     rw [h1]
     calc ∑ p ∈ wittAdditionPullback.supp, wittAdditionPullback.w p * (((Finset.range r).filter fun j => E j p).card : ℝ)
-        ≤ ∑ p ∈ wittAdditionPullback.supp, (r * (if (Δ : ℤ) ≤ |D p.1 - D p.2| then wittAdditionPullback.w p else 0) + κ * r * wittAdditionPullback.w p) :=
+        ≤ ∑ p ∈ wittAdditionPullback.supp, (r * (if (Δ : ℤ) ≤ |D p.1 - D p.2| then wittAdditionPullback.w p else 0) +
+            κ * r * wittAdditionPullback.w p) :=
           Finset.sum_le_sum h2
       _ = r * wittAdditionPullback.hProb2 (fun p => (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ * r := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hDegree, ← Finset.sum_filter]
@@ -113,7 +116,8 @@ theorem copy_separation_of_threshold_entropy (ν : FiniteDistribution Ω) (hν :
     rwa [← Finset.sum_mul, hSumInvEqOne, one_mul] at this
   have hIntegralZero : ∑ j ∈ Finset.range r, 1 / (r : ℝ) * q j ≤ 2 * κ := by
     rw [← Finset.mul_sum]
-    have : 1 / (r : ℝ) * ∑ j ∈ Finset.range r, q j ≤ 1 / (r : ℝ) * (r * wittAdditionPullback.hProb2 (fun p => (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ * r) :=
+    have : 1 / (r : ℝ) * ∑ j ∈ Finset.range r, q j ≤ 1 / (r : ℝ) * (r * wittAdditionPullback.hProb2 (fun p =>
+        (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ * r) :=
       mul_le_mul_of_nonneg_left hsum (by positivity)
     have e : 1 / (r : ℝ) * (r * wittAdditionPullback.hProb2 (fun p => (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ * r) =
         wittAdditionPullback.hProb2 (fun p => (Δ : ℤ) ≤ |D p.1 - D p.2|) + κ := by field_simp
@@ -168,7 +172,8 @@ theorem tail_prob_le_twice_condEntropy (μ : FiniteDistribution Ω₁) (hμ : μ
 
 theorem scale_transfer_props (ε θ : ℝ) (hε : 0 < ε) (hLeOne : ε ≤ 1) (hθ : 0 < θ) (hGAux6 : θ ≤ 1 / 2) :
     ∃ κ₁ : ℝ, 0 < κ₁ ∧ κ₁ ≤ 1 ∧
-    ∀ {Ω₁ Ω₂ α β γ : Type} (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ → α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
+    ∀ {Ω₁ Ω₂ α β γ : Type} (μ₁ : FiniteDistribution Ω₁) (μ₂ : FiniteDistribution Ω₂) (X : Ω₁ → ℤ) (lam : Ω₁ →
+        α) (Y : Ω₂ → ℤ) (mu : Ω₂ → β)
       (W : Ω₁ × Ω₂ → γ), TailContractionHypotheses ε μ₁ μ₂ X lam Y mu W → ∀ r : ℕ, 1 ≤ r → θ < totalAbsTailProb μ₁ μ₂ X Y (r - 1 : ℕ) →
       κ₁ ≤ ((μ₁.abelianProd μ₂).copyFiltration W).hProb2 (fun p => (⌈κ₁ * r⌉₊ : ℤ) ≤ |Y p.1.2 - Y p.2.2|) := by
   set t := ε * θ / 24 with ht

@@ -43,18 +43,18 @@ open StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Sche
 
 theorem arithmetic_proof_inputs : ArithmeticProofInputs where
   sizes := ProofSteps.transcendence_basis_alg_size
-  derivativeUnitDrop := ProofSteps.derivative_unit_drop
+  derivation_step := ProofSteps.derivative_unit_drop
   fraction := ProofSteps.valuation_integrality_criterion
-  exists_sum_bound := ProofSteps.valuation_power_relation
+  power_relation := ProofSteps.valuation_power_relation
   descend := ProofSteps.valuation_domination
-  coordinateValuationProps := ProofSteps.coordinate_valuation_props
-  exists_bad_primes := ProofSteps.derivation_integrality ProofSteps.transcendence_basis_alg_size ProofSteps.valuation_integrality_criterion ProofSteps.valuation_power_relation
+  residue_step := ProofSteps.coordinate_valuation_props
+  ramification_modulus2 := ProofSteps.derivation_integrality ProofSteps.transcendence_basis_alg_size ProofSteps.valuation_integrality_criterion ProofSteps.valuation_power_relation
     (ProofSteps.log_derivative_extension (TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point)
       TensorValuationExtension.derivation_lift_to_algebraic_closure) ProofSteps.integral_closure_adjoin
-  iteratedDerivatives := ProofSteps.iterated_derivative_bounds
-  derivationDetCriterion := ProofSteps.derivation_det_facts
+  iterated_derivatives := ProofSteps.iterated_derivative_bounds
+  det_criterion := ProofSteps.derivation_det_facts
   derivationExtension := EffectiveDerivationBounds.criterion_drop_finiteness (EffectiveDerivationBounds.pole_to_criterion LogJacobianBounds.exists_pole_valuation EffectiveDerivationBounds.valuation_derivation_bound)
-  boundedLogDerivative := IdealSheafHeightBounds.derive_log_derivative_escape LogJacobianBounds.exists_pole_valuation EffectiveDerivationBounds.valuation_derivation_bound IdealSheafHeightBounds.divisorial_comap_of_algebraic
+  ideal_sheaf_bound := IdealSheafHeightBounds.derive_log_derivative_escape LogJacobianBounds.exists_pole_valuation EffectiveDerivationBounds.valuation_derivation_bound IdealSheafHeightBounds.divisorial_comap_of_algebraic
   base := IdealSheafHeightBounds.divisorial_over_number_field
   closure := TensorValuationExtension.derivation_lift_to_algebraic_closure
   slot_optional_label_card_le := absolute_value_and_basis_data.slot_optional_label_card_le

@@ -39,34 +39,34 @@ theorem finite_bddAbove {κ ι : Type} [Fintype κ] [Fintype ι] (f : κ → ι 
       (Finset.mem_univ i)).trans (Finset.single_le_sum (f := fun p => ∑ i, |f p i|)
         (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ p)))⟩
 
-theorem lift_index_ne_top {A : LocalExpansionData} (hEnergyAux : satisfiesDegreeBound A.dg) {ι κ : Type} [Fintype ι] [Fintype κ]
+theorem lift_index_ne_top {A : LocalExpansionData} (hDegree16 : satisfiesDegreeBound A.dg) {ι κ : Type} [Fintype ι] [Fintype κ]
     (t : Matrix κ ι A.CoordPolynomial) (S : A.M.Sub ι) (hS : A.B.Generated S) (ℓ : Nat.Primes) : A.B.opDefect ℓ t S ≠ ∞ := by
   obtain ⟨c, hc, hle⟩ := finite_bddAbove fun p i => logHouse (t p i)
-  exact (hEnergyAux t S c ∅ hS hc hle).1 ℓ
+  exact (hDegree16 t S c ∅ hS hc hle).1 ℓ
 
 theorem op_pow_le_tower (A : LocalExpansionData) (ℓ : Nat.Primes) (a : A.CoordPolynomial) (Z : ℕ → A.M.Sub Unit) (r : ℕ) :
     A.B.op ℓ (Matrix.of fun _ _ : Unit => a ^ r) (A.bracket2 ℓ).T.o ≤ weightedLiftSup A ℓ a Z r :=
   le_sup_right
 
-theorem valuation_sum_le_rel (hExpansionInput : WeightedLiftRelLowerBound) (hExpansionAux7 : CoprimeRelSumBound) (hSelect : EvalLiftLeWeightedSup) {A : LocalExpansionData} {k R H : ℕ}
+theorem valuation_sum_le_rel (hWeightedLiftLower : WeightedLiftRelLowerBound) (hCoprimeRelSum : CoprimeRelSumBound) (hEvalLiftLe : EvalLiftLeWeightedSup) {A : LocalExpansionData} {k R H : ℕ}
     {N : Fin k → ℤ} {z : Fin k → A.M.F} (C : A.SaturatedFiltration k R H N z) (ℓ : Nat.Primes) (s : A.CoordPolynomial) (Q e : ℕ)
     (a : Fin k → A.CoordPolynomial) (U : A.M.Sub Unit) (ha : ∀ v, a v ≠ 0 ∧ DividesAt ℓ (a v) (s - N v * Q))
-    (hSelection : Pairwise fun v w => IsCoprimeAt ℓ (a v) (a w)) :
+    (hPairwise4 : Pairwise fun v w => IsCoprimeAt ℓ (a v) (a w)) :
     ∑ v, ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ (a v)) / A.dim * ∑ i ∈ Finset.range (2 * R),
         max (FiniteRankModel.size2 U - FiniteRankModel.size2 ((z v).step ((R : ℝ) - i))) 0) ≤
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) (A.B.op ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e) (A.B.placeImage ℓ (C.E.product_le_sections e))) := by
-  refine (Finset.sum_le_sum fun v _ => hExpansionInput A ℓ (a v) (fun i => (z v).step ((R : ℝ) - i)) (2 * R) U (ha v).1
+  refine (Finset.sum_le_sum fun v _ => hWeightedLiftLower A ℓ (a v) (fun i => (z v).step ((R : ℝ) - i)) (2 * R) U (ha v).1
     fun i i' h => (z v).anti (by have : (i : ℝ) ≤ i' := Nat.cast_le.2 h; linarith)).trans ?_
-  exact hExpansionAux7 A ℓ k (fun v => a v ^ (2 * R)) (fun v => weightedLiftSup A ℓ (a v) (fun i => (z v).step ((R : ℝ) - i)) (2 * R))
-    _ U (fun v w hvw => ell_coprime_pow ℓ.2 (hSelection hvw) (2 * R))
-    fun v => ⟨op_pow_le_tower _ _ _ _ _, hSelect A C ℓ s (a v) Q e v (ha v).2⟩
+  exact hCoprimeRelSum A ℓ k (fun v => a v ^ (2 * R)) (fun v => weightedLiftSup A ℓ (a v) (fun i => (z v).step ((R : ℝ) - i)) (2 * R))
+    _ U (fun v w hvw => ell_coprime_pow ℓ.2 (hPairwise4 hvw) (2 * R))
+    fun v => ⟨op_pow_le_tower _ _ _ _ _, hEvalLiftLe A C ℓ s (a v) Q e v (ha v).2⟩
 
 end CoprimeCongruenceBound
 
 open CoprimeCongruenceBound in
 theorem coprime_congruence_bound : CoprimeCongruenceBound := by
-  intro hExpansionInput hExpansionAux7 hSelect hExistsCoprimeProduct hJetEstimate hCardinalityBounds A k R H N z C s Q hParameterBounds hPowNeZero hQ hAuxCondition
-  obtain ⟨-, hEnergyAux⟩ := hParameterBounds
+  intro hWeightedLiftLower hCoprimeRelSum hEvalLiftLe hExistsCoprimeProduct hJetEstimate hCardinalityBounds A k R H N z C s Q hParameterBounds hPowNeZero hQ hAuxCondition
+  obtain ⟨-, hDegree16⟩ := hParameterBounds
   set u : Fin k → A.CoordPolynomial := fun v => s - (N v : A.CoordPolynomial) * (Q : A.CoordPolynomial)
   have hu0 : ∀ v, u v ≠ 0 := fun v => sub_ne_zero.2 (hPowNeZero v)
   have hX : 0 ≤ Real.log (2 * H) := by
@@ -85,17 +85,17 @@ theorem coprime_congruence_bound : CoprimeCongruenceBound := by
     have : |N v - N w| ≤ 2 * (H : ℤ) := (abs_sub _ _).trans (by linarith)
     rw [← Int.cast_abs]
     exact_mod_cast this
-  obtain ⟨𝔓, a, hPrimeFamily, ha, hSelection, hx⟩ := hExistsCoprimeProduct A.F k u (Real.log (2 * H)) hu0 hX pair
+  obtain ⟨𝔓, a, hPrimeFamily, ha, hPairwise4, hx⟩ := hExistsCoprimeProduct A.F k u (Real.log (2 * H)) hu0 hX pair
   refine ⟨𝔓, fun v => ∑ ℓ ∈ 𝔓, Real.log ℓ * (padicValInt ℓ (Algebra.norm ℤ (a ℓ v)) / Module.finrank ℚ A.F),
     hPrimeFamily, hx, ?_⟩
-  obtain ⟨-, hint, -, hSupport, -⟩ := hCardinalityBounds A C s Q hPowNeZero hQ
+  obtain ⟨-, hint, -, hCardBound18, -⟩ := hCardinalityBounds A C s Q hPowNeZero hQ
   set y := vectorJet C s Q with hy
   have hz : ∀ v, LocalModels.IsIntegerStep (z v) R := fun v => by
     have := C.E.int v
     rwa [C.component2 v, C.range v] at this
   have hLogBound28 : ∀ ℓ : Nat.Primes, 0 ≤ Real.log ℓ := fun ℓ =>
     Real.log_nonneg (Nat.one_le_cast.2 ℓ.2.one_lt.le)
-  obtain ⟨-, hint, -, hSupport, -⟩ := hCardinalityBounds A C s Q hPowNeZero hQ
+  obtain ⟨-, hint, -, hCardBound18, -⟩ := hCardinalityBounds A C s Q hPowNeZero hQ
   have hz : ∀ v, LocalModels.IsIntegerStep (z v) R := fun v => by
     have := C.E.int v
     rwa [C.component2 v, C.range v] at this
@@ -106,15 +106,15 @@ theorem coprime_congruence_bound : CoprimeCongruenceBound := by
         max (FiniteRankModel.size2 ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ))) - FiniteRankModel.size2 ((z v).step ((R : ℝ) - i))) 0) ≤
       (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))).toReal := by
     intro j _ ℓ _
-    have hfin := lift_index_ne_top hEnergyAux (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))
+    have hfin := lift_index_ne_top hDegree16 (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))
       (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) (j + 1) (j + 1)).2 ℓ
-    have hle := valuation_sum_le_rel hExpansionInput hExpansionAux7 hSelect C ℓ s Q (j + 1) (a ℓ) ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ)))
-      (ha ℓ) (hSelection ℓ)
-    rw [← (hSupport j).2] at hle
+    have hle := valuation_sum_le_rel hWeightedLiftLower hCoprimeRelSum hEvalLiftLe C ℓ s Q (j + 1) (a ℓ) ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ)))
+      (ha ℓ) (hPairwise4 ℓ)
+    rw [← (hCardBound18 j).2] at hle
     rw [← ENNReal.ofReal_le_iff_le_toReal hfin, ENNReal.ofReal_sum_of_nonneg fun v _ =>
       mul_nonneg (div_nonneg (Nat.cast_nonneg _) (zero_le_one.trans A.one_le_dim2))
         (Finset.sum_nonneg fun _ _ => le_max_right _ _)]
-    rw [← (hSupport j).2]
+    rw [← (hCardBound18 j).2]
     exact hle
   have comon : ∀ v, ((k * R : ℝ) + (vectorJet C s Q).mean2) * (R - (z v).mean2) - norm2 (vectorJet C s Q).center2 * norm2 (z v).center2 ≤
       ∑ j ∈ Finset.range (2 * (k * R)), ∑ i ∈ Finset.range (2 * R),

@@ -50,12 +50,12 @@ theorem exists_minimal_congruence_diagonal (h : Y.PosDef) (k : ν) :
   set q : (ν → ℤ) → ℝ := fun c => (fun a => (c a : ℝ)) ⬝ᵥ Y *ᵥ fun a => (c a : ℝ) with hq
   have hfin : {c | (∃ W : GL ν ℤ, c = fun a => W a k) ∧ q c ≤ q fun a => U₀ a k}.Finite :=
     (finite_integral_quadratic_sublevel h _).subset fun c hc => hc.2
-  obtain ⟨c, ⟨⟨U, rfl⟩, hU⟩, hMin2⟩ := Set.exists_min_image _ q hfin ⟨_, ⟨U₀, rfl⟩, le_rfl⟩
+  obtain ⟨c, ⟨⟨U, rfl⟩, hU⟩, hMin⟩ := Set.exists_min_image _ q hfin ⟨_, ⟨U₀, rfl⟩, le_rfl⟩
   refine ⟨U, fun W i => ?_⟩
   rw [congruence_diag_eq_column_form, congruence_diag_eq_column_form]
   change q (fun a => U a k) ≤ q fun a => W a i
   by_cases hW : q (fun a => W a i) ≤ q fun a => U₀ a k
-  · refine hMin2 _ ⟨⟨W * GeneralLinearGroup.swap ℤ k i, funext fun a => ?_⟩, hW⟩
+  · refine hMin _ ⟨⟨W * GeneralLinearGroup.swap ℤ k i, funext fun a => ?_⟩, hW⟩
     exact (mul_swap_apply_left k i a (W : Matrix ν ν ℤ)).symm
   · exact hU.trans (not_le.1 hW).le
 

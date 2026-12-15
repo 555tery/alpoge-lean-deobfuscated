@@ -57,12 +57,12 @@ private lemma assigned_factors_prod_dvd {v v' : Fin k} {G : Ideal R} (hG : G ≤
     exact hw 𝔭 v
   · exact Nat.zero_le _
 
-private lemma ideal_dvd_assigned_mul_pairwise_prod (G : Fin k → Fin k → Ideal R) (hGNonneg : ∀ v v', G v v' ≠ 0)
+private lemma ideal_dvd_assigned_mul_pairwise_prod (G : Fin k → Fin k → Ideal R) (hGNeZero4 : ∀ v v', G v v' ≠ 0)
     (hG : ∀ v v', v ≠ v' → G v v' ≤ U v ⊔ U v') (v : Fin k) :
     U v ∣ ((normalizedFactors (U v)).filter (w · = v)).prod * ∏ v' ∈ Finset.univ.erase v,
         G v v' := by
   have ha := filtered_factors_prod_ne_zero (w · = v) (hU v)
-  have hP : ∏ v' ∈ Finset.univ.erase v, G v v' ≠ 0 := Finset.prod_ne_zero_iff.2 fun v' _ => hGNonneg v v'
+  have hP : ∏ v' ∈ Finset.univ.erase v, G v v' ≠ 0 := Finset.prod_ne_zero_iff.2 fun v' _ => hGNeZero4 v v'
   rw [dvd_iff_normalizedFactors_le_normalizedFactors (hU v) (mul_ne_zero ha hP),
       normalizedFactors_mul ha hP,
     normalized_factors_filtered_prod, Multiset.le_iff_count]
@@ -239,7 +239,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
   choose D hDCondition using hD'
   set G : Fin k → Fin k → Ideal (𝓞 F) :=
       fun v v' => if v = v' then 1 else Ideal.span {(D v v' : 𝓞 F)} with hGEq2
-  have hGNonneg : ∀ v v', G v v' ≠ 0 := fun v v' => by
+  have hGNeZero4 : ∀ v v', G v v' ≠ 0 := fun v v' => by
     by_cases h : v = v'
     · simp [hGEq2, h]
     · simp only [hGEq2, h, ↓reduceIte, Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot,
@@ -253,7 +253,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
   have hANe : ∀ v, A v ≠ 0 := fun v => filtered_factors_prod_ne_zero _ (hU v)
   have hADvd : ∀ v, A v ∣ U v := fun v => filtered_factors_prod_dvd _ (hU v)
   have hUDvd : ∀ v, U v ∣ A v * ∏ v' ∈ Finset.univ.erase v, G v v' :=
-    ideal_dvd_assigned_mul_pairwise_prod U hU w hw G hGNonneg hG
+    ideal_dvd_assigned_mul_pairwise_prod U hU w hw G hGNeZero4 hG
   have hgen : ∀ (ℓ : Nat.Primes) v, ∃ (a : 𝓞 F) (𝔟 : Ideal (𝓞 F)), a ≠ 0 ∧ 𝔟 ≠ ⊥ ∧
       Ideal.span {a} = A v * 𝔟 ∧ 𝔟 ⊔ Ideal.span {((ℓ : ℕ) : 𝓞 F)} = ⊤ := fun ℓ v => by
     have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
@@ -303,7 +303,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
       exact hANe v
     have hNormNe : Ideal.absNorm (∏ v' ∈ Finset.univ.erase v, G v v') ≠ 0 := by
       rw [Ne, Ideal.absNorm_eq_zero_iff]
-      exact Finset.prod_ne_zero_iff.2 fun v' _ => hGNonneg v v'
+      exact Finset.prod_ne_zero_iff.2 fun v' _ => hGNeZero4 v v'
     have hAddMem : ∀ ℓ : Nat.Primes,
         padicValInt ℓ (Algebra.norm ℤ (a ℓ v)) = (Ideal.absNorm (A v)).factorization ℓ :=
             fun ℓ => by
@@ -329,7 +329,7 @@ theorem exists_prime_log_norm_approximation : LocalCoprimeDivisorSelection := by
       rw [map_prod, Nat.cast_prod, Real.log_prod fun v' _ => by
         have h : Ideal.absNorm (G v v') ≠ 0 := by
           rw [Ne, Ideal.absNorm_eq_zero_iff]
-          exact hGNonneg v v'
+          exact hGNeZero4 v v'
         exact_mod_cast h]
       calc ∑ v' ∈ Finset.univ.erase v, Real.log (Ideal.absNorm (G v v'))
           ≤ ∑ v' ∈ Finset.univ.erase v, (Module.finrank ℚ F : ℝ) * X :=

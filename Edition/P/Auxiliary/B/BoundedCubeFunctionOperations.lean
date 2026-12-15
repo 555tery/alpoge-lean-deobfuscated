@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -30,7 +31,8 @@ def IsCoordinateOrZero (g : (ι → LatticeExpression l) → LatticeExpression l
 omit [Val] in
 lemma IsCoordinateOrZero.coord3 (i : ι) : IsCoordinateOrZero fun x : ι → LatticeExpression l => x i := ⟨some i, fun _ => rfl⟩
 omit [Val] in
-lemma IsCoordinateOrZero.opt (o : Option κ) (r : κ → ι) : IsCoordinateOrZero fun x : ι → LatticeExpression l => o.elim 0 fun k => x (r k) :=
+lemma IsCoordinateOrZero.opt (o : Option κ) (r : κ → ι) : IsCoordinateOrZero fun x : ι → LatticeExpression l =>
+    o.elim 0 fun k => x (r k) :=
   ⟨o.map r, fun _ => by cases o <;> rfl⟩
 
 lemma auxiliary_space_finset_sum2 {J : Type} [Fintype J] {Φ : J → (ι → F) → LaurentPoly} (h : ∀ c, hasSizeBound s (Φ c)) :
@@ -53,7 +55,8 @@ lemma mono (h : IsBoundedCubeFunction D j s f) (hs : s ≤ s') : IsBoundedCubeFu
 
 lemma congr (h : IsBoundedCubeFunction D j s f) (e : ∀ a, g a = f a) : IsBoundedCubeFunction D j s g := by rwa [funext e]
 
-lemma comp [Nonempty κ] (h : IsBoundedCubeFunction D j s f) {t : (κ → LatticeExpression l) → ι → LatticeExpression l} (ht : ∀ i, IsCoordinateOrZero (t · i)) :
+lemma comp [Nonempty κ] (h : IsBoundedCubeFunction D j s f) {t : (κ → LatticeExpression l) → ι →
+    LatticeExpression l} (ht : ∀ i, IsCoordinateOrZero (t · i)) :
     IsBoundedCubeFunction D j s fun x => f (t x) := by
   refine ⟨hasSizeBound.comp h.1 (g := fun x q => t (fun k p => x (k, p)) q.1 q.2) fun q => ?_, fun a => h.2 _⟩
   obtain ⟨r, hr⟩ := ht q.1
@@ -97,7 +100,8 @@ lemma add {J : Type} [Fintype J] {f : J → (ι → LatticeExpression l) → Lau
 lemma eq {J : Type} [Fintype J] (a b : J → ι) :
     IsBoundedCubeFunction D j (card J * 2 ^ l) fun x : ι → LatticeExpression l => indicator2 (∀ c, x (a c) = x (b c)) := by
   refine ⟨?_, fun x => ⟨(IsSign.indicator2 _).f670928, (norm_indicator_le_one _).trans (one_le_pow₀ one_le_two)⟩⟩
-  refine congr_fun2 (of_size_le (indicator_forall fun c => indicator_forall fun p : BinaryVector l => atom_relation (DependsOnOneCoord.coord3 (a c, p)) (DependsOnOneCoord.coord3 (b c, p))
+  refine congr_fun2 (of_size_le (indicator_forall fun c => indicator_forall fun p : BinaryVector l =>
+      atom_relation (DependsOnOneCoord.coord3 (a c, p)) (DependsOnOneCoord.coord3 (b c, p))
     (DependsOnOneCoord.coord3 (a c, p)) fun u v _ => u = v) (by simp)) fun x => bool_indicator_congr ?_
   simp only [funext_iff]
 

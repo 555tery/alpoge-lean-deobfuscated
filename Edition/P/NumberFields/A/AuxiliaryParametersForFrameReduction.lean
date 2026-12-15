@@ -41,7 +41,7 @@ def frameValueContext (S : IntervalDimensionModel A n) (Q V U j₀ : ℕ) (J t :
   S := S
   r := Ω.r
   mon := Ω.mon
-  unitSection := Ω.one
+  monEmptyEq := Ω.one
   x := 0
   J := J
   Q := Q
@@ -50,7 +50,7 @@ def frameValueContext (S : IntervalDimensionModel A n) (Q V U j₀ : ℕ) (J t :
   D₀ := J ^ 2
   D₁ := J ^ (5 / 4 : ℝ)
   hXAux := t ^ 2
-  zInW := J / (Q : ℝ) ^ 12 + 3 * t ^ 2
+  kernelMap := J / (Q : ℝ) ^ 12 + 3 * t ^ 2
   ρ := ⌊J ^ (1 / 10 : ℝ)⌋₊
   ρ₀ := Q ^ 45 * (liftContext S V U J t).ρ
   ρ₁ := (liftContext S V U J t).ρ

@@ -23,18 +23,18 @@ structure CellDecomposition : Prop where
   polynomial_action : FiltrationProperties
   hSeriesAux2 : NormalizedBasisChangeProperties
   hSeriesEstimates : BasisChangePolynomialCriterion
-  newton_power_sum_recurrence : FirstOrderNormalizationLift
+  normalization3 : FirstOrderNormalizationLift
   pullback_unique : DirectionalRigidity
   normalForm : UniqueNormalization
   hNormalFormData : FieldBasisChangeAndExtension
-  exists_twisted_conj : PolynomialBounds2
+  normal_form_step : PolynomialBounds2
   hExtensionData : FiniteNormalizedFamilyAfterExtension
   extensions : DVRCompletionAndRamification
   model : ImportedModel
   exists_dominated_localRing : SemistableReduction
   hWeightRelation2 : MainBounds
   hBoxAux4 : PowerConditionProperties
-  simple_root_log_derivative_bound : SmoothPointCriterion
+  reduction_step4 : SmoothPointCriterion
   hModelInput5 : IntegralClosureAndPointCriteria
   hModelEstimates : FiniteDiscriminantExistence
   hModelReduction : PointedCurveFiltrationModels
@@ -106,12 +106,12 @@ structure AuxiliaryParameterEstimates : Prop where
   hRelationData : StandardBoundsFromPairBounds
   hSeriesAux2 : NormalizedChangesFromSeries
   hSeriesEstimates : PolynomialCriterionFromChanges
-  newton_power_sum_recurrence : FirstOrderLiftFromSeries
+  normalization3 : FirstOrderLiftFromSeries
   pullback_unique : MainImplication2
   normalForm : NormalFormFromBasisChanges
   hNormalFormData : FieldExtensionFromNormalForm
-  exists_twisted_conj : CompleteLiftFromFirstOrderLift
-  hPowTwentyOne : DualNumberLifting
+  normal_form_step : CompleteLiftFromFirstOrderLift
+  base_locus : DualNumberLifting
   hExtensionData : FiniteFamilyFromRigidity
   extensions : DVRCompletionAndRamification
   model : ImportedModelFromSeries
@@ -119,7 +119,7 @@ structure AuxiliaryParameterEstimates : Prop where
   exists_dualising_not_nodal : MonomialLiftFromSeries
   hWeightRelation2 : MainBoundsFromWeightedBound
   hBoxAux4 : PowerPropertiesFromSeries
-  simple_root_log_derivative_bound : PairAlgebraFromSeries
+  reduction_step4 : PairAlgebraFromSeries
   hModelInput5 : IntegralClosureCriteriaFromSeries
   hModelEstimates : DiscriminantFromPointCriteria
   hModelReduction : PointedModelsFromNormalForm
@@ -141,32 +141,32 @@ theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) : Cell
     ⟨hBaseInput8, base2, root, hReduce, move, hMinimalVectors, relation, pair, generate, hRelationData⟩
   have hSeriesAux2 : NormalizedBasisChangeProperties := s.hSeriesAux2 polynomial_action
   have hSeriesEstimates : BasisChangePolynomialCriterion := s.hSeriesEstimates polynomial_action hSeriesAux2
-  have newton_power_sum_recurrence : FirstOrderNormalizationLift := s.newton_power_sum_recurrence polynomial_action
-  have pullback_unique : DirectionalRigidity := s.pullback_unique polynomial_action hSeriesAux2 newton_power_sum_recurrence
+  have normalization3 : FirstOrderNormalizationLift := s.normalization3 polynomial_action
+  have pullback_unique : DirectionalRigidity := s.pullback_unique polynomial_action hSeriesAux2 normalization3
   have normalForm : UniqueNormalization := s.normalForm polynomial_action hSeriesAux2
   have hNormalFormData : FieldBasisChangeAndExtension := s.hNormalFormData polynomial_action normalForm
-  have exists_twisted_conj : PolynomialBounds2 := s.exists_twisted_conj
-    polynomial_action hSeriesAux2 hSeriesEstimates newton_power_sum_recurrence normalForm
-  have hPowTwentyOne : DualNumberLifting := s.hPowTwentyOne
+  have normal_form_step : PolynomialBounds2 := s.normal_form_step
+    polynomial_action hSeriesAux2 hSeriesEstimates normalization3 normalForm
+  have base_locus : DualNumberLifting := s.base_locus
   have hExtensionData : FiniteNormalizedFamilyAfterExtension := s.hExtensionData
-    polynomial_action hSeriesAux2 hSeriesEstimates pullback_unique hPowTwentyOne
+    polynomial_action hSeriesAux2 hSeriesEstimates pullback_unique base_locus
   have extensions : DVRCompletionAndRamification := s.extensions
   have model : ImportedModel := s.model polynomial_action
   have exists_dominated_localRing : SemistableReduction := s.exists_dominated_localRing
-    polynomial_action hSeriesAux2 hNormalFormData exists_twisted_conj extensions model
+    polynomial_action hSeriesAux2 hNormalFormData normal_form_step extensions model
   have exists_dualising_not_nodal : MonomialLiftOfResiduePowers := s.exists_dualising_not_nodal polynomial_action
   have hWeightRelation2 : MainBounds := s.hWeightRelation2
     polynomial_action hSeriesAux2 hNormalFormData extensions model exists_dominated_localRing exists_dualising_not_nodal
   have hBoxAux4 : PowerConditionProperties := s.hBoxAux4 polynomial_action
-  have simple_root_log_derivative_bound : SmoothPointCriterion := s.simple_root_log_derivative_bound polynomial_action
+  have reduction_step4 : SmoothPointCriterion := s.reduction_step4 polynomial_action
   have hModelInput5 : IntegralClosureAndPointCriteria := s.hModelInput5 polynomial_action
-  have hModelEstimates : FiniteDiscriminantExistence := s.hModelEstimates polynomial_action simple_root_log_derivative_bound hModelInput5
+  have hModelEstimates : FiniteDiscriminantExistence := s.hModelEstimates polynomial_action reduction_step4 hModelInput5
   have hModelReduction : PointedCurveFiltrationModels := s.hModelReduction
     polynomial_action normalForm hNormalFormData model hModelInput5
   have hCellInput2 : SmoothDiskFromScaledCoefficients := s.hCellInput2 polynomial_action
   have cells : CellDecomposition :=
-    ⟨polynomial_action, hSeriesAux2, hSeriesEstimates, newton_power_sum_recurrence, pullback_unique, normalForm, hNormalFormData, exists_twisted_conj, hExtensionData, extensions,
-      model, exists_dominated_localRing, hWeightRelation2, hBoxAux4, simple_root_log_derivative_bound, hModelInput5, hModelEstimates, hModelReduction, hCellInput2⟩
+    ⟨polynomial_action, hSeriesAux2, hSeriesEstimates, normalization3, pullback_unique, normalForm, hNormalFormData, normal_form_step, hExtensionData, extensions,
+      model, exists_dominated_localRing, hWeightRelation2, hBoxAux4, reduction_step4, hModelInput5, hModelEstimates, hModelReduction, hCellInput2⟩
   exact cells
 
 end ArithmeticCore.MilnorWood2.Genus2.LaurentFiltrations

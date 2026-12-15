@@ -22,10 +22,10 @@ abbrev RealizationFunctionRing (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A] 
 
 variable {p : ℕ} [Fact p.Prime] {A : Type} [CommRing A]
 
-def WittPoint.localBallFamily (x : WittPoint p A) : A →+* PrimeCoordinates.PrimeFieldClosure p := WittVector.constantCoeff.comp x
+def WittPoint.residueMap8 (x : WittPoint p A) : A →+* PrimeCoordinates.PrimeFieldClosure p := WittVector.constantCoeff.comp x
 
 variable (p) in
-def residueEvaluation : A →+* RealizationFunctionRing p A := RingHom.pi fun x => x.localBallFamily
+def residueEvaluation : A →+* RealizationFunctionRing p A := RingHom.pi fun x => x.residueMap8
 
 variable (p) in
 def firstWittCoeffFn (a : A) : RealizationFunctionRing p A := fun x => (x a).coeff 1

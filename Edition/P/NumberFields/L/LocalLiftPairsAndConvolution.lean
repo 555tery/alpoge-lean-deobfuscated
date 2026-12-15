@@ -9,7 +9,7 @@ import P.Auxiliary.W.WeightedFrobeniusConvolutionBound
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 abbrev LocalLiftPair (A : LocalExpansionData) := A.M.Sub Unit × ∀ ℓ : Nat.Primes, (A.bracket2 ℓ).T.toSubmoduleModel.Sub Unit
@@ -36,4 +36,4 @@ end LocalLiftPair
 def liftedConvolution (r : ℕ) (Y Z : ℤ → A.M.Sub Unit) (i : ℤ) : LocalLiftPair A :=
   LatticeConvolution.conv r (fun j => canonicalLift (Y j)) (fun j => canonicalLift (Z j)) i
 
-end ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+end ArithmeticCore.NumberFields.BoxEstimates.BoxBounds

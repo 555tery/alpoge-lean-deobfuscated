@@ -29,25 +29,25 @@ variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint 
 include hnum hden
 
 omit hnum hden in
-private theorem differential_ratio_ne_zero : derivWithRespectTo X.F (C.chartX3 A) (C.chartX3 B) ≠ 0 := by
-  have hA' := ((C.isChart_ev_range A).plane_model).transcendental
+private theorem differential_ratio_ne_zero : derivativeWrt X.F (C.chartX3 A) (C.chartX3 B) ≠ 0 := by
+  have hA' := ((C.localCharts A).plane_model).transcendental
   have hA := separating_of_transcendental_map X.closure2 X.L hA'
-  have hB := separating_of_transcendental_map X.closure2 X.L ((C.isChart_ev_range B).plane_model).transcendental
+  have hB := separating_of_transcendental_map X.closure2 X.L ((C.localCharts B).plane_model).transcendental
   intro h0
-  have h1 := normalized_deriv_chain_rule hA hB (algebraMap X.K X.L (C.chartX3 A))
-  rw [deriv_self_of_separating hA, ← differential_base_change X.closure2 X.L hA', h0, map_zero, zero_mul] at h1
+  have h1 := derivative_chain_rule2 hA hB (algebraMap X.K X.L (C.chartX3 A))
+  rw [derivative_self hA, ← differential_base_change X.closure2 X.L hA', h0, map_zero, zero_mul] at h1
   exact one_ne_zero h1
 theorem operator_eval_eq :
     aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) den num) =
-      C.chartDerivative2 A * (C.coordinateRatio4 A B 0 * C.chartDerivative2 A) ^ 2 * derivWithRespectTo X.F (C.chartX3 A) (C.chartX3 B) := by
-  have hp := (C.isChart_ev_range A).plane_model
-  have hd : derivWithRespectTo X.F (C.chartX3 A) (C.chartX3 A) = 1 :=
+      C.chartDerivative2 A * (C.coordinateRatio4 A B 0 * C.chartDerivative2 A) ^ 2 * derivativeWrt X.F (C.chartX3 A) (C.chartX3 B) := by
+  have hp := (C.localCharts A).plane_model
+  have hd : derivativeWrt X.F (C.chartX3 A) (C.chartX3 A) = 1 :=
     FrobeniusPointReduction.deriv_self_of_transcendental X.closure2 X.L hp.transcendental
   have hDerivative (u : X.F[X][Y]) : aevalAeval (C.chartX3 A) (C.chartY3 A) (curveDerivation2 (C.G A) u) =
-      C.chartDerivative2 A * derivWithRespectTo X.F (C.chartX3 A) (aevalAeval (C.chartX3 A) (C.chartY3 A) u) := by
-    simpa [hd] using eval_curveDerivation_mul_dx (derivWithRespectTo X.F (C.chartX3 A)) hp.aeval_eq_zero u
-  obtain ⟨hNonneg, hP, -⟩ := (C.isChart_ev_range A).ne_zero_of_ne_zero
-  obtain ⟨hB0, -, -⟩ := (C.isChart_ev_range B).ne_zero_of_ne_zero
+      C.chartDerivative2 A * derivativeWrt X.F (C.chartX3 A) (aevalAeval (C.chartX3 A) (C.chartY3 A) u) := by
+    simpa [hd] using eval_curveDerivation_mul_dx (derivativeWrt X.F (C.chartX3 A)) hp.aeval_eq_zero u
+  obtain ⟨hNonneg, hP, -⟩ := (C.localCharts A).ne_zero_of_ne_zero
+  obtain ⟨hB0, -, -⟩ := (C.localCharts B).ne_zero_of_ne_zero
   have hq : aevalAeval (C.chartX3 A) (C.chartY3 A) num =
       C.chartX3 B * aevalAeval (C.chartX3 A) (C.chartY3 A) den := by
     rw [hnum.eq, hden.eq]
@@ -58,8 +58,8 @@ theorem operator_eval_eq :
   ring
 
 theorem operator_eval_ne_zero : aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) den num) ≠ 0 := by
-  obtain ⟨hNonneg, hP, -⟩ := (C.isChart_ev_range A).ne_zero_of_ne_zero
-  obtain ⟨hB0, -, -⟩ := (C.isChart_ev_range B).ne_zero_of_ne_zero
+  obtain ⟨hNonneg, hP, -⟩ := (C.localCharts A).ne_zero_of_ne_zero
+  obtain ⟨hB0, -, -⟩ := (C.localCharts B).ne_zero_of_ne_zero
   rw [C.operator_eval_eq A B hnum hden]
   refine mul_ne_zero (mul_ne_zero hP (pow_ne_zero _ (mul_ne_zero ?_ hP))) (C.differential_ratio_ne_zero A B)
   simp only [coordinateRatio4]
@@ -80,13 +80,13 @@ private theorem valuation_algebra_map_eq_one8 (P : Place2 X.closure2 X.L) {c : X
 private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
     (C.eventual_base_mem (.inl A)).IsIntegralOverParameter (aeval (C.chartX3 A) ((C.additional_joint_input_proof A * C.normalizedConstantCoeff2 A B) ^ (s.coverExponent - 1)) /
       aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) den num)) := by
-  have hA : IsSeparatingPlaneChart _ _ _ := C.isChart_ev_range A
-  have hB : IsSeparatingPlaneChart _ _ _ := C.isChart_ev_range B
-  have hpAux2 := (C.isChart_ev_range A).plane_model
+  have hA : IsSeparatingPlaneChart _ _ _ := C.localCharts A
+  have hB : IsSeparatingPlaneChart _ _ _ := C.localCharts B
+  have hpAux2 := (C.localCharts A).plane_model
   have hg := s.σ.two_le
   have hinj := map_injective _ (algebraMap X.F X.closure2).injective
   have hnA : ((C.G A).map (mapRingHom (algebraMap X.F X.closure2))).natDegree = s.σ.chartDegree2 := by
-    rw [natDegree_map_eq_of_injective hinj, (C.isChart_ev_range A).natDegree_eq3 hg]
+    rw [natDegree_map_eq_of_injective hinj, (C.localCharts A).natDegree_eq3 hg]
     rfl
   have hn1 : 1 ≤ s.σ.chartDegree2 := by simp only [RectangleRepresentation.chartDegree2]; omega
   have hJNonneg := C.operator_eval_ne_zero A B hnum hden
@@ -180,7 +180,7 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
             aevalAeval (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
               (chartY fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
               (derivative ((C.G A).map (mapRingHom (algebraMap X.F X.closure2))))) ^ 2 *
-          derivWithRespectTo X.closure2 (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
+          derivativeWrt X.closure2 (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la A) i))
             (chartX fun i => algebraMap X.K X.L (evalLinearTriple e (la B) i)) := by
         rw [hIndexJ, C.operator_eval_eq A B hnum hden, map_mul, map_mul, map_pow, map_mul,
           differential_base_change X.closure2 X.L hpAux2.transcendental, hxA, hxB, derivative_map, ← hVal2, coordinateRatio4, map_div₀]
@@ -193,7 +193,7 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
       have hNatCast : TotalDegreeLE s.σ.chartDegree2 num := by
         obtain ⟨N, hN, hT⟩ := C.exists_chart_coordinate_numerator A B 1
         rwa [IsLowDegreeRep.unique2 C A hnum hN]
-      have hW := TotalDegreeLE.weightedCurveOperator ((C.isChart_ev_range A).total_degree_le hg) hNBound2 hNatCast
+      have hW := TotalDegreeLE.weightedCurveOperator ((C.localCharts A).total_degree_le hg) hNBound2 hNatCast
       have hPosVal := hVal2 (weightedCurveOperator (C.G A) den num)
       rw [← hIndexJ] at hPosVal
       have hle := eval_order_le_degree_mul_finrank hA.transcendental hA.chart_y_mem_pole_space
@@ -216,8 +216,8 @@ private theorem quotient_integral (hlc : C.leadCoeffInv A B ≠ 0) :
 theorem exists_pluricanonical_quotient (hlc : C.leadCoeffInv A B ≠ 0) :
     ∃ U, C.IsLowDegreeRep A U (aeval (C.chartX3 A) (C.additional_joint_input_proof A ^ s.coverExponent * C.normalizedConstantCoeff2 A B ^ s.coverExponent) /
       aevalAeval (C.chartX3 A) (C.chartY3 A) (weightedCurveOperator (C.G A) den num)) := by
-  have hpAux2 := (C.isChart_ev_range A).plane_model
-  have hn := (C.isChart_ev_range A).natDegree_eq3 s.σ.two_le
+  have hpAux2 := (C.localCharts A).plane_model
+  have hn := (C.localCharts A).natDegree_eq3 s.σ.two_le
   have hn1 : 1 ≤ s.σ.chartDegree2 := by have := s.σ.two_le; simp only [RectangleRepresentation.chartDegree2]; omega
   obtain ⟨N, -, hN⟩ := Frame.IsIntegralOverParameter.exists_reduced_derivative_numerator (η := C.eventual_base_mem (.inl A)) (y := C.chartY3 A)
     (G := C.G A) hpAux2 (C.quotient_integral A B hnum hden hlc)

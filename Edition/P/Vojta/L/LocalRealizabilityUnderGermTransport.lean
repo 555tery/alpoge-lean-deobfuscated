@@ -8,7 +8,7 @@ import P.Vojta.L.LogJacobianPlaceSumBoundStatements
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial
-open ArithmeticCore.UniformSelection.HeightDescent (Small2 coeffNatAbsSum5)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 
 namespace RealizabilityTransfer
 

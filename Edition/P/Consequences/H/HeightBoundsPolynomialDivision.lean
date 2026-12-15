@@ -12,7 +12,8 @@ import P.Consequences.N.NormalizedHeightsAndPrimeSupport
 
 noncomputable section
 namespace ArithmeticResults.Curves2.IntegralityAtInfinity
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -134,9 +135,11 @@ theorem exists_kernel_span_height_bound {ρ κ : Type} [Fintype κ] (M : Matrix 
     have h0 : (M.submatrix (importedIteratedJumpAckermannBound ∘ e) (sigmaMatrices ∘ e)).det = 0 := by
       by_contra h
       exact hmax ⟨importedIteratedJumpAckermannBound ∘ e, sigmaMatrices ∘ e, h⟩
-    have h1 : (M.submatrix (importedIteratedJumpAckermannBound ∘ e) (sigmaMatrices ∘ e)).det = (M.submatrix importedIteratedJumpAckermannBound sigmaMatrices).det := by
+    have h1 : (M.submatrix (importedIteratedJumpAckermannBound ∘ e) (sigmaMatrices ∘ e)).det =
+        (M.submatrix importedIteratedJumpAckermannBound sigmaMatrices).det := by
       rw [← Matrix.submatrix_submatrix, Matrix.det_submatrix_equiv_self]
-    have h2 : M.submatrix importedIteratedJumpAckermannBound sigmaMatrices = Matrix.fromBlocks A mulSpec fiberTranslationCentralizer Db := by
+    have h2 : M.submatrix importedIteratedJumpAckermannBound sigmaMatrices =
+        Matrix.fromBlocks A mulSpec fiberTranslationCentralizer Db := by
       ext (i | i) (j | j) <;> rfl
     have h3 : (Db - fiberTranslationCentralizer * ⅟A * mulSpec).det = (Db - fiberTranslationCentralizer * ⅟A * mulSpec) () () :=
       Matrix.det_unique _

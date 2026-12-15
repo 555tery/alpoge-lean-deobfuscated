@@ -182,35 +182,35 @@ private theorem formHeight_nonneg2 (l : Fin n → K) : 0 ≤ formHeight2 l := by
   simp at h0
 
 private theorem weightedArchimedeanSup_pos {R : ℕ} {L : Fin R → Fin n → K} {T : Finset (FinitePlace K)}
-    {fI2 : InfinitePlace K → Fin n → Fin R} {fF2 : FinitePlace K → Fin n → Fin R}
-    (hF : PlacewiseLinearIndependent L T fI2 fF2) (b : InfinitePlace K → Fin n → ℝ) {z : Fin n → K} (hz : z ≠ 0) :
-    0 < weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) b z := by
+    {archIndex : InfinitePlace K → Fin n → Fin R} {finiteIndex3 : FinitePlace K → Fin n → Fin R}
+    (hF : PlacewiseLinearIndependent L T archIndex finiteIndex3) (b : InfinitePlace K → Fin n → ℝ) {z : Fin n → K} (hz : z ≠ 0) :
+    0 < weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) b z := by
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
-  have hu : IsUnit (Matrix.of fun i j => L (fI2 w i) j) :=
+  have hu : IsUnit (Matrix.of fun i j => L (archIndex w i) j) :=
     Matrix.linearIndependent_rows_iff_isUnit.mp (hF.1 w)
-  have hM : (Matrix.of fun i j => L (fI2 w i) j) *ᵥ z ≠ 0 := fun h =>
+  have hM : (Matrix.of fun i j => L (archIndex w i) j) *ᵥ z ≠ 0 := fun h =>
     hz (Matrix.mulVec_injective_iff_isUnit.mpr hu (h.trans (Matrix.mulVec_zero _).symm))
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hM
-  have hpos : 0 < Real.exp (-b w i) * w (((Matrix.of fun i j => L (fI2 w i) j) *ᵥ z) i) :=
+  have hpos : 0 < Real.exp (-b w i) * w (((Matrix.of fun i j => L (archIndex w i) j) *ᵥ z) i) :=
     mul_pos (Real.exp_pos _) (InfinitePlace.pos_iff.mpr hi)
   unfold weightedArchimedeanSup
   refine lt_of_lt_of_le hpos ?_
   refine le_ciSup_of_le (Finite.bddAbove_range _) w ?_
   exact le_ciSup (Finite.bddAbove_range fun i =>
-    Real.exp (-b w i) * w (((LocalFormMatrices.ofPlacewiseRows L T fI2 fF2).inf w *ᵥ z) i)) i
+    Real.exp (-b w i) * w (((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w *ᵥ z) i)) i
 
 theorem height_basic_facts : HeightAndSuccessiveMinimaProperties := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro K _ _ n x μ hμ
     exact affineHeight_smul2 x hμ
-  · intro K _ _ n R L T fI2 fF2 x μ hμ
+  · intro K _ _ n R L T archIndex finiteIndex3 x μ hμ
     have hI : ∀ (w : InfinitePlace K) (i : Fin n),
-        w (L (fI2 w i) ⬝ᵥ (μ • x)) / infiniteNorm2 w (μ • x) = w (L (fI2 w i) ⬝ᵥ x) / infiniteNorm2 w x := by
+        w (L (archIndex w i) ⬝ᵥ (μ • x)) / infiniteNorm2 w (μ • x) = w (L (archIndex w i) ⬝ᵥ x) / infiniteNorm2 w x := by
       intro w i
       rw [infiniteNorm_smul, dotProduct_smul, smul_eq_mul, map_mul]
       exact mul_div_mul_left _ _ (InfinitePlace.pos_iff.mpr hμ).ne'
     have hF : ∀ (v : FinitePlace K) (i : Fin n),
-        v (L (fF2 v i) ⬝ᵥ (μ • x)) / finiteNorm2 v (μ • x) = v (L (fF2 v i) ⬝ᵥ x) / finiteNorm2 v x := by
+        v (L (finiteIndex3 v i) ⬝ᵥ (μ • x)) / finiteNorm2 v (μ • x) = v (L (finiteIndex3 v i) ⬝ᵥ x) / finiteNorm2 v x := by
       intro v i
       rw [finiteNorm_smul, dotProduct_smul, smul_eq_mul, map_mul]
       exact mul_div_mul_left _ _ (FinitePlace.pos_iff.mpr hμ).ne'
@@ -238,7 +238,7 @@ theorem height_basic_facts : HeightAndSuccessiveMinimaProperties := by
     refine ⟨h1, h2, h3, ?_⟩
     unfold subspaceHeightParameter
     linarith
-  · intro K _ _ n R L T fI2 fF2 hF a b x lam hS
+  · intro K _ _ n R L T archIndex finiteIndex3 hF a b x lam hS
     obtain ⟨hli, hSCondition⟩ := hS
     refine ⟨fun k => ?_, fun k k' hk => ?_⟩
     · rw [(hSCondition k).2.1]

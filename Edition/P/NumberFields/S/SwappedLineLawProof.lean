@@ -10,14 +10,16 @@ open Filter
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
+    ArithmeticCore.NumberFields
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector)
 
 namespace SwappedLineLaw
 
 variable {p : ℕ} {m : ℕ} {s : LinearGroup p m} {i : ℕ}
 
-theorem survives_swap (hs : IsSwapGenerator s i) (l : ℕ) : PrimeCoordinates.survives s l = PrimeCoordinates.survives 1 (Equiv.swap 0 i l) := by
+theorem survives_swap (hs : IsSwapGenerator s i) (l : ℕ) : PrimeCoordinates.survives s l =
+    PrimeCoordinates.survives 1 (Equiv.swap 0 i l) := by
   simp only [PrimeCoordinates.survives, hs l]
   rfl
 
@@ -39,7 +41,8 @@ theorem hyp_swap_zero (hs : IsSwapGenerator s i) : hyp s 0 = hyp 1 i := by
       exact (Equiv.swap 0 i).injective (h.trans (Equiv.swap_apply_right 0 i).symm)
     · rw [survives_swap hs, Equiv.swap_apply_self]
 
-theorem compatibleAt_swap [Fact p.Prime] (hs : IsSwapGenerator s i) {N : Condition p m} (h : compatibleAt 1 0 N) : compatibleAt 1 i (modularAction s N) := by
+theorem compatibleAt_swap [Fact p.Prime] (hs : IsSwapGenerator s i) {N : Condition p m} (h : compatibleAt 1 0 N) :
+    compatibleAt 1 i (modularAction s N) := by
   have hSpec := h.modularAction s
   rw [mul_one] at hSpec
   unfold compatibleAt at hSpec ⊢
@@ -48,7 +51,8 @@ theorem compatibleAt_swap [Fact p.Prime] (hs : IsSwapGenerator s i) {N : Conditi
 
 variable [Fact p.Prime] {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} {κ : ℝ} {X : TorusOrbits m Ω κ}
 
-theorem mapFilt_act_smul (g : LinearGroup p m) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ) (x : Ω.F) :
+theorem mapFilt_act_smul (g : LinearGroup p m) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Φ :
+    Ω.toSubmoduleModel.Hom M.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ) (x : Ω.F) :
     mapFilt h (X.a g • x) = mapFilt ((X.act.hom_preserves_rank g).comp h) x :=
   Filtration2.ext (funext fun _ => rfl)
 
@@ -69,7 +73,8 @@ theorem swapped_line_law : SwappedLineLaw := by
   have law := congrArg (X.a s • ·) (Λ.val_sup_add_val_inf2 v j hNz hv hj)
   simp only [ValPreservingAut.smul_box] at law
   rwa [fix, X.action_smul_zeta s (.inl (linePoint_fg (basisVector 0) (m + 1 - j))),
-    X.action_smul_zeta s (.inl (Submodule.fg_span_singleton (basisVector 0 : LevelVector p m))), act_linePoint, act_span, Set.image_singleton,
+    X.action_smul_zeta s (.inl (Submodule.fg_span_singleton (basisVector 0 : LevelVector p m))), act_linePoint,
+        act_span, Set.image_singleton,
     swap_basisVector_zero hs] at law
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.ProjectiveLineIndex

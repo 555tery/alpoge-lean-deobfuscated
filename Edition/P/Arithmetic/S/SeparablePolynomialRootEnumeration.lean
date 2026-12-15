@@ -36,13 +36,13 @@ theorem separable_splitting_factorization : separableSplittingFieldFactorization
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap F L).injective
   have : FiniteDimensional ℚ L := Module.Finite.trans F L
   have : NumberField L := ⟨⟩
-  have hMapEq12 : (f.map (algebraMap F L)).natDegree = f.natDegree :=
+  have hNatDegreeMap : (f.map (algebraMap F L)).natDegree = f.natDegree :=
     natDegree_map_eq_of_injective (algebraMap F L).injective f
   obtain ⟨e, he, hProductSqBound⟩ := separableSplittingFieldFactorization.exists_injective_roots_factorization (f.map (algebraMap F L)) (hm.map _)
     (SplittingField.splits f) (nodup_roots (hs.map))
-  exact ⟨L, inferInstance, inferInstance, inferInstance, e ∘ Fin.cast hMapEq12.symm,
+  exact ⟨L, inferInstance, inferInstance, inferInstance, e ∘ Fin.cast hNatDegreeMap.symm,
     he.comp (Fin.cast_injective _), by
       refine hProductSqBound.trans ?_
-      exact (Fintype.prod_equiv (finCongr hMapEq12.symm) _ _ (fun _ => rfl)).symm⟩
+      exact (Fintype.prod_equiv (finCongr hNatDegreeMap.symm) _ _ (fun _ => rfl)).symm⟩
 
 end ArithmeticCore.ReciprocalDifferenceHeights.Frame.EffectiveMixedShimuraModelForm

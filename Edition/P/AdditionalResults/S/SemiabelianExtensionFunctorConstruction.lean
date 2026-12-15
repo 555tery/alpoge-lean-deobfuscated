@@ -23,8 +23,8 @@ abbrev CoordinateFamily (R : Type) [CommRing R] [Algebra K R] : Type := Over.mk 
 
 variable {G} {R S : Type} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]
 
-def mapAffinePoint (f : R →ₐ[K] S) : CoordinateFamily G R →* CoordinateFamily G S where
-  toFun P := specOver2 f ≫ P
+def pointsMapOfAlgHom (f : R →ₐ[K] S) : CoordinateFamily G R →* CoordinateFamily G S where
+  toFun P := specOverMap4 f ≫ P
   map_one' := MonObj.comp_one _
   map_mul' P Q := MonObj.comp_mul _ _ _
 
@@ -36,7 +36,7 @@ def projectToBase (R : Type) [CommRing R] [Algebra K R] : CoordinateFamily G R �
 
 theorem nonempty_lift_int (P : G.base.RationalPoint2 (algebraMap K R)) :
     ∃ s : Set R, Ideal.span s = ⊤ ∧ ∀ f ∈ s, ∃ Q : CoordinateFamily G (Localization.Away f),
-      Q ≫ G.proj.hom.hom = specOver2 (IsScalarTower.toAlgHom K R (Localization.Away f)) ≫ P := by
+      Q ≫ G.proj.hom.hom = specOverMap4 (IsScalarTower.toAlgHom K R (Localization.Away f)) ≫ P := by
   classical
   choose U sec hxU hSection using G.exists_local_section
   choose I hI using fun x => exists_ideal_preimage_top_iff P.left (U x)
@@ -72,39 +72,39 @@ theorem nonempty_lift_int (P : G.base.RationalPoint2 (algebraMap K R)) :
       rw [← Over.w G.proj.hom.hom, Category.assoc, reassoc_of% hgs, Over.w P]
       simp only [Over.mk_hom, specMap2, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← IsScalarTower.algebraMap_eq]
     · apply Over.OverMorphism.ext
-      simp only [Over.comp_left, Over.homMk_left, specOver2, Category.assoc, IsScalarTower.coe_toAlgHom]
+      simp only [Over.comp_left, Over.homMk_left, specOverMap4, Category.assoc, IsScalarTower.coe_toAlgHom]
       exact hgs
 
 variable {r n : ℕ} (c : G.base.importedCharts (r + 1)) (ρ : Fin n → MvPolynomial (Fin (r + 1)) K)
-  (hWitness : ∀ i k, c.residueAlgHom k (ρ i) = 0)
-  (hk : ∀ k q, c.residueAlgHom k q = 0 → ∀ (R : Type) [CommRing R] [Algebra K R] (x : Fin (r + 1) → R), x k = 1 →
+  (hWitness : ∀ i k, c.chartEvalHom3 k (ρ i) = 0)
+  (hk : ∀ k q, c.chartEvalHom3 k q = 0 → ∀ (R : Type) [CommRing R] [Algebra K R] (x : Fin (r + 1) → R), x k = 1 →
     (∀ i, aeval x (ρ i) = 0) → aeval x q = 0)
 
 variable (G) in
-def independent_differential_extension : TorusExtension (projectiveGroupFunctorOfCharts c ρ hWitness hk) G.t where
+def toGroupFunctor : TorusExtension (projectiveGroupFunctorOfCharts c ρ hWitness hk) G.t where
   CoordinateFamily R _ _ := Additive (CoordinateFamily G R)
   group R _ _ := inferInstance
-  map f := (mapAffinePoint f).toAdditive
+  map f := (pointsMapOfAlgHom f).toAdditive
   map_id P := by
-    change specOver2 (AlgHom.id K _) ≫ Additive.toMul P = Additive.toMul P
+    change specOverMap4 (AlgHom.id K _) ≫ Additive.toMul P = Additive.toMul P
     rw [spec_over_id, Category.id_comp]
   map_map f f' P := by
-    change specOver2 f' ≫ specOver2 f ≫ Additive.toMul P = specOver2 (f'.comp f) ≫ Additive.toMul P
+    change specOverMap4 f' ≫ specOverMap4 f ≫ Additive.toMul P = specOverMap4 (f'.comp f) ≫ Additive.toMul P
     rw [spec_over_comp, Category.assoc]
   proj := (projectToBase G _).toAdditive
   proj_map f P := by
-    change (specOver2 f ≫ Additive.toMul P) ≫ G.proj.hom.hom = specOver2 f ≫ Additive.toMul P ≫ G.proj.hom.hom
+    change (specOverMap4 f ≫ Additive.toMul P) ≫ G.proj.hom.hom = specOverMap4 f ≫ Additive.toMul P ≫ G.proj.hom.hom
     rw [Category.assoc]
   torusElement := (G.torusElement _).toAdditive
   torusElementMap {R S} _ _ _ _ f u := by
-    change specOver2 f ≫ G.torusElement _ u = G.torusElement _ fun j => Units.map (f : R →* S) (u j)
+    change specOverMap4 f ≫ G.torusElement _ u = G.torusElement _ fun j => Units.map (f : R →* S) (u j)
     have h := G.baseChange6 (algebraMap K R) (f : R →+* S) u
     have key : ∀ i : K →+* S, i = algebraMap K S → ∀ v, (G.torusElement i v).left = (G.torusElement (algebraMap K S) v).left := by
       rintro _ rfl _
       rfl
     rw [key _ (AlgHom.comp_algebraMap f)] at h
     apply Over.OverMorphism.ext
-    simp only [specOver2, Over.comp_left, Over.homMk_left]
+    simp only [specOverMap4, Over.comp_left, Over.homMk_left]
     exact h.symm
   torusElementInjective {R} _ _ _ _ h := G.torusElementInjective (algebraMap K R) h
   exact {R} _ _ P := (G.exact (algebraMap K R) (Additive.toMul P)).trans
@@ -121,7 +121,7 @@ theorem extension_model_of_abelian_charts : ExtensionModelFromAbelianCharts := b
   obtain ⟨m, ⟨c⟩⟩ := abelian_charts_exist K G.base
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (AbelianSetting2.AbelianHeightBoundTransfer.ne_zero_of_ne_zero c)
   obtain ⟨n, ρ, hh, hWitness, hk⟩ := exists_dual_of_linearIndependent c
-  exact ⟨r, n, ρ, projectiveGroupFunctorOfCharts c ρ hWitness hk, independent_differential_extension G c ρ hWitness hk, fun R _ _ => AddEquiv.refl _, hh,
+  exact ⟨r, n, ρ, projectiveGroupFunctorOfCharts c ρ hWitness hk, toGroupFunctor G c ρ hWitness hk, fun R _ _ => AddEquiv.refl _, hh,
     fun _ => trivial, fun R S _ _ _ _ f P => rfl⟩
 
 end

@@ -22,7 +22,7 @@ open NumberFields (exists_rank_preservation_certificate)
 theorem norm_degree_and_house_bounds_hold : normDegreeAndHouseBounds := norm_bounds_of_resultant_coeff_bound norm_coeff_bound
 
 theorem common_divisor_gap_reduction_holds : commonDivisorGapReduction := by
-  intro n N F _ _ A B L hNonneg hAn hB5 hA hB hR
+  intro n N F _ _ A B L hAPos7 hAn hB5 hA hB hR
   classical
   have hz : logHouse (0 : 𝓞 F) = 0 := by simp [logHouse, house]
   have hL : 0 ≤ L := le_trans (Real.log_nonneg (le_max_left _ _)) (hA 0)
@@ -78,7 +78,7 @@ theorem common_divisor_gap_reduction_holds : commonDivisorGapReduction := by
         simp only [hM5, Matrix.map_apply, Matrix.of_apply, h0, Matrix.zero_apply]
       have hunit : IsUnit (M₀.map (algebraMap (𝓞 F) F)) := by
         rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_unique]
-        exact isUnit_iff_ne_zero.2 ((map_ne_zero_iff _ inj).2 (leadingCoeff_ne_zero.2 hNonneg))
+        exact isUnit_iff_ne_zero.2 ((map_ne_zero_iff _ inj).2 (leadingCoeff_ne_zero.2 hAPos7))
       rw [hZeroTerm, Matrix.rank_zero, Matrix.rank_of_isUnit _ hunit] at hr
       simp at hr
     have hdeg : (A.map φ).natDegree = A.natDegree := natDegree_map_of_leadingCoeff_ne_zero φ hlc
@@ -86,7 +86,7 @@ theorem common_divisor_gap_reduction_holds : commonDivisorGapReduction := by
     refine ⟨hNonzero, fun h h₁ h₂ => ?_⟩
     have k₁ := resultant_degree_bound (e := n) hdeg.le hNonzero (natDegree_map_le.trans hB5) h₁ h₂
     have k₂ := natDegree_resultant_le (e := n) (φ := B.map (algebraMap (𝓞 F) F))
-      (natDegree_map_eq_of_injective inj A) ((Polynomial.map_ne_zero_iff inj).2 hNonneg) (natDegree_map_le.trans hB5)
+      (natDegree_map_eq_of_injective inj A) ((Polynomial.map_ne_zero_iff inj).2 hAPos7) (natDegree_map_le.trans hB5)
     have k₃ := hR _ (gcd_dvd_right _ _) (gcd_dvd_left _ _)
     have k₄ := hK₁ K φ (left_ne_zero_of_mul hE)
     rw [hM, map_sylvester_matrix, map_sylvester_matrix] at k₄
@@ -167,12 +167,12 @@ theorem good_reduction_holds2 : WittGrowthOutsideExceptionalPrimes := by
     intro K _ ψ
     rw [hBDef, map_norm_from_zero ψ hS.monic, map_directional_derivative2]
     rfl
-  have hNonneg : A ≠ 0 := by
+  have hAPos7 : A ≠ 0 := by
     intro h
     have e := hFieldMap F (algebraMap (𝓞 F) F)
     rw [h, Polynomial.map_zero] at e
     exact hD.ne e.symm
-  obtain ⟨hKPow, hEBound, hEnvSpec2, hResidueSpec2⟩ := common_divisor_gap_reduction_holds (a * N ^ 2) N F A B hFrame10 hNonneg hADegree hBDegree hCeilBound3 hBc (by
+  obtain ⟨hKPow, hEBound, hEnvSpec2, hResidueSpec2⟩ := common_divisor_gap_reduction_holds (a * N ^ 2) N F A B hFrame10 hAPos7 hADegree hBDegree hCeilBound3 hBc (by
     intro h h1 h2
     have e1 := hFieldMap F (algebraMap (𝓞 F) F)
     have e2 := hMapSpec F (algebraMap (𝓞 F) F)

@@ -82,7 +82,8 @@ theorem WeightedBasisSetup.nodeErrorBound_bounds (s : WeightedBasisSetup) :
     unfold WeightedBasisSetup.degreeSquaredAddRank
     omega
   have hW : 4 * s.degreeSquaredAddRank ≤ (8 * s.σ.chartDegree2 + 2) * s.degreeSquaredAddRank := Nat.mul_le_mul_right _ (by omega)
-  show s.σ.chartDegree2 * s.β.d * (4 * s.degreeSquaredAddRank) ≤ Fintype.card (ExtendedBasisIndex s.σ.g) * (s.σ.chartDegree2 * s.β.d + 1) *
+  show s.σ.chartDegree2 * s.β.d * (4 * s.degreeSquaredAddRank) ≤ Fintype.card (ExtendedBasisIndex s.σ.g) *
+      (s.σ.chartDegree2 * s.β.d + 1) *
       ((8 * s.σ.chartDegree2 + 2) * s.degreeSquaredAddRank) ∧
     4 * s.degreeSquaredAddRank + s.σ.chartDegree2 * s.β.d ≤ Fintype.card (ExtendedBasisIndex s.σ.g) * (s.σ.chartDegree2 * s.β.d + 1) *
       ((8 * s.σ.chartDegree2 + 2) * s.degreeSquaredAddRank) ∧
@@ -108,7 +109,8 @@ namespace ChartFrameData
 variable {s : WeightedBasisSetup} {d : ℕ} {la : s.σ.Γ → ExtendedGridPoint s.σ.g d} {X : Datum3 s.σ.g d}
   {e : Fin (gridDimension s.σ.g d) → X.K} (C : ChartFrameData la X e) {f : WeightedBasisIndex s.σ.g → X.K}
 
-theorem traceCoefficientMatrix_apply (hf : ∀ i, f i ∈ X.indexedComponent i.1.1) (t : TraceMatrixPattern s) (sc : ExtendedBasisIndex s.σ.g → X.F)
+theorem traceCoefficientMatrix_apply (hf : ∀ i, f i ∈ X.indexedComponent i.1.1) (t : TraceMatrixPattern s) (sc :
+    ExtendedBasisIndex s.σ.g → X.F)
     (l a : Fin (weightSpaceDimension s.σ.g 4)) :
     C.traceCoefficientMatrix f t sc l a = ((C.eventual_base_mem (t.line l)).tracePoly
       ((C.eventual_base_mem (t.line l)).triv 4 (f ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩) *
@@ -120,16 +122,20 @@ theorem traceCoefficientMatrix_apply (hf : ∀ i, f i ∈ X.indexedComponent i.1
       Finset.mem_univ, ite_true]
     rw [mul_comm, smul_mul_assoc]
     rfl
-  have hreg : (C.eventual_base_mem (t.line l)).IsIntegralOverParameter ((C.eventual_base_mem (t.line l)).triv 4 (f ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩) *
+  have hreg : (C.eventual_base_mem (t.line l)).IsIntegralOverParameter ((C.eventual_base_mem (t.line l)).triv 4
+      (f ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩) *
       ∏ c, (sc c • C.extendedFrameValues f (t.line l) c) ^ (t.to_exp_poly l c : ℕ)) :=
     ((C.extended_frame_values_bounded hf (t.line l) (s.pivotBasisIndex a)).mul
       (Frame.degree_bound_prod_pow (fun c => (C.extended_frame_values_bounded hf (t.line l) c).smul (sc c)) _)).1
-  show ((C.eventual_base_mem (t.line l)).tracePoly (∏ c, (sc c • C.extendedFrameValues f (t.line l) c) ^ (t.hIntIndicator l a c : ℕ))).coeff
+  show ((C.eventual_base_mem (t.line l)).tracePoly (∏ c, (sc c • C.extendedFrameValues f (t.line l) c) ^
+      (t.hIntIndicator l a c : ℕ))).coeff
     (t.index l) = _
   rw [hProdBound, Frame.tracePoly_smul hreg, coeff_smul, smul_eq_mul, mul_comm]
 
-theorem exists_inverse_traceCoefficientMatrix (hf : ∀ i, f i ∈ X.indexedComponent i.1.1) (t : TraceMatrixPattern s) {sc : ExtendedBasisIndex s.σ.g → X.F}
-    (hScaled8 : ∀ a, sc (s.pivotBasisIndex a) ≠ 0) {M : Matrix (Fin (weightSpaceDimension s.σ.g 4)) (Fin (weightSpaceDimension s.σ.g 4)) X.F}
+theorem exists_inverse_traceCoefficientMatrix (hf : ∀ i, f i ∈ X.indexedComponent i.1.1) (t : TraceMatrixPattern s)
+    {sc : ExtendedBasisIndex s.σ.g → X.F}
+    (hScaled8 : ∀ a, sc (s.pivotBasisIndex a) ≠ 0) {M : Matrix (Fin (weightSpaceDimension s.σ.g 4))
+        (Fin (weightSpaceDimension s.σ.g 4)) X.F}
     (hM : M * (Matrix.of fun l a => ((C.eventual_base_mem (t.line l)).tracePoly
       ((C.eventual_base_mem (t.line l)).triv 4 (f ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩) *
         ∏ c, (sc c • C.extendedFrameValues f (t.line l) c) ^ (t.to_exp_poly l c : ℕ))).coeff (t.index l)) = 1) :

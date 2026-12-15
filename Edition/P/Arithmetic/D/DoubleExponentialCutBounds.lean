@@ -79,28 +79,28 @@ theorem twelve_le_two_pow_mul_factorial {s : ℕ} (hs : 0 < s) : 12 ≤ 2 ^ s * 
   have h3 : Nat.factorial 3 = 6 := rfl
   nlinarith
 
-theorem cut_parameter_lower_bounds {K k L s r Y_eq_A l : ℕ} (hk : 0 < k) (hs : 0 < s) (hr : 0 < r) (hK : s + r ≤ K)
-    (hyA : Y_eq_A = 2 * L + 40 * (K + 1) ^ 2)
-    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * Y_eq_A) :
-    12 ≤ 2 ^ s * (s + 2).factorial ∧ 2 ≤ K ∧ 40 * (K + 1) ^ 2 ≤ Y_eq_A ∧ 80 * (K + 1) ^ 4 * Y_eq_A ≤ l ∧
-      K * (10 * K + 15 + Y_eq_A) + 1 ≤ l ∧ Y_eq_A + 4 ≤ l ∧ K * K ≤ l ∧ 20 ≤ l := by
-  have hEstimate24 := twelve_le_two_pow_mul_factorial hs
-  have hQuadraticLower : 40 * (K + 1) ^ 2 ≤ Y_eq_A := by omega
+theorem cut_parameter_lower_bounds {K k L s r yAux l : ℕ} (hk : 0 < k) (hs : 0 < s) (hr : 0 < r) (hK : s + r ≤ K)
+    (hyA : yAux = 2 * L + 40 * (K + 1) ^ 2)
+    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * yAux) :
+    12 ≤ 2 ^ s * (s + 2).factorial ∧ 2 ≤ K ∧ 40 * (K + 1) ^ 2 ≤ yAux ∧ 80 * (K + 1) ^ 4 * yAux ≤ l ∧
+      K * (10 * K + 15 + yAux) + 1 ≤ l ∧ yAux + 4 ≤ l ∧ K * K ≤ l ∧ 20 ≤ l := by
+  have hSPos4 := twelve_le_two_pow_mul_factorial hs
+  have hYLower7 : 40 * (K + 1) ^ 2 ≤ yAux := by omega
   have hKLower : K + 1 ≤ (K + 1) ^ 4 := by
     calc K + 1 = (K + 1) ^ 1 := (pow_one _).symm
       _ ≤ (K + 1) ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have hsq : K + 1 ≤ (K + 1) ^ 2 := by nlinarith
-  have hQuarticLe : 80 * (K + 1) ^ 4 * Y_eq_A ≤ l := by
+  have hLLower5 : 80 * (K + 1) ^ 4 * yAux ≤ l := by
     rw [hl]
-    calc 80 * (K + 1) ^ 4 * Y_eq_A = 80 * 1 * (K + 1) ^ 4 * 1 * Y_eq_A := by ring
-      _ ≤ 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * Y_eq_A := by    gcongr; all_goals omega
+    calc 80 * (K + 1) ^ 4 * yAux = 80 * 1 * (K + 1) ^ 4 * 1 * yAux := by ring
+      _ ≤ 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * yAux := by    gcongr; all_goals omega
   clear hl
-  have hyAux : 10 * K + 15 ≤ Y_eq_A := by nlinarith
-  have h1 : K * (10 * K + 15 + Y_eq_A) ≤ K * (2 * Y_eq_A) := Nat.mul_le_mul_left _ (by omega)
-  have h2 : K * (2 * Y_eq_A) + 1 ≤ 80 * (K + 1) ^ 4 * Y_eq_A := by nlinarith
-  have h3 : Y_eq_A ≤ (K + 1) ^ 4 * Y_eq_A := Nat.le_mul_of_pos_left _ (by positivity)
-  have h4 : K * K ≤ Y_eq_A := by nlinarith
-  refine ⟨hEstimate24, by omega, hQuadraticLower, hQuarticLe, by omega, by linarith, by linarith, by linarith⟩
+  have hyAux : 10 * K + 15 ≤ yAux := by nlinarith
+  have h1 : K * (10 * K + 15 + yAux) ≤ K * (2 * yAux) := Nat.mul_le_mul_left _ (by omega)
+  have h2 : K * (2 * yAux) + 1 ≤ 80 * (K + 1) ^ 4 * yAux := by nlinarith
+  have h3 : yAux ≤ (K + 1) ^ 4 * yAux := Nat.le_mul_of_pos_left _ (by positivity)
+  have h4 : K * K ≤ yAux := by nlinarith
+  refine ⟨hSPos4, by omega, hYLower7, hLLower5, by omega, by linarith, by linarith, by linarith⟩
 
 theorem succ_sq_le_two_pow_double (l : ℕ) : (l + 1) ^ 2 ≤ 2 ^ (2 * l) :=
   calc (l + 1) ^ 2 ≤ (2 ^ l) ^ 2 := Nat.pow_le_pow_left (succ_le_two_pow3 l) 2
@@ -128,20 +128,20 @@ theorem two_pow_mul_le_W {K l W : ℕ} (hK : 1 ≤ K) (hW : W = K * 2 ^ l * (l +
   calc 2 ^ l * l = 1 * 2 ^ l * l := by ring
     _ ≤ K * 2 ^ l * (l + 10 * K + 10) := by gcongr; all_goals omega
 
-theorem cut_degree_sum_le_two_pow_aux {K k L s Y_eq_A l : ℕ} (hKLe4 : k ≤ 2 ^ L) (hsK : s ≤ K) (hK : 2 ≤ K)
+theorem cut_degree_sum_le_two_pow_aux {K k L s yAux l : ℕ} (hKLe4 : k ≤ 2 ^ L) (hsK : s ≤ K) (hK : 2 ≤ K)
     (hF : 12 ≤ 2 ^ s * (s + 2).factorial)
-    (hyA : Y_eq_A = 2 * L + 40 * (K + 1) ^ 2)
-    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * Y_eq_A) :
-    (K + 1) * (3 * l + 2 ^ L + 10 * K + 30) ≤ 2 ^ Y_eq_A := by
+    (hyA : yAux = 2 * L + 40 * (K + 1) ^ 2)
+    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * yAux) :
+    (K + 1) * (3 * l + 2 ^ L + 10 * K + 30) ≤ 2 ^ yAux := by
   generalize hF' : 2 ^ s * (s + 2).factorial = F at hF hl
   have hFLe : F ≤ 2 ^ (K + (K + 1) * (K + 2)) := hF' ▸ two_pow_mul_factorial_le_two_pow hsK
   generalize hP : 2 ^ L = P at hKLe4
   have hLBound2 : L + 1 ≤ P := hP ▸ succ_le_two_pow3 L
   have hsq : 1 ≤ (K + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have hQuadraticUpper : Y_eq_A ≤ 42 * (K + 1) ^ 2 * P := by rw [hyA]; nlinarith
+  have hYUpper2 : yAux ≤ 42 * (K + 1) ^ 2 * P := by rw [hyA]; nlinarith
   have hlb : l ≤ 3360 * ((K + 1) ^ 6 * F) * (P * P) := by
     rw [hl]
-    calc 80 * k * (K + 1) ^ 4 * F * Y_eq_A ≤
+    calc 80 * k * (K + 1) ^ 4 * F * yAux ≤
           80 * P * (K + 1) ^ 4 * F * (42 * (K + 1) ^ 2 * P) := by gcongr
       _ = 3360 * ((K + 1) ^ 6 * F) * (P * P) := by ring
   have h6 : K + 1 ≤ (K + 1) ^ 6 := by
@@ -164,25 +164,25 @@ theorem cut_degree_sum_le_two_pow_aux {K k L s Y_eq_A l : ℕ} (hKLe4 : k ≤ 2 
         Nat.mul_le_mul_left _ hsum
     _ = 10121 * (K + 1) ^ 7 * F * (P * P) := by rw [← hG]; ring
     _ ≤ 2 ^ (40 * (K + 1) ^ 2) * (P * P) := Nat.mul_le_mul_right _ hPowBound8
-    _ = 2 ^ Y_eq_A := by rw [hyA, ← hP, ← pow_add, ← pow_add]; ring_nf
+    _ = 2 ^ yAux := by rw [hyA, ← hP, ← pow_add, ← pow_add]; ring_nf
 
-theorem cut_parameter_bounds {K k L s r Y_eq_A l D W T lift6 : ℕ} (hk : 0 < k) (hKLe4 : k ≤ 2 ^ L) (hs : 0 < s)
+theorem cut_parameter_bounds {K k L s r yAux l D W T lift6 : ℕ} (hk : 0 < k) (hKLe4 : k ≤ 2 ^ L) (hs : 0 < s)
     (hr : 0 < r)
-    (hK : s + r ≤ K) (hyA : Y_eq_A = 2 * L + 40 * (K + 1) ^ 2)
-    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * Y_eq_A) (hD : D = l + 10 * K + 10)
-    (hW : W = K * 2 ^ l * (l + 10 * K + 10)) (hT : T = l + K * (10 * K + 15 + Y_eq_A) + 1)
-    (hyAux2 : lift6 = K * (K * (10 * K + 15 + Y_eq_A) + Y_eq_A + 5) + 3) :
-    1 ≤ K ∧ Y_eq_A + 4 ≤ l ∧ D + 1 ≤ T ∧ T ≤ W ∧ (K + 1) ^ K ≤ W ∧ r * T + 3 ≤ r * (l - Y_eq_A - 4) + lift6 ∧
+    (hK : s + r ≤ K) (hyA : yAux = 2 * L + 40 * (K + 1) ^ 2)
+    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * yAux) (hD : D = l + 10 * K + 10)
+    (hW : W = K * 2 ^ l * (l + 10 * K + 10)) (hT : T = l + K * (10 * K + 15 + yAux) + 1)
+    (hGateDef : lift6 = K * (K * (10 * K + 15 + yAux) + yAux + 5) + 3) :
+    1 ≤ K ∧ yAux + 4 ≤ l ∧ D + 1 ≤ T ∧ T ≤ W ∧ (K + 1) ^ K ≤ W ∧ r * T + 3 ≤ r * (l - yAux - 4) + lift6 ∧
       20 * k * (K + 1) ^ 2 * (2 ^ s * (s + 2).factorial * (lift6 + 12 * (K + 1))) ≤ T ∧
-      2 * (s + r) ^ 2 * (D + 1) < 2 ^ l ∧ (K + 1) * (3 * l + 2 ^ L + 10 * K + 30) ≤ 2 ^ Y_eq_A := by
-  obtain ⟨hEstimate24, hK2, hQuadraticLower, hQuarticLe, hyAux9, hFourth, hSubset17, hLogNonneg4⟩ := cut_parameter_lower_bounds (L := L) hk hs hr hK hyA hl
+      2 * (s + r) ^ 2 * (D + 1) < 2 ^ l ∧ (K + 1) * (3 * l + 2 ^ L + 10 * K + 30) ≤ 2 ^ yAux := by
+  obtain ⟨hSPos4, hK2, hYLower7, hLLower5, hFifth3, hFourth, hSubset17, hSixth6⟩ := cut_parameter_lower_bounds (L := L) hk hs hr hK hyA hl
   have hKLeL : K ≤ l := by nlinarith only [hSubset17, hK2]
   have hp2 : 2 ≤ 2 ^ l := by simpa using Nat.pow_le_pow_right two_pos (show 1 ≤ l by omega)
   have hWl := two_pow_mul_le_W (by omega) hW
   refine ⟨by omega, hFourth, ?_, ?_, ?_, ?_, ?_, ?_,
-    cut_degree_sum_le_two_pow_aux hKLe4 (by omega) hK2 hEstimate24 hyA hl⟩
-  · rw [hD, hT]; nlinarith only [hK2, Nat.zero_le (K * Y_eq_A), Nat.zero_le (K * K)]
-  · calc T ≤ 2 * l := by rw [hT]; linarith only [hyAux9]
+    cut_degree_sum_le_two_pow_aux hKLe4 (by omega) hK2 hSPos4 hyA hl⟩
+  · rw [hD, hT]; nlinarith only [hK2, Nat.zero_le (K * yAux), Nat.zero_le (K * K)]
+  · calc T ≤ 2 * l := by rw [hT]; linarith only [hFifth3]
       _ ≤ 2 ^ l * l := Nat.mul_le_mul_right _ hp2
       _ ≤ W := hWl
   · calc (K + 1) ^ K ≤ (2 ^ K) ^ K := Nat.pow_le_pow_left (succ_le_two_pow3 K) K
@@ -190,25 +190,25 @@ theorem cut_parameter_bounds {K k L s r Y_eq_A l D W T lift6 : ℕ} (hk : 0 < k)
       _ ≤ 2 ^ l := Nat.pow_le_pow_right two_pos hSubset17
       _ ≤ 2 ^ l * l := Nat.le_mul_of_pos_right _ (by omega)
       _ ≤ W := hWl
-  · obtain ⟨l', hl'⟩ : ∃ l', l = l' + (Y_eq_A + 4) := ⟨l - (Y_eq_A + 4), by omega⟩
-    have hθ : l - Y_eq_A - 4 = l' := by omega
+  · obtain ⟨l', hl'⟩ : ∃ l', l = l' + (yAux + 4) := ⟨l - (yAux + 4), by omega⟩
+    have hθ : l - yAux - 4 = l' := by omega
     have hrBound : r ≤ K := by omega
-    have := Nat.mul_le_mul_right (K * (10 * K + 15 + Y_eq_A) + Y_eq_A + 5) hrBound
-    rw [hT, hθ, hyAux2, hl']
+    have := Nat.mul_le_mul_right (K * (10 * K + 15 + yAux) + yAux + 5) hrBound
+    rw [hT, hθ, hGateDef, hl']
     nlinarith only [this]
-  · have h1 : lift6 + 12 * (K + 1) ≤ 4 * (K + 1) ^ 2 * Y_eq_A := by rw [hyAux2]; nlinarith
+  · have h1 : lift6 + 12 * (K + 1) ≤ 4 * (K + 1) ^ 2 * yAux := by rw [hGateDef]; nlinarith
     calc 20 * k * (K + 1) ^ 2 * (2 ^ s * (s + 2).factorial * (lift6   + 12 * (K + 1)))
-        ≤ 20 * k * (K + 1) ^ 2 * (2 ^ s * (s + 2).factorial *           (4 * (K + 1) ^ 2 * Y_eq_A)) := by gcongr
+        ≤ 20 * k * (K + 1) ^ 2 * (2 ^ s * (s + 2).factorial *           (4 * (K + 1) ^ 2 * yAux)) := by gcongr
       _ = l := by rw [hl]; ring
       _ ≤ T := by omega
   · calc 2 * (s + r) ^ 2 * (D + 1) ≤ 2 * l ^ 2 * (2 * l) := by
           have hPowerLowerBound : 10 * K + 15 ≤ l := by
-            nlinarith only [hyAux9, hK2, Nat.zero_le (K * K), Nat.zero_le (K * Y_eq_A)]
+            nlinarith only [hFifth3, hK2, Nat.zero_le (K * K), Nat.zero_le (K * yAux)]
           gcongr
           · omega
           · omega
       _ = 4 * l ^ 3 := by ring
-      _ < 2 ^ l := four_mul_cube_lt_two_pow hLogNonneg4
+      _ < 2 ^ l := four_mul_cube_lt_two_pow hSixth6
 
 theorem TowerConstants2.val_add_le {z z' a b : ℕ} (ha : TowerConstants2 z a) (hb : TowerConstants2 z' b) (hz : z' ≤ z) :
     TowerConstants2 (z + 1) (a + b) :=
@@ -223,7 +223,7 @@ theorem add_le_two_pow_add {a b x y : ℕ} (ha : a ≤ 2 ^ x) (hb : b ≤ 2 ^ y)
   rw [pow_add]
   nlinarith
 
-theorem Y_add_two_le_two_pow {K l D W Y : ℕ} (hK : 1 ≤ K) (hDBound13 : D + 5 ≤ 2 ^ l)
+theorem Y_add_two_le_two_pow {K l D W Y : ℕ} (hK : 1 ≤ K) (hDPow : D + 5 ≤ 2 ^ l)
     (hMulLe2 : W + 2 ≤ 2 ^ (3 * l + 1))
     (hY : Y = (2 ^ l + 1) * (11 * ((K + 1) * (D + 2)) ^ 3) +
       ((W + 2) ^ (4 * K) + 1) * ((K + 2) ^ 3 + (K + 2) * (5 * (K + 1) ^ 2)) + K * (K + 1)) :
@@ -269,8 +269,8 @@ theorem Y_add_two_le_two_pow {K l D W Y : ℕ} (hK : 1 ≤ K) (hDBound13 : D + 5
         pow_add 2 (12 * K * l + 7 * K + 7) 2]
       ring
 
-theorem combined_exponent_le_tower_bound {K k L s Y_eq_A l : ℕ} (hk : 0 < k) (hyA : Y_eq_A = 2 * L + 40 * (K + 1) ^ 2)
-    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * Y_eq_A) :
+theorem combined_exponent_le_tower_bound {K k L s yAux l : ℕ} (hk : 0 < k) (hyA : yAux = 2 * L + 40 * (K + 1) ^ 2)
+    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * yAux) :
     163 * l + L + 826 + (12 * K * l + 7 * K + 9) * 10 ^ 20 ≤ mainScaleExponent K k L s := by
   unfold mainScaleExponent
   have hF : 1 ≤ 2 ^ s * (s + 2).factorial := Nat.one_le_iff_ne_zero.mpr (by positivity)
@@ -280,11 +280,11 @@ theorem combined_exponent_le_tower_bound {K k L s Y_eq_A l : ℕ} (hk : 0 < k) (
   have hQ : L + 1 ≤ k * (K + 1) ^ 6 * F * (L + 1) :=
     calc L + 1 = 1 * 1 * 1 * (L + 1) := by ring
       _ ≤ k * (K + 1) ^ 6 * F * (L + 1) := by gcongr; omega
-  have hQuadraticUpper : Y_eq_A ≤ 42 * (K + 1) ^ 2 * (L + 1) := by
+  have hYUpper2 : yAux ≤ 42 * (K + 1) ^ 2 * (L + 1) := by
     rw [hyA]; nlinarith only [h2, Nat.mul_le_mul_right L h2]
   have hLogQ4 : l ≤ 3360 * (k * (K + 1) ^ 6 * F * (L + 1)) := by
     rw [hl]
-    calc 80 * k * (K + 1) ^ 4 * F * Y_eq_A ≤
+    calc 80 * k * (K + 1) ^ 4 * F * yAux ≤
           80 * k * (K + 1) ^ 4 * F * (42 * (K + 1) ^ 2 * (L + 1)) := by gcongr
       _ = 3360 * (k * (K + 1) ^ 6 * F * (L + 1)) := by ring
   have hR : 10 ^ 25 * k * (K + 1) ^ 7 * F * (L + 1) =
@@ -307,35 +307,35 @@ theorem TowerConstants2.val_prod_le_add {z z' a b : ℕ} (ha : TowerConstants2 z
 theorem thirty_two_mul_succ_sq_le_two_pow (l : ℕ) : 32 * (l + 1) ^ 2 ≤ 2 ^ (2 * l + 5) := by
   rw [pow_add]; have := succ_sq_le_two_pow_double l; norm_num; omega
 
-theorem expTower {K k L s r Y_eq_A l D W ControlAssignment G2 hRenameShift hShiftEq3 Y placeLabel : ℕ} (hk : 0 < k) (hKLe4 : k ≤ 2 ^ L) (hs : 0 < s)
+theorem expTower {K k L s r yAux l D W ControlAssignment G2 hRenameShift hShiftEq3 Y placeLabel : ℕ} (hk : 0 < k) (hKLe4 : k ≤ 2 ^ L) (hs : 0 < s)
     (hr : 0 < r)
-    (hK : s + r ≤ K) (hyA : Y_eq_A = 2 * L + 40 * (K + 1) ^ 2)
-    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * Y_eq_A) (hD : D = l + 10 * K + 10)
+    (hK : s + r ≤ K) (hyA : yAux = 2 * L + 40 * (K + 1) ^ 2)
+    (hl : l = 80 * k * (K + 1) ^ 4 * (2 ^ s * (s + 2).factorial) * yAux) (hD : D = l + 10 * K + 10)
     (hW : W = K * 2 ^ l * (l + 10 * K + 10))
     (hGAux2 : ControlAssignment ≤ (2 ^ l + 2 + (D + 1) + 2) ^ (2 ^ l + 2 + 11) ^ (2 * 9 ^ 2))
     (hTwoGPos : G2 ≤ (0 + (W + 2 ^ 2 ^ L) + 2) ^ (0 + 11) ^ (2 * 9 ^ 2))
-    (hXAction : hRenameShift = s + r + D + W + (l + K * (10 * K + 15 + Y_eq_A) + 1) + ControlAssignment + G2 +
+    (hXAction : hRenameShift = s + r + D + W + (l + K * (10 * K + 15 + yAux) + 1) + ControlAssignment + G2 +
         (W + 2) ^ (4 * K) + 2 ^ 2 ^ L)
-    (hgAux6 : hShiftEq3 = (hRenameShift + 2) ^ 20 + 10 * (K + 1) * (2 ^ 2 ^ L + 1) * W + 2 ^ l + 2 ^ l)
+    (hGapDef2 : hShiftEq3 = (hRenameShift + 2) ^ 20 + 10 * (K + 1) * (2 ^ 2 ^ L + 1) * W + 2 ^ l + 2 ^ l)
     (hY : Y = (2 ^ l + 1) * (11 * ((K + 1) * (D + 2)) ^ 3) +
       ((W + 2) ^ (4 * K) + 1) * ((K + 2) ^ 3 + (K + 2) * (5 * (K + 1) ^ 2)) + K * (K + 1))
     (importedConstantH : placeLabel = (hShiftEq3 + 2) ^ 100 + Y) :
     (placeLabel + 2) ^ (Y + 2) ^ 10 ^ 20 ≤ 2 ^ 2 ^ mainScaleExponent K k L s ∧ (Y + 2) ^ 10 ^ 20 ≤
              2 ^ mainScaleExponent K k L s := by
-  obtain ⟨-, hK2, -, -, hyAux9, -, hSubset17, hLogNonneg4⟩ := cut_parameter_lower_bounds (L := L) hk hs hr hK hyA hl
+  obtain ⟨-, hK2, -, -, hFifth3, -, hSubset17, hSixth6⟩ := cut_parameter_lower_bounds (L := L) hk hs hr hK hyA hl
   have hKLeL : K ≤ l := by nlinarith only [hSubset17, hK2]
   have hPowerLowerBound : 10 * K + 15 ≤ l := by nlinarith
-                                                  only [hyAux9, hK2, Nat.zero_le (K * K), Nat.zero_le (K * Y_eq_A)]
+                                                  only [hFifth3, hK2, Nat.zero_le (K * K), Nat.zero_le (K * yAux)]
   have hMulLe2 := W_add_two_le_two_pow hKLeL (by omega) hW
   have hWl := two_pow_mul_le_W (by omega) hW
   have hTwoPow4 : 2 * l ≤ 2 ^ l := by
-    have := four_mul_cube_lt_two_pow hLogNonneg4
+    have := four_mul_cube_lt_two_pow hSixth6
     have : l ≤ l ^ 3 := by
       calc l = l ^ 1 := (pow_one l).symm
         _ ≤ l ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
     omega
   have hp2 : 2 ≤ 2 ^ l := by omega
-  have hDBound13 : D + 5 ≤ 2 ^ l := by omega
+  have hDPow : D + 5 ≤ 2 ^ l := by omega
   have hLProductBound : 2 * l ≤ W := by
     have : 2 * l ≤ 2 ^ l * l := Nat.mul_le_mul_right l hp2
     omega
@@ -410,7 +410,7 @@ theorem expTower {K k L s r Y_eq_A l D W ControlAssignment G2 hRenameShift hShif
     rw [hXAction]
     have := (((((((prime_parameter_entry_bound s (by omega)).val_add_le (prime_parameter_entry_bound r (by omega)) le_rfl).val_add_le (prime_parameter_entry_bound D (by omega))
         (by omega)).val_add_le
-      scaledBound3 (by omega)).val_add_le (prime_parameter_entry_bound (l + K * (10 * K + 15 + Y_eq_A) + 1) (by omega)) (by omega)).val_add_le hTowerSum
+      scaledBound3 (by omega)).val_add_le (prime_parameter_entry_bound (l + K * (10 * K + 15 + yAux) + 1) (by omega)) (by omega)).val_add_le hTowerSum
                (by omega)).val_add_le hTowerG2 (by omega)).val_add_le hTowerWPow
       (by omega)
     exact (this.val_add_le hTowerDoubleExp (by omega)).mono (by omega)
@@ -426,10 +426,10 @@ theorem expTower {K k L s r Y_eq_A l D W ControlAssignment G2 hRenameShift hShif
   have baseSpan_pow_le_heightBound : TowerConstants2 (z + 3) (10 * (K + 1) * (2 ^ 2 ^ L + 1) * W) :=
     ((t10.mul (prime_parameter_entry_bound _ (by omega))).val_prod_le_add hTowerSucc (by omega)).val_prod_le_add scaledBound3 (by omega)
   have reduced_theta_diff_mem_constants : TowerConstants2 (z + 17) hShiftEq3 := by
-    rw [hgAux6]
+    rw [hGapDef2]
     exact (((hTowerXPowTwenty.val_add_le baseSpan_pow_le_heightBound (by omega)).val_add_le hTLeL (by omega)).val_add_le hTLeL (by omega)).mono (by omega)
   have hTowerPowHundred : TowerConstants2 (z + 18 + 7) ((hShiftEq3 + 2) ^ 100) := (reduced_theta_diff_mem_constants.val_add_le t2 (by omega)).pow (by norm_num)
-  have hTotalBound : Y + 2 ≤ 2 ^ (12 * K * l + 7 * K + 9) := Y_add_two_le_two_pow (by omega) hDBound13 hMulLe2 hY
+  have hTotalBound : Y + 2 ≤ 2 ^ (12 * K * l + 7 * K + 9) := Y_add_two_le_two_pow (by omega) hDPow hMulLe2 hY
   have hTauInv : TowerConstants2 z Y := by
     refine TowerConstants2.of_le_pow_two (X := 12 * K * l + 7 * K + 9) (by omega) (by omega)
       (succ_le_two_pow_of_exponent_le (a := 2 * l + 5) ?_ (by omega))

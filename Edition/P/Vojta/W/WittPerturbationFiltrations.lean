@@ -13,7 +13,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement2)
 open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
 
-section IdealBounds
+section PrimeSection2
 variable {p : ℕ} [Fact p.Prime]
 
 def shiftedFiltration2 {S : Type} [CommRing S] (Φ : WittAuxiliary.Filtration2 S) (m : ℕ) : WittAuxiliary.Filtration2 (WittVector p S) where
@@ -27,7 +27,7 @@ def shiftedFiltration2 {S : Type} [CommRing S] (Φ : WittAuxiliary.Filtration2 S
 theorem shifted_filtration_mono {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} (hΦ : Monotone Φ.F) (m : ℕ) :
     Monotone (shiftedFiltration2 (p := p) Φ m).F := fun _ _ h _ ha => WittAuxiliary.HasWittDegreeBound.mono hΦ ha h
 
-end IdealBounds
+end PrimeSection2
 
 def coeffwiseFiltration {σ A : Type} [CommRing A] (𝔉 : WittAuxiliary.Filtration2 A) (w : σ → ℕ) (k : ℤ) :
     WittAuxiliary.Filtration2 (MvPolynomial σ A) where
@@ -105,10 +105,10 @@ theorem map_evalCoeffPoly2 (g : B →+* B') (c : γ → B) (x : ι → B) (Θ : 
   congr 1
   exact RingHom.ext fun Q => map_evalParamsVars g c x Q
 
-theorem specialize_sub_mem_ideal (I : Ideal B) (c : γ → B) {x x' : ι → B} {Θ thetaAux : B}
+theorem specialize_sub_mem_ideal (I : Ideal B) (c : γ → B) {x x' : ι → B} {Θ thetaBase2 : B}
     (hx : ∀ i, x i - x' i ∈ I)
-    (hΘ : Θ - thetaAux ∈ I) (a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) :
-        evalCoeffPoly c x Θ a - evalCoeffPoly c x' thetaAux a ∈ I := by
+    (hΘ : Θ - thetaBase2 ∈ I) (a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) :
+        evalCoeffPoly c x Θ a - evalCoeffPoly c x' thetaBase2 a ∈ I := by
   have h1 : (Ideal.Quotient.mk I) ∘ x = (Ideal.Quotient.mk I) ∘ x' :=
     funext fun i => Ideal.Quotient.eq.2 (hx i)
   rw [← Ideal.Quotient.eq, map_evalCoeffPoly2, map_evalCoeffPoly2, h1, Ideal.Quotient.eq.2 hΘ]
@@ -207,7 +207,7 @@ def filtrationIdeal {R : Type} [CommRing R] (𝔉 : WittAuxiliary.Filtration2 R)
 
 end Ideals
 
-section LocalEstimates2
+section FiltrationSection
 variable {σ A : Type} [CommRing A] {𝔉 : WittAuxiliary.Filtration2 A}
 
 theorem mem_weighted_filtration_iff (w : σ → ℕ) (k x : ℤ) (P : MvPolynomial σ A) :
@@ -233,7 +233,7 @@ theorem X_mem_coeffwiseFiltration (hFiltrationMono : Monotone 𝔉.F) (w : σ �
   · exact hFiltrationMono (by rw [zero_add]; exact mul_nonneg hk (Nat.cast_nonneg _)) 𝔉.one
   · exact zero_mem _
 
-end LocalEstimates2
+end FiltrationSection
 
 section ProjectiveChartBounds
 variable {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel γ s Φ B)
@@ -262,7 +262,7 @@ def rho2 (c : γ → S) (T : Fin s → S) (Θ vb : S) (v : Φ → S) (ε : Fin s
 theorem relation_mem_variable_ideal (c : γ → S) (T : Fin s → S) (Θ thetaPrime3 : S) :
     rootRelationPoly 𝓜 c T Θ thetaPrime3 ∈ firstOrderIdeal Unit (Fin s) S := by
   have h1 := specialize_sub_mem_ideal (firstOrderIdeal Unit (Fin s) S) (C ∘ c) (x := fun i => C (T i) + X (.inr i))
-    (x' := C ∘ T) (Θ := C Θ + X (.inl ())) (thetaAux := C Θ + X (.inl ()))
+    (x' := C ∘ T) (Θ := C Θ + X (.inl ())) (thetaBase2 := C Θ + X (.inl ()))
     (fun i => by simpa using X_inr_mem_first_order_ideal (ν := Unit) (A := S) i) (by simp) 𝓜.W
   have h2 := eval_first_order_expansion (κ := Fin s) () (C ∘ c) (C ∘ T) (C Θ) 𝓜.W
   have := Ideal.mul_mem_left _ (-C thetaPrime3) (add_mem h1 h2)
@@ -277,12 +277,12 @@ theorem mem_chartSpace (c : γ → S) (T : Fin s → S) (vb : S) :
     (fun i => by simpa using X_inr_mem_first_order_ideal (ν := Unit) (A := S) i) 𝓜.dl
   exact Ideal.mul_mem_right _ _ (Ideal.mul_mem_left _ _ h)
 
-section PolynomialEstimates
+section FiltrationLemmas2
 variable (𝔉 : WittAuxiliary.Filtration2 S) (hFiltrationMono : Monotone 𝔉.F) {c : γ → S} {T : Fin s → S}
   (hc : ∀ g, c g ∈ 𝔉.F 1) (hT : ∀ i, T i ∈ 𝔉.F 1)
 include hFiltrationMono hc hT
 
-theorem model_eval_mem_filtration {Θ thetaPrime3 : S} (hΘ : Θ ∈ 𝔉.F 1) (hValE : thetaPrime3 ∈ 𝔉.F 1) :
+theorem model_eval_mem_filtration {Θ thetaPrime3 : S} (hΘ : Θ ∈ 𝔉.F 1) (hMem96 : thetaPrime3 ∈ 𝔉.F 1) :
     rootRelationPoly 𝓜 c T Θ thetaPrime3 ∈ (coeffwiseFiltration 𝔉 (fun _ : Unit ⊕ Fin s => 0) 0).F (relationDegreeBound 𝓜) := by
   set 𝔊 := coeffwiseFiltration 𝔉 (fun _ : Unit ⊕ Fin s => 0) 0
   have hm : Monotone 𝔊.F := weightedFiltration_mono3 hFiltrationMono _ _
@@ -300,7 +300,7 @@ theorem model_eval_mem_filtration {Θ thetaPrime3 : S} (hΘ : Θ ∈ 𝔉.F 1) (
       (liftedTotalDegree (Polynomial.derivative 𝓜.W))) h1)
     (hm (le_max_left (liftedTotalDegree 𝓜.W : ℤ) (liftedTotalDegree (Polynomial.derivative 𝓜.W))) h2))
     (hm (by simp) h3)
-  have h5 := 𝔊.mul (neg_mem (hC hValE)) h4
+  have h5 := 𝔊.mul (neg_mem (hC hMem96)) h4
   rw [rootRelationPoly]
   refine hm ?_ h5
   simp only [relationDegreeBound]; push_cast; omega
@@ -323,26 +323,26 @@ theorem relation_poly_mem_filtration {vb : S} (hvb : vb ∈ 𝔉.F 1) :
 
 theorem model_value_mem_filtration {Θ vb : S} {v : Φ → S} {ε : Fin s → S} {η η' : S} (hΘ : Θ ∈ 𝔉.F 1)
     (hvb : vb ∈ 𝔉.F 1)
-    (hWitness : ∀ f, v f ∈ 𝔉.F 1) (hε : ∀ i, ε i ∈ 𝔉.F 0) (hη : η ∈ 𝔉.F 0) (hHalf : η' ∈ 𝔉.F 0) (f : Φ) :
+    (hWitness : ∀ f, v f ∈ 𝔉.F 1) (hε : ∀ i, ε i ∈ 𝔉.F 0) (hη : η ∈ 𝔉.F 0) (hEtaPrime4 : η' ∈ 𝔉.F 0) (f : Φ) :
     rho2 𝓜 c T Θ vb v ε η η' f ∈ 𝔉.F (1 + (liftedTotalDegree (𝓜.el f) + 1)) := by
   have h1 := eval_at_root_mem_filtration 𝔉 hFiltrationMono hc (fun i => add_mem (hT i) (hFiltrationMono zero_le_one (hε i)))
     (add_mem hΘ (hFiltrationMono zero_le_one hη)) (𝓜.el f)
-  have h2 := 𝔉.mul h1 (add_mem hvb (hFiltrationMono zero_le_one hHalf))
+  have h2 := 𝔉.mul h1 (add_mem hvb (hFiltrationMono zero_le_one hEtaPrime4))
   have h3 := 𝔉.mul (eval_at_root_mem_filtration 𝔉 hFiltrationMono hc hT hΘ (𝓜.el f)) hvb
   exact 𝔉.mul (hWitness _) (sub_mem h2 h3)
 
-end PolynomialEstimates
+end FiltrationLemmas2
 
 theorem relation_mem_ideal (I : Ideal S) (c : γ → S) (T : Fin s → S) (Θ vb : S) (v : Φ → S)
     {ε : Fin s → S} {η η' : S}
-    (hε : ∀ i, ε i ∈ I) (hη : η ∈ I) (hHalf : η' ∈ I) (f : Φ) : rho2 𝓜 c T Θ vb v ε η η' f ∈ I := by
-  have hX := specialize_sub_mem_ideal I c (x := fun i => T i + ε i) (x' := T) (Θ := Θ + η) (thetaAux := Θ)
+    (hε : ∀ i, ε i ∈ I) (hη : η ∈ I) (hEtaPrime4 : η' ∈ I) (f : Φ) : rho2 𝓜 c T Θ vb v ε η η' f ∈ I := by
+  have hX := specialize_sub_mem_ideal I c (x := fun i => T i + ε i) (x' := T) (Θ := Θ + η) (thetaBase2 := Θ)
     (fun i => by simpa using hε i) (by simpa using hη) (𝓜.el f)
   have : rho2 𝓜 c T Θ vb v ε η η' f = v (𝓜.inv f) *
       ((evalCoeffPoly c (fun i => T i + ε i) (Θ + η) (𝓜.el f) -
       evalCoeffPoly c T Θ (𝓜.el f)) * (vb + η') + evalCoeffPoly c T Θ (𝓜.el f) * η') := by rw [rho2]; ring
   rw [this]
-  exact I.mul_mem_left _ (add_mem (I.mul_mem_right _ hX) (I.mul_mem_left _ hHalf))
+  exact I.mul_mem_left _ (add_mem (I.mul_mem_right _ hX) (I.mul_mem_left _ hEtaPrime4))
 
 variable {S' : Type} [CommRing S']
 
@@ -386,13 +386,13 @@ theorem perturbed_point_lift (lift : WittHenselLemma) {A : Type} [CommRing A] [C
     {T ε : Fin s → WittVector p A} {Θ η η' : WittVector p A} {v : Φ → WittVector p A} (b e : Φ)
     (hP : IsPoint2 𝓜 c T Θ v) (hinv : ∀ f, v f * v (𝓜.inv f) = 1) (hb : v b * evalParamsVars c T 𝓜.dl = 1)
     (he : v e * evalCoeffPoly c T Θ (Polynomial.derivative 𝓜.W) = 1)
-    (hEpsNil : ∀ i, IsNilpotent ((ε i).coeff 0)) (hEtaN : IsNilpotent (η.coeff 0))
+    (hEpsNil : ∀ i, IsNilpotent ((ε i).coeff 0)) (hEtaNilp : IsNilpotent (η.coeff 0))
     (hη : WittVector.truncate (m + 1) η =
         WittVector.truncate (m + 1) (-v e * (evalCoeffPoly c (fun i => T i + ε i)
       (Θ + η) 𝓜.W - evalCoeffPoly c T Θ 𝓜.W - evalCoeffPoly c T Θ (Polynomial.derivative 𝓜.W) * η)))
-    (hHalf : WittVector.truncate (m + 1) η' = WittVector.truncate (m + 1)
+    (hEtaPrime4 : WittVector.truncate (m + 1) η' = WittVector.truncate (m + 1)
       (-v b * (evalParamsVars c (fun i => T i + ε i) 𝓜.dl - evalParamsVars c T 𝓜.dl) * (v b + η'))) :
-    ∃ (thetaAux : WittVector p A) (v' : Φ → WittVector p A), IsPoint2 𝓜 c (T + ε) thetaAux v' ∧
+    ∃ (thetaBase2 : WittVector p A) (v' : Φ → WittVector p A), IsPoint2 𝓜 c (T + ε) thetaBase2 v' ∧
       ∀ f, WittCoeffAgreement2 (m + 1) (v' f) (v f * (1 + rho2 𝓜 c T Θ (v b) v ε η η' f)) := by
   set tr : WittVector p A →+* TruncatedWittVector p (m + 1) A := WittVector.truncate (m + 1)
   set x : Fin s → WittVector p A := fun i => T i + ε i with hx
@@ -401,7 +401,7 @@ theorem perturbed_point_lift (lift : WittHenselLemma) {A : Type} [CommRing A] [C
       fun i => by
     rw [hx, map_add, add_sub_cancel_left, cc]; exact mem_nilradical.2 (hEpsNil i)
   have hNilDiff : WittVector.constantCoeff (Θ + η) - WittVector.constantCoeff Θ ∈ nilradical A := by
-    rw [map_add, add_sub_cancel_left, cc]; exact mem_nilradical.2 hEtaN
+    rw [map_add, add_sub_cancel_left, cc]; exact mem_nilradical.2 hEtaNilp
   have hUnit : IsUnit (WittVector.constantCoeff (evalParamsVars c x 𝓜.dl)) := by
     have h := specialize_diff_mem (nilradical A) (WittVector.constantCoeff ∘ c)
         (x := WittVector.constantCoeff ∘ x)
@@ -417,8 +417,8 @@ theorem perturbed_point_lift (lift : WittHenselLemma) {A : Type} [CommRing A] [C
       Polynomial.eval_one, map_sub, map_mul, map_one, map_zero, map_add]
     have hb' := congrArg tr hb
     simp only [map_mul, map_one] at hb'
-    simp only [map_mul, map_neg, map_sub, map_add] at hHalf
-    linear_combination (tr (evalParamsVars c T 𝓜.dl)) * hHalf +
+    simp only [map_mul, map_neg, map_sub, map_add] at hEtaPrime4
+    linear_combination (tr (evalParamsVars c T 𝓜.dl)) * hEtaPrime4 +
       (1 - (tr (evalParamsVars c x 𝓜.dl) - tr (evalParamsVars c T 𝓜.dl)) * (tr (v b) + tr η')) * hb'
   have hDerivUnit2 : IsUnit (((Polynomial.derivative
       (Polynomial.C (evalParamsVars c x 𝓜.dl) * Polynomial.X - 1)).eval
@@ -454,20 +454,20 @@ theorem perturbed_point_lift (lift : WittHenselLemma) {A : Type} [CommRing A] [C
     have := (mem_nilradical.1 h).isUnit_add_left_of_commute (hu.map WittVector.constantCoeff)
         (Commute.all _ _)
     rwa [add_sub_cancel] at this
-  obtain ⟨thetaAux, hLiftSpec, hLift⟩ := lift p A (m + 1) _ _ (Nat.succ_pos m) hW hDerivUnit
-  rw [Polynomial.eval_map] at hLiftSpec
-  refine ⟨thetaAux, fun f => d * evalCoeffPoly c x thetaAux (𝓜.el f), ⟨IsUnit.of_mul_eq_one d hMulEq, hLiftSpec, fun f => ?_⟩,
+  obtain ⟨thetaBase2, hLiftSpec2, hLiftSpec⟩ := lift p A (m + 1) _ _ (Nat.succ_pos m) hW hDerivUnit
+  rw [Polynomial.eval_map] at hLiftSpec2
+  refine ⟨thetaBase2, fun f => d * evalCoeffPoly c x thetaBase2 (𝓜.el f), ⟨IsUnit.of_mul_eq_one d hMulEq, hLiftSpec2, fun f => ?_⟩,
       fun f => ?_⟩
-  · change evalParamsVars c x 𝓜.dl * (d * evalCoeffPoly c x thetaAux (𝓜.el f)) = evalCoeffPoly c x thetaAux (𝓜.el f)
+  · change evalParamsVars c x 𝓜.dl * (d * evalCoeffPoly c x thetaBase2 (𝓜.el f)) = evalCoeffPoly c x thetaBase2 (𝓜.el f)
     rw [← mul_assoc, hMulEq, one_mul]
-  · rw [truncEq_iff] at hdSpec hLift ⊢
-    have heAux : tr (evalCoeffPoly c x thetaAux (𝓜.el f)) = tr (evalCoeffPoly c x (Θ + η) (𝓜.el f)) := by
-      rw [map_evalCoeffPoly2, map_evalCoeffPoly2, hLift]
+  · rw [truncEq_iff] at hdSpec hLiftSpec ⊢
+    have hTraceEq : tr (evalCoeffPoly c x thetaBase2 (𝓜.el f)) = tr (evalCoeffPoly c x (Θ + η) (𝓜.el f)) := by
+      rw [map_evalCoeffPoly2, map_evalCoeffPoly2, hLiftSpec]
     have hinv' := congrArg tr (hinv f)
     have hPf := congrArg tr (hP.2.2 f)
     have hb' := congrArg tr hb
     simp only [map_mul, map_one] at hinv' hPf hb'
-    rw [map_mul, hdSpec, heAux]
+    rw [map_mul, hdSpec, hTraceEq]
     simp only [rho2, ← hx, map_mul, map_add, map_sub, map_one]
     linear_combination (-(tr (evalCoeffPoly c x (Θ + η) (𝓜.el f)) * (tr (v b) + tr η')) +
       tr (evalCoeffPoly c T Θ (𝓜.el f)) * tr (v b)) * hinv' + (-tr (v b)) * hPf + tr (v f) * hb'
@@ -538,10 +538,10 @@ theorem weight_of_unit_family {A κ K : Type} [CommRing A] [Field K] [Algebra K 
     push_cast at h2
     have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
     have hpn : (0 : ℝ) < (p : ℝ) ^ (m + 1) := by positivity
-    have hDEq8 : indexWeight p 1 (Finsupp.single x (t * p ^ (m + 1))) = t * ((p : ℝ) ^ x.1.2 * p) := by
+    have hSingleEval : indexWeight p 1 (Finsupp.single x (t * p ^ (m + 1))) = t * ((p : ℝ) ^ x.1.2 * p) := by
       apply mul_right_cancel₀ hpn.ne'
       rw [h2]; ring
-    rw [hDEq8]
+    rw [hSingleEval]
     exact le_mul_of_one_le_right (Nat.cast_nonneg t)
         (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hp1) hp1)
   have h0 := hε _ htLeVal

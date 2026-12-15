@@ -44,7 +44,7 @@ theorem discr_bound_of_generator_estimates : DiscriminantBoundReduction := by
   have hdisc : 0 < |(discr F : ℝ)| := abs_pos.2 (Int.cast_ne_zero.2 (discr_ne_zero F))
   have hlog := (log_le_log hdisc h1).trans h2
   subst hd
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hJNonneg : (0 : ℝ) ≤ J := zero_le_one.trans hIndexJ
   have hA : 2 * ((finrank ℚ F : ℝ) - 1) * logHeight₁ ((n : F) * ∑ t ∈ T, (c t : F) * t) ≤
       2 * ((finrank ℚ F : ℝ) - 1) * ((finrank ℚ F : ℝ) + 1) *
@@ -57,7 +57,7 @@ theorem discr_bound_of_generator_estimates : DiscriminantBoundReduction := by
       _ = _ := by ring
   have hB : (finrank ℚ F : ℝ) ^ 2 * log 2 ≤ (finrank ℚ F : ℝ) ^ 2 * log 2 * J :=
     le_mul_of_one_le_right (by positivity) hIndexJ
-  have hC := discriminant_bound_arith (finrank ℚ F : ℝ) J hBasicBound hJNonneg
+  have hC := discriminant_bound_arith (finrank ℚ F : ℝ) J hOneLeFinrank hJNonneg
   have hD : ((sexticDegreeBound (finrank ℚ F) : ℕ) : ℝ) =
       2 * (finrank ℚ F : ℝ) ^ 2 * ((finrank ℚ F : ℝ) ^ 4 + (finrank ℚ F : ℝ) ^ 2 + finrank ℚ F) +
         (finrank ℚ F : ℝ) ^ 2 := by

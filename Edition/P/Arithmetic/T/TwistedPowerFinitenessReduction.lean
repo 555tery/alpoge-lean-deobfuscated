@@ -29,7 +29,7 @@ theorem ratio_const_of_sq_eq (hN : 7 ≤ N) {x : Fin 4 → F} {t : F} (h : ∀ i
     ((pow_le_one_iff_of_nonneg zero_le (by omega)).1 h1) N hN
 
 theorem count_le_bad_coefficient_places (hN : 7 ≤ N) {x : Fin 4 → F} {t : F} (h : ∀ i, c i * x i ^ N / t ≠ 0) :
-    smallOrderCount (fun i => c i * x i ^ N / t) ≤ count2 fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1 :=
+    smallOrderCount (fun i => c i * x i ^ N / t) ≤ primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1 :=
   have f := finite_setOf_valuation_ne_one fun i => left_ne_zero_of_mul (div_ne_zero_iff.1 (h i)).1
   (prime_sum_le_sum_log_abs_norm _ _ f fun _ ⟨_, _, _, h2, h3⟩ => by_contra fun z =>
     (ratio_const_of_sq_eq hN h z rfl h2.le).1.elim h2.ne h3.not_ge).trans_eq (finsum_mem_eq_finite_toFinset_sum _ f).symm
@@ -41,7 +41,7 @@ theorem finite_of_height_inequality {A B : ℝ} (hA : 0 ≤ A) (hO : Exceptional
   swap
   · exact Set.finite_empty.subset fun x hx => hc fun i => left_ne_zero_of_mul (hx.2.2.1 i)
   refine Set.Finite.of_finite_fibers (fun x i => c i * x i ^ N / c 0) (((hO F _ 0 (finite_setOf_valuation_ne_one hc)).union
-    (Set.Finite.pi' fun _ : Fin 4 => finite_setOfPred_logHeight₁_le F (A * (count2
+    (Set.Finite.pi' fun _ : Fin 4 => finite_setOfPred_logHeight₁_le F (A * (primeLogNormSum
       fun v : HeightOneSpectrum (𝓞 F) => ∃ i, v.valuation F (c i) ≠ 1) + B))).subset ?_) fun s _ => ?_
   · rintro _ ⟨x, ⟨x0, p1, p2, hStep16⟩, rfl⟩
     have n : ∀ i, c i * x i ^ N / c 0 ≠ 0 := fun i => div_ne_zero (p2 i) (hc 0)

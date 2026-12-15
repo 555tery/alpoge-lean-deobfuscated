@@ -96,7 +96,8 @@ theorem explicit_bound_of_coupled_estimates : SpecializationHeightFromSections :
   rcases hyS F y hy with hE | hS1
   · exact Or.inl (exceptional_mono (iterate_le_lift_of_le_ninety_nine hL (k := 1) (by norm_num) g) hE)
   rcases hV g' P T m 0 (P.n + 1) f 𝒞 p q (pair_bounded_mono (hgLe.trans hGrowthBound9) hP)
-      (period_representation_bound_mono (hgLe.trans hGrowthBound9) h𝒞) (fun i => bounded_mono34 hGrowthBound9 (hpq i).1) (fun i => (hpq i).2)
+      (period_representation_bound_mono (hgLe.trans hGrowthBound9) h𝒞) (fun i =>
+          bounded_mono34 hGrowthBound9 (hpq i).1) (fun i => (hpq i).2)
       F y hy with hE | hV1
   · refine Or.inl (exceptional_mono ?_ hE)
     have h1 : g' ≤ G (G g) := by have := three_mul_le_growth hG (G g); omega

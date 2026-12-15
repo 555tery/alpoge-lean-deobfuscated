@@ -19,7 +19,8 @@ variable {k : Type} [Field k]
 @[simp] theorem targetPolynomial_infty (f g : k[X]) : targetPolynomial OnePoint.infty f g = f := rfl
 @[simp] theorem targetPolynomial_coe (v : k) (f g : k[X]) : targetPolynomial (v : OnePoint k) f g = g - C v * f := rfl
 @[simp] theorem projectiveVanishingOrder_infty (D : ℕ) (q : k[X]) : projectiveVanishingOrder OnePoint.infty D q = D - q.natDegree := rfl
-@[simp] theorem projectiveVanishingOrder_coe (v : k) (D : ℕ) (q : k[X]) : projectiveVanishingOrder (v : OnePoint k) D q = rootMultiplicity v q := rfl
+@[simp] theorem projectiveVanishingOrder_coe (v : k) (D : ℕ) (q : k[X]) : projectiveVanishingOrder (v : OnePoint k) D q =
+    rootMultiplicity v q := rfl
 
 theorem natDegree_left_le_pairDegree (f g : k[X]) : f.natDegree ≤ pairDegree f g := le_max_left _ _
 theorem natDegree_right_le_pairDegree (f g : k[X]) : g.natDegree ≤ pairDegree f g := le_max_right _ _
@@ -51,7 +52,8 @@ theorem sum_projectiveVanishingOrder_le {D : ℕ} {q : k[X]} (hq : q ≠ 0) (hD 
   have := card_roots' q
   omega
 
-theorem projectiveVanishingOrder_le {D : ℕ} {q : k[X]} (hq : q ≠ 0) (hD : q.natDegree ≤ D) (v : OnePoint k) : projectiveVanishingOrder v D q ≤ D := by
+theorem projectiveVanishingOrder_le {D : ℕ} {q : k[X]} (hq : q ≠ 0) (hD : q.natDegree ≤ D) (v : OnePoint k) :
+    projectiveVanishingOrder v D q ≤ D := by
   simpa using sum_projectiveVanishingOrder_le hq hD {v}
 
 theorem rootMultiplicity_pow_of_ne_zero2 {q : k[X]} (hq : q ≠ 0) (v : k) (n : ℕ) :
@@ -101,7 +103,8 @@ theorem target_unique_of_eq_zero {f g : k[X]} (h : IsCoprime f g) {l l' : OnePoi
       rw [C_injective (mul_right_cancel₀ hf (e.symm.trans e'))]
 
 theorem localPairScore_of_target_ne_zero (a : ℕ) (b l : OnePoint k) {f g : k[X]} (hl : targetPolynomial l f g ≠ 0) :
-    localPairScore a b l f g = min (a : ℤ) (2 * projectiveVanishingOrder b (pairDegree f g) (targetPolynomial l f g) - a) := ite_eq_right hl
+    localPairScore a b l f g = min (a : ℤ) (2 * projectiveVanishingOrder b (pairDegree f g) (targetPolynomial l f g) -
+        a) := ite_eq_right hl
 
 theorem localPairScore_le_weight (a : ℕ) (b l : OnePoint k) (f g : k[X]) : localPairScore a b l f g ≤ a := by
   unfold localPairScore

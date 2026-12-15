@@ -17,12 +17,12 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 
 variable {x : L}
 
-theorem exists_integral_fraction_unit_denom (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) {c : L} (hc : c ∈ k⟮x⟯)
+theorem exists_integral_fraction_unit_denom (hx : Transcendental residueField6 (R.residueMap8 x)) {c : L} (hc : c ∈ k⟮x⟯)
     (hW : c ∈ R.W) : ∃ a b : R.baseValuationSubring[X], R.valuation4 (aeval x b) = 1 ∧ c = aeval x a / aeval x b := by
   classical
   obtain ⟨r, s, rfl⟩ := (mem_adjoin_simple_iff k _).mp hc
@@ -57,14 +57,14 @@ theorem exists_integral_fraction_unit_denom (hx : Transcendental hFirstCoord2 (R
   · rw [← aeval_map_algebraMap k, hb, hs']
   · rw [hq, ← ha, ← hb, aeval_map_algebraMap, aeval_map_algebraMap]
 
-theorem reduce_mem_simple_field (hx : Transcendental hFirstCoord2 (R.localBallFamily x)) {c : L} (hc : c ∈ k⟮x⟯) :
-    R.localBallFamily c ∈ hFirstCoord2⟮R.localBallFamily x⟯ := by
+theorem reduce_mem_simple_field (hx : Transcendental residueField6 (R.residueMap8 x)) {c : L} (hc : c ∈ k⟮x⟯) :
+    R.residueMap8 c ∈ residueField6⟮R.residueMap8 x⟯ := by
   by_cases hW : c ∈ R.W
   · obtain ⟨a, b, hb, rfl⟩ := exists_integral_fraction_unit_denom hx hc hW
     have hxW : x ∈ R.W := mem_iff_valuation_le_one.mpr (valuation_eq_one_of_transcendental hx).le
     rw [(div_mem_and_reduce_div (aeval_mem_and_reduce_aeval hxW a).1 hb).2, (aeval_mem_and_reduce_aeval hxW a).2, (aeval_mem_and_reduce_aeval hxW b).2]
-    have hmem : ∀ p : hFirstCoord2[X], aeval (R.localBallFamily x) p ∈ hFirstCoord2⟮R.localBallFamily x⟯ := fun p =>
-      algebra_adjoin_le_adjoin hFirstCoord2 _ (aeval_mem_adjoin_singleton hFirstCoord2 _)
+    have hmem : ∀ p : residueField6[X], aeval (R.residueMap8 x) p ∈ residueField6⟮R.residueMap8 x⟯ := fun p =>
+      algebra_adjoin_le_adjoin residueField6 _ (aeval_mem_adjoin_singleton residueField6 _)
     exact div_mem (hmem _) (hmem _)
   · rw [reduce_of_not_mem hW]
     exact zero_mem _
@@ -75,7 +75,7 @@ theorem IsFrame2.valuation_coeff_le_valuation_sum (h : R.IsFrame2 x y) (c : ι �
     R.valuation4 (c j : L) ≤ R.valuation4 (∑ j, c j • y j) := by
   refine valuation_coeff_le_of_residue_indep (M := k⟮x⟯) h.mem (fun s d hd i hi => ?_) Finset.univ c
     (Finset.mem_univ j)
-  have hmem : ∀ i, R.localBallFamily (d i : L) ∈ hFirstCoord2⟮R.localBallFamily x⟯ := fun i =>
+  have hmem : ∀ i, R.residueMap8 (d i : L) ∈ residueField6⟮R.residueMap8 x⟯ := fun i =>
     reduce_mem_simple_field h.regular4.transcendental (d i).2
   have := linearIndependent_iff'.mp h.linearIndependent s (fun i => ⟨_, hmem i⟩) hd i hi
   exact congrArg Subtype.val this

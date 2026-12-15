@@ -126,7 +126,7 @@ open TaylorHankelSpecialization in
 theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
   intro F K _ _ _ _ 𝓑 y H q P z v S hIsBasis hThreeCases heval hcoeff hDerivative
   have hDApp : ∀ a, ∀ f ∈ z.A, coordinateDerivation P a f ∈ z.A := fun a f hf => (hDerivative ⟨f, hf⟩).choose a
-  have hDeriv11 : ∀ (f : P.L) (hf : f ∈ z.A),
+  have hDerivS : ∀ (f : P.L) (hf : f ∈ z.A),
       PowerSeries.derivative (R := AlgebraicClosure F) (S ⟨f, hf⟩) =
         ∑ a, PowerSeries.C (v a) * S ⟨_, hDApp a f hf⟩ :=
     fun f hf => (hDerivative ⟨f, hf⟩).choose_spec
@@ -137,27 +137,27 @@ theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
   have hs : ∀ j b, 𝓑.s b ∈ (q j).1 := fun j b =>
     mul_mem (pow_mem (ht j) _)
       ((hIsBasis j).2.2 (𝓑.dual b.1) (Or.inr (Or.inr (Or.inr ⟨b.1, rfl⟩)))).1
-  have hEstimate20 : ∀ n : ℕ, (n : P.L) ∈ z.A ∧ z.val (n : P.L) = n := fun n => by
+  have hNatMem : ∀ n : ℕ, (n : P.L) ∈ z.A ∧ z.val (n : P.L) = n := fun n => by
     have := heval.const (n : F)
     rwa [map_natCast] at this
-  have hNodal2 : ∀ e,
+  have hShiftMem : ∀ e,
       shiftedParameterProduct P e ∈ z.A ∧ z.val (shiftedParameterProduct P e) = ∏ j, ((e : F) - residueValue (q j) 𝓑.t) := fun e => by
     have hm : ∀ j ∈ Finset.univ, (e : P.L) - P.x (.inl j) 𝓑.t ∈ z.A := fun j _ =>
-      z.A.sub_mem (hEstimate20 e).1 (hx j _ (ht j)).1
+      z.A.sub_mem (hNatMem e).1 (hx j _ (ht j)).1
     refine ⟨z.A.prod_mem hm, ?_⟩
     rw [shiftedParameterProduct, val_prod z _ _ hm]
     refine Finset.prod_congr rfl fun j _ => ?_
-    rw [val_sub5 z (hEstimate20 e).1 (hx j _ (ht j)).1, (hEstimate20 e).2, (hx j _ (ht j)).2]
-  have hValZero : z.val (shiftedParameterProduct P 0) ≠ 0 := by
-    rw [(hNodal2 0).2]
+    rw [val_sub5 z (hNatMem e).1 (hx j _ (ht j)).1, (hNatMem e).2, (hx j _ (ht j)).2]
+  have hShiftValNe : z.val (shiftedParameterProduct P 0) ≠ 0 := by
+    rw [(hShiftMem 0).2]
     exact Finset.prod_ne_zero_iff.2 fun j _ =>
       sub_ne_zero.2 (hThreeCases.2.1 j 0 (Nat.zero_le _)).symm
-  have h0 : shiftedParameterProduct P 0 ≠ 0 := fun h => hValZero (by rw [h, val_zero2])
+  have h0 : shiftedParameterProduct P 0 ≠ 0 := fun h => hShiftValNe (by rw [h, val_zero2])
   have hquot : ∀ e, shiftedParameterProduct P e / shiftedParameterProduct P 0 ∈ z.A := fun e => by
     rw [div_eq_mul_inv]
-    exact z.A.mul_mem (hNodal2 e).1 (heval.inv _ (hNodal2 0).1 hValZero)
+    exact z.A.mul_mem (hShiftMem e).1 (heval.inv _ (hShiftMem 0).1 hShiftValNe)
   have hinv : ∀ m : ℕ, ((m.factorial : P.L))⁻¹ ∈ z.A := fun m =>
-    heval.inv _ (hEstimate20 _).1 (by rw [(hEstimate20 _).2]; exact_mod_cast Nat.factorial_ne_zero m)
+    heval.inv _ (hNatMem _).1 (by rw [(hNatMem _).2]; exact_mod_cast Nat.factorial_ne_zero m)
   let ψ : ∀ j, (q j).1 →+* PowerSeries (AlgebraicClosure F) := fun j => S.comp
     { toFun := fun f => ⟨P.x (.inl j) f, (hx j f f.2).1⟩
       map_one' := Subtype.ext (by simp)
@@ -168,7 +168,7 @@ theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
   let u : 𝓑.Index2 → PowerSeries (AlgebraicClosure F) := fun j => ψ j ⟨𝓑.t, ht j⟩
   let φ : ℕ → PowerSeries (AlgebraicClosure F) := fun e => S ⟨_, hquot e⟩
   set V : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b with hV
-  have hDetAux4 : V.det ≠ 0 := by
+  have hDetNe : V.det ≠ 0 := by
     let vanishingLocus : Matrix 𝓑.Index2 𝓑.Index2 z.A :=
       Matrix.of fun j b => ⟨P.x (.inl j) (𝓑.s b), (hx j _ (hs j b)).1⟩
     have e1 : V.det = z.A.subtype vanishingLocus.det := by
@@ -185,11 +185,11 @@ theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
     rw [← e2, e1] at *
     have : vanishingLocus.det = 0 := by simpa using h
     rw [this, map_zero]
-  have hInv3 : V⁻¹ * V = 1 := Matrix.nonsing_inv_mul V (Ne.isUnit hDetAux4)
+  have hInvMul : V⁻¹ * V = 1 := Matrix.nonsing_inv_mul V (Ne.isUnit hDetNe)
   have hInvEntry : ∀ a j, coordinateDerivation P a (P.x (.inl j) 𝓑.t) = V⁻¹ a j := fun a j => by
     rw [HankelRigidityReduction.flow_apply_copy_inl, 𝓑.hTrans4, map_one, mul_one]
   have hdu : ∀ j, PowerSeries.derivative (R := AlgebraicClosure F) (u j) =
-      ∑ a, PowerSeries.C (v a) * S ⟨_, hDApp a _ (hx j _ (ht j)).1⟩ := fun j => hDeriv11 _ _
+      ∑ a, PowerSeries.C (v a) * S ⟨_, hDApp a _ (hx j _ (ht j)).1⟩ := fun j => hDerivS _ _
   refine ⟨ψ, u, φ, fun j h => rfl, ?_, ?_, ?_, ?_, ?_⟩
   · intro j f
     rw [hψ, ← PowerSeries.coeff_zero_eq_constantCoeff_apply, hcoeff]
@@ -199,7 +199,7 @@ theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
     rw [this, specialize_map_subtype, MvPolynomial.map_C, MvPolynomial.aeval_C, ← val_eq_hom_of_mem z,
       (hx j f f.2).2]
   · intro j f h
-    rw [hψ, hψ, hDeriv11, hdu, Finset.mul_sum]
+    rw [hψ, hψ, hDerivS, hdu, Finset.mul_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     have : (⟨_, hDApp a _ (hx j f f.2).1⟩ : z.A) =
         ⟨_, (hx j _ h).1⟩ * ⟨_, hDApp a _ (hx j _ (ht j)).1⟩ := by
@@ -216,7 +216,7 @@ theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
       apply Subtype.ext
       have : (V⁻¹ * V) a b = ∑ j, V⁻¹ a j * P.x (.inl j) (𝓑.s b) := by
         simp [Matrix.mul_apply, hV, mul_vec_eq_of_cm_fixed_torsion]
-      rw [hInv3, Matrix.one_apply] at this
+      rw [hInvMul, Matrix.one_apply] at this
       push_cast
       simp only [hInvEntry]
       rw [← this]
@@ -235,15 +235,15 @@ theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
           simp_rw [hsum, apply_ite S, map_one, map_zero, mul_ite, mul_one, mul_zero,
             Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   · intro e _
-    have hS : ∀ e, S ⟨_, (hNodal2 e).1⟩ =
+    have hS : ∀ e, S ⟨_, (hShiftMem e).1⟩ =
         ∏ j, ((e : PowerSeries (AlgebraicClosure F)) - u j) := fun e => by
-      have : (⟨_, (hNodal2 e).1⟩ : z.A) = ∏ j, ((e : z.A) - ⟨_, (hx j _ (ht j)).1⟩) := by
+      have : (⟨_, (hShiftMem e).1⟩ : z.A) = ∏ j, ((e : z.A) - ⟨_, (hx j _ (ht j)).1⟩) := by
         apply Subtype.ext
         simp [shiftedParameterProduct]
       rw [this, map_prod]
       simp only [map_sub, map_natCast]
       rfl
-    have h1 : ∏ j, -u j = S ⟨_, (hNodal2 0).1⟩ := by
+    have h1 : ∏ j, -u j = S ⟨_, (hShiftMem 0).1⟩ := by
       rw [hS]
       simp
     rw [h1, ← map_mul, ← hS]

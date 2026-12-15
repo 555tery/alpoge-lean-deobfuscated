@@ -9,8 +9,8 @@ public import P.Arithmetic.C.ComputabilityOfUniformAbcBounds
 
 @[expose] public section
 
-namespace ArithmeticCore.UniformSelection.UniformCountConsequences
-open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent ArithmeticCore.UniformSelection.HeightDescent.RelationOrModelAssembly
+namespace ArithmeticCore.UniformSelection.Height4
+open ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms ArithmeticCore.UniformSelection.PolyNorms.RelationOrModelAssembly
 
 section Calculus
 variable {α : Type} [Primcodable α]
@@ -141,4 +141,4 @@ theorem computable_abc_of_uniform_bounds {ackermannBound2 : ℕ → ℕ} {dyadic
     (ht : Computable₂ dyadicThreshold) : StatementData.ComputableNumberFieldAbc :=
   ⟨sharpHeightThreshold ackermannBound2 dyadicThreshold, computable_abc_bound hk ht, sharp_inequality_of_model_translation hV⟩
 
-end ArithmeticCore.UniformSelection.UniformCountConsequences
+end ArithmeticCore.UniformSelection.Height4

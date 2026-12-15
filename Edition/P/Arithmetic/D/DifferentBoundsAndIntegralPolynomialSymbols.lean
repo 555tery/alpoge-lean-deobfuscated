@@ -59,17 +59,17 @@ theorem int_place_le_uniformizer {w : FinitePlace k} {π : k} (hπ : order w π 
 theorem order_pos_and_pow_dvd_different {P : FinitePlace F} {w : FinitePlace k} {π : k} {e : ℤ}
     (hP : RestrictsToPositivePower P w) (hπ : order w π = 1) (he : order P (algebraMap k F π) = e) :
     0 < e ∧ P.maximalIdeal.asIdeal ^ (e.toNat - 1) ∣ differentIdeal ℤ (𝓞 F) := by
-  obtain ⟨m, hm, hGeneratedAux⟩ := hP
+  obtain ⟨m, hm, hPiMem15⟩ := hP
   have h0 : π ≠ 0 := by rintro rfl; simp [order_zero2] at hπ
-  have hAtZero : algebraMap k F π ≠ 0 := (map_ne_zero _).mpr h0
-  have symplecticPoly := valuation_eq_exp_neg_order P hAtZero he
+  have hPiNe : algebraMap k F π ≠ 0 := (map_ne_zero _).mpr h0
+  have hValRel := valuation_eq_exp_neg_order P hPiNe he
   have hlt : P (algebraMap k F π) < 1 := by
-    rw [hGeneratedAux]; exact pow_lt_one₀ (apply_nonneg w π) (place_lt_one_of_order_one hπ) hm.ne'
-  have hePos : 0 < e := by
-    rw [← map_one P, finite_place_lt_iff_valuation_lt, symplecticPoly, map_one, ← WithZero.exp_zero,
+    rw [hPiMem15]; exact pow_lt_one₀ (apply_nonneg w π) (place_lt_one_of_order_one hπ) hm.ne'
+  have hEPos : 0 < e := by
+    rw [← map_one P, finite_place_lt_iff_valuation_lt, hValRel, map_one, ← WithZero.exp_zero,
       WithZero.exp_lt_exp] at hlt
     omega
-  refine ⟨hePos, ?_⟩
+  refine ⟨hEPos, ?_⟩
   have hmax : (P.maximalIdeal.asIdeal.under ℤ).IsMaximal := Ideal.IsMaximal.under ℤ _
   have hdvd : P.maximalIdeal.asIdeal ^ e.toNat ∣
       (P.maximalIdeal.asIdeal.under ℤ).map (algebraMap ℤ (𝓞 F)) := by
@@ -78,25 +78,25 @@ theorem order_pos_and_pow_dvd_different {P : FinitePlace F} {w : FinitePlace k} 
     rw [Ideal.under, Ideal.mem_comap] at hn
     rw [Ideal.mem_comap]
     simp only [algebraMap_int_eq, eq_intCast] at hn ⊢
-    have hNormBound2 : P (n : F) < 1 := by
+    have hNLtOne : P (n : F) < 1 := by
       have := (IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_mem (K := F)
         P.maximalIdeal (n : 𝓞 F)).mpr hn
       rw [← map_one P, finite_place_lt_iff_valuation_lt, map_one]
       simpa using this
-    have hAlgK : P (n : F) = w (n : k) ^ m := by
-      rw [← hGeneratedAux, map_intCast (algebraMap k F)]
+    have hNPow : P (n : F) = w (n : k) ^ m := by
+      rw [← hPiMem15, map_intCast (algebraMap k F)]
     have hwn : w (n : k) < 1 := by
       by_contra hc
       rw [not_lt] at hc
-      exact absurd (hAlgK ▸ hNormBound2) (not_lt.mpr (one_le_pow₀ hc))
+      exact absurd (hNPow ▸ hNLtOne) (not_lt.mpr (one_le_pow₀ hc))
     have hle : P (n : F) ≤ P (algebraMap k F π) := by
-      rw [hAlgK, hGeneratedAux]
+      rw [hNPow, hPiMem15]
       exact pow_le_pow_left₀ (apply_nonneg w _) (int_place_le_uniformizer hπ n hwn) m
-    rw [finite_place_le_iff_valuation_le, symplecticPoly] at hle
+    rw [finite_place_le_iff_valuation_le, hValRel] at hle
     have hcast : ((n : 𝓞 F) : F) = (n : F) := by simp
     rw [← hcast, IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap] at hle
     have hle' : P.maximalIdeal.intValuation (n : 𝓞 F) ≤ WithZero.exp (-(e.toNat : ℤ)) := by
-      rwa [Int.toNat_of_nonneg hePos.le]
+      rwa [Int.toNat_of_nonneg hEPos.le]
     exact Ideal.dvd_span_singleton.mp
       ((IsDedekindDomain.HeightOneSpectrum.intValuation_le_pow_iff_dvd _ _ _).mp hle')
   exact pow_sub_one_dvd_differentIdeal ℤ P.maximalIdeal.asIdeal e.toNat
@@ -137,8 +137,8 @@ theorem ramification_discriminant_bound : RamificationDiscriminantBound := by
   have key : ∀ P ∈ s,
       0 < e P ∧ P.maximalIdeal.asIdeal ^ ((e P).toNat - 1) ∣ differentIdeal ℤ (𝓞 F) := by
     intro P hP
-    obtain ⟨w, π, hGeneratedAux, hπ, he⟩ := h P hP
-    exact order_pos_and_pow_dvd_different hGeneratedAux hπ he
+    obtain ⟨w, π, hPiMem15, hπ, he⟩ := h P hP
+    exact order_pos_and_pow_dvd_different hPiMem15 hπ he
   have hdvd : (∏ P ∈ s, P.maximalIdeal.asIdeal ^ ((e P).toNat - 1)) ∣ differentIdeal ℤ (𝓞 F) :=
     Finset.prod_dvd_of_coprime (fun P _ Q _ hPQ => coprime_distinct_prime_powers hPQ _ _) fun P hP => (key P hP).2
   have hsum := sum_log_norm_le_log_discr s (fun P => (e P).toNat - 1) hdvd
@@ -207,34 +207,34 @@ open ComplementaryHeightBound in
 theorem complementary_height_bound : ComplementaryHeightBound := by
   intro F _ _ y hy hy1
   classical
-  have hNonnegAux3 : (1 : F) - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hy1)
+  have hOneSubYNeZero : (1 : F) - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hy1)
   set S : Finset (FinitePlace F) := (FinitePlace.hasFiniteMulSupport hy).toFinset ∪
-    (FinitePlace.hasFiniteMulSupport hNonnegAux3).toFinset with hS4
-  have hSum7 : mulSupport (fun P : FinitePlace F => P y) ⊆ S := fun P hP =>
+    (FinitePlace.hasFiniteMulSupport hOneSubYNeZero).toFinset with hS4
+  have hMulSupportY : mulSupport (fun P : FinitePlace F => P y) ⊆ S := fun P hP =>
     Finset.mem_coe.mpr (Finset.mem_union_left _ ((Set.Finite.mem_toFinset _).mpr hP))
   have hS1 : mulSupport (fun P : FinitePlace F => P (1 - y)) ⊆ S := fun P hP =>
     Finset.mem_coe.mpr (Finset.mem_union_right _ ((Set.Finite.mem_toFinset _).mpr hP))
   have hout : ∀ P, P ∉ S → P y = 1 ∧ P (1 - y) = 1 := fun P hP =>
-    ⟨not_not.mp fun h => hP (hSum7 h), not_not.mp fun h => hP (hS1 h)⟩
-  have mul_le_E_one : ∑ᶠ P : FinitePlace F, log (min (P y) (P (1 - y))) =
+    ⟨not_not.mp fun h => hP (hMulSupportY h), not_not.mp fun h => hP (hS1 h)⟩
+  have hLogMinSum : ∑ᶠ P : FinitePlace F, log (min (P y) (P (1 - y))) =
       ∑ P ∈ S, log (min (P y) (P (1 - y))) := by
     refine finsum_eq_sum_of_support_subset _ fun P hP => ?_
     by_contra h
     obtain ⟨a, b⟩ := hout P h
     exact hP (by simp [a, b])
-  have transfer_family_of_joint_factorization : ∑ᶠ P : FinitePlace F, log⁺ (P y) = ∑ P ∈ S, log⁺ (P y) := by
+  have hLogPosSumEq : ∑ᶠ P : FinitePlace F, log⁺ (P y) = ∑ P ∈ S, log⁺ (P y) := by
     refine finsum_eq_sum_of_support_subset _ fun P hP => ?_
     by_contra h
     exact hP (by simp [(hout P h).1])
   have hh := logHeight₁_eq y
-  rw [transfer_family_of_joint_factorization] at hh
-  have projectiveDenominator := product_formula_on_mul_support hy S hSum7
-  have p1 := product_formula_on_mul_support hNonnegAux3 S hS1
+  rw [hLogPosSumEq] at hh
+  have hYFiniteSum := product_formula_on_mul_support hy S hMulSupportY
+  have p1 := product_formula_on_mul_support hOneSubYNeZero S hS1
   have hinf : ∀ w : InfinitePlace F, (w.mult : ℝ) * log (min (w y) (w (1 - y))) ≤
       w.mult * log (w y) + w.mult * log (w (1 - y)) - w.mult * log⁺ (w y) + w.mult * log 2 := by
     intro w
     have ha : 0 < w y := w.pos_iff.mpr hy
-    have hb : 0 < w (1 - y) := w.pos_iff.mpr hNonnegAux3
+    have hb : 0 < w (1 - y) := w.pos_iff.mpr hOneSubYNeZero
     have hm : log⁺ (w y) - log 2 ≤ log (max (w y) (w (1 - y))) := by
       rw [posLog_eq_log_max_one ha.le, ← log_div (by positivity) two_ne_zero]
       exact log_le_log (by positivity) (infinite_place_half_max_le w y)
@@ -244,20 +244,20 @@ theorem complementary_height_bound : ComplementaryHeightBound := by
       log (P y) + log (P (1 - y)) - log⁺ (P y) := by
     intro P
     have ha : 0 < P y := FinitePlace.pos_iff.mpr hy
-    have hb : 0 < P (1 - y) := FinitePlace.pos_iff.mpr hNonnegAux3
+    have hb : 0 < P (1 - y) := FinitePlace.pos_iff.mpr hOneSubYNeZero
     rw [log_min_eq_add_sub_log_max ha hb, posLog_eq_log_max_one ha.le]
     have := log_le_log (by positivity) (finite_place_max_le P y)
     linarith
-  have stateLabels := Finset.sum_le_sum fun w (_ : w ∈ Finset.univ) => hinf w
+  have hInfiniteSumLe := Finset.sum_le_sum fun w (_ : w ∈ Finset.univ) => hinf w
   have sf := Finset.sum_le_sum fun P (_ : P ∈ S) => hfin P
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul] at stateLabels sf
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul] at hInfiniteSumLe sf
   have hSumMultEqFinrank : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by
     exact_mod_cast InfinitePlace.sum_mult_eq
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have hHeight : (finrank ℚ F : ℝ) * ht y = Height.logHeight₁ y := by
+  have hFinrankMulHeight : (finrank ℚ F : ℝ) * ht y = Height.logHeight₁ y := by
     simp only [StatementData.ht]; field_simp
-  rw [mul_le_E_one, mul_sub, hHeight, hh]
-  rw [hSumMultEqFinrank] at stateLabels
+  rw [hLogMinSum, mul_sub, hFinrankMulHeight, hh]
+  rw [hSumMultEqFinrank] at hInfiniteSumLe
   nlinarith [log_two_lt_d9]
 
 end ArithmeticCore.UniformExplicitBoundsForm
@@ -319,27 +319,27 @@ theorem bounded_integral_symbols : BoundedIntegralSymbols := by
   have hF : ∀ i : Fin 𝒮.length, ∃ F : MvPolynomial (Fin d) ℤ, Small2 2 (factorialBound d) F ∧
       F.map (Int.castRingHom ℚ) = ((d.factorial : ℚ) ^ (d + 1).factorial ^ 2) • 𝒮.get i :=
     fun i => by simpa using (hListDegBound.2 _ (List.get_mem _ _)).2
-  choose ξ hXi5 hξ using hF
-  refine ⟨𝒮.length, ξ, hListDegBound.1.trans (twice_factorial_le_symbol_bound d), fun i => hXi5 i, ?_⟩
-  intro k F _ _ _ _ _ x₀ s v hd h0 h1 hWitness hLocal9
+  choose ξ hXiMem12 hξ using hF
+  refine ⟨𝒮.length, ξ, hListDegBound.1.trans (twice_factorial_le_symbol_bound d), fun i => hXiMem12 i, ?_⟩
+  intro k F _ _ _ _ _ x₀ s v hd h0 h1 hWitness hFormalExtra
   set a := lmulCharpolyCoeffs k d x₀
   set c : k := (d.factorial : k) ^ (d + 1).factorial ^ 2
   have hc : c ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero d))
   refine hG k F {i // aeval a (ξ i) ≠ 0} d s ((d + 1).factorial ^ 2) x₀ v (fun i => aeval a (ξ i.1))
     (Matrix.of fun b i => ∑ l, aeval a (pderiv l (ξ i.1)) * v b l) hd h0 h1 hWitness ?_ ?_
   · intro cc
-    obtain ⟨γ, hGammaBase, hγ⟩ := hLocal9 cc
+    obtain ⟨γ, hGammaBase, hγ⟩ := hFormalExtra cc
     refine ⟨γ, hGammaBase, ?_⟩
     intro g hg hg0
-    have hCompX : γ = (aeval γ : MvPolynomial (Fin d) ℚ →ₐ[ℚ] PowerSeries k) ∘ X := by
+    have hGammaEq : γ = (aeval γ : MvPolynomial (Fin d) ℚ →ₐ[ℚ] PowerSeries k) ∘ X := by
       funext l; simp
-    have hmem : g ∈ 𝒮.map (aeval γ) := by rw [hPolynomialListDef, ← hS.1, ← hCompX]; exact hg
+    have hmem : g ∈ 𝒮.map (aeval γ) := by rw [hPolynomialListDef, ← hS.1, ← hGammaEq]; exact hg
     obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hmem
     obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hf
     have haEqCoeffZero : a = fun l => PowerSeries.coeff 0 (γ l) := funext fun l => (hGammaBase l).1.symm
-    have hZeroTerm : aeval a (ξ i) = 0 := by
+    have hAevalZero : aeval a (ξ i) = 0 := by
       rw [aeval_eq_pow_mul_of_map_eq (hξ i), haEqCoeffZero, ← coeff_zero_aeval, hg0, mul_zero]
-    have h := hγ i hZeroTerm
+    have h := hγ i hAevalZero
     rw [show aeval γ (ξ i) = ((d.factorial : ℚ) ^ (d + 1).factorial ^ 2) • aeval γ (𝒮.get i) by
       convert aeval_eq_smul_of_map_eq_smul (hξ i) γ <;> exact Subsingleton.elim _ _] at h
     exact (smul_eq_zero.1 h).resolve_left

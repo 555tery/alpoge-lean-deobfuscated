@@ -21,18 +21,21 @@ noncomputable section
 
 variable {D D' D'' : Type} [Fintype D] [Fintype D'] [Fintype D''] {hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop}
 
-lemma HasPermutationExpansion.mono {𝒜 c nR N K level4 s realBound Φ c' largerRowBound N' K' hSymm6 hX5 Φ'} (h : HasPermutationExpansion 𝒜 c D nR N K level4 s realBound Φ) (hc : c ≤ c')
+lemma HasPermutationExpansion.mono {𝒜 c nR N K level4 s realBound Φ c' largerRowBound N' K' hSymm6 hX5 Φ'} (h :
+    HasPermutationExpansion 𝒜 c D nR N K level4 s realBound Φ) (hc : c ≤ c')
     (hR : nR ≤ largerRowBound) (hN : N ≤ N') (hK : K ≤ K') (hY : level4 ≤ hSymm6) (hX : realBound ≤ hX5) (hΦ : Φ ≤ Φ') :
     HasPermutationExpansion 𝒜 c' D largerRowBound N' K' hSymm6 s hX5 Φ' := by
   obtain ⟨X, _, _, π, Ψ, hSym, ⟨Y, _, e, hECondition, comm⟩, state, hTLe10⟩ := h
   exact ⟨X, _, ‹_›, π, Ψ, hSym.trans hX, ⟨Y, _, e, hECondition.trans hY, comm⟩, state.mono hc hR hN hK le_rfl,
     hTLe10.trans hΦ⟩
 
-lemma HasPermutationExpansion.state_weight_nonneg {𝒜 c nR N K level4 s realBound Φ} (h : HasPermutationExpansion 𝒜 c D nR N K level4 s realBound Φ) : 0 ≤ realBound := by
+lemma HasPermutationExpansion.state_weight_nonneg {𝒜 c nR N K level4 s realBound Φ} (h :
+    HasPermutationExpansion 𝒜 c D nR N K level4 s realBound Φ) : 0 ≤ realBound := by
   obtain ⟨X, _, _, _, _, hSym, _⟩ := h
   exact le_trans (Nat.cast_nonneg _) hSym
 
-lemma HasPermutationExpansion.up {𝒜 c q nR N K level4 s realBound Φ} (h : HasPermutationExpansion 𝒜 c D nR N K level4 s realBound Φ) (hK : K < 𝒜.z) (hq : 2 * c + 412 ≤ q) :
+lemma HasPermutationExpansion.up {𝒜 c q nR N K level4 s realBound Φ} (h :
+    HasPermutationExpansion 𝒜 c D nR N K level4 s realBound Φ) (hK : K < 𝒜.z) (hq : 2 * c + 412 ≤ q) :
     HasPermutationExpansion (𝒜.up q) 0 D nR N K level4 s realBound Φ := by
   obtain ⟨X, _, _, π, Ψ, hSym, sym, state, hTLe10⟩ := h
   exact ⟨X, _, ‹_›, π, Ψ, hSym, sym, state.up hK hq, hTLe10⟩
@@ -52,12 +55,14 @@ def transferStep (hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop) 
     (c c' f : ℕ) : Prop :=
   ∀ (𝒜 : ExpansionContext) nR N K level4 s (B : ℕ) (realBound Φ : ℝ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp → 𝒜.k + e ≤ 𝒜.km →
     StepBudget 𝒜 c' nR K level4 s B realBound → Φ ≤ B ^ 2 → HasPermutationExpansion 𝒜 c D nR N K level4 (s + f) realBound Φ →
-    HasPermutationExpansion (𝒜.next e) c' D' (nR + c' * B * 𝒜.z) (N + c' * B) (c' * (K + 1)) (c' * level4) s (w * realBound) (l * Φ + c' * realBound ^ 2)
+    HasPermutationExpansion (𝒜.next e) c' D' (nR + c' * B * 𝒜.z) (N + c' * B) (c' * (K + 1)) (c' * level4) s (w *
+        realBound) (l * Φ + c' * realBound ^ 2)
 
 lemma transfer_iff_forall_step {e l w} : SingleStepContraction hyp D D' e l w ↔ ∀ c, ∃ c' f, transferStep hyp D D' e l w c c' f := by
   refine forall_congr' fun c => exists_congr fun c' => exists_congr fun f => ⟨fun h => ?_, fun h => ?_⟩
   · intro 𝒜 nR N K level4 s B realBound Φ ok hy hk sd hΦ
-    exact h 𝒜 nR N K level4 s B realBound Φ ok hy hk sd.load sd.first_effective_companion sd.nodes hΦ sd.index sd.size sd.activeBoolBitCount
+    exact h 𝒜 nR N K level4 s B realBound Φ ok hy hk sd.load sd.first_effective_companion sd.nodes hΦ sd.index
+        sd.size sd.activeBoolBitCount
   · intro 𝒜 nR N K level4 s B realBound Φ ok hy hk h1 h2 h3 hΦ h4 h5 hFinalCondition
     exact h 𝒜 nR N K level4 s B realBound Φ ok hy hk ⟨h1, h2, h3, h4, h5, hFinalCondition⟩ hΦ
 
@@ -131,7 +136,8 @@ lemma index_le (nR B z : ℕ) : nR + a * B * z + b * (m * B) * z ≤ nR + t * B 
   rw [add_assoc, ← add_mul]
   exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (h.extended_state_factor_count_le B)) _
 
-lemma homogeneous_vanish_of_generic {𝒜 : ExpansionContext} {nR K level4 s B : ℕ} {realBound : ℝ} (sd : StepBudget 𝒜 t nR K level4 s B realBound) (e : ℕ) (hw0 : 0 ≤ w)
+lemma homogeneous_vanish_of_generic {𝒜 : ExpansionContext} {nR K level4 s B : ℕ} {realBound : ℝ} (sd :
+    StepBudget 𝒜 t nR K level4 s B realBound) (e : ℕ) (hw0 : 0 ≤ w)
     (hw : w ≤ 1) (hX : 0 ≤ realBound) :
     StepBudget (𝒜.next e) b (nR + a * B * 𝒜.z) (a * (K + 1)) (a * level4) s (m * B) (w * realBound) where
   load := (h.load_bound K).trans_lt sd.load
@@ -159,7 +165,8 @@ lemma potential_compose_le {realBound Φ : ℝ} (hw0 : 0 ≤ w) (hw : w ≤ 1) (
     l' * (l * Φ + a * realBound ^ 2) + b * (w * realBound) ^ 2 ≤ l' * l * Φ + t * realBound ^ 2 := by
   have hWeightMulXLeX : w * realBound ≤ realBound := mul_le_of_le_one_left hX hw
   have ht : (a * m + b : ℝ) ≤ t := by exact_mod_cast h.hTLe10
-  calc l' * (l * Φ + a * realBound ^ 2) + b * (w * realBound) ^ 2 = l' * l * Φ + (a * l' * realBound ^ 2 + b * (w * realBound) ^ 2) := by ring
+  calc l' * (l * Φ + a * realBound ^ 2) + b * (w * realBound) ^ 2 = l' * l * Φ + (a * l' * realBound ^ 2 + b *
+      (w * realBound) ^ 2) := by ring
     _ ≤ l' * l * Φ + (a * m * realBound ^ 2 + b * realBound ^ 2) := by gcongr; exact h.auxiliary_structure_of_components
     _ = l' * l * Φ + (a * m + b) * realBound ^ 2 := by ring
     _ ≤ l' * l * Φ + t * realBound ^ 2 := by gcongr

@@ -26,8 +26,8 @@ def ExplicitCapBoundFromPrimitive : Prop := DivisorCountBound3 → CapColoringEx
 
 def IntegerCapBoundFromReal : Prop := ∀ m₀, RealCapCountBound (capCountConstant m₀) → IntegerCapCountBound fun n => ⌈capCountConstant m₀ (1 / (n + 1))⌉₊
 
-theorem integer_cap_bound_of_primitive (divisors : DivisorCountBound3) (gradedRepresentative : CapColoringExists) (m₀ : ℝ → ℕ) (small : PrimitiveCapThresholdBound m₀)
+theorem integer_cap_bound_of_primitive (divisors : DivisorCountBound3) (hPair6 : CapColoringExists) (m₀ : ℝ → ℕ) (small : PrimitiveCapThresholdBound m₀)
     (height_inequalities_hold_above : ExplicitCapBoundFromPrimitive) (heightBound_of : IntegerCapBoundFromReal) : IntegerCapCountBound fun n => ⌈capCountConstant m₀ (1 / (n + 1))⌉₊ :=
-  heightBound_of m₀ (height_inequalities_hold_above divisors gradedRepresentative m₀ small)
+  heightBound_of m₀ (height_inequalities_hold_above divisors hPair6 m₀ small)
 
 end ArithmeticCore.IntegralPointCounting2.SphereCaps

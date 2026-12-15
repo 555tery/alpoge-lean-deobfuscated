@@ -29,7 +29,8 @@ theorem mem_truncatedSupportFiltration_iff {m : ℕ} {x : ℤ} {P : MvPolynomial
 
 theorem truncatedSupportFiltration_mono (m : ℕ) : Monotone (truncatedSupportFiltration k n m).F := fun _ _ _ => le_rfl
 
-theorem algebraMap_mem_truncatedSupport (m : ℕ) (c : k) : algebraMap k (MvPolynomial (V n) k) c ∈ (truncatedSupportFiltration k n m).F 0 :=
+theorem algebraMap_mem_truncatedSupport (m : ℕ) (c : k) : algebraMap k (MvPolynomial (V n) k) c ∈
+    (truncatedSupportFiltration k n m).F 0 :=
   (supported k _).algebraMap_mem c
 
 theorem X_mem_truncatedSupport {m : ℕ} {v : V n} (hWitness : v.2 ≤ m) (x : ℤ) :
@@ -66,10 +67,12 @@ theorem arithmeticAction_eval_supported {m : ℕ} {z : Fin n → WittVector p (M
     (B : Matrix (Fin n) (Fin n) (WittVector p k)) {P : MvPolynomial (V n) k}
     (hP : P ∈ supported k {v : V n | v.2 ≤ m}) :
     ev k (act2 B z) P ∈ supported k {v : V n | v.2 ≤ m} := by
-  have hz' : ∀ i, HasWittDegreeBound (truncatedSupportFiltration k n m) 0 m (z i) := fun i j hj => mem_truncatedSupportFiltration_iff.2 (hz i j hj)
+  have hz' : ∀ i, HasWittDegreeBound (truncatedSupportFiltration k n m) 0 m (z i) := fun i j hj =>
+      mem_truncatedSupportFiltration_iff.2 (hz i j hj)
   have hact := fun i => HasWittDegreeBound.act2 (algebraMap_mem_truncatedSupport m) B hz' i
   have : ev k (act2 B z) P ∈ (truncatedSupportFiltration k n m).F 0 := by
-    refine Filtration2.aeval_mem_of_weight_le (truncatedSupportFiltration k n m) (truncatedSupportFiltration_mono m) (algebraMap_mem_truncatedSupport m) (fun _ => 0) _ 0 P ?_ ?_
+    refine Filtration2.aeval_mem_of_weight_le (truncatedSupportFiltration k n m) (truncatedSupportFiltration_mono m)
+        (algebraMap_mem_truncatedSupport m) (fun _ => 0) _ 0 P ?_ ?_
     · intro v hWitness
       have hIndexLeM : v.2 ≤ m := (mem_supported.1 hP) hWitness
       exact mem_truncatedSupportFiltration_iff.2 (mem_truncatedSupportFiltration_iff.1 (hact v.1 v.2 hIndexLeM))
@@ -172,19 +175,22 @@ end WittChartBounds
 
 open WittChartBounds in
 theorem arithmeticAction_weighted_degree_le (B : Matrix (Fin n) (Fin n) (WittVector p k)) {P : MvPolynomial (V n) k} {s : ℕ}
-    (hP : WeightedDegeneration (linearSlotWeight p) s P) : WeightedDegeneration (linearSlotWeight p) s (ev k (act2 B (wittVariables p k)) P) := by
+    (hP : WeightedDegeneration (linearSlotWeight p) s P) : WeightedDegeneration (linearSlotWeight p) s (ev k
+        (act2 B (wittVariables p k)) P) := by
   have hz : ∀ i m, WittFilteredShifted (weightFiltration2 k fun v : V n => (linearSlotWeight p v : ℤ)) 1 m (wittVariables p k i) := by
     intro i m j _
     simp only [wittVariables, WittVector.coeff_mk]
     convert X_mem_weightFiltration (R := k) (fun v : V n => (linearSlotWeight p v : ℤ)) (i, j) using 2
     simp only [linearSlotWeight]; push_cast; ring
-  exact mem_weightFiltration_iff_degree.1 (arithmeticAction_eval_mem_filtration _ (weightFiltration_monotone _) (algebraMap_mem_weight_filtration_zero _) B _ hz hP)
+  exact mem_weightFiltration_iff_degree.1 (arithmeticAction_eval_mem_filtration _ (weightFiltration_monotone _)
+      (algebraMap_mem_weight_filtration_zero _) B _ hz hP)
 
 open WittChartBounds in
 theorem chart_eval_weighted_degree_le (B : Matrix (Fin n) (Fin n) (WittVector p k)) (e : Fin n → ℕ) (i0 : Fin n)
     {P : MvPolynomial (V n) k} {s : ℕ} (hP : WeightedDegeneration (linearSlotWeight p) s P) :
     WeightedDegeneration (tailSlotWeight p) s (ev k (act2 B (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) P) :=
-  mem_weightFiltration_iff_degree.1 (arithmeticAction_eval_mem_filtration _ (weightFiltration_monotone _) (algebraMap_mem_weight_filtration_zero _) B _
+  mem_weightFiltration_iff_degree.1 (arithmeticAction_eval_mem_filtration _ (weightFiltration_monotone _)
+      (algebraMap_mem_weight_filtration_zero _) B _
     (fun i m => chart_shifted_weight_bound m e i0 i) hP)
 
 open WittChartBounds in
@@ -196,7 +202,8 @@ theorem chart_eval_slot_weight_ge (B : Matrix (Fin n) (Fin n) (WittVector p k)) 
     rw [ev_map_eq]; simp only [map_arithmeticAction, map_ev_wittVariables]
   rw [heq]
   refine mem_negWeightFiltration_iff_order.1 ?_
-  refine Filtration2.aeval_mem_of_weight_le _ (weightFiltration_monotone _) (algebraMap_mem_weight_filtration_zero _) (fun v => -(copyWeight p i v : ℤ)) _ (-μ) _ ?_
+  refine Filtration2.aeval_mem_of_weight_le _ (weightFiltration_monotone _) (algebraMap_mem_weight_filtration_zero _)
+      (fun v => -(copyWeight p i v : ℤ)) _ (-μ) _ ?_
     (mem_weightFiltration_iff.1 (mem_negWeightFiltration_iff_order.2 hP))
   intro v _
   have := chart_neg_slot_weight_bound (p := p) (k := k) v.2 e i0 i v.1 v.2 le_rfl

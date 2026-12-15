@@ -10,7 +10,8 @@ namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
-def teichmullerExpansionModPow : Prop := ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (x : ResidueClosureWittVectors p), ∃ t : ℕ → PrimeFieldClosure p,
+def teichmullerExpansionModPow : Prop := ∀ (p : ℕ) [Fact p.Prime] (n : ℕ) (x : ResidueClosureWittVectors p),
+    ∃ t : ℕ → PrimeFieldClosure p,
   (p : ResidueClosureWittVectors p) ^ n ∣ x - ∑ c ∈ Finset.range n, (p : ResidueClosureWittVectors p) ^ c * WittVector.teichmuller p (t c)
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates

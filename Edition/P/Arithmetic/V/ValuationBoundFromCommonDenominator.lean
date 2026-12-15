@@ -40,7 +40,8 @@ theorem valuation_le_one_of_is_integral14 (w : pairConsistencyIndicator L) {x : 
   rw [show x = algebraMap (𝓞 L) L ⟨x, hx⟩ from rfl]
   exact w.valuation_le_one _
 
-theorem order_bound_of_integral_inverse_pair {w : pairConsistencyIndicator L} {q : ℕ} {v : ℤ} {y y' : L} (hw : Over w q) (hWitness : v ≠ 0)
+theorem order_bound_of_integral_inverse_pair {w : pairConsistencyIndicator L} {q : ℕ} {v : ℤ} {y y' : L} (hw :
+    Over w q) (hWitness : v ≠ 0)
     (hyy' : y * y' = 1) (hy : IsIntegral ℤ ((v : L) * y)) (hy' : IsIntegral ℤ ((v : L) * y')) :
     0 < ord2 w (q : L) ∧ |ord2 w y| ≤ (padicValInt q v : ℤ) * ord2 w (q : L) := by
   haveI : Fact q.Prime := ⟨hw.1⟩

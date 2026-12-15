@@ -9,7 +9,7 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.ProjectionCompatibleFamily
+namespace ArithmeticCore.V.AbcCriteria.Main9.ProjectionCompatibleFamily
 open Matrix Module ArithmeticCore.V.AbcCriteria
 
 theorem exists_nonsingular_row_minor_of_ker_eq_bot2 {F ι μ : Type} [Field F] [Fintype ι] [Fintype μ] [DecidableEq μ]
@@ -85,10 +85,10 @@ theorem lie_mem_span_of_generators {r : ℕ} (v : Fin r → Derivation ℚ K K)
   exact Submodule.sub_mem _ (Submodule.add_mem _ (Submodule.smul_mem _ _ (hWitness a b))
     (Submodule.smul_mem _ _ (Submodule.subset_span ⟨b, rfl⟩))) (Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩))
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.ProjectionCompatibleFamily
+end ArithmeticCore.V.AbcCriteria.Main9.ProjectionCompatibleFamily
 
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
-open Matrix Module ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.ArithmeticFoundations ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses.ProjectionCompatibleFamily
+namespace ArithmeticCore.V.AbcCriteria.Main9
+open Matrix Module ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AbcCriteria.Assumptions2 ArithmeticCore.V.AbcCriteria.Main9.ProjectionCompatibleFamily
 
 theorem lift_of_expansion_and_residues : CommutingFrameStep := by
   intro expansion 𝒮 X r v hWitness
@@ -186,4 +186,4 @@ theorem row_transform_span_invariance : RowTransformSpanInvariance := by
     rw [hFun]
     exact hs a
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

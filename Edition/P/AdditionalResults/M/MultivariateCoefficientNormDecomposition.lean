@@ -55,8 +55,8 @@ theorem total_degree_le_of_fin_succ_coeff {n : ℕ} (f : MvPolynomial (Fin (n + 
   intro M hM
   have hc : ((finSuccEquiv ℤ n f).coeff (M 0)).coeff (Finsupp.tail M) ≠ 0 := by
     rw [finSuccEquiv_coeff_coeff, Finsupp.cons_tail]; exact mem_support_iff.1 hM
-  have hNonzero : (finSuccEquiv ℤ n f).coeff (M 0) ≠ 0 := fun h0 => hc (by rw [h0, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply])
-  have h1 := h (M 0) hNonzero
+  have hCoeffNeZero : (finSuccEquiv ℤ n f).coeff (M 0) ≠ 0 := fun h0 => hc (by rw [h0, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply])
+  have h1 := h (M 0) hCoeffNeZero
   have h2 : (Finsupp.tail M).sum (fun _ e => e) ≤ ((finSuccEquiv ℤ n f).coeff (M 0)).totalDegree :=
     le_totalDegree (mem_support_iff.2 hc)
   have h3 : M.sum (fun _ e => e) = M 0 + (Finsupp.tail M).sum (fun _ e => e) := by

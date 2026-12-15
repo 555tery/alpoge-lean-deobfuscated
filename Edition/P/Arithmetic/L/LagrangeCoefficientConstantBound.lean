@@ -39,7 +39,8 @@ private theorem basis_divisor_mul_coeff_le {Q : ℂ[X]} {M A : ℝ} {x y : ℂ} 
 
 private theorem prod_basis_divisor_coeff_le {D j : ℕ} (hj : j ≤ D) (t : Finset ℕ)
     (ht : ∀ k ∈ t, k ≤ D ∧ k ≠ j) (n : ℕ) :
-    ‖(∏ k ∈ t, Lagrange.basisDivisor (scaledLiouvilleFraction j) (scaledLiouvilleFraction k)).coeff n‖ ≤ (8 * ((D : ℝ) + 1) ^ 2) ^ t.card := by
+    ‖(∏ k ∈ t, Lagrange.basisDivisor (scaledLiouvilleFraction j) (scaledLiouvilleFraction k)).coeff n‖ ≤ (8 * ((D :
+        ℝ) + 1) ^ 2) ^ t.card := by
   induction t using Finset.induction_on generalizing n with
   | empty =>
     rw [Finset.prod_empty, Finset.card_empty, pow_zero, coeff_one]

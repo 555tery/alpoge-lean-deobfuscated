@@ -19,14 +19,14 @@ variable {K : Type} [Field K] [CharZero K] {κ : IntermediateField ℚ K} {s : �
 def primeLocalization (hq : Prime q) : Subalgebra ℚ K where
   carrier := {x | ∃ a b : MvPolynomial (Fin s) κ, ¬ q ∣ b ∧ aeval T b ≠ 0 ∧ x * aeval T b = aeval T a}
   mul_mem' := by
-    rintro x y ⟨a, b, hb, hNonneg6, hx⟩ ⟨c, d, hd, hdNonneg, hy⟩
-    refine ⟨a * c, b * d, fun h => (hq.dvd_or_dvd h).elim hb hd, by rw [map_mul]; exact mul_ne_zero hNonneg6 hdNonneg, ?_⟩
+    rintro x y ⟨a, b, hb, hNonneg6, hx⟩ ⟨c, d, hd, hdNeZero3, hy⟩
+    refine ⟨a * c, b * d, fun h => (hq.dvd_or_dvd h).elim hb hd, by rw [map_mul]; exact mul_ne_zero hNonneg6 hdNeZero3, ?_⟩
     simp only [map_mul]
     rw [← hx, ← hy]
     ring
   add_mem' := by
-    rintro x y ⟨a, b, hb, hNonneg6, hx⟩ ⟨c, d, hd, hdNonneg, hy⟩
-    refine ⟨a * d + b * c, b * d, fun h => (hq.dvd_or_dvd h).elim hb hd, by rw [map_mul]; exact mul_ne_zero hNonneg6 hdNonneg, ?_⟩
+    rintro x y ⟨a, b, hb, hNonneg6, hx⟩ ⟨c, d, hd, hdNeZero3, hy⟩
+    refine ⟨a * d + b * c, b * d, fun h => (hq.dvd_or_dvd h).elim hb hd, by rw [map_mul]; exact mul_ne_zero hNonneg6 hdNeZero3, ?_⟩
     simp only [map_mul, map_add]
     rw [← hx, ← hy]
     ring
@@ -63,12 +63,12 @@ theorem primeLocalization_dvr_and_primes (hT : Function.Injective (aeval T : MvP
   have hmax : maximalIdeal (primeLocalization T hq) = Ideal.span {algebraMap (MvPolynomial (Fin s) κ) (primeLocalization T hq) q} := by
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal (Ideal.span {q}) (primeLocalization T hq), Ideal.map_span,
       Set.image_singleton]
-  have hParamBound2 : ¬ IsField (primeLocalization T hq) := fun h => by
+  have hLocalizationNotField : ¬ IsField (primeLocalization T hq) := fun h => by
     have h0 := isField_iff_maximalIdeal_eq.1 h
     rw [hmax, Ideal.span_singleton_eq_bot] at h0
     exact hq.ne_zero (hT ((congrArg Subtype.val h0).trans (map_zero (aeval T)).symm))
   have : IsDiscreteValuationRing (primeLocalization T hq) :=
-    ((IsDiscreteValuationRing.TFAE (primeLocalization T hq) hParamBound2).out 1 5).2
+    ((IsDiscreteValuationRing.TFAE (primeLocalization T hq) hLocalizationNotField).out 1 5).2
       (⟨⟨_, hmax⟩⟩ : (maximalIdeal (primeLocalization T hq)).IsPrincipal)
   refine ⟨inferInstance, fun I hI hI0 => ?_⟩
   rw [IsLocalRing.eq_maximalIdeal (hI.isMaximal hI0), hmax]
@@ -131,7 +131,7 @@ theorem finiteDimensional_over_basis_adjoin (hK : (⊤ : IntermediateField κ K)
   exact ((IntermediateField.equivOfEq htop).trans IntermediateField.topEquiv).toLinearEquiv.finiteDimensional
 
 theorem exists_primeLocalization_excluding (hT : Function.Injective (aeval T : MvPolynomial (Fin s) κ →ₐ[κ] K)) {c : K}
-    (hc : c ∈ IntermediateField.adjoin κ (Set.range T)) (hMemA : c ∉ Algebra.adjoin κ (Set.range T)) :
+    (hc : c ∈ IntermediateField.adjoin κ (Set.range T)) (hNotMem36 : c ∉ Algebra.adjoin κ (Set.range T)) :
     ∃ (p : MvPolynomial (Fin s) κ) (hp : Prime p), c ∉ primeLocalization T hp := by
   let D : Set (MvPolynomial (Fin s) κ) := {b | b ≠ 0 ∧ ∃ a : MvPolynomial (Fin s) κ, c * aeval T b = aeval T a}
   have hD : D.Nonempty := by
@@ -139,12 +139,12 @@ theorem exists_primeLocalization_excluding (hT : Function.Injective (aeval T : M
     rw [Algebra.adjoin_range_eq_range_aeval] at hr ht
     obtain ⟨a, rfl⟩ := (AlgHom.mem_range _).1 hr
     obtain ⟨b, rfl⟩ := (AlgHom.mem_range _).1 ht
-    have hNonneg6 : aeval T b ≠ 0 := fun h => hMemA (by rw [hz, h, div_zero]; exact zero_mem _)
+    have hNonneg6 : aeval T b ≠ 0 := fun h => hNotMem36 (by rw [hz, h, div_zero]; exact zero_mem _)
     exact ⟨b, fun h => hNonneg6 (by rw [h, map_zero]), a, by rw [hz, div_mul_cancel₀ _ hNonneg6]⟩
-  obtain ⟨b, ⟨hNonneg6, a, hab⟩, hMin2⟩ := wellFounded_dvdNotUnit.has_min D hD
+  obtain ⟨b, ⟨hNonneg6, a, hab⟩, hBMinimal⟩ := wellFounded_dvdNotUnit.has_min D hD
   have hbu : ¬ IsUnit b := by
     rintro ⟨u, rfl⟩
-    apply hMemA
+    apply hNotMem36
     rw [Algebra.adjoin_range_eq_range_aeval]
     refine (AlgHom.mem_range _).2 ⟨a * ↑u⁻¹, ?_⟩
     rw [map_mul, ← hab, mul_assoc, ← map_mul, Units.mul_inv, map_one, mul_one]
@@ -158,13 +158,13 @@ theorem exists_primeLocalization_excluding (hT : Function.Injective (aeval T : M
   obtain ⟨b₁, rfl⟩ := hpb
   have hp0 : aeval T p ≠ 0 := fun h => hp.ne_zero (hT (h.trans (map_zero _).symm))
   rw [map_mul, map_mul] at hab
-  refine hMin2 b₁ ⟨right_ne_zero_of_mul hNonneg6, a₁, mul_left_cancel₀ hp0 ?_⟩
+  refine hBMinimal b₁ ⟨right_ne_zero_of_mul hNonneg6, a₁, mul_left_cancel₀ hp0 ?_⟩
     ⟨right_ne_zero_of_mul hNonneg6, p, hpi.not_isUnit, mul_comm _ _⟩
   rw [← hab]
   ring
 
 theorem exists_minpoly_coeff_not_mem {ρ : K} (hρ : ¬ IsIntegral (Algebra.adjoin κ (Set.range T)) ρ)
-    (hRhoLe8 : IsIntegral (IntermediateField.adjoin κ (Set.range T)) ρ) :
+    (hIntegral60 : IsIntegral (IntermediateField.adjoin κ (Set.range T)) ρ) :
     ∃ n, ((minpoly (IntermediateField.adjoin κ (Set.range T)) ρ).coeff n : K) ∉ Algebra.adjoin κ (Set.range T) := by
   by_contra! h
   apply hρ
@@ -175,7 +175,7 @@ theorem exists_minpoly_coeff_not_mem {ρ : K} (hρ : ¬ IsIntegral (Algebra.adjo
     intro n
     rw [Polynomial.coeff_map]
     exact ⟨⟨_, h n⟩, rfl⟩
-  obtain ⟨f, hf, -, hfm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hlift ((minpoly.monic hRhoLe8).map _)
+  obtain ⟨f, hf, -, hfm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic hlift ((minpoly.monic hIntegral60).map _)
   refine ⟨f, hfm, ?_⟩
   rw [← Polynomial.eval_map, hf, Polynomial.eval_map_algebraMap, minpoly.aeval]
 
@@ -191,7 +191,7 @@ theorem not_integral_of_minpoly_coeff_outside (hq : Prime q) [IsIntegrallyClosed
 
 end Fractions
 
-section ChartExponents
+section MinpolyCoeffs
 
 open IsDedekindDomain
 
@@ -204,12 +204,12 @@ theorem exists_pole_valuation : PoleValuationExistence := by
   have : Algebra.IsSeparable (IntermediateField.adjoin κ (Set.range T)) K :=
     Algebra.IsAlgebraic.isSeparable_of_perfectField
   obtain ⟨n, hn⟩ := exists_minpoly_coeff_not_mem T hρ (Algebra.IsIntegral.isIntegral ρ)
-  obtain ⟨q, hq, hcAux⟩ :=
+  obtain ⟨q, hq, hCoeffSpec⟩ :=
     exists_primeLocalization_excluding T hinj ((minpoly (IntermediateField.adjoin κ (Set.range T)) ρ).coeff n).2 hn
-  obtain ⟨hDVR, hprime⟩ := primeLocalization_dvr_and_primes T hinj hq
-  have := hDVR
+  obtain ⟨primeInstance, hprime⟩ := primeLocalization_dvr_and_primes T hinj hq
+  have := primeInstance
   have := adjoin_isFractionRing_localization T hq
-  have hRhoAux : ¬ IsIntegral (primeLocalization T hq) ρ := not_integral_of_minpoly_coeff_outside T hq hcAux
+  have hRhoNotIntegral : ¬ IsIntegral (primeLocalization T hq) ρ := not_integral_of_minpoly_coeff_outside T hq hCoeffSpec
   have : IsDedekindDomain (integralClosure (primeLocalization T hq) K) :=
     integralClosure.isDedekindDomain (primeLocalization T hq) (IntermediateField.adjoin κ (Set.range T)) K
   have : IsFractionRing (integralClosure (primeLocalization T hq) K) K :=
@@ -217,10 +217,10 @@ theorem exists_pole_valuation : PoleValuationExistence := by
   have : Module.Finite (primeLocalization T hq) (integralClosure (primeLocalization T hq) K) :=
     IsIntegralClosure.finite (primeLocalization T hq) (IntermediateField.adjoin κ (Set.range T)) K
       (integralClosure (primeLocalization T hq) K)
-  obtain ⟨v, hWitness⟩ : ∃ v : HeightOneSpectrum (integralClosure (primeLocalization T hq) K), 1 < v.valuation K ρ := by
+  obtain ⟨v, hOneLtValRho⟩ : ∃ v : HeightOneSpectrum (integralClosure (primeLocalization T hq) K), 1 < v.valuation K ρ := by
     by_contra! h
     obtain ⟨b, hb⟩ := RingHom.mem_range.1 (HeightOneSpectrum.mem_integers_of_valuation_le_one K ρ h)
-    exact hRhoAux (by rw [← hb]; exact b.2)
+    exact hRhoNotIntegral (by rw [← hb]; exact b.2)
   have hqv : v.valuation K (aeval T q) < 1 := by
     have hmem : algebraMap (primeLocalization T hq) (integralClosure (primeLocalization T hq) K)
         (algebraMap (MvPolynomial (Fin s) κ) (primeLocalization T hq) q) ∈ v.asIdeal := by
@@ -229,7 +229,7 @@ theorem exists_pole_valuation : PoleValuationExistence := by
     exact (v.valuation_lt_one_iff_mem _).2 hmem
   obtain ⟨m, g, hg⟩ := Module.Finite.exists_fin (R := primeLocalization T hq) (M := integralClosure (primeLocalization T hq) K)
   refine ⟨q, v.valuation K, primeLocalization T hq, (integralClosure (primeLocalization T hq) K).restrictScalars ℚ,
-    Finset.univ.image fun i => (g i : K), hq, hWitness, hqv, fun x => ?_, fun x => ?_, fun x => ?_,
+    Finset.univ.image fun i => (g i : K), hq, hOneLtValRho, hqv, fun x => ?_, fun x => ?_, fun x => ?_,
     fun b hb => v.valuation_le_one ⟨b, hb⟩, fun x hx => ?_⟩
   · rw [mem_primeLocalization_iff]
     constructor
@@ -253,6 +253,6 @@ theorem exists_pole_valuation : PoleValuationExistence := by
     refine ⟨_, a.2, _, (d : integralClosure (primeLocalization T hq) K).2, ?_, h⟩
     exact le_antisymm (v.valuation_le_one _) (not_lt.1 fun hlt => d.2 ((v.valuation_lt_one_iff_mem _).1 hlt))
 
-end ChartExponents
+end MinpolyCoeffs
 
 end ArithmeticCore.V.LogJacobianBounds

@@ -80,6 +80,7 @@ theorem mod_inverse_size_le {m n a : F[X]} (hm : m.Monic) (hIndexWeightEq : a.de
     exact hG.up ((scaledHeightSize F J).resultant_size_le2 hG hm' hn ((scaledHeightSize F J).natDegree_le2 hG hm')
       ((scaledHeightSize F J).natDegree_le2 hG hn)) (by omega)
   rw [ha]
-  exact hG.up ((scaledHeightSize F J).doubleCoverPoly.val_prod_le_add hG ((scaledHeightSize F J).polySize_C_le_iterate hG hrs) hvs) (by omega)
+  exact hG.up ((scaledHeightSize F J).doubleCoverPoly.val_prod_le_add hG ((scaledHeightSize F J).polySize_C_le_iterate
+      hG hrs) hvs) (by omega)
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

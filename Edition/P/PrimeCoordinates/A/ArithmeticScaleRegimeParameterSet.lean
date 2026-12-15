@@ -36,16 +36,19 @@ theorem _root_.ArithmeticCore.Scales.eventually_scaled_bound_le_exception (c : �
   clear hOffNe
   exact h _ _ (by positivity) le_rfl le_rfl
 theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
-    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p :
+    [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s :
+        Sc in ArithmeticCore.Scales.scaleFilter, ∀ p :
         PowerOfTwoConstraints C₀ s.J, ArithmeticCore.Scales.ParameterSet s n C₀ p.1 := by
   filter_upwards [ArithmeticCore.Scales.eventually_le_J 10 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_scale_pos,
     ArithmeticCore.Scales.eventually_le_log (n + 1) (ArithmeticCore.Scales.nat_succ_le_T n),
-    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
+        (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_scaled_bound_le_exception 3 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_lambda 16 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_size_and_log_bounds n (by omega : 1 ≤ C₀),
-    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ + 21)) 1 (ArithmeticCore.Scales.prod_bound_le_T n C₀)
+    ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ +
+        21)) 1 (ArithmeticCore.Scales.prod_bound_le_T n C₀)
         (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_log ((n + 4) * C₀ + 21) (ArithmeticCore.Scales.n_add_four_mul_add_le_T n C₀)]
     with s hIndexJ ⟨ht, hLe3, hLamPowLeJ⟩ hn hsq hκ hKappa11 ⟨_, hSecond8, hbase⟩ hLogBound28 hc p

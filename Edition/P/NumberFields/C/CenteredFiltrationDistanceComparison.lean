@@ -28,7 +28,7 @@ theorem dist_sq_le_of_busemann_bounds {x x' : Filtration2 𝔏} {c : ℝ} (h : v
     dist x.center2 x'.center2 ^ 2 - 6 * c - 4 * (norm2 x.center2 * √c) ≤ dist (v.nu2 x) (v.nu2 x') ^ 2 := by
   have short : ∀ y z, dist (v.nu2 y) (v.nu2 z) ≤ dist y.center2 z.center2 := fun y z => (v.center_properties y z).1
   have two : (x ⊞₂ (2 : ℝ≥0) • x').center2 = x.center2 ⊞₂ (2 : ℝ≥0) • x'.center2 := by rw [centered_box_add, Filtration2.truncation_smul]
-  have hGramLe6 : pairing2 x.center2 x'.center2 + 2 * norm2 x'.center2 ^ 2 ≤ pairing2 x'.center2 (x.center2 ⊞₂ (2 : ℝ≥0) • x'.center2) := by
+  have hGramIneq : pairing2 x.center2 x'.center2 + 2 * norm2 x'.center2 ^ 2 ≤ pairing2 x'.center2 (x.center2 ⊞₂ (2 : ℝ≥0) • x'.center2) := by
     have := inner_box_left_of_compatible x'.center2 x.center2 ((2 : ℝ≥0) • x'.center2)
     rwa [inner_smul_right2, inner_self, inner_comm, NNReal.coe_ofNat] at this
   have d₀₁ : dist (v.nu2 (x ⊞₂ x')) (v.nu2 x) ≤ norm2 x'.center2 := E.IsAdmissibleZeta.dist_nu_add_le_norm_centered v x x'
@@ -38,7 +38,7 @@ theorem dist_sq_le_of_busemann_bounds {x x' : Filtration2 𝔏} {c : ℝ} (h : v
       simpa only [one_smul, one_add_one_eq_two] using (smul_box_smul_same 1 1 x'.center2).symm
     rw [two, centered_box_add, e]
     simpa only [dist_self, zero_add, dist_self_box] using dist_box_eq_of_compatible x.center2 x'.center2 x.center2 (x'.center2 ⊞₂ x'.center2)
-  have hNormSqLe5 : norm2 x'.center2 ^ 2 - 2 * (c / 2) ≤ (dist (v.nu2 x) (v.nu2 (x ⊞₂ (2 : ℝ≥0) • x')) / 2) ^ 2 := by
+  have hNormSqLower : norm2 x'.center2 ^ 2 - 2 * (c / 2) ≤ (dist (v.nu2 x) (v.nu2 (x ⊞₂ (2 : ℝ≥0) • x')) / 2) ^ 2 := by
     refine sq_sub_le_of_mul_bound ?_
     have distBound2 := (abs_le.1 (E.IsAdmissibleZeta.abs_coord_sub_le_dist_mul v x' (v.nu2 x) (v.nu2 (x ⊞₂ (2 : ℝ≥0) • x')))).1
     have low := (v.inner_le_busemann x' (x ⊞₂ (2 : ℝ≥0) • x')).1
@@ -49,13 +49,13 @@ theorem dist_sq_le_of_busemann_bounds {x x' : Filtration2 𝔏} {c : ℝ} (h : v
     have h₁ := pow_le_pow_left₀ dist_nonneg d₀₁ 2
     have h₂ := pow_le_pow_left₀ dist_nonneg d₁₂ 2
     linarith
-  have eventually_low_gap_top : norm2 x.center2 ^ 2 - 2 * (c + norm2 x.center2 * √c) ≤
+  have hNormSqLowerX : norm2 x.center2 ^ 2 - 2 * (c + norm2 x.center2 * √c) ≤
       dist (v.nu2 x') (mid (v.nu2 x) (v.nu2 (x ⊞₂ (2 : ℝ≥0) • x'))) ^ 2 := by
     refine sq_sub_le_of_mul_bound ?_
     have distBound2 := (abs_le.1 (E.IsAdmissibleZeta.abs_coord_sub_le_dist_mul v x (v.nu2 x') (v.nu2 (x ⊞₂ x')))).1
     have low := (v.inner_le_busemann x (x ⊞₂ x')).1
     have sup := inner_box_left_of_compatible x.center2 x.center2 x'.center2
-    have degree_blockSum_ge := mul_le_mul_of_nonneg_left ((dist_triangle_right (v.nu2 x') (v.nu2 (x ⊞₂ x')) _).trans
+    have hDistMulLe := mul_le_mul_of_nonneg_left ((dist_triangle_right (v.nu2 x') (v.nu2 (x ⊞₂ x')) _).trans
       (add_le_add le_rfl controlled_approx_of_same_point)) (normOf_nonneg x.center2)
     rw [centered_box_add] at low
     rw [inner_self] at sup
@@ -88,7 +88,7 @@ theorem busemann_dist_estimate : CenteredDistanceComparisonReduction := by
     have h₂ := pow_le_pow_left₀ dist_nonneg d₂ 2
     have h₃ := BusemannDistance.dist_sq_le_of_busemann_bounds v h h'
     linarith
-  have hInterp := v.busemann_regular T (v.nu2 x) (v.nu2 x') _ hHalfMem
+  have hPairBound := v.busemann_regular T (v.nu2 x) (v.nu2 x') _ hHalfMem
   have distBound2 := (abs_le.1 (E.IsAdmissibleZeta.abs_coord_sub_le_dist_mul v T (v.nu2 ((2 : ℝ≥0)⁻¹ • (x ⊞₂ x'))) (mid (v.nu2 x) (v.nu2 x')))).1
   have := mul_le_mul_of_nonneg_left controlled_approx_of_same_point (normOf_nonneg T.center2)
   rw [mid] at distBound2 this

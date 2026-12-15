@@ -21,7 +21,7 @@ theorem period_int_multiples_eq_imp_zero (L : PeriodPair) (m n : ℤ) (h : (m : 
     (by simpa [Complex.real_smul] using h)
   exact ⟨by exact_mod_cast this.1, by exact_mod_cast this.2⟩
 
-theorem omega1_ne_zero3 (L : PeriodPair) : L.ω₁ ≠ 0 := by
+theorem first_period_ne_zero7 (L : PeriodPair) : L.ω₁ ≠ 0 := by
   intro h
   have := period_int_multiples_eq_imp_zero L 1 0 (by simp [h])
   exact one_ne_zero this.1
@@ -42,20 +42,20 @@ theorem det_mul_periods_eq_adjugate (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin
   · rw [h0, h1]; ring
   · rw [h0, h1]; ring
 
-theorem chart_matrix_det_ne_zero (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ)
+theorem det_ne_zero10 (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ)
     (h0 : L.ω₁ = (M 0 0 : ℂ) * L'.ω₁ + (M 0 1 : ℂ) * L'.ω₂)
     (h1 : L.ω₂ = (M 1 0 : ℂ) * L'.ω₁ + (M 1 1 : ℂ) * L'.ω₂) : M.det ≠ 0 := by
   intro hd
   obtain ⟨a1, a2⟩ := det_mul_periods_eq_adjugate L L' M h0 h1
   rw [hd] at a1 a2
   push_cast at a1 a2
-  obtain ⟨hPowEq, hEntry01⟩ := period_int_multiples_eq_imp_zero L (M 1 1) (-(M 0 1)) (by push_cast; linear_combination -a1)
-  obtain ⟨hEntry2, hTopLeft⟩ := period_int_multiples_eq_imp_zero L (-(M 1 0)) (M 0 0) (by push_cast; linear_combination -a2)
+  obtain ⟨hMBottomRightZero, hNegMTopRightZero⟩ := period_int_multiples_eq_imp_zero L (M 1 1) (-(M 0 1)) (by push_cast; linear_combination -a1)
+  obtain ⟨hNegMBottomLeftZero, hMTopLeftZero⟩ := period_int_multiples_eq_imp_zero L (-(M 1 0)) (M 0 0) (by push_cast; linear_combination -a2)
   have : L.ω₁ = 0 := by
-    have ha : M 0 0 = 0 := hTopLeft
+    have ha : M 0 0 = 0 := hMTopLeftZero
     have hb : M 0 1 = 0 := by omega
     rw [h0, ha, hb]; simp
-  exact omega1_ne_zero3 L this
+  exact first_period_ne_zero7 L this
 
 theorem factor_mul_det_mul_mem_lattice (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ)
     (h0 : L.ω₁ = (M 0 0 : ℂ) * L'.ω₁ + (M 0 1 : ℂ) * L'.ω₂)
@@ -63,23 +63,23 @@ theorem factor_mul_det_mul_mem_lattice (L L' : PeriodPair) (M : Matrix (Fin 2) (
     (N : Matrix (Fin 2) (Fin 2) ℤ) (hN : ∀ i j, M i j = k * N i j) :
     ∀ w ∈ L'.lattice, ((k * N.det : ℤ) : ℂ) * w ∈ L.lattice := by
   obtain ⟨a1, a2⟩ := det_mul_periods_eq_adjugate L L' M h0 h1
-  have hDetAux4 : M.det = k ^ 2 * N.det := by
+  have hDetNe21 : M.det = k ^ 2 * N.det := by
     rw [Matrix.det_fin_two, Matrix.det_fin_two, hN 0 0, hN 0 1, hN 1 0, hN 1 1]; ring
   have hk' : (k : ℂ) ≠ 0 := by exact_mod_cast hk
-  rw [hDetAux4] at a1 a2
+  rw [hDetNe21] at a1 a2
   simp only [hN] at a1 a2
   push_cast at a1 a2
-  have b1 : ((k * N.det : ℤ) : ℂ) * L'.ω₁ = (N 1 1 : ℂ) * L.ω₁ - (N 0 1 : ℂ) * L.ω₂ := by
+  have hScaledOmegaOne : ((k * N.det : ℤ) : ℂ) * L'.ω₁ = (N 1 1 : ℂ) * L.ω₁ - (N 0 1 : ℂ) * L.ω₂ := by
     apply mul_left_cancel₀ hk'; push_cast; linear_combination a1
-  have b2 : ((k * N.det : ℤ) : ℂ) * L'.ω₂ = -(N 1 0 : ℂ) * L.ω₁ + (N 0 0 : ℂ) * L.ω₂ := by
+  have hScaledOmegaTwo : ((k * N.det : ℤ) : ℂ) * L'.ω₂ = -(N 1 0 : ℂ) * L.ω₁ + (N 0 0 : ℂ) * L.ω₂ := by
     apply mul_left_cancel₀ hk'; push_cast; linear_combination a2
-  generalize ((k * N.det : ℤ) : ℂ) = c at b1 b2 ⊢
+  generalize ((k * N.det : ℤ) : ℂ) = c at hScaledOmegaOne hScaledOmegaTwo ⊢
   intro w hw
   obtain ⟨m, n, rfl⟩ := PeriodPair.mem_lattice.mp hw
   rw [PeriodPair.mem_lattice]
   refine ⟨m * N 1 1 - n * N 1 0, -(m * N 0 1) + n * N 0 0, ?_⟩
   push_cast
-  linear_combination (-(m : ℂ)) * b1 - (n : ℂ) * b2
+  linear_combination (-(m : ℂ)) * hScaledOmegaOne - (n : ℂ) * hScaledOmegaTwo
 
 theorem primitive_of_quotient_order_bound (L L' : PeriodPair) (M : Matrix (Fin 2) (Fin 2) ℤ)
     (h0 : L.ω₁ = (M 0 0 : ℂ) * L'.ω₁ + (M 0 1 : ℂ) * L'.ω₂)
@@ -87,7 +87,7 @@ theorem primitive_of_quotient_order_bound (L L' : PeriodPair) (M : Matrix (Fin 2
     (hw : ∃ w ∈ L'.lattice, ∀ k : ℕ, 0 < k → (k : ℂ) * w ∈ L.lattice → M.det.natAbs ≤ k) :
     ∀ k : ℕ, (∀ i j, (k : ℤ) ∣ M i j) → k = 1 := by
   intro k hk
-  have hd := chart_matrix_det_ne_zero L L' M h0 h1
+  have hd := det_ne_zero10 L L' M h0 h1
   obtain ⟨N, hN⟩ : ∃ N : Matrix (Fin 2) (Fin 2) ℤ, ∀ i j, M i j = (k : ℤ) * N i j :=
     ⟨fun i j => (hk i j).choose, fun i j => (hk i j).choose_spec⟩
   have hKNeZero : k ≠ 0 := by
@@ -95,14 +95,14 @@ theorem primitive_of_quotient_order_bound (L L' : PeriodPair) (M : Matrix (Fin 2
     apply hd
     have : M = 0 := by ext i j; simp [hN i j]
     simp [this]
-  obtain ⟨w, hFieldL, hMin2⟩ := hw
-  have hDetAux4 : M.det = (k : ℤ) ^ 2 * N.det := by
+  obtain ⟨w, hWitnessMem, hWitnessSpec⟩ := hw
+  have hDetNe21 : M.det = (k : ℤ) ^ 2 * N.det := by
     rw [Matrix.det_fin_two, Matrix.det_fin_two, hN 0 0, hN 0 1, hN 1 0, hN 1 1]; ring
-  have hNBound : N.det ≠ 0 := by rintro h; rw [h] at hDetAux4; simp at hDetAux4; exact hd hDetAux4
-  have hmem := factor_mul_det_mul_mem_lattice L L' M h0 h1 k (by exact_mod_cast hKNeZero) N hN w hFieldL
+  have hNDetNeZero : N.det ≠ 0 := by rintro h; rw [h] at hDetNe21; simp at hDetNe21; exact hd hDetNe21
+  have hmem := factor_mul_det_mul_mem_lattice L L' M h0 h1 k (by exact_mod_cast hKNeZero) N hN w hWitnessMem
   set m : ℕ := ((k : ℤ) * N.det).natAbs with hm
   have hm0 : 0 < m := by
-    rw [hm]; exact Int.natAbs_pos.mpr (mul_ne_zero (by exact_mod_cast hKNeZero) hNBound)
+    rw [hm]; exact Int.natAbs_pos.mpr (mul_ne_zero (by exact_mod_cast hKNeZero) hNDetNeZero)
   have hSmulLattice : (m : ℂ) * w ∈ L.lattice := by
     rcases Int.natAbs_eq ((k : ℤ) * N.det) with h | h
     · have : ((m : ℤ) : ℂ) = (((k : ℤ) * N.det : ℤ) : ℂ) := by rw [hm, ← h]
@@ -110,12 +110,12 @@ theorem primitive_of_quotient_order_bound (L L' : PeriodPair) (M : Matrix (Fin 2
     · have : ((m : ℤ) : ℂ) = -(((k : ℤ) * N.det : ℤ) : ℂ) := by
         rw [hm]; nth_rewrite 2 [h]; push_cast; ring
       rw [← Int.cast_natCast, this, neg_mul]; exact L.lattice.neg_mem hmem
-  have hle := hMin2 m hm0 hSmulLattice
-  rw [hDetAux4, hm, Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_pow] at hle
+  have hle := hWitnessSpec m hm0 hSmulLattice
+  rw [hDetNe21, hm, Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_pow] at hle
   simp only [Int.natAbs_natCast] at hle
-  have hN1 : 1 ≤ N.det.natAbs := Int.natAbs_pos.mpr hNBound
+  have hN1 : 1 ≤ N.det.natAbs := Int.natAbs_pos.mpr hNDetNeZero
   have : k ^ 2 * N.det.natAbs ≤ k * N.det.natAbs := hle
-  have hkBound5 : k ≤ 1 := by
+  have hkLeOne : k ≤ 1 := by
     by_contra hc
     push Not at hc
     have : k * N.det.natAbs < k ^ 2 * N.det.natAbs := by
@@ -132,7 +132,7 @@ theorem is_integral_of_lattice_stable (L : PeriodPair) (β : ℂ) (h : ∀ z ∈
   have hq : (β - a) * (β - e) - b * c = 0 := by
     rcases mul_eq_zero.mp key with h | h
     · exact h
-    · exact absurd h (omega1_ne_zero3 L)
+    · exact absurd h (first_period_ne_zero7 L)
   refine ⟨X ^ 2 - C (a + e) * X + C (a * e - b * c), ?_, ?_⟩
   · monicity!
   · simp only [eval₂_add, eval₂_sub, eval₂_mul, eval₂_pow, eval₂_X, eval₂_C]

@@ -7,7 +7,9 @@ import P.NumberFields.S.StageFrameInvarianceCriteria
 
 noncomputable section
 namespace ArithmeticCore.NumberFields.CMFieldProperties2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.E.UniformDimensionBounds ArithmeticCore.NumberFields
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.CoordinateModels
+    AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate AuxiliaryTheory.CoordinateModels.WittPolynomials
+    ArithmeticCore.E.UniformDimensionBounds ArithmeticCore.NumberFields
 
 private theorem eval_comp_of_map_sup_inf {L L' α : Type} [Lattice L] [Lattice L'] (T : L → L')
     (hsup : ∀ a b, T (a ⊔ b) = T a ⊔ T b) (hinf : ∀ a b, T (a ⊓ b) = T a ⊓ T b) (f : α → L) (x : LatticeExpression α) :

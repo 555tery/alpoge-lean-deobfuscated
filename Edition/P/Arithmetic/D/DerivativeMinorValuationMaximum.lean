@@ -17,7 +17,8 @@ theorem derivative_minor_three_term_identity (c : Fin 4 → F) (k l m : Fin 4) :
     c m * derivativeBracket D c k l = c k * derivativeBracket D c m l + c l * derivativeBracket D c k m := by
   simp only [derivativeBracket]; ring
 
-theorem valuation_derivative_minor_swap (c : Fin 4 → F) (k l : Fin 4) : v (derivativeBracket D c k l) = v (derivativeBracket D c l k) := by
+theorem valuation_derivative_minor_swap (c : Fin 4 → F) (k l : Fin 4) : v (derivativeBracket D c k l) =
+    v (derivativeBracket D c l k) := by
   have : derivativeBracket D c k l = -derivativeBracket D c l k := by simp only [derivativeBracket]; ring
   rw [this, Valuation.map_neg]
 

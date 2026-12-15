@@ -17,20 +17,20 @@ variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 
 def HasWittReduction {R : Type} [CommRing R] [Algebra K R] {s m : ℕ} (V : Submodule K R) (κ : ℕ) (q : ChartPolynomial R s m)
     (e : Fin s → ℤ) (ε N : ℕ) : Prop :=
-  ∃ liftedSum : MvPolynomial (WittReductionVar s m) R, (∀ a, liftedSum.coeff a ∈ V) ∧ WeightedDegeneration (wittReductionWeight p) κ liftedSum ∧
+  ∃ poly10 : MvPolynomial (WittReductionVar s m) R, (∀ a, poly10.coeff a ∈ V) ∧ WeightedDegeneration (wittReductionWeight p) κ poly10 ∧
     ∀ (A : Type) [CommRing A] [Algebra K A] (f : R →ₐ[K] A) (x u' : Fin s → WittVector p A) (u : WittVector p A)
       (x' t : Fin s → A), (∀ i, (x i).coeff 0 * x' i = 1) → IsUnit (u.coeff 0) →
       (∀ i, t i * (u' i).coeff 0 = u.coeff 0 ^ ε) →
       (∀ i, ∀ j ≤ m, (x i * u ^ (-e i).toNat).coeff j = (u ^ (e i).toNat * u' i).coeff j) →
       u.coeff 0 ^ N * eval₂ f.toRingHom (fun v => (x v.1).coeff (v.2 + 1) * x' v.1 ^ p ^ (v.2 + 1 : ℕ)) q =
-        eval₂ f.toRingHom (wittVarEval p u u' t) liftedSum
+        eval₂ f.toRingHom (wittVarEval p u u' t) poly10
 
 def ZeroExponentWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : ChartPolynomial R s m),
   (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → HasWittReduction p K V (2 * W) q 0 0 0
 
 def PivotWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : ChartPolynomial R s m),
   (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → ∀ (e : Fin s → ℤ) (i₀ : Fin s) (N : ℕ), ¬ (p : ℤ) ∣ e i₀ →
-    WeightedDegeneration (hHeightLe8 p i₀) N (wittPowerSubstitution p R m e i₀ q) → HasWittReduction p K V (4 * W) q e 0 (min N W)
+    WeightedDegeneration (rowPrimePowerWeight p i₀) N (wittPowerSubstitution p R m e i₀ q) → HasWittReduction p K V (4 * W) q e 0 (min N W)
 
 def UnitShiftWittReduction : Prop := ∀ (R : Type) [CommRing R] [Algebra K R] (s m W : ℕ) (V : Submodule K R) (q : ChartPolynomial R s m),
   (∀ b, q.coeff b ∈ V) → WeightedDegeneration (chartVariableWeight p) W q → ∀ e : Fin s → ℤ, HasWittReduction p K V (2 * W) q e 1 W

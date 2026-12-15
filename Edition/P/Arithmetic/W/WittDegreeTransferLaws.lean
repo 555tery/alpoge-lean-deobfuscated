@@ -14,7 +14,7 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 def GradedFamilyOfGeodesicProfile : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (Z : σ → IntegerObservable) (z : σ → ℝ) (π : ℝ),
-    JointLawApproximation Z z π → StructuralData S Z (π + ∑ α, 2 * Real.exp (n * S.linearTerm - z α)) 0
+    JointLawApproximation Z z π → StructuralData S Z (π + ∑ α, 2 * Real.exp (n * S.logP2 - z α)) 0
 
 def GradedFamilyTransvection : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -56,19 +56,19 @@ def GramDistanceBlockBound : Prop :=
 def RenamingCombinationConsequences : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (Z : σ → IntegerObservable) (z : σ → ℝ) (π p : ℝ) (α : σ) (j : Fin n) (ξ : ℝ≥0),
-    z α ∈ S.sizes → LawApproximation (Z α) (z α) π → S.piImage + π + p ≤ 1 / 2 →
+    z α ∈ S.sizes → LawApproximation (Z α) (z α) π → S.scale25 + π + p ≤ 1 / 2 →
     ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (⌈(ξ : ℝ) * S.rhoLeft⌉₊ + 1) ∧
-      d.D y ≤ ξ * ((1 + S.hL) * ((j : ℕ) + 1) * S.κ * z α + S.errorRate) ∧
+      d.D y ≤ ξ * ((1 + S.hL) * ((j : ℕ) + 1) * S.κ * z α + S.bounds_spec) ∧
       ∀ P ∈ S.W, ∀ E, ModApprox ((P : ℕ) ^ n) Z E p →
-        dist (A.restrictValue P y) (S.ζ P E (Pi.single (α, j) ξ)) ≤ ξ * (S.eL + S.conditionalEntropy_le_error_bound (S.piImage + π + p)) + 2
+        dist (A.restrictValue P y) (S.ζ P E (Pi.single (α, j) ξ)) ≤ ξ * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + 2
 
 def LogWeightedPrimeTransfer : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (Z : σ → IntegerObservable) (z : σ → ℝ) (π p : ℝ) (a : σ × Fin n → ℝ≥0) (r : ℕ),
     (∀ α, z α ∈ S.sizes ∧ LawApproximation (Z α) (z α) π) → (∀ x, ⌈(a x : ℝ) * S.rhoLeft⌉₊ + 1 ≤ r) →
-    Fintype.card (σ × Fin n) * r ≤ S.depth5 → S.piImage + π + p ≤ 1 / 2 →
+    Fintype.card (σ × Fin n) * r ≤ S.depth5 → S.scale25 + π + p ≤ 1 / 2 →
     ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (Fintype.card (σ × Fin n) * r) ∧ d.D y ≤ weightedDegreeBudget S z a ∧
-      IsWittRepresentation S Z a y ((∑ x, (a x : ℝ)) * (S.eL + S.conditionalEntropy_le_error_bound (S.piImage + π + p)) + Fintype.card (σ × Fin n) *
+      IsWittRepresentation S Z a y ((∑ x, (a x : ℝ)) * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + Fintype.card (σ × Fin n) *
           (2 + S.translateWitt)) p
         (2 * weightedDegreeBudget S z a / S.η)
 

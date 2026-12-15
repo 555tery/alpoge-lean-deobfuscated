@@ -14,11 +14,11 @@ set_option maxSynthPendingDepth 3
 
 namespace CyclicIsogenyBounds.E
 
-namespace Elimination4
+namespace AuxPolynomials
 
 open MvPolynomial CyclicIsogenyBounds.G
 
-section MomentComparison
+section AuxiliaryBounds10
 
 variable {ValuedField : Type} [Field ValuedField] [CharZero ValuedField]
 
@@ -49,10 +49,10 @@ theorem aeval_specialize_eq (z : ℕ) (η : Fin 10 → ValuedField) (w : Fin 10)
     simp only [RingHom.coe_comp, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Function.comp_apply,
       aeval_X]
     unfold specializeToLine
-    by_cases hAuxCondition3 : i = w
-    · subst hAuxCondition3; simp
-    · rw [if_neg hAuxCondition3, dif_pos (by
-        have : i.val ≠ w.val := fun h => hAuxCondition3 (Fin.ext h)
+    by_cases hIEq4 : i = w
+    · subst hIEq4; simp
+    · rw [if_neg hIEq4, dif_pos (by
+        have : i.val ≠ w.val := fun h => hIEq4 (Fin.ext h)
         omega)]
       simp
 
@@ -73,9 +73,9 @@ theorem natDegree_aeval_specialize_le (z : ℕ) (η : Fin 10 → ValuedField) (w
   simp only [mul_one]
   exact le_totalDegree hd
 
-theorem aeval_int_ne_zero_of_alg_independent (z : ℕ) (η : Fin 10 → ValuedField)
+theorem aeval_ne_zero_of_algebraicIndependent6 (z : ℕ) (η : Fin 10 → ValuedField)
     (hind : AlgebraicIndependent ℚ (fun i : {i : Fin 10 // i.val < z} => η i.1))
-    (b : MvPolynomial (Fin 10) ℤ) (hb : b.vars ⊆ lowerIndexFinset z) (hNonneg6 : b ≠ 0) : aeval η b ≠ 0 := by
+    (b : MvPolynomial (Fin 10) ℤ) (hb : b.vars ⊆ lowerIndexFinset z) (hBNe6 : b ≠ 0) : aeval η b ≠ 0 := by
   obtain ⟨b', rfl⟩ := exists_rename_eq_of_vars_subset_range b
     (Subtype.val : {i : Fin 10 // i.val < z} → Fin 10) Subtype.val_injective (by
       intro i hi
@@ -91,20 +91,20 @@ theorem aeval_int_ne_zero_of_alg_independent (z : ℕ) (η : Fin 10 → ValuedFi
   have h2 : b' = 0 := by
     apply MvPolynomial.map_injective (algebraMap ℤ ℚ) (algebraMap ℤ ℚ).injective_int
     rw [h1, map_zero]
-  exact hNonneg6 (by rw [h2, map_zero])
+  exact hBNe6 (by rw [h2, map_zero])
 
 theorem transcendental_last_base (z : ℕ) (η : Fin 10 → ValuedField) (w : Fin 10) (hw : w.val + 1 = z)
     (hind : AlgebraicIndependent ℚ (fun i : {i : Fin 10 // i.val < z} => η i.1)) :
     Transcendental (predecessorField z η) (η w) := by
   have h := hind.transcendental_adjoin (s := {i | i.1.val + 1 < z}) (i := ⟨w, by omega⟩)
     (by simp [hw])
-  have hCompat : ((fun i : {i : Fin 10 // i.val < z} => η i.1) '' {i | i.1.val + 1 < z}) =
+  have hImage : ((fun i : {i : Fin 10 // i.val < z} => η i.1) '' {i | i.1.val + 1 < z}) =
       η '' {i : Fin 10 | i.val + 1 < z} := by
     ext y
     constructor
     · rintro ⟨i, hi, rfl⟩; exact ⟨i.1, hi, rfl⟩
     · rintro ⟨i, hi, rfl⟩; exact ⟨⟨i, by simp at hi; omega⟩, hi, rfl⟩
-  rw [hCompat] at h
+  rw [hImage] at h
   exact (IntermediateField.transcendental_adjoin_iff).mpr h
 
 theorem adjoin_last_restrict_eq_baseField (z : ℕ) (η : Fin 10 → ValuedField) (w : Fin 10) (hw : w.val + 1 = z) :
@@ -132,20 +132,20 @@ theorem finrank_adjoin_last_eq (z : ℕ) (η : Fin 10 → ValuedField) (w : Fin 
   rw [← adjoin_last_restrict_eq_baseField z η w hw]
   rfl
 
-end MomentComparison
+end AuxiliaryBounds10
 
-end Elimination4
+end AuxPolynomials
 
 
-open MvPolynomial CyclicIsogenyBounds.G Elimination4 in
+open MvPolynomial CyclicIsogenyBounds.G AuxPolynomials in
 theorem algebraic_relation_of_elimination (h5 : IntegralEliminationExists) : AlgebraicRelationOverBase := by
   classical
-  intro F _ _ ValuedField _ _ z δ γ β ξ m η v hz hδ hγ hβ hTriangle hgen hWeightEq hNormV hNz2
-  obtain ⟨b, ⟨one_le_I_two, hi1⟩, hb, A, -, hrel⟩ := h5 z δ γ β m 1 v hz hδ hγ hβ hTriangle (by simp) hWeightEq
-    (le_trans Bounds20.coeff_norm_one_le2 (Nat.one_le_two_pow)) hNormV
-  have hex : ∃ n, ∃ h : n < eliminationOrder δ + 1, b ⟨n, h⟩ ≠ 0 := ⟨one_le_I_two, one_le_I_two.2, hi1⟩
-  obtain ⟨hFindLt, hbiNe⟩ := Nat.find_spec hex
-  have hLow4 : ∀ n (h : n < eliminationOrder δ + 1), n < Nat.find hex → b ⟨n, h⟩ = 0 := fun n h hn => by
+  intro F _ _ ValuedField _ _ z δ γ β ξ m η v hz hδ hγ hβ hSize24 hgen hGenBound4 hGen hXNe3
+  obtain ⟨b, ⟨hb0, hi1⟩, hb, A, -, hrel⟩ := h5 z δ γ β m 1 v hz hδ hγ hβ hSize24 (by simp) hGenBound4
+    (le_trans Bounds20.coeff_norm_one_le2 (Nat.one_le_two_pow)) hGen
+  have hex : ∃ n, ∃ h : n < eliminationOrder δ + 1, b ⟨n, h⟩ ≠ 0 := ⟨hb0, hb0.2, hi1⟩
+  obtain ⟨hFindLt, hFind⟩ := Nat.find_spec hex
+  have hBelow : ∀ n (h : n < eliminationOrder δ + 1), n < Nat.find hex → b ⟨n, h⟩ = 0 := fun n h hn => by
     by_contra hc
     exact Nat.find_min hex hn ⟨h, hc⟩
   let bN : ℕ → MvPolynomial (Fin 10) ℤ := fun n => if h : n < eliminationOrder δ + 1 then b ⟨n, h⟩ else 0
@@ -153,7 +153,7 @@ theorem algebraic_relation_of_elimination (h5 : IntegralEliminationExists) : Alg
   let c : ℕ → ValuedField := fun n => aeval η (bN n)
   refine ⟨fun i => bN (i.val + Nat.find hex), ?_, ?_, ?_⟩
   · simp only [bN, Fin.val_zero, zero_add, dif_pos hFindLt]
-    exact hbiNe
+    exact hFind
   · intro i
     by_cases h : i.val + Nat.find hex < eliminationOrder δ + 1
     · simp only [bN, dif_pos h]; exact hb _
@@ -170,12 +170,12 @@ theorem algebraic_relation_of_elimination (h5 : IntegralEliminationExists) : Alg
       rw [← h1, ← Fin.sum_univ_eq_sum_range (fun n => c n * x ^ n)]
       refine Finset.sum_congr rfl fun i _ => ?_
       simp only [c, bN, x, dif_pos i.2, Fin.eta]
-    have hLow : ∑ n ∈ Finset.range (Nat.find hex), c n * x ^ n = 0 :=
+    have hLowSum : ∑ n ∈ Finset.range (Nat.find hex), c n * x ^ n = 0 :=
       Finset.sum_eq_zero fun n hn => by
         have hn' := Finset.mem_range.mp hn
-        simp only [c, bN, dif_pos (show n < eliminationOrder δ + 1 by omega), hLow4 n (by omega) hn', map_zero,
+        simp only [c, bN, dif_pos (show n < eliminationOrder δ + 1 by omega), hBelow n (by omega) hn', map_zero,
           zero_mul]
-    have hHigh : ∑ n ∈ Finset.range (Nat.find hex),
+    have hHighSum : ∑ n ∈ Finset.range (Nat.find hex),
         c (eliminationOrder δ + 1 + n) * x ^ (eliminationOrder δ + 1 + n) = 0 :=
       Finset.sum_eq_zero fun n _ => by
         simp only [c, bN, dif_neg (show ¬ (eliminationOrder δ + 1 + n < eliminationOrder δ + 1) by omega), map_zero,
@@ -185,29 +185,29 @@ theorem algebraic_relation_of_elimination (h5 : IntegralEliminationExists) : Alg
     rw [add_comm (Nat.find hex) (eliminationOrder δ + 1)] at s1
     have hT : ∑ n ∈ Finset.range (eliminationOrder δ + 1),
         c (Nat.find hex + n) * x ^ (Nat.find hex + n) = 0 := by
-      linear_combination s2 - s1 - hLow + hS + hHigh
-    have e3 : x ^ Nat.find hex *
+      linear_combination s2 - s1 - hLowSum + hS + hHighSum
+    have hFactor : x ^ Nat.find hex *
         ∑ n ∈ Finset.range (eliminationOrder δ + 1), c (n + Nat.find hex) * x ^ n = 0 := by
       rw [Finset.mul_sum, ← hT]
       refine Finset.sum_congr rfl fun n _ => ?_
       rw [add_comm (Nat.find hex) n, pow_add]
       ring
-    have hEstimate12 := (mul_eq_zero.mp e3).resolve_left (pow_ne_zero _ hNz2)
-    rw [← hEstimate12, ← Fin.sum_univ_eq_sum_range (fun n => c (n + Nat.find hex) * x ^ n)]
+    have hZero := (mul_eq_zero.mp hFactor).resolve_left (pow_ne_zero _ hXNe3)
+    rw [← hZero, ← Fin.sum_univ_eq_sum_range (fun n => c (n + Nat.find hex) * x ^ n)]
 
-open MvPolynomial CyclicIsogenyBounds.G Elimination4 in
+open MvPolynomial CyclicIsogenyBounds.G AuxPolynomials in
 theorem valuation_bound_of_relation (h5 : AlgebraicRelationOverBase) : ValuationUpperBound := by
   classical
-  intro F _ _ ValuedField _ _ z δ γ ξ m η v w hw hδ hγ hTriangle hgen hWeightEq hNz2 nu π hvAux6
+  intro F _ _ ValuedField _ _ z δ γ ξ m η v w hw hδ hγ hSize24 hgen hGenBound4 hXNe3 nu π hPi
   have hz : z ≤ 10 := by have := w.2; omega
-  obtain ⟨b, hNonneg6, hb, hsum⟩ := h5 F ValuedField z δ γ (mvPolynomialCoeffNorm v + 1) ξ m η v hz hδ hγ (by omega) hTriangle hgen
-    hWeightEq (le_of_lt (Nat.lt_two_pow_self.trans (Nat.pow_lt_pow_right (by norm_num) (by omega)))) hNz2
+  obtain ⟨b, hBNe6, hb, hsum⟩ := h5 F ValuedField z δ γ (mvPolynomialCoeffNorm v + 1) ξ m η v hz hδ hγ (by omega) hSize24 hgen
+    hGenBound4 (le_of_lt (Nat.lt_two_pow_self.trans (Nat.pow_lt_pow_right (by norm_num) (by omega)))) hXNe3
   set x := aeval η v with hx
   by_cases hneg : nu x ≤ 0
   · exact le_trans hneg (by exact_mod_cast (Nat.zero_le _))
   have hpos : 0 ≤ nu x := le_of_lt (not_le.mp hneg)
   have : CharZero (predecessorField z η) := charZero_predecessorField z η
-  have hStepError := transcendental_last_base z η w hw hgen.2.1
+  have hRep := transcendental_last_base z η w hw hgen.2.1
   have hfr := finrank_adjoin_last_eq z η w hw
   have : FiniteDimensional (IntermediateField.adjoin (predecessorField z η) {η w}) ValuedField := by
     have := hgen.2.2.2.2.1
@@ -222,13 +222,13 @@ theorem valuation_bound_of_relation (h5 : AlgebraicRelationOverBase) : Valuation
     rw [h0, nu.map_neg]
     refine nu.map_le_sum fun i _ => ?_
     rw [nu.map_mul, nu.map_pow, ← hrep]
-    refine le_trans ?_ (le_add_of_nonneg_left (valuation_aeval_nonneg hvAux6 _))
+    refine le_trans ?_ (le_add_of_nonneg_left (valuation_aeval_nonneg hPi _))
     rw [Fin.val_succ, succ_nsmul]
     exact le_add_of_nonneg_left (nsmul_nonneg hpos _)
-  have hNonzero : aeval η (b 0) ≠ 0 := aeval_int_ne_zero_of_alg_independent z η hgen.2.1 (b 0) (hb 0).1 hNonneg6
-  have hfNeZero2 : aeval (specializeToLine z η w) (b 0) ≠ 0 := by
-    intro h; apply hNonzero; rw [← hrep, h, map_zero]
-  have hB := valuation_le_finrank hStepError hvAux6 _ hfNeZero2
+  have hEvalNe : aeval η (b 0) ≠ 0 := aeval_ne_zero_of_algebraicIndependent6 z η hgen.2.1 (b 0) (hb 0).1 hBNe6
+  have hRepNe : aeval (specializeToLine z η w) (b 0) ≠ 0 := by
+    intro h; apply hEvalNe; rw [← hrep, h, map_zero]
+  have hB := valuation_le_finrank hRep hPi _ hRepNe
   rw [hrep] at hB
   refine le_trans hA (le_trans hB ?_)
   rw [WithTop.coe_le_coe, Nat.cast_le, hfr]

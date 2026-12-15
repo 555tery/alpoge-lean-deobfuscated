@@ -23,9 +23,9 @@ theorem plane_derivation_basis_reduction : PlaneDerivationBasisReduction := by
   have : IsFractionRing (MvPolynomial (Fin 2) ℚ) K := IsFractionRing.of_field _ _ fun z ↦ by
     obtain ⟨a, b, -, rfl⟩ := hψ.2 z
     exact ⟨a, b, rfl⟩
-  choose shiftDerivation hDerivative using fun a : Fin 2 ↦ hF ℚ _ K (pderiv a)
+  choose shiftDerivation hDeriv33 using fun a : Fin 2 ↦ hF ℚ _ K (pderiv a)
   have hX : ∀ a b, shiftDerivation a (ψ (X b)) = if a = b then 1 else 0 := fun a b ↦ by
-    rw [show shiftDerivation a (ψ (X b)) = ψ (pderiv a (X b)) from hDerivative a (X b), pderiv_X]
+    rw [show shiftDerivation a (ψ (X b)) = ψ (pderiv a (X b)) from hDeriv33 a (X b), pderiv_X]
     obtain rfl | hab := eq_or_ne a b
     · simp
     · simp [hab, Ne.symm hab]

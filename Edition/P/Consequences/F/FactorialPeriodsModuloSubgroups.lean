@@ -94,18 +94,18 @@ private theorem exists_small_subset_preserving_algebraicity {Ω τ P : Type} [Fi
     rwa [hrange] at h
 
 
-theorem exists_periodic_coset_representative {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hCurveAux : FactorialAutomorphismStability G) (S : ProductCompatibility)
+theorem exists_periodic_coset_representative {G : ℕ → ℕ} (hG : Good G) (hT : QuantitativeInputs G) (hStability : FactorialAutomorphismStability G) (S : ProductCompatibility)
     {Ω₁ : Type} [Field Ω₁] [CharZero Ω₁] [Algebra S.k Ω₁] [Algebra S.E Ω₁]
     [IsScalarTower S.k S.E Ω₁] {ι κ : Type} [Fintype ι] (W : ι → Ω₁) (T' : Finset ι) (modularRelationBound : ι → S.E)
     (m : ℕ) (hind : AlgebraicIndependent ℚ fun t : T' => W t) (hsize : ∀ i, AlgOfSize2 m (fun t : T' => W t) (W i))
     (hspec : SpecializesPolynomialRelations S.E W modularRelationBound)
-    (hActionAux : ∀ h : MvPolynomial ι ℤ, Bounded2 (G^[50] m) h → aeval W h ≠ 0 → aeval modularRelationBound h ≠ 0)
+    (hNonvanish16 : ∀ h : MvPolynomial ι ℤ, Bounded2 (G^[50] m) h → aeval W h ≠ 0 → aeval modularRelationBound h ≠ 0)
     (hcard : Fintype.card ι ≤ m) (hr : S.r + 1 ≤ m) (σ : S.E ≃ₐ[S.k] S.E) (s : Ω₁ ≃+* Ω₁) (a b : κ → ι)
     (hab : ∀ j, modularRelationBound (b j) = σ (modularRelationBound (a j))) (hs : ∀ j, s (W (a j)) = W (b j)) {N : Type} [Fintype N]
     [DecidableEq N] (A : Matrix N N ℚ) (hA : IsUnit A) (V : Submodule Ω₁ (N → Ω₁))
     (hV : ∀ v ∈ V, ∃ u ∈ V, (fun i => s (v i)) = (A.map (algebraMap ℚ Ω₁)).mulVec u) {q : ℕ}
-    (e : Fin q → N → Ω₁) (hMatrixAux8 : Fin q → N) (hCombMem : ∀ t, e t ∈ V)
-    (hKronecker : ∀ t t', e t (hMatrixAux8 t') = if t = t' then 1 else 0) (hSpan : ∀ v ∈ V, v = ∑ t, v (hMatrixAux8 t) • e t)
+    (e : Fin q → N → Ω₁) (pivot7 : Fin q → N) (heMem7 : ∀ t, e t ∈ V)
+    (hPivot : ∀ t t', e t (pivot7 t') = if t = t' then 1 else 0) (hExpand26 : ∀ v ∈ V, v = ∑ t, v (pivot7 t) • e t)
     (hquot : ∀ t i, ∃ A B : MvPolynomial κ ℤ, Bounded2 (G^[20] m) A ∧ Bounded2 (G^[20] m) B ∧
       aeval (W ∘ a) B ≠ 0 ∧ aeval (W ∘ a) B * e t i = aeval (W ∘ a) A)
     (coordIndex3 : Fin (S.r + 1) → ι) (targetPoint2 : S.G.RationalPoint2 Ω₁) (hPBoundBase : targetPoint2.Has2 fun l => W (coordIndex3 l)) {o : Fin (S.r + 1)}
@@ -166,7 +166,7 @@ theorem exists_periodic_coset_representative {G : ℕ → ℕ} (hG : Good G) (hT
     exact congrArg (fun v => aeval v p) (funext fun j => (hs j).symm)
   have haBound3 : ∀ t i, aeval (modularRelationBound ∘ a) (B t i) ≠ 0 := fun t i => by
     rw [← aeval_rename]
-    exact hActionAux _ (((hBb t i).rename a).mono (hG.iterate_growth_le_tower (by norm_num) le_rfl))
+    exact hNonvanish16 _ (((hBb t i).rename a).mono (hG.iterate_growth_le_tower (by norm_num) le_rfl))
       (by rw [aeval_rename]; exact hB0 t i)
   let a' : (Fin q × N) ⊕ (Fin q × N) → MvPolynomial ι ℤ :=
     Sum.elim (fun invLambdaPow => rename a (A invLambdaPow.1 invLambdaPow.2)) fun invLambdaPow => rename b (A invLambdaPow.1 invLambdaPow.2)
@@ -207,7 +207,7 @@ theorem exists_periodic_coset_representative {G : ℕ → ℕ} (hG : Good G) (hT
     exact (hG.growth_le_step h2).trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)
   have hCoeffNeZero : ∀ l, aeval (fun s : t => aeval modularRelationBound (rename a (A (s : Fin q × N).1 (s : Fin q × N).2)) /
       aeval modularRelationBound (rename a (B (s : Fin q × N).1 (s : Fin q × N).2))) (R l).leadingCoeff ≠ 0 := fun l =>
-    CosetListReduction.specialise_quotients_aeval_ne_zero hG hMb W modularRelationBound hActionAux _ _
+    CosetListReduction.specialise_quotients_aeval_ne_zero hG hMb W modularRelationBound hNonvanish16 _ _
       (fun s => ⟨(hAStep _ _).rename a, (hBb _ _).rename a⟩) (fun s : t => Z s)
       (fun s => by rw [aeval_rename]; exact hB0 _ _)
       (fun s => by rw [aeval_rename, aeval_rename]; exact hAB _ _) _ (hRb l _) (hRPrime2 l)
@@ -231,8 +231,8 @@ theorem exists_periodic_coset_representative {G : ℕ → ℕ} (hG : Good G) (hT
     exact hφw (Sum.inr invLambdaPow)
   have hfix : ∀ invLambdaPow, (σ.toRingEquiv ^ (G (Fintype.card N)).factorial) (φ ⟨Z invLambdaPow, hwAux5 (Sum.inl invLambdaPow)⟩) =
       φ ⟨Z invLambdaPow, hwAux5 (Sum.inl invLambdaPow)⟩ := fun invLambdaPow => by
-    exact factorial_pow_fixes_specialised_basis hCurveAux σ.toRingEquiv hSigmaPeriodic s coeffMatrix9 hA V hV (A'.restrictScalars ℚ) (φ.restrictScalars ℚ) e hMatrixAux8
-      hCombMem hKronecker hSpan (fun t i => hwAux5 (Sum.inl (t, i))) (fun t i => hwAux5 (Sum.inr (t, i))) (fun t i => hSigmaEq7 (t, i))
+    exact factorial_pow_fixes_specialised_basis hStability σ.toRingEquiv hSigmaPeriodic s coeffMatrix9 hA V hV (A'.restrictScalars ℚ) (φ.restrictScalars ℚ) e pivot7
+      heMem7 hPivot hExpand26 (fun t i => hwAux5 (Sum.inl (t, i))) (fun t i => hwAux5 (Sum.inr (t, i))) (fun t i => hSigmaEq7 (t, i))
       invLambdaPow.1 invLambdaPow.2
   set J := (G (Fintype.card N)).factorial
   set F := (G^[30] m).factorial with hF

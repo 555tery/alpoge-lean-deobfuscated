@@ -6,7 +6,7 @@ polynomial degrees across field extensions, and lifts finite intermediate fields
 import Mathlib
 set_option autoImplicit false
 
-namespace SmoothHypersurfaces2.hasBoundedTangentDimension
+namespace SmoothHypersurfaces2.spec3
 open Polynomial IntermediateField
 variable (K₀ : Type) {K Ω : Type} [Field K₀] [Field Ω] [Algebra K₀ Ω] [Algebra.IsAlgebraic K₀ Ω]
 
@@ -49,4 +49,4 @@ theorem up (M₀ : IntermediateField K₀ Ω) [FiniteDimensional K₀ M₀] : �
   refine Set.mem_of_eq_of_mem e.symm (sum_mem fun i _ => ?_)
   rw [map_smul, ← algebraMap_smul K]
   exact smul_mem _ (subset_adjoin K (Set.range fun i => (b i : Ω)) ⟨i, rfl⟩)
-end SmoothHypersurfaces2.hasBoundedTangentDimension
+end SmoothHypersurfaces2.spec3

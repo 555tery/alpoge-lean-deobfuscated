@@ -51,7 +51,8 @@ theorem second_coord_polynomial_map (f : R →+* S) (Q : (WittTwo p R)[X][Y]) :
   have key := map_witt_eval_eval (p := p) (mapRingHom (mapRingHom f)) (mapWittCoeffs ((C : R[X] →+* R[X][Y]).comp C) Q)
     (teichmuller2 (C X)) (teichmuller2 Y)
   simp only [map_teichmuller2, coe_mapRingHom, map_C, map_X] at key
-  rw [secondCoordPolynomial, secondCoordPolynomial, map_witt_coeffs_comp, h, ← map_witt_coeffs_comp, ← key, secondCoeff_map, coe_mapRingHom]
+  rw [secondCoordPolynomial, secondCoordPolynomial, map_witt_coeffs_comp, h, ← map_witt_coeffs_comp, ← key,
+      secondCoeff_map, coe_mapRingHom]
 
 variable [Algebra R S]
 
@@ -69,7 +70,8 @@ theorem first_coord_eval_eval (Q : (WittTwo p R)[X][Y]) (x y : WittTwo p S) :
   rw [aeval_aeval_eq_map_eval_eval, ← reduce_map_witt_coeffs, reduceCoeffs2, map_mapRingHom_evalEval]
 
 theorem second_coord_eval_teichmuller (Q : (WittTwo p R)[X][Y]) (x y : S) :
-    secondCoeff ((mapWittCoeffs (algebraMap R S) Q).evalEval (teichmuller2 x) (teichmuller2 y)) = aevalAeval x y (secondCoordPolynomial Q) := by
+    secondCoeff ((mapWittCoeffs (algebraMap R S) Q).evalEval (teichmuller2 x) (teichmuller2 y)) =
+        aevalAeval x y (secondCoordPolynomial Q) := by
   have h : ((aevalAeval x y).toRingHom : R[X][Y] →+* S).comp ((C : R[X] →+* R[X][Y]).comp C) = algebraMap R S := by
     ext a; simp
   have key := map_witt_eval_eval (p := p) ((aevalAeval x y).toRingHom : R[X][Y] →+* S)

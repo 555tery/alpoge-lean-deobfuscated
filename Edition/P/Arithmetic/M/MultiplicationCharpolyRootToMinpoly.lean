@@ -9,7 +9,7 @@ import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 import Mathlib.RingTheory.Trace.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 
-namespace ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
+namespace ArithmeticCore.UniformExplicitBoundsForm.Reduction19
 open Polynomial
 
 theorem is_root_minpoly_of_lmul_charpoly {k F L : Type} [Field k] [Field F] [Algebra k F] [FiniteDimensional k F]
@@ -22,17 +22,17 @@ theorem is_root_minpoly_of_lmul_charpoly {k F L : Type} [Field k] [Field F] [Alg
   set A := Algebra.leftMulMatrix b x with hADef
   have hA : aeval A (minpoly k x) = 0 := by
     rw [hADef, Polynomial.aeval_algHom_apply, minpoly.aeval, map_zero]
-  set DominatesAckIterates := A.map (algebraMap k L) with hAMap
-  have hAL : aeval DominatesAckIterates ((minpoly k x).map (algebraMap k L)) = 0 := by
+  set mappedMatrix := A.map (algebraMap k L) with hAMap
+  have hAevalMinpoly : aeval mappedMatrix ((minpoly k x).map (algebraMap k L)) = 0 := by
     rw [Polynomial.aeval_map_algebraMap]
-    have hMapEq12 : DominatesAckIterates = (Algebra.ofId k L).mapMatrix A := rfl
-    rw [hMapEq12, Polynomial.aeval_algHom_apply, hA, map_zero]
+    have hMapEq : mappedMatrix = (Algebra.ofId k L).mapMatrix A := rfl
+    rw [hMapEq, Polynomial.aeval_algHom_apply, hA, map_zero]
   have hch : (Algebra.lmul k F x).charpoly = A.charpoly := by
     rw [hADef, Algebra.leftMulMatrix_apply, LinearMap.charpoly_toMatrix]
   rw [hch, ← Matrix.charpoly_map] at hr
-  have hspec : r ∈ spectrum L DominatesAckIterates := Matrix.mem_spectrum_iff_isRoot_charpoly.mpr hr
-  have hmem := spectrum.subset_polynomial_aeval DominatesAckIterates ((minpoly k x).map (algebraMap k L)) ⟨r, hspec, rfl⟩
-  rw [hAL, spectrum.zero_eq] at hmem
+  have hspec : r ∈ spectrum L mappedMatrix := Matrix.mem_spectrum_iff_isRoot_charpoly.mpr hr
+  have hmem := spectrum.subset_polynomial_aeval mappedMatrix ((minpoly k x).map (algebraMap k L)) ⟨r, hspec, rfl⟩
+  rw [hAevalMinpoly, spectrum.zero_eq] at hmem
   exact Set.mem_singleton_iff.mp hmem
 
-end ArithmeticCore.UniformExplicitBoundsForm.HeightEstimates
+end ArithmeticCore.UniformExplicitBoundsForm.Reduction19

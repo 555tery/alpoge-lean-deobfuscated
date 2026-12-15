@@ -74,7 +74,8 @@ theorem change_of_transcendence_basis : ChangeOfTranscendenceBasis := by
   obtain ⟨hz, hn, s, hs, w, hw, hgen⟩ := hSpan
   have hb : IsTranscendenceBasis ℚ z := (hS K n z).1 g ⟨hz, hn, s, hs, w, hw, hgen⟩
   have fwd : ∀ m, g ≤ m → n + 1 ≤ m → ∀ x, AlgOfSize2 m z x → AlgOfSize2 (G m) z' x := fun m hgm hnm x hx =>
-    ChangeOfTranscendenceBasis.algOfSize_change_base hD hb hz hnm (fun l => EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 hgm (hZPrime l)) hx
+    ChangeOfTranscendenceBasis.algOfSize_change_base hD hb hz hnm (fun l =>
+        EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 hgm (hZPrime l)) hx
   have hzAux : ∀ l, AlgOfSize2 (G (g + 1)) z' (z l) := fun l =>
     fwd (g + 1) (by omega) (by omega) (z l)
       (EffectiveHeights.LiftedPairHeightBounds.alg_of_size_mono2 (by omega) (ChangeOfTranscendenceBasis.algOfSize_self z l))

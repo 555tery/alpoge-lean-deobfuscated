@@ -19,7 +19,7 @@ theorem height_recursion_discriminant_bound : heightRecursionDiscriminantBound :
   intro B F _ _
   set d : ℝ := (finrank ℚ F : ℝ) with hdDef
   set L : ℝ := Real.log |(discr F : ℝ)| with hLDef3
-  have hBasicBound : (1 : ℝ) ≤ d := by
+  have hOneLeD : (1 : ℝ) ≤ d := by
     rw [hdDef]; exact_mod_cast Module.finrank_pos
   have hL : 0 ≤ L := by
     apply Real.log_nonneg
@@ -28,7 +28,7 @@ theorem height_recursion_discriminant_bound : heightRecursionDiscriminantBound :
       rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs (by exact_mod_cast h0)
     exact this
   have hDegreeBound : d ≤ 2 * (1 + L) := degree_le_twice_one_add_log_discr F
-  have hPowBound8 := one_add_log_pow_le_factorial_mul B hBasicBound
+  have hPowBound8 := one_add_log_pow_le_factorial_mul B hOneLeD
   have he := Real.exp_one_lt_d9
   have hB : (0 : ℝ) ≤ B := Nat.cast_nonneg B
   have hf : (0 : ℝ) ≤ B.factorial := Nat.cast_nonneg _
@@ -37,7 +37,7 @@ theorem height_recursion_discriminant_bound : heightRecursionDiscriminantBound :
   unfold parameterBound4 logRootDiscriminant
   rw [← hdDef, ← hLDef3]
   push_cast
-  have one : 1 ≤ (1 + Real.log d) ^ B := one_le_pow₀ (by linarith [Real.log_nonneg hBasicBound])
+  have one : 1 ≤ (1 + Real.log d) ^ B := one_le_pow₀ (by linarith [Real.log_nonneg hOneLeD])
   have hq : 0 ≤ L / d := by positivity
   calc (B : ℝ) * ((1 + Real.log d) ^ B + L / d) ≤ B * (1 + Real.log d) ^ B * (1 + L / d) := by
         rw [mul_assoc]

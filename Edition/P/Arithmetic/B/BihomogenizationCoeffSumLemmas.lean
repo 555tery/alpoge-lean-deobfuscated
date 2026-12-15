@@ -86,10 +86,10 @@ private theorem evalParamsVars_homogenize (K : ℕ) (P : MvPolynomial (γ ⊕ ι
     {R : Type} [CommRing R] (c' : Option γ → R) (x : Option ι ⊕ ω → R) (c : γ → R) (t : ι → R)
     (hc : ∀ g, c' (some g) = c' none * c g) (hx : ∀ l, x (.inl (some l)) = x (.inl none) * t l) :
     evalParamsVars c' x (homogenize7 ω K P) = (c' none * x (.inl none)) ^ K * evalParamsVars c t P := by
-  have hWitness : ∀ v, Sum.elim c' x (homogenizeIndex (ω := ω) v) =
+  have hSubstMul : ∀ v, Sum.elim c' x (homogenizeIndex (ω := ω) v) =
       Sum.elim (fun _ => c' none) (fun _ => x (.inl none)) v * Sum.elim c t v := by
     rintro (g | l) <;> simp [homogenizeIndex, hc, hx]
-  have hMon : ∀ s ∈ P.support, evalParamsVars c' x (monomial (homogenizeExponent2 ω K s) (P.coeff s)) =
+  have hMonomialEval : ∀ s ∈ P.support, evalParamsVars c' x (monomial (homogenizeExponent2 ω K s) (P.coeff s)) =
       (c' none * x (.inl none)) ^ K * evalParamsVars c t (monomial s (P.coeff s)) := by
     intro s hs
     have hd := (le_totalDegree hs).trans hK
@@ -104,13 +104,13 @@ private theorem evalParamsVars_homogenize (K : ℕ) (P : MvPolynomial (γ ⊕ ι
       Finsupp.prod_add_index' (by simp) (fun _ _ _ => pow_add _ _ _),
       Finsupp.prod_single_index (by simp), Finsupp.prod_single_index (by simp),
       Finsupp.prod_mapDomain_index (by simp) (fun _ _ _ => pow_add _ _ _)]
-    simp only [hWitness, mul_pow, Finsupp.prod_mul, prod_elim_eq_pow_mul_pow, Sum.elim_inl, Sum.elim_inr]
+    simp only [hSubstMul, mul_pow, Finsupp.prod_mul, prod_elim_eq_pow_mul_pow, Sum.elim_inl, Sum.elim_inr]
     rw [← e1, ← e2]
     ring
   simp only [homogenize7, map_sum]
   conv_rhs => rw [P.as_sum]
   rw [map_sum, Finset.mul_sum]
-  exact Finset.sum_congr rfl hMon
+  exact Finset.sum_congr rfl hMonomialEval
 
 private theorem bounded_homogenize2 (K : ℕ) {P : MvPolynomial (γ ⊕ ι) ℤ} (hP : Bounded2 K P) :
     Bounded2 (2 * K) (homogenize7 ω K P) := by

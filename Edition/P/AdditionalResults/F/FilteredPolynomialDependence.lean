@@ -166,9 +166,9 @@ omit [Fintype ν] in
 theorem DescentData.isBetweenAt_of_affine {f f' z : F} (h : DescentData k y e f) (h' : DescentData k y e' f') (h0 : f' ∈ nonZeroDivisors F) (hz : f' * z = f) :
     DescentData k y (e + e') z := by
   obtain ⟨B, a1, a2, a3⟩ := h
-  obtain ⟨B', b1, b2, first_index_card_le_two_pow_T⟩ := h'
-  refine ⟨_, SetLike.mul_mem_graded a1 first_index_card_le_two_pow_T, mul_mem a2 (mul_mem b2 h0), ?_⟩
-  convert SetLike.mul_mem_graded a3 b1 using 1
+  obtain ⟨B', hBCondition, hBMem, hBMemGraded⟩ := h'
+  refine ⟨_, SetLike.mul_mem_graded a1 hBMemGraded, mul_mem a2 (mul_mem hBMem h0), ?_⟩
+  convert SetLike.mul_mem_graded a3 hBCondition using 1
   rw [← hz]
   ring
 

@@ -64,13 +64,13 @@ theorem norm2 {m' : MvPolynomial (Fin n) ℂ → Module.End ℂ S} (adj : ∀ g 
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [integral_mul_const, ← (pr a b _ _).2, mm, mm, c, c, adj', c, ← adj, mm, mm]
 
-theorem norm_sq_le_of_eval_norm_sq_le {f : (Fin n → ℂ) → ℝ} {u : S} (hAtZero3 : ∀ x, 0 ≤ f x) (e : ∀ P, Integrable (fun x => ‖eval x P‖ ^ 2 * f x) μ ∧ ‖m P u‖ ^ 2 = ∫ x, ‖eval x P‖ ^ 2 * f x ∂μ)
+theorem norm_sq_le_of_eval_norm_sq_le {f : (Fin n → ℂ) → ℝ} {u : S} (hFNonneg8 : ∀ x, 0 ≤ f x) (e : ∀ P, Integrable (fun x => ‖eval x P‖ ^ 2 * f x) μ ∧ ‖m P u‖ ^ 2 = ∫ x, ‖eval x P‖ ^ 2 * f x ∂μ)
     {g : MvPolynomial (Fin n) ℂ} {h : Fin n → MvPolynomial (Fin n) ℂ} {a b : ℝ} (le : ∀ x, ‖eval x g‖ ^ 2 ≤ a * ∑ i, ‖eval x (h i)‖ ^ 2 + b) :
     ‖m g u‖ ^ 2 ≤ a * ∑ i, ‖m (h i) u‖ ^ 2 + b * ‖m 1 u‖ ^ 2 := by
   have i := (integrable_finsetSum Finset.univ fun i _ => (e (h i)).1).const_mul a
   simp only [(e _).2]
   rw [← integral_finsetSum _ fun i _ => (e (h i)).1, ← integral_const_mul, ← integral_const_mul, ← integral_add i ((e 1).1.const_mul b)]
-  refine integral_mono (e g).1 (i.add ((e 1).1.const_mul b)) fun x => (mul_le_mul_of_nonneg_right (le x) (hAtZero3 x)).trans_eq ?_
+  refine integral_mono (e g).1 (i.add ((e 1).1.const_mul b)) fun x => (mul_le_mul_of_nonneg_right (le x) (hFNonneg8 x)).trans_eq ?_
   simp only [← Finset.sum_mul, map_one, norm_one]
   ring
 end SmoothHypersurfaces2.OperatorModel.PolynomialMoments

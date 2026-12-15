@@ -9,7 +9,7 @@ import P.NumberFields.I.IntervalClipLocalHeightsPart2
 open MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+namespace ArithmeticCore.NumberFields.BoxEstimates.BoxBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace ZeroVolumeConvolutionBound
@@ -46,4 +46,4 @@ theorem local_b_bound_of_merge_and_join (merge : WeightedGridConvolutionBound) (
   push_cast
   linarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.LiftedConvolution
+end ArithmeticCore.NumberFields.BoxEstimates.BoxBounds

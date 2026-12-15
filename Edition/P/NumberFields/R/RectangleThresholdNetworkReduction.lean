@@ -219,19 +219,19 @@ theorem mul_three_pow_le_pow_of_le (hN : K.Admissible6) {c : ℕ} (hc : c ≤ 2 
 theorem of_admissible (hN : K.Admissible6) (hS : RectangleRepresentation K dep τ) : LayeredChainIndexLaws K dep τ where
   mem_ker_of_span _ := tagged_rows_bounds (hS.tau _)
   chainIndex_injective_on_le _ _ _ _ hi hi' h := chainIndex_inj_of_le hi hi' h
-  chainIndexNeTrue β β' i := chainIndex_ne_inr_true2 β β' i
-  chainIndexInl x := chainIndex_succ_of_le x.1 (Nat.le_of_lt_succ x.2.2)
+  hChainNeInr β β' i := chainIndex_ne_inr_true2 β β' i
+  hChainSucc x := chainIndex_succ_of_le x.1 (Nat.le_of_lt_succ x.2.2)
   budgetChainIndex β i hi := budget_chainIndex β i hi
   actionChainIndex β i j hi := action_chainIndex hS.tau β i j hi
-  prodABaseFalse β j := prodA_base_proof hS.tau β j
+  hTauSlot β j := prodA_base_proof hS.tau β j
   compat7 β i := interlacing_scaled_coord_weight_succ hS β i
   kind := ⟨fun _ i => by cases i <;> rfl, fun
     | (β, false) => by
       change IndexIntegrality.int (chainIndex K dep β (scaledCeiling K τ (G.SignedDigitExpansion.slot β))) = false
       cases scaledCeiling K τ (G.SignedDigitExpansion.slot β) <;> rfl
     | (_, true) => rfl⟩
-  three_injective := base_proof_injective hS.tau
-  extendSpec ω := extended_endpoint_weight_spec ω
+  injective8 := base_proof_injective hS.tau
+  weightSpec3 ω := extended_endpoint_weight_spec ω
   card := by
     obtain ⟨h1, h2, h3⟩ := index_card_bounds_of_rectangle hN hS
     have hPowLe : 2 * K.Q ^ 14 ≤ K.Q ^ 15 := by
@@ -311,7 +311,7 @@ private theorem weight_insert_of_not_mem {ι : Type} [DecidableEq ι] {dep : ι 
       r c • G.wt (n := n) dep 0 (Pi.single c 1) +
         G.wt (n := n) dep 0 (fun b => if b ∈ s then r b else 0) := by
   funext q
-  obtain ⟨⟨β, hRescale2⟩, j⟩ := q
+  obtain ⟨⟨β, hBeta21⟩, j⟩ := q
   by_cases hβ : β = c
   · subst hβ
     simp only [G.wt, Finset.mem_insert, true_or, ite_true, hc, ite_false, Pi.add_apply,
@@ -365,7 +365,7 @@ private theorem sum_abs_scaled_weight_sub_floor_le_one {ι : Type} {dep : ι →
       (G.wt dep 0 (fun b => ((⌊(N : ℝ) * t b⌋₊ : ℕ) : ℝ≥0)) (α, j) : ℝ)| ≤ 1 := by
   classical
   refine le_trans (Finset.sum_le_sum fun j _ => ?_) (sum_fin_indicator_le_one n (G.SignedDigitExpansion.depth3 α.1))
-  obtain ⟨β, hRescale2⟩ := α
+  obtain ⟨β, hBeta21⟩ := α
   simp only [G.wt, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
   split_ifs with hj hb
   · have h₀ : 0 ≤ (N : ℝ) * t β := by positivity

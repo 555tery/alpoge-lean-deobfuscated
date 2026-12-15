@@ -53,11 +53,14 @@ def HasSubmaximalPairing : Prop := ∃ i, o153732 D w (permutePairing i u) < f67
 def pairingGrowth : Γ := if h : HasSubmaximalPairing D w u then localValuationBound D w δ (permutePairing h.choose u)
   else max (f670928 D w u) (Finset.univ.sup fun k => normalizedRankWeight D w δ (u ∘ Equiv.swap 0 k)) ^ 14
 
-def IsAdmissibleAuxiliaryValue (E : F) : Prop := (LocalConfiguration D w u ∧ E = hAConditions D δ q u / u 0) ∨ ((∀ i, ¬ LocalConfiguration D w (permutePairing i u)) ∧
-  ((w (u 0) = n746359 w u ∧ E = auxiliaryExpression D δ q u / u 0) ∨ (w (u 0) < n746359 w u ∧ w (u 2) = n746359 w u ∧ w (u 3) = n746359 w u ∧
+def IsAdmissibleAuxiliaryValue (E : F) : Prop := (LocalConfiguration D w u ∧ E = hAConditions D δ q u / u 0) ∨
+    ((∀ i, ¬ LocalConfiguration D w (permutePairing i u)) ∧
+  ((w (u 0) = n746359 w u ∧ E = auxiliaryExpression D δ q u / u 0) ∨ (w (u 0) < n746359 w u ∧ w (u 2) = n746359 w u ∧
+      w (u 3) = n746359 w u ∧
     E = u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D (u 1 / u 3) * sumLogDerivRatios D u / u 2)))
 def nu2 (E : F) : Γ := w ((∏ i, u i) ^ 2 * E ^ 7 / u 0) ^ 7
-def ActiveKeysBounded : Prop := ∀ (σ : Equiv.Perm (Fin 4)) E, IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E → nu2 w (u ∘ σ) E < pairingGrowth D w δ u
+def ActiveKeysBounded : Prop := ∀ (σ : Equiv.Perm (Fin 4)) E, IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
+    nu2 w (u ∘ σ) E < pairingGrowth D w δ u
 def AllPairSumsBelowMax : Prop := ∀ i j, w (u i + u j) < n746359 w u
 
 def base_proof : Set F := {g | (∃ i, g = u i) ∨ ∃ i j, g = u i + u j}
@@ -67,7 +70,8 @@ def comparisonList : List F := 2 :: List.ofFn u ++
   List.ofFn fun i => scaledPairSumHalfSymbol D δ (permutePairing i u)
 def pairing_radical_bound : Set F := boundedLaurentProducts 400 (comparisonList D δ u)
 
-def to_absolute_value_apply (k : Fin 4) : Γ := if h : ∃ c : Equiv.Perm (Fin 4) × F, c.1 0 = k ∧ IsAdmissibleAuxiliaryValue D w δ q (u ∘ c.1) c.2
+def to_absolute_value_apply (k : Fin 4) : Γ := if h : ∃ c : Equiv.Perm (Fin 4) × F, c.1 0 = k ∧
+    IsAdmissibleAuxiliaryValue D w δ q (u ∘ c.1) c.2
   then nu2 w (u ∘ h.choose.1) h.choose.2 else 0
 def auxiliaryComparisonValues : List F := [hAConditions D δ q u, auxiliaryExpression D δ q u,
   u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D (u 1 / u 3) * sumLogDerivRatios D u / u 2,

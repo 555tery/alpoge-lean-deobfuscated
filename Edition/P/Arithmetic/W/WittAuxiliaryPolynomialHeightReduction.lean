@@ -43,12 +43,16 @@ def combinedStageValue (a N : ℕ) : ℕ := baseMultiplicity a N * (a * N * (N -
 def hCompat8 (a N : ℕ) : ℕ := 300 * a ^ 2 * N ^ 5
 def wt (a N : ℕ) : Fin 5 → ℝ := ![1, a, 1 / (2 * N), 1, 1]
 
-def hasWittAuxiliaryPolynomial (a N p : ℕ) [Fact p.Prime] (G : (WittVector p (PrimeFieldClosure p))[X][X]) (m0 : WittVector p (PrimeFieldClosure p))
+def hasWittAuxiliaryPolynomial (a N p : ℕ) [Fact p.Prime] (G : (WittVector p (PrimeFieldClosure p))[X][X]) (m0 :
+    WittVector p (PrimeFieldClosure p))
     (ζ : Fin 5 → WittVector p (PrimeFieldClosure p)) : Prop :=
-  ∃ P : CoordPolynomial (PrimeFieldClosure p) depthTwo, P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) 1 (hCompat8 a N) ∧ P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) (wt a N) (combinedStageValue a N) ∧
-    P ∈ (Submodule.span (PrimeFieldClosure p) {wittFrobeniusSubstitution p depthTwo (PrimeFieldClosure p) (MvPolynomial.X 0) ^ (combinedStageValue a N + 1)} ⊔
+  ∃ P : CoordPolynomial (PrimeFieldClosure p) depthTwo, P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) 1
+      (hCompat8 a N) ∧ P ∈ weightAtMost p depthTwo (PrimeFieldClosure p) (wt a N) (combinedStageValue a N) ∧
+    P ∈ (Submodule.span (PrimeFieldClosure p) {wittFrobeniusSubstitution p depthTwo (PrimeFieldClosure p)
+        (MvPolynomial.X 0) ^ (combinedStageValue a N + 1)} ⊔
         relationSpace p (PrimeFieldClosure p) 2 (hCompat8 a N)
-          (fun q => MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (wittVariables p depthTwo (PrimeFieldClosure p)) (rho2 a N G m0 q))) *
+          (fun q => MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (wittVariables p depthTwo (PrimeFieldClosure p))
+              (rho2 a N G m0 q))) *
       weightAtMost p depthTwo (PrimeFieldClosure p) 1 (hCompat8 a N) ∧
     ev (PrimeFieldClosure p) depthTwo ζ P ≠ 0
 
@@ -65,10 +69,12 @@ structure Good (a N l p : ℕ) [Fact p.Prime] (G : (WittVector p (PrimeFieldClos
   rel : ∀ q, MvPolynomial.eval ζ (rho2 a N G m0 q) = 0
 
 def AuxPolynomialModPStatement : Prop := ∀ (a N l p : ℕ) [Fact p.Prime], hCompat8 a N < p →
-  ∀ (G : (WittVector p (PrimeFieldClosure p))[X][X]) (m0 : WittVector p (PrimeFieldClosure p)) (ζ : Fin 5 → WittVector p (PrimeFieldClosure p)),
+  ∀ (G : (WittVector p (PrimeFieldClosure p))[X][X]) (m0 : WittVector p (PrimeFieldClosure p)) (ζ : Fin 5 →
+      WittVector p (PrimeFieldClosure p)),
     Good a N l p G m0 ζ → hasWittAuxiliaryPolynomial a N p G m0 ζ
 
-def coefficientHeightSum2 {F : Type} [Field F] [NumberField F] (G : F[X][X]) : ℝ := ∑ i ∈ G.support, D.univariateCoeffHeightSum (G.coeff i)
+def coefficientHeightSum2 {F : Type} [Field F] [NumberField F] (G : F[X][X]) : ℝ := ∑ i ∈ G.support,
+    D.univariateCoeffHeightSum (G.coeff i)
 
 def SIntegralPointHeightBound : Prop := ∀ (a N l d : ℕ) (F : Type) [Field F] [NumberField F] (G : F[X][X])
   (S : Finset (HeightOneSpectrum (𝓞 F))) (s t : F), Module.finrank ℚ F = d → MonicRelationDegreeConditions a N l G →

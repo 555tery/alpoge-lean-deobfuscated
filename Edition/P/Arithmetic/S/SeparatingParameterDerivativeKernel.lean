@@ -20,31 +20,31 @@ variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGrap
 
 variable (p : ℕ) [Fact p.Prime] [CharP F p] {x : F}
 
-theorem pow_pred_add_derivative_ne_zero (hx : isSeparatingParameter k x) (h : F) :
-    x ^ (p - 1) + derivWithRespectTo k x h ≠ 0 := by
+theorem pow_pred_add_derivative_ne_zero (hx : IsSeparatingElement k x) (h : F) :
+    x ^ (p - 1) + derivativeWrt k x h ≠ 0 := by
   intro hsum
-  have hneg : x ^ (p - 1) = derivWithRespectTo k x (-h) := by
+  have hneg : x ^ (p - 1) = derivativeWrt k x (-h) := by
     rw [map_neg]
     exact eq_neg_of_add_eq_zero_left hsum
   have h1 := cartier_pow_pred_eq_one p hx
-  rw [hneg, cartier_deriv_eq_zero p hx] at h1
+  rw [hneg, cartier_derivative_eq_zero p hx] at h1
   exact zero_ne_one h1
 
-theorem exists_pth_power_of_derivative_eq_zero (hx : isSeparatingParameter k x) {f : F} (hf : derivWithRespectTo k x f = 0) :
+theorem exists_pth_power_of_derivative_eq_zero (hx : IsSeparatingElement k x) {f : F} (hf : derivativeWrt k x f = 0) :
     ∃ c : F, f = c ^ p := by
   have hp : p.Prime := Fact.out
-  obtain ⟨c, hc, -⟩ := exists_unique_p_basis_expansion p hx f
-  have hD : ∀ i : ℕ, x * derivWithRespectTo k x (x ^ i) = (i : F) * x ^ i := by
+  obtain ⟨c, hc, -⟩ := existsUnique_pBasis_expansion p hx f
+  have hD : ∀ i : ℕ, x * derivativeWrt k x (x ^ i) = (i : F) * x ^ i := by
     intro i
     cases i with
     | zero => simp
     | succ n =>
-      rw [Derivation.leibniz_pow, deriv_self_of_separating hx, nsmul_eq_mul, smul_eq_mul, mul_one,
+      rw [Derivation.leibniz_pow, derivative_self hx, nsmul_eq_mul, smul_eq_mul, mul_one,
         Nat.add_sub_cancel, pow_succ]
       push_cast
       ring
   have hFrob2 : ∀ n : ℕ, (n : F) ^ p = n := fun n => by rw [← frobenius_def, map_natCast]
-  have hsum : x * derivWithRespectTo k x f = ∑ i : Fin p, (((i : ℕ) : F) * c i) ^ p * x ^ (i : ℕ) := by
+  have hsum : x * derivativeWrt k x f = ∑ i : Fin p, (((i : ℕ) : F) * c i) ^ p * x ^ (i : ℕ) := by
     conv_lhs => rw [hc]
     rw [map_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -54,7 +54,7 @@ theorem exists_pth_power_of_derivative_eq_zero (hx : isSeparatingParameter k x) 
   rw [hf, mul_zero] at hsum
   have hZeroTerm : (0 : F) = ∑ i : Fin p, (fun _ : Fin p => (0 : F)) i ^ p * x ^ (i : ℕ) := by
     simp [zero_pow hp.ne_zero]
-  have hCoeffBound := (exists_unique_p_basis_expansion p hx 0).unique hsum hZeroTerm
+  have hCoeffBound := (existsUnique_pBasis_expansion p hx 0).unique hsum hZeroTerm
   have hci : ∀ i : Fin p, (i : ℕ) ≠ 0 → c i = 0 := by
     intro i hi
     have h := congrFun hCoeffBound i

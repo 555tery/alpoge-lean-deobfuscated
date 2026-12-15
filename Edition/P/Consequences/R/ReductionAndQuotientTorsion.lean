@@ -14,7 +14,7 @@ namespace ArithmeticResults.LogCotangent2.kernelFrobeniusAssembly
 open MvPolynomial
 
 theorem finite_coset_cover_of_nsmul_mem {A : Type} [AddCommGroup A] {H H₀ : AddSubgroup A} (h₀ : H₀ ≤ H)
-    (hfi : (H₀.addSubgroupOf H).FiniteIndex) (hDivEq2 : isDivisibleSubgroup H₀) {N : ℕ} (hN : N ≠ 0)
+    (hfi : (H₀.addSubgroupOf H).FiniteIndex) (hDivisible5 : isDivisibleSubgroup H₀) {N : ℕ} (hN : N ≠ 0)
     (hfin : {x : A | N • x = 0}.Finite) : ∃ U : Set A, U.Finite ∧ ∀ x, N • x ∈ H → ∃ u ∈ U, x - u ∈ H := by
   classical
   haveI : Finite (H ⧸ H₀.addSubgroupOf H) := AddSubgroup.finite_quotient_of_finiteIndex
@@ -30,7 +30,7 @@ theorem finite_coset_cover_of_nsmul_mem {A : Type} [AddCommGroup A] {H H₀ : Ad
     have hq : -((QuotientAddGroup.mk (⟨N • x, hx⟩ : H) : H ⧸ H₀.addSubgroupOf H).out) + ⟨N • x, hx⟩ ∈
         H₀.addSubgroupOf H := (QuotientAddGroup.eq).1 (QuotientAddGroup.out_eq' _)
     rw [AddSubgroup.mem_addSubgroupOf] at hq
-    obtain ⟨h', hh', hN'⟩ := hDivEq2 N hN _ hq
+    obtain ⟨h', hh', hN'⟩ := hDivisible5 N hN _ hq
     refine ⟨x - h', Set.mem_biUnion
       (Set.mem_range_self (QuotientAddGroup.mk (⟨N • x, hx⟩ : H) : H ⧸ H₀.addSubgroupOf H)) ?_, by simpa using h₀ hh'⟩
     simp only [Set.mem_setOf_eq]
@@ -39,7 +39,7 @@ theorem finite_coset_cover_of_nsmul_mem {A : Type} [AddCommGroup A] {H H₀ : Ad
     abel
 
 theorem valuation_natCast_eq_one_of_not_dvd {E : Type} [Field E] (O : ValuationSubring E) {p m : ℕ} (hp : p.Prime)
-    (hPlace6 : O.valuation (p : E) < 1) (hm : ¬ p ∣ m) : O.valuation (m : E) = 1 := by
+    (hpLt2 : O.valuation (p : E) < 1) (hm : ¬ p ∣ m) : O.valuation (m : E) = 1 := by
   have hle : ∀ n : ℤ, O.valuation (n : E) ≤ 1 := fun n => (O.valuation_le_one_iff _).2 (intCast_mem O n)
   refine le_antisymm ((O.valuation_le_one_iff _).2 (natCast_mem O m)) (not_lt.1 fun hlt => ?_)
   have h1 : ((p : ℤ) * Nat.gcdA p m + m * Nat.gcdB p m : ℤ) = 1 := by
@@ -51,7 +51,7 @@ theorem valuation_natCast_eq_one_of_not_dvd {E : Type} [Field E] (O : ValuationS
   have : O.valuation (1 : E) < 1 := by
     rw [← h2]
     apply Valuation.map_add_lt
-    · rw [map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_right' (hle _)) hPlace6
+    · rw [map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_right' (hle _)) hpLt2
     · rw [map_mul]; exact lt_of_le_of_lt (mul_le_of_le_one_right' (hle _)) hlt
   simp at this
 
@@ -121,12 +121,12 @@ theorem arithmetic_action_congruent_of_q_one {O : ValuationSubring S.E} {τ : S.
     ⟨fun l => (hτ.1 _).1 (hXIntegral l), o, ho, valuation_map_eq_one S hτ (hXIntegral o) hWitness⟩,
     fun l => by simpa using hτ.2 _ (hXIntegral l)⟩
 
-theorem exists_p_pow_smul_eq_zero {O : ValuationSubring S.E} {p : ℕ} (hp : p.Prime) (hPlace6 : O.valuation (p : S.E) < 1)
+theorem exists_p_pow_smul_eq_zero {O : ValuationSubring S.E} {p : ℕ} (hp : p.Prime) (hpLt2 : O.valuation (p : S.E) < 1)
     (hL : ∀ (u : S.G.RationalPoint2 S.E) (m : ℕ), S.reducesTo2 O u 0 → O.valuation (m : S.E) = 1 → m • u = 0 → u = 0)
     {H₁ : AddSubgroup (S.G.RationalPoint2 S.E)} (hH₁ : ∀ u, u ∈ H₁ ↔ S.reducesTo2 O u 0) {u : S.G.RationalPoint2 S.E} (hu : u ∈ H₁)
     {n : ℕ} (hn : n ≠ 0) (hUnit : n • u = 0) : ∃ e : ℕ, p ^ e • u = 0 := by
   obtain ⟨e, m, hm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.ne_one
-  refine ⟨e, hL _ m ((hH₁ _).1 (H₁.nsmul_mem hu _)) (valuation_natCast_eq_one_of_not_dvd O hp hPlace6 hm) ?_⟩
+  refine ⟨e, hL _ m ((hH₁ _).1 (H₁.nsmul_mem hu _)) (valuation_natCast_eq_one_of_not_dvd O hp hpLt2 hm) ?_⟩
   rw [← mul_nsmul', mul_comm m]
   exact hUnit
 
@@ -174,7 +174,7 @@ theorem assemble_reduction_torsion : kernelFrobeniusAssembly := by
   have hex : ∀ γ : S.G.RationalPoint2 S.E, ∃ o, S.ω.Λ o = ∅ ∧ γ.1.rep o ≠ 0 :=
     fun γ => (importedLogForms.RationalPoint2.has_rep γ).has_open_chart
   choose mem_family hBlockInv using hex
-  obtain ⟨p, O, hp, hPlace6, hTMem9, hPosAux4⟩ := hDetermined2 S.k S.E (T₂ ∪ T₃ ∪ tFiltered.image (algebraMap S.k S.E) ∪
+  obtain ⟨p, O, hp, hpLt2, hTMem9, hPosAux4⟩ := hDetermined2 S.k S.E (T₂ ∪ T₃ ∪ tFiltered.image (algebraMap S.k S.E) ∪
     g.biUnion fun γ => Finset.univ.image fun l => γ.1.rep l / γ.1.rep (mem_family γ))
   have hT₂ : ∀ t ∈ T₂, t ∈ O := fun t ht =>
     hTMem9 t (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ ht)))
@@ -251,7 +251,7 @@ theorem assemble_reduction_torsion : kernelFrobeniusAssembly := by
         (kernelFrobeniusAssembly.arithmetic_action_congruent_of_q_one S hMemO13 hti)
     obtain ⟨n, hn, hnt⟩ := ht.1.2
     have hnd : n • (S.act2 τ t - t) = 0 := by rw [smul_sub, ← map_nsmul, hFixGamma τ hτ _ hnt, sub_self]
-    obtain ⟨e, he⟩ := kernelFrobeniusAssembly.exists_p_pow_smul_eq_zero S hp hPlace6 hL hH₁ hd hn hnd
+    obtain ⟨e, he⟩ := kernelFrobeniusAssembly.exists_p_pow_smul_eq_zero S hp hpLt2 hL hH₁ hd hn hnd
     by_contra hns
     obtain ⟨j, hj1, hj2⟩ := kernelFrobeniusAssembly.exists_prime_displacement_mod hMainApp (S.specialisationStabilizer P) (S.act2 τ)
       (hstab τ hτ) hp (h2 τ hτ) (by rw [he]; exact zero_mem _) hns
@@ -263,7 +263,7 @@ theorem assemble_reduction_torsion : kernelFrobeniusAssembly := by
     abel
   obtain ⟨⟨σ, hSigmaF, q, hq, hσ⟩, hFew⟩ := hPosAux4 F hFinDim3
   obtain ⟨Φ₀, hPhiProp2, hPhiCompat2⟩ := hFBound S O hGood hTorsion2 q σ hq hσ
-  obtain ⟨c, hc, hc'⟩ := hCancels5 O hGood hT₂ p hp hPlace6 {τ | τ ∈ F.fixingSubgroup ∧ isFrobeniusLift O 1 τ}
+  obtain ⟨c, hc, hc'⟩ := hCancels5 O hGood hT₂ p hp hpLt2 {τ | τ ∈ F.fixingSubgroup ∧ isFrobeniusLift O 1 τ}
     (fun τ hτ => ⟨hFixTwo hτ.1, hτ.2⟩) hFew
   refine ⟨F, A, c • Φ₀, hFSub, hFinDim3, hA, fun t ht => ht.1.2, ?_, σ, hSigmaF, fun τ hτ =>
     ⟨hFixGamma τ hτ, fun t ht => ⟨hAst τ hτ t ht, ?_⟩⟩⟩

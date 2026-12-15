@@ -16,7 +16,8 @@ noncomputable section
 namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ElementaryShear
 open MetricCone PrimeCoordinates Function
 
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {η : ℝ} {Λ : Finset ℝ} (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ)
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : PrimeCoordinates.ResidueClosureModel p} {n : ℕ} {η : ℝ} {Λ :
+    Finset ℝ} (𝒥 : PrimeCoordinates.CombinationSystem W n η Λ)
   {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ} {E : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω δ => E δ ω)
 include hE
 
@@ -31,7 +32,8 @@ theorem gram_comb_add_sum_le {ι : Type} (S : Finset ι) (b : σ × Λ × Fin n 
 
 theorem card_mul_triple_le_gram_combine (hNonzero : α ≠ γ) {b : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, importedHeightGapProof α γ b l m = 0)
     (w : σ × Λ × Fin n → ℝ≥0) (T : Finset (ZMod p)) (s : ZMod p) :
-    T.card * tripleForm η b w ≤ MetricCone.pairing2 (pointCombine T (fun v => 𝒥.comb (joinedRays E α γ v) w) s) (𝒥.comb (joinedRays E α γ s) b) := by
+    T.card * tripleForm η b w ≤ MetricCone.pairing2 (pointCombine T (fun v => 𝒥.comb (joinedRays E α γ v) w) s)
+        (𝒥.comb (joinedRays E α γ s) b) := by
   have const : ∀ t, 𝒥.comb (joinedRays E α γ t) b = 𝒥.comb E b := fun t =>
     comb_shear_of_tail_le hE hNonzero 𝒥 t fun l m => NNReal.coe_le_coe.1 (sub_nonpos.1 (hb l m).le)
   refine le_trans (le_of_eq ?_) (sum_gram_le_point_combine T _ s _)
@@ -39,7 +41,8 @@ theorem card_mul_triple_le_gram_combine (hNonzero : α ≠ γ) {b : σ × Λ × 
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [const s, ← const v, gram_comb_eq_triple_form 𝒥 (nondegenerate_shear hE hNonzero v), triple_form_comm]
 
-theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L : ℝ}
+theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (eta_le_one_div_fifty :
+    η < 1 / 4) {L : ℝ}
     (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) {b w : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, importedHeightGapProof α γ b l m = 0)
     {c : Fin n → ℝ≥0} (hc : ∀ j, c j ≤ 1)
     (hw : w = b + ∑ x : Λ × Fin n, c x.2 • (lo η x.1).toNNReal • squareInterp α γ x.1 x.2)
@@ -58,7 +61,8 @@ theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFibe
     have hEraseSumEq : ∀ l m, importedHeightGapProof α γ (b + ∑ y ∈ Finset.univ.erase x, P y) l m = ∑ y ∈ Finset.univ.erase x,
         (c y.2 : ℝ) * ((lo η y.1).toNNReal * if l = y.1 ∧ m = y.2 then 1 else 0) := fun l m => by
       simp only [tail_diff_add, hb, tail_diff_finset_sum, P, tail_diff_smul, tail_diff_pair_weight hNonzero, zero_add]
-    have := pair_step_lower_bound 𝒥 hE hNonzero hK hη eta_le_one_div_fifty x.1 x.2 (hl _ x.1.2) (hc x.2) (fun l m => by rw [hEraseSumEq]; positivity)
+    have := pair_step_lower_bound 𝒥 hE hNonzero hK hη eta_le_one_div_fifty x.1 x.2 (hl _ x.1.2) (hc x.2)
+        (fun l m => by rw [hEraseSumEq]; positivity)
       (by
         rw [hEraseSumEq]
         refine Finset.sum_eq_zero fun y hy => ?_
@@ -90,7 +94,8 @@ theorem norm_comb_patch_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L
     rw [Finset.sum_coe_sort Λ, ← nsmul_eq_mul]
     exact Finset.sum_le_card_nsmul _ _ _ fun x hx => (lo_le_upper hη (hl x hx).1).trans (hl x hx).2
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left exists_bounded_tagged_contractions (by positivity))
-  simp only [Fintype.sum_prod_type, patchState, NNReal.coe_mul, coe_to_nnreal_lo eta_le_one_div_fifty fun x hx => (hl x hx).1, Finset.sum_mul]
+  simp only [Fintype.sum_prod_type, patchState, NNReal.coe_mul, coe_to_nnreal_lo eta_le_one_div_fifty fun x hx =>
+      (hl x hx).1, Finset.sum_mul]
   refine Finset.sum_congr rfl fun δ _ => ?_
   rw [Finset.sum_comm]
   simp only [Finset.mul_sum]

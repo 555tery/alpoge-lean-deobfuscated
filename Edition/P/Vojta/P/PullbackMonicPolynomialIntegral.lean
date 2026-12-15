@@ -89,7 +89,7 @@ theorem simple_root_tower_lift_reduction : SimpleRootTowerLiftReduction := by
     have := congrArg (fun d : Derivation ℚ X.K K₁ => d f) h0
     simpa [sub_eq_zero] using this
   refine ⟨X, K₁, inferInstance, inferInstance, inferInstance,
-    { κ := X.κ, T := X.T, basis := X.basis, hAlgebraic2 := hAlgebraAux2, D := D,
+    { κ := X.κ, T := X.T, basis := X.basis, logDeriv6 := hAlgebraAux2, D := D,
       vertical := fun a x hx => hDSpec a _ (hκ₁ x hx), dual := hDStep },
     ι.codRestrict K₁ hmem, algebraMap K₁ L, rfl, ?_, ?_, hLimit4⟩
   · ext x

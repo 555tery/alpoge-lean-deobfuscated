@@ -48,7 +48,8 @@ structure FinitePlaceData (N q d t : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) 
   huHeight : ∀ g, HeightElimination.logHouse (u g) ≤ (8 * (d : ℝ) * N + 8) * J
   yPrimeHeightLe : ∀ x, HeightElimination.logHouse (y' x) ≤ defaultVariableWeight N q d t * J
   hAHeight : ∀ g, HeightElimination.logHouse (A g) ≤ defaultVariableWeight N q d t * J
-  auxiliary_structure_of_components : importedKappa9 N q t * finiteExponentExcessSum T a - importedKappa9 N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * importedKappa8
+  auxiliary_structure_of_components : importedKappa9 N q t * finiteExponentExcessSum T a - importedKappa9 N q t *
+      d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * importedKappa8
       N q * J ≤
     ∑ g, (hRenameD N q t : ℝ) * Real.log |(Algebra.norm ℤ (u g) : ℝ)|
 
@@ -112,7 +113,8 @@ def MinorPairDataExistence (growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ �
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (y : Fin (N - 1) → Fin N → 𝓞 F),
     LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
-  ∀ J : ℝ, (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) → (growthBound3 N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
+  ∀ J : ℝ, (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) → (growthBound3 N q d t u :
+      ℝ) * matrixDiscriminantHeight B ≤ J →
   ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) →
       J / ((u : ℝ) + 1) < absoluteLogProjectiveHeight ξ →
     ∃ (j₁ j₂ : Fin N) (shiftCoeff2 : ℕ) (M₀ : ℤ) (a cc g s₀ t₀ : 𝓞 F) (h' : ℝ),
@@ -121,11 +123,13 @@ def MinorPairDataExistence (growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ �
 def InitialExponentInequality : Prop :=
   ∀ (N q d t u : ℕ) (S E psiCoeff radius6 x J : ℝ), 2 ≤ N → 1 ≤ d → 0 < J →
     S * J - E ≤ -((d : ℝ) * J / ((t : ℝ) + 1)) →
-    ((d : ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t) - importedKappa9 N q t * S - d * N * importedKappa8 N
+    ((d : ℝ) * (2 * importedKappa11 N q d t * hDEq2 N q d t + importedKappa11 N q d t) - importedKappa9 N q t *
+        S - d * N * importedKappa8 N
         q - d) * J ≤ psiCoeff →
     importedKappa9 N q t * E - importedKappa9 N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * importedKappa8 N q * J ≤ radius6 →
     psiCoeff + radius6 ≤ x →
-    0 ≤ nullWeightThreshold N q d t u 0 0 ∧ nullWeightThreshold N q d t u 0 0 + 1 / (complexityBound N q d t u : ℝ) ≤ nullExponent N q d t u 0 * (x / J)
+    0 ≤ nullWeightThreshold N q d t u 0 0 ∧ nullWeightThreshold N q d t u 0 0 + 1 / (complexityBound N q d t u :
+        ℝ) ≤ nullExponent N q d t u 0 * (x / J)
 
 def PositiveIndexExponentInequality : Prop :=
   ∀ (N q d t u : ℕ) (h' x J : ℝ), 2 ≤ N → 1 ≤ d → 0 < J → 1 < ((u : ℝ) + 1) * ((N : ℝ) - 1) * h' →
@@ -136,10 +140,13 @@ def PositiveIndexExponentInequality : Prop :=
           nullExponent N q d t u j * (x / J)
 
 def combinedHeightThreshold (parameterBound2 cN growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
-  (scalarExponent N q t + substitutionPower N q t + hDEq2 N q d t * d + d + 4) * (parameterBound2 N q d t u + cN N q d t u + growthBound3 N q d t u + 1)
+  (scalarExponent N q t + substitutionPower N q t + hDEq2 N q d t * d + d + 4) * (parameterBound2 N q d t u +
+      cN N q d t u + growthBound3 N q d t u + 1)
 
 def ArithmeticDataAssembly : Prop :=
-  ∀ parameterBound2 cN growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, InfinitePlaceDataExistence parameterBound2 → FinitePlaceDataExistence cN → MinorPairDataExistence growthBound3 → InitialExponentInequality → PositiveIndexExponentInequality →
+  ∀ parameterBound2 cN growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, InfinitePlaceDataExistence parameterBound2 →
+      FinitePlaceDataExistence cN → MinorPairDataExistence growthBound3 → InitialExponentInequality →
+      PositiveIndexExponentInequality →
     NormAndPlaceLowerBounds → IntegralSolutionExistence (combinedHeightThreshold parameterBound2 cN growthBound3)
 
 def infinitePlaceHeightThreshold (N q d t _ : ℕ) : ℕ := 8 * (N + 1) * (hDEq2 N q d t + 1) * importedKappa24 N d

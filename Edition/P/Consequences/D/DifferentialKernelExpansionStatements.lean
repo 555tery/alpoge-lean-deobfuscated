@@ -36,7 +36,9 @@ structure IndependentDifferentialExtension (P : IndependentCurveCopies 𝓑.D (�
   pd_algebraMap : ∀ j c, pd j (algebraMap P.L E c) = algebraMap P.L E (P.pd j c)
   hPdYZero : ∀ j f, pd j (y f) = 0
 
-attribute [instance] IndependentDifferentialExtension.field IndependentDifferentialExtension.charZero IndependentDifferentialExtension.algebra IndependentDifferentialExtension.algebra' IndependentDifferentialExtension.expTower
+attribute [instance] IndependentDifferentialExtension.field IndependentDifferentialExtension.charZero
+    IndependentDifferentialExtension.algebra IndependentDifferentialExtension.algebra'
+    IndependentDifferentialExtension.expTower
 
 variable {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P)
 
@@ -64,7 +66,8 @@ structure KernelLocalData : Type 1 where
   bounded_images_form_sublattice : ∀ j l, ∀ f ∈ O l, Y.pd j f ∈ O l
   kernelMem : ∀ p l, l ≠ pt p → l ≠ inf → Y.kernel p ∈ O l
   kernel_sub_inv_mem : ∀ p, Y.kernel p - (Y.chartDisplacement p)⁻¹ ∈ O (pt p)
-  kernel_sum_mem_iff : ∀ r : 𝓑.Index2 ⊕ ι →₀ P.L, (r.sum fun p c => c • Y.kernel p) ∈ O inf ↔ (r.sum fun p c => c • mul_vec_eq_of_cm_fixed_torsion P p) = 0
+  kernel_sum_mem_iff : ∀ r : 𝓑.Index2 ⊕ ι →₀ P.L, (r.sum fun p c => c • Y.kernel p) ∈ O inf ↔ (r.sum fun p c =>
+      c • mul_vec_eq_of_cm_fixed_torsion P p) = 0
   inf_split : ∀ (r : 𝓑.Index2 ⊕ ι →₀ P.L) (h : Y.E), (∀ l, l ≠ inf → h ∈ O l) →
     (r.sum fun p c => c • Y.kernel p) + h ∈ O inf → ∃ c, algebraMap P.L Y.E c = h
   tensorEval : ∀ p, O (pt p) →ₐ[P.L] PowerSeries P.L
@@ -94,7 +97,8 @@ structure RelativeHeightBounds (e : ℕ) where
   traceEq : ∀ p, (mat ⟨_, kernelMem p⟩).trace = ((e : P.L) - P.x p 𝓑.t)⁻¹
 
 open Classical in
-def RelativeHeightBounds.matrixValue {Y : IndependentDifferentialExtension P} {e : ℕ} (Φ : RelativeHeightBounds Y e) (f : Y.E) : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) P.L :=
+def RelativeHeightBounds.matrixValue {Y : IndependentDifferentialExtension P} {e : ℕ} (Φ : RelativeHeightBounds Y e)
+    (f : Y.E) : Matrix (Fin (𝓑.m + 1)) (Fin (𝓑.m + 1)) P.L :=
   if h : f ∈ Φ.O then Φ.mat ⟨f, h⟩ else 0
 
 def IndependentDifferentialExtension.IsKernelSeriesExpansion {M : Type} [Fintype M] (p : M → ι) (κ : PowerSeries (MvPolynomial M P.L))
@@ -105,7 +109,8 @@ def IndependentDifferentialExtension.IsKernelSeriesExpansion {M : Type} [Fintype
 end Defs
 
 def DifferentialSeriesIdentities : Prop := ∀ (R : Type) [CommRing R] [Algebra ℚ R] (δ : Derivation ℚ R R),
-  (∀ f g, frobeniusRootMatrix δ (f + g) = frobeniusRootMatrix δ f * frobeniusRootMatrix δ g) ∧ (∀ f, δ f = 0 → frobeniusRootMatrix δ f = expSeries2 f) ∧
+  (∀ f g, frobeniusRootMatrix δ (f + g) = frobeniusRootMatrix δ f * frobeniusRootMatrix δ g) ∧ (∀ f, δ f = 0 →
+      frobeniusRootMatrix δ f = expSeries2 f) ∧
   (∀ f z m, δ z = f * z → z * PowerSeries.coeff m (frobeniusRootMatrix δ f) = ((m.factorial : ℚ)⁻¹) • δ^[m] z) ∧
   ∀ (R₀ ι : Type) [CommRing R₀] [Algebra ℚ R₀] [Fintype ι] [DecidableEq ι] (δ₀ : Derivation ℚ R₀ R₀)
     (Φ : R →+* Matrix ι ι R₀), (∀ g, Φ (δ g) = (Φ g).map δ₀) → ∀ f,
@@ -119,14 +124,18 @@ def WeightedDerivativeProperties : Prop := ∀ (E M : Type) [CommRing E] [Algebr
       PowerSeries.coeff m (frobeniusRootMatrix (weightedCoeffDerivative fun i => D' i) (MvPolynomial.map φ f)) =
         MvPolynomial.map φ (PowerSeries.coeff m (frobeniusRootMatrix (weightedCoeffDerivative fun i => D i) f))
 
-def KernelLocalDataExistence : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K) (ι : Type)
+def KernelLocalDataExistence : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 :
+    IntegralBasisData k K) (ι : Type)
   [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P), Nonempty (KernelLocalData Y)
 
-def KernelMatrixRepresentation : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K) (ι : Type)
-  [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P) (e : ℕ), Nonempty (RelativeHeightBounds Y e)
+def KernelMatrixRepresentation : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 :
+    IntegralBasisData k K) (ι : Type)
+  [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P) (e : ℕ),
+      Nonempty (RelativeHeightBounds Y e)
 
 def KernelPrincipalPartExpansion : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
-  (ι : Type) [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P) (𝒪 : KernelLocalData Y),
+  (ι : Type) [DecidableEq ι] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P)
+      (𝒪 : KernelLocalData Y),
     (∀ l n i, Y.regularKernelPart l n i ∈ 𝒪.O (𝒪.pt (.inr i))) ∧
     (∀ l n v, v ∉ Set.range 𝒪.pt → Y.normalizedKernelTaylorCoeff l n ∈ 𝒪.O v) ∧
     (∀ l j, Y.normalizedKernelTaylorCoeff l 0 + kernelCorrectionCoeff P l j • (Y.chartDisplacement (.inl j))⁻¹ ∈ 𝒪.O (𝒪.pt (.inl j))) ∧
@@ -136,7 +145,8 @@ def KernelPrincipalPartExpansion : Prop := ∀ (k K : Type) [Field k] [CharZero 
         ∑ i ∈ I, ∑ n ∈ range m, 𝒪.coeff (.inr i) (m - 1 - n) (Y.chartDisplacement (.inr i) ^ m * f) • Y.normalizedKernelTaylorCoeff i n
 
 def KernelSeriesLocalProperties : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
-  (ι M : Type) [DecidableEq ι] [Fintype M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P) (𝒪 : KernelLocalData Y) (p : M ↪ ι),
+  (ι M : Type) [DecidableEq ι] [Fintype M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y :
+      IndependentDifferentialExtension P) (𝒪 : KernelLocalData Y) (p : M ↪ ι),
     (∀ m β v, (∀ j, v ≠ 𝒪.pt (.inl j)) → (∀ i, v ≠ 𝒪.pt (.inr (p i))) →
       (PowerSeries.coeff m (Y.kernelSeries p)).coeff β ∈ 𝒪.O v) ∧
     (∀ m β j, Y.chartDisplacement (.inl j) * (PowerSeries.coeff m (Y.kernelSeries p)).coeff β ∈ 𝒪.O (𝒪.pt (.inl j))) ∧
@@ -144,20 +154,24 @@ def KernelSeriesLocalProperties : Prop := ∀ (k K : Type) [Field k] [CharZero k
       Y.kernelSeries p = expSeries2 (MvPolynomial.X i * MvPolynomial.C (Y.chartDisplacement (.inr (p i)))⁻¹) * χ
 
 def CompatibleKernelExpansionExistence : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
-  (ι M : Type) [DecidableEq ι] [Fintype M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P) (𝒪 : KernelLocalData Y) (p : M ↪ ι),
+  (ι M : Type) [DecidableEq ι] [Fintype M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y :
+      IndependentDifferentialExtension P) (𝒪 : KernelLocalData Y) (p : M ↪ ι),
     ∃ κ γ χ, Y.IsKernelSeriesExpansion p κ γ ∧ SeriesMatchingConditions MvPolynomial.X
       (fun l n i j => MvPolynomial.C (𝒪.coeff (.inr (p i)) j (Y.regularKernelPart (p l) n (p i)))) κ γ χ
 
 def KernelDeterminantCongruence : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
-  (ι M : Type) [DecidableEq ι] [Fintype M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P) (e : ℕ) (Φ : RelativeHeightBounds Y e)
+  (ι M : Type) [DecidableEq ι] [Fintype M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y :
+      IndependentDifferentialExtension P) (e : ℕ) (Φ : RelativeHeightBounds Y e)
   (p : M ↪ ι) (κ : PowerSeries (MvPolynomial M P.L)) (γ : M → ℕ → PowerSeries (MvPolynomial M P.L)),
     Y.IsKernelSeriesExpansion p κ γ → ∀ n : ℕ, PowerSeries.X ^ n ∣ PowerSeries.C (MvPolynomial.C (shiftedParameterProduct P e)) *
         (κ • (1 : Matrix _ _ _) + ∑ l, ∑ j ∈ range n,
           γ l j • (Φ.matrixValue (Y.normalizedKernelTaylorCoeff (p l) j)).map fun a => PowerSeries.C (MvPolynomial.C a)).det -
-      expSeries2 (∑ i, MvPolynomial.C ((e : P.L) - P.x (.inr (p i)) 𝓑.t)⁻¹ * MvPolynomial.X i) * restrictedTaylorSeries P p (shiftedParameterProduct P e)
+      expSeries2 (∑ i, MvPolynomial.C ((e : P.L) - P.x (.inr (p i)) 𝓑.t)⁻¹ * MvPolynomial.X i) *
+          restrictedTaylorSeries P p (shiftedParameterProduct P e)
 
 def KernelCoefficientBounds : Prop := ∀ (k K : Type) [Field k] [CharZero k] [Field K] [Algebra k K] (𝓑 : IntegralBasisData k K)
-  (ι M : Type) [DecidableEq ι] [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y : IndependentDifferentialExtension P)
+  (ι M : Type) [DecidableEq ι] [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) (Y :
+      IndependentDifferentialExtension P)
   (p : M ↪ ι),
     (∀ 𝒪 : KernelLocalData Y, ∃ Γ, ∀ S, AdmissibleCurveFiltration P p Γ S → ∀ (l : M) (n : ℕ) (i : M) (j : ℕ),
       𝒪.coeff (.inr (p i)) j (Y.regularKernelPart (p l) n (p i)) ∈ S.V (Pi.single l (n + 1 : ℤ) + Pi.single i (j : ℤ)) 3) ∧
@@ -165,11 +179,15 @@ def KernelCoefficientBounds : Prop := ∀ (k K : Type) [Field k] [CharZero k] [F
       Φ.matrixValue (Y.normalizedKernelTaylorCoeff (p l) n) a b ∈ S.V (Pi.single l (n + 1 : ℤ)) 3
 
 def SeriesIdentitiesFromDetDerivative : Prop := DeterminantDerivativeFormula → DifferentialSeriesIdentities
-def PrincipalPartsFromKernelHypotheses : Prop := DifferentialBasisProperties → IndependentEvaluationDetNonzero → KernelPrincipalPartExpansion
-def LocalSeriesFromPrincipalParts : Prop := DifferentialSeriesIdentities → WeightedDerivativeProperties → KernelPrincipalPartExpansion → KernelSeriesLocalProperties
+def PrincipalPartsFromKernelHypotheses : Prop := DifferentialBasisProperties → IndependentEvaluationDetNonzero →
+    KernelPrincipalPartExpansion
+def LocalSeriesFromPrincipalParts : Prop := DifferentialSeriesIdentities → WeightedDerivativeProperties →
+    KernelPrincipalPartExpansion → KernelSeriesLocalProperties
 def ExpansionFromLocalSeries : Prop := KernelPrincipalPartExpansion → KernelSeriesLocalProperties → CompatibleKernelExpansionExistence
 def DetCongruenceFromSeriesIdentities : Prop := DifferentialSeriesIdentities → WeightedDerivativeProperties → KernelDeterminantCongruence
 def KernelExpansionAssembly : Prop :=
-  CurveBaseChangeWithDerivations → KernelLocalDataExistence → KernelMatrixRepresentation → CompatibleKernelExpansionExistence → KernelDeterminantCongruence → KernelCoefficientBounds → FilteredTaylorSeriesRepresentation
+  CurveBaseChangeWithDerivations → KernelLocalDataExistence → KernelMatrixRepresentation →
+      CompatibleKernelExpansionExistence → KernelDeterminantCongruence → KernelCoefficientBounds →
+      FilteredTaylorSeriesRepresentation
 
 end ArithmeticResults.Curves2

@@ -55,12 +55,12 @@ theorem mem_hom_iff_intertwines (B : Subalgebra E R) [IsFractionRing B R] [IsInt
   obtain ⟨V, a, c⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn (R := B.toSubring) (x := z) n
   exact c (h V a)
 
-theorem exists_root_of_pow_eq (O : ValuationSubring R) {a : ℕ} (a0 : 0 < a) (h : z ^ a ∈ O) : z ∈ O := by
+theorem mem_of_pow_mem7 (O : ValuationSubring R) {a : ℕ} (a0 : 0 < a) (h : z ^ a ∈ O) : z ∈ O := by
   rw [← O.valuation_le_one_iff] at h ⊢
   rw [map_pow] at h
   exact (pow_le_one_iff_of_nonneg zero_le a0.ne').1 h
 
-theorem composed_coordinate_bound_le_ack [Finite σ] {k : ℕ} (h : ∀ b, x b ≠ 0 → z / x b ^ k ∈ Algebra.adjoin E (Set.range fun i => x i / x b)) :
+theorem exists_homogeneous_representatives_of_mem_adjoin [Finite σ] {k : ℕ} (h : ∀ b, x b ≠ 0 → z / x b ^ k ∈ Algebra.adjoin E (Set.range fun i => x i / x b)) :
     ∃ (e : ℕ) (g : σ → MvPolynomial σ E), ∀ b, (g b).IsHomogeneous (e + k) ∧ aeval x (g b) = x b ^ e * z := by
   have q : ∀ b, ∀ᶠ e in Filter.atTop, ∃ P : MvPolynomial σ E, P.IsHomogeneous (e + k) ∧ aeval x P = x b ^ e * z := fun b => by
     by_cases n0 : x b = 0
@@ -72,7 +72,7 @@ theorem composed_coordinate_bound_le_ack [Finite σ] {k : ℕ} (h : ∀ b, x b �
   choose g hg using he
   exact ⟨e, g, hg⟩
 
-def firstErrorBound (n : ℕ) : Empty ⊕ Unit × Fin n ≃ Fin n :=
+def emptySumUnitProdFinEquiv (n : ℕ) : Empty ⊕ Unit × Fin n ≃ Fin n :=
   ⟨Sum.elim Empty.elim Prod.snd, fun i => .inr ((), i), by rintro (⟨⟨⟩⟩ | ⟨_, _⟩); rfl, fun _ => rfl⟩
 
 end ProjectiveVarieties2.GenericPointBounds

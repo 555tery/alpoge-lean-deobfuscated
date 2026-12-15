@@ -39,21 +39,25 @@ end WeightedBounds
 
 open WeightedBounds
 
-theorem WeightedDegeneration.mono {N N' : ℕ} {P : MvPolynomial σ R} (h : WeightedDegeneration w N P) (hN : N ≤ N') : WeightedDegeneration w N' P :=
+theorem WeightedDegeneration.mono {N N' : ℕ} {P : MvPolynomial σ R} (h : WeightedDegeneration w N P) (hN :
+    N ≤ N') : WeightedDegeneration w N' P :=
   fun a ha => (h a ha).trans hN
-theorem WeightedOrderAtLeast.mono {s s' : ℕ} {P : MvPolynomial σ R} (h : WeightedOrderAtLeast w s P) (hs : s' ≤ s) : WeightedOrderAtLeast w s' P :=
+theorem WeightedOrderAtLeast.mono {s s' : ℕ} {P : MvPolynomial σ R} (h : WeightedOrderAtLeast w s P) (hs :
+    s' ≤ s) : WeightedOrderAtLeast w s' P :=
   fun a ha => hs.trans (h a ha)
 theorem WeightedDegeneration.topPath (N : ℕ) : WeightedDegeneration w N (0 : MvPolynomial σ R) := fun a ha => by simp at ha
 theorem WeightedOrderAtLeast.topPath (s : ℕ) : WeightedOrderAtLeast w s (0 : MvPolynomial σ R) := fun a ha => by simp at ha
 theorem WeightedOrderAtLeast.map_const_bot (P : MvPolynomial σ R) : WeightedOrderAtLeast w 0 P := fun _ _ => Nat.zero_le _
 theorem WeightedDegeneration.C (N : ℕ) (c : R) : WeightedDegeneration w N (C c : MvPolynomial σ R) := fun a ha => by
   rw [eq_zero_of_mem_support_C ha]; simp
-theorem WeightedDegeneration.add {N : ℕ} {P Q : MvPolynomial σ R} (h : WeightedDegeneration w N P) (h' : WeightedDegeneration w N Q) : WeightedDegeneration w N (P + Q) := by
+theorem WeightedDegeneration.add {N : ℕ} {P Q : MvPolynomial σ R} (h : WeightedDegeneration w N P) (h' :
+    WeightedDegeneration w N Q) : WeightedDegeneration w N (P + Q) := by
   classical
   intro a ha
   rcases Finset.mem_union.mp (support_add ha) with h1 | h1
   exacts [h a h1, h' a h1]
-theorem WeightedOrderAtLeast.add {s : ℕ} {P Q : MvPolynomial σ R} (h : WeightedOrderAtLeast w s P) (h' : WeightedOrderAtLeast w s Q) : WeightedOrderAtLeast w s (P + Q) := by
+theorem WeightedOrderAtLeast.add {s : ℕ} {P Q : MvPolynomial σ R} (h : WeightedOrderAtLeast w s P) (h' :
+    WeightedOrderAtLeast w s Q) : WeightedOrderAtLeast w s (P + Q) := by
   classical
   intro a ha
   rcases Finset.mem_union.mp (support_add ha) with h1 | h1
@@ -62,9 +66,11 @@ theorem WeightedDegeneration.neg2 {N : ℕ} {P : MvPolynomial σ R} (h : Weighte
   fun a ha => h a (by simpa using ha)
 theorem WeightedOrderAtLeast.neg2 {s : ℕ} {P : MvPolynomial σ R} (h : WeightedOrderAtLeast w s P) : WeightedOrderAtLeast w s (-P) :=
   fun a ha => h a (by simpa using ha)
-theorem WeightedDegeneration.smul {N : ℕ} {P : MvPolynomial σ R} (c : R) (h : WeightedDegeneration w N P) : WeightedDegeneration w N (c • P) := by
+theorem WeightedDegeneration.smul {N : ℕ} {P : MvPolynomial σ R} (c : R) (h : WeightedDegeneration w N P) :
+    WeightedDegeneration w N (c • P) := by
   intro a ha; apply h; rw [mem_support_iff] at ha ⊢; intro h0; apply ha; simp [coeff_smul, h0]
-theorem WeightedOrderAtLeast.smul {s : ℕ} {P : MvPolynomial σ R} (c : R) (h : WeightedOrderAtLeast w s P) : WeightedOrderAtLeast w s (c • P) := by
+theorem WeightedOrderAtLeast.smul {s : ℕ} {P : MvPolynomial σ R} (c : R) (h : WeightedOrderAtLeast w s P) :
+    WeightedOrderAtLeast w s (c • P) := by
   intro a ha; apply h; rw [mem_support_iff] at ha ⊢; intro h0; apply ha; simp [coeff_smul, h0]
 theorem WeightedDegeneration.sum2 {ι : Type*} {t : Finset ι} {N : ℕ} {P : ι → MvPolynomial σ R}
     (h : ∀ i ∈ t, WeightedDegeneration w N (P i)) : WeightedDegeneration w N (∑ i ∈ t, P i) := by

@@ -41,7 +41,7 @@ theorem mul_pow_le_pow_of_lt {c t : ℝ} {a b : ℕ} (hc : c ≤ t) (ht : 1 ≤ 
     _ ≤ t ^ b := pow_le_pow_right₀ ht hab
 
 theorem triple_degree_cost_le_pow_sixty {A : ArithmeticModel} {d : DegreeTheory A} {C t : ℝ} (hC : 0 ≤ C) {y : Fin 3 → A.M.F} {ρ : ℕ} (ht : 13 ≤ t)
-    (hkSqMul : 5 * C ≤ t) (hρ : (ρ : ℝ) ≤ 4 * t ^ 3) (hD : ∀ v, d.D (y v) ≤ t ^ 24) : tripleDegreeCost d C y ρ ≤ t ^ 60 := by
+    (hFiveCLe2 : 5 * C ≤ t) (hρ : (ρ : ℝ) ≤ 4 * t ^ 3) (hD : ∀ v, d.D (y v) ≤ t ^ 24) : tripleDegreeCost d C y ρ ≤ t ^ 60 := by
   have t1 : 1 ≤ t := by linarith
   have r : (3 * ρ + 1 : ℝ) ≤ t ^ 4 := by
     have := mul_pow_le_pow_of_lt ht t1 (by norm_num : 3 < 4)
@@ -57,7 +57,7 @@ theorem triple_degree_cost_le_pow_sixty {A : ArithmeticModel} {d : DegreeTheory 
   calc tripleDegreeCost d C y ρ ≤ C * (3 * ρ + 1) ^ 2 * (5 * t ^ 24) := mul_le_mul_of_nonneg_left inner (by positivity)
     _ ≤ C * (t ^ 4) ^ 2 * (5 * t ^ 24) := by gcongr
     _ = 5 * C * t ^ 32 := by ring
-    _ ≤ t ^ 60 := mul_pow_le_pow_of_lt hkSqMul t1 (by norm_num)
+    _ ≤ t ^ 60 := mul_pow_le_pow_of_lt hFiveCLe2 t1 (by norm_num)
 
 namespace FinitePlace2
 variable {R : GrowthScale} (S : FinitePlace2 R)
@@ -111,10 +111,10 @@ theorem eventually_reduce_box_dist_le_one (h : ∀ᶠ i in (R.U : Filter ℕ), S
     (h' : ∀ᶠ i in (R.U : Filter ℕ), S.A.isFiniteBasic (z i) ∧ LocalModels.IsIntegerStep (z i) (3 * R.rho2 i) ∧ S.d.D (z i) ≤ R.encoding_of_combined_input i ^ 60) :
     ∀ᶠ p in R.indexedPrimeFilter, dist (S.A.restrictValue p.2 (y p.1 ⊞₂ z p.1)) (S.A.restrictValue p.2 (y p.1) ⊞₂ S.A.restrictValue p.2 (z p.1)) ≤ 1 := by
   refine (eventually_reduction_box_error_le (ρ := fun i => 3 * R.rho2 i) ?_).mono fun p hp => hp.2
-  filter_upwards [h, h', R.eventually_le_twentieth_root 6, R.eventually_twentieth_root_identities, R.eventually_rho_bounds] with i ⟨f, r, hD⟩ ⟨f', r', hD'⟩ both_finiteness_of_orthogonality ⟨e, _⟩ ⟨r₁, _, r₂⟩
+  filter_upwards [h, h', R.eventually_le_twentieth_root 6, R.eventually_twentieth_root_identities, R.eventually_rho_bounds] with i ⟨f, r, hD⟩ ⟨f', r', hD'⟩ hEventual6 ⟨e, _⟩ ⟨r₁, _, r₂⟩
   have e' : R.J i ^ 3 = R.encoding_of_combined_input i ^ 60 := by rw [e]; ring
   refine ⟨f, f', r, r', by omega, ?_, e' ▸ hD, e' ▸ hD'⟩
-  have := mul_pow_le_pow_of_lt both_finiteness_of_orthogonality (by linarith) (by norm_num : 3 < 20)
+  have := mul_pow_le_pow_of_lt hEventual6 (by linarith) (by norm_num : 3 < 20)
   push_cast
   linarith
 

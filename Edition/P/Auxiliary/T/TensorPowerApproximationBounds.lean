@@ -66,7 +66,8 @@ theorem tensorPow_tensor {l : ℕ} (H : F.ControlledApprox (scale2 l x) y θ δ 
   exact (H.tensor2 (hb.scale2 l) (TensorPowerBounds.abs_tensorPow_le hβ l)).sub2 (fun _ w => (fun i => (w i).1, fun i => (w i).2))
     fun _ => prod_mul_distrib
 
-theorem tensorPow_regroup {m r l ϱ : ℕ} (H : F.ControlledApprox (scale2 m x) y θ δ h s) (hx : Integral x) {M : ℝ} (hM : ∀ z, |(x z : ℝ)| ≤ M)
+theorem tensorPow_regroup {m r l ϱ : ℕ} (H : F.ControlledApprox (scale2 m x) y θ δ h s) (hx : Integral x) {M :
+    ℝ} (hM : ∀ z, |(x z : ℝ)| ≤ M)
     (hm : m + r = l * ϱ) : F.ControlledApprox (scale2 l (scale2 ϱ x)) y θ (δ * M ^ r) (h * M ^ r) (s + r * F.val (mkLabeled x y)) := by
   let e : Fin m ⊕ Fin r ≃ Fin l × Fin ϱ := Fintype.equivOfCardEq (by simpa using hm)
   rw [← F.pow]

@@ -28,7 +28,7 @@ theorem secondCoeff_add_verschiebung (u : WittTwo p R) (a : R) : secondCoeff (u 
   rw [secondCoeff_add]; simp
 
 theorem secondCoeff_neg (u : WittTwo p R) :
-    secondCoeff (-u) = -secondCoeff u - floorMismatchSet p (firstCoeff u) (-firstCoeff u) := by
+    secondCoeff (-u) = -secondCoeff u - signedWittAddCorrection p (firstCoeff u) (-firstCoeff u) := by
   have h := secondCoeff_add u (-u)
   rw [add_neg_cancel, secondCoeff_zero, map_neg] at h
   linear_combination -h

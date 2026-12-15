@@ -166,13 +166,15 @@ theorem witt_linear_form_product_ideal_bound : LinearIdealProductTransfer := by
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
   haveI : CharP (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) p :=
-    charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n))).injective p
+    charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n))).injective p
   have hNPos : 0 < n := hn
   obtain ⟨l, hl⟩ : ∃ l : Fin d → WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)),
       l = fun i => wittLinearForm p n (α i) (β i) := ⟨_, rfl⟩
   obtain ⟨U, hU⟩ : ∃ U : Fin d → WittVector p (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)),
       ∀ i, U i = ∏ k ∈ Finset.univ.erase i, l k := ⟨_, fun _ => rfl⟩
-  obtain ⟨u, hu⟩ : ∃ u : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n), ∀ i, u i = (U i).coeff 0 := ⟨_, fun _ => rfl⟩
+  obtain ⟨u, hu⟩ : ∃ u : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n), ∀ i,
+      u i = (U i).coeff 0 := ⟨_, fun _ => rfl⟩
   have hMulProd : ∀ i, l i * U i = ∏ i, l i := by
     intro i; rw [hU i]; exact Finset.mul_prod_erase _ _ (Finset.mem_univ i)
   have hQ' : ∀ i, Q ∈ weightIdeal3 n (l i) (t * p ^ (n - 1)) := by
@@ -192,14 +194,17 @@ theorem witt_linear_form_product_ideal_bound : LinearIdealProductTransfer := by
     rw [← mul_pow, hu i, hu k, ← WittVector.mul_coeff_zero, hW, WittVector.mul_coeff_zero, mul_pow]
     exact Ideal.mul_mem_right _ _ (by simpa using coeff_pow_mem_weightedCoeffIdeal (n := n) (∏ i, l i) hNPos (p ^ (n - 1)))
   have hLowerBound : ∀ i, (l i).coeff 0 =
-      algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) ((α i).coeff 0) * X ⟨((0 : Fin 2), 0), hNPos⟩ +
-        algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) ((β i).coeff 0) * X ⟨((1 : Fin 2), 0), hNPos⟩ := by
+      algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+          (binaryDepth n)) ((α i).coeff 0) * X ⟨((0 : Fin 2), 0), hNPos⟩ +
+        algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+            (binaryDepth n)) ((β i).coeff 0) * X ⟨((1 : Fin 2), 0), hNPos⟩ := by
     intro i
     rw [hl]
     simp only [wittLinearForm, wittVariables, WittVector.add_coeff_zero, WittVector.mul_coeff_zero, WittVector.map_coeff,
       WittVector.coeff_mk]
     simp [binaryDepth, hNPos]
-  have hFrobX : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) = X ⟨((1 : Fin 2), 0), hNPos⟩ ^ p ^ (n - 1) := by
+  have hFrobX : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) =
+      X ⟨((1 : Fin 2), 0), hNPos⟩ ^ p ^ (n - 1) := by
     simp [wittFrobeniusSubstitution, wittVariables, hNPos]
   have hMinorNeZero : ∀ i ∈ (Finset.univ : Finset (Fin d)), ∀ k ∈ (Finset.univ : Finset (Fin d)), i ≠ k →
       (α i).coeff 0 * (β k).coeff 0 - (α k).coeff 0 * (β i).coeff 0 ≠ 0 := by
@@ -208,19 +213,23 @@ theorem witt_linear_form_product_ideal_bound : LinearIdealProductTransfer := by
       rw [eq_sub_iff_add_eq, ← WittVector.add_coeff_zero, sub_add_cancel]
     have := hind i k hik
     rwa [hsub, WittVector.mul_coeff_zero, WittVector.mul_coeff_zero] at this
-  have hbasis := pow_mem_span_products_erase_linear_forms (S := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (fun i => (α i).coeff 0)
+  have hbasis := pow_mem_span_products_erase_linear_forms (S := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+      (binaryDepth n)) (fun i => (α i).coeff 0)
     (fun i => (β i).coeff 0) (X ⟨((0 : Fin 2), 0), hNPos⟩) (X ⟨((1 : Fin 2), 0), hNPos⟩) Finset.univ
     ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ hMinorNeZero
   rw [Finset.card_univ, Fintype.card_fin, Finset.coe_univ, Set.image_univ] at hbasis
   have hgen : (fun i => ∏ k ∈ Finset.univ.erase i,
-      (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) ((α k).coeff 0) * X ⟨((0 : Fin 2), 0), hNPos⟩ +
-        algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) ((β k).coeff 0) * X ⟨((1 : Fin 2), 0), hNPos⟩)) = u := by
+      (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+          (binaryDepth n)) ((α k).coeff 0) * X ⟨((0 : Fin 2), 0), hNPos⟩ +
+        algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+            (binaryDepth n)) ((β k).coeff 0) * X ⟨((1 : Fin 2), 0), hNPos⟩)) = u := by
     funext i
     rw [hu i, hU i, coeff_zero_prod2]
     exact Finset.prod_congr rfl fun k _ => (hLowerBound k).symm
   rw [hgen] at hbasis
   obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hbasis
-  have hy : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ (d - 1) = ∑ i, r i ^ p ^ (n - 1) * u i ^ p ^ (n - 1) := by
+  have hy : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ (d - 1) =
+      ∑ i, r i ^ p ^ (n - 1) * u i ^ p ^ (n - 1) := by
     rw [hFrobX, pow_right_comm, ← hr, sum_pow_char_pow]
     simp only [smul_eq_mul, mul_pow]
   have hMonoMem : ∀ e : Fin d → ℕ, ∑ i, e i = (n + 2) * (t + 1) →

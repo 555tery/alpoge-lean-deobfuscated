@@ -55,19 +55,22 @@ theorem exists_common_scheme_support (hs : s.IsStandard IsAdapted2) (hs' : s'.Is
   let ⟨I', h'⟩ := exists_on hs'
   ⟨I ∪ I', on_mono h Finset.subset_union_left, on_mono h' Finset.subset_union_right⟩
 
-theorem eventually_standard_up (hs : s.IsStandard IsAdapted2) (on : s.On2 I) : ∀ᶠ ϱ : ℝ in atTop, (up ϱ I s).IsStandard PartitionPath.ImportedChain :=
+theorem eventually_standard_up (hs : s.IsStandard IsAdapted2) (on : s.On2 I) : ∀ᶠ ϱ : ℝ in atTop,
+    (up ϱ I s).IsStandard PartitionPath.ImportedChain :=
   (eventually_all.2 fun i => (on i).eventually_admissible_lift).mono fun _ h => ⟨h, hs.2⟩
 
 variable {f f' : Functional N}
 
-theorem eventually_up_add_disjoint_eq (hf : BoxEstimates PartitionPath.ImportedChain f) (hs : s.IsStandard IsAdapted2) (on : s.On2 I) {x' : PartitionPath N} (hOnOther : x'.Adapted2 I')
+theorem eventually_up_add_disjoint_eq (hf : BoxEstimates PartitionPath.ImportedChain f) (hs : s.IsStandard IsAdapted2)
+    (on : s.On2 I) {x' : PartitionPath N} (hOnOther : x'.Adapted2 I')
     (hd : Disjoint I I') :
     ∀ᶠ ϱ : ℝ in atTop, f (up ϱ (I ∪ I') (s.mapPaths fun x => x.add x')) = f (up ϱ I s) := by
   filter_upwards [eventually_standard_up hs on, hOnOther.eventually_admissible_lift, eventually_ge_atTop 0] with ϱ valid chain hGammaLe10
   rw [← hf.context _ I I' _ valid (fun i => (on i).lift hGammaLe10) chain (hOnOther.lift hGammaLe10) hd]
   simp only [Scheme2.mapPaths, fun i => lift_add_of_disjoint (on i) hOnOther hd hGammaLe10]
 
-theorem eventually_up_eq_of_on (hf : BoxEstimates PartitionPath.ImportedChain f) (hs : s.IsStandard IsAdapted2) (on : s.On2 I) (hOnOther : s.On2 I') :
+theorem eventually_up_eq_of_on (hf : BoxEstimates PartitionPath.ImportedChain f) (hs : s.IsStandard IsAdapted2)
+    (on : s.On2 I) (hOnOther : s.On2 I') :
     ∀ᶠ ϱ : ℝ in atTop, f (up ϱ I s) = f (up ϱ I' s) := by
   have hEventuallyUnionEq : ∀ {A B : Finset N}, s.On2 A → ∀ᶠ ϱ : ℝ in atTop, f (up ϱ (A ∪ B) s) = f (up ϱ A s) := fun {A B} h => by
     simpa only [add_zero2, Finset.union_sdiff_self_eq_union] using!
@@ -103,14 +106,16 @@ theorem le (hs : s.IsStandard IsAdapted2) (hs' : s'.IsStandard IsAdapted2) (on :
     (h : ∀ᶠ ϱ : ℝ in atTop, f (up ϱ I s) ≤ f (up ϱ I' s')) : f' s ≤ f' s' :=
   le_of_tendsto_of_tendsto (lim.tendsto hs on) (lim.tendsto hs' hOnOther) (hl h)
 
-theorem move (hf : BoxEstimates PartitionPath.ImportedChain f) (s : Scheme2 N ρ κ) (g : Equiv.Perm (Config N)) (hs : s.IsStandard IsAdapted2)
+theorem move (hf : BoxEstimates PartitionPath.ImportedChain f) (s : Scheme2 N ρ κ) (g : Equiv.Perm (Config N))
+    (hs : s.IsStandard IsAdapted2)
     (hg : IsLocalRenaming g) : f' (s.mapPaths (PartitionPath.move g)) = f' s := by
   obtain ⟨A, hAG⟩ := hg
   obtain ⟨B, on⟩ := exists_on hs
   replace hAG := hAG.mono (Finset.subset_union_left (s₂ := B))
   replace on := on_mono on (Finset.subset_union_right (s₁ := A))
   refine lim.eq hl ⟨fun i => (hs.1 i).move ⟨_, hAG⟩, hs.2⟩ hs
-    (fun i => (on i).move hAG.move_coordinate_relations.1 hAG.move_coordinate_relations.2) on ((eventually_standard_up hs on).mono fun ϱ valid => ?_)
+    (fun i => (on i).move hAG.move_coordinate_relations.1 hAG.move_coordinate_relations.2) on
+        ((eventually_standard_up hs on).mono fun ϱ valid => ?_)
   rw [← hf.move _ g valid ⟨_, hAG⟩]
   simp only [Scheme2.mapPaths, move_lift hAG]
 
@@ -150,7 +155,8 @@ theorem additionLawsExistIff (hf : BoxEstimates PartitionPath.ImportedChain f) :
       (hl ((eventually_standard_up hs on).mono fun ϱ valid => hf.raise _ c valid))) ((lim.tendsto hs on).add_const _)
 
 theorem scaleColumn [DecidableEq κ] {i : κ} {q : ℤ} {c : ℝ}
-    (hf : ∀ s : Scheme2 N ρ κ, s.IsStandard PartitionPath.ImportedChain → (s.scaleColumn i q c).IsStandard PartitionPath.ImportedChain → f (s.scaleColumn i q c) = f s)
+    (hf : ∀ s : Scheme2 N ρ κ, s.IsStandard PartitionPath.ImportedChain →
+        (s.scaleColumn i q c).IsStandard PartitionPath.ImportedChain → f (s.scaleColumn i q c) = f s)
     (hs : s.IsStandard IsAdapted2) (hs' : (s.scaleColumn i q c).IsStandard IsAdapted2) : f' (s.scaleColumn i q c) = f' s :=
   let ⟨_, on⟩ := exists_on hs
   lim.eq hl hs' hs on on ((eventually_standard_up hs on).mono fun _ valid => hf _ valid ⟨valid.1, hs'.2⟩)

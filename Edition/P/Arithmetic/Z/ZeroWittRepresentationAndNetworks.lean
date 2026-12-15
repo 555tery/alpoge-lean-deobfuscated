@@ -26,13 +26,13 @@ theorem setupLattice_holds : SetupLatticeReduction := by
   obtain ⟨-, -, -, -, -, -, -, -, -, hCombinationLaws, hApproxMono, -, -, hDerived, hApproxOfCoordinate, -, -, -, -, -, -, hComponent, -, -,
     hTransferConsequence, hFinalAux5, -⟩ := hFirstInput.rep
   obtain ⟨-, -, -, -, -, -, -, -, hPatchCond, -⟩ := hFirstInput.patchState
-  have hπ : 0 < K.π := hN.hProb2.1
+  have hπ : 0 < K.π := hN.piBound2.1
   have hμ : 0 ≤ K.μ := hN.mu_nonneg
   have count_mono_of_subset_holds : ∀ {Z : σ → IntegerObservable} {a : σ × Fin n → ℝ≥0} {y : A.M.F} {e p m e' p' m' : ℝ},
       IsWittRepresentation K.S Z a y e p m → e ≤ e' → p' ≤ p → m ≤ m' → IsWittRepresentation K.S Z a y e' p' m' :=
     fun h he hp hm => hApproxMono K.S _ _ _ _ _ _ _ _ _ h he hp hm
   refine
-    { mono := ?_, mv := ?_, off := ?_, box := ?_, smul := ?_, hCardBound4 := ?_, zero := ?_, ext := ?_, to_frame_control := ?_ }
+    { mono := ?_, mv := ?_, off := ?_, box := ?_, smul := ?_, hCardBound4 := ?_, zero := ?_, ext := ?_, shift16 := ?_ }
   · intro Z a y e e' i i' c c' h he hi hc
     exact ⟨hL.mono c c' y h.1 hc, count_mono_of_subset_holds h.2 he
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hi) hπ.le)

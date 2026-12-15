@@ -13,7 +13,7 @@ open MvPolynomial
 
 variable {k E : Type} [Field k] [Field E] [Algebra k E] {r n : ℕ} {ρ : Fin n → MvPolynomial (Fin (r + 1)) k}
 
-private theorem aeval_smul_of_homogeneous {R S σ : Type} [CommSemiring R] [CommSemiring S] [Algebra R S]
+private theorem aeval_smul_of_isHomogeneous18 {R S σ : Type} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [Fintype σ] {p : MvPolynomial σ R} {e : ℕ} (hp : p.IsHomogeneous e) (u : S) (x : σ → S) :
     aeval (u • x) p = u ^ e * aeval x p := by
   classical
@@ -25,35 +25,35 @@ private theorem aeval_smul_of_homogeneous {R S σ : Type} [CommSemiring R] [Comm
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg]
   ring
 
-private theorem empty_constraints_iff_common_zero {y : Fin (r + 1) → E} : IsConstrainedCommonZero ρ ∅ y ↔ IsCommonZero ρ y := by
+private theorem empty_constraints_iff_common_zero {y : Fin (r + 1) → E} : IsConstrainedCommonZero ρ ∅ y ↔ IsNonzeroCommonZero ρ y := by
   simp [IsConstrainedCommonZero]
 
-private theorem common_zero_smul (hρ : ArithmeticResults.LogCotangent2.Homogeneous2 ρ) {y : Fin (r + 1) → E} (hy : IsCommonZero ρ y)
-    {u : E} (hu : u ≠ 0) : IsCommonZero ρ (u • y) := by
+private theorem common_zero_smul (hρ : ArithmeticResults.LogCotangent2.Homogeneous2 ρ) {y : Fin (r + 1) → E} (hy : IsNonzeroCommonZero ρ y)
+    {u : E} (hu : u ≠ 0) : IsNonzeroCommonZero ρ (u • y) := by
   refine ⟨smul_ne_zero hu hy.1, fun i => ?_⟩
   obtain ⟨e, he⟩ := hρ i
-  rw [aeval_smul_of_homogeneous he, hy.2 i, mul_zero]
+  rw [aeval_smul_of_isHomogeneous18 he, hy.2 i, mul_zero]
 
 private theorem chart_vanish_iff_mul_coord_vanish (hρ : ArithmeticResults.LogCotangent2.Homogeneous2 ρ) {p : MvPolynomial (Fin (r + 1)) k} {e : ℕ}
     (hp : p.IsHomogeneous e) (c : Fin (r + 1)) :
-    (∀ y : Fin (r + 1) → E, IsCommonZero ρ y → y c = 1 → aeval y p = 0) ↔
-      ∀ y : Fin (r + 1) → E, IsCommonZero ρ y → aeval y (p * X c) = 0 := by
+    (∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → y c = 1 → aeval y p = 0) ↔
+      ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → aeval y (p * X c) = 0 := by
   constructor
   · intro h y hy
     rw [map_mul, aeval_X]
     by_cases hc : y c = 0
     · rw [hc, mul_zero]
     · have h1 := h _ (common_zero_smul hρ hy (inv_ne_zero hc)) (by simp [hc])
-      rw [aeval_smul_of_homogeneous hp, mul_eq_zero, or_iff_right (pow_ne_zero _ (inv_ne_zero hc))] at h1
+      rw [aeval_smul_of_isHomogeneous18 hp, mul_eq_zero, or_iff_right (pow_ne_zero _ (inv_ne_zero hc))] at h1
       rw [h1, zero_mul]
   · intro h y hy hc
     simpa [hc] using h y hy
 
 private theorem mul_vanish_iff_of_irreducible (hirr : IsIrreducibleZeroLocus ρ ∅ E) {p c : MvPolynomial (Fin (r + 1)) k} {a b : ℕ}
     (hp : p.IsHomogeneous a) (hc : c.IsHomogeneous b)
-    (hNonzero : ∃ y : Fin (r + 1) → E, IsCommonZero ρ y ∧ aeval y c ≠ 0) :
-    (∀ y : Fin (r + 1) → E, IsCommonZero ρ y → aeval y (p * c) = 0) ↔
-      ∀ y : Fin (r + 1) → E, IsCommonZero ρ y → aeval y p = 0 := by
+    (hNonzero : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y c ≠ 0) :
+    (∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → aeval y (p * c) = 0) ↔
+      ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → aeval y p = 0 := by
   constructor
   · intro h
     rcases hirr.2 p c a b hp hc fun y hy => h y (empty_constraints_iff_common_zero.1 hy) with h' | h'
@@ -65,34 +65,34 @@ private theorem mul_vanish_iff_of_irreducible (hirr : IsIrreducibleZeroLocus ρ 
 
 private def chartVanishingIdeal (ρ : Fin n → MvPolynomial (Fin (r + 1)) k) (E : Type) [Field E] [Algebra k E]
     (o : Fin (r + 1)) : Ideal (MvPolynomial (Fin (r + 1)) k) where
-  carrier := {a | ∀ y : Fin (r + 1) → E, IsCommonZero ρ y → y o = 1 → aeval y a = 0}
+  carrier := {a | ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → y o = 1 → aeval y a = 0}
   add_mem' ha hb y hy h1 := by rw [map_add, ha y hy h1, hb y hy h1, add_zero]
   zero_mem' _ _ _ := map_zero _
   smul_mem' c a ha y hy h1 := by rw [smul_eq_mul, map_mul, ha y hy h1, mul_zero]
 
 private theorem mem_chart_vanishing_ideal_iff2 {o : Fin (r + 1)} {a : MvPolynomial (Fin (r + 1)) k} :
-    a ∈ chartVanishingIdeal ρ E o ↔ ∀ y : Fin (r + 1) → E, IsCommonZero ρ y → y o = 1 → aeval y a = 0 :=
+    a ∈ chartVanishingIdeal ρ E o ↔ ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → y o = 1 → aeval y a = 0 :=
   Iff.rfl
 
 theorem exists_limit_of_approx (hρ : ArithmeticResults.LogCotangent2.Homogeneous2 ρ) (hirr : IsIrreducibleZeroLocus ρ ∅ E) :
     ∃ (K : Type) (_ : Field K) (_ : Algebra k K) (o : Fin (r + 1)) (ξ : Fin (r + 1) → K), ξ o = 1 ∧
       (∀ i, aeval ξ (ρ i) = 0) ∧ IntermediateField.adjoin k (Set.range ξ) = ⊤ ∧
       ∀ b, ξ b ≠ 0 → ∀ a : MvPolynomial (Fin (r + 1)) k,
-        (aeval (fun l => ξ l / ξ b) a = 0 ↔ ∀ y : Fin (r + 1) → E, IsCommonZero ρ y → y b = 1 → aeval y a = 0) := by
+        (aeval (fun l => ξ l / ξ b) a = 0 ↔ ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → y b = 1 → aeval y a = 0) := by
   classical
   obtain ⟨hyPos, hy0⟩ := hirr.1
-  replace hy0 : IsCommonZero ρ hyPos := empty_constraints_iff_common_zero.1 hy0
+  replace hy0 : IsNonzeroCommonZero ρ hyPos := empty_constraints_iff_common_zero.1 hy0
   obtain ⟨o, ho⟩ : ∃ o, hyPos o ≠ 0 := by
     by_contra h
     push_neg at h
     exact hy0.1 (funext h)
-  have hy1 : IsCommonZero ρ ((hyPos o)⁻¹ • hyPos) := common_zero_smul hρ hy0 (inv_ne_zero ho)
+  have hy1 : IsNonzeroCommonZero ρ ((hyPos o)⁻¹ • hyPos) := common_zero_smul hρ hy0 (inv_ne_zero ho)
   have hNormalize2 : ((hyPos o)⁻¹ • hyPos) o = 1 := by simp [ho]
-  have hXAux2 : ∃ y : Fin (r + 1) → E, IsCommonZero ρ y ∧ aeval y (X o : MvPolynomial (Fin (r + 1)) k) ≠ 0 :=
+  have hXAux2 : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y (X o : MvPolynomial (Fin (r + 1)) k) ≠ 0 :=
     ⟨_, hy1, by simp [hNormalize2]⟩
   have hTLeH3 : ∀ (a a' : MvPolynomial (Fin (r + 1)) k) (e : ℕ), a'.IsHomogeneous e →
       (∀ x : Fin (r + 1) → E, x o = 1 → aeval x a' = aeval x a) →
-      (a ∈ chartVanishingIdeal ρ E o ↔ ∀ y : Fin (r + 1) → E, IsCommonZero ρ y → aeval y a' = 0) := by
+      (a ∈ chartVanishingIdeal ρ E o ↔ ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → aeval y a' = 0) := by
     intro a a' e he hx
     rw [mem_chart_vanishing_ideal_iff2, ← mul_vanish_iff_of_irreducible hirr he (isHomogeneous_X k o) hXAux2, ← chart_vanish_iff_mul_coord_vanish hρ he o]
     exact forall_congr' fun y => imp_congr_right fun _ => forall_congr' fun h1 => by rw [hx y h1]
@@ -142,7 +142,7 @@ theorem exists_limit_of_approx (hρ : ArithmeticResults.LogCotangent2.Homogeneou
     exact div_mem (key p) (key q)
   · intro b hb a
     obtain ⟨a', ha', hxa⟩ := ArithmeticResults.LogCotangent2.exists_homogeneous_chart_extension a b _ le_rfl
-    have hBAux2 : ∃ y : Fin (r + 1) → E, IsCommonZero ρ y ∧ aeval y (X b : MvPolynomial (Fin (r + 1)) k) ≠ 0 := by
+    have hBAux2 : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y (X b : MvPolynomial (Fin (r + 1)) k) ≠ 0 := by
       by_contra hcon
       push_neg at hcon
       exact hb ((hfNeZero2 _).2 fun y hy _ => hcon y hy)
@@ -151,22 +151,22 @@ theorem exists_limit_of_approx (hρ : ArithmeticResults.LogCotangent2.Homogeneou
       have : (fun l => f (X l) / f (X b)) = (f (X b))⁻¹ • fun l => f (X l) := by
         funext l
         simp [div_eq_inv_mul]
-      rw [this, aeval_smul_of_homogeneous ha']
+      rw [this, aeval_smul_of_isHomogeneous18 ha']
     rw [h1, mul_eq_zero, or_iff_right (pow_ne_zero _ (inv_ne_zero hb)), hfNeZero2, hTLeH3 a' a' _ ha' fun _ _ => rfl,
       ← mul_vanish_iff_of_irreducible hirr ha' (isHomogeneous_X k b) hBAux2, ← chart_vanish_iff_mul_coord_vanish hρ ha' b]
     exact forall_congr' fun y => imp_congr_right fun _ => forall_congr' fun h1 => by rw [hxa E y h1]
 
 theorem generic_aeval_zero_iff_vanishes (hρ : ArithmeticResults.LogCotangent2.Homogeneous2 ρ) (hirr : IsIrreducibleZeroLocus ρ ∅ E)
-    {K : Type} [Field K] [Algebra k K] {o : Fin (r + 1)} {ξ : Fin (r + 1) → K} (hXiBase : ξ o = 1)
+    {K : Type} [Field K] [Algebra k K] {o : Fin (r + 1)} {ξ : Fin (r + 1) → K} (hXiOne2 : ξ o = 1)
     (hξ : ∀ b, ξ b ≠ 0 → ∀ a : MvPolynomial (Fin (r + 1)) k,
-      (aeval (fun l => ξ l / ξ b) a = 0 ↔ ∀ y : Fin (r + 1) → E, IsCommonZero ρ y → y b = 1 → aeval y a = 0))
+      (aeval (fun l => ξ l / ξ b) a = 0 ↔ ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → y b = 1 → aeval y a = 0))
     {q : MvPolynomial (Fin (r + 1)) k} {m : ℕ} (hq : q.IsHomogeneous m) :
-    aeval ξ q = 0 ↔ ∀ y : Fin (r + 1) → E, IsCommonZero ρ y → aeval y q = 0 := by
-  have ho := hξ o (by rw [hXiBase]; exact one_ne_zero)
+    aeval ξ q = 0 ↔ ∀ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y → aeval y q = 0 := by
+  have ho := hξ o (by rw [hXiOne2]; exact one_ne_zero)
   have hXi : (fun l => ξ l / ξ o) = ξ := by
     funext l
-    rw [hXiBase, div_one]
-  have hNonzero : ∃ y : Fin (r + 1) → E, IsCommonZero ρ y ∧ aeval y (X o : MvPolynomial (Fin (r + 1)) k) ≠ 0 := by
+    rw [hXiOne2, div_one]
+  have hNonzero : ∃ y : Fin (r + 1) → E, IsNonzeroCommonZero ρ y ∧ aeval y (X o : MvPolynomial (Fin (r + 1)) k) ≠ 0 := by
     by_contra hcon
     push_neg at hcon
     have h1 := (ho 1).2 fun y hy h1 => by

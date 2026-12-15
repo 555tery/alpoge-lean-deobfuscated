@@ -27,11 +27,13 @@ def ParameterizedAtlasPlaceBound (e : ℕ → ℕ → ℕ → ℕ) (err : ℕ �
         1 / (j + 1) * (∑ᶠ w : IndexSet F, -Real.log (w.norm (P.value2 (a (c w))))) +
           err g j (finrank ℚ F) (Real.log |(discr F : ℝ)|)
 
-theorem ParameterizedAtlasPlaceBound.diagonal_specialization {e : ℕ → ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ → ℝ} (h : ParameterizedAtlasPlaceBound e err) :
+theorem ParameterizedAtlasPlaceBound.diagonal_specialization {e : ℕ → ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ →
+    ℝ} (h : ParameterizedAtlasPlaceBound e err) :
     AtlasHeightInequality (fun g => e g g) fun g => err g g := fun g => h g g
 
 def atlasPlaceTowerBound (b j : ℕ) : ℕ := StatementData.expTower 3 ((j + 2) ^ 2 ^ (2 * 10 ^ 15 * (b + 1) ^ 5))
 
-def ExplicitAtlasPlaceBound : Prop := ParameterizedAtlasPlaceBound (fun g j d => atlasPlaceTowerBound (g + d) j) fun g j d L => L + atlasPlaceTowerBound (g + d) j
+def ExplicitAtlasPlaceBound : Prop := ParameterizedAtlasPlaceBound (fun g j d => atlasPlaceTowerBound (g +
+    d) j) fun g j d L => L + atlasPlaceTowerBound (g + d) j
 
 end ArithmeticCore.V.AtlasAssembly

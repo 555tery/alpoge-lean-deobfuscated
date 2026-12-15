@@ -68,7 +68,8 @@ theorem choose_scale : IntermediateScaleBound := by
     congr 1
     ring
   rw [root]
-  refine mul_le_mul (hFiveLeExpHalf.trans (Real.exp_le_exp.2 (by nlinarith))) (pow_le_pow_left₀ hLogBaseNonneg base n) (pow_nonneg hLogBaseNonneg n)
+  refine mul_le_mul (hFiveLeExpHalf.trans (Real.exp_le_exp.2 (by nlinarith))) (pow_le_pow_left₀ hLogBaseNonneg base n)
+      (pow_nonneg hLogBaseNonneg n)
     (Real.exp_pos _).le
 
 theorem polynomial_factor_bound (j : ℕ) : j ^ 2 * (j + 300) ≤ 2 ^ (15 + 3 * (j / 11)) := by
@@ -85,7 +86,8 @@ theorem polynomial_factor_bound (j : ℕ) : j ^ 2 * (j + 300) ≤ 2 ^ (15 + 3 * 
 theorem cutoff_of_height : CutoffReduction := by
   intro size height j hj
   have hSixLeDepthExponent : 6 ≤ AbcCriteria.depthExponent j := by unfold AbcCriteria.depthExponent; omega
-  have hDepthLower : 64 ≤ AbcCriteria.depth j := (Nat.pow_le_pow_right (by norm_num) hSixLeDepthExponent : 2 ^ 6 ≤ 2 ^ AbcCriteria.depthExponent j)
+  have hDepthLower : 64 ≤ AbcCriteria.depth j := (Nat.pow_le_pow_right (by norm_num) hSixLeDepthExponent :
+      2 ^ 6 ≤ 2 ^ AbcCriteria.depthExponent j)
   have hCubicBound : (AbcCriteria.depth j + 1) ^ 3 ≤ 2 * 2 ^ (3 * AbcCriteria.depthExponent j) := by
     rw [mul_comm 3, pow_mul]
     change _ ≤ 2 * AbcCriteria.depth j ^ 3

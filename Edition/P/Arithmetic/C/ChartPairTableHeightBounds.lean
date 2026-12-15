@@ -77,7 +77,7 @@ theorem ChartFrameData.CompatibleScaledChartData.stack_and_matrix_size_bounds (h
     split_ifs
     · rw [ht.baseInvU, hν, scaled_height_size_inv]; exact hU
     · rw [ht.U_eq]; exact hU
-  have hExponent4 : ∀ f, ν.size (t.base.quotOfSize_inv ^ c.ε f) ≤ (jump2^[6] G)^[2] b := fun f => by
+  have hExponent4 : ∀ f, ν.size (t.base.scale33 ^ c.ε f) ≤ (jump2^[6] G)^[2] b := fun f => by
     rw [ht.baseInvQ]
     exact ν.twice_pow_le hH (hH.of_le2 1 hq5) ((c.epsilon_le_one_hundredth f).trans (hH.one_le_bound3 (i := 0)))
   have ha : ∀ k, ν.size ((V.C o).a k) ≤ (jump2^[6] G)^[0] b := fun k => hV.hProjModel.value o k

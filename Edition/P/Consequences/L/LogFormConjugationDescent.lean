@@ -46,24 +46,24 @@ theorem sum_value_comp_algEquiv (ω : importedLogForms ρ) {E L : Type} [Field E
   exact congrArg (· * D (τ (z l))) (aeval_comp_alg_hom4 ((τ : L →ₐ[E] L).restrictScalars k) z (ω.c a o l))
 
 theorem value_eq_and_ker_algEquiv (ω : importedLogForms ρ) {E K L : Type} [Field E] [Field K] [Field L] [Algebra k E] [Algebra k L]
-    [Algebra E L] [Algebra K L] [IsScalarTower k E L] {p : ℕ} (lam : Fin p → Fin ω.g → E) {pt0 o' : Fin (r + 1)}
+    [Algebra E L] [Algebra K L] [IsScalarTower k E L] {p : ℕ} (lam : Fin p → Fin ω.g → E) {chartIndex4 o' : Fin (r + 1)}
     {x : Fin (r + 1) → K} {η : Fin (r + 1) → L}
     (hη : ∀ D : Derivation E L L, (∀ i, ∑ a, lam i a • ω.value2 a o' η D =
-        ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) D) ∧
-      ((∀ i, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) D = 0) → ∀ l, D (η l) = 0))
+        ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) D) ∧
+      ((∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) D = 0) → ∀ l, D (η l) = 0))
     (τ : L ≃ₐ[E] L) (hτ : ∀ z, τ (algebraMap K L z) = algebraMap K L z) (D : Derivation E L L) :
     (∀ i, ∑ a, lam i a • ω.value2 a o' (fun l => τ (η l)) D =
-        ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) D) ∧
-      ((∀ i, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) D = 0) → ∀ l, D (τ (η l)) = 0) := by
-  have hx : ∀ i, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) D =
-      τ (∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) (conjDeriv τ D)) := fun i => by
-    have := sum_value_comp_algEquiv ω lam τ D pt0 (fun l => algebraMap K L (x l)) i
+        ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) D) ∧
+      ((∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) D = 0) → ∀ l, D (τ (η l)) = 0) := by
+  have hx : ∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) D =
+      τ (∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) (conjDeriv τ D)) := fun i => by
+    have := sum_value_comp_algEquiv ω lam τ D chartIndex4 (fun l => algebraMap K L (x l)) i
     simp only [hτ] at this
     exact this
   obtain ⟨h1, h2⟩ := hη (conjDeriv τ D)
   refine ⟨fun i => ?_, fun h l => ?_⟩
   · rw [sum_value_comp_algEquiv ω lam τ D o' η i, h1 i, hx i]
-  · have h0 : ∀ i, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) (conjDeriv τ D) = 0 := fun i => by
+  · have h0 : ∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) (conjDeriv τ D) = 0 := fun i => by
       have := hx i
       rw [h i] at this
       exact (map_eq_zero_iff _ τ.injective).1 this.symm
@@ -85,20 +85,20 @@ theorem exists_const_point_value_integral [CharZero k] (hρ : Homogeneous2 ρ) {
     [Algebra E K] [Algebra C K] [IsScalarTower k E C] [IsScalarTower k E K] [IsScalarTower E C K]
     [IsScalarTower k C K]
     (hC : ∀ f : K, (∀ v : Derivation C K K, v f = 0) → f ∈ (algebraMap C K).range)
-    {p : ℕ} (lam : Fin p → Fin ω.g → E) {pt0 : Fin (r + 1)} {x : Fin (r + 1) → K}
-    (hxv : ∀ (v : Derivation C K K) i, ∑ a, lam i a • ω.value2 a pt0 x v = 0) (c : K)
-    {oDoublePrime : Fin (r + 1)} {η : Fin (r + 1) → AlgebraicClosure K} (hη : ω.InChart2 oDoublePrime η)
+    {p : ℕ} (lam : Fin p → Fin ω.g → E) {chartIndex4 : Fin (r + 1)} {x : Fin (r + 1) → K}
+    (hxv : ∀ (v : Derivation C K K) i, ∑ a, lam i a • ω.value2 a chartIndex4 x v = 0) (c : K)
+    {chartIdx : Fin (r + 1)} {η : Fin (r + 1) → AlgebraicClosure K} (hη : ω.InChart2 chartIdx η)
     (hEtaMem2 : ∀ O : ValuationSubring (AlgebraicClosure K), (∀ c, algebraMap E (AlgebraicClosure K) c ∈ O) →
       (∀ l, algebraMap K (AlgebraicClosure K) (x l) ∈ O) → (algebraMap K (AlgebraicClosure K) c)⁻¹ ∈ O →
         ∀ l, η l ∈ O)
     (hGenMem : ∀ D : Derivation E (AlgebraicClosure K) (AlgebraicClosure K),
-      (∀ i, ∑ a, lam i a • ω.value2 a oDoublePrime η D =
-        ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K (AlgebraicClosure K) (x l)) D) ∧
-      ((∀ i, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K (AlgebraicClosure K) (x l)) D = 0) →
+      (∀ i, ∑ a, lam i a • ω.value2 a chartIdx η D =
+        ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K (AlgebraicClosure K) (x l)) D) ∧
+      ((∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K (AlgebraicClosure K) (x l)) D = 0) →
         ∀ l, D (η l) = 0)) :
     ∃ (n : ℕ) (o' : Fin (r + 1)) (y : Fin (r + 1) → C), 0 < n ∧ ω.InChart2 o' y ∧
       (∀ (D : Derivation E K K) (D' : Derivation E C C), (∀ f, D (algebraMap C K f) = algebraMap C K (D' f)) →
-        ∀ i, algebraMap C K (∑ a, lam i a • ω.value2 a o' y D') = n • ∑ a, lam i a • ω.value2 a pt0 x D) ∧
+        ∀ i, algebraMap C K (∑ a, lam i a • ω.value2 a o' y D') = n • ∑ a, lam i a • ω.value2 a chartIndex4 x D) ∧
       ∀ O : ValuationSubring K, (∀ c, algebraMap E K c ∈ O) → (∀ l, x l ∈ O) → c⁻¹ ∈ O →
         HasIntegralChartWithEmptyBoundary ω.Λ O fun l => algebraMap C K (y l) := by
   classical
@@ -109,12 +109,12 @@ theorem exists_const_point_value_integral [CharZero k] (hρ : Homogeneous2 ρ) {
     IntermediateField.finiteDimensional_adjoin fun z _ => Algebra.IsIntegral.isIntegral z
   haveI : IsScalarTower k K₁ L := IsScalarTower.of_algebraMap_eq fun _ => rfl
   let η₁ : Fin (r + 1) → K₁ := fun l => ⟨η l, IntermediateField.subset_adjoin K _ ⟨l, rfl⟩⟩
-  have hη₁ : ω.InChart2 oDoublePrime η₁ := by
+  have hη₁ : ω.InChart2 chartIdx η₁ := by
     refine ⟨hη.1, Subtype.ext (by rw [IntermediateField.coe_one]; exact hη.2.1), fun i => ?_⟩
     have e := aeval_comp_alg_hom4 (IsScalarTower.toAlgHom k K₁ L) η₁ (ρ i)
     exact (map_eq_zero_iff (algebraMap K₁ L) (algebraMap K₁ L).injective).1 (e.symm.trans (hη.2.2 i))
   obtain ⟨P₁, hP₁⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hη₁.2.2
-    ⟨oDoublePrime, hη₁.1, by rw [hη₁.2.1]; exact one_ne_zero⟩
+    ⟨chartIdx, hη₁.1, by rw [hη₁.2.1]; exact one_ne_zero⟩
   obtain ⟨Q, hQ⟩ := FormCombinationDescent.exists_trace_point hρ G (C := K) (P₁ : G.RationalPoint2 K₁)
   obtain ⟨o', hKLe5, hyAux, hQLe8⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (Q : ω.RationalPoint2 K)
   haveI : Nonempty (K₁ →ₐ[K] L) := ⟨IsAlgClosed.lift⟩
@@ -132,10 +132,10 @@ theorem exists_const_point_value_integral [CharZero k] (hρ : Homogeneous2 ρ) {
     have h := G.map_has_coords hρ (σ.restrictScalars k) hP₁
     have e : (fun l => (σ.restrictScalars k) (η₁ l)) = fun l => τ σ (η l) := funext fun l => hEtaCompat σ l
     rwa [e] at h
-  have hRecover : ∀ σ : K₁ →ₐ[K] L, ω.InChart2 oDoublePrime fun l => τ σ (η l) := fun σ =>
+  have hRecover : ∀ σ : K₁ →ₐ[K] L, ω.InChart2 chartIdx fun l => τ σ (η l) := fun σ =>
     FormCombinationDescent.inChart_map (((τ σ : L ≃ₐ[E] L) : L →ₐ[E] L).restrictScalars k) hη
   have hEvalEq6 : ∀ (coordinateChart : Derivation E L L) a, ω.value2 a o' (fun l => algebraMap K L (hKLe5 l)) coordinateChart =
-      ∑ σ : K₁ →ₐ[K] L, ω.value2 a oDoublePrime (fun l => τ σ (η l)) coordinateChart := by
+      ∑ σ : K₁ →ₐ[K] L, ω.value2 a chartIdx (fun l => τ σ (η l)) coordinateChart := by
     intro coordinateChart a
     have h1 := G.sum_term_eq_triple_form hρ a (coordinateChart.restrictScalars k) (G.map_has_coords hρ (IsScalarTower.toAlgHom k K L) hQLe8)
       (FormCombinationDescent.inChart_map _ hyAux)
@@ -143,19 +143,19 @@ theorem exists_const_point_value_integral [CharZero k] (hρ : Homogeneous2 ρ) {
     refine h1.symm.trans (Finset.sum_congr rfl fun σ _ => ?_)
     exact G.sum_term_eq_triple_form hρ a (coordinateChart.restrictScalars k) (hHas4 σ) (hRecover σ)
   have hsum : ∀ (coordinateChart : Derivation E L L) i, ∑ a, lam i a • ω.value2 a o' (fun l => algebraMap K L (hKLe5 l)) coordinateChart =
-      Fintype.card (K₁ →ₐ[K] L) • ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) coordinateChart := by
+      Fintype.card (K₁ →ₐ[K] L) • ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) coordinateChart := by
     intro coordinateChart i
-    calc _ = ∑ σ : K₁ →ₐ[K] L, ∑ a, lam i a • ω.value2 a oDoublePrime (fun l => τ σ (η l)) coordinateChart := by
+    calc _ = ∑ σ : K₁ →ₐ[K] L, ∑ a, lam i a • ω.value2 a chartIdx (fun l => τ σ (η l)) coordinateChart := by
           simp only [hEvalEq6, Finset.smul_sum]; exact Finset.sum_comm
-      _ = ∑ σ : K₁ →ₐ[K] L, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) coordinateChart :=
+      _ = ∑ σ : K₁ →ₐ[K] L, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) coordinateChart :=
           Finset.sum_congr rfl fun σ _ => (hconj σ coordinateChart).1 i
       _ = _ := by rw [Finset.sum_const, Finset.card_univ]
   have hYMem : ∀ l, hKLe5 l ∈ (algebraMap C K).range := by
     intro l
     refine hC _ fun v => ?_
     obtain ⟨pairGrading, hFactorEq13⟩ := FieldDerivations.exists_derivation_extension (E := E) (C := K) (K := L) (v.restrictScalars E)
-    have hvx : ∀ i, ∑ a, lam i a • ω.value2 a pt0 (fun l => algebraMap K L (x l)) pairGrading = 0 := fun i => by
-      rw [← algebraMap_sum_value ω lam pt0 x v pairGrading hFactorEq13 i, hxv v i, map_zero]
+    have hvx : ∀ i, ∑ a, lam i a • ω.value2 a chartIndex4 (fun l => algebraMap K L (x l)) pairGrading = 0 := fun i => by
+      rw [← algebraMap_sum_value ω lam chartIndex4 x v pairGrading hFactorEq13 i, hxv v i, map_zero]
     have hVal2 : ∀ a, ω.value2 a o' hKLe5 v = 0 := fun a => by
       apply (algebraMap K L).injective
       rw [map_zero, ← FormCombinationDescent.value_map_of_compatible_derivations ω a o' hKLe5 v pairGrading hFactorEq13, hEvalEq6 pairGrading a]
@@ -176,7 +176,7 @@ theorem exists_const_point_value_integral [CharZero k] (hρ : Homogeneous2 ρ) {
         ∑ a, lam i a • ω.value2 a o' (fun l => algebraMap C K (y l)) D :=
       algebraMap_sum_value ω lam o' y D' D hDLeftInv i
     rw [e1, hYY, algebraMap_sum_value ω lam o' hKLe5 D coordinateChart hDL i, hsum coordinateChart i, map_nsmul,
-      algebraMap_sum_value ω lam pt0 x D coordinateChart hDL i]
+      algebraMap_sum_value ω lam chartIndex4 x D coordinateChart hDL i]
   · intro O hE hXIntegral hc
     obtain ⟨O', hOAux⟩ := exists_valuationSubring_comap_eq (L := L) O
     have hmem : ∀ z : K, z ∈ O → algebraMap K L z ∈ O' := fun z hz => by
@@ -188,7 +188,7 @@ theorem exists_const_point_value_integral [CharZero k] (hρ : Homogeneous2 ρ) {
       exact hmem _ (hE _)
     have hMapMemH : ∀ σ : K₁ →ₐ[K] L, G.map hρ (σ.restrictScalars k) P₁ ∈ H := by
       intro σ
-      refine (hH _ _ (hHas4 σ)).2 ⟨oDoublePrime, hη.1, ?_, fun l => ?_⟩
+      refine (hH _ _ (hHas4 σ)).2 ⟨chartIdx, hη.1, ?_, fun l => ?_⟩
       · rw [(hRecover σ).2.1]; exact one_ne_zero
       · rw [(hRecover σ).2.1, div_one]
         have := hEtaMem2 (O'.comap ((τ σ : L →ₐ[E] L) : L →+* L)) (fun c => ?_) (fun l => ?_) ?_ l

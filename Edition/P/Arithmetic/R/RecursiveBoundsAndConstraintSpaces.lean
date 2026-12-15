@@ -34,12 +34,15 @@ section
 variable {ι V : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] (dep : ι → ℕ) (N : ℝ)
   (y : V → ι → ℤ)
 
-def constraintSubmodule : Constraint ι V → Submodule (PrimeCoordinates.PrimeFieldClosure p) (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N)
+def constraintSubmodule : Constraint ι V → Submodule (PrimeCoordinates.PrimeFieldClosure p) (truncatedSpace p dep
+    (PrimeCoordinates.PrimeFieldClosure p) N)
   | .t z T θ => (translatedWeightAbove dep _ (integerWittPoint p _ (y z)) (indicatorWeight2 T) (θ * N)).comap
                   (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N).subtype
-  | .c ω γ => (weightBelow p dep _ (fun l => (ω l : ℝ)) (γ * N)).comap (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N).subtype
+  | .c ω γ => (weightBelow p dep _ (fun l => (ω l : ℝ)) (γ * N)).comap (truncatedSpace p dep
+      (PrimeCoordinates.PrimeFieldClosure p) N).subtype
 
-def expressionSubmodule : LatticeExpression (Constraint ι V) → Submodule (PrimeCoordinates.PrimeFieldClosure p) (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N)
+def expressionSubmodule : LatticeExpression (Constraint ι V) → Submodule (PrimeCoordinates.PrimeFieldClosure p)
+    (truncatedSpace p dep (PrimeCoordinates.PrimeFieldClosure p) N)
   | .atom a => constraintSubmodule p dep N y a
   | .sup x x' => expressionSubmodule x ⊓ expressionSubmodule x'
   | .inf x x' => expressionSubmodule x ⊔ expressionSubmodule x'

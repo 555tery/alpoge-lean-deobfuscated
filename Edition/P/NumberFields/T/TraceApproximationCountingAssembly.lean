@@ -48,7 +48,8 @@ def traceDualMultiplierReduction : Prop := houseBallCardLowerBound → traceDual
   traceDualApproximationCountBound → commonTraceDualApproximationStatement → traceDualMultiplierStatement
 
 theorem bounded_multiplier_of_counting_bounds (hl : traceDualHouseLowerBound) (hlo : commonTraceDualApproximationReduction)
-    (hb : houseBallCardLowerBound) (hc : traceDualCosetRepresentatives) (hi : idealBoxCardUpperBound) (hn : traceDualApproximationCountBound)
+    (hb : houseBallCardLowerBound) (hc : traceDualCosetRepresentatives) (hi : idealBoxCardUpperBound) (hn :
+        traceDualApproximationCountBound)
     (h : traceDualMultiplierReduction) : traceDualMultiplierStatement :=
   h hb hc hi hn (hlo hl)
 

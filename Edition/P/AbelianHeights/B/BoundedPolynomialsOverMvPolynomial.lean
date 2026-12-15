@@ -209,7 +209,7 @@ theorem coefficientBound_derivative (hP : PolyBound D B P) : PolyBound D (D * B)
   have hValLe7 : ∀ n ∈ P.support, PolyBound D (D * coeffNorm10 (P.coeff n))
       (Polynomial.C (P.coeff n * (n : MvPolynomial σ ℤ)) * Polynomial.X ^ (n - 1)) := by
     intro n hn
-    have hNormComparison : n ≤ D := (le_natDegree_of_mem_supp n hn).trans hP.1
+    have hNLeD : n ≤ D := (le_natDegree_of_mem_supp n hn).trans hP.1
     have hcast : CoeffBounded 0 n ((n : ℤ) : MvPolynomial σ ℤ) := by
       simpa using CoeffBounded.intCast2 (σ := σ) 0 (n : ℤ)
     have hm : CoeffBounded D (coeffNorm10 (P.coeff n) * n) (P.coeff n * (n : MvPolynomial σ ℤ)) := by
@@ -217,7 +217,7 @@ theorem coefficientBound_derivative (hP : PolyBound D B P) : PolyBound D (D * B)
       simpa using this
     refine (c_mul_X_pow hm (n - 1)).mono (by omega) ?_
     rw [mul_comm]
-    exact Nat.mul_le_mul_right _ hNormComparison
+    exact Nat.mul_le_mul_right _ hNLeD
   have hs := sum_of_bounds _ _ _ hValLe7
   rw [Polynomial.derivative_apply, Polynomial.sum_def]
   refine hs.mono le_rfl ?_
@@ -334,15 +334,15 @@ theorem coefficientBound_modByMonic {c : (MvPolynomial σ ℤ)[X]} (hc : c.Monic
       (coeffNorm10 (P.coeff n) * (B' + 1) ^ D)
       (Polynomial.C (P.coeff n) * (Polynomial.X ^ n %ₘ c)) := by
     intro n hn
-    have hNormComparison : n ≤ D := (le_natDegree_of_mem_supp n hn).trans hP.1
+    have hNLeD : n ≤ D := (le_natDegree_of_mem_supp n hn).trans hP.1
     obtain ⟨h1, h2, h3⟩ := X_pow_modByMonic_bound hc hc1 hcs n
     have hr : PolyBound (max D' (n * D')) ((B' + 1) ^ n) (Polynomial.X ^ n %ₘ c) :=
       ⟨h1.trans (le_max_left _ _), fun k => (h2 k).trans (le_max_right _ _), h3⟩
     refine ((C (coeff_exact hP n)).mul hr).mono ?_ ?_
-    · have : n * D' ≤ D * D' := Nat.mul_le_mul_right _ hNormComparison
+    · have : n * D' ≤ D * D' := Nat.mul_le_mul_right _ hNLeD
       have : max D' (n * D') ≤ D * D' + D' := max_le (by omega) (by omega)
       nlinarith
-    · exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (Nat.succ_pos B') hNormComparison)
+    · exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (Nat.succ_pos B') hNLeD)
   have hs := sum_of_bounds _ _ _ hValLe7
   have hsum : P %ₘ c = ∑ n ∈ P.support, Polynomial.C (P.coeff n) * (Polynomial.X ^ n %ₘ c) := by
     conv_lhs => rw [Polynomial.as_sum_support_C_mul_X_pow P]

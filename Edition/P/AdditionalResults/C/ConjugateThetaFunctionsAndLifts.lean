@@ -9,9 +9,9 @@ import P.AdditionalResults.N.NormalizingConjugateThetaToGaussian
 import P.AdditionalResults.S.SymplecticBasisForAlternatingLattices
 import P.AdditionalResults.A.AbelianVarietiesFromThetaCoordinates
 
-namespace BoundedRepresentation.J
+namespace Jacobian2.J
 
-open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T flagWeightsSatisfy Transcendence.K Filter Topology hBetaLe5
+open Matrix AbelianVarietyArithmetic ThetaArithmetic ThetaArithmetic.T Torsion5 Transcendence.K Filter Topology hBetaLe5
 open scoped ComplexOrder
 variable {g : ℕ} {Ω Ω' H N : Matrix (Fin g) (Fin g) ℂ} {Λ : AddSubgroup (Fin g → ℂ)} {σ : RingAut ℂ}
   {G : AddSubgroup ((Fin g → ℂ) × V (Fin g))} {ϑ : (Fin g → ℂ) → LayeredIndex (Fin g) 4 → ℂ}
@@ -114,7 +114,7 @@ theorem rescaled_gaussian_theta_holomorphic (s : CellAssignment Ω) (h : H.IsHer
         f (N *ᵥ remaining_condition Ω ((4⁻¹ : ℝ) • a)) := by
   have e : ∀ z y, hermitianForm (Nᴴ * H * N) z y = hermitianForm H (N *ᵥ z) (N *ᵥ y) := fun z y => by
     simp only [hermitianForm, star_mulVec, dotProduct_mulVec, vecMul_vecMul]
-  obtain ⟨q, hFirstProduct, hSecondProduct⟩ := ThetaMultiplierCorrection.holomorphic s (isHermitian_conjTranspose_mul_mul N h) fun a b => e _ _ ▸ k a b
+  obtain ⟨q, hHomogeneous15, hUnitNe2⟩ := ThetaMultiplierCorrection.holomorphic s (isHermitian_conjTranspose_mul_mul N h) fun a b => e _ _ ▸ k a b
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   have n : Differentiable ℂ fun z : Fin g → ℂ => N *ᵥ z :=
     N.mulVecLin.toContinuousLinearMap.differentiable
@@ -122,7 +122,7 @@ theorem rescaled_gaussian_theta_holomorphic (s : CellAssignment Ω) (h : H.IsHer
     by fun_prop, fun a => ?_⟩
   have e1 : remaining_condition Ω ((4⁻¹ : ℝ) • a) = (4⁻¹ : ℝ) • remaining_condition Ω a := hP ▸ map_smul P _ _
   have e2 : hcLe2 ((4⁻¹ : ℝ) • a).1 = (4⁻¹ : ℝ) • hcLe2 a.1 := by ext; simp [hcLe2]
-  simp only [← e1, hSecondProduct, e, ex, ← mul_assoc, ← Complex.exp_add]
+  simp only [← e1, hUnitNe2, e, ex, ← mul_assoc, ← Complex.exp_add]
   congr 2
   rw [e2, e1, smul_dotProduct, dotProduct_smul]
   simp only [Complex.real_smul]
@@ -151,17 +151,17 @@ theorem exists_conjugate_theta_with_lift (s : CellAssignment Ω) (σ : RingAut �
     (∀ l ∈ standardLattice2 g, ∀ x, F (x + 4 • l) = ex (4 * sym x l) * F x) ∧ (∀ x, (x, 0) ∈ Γ → x ∈ standardLattice2 g) ∧
     ∀ n, n ≠ 0 → ∃ (U : _) (d : ℂ), IsThetaGaloisLift Ω σ (d • F) n U ∧ ∀ a, n • a ∈ standardLattice2 g → (U a, a) ∈ Γ := by
   obtain ⟨Λ, G, h⟩ := exists_conjugate_theta_data2 s σ
-  obtain ⟨H, ϑ, t, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := h.normalize_to_quadric
-  obtain ⟨pd, it⟩ := posDef_integral_of_theta_data h t hSecondProduct
+  obtain ⟨H, ϑ, t, hHomogeneous15, hUnitNe2, hDeltaLe4⟩ := h.normalize_to_quadric
+  obtain ⟨pd, it⟩ := posDef_integral_of_theta_data h t hUnitNe2
   have sc : ∀ z y, (hermitianForm ((16⁻¹ : ℝ) • H) z y).im = 16⁻¹ * imHermitianForm H z y := fun z y => by
     simp [hermitianForm, imHermitianForm, smul_mulVec]
   obtain ⟨Ω', N, m, x, s', n0, -, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := exists_normalized_periods_of_riemann_form h.localShiftPoint
     (pd.smul (show (0 : ℝ) < 16⁻¹ by norm_num)) fun l hl l' hl' => by
       obtain ⟨U, d, hU⟩ := hDeltaLe4 (16 * 1) (by omega)
-      obtain ⟨u1, hLeMul3⟩ := lift_maps_lattice_onto_mod_n h (by omega) fun a ha => (hU a ha).1
-      obtain ⟨a, a1, b, a2, rfl⟩ := hLeMul3 l hl
+      obtain ⟨u1, huMem14⟩ := lift_maps_lattice_onto_mod_n h (by omega) fun a ha => (hU a ha).1
+      obtain ⟨a, a1, b, a2, rfl⟩ := huMem14 l hl
       obtain ⟨i, hi⟩ := it b a2 l' hl'
-      obtain ⟨a', a3, b', hMulLeftLe, e⟩ := hLeMul3 l' hl'
+      obtain ⟨a', a3, b', hMulLeftLe, e⟩ := huMem14 l' hl'
       obtain ⟨j, hj⟩ := it _ (u1 a a1) b' hMulLeftLe
       obtain ⟨k, hk⟩ := (divisible_pairing_iff_transferred one_ne_zero (fun a ha => (hU a ha).2.2) a1 a3).1
         (by simpa using sym_integral_on_lattice a1 a3)
@@ -173,8 +173,8 @@ theorem exists_conjugate_theta_with_lift (s : CellAssignment Ω) (σ : RingAut �
       ring
   obtain ⟨rfl, rfl⟩ := first_construction_cost_le_size fun p hp l hl k => by
     obtain ⟨U, d, hU⟩ := hDeltaLe4 (16 * p) (by have := hp.pos; omega)
-    obtain ⟨u1, hLeMul3⟩ := lift_maps_lattice_onto_mod_n h (by have := hp.pos; omega) fun a ha => (hU a ha).1
-    obtain ⟨a, a1, b, a2, rfl⟩ := hLeMul3 l hl
+    obtain ⟨u1, huMem14⟩ := lift_maps_lattice_onto_mod_n h (by have := hp.pos; omega) fun a ha => (hU a ha).1
+    obtain ⟨a, a1, b, a2, rfl⟩ := huMem14 l hl
     obtain ⟨a', a3, rfl⟩ := exists_div_of_pairing_divisible (p := p) a1 fun l' hl' => by
       obtain ⟨i, hi⟩ := k _ (u1 l' hl')
       obtain ⟨j, hj⟩ := it b a2 _ (u1 l' hl')
@@ -191,26 +191,26 @@ theorem exists_conjugate_theta_with_lift (s : CellAssignment Ω) (σ : RingAut �
   have c1 : ∀ a b, imHermitianForm H (N *ᵥ remaining_condition Ω' a) (N *ᵥ remaining_condition Ω' b) = 16 * sym a b := fun a b => by
     rw [first_index_card_le_two_pow_T, sc]
     ring
-  have ho := rescaled_gaussian_theta_holomorphic s' t.polynomial_matrix_degree_bounds c1 (differentiable_pi.1 t.diff 0)
+  have ho := rescaled_gaussian_theta_holomorphic s' t.hHerm2 c1 (differentiable_pi.1 t.diff 0)
   simp only [hΨ, one_smul] at ho c1 b1 b2
   have four : ∀ x : V (Fin g), (4⁻¹ : ℝ) • 4 • x = x := fun x => by
     rw [smul_comm]
     exact nsmul_inv_smul_cancel four_ne_zero x
   refine ⟨Ω', _, G.comap (Ψ.toAddEquiv.toAddMonoidHom.prodMap (AddMonoidHom.id _)), s', ho,
     fun l hl x => ?_, fun x hx => b1 x ((h.fst _).1 hx), fun n hn => ?_⟩
-  · rw [smul_add, four, map_add, hFirstProduct _ (b2 l hl), Pi.smul_apply, smul_eq_mul, ← mul_assoc,
-      gaussian_factor_translate t.polynomial_matrix_degree_bounds, c1, sym_smul_left, mul_assoc]
+  · rw [smul_add, four, map_add, hHomogeneous15 _ (b2 l hl), Pi.smul_apply, smul_eq_mul, ← mul_assoc,
+      gaussian_factor_translate t.hHerm2, c1, sym_smul_left, mul_assoc]
     congr 2
     push_cast
     ring
   obtain ⟨U, d, hU⟩ := hDeltaLe4 (4 * n) (by omega)
-  obtain ⟨u1, hLeMul3⟩ := lift_maps_lattice_onto_mod_n h (by omega) fun a ha => (hU a ha).1
+  obtain ⟨u1, huMem14⟩ := lift_maps_lattice_onto_mod_n h (by omega) fun a ha => (hU a ha).1
   have r : ∀ a, n • a ∈ standardLattice2 g → (4 * n) • (4⁻¹ : ℝ) • a ∈ standardLattice2 g := fun a ha => by
     rwa [smul_comm, mul_smul, four]
   refine ⟨Ψ.symm.toLinearMap ∘ₗ U, d, ⟨fun l hl => b1 _ (by simpa using u1 l hl), fun x hx => ?_,
     fun a ha => ⟨?_, fun b hb => ?_⟩⟩, fun a ha => by
       simpa using (hU a (by rw [mul_smul]; exact nsmul_mem ha 4)).1⟩
-  · obtain ⟨l, l1, y, one_le_y, e⟩ := hLeMul3 _ (b2 x hx)
+  · obtain ⟨l, l1, y, one_le_y, e⟩ := huMem14 _ (b2 x hx)
     exact ⟨l, l1, Ψ.symm y, b1 _ (by simpa using one_le_y), Ψ.injective (by
       simpa [-nsmul_eq_mul] using e)⟩
   · have := congrFun (hU _ (r a ha)).2.1 0
@@ -228,4 +228,4 @@ theorem exists_conjugate_theta_with_lift (s : CellAssignment Ω) (σ : RingAut �
       push_cast
       ring
 
-end BoundedRepresentation.J
+end Jacobian2.J

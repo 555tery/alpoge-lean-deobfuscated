@@ -65,7 +65,8 @@ theorem exists_trace_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : importedLo
   obtain ⟨Q, hQ⟩ := hmem
   exact ⟨Q, hQ⟩
 
-theorem exists_descended_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : importedLogForms ρ} (G : ω.importedGroupLaw) {C C₁ : Type} [Field C]
+theorem exists_descended_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : importedLogForms ρ} (G : ω.importedGroupLaw)
+    {C C₁ : Type} [Field C]
     [Field C₁] [Algebra k C] [Algebra C C₁] [Algebra k C₁] [IsScalarTower k C C₁] [FiniteDimensional C C₁]
     {o : Fin (r + 1)} {x : Fin (r + 1) → C₁} (hx : ω.InChart2 o x) :
     ∃ (s : Finset (C₁ →ₐ[C] AlgebraicClosure C)) (o' : Fin (r + 1)) (y : Fin (r + 1) → C), 0 < s.card ∧
@@ -73,7 +74,8 @@ theorem exists_descended_point [CharZero k] (hρ : Homogeneous2 ρ) {ω : import
         ω.value2 a o' (fun l => algebraMap C (AlgebraicClosure C) (y l)) D =
           ∑ σ ∈ s, ω.value2 a o (fun l => σ (x l)) D := by
   classical
-  obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hx.2.2 ⟨o, hx.1, by rw [hx.2.1]; exact one_ne_zero⟩
+  obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hx.2.2 ⟨o,
+      hx.1, by rw [hx.2.1]; exact one_ne_zero⟩
   obtain ⟨Q, hQ⟩ := exists_trace_point hρ G (C := C) (P : G.RationalPoint2 C₁)
   obtain ⟨o', y, hy, hQLe8⟩ := importedLogForms.RationalPoint2.exists_normalized_rep hρ (Q : ω.RationalPoint2 C)
   haveI : Nonempty (C₁ →ₐ[C] AlgebraicClosure C) := ⟨IsAlgClosed.lift⟩

@@ -9,8 +9,8 @@ public import P.Arithmetic.W.WittPerturbationAndDivisibilityStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace MovingDerivativeDivisibility
 
@@ -74,4 +74,4 @@ theorem derivative_eval_dvd_of_support_bound : MovingDerivativeDivisibility := b
   obtain ⟨R, hR⟩ := MovingDerivativeDivisibility.pow_dvd_ev_of_support_lower_bound y L U hQ hN
   exact ⟨R, by rw [← MovingDerivativeDivisibility.ev_moving_coordinates2, hR]⟩
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

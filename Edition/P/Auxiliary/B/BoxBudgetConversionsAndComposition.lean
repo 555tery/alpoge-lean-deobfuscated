@@ -41,22 +41,26 @@ lemma one_le_dim (a : ℕ) : 1 ≤ size2 a := Nat.one_le_pow _ _ (Nat.succ_pos _
 
 variable [V : Val] {Frame2 : Frame} {T h i W W' N N' τ τ' v v' b b' k : ℕ} {p q : BoxBudget}
 
-lemma FlaggedBoxBound.mono (H : FlaggedBoxBound Frame2 T h i p W N τ v) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) (h1 : W' ≤ W) (h2 : N' ≤ N)
+lemma FlaggedBoxBound.mono (H : FlaggedBoxBound Frame2 T h i p W N τ v) (e : p.Le q) (hF : Frame2.Flat i (i +
+    q.f670928) h) (h1 : W' ≤ W) (h2 : N' ≤ N)
     (h3 : τ' ≤ τ) (h4 : v' ≤ v) : FlaggedBoxBound Frame2 T h i q W' N' τ' v' := fun Q J CodeBit Kv _ _ _ _ a b c d =>
   (H Q J CodeBit Kv (a.trans h1) (b.trans h2) (c.trans h3) (d.trans h4)).mono e hF
 
-lemma DeductionBoxBound.mono (H : DeductionBoxBound Frame2 T h i p W N b) (e : p.Le q) (hF : Frame2.Flat i (i + q.f670928) h) (h1 : W' ≤ W) (h2 : N' ≤ N)
+lemma DeductionBoxBound.mono (H : DeductionBoxBound Frame2 T h i p W N b) (e : p.Le q) (hF : Frame2.Flat i (i +
+    q.f670928) h) (h1 : W' ≤ W) (h2 : N' ≤ N)
     (h3 : b' ≤ b) : DeductionBoxBound Frame2 T h i q W' N' b' := fun Q J CodeBit Kv _ _ _ _ a b c =>
   (H Q J CodeBit Kv (a.trans h1) (b.trans h2) (c.trans h3)).mono e hF
 
-lemma DeductionBoxBound.basis2 (hN : N ≤ 2 ^ k) : DeductionBoxBound Frame2 T h i ⟨0, 0, W * (1000 * N * (b + 1) * (k + 1) ^ 2), 0, 0⟩ W N b := by
+lemma DeductionBoxBound.basis2 (hN : N ≤ 2 ^ k) : DeductionBoxBound Frame2 T h i ⟨0, 0, W * (1000 * N * (b +
+    1) * (k + 1) ^ 2), 0, 0⟩ W N b := by
   intro Q J CodeBit Kv _ _ _ _ hQ hIndexJ hb
   have hp : hasPlainSizeBound (W * (1000 * N * (b + 1) * (k + 1) ^ 2)) fun x : Q × J × (CodeBit ⊕ Kv) → F =>
       ∏ q, Deduction2 fun p => x (q, p) := by
     let := Val.empty2
     refine of_size_le (prod_uniform fun q => reindex_vars (deduction_cost_bound (hIndexJ.trans hN)) fun p => (q, p)) ?_
     gcongr
-  exact Box.of_dist_le2 (@hasFamilySizeWithAdvice.compare_of_coordinate_dependence Val.empty2 _ _ _ _ _ hp) fun x => IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _
+  exact Box.of_dist_le2 (@hasFamilySizeWithAdvice.compare_of_coordinate_dependence Val.empty2 _ _ _ _ _ hp) fun x =>
+      IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _
 
 lemma DeductionBoxBound.to_flagged_boxes (H : DeductionBoxBound Frame2 T h i p W N b) (hN : N ≤ 2 ^ k) (hb : τ + v + 2 * k + 3 ≤ b) :
     FlaggedBoxBound Frame2 T h i (p + ⟨0, W * N * b, W * N * b + W * N * b, 0, 0⟩) W N τ v := by
@@ -66,15 +70,18 @@ lemma DeductionBoxBound.to_flagged_boxes (H : DeductionBoxBound Frame2 T h i p W
   · gcongr; omega
   · simp; omega
 
-lemma plain_boxes_of_two_flagged_bounds {G β L B n d τ₁ τ₂ s a : ℕ} (hGPos4 : 0 < G) (hBetaPos : 0 < β) (importedConstantZero : 0 < B) (hN : N ≤ G * B * β)
+lemma plain_boxes_of_two_flagged_bounds {G β L B n d τ₁ τ₂ s a : ℕ} (hGPos4 : 0 < G) (hBetaPos : 0 < β)
+    (importedConstantZero : 0 < B) (hN : N ≤ G * B * β)
     (hWitness : b' + 1 ≤ L * d) (hb : L * d + b' + 1 ≤ b) (hn : B + L * 2 ^ d ≤ n) (h1 : n * β ≤ 2 ^ τ₁)
     (h2 : G * n ≤ 2 ^ τ₂) (hs : 10 ^ 8 * (L + 1) * W * (G * n * β) * (b + τ₁ + τ₂) ≤ s)
     (ha : 10 * L * W * (G * n * β) * (b + τ₁ + τ₂) ≤ a)
     (H : FlaggedBoxBound Frame2 T h i p (W * (L * G)) (2 * (n * β)) τ₁ b)
-    (H' : FlaggedBoxBound Frame2 T h (i + p.f670928) q (W * L) (2 * (G * n)) τ₂ (β * b)) (hF : Frame2.Flat i (i + (p.f670928 + q.f670928)) h) :
+    (H' : FlaggedBoxBound Frame2 T h (i + p.f670928) q (W * L) (2 * (G * n)) τ₂ (β * b)) (hF : Frame2.Flat i (i +
+        (p.f670928 + q.f670928)) h) :
     DeductionBoxBound Frame2 T h i (p + q + ⟨0, a, s + a, 0, 0⟩) W N b' := by
   intro Q J CodeBit Kv _ _ _ _ hQ hIndexJ ht
-  have R := layered_reduction_bounds (T := T) (b := b) Q J CodeBit Kv hGPos4 hBetaPos importedConstantZero (hIndexJ.trans hN) (le_trans (by omega) hWitness)
+  have R := layered_reduction_bounds (T := T) (b := b) Q J CodeBit Kv hGPos4 hBetaPos importedConstantZero
+      (hIndexJ.trans hN) (le_trans (by omega) hWitness)
     (le_trans (by omega) hb) hn h1 h2
   refine Box.use (R.mono (le_trans (by gcongr) hs) le_rfl (le_trans (by gcongr) ha)) (Box.both (H _ _ _ _ ?_ ?_ ?_ ?_)
     (H' _ _ _ _ ?_ ?_ ?_ ?_) (fun x => IsSign.abelianProd fun g => IsSign.abelianProd fun q => IsSign.indicator2 _)

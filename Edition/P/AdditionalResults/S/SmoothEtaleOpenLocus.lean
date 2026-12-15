@@ -23,17 +23,17 @@ private lemma exists_basic_open_subset {L : Set (PrimeSpectrum C)} (hL : IsOpen 
     (T : Submonoid C) (h : ∀ p : PrimeSpectrum C, Disjoint (T : Set C) p.asIdeal → p ∈ L) :
     ∃ t ∈ T, (PrimeSpectrum.basicOpen t : Set (PrimeSpectrum C)) ⊆ L := by
   set J := PrimeSpectrum.vanishingIdeal Lᶜ
-  have hIndexJ : PrimeSpectrum.zeroLocus (J : Set C) = Lᶜ := by
+  have hZeroLocusEq : PrimeSpectrum.zeroLocus (J : Set C) = Lᶜ := by
     rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hL.isClosed_compl.closure_eq]
   by_cases hd : Disjoint (J : Set C) T
-  · obtain ⟨p, hp, hJPrime, hDeg5⟩ := Ideal.exists_le_prime_disjoint J T hd
-    have hpL : (⟨p, hp⟩ : PrimeSpectrum C) ∈ Lᶜ := hIndexJ ▸ hJPrime
-    exact absurd (h ⟨p, hp⟩ hDeg5.symm) hpL
+  · obtain ⟨p, hp, hJLe, hDisjoint⟩ := Ideal.exists_le_prime_disjoint J T hd
+    have hpL : (⟨p, hp⟩ : PrimeSpectrum C) ∈ Lᶜ := hZeroLocusEq ▸ hJLe
+    exact absurd (h ⟨p, hp⟩ hDisjoint.symm) hpL
   · obtain ⟨t, htJ, htT⟩ := Set.not_disjoint_iff.mp hd
     refine ⟨t, htT, fun q hq ↦ ?_⟩
     by_contra hqAux4
-    have hQBound4 : q ∈ PrimeSpectrum.zeroLocus (J : Set C) := hIndexJ ▸ hqAux4
-    exact hq (hQBound4 htJ)
+    have hqZeroLocus : q ∈ PrimeSpectrum.zeroLocus (J : Set C) := hZeroLocusEq ▸ hqAux4
+    exact hq (hqZeroLocus htJ)
 
 private lemma exists_localization_prime_equiv (T : Submonoid C) (C' : Type*) [CommRing C'] [Algebra C C']
     [Algebra P C'] [IsScalarTower P C C'] [IsLocalization T C'] (p : PrimeSpectrum C)
@@ -126,7 +126,7 @@ theorem exists_etale_base_change_of_generic {ι : Type*} [Algebra.FinitePresenta
     (Localization.Away (algebraMap P C a))
   let φ := Algebra.TensorProduct.map (AlgHom.id Q Q)
     (IsScalarTower.toAlgHom P C (Localization.Away (algebraMap P C a)))
-  let hPhiEq11 := AlgEquiv.ofBijective φ (tensor_away_map_bijective (k := Q)
+  let phiEquiv := AlgEquiv.ofBijective φ (tensor_away_map_bijective (k := Q)
     (R' := Localization.Away (algebraMap P C a)) a ha)
   have key : e.toAlgHom.comp (IsScalarTower.toAlgHom Q (MvPolynomial ι Q)
       (MvPolynomial ι Q ⊗[MvPolynomial ι P] Localization.Away (algebraMap P C a))) =
@@ -145,11 +145,11 @@ theorem exists_etale_base_change_of_generic {ι : Type*} [Algebra.FinitePresenta
     (MvPolynomial.aeval fun i ↦ (1 : Q) ⊗ₜ[P] x i).toRingHom.toAlgebra
   let E : MvPolynomial ι Q ⊗[MvPolynomial ι P] Localization.Away (algebraMap P C a)
       ≃ₐ[MvPolynomial ι Q] Q ⊗[P] C :=
-    AlgEquiv.ofRingEquiv (f := e.toRingEquiv.trans hPhiEq11.symm.toRingEquiv) fun b ↦ by
+    AlgEquiv.ofRingEquiv (f := e.toRingEquiv.trans phiEquiv.symm.toRingEquiv) fun b ↦ by
       have hb : e (algebraMap _ _ b) = φ (MvPolynomial.aeval _ b) := AlgHom.congr_fun key b
-      change hPhiEq11.symm (e _) = _
+      change phiEquiv.symm (e _) = _
       rw [hb, RingHom.algebraMap_toAlgebra]
-      exact hPhiEq11.symm_apply_apply _
+      exact phiEquiv.symm_apply_apply _
   exact Algebra.Etale.of_equiv E
 
 end CotangentLifting

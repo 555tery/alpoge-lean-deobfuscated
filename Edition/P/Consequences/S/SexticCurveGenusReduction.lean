@@ -28,7 +28,8 @@ def SexticCurveGenusLowerBound : Prop :=
     Squarefree f → f.natDegree = 6 → importedIsModel (X ^ 2 - C f) t y → IsCurveFunctionField k K ∧ 2 ≤ genus2 k K
 
 def SexticGenusReduction : Prop :=
-  TwoChartIntegralBasisExistence → DifferentialBasisProperties → SquarefreeQuadraticCurveModel → SexticRegularDifferentials → SexticCurveGenusLowerBound
+  TwoChartIntegralBasisExistence → DifferentialBasisProperties → SquarefreeQuadraticCurveModel →
+      SexticRegularDifferentials → SexticCurveGenusLowerBound
 
 def SexticSquareValueReduction : Prop :=
   ExistsModelOfIrreducible → SexticCurveGenusLowerBound → ∀ G : ℕ → ℕ, UniformAffineZeroCountBound G → SexticGenusTwoPointBound (G 7)

@@ -108,20 +108,23 @@ theorem HasIntegralDecomposition.curve_coordinates_integral_over_x (h : D.HasInt
   choose n hn using fun j => hS j x
   exact ⟨∑ j, n j, by simp [hn]⟩
 
-theorem HasIntegralDecomposition.add (h : D.HasIntegralDecomposition T r) (h' : D.HasIntegralDecomposition T' r') : D.HasIntegralDecomposition (T + T') (r + r') := by
+theorem HasIntegralDecomposition.add (h : D.HasIntegralDecomposition T r) (h' : D.HasIntegralDecomposition T' r') :
+    D.HasIntegralDecomposition (T + T') (r + r') := by
   obtain ⟨ι, _, S, rfl, hS, hu⟩ := h
   obtain ⟨ι', _, S', rfl, hS', hu'⟩ := h'
   refine ⟨ι ⊕ ι', inferInstance, Sum.elim S S', by simp, Sum.forall.2 ⟨hS, hS'⟩, ?_⟩
   simpa using add_le_add hu hu'
 
-theorem HasIntegralDecomposition.of_intRestricts (h : D.HasIntegralDecomposition T r) (hW : IntRestricts W T) : D.HasIntegralDecomposition W r := by
+theorem HasIntegralDecomposition.of_intRestricts (h : D.HasIntegralDecomposition T r) (hW : IntRestricts W T) :
+    D.HasIntegralDecomposition W r := by
   obtain ⟨ι, _, S, rfl, hS, hu⟩ := h
   obtain ⟨C, hC⟩ := hW
   have hres : ∀ j, IntRestricts (localApply (fun v a b => (C v a b : ℚ)) (S j)) (S j) := fun j => ⟨C, fun _ => rfl⟩
   exact ⟨ι, _, _, (funext hC).trans (localApply_sum ..), fun j => (hres j).curve_coordinates_integral_over_x (hS j),
     (sum_le_sum fun j _ => D.u_mono_of_ratRestricts (hres j).upper_companion).trans hu⟩
 
-protected theorem HasIntegralDecomposition.tensor2 (h : D.HasIntegralDecomposition T r) (hW : Integral W) : D.HasIntegralDecomposition (tensor2 T W) (r * D.u W) := by
+protected theorem HasIntegralDecomposition.tensor2 (h : D.HasIntegralDecomposition T r) (hW : Integral W) :
+    D.HasIntegralDecomposition (tensor2 T W) (r * D.u W) := by
   obtain ⟨ι, _, S, rfl, hS, hu⟩ := h
   refine ⟨ι, inferInstance, fun j => tensor2 (S j) W, funext fun z => by simp [tensor2, sum_mul], fun j => (hS j).tensor2 hW, ?_⟩
   simp only [u_tensor, ← sum_mul]
@@ -129,7 +132,8 @@ protected theorem HasIntegralDecomposition.tensor2 (h : D.HasIntegralDecompositi
 
 variable [Nonempty P]
 
-theorem HasIntegralDecomposition.le {B : (∀ p, X p) → ℚ} (h : D.HasIntegralDecomposition T r) (hB : B ≠ 0) (hle : AsympRestricts D.O (push Sum.inl B) T) :
+theorem HasIntegralDecomposition.le {B : (∀ p, X p) → ℚ} (h : D.HasIntegralDecomposition T r) (hB : B ≠ 0) (hle :
+    AsympRestricts D.O (push Sum.inl B) T) :
     D.φ B ≤ r := by
   classical
   obtain ⟨ι, _, S, rfl, hS, hu⟩ := h
@@ -141,7 +145,8 @@ theorem HasIntegralDecomposition.le {B : (∀ p, X p) → ℚ} (h : D.HasIntegra
   rw [D.u_of_ne_zero j.2]
   rfl
 
-theorem HasIntegralDecomposition.asymp_restricts_add {S S' : (∀ v, Y'' v) → ℚ} (h : D.HasIntegralDecomposition T r) (h' : D.HasIntegralDecomposition W r') (hT : T ≠ 0) (hW : W ≠ 0)
+theorem HasIntegralDecomposition.asymp_restricts_add {S S' : (∀ v, Y'' v) → ℚ} (h : D.HasIntegralDecomposition T r)
+    (h' : D.HasIntegralDecomposition W r') (hT : T ≠ 0) (hW : W ≠ 0)
     (hS : AsympRestricts D.O S T) (hS' : AsympRestricts D.O S' W) :
     ∃ U : (∀ v, Σ _ : Bool, Y v × Y' v) → ℚ, AsympRestricts D.O (S + S') U ∧ D.HasIntegralDecomposition U (r + r') := by
   obtain ⟨y, hy⟩ := Function.ne_iff.1 hT
@@ -152,8 +157,10 @@ theorem HasIntegralDecomposition.asymp_restricts_add {S S' : (∀ v, Y'' v) → 
   have r₁ : RatRestricts T (R true) := RatRestricts.sub' (fun v a => (a, y' v)) fun _ => rfl
   have r₂ : RatRestricts W (R false) := RatRestricts.sub' (fun v a => (y v, a)) fun _ => rfl
   have hsum := AsympRestricts.sum_le_sigma (O := D.O) (S := fun b => cond b S S') (T := R)
-    (Bool.forall_bool.2 ⟨⟨h₂.curve_coordinates_integral_over_x, r₂.ne_zero_of_ne_zero hW⟩, h₁.curve_coordinates_integral_over_x, r₁.ne_zero_of_ne_zero hT⟩)
-    (Bool.forall_bool.2 ⟨hS'.trans_ratRestricts h₂.curve_coordinates_integral_over_x r₂, hS.trans_ratRestricts h₁.curve_coordinates_integral_over_x r₁⟩)
+    (Bool.forall_bool.2 ⟨⟨h₂.curve_coordinates_integral_over_x, r₂.ne_zero_of_ne_zero hW⟩,
+        h₁.curve_coordinates_integral_over_x, r₁.ne_zero_of_ne_zero hT⟩)
+    (Bool.forall_bool.2 ⟨hS'.trans_ratRestricts h₂.curve_coordinates_integral_over_x r₂,
+        hS.trans_ratRestricts h₁.curve_coordinates_integral_over_x r₁⟩)
   obtain ⟨R', hR', hres⟩ := sigma_eq_sum (W := fun _ : Bool => fun v => Y v × Y' v) R
   rw [Fintype.sum_bool] at hsum hR'
   exact ⟨_, hsum, hR' ▸ (h₁.of_intRestricts (hres true)).add (h₂.of_intRestricts (hres false))⟩

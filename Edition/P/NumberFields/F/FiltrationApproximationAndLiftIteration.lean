@@ -36,8 +36,8 @@ theorem dist_le_of_exact_fiber_bound {b : ℝ} (inj : Function.Injective fun v =
   have sum : ∑ v, dist (u v) (exists_rounded_average v • z v) ≤ (2 + K / 2) * e + 2 * (K + 2) := by
     refine (Finset.sum_le_sum (g := fun v : Fin (K + 2) => (exists_rounded_average v : ℝ) * e + 2) fun v _ =>
         ?_).trans_eq ?_
-    · have degree_blockSum_ge := dist_triangle (u v) (exists_rounded_average v • y v) (exists_rounded_average v • z v)
-      rw [MetricCone.dist_smul_smul] at degree_blockSum_ge
+    · have hDistTriangle := dist_triangle (u v) (exists_rounded_average v • y v) (exists_rounded_average v • z v)
+      rw [MetricCone.dist_smul_smul] at hDistTriangle
       linarith [hu v, mul_le_mul_of_nonneg_left (hd v) (exists_rounded_average v).coe_nonneg]
     · rw [Finset.sum_add_distrib, ← Finset.sum_mul, sum_weights_eq_two_add_half]
       simp
@@ -52,7 +52,7 @@ theorem centered_norm_lower_of_gram_bound (cellsFromWires : midpointContractionS
         pairing2 (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) u (wittResiduePoint t)) z') :
     r * ((2 + K / 2) * ρ - 2 * (K + 2) - 4 * e - 1) - K * e ^ 2 - μ ≤ norm2 x.center2 * r := by
   have hm : AuxiliaryTheory.mass2 ((A.upper_companion P).M.Sub Unit) = 1 := (A.upper_companion P).mass
-  have to_classWord := averaged_midpoint_lower_bound cellsFromWires hLowerPos he hz hy hd hu
+  have hAux := averaged_midpoint_lower_bound cellsFromWires hLowerPos he hz hy hd hu
   have controlled_approx_of_same_point := inner_sub_le_norm_mul_dist z' (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) u (wittResiduePoint t)) x
   have cs := (abs_le.1 (abs_inner_le_norm_mul_norm x.center2 z'.center2)).2
   have c₂ := mul_le_mul_of_nonneg_left ((Filtration2.norm_truncation_le hm _).trans_eq hr) (normOf_nonneg x.center2)
@@ -145,7 +145,7 @@ private theorem J_nonneg (hU : L.ParameterConditions) : 0 ≤ L.J := by
 private theorem three_log_size_le_budget (hU : L.ParameterConditions) : 3 * L.x ≤ L.J := by
   have hx := log_size_nonneg L hU
   have hH := hU.size.2.2.1
-  have hHundredLe : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.hundred_le_scale.1
+  have hHundredLeU : (100 : ℝ) ≤ L.U := by exact_mod_cast hU.sizes2.1
   have h3 : (3 : ℝ) ≤ (L.U : ℝ) ^ 36 :=
     le_trans (by linarith) (le_self_pow₀ (by linarith) (by norm_num))
   have := mul_le_mul_of_nonneg_right h3 (by linarith : (0 : ℝ) ≤ L.H + L.x)
@@ -215,23 +215,23 @@ private theorem lift_single_of_base_interval (hB : BasicLiftProperties) (hD : Si
   have hκ := kappa_one_nonneg L hU
   induction p with
   | zero =>
-    intro _ z j hz _ hVanish9
+    intro _ z j hz _ hzBound10
     have hz' : 10 * L.x ≤ z := by simpa using hz
     have hmem : z ∈ LiftParameters.preliminary_hypotheses L.x 0 z := by simp [LiftParameters.preliminary_hypotheses]
-    have hb := (hB L hU).1 z (by linarith) (hVanish9 z hmem) j
+    have hb := (hB L hU).1 z (by linarith) (hzBound10 z hmem) j
     rw [show 6 * (0 + 1) ^ ((j : ℕ) + 1) - 5 = 1 by simp]
     exact unit_lift_mono L hB hU (mul_nonneg (mul_nonneg (by positivity) hκ) (by linarith)) le_rfl hb
   | succ p ih =>
-    intro hp z j hz hzJ hVanish9
+    intro hp z j hz hzJ hzBound10
     have hp' : 6 * n * (p + 1) ^ n ≤ L.U :=
       le_trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)) hp
-    have hLogBound33 := three_log_size_le_budget L hU
-    have hPowBound8 : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
-    have hq : 10 * L.x ≤ 2 ^ p * (10 * L.x) := le_mul_of_one_le_left (by linarith) hPowBound8
+    have hUEstimate := three_log_size_le_budget L hU
+    have hOneLeTwoPow : (1 : ℝ) ≤ 2 ^ p := one_le_pow₀ (by norm_num)
+    have hq : 10 * L.x ≤ 2 ^ p * (10 * L.x) := le_mul_of_one_le_left (by linarith) hOneLeTwoPow
     have hz2 : 2 ^ p * (10 * L.x) ≤ z / 2 := by rw [pow_succ] at hz; linarith
     have hm : ((LiftParameters.convolveMatrix z : ℕ) : ℝ) ≤ Real.exp (z / 2) :=
       Nat.floor_le (Real.exp_pos _).le
-    have hlog : Real.log (LiftParameters.convolveMatrix z) ≤ z / 2 := by
+    have hLogLeHalf : Real.log (LiftParameters.convolveMatrix z) ≤ z / 2 := by
       rcases Nat.eq_zero_or_pos (LiftParameters.convolveMatrix z) with h | h
       · rw [h, Nat.cast_zero, Real.log_zero]; linarith
       · calc Real.log (LiftParameters.convolveMatrix z) ≤ Real.log (Real.exp (z / 2)) :=
@@ -239,7 +239,7 @@ private theorem lift_single_of_base_interval (hB : BasicLiftProperties) (hD : Si
           _ = z / 2 := Real.log_exp _
     have hLogNonneg : 0 ≤ Real.log (LiftParameters.convolveMatrix z) := Real.log_natCast_nonneg _
     have ih₁ := ih hp' (z / 2 + 3 * L.x) j (by linarith) (by linarith) fun z' hz' =>
-      hVanish9 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inl hz')
+      hzBound10 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inl hz')
     have ih₂ : ∀ i : Fin n, (i : ℕ) + 1 = j →
         L.Lift (fun _ : Unit => z - Real.log (LiftParameters.convolveMatrix z)) (fun _ _ : Unit => (1 : A.CoordPolynomial))
           (Pi.single ((), i) 1) (((i : ℕ) + 1) * L.κ₁ * (z - Real.log (LiftParameters.convolveMatrix z)))
@@ -247,13 +247,13 @@ private theorem lift_single_of_base_interval (hB : BasicLiftProperties) (hD : Si
       intro i hi
       have := ih hp' (z - Real.log (LiftParameters.convolveMatrix z)) i (by linarith) (by linarith)
         fun z' hz' =>
-          hVanish9 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inr hz')
+          hzBound10 z' (by simp only [LiftParameters.preliminary_hypotheses, Finset.mem_union]; exact Or.inr hz')
       rwa [hi] at this
-    have hStep17 := mul_sub_five_add_mul_sub_five_le 6 _ _ _ (by omega)
+    have hPowEstimate := mul_sub_five_add_mul_sub_five_le 6 _ _ _ (by omega)
       (Nat.one_le_pow _ _ (by omega)) (Nat.one_le_pow _ _ (by omega)) (succ_pow_succ_add_pow_le_succ_succ_pow p j)
     have hUc := le_trans (six_mul_pow_sub_five_le_six_mul_n_mul_pow (p + 1) j) hp
-    have hd := hD L hU z j _ _ hN (by linarith) hzJ (le_trans hStep17 hUc) ih₁ ih₂
-    exact unit_lift_mono L hB hU le_rfl hStep17 hd
+    have hd := hD L hU z j _ _ hN (by linarith) hzJ (le_trans hPowEstimate hUc) ih₁ ih₂
+    exact unit_lift_mono L hB hU le_rfl hPowEstimate hd
 
 private theorem weight_vector_zero : orderIndicator (n := n) (fun _ : Unit => (0 : ℕ)) = 0 := by
   funext q
@@ -266,11 +266,11 @@ private theorem weight_vector_succ_eq_single (k : ℕ) (hk : k < n) :
   simp [orderIndicator, Pi.single_apply, Fin.ext_iff]
 
 theorem lift_iteration_step : liftIterationStep := by
-  intro hB hD A n L hU p z hN hp hz hzJ hVanish9 j hj
+  intro hB hD A n L hU p z hN hp hz hzJ hzBound10 j hj
   have hx := log_size_nonneg L hU
-  have hIndexJ := J_nonneg L hU
-  have hZero : 0 ≤ z := le_trans (by positivity) hz
-  have hTotalBound2 := transfer_cost_nonneg L hU
+  have hUBound := J_nonneg L hU
+  have hzNonneg : 0 ≤ z := le_trans (by positivity) hz
+  have hUAux := transfer_cost_nonneg L hU
   unfold LiftParameters.AbcCriteria
   rcases Nat.eq_zero_or_pos j with rfl | hjNonneg
   · rw [weight_vector_zero]
@@ -284,19 +284,19 @@ theorem lift_iteration_step : liftIterationStep := by
   · obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
     have hk : k < n := by omega
     rw [weight_vector_succ_eq_single k hk]
-    have h := lift_single_of_base_interval L hB hD hU hN p hp z ⟨k, hk⟩ hz hzJ hVanish9
+    have h := lift_single_of_base_interval L hB hD hU hN p hp z ⟨k, hk⟩ hz hzJ hzBound10
     refine unit_lift_mono L hB hU ?_ (six_mul_pow_sub_five_le_six_mul_n_mul_pow p ⟨k, hk⟩) h
-    have hUpper13 : (k : ℝ) + 1 ≤ n := by exact_mod_cast hk
-    have hnLarge : 2 * n ≤ 6 * n * (p + 1) ^ n :=
+    have hkAddOneLeN : (k : ℝ) + 1 ≤ n := by exact_mod_cast hk
+    have hTwoMulNLe : 2 * n ≤ 6 * n * (p + 1) ^ n :=
       calc 2 * n ≤ 6 * n * 1 := by omega
         _ ≤ 6 * n * (p + 1) ^ n := Nat.mul_le_mul_left _ (Nat.one_le_pow _ _ (by omega))
-    have hC : (2 * n : ℝ) ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) := by exact_mod_cast hnLarge
+    have hC : (2 * n : ℝ) ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) := by exact_mod_cast hTwoMulNLe
     have key : ((k : ℝ) + 1) * z ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) * L.J :=
-      calc ((k : ℝ) + 1) * z ≤ n * (2 * L.J) := mul_le_mul hUpper13 hzJ hZero (Nat.cast_nonneg _)
+      calc ((k : ℝ) + 1) * z ≤ n * (2 * L.J) := mul_le_mul hkAddOneLeN hzJ hzNonneg (Nat.cast_nonneg _)
         _ = (2 * n) * L.J := by ring
-        _ ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) * L.J := mul_le_mul_of_nonneg_right hC hIndexJ
+        _ ≤ ((6 * n * (p + 1) ^ n : ℕ) : ℝ) * L.J := mul_le_mul_of_nonneg_right hC hUBound
     have hl : 0 ≤ (L.S.lam : ℝ) ^ 2 / L.U := by positivity
-    have hKey7 := mul_le_mul_of_nonneg_right key hl
+    have hKeyMulLe := mul_le_mul_of_nonneg_right key hl
     have e1 : (((⟨k, hk⟩ : Fin n) : ℕ) + 1 : ℝ) * L.κ₁ * z =
         L.S.κ * (((k + 1 : ℕ) : ℝ) * z) + ((k : ℝ) + 1) * z * ((L.S.lam : ℝ) ^ 2 / L.U) := by
       unfold LiftParameters.κ₁
@@ -353,27 +353,27 @@ private theorem active_keys_bounded_of_scaled_bounds {c : ℕ} {y : A.M.F} (hy :
     K.S.ActiveKeysBounded y := by
   obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
   have hc' : (c : ℝ) ≤ (K.Q : ℝ) ^ 200 := by exact_mod_cast hc
-  have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
+  have hOneLeRho13 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
   refine ⟨compatibility_of_successive_data, hI.mono ((Nat.mul_le_mul_right _ hc).trans h.low.1), hD.trans ?_⟩
   calc (c : ℝ) * K.D₀ ≤ (K.Q : ℝ) ^ 200 * K.D₀ := mul_le_mul_of_nonneg_right hc' h.D_pos2.le
     _ ≤ (K.Q : ℝ) ^ 200 * K.ρ * K.D₀ :=
-        mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 200).le rho4) h.D_pos2.le
+        mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 200).le hOneLeRho13) h.D_pos2.le
     _ ≤ K.S.Db := h.low.2.1
 
 private theorem active_keys_bounded_of_tower_bounds {y : A.M.F} (hy : K.TowerSandwichBounds y) : K.S.ActiveKeysBounded y := by
   obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
-  have hRhoPositive : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
+  have hRhoNonneg13 : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
   have q : K.Q ^ 10 ≤ K.Q ^ 200 := Nat.pow_le_pow_right (by have := h.Q_lower_bound; omega) (by norm_num)
   refine ⟨compatibility_of_successive_data, hI.mono ((Nat.mul_le_mul_right _ q).trans h.low.1), hD.trans ?_⟩
   calc (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ ≤ (K.Q : ℝ) ^ 200 * K.ρ * K.D₀ :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h.pow_mono2 (by norm_num)) hRhoPositive)
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h.pow_mono2 (by norm_num)) hRhoNonneg13)
           h.D_pos2.le
     _ ≤ K.S.Db := h.low.2.1
 
 private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2) : TowerSandwichLaws K := by
   have hProp := h.D_pos2
-  have hRhoPositive : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
-  have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
+  have hRhoNonneg13 : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
+  have hOneLeRho13 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
   have sizeLogCost := h.size_log_cost_le_initial_degree
   refine ⟨fun c y hy hc => h.active_keys_bounded_of_scaled_bounds hy hc, ?mid, fun y hy => h.active_keys_bounded_of_tower_bounds hy, ?mono, ?mv, ?box,
     ?smul, ?hCardBound4, ?step, ?ind, ?zero⟩
@@ -384,7 +384,7 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
     refine ⟨compatibility_of_successive_data, hI.mono (Nat.mul_le_mul_right _ hc), hD.trans ?_⟩
     calc (c : ℝ) * K.D₀ ≤ (K.Q : ℝ) ^ 10 * K.D₀ := mul_le_mul_of_nonneg_right hc' hProp.le
       _ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ :=
-          mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 10).le rho4) hProp.le
+          mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 10).le hOneLeRho13) hProp.le
   case mono =>
     intro c c' y hy hcc
     obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
@@ -394,12 +394,12 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
     intro g y compatibility_of_successive_data
     have hD : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
     refine ⟨hD, ValueContextBounds.norm_truncation_modular_action g y, fun c hy => ?_, fun hy => ?_, fun hy => ?_⟩
-    · obtain ⟨-, hI, hD2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
-    · obtain ⟨-, hI, hD2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
-    · obtain ⟨-, hI, hD2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
+    · obtain ⟨-, hI, hDMem2⟩ := hy
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
+    · obtain ⟨-, hI, hDMem2⟩ := hy
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
+    · obtain ⟨-, hI, hDMem2⟩ := hy
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
   case box =>
     intro c c' y y' hy hy' hcc
     have q : K.Q ^ 60 ≤ K.Q ^ 200 := Nat.pow_le_pow_right (by have := h.Q_lower_bound; omega) (by norm_num)
@@ -445,7 +445,7 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
         _ ≤ K.ρ * ((K.Q : ℝ) ^ 9 * K.D₀) := mul_le_mul_of_nonneg_right hN' hQ9Nonneg
         _ = (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by ring
     have hQ9LeQ10 : (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h.pow_mono2 (by norm_num)) hRhoPositive) hProp.le
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h.pow_mono2 (by norm_num)) hRhoNonneg13) hProp.le
     have hTwoLeQ10 : 2 ≤ K.Q ^ 10 :=
       le_trans (by norm_num) (h.hundred_mul_pow_le_pow_nat (i := 0) (j := 10) (by norm_num))
     have hRhoLe : K.ρ ≤ K.Q ^ 10 * K.ρ := Nat.le_mul_of_pos_left _ (by omega)
@@ -456,12 +456,12 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
     have two : 2 * K.ρ ≤ K.Q ^ 10 * K.ρ := Nat.mul_le_mul_right _ hTwoLeQ10
     refine ⟨fx.box hFinBasic, (hfxMem.box hIntStep).mono (by omega), ?_⟩
     have hD0Le : K.D₀ ≤ (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ :=
-      le_mul_of_one_le_left hProp.le (one_le_mul_of_one_le_of_one_le (h.one_le_lam_pow 9) rho4)
+      le_mul_of_one_le_left hProp.le (one_le_mul_of_one_le_of_one_le (h.one_le_lam_pow 9) hOneLeRho13)
     have hHundred : 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ := by
       have e := h.hundred_mul_pow_le_pow (i := 9) (j := 10) (by norm_num)
       calc 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) = 100 * (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by ring
         _ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right e hRhoPositive) hProp.le
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right e hRhoNonneg13) hProp.le
     rw [Nat.cast_one, one_mul] at hfxSpec
     linarith
   case zero =>

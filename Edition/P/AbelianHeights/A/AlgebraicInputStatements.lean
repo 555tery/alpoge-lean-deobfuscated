@@ -9,20 +9,20 @@ public import P.AbelianHeights.T.TwistedPDerivations
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open MvPolynomial
 
 def CarryCocycleIdentities : Prop :=
   ∀ (p : ℕ), p.Prime → ∀ (K : Type) [CommRing K] (a b c : K),
-    floorMismatchSet p a b = floorMismatchSet p b a ∧
-      floorMismatchSet p a b + floorMismatchSet p (a + b) c = floorMismatchSet p b c + floorMismatchSet p a (b + c) ∧
-      floorMismatchSet p (c * a) (c * b) = c ^ p * floorMismatchSet p a b
+    wittCarrySubtrahend p a b = wittCarrySubtrahend p b a ∧
+      wittCarrySubtrahend p a b + wittCarrySubtrahend p (a + b) c = wittCarrySubtrahend p b c + wittCarrySubtrahend p a (b + c) ∧
+      wittCarrySubtrahend p (c * a) (c * b) = c ^ p * wittCarrySubtrahend p a b
 
 def DerivationCarryFormula : Prop :=
   ∀ (p : ℕ), p.Prime → ∀ (R K : Type) [CommRing R] [CommRing K] [Algebra R K]
     (D : Derivation R K K) (a b : K),
-    D (floorMismatchSet p a b) = (a + b) ^ (p - 1) * D (a + b) - a ^ (p - 1) * D a - b ^ (p - 1) * D b
+    D (wittCarrySubtrahend p a b) = (a + b) ^ (p - 1) * D (a + b) - a ^ (p - 1) * D a - b ^ (p - 1) * D b
 
 def WittLiftRingExists : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K] [CharP K p] (ε : K),
@@ -91,4 +91,4 @@ def WittSecondCoeffPDerivation : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K] [CharP K p],
     IsPDerivation p (WittVector.constantCoeff : WittVector p K →+* K) 1 fun w => w.coeff 1
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

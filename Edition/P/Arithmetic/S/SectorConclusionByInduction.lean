@@ -35,7 +35,8 @@ lemma sector_mono_exponent {lam alpha2 : ℚ} {κ c : ℝ} (hl : alpha2 ≤ lam)
   refine ⟨h1, h2.trans (mul_le_mul_of_nonneg_left ?_ hκ), h3⟩
   exact Real.rpow_le_rpow_of_exponent_le hWitness (by exact_mod_cast hl)
 
-lemma sectorContains_of_le {lam alpha2 : ℚ} {S : Set (ℚ × ℚ)} (hl : alpha2 ≤ lam) (h : HoldsForPositiveParameters (powerSector lam) (· ⊆ S)) :
+lemma sectorContains_of_le {lam alpha2 : ℚ} {S : Set (ℚ × ℚ)} (hl : alpha2 ≤ lam) (h : HoldsForPositiveParameters
+    (powerSector lam) (· ⊆ S)) :
     HoldsForPositiveParameters (powerSector alpha2) (· ⊆ S) := by
   obtain ⟨κ, c, hκ, hc, hS⟩ := h
   refine ⟨κ, max c 1, hκ, lt_max_of_lt_left hc, ?_⟩
@@ -189,7 +190,8 @@ lemma rootMult_le_natDegree (f : BinaryPolynomial2) (lam μ : ℚ) (a : ℝ) :
   rw [edgeRootMultiplicity, ← Polynomial.count_roots, ← Polynomial.natDegree_map (algebraMap ℚ ℝ)]
   exact (Multiset.count_le_card _ _).trans (Polynomial.card_roots' _)
 
-lemma sector_of_trailing_induction (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM : MonomialDominancePowerSaving) (hT : RootStripInduction)
+lemma sector_of_trailing_induction (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM : MonomialDominancePowerSaving)
+    (hT : RootStripInduction)
     {f : BinaryPolynomial2} {lam μ : ℚ} (htop : IsMaxWeight f lam μ) (hLamBound : 0 < lam)
     (hMuBound11 : ∀ (g : BinaryPolynomial2) (l ν : ℚ), IsMaxWeight g l ν → 0 < l →
       (edgePolynomial g l ν).natTrailingDegree < (edgePolynomial f lam μ).natTrailingDegree → SectorConclusion g l)
@@ -274,7 +276,8 @@ lemma sector_of_trailing_induction (hL : PowerSavingClosure) (hN : NewtonPolygon
     · left
       exact ⟨⟨sector_mono le_rfl hcSum hc.le hz, fun h => h.elim hH hSpecialization⟩, hz⟩
 
-lemma sector_conclusion_induction_step (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM : MonomialDominancePowerSaving) (hD : QuadraticCaseTrichotomy) (hT : RootStripInduction)
+lemma sector_conclusion_induction_step (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM :
+    MonomialDominancePowerSaving) (hD : QuadraticCaseTrichotomy) (hT : RootStripInduction)
     {f : BinaryPolynomial2} {lam μ : ℚ} (htop : IsMaxWeight f lam μ) (hLamBound : 0 < lam)
     (hMuBound11 : ∀ (g : BinaryPolynomial2) (l ν : ℚ), IsMaxWeight g l ν → 0 < l →
       (edgePolynomial g l ν).natTrailingDegree < (edgePolynomial f lam μ).natTrailingDegree → SectorConclusion g l)
@@ -287,7 +290,8 @@ lemma sector_conclusion_induction_step (hL : PowerSavingClosure) (hN : NewtonPol
   · exact Or.inr (Or.inl (Or.inl (lineFamily_of_degreeOf_one_le hLamBound hS hBasicBound)))
   have hTranslatedDist : 2 ≤ f.degreeOf 1 := by omega
   by_cases hA : 3 ≤ f.totalDegree ∧ lam ≤ 1
-  · rcases sector_of_trailing_induction hL hN hM hT htop hLamBound hMuBound11 hNuBound7 hS hsub hA.1 hTranslatedDist (Or.inl hA.2) with h | h
+  · rcases sector_of_trailing_induction hL hN hM hT htop hLamBound hMuBound11 hNuBound7 hS hsub hA.1 hTranslatedDist
+      (Or.inl hA.2) with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
   have hW : ContainsVerticalConeTails S := hsub.resolve_left hA
@@ -298,7 +302,8 @@ lemma sector_conclusion_induction_step (hL : PowerSavingClosure) (hN : NewtonPol
     · exact Or.inr (Or.inl (Or.inl h))
     · exact Or.inr (Or.inl (Or.inr (Or.inl h)))
     · exact Or.inr (Or.inr ⟨hA, h⟩)
-  rcases sector_of_trailing_induction hL hN hM hT htop hLamBound hMuBound11 hNuBound7 hS hsub (by omega) hTranslatedDist (Or.inr (by omega)) with
+  rcases sector_of_trailing_induction hL hN hM hT htop hLamBound hMuBound11 hNuBound7 hS hsub (by omega) hTranslatedDist
+      (Or.inr (by omega)) with
     h | h
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
@@ -309,7 +314,8 @@ lemma exists_max_weight_of_ne_zero {f : BinaryPolynomial2} (hf : f ≠ 0) (lam :
   obtain ⟨m, hm, hmax⟩ := f.support.exists_max_image (wt lam) hNonzero
   exact ⟨wt lam m, hmax, m, hm, rfl⟩
 
-lemma sector_conclusion_of_near_optimal_slice (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM : MonomialDominancePowerSaving) (hD : QuadraticCaseTrichotomy)
+lemma sector_conclusion_of_near_optimal_slice (hL : PowerSavingClosure) (hN : NewtonPolygonStep) (hM :
+    MonomialDominancePowerSaving) (hD : QuadraticCaseTrichotomy)
     (hT : RootStripInduction)
     (t : ℕ) : ∀ (n : ℕ) (f : BinaryPolynomial2) (lam μ : ℚ), IsMaxWeight f lam μ → 0 < lam →
       (edgePolynomial f lam μ).natTrailingDegree = t → ⌈lam⌉₊ = n → SectorConclusion f lam := by

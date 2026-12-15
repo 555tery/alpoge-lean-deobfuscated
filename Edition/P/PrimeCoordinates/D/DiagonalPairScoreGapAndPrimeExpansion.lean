@@ -34,7 +34,8 @@ theorem maximizing_score_nonneg (ha : ∀ v, Even (a v)) (h : IsMaximizingPair a
   obtain ⟨f₀, g₀, h₀, h0⟩ := exists_maximizing_nonneg a ha N
   exact h0.trans (h.2 f₀ g₀ h₀.1)
 
-theorem maximizingPair_of_score_pos (ha : ∀ v, Even (a v)) (h : IsCoprime f g) (hp : 0 < diagonalPairScore a N f g) : IsMaximizingPair a N f g := by
+theorem maximizingPair_of_score_pos (ha : ∀ v, Even (a v)) (h : IsCoprime f g) (hp : 0 < diagonalPairScore a N f g) :
+    IsMaximizingPair a N f g := by
   obtain ⟨G, hG⟩ := exists_diagonal_score_gap ha N
   refine ⟨h, fun f' g' h' => ?_⟩
   have h1 := hG f g h
@@ -138,7 +139,8 @@ theorem diagonalPairScore_expand_prime (a : OnePoint (ZMod p) → ℕ) (N : Fins
   push_cast
   ring
 
-theorem projectivePairEval_expand_prime (f g : (ZMod p)[X]) : projectivePairEval (expand _ p f) (expand _ p g) = projectivePairEval f g := by
+theorem projectivePairEval_expand_prime (f g : (ZMod p)[X]) : projectivePairEval (expand _ p f) (expand _ p g) =
+    projectivePairEval f g := by
   have hp : 0 < p := (Fact.out : p.Prime).pos
   funext s
   induction s using OnePoint.rec with

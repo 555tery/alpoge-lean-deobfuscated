@@ -46,30 +46,30 @@ theorem nondegenerate_of_coordinate_shift {n N : ℕ} [NeZero N] {E : SampleDoma
   exact hE.comp (uniform_fibers_surjective_add_hom φ surj)
 
 theorem modulus_strictAnti_on_chain {n : ℕ} {q : ℕ → ℕ} {J : ℝ} (hIndexJ : 1 < J) (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i)
-    (hTwoLe7 : ∀ i, 2 ≤ q i) {a b : ℕ} (hab : a < b) (hb : b ≤ n) : q b < q a := by
+    (hTwoLeQ2 : ∀ i, 2 ≤ q i) {a b : ℕ} (hab : a < b) (hb : b ≤ n) : q b < q a := by
   induction b with
   | zero => omega
   | succ b ih =>
     have step : q (b + 1) < q b := by
       have h1 := hq b (by omega)
       have h2 : (1 : ℝ) < J ^ 45 := one_lt_pow₀ hIndexJ (by norm_num)
-      have h3 : (2 : ℝ) ≤ q (b + 1) := by exact_mod_cast hTwoLe7 (b + 1)
+      have h3 : (2 : ℝ) ≤ q (b + 1) := by exact_mod_cast hTwoLeQ2 (b + 1)
       exact_mod_cast (by nlinarith : (q (b + 1) : ℝ) < q b)
     rcases Nat.lt_succ_iff_lt_or_eq.1 hab with h | rfl
     · exact step.trans (ih h (by omega))
     · exact step
 
 theorem chain_name_ne_of_index_ne {n : ℕ} {q : ℕ → ℕ} [∀ i, NeZero (q i)] (c : ImportedChain n q) {J : ℝ} (hIndexJ : 1 < J)
-    (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) (hTwoLe7 : ∀ i, 2 ≤ q i) {a b : ℕ} (hab : a ≠ b) (ha : a ≤ n)
+    (hq : ∀ i < n, (q (i + 1) : ℝ) * J ^ 45 ≤ q i) (hTwoLeQ2 : ∀ i, 2 ≤ q i) {a b : ℕ} (hab : a ≠ b) (ha : a ≤ n)
     (hb : b ≤ n) : c.name a ≠ c.name b := by
   intro h
   have e : q a - 2 = q b - 2 := congrArg Prod.fst h
-  have := hTwoLe7 a
-  have := hTwoLe7 b
+  have := hTwoLeQ2 a
+  have := hTwoLeQ2 b
   rcases Nat.lt_or_gt_of_ne hab with h' | h'
-  · have := modulus_strictAnti_on_chain hIndexJ hq hTwoLe7 h' hb
+  · have := modulus_strictAnti_on_chain hIndexJ hq hTwoLeQ2 h' hb
     omega
-  · have := modulus_strictAnti_on_chain hIndexJ hq hTwoLe7 h' ha
+  · have := modulus_strictAnti_on_chain hIndexJ hq hTwoLeQ2 h' ha
     omega
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
@@ -118,7 +118,7 @@ theorem scaled_level_dist_le_half {n : ℕ} {l θ R : ℝ≥0} {t J η : ℝ} {D
 end ShearedChainTransferBound
 
 theorem shifted_box_estimate : ShearedChainTransferBound := by
-  intro p _ _ W _ n l θ R t J η δ D L q _ c I u i v E hN hP hq hTwoLe7 hI hu hA hv hE hF2
+  intro p _ _ W _ n l θ R t J η δ D L q _ c I u i v E hN hP hq hTwoLeQ2 hI hu hA hv hE hF2
   have hIndexJ : 16 ≤ J := by nlinarith [hN.partitionEntropy.2.1, hN.partitionEntropy.2.2]
   have hJ1 : (1 : ℝ) < J := by linarith
   have hi1 : (i : ℕ) + 1 ≤ n := i.2
@@ -141,8 +141,8 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
     · refine Renaming.rename_eq_of_disjoint ((c.box i).reindex2 v) ?_ (coord_dependsOn_singleton _ _)
       rw [hVertexLeft, hVertexRight, Finset.disjoint_singleton_right]
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨ShearedChainTransferBound.chain_name_ne_of_index_ne c hJ1 hq hTwoLe7 (fun e => ha (Fin.ext e)) a.2.le i.2.le,
-        ShearedChainTransferBound.chain_name_ne_of_index_ne c hJ1 hq hTwoLe7 ha' a.2.le hi1⟩
+      exact ⟨ShearedChainTransferBound.chain_name_ne_of_index_ne c hJ1 hq hTwoLeQ2 (fun e => ha (Fin.ext e)) a.2.le i.2.le,
+        ShearedChainTransferBound.chain_name_ne_of_index_ne c hJ1 hq hTwoLeQ2 ha' a.2.le hi1⟩
   have hRenameEq : rename2 g (c.X i) = shift2 (c.X i) fun ω => (v : ℤ) * lift2 (c.X (i + 1)) ω := by
     have := (c.box i).hRenameShift v
     rw [hVertexLeft, hVertexRight] at this
@@ -179,10 +179,10 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
       fun ω => rename2 g F' ω a := fun a ha => funext fun ω => by
     rw [hC, hfix a ha]
     simp [shearAndTruncate, ha]
-  have hNonzero : c.name i ≠ c.name (i + 1) := ShearedChainTransferBound.chain_name_ne_of_index_ne c hJ1 hq hTwoLe7 (by omega) i.2.le hi1
+  have hNonzero : c.name i ≠ c.name (i + 1) := ShearedChainTransferBound.chain_name_ne_of_index_ne c hJ1 hq hTwoLeQ2 (by omega) i.2.le hi1
   have hind : Indep (c.X i) fun ω => (v : ℤ) * lift2 (c.X (i + 1)) ω :=
     TowerApproximation.indep_of_determined_right (FiniteProbability.indep_coord_of_digit_index_ne hNonzero) fun ω ω' e => by simp only [lift2, e]
-  have hIndep := shift_wraparound_prob_le (FiniteProbability.nondegenerate_coord (hTwoLe7 i) _) hind (m := v * q (i + 1)) fun ω => by
+  have hIndep := shift_wraparound_prob_le (FiniteProbability.nondegenerate_coord (hTwoLeQ2 i) _) hind (m := v * q (i + 1)) fun ω => by
     have hlt := ZMod.val_lt (c.X (i + 1) ω)
     simp only [lift2]
     push_cast
@@ -201,7 +201,7 @@ theorem shifted_box_estimate : ShearedChainTransferBound := by
     ring
   have bound : ((v : ℝ) * q (i + 1)) / q i ≤ 2 * J⁻¹ ^ 3 := by
     have hqPos : (0 : ℝ) < q i := by
-      have := hTwoLe7 i
+      have := hTwoLeQ2 i
       exact_mod_cast (by omega : 0 < q i)
     have hqBound := hq i i.2
     have hJPos : 0 < J := by linarith

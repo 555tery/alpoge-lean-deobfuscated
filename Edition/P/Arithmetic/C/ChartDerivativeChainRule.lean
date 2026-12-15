@@ -7,7 +7,7 @@ curves give charts without common derivative zeros.
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -141,4 +141,4 @@ theorem masked_pushforward_gradient_ne_zero {N : ℕ} {G : MvPolynomial (Fin 3) 
     exacts [e0, e2, e1]
   exact hi (hPderivZero i)
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

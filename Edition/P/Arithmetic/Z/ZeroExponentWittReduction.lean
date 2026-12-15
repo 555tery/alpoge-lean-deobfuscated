@@ -22,7 +22,8 @@ def frobeniusSubstitutionExponent {s m : ℕ} (v : Fin s × Fin m) : WittReducti
 
 theorem frobenius_substitution_eq_monomial {R : Type} [CommRing R] {s m : ℕ} (v : Fin s × Fin m) :
     (frobeniusSubstitution p v : MvPolynomial (WittReductionVar s m) R) = monomial (frobeniusSubstitutionExponent p v) 1 := by
-  simp only [frobeniusSubstitution, frobeniusSubstitutionExponent, X, monomial_pow, one_pow, Finsupp.smul_single_one, monomial_mul_monomial,
+  simp only [frobeniusSubstitution, frobeniusSubstitutionExponent, X, monomial_pow, one_pow, Finsupp.smul_single_one,
+      monomial_mul_monomial,
     mul_one]
 
 theorem frobenius_substitution_weight {s m : ℕ} (v : Fin s × Fin m) :
@@ -49,7 +50,8 @@ theorem bind_frobenius_coeff_mem {K R : Type} [Field K] [CommRing R] [Algebra K 
   · exact hq b
   · exact V.zero_mem
 
-theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : ChartPolynomial R s m) (hW : WeightedDegeneration (chartVariableWeight p) W q) :
+theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : ChartPolynomial R s m) (hW :
+    WeightedDegeneration (chartVariableWeight p) W q) :
     WeightedDegeneration (wittReductionWeight p) (2 * W) (bind₁ (frobeniusSubstitution p) q) := by
   intro a ha
   rw [bind_frobenius_eq_sum_monomials] at ha
@@ -66,7 +68,8 @@ theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : C
 
 end ArithmeticCore.UniformSelection.Approximation3
 
-theorem ArithmeticCore.UniformSelection.Approximation3.approximation_field_condition : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
+theorem ArithmeticCore.UniformSelection.Approximation3.approximation_field_condition : ∀ (p : ℕ) [Fact p.Prime]
+    (K : Type) [Field K] [CharP K p],
     ArithmeticCore.UniformSelection.Approximation3.ZeroReductionOfWeightedHomogenization p K := by
   intro p _ K _ _ _ R _ _ s m W V q hq hW
   refine ⟨MvPolynomial.bind₁ (ArithmeticCore.UniformSelection.Approximation3.frobeniusSubstitution p) q,

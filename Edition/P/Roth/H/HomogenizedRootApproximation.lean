@@ -75,7 +75,7 @@ theorem coeff_homogenize2 (d : ℕ) (f : Polynomial ℤ) (k : ℕ) :
       exact hk (Polynomial.mem_support_iff.mpr h)
     simp [this]
 
-theorem padded_tensor_homogenize (d : ℕ) (f : Polynomial ℤ) : binaryCoeffNorm (homogenize5 d f) = polynomialCoeffNorm f := by
+theorem padded_tensor_homogenize (d : ℕ) (f : Polynomial ℤ) : binaryCoeffNorm (homogenize5 d f) = integerPolynomialCoeffL1 f := by
   have hinj : ∀ i ∈ f.support, ∀ j ∈ f.support,
       (Finsupp.single (0 : Fin 2) i + Finsupp.single 1 (d - i)) =
         Finsupp.single (0 : Fin 2) j + Finsupp.single 1 (d - j) → i = j := by
@@ -91,7 +91,7 @@ theorem padded_tensor_homogenize (d : ℕ) (f : Polynomial ℤ) : binaryCoeffNor
     split_ifs at hSummandNeZero with h
     · exact Finset.mem_image.mpr ⟨i, hi, h⟩
     · exact absurd rfl hSummandNeZero
-  unfold binaryCoeffNorm polynomialCoeffNorm
+  unfold binaryCoeffNorm integerPolynomialCoeffL1
   rw [Finset.sum_subset hsub (fun m _ hm => by
     rw [MvPolynomial.mem_support_iff, not_not] at hm
     simp [hm])]
@@ -226,7 +226,7 @@ theorem eval_map_real_eq_sum (f : Polynomial ℤ) (z : ℝ) :
   simp
 
 theorem abs_root_le_coefficient_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hf : f ≠ 0)
-    (hL : 1 ≤ polynomialCoeffNorm f) {α : ℝ} (hα : (f.map (Int.castRingHom ℝ)).eval α = 0) : |α| ≤ polynomialCoeffNorm f := by
+    (hL : 1 ≤ integerPolynomialCoeffL1 f) {α : ℝ} (hα : (f.map (Int.castRingHom ℝ)).eval α = 0) : |α| ≤ integerPolynomialCoeffL1 f := by
   by_cases h1 : |α| ≤ 1
   · linarith
   push_neg at h1
@@ -257,15 +257,15 @@ theorem abs_root_le_coefficient_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natD
             omega
           exact pow_le_pow_right₀ h1.le (by omega)
       _ = _ := by rw [Finset.sum_mul]
-  have hsum : ∑ i ∈ f.support.erase d, |(f.coeff i : ℝ)| ≤ polynomialCoeffNorm f := by
-    unfold polynomialCoeffNorm
+  have hsum : ∑ i ∈ f.support.erase d, |(f.coeff i : ℝ)| ≤ integerPolynomialCoeffL1 f := by
+    unfold integerPolynomialCoeffL1
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) (fun _ _ _ => abs_nonneg _)
   have hpos : 0 < |α| ^ (d - 1) := pow_pos (by linarith) _
   have hsplit : |α| ^ d = |α| * |α| ^ (d - 1) := by
     rw [← pow_succ']
     congr 1
     omega
-  have h3 : |α| * |α| ^ (d - 1) ≤ polynomialCoeffNorm f * |α| ^ (d - 1) := by
+  have h3 : |α| * |α| ^ (d - 1) ≤ integerPolynomialCoeffL1 f * |α| ^ (d - 1) := by
     rw [← hsplit]
     exact key.trans (mul_le_mul_of_nonneg_right hsum hpos.le)
   exact le_of_mul_le_mul_right h3 hpos
@@ -296,7 +296,7 @@ theorem abs_pow_sub_pow_le_mul_abs_sub {u v R : ℝ} (hR : 1 ≤ R) (hu : |u| �
 theorem abs_eval_sub_eval_le_mul_abs_sub {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = d) {u v R : ℝ} (hR : 1 ≤ R)
     (hu : |u| ≤ R) (hWitness : |v| ≤ R) :
     |(f.map (Int.castRingHom ℝ)).eval u - (f.map (Int.castRingHom ℝ)).eval v| ≤
-      d * polynomialCoeffNorm f * R ^ d * |u - v| := by
+      d * integerPolynomialCoeffL1 f * R ^ d * |u - v| := by
   rw [eval_map_real_eq_sum, eval_map_real_eq_sum, ← Finset.sum_sub_distrib]
   calc |∑ i ∈ f.support, ((f.coeff i : ℝ) * u ^ i - (f.coeff i : ℝ) * v ^ i)|
       ≤ ∑ i ∈ f.support, |(f.coeff i : ℝ) * u ^ i - (f.coeff i : ℝ) * v ^ i| :=
@@ -314,9 +314,9 @@ theorem abs_eval_sub_eval_le_mul_abs_sub {f : Polynomial ℤ} {d : ℕ} (hd : f.
             apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
             exact mul_le_mul (by exact_mod_cast hDivUpper) (pow_le_pow_right₀ hR hDivUpper)
               (pow_nonneg (by linarith) _) (Nat.cast_nonneg _)
-    _ = d * polynomialCoeffNorm f * R ^ d * |u - v| := by
+    _ = d * integerPolynomialCoeffL1 f * R ^ d * |u - v| := by
         rw [← Finset.sum_mul]
-        unfold polynomialCoeffNorm
+        unfold integerPolynomialCoeffL1
         ring
 
 theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ} (hd : 3 ≤ d) (hβ : 0 < β)
@@ -330,18 +330,18 @@ theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ}
   have hY : (0 : ℝ) < y := by exact_mod_cast hy
   have hdPos : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   have hF0 : evalBinary (homogenize5 d f) x y ≠ 0 := eval_homogenize_ne_zero_of_irreducible hfd (by omega) hirr x y hy.ne'
-  have hLc : binaryCoeffNorm (homogenize5 d f) = polynomialCoeffNorm f := padded_tensor_homogenize d f
-  have hOneLeCoeffNorm : 1 ≤ polynomialCoeffNorm f := by
+  have hLc : binaryCoeffNorm (homogenize5 d f) = integerPolynomialCoeffL1 f := padded_tensor_homogenize d f
+  have hOneLeCoeffNorm : 1 ≤ integerPolynomialCoeffL1 f := by
     rw [← hLc]
     apply one_le_padded_tensor_of_ne_zero2
     intro h
     apply hF0
     rw [h]
     simp [evalBinary]
-  have hLogCoeffNormNonneg : 0 ≤ Real.log (polynomialCoeffNorm f) := Real.log_nonneg hOneLeCoeffNorm
+  have hLogCoeffNormNonneg : 0 ≤ Real.log (integerPolynomialCoeffL1 f) := Real.log_nonneg hOneLeCoeffNorm
   have hANonneg : 0 ≤ A := by nlinarith
   have hB0 : 0 ≤ B := by nlinarith
-  have hLogYLower : 4 + A + B * Real.log (polynomialCoeffNorm f) ≤ Real.log y := by
+  have hLogYLower : 4 + A + B * Real.log (integerPolynomialCoeffL1 f) ≤ Real.log y := by
     nlinarith [mul_nonneg hCOneNonneg3 hLogCoeffNormNonneg]
   have hy1 : (1 : ℝ) < y := by
     by_contra hc
@@ -357,16 +357,16 @@ theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ}
   have hEvalZero : (f.map (Int.castRingHom ℝ)).eval α = 0 := by
     rw [Polynomial.eval_map, ← algebraMap_int_eq, ← Polynomial.aeval_def]
     exact hα
-  have hAbsAlphaLeCoeffNorm : |α| ≤ polynomialCoeffNorm f := abs_root_le_coefficient_norm hfd (by omega) hfNeZero2 hOneLeCoeffNorm hEvalZero
-  have hrR : |(x : ℝ) / y| ≤ polynomialCoeffNorm f + 1 := by
+  have hAbsAlphaLeCoeffNorm : |α| ≤ integerPolynomialCoeffL1 f := abs_root_le_coefficient_norm hfd (by omega) hfNeZero2 hOneLeCoeffNorm hEvalZero
+  have hrR : |(x : ℝ) / y| ≤ integerPolynomialCoeffL1 f + 1 := by
     have h := abs_add_le α ((x : ℝ) / y - α)
     rw [show α + ((x : ℝ) / y - α) = x / y by ring, abs_sub_comm] at h
     linarith
-  have hlip := abs_eval_sub_eval_le_mul_abs_sub hfd (by linarith : (1 : ℝ) ≤ polynomialCoeffNorm f + 1) hrR (by linarith : |α| ≤ polynomialCoeffNorm f + 1)
+  have hlip := abs_eval_sub_eval_le_mul_abs_sub hfd (by linarith : (1 : ℝ) ≤ integerPolynomialCoeffL1 f + 1) hrR (by linarith : |α| ≤ integerPolynomialCoeffL1 f + 1)
   rw [hEvalZero, sub_zero, abs_sub_comm ((x : ℝ) / y) α] at hlip
   have hWitness := cast_eval_homogenize_eq_mul_eval_div (K := ℝ) hfd.le x y hY.ne'
   have hAbsFormEvalLe : |((evalBinary (homogenize5 d f) x y : ℤ) : ℝ)| ≤
-      (y : ℝ) ^ d * (d * polynomialCoeffNorm f * (polynomialCoeffNorm f + 1) ^ d * |α - x / y|) := by
+      (y : ℝ) ^ d * (d * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d * |α - x / y|) := by
     rw [hWitness, abs_mul, abs_pow, abs_of_pos hY]
     exact mul_le_mul_of_nonneg_left hlip (pow_nonneg hY.le _)
   have hM : (y : ℝ) ≤ max |(x : ℝ)| |(y : ℝ)| := by
@@ -381,26 +381,26 @@ theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ}
   have hYPowLower : (y : ℝ) ^ ((d : ℝ) - Real.sqrt (2 * d) - β) ≤
       (max |(x : ℝ)| |(y : ℝ)|) ^ ((d : ℝ) - Real.sqrt (2 * d) - β) :=
     Real.rpow_le_rpow hY.le hM (by linarith)
-  have hCoeffNormPos : 0 < polynomialCoeffNorm f := by linarith
-  have hPos2 : 0 < polynomialCoeffNorm f + 1 := by linarith
-  have hKPos : 0 < (d : ℝ) * polynomialCoeffNorm f * (polynomialCoeffNorm f + 1) ^ d := mul_pos (mul_pos hdPos hCoeffNormPos) (pow_pos hPos2 d)
+  have hCoeffNormPos : 0 < integerPolynomialCoeffL1 f := by linarith
+  have hPos2 : 0 < integerPolynomialCoeffL1 f + 1 := by linarith
+  have hKPos : 0 < (d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d := mul_pos (mul_pos hdPos hCoeffNormPos) (pow_pos hPos2 d)
   have hLogDLeSubOne : Real.log d ≤ d - 1 := Real.log_le_sub_one_of_pos hdPos
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (two_pos : (0 : ℝ) < 2)
     linarith
-  have hLogNormSuccLe : Real.log (polynomialCoeffNorm f + 1) ≤ 1 + Real.log (polynomialCoeffNorm f) := by
-    have h2 : polynomialCoeffNorm f + 1 ≤ 2 * polynomialCoeffNorm f := by linarith
+  have hLogNormSuccLe : Real.log (integerPolynomialCoeffL1 f + 1) ≤ 1 + Real.log (integerPolynomialCoeffL1 f) := by
+    have h2 : integerPolynomialCoeffL1 f + 1 ≤ 2 * integerPolynomialCoeffL1 f := by linarith
     have := Real.log_le_log hPos2 h2
     rw [Real.log_mul two_ne_zero hCoeffNormPos.ne'] at this
     linarith
-  have hLogBound7 : Real.log ((d : ℝ) * polynomialCoeffNorm f * (polynomialCoeffNorm f + 1) ^ d) ≤ 2 * d - 1 + (d + 1) * Real.log (polynomialCoeffNorm f) := by
+  have hLogBound7 : Real.log ((d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d) ≤ 2 * d - 1 + (d + 1) * Real.log (integerPolynomialCoeffL1 f) := by
     rw [Real.log_mul (mul_pos hdPos hCoeffNormPos).ne' (pow_ne_zero _ hPos2.ne'),
       Real.log_mul hdPos.ne' hCoeffNormPos.ne', Real.log_pow]
     nlinarith [mul_le_mul_of_nonneg_left hLogNormSuccLe hdPos.le]
-  have hLeBetaLogY : 2 * d - 1 + (d + 1) * Real.log (polynomialCoeffNorm f) ≤ β * Real.log y := by
+  have hLeBetaLogY : 2 * d - 1 + (d + 1) * Real.log (integerPolynomialCoeffL1 f) ≤ β * Real.log y := by
     nlinarith [mul_le_mul_of_nonneg_left hLogYLower hβ.le, mul_nonneg (sub_nonneg.mpr hB) hLogCoeffNormNonneg,
       mul_nonneg (by linarith : (0 : ℝ) ≤ d + 1) hLogCoeffNormNonneg]
-  have key : (d : ℝ) * polynomialCoeffNorm f * (polynomialCoeffNorm f + 1) ^ d ≤ (y : ℝ) ^ β := by
+  have key : (d : ℝ) * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d ≤ (y : ℝ) ^ β := by
     rw [← Real.log_le_log_iff hKPos (Real.rpow_pos_of_pos hY β), Real.log_rpow hY]
     linarith
   have hYPowProductEq : (y : ℝ) ^ (-Real.sqrt (2 * d) - 2 * β) * ((y : ℝ) ^ d * (y : ℝ) ^ β) =
@@ -415,7 +415,7 @@ theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ}
     calc (y : ℝ) ^ ((d : ℝ) - Real.sqrt (2 * d) - β)
         ≤ (max |(x : ℝ)| |(y : ℝ)|) ^ ((d : ℝ) - Real.sqrt (2 * d) - β) := hYPowLower
       _ < |((evalBinary (homogenize5 d f) x y : ℤ) : ℝ)| := hFormEstimate
-      _ ≤ (y : ℝ) ^ d * (d * polynomialCoeffNorm f * (polynomialCoeffNorm f + 1) ^ d * |α - x / y|) := hAbsFormEvalLe
+      _ ≤ (y : ℝ) ^ d * (d * integerPolynomialCoeffL1 f * (integerPolynomialCoeffL1 f + 1) ^ d * |α - x / y|) := hAbsFormEvalLe
       _ ≤ (y : ℝ) ^ d * ((y : ℝ) ^ β * |α - x / y|) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right key (abs_nonneg _)) (pow_nonneg hY.le _)
       _ = |α - x / y| * ((y : ℝ) ^ d * (y : ℝ) ^ β) := by ring

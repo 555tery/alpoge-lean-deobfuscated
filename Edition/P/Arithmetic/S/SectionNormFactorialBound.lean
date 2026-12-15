@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SpecializationHomomorphismRules
 
 noncomputable section
 namespace ArithmeticCore.Complete2.ParameterHeightAssembly
-open StatementData MvPolynomial NumberField ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
+open StatementData MvPolynomial NumberField ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
 
 private theorem algOfSize_mono33 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
     (h : AlgOfSize2 g y x) (hg : g ≤ g') : AlgOfSize2 g' y x := by

@@ -28,7 +28,7 @@ theorem exists_bounded_orbit_separator {ω ω' : ℂ} {B : ℕ} (h : (Set.range 
         have h1 := hf t ht
         have h2 := hf u hu
         rw [map_add, map_mul, map_natCast] at h1 h2
-        have h3 : f t ω' ≠ ω' := fun e3 => hf' t ht (by rw [e3] at h1; exact add_right_cancel h1) e3
+        have h3 : f t ω' ≠ ω' := fun hFix => hf' t ht (by rw [hFix] at h1; exact add_right_cancel h1) hFix
         have h4 : ((t : ℂ) - u) * (f t ω' - ω') = 0 := by
           rw [← e1, ← e2] at h2
           linear_combination h1 - h2
@@ -51,21 +51,21 @@ theorem exists_invariant_orbit_sums_spanning {Γ : Subgroup (RingAut ℂ)} {ω :
   have := hfin.fintype
   let e := Fintype.equivFin (Set.range fun σ : Γ => σ.1 ω)
   choose s hs using fun j => (e.symm j).2
-  have hinj : Injective fun j => (s j).1 ω := fun j k hSwapEq2 =>
-    e.symm.injective (Subtype.ext ((hs j).symm.trans (hSwapEq2.trans (hs k))))
+  have hinj : Injective fun j => (s j).1 ω := fun j k hValEq40 =>
+    e.symm.injective (Subtype.ext ((hs j).symm.trans (hValEq40.trans (hs k))))
   have hsurj : ∀ σ : Γ, ∃ j, (s j).1 ω = σ.1 ω := fun σ => ⟨e ⟨_, σ, rfl⟩, by simpa using hs (e ⟨_, σ, rfl⟩)⟩
-  refine ⟨_, ?_, s, fun W _ _ a hmul hSmulCompat w hw => ⟨fun i τ => ?_, ?_⟩⟩
+  refine ⟨_, ?_, s, fun W _ _ a hmul hSupp w hw => ⟨fun i τ => ?_, ?_⟩⟩
   · rwa [Set.encard_eq_coe_toFinset_card, Set.toFinset_card, Nat.cast_le] at h
   · choose p hp using fun j => hsurj (τ * s j)
-    have hb : Bijective p := Finite.injective_iff_bijective.1 fun j k hSwapEq2 =>
-      hinj (τ.1.injective (show (τ * s j).1 ω = (τ * s k).1 ω by rw [← hp, ← hp, hSwapEq2]))
+    have hb : Bijective p := Finite.injective_iff_bijective.1 fun j k hValEq40 =>
+      hinj (τ.1.injective (show (τ * s j).1 ω = (τ * s k).1 ω by rw [← hp, ← hp, hValEq40]))
     rw [map_sum, ← hb.sum_comp fun j => (s j).1 ω ^ i • a (s j) w]
     refine Finset.sum_congr rfl fun j _ => ?_
     have h1 : a (s (p j)) w = a (τ * s j) w := by
       have h2 := hw ((τ * s j)⁻¹ * s (p j)) (show (τ * s j).1.symm ((s (p j)).1 ω) = ω by
         rw [hp, RingEquiv.symm_apply_apply])
       rw [← mul_inv_cancel_left (τ * s j) (s (p j)), hmul, h2]
-    rw [hSmulCompat, map_pow, hp, h1, hmul]
+    rw [hSupp, map_pow, hp, h1, hmul]
     rfl
   · obtain ⟨k, hk⟩ := hsurj 1
     have hV : IsUnit (Matrix.vandermonde fun j => (s j).1 ω).det :=

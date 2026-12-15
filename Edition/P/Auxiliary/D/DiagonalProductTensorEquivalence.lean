@@ -26,9 +26,11 @@ theorem toTensor2 (z : DiagonalProductData V) : IsDiagonalEquiv z.toTensor2 := �
 
 theorem congr (h : IsDiagonalEquiv S) (e : Equivalent S T) : IsDiagonalEquiv T := let ⟨w, hw⟩ := h; ⟨w, equivalent_trans hw e⟩
 
-theorem ne_zero_of_ne_zero (h : IsDiagonalEquiv T) : T ≠ 0 := let ⟨w, hw⟩ := h; hw.1.upper_companion.ne_zero_of_ne_zero w.diagonal_product_ne_zero
+theorem ne_zero_of_ne_zero (h : IsDiagonalEquiv T) : T ≠ 0 := let ⟨w, hw⟩ :=
+    h; hw.1.upper_companion.ne_zero_of_ne_zero w.diagonal_product_ne_zero
 
-theorem curve_coordinates_integral_over_x (h : IsDiagonalEquiv T) : Integral T := let ⟨w, hw⟩ := h; hw.2.curve_coordinates_integral_over_x w.curve_coordinates_integral_over_x
+theorem curve_coordinates_integral_over_x (h : IsDiagonalEquiv T) : Integral T := let ⟨w, hw⟩ :=
+    h; hw.2.curve_coordinates_integral_over_x w.curve_coordinates_integral_over_x
 
 private theorem big_tensor_diagonal_equiv {ι : Type} [Fintype ι] [DecidableEq ι] (S : ι → Finset V) (n : ι → ℕ) :
     IsDiagonalEquiv (bigTensor (X := fun i _ => Fin (n i + 1)) fun i => diagonalIndicator (S i)) := by
@@ -48,7 +50,8 @@ protected theorem bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X : ι �
   rw [bigTensor, Fintype.prod_sigma]
   rfl
 
-protected theorem scale2 (h : IsDiagonalEquiv T) (n : ℕ) : IsDiagonalEquiv (scale2 n T) := IsDiagonalEquiv.bigTensor (X := fun _ : Fin n => Y) fun _ => h
+protected theorem scale2 (h : IsDiagonalEquiv T) (n : ℕ) : IsDiagonalEquiv (scale2 n T) := IsDiagonalEquiv.bigTensor (X :=
+    fun _ : Fin n => Y) fun _ => h
 
 protected theorem tensor2 (hS : IsDiagonalEquiv S) (hT : IsDiagonalEquiv T) : IsDiagonalEquiv (tensor2 S T) := by
   obtain ⟨z, hz⟩ := hS

@@ -16,7 +16,8 @@ namespace MatrixAndDegreeTheory
 open ArithmeticModel SubmoduleModel.Sub Matrix
 variable {ι κ κ' : Type} [Fintype ι] [Fintype κ] [Fintype κ']
 
-theorem row_log_cost_from_rows (g : Matrix κ ι ℤ) (g' : Matrix κ' ι ℤ) : logRowSupport (fromRows g g') = logRowSupport g + logRowSupport g' :=
+theorem row_log_cost_from_rows (g : Matrix κ ι ℤ) (g' : Matrix κ' ι ℤ) : logRowSupport (fromRows g g') =
+    logRowSupport g + logRowSupport g' :=
   Fintype.sum_sum_type _
 
 theorem rowLogCost_le_sizeLogCost {g : Matrix κ ι ℤ} {n : ℕ} (h : ∀ k, ∃ s : Finset ι, s.card ≤ n ∧ ∀ i, g k i ≠ 0 → i ∈ s) :
@@ -57,7 +58,8 @@ theorem volume_le_of_scalar_left_inverse [DecidableEq ι] (hS : A.Generated S) {
     simp only [mulVec_mulVec, hs, smul_mulVec, one_mulVec] at this
     exact smul_right_injective _ hc this
   have hs' : ((c : ℚ)⁻¹ • intMatrixCast ℚ s) * intMatrixCast ℚ g = 1 := by
-    rw [Matrix.smul_mul, ← intMatrixCast_mul, hs, intMatrixCast_smul, intMatrixCast_one, smul_smul, inv_mul_cancel₀ (Int.cast_ne_zero.2 hc),
+    rw [Matrix.smul_mul, ← intMatrixCast_mul, hs, intMatrixCast_smul, intMatrixCast_one, smul_smul,
+        inv_mul_cancel₀ (Int.cast_ne_zero.2 hc),
       one_smul]
   have := d.commutant_bound_of_pow_sub g S hS inj
   have := mul_le_mul_of_nonneg_left (log_entry_size_le_log_bound hq) (FiniteRankModel.dim_nonneg S)
@@ -76,11 +78,13 @@ theorem volume_scaled_inclusion (hS : A.Generated S) {q : ℤ} (hq : q ≠ 0) :
   have split : fromCols (0 : Matrix ι κ ℤ) (1 : Matrix ι ι ℤ) * inclRight κ ι = 1 := by
     ext i j
     simp [mul_apply, inclRight, one_apply]
-  rw [height_smul_origin_fixed d hS hq, volume_eq_add_of_split d split, image_inr_eq_bot_sum, d.blockSum _ _ generated_bot hS, deg_bot, FiniteRankModel.dim_sum, FiniteRankModel.dim_bot]
+  rw [height_smul_origin_fixed d hS hq, volume_eq_add_of_split d split, image_inr_eq_bot_sum,
+      d.blockSum _ _ generated_bot hS, deg_bot, FiniteRankModel.dim_sum, FiniteRankModel.dim_bot]
   ring
 
 theorem volume_le_image_dim_log_add_cost (hS : A.Generated S) {t : Matrix κ ι ℤ} {q : ℕ} (hq : q ≠ 0) (ht : ∀ k i, (t k i).natAbs ≤ q) :
-    d.volume3 S t ≤ FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) * Real.log q + 2 * sizeLogCost (Fintype.card ι + Fintype.card κ) := by
+    d.volume3 S t ≤ FiniteRankModel.size2 (commutant_bound_of_pow_sub t S) * Real.log q + 2 * sizeLogCost
+        (Fintype.card ι + Fintype.card κ) := by
   classical
   have hq' : (q : ℤ) ≠ 0 := Int.natCast_ne_zero.2 hq
   let g : Matrix (κ ⊕ ι) ι ℤ := fromRows t ((q : ℤ) • 1)
@@ -95,9 +99,12 @@ theorem volume_le_image_dim_log_add_cost (hS : A.Generated S) {t : Matrix κ ι 
     · change ((q : ℤ) * (1 : Matrix ι ι ℤ) k i).natAbs ≤ q
       rw [one_apply]
       split_ifs <;> simp
-  have hKernelLe : nsmul_eq_zero_of_mem_kernel t S ≤ comap2 (intMatrixCast ℚ g - intMatrixCast ℚ ((q : ℤ) • inclRight κ ι)) ⊥ := fun x hx => by
-    rw [mem_comap2, mem_bot2, arithmeticAction_sub_apply, sub_eq_zero, intMatrixCast_fromRows, arithmeticAction_fromRows, mem_bot2.1 (mem_comap2.1 hx.2),
-      intMatrixCast_smul, intMatrixCast_smul, arithmeticAction_smul_apply, arithmeticAction_smul_apply, intMatrixCast_one, arithmeticAction_one_apply, arithmeticAction_sndInclusion]
+  have hKernelLe : nsmul_eq_zero_of_mem_kernel t S ≤ comap2 (intMatrixCast ℚ g - intMatrixCast ℚ ((q :
+      ℤ) • inclRight κ ι)) ⊥ := fun x hx => by
+    rw [mem_comap2, mem_bot2, arithmeticAction_sub_apply, sub_eq_zero, intMatrixCast_fromRows, arithmeticAction_fromRows,
+        mem_bot2.1 (mem_comap2.1 hx.2),
+      intMatrixCast_smul, intMatrixCast_smul, arithmeticAction_smul_apply, arithmeticAction_smul_apply,
+          intMatrixCast_one, arithmeticAction_one_apply, arithmeticAction_sndInclusion]
     ext (k | i) <;> simp
   have hmul := volume_mul_add_volume_kernel d hS (projLeft κ ι) g
   rw [proj, volume_eval_scale d hKernelLe, volume_scaled_inclusion d (generated_inf_ker t hS) hq', Int.cast_natCast, Nat.abs_cast] at hmul
@@ -122,9 +129,12 @@ theorem sup_left [DecidableEq ι] (hS : A.Generated S) (hS' : A.Generated S') :
   have cast : intMatrixCast ℚ g = fromBlocks 1 1 0 1 := by
     ext (k | k) (i | i) <;> simp [g, one_apply]
   have hBlockSupEq : sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub g (blockSum2 S S')) = S ⊔ S' := by
-    rw [sharp_inequalities_and_all_degrees, ← commutant_bound_of_pow_sub, ← int_image_mul, proj, commutant_bound_of_pow_sub, intMatrixCast_fromCols, intMatrixCast_one, map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2]
+    rw [sharp_inequalities_and_all_degrees, ← commutant_bound_of_pow_sub, ← int_image_mul, proj,
+        commutant_bound_of_pow_sub, intMatrixCast_fromCols, intMatrixCast_one, map_blockSum_fromCols,
+        SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2]
   have hBlockFlatEqInf : flat (commutant_bound_of_pow_sub g (blockSum2 S S')) = S ⊓ S' := ext2 fun y => by
-    simp only [mem_comap2, mem_map2, mem_inf2, mem_prod2, arithmeticAction_sndInclusion, cast, arithmeticAction_fromBlocks, arithmeticAction_one_apply, arithmeticAction_zero_apply, zero_add]
+    simp only [mem_comap2, mem_map2, mem_inf2, mem_prod2, arithmeticAction_sndInclusion, cast,
+        arithmeticAction_fromBlocks, arithmeticAction_one_apply, arithmeticAction_zero_apply, zero_add]
     constructor
     · rintro ⟨x, ⟨h, h'⟩, e⟩
       have e₁ : ((fun i => x (.inl i)) + fun i => x (.inr i)) = 0 := funext fun i => congrFun e (.inl i)

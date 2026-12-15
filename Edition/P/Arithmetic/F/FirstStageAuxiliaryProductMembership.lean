@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.A
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination
 
-namespace IndicatorWeightBounds
+namespace MainProof5
 
 section gen
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
@@ -68,11 +68,11 @@ theorem prod_mem_weight_at_most5 {α : Type} (S : Finset α) (f : α → CoordPo
 
 end gen
 
-section pairSet
+section exists_generic_point_endomorphism
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
 
 theorem prod_weight_bound_and_mem_sup3 {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (A : α → Submodule K (CoordPolynomial K dep))
-    (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hBetaLe : e + a ≤ β) (hbLe : b ≤ β) (hcLe4 : c ≤ β)
+    (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hEAddLe : e + a ≤ β) (hbLe : b ≤ β) (hcLe4 : c ≤ β)
     (hA : ∀ i, A i ≤ weightAtMost p dep K ω e)
     (hy : ∀ i, y i ∈ A i * weightAtMost p dep K ω a ⊔ M * weightAtMost p dep K ω b) (hc : ∀ i, y i ∈ weightAtMost p dep K ω c)
     (S : Finset α) :
@@ -100,7 +100,7 @@ theorem prod_weight_bound_and_mem_sup3 {α : Type} [DecidableEq α] (M : Submodu
     rw [e1]
     refine add_mem (add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)) (Submodule.mem_sup_right ?_)
     · exact mem_mul_weight_at_most_mono _ (mul_mem_prod_mul_weight_at_most _ _ hy1 hx1) (by push_cast; linarith)
-    · exact mem_mul_weight_at_most_mono _ (mul_mem_mul_weight_at_most_right M hy2 hx1Weight) (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hBetaLe hn])
+    · exact mem_mul_weight_at_most_mono _ (mul_mem_mul_weight_at_most_right M hy2 hx1Weight) (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hEAddLe hn])
     · exact mem_mul_weight_at_most_mono _ (mul_mem_mul_weight_at_most_left M (hc j) hx2) (by push_cast; nlinarith)
 
 theorem aeval_bivariate_monomial (U : Fin 2 → CoordPolynomial K dep) (s : Fin 2 →₀ ℕ) (c : K) :
@@ -153,7 +153,7 @@ theorem aeval_sub_aeval_mem_mul_weight_at_most2 (M : Submodule K (CoordPolynomia
     (mem_mul_weight_at_most_mono M (mul_mem_mul_weight_at_most_left M (pow_mem_weight_le (hU' 0) _) (pow_sub_pow_mem_mul_weight_at_most3 M he (hU 1) (hU' 1) (hd 1) _)) ?_) <;>
     nlinarith [mul_le_mul_of_nonneg_right h2 he]
 
-end pairSet
+end exists_generic_point_endomorphism
 
 section copy
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
@@ -232,7 +232,7 @@ theorem unit_product_pair_lift_weight_bound {r m : ℕ} (j : Fin 2) : wittFroben
 
 end copy
 
-section hFirstCoord2
+section PadicPrime
 variable {p : ℕ} [Fact p.Prime]
 
 theorem lift_pair_sub_mem_relation_mul (hR : frobeniusRelationsMembership) (r m k : ℕ) (hk : 1 ≤ k) (h : MvPolynomial (Fin 2) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)) (δ : ℕ)
@@ -251,7 +251,7 @@ theorem lift_pair_sub_mem_relation_mul (hR : frobeniusRelationsMembership) (r m 
       linearPair _ r 1 - unitProductPair _ r 1 from rfl, ← rel_four_add_three_eq_pair_sub_one, map_add]
     exact mem_mul_weight_at_most_zero _ (add_mem (hR p r m k 4 hk) (hR p r m k 3 hk))
 
-end hFirstCoord2
+end PadicPrime
 
 section weight_bound_of_four_indicators
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {r m : ℕ}
@@ -267,25 +267,25 @@ theorem weight_bound_of_four_indicators {Q : CoordPolynomial K (auxVarDepth r m)
       ω AuxVar2.unitB * indicatorWeight2 {AuxVar2.unitB} x + (∑ y, ω y) * indicatorWeight2 ({AuxVar2.prodA, AuxVar2.base_specialization, AuxVar2.unitA, AuxVar2.unitB}ᶜ) x := by
     intro x
     have n1 := mul_nonneg (hω AuxVar2.prodA) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.prodA} x)
-    have hFirstBound4 := mul_nonneg (hω AuxVar2.base_specialization) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.base_specialization} x)
-    have sampleDegrees := mul_nonneg (hω AuxVar2.unitA) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.unitA} x)
-    have hPeriod2 := mul_nonneg (hω AuxVar2.unitB) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.unitB} x)
-    have hPeriod3 := mul_nonneg hS (SevenSlotEmbedding.indicatorWeight_nonneg ({AuxVar2.prodA, AuxVar2.base_specialization, AuxVar2.unitA, AuxVar2.unitB}ᶜ) x)
+    have hProdBWeightNonneg := mul_nonneg (hω AuxVar2.base_specialization) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.base_specialization} x)
+    have hUnitAWeightNonneg := mul_nonneg (hω AuxVar2.unitA) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.unitA} x)
+    have hUnitBWeightNonneg := mul_nonneg (hω AuxVar2.unitB) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.unitB} x)
+    have hComplWeightNonneg := mul_nonneg hS (SevenSlotEmbedding.indicatorWeight_nonneg ({AuxVar2.prodA, AuxVar2.base_specialization, AuxVar2.unitA, AuxVar2.unitB}ᶜ) x)
     by_cases hx : x ∈ ({AuxVar2.prodA, AuxVar2.base_specialization, AuxVar2.unitA, AuxVar2.unitB} : Finset (AuxVar2 r))
     · simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl
       · have : indicatorWeight2 {AuxVar2.prodA} (AuxVar2.prodA : AuxVar2 r) = 1 := by simp [indicatorWeight2]
         rw [this] at n1 ⊢; linarith
       · have : indicatorWeight2 {AuxVar2.base_specialization} (AuxVar2.base_specialization : AuxVar2 r) = 1 := by simp [indicatorWeight2]
-        rw [this] at hFirstBound4 ⊢; linarith
+        rw [this] at hProdBWeightNonneg ⊢; linarith
       · have : indicatorWeight2 {AuxVar2.unitA} (AuxVar2.unitA : AuxVar2 r) = 1 := by simp [indicatorWeight2]
-        rw [this] at sampleDegrees ⊢; linarith
+        rw [this] at hUnitAWeightNonneg ⊢; linarith
       · have : indicatorWeight2 {AuxVar2.unitB} (AuxVar2.unitB : AuxVar2 r) = 1 := by simp [indicatorWeight2]
-        rw [this] at hPeriod2 ⊢; linarith
+        rw [this] at hUnitBWeightNonneg ⊢; linarith
     · have : indicatorWeight2 ({AuxVar2.prodA, AuxVar2.base_specialization, AuxVar2.unitA, AuxVar2.unitB}ᶜ) x = 1 := by
         show (if x ∈ ({AuxVar2.prodA, AuxVar2.base_specialization, AuxVar2.unitA, AuxVar2.unitB}ᶜ : Finset (AuxVar2 r)) then (1 : ℝ) else 0) = 1
         exact if_pos (Finset.mem_compl.2 hx)
-      rw [this] at hPeriod3 ⊢
+      rw [this] at hComplWeightNonneg ⊢
       have := Finset.single_le_sum (fun y _ => hω y) (Finset.mem_univ x)
       linarith
   refine mem_weightAtMost_iff.2 fun a ha => ?_
@@ -295,11 +295,11 @@ theorem weight_bound_of_four_indicators {Q : CoordPolynomial K (auxVarDepth r m)
       ω AuxVar2.unitB * indexWeight p (indicatorWeight2 {AuxVar2.unitB}) a + (∑ y, ω y) * indexWeight p (indicatorWeight2 ({AuxVar2.prodA, AuxVar2.base_specialization, AuxVar2.unitA, AuxVar2.unitB}ᶜ)) a := by
     simp only [index_weight_eq_sum_support3, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun v _ => by ring
-  have k1_2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h1 a ha) (hω AuxVar2.prodA)
-  have k2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h2 a ha) (hω AuxVar2.base_specialization)
-  have hLower8 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h3 a ha) (hω AuxVar2.unitA)
-  have hFirstTerm := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h4 a ha) (hω AuxVar2.unitB)
-  have hMulLe18 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h5 a ha) hS
+  have hAuxWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h1 a ha) (hω AuxVar2.prodA)
+  have hProdBWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h2 a ha) (hω AuxVar2.base_specialization)
+  have hUnitAWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h3 a ha) (hω AuxVar2.unitA)
+  have hUnitBWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h4 a ha) (hω AuxVar2.unitB)
+  have hSWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h5 a ha) hS
   have := indexWeight_mono (p := p) hle a
   rw [e] at this
   linarith
@@ -340,28 +340,28 @@ theorem witt_degree_bound_le_succ (r m : ℕ) (j : Fin 2) :
   · exact (((hu AuxVar2.unitA).pow r).mul (hu AuxVar2.prodA)).of_eq2 (by push_cast; ring)
   · exact (((hu AuxVar2.unitB).pow r).mul (hu AuxVar2.base_specialization)).of_eq2 (by push_cast; ring)
 
-theorem eval_mem_auxiliary_span_mul (hFAux5 : auxiliaryEvaluationFactorization) (hKMulAux : factoredQuotientMembership) {r s l m k : ℕ} (hr : 2 ≤ r) (hl : 2 * s + 1 ≤ l) (hp : r ^ 2 < p)
+theorem eval_mem_auxiliary_span_mul (hAuxFactorization : auxiliaryEvaluationFactorization) (hFactoredQuotient : factoredQuotientMembership) {r s l m k : ℕ} (hr : 2 ≤ r) (hl : 2 * s + 1 ≤ l) (hp : r ^ 2 < p)
     (hk : auxiliaryWeightBound r s l m ≤ k) (τ : AuxVar2 r → ℝ) (hτ : ∀ x, 0 ≤ τ x) (δ : ℕ) {x : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1))}
     (hx : x ∈ auxiliaryProductSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ) :
     ev (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p _ r m) x ∈
       Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (admissibleEnergyFactors p r s l m k τ) *
         weightAtMost p (auxVarDepth r m) _ 1 (2 * unitFactorExponent r s l m + ((r : ℝ) + 1) * δ) := by
-  have homogeneous_eq_span_variable_pow : auxiliaryProductSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ ≤
+  have hResidueClosureLe : auxiliaryProductSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ ≤
       (Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (admissibleEnergyFactors p r s l m k τ) *
         weightAtMost p (auxVarDepth r m) _ 1 (2 * unitFactorExponent r s l m + ((r : ℝ) + 1) * δ)).comap
         (ev (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p _ r m)).toLinearMap := by
     refine Submodule.span_le.2 ?_
     rintro _ ⟨P, hP, A, hA, rfl⟩
     rw [SetLike.mem_coe, Submodule.mem_comap, AlgHom.toLinearMap_apply, map_mul]
-    obtain ⟨CoordinateFamily, hE, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, first_size_le_two_pow_T⟩ := hFAux5 p r s l m P hr hl hp hP
-    have hK := hKMulAux p r s l m k P CoordinateFamily hr hl hp hk hP hE
-    have hDegree := weight_bound_of_four_indicators (p := p) 1 (fun _ => zero_le_one) b1 b2 first_index_card_le_two_pow_T first_construction_cost_le_size first_size_le_two_pow_T
-    have hkBound2 := indicator_sum_le_auxiliary_bound s l m hr
-    have hPAux : CoordinateFamily ∈ admissibleEnergyFactors p r s l m k τ := by
-      refine ⟨hK, mem_weight_at_most_of_le15 hDegree ?_, weight_bound_of_four_indicators τ hτ b1 b2 first_index_card_le_two_pow_T first_construction_cost_le_size first_size_le_two_pow_T⟩
+    obtain ⟨CoordinateFamily, hE, hScaledLeTwoPow, hTagCapacityBound, hIndexCardLeTwoPow, hCostLeSize, hSizeLeTwoPow⟩ := hAuxFactorization p r s l m P hr hl hp hP
+    have hK := hFactoredQuotient p r s l m k P CoordinateFamily hr hl hp hk hP hE
+    have hUnitWeightProp := weight_bound_of_four_indicators (p := p) 1 (fun _ => zero_le_one) hScaledLeTwoPow hTagCapacityBound hIndexCardLeTwoPow hCostLeSize hSizeLeTwoPow
+    have hThresholdLeK := indicator_sum_le_auxiliary_bound s l m hr
+    have hWittMemAuxGen : CoordinateFamily ∈ admissibleEnergyFactors p r s l m k τ := by
+      refine ⟨hK, mem_weight_at_most_of_le15 hUnitWeightProp ?_, weight_bound_of_four_indicators τ hτ hScaledLeTwoPow hTagCapacityBound hIndexCardLeTwoPow hCostLeSize hSizeLeTwoPow⟩
       simp only [Pi.one_apply, one_mul]
       have : ((2 * (baseMultiplicity m * (l + s)) + 2 * (baseMultiplicity m * (l + 2 * s * r)) : ℕ) : ℝ) ≤ (auxiliaryWeightBound r s l m : ℝ) := by
-        exact_mod_cast hkBound2
+        exact_mod_cast hThresholdLeK
       push_cast at this ⊢
       linarith
     rw [hE]
@@ -370,15 +370,15 @@ theorem eval_mem_auxiliary_span_mul (hFAux5 : auxiliaryEvaluationFactorization) 
       simpa using homogeneous_frobenius_lift_mem_weight_at_most (p := p) (dep := auxVarDepth r m) (fun _ => Nat.le_add_left 1 m) (isHomogeneous_X (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) y)
     have hab : frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB ∈ weightAtMost p (auxVarDepth r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 (1 + 1) :=
       mul_mem_weightAtMost (hX AuxVar2.unitA) (hX AuxVar2.unitB)
-    have hMapEq6 := SevenSlotEmbedding.ev_mem_degreeSubmodule (p := p) (dep := auxVarDepth r m) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (m := m)
+    have hDegreeCalc := SevenSlotEmbedding.ev_mem_degreeSubmodule (p := p) (dep := auxVarDepth r m) (K := AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (m := m)
       (fun _ => le_rfl) (c := r + 1) (z := auxiliaryWittPair p _ r m) (witt_degree_bound_le_succ r m) hA
     rw [show (frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ unitFactorExponent r s l m * CoordinateFamily *
         ev (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p _ r m) A =
         CoordinateFamily * ((frobeniusLiftVar p _ r m AuxVar2.unitA * frobeniusLiftVar p _ r m AuxVar2.unitB) ^ unitFactorExponent r s l m *
           ev (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (constantDepth 2 (m + 1)) (auxiliaryWittPair p _ r m) A) by ring]
-    refine Submodule.mul_mem_mul (Submodule.subset_span hPAux) (mem_weight_at_most_of_le15 (mul_mem_weightAtMost (pow_mem_weight_le hab _) hMapEq6) ?_)
+    refine Submodule.mul_mem_mul (Submodule.subset_span hWittMemAuxGen) (mem_weight_at_most_of_le15 (mul_mem_weightAtMost (pow_mem_weight_le hab _) hDegreeCalc) ?_)
     push_cast; linarith
-  exact homogeneous_eq_span_variable_pow hx
+  exact hResidueClosureLe hx
 
 end LocalFactorNetworks
 
@@ -399,12 +399,12 @@ theorem mem_null_succ4 {K : Type} [Field K] {ι κ φ : Type} {n k : ℕ} {rr : 
   rw [ArithmeticCore.null]
   exact Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩, (Submodule.mem_iInf _).2 h3⟩)
 
-theorem map_weightAtMost_embedCopy_le (hWittInput : copyEmbeddingProperties) (d r m k : ℕ) (i : Fin d) (x : ℝ) :
+theorem map_weightAtMost_embedCopy_le (hCopyEmbedding : copyEmbeddingProperties) (d r m k : ℕ) (i : Fin d) (x : ℝ) :
     (weightAtMost p (auxVarDepth r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 x).map (wittCoordinateInclusion p _ d r m i).toLinearMap ≤
       weightAtMost p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 x :=
-  Submodule.map_le_iff_le_comap.2 fun Q hQ => (hWittInput p d r m k i).2.2 1 x Q hQ
+  Submodule.map_le_iff_le_comap.2 fun Q hQ => (hCopyEmbedding p d r m k i).2.2 1 x Q hQ
 
-theorem embed_copy_mem_span_mul_sup_rel (hWittInput : copyEmbeddingProperties) (d r m k : ℕ) (i : Fin d) (S : Set (CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)))
+theorem embed_copy_mem_span_mul_sup_rel (hCopyEmbedding : copyEmbeddingProperties) (d r m k : ℕ) (i : Fin d) (S : Set (CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)))
     (a b : ℝ) {x : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)}
     (hx : x ∈ Submodule.span _ S * weightAtMost p (auxVarDepth r m) _ 1 a ⊔ auxRelationSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m k * weightAtMost p (auxVarDepth r m) _ 1 b) :
     wittCoordinateInclusion p _ d r m i x ∈ Submodule.span _ ((wittCoordinateInclusion p _ d r m i).toLinearMap '' S) * weightAtMost p (copiedAuxVarDepth d r m) _ 1 a ⊔
@@ -414,18 +414,18 @@ theorem embed_copy_mem_span_mul_sup_rel (hWittInput : copyEmbeddingProperties) (
   refine add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)
   · have := map_mem_mul_of_mem_mul (wittCoordinateInclusion p _ d r m i) hu
     rw [Submodule.map_span] at this
-    exact mem_submodule_mul_mono le_rfl (map_weightAtMost_embedCopy_le hWittInput d r m k i a) this
-  · exact mem_submodule_mul_mono (hWittInput p d r m k i).1 (map_weightAtMost_embedCopy_le hWittInput d r m k i b) (map_mem_mul_of_mem_mul _ hWitness)
+    exact mem_submodule_mul_mono le_rfl (map_weightAtMost_embedCopy_le hCopyEmbedding d r m k i a) this
+  · exact mem_submodule_mul_mono (hCopyEmbedding p d r m k i).1 (map_weightAtMost_embedCopy_le hCopyEmbedding d r m k i b) (map_mem_mul_of_mem_mul _ hWitness)
 
-theorem embed_copy_mem_energy_sup_rel_mul (hWittInput : copyEmbeddingProperties) (d r m k : ℕ) (i : Fin d) (G : ℕ) (x : ℝ) {Q : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)}
+theorem embed_copy_mem_energy_sup_rel_mul (hCopyEmbedding : copyEmbeddingProperties) (d r m k : ℕ) (i : Fin d) (G : ℕ) (x : ℝ) {Q : CoordPolynomial (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (auxVarDepth r m)}
     (hQ : Q ∈ (Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) {frobeniusLiftVar p _ r m AuxVar2.energy ^ G} ⊔ auxRelationSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) r m k) *
       weightAtMost p (auxVarDepth r m) _ 1 x) :
     wittCoordinateInclusion p _ d r m i Q ∈ (Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) _ (X (AuxVar2.energy, i)) ^ G} ⊔
       copiedRelationSpace p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k) * weightAtMost p (copiedAuxVarDepth d r m) _ 1 x := by
-  refine mem_submodule_mul_mono ?_ (map_weightAtMost_embedCopy_le hWittInput d r m k i x) (map_mem_mul_of_mem_mul (wittCoordinateInclusion p _ d r m i) hQ)
+  refine mem_submodule_mul_mono ?_ (map_weightAtMost_embedCopy_le hCopyEmbedding d r m k i x) (map_mem_mul_of_mem_mul (wittCoordinateInclusion p _ d r m i) hQ)
   rw [Submodule.map_sup, Submodule.map_span, Set.image_singleton]
-  refine sup_le_sup (le_of_eq ?_) (hWittInput p d r m k i).1
-  rw [AlgHom.toLinearMap_apply, map_pow, frobeniusLiftVar, (hWittInput p d r m k i).2.1, rename_X]
+  refine sup_le_sup (le_of_eq ?_) (hCopyEmbedding p d r m k i).1
+  rw [AlgHom.toLinearMap_apply, map_pow, frobeniusLiftVar, (hCopyEmbedding p d r m k i).2.1, rename_X]
 
 theorem frobenius_lift_X_mem_weight_at_most6 (d r m : ℕ) (y : AuxVar2 r × Fin d) :
     wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X y) ∈ weightAtMost p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 1 := by
@@ -439,11 +439,11 @@ theorem prod_mem_relation_null_submodule {d r s l m κ k : ℕ} (τ : AuxVar2 r 
       g i ∈ weightAtMost p (copiedAuxVarDepth d r m) _ (fun x => τ x.1) (auxiliaryIndicatorBound r s l m τ) ∧
       g i ∈ (Submodule.span _ {wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (AuxVar2.energy, i)) ^ (baseMultiplicity m * (l - (2 * s + 1)))} ⊔
         copiedRelationSpace p _ d r m k) * weightAtMost p (copiedAuxVarDepth d r m) _ 1 (auxiliaryWeightBound r s l m)) :
-    ∏ i, g i ∈ relationNullSubmodule p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (vanishingOrders d s l m κ) 1 := by
+    ∏ i, g i ∈ relationNullSubmodule p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (dyadicPairEntry d s l m κ) 1 := by
   classical
   have hG : (0 : ℝ) ≤ ((baseMultiplicity m * (l - (2 * s + 1)) : ℕ) : ℝ) := Nat.cast_nonneg _
   have hK0 : (0 : ℝ) ≤ (auxiliaryWeightBound r s l m : ℝ) := Nat.cast_nonneg _
-  have hCast : (d : ℝ) * ((auxiliaryWeightBound r s l m : ℝ) + ((baseMultiplicity m * (l - (2 * s + 1)) : ℕ) : ℝ)) ≤ k := by exact_mod_cast hk
+  have hkReal : (d : ℝ) * ((auxiliaryWeightBound r s l m : ℝ) + ((baseMultiplicity m * (l - (2 * s + 1)) : ℕ) : ℝ)) ≤ k := by exact_mod_cast hk
   have hPowDvdPow : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   have hA : ∀ i : Fin d, Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)
       {wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (AuxVar2.energy, i)) ^ (baseMultiplicity m * (l - (2 * s + 1)))} ≤
@@ -457,10 +457,10 @@ theorem prod_mem_relation_null_submodule {d r s l m κ k : ℕ} (τ : AuxVar2 r 
     le_rfl (by linarith) (by linarith) hA hy (fun i => (hg i).1) Finset.univ).2
   simp only [Finset.card_univ, Fintype.card_fin] at hP
   have hU : ∏ i : Fin d, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (AuxVar2.energy, i)) ^ (baseMultiplicity m * (l - (2 * s + 1))) =
-      (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r 0, i))) ^ vanishingOrders d s l m κ 0 := by
+      (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r 0, i))) ^ dyadicPairEntry d s l m κ 0 := by
     rw [Finset.prod_pow]; rfl
   refine mem_null_succ4 (rr := copiedWittRelations p _ d r m) (τ := fun x => τ x.1) (γ := indicatorWeight d r s l m κ τ)
-    (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r j, i))) ^ vanishingOrders d s l m κ j)
+    (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r j, i))) ^ dyadicPairEntry d s l m κ j)
     (j := 0) ?_ ?_ fun f => ?_
   · refine mem_weight_at_most_of_le15 (prod_mem_weight_at_most5 _ g _ fun i _ => (hg i).1) ?_
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -490,11 +490,11 @@ theorem product_bound_le_half_required_degree {d r : ℕ} (s l m κ δ : ℕ) (h
   have h1 : r ^ 4 * (baseMultiplicity m * l) ≤ r ^ 4 * (baseMultiplicity m * (l + s + 1)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega))
   have h2 : r ^ 4 * (baseMultiplicity m * (l + s)) ≤ r ^ 4 * (baseMultiplicity m * (l + s + 1)) :=
     Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega))
-  have hGLePow : κ + 1 ≤ degreeStepFactor d κ (d + 1) := by
+  have hKappaSuccLe : κ + 1 ≤ degreeStepFactor d κ (d + 1) := by
     unfold degreeStepFactor
     exact Nat.le_mul_of_pos_left _ (Nat.pow_pos (by omega : 0 < 8 * d))
   have h3 : (r + 1) * δ ≤ (50 * r ^ 4) * degreeStepFactor d κ (d + 1) :=
-    (Nat.mul_le_mul_left _ (by omega : δ ≤ κ + 1)).trans (Nat.mul_le_mul (by omega) hGLePow)
+    (Nat.mul_le_mul_left _ (by omega : δ ≤ κ + 1)).trans (Nat.mul_le_mul (by omega) hKappaSuccLe)
   have e2 : requiredDegree d r s l m κ / 2 = d * (50 * (r ^ 4 * (baseMultiplicity m * (l + s + 1))) + 50 * r ^ 4 * degreeStepFactor d κ (d + 1)) := by
     unfold requiredDegree
     rw [show 100 * d * r ^ 4 * (baseMultiplicity m * (l + s + 1) + degreeStepFactor d κ (d + 1)) =
@@ -516,52 +516,52 @@ theorem energy_bound_le_required_degree {d r : ℕ} (s l m κ : ℕ) (hr : 2 ≤
   rw [e2, e1]
   exact Nat.mul_le_mul_left _ (by omega)
 
-end IndicatorWeightBounds
+end MainProof5
 
-open IndicatorWeightBounds in
+open MainProof5 in
 theorem first_stage_membership2 : MainMembershipStatement := by
-  intro hPreliminary hR hWittInput hFAux5 hKMulAux s l m κ d r k hd hr hl hk p _ hp h δ h0 hh hδ hSmooth τ hτ
-  obtain ⟨hR5, -, hPreliminaryBound⟩ := hPreliminary s l m κ d r hd hr
+  intro hExistsParam hR hCopyEmbedding hAuxFactorization hFactoredQuotient s l m κ d r k hd hr hl hk p _ hp h δ h0 hh hδ hDeltaHyp τ hτ
+  obtain ⟨witness, -, hPreliminaryBound⟩ := hExistsParam s l m κ d r hd hr
   have hrp : r ^ 2 < p := by omega
-  have hkBound2 : auxiliaryWeightBound r s l m ≤ k := by omega
-  have hkBound5 : 1 ≤ k := by omega
+  have hThresholdLeK : auxiliaryWeightBound r s l m ≤ k := by omega
+  have hOneLeK : 1 ≤ k := by omega
   have htd : h.totalDegree ≤ δ := (hh.totalDegree h0).le
-  have hBase4 : wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (linearPair _ r) h) ∈
+  have hFrobLiftEvalMem : wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (linearPair _ r) h) ∈
       Submodule.span _ (admissibleEnergyFactors p r s l m k τ) * weightAtMost p (auxVarDepth r m) _ 1 (2 * unitFactorExponent r s l m + ((r : ℝ) + 1) * δ) ⊔
         auxRelationSpace p _ r m k * weightAtMost p (auxVarDepth r m) _ 1 (δ * ((r : ℝ) + 1)) := by
-    have hE := eval_mem_auxiliary_span_mul hFAux5 hKMulAux hr hl hrp hkBound2 τ hτ δ hSmooth
+    have hE := eval_mem_auxiliary_span_mul hAuxFactorization hFactoredQuotient hr hl hrp hThresholdLeK τ hτ δ hDeltaHyp
     rw [ev_aux_pair_frobeniusLift] at hE
     rw [← sub_add_cancel (wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (linearPair _ r) h)) (wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (unitProductPair _ r) h))]
-    exact add_mem (Submodule.mem_sup_right (lift_pair_sub_mem_relation_mul hR r m k hkBound5 h δ htd)) (Submodule.mem_sup_left hE)
-  have hDegreeOne : wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (linearPair _ r) h) ∈ weightAtMost p (auxVarDepth r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 (δ * 1) := by
+    exact add_mem (Submodule.mem_sup_right (lift_pair_sub_mem_relation_mul hR r m k hOneLeK h δ htd)) (Submodule.mem_sup_left hE)
+  have hFrobLiftMem : wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (linearPair _ r) h) ∈ weightAtMost p (auxVarDepth r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) 1 (δ * 1) := by
     rw [alg_hom_map_aeval]; exact aeval_mem_weight_at_most2 zero_le_one _ (fun j => linear_pair_lift_weight_bound j) h δ htd
   have hyi : ∀ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) _ (polynomialCopy _ d r h i) =
       wittCoordinateInclusion p _ d r m i (wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (linearPair _ r) h)) := fun i => by
-    rw [polynomial_copy_eq_rename]; exact ((hWittInput p d r m k i).2.1 _).symm
-  have hF3 : wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) _ (stageProduct2 (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r h κ δ 0) =
+    rw [polynomial_copy_eq_rename]; exact ((hCopyEmbedding p d r m k i).2.1 _).symm
+  have hFrobLiftZeroEq : wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) _ (stageProduct2 (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r h κ δ 0) =
       ∏ i, wittCoordinateInclusion p _ d r m i (wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (linearPair _ r) h)) := by
     rw [← Finset.prod_congr rfl (fun i _ => hyi i), ← map_prod]
     congr 1
     simp [stageProduct2]
-  rw [hF3]
+  rw [hFrobLiftZeroEq]
   have hg0 : (0 : ℝ) ≤ unitFactorExponent r s l m := Nat.cast_nonneg _
   have hK0 : (0 : ℝ) ≤ auxiliaryWeightBound r s l m := Nat.cast_nonneg _
   have hr0 : (0 : ℝ) ≤ r := Nat.cast_nonneg _
   have hDeltaNonneg : (0 : ℝ) ≤ δ := Nat.cast_nonneg _
   have hPowDvdPow : (0 : ℝ) ≤ d := Nat.cast_nonneg _
-  have hrDelta := mul_nonneg hr0 hDeltaNonneg
-  have hCoeffAux4 : ∀ i, Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ((wittCoordinateInclusion p _ d r m i).toLinearMap '' admissibleEnergyFactors p r s l m k τ) ≤
+  have hMulNonneg := mul_nonneg hr0 hDeltaNonneg
+  have hSpanEmbedLe : ∀ i, Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ((wittCoordinateInclusion p _ d r m i).toLinearMap '' admissibleEnergyFactors p r s l m k τ) ≤
       weightAtMost p (copiedAuxVarDepth d r m) _ 1 (auxiliaryWeightBound r s l m) := fun i =>
-    Submodule.span_le.2 (by rintro _ ⟨Q, hQ, rfl⟩; exact (hWittInput p d r m k i).2.2 1 _ Q hQ.2.1)
+    Submodule.span_le.2 (by rintro _ ⟨Q, hQ, rfl⟩; exact (hCopyEmbedding p d r m k i).2.2 1 _ Q hQ.2.1)
   have hP := (prod_weight_bound_and_mem_sup3 (copiedRelationSpace p _ d r m k) (fun i => Submodule.span _ ((wittCoordinateInclusion p _ d r m i).toLinearMap '' admissibleEnergyFactors p r s l m k τ))
     (fun i => wittCoordinateInclusion p _ d r m i (wittFrobeniusSubstitution p (auxVarDepth r m) _ (aeval (linearPair _ r) h)))
-    (β := (auxiliaryWeightBound r s l m : ℝ) + (2 * unitFactorExponent r s l m + ((r : ℝ) + 1) * δ)) le_rfl (by nlinarith) (by nlinarith) hCoeffAux4
-    (fun i => embed_copy_mem_span_mul_sup_rel hWittInput d r m k i _ _ _ hBase4) (fun i => (hWittInput p d r m k i).2.2 1 _ _ hDegreeOne) Finset.univ).2
+    (β := (auxiliaryWeightBound r s l m : ℝ) + (2 * unitFactorExponent r s l m + ((r : ℝ) + 1) * δ)) le_rfl (by nlinarith) (by nlinarith) hSpanEmbedLe
+    (fun i => embed_copy_mem_span_mul_sup_rel hCopyEmbedding d r m k i _ _ _ hFrobLiftEvalMem) (fun i => (hCopyEmbedding p d r m k i).2.2 1 _ _ hFrobLiftMem) Finset.univ).2
   simp only [Finset.card_univ, Fintype.card_fin] at hP
   have hb := (Nat.cast_le (α := ℝ)).2 (product_bound_le_half_required_degree s l m κ δ hd hr hδ)
   push_cast at hb
-  have projectiveStar : ∏ i, Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ((wittCoordinateInclusion p _ d r m i).toLinearMap '' admissibleEnergyFactors p r s l m k τ) ≤
-      relationNullSubmodule p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (vanishingOrders d s l m κ) 1 := by
+  have hProdSpanEmbedLe : ∏ i, Submodule.span (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ((wittCoordinateInclusion p _ d r m i).toLinearMap '' admissibleEnergyFactors p r s l m k τ) ≤
+      relationNullSubmodule p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (dyadicPairEntry d s l m κ) 1 := by
     rw [Submodule.prod_span]
     refine Submodule.span_le.2 fun z hz => ?_
     rw [Set.mem_finset_prod] at hz
@@ -569,10 +569,10 @@ theorem first_stage_membership2 : MainMembershipStatement := by
     refine prod_mem_relation_null_submodule τ ((energy_bound_le_required_degree s l m κ hr).trans hk) g fun i => ?_
     obtain ⟨Q, hQ, hImageEq⟩ := hg (Finset.mem_univ i)
     rw [← hImageEq]
-    exact ⟨(hWittInput p d r m k i).2.2 1 _ Q hQ.2.1, (hWittInput p d r m k i).2.2 τ _ Q hQ.2.2, embed_copy_mem_energy_sup_rel_mul hWittInput d r m k i _ _ hQ.1⟩
+    exact ⟨(hCopyEmbedding p d r m k i).2.2 1 _ Q hQ.2.1, (hCopyEmbedding p d r m k i).2.2 τ _ Q hQ.2.2, embed_copy_mem_energy_sup_rel_mul hCopyEmbedding d r m k i _ _ hQ.1⟩
   obtain ⟨u, hu, v, hWitness, huv⟩ := Submodule.mem_sup.1 hP
   rw [← huv]
-  refine add_mem (mem_submodule_mul_mono (projectiveStar.trans le_sup_left) (weight_at_most_mono12 ?_) hu) (mem_submodule_mul_mono le_sup_right (weight_at_most_mono12 ?_) hWitness)
+  refine add_mem (mem_submodule_mul_mono (hProdSpanEmbedLe.trans le_sup_left) (weight_at_most_mono12 ?_) hu) (mem_submodule_mul_mono le_sup_right (weight_at_most_mono12 ?_) hWitness)
   · nlinarith [mul_nonneg hPowDvdPow hK0]
   · nlinarith
 

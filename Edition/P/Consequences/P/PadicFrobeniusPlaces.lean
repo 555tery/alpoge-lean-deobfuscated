@@ -12,7 +12,7 @@ import P.Consequences.L.LogCotangentIntermediateStatements
 noncomputable section
 namespace ArithmeticResults.LogCotangent2
 namespace frobeniusPlaceExists
-open NumberField ArithBounds.importedTwoVarietyStatement
+open NumberField ArithBounds.Embedding6
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -186,7 +186,7 @@ theorem exists_padic_frobenius (F : Type) [Field F] [NumberField F] [Algebra F E
   have hpP : (p : 𝓞 F) ∈ P := by
     show algebraMap (𝓞 F) (𝓞 E) p ∈ Q
     rw [map_natCast, hQ, show (((p : 𝓞 E)) : E) = p from map_natCast _ p, map_natCast,
-      ImportedEmbedding.norm_natCast_lt_one_iff_dvd]
+      torsionInput.norm_natCast_lt_one_iff_dvd]
   have hP0 : P ≠ ⊥ := fun h => (Fact.out : p.Prime).ne_zero (by
     have := h ▸ hpP
     exact_mod_cast Ideal.mem_bot.1 this)
@@ -241,7 +241,7 @@ theorem exists_uniformizer_norm_powers (K : AlgebraicIntermediateField) [NumberF
     norm_num)
   have hp0 : (0 : ℝ) < (p : ℝ)⁻¹ := inv_pos.2 (Nat.cast_pos.2 (Fact.out : p.Prime).pos)
   have hp1 : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ (Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt)
-  have hpn : ‖ι (p : K)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact ImportedEmbedding.norm_prime_eq_inv3
+  have hpn : ‖ι (p : K)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact torsionInput.norm_prime_eq_inv3
   have hc : ‖ι π‖ < 1 := by
     refine lt_of_le_of_ne hc1 fun h => ?_
     have := IndexSet.norm_eq_uniformizer_norm_pow ι hπ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero : (p : K) ≠ 0)
@@ -303,7 +303,7 @@ theorem finite_inertia_values (F : IntermediateField k E) [FiniteDimensional k F
   obtain ⟨π, N, hN⟩ := exists_uniformizer_norm_powers F' eA
   refine ((Set.finite_Iio N).image fun m => (normValuationSubring hE5).valuation (φ.symm (π ^ m))).subset ?_
   rintro γ ⟨hlo, hhi, a, ha, rfl⟩
-  have hp : ‖hE5 (p : E)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact ImportedEmbedding.norm_prime_eq_inv3
+  have hp : ‖hE5 (p : E)‖ = (p : ℝ)⁻¹ := by rw [map_natCast]; exact torsionInput.norm_prime_eq_inv3
   rw [valuation_le_iff_norm_le, hp] at hlo
   rw [← map_one (normValuationSubring hE5).valuation, valuation_le_iff_norm_le, map_one, norm_one] at hhi
   obtain ⟨w, hw⟩ := step a ha
@@ -331,7 +331,7 @@ theorem frobenius_place_exists : frobeniusPlaceExists := by
   let hE5 := eA.comp (φ : E →+* RationalAlgebraicClosure)
   refine ⟨p, normValuationSubring hE5, hp, ?_, fun t ht => ?_, fun F hF => ⟨?_, finite_inertia_values F φ eA⟩⟩
   · rw [valuation_lt_one_iff_norm, map_natCast]
-    exact ImportedEmbedding.norm_natCast_lt_one_iff_dvd.2 dvd_rfl
+    exact torsionInput.norm_natCast_lt_one_iff_dvd.2 dvd_rfl
   · have hlt : (d t).natAbs < p := lt_of_lt_of_le (Nat.lt_succ_self _)
       ((Finset.le_sup (f := fun t => (d t).natAbs + 1) ht).trans hMonic)
     have := norm_le_one_of_is_integral2 ((hdi t).map hE5.toIntAlgHom)

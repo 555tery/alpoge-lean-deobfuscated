@@ -95,7 +95,8 @@ theorem binomial_weight_total_degree_le {G k : ℕ} (hk : k ≤ G) : (binomialWe
   omega
 
 theorem power_difference_term_degree_bounds (G j : ℕ) (hj : j < G) :
-    (X (AuxVar2.s, i) * (X (AuxVar2.m, i) ^ j * substitutedLinearForm K r i ^ (G - 1 - j)) : MvPolynomial (AuxVar2 r × Fin d) K).totalDegree
+    (X (AuxVar2.s, i) * (X (AuxVar2.m, i) ^ j * substitutedLinearForm K r i ^ (G - 1 - j)) :
+        MvPolynomial (AuxVar2 r × Fin d) K).totalDegree
       ≤ 2 * G - 1 - j ∧
     (X (AuxVar2.m, i) ^ j * substitutedLinearForm K r i ^ (G - 1 - j) : MvPolynomial (AuxVar2 r × Fin d) K).totalDegree ≤ 2 * G := by
   have h1 := totalDegree_mul (X (AuxVar2.s, i) : MvPolynomial (AuxVar2 r × Fin d) K)
@@ -112,7 +113,8 @@ theorem power_difference_sum_degree_le (G : ℕ) : (powerDifferenceSum K r i G).
 theorem s_mul_power_difference_sum_degree_le (G : ℕ) : (X (AuxVar2.s, i) * powerDifferenceSum K r i G).totalDegree ≤ 2 * G := by
   unfold powerDifferenceSum
   rw [Finset.mul_sum]
-  exact total_degree_sum_le_of_forall_le _ _ _ fun j hj => (power_difference_term_degree_bounds K r i G j (Finset.mem_range.mp hj)).1.trans (by omega)
+  exact total_degree_sum_le_of_forall_le _ _ _ fun j hj => (power_difference_term_degree_bounds K r i G j
+      (Finset.mem_range.mp hj)).1.trans (by omega)
 
 end Counting2
 
@@ -134,7 +136,8 @@ theorem decompose_m_power_using_relations (h : MvPolynomial (Fin 2) K) (δ G : �
     X (AuxVar2.c, i) ^ δ * X (AuxVar2.m, i) ^ G = polynomialCopy K d r h i * Q₁ + X (AuxVar2.c, i) ^ G * Q₂ +
       indexedRelation K d r 4 i * (-(X (AuxVar2.c, i) ^ δ * (X (AuxVar2.s, i) * powerDifferenceSum K r i G))) +
       indexedRelation K d r 5 i * (X (AuxVar2.c, i) ^ δ * powerDifferenceSum K r i G) := by
-  have hg : powerDifferenceSum K r i G * (X (AuxVar2.m, i) - substitutedLinearForm K r i) = X (AuxVar2.m, i) ^ G - substitutedLinearForm K r i ^ G :=
+  have hg : powerDifferenceSum K r i G * (X (AuxVar2.m, i) - substitutedLinearForm K r i) = X (AuxVar2.m,
+      i) ^ G - substitutedLinearForm K r i ^ G :=
     geom_sum₂_mul _ _ _
   rw [copied_rel_four_eq, copied_rel_five_eq]
   unfold substitutedLinearForm at hsum hg
@@ -152,7 +155,8 @@ theorem exists_bounded_form_decomposition (h : MvPolynomial (Fin 2) K) (δ G : �
           (((isHomogeneous_X K (1 : Fin 2)).sub (isHomogeneous_X K 0)).pow (G - k))
         convert this using 1
         omega
-      obtain ⟨q₁, q₂, h₁, h₂, e⟩ := X_pow_mul_mem_ideal_sup (subtract_first_variable_ne_zero h0) (subtract_first_variable_homogeneous hh) hF (G := G) le_rfl
+      obtain ⟨q₁, q₂, h₁, h₂, e⟩ := X_pow_mul_mem_ideal_sup (subtract_first_variable_ne_zero h0)
+          (subtract_first_variable_homogeneous hh) hF (G := G) le_rfl
       exact ⟨q₁, q₂, h₁, by convert h₂ using 1; omega, fun _ => e⟩
     · exact ⟨0, 0, isHomogeneous_zero _ _ _, isHomogeneous_zero _ _ _, fun h' => absurd h' hk⟩
   choose q₁ q₂ h₁ h₂ e using key
@@ -180,7 +184,8 @@ theorem exists_bounded_form_decomposition (h : MvPolynomial (Fin 2) K) (δ G : �
 theorem exists_auxiliary_polynomials : boundedMonomialDecomposition := by
   intro K _ d r h δ G i h0 hh
   obtain ⟨Q₁, Q₂, hQ₁, hQ₂, hsum⟩ := exists_bounded_form_decomposition (r := r) h δ G i h0 hh
-  refine ⟨Q₁, Q₂, -(X (AuxVar2.c, i) ^ δ * (X (AuxVar2.s, i) * powerDifferenceSum K r i G)), X (AuxVar2.c, i) ^ δ * powerDifferenceSum K r i G,
+  refine ⟨Q₁, Q₂, -(X (AuxVar2.c, i) ^ δ * (X (AuxVar2.s, i) * powerDifferenceSum K r i G)), X (AuxVar2.c,
+      i) ^ δ * powerDifferenceSum K r i G,
     hQ₁, hQ₂.trans (by omega), ?_, ?_, decompose_m_power_using_relations h δ G i Q₁ Q₂ hsum⟩
   · rw [totalDegree_neg]
     have := totalDegree_mul (X (AuxVar2.c, i) ^ δ : MvPolynomial (AuxVar2 r × Fin d) K) (X (AuxVar2.s, i) * powerDifferenceSum K r i G)

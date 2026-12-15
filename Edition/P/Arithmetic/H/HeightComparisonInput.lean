@@ -163,7 +163,8 @@ theorem height_comparison_proof : HeightComparisonInput := by
   have hOneLe12 : w.norm (𝒢.z.val ((κ / (φ * j l)) ^ c.den * h i ^ c.num * logJacobianDet 𝒢.D u ^ c.den)) =
       (w.norm (𝒢.z.val κ / 𝒢.z.val φ) * (w.norm (𝒢.z.val (j l)))⁻¹) ^ c.den * w.norm (𝒢.z.val (h i)) ^ c.num *
         w.norm (𝒢.z.val (logJacobianDet 𝒢.D u)) ^ c.den := by
-    rw [hbv, (hm w _ _).1, (hm w _ _).1, HeightComparisonInput.norm_pow_eq_norm_list_sum hPL, HeightComparisonInput.norm_pow_eq_norm_list_sum hPL,
+    rw [hbv, (hm w _ _).1, (hm w _ _).1, HeightComparisonInput.norm_pow_eq_norm_list_sum hPL,
+        HeightComparisonInput.norm_pow_eq_norm_list_sum hPL,
       HeightComparisonInput.norm_pow_eq_norm_list_sum hPL, (hm w _ _).1,
       (hm w (𝒢.z.val (j l)) (𝒢.z.val (j l))).2.1]
   have hle' := hle
@@ -174,7 +175,8 @@ theorem height_comparison_proof : HeightComparisonInput := by
   have hjNe := (hDistEq _ (hreg _ (hCoeffSucc l).2)).1 hjl
   have hH : w.norm (𝒢.z.val (h i)) ≤ ⨆ i', w.norm (𝒢.z.val (h i')) :=
     le_ciSup (f := fun i' => w.norm (𝒢.z.val (h i'))) (Set.finite_range _).bddAbove i
-  have key := HeightComparisonInput.neg_log_le_of_one_le_mul (hpos _ (div_ne_zero hValPos8 hPhiEq2)) (hpos _ hjNe) (hm w _ 0).2.2.1 (hm w _ 0).2.2.1 hH
+  have key := HeightComparisonInput.neg_log_le_of_one_le_mul (hpos _ (div_ne_zero hValPos8 hPhiEq2)) (hpos _ hjNe)
+      (hm w _ 0).2.2.1 (hm w _ 0).2.2.1 hH
     (hBounded3 w _ 1).1 hden hle'
   have hch := HeightComparisonInput.nonUnitLogNorm_le hPL w (𝒢.z.val ∘ u)
   refine ⟨u, hUSpec17, hJNonneg, ?_⟩

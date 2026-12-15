@@ -101,7 +101,8 @@ theorem centered_fiber_norm_bounds : centeredFiberNormBounds := by
     rw [(tower_metric_identities S P E a a hP hE.1).2.1] at hLower hUpper
     refine ⟨hLower.trans ?_, (Filtration2.norm_truncation_le (L := A.M.Sub Unit) A.mass _).trans
       ((ArithmeticModel.norm_reduce P _).symm.trans_le hUpper)⟩
-    rw [← (tower_metric_identities S P updatedFamily2 a a hP hApproxS).2.1, ← ArithmeticModel.norm_reduce P, PrimeCoordinates.Lift.reduce_centered]
+    rw [← (tower_metric_identities S P updatedFamily2 a a hP hApproxS).2.1, ← ArithmeticModel.norm_reduce P,
+        PrimeCoordinates.Lift.reduce_centered]
     have hip := Filtration2.inner_truncation (L := (A.res P).M.Sub Unit) (A.res P).mass
       (A.restrictValue P (F.fiber2 s)) (S.spanningFamily P updatedFamily2 a)
     rw [(S.hDependent P hP).mean _ a hApproxS, mul_zero, sub_zero] at hip

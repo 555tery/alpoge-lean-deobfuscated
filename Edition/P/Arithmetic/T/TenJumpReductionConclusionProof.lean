@@ -9,7 +9,7 @@ import P.Arithmetic.H.HeightBoundsFromEffectiveGate
 import P.Vojta.E.EulerIdentityForMissingBlocks
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 Compatibility
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 Compatibility
 
 private theorem holds_full_of_jump_iterate {A G : ℕ → ℕ} (base : ArithmeticStartingBounds A) (k : ℕ)
     (hG : ∀ b, jump2^[k] A b ≤ G b) : WeakArithmeticEstimates G :=
@@ -25,7 +25,7 @@ private theorem lift_iterate_ninety_nine_of_jump {K G : ℕ → ℕ} (hK : Good 
   rw [← Function.iterate_mul, e]
   exact (hK.iterate_le_of_le_ninety_nine (by norm_num) b).trans (hG b)
 
-theorem ten_jump_conclusion_of_inputs : NineJumpHeightBounds → ArithmeticCore.V.HeightBounds3.ShiftedBoundsOfSystemReduction → TenJumpReductionConclusion := by
+theorem ten_jump_conclusion_of_inputs : NineJumpHeightBounds → ArithmeticCore.V.Main7.ShiftedBoundsOfSystemReduction → TenJumpReductionConclusion := by
   intro all coneMetricMatrix A base G' hG'
   have hK : Good (jump2^[9] A) := base.1.jump_iterate_step_bounded 9
   have transfer_of_forall : CombinedArithmeticBounds (jump2^[9] A) := all A base _ fun _ => le_rfl

@@ -12,8 +12,10 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
-theorem polynomial_bound_of_mahler_estimates {A : ℕ → ℕ → ℕ → ℕ} (hL : UniformCountingBounds A) (hP : PowerVectorHeightBound) (hS : PolynomialEvaluationExpansion)
-    (hM : MahlerCoefficientBounds) (hR : EvaluationBoundNearRoot) (hH : EmbeddingHeightBound) (hPairs : MahlerRootSeparationBound) (hB : FormHeightAndSupNormLowerBounds) :
+theorem polynomial_bound_of_mahler_estimates {A : ℕ → ℕ → ℕ → ℕ} (hL : UniformCountingBounds A) (hP :
+    PowerVectorHeightBound) (hS : PolynomialEvaluationExpansion)
+    (hM : MahlerCoefficientBounds) (hR : EvaluationBoundNearRoot) (hH : EmbeddingHeightBound) (hPairs :
+        MahlerRootSeparationBound) (hB : FormHeightAndSupNormLowerBounds) :
     RootApproximationBounds (rootApproximationConstant A) := by
   intro k d t F _ _ hd σ α P hP0 hdeg β hβ hNonzero
   obtain ⟨hM1, hCoeffBound⟩ := hM k P hP0 hdeg
@@ -77,7 +79,8 @@ theorem polynomial_bound_of_mahler_estimates {A : ℕ → ℕ → ℕ → ℕ} (
   have hsplit : (2 ^ k * M) ^ (-E) = Real.exp (-(k * Real.log 2 * E)) * M ^ (-E) := by
     rw [Real.mul_rpow hTwoK.le hMPos.le, Real.rpow_def_of_pos hTwoK, Real.log_pow]; ring_nf
   have hY : 0 < 2 ^ k * diagonalEqualizer ^ k * M := by positivity
-  have key : Real.exp (-((A (k + 1) d t : ℝ) * formHeightWithDiscriminant (powerVector k α))) * (Real.exp (-(k * Real.log 2 * E)) * M ^ (-E))
+  have key : Real.exp (-((A (k + 1) d t : ℝ) * formHeightWithDiscriminant (powerVector k α))) * (Real.exp (-(k *
+      Real.log 2 * E)) * M ^ (-E))
       ≤ ‖σ α - β‖ * (2 ^ k * diagonalEqualizer ^ k * M) := by
     calc _ = Real.exp (-((A (k + 1) d t : ℝ) * formHeightWithDiscriminant (powerVector k α))) * (2 ^ k * M) ^ (-E) := by rw [hsplit]
       _ ≤ Real.exp (-((A (k + 1) d t : ℝ) * formHeightWithDiscriminant (powerVector k α))) * intSupNorm (coefficientVector k P) ^ (-E) :=
@@ -125,12 +128,14 @@ theorem polynomial_bound_of_mahler_estimates {A : ℕ → ℕ → ℕ → ℕ} (
       _ = Real.exp (-((A (k + 1) d t : ℝ) * formHeightWithDiscriminant (powerVector k α))) * Real.exp (-(k * Real.log 2 * E)) := by
           rw [← Real.exp_add]
   have hfin : Real.exp (-(((A (k + 1) d t : ℝ) * (k + 1) + k * d + 2 * k * (k + 2) + 1) * hh)) *
-      M ^ (-((k : ℝ) + 1 + 1 / ((t : ℝ) + 1))) * (2 ^ k * diagonalEqualizer ^ k * M) ≤ ‖σ α - β‖ * (2 ^ k * diagonalEqualizer ^ k * M) := by
+      M ^ (-((k : ℝ) + 1 + 1 / ((t : ℝ) + 1))) * (2 ^ k * diagonalEqualizer ^ k * M) ≤ ‖σ α - β‖ * (2 ^ k *
+          diagonalEqualizer ^ k * M) := by
     calc _ = (Real.exp (-(((A (k + 1) d t : ℝ) * (k + 1) + k * d + 2 * k * (k + 2) + 1) * hh)) *
           (2 ^ k * diagonalEqualizer ^ k)) * (M ^ (-((k : ℝ) + 1 + 1 / ((t : ℝ) + 1))) * M) := by ring
       _ ≤ (Real.exp (-((A (k + 1) d t : ℝ) * formHeightWithDiscriminant (powerVector k α))) * Real.exp (-(k * Real.log 2 * E))) *
           M ^ (-E) := by rw [hMSq]; exact mul_le_mul_of_nonneg_right hExp (by positivity)
-      _ = Real.exp (-((A (k + 1) d t : ℝ) * formHeightWithDiscriminant (powerVector k α))) * (Real.exp (-(k * Real.log 2 * E)) * M ^ (-E)) := by
+      _ = Real.exp (-((A (k + 1) d t : ℝ) * formHeightWithDiscriminant (powerVector k α))) * (Real.exp (-(k *
+          Real.log 2 * E)) * M ^ (-E)) := by
           ring
       _ ≤ ‖σ α - β‖ * (2 ^ k * diagonalEqualizer ^ k * M) := key
   exact le_of_mul_le_mul_right hfin hY

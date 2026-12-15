@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SquarefreeFormHeightAssemblyInputs
 
 open scoped BigOperators
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination
 
 namespace WittRelationEvaluationIdentity
@@ -46,4 +46,4 @@ theorem witt_relation_evaluation_identity : WittRelationEvaluationIdentity := by
   rw [wittRelationFamily3, WittSplittingData.differenceChartEquations, ← MvPolynomial.eval₂_map, WittRelationEvaluationIdentity.map_constraint_polynomial, hEvalEq6, hconst]
   simp
 
-end ArithmeticCore.SquarefreeHomogeneousForm
+end ArithmeticCore.Gadget

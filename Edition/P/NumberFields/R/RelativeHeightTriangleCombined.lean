@@ -104,7 +104,7 @@ theorem rel_height_le_val_mul : RelHeightUpper := by
   have hY' : A.B.placeImage ℓ (U ⊓ U') ≤ A.B.placeImage ℓ U' := (A.B.placeImage ℓ).mono inf_le_right
   have split := RelHeightUpper.rel_split_of_le hY
       (A.B.op ℓ (Matrix.of fun _ _ : Unit => a) (A.bracket2 ℓ).T.o)
-  rw [A.B.opNonzeroScalar ℓ a U ha, A.B.opNonzeroScalar ℓ a _ ha] at split
+  rw [A.B.rel_scalar ℓ a U ha, A.B.rel_scalar ℓ a _ ha] at split
   have finite : (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U)
       (A.B.placeImage ℓ (U ⊓ U') ⊔ A.B.op ℓ (Matrix.of fun _ _ : Unit => a) (A.bracket2 ℓ).T.o) ≠ ∞ :=
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top (split ▸ le_self_add)
@@ -148,7 +148,7 @@ theorem rel_frobeniusLift_sup_op_ne_top {A₀ : ArithmeticModel} {F : Type} [Fie
     (B.pl ℓ).T.rel (B.placeImage ℓ U) (B.placeImage ℓ V ⊔ B.op ℓ (Matrix.of fun _ _ : Unit => a)
         (B.pl ℓ).T.o) ≠ ⊤ := by
   refine ne_top_of_le_ne_top ?_ (MeasuredSystem2.rel_anti_right _ _ le_sup_right)
-  rw [B.opNonzeroScalar ℓ a U ha]
+  rw [B.rel_scalar ℓ a U ha]
   exact ENNReal.ofReal_ne_top
 
 end RelHeightSup
@@ -201,7 +201,7 @@ end RelHeightInf
 open RelHeightInf in
 theorem rel_height_inf_of_summable (hb : LiftInfCompat) (h : JoinDefectSummable) : RelHeightInf := by
   intro A ℓ a U U' V ha hU hU'
-  have scalar := fun S => A.B.opNonzeroScalar ℓ a S ha
+  have scalar := fun S => A.B.rel_scalar ℓ a S ha
   have nonneg : ∀ S : A.M.Sub Unit, 0 ≤ (padicValInt ℓ (Algebra.norm ℤ a) : ℝ) / Module.finrank ℚ
       A.F * FiniteRankModel.size2 S :=
     fun S => mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (FiniteRankModel.dim_nonneg S)
@@ -277,12 +277,12 @@ theorem rel_height_lower_of_summable (h : JoinDefectSummable) : RelHeightLower :
   have le : A.B.placeImage ℓ U' ≤ A.B.placeImage ℓ (U ⊔ U') := (A.B.placeImage ℓ).monotone le_sup_right
   have hLiftLeLiftSup : A.B.placeImage ℓ U ≤ A.B.placeImage ℓ (U ⊔ U') := (A.B.placeImage ℓ).monotone le_sup_left
   have key := scaled_diff_le_rel_sum (S := A.B.placeImage ℓ U) le hc (FiniteRankModel.dim_nonneg U')
-      (A.B.opNonzeroScalar ℓ a (U ⊔ U') ha)
-    (A.B.opNonzeroScalar ℓ a U' ha)
+      (A.B.rel_scalar ℓ a (U ⊔ U') ha)
+    (A.B.rel_scalar ℓ a U' ha)
   have hRelLiftSupFinite : T.rel (A.B.placeImage ℓ (U ⊔ U')) (A.B.placeImage ℓ U ⊔ A.B.placeImage ℓ U') ≠ ∞ := (h A U U' hU hU').1 ℓ
   have hRelLiftSupWFinite : T.rel (A.B.placeImage ℓ U) (A.B.placeImage ℓ U' ⊔ W) ≠ ∞ := by
     refine ne_top_of_le_ne_top ?_ ((T.rel_mono_left hLiftLeLiftSup _).trans (T.rel_anti_right _ le_sup_right))
-    exact (A.B.opNonzeroScalar ℓ a (U ⊔ U') ha).trans_ne ENNReal.ofReal_ne_top
+    exact (A.B.rel_scalar ℓ a (U ⊔ U') ha).trans_ne ENNReal.ofReal_ne_top
   rw [ENNReal.ofReal_le_iff_le_toReal (ENNReal.add_ne_top.2 ⟨hRelLiftSupWFinite, hRelLiftSupFinite⟩),
     ENNReal.toReal_add hRelLiftSupWFinite hRelLiftSupFinite] at key
   rw [ValuedLattice.rel_eq_val_sup_sub, FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim]

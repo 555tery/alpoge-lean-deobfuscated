@@ -57,7 +57,8 @@ theorem map_vector_rename2 (A : ArithmeticModel) (q : Nat.Primes) (g : finiteRen
   refine congrArg ENNReal.toReal (iInf_congr fun s => ?_)
   rw [← A.toEquivariantModel.actOn_add]
   simp only [EquivariantModel.actOn_step, ← map_inf, ← A.actionCompat q g Unit]
-  have h := finset_sup_action_and_mem2 (A.localAction q) g s (fun a => A.placeImage q (y.step a ⊓ z.step (c - a))) fun a => frobenius_lift_mem3 A q _
+  have h := finset_sup_action_and_mem2 (A.localAction q) g s (fun a => A.placeImage q (y.step a ⊓ z.step (c -
+      a))) fun a => frobenius_lift_mem3 A q _
   rw [h.1, (A.localAction q).rel g _ (frobenius_lift_mem3 A q _) _ h.2]
 
 theorem local_quantities_rename_invariant : HeightSizeComparisons := by

@@ -10,7 +10,7 @@ namespace PeriodLatticeRealization
 
 open MvPolynomial
 
-section AuxiliaryPolynomials
+section AuxiliaryLemmas15
 
 variable {σ R : Type} [CommRing R] [Algebra ℂ R]
 
@@ -84,7 +84,7 @@ private theorem integral_after_linear_shift (x : σ → R) (t : R) (z : σ → �
   · rw [Polynomial.coeff_C_mul, h2, ← map_mul, inv_mul_cancel₀ ne, map_one]
   · rw [← Polynomial.aeval_def, map_mul, root, mul_zero]
 
-private theorem integral_of_integral_over_adjoin {B : Type} [CommRing B] [Algebra ℂ B] [Algebra B R] [IsScalarTower ℂ B R]
+private theorem isIntegral_trans_adjoin2 {B : Type} [CommRing B] [Algebra ℂ B] [Algebra B R] [IsScalarTower ℂ B R]
     {s : Set R} (hs : ∀ x ∈ s, IsIntegral B x) {t : R} (ht : IsIntegral (Algebra.adjoin ℂ s) t) :
     IsIntegral B t := by
   have le : Algebra.adjoin ℂ s ≤ (integralClosure B R).restrictScalars ℂ := Algebra.adjoin_le hs
@@ -123,7 +123,7 @@ private theorem homogeneousComponent_eq_coeff_of_ray {v : σ → ℂ} {Q : MvPol
     (h : ∀ c : ℂ, eval (c • v) Q = F.eval c) (n : ℕ) : eval v (homogeneousComponent n Q) = F.coeff n := by
   rw [← coeff_ray_eq_homogeneousComponent, Polynomial.funext (q := F) fun c => (eval_ray_eq_smul v Q c).trans (h c)]
 
-private theorem eval_smul_of_isHomogeneous {Q : MvPolynomial σ ℂ} {n : ℕ} (h : Q.IsHomogeneous n) (v : σ → ℂ) (c : ℂ) :
+private theorem eval_smul_eq_pow_mul {Q : MvPolynomial σ ℂ} {n : ℕ} (h : Q.IsHomogeneous n) (v : σ → ℂ) (c : ℂ) :
     eval (c • v) Q = c ^ n * eval v Q := by
   have : aeval (fun i => Polynomial.C (v i) * Polynomial.X) Q = Polynomial.monomial n (eval v Q) := by
     ext k
@@ -143,7 +143,7 @@ private theorem exists_monic_relation_bounded [IsDomain R] {w : σ → R} (hw : 
   have : IsScalarTower ℂ (MvPolynomial σ ℂ) R := IsScalarTower.of_algebraMap_eq fun c => by simp [eq]
   have : FaithfulSMul (MvPolynomial σ ℂ) R := (faithfulSMul_iff_algebraMap_injective _ _).2 hw
   have int : IsIntegral (MvPolynomial σ ℂ) t := by
-    refine integral_of_integral_over_adjoin ?_ ht
+    refine isIntegral_trans_adjoin2 ?_ ht
     rintro _ ⟨j, rfl⟩
     have := isIntegral_algebraMap (R := MvPolynomial σ ℂ) (A := R) (x := X j)
     rwa [eq, aeval_X] at this
@@ -186,7 +186,7 @@ private theorem exists_linear_map_of_forms {κ : Type} (l : κ → MvPolynomial 
   choose f hf using one
   exact ⟨LinearMap.pi f, fun v k => hf k v⟩
 
-end AuxiliaryPolynomials
+end AuxiliaryLemmas15
 
 variable {A ι τ : Type} [Fintype ι] [Fintype τ] {p : A → ι → ℂ} {r : ℕ}
 
@@ -215,7 +215,7 @@ theorem noether_normalization_in_span {R : Type} [CommRing R] [Nontrivial R] [Al
       refine Fin.cases ?_ int i
       simp only [ht, smul_smul, mul_inv_cancel₀ hz.1, one_smul, sub_self]
       exact isIntegral_zero
-    have hAll5 := integral_of_integral_over_adjoin all (integral_after_linear_shift u t z le_rfl zero hz.2)
+    have hAll5 := isIntegral_trans_adjoin2 all (integral_after_linear_shift u t z le_rfl zero hz.2)
     refine ⟨m, w, fun j => Submodule.span_le.2 ?_ (span j), free, fun i => ?_⟩
     · rintro _ ⟨i, rfl⟩
       exact Submodule.sub_mem _ (Submodule.subset_span ⟨_, rfl⟩)
@@ -241,7 +241,7 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
   have ker : ∀ Q, π Q = 0 ↔ ∀ a (c : ℂ), eval (c • p a) Q = 0 := fun Q =>
     Ideal.Quotient.eq_zero_iff_mem.trans (mem Q)
   have form : ∀ {Q n}, Q.IsHomogeneous n → (∀ a, eval (p a) Q = 0) → π Q = 0 := fun h h0 =>
-    (ker _).2 fun a c => by rw [eval_smul_of_isHomogeneous h, h0, mul_zero]
+    (ker _).2 fun a c => by rw [eval_smul_eq_pow_mul h, h0, mul_zero]
   have comp : ∀ {κ : Type} (l : κ → MvPolynomial ι ℂ) Q, aeval (fun k => π (l k)) Q = π (aeval l Q) :=
     fun l Q => (AlgHom.congr_fun (comp_aeval l π) Q).symm
   have value : ∀ {κ : Type} (l : κ → MvPolynomial ι ℂ) Q v,
@@ -251,7 +251,7 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
     by_contra all
     push Not at all
     have : y = (0 : ℂ) • p a₀ := funext fun i => by simp [all]
-    rw [this, eval_smul_of_isHomogeneous hP, zero, mul_zero] at ne
+    rw [this, eval_smul_eq_pow_mul hP, zero, mul_zero] at ne
     exact ne rfl
   let T : MvPolynomial ι ℂ := (y i₀)⁻¹ • X i₀
   have hT : T.IsHomogeneous 1 := (homogeneousSubmodule ι ℂ 1).smul_mem _ (isHomogeneous_X ℂ i₀)
@@ -264,7 +264,7 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
   have hIntGen : ∀ i, IsIntegral (Algebra.adjoin ℂ (Set.range w)) (π (X i) - y i • π T) := fun i => by
     simpa using int (Fintype.equivFin ι i)
   have hIntegral3 : IsIntegral (Algebra.adjoin ℂ (Set.range w)) (π T) :=
-    integral_of_integral_over_adjoin (by rintro _ ⟨i, rfl⟩; exact hIntGen i) base
+    isIntegral_trans_adjoin2 (by rintro _ ⟨i, rfl⟩; exact hIntGen i) base
   have hIntAll : ∀ x : MvPolynomial ι ℂ ⧸ I, IsIntegral (Algebra.adjoin ℂ (Set.range w)) x := by
     intro x
     obtain ⟨Q, rfl⟩ := Ideal.Quotient.mkₐ_surjective ℂ I x
@@ -296,7 +296,7 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
       obtain ⟨U, h1, h2, h3⟩ := hx
       exact ⟨c • U, (homogeneousSubmodule ι ℂ 1).smul_mem _ h1, by rw [smul_eval, h2, mul_zero],
         by rw [map_smul, h3]⟩
-  choose W hW isType_fin_arrow hCompApply using lift
+  choose W hW isType_fin_arrow hComp34 using lift
   have rel : ∀ l : Option τ → MvPolynomial ι ℂ, (∀ o, (l o).IsHomogeneous 1) →
       ∃ Q : MvPolynomial (Option τ) ℂ, Q ≠ 0 ∧ Q.IsHomogeneous r ∧ aeval (fun o => π (l o)) Q = 0 := by
     intro l hl
@@ -310,7 +310,7 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
     obtain ⟨f⟩ : Nonempty (Option τ ↪ Fin m) :=
       Function.Embedding.nonempty_of_card_le (by rw [Fintype.card_option, Fintype.card_fin]; omega)
     obtain ⟨Q, h1, -, h3⟩ := rel (fun o => W (f o)) fun o => hW _
-    simp only [hCompApply] at h3
+    simp only [hComp34] at h3
     exact h1 (algebraicIndependent_iff.1 (ind.comp f f.injective) Q h3)
   have ge : Fintype.card τ ≤ m := by
     refine card_le_of_integral_over hIntAll (v := fun k => π (X (e k))) (algebraicIndependent_iff.2 fun Q h => ?_)
@@ -332,20 +332,20 @@ theorem exists_homogeneous_degree_witness (a₀ : A)
       congr 2
       funext o
       cases o
-      exacts [rfl, (hCompApply _).symm])
+      exacts [rfl, (hComp34 _).symm])
   let F : MvPolynomial ι ℂ :=
     G.eval₂ (aeval fun k => W (g k) : MvPolynomial τ ℂ →ₐ[ℂ] MvPolynomial ι ℂ).toRingHom T
   have hF : π F = 0 := by
     rw [← root]
     refine (Polynomial.hom_eval₂ G _ π.toRingHom T).trans ?_
     congr 1
-    exact RingHom.ext fun b => ((comp _ b).symm.trans (by simp only [hCompApply]; rfl))
+    exact RingHom.ext fun b => ((comp _ b).symm.trans (by simp only [hComp34]; rfl))
   have upperRay : ∀ c : ℂ, eval (c • y) F = (G.map (eval 0)).eval c := by
     intro c
-    rw [Polynomial.hom_eval₂, Polynomial.eval_map, eval_smul_of_isHomogeneous hT, scaledProfile, pow_one, mul_one]
+    rw [Polynomial.hom_eval₂, Polynomial.eval_map, eval_smul_eq_pow_mul hT, scaledProfile, pow_one, mul_one]
     congr 1
     refine RingHom.ext fun b => (value _ b _).trans ?_
-    simp only [eval_smul_of_isHomogeneous (hW _), isType_fin_arrow, mul_zero]
+    simp only [eval_smul_eq_pow_mul (hW _), isType_fin_arrow, mul_zero]
     rfl
   refine ⟨homogeneousComponent G.natDegree F * X i₀ ^ (r - G.natDegree), ?_, fun a => ?_, ?_⟩
   · have := (homogeneousComponent_isHomogeneous G.natDegree F).mul (isHomogeneous_X_pow i₀ (r - G.natDegree))

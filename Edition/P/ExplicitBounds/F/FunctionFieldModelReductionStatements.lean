@@ -109,7 +109,7 @@ def dataFromNormDenominatorBound : Prop := ∀ (K : Type) [Field K] [NumberField
 
 def ExistsBoundedModelWithHeightControl : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers)
     (G : MvPolynomial (Fin 2) K)
-  (H : ℝ), G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+  (H : ℝ), G.totalDegree ≤ δ → IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∃ (M : BoundedMonicModel K δ ((δ * finrank ℚ K + 2) ^ 14 * (H + 1))) (Ω : Type) (_ : Field Ω)
         (_ : Algebra AlgNumbers Ω) (C : DifferentialFunctionFieldChart Ω)
       (y : Ω) (g : ℕ), M.PresentsFunctionField i C y ∧ C.unramifiedAtInfinity ∧ 2 ≤ g ∧ Genus2 Ω g ∧
@@ -149,7 +149,7 @@ def IntegralQuotientEquationBound : Prop := ∀ (K : Type) [Field K] [NumberFiel
 
 def BoundedWeightedModelReduction : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers)
     (G : MvPolynomial (Fin 2) K)
-  (H : ℝ), G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
+  (H : ℝ), G.totalDegree ≤ δ → IrreducibleWithGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∃ N ≤ δ, ∃ (G' : (BinaryPolynomial K)[X]) (α β : K) (lam : BinaryPolynomial K), WeightedCurveData (28 * δ ^ 9) N G' α β lam ∧
       nestedCoeffHeightSum G' + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam ≤ (δ * finrank ℚ K + 2) ^ 200 * (H + 1) ∧
       ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤

@@ -15,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.AuxiliaryTower ArithmeticCore.V.WittConstruction
 open ArithmeticCore.UniformSelection.Core (ImportedModel WittCoeffAgreement)
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex QuantitativeInputs)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex QuantitativeInputs)
 open ArithmeticCore.UniformSelection.Approximation3 (ChartTree)
 open Fintype (card)
 variable (G : ℕ → ℕ)
@@ -64,8 +64,8 @@ def WittCoordinatePerturbationBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] 
       ∀ (A : Type) [CommRing A] [Algebra K A] (T ε : CoordinateFamily p (Fin s) A) (Θ : WittVector p A) (v : CoordinateFamily p Φ A),
         IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) T Θ v →
         (∀ J : WittMultiIndex fun _ : Fin s => n, t ≤ indexWeight p 1 J → ev K _ ε (monomial J 1) = 0) →
-        ∃ (thetaAux : WittVector p A) (v' : CoordinateFamily p Φ A),
-          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaAux v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
+        ∃ (thetaBase2 : WittVector p A) (v' : CoordinateFamily p Φ A),
+          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase2 v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
             (1 + WittVector.map (eval₂Hom (ev K _ v).toRingHom fun x => (ε x.1.1).coeff x.1.2) (ρ f)))
 
 def CoordDualDerivativeBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B)

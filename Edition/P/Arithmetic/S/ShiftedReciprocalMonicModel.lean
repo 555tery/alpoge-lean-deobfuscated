@@ -19,7 +19,8 @@ def shiftedReciprocal (δ : ℕ) (e : R) (p : R[X]) : R[X] :=
 
 def scaledMonicPolynomial (δ : ℕ) (e : R) (G : MvPolynomial (Fin 2) R) : R[X][X] :=
   X ^ (toBivariate4 G).natDegree + ∑ j ∈ Finset.range (toBivariate4 G).natDegree,
-    C (shiftedReciprocal δ e ((toBivariate4 G).coeff j) * shiftedReciprocal δ e (toBivariate4 G).leadingCoeff ^ ((toBivariate4 G).natDegree - 1 - j)) *
+    C (shiftedReciprocal δ e ((toBivariate4 G).coeff j) * shiftedReciprocal δ e (toBivariate4 G).leadingCoeff ^
+        ((toBivariate4 G).natDegree - 1 - j)) *
       X ^ j
 
 end ArithmeticCore.PlaneModel2

@@ -49,7 +49,8 @@ def hasSmallHeightRelation {σ : Type} (κ m : ℕ) (J : ℝ) (t : σ → ℚ) :
 def hasWittLiftRelation (p : ℕ) [Fact p.Prime] {σ ν ζ : Type} (n : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ)
     (b : ζ → MvPolynomial (σ ⊕ ν) ℤ) (i : ν) (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n)
     (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ζ => n) : Prop :=
-  ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S) (y : CoordinateFamily p ζ S),
+  ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S)
+      (y : CoordinateFamily p ζ S),
     IsUnit ((aeval x D).coeff 0) → (∀ w, coeffsAgreeBelow n (aeval x D * y w) (aeval x (b w))) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => x (.inl l)) Q₀ =
       (x (.inr i)).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ y R
@@ -67,7 +68,8 @@ def wittHeightCriterion (σ ν ζ φ : Type) (n k κ m J₀ Q : ℕ) : Prop :=
       Real.log |(t (.inr (bi none)) : ℝ)| →
     M ≠ 0 → ArithmeticCore.integerLogHeight M ≤ k * J →
     (∀ (p : ℕ) [Fact p.Prime], k < p → ¬ (p : ℤ) ∣ M →
-      ∃ (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n) (R : Option φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ζ => n),
+      ∃ (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n) (R : Option φ →
+          CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ζ => n),
         Q₀ ≠ 0 ∧ Q₀ ∈ weightAtMost p _ _ 1 k ∧ ∀ f, R f ∈ weightAtMost p _ _ 1 k ∧
             hasWittLiftRelation p n D (b f) (bi f) Q₀ (R f)) →
     hasSmallHeightRelation κ m J fun l => t (.inl l)
@@ -98,7 +100,8 @@ def IsGradeExposed : Prop :=
     IsUnit (evalPolyAt c x Θ (Polynomial.derivative 𝒜.W)) ∧
       ∀ f i, evalPolyAt c x (evalPolyAt c x Θ (𝒜.numerators f i)) (𝒜.divisors2 f i) = 0
 
-def WittEvaluationFactorization (p : ℕ) [Fact p.Prime] (n : ℕ) (f : φ) (Q₀ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n)
+def WittEvaluationFactorization (p : ℕ) [Fact p.Prime] (n : ℕ) (f : φ) (Q₀ : CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n)
     (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : η ⊕ ζ => n) : Prop :=
   ∀ (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S) (Θ : WittVector p S)
     (Y : η → S) (Z : CoordinateFamily p ζ S) (β : S), IsUnit ((evalSumHom c x 𝒜.D).coeff 0) →

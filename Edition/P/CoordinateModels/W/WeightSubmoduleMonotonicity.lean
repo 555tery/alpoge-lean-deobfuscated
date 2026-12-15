@@ -37,7 +37,8 @@ theorem mem_weightAbove_of_atLeast (hγ : γ' < γ) (h : Q ∈ weightAtLeast p d
 theorem mem_weightAtLeast_zero (hω : ∀ l, 0 ≤ ω l) (Q : CoordPolynomial K dep) : Q ∈ weightAtLeast p dep K ω 0 :=
   mem_weightedDegGeOne.2 fun a _ => indexWeight_nonneg hω a
 
-theorem X_mem_exactWeight (ω : ι → ℝ) (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ exactWeight p dep K ω (ω v.1.1 * coordWeight p v) :=
+theorem X_mem_exactWeight (ω : ι → ℝ) (v : CoordIndex dep) : (X v : CoordPolynomial K dep) ∈ exactWeight p dep K ω
+    (ω v.1.1 * coordWeight p v) :=
   mem_exactWeight_iff.2 fun a ha => by
     have : a = Finsupp.single v 1 := by
       classical
@@ -93,7 +94,8 @@ section point
 variable {d m : ℕ}
 
 theorem ev_monomial_mem_filtration {S : Type} [CommRing S] [Algebra K S] {Φ : WittAuxiliary.Filtration2 S} (hm : Monotone Φ.F)
-    (hK : ∀ c : K, algebraMap K S c ∈ Φ.F 0) {z : CoordinateFamily p (Fin d) S} {g : ℤ} (hz : ∀ l, WittAuxiliary.HasWittDegreeBound Φ g m (z l))
+    (hK : ∀ c : K, algebraMap K S c ∈ Φ.F 0) {z : CoordinateFamily p (Fin d) S} {g : ℤ} (hz : ∀ l,
+        WittAuxiliary.HasWittDegreeBound Φ g m (z l))
     (I : WittMultiIndex (constantDepth d (m + 1))) (c : K) :
     ev K _ z (monomial I c) ∈ Φ.F (g * ∑ l, (slotDegree p I l : ℤ)) :=
   ev_mem_filtration_of_slot_bound Φ hm hK (g := fun _ => g) (fun l j hj => hz l j (Nat.lt_succ_iff.1 hj)) fun a ha => by
@@ -107,22 +109,29 @@ private theorem cast_weight_sum_eq (g : ℤ) (I : WittMultiIndex (constantDepth 
   simp only [Pi.one_apply, one_mul, Finset.mul_sum, Finset.sum_mul, Finset.sum_div]
   exact Finset.sum_congr rfl fun l _ => by ring
 
-theorem ev_monomial_mem_weightAtMost (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z : CoordinateFamily p (Fin d) (CoordPolynomial K dep)} {g : ℤ}
-    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) T) g m (z l)) (I : WittMultiIndex (constantDepth d (m + 1))) (c : K) :
+theorem ev_monomial_mem_weightAtMost (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z : CoordinateFamily p (Fin d)
+    (CoordPolynomial K dep)} {g : ℤ}
+    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) T) g m (z l)) (I :
+        WittMultiIndex (constantDepth d (m + 1))) (c : K) :
     ev K _ z (monomial I c) ∈ weightAtMost p dep K (indicatorWeight2 T) (g * indexWeight p 1 I) := by
   rw [← cast_weight_sum_eq]
-  exact mem_weightAtMost_of_filtration hn (ev_monomial_mem_filtration (Φ := weightFiltration p dep K (m + 1) T) (WittAuxiliary.weightFiltration_monotone _)
+  exact mem_weightAtMost_of_filtration hn (ev_monomial_mem_filtration (Φ := weightFiltration p dep K (m + 1) T)
+      (WittAuxiliary.weightFiltration_monotone _)
     (fun c => WittAuxiliary.C_mem_weightFiltration _ c) hz I c)
 
-theorem ev_mem_degreeSubmodule (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z : CoordinateFamily p (Fin d) (CoordPolynomial K dep)} {g : ℤ} (hg : 0 ≤ g)
-    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) T) g m (z l)) {A : CoordPolynomial K (constantDepth d (m + 1))}
+theorem ev_mem_degreeSubmodule (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {z : CoordinateFamily p (Fin d)
+    (CoordPolynomial K dep)} {g : ℤ} (hg : 0 ≤ g)
+    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (weightFiltration p dep K (m + 1) T) g m (z l)) {A :
+        CoordPolynomial K (constantDepth d (m + 1))}
     (hA : A ∈ weightAtMost p _ K 1 γ) : ev K _ z A ∈ weightAtMost p dep K (indicatorWeight2 T) (g * γ) := by
   rw [A.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => relax_weight_bound (fun _ => le_rfl) ?_ (ev_monomial_mem_weightAtMost hn hz a _)
   exact mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hA a ha) (by exact_mod_cast hg)
 
-theorem ev_monomial_mem_translatedAbove (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {y : CoordinateFamily p ι K} {z : CoordinateFamily p (Fin d) (CoordPolynomial K dep)}
-    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (vanishingFiltration dep K (m + 1) T y) (-1) m (z l)) {I : WittMultiIndex (constantDepth d (m + 1))} (hI : γ < indexWeight p 1 I) :
+theorem ev_monomial_mem_translatedAbove (hn : ∀ l, dep l ≤ m + 1) {T : Finset ι} {y : CoordinateFamily p ι K}
+    {z : CoordinateFamily p (Fin d) (CoordPolynomial K dep)}
+    (hz : ∀ l, WittAuxiliary.HasWittDegreeBound (vanishingFiltration dep K (m + 1) T y) (-1) m (z l)) {I :
+        WittMultiIndex (constantDepth d (m + 1))} (hI : γ < indexWeight p 1 I) :
     ev K _ z (monomial I 1) ∈ translatedWeightAbove dep K y (indicatorWeight2 T) γ := by
   have h := ev_monomial_mem_filtration (K := K) (Φ := vanishingFiltration dep K (m + 1) T y)
     (fun _ _ hxy _ hP => WittAuxiliary.weightFiltration_monotone _ hxy hP)

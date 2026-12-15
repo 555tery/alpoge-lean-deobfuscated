@@ -9,7 +9,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-namespace FrobeniusLiftReindexing2
+namespace Frobenius2
 
 theorem reindex_witt_variable_coeff_zero (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι ι' : Type} (n : ℕ) (f : ι → ι')
     (l : ι) :
@@ -19,10 +19,10 @@ theorem reindex_witt_variable_coeff_zero (p : ℕ) [Fact p.Prime] (K : Type) [Fi
   · exact rename_X _ _
   · exact map_zero _
 
-end FrobeniusLiftReindexing2
+end Frobenius2
 
 theorem reindex_frobenius_lift_X : FrobeniusLiftReindexing := by
   intro p _ K _ ι ι' n f l
-  rw [wittFrobeniusSubstitution, wittFrobeniusSubstitution, aeval_X, aeval_X, map_pow, FrobeniusLiftReindexing2.reindex_witt_variable_coeff_zero]
+  rw [wittFrobeniusSubstitution, wittFrobeniusSubstitution, aeval_X, aeval_X, map_pow, Frobenius2.reindex_witt_variable_coeff_zero]
 
 end ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension

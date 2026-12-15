@@ -11,7 +11,8 @@ import P.NumberFields.C.CurveInputHeightNonnegativity
 
 noncomputable section
 namespace ArithmeticCore.EffectiveDiophantineBounds.SourceBounds
-open NumberField Polynomial ArithmeticCore.EffectiveDiophantineBounds.ImportedModel ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.ImportedModel
+open NumberField Polynomial ArithmeticCore.EffectiveDiophantineBounds.ImportedModel
+    ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.ImportedModel
 open HeightElimination (logHouse)
 open NumberFields (fieldConstant2)
 
@@ -55,7 +56,8 @@ theorem shifted_integral_model_exists : ImportedModel := by
     rfl
   rw [hsum] at hlm hy
   have hfe := NumberFields.one_le_field_constant2 (F := F)
-  have hSourceNonneg : ∀ f : F[X], 0 ≤ ArithmeticCore.D.univariateCoeffHeightSum f := fun f => Finset.sum_nonneg fun _ _ => ArithmeticCore.D.TranscendenceBasisAlgSize.height_nonneg4 _
+  have hSourceNonneg : ∀ f : F[X], 0 ≤ ArithmeticCore.D.univariateCoeffHeightSum f := fun f =>
+      Finset.sum_nonneg fun _ _ => ArithmeticCore.D.TranscendenceBasisAlgSize.height_nonneg4 _
   have hGAux16 : 0 ≤ coefficientHeightSum2 G := Finset.sum_nonneg fun i _ => hSourceNonneg _
   set importedConstantZero : ℝ := coefficientHeightSum2 G + 2 * fieldConstant2 F with hConstantEq
   have hB0 : 0 ≤ importedConstantZero := by rw [hConstantEq]; linarith
@@ -65,7 +67,8 @@ theorem shifted_integral_model_exists : ImportedModel := by
   have hinj : Function.Injective (algebraMap (𝓞 F) F) := FaithfulSMul.algebraMap_injective _ _
   have hc : c ≠ 0 := fun h => hm0 (hinj (by rw [map_zero]; exact h))
   have hPowLeS : c ∈ S := ⟨m, rfl⟩
-  have hFunAux : house c ≤ Real.exp importedConstantZero := (ArithmeticCore.D.IntegralRootLifting.house_le_exp_log_house m).trans (Real.exp_le_exp.2 hlm)
+  have hFunAux : house c ≤ Real.exp importedConstantZero :=
+      (ArithmeticCore.D.IntegralRootLifting.house_le_exp_log_house m).trans (Real.exp_le_exp.2 hlm)
   have hGAux : ∀ i k, c * (G.coeff i).coeff k ∈ S ∧ house (c * (G.coeff i).coeff k) ≤ Real.exp importedConstantZero := by
     intro i k
     by_cases hmem : (⟨i, k⟩ : (_ : ℕ) × ℕ) ∈ G.support.sigma fun i => (G.coeff i).support
@@ -249,7 +252,8 @@ theorem shifted_integral_model_exists : ImportedModel := by
     show (IsSpecializationGraph.eval (C (c * (s + l * t)))).eval (t + j) = 0
     rw [hGf, C_mul, scaleRoots_eval_mul, eval_map, ← hConstantMap, eval₂_at_apply, eval_mul, shift_apply, taylor_eval, hr,
       add_neg_cancel_right, hEvalZero4, mul_zero]
-  refine ⟨ParameterInputIndex, j, c * (s + l * t), hKey6, hInd2 ▸ hDf, hInd2 ▸ hIrreducible2, fun i k => ?_, hInd2 ▸ hPoint4, hjLe, fun φ => ?_⟩
+  refine ⟨ParameterInputIndex, j, c * (s + l * t), hKey6, hInd2 ▸ hDf, hInd2 ▸ hIrreducible2, fun i k =>
+      ?_, hInd2 ▸ hPoint4, hjLe, fun φ => ?_⟩
   · have hWitness : (((ParameterInputIndex.coeff i).coeff k : 𝓞 F) : F) = (IsSpecializationGraph.coeff i).coeff k := by
       rw [← hInd2]
       simp only [up, coeff_map, coe_mapRingHom]

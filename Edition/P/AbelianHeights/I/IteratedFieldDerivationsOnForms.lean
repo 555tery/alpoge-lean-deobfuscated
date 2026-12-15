@@ -10,7 +10,7 @@ public import P.AbelianHeights.P.PDerivationChartStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open Finset
 
@@ -85,23 +85,23 @@ private theorem frobeniusCorrectionMap_apply (p : ℕ) (l : Fin g → K) (hl : �
 end DifferentialReductionData
 
 theorem kernel_correction_assembly : ProjectionFunctionalReduction := by
-  intro hKernel4 hPow hSpan4 p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟
+  intro hMain hPow hLift p _ g n n' ι B S R K _ _ _ _ _ _ _ 𝒟
   have hl : ∀ b, ∃ l : Fin g → K, (∀ c, l c ∈ 𝒟.chart2 𝒟.origin) ∧
       ∀ z, (𝒟.field b)^[p] z = ∑ c, l c * 𝒟.field c z := by
     intro b
-    obtain ⟨E, hE⟩ := hKernel4 p R K (𝒟.field b)
-    obtain ⟨l, hlm, hlAux2⟩ := hSpan4 g n n' ι B S R K 𝒟 E 𝒟.origin fun z hz => by
+    obtain ⟨E, hE⟩ := hMain p R K (𝒟.field b)
+    obtain ⟨l, hlm, hLProp⟩ := hLift g n n' ι B S R K 𝒟 E 𝒟.origin fun z hz => by
       rw [hE]; exact iterate_mem_of_stable _ (𝒟.field_mem_chart b _) _ hz
-    exact ⟨l, hlm, fun z => (hE z).symm.trans (hlAux2 z)⟩
-  choose l hlm hlAux2 using hl
+    exact ⟨l, hlm, fun z => (hE z).symm.trans (hLProp z)⟩
+  choose l hlm hLProp using hl
   refine ⟨fun b => 𝒟.frobeniusCorrectionMap p (l b) (hlm b) b, fun b z => ?_, fun ε δ ϖ h a b => ?_⟩
   · ext
     rw [𝒟.frobeniusCorrectionMap_apply]
     change ∑ c, l b c * 𝒟.field c z - (𝒟.field b)^[p - 1] (𝒟.field b z) = 0
-    rw [← hlAux2, iterate_pred_deriv, sub_self]
-  · obtain ⟨δ', -, hDeltaPos⟩ := h
+    rw [← hLProp, iterate_pred_deriv, sub_self]
+  · obtain ⟨δ', -, hDeltaProp⟩ := h
     obtain ⟨m, u, v, -, huv⟩ := 𝒟.dual 𝒟.origin a
-    have hDual : ∀ a', ∑ i, 𝒟.red (u i) * 𝒟.field a' (𝒟.red (v i)) =
+    have hDualSum : ∀ a', ∑ i, 𝒟.red (u i) * 𝒟.field a' (𝒟.red (v i)) =
         if a = a' then 1 else 0 := by
       intro a'
       simpa [← 𝒟.field_red, apply_ite] using congrArg 𝒟.red (huv a')
@@ -109,14 +109,14 @@ theorem kernel_correction_assembly : ProjectionFunctionalReduction := by
         (algebraMap R K ε * 𝒟.red (v i) ^ (p - 1) * 𝒟.field c (𝒟.red (v i)) +
           𝒟.field c (δ' (v i))) := by
       intro c
-      simp_rw [hDeltaPos, mul_sum, ← mul_assoc, ← mul_pow]
+      simp_rw [hDeltaProp, mul_sum, ← mul_assoc, ← mul_pow]
       rw [sum_comm]
-      simp_rw [← sum_mul, ← sum_pow_char p, hDual, ite_pow, one_pow,
+      simp_rw [← sum_mul, ← sum_pow_char p, hDualSum, ite_pow, one_pow,
         zero_pow (Fact.out : p.Prime).ne_zero, ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq]
     have h1 : ∑ c, l b c * (ϖ a : Fin g → K) c = ∑ i, 𝒟.red (u i) ^ p *
         (algebraMap R K ε * 𝒟.red (v i) ^ (p - 1) * (𝒟.field b)^[p] (𝒟.red (v i)) +
           (𝒟.field b)^[p] (δ' (v i))) := by
-      simp only [hϖ, hlAux2, mul_sum, ← sum_add_distrib]
+      simp only [hϖ, hLProp, mul_sum, ← sum_add_distrib]
       rw [sum_comm]
       exact sum_congr rfl fun i _ => sum_congr rfl fun c _ => by ring
     have h2 : (𝒟.field b)^[p - 1] ((ϖ a : Fin g → K) b) = ∑ i, 𝒟.red (u i) ^ p *
@@ -140,7 +140,7 @@ theorem kernel_correction_assembly : ProjectionFunctionalReduction := by
     calc _ = algebraMap R K ε * ∑ i, (𝒟.red (u i) * 𝒟.field b (𝒟.red (v i))) ^ p := by
           rw [mul_sum]; exact sum_congr rfl fun i _ => by ring
       _ = _ := by
-          rw [← sum_pow_char p, hDual b]
+          rw [← sum_pow_char p, hDualSum b]
           split_ifs <;> simp [(Fact.out : p.Prime).ne_zero]
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

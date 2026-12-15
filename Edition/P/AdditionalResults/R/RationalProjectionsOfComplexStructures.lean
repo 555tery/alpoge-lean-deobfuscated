@@ -6,13 +6,13 @@ period maps by commutation with rational projections of the complex structures.
 import P.AdditionalResults.C.ComplexLinearityOnRationalPeriods
 import P.AdditionalResults.S.SymplecticPeriodMatrixTransformation
 
-namespace BoundedRepresentation
+namespace Jacobian2
 
-open AbelianVarietyArithmetic flagWeightsSatisfy Transcendence.K Matrix
+open AbelianVarietyArithmetic Torsion5 Transcendence.K Matrix
 set_option linter.unusedSectionVars false
 variable {n n' : Type} [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] {M : ComplexSubfield} [NumberField M]
-  {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers} {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ flagWeightsSatisfy.intLattice n)} {θ' : RatCharSpace n' → AlgNumbers}
-  {Φ' : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n' ⧸ flagWeightsSatisfy.intLattice n')} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ} {Ω' : Matrix n' n' ℂ}
+  {E : ℚ → AlgNumbers} {θ : RatCharSpace n → AlgNumbers} {Φ : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n ⧸ Torsion5.intLattice n)} {θ' : RatCharSpace n' → AlgNumbers}
+  {Φ' : absoluteGaloisGroup M →* AddMonoid.End (RatCharSpace n' ⧸ Torsion5.intLattice n')} {e : AlgNumbers →+* ℂ} {Ω : Matrix n n ℂ} {Ω' : Matrix n' n' ℂ}
   {c c' : ℂ}
 section
 omit [DecidableEq n] [DecidableEq n']
@@ -35,7 +35,7 @@ theorem eq_of_rationalProjection_eq {x y : V n} (h : ∀ l, rationalProjection l
     (funext fun i => this _ _ fun l => congrFun (congrArg Prod.snd (h l)) i)
 
 theorem exists_compatible_integral_bases : ∃ (b : Module.Basis (n ⊕ n) ℝ (V n)) (b' : Module.Basis (n ⊕ n) ℚ (RatCharSpace n)),
-    (∀ i, withTensor (b' i) = b i) ∧ ∀ a ∈ flagWeightsSatisfy.intLattice n, ∀ i, ∃ z : ℤ, b'.repr a i = z := by
+    (∀ i, withTensor (b' i) = b i) ∧ ∀ a ∈ Torsion5.intLattice n, ∀ i, ∃ z : ℤ, b'.repr a i = z := by
   classical
   refine ⟨(Pi.basisFun ℝ n).prod (Pi.basisFun ℝ n), (Pi.basisFun ℚ n).prod (Pi.basisFun ℚ n),
     fun i => ?_, fun a ha i => ?_⟩
@@ -117,4 +117,4 @@ theorem PeriodComplexStructure.ratio_scalar_descends (h : PeriodComplexStructure
     rw [LinearMap.toMatrix'_mulVec, ← h.p, ← h'.p, ← p]
     exact congrArg _ (congrArg _ (P.symm_apply_apply _).symm)
 
-end BoundedRepresentation
+end Jacobian2

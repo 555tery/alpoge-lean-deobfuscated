@@ -9,7 +9,7 @@ namespace PeriodLatticeRealization
 
 open Module MvPolynomial IntermediateField
 
-theorem adjoin_finrank_le_pow {E Ω ι : Type} [Field E] [Field Ω] [Algebra E Ω] [Fintype ι] {D : ℕ} {x : ι → Ω}
+theorem adjoin_finrank_le_pow_card {E Ω ι : Type} [Field E] [Field Ω] [Algebra E Ω] [Fintype ι] {D : ℕ} {x : ι → Ω}
     (h : ∀ i, ∃ P : Polynomial E, P ≠ 0 ∧ P.natDegree ≤ D ∧ Polynomial.aeval (x i) P = 0) :
     FiniteDimensional E (adjoin E (Set.range x)) ∧ finrank E (adjoin E (Set.range x)) ≤ D ^ Fintype.card ι := by
   classical

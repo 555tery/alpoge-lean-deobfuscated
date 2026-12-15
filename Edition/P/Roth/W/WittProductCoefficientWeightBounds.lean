@@ -30,7 +30,8 @@ private theorem mem_weight_at_most_of_mem_weight_filtration {p : ℕ} [Fact p.Pr
 
 private theorem witt_variables_has_witt_degree_bound {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
     [CommRing K] (n : ℕ) (l : ι) (i : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => n) K n Finset.univ) 1 i (wittVariables p (fun _ : ι => n) K l) := by
+    WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => n) K n Finset.univ) 1 i (wittVariables p (fun _ :
+        ι => n) K l) := by
   have h := genericWitt_degreeBound (p := p) (dep := fun _ : ι => n) (K := K) (n := n) Finset.univ l i
   simpa using h
 
@@ -38,7 +39,8 @@ theorem witt_pow_mul_coeff_mem_weightAtMost {p : ℕ} [Fact p.Prime] {ι : Type}
     [CommRing K] (n : ℕ) (l l' : ι) (e i : ℕ) :
     ((wittVariables p (fun _ : ι => n) K l) ^ e * wittVariables p (fun _ : ι => n) K l').coeff i ∈
       weightAtMost p (fun _ : ι => n) K 1 (((e : ℝ) + 1) * (p : ℝ) ^ (i + 1) / (p : ℝ) ^ n) := by
-  have hx := (((witt_variables_has_witt_degree_bound (K := K) (p := p) n l i).pow e).mul (witt_variables_has_witt_degree_bound (K := K) (p := p) n l' i)) i le_rfl
+  have hx := (((witt_variables_has_witt_degree_bound (K := K) (p :=
+      p) n l i).pow e).mul (witt_variables_has_witt_degree_bound (K := K) (p := p) n l' i)) i le_rfl
   have he : ((e : ℤ) * 1 + 1) * (p : ℤ) ^ i = (((e + 1) * p ^ i : ℕ) : ℤ) := by push_cast; ring
   rw [he] at hx
   convert mem_weight_at_most_of_mem_weight_filtration hx using 2
@@ -48,7 +50,8 @@ theorem witt_sub_pow_mul_coeff_weightAtMost {p : ℕ} [Fact p.Prime] {ι : Type}
     {K : Type} [CommRing K] (n : ℕ) (l₀ l l' : ι) (e i : ℕ) :
     (wittVariables p (fun _ : ι => n) K l₀ - (wittVariables p (fun _ : ι => n) K l) ^ e * wittVariables p (fun _ : ι => n) K l').coeff i ∈
       weightAtMost p (fun _ : ι => n) K 1 (((e : ℝ) + 1) * (p : ℝ) ^ (i + 1) / (p : ℝ) ^ n) := by
-  have hW := ((witt_variables_has_witt_degree_bound (K := K) (p := p) n l i).pow e).mul (witt_variables_has_witt_degree_bound (K := K) (p := p) n l' i)
+  have hW := ((witt_variables_has_witt_degree_bound (K := K) (p :=
+      p) n l i).pow e).mul (witt_variables_has_witt_degree_bound (K := K) (p := p) n l' i)
   have h0 := (witt_variables_has_witt_degree_bound (K := K) (p := p) n l₀ i).mono (WittAuxiliary.weightFiltration_monotone _)
     (show (1 : ℤ) ≤ (e : ℤ) * 1 + 1 by omega)
   have hx := (h0.add hW.neg2) i le_rfl

@@ -53,7 +53,8 @@ theorem symm (h : InterpolationData M s t v C P₀ P₁ P Q₀ Q₁ Q B) : Inter
     monoPLeft := h.monoPRight, monoPRight := h.monoPLeft, monoQLeft := h.monoQRight, monoQRight := h.monoQLeft
     col := fun a a' => by rw [add_comm, sup_comm (P₁ a)]; exact h.col a' a
     row := fun a a' Λ => by rw [add_comm, sup_comm (P₁ Λ), inf_comm (Q₁ a)]; exact h.row a' a Λ
-    botLeft := h.botRight, botRight := h.botLeft, valLeft := h.valRight, valRight := h.valLeft, crossLeftRight := h.crossRightLeft, crossRightLeft := h.crossLeftRight }
+    botLeft := h.botRight, botRight := h.botLeft, valLeft := h.valRight, valRight := h.valLeft, crossLeftRight :=
+        h.crossRightLeft, crossRightLeft := h.crossLeftRight }
 
 def pair2 (P₀ P₁ Q₀ Q₁ : ℝ → L) (B T : L) (y a : ℝ) : L × L :=
   (P₀ a ⊔ P₁ (a - y) ⊔ B, Q₀ a ⊓ Q₁ (a + y) ⊓ T)

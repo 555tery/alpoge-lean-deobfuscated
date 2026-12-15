@@ -130,7 +130,8 @@ theorem telescope : ∀ {r : ℕ} (P : Fin (r + 1) → S) (π : Fin r → S),
     exact h (Fin.last r)
 end MapCoefficients
 
-theorem exists_weight_preserving_scaled_witt (hS : WittChartReduction.filtrationLawsStatement) {p : ℕ} [Fact p.Prime] {K ζ : Type} [Field K]
+theorem exists_weight_preserving_scaled_witt (hS : WittChartReduction.filtrationLawsStatement) {p :
+    ℕ} [Fact p.Prime] {K ζ : Type} [Field K]
     [CharP K p]
     {n : ℕ} {k : ℝ} (a : ζ → ℤ)
     {R : CoordPolynomial K fun _ : ζ => n} (hR : R ∈ weightAtMost p _ K 1 k) : ∃ R' ∈ weightAtMost p (fun _ : ζ => n) K 1 k,

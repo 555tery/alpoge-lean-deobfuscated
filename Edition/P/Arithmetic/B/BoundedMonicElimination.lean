@@ -11,7 +11,7 @@ public import P.Arithmetic.S.SharpInequalityTangentReduction
 noncomputable section
 
 namespace ArithmeticCore.One
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 open scoped Matrix
 
 namespace BoundedMonicRelationForEvaluation

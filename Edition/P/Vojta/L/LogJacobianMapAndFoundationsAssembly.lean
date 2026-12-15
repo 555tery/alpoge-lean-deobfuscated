@@ -10,7 +10,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField Module StatementData Filter MvPolynomial
 
 private theorem ne_zero_of_log_jacobian_det_ne_zero {K ι : Type} [Field K] [CharZero K] [Fintype ι] [DecidableEq ι]
@@ -56,7 +56,7 @@ theorem ultraproduct_foundation_of_frames : ArithmeticCompatibilityReduction := 
   have hGen2 : ∀ β k, pZero β k ≠ 0 := fun β k h => hNonzero β k (by rw [← hyAux5 β k, h, map_zero])
   have hEvalNeZero27 : ∀ β, logJacobianDet D₀ (pZero β) ≠ 0 := fun β h => hξ β (by rw [← hJac β, h, map_zero])
   let X₀ : DerivationFrame :=
-    { K := K₀, κ := kappa, fg2 := hFG6, fg := hfg, s := X.s, T := T₀, basis := hbasis, D := D₀,
+    { K := K₀, κ := kappa, finiteSet := hFG6, fg := hfg, s := X.s, T := T₀, basis := hbasis, D := D₀,
       vertical := hDZero7, dual := hDZeroSpec }
   obtain ⟨S, G, hSSub2, hSLeG, hTLeG, hgate⟩ := gate X₀ hs B pZero hGen2 hEvalNeZero27
   choose sameValueAt hC4 using fun g : K₀ => 𝒮.𝔸.bounded (X.ι (j g))
@@ -117,4 +117,4 @@ theorem ultraproduct_foundation_of_frames : ArithmeticCompatibilityReduction := 
     exact hSpec11
   exact hHNonneg (hPiEq H hHDegree hHEstimate hRealization)
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

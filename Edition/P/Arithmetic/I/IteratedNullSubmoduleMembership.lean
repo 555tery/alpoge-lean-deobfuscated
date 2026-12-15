@@ -34,8 +34,10 @@ theorem mem_null_succ_of_weight_bounds {j : ℕ} {x : CoordPolynomial K fun _ : 
   rw [ArithmeticCore.null]
   exact Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩, (Submodule.mem_iInf _).2 h3⟩)
 
-theorem mem_null_of_iterated_decompositions {d levelStepCount : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι => n) (hd : 1 ≤ d) (hk : 2 * levelStepCount ≤ k)
-    (h0 : F 0 ∈ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ))
+theorem mem_null_of_iterated_decompositions {d levelStepCount : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι =>
+    n) (hd : 1 ≤ d) (hk : 2 * levelStepCount ≤ k)
+    (h0 : F 0 ∈ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι =>
+        n) K 1 (levelStepCount : ℝ))
     (hs : ∀ j < d, ∀ f, F (j + 1) ∈ (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔
       Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ))
     (hIndexWeightEq : ∀ j, 1 ≤ j → j ≤ d →
@@ -43,7 +45,8 @@ theorem mem_null_of_iterated_decompositions {d levelStepCount : ℕ} (F : ℕ �
     F d ∈ ArithmeticCore.null p K n k rr τ γ U (d + 1) := by
   have hStepCountLeK : (levelStepCount : ℝ) ≤ k := by exact_mod_cast (by omega : levelStepCount ≤ k)
   have h2 : (levelStepCount : ℝ) + levelStepCount ≤ k := by exact_mod_cast (by omega : levelStepCount + levelStepCount ≤ k)
-  have hD : weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) ≤ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) := weight_at_most_mono10 hStepCountLeK
+  have hD : weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) ≤ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
+      weight_at_most_mono10 hStepCountLeK
   have key : ∀ j, 1 ≤ j → j ≤ d → F j ∈ ArithmeticCore.null p K n k rr τ γ U (j + 1) := by
     intro j
     induction j with
@@ -66,12 +69,15 @@ theorem mem_null_of_iterated_decompositions {d levelStepCount : ℕ} (F : ℕ �
             weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) := by
         rcases Nat.eq_zero_or_pos j with rfl | hj
         · have hs0 : Submodule.span K {F 0} ≤
-              (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) :=
+              (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι =>
+                  n) K 1 (levelStepCount : ℝ) :=
             (Submodule.span_singleton_le_iff_mem _ _).2 h0
           calc Submodule.span K {F 0} * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ)
-              ≤ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) *
+              ≤ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι =>
+                  n) K 1 (levelStepCount : ℝ) *
                   weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) := submodule_mul_mono2 hs0 le_rfl
-            _ = (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * (weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) *
+            _ = (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * (weightAtMost p (fun _ : ι =>
+                n) K 1 (levelStepCount : ℝ) *
                   weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ)) := mul_assoc _ _ _
             _ ≤ _ := submodule_mul_mono2 (sup_le hC hB) (weight_at_most_mul_le2.trans (weight_at_most_mono10 h2))
         · have hs1 : Submodule.span K {F j} ≤
@@ -90,8 +96,10 @@ end
 
 theorem iterated_null_membership : iteratedNullMembership := by
   intro p _ d r m k levelStepCount τ γ g F hd hk h0 hs hIndexWeightEq
-  exact mem_null_of_iterated_decompositions (rr := copiedWittRelations p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m) (τ := fun x => τ x.1) (γ := γ)
-    (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m) (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r j, i))) ^ g j)
+  exact mem_null_of_iterated_decompositions (rr := copiedWittRelations p
+      (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) d r m) (τ := fun x => τ x.1) (γ := γ)
+    (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (copiedAuxVarDepth d r m)
+        (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) (X (sum_product_of_injective_placement r j, i))) ^ g j)
     F hd hk h0 (fun j hj _ => hs j hj) hIndexWeightEq
 
 end ArithmeticCore.A

@@ -60,7 +60,8 @@ theorem scaled_torsion_assembly (hH : CanonicalHeightProperties3) (hF : Duplicat
     hT hScale2 hReduced projectiveStar
 
 theorem counted_torsion_assembly (hH : CanonicalHeightProperties3) (hF : DuplicationXRepFormula)
-    (hC : DuplicationGcdDivisibility) (hA : DuplicationLogNormBound) (hI : DuplicationProductsIndependent) (hBoundD : IndependenceToNonzeroDeterminant)
+    (hC : DuplicationGcdDivisibility) (hA : DuplicationLogNormBound) (hI : DuplicationProductsIndependent)
+        (hBoundD : IndependenceToNonzeroDeterminant)
     (hDLower : BadPrimeDeterminantDivisibility) (hN : NonsingularDuplicationGcdUnit) (hU : DuplicationDetUpperBoundReduction)
     (hL : DuplicationDetLowerBoundReduction) (hP : DeterminantHeightFromLocalBounds) (hComparison13 : CanonicalNaiveComparisonReduction)
     (h0 : ShortNonsingularSubClosed) (h1 : ShortFactorialOfSubClosure) (h2 : ShortTwelveOfSubClosure)
@@ -72,7 +73,8 @@ theorem counted_torsion_assembly (hH : CanonicalHeightProperties3) (hF : Duplica
       hT hScale2 hReduced projectiveStar) hF hCount4
 
 theorem integral_point_assembly (hH : CanonicalHeightProperties3) (hF : DuplicationXRepFormula)
-    (hC : DuplicationGcdDivisibility) (hA : DuplicationLogNormBound) (hI : DuplicationProductsIndependent) (hBoundD : IndependenceToNonzeroDeterminant)
+    (hC : DuplicationGcdDivisibility) (hA : DuplicationLogNormBound) (hI : DuplicationProductsIndependent)
+        (hBoundD : IndependenceToNonzeroDeterminant)
     (hDLower : BadPrimeDeterminantDivisibility) (hN : NonsingularDuplicationGcdUnit) (hU : DuplicationDetUpperBoundReduction)
     (hL : DuplicationDetLowerBoundReduction) (hP : DeterminantHeightFromLocalBounds) (hComparison13 : CanonicalNaiveComparisonReduction)
     (h0 : ShortNonsingularSubClosed) (h1 : ShortFactorialOfSubClosure) (h2 : ShortTwelveOfSubClosure)
@@ -86,7 +88,8 @@ theorem integral_point_assembly (hH : CanonicalHeightProperties3) (hF : Duplicat
       hT hScale2 hReduced projectiveStar hCount4) hInt
 
 theorem minimal_model_assembly (hH : CanonicalHeightProperties3) (hF : DuplicationXRepFormula)
-    (hC : DuplicationGcdDivisibility) (hA : DuplicationLogNormBound) (hI : DuplicationProductsIndependent) (hBoundD : IndependenceToNonzeroDeterminant)
+    (hC : DuplicationGcdDivisibility) (hA : DuplicationLogNormBound) (hI : DuplicationProductsIndependent)
+        (hBoundD : IndependenceToNonzeroDeterminant)
     (hDLower : BadPrimeDeterminantDivisibility) (hN : NonsingularDuplicationGcdUnit) (hU : DuplicationDetUpperBoundReduction)
     (hL : DuplicationDetLowerBoundReduction) (hP : DeterminantHeightFromLocalBounds) (hComparison13 : CanonicalNaiveComparisonReduction)
     (h0 : ShortNonsingularSubClosed) (h1 : ShortFactorialOfSubClosure) (h2 : ShortTwelveOfSubClosure)

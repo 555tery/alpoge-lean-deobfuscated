@@ -14,6 +14,7 @@ namespace ArithBounds.LocalDegreeBounds
 
 theorem local_degree_estimates : LocalDegreeEstimates :=
   ⟨support_step_bound, renaming_invariance, local_lipschitz_bounds, indicator_and_box_sum_bounds, adjusted_degree_join_meet_bound,
-    interval_removal_bounds, shifted_relation_bounds, shifted_relation_invariance, busemann_box_sum_lower_bound, scaled_busemann_gap_bound⟩
+    interval_removal_bounds, shifted_relation_bounds, shifted_relation_invariance, busemann_box_sum_lower_bound,
+        scaled_busemann_gap_bound⟩
 
 end ArithBounds.LocalDegreeBounds

@@ -74,11 +74,11 @@ private theorem pow_succ_mod_by_monic {σ : Type} {W : Polynomial (MvPolynomial 
     X ^ (k + 1) %ₘ W = X * (X ^ k %ₘ W) - C ((X ^ k %ₘ W).coeff (W.natDegree - 1)) * W := by
   set r := X ^ k %ₘ W with hr
   set c := r.coeff (W.natDegree - 1)
-  have hWNeZero : W ≠ 0 := hW.ne_zero
+  have hWNe : W ≠ 0 := hW.ne_zero
   have hrd : r.degree < W.natDegree := by
-    rw [← degree_eq_natDegree hWNeZero]; exact degree_modByMonic_lt _ hW
-  have hdeg : (X * r - C c * W).degree < W.degree := by
-    rw [degree_eq_natDegree hWNeZero, degree_lt_iff_coeff_zero]
+    rw [← degree_eq_natDegree hWNe]; exact degree_modByMonic_lt _ hW
+  have hDegLt : (X * r - C c * W).degree < W.degree := by
+    rw [degree_eq_natDegree hWNe, degree_lt_iff_coeff_zero]
     intro m hm
     obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
     rw [coeff_sub, coeff_X_mul, coeff_C_mul]
@@ -89,21 +89,21 @@ private theorem pow_succ_mod_by_monic {σ : Type} {W : Polynomial (MvPolynomial 
     · have h1 : m = W.natDegree - 1 := by omega
       rw [← heq, ← Polynomial.leadingCoeff, hW.leadingCoeff, h1]
       simp [c]
-  rw [← (modByMonic_eq_self_iff hW).mpr hdeg]
+  rw [← (modByMonic_eq_self_iff hW).mpr hDegLt]
   refine modByMonic_eq_of_dvd_sub hW ⟨X * (X ^ k /ₘ W) + C c, ?_⟩
   have h := modByMonic_add_div (X ^ k) W
   rw [← hr] at h
   linear_combination (-X) * h
 
 theorem bounded_coeff_pow_mod_by_monic : MonicRemainderBound := by
-  intro σ g k W hW hFrame
-  by_cases hAux6 : W = 1
-  · subst hAux6
+  intro σ g k W hW hWProp
+  by_cases hOneLeW4 : W = 1
+  · subst hOneLeW4
     intro j
     simpa [modByMonic_one] using bounded_zero _
   have hd : 1 ≤ W.natDegree := by
     by_contra h
-    exact hAux6 (hW.natDegree_eq_zero.mp (by omega))
+    exact hOneLeW4 (hW.natDegree_eq_zero.mp (by omega))
   induction k with
   | zero =>
     intro j
@@ -119,7 +119,7 @@ theorem bounded_coeff_pow_mod_by_monic : MonicRemainderBound := by
     rw [pow_succ_mod_by_monic hW hd, coeff_sub, coeff_C_mul]
     have hb : (g + 1) * (k + 1) = (g + 1) * k + g + 1 := by ring
     rw [hb]
-    refine bounded_sub_mul ?_ (ih _) (hFrame j)
+    refine bounded_sub_mul ?_ (ih _) (hWProp j)
     rcases j with _ | j
     · rw [coeff_X_mul_zero]; exact bounded_zero _
     · rw [coeff_X_mul]; exact ih j

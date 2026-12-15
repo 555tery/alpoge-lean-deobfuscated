@@ -60,7 +60,8 @@ theorem lifted_relations_membership : SpecializedRelationSpaceMembership := by
   intro N q d t u p _ R _ σ B rho M M₀ hModuleData j₁ j₂ x i hk
   let v := zerothWittCoordinate (wittLength N q t) (x, i)
   have hsupp : (X v ^ p ^ wittLength N q t :
-      CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : RelationIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1).support =
+      CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : RelationIndex2 N q d (rankBound2 N t) × Fin d =>
+          wittLength N q t + 1).support =
       {Finsupp.single v (p ^ wittLength N q t)} := by
     classical
     rw [X_pow_eq_monomial]

@@ -129,7 +129,8 @@ theorem basic_orbit_sum_order_lower_bound (hGalois4 : ExponentStages.invariantVa
     (w : Construction6.FinitePlace3 L)
     (q : ℕ) (γ : L ≃ₐ[ℚ] L) (π : Equiv.Perm (Fin d)) (u : Fin 3) (i : Fin d)
     (k : Fin d.factorial) (e : ℕ)
-    (hζ : IsPrimitiveRoot ζ d.factorial) (hγ : Construction6.FixesRootAndPermutesCoordinates ζ x γ π) (hw : Construction6.LiesAbovePrime w q)
+    (hζ : IsPrimitiveRoot ζ d.factorial) (hγ : Construction6.FixesRootAndPermutesCoordinates ζ x γ π) (hw :
+        Construction6.LiesAbovePrime w q)
         (hdLtQ : d < q)
     (hgen : Construction6.GeneratesLocalSubgroup w γ) (hk : (k : ℕ) ≠ 0) (he : 0 < e)
     (hfix : ∀ j : ℕ, (γ ^ e) (x ((π ^ j) i)) = x ((π ^ j) i))

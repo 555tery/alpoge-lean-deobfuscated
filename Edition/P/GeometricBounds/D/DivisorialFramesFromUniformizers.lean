@@ -103,7 +103,8 @@ theorem algebraic_independent_cons_of_valuation (O : ValuationSubring K) {m : �
   · rw [h, map_zero] at hu
     exact zero_ne_one hu
 
-theorem exists_integral_derivations_volume_one (hReduction24 : DivisorialDerivationGrowth) (hDLe : LogJacobianBounds.DualDerivationsExist2) {m : ℕ}
+theorem exists_integral_derivations_volume_one (hReduction24 : DivisorialDerivationGrowth) (hDLe :
+    LogJacobianBounds.DualDerivationsExist2) {m : ℕ}
     (τ : Fin (m + 1) → K) (hb : IsTranscendenceBasis ℚ τ) (O : ValuationSubring K)
     (hDivEq2 : IsDivisorial2 (m + 1) O) (π : K) (hPiNeZero : π ≠ 0) (hπ : O.valuation π < 1)
     (hPiSpec9 : ∀ x, O.valuation x < 1 → x / π ∈ O) :
@@ -132,7 +133,8 @@ theorem exists_integral_derivations_volume_one (hReduction24 : DivisorialDerivat
     rwa [aeval_map_algebraMap] at h
   have hLocalCondition5 : IsCoordinateValuation O z 0 := fun h =>
     ⟨⟨fun a => by have h' := hq a; rwa [eq_ratCast] at h', hEvalMem3⟩, by simpa [hz] using hπ,
-      fun c _ hc => valuation_aeval_cons_eq_one (R := ℤ) O π w hDataZ hπ hPiMem hWMem3 hEvalW2 c (coeff_zero_ne_zero_of_not_X_zero_dvd c hc)⟩
+      fun c _ hc => valuation_aeval_cons_eq_one (R := ℤ) O π w hDataZ hπ hPiMem hWMem3 hEvalW2 c
+          (coeff_zero_ne_zero_of_not_X_zero_dvd c hc)⟩
   have hlog := hReduction24 K O (m + 1) z D' 0 hbasis hDual hLocalCondition5
   have hZero : ∀ i, z i ≠ 0 := by
     intro i
@@ -226,6 +228,7 @@ theorem divisorial_frames_from_uniformizers : DivisorialFramesFromUniformizers :
   | succ m =>
     intro X O hDivEq2
     obtain ⟨π, hPiNeZero, hπ, hPiSpec9⟩ := hU (m + 1) X O hDivEq2
-    exact divisorial_frames_from_uniformizers.exists_integral_derivations_volume_one hReduction24 hDLe X.τ X.basis O hDivEq2 π hPiNeZero hπ hPiSpec9
+    exact divisorial_frames_from_uniformizers.exists_integral_derivations_volume_one hReduction24 hDLe X.τ
+        X.basis O hDivEq2 π hPiNeZero hπ hPiSpec9
 
 end ArithmeticCore.MilnorWood2.Cone

@@ -54,9 +54,9 @@ theorem mul_one_add_le_of_le_mul2 {u v : ℕ} {A X : ℝ} (hX : 1 ≤ X) (hA : A
 end ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.EffectiveMonicGeneratorExists
 
 namespace ArithmeticCore.V.FourPointHypotheses
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FrameSpecialization ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Derivations2 ArithmeticCore.V.Vojta.PolynomialBoundProperties ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds
   ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.EffectiveMonicGeneratorExists ArithmeticCore.ExtendedVars.PrimeDefects.RelativeHeightBounds.MonicRelationTools StatementData
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open Fintype (card)
 
 theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimination) (derivative : LinearFormDerivativeRecovery) (factor : ExistsMinimalRelationDivisor) :
@@ -88,13 +88,13 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     exact hquot _ F γ c _ ⟨_, 1, bounded_coeff_sum_alg_equiv7 (bounded_rename25 hPb Sum.swap) α, bounded_one _, by simp,
       by simp⟩
   have hVHeightBound := hFactorAux (G^[2] g) F (ι ⊕ Option (Fin s)) (subst c P) V _ hcard hP0 hSubstDegreeLe hSubstCoeffHeightLe hVW hV1
-  set theta : K := ∑ l, (μ l : K) * x l with hTheta2
+  set theta : K := ∑ l, (μ l : K) * x l with hThetaDef3
   have hAevalSubst : ∀ R : MvPolynomial (ι ⊕ Option (Fin s)) F, aeval (fun o : Option (Fin s) => o.elim theta (x ∘ e)) (specializeNat μ R) =
       aeval (linearFormSpecialization μ x (x ∘ e)) R := by
     intro R
     rw [specializeNat, ← AlgHom.comp_apply, comp_aeval]
     refine congrArg (fun f => aeval f R) (funext fun i => ?_)
-    rcases i with l | (_ | i) <;> simp [linearFormSpecialization, hTheta2]
+    rcases i with l | (_ | i) <;> simp [linearFormSpecialization, hThetaDef3]
   set V₁ := specializeNat μ V with hV₁
   have hVOneEvalZero : aeval (fun o : Option (Fin s) => o.elim theta (x ∘ e)) V₁ = 0 := by rw [hV₁, hAevalSubst]; exact hVx
   have hVOneNeZero : V₁ ≠ 0 := by
@@ -152,14 +152,14 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     ⟨toUnivariate3 (specializeMiddleNat μ (pderiv (Sum.inr (Sum.inr none)) wOne)),
       by rw [map_specialize_params_to_univariate, specialize_params_specialize_middle_nat, ← pderiv_specialize_params, hWOneSpec],
       univariate_coefficient_bound_to_univariate (hSubstBound (bounded_pderiv hWOneBound _))⟩
-  have hA : ∀ l, ∃ localAux : Polynomial (MvPolynomial ((γ ⊕ (V.support ⊕ V₂.support)) ⊕ Fin s) ℤ),
-      localAux.map (specializeParams2 c').toRingHom = optionEquivLeft F (Fin s) (specializeNat μ (-pderiv (Sum.inl l) V)) ∧
+  have hA : ∀ l, ∃ liftPoly5 : Polynomial (MvPolynomial ((γ ⊕ (V.support ⊕ V₂.support)) ⊕ Fin s) ℤ),
+      liftPoly5.map (specializeParams2 c').toRingHom = optionEquivLeft F (Fin s) (specializeNat μ (-pderiv (Sum.inl l) V)) ∧
         UnivariateCoefficientBound (2 * (V.totalDegree + 1 + V.support.card) +
-          2 * (V.totalDegree + 1 + V.support.card) * G^[2] g) localAux := fun l =>
+          2 * (V.totalDegree + 1 + V.support.card) * G^[2] g) liftPoly5 := fun l =>
     ⟨toUnivariate3 (specializeMiddleNat μ (-pderiv (Sum.inr (Sum.inl l)) wOne)),
       by rw [map_specialize_params_to_univariate, specialize_params_specialize_middle_nat, map_neg, ← pderiv_specialize_params, hWOneSpec],
       univariate_coefficient_bound_to_univariate (hSubstBound (bounded_neg2 (bounded_pderiv hWOneBound _)))⟩
-  choose localAux hFieldMap hAStep using hA
+  choose liftPoly5 hFieldMap hDegBound21 using hA
   have he := eval_params_vars_eq_aeval_comp_specialize c' (x ∘ e)
   have hEvalMap : ∀ (q : Polynomial (MvPolynomial ((γ ⊕ (V.support ⊕ V₂.support)) ⊕ Fin s) ℤ)) (y : K),
       evalCoeffPoly (algebraMap F K ∘ c') (x ∘ e) y q =
@@ -187,7 +187,7 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     rw [evalCoeffPoly, eval2_scaled_polynomial_mul, hsum q theta D hD]
   have hAuxEvalDerivative : evalCoeffPoly (algebraMap F K ∘ c') (x ∘ e) theta auxPoly = aeval (linearFormSpecialization μ x (x ∘ e)) (pderiv (Sum.inr none) V) := by
     rw [hEvalMap, hAuxPolySpec, eval2_option_equiv_left_eq_aeval6, hAevalSubst]
-  have hAv : ∀ l, evalCoeffPoly (algebraMap F K ∘ c') (x ∘ e) theta (localAux l) =
+  have hAv : ∀ l, evalCoeffPoly (algebraMap F K ∘ c') (x ∘ e) theta (liftPoly5 l) =
       -aeval (linearFormSpecialization μ x (x ∘ e)) (pderiv (Sum.inl l) V) := by
     intro l
     rw [hEvalMap, hFieldMap, eval2_option_equiv_left_eq_aeval6, hAevalSubst, map_neg]
@@ -206,16 +206,16 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     linear_combination (evaluationHom2 (algebraMap F K ∘ c') (x ∘ e) (W₂.coeff (d + 1))) ^ d * h1
   have hθ : evaluationHom2 (algebraMap F K ∘ c') x (rename (Sum.map id e) (W₂.coeff (d + 1)) *
       ∑ l, C (μ l : ℤ) * X (Sum.inr l)) = evaluationHom2 (algebraMap F K ∘ c') (x ∘ e) (W₂.coeff (d + 1)) * theta := by
-    rw [map_mul, map_sum, hTheta2]
+    rw [map_mul, map_sum, hThetaDef3]
     congr 1
     · simp [evaluationHom2, eval₂_rename, Sum.elim_comp_map]
     · simp [evaluationHom2]
   have hBD : (auxPoly.map (specializeParams2 c').toRingHom).natDegree ≤ 2 * (V.totalDegree + 1 + V.support.card) +
       2 * (V.totalDegree + 1 + V.support.card) * G^[2] g + (V₂.totalDegree + 1 + V₂.support.card) :=
     Polynomial.natDegree_map_le.trans (hAuxPolyBound.1.trans (Nat.le_add_right _ _))
-  have hAD : ∀ l, ((localAux l).map (specializeParams2 c').toRingHom).natDegree ≤ 2 * (V.totalDegree + 1 + V.support.card) +
+  have hAD : ∀ l, ((liftPoly5 l).map (specializeParams2 c').toRingHom).natDegree ≤ 2 * (V.totalDegree + 1 + V.support.card) +
       2 * (V.totalDegree + 1 + V.support.card) * G^[2] g + (V₂.totalDegree + 1 + V₂.support.card) :=
-    fun l => Polynomial.natDegree_map_le.trans ((hAStep l).1.trans (Nat.le_add_right _ _))
+    fun l => Polynomial.natDegree_map_le.trans ((hDegBound21 l).1.trans (Nat.le_add_right _ _))
   have hg : ∀ {i j u v : ℕ}, i + 1 = j → u ≤ G^[i] g → v ≤ G^[i] g → u * v + u + v + 1 ≤ G^[j] g :=
     fun hij hu hWitness => hij ▸ (hB _).symm ▸ tagCoordMap hG hu hWitness
   have hfin : ∀ {i u : ℕ}, u ≤ G^[i] g → i ≤ 9 → u ≤ G' g := fun hu hi => (hu.trans (hmono hi)).trans (hGrowth.2 g)
@@ -260,7 +260,7 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     scale_transfer_props (W₂.coeff (d + 1)) (2 * (V.totalDegree + 1 + V.support.card) +
       2 * (V.totalDegree + 1 + V.support.card) * G^[2] g + (V₂.totalDegree + 1 + V₂.support.card)) auxPoly,
     fun l => scale_transfer_props (W₂.coeff (d + 1)) (2 * (V.totalDegree + 1 + V.support.card) +
-      2 * (V.totalDegree + 1 + V.support.card) * G^[2] g + (V₂.totalDegree + 1 + V₂.support.card)) (localAux l),
+      2 * (V.totalDegree + 1 + V.support.card) * G^[2] g + (V₂.totalDegree + 1 + V₂.support.card)) (liftPoly5 l),
     ⟨rfl, ?_, ?_⟩, ?_, ?_, ?_, ?_, Polynomial.monic_X_pow_add hRemainderDegreeLt, ?_⟩
   rotate_left 6
   · dsimp only
@@ -268,7 +268,7 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     refine ⟨hScaledThetaEval, is_minimal_at_root_of_scaled_minimality c' (x ∘ e) theta _ (d + 1) _ hMonicSumDegree hMappedLeadCoeffNe hVTwoEval, ?_, fun l => ?_⟩
     · rw [hPolyEvalRule auxPoly _ hBD, hAuxEvalDerivative]
       exact mul_ne_zero (pow_ne_zero _ hEvalLeadCoeffNe) hDerivativeCond
-    · rw [hPolyEvalRule auxPoly _ hBD, hPolyEvalRule (localAux l) _ (hAD l), hAuxEvalDerivative, hAv l, ← hxl l]
+    · rw [hPolyEvalRule auxPoly _ hBD, hPolyEvalRule (liftPoly5 l) _ (hAD l), hAuxEvalDerivative, hAv l, ← hxl l]
       ring
   · rw [Fintype.card_sum, Fintype.card_sum, Fintype.card_coe, Fintype.card_coe]
     have h4 := hg (by norm_num : 3 + 1 = 4) hVSupportCardLe hVTwoSupportCardLe
@@ -337,6 +337,6 @@ theorem effective_monic_relation2 (relation : LinearFormRelationFromSystemElimin
     have h5 := hg (by norm_num : 4 + 1 = 5) (u := d) (by omega) hn₂
     exact hfin (i := 5) (by omega) (by norm_num)
   · exact univariate_coefficient_bound_mono (univariate_coefficient_bound_scaled_poly (univariate_coefficient_bound_mono hAuxPolyBound (by omega)) hLeadCoeffBound) hQuadraticLeGNext
-  · exact fun l => univariate_coefficient_bound_mono (univariate_coefficient_bound_scaled_poly (univariate_coefficient_bound_mono (hAStep l) (by omega)) hLeadCoeffBound) hQuadraticLeGNext
+  · exact fun l => univariate_coefficient_bound_mono (univariate_coefficient_bound_scaled_poly (univariate_coefficient_bound_mono (hDegBound21 l) (by omega)) hLeadCoeffBound) hQuadraticLeGNext
 
 end ArithmeticCore.V.FourPointHypotheses

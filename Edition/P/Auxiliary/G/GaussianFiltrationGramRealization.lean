@@ -51,13 +51,16 @@ theorem rel_unit_interval_eq_one (ρ : RankRealization r) (j : J) : ρ.M.rel (ρ
 variable (W : IntervalDimensionModel ρ.M (ρ.U ⟨c₀, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩) (ρ.K ⟨r₀, 0⟩))
 
 theorem coordinate_mass_eq_one (j : J) : W.N.mass2 = 1 := by
-  rw [← FiniteRankModel.lattice_unitDim_eq, CoordinateFiltrations.mass_eq_rel W le_sup_right, rel_unit_interval_eq_one h hc hr ρ j, ENNReal.toReal_one]
+  rw [← FiniteRankModel.lattice_unitDim_eq, CoordinateFiltrations.mass_eq_rel W le_sup_right,
+      rel_unit_interval_eq_one h hc hr ρ j, ENNReal.toReal_one]
 
 theorem isFiltration_truncated (j : J) : IsFiltration fun b => W.read Unit (ρ.cut2 ⟨r₀, 0⟩ (pc j) 0 b) := by
-  refine MeasureFiltrations.isFiltration_of_measure_tail (fun _ _ hb => (W.read Unit).mono (ρ.ray_cut_mono_height_antitone_slope _ _ le_rfl hb))
+  refine MeasureFiltrations.isFiltration_of_measure_tail (fun _ _ hb =>
+      (W.read Unit).mono (ρ.ray_cut_mono_height_antitone_slope _ _ le_rfl hb))
     ((gaussianReal 0 1).map fun z => √(G j j) * z) ?_ (fun b => ?_) ?_
   · exact (memLp_map_measure_iff aestronglyMeasurable_id (by fun_prop)).2 ((memLp_id_gaussianReal 2).const_mul _)
-  · rw [CoordinateFiltrations.val_read_eq_rel W (le_ray_cut ρ _ _ _ _) (cutOutInWeight_le ρ _ (hc j) _ _), h.rel_cut_eq hc hr, Real.exp_zero, one_mul,
+  · rw [CoordinateFiltrations.val_read_eq_rel W (le_ray_cut ρ _ _ _ _) (cutOutInWeight_le ρ _ (hc j) _ _),
+      h.rel_cut_eq hc hr, Real.exp_zero, one_mul,
       map_measureReal_apply (by fun_prop) measurableSet_Ici]
     exact ENNReal.toReal_ofReal measureReal_nonneg
   · rw [FiniteRankModel.lattice_unitDim_eq, coordinate_mass_eq_one h hc hr W j, probReal_univ]
@@ -67,7 +70,8 @@ include hp hq hs
 
 theorem dim_inf_eq_gaussianQuadrant (a b : ℝ) : FiniteRankModel.size2 (M := W.N) (W.read Unit (ρ.cut2 ⟨r₀, 0⟩ (pc j) 0 a) ⊓
     W.read Unit (ρ.cut2 ⟨r₀, 0⟩ (pc j') 0 b)) = gaussianQuadrant p q s a b := by
-  rw [← CoordinateFiltrations.read_inf_eq W (le_ray_cut ρ _ _ _ _) (cutOutInWeight_le ρ _ (hc j) _ _) (le_ray_cut ρ _ _ _ _) (cutOutInWeight_le ρ _ (hc j') _ _),
+  rw [← CoordinateFiltrations.read_inf_eq W (le_ray_cut ρ _ _ _ _) (cutOutInWeight_le ρ _ (hc j) _ _)
+      (le_ray_cut ρ _ _ _ _) (cutOutInWeight_le ρ _ (hc j') _ _),
     ← FiniteRankModel.val_eq_dim, CoordinateFiltrations.val_read_eq_rel W (le_inf (le_ray_cut ρ _ _ _ _) (le_ray_cut ρ _ _ _ _))
       (inf_le_left.trans (cutOutInWeight_le ρ _ (hc j) _ _)), h.rel_cut_inf_eq hc hr ρ j j' hp hq hs]
   exact ENNReal.toReal_ofReal measureReal_nonneg

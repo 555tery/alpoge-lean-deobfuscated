@@ -31,7 +31,7 @@ structure FactorizationDataConditions {F : Type} [Field F] [NumberField F] (q r 
   rel : ∀ i, eval z (auxiliaryPolynomialSystem r K G s₀ n₀ M i) = 0
   lead : eval ![0, 1] G ≠ 0
   ne : s₀ ≠ 0 ∧ n₀ ≠ 0 ∧ M ≠ 0 ∧ z (.inl 0) ≠ 0 ∧ z (.inl 7) ≠ 0
-  hLift4 : r * logHouse s₀ ≤ o ∧ logHouse n₀ ≤ o ∧ logHouse M ≤ o ∧ ∀ i, logHouse (G.coeff i) ≤ o
+  hHeightBounds : r * logHouse s₀ ≤ o ∧ logHouse n₀ ≤ o ∧ logHouse M ≤ o ∧ ∀ i, logHouse (G.coeff i) ≤ o
   range : 0 ≤ A ∧ A ≤ q * h + o
   point : logHouse (z (.inl 0)) ≤ h + o ∧ logHouse (z (.inl 1)) ≤ h + o ∧ h - o ≤ logNorm2 (z (.inl 0))
   unit : r * logHouse (z (.inl 2)) ≤ q * h - A + o ∧ logHouse (z (.inl 3)) ≤ A + o

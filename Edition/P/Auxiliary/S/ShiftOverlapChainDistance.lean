@@ -50,8 +50,10 @@ theorem continuous_shiftOverlap : Continuous (shiftOverlap F G) := by
   · linarith [shiftOverlap_antitone2 F G h]
 
 theorem val_shift_inf_submodular {β β' γ γ' : ℝ} (hβ : β ≤ β') (hγ : γ ≤ γ') :
-    val (ShiftValuedLattice.shift β F.pt ⊓ ShiftValuedLattice.shift γ' G.pt) + val (ShiftValuedLattice.shift β' F.pt ⊓ ShiftValuedLattice.shift γ G.pt) ≤
-    val (ShiftValuedLattice.shift β' F.pt ⊓ ShiftValuedLattice.shift γ' G.pt) + val (ShiftValuedLattice.shift β F.pt ⊓ ShiftValuedLattice.shift γ G.pt) := by
+    val (ShiftValuedLattice.shift β F.pt ⊓ ShiftValuedLattice.shift γ' G.pt) + val (ShiftValuedLattice.shift β' F.pt ⊓
+        ShiftValuedLattice.shift γ G.pt) ≤
+    val (ShiftValuedLattice.shift β' F.pt ⊓ ShiftValuedLattice.shift γ' G.pt) + val (ShiftValuedLattice.shift β F.pt ⊓
+        ShiftValuedLattice.shift γ G.pt) := by
   have hF := F.monotone_shift_pt hβ
   have hG := G.monotone_shift_pt hγ
   rw [← val_sup_add_val_inf2, inf_inf_inf_comm, inf_eq_left.2 hF, inf_eq_right.2 hG]
@@ -101,7 +103,8 @@ theorem chainDist_sq_le_weighted {t t' : ℝ} (ht : 0 < t) (ht' : 0 < t') (sum :
     (integrableOn_shiftOverlap F G).add (integrableOn_shiftOverlap G F)
   have scale : ∀ (F G : ImportedChain L) {t : ℝ}, 0 < t →
       chainDist F G ^ 2 / t = 2 * ∫ r in Ioi 0, (shiftOverlap F G (t * r) + shiftOverlap G F (t * r)) := fun F G t ht => by
-    rw [integral_comp_mul_left_Ioi (fun r => shiftOverlap F G r + shiftOverlap G F r) 0 ht, mul_zero, chainDist_sq_eq_integral, smul_eq_mul]
+    rw [integral_comp_mul_left_Ioi (fun r => shiftOverlap F G r + shiftOverlap G F r) 0 ht, mul_zero,
+        chainDist_sq_eq_integral, smul_eq_mul]
     ring
   have i₁ := integrableOn_comp_mul (int F G) ht
   have i₂ := integrableOn_comp_mul (int G H) ht'

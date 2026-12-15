@@ -20,7 +20,7 @@ theorem small_mono22 {ι F τ : Type} [Fintype ι] [Field F] [NumberField F] {Λ
 
 theorem is_tangent_vector_anti {ι F : Type} [Fintype ι] [Field F] {g g' : ℕ} {x u : ι → F} (h : TangentToBoundedRelations g' x u)
     (hg : g ≤ g') : TangentToBoundedRelations g x u :=
-  fun p hp hx => h p (HeightBounds3.Compatibility.ExceptionalOfLargePlaceLogJacobianSum.bounded_mono2 hg hp) hx
+  fun p hp hx => h p (Main7.Compatibility.ExceptionalOfLargePlaceLogJacobianSum.bounded_mono2 hg hp) hx
 
 theorem weight_target_linear_combination {ι τ F : Type} [Fintype ι] [Fintype τ] [Field F] (x : ι → F) (c : τ → F) (v : τ → ι → F)
     (p : MvPolynomial ι ℤ) : weightTarget x (fun l => ∑ b, c b * v b l) p = ∑ b, c b * weightTarget x (v b) p := by

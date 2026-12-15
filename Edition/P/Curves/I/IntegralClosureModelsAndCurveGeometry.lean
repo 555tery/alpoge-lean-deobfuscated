@@ -20,7 +20,7 @@ structure Auxiliary3 (R : Type) {K : Type} [CommRing R] [Field K] [Algebra R K] 
   openImmersionLeft : IsOpenImmersion a
   openImmersionRight : IsOpenImmersion b
   cover : Set.range a ∪ Set.range b = Set.univ
-  entry_bound : a ≫ t = spec (algebraMap R _)
+  leftComp : a ≫ t = spec (algebraMap R _)
   rightComp : b ≫ t = spec (algebraMap R _)
   meet : IsPullback (spec (Subalgebra.inclusion (le_sup_left (b := integralClosureAdjoin R φ⁻¹))).toRingHom)
     (spec (Subalgebra.inclusion (le_sup_right (a := integralClosureAdjoin R φ))).toRingHom) a b
@@ -60,7 +60,7 @@ def AlgebraicFunctionsAreConstant : Prop := ∀ (F : Type) [Field F] (C : Smooth
   ∃ c, algebraMap F C.field c = f
 
 def PointsEquivPlaces : Prop := ∀ (F : Type) [Field F] (C : SmoothCurveData F),
-  ∃ e : C.RationalPoint2 ≃ slot_optional_label_card_le F C.field, ∀ x, (e x).1.toSubring = localRing2 x.centre2
+  ∃ e : C.RationalPoint2 ≃ rationalValuationRings F C.field, ∀ x, (e x).1.toSubring = localRing2 x.centre2
 
 def SubalgebrasOfAffinePairCover : Prop := ∀ (F : Type) [Field F] [PerfectField F] (C : SmoothCurveData F) (U V : C.X.Opens), C.IsAffinePairCover U V →
   ∃ A B : Subalgebra F C.field, CoveringAffinePair A B ∧ C.regularFunctionSpan U = A.toSubmodule ∧ C.regularFunctionSpan V = B.toSubmodule ∧

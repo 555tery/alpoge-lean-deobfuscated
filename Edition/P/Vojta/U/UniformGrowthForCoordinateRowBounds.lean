@@ -9,7 +9,7 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3
+namespace ArithmeticCore.V.Main7
 open ArithmeticCore.V.Vojta
 
 namespace CoordinateRowTransformBoundOfIteratedJump
@@ -48,4 +48,4 @@ theorem uniform_row_transform_growth : CoordinateRowTransformBoundOfIteratedJump
   refine hMono (jump2^[4 * X.s + 4] G) G' X g g 0 J (hG.jump_iterate_step_bounded _) le_rfl (by simp) (fun b hb => ?_) hReduction9
   exact (triple_iterate_le_variation_potential hG (hs.trans hb)).trans (hG' b)
 
-end ArithmeticCore.V.HeightBounds3
+end ArithmeticCore.V.Main7

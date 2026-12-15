@@ -154,7 +154,7 @@ theorem exists_graded_units_with_inv_volume_bound {n : ℕ} (F : DifferentialFie
       _ = B ^ (2 * n) := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_mul]
 
 theorem exists_small_factor_for_succ_pow {K : Type} [Field K] {O : ValuationSubring K} {k : ℕ} {π a a' : K}
-    (hPiValue : O.valuation π < 1) (hk : π ^ k * a ≠ 0) (ha' : a' ≠ 0)
+    (hPiLt2 : O.valuation π < 1) (hk : π ^ k * a ≠ 0) (ha' : a' ≠ 0)
     (hlt : O.valuation a < O.valuation a') :
     ∃ π' : K, O.valuation π' < 1 ∧ π' ^ (k + 1) * a' ≠ 0 ∧
       O.valuation (π ^ k * a) ≤ O.valuation (π' ^ (k + 1) * a') := by
@@ -175,7 +175,7 @@ theorem exists_small_factor_for_succ_pow {K : Type} [Field K] {O : ValuationSubr
       rintro rfl
       rw [map_zero] at h
       exact not_lt_zero h
-    refine ⟨π, hPiValue, mul_ne_zero (pow_ne_zero _ hπ) ha', ?_⟩
+    refine ⟨π, hPiLt2, mul_ne_zero (pow_ne_zero _ hπ) ha', ?_⟩
     rw [map_mul, map_mul, map_mul, map_pow, map_pow, pow_succ, mul_assoc]
     exact mul_le_mul_right (mul_le_mul_left h.le _) _
   · refine ⟨ρ, hRhoIneq, mul_ne_zero (pow_ne_zero _ hRhoPos) ha', ?_⟩
@@ -215,11 +215,11 @@ theorem unit_alternative_of_frame_improvement : UnitAlternativeFromImprovement :
       refine Or.inr (Or.inr ⟨u, by simpa using hu, hu1, 0, by rw [map_zero]; exact zero_lt_one,
         by simpa using hu0, by simpa using hP⟩)
     | succ k ih =>
-      rcases ih (by omega) with h | h | ⟨u, hu, hu1, π, hPiValue, hPiNeZero, hP⟩
+      rcases ih (by omega) with h | h | ⟨u, hu, hu1, π, hPiLt2, hPiNe20, hP⟩
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
       have hsk : s ≤ G^[k + 1] s := hG.le_growth_iterate (k + 1) s
-      have hu0 : placeVolumeSum X.D u ≠ 0 := right_ne_zero_of_mul hPiNeZero
+      have hu0 : placeVolumeSum X.D u ≠ 0 := right_ne_zero_of_mul hPiNe20
       rcases hR (G^[k + 1] s) n m r X t b O u (has_point_expansion_mono4 hsk homogeneous_eq_span_variable_pow) (graded_family_mono11 X hsk ht)
           (hms.trans hsk) (alg_of_size_mono2 hsk hb) hO hu hu1 hu0 with
         hle | ⟨u', hu', hUnitAlg, hlt⟩ | hsep
@@ -228,16 +228,16 @@ theorem unit_alternative_of_frame_improvement : UnitAlternativeFromImprovement :
           intro h
           rw [h, map_zero] at hlt
           exact not_lt_zero hlt
-        obtain ⟨π', h1, h2, h3⟩ := exists_small_factor_for_succ_pow hPiValue hPiNeZero hMeanZero hlt
-        refine Or.inr (Or.inr ⟨u', ?_, hUnitAlg, π', h1, h2, inverse_pole_bound_of_val_le X hPiNeZero h3 hP⟩)
+        obtain ⟨π', h1, h2, h3⟩ := exists_small_factor_for_succ_pow hPiLt2 hPiNe20 hMeanZero hlt
+        refine Or.inr (Or.inr ⟨u', ?_, hUnitAlg, π', h1, h2, inverse_pole_bound_of_val_le X hPiNe20 h3 hP⟩)
         rw [Function.iterate_succ_apply']
         exact hu'
       · refine Or.inr (Or.inl (separates_fibers_mono X ?_ hsep))
         rw [← Function.iterate_succ_apply' G (k + 1) s]
         exact hsG (k + 1) (by omega)
-  rcases key L le_rfl with h | h | ⟨u, -, hu1, π, hPiValue, hPiNeZero, hP⟩
+  rcases key L le_rfl with h | h | ⟨u, -, hu1, π, hPiLt2, hPiNe20, hP⟩
   · exact Or.inl h
   · exact Or.inr h
-  · exact Or.inl ⟨u, hu1, Or.inr ⟨π, hPiValue, hPiNeZero, hP⟩⟩
+  · exact Or.inl ⟨u, hu1, Or.inr ⟨π, hPiLt2, hPiNe20, hP⟩⟩
 
 end ArithmeticCore.MilnorWood2.Cone

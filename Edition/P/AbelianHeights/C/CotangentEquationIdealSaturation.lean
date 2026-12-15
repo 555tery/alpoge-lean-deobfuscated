@@ -42,15 +42,15 @@ private theorem pderiv_dependent_coord (a : V.dependent) (l : ι) :
   unfold liftVariable
   split_ifs with h
   · rw [pderiv_X, pderiv_X]
-    by_cases haLe4 : (a : ι) = l
-    · have : a = ⟨l, h⟩ := Subtype.ext haLe4
+    by_cases hANeL : (a : ι) = l
+    · have : a = ⟨l, h⟩ := Subtype.ext hANeL
       subst this
       simp
-    · have : a ≠ ⟨l, h⟩ := fun e => haLe4 (by rw [e])
-      simp [Ne.symm haLe4, Ne.symm this]
-  · have haLe4 : (a : ι) ≠ l := fun e => h (e ▸ a.2)
+    · have : a ≠ ⟨l, h⟩ := fun e => hANeL (by rw [e])
+      simp [Ne.symm hANeL, Ne.symm this]
+  · have hANeL : (a : ι) ≠ l := fun e => h (e ▸ a.2)
     rw [pderiv_C, pderiv_X]
-    simp [Ne.symm haLe4]
+    simp [Ne.symm hANeL]
 
 private theorem pderiv_dependent_lift (a : V.dependent) (g : MvPolynomial ι K) :
     pderiv (Sum.inl a) (V.lift K g) = V.lift K (pderiv (a : ι) g) := by

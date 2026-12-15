@@ -70,31 +70,31 @@ end RootSeriesFactorizationReduction
 
 open RootSeriesFactorizationReduction in
 theorem root_series_factorization_reduction : RootSeriesFactorizationReduction := by
-  intro hSBasic hSplit4 k F L _ _ _ _ _ _ _ _ _ d x₀ σ u γ hd hCSpec2
+  intro hBase hExt k F L _ _ _ _ _ _ _ _ _ d x₀ σ u γ hd hRoots
   classical
   set t := lmulCharpolyCoeffs k d x₀ with ht
   set U : k[X] := ∑ l, C (u l) * X ^ (l : ℕ) with hU
   set G : (PowerSeries L)[X] := monicOfCoeffs (fun l => PowerSeries.map (algebraMap k L) (γ l)) with hG
-  have hgSpec : (monicOfCoeffs t).map (algebraMap k L) = ∏ i, (X - C (σ i x₀)) := by
+  have hMinpolyMap : (monicOfCoeffs t).map (algebraMap k L) = ∏ i, (X - C (σ i x₀)) := by
     rw [ht, coeff_poly_eq_lmul_charpoly x₀ hd, lmul_charpoly_map_eq_prod σ x₀ hd]
   have hsym : ∀ s ∈ rootInvariants2 d G, PowerSeries.coeff 0 s = 0 → s = 0 := by
     intro s hs h0
     let φ : PowerSeries k →ₐ[ℚ] PowerSeries L := (PowerSeries.map (algebraMap k L)).toRatAlgHom
     have hmem : s ∈ reflectedAuxiliaryList (φ ∘ γ) := List.mem_append_left _ hs
-    rw [hSBasic.1 _ _ φ d γ] at hmem
+    rw [hBase.1 _ _ φ d γ] at hmem
     obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hmem
-    have hfNeZero2 : PowerSeries.coeff 0 f = 0 := by
+    have hCoeffZero : PowerSeries.coeff 0 f = 0 := by
       apply (algebraMap k L).injective
       simpa [φ] using h0
-    rw [hCSpec2.2 f hf hfNeZero2, map_zero]
-  obtain ⟨a, hASpec, -, hARoots⟩ := hSplit4 L d G (monic_poly_monic_and_nat_degree _).1 (monic_poly_monic_and_nat_degree _).2 hsym
+    rw [hRoots.2 f hf hCoeffZero, map_zero]
+  obtain ⟨a, hASpec, -, hARoots⟩ := hExt L d G (monic_poly_monic_and_nat_degree _).1 (monic_poly_monic_and_nat_degree _).2 hsym
   have hconst : ∏ j, (X - C (PowerSeries.coeff 0 (a j))) = ∏ i, (X - C (σ i x₀)) := by
     have h := congrArg (Polynomial.map (PowerSeries.constantCoeff (R := L))) hASpec
     have h1 : ∀ l, PowerSeries.constantCoeff (PowerSeries.map (algebraMap k L) (γ l)) = algebraMap k L (t l) :=
-      fun l => by rw [← (hCSpec2.1 l).1, ← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map]
+      fun l => by rw [← (hRoots.1 l).1, ← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map]
     rw [hG, map_monic_poly] at h
     simp only [h1] at h
-    rw [← hgSpec, map_monic_poly, h]
+    rw [← hMinpolyMap, map_monic_poly, h]
     simp [Polynomial.map_prod]
   have hroots : Multiset.map (fun j => PowerSeries.coeff 0 (a j)) Finset.univ.val =
       Multiset.map (fun i => σ i x₀) Finset.univ.val := by
@@ -106,7 +106,7 @@ theorem root_series_factorization_reduction : RootSeriesFactorizationReduction :
   set y := σ i x₀ with hy
   set m := rootMultiplicity x₀ ((monicOfCoeffs t).map (algebraMap k F)) with hm
   have hMultCount : m = Multiset.count y (Multiset.map (fun i => σ i x₀) Finset.univ.val) := by
-    rw [← roots_prod_X_sub_C2, ← hgSpec, count_roots, hm,
+    rw [← roots_prod_X_sub_C2, ← hMinpolyMap, count_roots, hm,
       eq_rootMultiplicity_map (σ i : F →+* L).injective x₀, Polynomial.map_map]
     congr 2
     exact (σ i).comp_algebraMap
@@ -133,12 +133,12 @@ theorem root_series_factorization_reduction : RootSeriesFactorizationReduction :
       have h2 := congrArg (PowerSeries.coeff 0) h
       simp [Nat.factorial_ne_zero] at h2
     exact (mul_eq_zero.1 h1).resolve_left hFactNe
-  have hMapG : G.map (powerSeriesToDual L) =
+  have hGMap : G.map (powerSeriesToDual L) =
       ((monicOfCoeffs t).map (algebraMap k L)).map (TrivSqZeroExt.inlHom L L) +
         C DualNumber.eps * (U.map (algebraMap k L)).map (TrivSqZeroExt.inlHom L L) := by
     have h1 : ∀ l, powerSeriesToDual L (PowerSeries.map (algebraMap k L) (γ l)) =
         TrivSqZeroExt.inl (algebraMap k L (t l)) + DualNumber.eps * TrivSqZeroExt.inl (algebraMap k L (u l)) :=
-      fun l => by rw [power_series_to_dual_apply, PowerSeries.coeff_map, PowerSeries.coeff_map, (hCSpec2.1 l).1, (hCSpec2.1 l).2,
+      fun l => by rw [power_series_to_dual_apply, PowerSeries.coeff_map, PowerSeries.coeff_map, (hRoots.1 l).1, (hRoots.1 l).2,
         inr_eq_eps_mul_inl]
     rw [hG, map_monic_poly, map_monic_poly, map_monic_poly, hU]
     simp only [h1, monicOfCoeffs, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_pow, map_X, map_C, C_add, C_mul,
@@ -150,7 +150,7 @@ theorem root_series_factorization_reduction : RootSeriesFactorizationReduction :
     ring
   have hfo := congrArg (fun z => (powerSeriesToDual L z).snd) hDerivEval
   simp only [map_zero, TrivSqZeroExt.snd_zero] at hfo
-  rw [← eval_map_apply, ← hasseDeriv_map, hMapG, power_series_to_dual_apply, he i, map_add, ← smul_eq_C_mul, map_smul,
+  rw [← eval_map_apply, ← hasseDeriv_map, hGMap, power_series_to_dual_apply, he i, map_add, ← smul_eq_C_mul, map_smul,
     smul_eq_C_mul, hasseDeriv_map (TrivSqZeroExt.inlHom L L), hasseDeriv_map (TrivSqZeroExt.inlHom L L), snd_eval_dual_perturbation,
     hasseDeriv_map, hasseDeriv_map, derivative_map,
     eval_map_algebraMap, eval_map_algebraMap] at hfo

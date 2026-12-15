@@ -118,7 +118,7 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
       (le_add_of_nonneg_left (by positivity))
   have e : (Int.castRingHom ℚ).mapMatrix (of A) = Algebra.traceMatrix ℚ b := Matrix.ext A₁
   have D : ((of A).det : ℚ) = (Algebra.traceMatrix ℚ b).det := e ▸ (Int.castRingHom ℚ).map_det _
-  have D_one_pos : (of A).det ≠ 0 := Int.cast_ne_zero.1 (D.trans_ne (Algebra.discr_not_zero_of_basis ℚ b))
+  have hDetNe : (of A).det ≠ 0 := Int.cast_ne_zero.1 (D.trans_ne (Algebra.discr_not_zero_of_basis ℚ b))
   have rowSchedule (N : Matrix (Fin n) (Fin n) ℤ) (s : ∀ i j, |N i j| ≤ n * (M + B ^ 2) ^ 2) {c : ℕ}
     (l : c ≤ B) :
       |N.det * c| ≤ (n.factorial * (n * (M + B ^ 2) ^ 2) ^ n * B : ℕ) := by
@@ -126,7 +126,7 @@ theorem mem_coordinate_bounds_of_mul_height {B : ℕ} {v : Fin n → ℚ} (l : m
     rw [abs_mul, Nat.abs_cast]
     push_cast
     exact mul_le_mul (by simpa using this) (Nat.cast_le.2 l) (by positivity) (by positivity)
-  refine Fintype.mem_piFinset.2 fun i => mem_bounded_rationals_of_ratio (mul_ne_zero D_one_pos (Nat.cast_ne_zero.2 d0)) ?_
+  refine Fintype.mem_piFinset.2 fun i => mem_bounded_rationals_of_ratio (mul_ne_zero hDetNe (Nat.cast_ne_zero.2 d0)) ?_
     (rowSchedule ((of A).updateCol i t) (fun j k => ?_) (d0.bot_lt.trans_le hMAux)) (rowSchedule _ A₂ hMAux)
   · have c := congrFun (cramer_eq_adjugate_mulVec (Algebra.traceMatrix ℚ b) fun j => t j) i
     rw [cramer_apply, funext t₁, ← Algebra.traceMatrix_of_basis_mulVec, mulVec_mulVec, adjugate_mul,

@@ -52,6 +52,7 @@ def RadicalBoundFromNormalization : Prop := NormalizedHeightIdentities → Scala
 
 def ZeroSumRadicalBoundTransfer (A : ℕ → ℕ → ℕ → ℕ) : Prop := UniformZeroSumRadicalBound A → BivariateExponentGapBound A
 
-def ZeroSumRadicalTransferReduction : Prop := ∀ A : ℕ → ℕ → ℕ → ℕ, HeightProperties → MinimalVanishingSubsum → ZeroSumRadicalBoundTransfer A
+def ZeroSumRadicalTransferReduction : Prop := ∀ A : ℕ → ℕ → ℕ → ℕ, HeightProperties → MinimalVanishingSubsum →
+    ZeroSumRadicalBoundTransfer A
 
 end ArithmeticCore.Roth2.Subspace2

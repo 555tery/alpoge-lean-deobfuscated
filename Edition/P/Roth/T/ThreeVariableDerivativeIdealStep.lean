@@ -159,13 +159,13 @@ theorem binary_constraint_bound_of_bezout (hB : BinaryHomogeneousBezout) {p : �
       obtain ⟨I, hI, A, hA, rfl⟩ := hx
       obtain ⟨P, hP, hR⟩ := h0 I hI
       set C := binaryToTernaryCoords p n (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1 ^ (H - δ - K) * a) * A) with hC
-      have hPowBound8 : (X 1 : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) ^ (H - δ) = X 1 ^ K * X 1 ^ (H - δ - K) := by
+      have hPowSplit : (X 1 : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) ^ (H - δ) = X 1 ^ K * X 1 ^ (H - δ - K) := by
         rw [← pow_add]
         congr 1
         omega
       have hsplit : binaryToTernaryCoords p n (c₀ * (D p (PrimeCoordinates.PrimeFieldClosure p) I Q * A)) =
           binaryToTernaryCoords p n (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q) * C := by
-        rw [hC, ← map_mul (binaryToTernaryCoords p n), hc₀, hPowBound8]
+        rw [hC, ← map_mul (binaryToTernaryCoords p n), hc₀, hPowSplit]
         congr 1
         simp only [map_mul, map_pow]
         ring

@@ -17,26 +17,26 @@ open coordinateData.V FunctionFields IntermediateField Module Polynomial
 
 namespace FrobeniusPointReduction
 
-variable {k L hFirstCoord2 ExtendedLabel : Type} [Field k] [Field L] [Algebra k L] [Field hFirstCoord2] [Field ExtendedLabel] [Algebra hFirstCoord2 ExtendedLabel]
-  {R : FrobeniusPointReduction k L hFirstCoord2 ExtendedLabel}
+variable {k L residueField6 boundedField : Type} [Field k] [Field L] [Algebra k L] [Field residueField6] [Field boundedField] [Algebra residueField6 boundedField]
+  {R : FrobeniusPointReduction k L residueField6 boundedField}
 variable {F K : Type} [Field F] [Field K] [Algebra F K] [Algebra F k] [Algebra K L] [Algebra F L]
   [IsScalarTower F K L] [IsScalarTower F k L]
 
 theorem mul_mem_and_reduce_base_smul {c : F} {u : L} (hc : R.valuation4 (algebraMap F L c) ≤ 1) (hu : u ∈ R.W) :
     algebraMap F L c * u ∈ R.W ∧
-      R.localBallFamily (algebraMap F L c * u) = R.reduceBase (algebraMap F k c) • R.localBallFamily u := by
+      R.residueMap8 (algebraMap F L c * u) = R.reduceBase (algebraMap F k c) • R.residueMap8 u := by
   have hCoeff4 : algebraMap F L c ∈ R.W := mem_iff_valuation_le_one.mpr hc
   refine ⟨mul_mem hCoeff4 hu, ?_⟩
   rw [reduce_mul3 hCoeff4 hu, IsScalarTower.algebraMap_apply F k L, reduce_algebraMap, Algebra.smul_def]
 
 omit [Algebra F L] [IsScalarTower F k L] in
 private theorem reduce_base_one : R.reduceBase 1 = 1 := by
-  apply (algebraMap hFirstCoord2 ExtendedLabel).injective
+  apply (algebraMap residueField6 boundedField).injective
   rw [← reduce_algebraMap, map_one, map_one, reduce_one2]
 
 omit [Algebra F L] [IsScalarTower F k L] in
 private theorem reduce_base_zero : R.reduceBase 0 = 0 := by
-  apply (algebraMap hFirstCoord2 ExtendedLabel).injective
+  apply (algebraMap residueField6 boundedField).injective
   rw [← reduce_algebraMap, map_zero, map_zero, reduce_zero2]
 
 theorem independent_reduction_of_pivots {κ Q : Type} [Fintype κ] [DecidableEq κ] [Fintype Q] {u : Q → L} (hu : R.HasIndependentReductions u)
@@ -58,12 +58,12 @@ theorem independent_reduction_of_pivots {κ Q : Type} [Fintype κ] [DecidableEq 
     have := (div_mem_and_reduce_div (hMulMemW a) hB0).1
     rwa [mul_div_cancel_left₀ _ hConstantNe] at this
   refine ⟨hMemW, Fintype.linearIndependent_iff.mpr fun l hl b => ?_⟩
-  have hres : ∀ a, R.localBallFamily (importedConstantZero * g a) =
-      ∑ q, R.reduceBase (algebraMap F k (w a q)) • R.localBallFamily (u q) := fun a => by
+  have hres : ∀ a, R.residueMap8 (importedConstantZero * g a) =
+      ∑ q, R.reduceBase (algebraMap F k (w a q)) • R.residueMap8 (u q) := fun a => by
     rw [hg a, reduce_sum2 fun q _ => hPointwise a q]
     exact Finset.sum_congr rfl fun q _ => (mul_mem_and_reduce_base_smul (hWitness a q) (hu.mem q)).2
-  have hsum : ∑ q, (∑ a, l a * R.reduceBase (algebraMap F k (w a q))) • R.localBallFamily (u q) = 0 := by
-    have h1 : ∑ a, l a • R.localBallFamily (importedConstantZero * g a) = R.localBallFamily importedConstantZero * ∑ a, l a • R.localBallFamily (g a) := by
+  have hsum : ∑ q, (∑ a, l a * R.reduceBase (algebraMap F k (w a q))) • R.residueMap8 (u q) = 0 := by
+    have h1 : ∑ a, l a • R.residueMap8 (importedConstantZero * g a) = R.residueMap8 importedConstantZero * ∑ a, l a • R.residueMap8 (g a) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [reduce_mul3 hConstantMemW (hMemW a), mul_smul_comm]
@@ -173,15 +173,15 @@ theorem IsFrame2.exists_basis_independent_reduction [hasGraphSizeBound k L] {ι 
   funext a
   simp [e, Basis.reindex_apply, Basis.map_apply]
 
-theorem IsGoodReductionOver.exists_basis_independent_reduction [hasGraphSizeBound k L] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] (h : R.IsGoodReductionOver K) (E : Submodule F K)
+theorem IsGoodReductionOver.exists_basis_independent_reduction [hasGraphSizeBound k L] [hasGraphSizeBound residueField6 boundedField] (h : R.IsGoodReductionOver K) (E : Submodule F K)
     [FiniteDimensional F E] :
     ∃ e : Basis (Fin (finrank F E)) F E, R.HasIndependentReductions fun a => algebraMap K L (e a) := by
   obtain ⟨x, n, y, hy⟩ := h.exists_frame2
   exact hy.exists_basis_independent_reduction E
 
-theorem IsGoodReductionParameter.finite_and_finrank_reduced_submodule [hasGraphSizeBound k L] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] {t : L} (h : R.IsGoodReductionParameter t) (E : Submodule k L)
+theorem IsGoodReductionParameter.finite_and_finrank_reduced_submodule [hasGraphSizeBound k L] [hasGraphSizeBound residueField6 boundedField] {t : L} (h : R.IsGoodReductionParameter t) (E : Submodule k L)
     [FiniteDimensional k E] :
-    FiniteDimensional hFirstCoord2 (R.reducedSubmodule E) ∧ finrank hFirstCoord2 (R.reducedSubmodule E) = finrank k E := by
+    FiniteDimensional residueField6 (R.reducedSubmodule E) ∧ finrank residueField6 (R.reducedSubmodule E) = finrank k E := by
   obtain ⟨n, y, hy⟩ := h.exists_frame2
   have hy' : R.IsFrame2 (algebraMap L L t) fun j => algebraMap L L (y j) := by simpa using hy
   obtain ⟨e, he⟩ := IsFrame2.exists_basis_independent_reduction (F := k) hy' E
@@ -191,22 +191,22 @@ theorem IsGoodReductionParameter.finite_and_finrank_reduced_submodule [hasGraphS
       rw [← Set.range_comp]
       rfl
     rw [hr, Submodule.span_image, e.span_eq, Submodule.map_top, Submodule.range_subtype]
-  have hres : R.reducedSubmodule E = Submodule.span hFirstCoord2 (Set.range fun a => R.localBallFamily (e a : L)) :=
+  have hres : R.reducedSubmodule E = Submodule.span residueField6 (Set.range fun a => R.residueMap8 (e a : L)) :=
     (congrArg R.reducedSubmodule hSpan).symm.trans heBound2.residue_span_eq
   refine ⟨?_, ?_⟩
   · rw [hres]
-    exact FiniteDimensional.span_of_finite hFirstCoord2 (Set.finite_range _)
+    exact FiniteDimensional.span_of_finite residueField6 (Set.finite_range _)
   · rw [hres, finrank_span_eq_card heBound2.linearIndependent, Fintype.card_fin]
 
-theorem IsGoodReductionParameter.finrank_le_of_reductions_mem [hasGraphSizeBound k L] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] {t : L} (h : R.IsGoodReductionParameter t)
-    {E : Submodule k L} [FiniteDimensional k E] {E' : Submodule hFirstCoord2 ExtendedLabel} [FiniteDimensional hFirstCoord2 E']
-    (hE : ∀ f ∈ E, R.localBallFamily f ∈ E') : finrank k E ≤ finrank hFirstCoord2 E' := by
+theorem IsGoodReductionParameter.finrank_le_of_reductions_mem [hasGraphSizeBound k L] [hasGraphSizeBound residueField6 boundedField] {t : L} (h : R.IsGoodReductionParameter t)
+    {E : Submodule k L} [FiniteDimensional k E] {E' : Submodule residueField6 boundedField} [FiniteDimensional residueField6 E']
+    (hE : ∀ f ∈ E, R.residueMap8 f ∈ E') : finrank k E ≤ finrank residueField6 E' := by
   rw [← (h.finite_and_finrank_reduced_submodule E).2]
   exact Submodule.finrank_mono (reducedSubmodule_le_iff.mpr hE)
 
-theorem IsGoodReductionParameter.reduced_submodule_eq_of_finrank_le [hasGraphSizeBound k L] [hasGraphSizeBound hFirstCoord2 ExtendedLabel] {t : L} (h : R.IsGoodReductionParameter t)
-    {E : Submodule k L} [FiniteDimensional k E] {E' : Submodule hFirstCoord2 ExtendedLabel} [FiniteDimensional hFirstCoord2 E']
-    (hE : ∀ f ∈ E, R.localBallFamily f ∈ E') (hd : finrank hFirstCoord2 E' ≤ finrank k E) : R.reducedSubmodule E = E' :=
+theorem IsGoodReductionParameter.reduced_submodule_eq_of_finrank_le [hasGraphSizeBound k L] [hasGraphSizeBound residueField6 boundedField] {t : L} (h : R.IsGoodReductionParameter t)
+    {E : Submodule k L} [FiniteDimensional k E] {E' : Submodule residueField6 boundedField} [FiniteDimensional residueField6 E']
+    (hE : ∀ f ∈ E, R.residueMap8 f ∈ E') (hd : finrank residueField6 E' ≤ finrank k E) : R.reducedSubmodule E = E' :=
   Submodule.eq_of_le_of_finrank_le (reducedSubmodule_le_iff.mpr hE) ((h.finite_and_finrank_reduced_submodule E).2 ▸ hd)
 
 end FrobeniusPointReduction

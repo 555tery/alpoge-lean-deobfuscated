@@ -45,7 +45,7 @@ def ImplicitDerivativeHeightFromQuotient : Prop := ∀ G G', Lift G G' → Quoti
 def CoordinateHeightReduction2 : Prop := ∀ G G', Lift G G' → Size2.BoxEstimates G → Field.finiteFamilyBounds G → ImplicitDerivativeHeightBound G →
   PolynomialSectionHeightBound G'
 def SpecializationHeightFromSections : Prop := ∀ G G', Lift G G' → PolynomialSectionHeightBound G → PeriodHeightTruncatedCountBound G (growthValue G) → SpecializationHeightWithDiscriminant G' (growthValue G')
-def NormalizedHeightFromSections : Prop := ∀ G G', Lift G G' → PolynomialSectionHeightBound G → HeightBounds3.chartBoundsStatement G G → NormalizedSpecializationHeightBound G' G'
+def NormalizedHeightFromSections : Prop := ∀ G G', Lift G G' → PolynomialSectionHeightBound G → Main7.chartBoundsStatement G G → NormalizedSpecializationHeightBound G' G'
 def UnboundedConductorFromHeight : Prop := ∀ e C, SpecializationHeightWithDiscriminant e C → UnboundedSpecializationConductor
 
 theorem section_height_bound_holds_above (size : SizeBoundsOfThreeJumps) (height : QuotientHeightBoundOfLift) (point : Field.BoundedQuotientSpecialization) (root : ImplicitDerivativeHeightFromQuotient)
@@ -55,8 +55,8 @@ theorem section_height_bound_holds_above (size : SizeBoundsOfThreeJumps) (height
   generalize jump2^[3] G = H at la h₃
   replace la : HoldsAbove H^[99 ^ 0] Size2.BoxEstimates := la
   have he := h₃.holds_above_succ_of_lift 0 fun _ h' => height _ _ h'
-  have polyOfCoeffs := h₃.holds_above_succ_of_lift 0 fun _ h' => point _ _ h' (la.at h₃ 0)
-  have isAscending := h₃.holds_above_succ_of_lift 1 fun _ h' => root _ _ h' (he.at h₃ 1)
-  exact (h₃.holds_above_succ_of_lift 2 fun _ h' => sections _ _ h' (la.at h₃ 2) (polyOfCoeffs.at h₃ 2) (isAscending.at h₃ 2)).next h₃
+  have hPoint := h₃.holds_above_succ_of_lift 0 fun _ h' => point _ _ h' (la.at h₃ 0)
+  have hRoot := h₃.holds_above_succ_of_lift 1 fun _ h' => root _ _ h' (he.at h₃ 1)
+  exact (h₃.holds_above_succ_of_lift 2 fun _ h' => sections _ _ h' (la.at h₃ 2) (hPoint.at h₃ 2) (hRoot.at h₃ 2)).next h₃
 
 end ArithmeticCore.V.Vojta.Lang2

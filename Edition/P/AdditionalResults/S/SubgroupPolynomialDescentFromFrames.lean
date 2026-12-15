@@ -13,6 +13,7 @@ set_option maxSynthPendingDepth 3
 namespace CyclicIsogenyBounds.F
 
 theorem subgroup_polynomial_descent : CyclicIsogenyBounds.F.SubgroupPolynomialDescent :=
-  CyclicIsogenyBounds.F.SubgroupDescent.subgroup_descent_of_frame_additivity (fun K _ _ W _ fr => (CyclicIsogenyBounds.C.frame_model_additive_bijection K W fr).2.1)
+  CyclicIsogenyBounds.F.SubgroupDescent.subgroup_descent_of_frame_additivity (fun K _ _ W _ fr =>
+      (CyclicIsogenyBounds.C.frame_model_additive_bijection K W fr).2.1)
 
 end CyclicIsogenyBounds.F

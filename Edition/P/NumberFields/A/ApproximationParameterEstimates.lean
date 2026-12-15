@@ -14,46 +14,46 @@ private theorem approximation_scale_bounds (F : Type) [Field F] [NumberField F] 
       idealApproximationConstant F ≤ Real.exp (logApproximationScale F) ∧ (1 : ℝ) ≤
           ⌈8 * dual_core_variant F * finrank ℚ F * idealApproximationConstant F⌉₊ ∧
       2 * (⌈8 * dual_core_variant F * finrank ℚ F * idealApproximationConstant F⌉₊ : ℝ) ≤ Real.exp (3 * logApproximationScale F) := by
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
-  have hEAux5 : (dual_core_variant F : ℝ) = Nat.clog 2 (finrank ℚ F) + 2 := by simp [dual_core_variant]
-  have hCLogBound : (Nat.clog 2 (finrank ℚ F) : ℝ) ≤ finrank ℚ F := by
+  have hOneLeDeg2 : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
+  have hClogFormula : (dual_core_variant F : ℝ) = Nat.clog 2 (finrank ℚ F) + 2 := by simp [dual_core_variant]
+  have hClogLeFinrank : (Nat.clog 2 (finrank ℚ F) : ℝ) ≤ finrank ℚ F := by
     exact_mod_cast Nat.clog_le_of_le_pow (Nat.lt_two_pow_self).le
-  have hLogTwo3 : (2 : ℝ) ≤ dual_core_variant F := by rw [hEAux5]; linarith
+  have hTwoLe20 : (2 : ℝ) ≤ dual_core_variant F := by rw [hClogFormula]; linarith
                                                         [(Nat.cast_nonneg _ : (0 : ℝ) ≤ Nat.clog 2 (finrank ℚ F))]
-  have hLogBound9 : (dual_core_variant F : ℝ) ≤ 3 * finrank ℚ F := by rw [hEAux5]; linarith
+  have hClogAddTwoLe : (dual_core_variant F : ℝ) ≤ 3 * finrank ℚ F := by rw [hClogFormula]; linarith
   have hdisc : (1 : ℝ) ≤ |(discr F : ℝ)| := by
     have h := Int.one_le_abs (discr_ne_zero F)
     rw [← Int.cast_abs]; exact_mod_cast h
-  have hFieldConstantLe : 0 ≤ logRootDiscriminant F := by
+  have hFieldConstantNonneg : 0 ≤ logRootDiscriminant F := by
     unfold logRootDiscriminant
     exact div_nonneg (Real.log_nonneg hdisc) (Nat.cast_nonneg _)
   have hμ : idealApproximationConstant F = 2 * (finrank ℚ F : ℝ) ^ 2 * Real.exp (logRootDiscriminant F) := rfl
-  have heAux : 1 ≤ Real.exp (logRootDiscriminant F) := Real.one_le_exp hFieldConstantLe
-  have hLogEq9 : 2 * (finrank ℚ F : ℝ) ^ 2 ≤ idealApproximationConstant F := by
+  have hOneLeExpFieldConstant : 1 ≤ Real.exp (logRootDiscriminant F) := Real.one_le_exp hFieldConstantNonneg
+  have hTwiceRankSqLe : 2 * (finrank ℚ F : ℝ) ^ 2 ≤ idealApproximationConstant F := by
     rw [hμ]; nlinarith [sq_nonneg (finrank ℚ F : ℝ)]
-  have hMuUpper : 2 ≤ idealApproximationConstant F := by nlinarith
-  have hExpBound21 : Real.exp (logApproximationScale F) = 3 * idealApproximationConstant F * Real.exp (logRootDiscriminant F) := by
+  have hTwoLeFieldBound : 2 ≤ idealApproximationConstant F := by nlinarith
+  have hExpFactorization : Real.exp (logApproximationScale F) = 3 * idealApproximationConstant F * Real.exp (logRootDiscriminant F) := by
     unfold logApproximationScale
     rw [Real.exp_add, Real.exp_log (by linarith)]
   have h3μ : 3 * idealApproximationConstant F ≤ Real.exp (logApproximationScale F) := by
-    rw [hExpBound21]; nlinarith
+    rw [hExpFactorization]; nlinarith
   have hX1 : 1 ≤ logApproximationScale F := by
     unfold logApproximationScale
-    have h6 : 1 ≤ Real.log (3 * idealApproximationConstant F) := by
+    have hOneLeLogTriple : 1 ≤ Real.log (3 * idealApproximationConstant F) := by
       rw [Real.le_log_iff_exp_le (by linarith)]
       have := Real.exp_one_lt_d9
       norm_num at this
       linarith
     linarith
-  have hFieldAux : (finrank ℚ F : ℝ) ≤ Real.exp (logApproximationScale F) := by nlinarith
+  have hDegLeExp : (finrank ℚ F : ℝ) ≤ Real.exp (logApproximationScale F) := by nlinarith
   set x : ℝ := 8 * dual_core_variant F * finrank ℚ F * idealApproximationConstant F with hx
   have hx0 : 0 < x := by rw [hx]; positivity
   have hg1 : (1 : ℝ) ≤ ⌈x⌉₊ := by
     have : 0 < ⌈x⌉₊ := Nat.ceil_pos.2 hx0
     exact_mod_cast this
   have hgx : (⌈x⌉₊ : ℝ) < x + 1 := Nat.ceil_lt_add_one hx0.le
-  refine ⟨hLogTwo3, hX1, hFieldAux, by linarith, hg1, ?_⟩
-  have hIneq2 : (3 * idealApproximationConstant F) ^ 3 ≤ Real.exp (3 * logApproximationScale F) := by
+  refine ⟨hTwoLe20, hX1, hDegLeExp, by linarith, hg1, ?_⟩
+  have hCubeLeExp : (3 * idealApproximationConstant F) ^ 3 ≤ Real.exp (3 * logApproximationScale F) := by
     rw [show 3 * logApproximationScale F = (3 : ℕ) * logApproximationScale F by norm_num, Real.exp_nat_mul]
     exact pow_le_pow_left₀ (by linarith) h3μ 3
   have hxb : x ≤ 24 * (finrank ℚ F : ℝ) ^ 2 * idealApproximationConstant F := by
@@ -61,32 +61,32 @@ private theorem approximation_scale_bounds (F : Type) [Field F] [NumberField F] 
     have hμ0 : 0 ≤ idealApproximationConstant F := by linarith
     have h1 : (dual_core_variant F : ℝ) * finrank ℚ F ≤ 3 * (finrank ℚ F : ℝ) ^ 2 := by nlinarith
     nlinarith
-  have hxUpper3 : x ≤ 12 * idealApproximationConstant F ^ 2 := by nlinarith
+  have hXLeTwelveSq : x ≤ 12 * idealApproximationConstant F ^ 2 := by nlinarith
   nlinarith
 
-private theorem log_parameter_bounds (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (hX : 1 ≤ X) (hBasicBound : 1 ≤ d)
+private theorem log_parameter_bounds (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (hX : 1 ≤ X) (hOneLeDeg2 : 1 ≤ d)
     (hd : d ≤ Real.exp X) (hg1 : 1 ≤ g) (hg : 2 * g ≤ Real.exp (3 * X)) :
     2 * Real.log (2 * d * ((2 * g) ^ l * g)) + 2 * X + 5 ≤ 16 * l * X ∧
       X + Real.log (2 * ((2 * g) ^ l * g)) ≤ 4 * (16 * l * X) := by
   have hg0 : 0 < g := by linarith
-  have hdNonneg : 0 < d := by linarith
+  have hDegPos6 : 0 < d := by linarith
   have h2g : Real.log (2 * g) ≤ 3 * X := (Real.log_le_iff_le_exp (by linarith)).2 hg
   have hlg : Real.log g ≤ 3 * X := (Real.log_le_iff_le_exp hg0).2 (by linarith)
-  have hLogD : Real.log d ≤ X := (Real.log_le_iff_le_exp hdNonneg).2 hd
-  have hLogTwo3 : Real.log 2 ≤ 1 := by
+  have hLogDLeX : Real.log d ≤ X := (Real.log_le_iff_le_exp hDegPos6).2 hd
+  have hTwoLe20 : Real.log 2 ≤ 1 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num); linarith
   have hlr : (2 : ℝ) ≤ l := by exact_mod_cast hl
-  have hPowBound8 : Real.log ((2 * g) ^ l) ≤ l * (3 * X) := by
+  have hLogPowLe : Real.log ((2 * g) ^ l) ≤ l * (3 * X) := by
     rw [Real.log_pow]; exact mul_le_mul_of_nonneg_left h2g (Nat.cast_nonneg _)
   have hG : Real.log ((2 * g) ^ l * g) ≤ l * (3 * X) + 3 * X := by
     rw [Real.log_mul (by positivity) hg0.ne']; linarith
   have h1 : Real.log (2 * d * ((2 * g) ^ l * g)) ≤ 1 + X + (l * (3 * X) + 3 * X) := by
-    rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) hdNonneg.ne']
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) hDegPos6.ne']
     linarith
   have h2 : Real.log (2 * ((2 * g) ^ l * g)) ≤ 1 + (l * (3 * X) + 3 * X) := by
     rw [Real.log_mul (by norm_num) (by positivity)]
     linarith
-  have hLogX2 : 2 * X ≤ l * X := mul_le_mul_of_nonneg_right hlr (by linarith)
+  have hTwoXLe : 2 * X ≤ l * X := mul_le_mul_of_nonneg_right hlr (by linarith)
   constructor <;> nlinarith
 
 private theorem two_pow_le_exp (n : ℕ) : (2 : ℝ) ^ n ≤ Real.exp n := by
@@ -94,7 +94,7 @@ private theorem two_pow_le_exp (n : ℕ) : (2 : ℝ) ^ n ≤ Real.exp n := by
   calc (2 : ℝ) ^ n ≤ Real.exp 1 ^ n := pow_le_pow_left₀ (by norm_num) h2 n
     _ = Real.exp n := by rw [← Real.exp_nat_mul, mul_one]
 
-private theorem exponential_parameter_bounds (l : ℕ) (X d : ℝ) (hl : 2 ≤ l) (hX : 1 ≤ X) (hBasicBound : 1 ≤ d)
+private theorem exponential_parameter_bounds (l : ℕ) (X d : ℝ) (hl : 2 ≤ l) (hX : 1 ≤ X) (hOneLeDeg2 : 1 ≤ d)
     (hd : d ≤ Real.exp X) :
     Real.exp (-(10 ^ 5 * l ^ 2 * X / 4)) ≤ Real.exp (-9 * (16 * l * X)) ∧
       Real.exp (-(10 ^ 5 * l ^ 2 * X / 2)) * (1 + d ^ 2 * 2 ^ (l + 1) * 8 *
@@ -106,36 +106,36 @@ private theorem exponential_parameter_bounds (l : ℕ) (X d : ℝ) (hl : 2 ≤ l
         Real.exp (7 * (16 * l * X)))) ≤
         Real.exp (-(10 ^ 5 * l ^ 2 * X / 4)) / (5 * d * (16 * l * X) + 1) := by
   have hL : (2 : ℝ) ≤ l := by exact_mod_cast hl
-  have hXZero : 0 < X := by linarith
-  have hLogBound4 : (4 : ℝ) ≤ l ^ 2 := by nlinarith
-  have hXLocal : (l : ℝ) * X ≤ l ^ 2 * X / 2 := by
+  have hXPos8 : 0 < X := by linarith
+  have hFourLeLSq : (4 : ℝ) ≤ l ^ 2 := by nlinarith
+  have hLXLeHalf : (l : ℝ) * X ≤ l ^ 2 * X / 2 := by
     nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ l - 2) (by positivity : (0 : ℝ) ≤ l * X)]
-  have hXLe3 : X ≤ l ^ 2 * X / 4 := by
-    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ l ^ 2 - 4) hXZero.le]
-  have hRankMul2 : (l : ℝ) ≤ l ^ 2 * X / 2 := by
+  have hXLeQuarter : X ≤ l ^ 2 * X / 4 := by
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ l ^ 2 - 4) hXPos8.le]
+  have hLLe7 : (l : ℝ) ≤ l ^ 2 * X / 2 := by
     nlinarith [mul_nonneg (sq_nonneg (l : ℝ)) (by linarith : (0 : ℝ) ≤ X - 1),
       mul_nonneg (by linarith : (0 : ℝ) ≤ l - 2) (by linarith : (0 : ℝ) ≤ l)]
-  have hQFourth : (4 : ℝ) ≤ l ^ 2 * X := by
+  have hFourLeQ : (4 : ℝ) ≤ l ^ 2 * X := by
     nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ l ^ 2 - 4) (by linarith : (0 : ℝ) ≤ X - 1)]
-  have hdNonneg : 0 ≤ d := by linarith
+  have hDegPos6 : 0 ≤ d := by linarith
   have hr : ((l + 1 + 1 + 3 * l + (l + 1) : ℕ) : ℝ) = 5 * l + 3 := by push_cast; ring
-  have hDistLe5 : d ^ 2 ≤ Real.exp (2 * X) := by
-    calc d ^ 2 ≤ Real.exp X ^ 2 := pow_le_pow_left₀ hdNonneg hd 2
+  have hDegSqLe2 : d ^ 2 ≤ Real.exp (2 * X) := by
+    calc d ^ 2 ≤ Real.exp X ^ 2 := pow_le_pow_left₀ hDegPos6 hd 2
       _ = Real.exp (2 * X) := by rw [← Real.exp_nat_mul]; norm_num
-  have hTwoPow4 : (2 : ℝ) ^ (l + 1) ≤ Real.exp (l + 1) := by exact_mod_cast two_pow_le_exp (l + 1)
-  have hAuxBound : (8 : ℝ) ≤ Real.exp 3 := by
+  have hTwoPowSuccLeExp : (2 : ℝ) ^ (l + 1) ≤ Real.exp (l + 1) := by exact_mod_cast two_pow_le_exp (l + 1)
+  have hEightLeExp : (8 : ℝ) ≤ Real.exp 3 := by
     have := two_pow_le_exp 3
     norm_num at this ⊢; exact this
   have hC : d ^ 2 * 2 ^ (l + 1) * 8 ≤ Real.exp (2 * X + (l + 1) + 3) := by
     rw [Real.exp_add, Real.exp_add]
-    exact mul_le_mul (mul_le_mul hDistLe5 hTwoPow4 (by positivity) (Real.exp_pos _).le) hAuxBound (by norm_num)
+    exact mul_le_mul (mul_le_mul hDegSqLe2 hTwoPowSuccLeExp (by positivity) (Real.exp_pos _).le) hEightLeExp (by norm_num)
       (by positivity)
-  have hCardAux : Real.exp (200 * l * X) ^ (l + 1 + 1 + 3 * l + (l + 1)) =
+  have hExpPowEq : Real.exp (200 * l * X) ^ (l + 1 + 1 + 3 * l + (l + 1)) =
       Real.exp ((5 * l + 3) * (200 * l * X)) := by
     rw [← Real.exp_nat_mul, hr]
-  have hExpSumBound : 1 + d ^ 2 * 2 ^ (l + 1) * 8 * Real.exp (200 * l * X) ^ (l + 1 + 1 + 3 * l + (l + 1))
+  have hHouseProductBound : 1 + d ^ 2 * 2 ^ (l + 1) * 8 * Real.exp (200 * l * X) ^ (l + 1 + 1 + 3 * l + (l + 1))
       ≤ Real.exp (2 * X + (l + 1) + 3 + (5 * l + 3) * (200 * l * X) + 1) := by
-    rw [hCardAux]
+    rw [hExpPowEq]
     have h1 : d ^ 2 * 2 ^ (l + 1) * 8 * Real.exp ((5 * l + 3) * (200 * l * X)) ≤
         Real.exp (2 * X + (l + 1) + 3 + (5 * l + 3) * (200 * l * X)) := by
       rw [Real.exp_add (2 * X + (l + 1) + 3)]
@@ -151,7 +151,7 @@ private theorem exponential_parameter_bounds (l : ℕ) (X d : ℝ) (hl : 2 ≤ l
           Real.exp (200 * l * X) ^ (l + 1 + 1 + 3 * l + (l + 1)))
         ≤ Real.exp (-(10 ^ 5 * l ^ 2 * X / 2)) *
           Real.exp (2 * X + (l + 1) + 3 + (5 * l + 3) * (200 * l * X) + 1) :=
-          mul_le_mul_of_nonneg_left hExpSumBound (Real.exp_pos _).le
+          mul_le_mul_of_nonneg_left hHouseProductBound (Real.exp_pos _).le
       _ = Real.exp (-(10 ^ 5 * l ^ 2 * X / 2) + (2 * X + (l + 1) + 3 +
           (5 * l + 3) * (200 * l * X) + 1)) := (Real.exp_add _ _).symm
       _ < Real.exp 0 := Real.exp_lt_exp.2 (by nlinarith)
@@ -164,26 +164,26 @@ private theorem exponential_parameter_bounds (l : ℕ) (X d : ℝ) (hl : 2 ≤ l
       _ = Real.exp (2 * (5 * l + 3)) := by rw [← Real.exp_nat_mul, hr]; norm_num
       _ ≤ _ := Real.exp_le_exp.2 (by nlinarith)
   · calc 8 * d ^ 2 ≤ Real.exp 3 * Real.exp (2 * X) :=
-          mul_le_mul hAuxBound hDistLe5 (by positivity) (by positivity)
+          mul_le_mul hEightLeExp hDegSqLe2 (by positivity) (by positivity)
       _ = Real.exp (3 + 2 * X) := (Real.exp_add _ _).symm
       _ ≤ _ := Real.exp_le_exp.2 (by nlinarith)
   · have hD : 5 * d * (16 * l * X) + 1 ≤ Real.exp (6 + X + l * X) := by
       have h1 : (l : ℝ) * X + 1 ≤ Real.exp (l * X) := Real.add_one_le_exp _
       have h5 : (80 : ℝ) ≤ Real.exp 5 := by
         have he := Real.exp_one_gt_d9
-        have hFiveAux : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_nat_mul]; norm_num
-        rw [hFiveAux]
+        have hExpFive : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_nat_mul]; norm_num
+        rw [hExpFive]
         calc (80 : ℝ) ≤ 2.7 ^ 5 := by norm_num
           _ ≤ Real.exp 1 ^ 5 := pow_le_pow_left₀ (by norm_num) (by linarith) 5
       have hE : Real.exp (6 + X + l * X) =
           Real.exp 1 * (Real.exp 5 * Real.exp X * Real.exp (l * X)) := by
         rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]; ring_nf
       have he1 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-      have hProdBound : 80 * d * (l * X) ≤ Real.exp 5 * Real.exp X * Real.exp (l * X) := by
-        have hLogX : (l : ℝ) * X ≤ Real.exp (l * X) := by linarith
-        exact mul_le_mul (mul_le_mul h5 hd (by positivity) (by positivity)) hLogX (by positivity)
+      have hProductLeExpProduct : 80 * d * (l * X) ≤ Real.exp 5 * Real.exp X * Real.exp (l * X) := by
+        have hLXLeExp : (l : ℝ) * X ≤ Real.exp (l * X) := by linarith
+        exact mul_le_mul (mul_le_mul h5 hd (by positivity) (by positivity)) hLXLeExp (by positivity)
           (by positivity)
-      have hBase4 : (1 : ℝ) ≤ Real.exp 5 * Real.exp X * Real.exp (l * X) := by
+      have hOneLeExpProduct : (1 : ℝ) ≤ Real.exp 5 * Real.exp X * Real.exp (l * X) := by
         rw [← Real.exp_add, ← Real.exp_add]; exact Real.one_le_exp (by positivity)
       rw [hE]
       nlinarith
@@ -192,7 +192,7 @@ private theorem exponential_parameter_bounds (l : ℕ) (X d : ℝ) (hl : 2 ≤ l
       have h1 : 2 ^ (l + 1) + d ^ 2 * 2 ^ (l + 1) * 8 * Real.exp (7 * (16 * l * X)) ≤
           Real.exp (2 * X + (l + 1) + 3 + 7 * (16 * l * X) + 1) := by
         have ha : (2 : ℝ) ^ (l + 1) ≤ Real.exp (2 * X + (l + 1) + 3 + 7 * (16 * l * X)) :=
-          hTwoPow4.trans (Real.exp_le_exp.2 (by nlinarith))
+          hTwoPowSuccLeExp.trans (Real.exp_le_exp.2 (by nlinarith))
         have hb : d ^ 2 * 2 ^ (l + 1) * 8 * Real.exp (7 * (16 * l * X)) ≤
             Real.exp (2 * X + (l + 1) + 3 + 7 * (16 * l * X)) := by
           rw [Real.exp_add (2 * X + (l + 1) + 3)]
@@ -203,7 +203,7 @@ private theorem exponential_parameter_bounds (l : ℕ) (X d : ℝ) (hl : 2 ≤ l
             (Real.exp_pos (2 * X + (l + 1) + 3 + 7 * (16 * l * X))).le
         linarith
       rw [Real.exp_add (3 + X), Real.exp_add 3 X]
-      exact mul_le_mul (mul_le_mul hAuxBound hd hdNonneg (by positivity)) h1 (by positivity) (by positivity)
+      exact mul_le_mul (mul_le_mul hEightLeExp hd hDegPos6 (by positivity)) h1 (by positivity) (by positivity)
     rw [le_div_iff₀ (by positivity)]
     calc Real.exp (-(10 ^ 5 * l ^ 2 * X / 2)) * (8 * d * (2 ^ (l + 1) + d ^ 2 * 2 ^ (l + 1) * 8 *
           Real.exp (7 * (16 * l * X)))) * (5 * d * (16 * l * X) + 1)
@@ -223,7 +223,7 @@ private theorem one_add_le_exp_of_le_exp {y E : ℝ} (hy : y ≤ Real.exp E) (hE
   rw [Real.exp_add]
   nlinarith
 
-private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (hX : 1 ≤ X) (hBasicBound : 1 ≤ d)
+private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (hX : 1 ≤ X) (hOneLeDeg2 : 1 ≤ d)
     (hd : d ≤ Real.exp X) (hg1 : 1 ≤ g) (hg : 2 * g ≤ Real.exp (3 * X)) :
     2 ^ (3 * l) * (2 ^ l * (Real.exp (4 * (16 * l * X)) + 2)) *
         (Real.exp (-(10 ^ 5 * l ^ 2 * X / 2)) * (1 + d ^ 2 * 2 ^ (l + 1) * 8 *
@@ -240,32 +240,32 @@ private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (h
   set L : ℝ := (l : ℝ) with hLDef
   have hL : (2 : ℝ) ≤ L := by rw [hLDef]; exact_mod_cast hl
   set Q : ℝ := L ^ 2 * X with hQ
-  have hLBound : (0 : ℝ) ≤ L := by linarith
-  have hXZero : (0 : ℝ) ≤ X := by linarith
+  have hLNonneg : (0 : ℝ) ≤ L := by linarith
+  have hXPos8 : (0 : ℝ) ≤ X := by linarith
   have hL2 : (4 : ℝ) ≤ L ^ 2 := by nlinarith
-  have hXLocal : L * X ≤ Q / 2 := by
-    have := mul_nonneg (mul_nonneg hLBound hXZero) (by linarith : (0 : ℝ) ≤ L - 2)
+  have hLXLeHalf : L * X ≤ Q / 2 := by
+    have := mul_nonneg (mul_nonneg hLNonneg hXPos8) (by linarith : (0 : ℝ) ≤ L - 2)
     rw [hQ]; nlinarith
-  have hXLe3 : X ≤ Q / 4 := by
-    have := mul_nonneg hXZero (by linarith : (0 : ℝ) ≤ L ^ 2 - 4)
+  have hXLeQuarter : X ≤ Q / 4 := by
+    have := mul_nonneg hXPos8 (by linarith : (0 : ℝ) ≤ L ^ 2 - 4)
     rw [hQ]; nlinarith
-  have hRankMul2 : L ≤ L * X := by nlinarith
-  have hQFourth : 4 ≤ Q := by rw [hQ]; nlinarith
+  have hLLe7 : L ≤ L * X := by nlinarith
+  have hFourLeQ : 4 ≤ Q := by rw [hQ]; nlinarith
   have hTwoLeExpOne : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
   have hr : ((l + 1 + 1 + 3 * l + (l + 1) : ℕ) : ℝ) = 5 * L + 3 := by push_cast; ring
-  have hCardAux : Real.exp (200 * L * X) ^ (l + 1 + 1 + 3 * l + (l + 1)) =
+  have hExpPowEq : Real.exp (200 * L * X) ^ (l + 1 + 1 + 3 * l + (l + 1)) =
       Real.exp (1000 * Q + 600 * (L * X)) := by
     rw [← Real.exp_nat_mul, hr]; congr 1; ring
   have h2p : ∀ n : ℕ, (2 : ℝ) ^ n ≤ Real.exp n := two_pow_le_exp
-  have hDistLe5 : d ^ 2 ≤ Real.exp (2 * X) := by
+  have hDegSqLe2 : d ^ 2 ≤ Real.exp (2 * X) := by
     rw [show 2 * X = X + X by ring, Real.exp_add, sq]
     exact mul_le_mul hd hd (by linarith) (Real.exp_pos _).le
-  have hAuxBound : (8 : ℝ) ≤ Real.exp 3 := by
+  have hEightLeExp : (8 : ℝ) ≤ Real.exp 3 := by
     have := h2p 3; norm_num at this; exact this
   have hB1 : 1 + d ^ 2 * 2 ^ (l + 1) * 8 * Real.exp (200 * L * X) ^ (l + 1 + 1 + 3 * l + (l + 1)) ≤
       Real.exp (1 + (2 * X + (L + 1) + 3 + (1000 * Q + 600 * (L * X)))) := by
     refine one_add_le_exp_of_le_exp ?_ (by positivity)
-    rw [hCardAux]
+    rw [hExpPowEq]
     have h3 := h2p (l + 1)
     push_cast at h3
     calc d ^ 2 * 2 ^ (l + 1) * 8 * Real.exp (1000 * Q + 600 * (L * X))
@@ -286,12 +286,12 @@ private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (h
     calc 2 * ((2 * g) ^ l * g) ≤ Real.exp 1 * (Real.exp (L * (3 * X)) * Real.exp (3 * X)) := by
           gcongr
       _ = _ := by simp only [← Real.exp_add]; congr 1; ring
-  have hThreeBound2 : (2 : ℝ) ^ (3 * l) ≤ Real.exp (3 * L) := by
+  have hTwoPowTripleLeExp : (2 : ℝ) ^ (3 * l) ≤ Real.exp (3 * L) := by
     have := h2p (3 * l); push_cast at this; exact this
   have hll : (2 : ℝ) ^ l ≤ Real.exp L := h2p l
-  have hLamBound2 : (2 : ℝ) ^ (l + 1) ≤ Real.exp (L + 1) := by
+  have hTwoPowSuccLeExp2 : (2 : ℝ) ^ (l + 1) ≤ Real.exp (L + 1) := by
     have := h2p (l + 1); push_cast at this; exact this
-  have hExpEq4 : Real.exp (10 * L * (4 * (16 * L * X))) = Real.exp (640 * Q) := by congr 1; ring
+  have hExpEqScaledQ : Real.exp (10 * L * (4 * (16 * L * X))) = Real.exp (640 * Q) := by congr 1; ring
   have hBounds2 : 1 + (d * (2 * ((2 * g) ^ l * g)) + 2 ^ (3 * l) *
       (2 ^ l * (Real.exp (4 * (16 * L * X)) + 2)) *
       Real.exp (200 * L * X) ^ (l + 1 + 1 + 3 * l + (l + 1))) ≤ Real.exp (2 + 2000 * Q) := by
@@ -300,9 +300,9 @@ private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (h
       calc d * (2 * ((2 * g) ^ l * g)) ≤ Real.exp X * Real.exp (1 + 3 * X * (L + 1)) := by gcongr
         _ = Real.exp (X + (1 + 3 * X * (L + 1))) := by simp only [Real.exp_add]
         _ ≤ _ := Real.exp_le_exp.2 (by linarith)
-    have hWitness : 2 ^ (3 * l) * (2 ^ l * (Real.exp (4 * (16 * L * X)) + 2)) *
+    have hSecondTermBound : 2 ^ (3 * l) * (2 ^ l * (Real.exp (4 * (16 * L * X)) + 2)) *
         Real.exp (200 * L * X) ^ (l + 1 + 1 + 3 * l + (l + 1)) ≤ Real.exp (2000 * Q) := by
-      rw [hCardAux]
+      rw [hExpPowEq]
       calc _ ≤ Real.exp (3 * L) * (Real.exp L * Real.exp (2 + 64 * (L * X))) *
             Real.exp (1000 * Q + 600 * (L * X)) := by gcongr
         _ = Real.exp (3 * L + (L + (2 + 64 * (L * X))) + (1000 * Q + 600 * (L * X))) := by
@@ -313,14 +313,14 @@ private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (h
     have h4 := mul_le_mul_of_nonneg_right h3 (Real.exp_pos (2000 * Q)).le
     rw [Real.exp_add]
     linarith
-  have hExpNeg : Real.exp (-4) ≤ 1 / 16 := by
+  have hExpNegFourLe : Real.exp (-4) ≤ 1 / 16 := by
     rw [Real.exp_neg, show (1 : ℝ) / 16 = (16)⁻¹ by norm_num]
     gcongr
     have := h2p 4; norm_num at this; linarith
-  have hQBound : Real.exp (-(10 ^ 5 * L ^ 2 * X / 2)) = Real.exp (-(50000 * Q)) := by congr 1; ring
-  have hQLe16 : Real.exp (-(10 ^ 5 * L ^ 2 * X / 4)) = Real.exp (-(25000 * Q)) := by congr 1; ring
-  rw [hQBound, hQLe16, hExpEq4]
-  have hT1 : 2 ^ (3 * l) * (2 ^ l * (Real.exp (4 * (16 * L * X)) + 2)) *
+  have hExpNegHalfEq : Real.exp (-(10 ^ 5 * L ^ 2 * X / 2)) = Real.exp (-(50000 * Q)) := by congr 1; ring
+  have hExpNegQuarterEq : Real.exp (-(10 ^ 5 * L ^ 2 * X / 4)) = Real.exp (-(25000 * Q)) := by congr 1; ring
+  rw [hExpNegHalfEq, hExpNegQuarterEq, hExpEqScaledQ]
+  have hSecondTermBound2 : 2 ^ (3 * l) * (2 ^ l * (Real.exp (4 * (16 * L * X)) + 2)) *
       (Real.exp (-(50000 * Q)) * (1 + d ^ 2 * 2 ^ (l + 1) * 8 *
         Real.exp (200 * L * X) ^ (l + 1 + 1 + 3 * l + (l + 1)))) ≤ 1 / 16 := by
     calc _ ≤ Real.exp (3 * L) * (Real.exp L * Real.exp (2 + 64 * (L * X))) *
@@ -331,8 +331,8 @@ private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (h
           (-(50000 * Q) + (1 + (2 * X + (L + 1) + 3 + (1000 * Q + 600 * (L * X)))))) := by
           simp only [← Real.exp_add]
       _ ≤ Real.exp (-4) := Real.exp_le_exp.2 (by linarith)
-      _ ≤ _ := hExpNeg
-  have hUpperBound : d * 2 ^ (l + 1) * (Real.exp (640 * Q) * (1 + (d * (2 * ((2 * g) ^ l * g)) +
+      _ ≤ _ := hExpNegFourLe
+  have hScaledSumBound : d * 2 ^ (l + 1) * (Real.exp (640 * Q) * (1 + (d * (2 * ((2 * g) ^ l * g)) +
       2 ^ (3 * l) * (2 ^ l * (Real.exp (4 * (16 * L * X)) + 2)) *
         Real.exp (200 * L * X) ^ (l + 1 + 1 + 3 * l + (l + 1))))) * 2 ^ (l + 1) *
       (2 * ((2 * g) ^ l * g)) * (Real.exp (-(50000 * Q)) * (1 + d ^ 2 * 2 ^ (l + 1) * 8 *
@@ -346,27 +346,27 @@ private theorem total_error_le_quarter (l : ℕ) (X d g : ℝ) (hl : 2 ≤ l) (h
           (-(50000 * Q) + (1 + (2 * X + (L + 1) + 3 + (1000 * Q + 600 * (L * X)))))) := by
           simp only [← Real.exp_add]
       _ ≤ Real.exp (-4) := Real.exp_le_exp.2 (by linarith)
-      _ ≤ _ := hExpNeg
-  have hTCube : d * Real.exp (-(25000 * Q)) * Real.exp (640 * Q) ≤ 1 / 16 := by
+      _ ≤ _ := hExpNegFourLe
+  have hDecayProductLe : d * Real.exp (-(25000 * Q)) * Real.exp (640 * Q) ≤ 1 / 16 := by
     calc _ ≤ Real.exp X * Real.exp (-(25000 * Q)) * Real.exp (640 * Q) := by gcongr
       _ = Real.exp (X + -(25000 * Q) + 640 * Q) := by simp only [← Real.exp_add]
       _ ≤ Real.exp (-4) := Real.exp_le_exp.2 (by linarith)
-      _ ≤ _ := hExpNeg
+      _ ≤ _ := hExpNegFourLe
   linarith
 
 theorem parameter_choice_assembly2 : boundedPresentationReduction := by
-  intro exists_weighted_scale hSqrtBound2 hCD truncatedSupportFiber supportFiberLimit hKC F _ _
+  intro hExistsWeightedScale hSqrtBound hCD hTruncatedSupportFiber hSupportFiberLimit hKC F _ _
   classical
-  obtain ⟨hLogTwo3, hX1, hFieldAux, hMuX, hg1, hg3⟩ := approximation_scale_bounds F
+  obtain ⟨hTwoLe20, hX1, hDegLeExp, hFieldBound, hg1, hg3⟩ := approximation_scale_bounds F
   set l := dual_core_variant F with hl
   set X := logApproximationScale F with hX
   set d := finrank ℚ F with hd
   set g : ℕ := ⌈8 * dual_core_variant F * finrank ℚ F * idealApproximationConstant F⌉₊ with hg
-  obtain ⟨sc, c, hFourK, hfr, hwt⟩ := exists_weighted_scale F g (Nat.le_ceil _)
+  obtain ⟨sc, c, hScaleSpec, hfr, hwt⟩ := hExistsWeightedScale F g (Nat.le_ceil _)
   set G : ℝ := (2 * (g : ℝ)) ^ l * g with hG
-  have hGOne : 1 ≤ G := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith)) hg1
-  have hGNonneg : 0 < G := by linarith
-  obtain ⟨hBridge, b', hb, hb'⟩ := hfr
+  have hOneLeG : 1 ≤ G := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith)) hg1
+  have hGPos : 0 < G := by linarith
+  obtain ⟨basisData, b', hb, hb'⟩ := hfr
   have hc : ∀ i J, |(c i J : ℝ)| ≤ 2 * G := by
     intro i J
     have h1 := hwt i J
@@ -376,37 +376,37 @@ theorem parameter_choice_assembly2 : boundedPresentationReduction := by
   set D : ℝ := 16 * l * X with hD
   set A : ℝ := 4 * D with hA
   set Λ : ℝ := 10 ^ 5 * l ^ 2 * X with hΛ
-  set errorBound3 : ℝ := Real.exp (-(Λ / 2)) with hEpsSmall4
-  set hEpsC : ℝ := Real.exp (-(Λ / 4)) with hEvalC
-  set epsAux2 : ℝ := hEpsC / (5 * d * D + 1) with hEpsSpec3
+  set epsHalf : ℝ := Real.exp (-(Λ / 2)) with hErrPos2
+  set epsQuarter : ℝ := Real.exp (-(Λ / 4)) with hEvalC
+  set epsScaled : ℝ := epsQuarter / (5 * d * D + 1) with hEpsSpec3
   have hD0 : 0 < D := by positivity
-  have hlAux4 : 2 ≤ l := by exact_mod_cast hLogTwo3
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
-  obtain ⟨hAXSpec, hAXNondeg2⟩ := log_parameter_bounds l X d g hlAux4 hX1 hBasicBound hFieldAux hg1 hg3
-  obtain ⟨hLambdaBase2, hUpper, hLambdaLower, hPowLeLambda, hLambdaSpec⟩ := exponential_parameter_bounds l X d hlAux4 hX1 hBasicBound hFieldAux
-  have hDiffBound2 := total_error_le_quarter l X d g hlAux4 hX1 hBasicBound hFieldAux hg1 hg3
-  obtain ⟨s', hsHeightBound, hs'⟩ := hSqrtBound2 F (fun i => value2 sc (c i)) G D hEpsC hGOne ⟨hBridge, b', hb, hb'⟩ hAXSpec
-    (Real.exp_pos _) hLambdaBase2
+  have hTwoLeLength : 2 ≤ l := by exact_mod_cast hTwoLe20
+  have hOneLeDeg2 : (1 : ℝ) ≤ d := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
+  obtain ⟨hSqrtInput, hLogSumLeA⟩ := log_parameter_bounds l X d g hTwoLeLength hX1 hOneLeDeg2 hDegLeExp hg1 hg3
+  obtain ⟨hLambdaBase, hLambdaUpper, hLambdaLower, hPowLeLambda, hLambdaSpec⟩ := exponential_parameter_bounds l X d hTwoLeLength hX1 hOneLeDeg2 hDegLeExp
+  have hScaleEstimate := total_error_le_quarter l X d g hTwoLeLength hX1 hOneLeDeg2 hDegLeExp hg1 hg3
+  obtain ⟨s', hSqrtSpec, hs'⟩ := hSqrtBound F (fun i => value2 sc (c i)) G D epsQuarter hOneLeG ⟨basisData, b', hb, hb'⟩ hSqrtInput
+    (Real.exp_pos _) hLambdaBase
   let S : Set F := {h | hasIntegralTracePairings (fun i => value2 sc (c i)) h ∧
-    nearTraceDual (fun i => value2 sc (c i)) ((s' : F) * h) epsAux2}
-  have hEpsAuxPos : 0 < epsAux2 := by positivity
-  obtain ⟨a, ha0, hDegAux, haS⟩ := hCD F S D hEpsC
+    nearTraceDual (fun i => value2 sc (c i)) ((s' : F) * h) epsScaled}
+  have hEpsAuxPos : 0 < epsScaled := by positivity
+  obtain ⟨a, ha0, hHouseBound, haS⟩ := hCD F S D epsQuarter
       (by linarith [Real.log_nonneg (show (1 : ℝ) ≤ 2 * d * G by
       nlinarith [show (1 : ℝ) ≤ d by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)])])
     (Real.exp_pos _) (Real.exp_le_one_iff.2 (by linarith [show (0 : ℝ) ≤ Λ from by positivity])) (by
     intro t ht hcard
-    obtain ⟨h1, h2⟩ := approx_finset_sum (s' : F) epsAux2 t fun x hx => ht hx
+    obtain ⟨h1, h2⟩ := approx_finset_sum (s' : F) epsScaled t fun x hx => ht hx
     refine hs' _ h1 (approx_mono3 h2 ?_)
     rw [hEpsSpec3, mul_div_assoc']
     rw [div_le_iff₀ (by positivity), mul_comm]
     exact mul_le_mul_of_nonneg_left hcard (Real.exp_pos _).le)
-  have hHouseLeExp : house ((a : 𝓞 F) : F) ≤ Real.exp A := hDegAux.trans (Real.exp_le_exp.2 (by linarith))
-  obtain ⟨atomEval, htf, hSupportSpec⟩ := truncatedSupportFiber F a A ha0 hHouseLeExp
-  have hAX : logApproximationScale F + Real.log (2 * G) ≤ A := hAXNondeg2
-  obtain ⟨invLambdaPow, hti, hTAux15⟩ := supportFiberLimit F (fun i => value2 sc (c i)) G a A hGOne
-      ⟨hBridge, b', hb, hb'⟩ ha0 hHouseLeExp hAX
+  have hHouseLeExp : house ((a : 𝓞 F) : F) ≤ Real.exp A := hHouseBound.trans (Real.exp_le_exp.2 (by linarith))
+  obtain ⟨truncatedFiber, htf, hTruncatedFiberSpec⟩ := hTruncatedSupportFiber F a A ha0 hHouseLeExp
+  have hAX : logApproximationScale F + Real.log (2 * G) ≤ A := hLogSumLeA
+  obtain ⟨invLambdaPow, hti, hTAux15⟩ := hSupportFiberLimit F (fun i => value2 sc (c i)) G a A hOneLeG
+      ⟨basisData, b', hb, hb'⟩ ha0 hHouseLeExp hAX
   let s : Fin (l + 1 + 1 + 3 * l + (l + 1)) → 𝓞 F :=
-    Fin.append (Fin.append (Fin.append sc (fun _ : Fin 1 => s')) atomEval) invLambdaPow
+    Fin.append (Fin.append (Fin.append sc (fun _ : Fin 1 => s')) truncatedFiber) invLambdaPow
   let e₁ : Fin (l + 1) ↪ Fin (l + 1 + 1 + 3 * l + (l + 1)) :=
     ((Fin.castAddEmb 1).trans (Fin.castAddEmb (3 * l))).trans (Fin.castAddEmb (l + 1))
   let k₂ : Fin (l + 1 + 1 + 3 * l + (l + 1)) :=
@@ -416,77 +416,77 @@ theorem parameter_choice_assembly2 : boundedPresentationReduction := by
   let e₄ : Fin (l + 1) ↪ Fin (l + 1 + 1 + 3 * l + (l + 1)) := Fin.natAddEmb (l + 1 + 1 + 3 * l)
   have hScaleRestrict : ∀ j, s (e₁ j) = sc j := fun j => by simp [s, e₁]
   have hsk : s k₂ = s' := by simp [s, k₂]
-  have hSupportRestrict : ∀ j, s (e₃ j) = atomEval j := fun j => by simp [s, e₃]
-  have hInvPowRestrict : ∀ j, s (e₄ j) = invLambdaPow j := fun j => by simp [s, e₄]
+  have hTruncatedFiberRestrict : ∀ j, s (e₃ j) = truncatedFiber j := fun j => by simp [s, e₃]
+  have hLimitFiberRestrict : ∀ j, s (e₄ j) = invLambdaPow j := fun j => by simp [s, e₄]
   have hk₂ : ∀ j, e₁ j ≠ k₂ := fun j h => by
     have := congrArg Fin.val h; simp [e₁, k₂] at this; omega
   have hdisj : ∀ i j, e₁ i ≠ e₄ j := fun i j h => by
     have := congrArg Fin.val h; simp [e₁, e₄] at this; omega
-  set ResidueBox : ℝ := Real.exp (200 * l * X) with hEntropyB
-  have hOneLeScale7 : 1 ≤ ResidueBox := Real.one_le_exp (by positivity)
-  have hFormula : ∀ i, house ((s i : 𝓞 F) : F) ≤ ResidueBox := by
-    have hLogX2 : 0 ≤ (l : ℝ) * X := by positivity
-    have hTwoLe5 : 2 * X ≤ (l : ℝ) * X := mul_le_mul_of_nonneg_right hLogTwo3 (by linarith only [hX1])
-    have hFactorEq2 : 3 * X ≤ 200 * (l : ℝ) * X :=
-      mul_le_mul_of_nonneg_right (by linarith only [hLogTwo3]) (by linarith only [hX1])
+  set houseBound : ℝ := Real.exp (200 * l * X) with hEntropyB
+  have hOneLeHouseBound : 1 ≤ houseBound := Real.one_le_exp (by positivity)
+  have hHouseUniform : ∀ i, house ((s i : 𝓞 F) : F) ≤ houseBound := by
+    have hTwoXLe : 0 ≤ (l : ℝ) * X := by positivity
+    have hTwoXLeLX : 2 * X ≤ (l : ℝ) * X := mul_le_mul_of_nonneg_right hTwoLe20 (by linarith only [hX1])
+    have hThreeXLeScaledLX : 3 * X ≤ 200 * (l : ℝ) * X :=
+      mul_le_mul_of_nonneg_right (by linarith only [hTwoLe20]) (by linarith only [hX1])
     intro i
     refine Fin.addCases (fun i => ?_) (fun j => ?_) i
     · refine Fin.addCases (fun i => ?_) (fun j => ?_) i
       · refine Fin.addCases (fun i => ?_) (fun j => ?_) i
         · simp only [s, Fin.append_left]
-          exact (hFourK i).1.trans (hg3.trans (Real.exp_le_exp.2 hFactorEq2))
+          exact (hScaleSpec i).1.trans (hg3.trans (Real.exp_le_exp.2 hThreeXLeScaledLX))
         · simp only [s, Fin.append_left, Fin.append_right]
-          exact hsHeightBound.trans (Real.exp_le_exp.2 (by simp only [hD]; linarith only [hLogX2]))
+          exact hSqrtSpec.trans (Real.exp_le_exp.2 (by simp only [hD]; linarith only [hTwoXLe]))
       · simp only [s, Fin.append_left, Fin.append_right]
         refine (htf j).trans ?_
         calc idealApproximationConstant F * Real.exp A ≤ Real.exp X * Real.exp A :=
-              mul_le_mul_of_nonneg_right hMuX (Real.exp_pos _).le
+              mul_le_mul_of_nonneg_right hFieldBound (Real.exp_pos _).le
           _ = Real.exp (X + A) := by rw [Real.exp_add]
-          _ ≤ ResidueBox := Real.exp_le_exp.2 (by simp only [hA, hD]; linarith only [hTwoLe5, hX1])
+          _ ≤ houseBound := Real.exp_le_exp.2 (by simp only [hA, hD]; linarith only [hTwoXLeLX, hX1])
     · simp only [s, Fin.append_right]
-      exact (hti j).trans (Real.exp_le_exp.2 (by simp only [hA, hD]; linarith only [hLogX2]))
+      exact (hti j).trans (Real.exp_le_exp.2 (by simp only [hA, hD]; linarith only [hTwoXLe]))
   set C : ℝ := (d : ℝ) ^ 2 * 2 ^ (l + 1) * 8 with hC
-  set matrixTracedHeight : ℝ := ResidueBox ^ (l + 1 + 1 + 3 * l + (l + 1)) with hCardAux
-  refine ⟨l + 1 + 1 + 3 * l + (l + 1), s, by omega, hFormula, ?_⟩
+  set housePower : ℝ := houseBound ^ (l + 1 + 1 + 3 * l + (l + 1)) with hExpPowEq
+  refine ⟨l + 1 + 1 + 3 * l + (l + 1), s, by omega, hHouseUniform, ?_⟩
   have hCNonneg : 0 ≤ C := by positivity
-  refine bounded_presentation_of_approx s sc e₁ hScaleRestrict c G hGNonneg hc b' hb hb' errorBound3 C matrixTracedHeight Λ (Real.exp_pos _) hCNonneg
-    (house_monomial_le_pow s ResidueBox hOneLeScale7 hFormula) ?_ hUpper hKC hLambdaLower hPowLeLambda
-  intro Y ξ η hEta hEtaMem5 hξ
-  obtain ⟨h, hBoundAux5, hhUpper2⟩ := exists_trace_approx_of_linear s sc e₁ hScaleRestrict c G hGNonneg hc b' hb hb' Y ξ η hEta hξ
-  have hnd := approx_mul_omitted_generator s sc e₁ hScaleRestrict k₂ hk₂ c G hGNonneg hc b' hb hb' hBridge Y ξ η C hEta hCNonneg hξ h hhUpper2
+  refine bounded_presentation_of_approx s sc e₁ hScaleRestrict c G hGPos hc b' hb hb' epsHalf C housePower Λ (Real.exp_pos _) hCNonneg
+    (house_monomial_le_pow s houseBound hOneLeHouseBound hHouseUniform) ?_ hLambdaUpper hKC hLambdaLower hPowLeLambda
+  intro Y ξ η hEta hEtaBound hξ
+  obtain ⟨h, hBoundAux, hTraceAux⟩ := exists_trace_approx_of_linear s sc e₁ hScaleRestrict c G hGPos hc b' hb hb' Y ξ η hEta hξ
+  have hnd := approx_mul_omitted_generator s sc e₁ hScaleRestrict k₂ hk₂ c G hGPos hc b' hb hb' basisData Y ξ η C hEta hCNonneg hξ h hTraceAux
   rw [hsk] at hnd
-  have hS : h ∈ S := ⟨hBoundAux5, approx_mono3 hnd (by
+  have hS : h ∈ S := ⟨hBoundAux, approx_mono3 hnd (by
     refine le_trans ?_ hLambdaSpec
     have hs0 := house_nonneg ((s' : 𝓞 F) : F)
-    exact mul_le_mul hEtaMem5 (by gcongr)
+    exact mul_le_mul hEtaBound (by gcongr)
       (mul_nonneg (by positivity) (add_nonneg (by positivity) (mul_nonneg hCNonneg hs0)))
       (Real.exp_pos _).le)⟩
   have hδ := haS h hS
-  have hXi : ∀ J, |((Algebra.trace ℚ F (h * (squarefreeMonomialDerivative s ∅ J : 𝓞 F)) : ℚ) : ℝ) - ξ J| ≤
-      η * (1 + C * matrixTracedHeight) := by
+  have hTraceError : ∀ J, |((Algebra.trace ℚ F (h * (squarefreeMonomialDerivative s ∅ J : 𝓞 F)) : ℚ) : ℝ) - ξ J| ≤
+      η * (1 + C * housePower) := by
     intro J
-    have h1 := hhUpper2 ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F)
+    have h1 := hTraceAux ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F)
     have h2 := hξ J
-    have h3 := house_monomial_le_pow s ResidueBox hOneLeScale7 hFormula J
+    have h3 := house_monomial_le_pow s houseBound hOneLeHouseBound hHouseUniform J
     calc _ ≤ |((Algebra.trace ℚ F (h * (squarefreeMonomialDerivative s ∅ J : 𝓞 F)) : ℚ) : ℝ) - Y
           ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F)| +
           |Y ((squarefreeMonomialDerivative s ∅ J : 𝓞 F) : F) - ξ J| := abs_sub_le _ _ _
-      _ ≤ η * C * matrixTracedHeight + η := by
+      _ ≤ η * C * housePower + η := by
           exact add_le_add ((abs_sub_comm _ _).le.trans
             (h1.trans (mul_le_mul_of_nonneg_left h3 (mul_nonneg hEta hCNonneg))))
                 ((abs_sub_comm _ _).le.trans h2)
-      _ = η * (1 + C * matrixTracedHeight) := by ring
-  refine ⟨h, dual_of_near_integral_trace h fun x => ?_, hhUpper2⟩
-  obtain ⟨m, hm⟩ := near_integral_trace_of_bounds s sc e₁ hScaleRestrict atomEval e₃ hSupportRestrict invLambdaPow e₄ hInvPowRestrict hdisj c G hGNonneg hc b'
-    hb hBridge h hBoundAux5 ξ (η * (1 + C * matrixTracedHeight)) hXi a hEpsC hδ (2 ^ l * (Real.exp A + 2)) matrixTracedHeight
-    (Real.exp (10 * l * A)) hSupportSpec (fun J =>
-        (house_monomial_le_pow atomEval ResidueBox hOneLeScale7 (fun j => hSupportRestrict j ▸ hFormula (e₃ j)) J).trans
-      (pow_le_pow_right₀ hOneLeScale7 (by omega)))
+      _ = η * (1 + C * housePower) := by ring
+  refine ⟨h, dual_of_near_integral_trace h fun x => ?_, hTraceAux⟩
+  obtain ⟨m, hm⟩ := near_integral_trace_of_bounds s sc e₁ hScaleRestrict truncatedFiber e₃ hTruncatedFiberRestrict invLambdaPow e₄ hLimitFiberRestrict hdisj c G hGPos hc b'
+    hb basisData h hBoundAux ξ (η * (1 + C * housePower)) hTraceError a epsQuarter hδ (2 ^ l * (Real.exp A + 2)) housePower
+    (Real.exp (10 * l * A)) hTruncatedFiberSpec (fun J =>
+        (house_monomial_le_pow truncatedFiber houseBound hOneLeHouseBound (fun j => hTruncatedFiberRestrict j ▸ hHouseUniform (e₃ j)) J).trans
+      (pow_le_pow_right₀ hOneLeHouseBound (by omega)))
     hTAux15 x
-  refine ⟨m, hm.trans (le_trans ?_ hDiffBound2)⟩
-  have hEtaMulLe2 : η * (1 + C * matrixTracedHeight) ≤ errorBound3 * (1 + C * matrixTracedHeight) :=
-    mul_le_mul_of_nonneg_right hEtaMem5 (by positivity)
-  have hNonneg : 0 ≤ Real.exp A := (Real.exp_pos _).le
+  refine ⟨m, hm.trans (le_trans ?_ hScaleEstimate)⟩
+  have hEtaMulLe : η * (1 + C * housePower) ≤ epsHalf * (1 + C * housePower) :=
+    mul_le_mul_of_nonneg_right hEtaBound (by positivity)
+  have hExpANonneg : 0 ≤ Real.exp A := (Real.exp_pos _).le
   gcongr
 
 end ArithmeticCore.NumberFields

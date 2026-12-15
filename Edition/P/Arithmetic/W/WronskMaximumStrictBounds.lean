@@ -14,7 +14,8 @@ section
 variable {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F) (v : Valuation F Γ) (δ : F → F)
 
 theorem strict_wronsk_bounds_off_max [CharZero F] {c : Fin 4 → F} (hNonzero : ∀ i, c i ≠ 0) (e : c 0 ^ 8 + c 3 ^ 8 = c 1 ^ 8 + c 2 ^ 8)
-    (hMapEq : ∀ i j, i ≠ j → derivativeBracket D c i j ≠ 0) (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ c) {i j : Fin 4} (hi : i = 0 ∨ i = 1)
+    (hMapEq : ∀ i j, i ≠ j → derivativeBracket D c i j ≠ 0) (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ c)
+        {i j : Fin 4} (hi : i = 0 ∨ i = 1)
     (hj : j = 2 ∨ j = 3) (hmi : v (c i) = max (v (c 0)) (v (c 1))) (hMJ : v (c j) = max (v (c 2)) (v (c 3))) :
     (∀ l, v (c l) * v (derivativeBracket D c 0 1) < v (c i) * maxMinorValuation D v c) ∧
       v (c i) * v (derivativeBracket D c 2 3) < v (c j) * maxMinorValuation D v c := by
@@ -44,7 +45,8 @@ theorem strict_wronsk_bounds_off_max [CharZero F] {c : Fin 4 → F} (hNonzero : 
           exact pow_lt_pow_left₀ (lt_of_le_of_lt (by simp) hMEq5) zero_le (by norm_num)
       obtain ⟨p2, hStep16⟩ := both_eq_max_of_octic_diff_lt v hN hMaxLast hbe
       have hp := hR.1
-      simp only [ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor, ExistsOcticWithUniqueSingularRoot.e721402, f670928, ← hEEq, ← hNSpec] at hp
+      simp only [ExistsOcticWithUniqueSingularRoot.normalizedFirstMinor, ExistsOcticWithUniqueSingularRoot.e721402,
+          f670928, ← hEEq, ← hNSpec] at hp
       have hp' : v (derivativeBracket D c 0 1) < max (v (c 0)) (v (c 1)) / N * E := by
         have := (div_lt_iff₀ (pow_pos hNBound 2)).1 hp
         rw [mul_assoc, div_mul_cancel₀ _ (pow_ne_zero 2 hN)] at this
@@ -120,8 +122,10 @@ theorem maxWronsk_swapHalves (b : Fin 4 → F) : maxMinorValuation D v (swapPair
     have := minor_valuation_le_max D v (swapPairs3 b) (![2, 3, 0, 1] k) (![2, 3, 0, 1] l)
     rwa [wronskPair_swapHalves, e, e] at this
 
-theorem wronsk_max_attained_and_strict [CharZero F] {b : Fin 4 → F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D b) (side : Bool)
-    (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ (ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic side b)) :
+theorem wronsk_max_attained_and_strict [CharZero F] {b : Fin 4 →
+    F} (s : ExistsOcticWithUniqueSingularRoot.NondegenerateSolution D b) (side : Bool)
+    (hR : ExistsOcticWithUniqueSingularRoot.IsAdmissibleBlock D v δ
+        (ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic side b)) :
     (∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) → v (b i) = max (v (b 0)) (v (b 1)) →
       v (b j) = max (v (b 2)) (v (b 3)) → v (derivativeBracket D b i j) = maxMinorValuation D v b) ∧
     max (v (b 2)) (v (b 3)) * v (derivativeBracket D b 0 1) < max (v (b 0)) (v (b 1)) * maxMinorValuation D v b ∧
@@ -138,13 +142,15 @@ theorem wronsk_max_attained_and_strict [CharZero F] {b : Fin 4 → F} (s : Exist
   obtain ⟨i0, hiBound3, hCoeffNeZero6⟩ := exp_neg_nat_le_one
   obtain ⟨hInvJNonneg, hj0, hjSpec6⟩ := truncatedExp
   cases side
-  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic false b = b := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
+  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic false b =
+      b := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
     rw [hs] at hR
     obtain ⟨hNeg, hSq2⟩ := strict_wronsk_bounds_off_max D v δ hNonzero e hMapEq hR hiBound3 hj0 hCoeffNeZero6 hjSpec6
     refine ⟨fun i j hi hj hmi hMJ => wronsk_val_eq_max_of_maximal D v δ hNonzero e hMapEq hR hi hj hmi hMJ, ?_, ?_⟩
     · have := hNeg hInvJNonneg; rwa [hjSpec6, hCoeffNeZero6] at this
     · rwa [hCoeffNeZero6, hjSpec6] at hSq2
-  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic true b = swapPairs3 b := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
+  · have hs : ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic true b =
+      swapPairs3 b := by simp [ExistsOcticWithUniqueSingularRoot.homogeneous_vanish_of_generic]
     rw [hs] at hR
     have hne' : ∀ i, swapPairs3 b i ≠ 0 := fun i => by fin_cases i <;> simp [swapPairs3, hNonzero]
     have e' : swapPairs3 b 0 ^ 8 + swapPairs3 b 3 ^ 8 = swapPairs3 b 1 ^ 8 + swapPairs3 b 2 ^ 8 := by

@@ -204,7 +204,7 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
     nlinarith [hPowFourLe.1, hPowFourLe.2]
   have hgLe : g ≤ G' g := by nlinarith
   have hGLower6 : 1 ≤ G' g := by nlinarith
-  have hGLePow : G g ≤ G' g := hPowFourLe.2
+  have hGLe18 : G g ≤ G' g := hPowFourLe.2
   have hM : P.M ≤ g := by have := hP.1; omega
   have hn : P.n ≤ P.M + 1 := by
     simpa using Fintype.card_le_of_injective T hP.2.1.injective.of_comp
@@ -218,16 +218,16 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
       rw [P.x_zero]
       exact ⟨1, 1, bounded_one g, bounded_one g, by simp, by simp⟩
     · exact quotOfSize_mono6 h0 (quotOfSize_coordinate P l)
-  have hShiftX : ∀ s l, P.shiftDerivation s (P.x l) ∈ z.A := fun s l ↦ hMemA4 hGLePow (hDerivative (P.x l) s (hxg l))
+  have hShiftX : ∀ s l, P.shiftDerivation s (P.x l) ∈ z.A := fun s l ↦ hMemA4 hGLe18 (hDerivative (P.x l) s (hxg l))
   have huMem : ∀ β i, u β i ∈ z.A := fun β i ↦ hMemA4 hgLe (hu β i)
-  have hShiftMem : ∀ s β i, P.shiftDerivation s (u β i) ∈ z.A := fun s β i ↦ hMemA4 hGLePow (hDerivative _ s (hu β i))
+  have hShiftMem : ∀ s β i, P.shiftDerivation s (u β i) ∈ z.A := fun s β i ↦ hMemA4 hGLe18 (hDerivative _ s (hu β i))
   have hu0 : ∀ β i, u β i ≠ 0 := fun β i h ↦ hIndexJ β (by
     rw [Pair.logJacobian2]
     exact Matrix.det_eq_zero_of_row_eq_zero i fun j ↦ by simp [h])
   have huInvMem : ∀ β i, (u β i)⁻¹ ∈ z.A := fun β i ↦ hMemA4 hgLe (quot_of_size_inv (hu β i) (hu0 β i))
   have hValNeZero : ∀ β, z.val (P.logJacobian2 (u β)) ≠ 0 := fun β ↦
-    val_ne_zero_of_inv_mem hz (hMemA4 hGLePow (hDerivBound (u β) (hu β))) (hIndexJ β)
-      (quotOfSize_mono6 hGLePow (quot_of_size_inv (hDerivBound (u β) (hu β)) (hIndexJ β)))
+    val_ne_zero_of_inv_mem hz (hMemA4 hGLe18 (hDerivBound (u β) (hu β))) (hIndexJ β)
+      (quotOfSize_mono6 hGLe18 (quot_of_size_inv (hDerivBound (u β) (hu β)) (hIndexJ β)))
   have hEvalMem : ∀ F : MvPolynomial (Fin (P.M + 1)) ℤ, aeval P.x F ∈ z.A := fun F ↦
     (aeval_mem_and_val_eq4 z P.x hxA F).1
   let Y : Fin P.n ⊕ Fin (P.M + 1) → P.K := Sum.elim (P.x ∘ T) P.x
@@ -385,13 +385,13 @@ theorem pair_minor_bound_holds : PairMinorBoundStatement := by
     refine h.trans (add_le_add ?_ le_rfl)
     set H := logHeight fun i ↦ z.val (P.x i) with hHDef
     have hHNonneg : 0 ≤ H := logHeight_nonneg _
-    have hLogHeightEq3 : ∀ l, logHeight₁ (z.val (Y l)) ≤ H := fun l ↦ by
+    have hLogHeightLe5 : ∀ l, logHeight₁ (z.val (Y l)) ≤ H := fun l ↦ by
       cases l with
       | inl t => exact log_height_coord_le_log_height z _
       | inr b => exact log_height_coord_le_log_height z _
     have hsum : ∑ l, logHeight₁ (z.val (Y l)) ≤ ((P.n + (P.M + 1) : ℕ) : ℝ) * H := by
       calc ∑ l, logHeight₁ (z.val (Y l)) ≤ ∑ _l : Fin P.n ⊕ Fin (P.M + 1), H :=
-            Finset.sum_le_sum fun l _ ↦ hLogHeightEq3 l
+            Finset.sum_le_sum fun l _ ↦ hLogHeightLe5 l
         _ = _ := by simp [Fintype.card_sum]
     have hDimBound : (P.n + (P.M + 1)) * (g + 1) ^ 2 ≤ 2 * (g + 1) ^ 4 + 1 := by
       have h1 : P.n + (P.M + 1) ≤ 2 * (g + 1) := by omega

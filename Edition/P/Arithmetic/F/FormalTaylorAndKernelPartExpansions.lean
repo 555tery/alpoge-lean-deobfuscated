@@ -106,18 +106,18 @@ theorem sum_dual_mul_basis_eq_one [CharZero k] (𝓑 : IntegralBasisData k K) : 
   open IntermediateField in
   have : CharZero k⟮𝓑.t⟯ := charZero_of_injective_algebraMap (algebraMap k k⟮𝓑.t⟯).injective
   have : FiniteDimensional k⟮𝓑.t⟯ K := 𝓑.ω.finiteDimensional_of_finite
-  have hDecomp2 : ∀ (v : K) l, 𝓑.ω.repr v l = Algebra.trace k⟮𝓑.t⟯ K (v * 𝓑.dual l) := by
+  have hReprTrace : ∀ (v : K) l, 𝓑.ω.repr v l = Algebra.trace k⟮𝓑.t⟯ K (v * 𝓑.dual l) := by
     intro v l
     conv_rhs => rw [← 𝓑.ω.sum_repr v]
     simp only [sum_mul, map_sum, smul_mul_assoc, LinearMap.map_smul, 𝓑.trace_dualBasis_mul, smul_eq_mul, mul_ite,
       mul_one, mul_zero, sum_ite_eq', mem_univ, ite_true]
-  have hStepError : ∀ y : K, Algebra.trace k⟮𝓑.t⟯ K (y * ∑ l, 𝓑.dual l * 𝓑.ω l) = Algebra.trace k⟮𝓑.t⟯ K y := by
+  have hTraceDual : ∀ y : K, Algebra.trace k⟮𝓑.t⟯ K (y * ∑ l, 𝓑.dual l * 𝓑.ω l) = Algebra.trace k⟮𝓑.t⟯ K y := by
     intro y
     rw [Algebra.trace_eq_matrix_trace 𝓑.ω y, Matrix.trace]
-    simp only [Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul, hDecomp2, mul_sum, map_sum]
+    simp only [Matrix.diag, Algebra.leftMulMatrix_eq_repr_mul, hReprTrace, mul_sum, map_sum]
     exact sum_congr rfl fun l _ => by ring_nf
   by_contra hNonzero
-  have h0 := hStepError (∑ l, 𝓑.dual l * 𝓑.ω l - 1)⁻¹
+  have h0 := hTraceDual (∑ l, 𝓑.dual l * 𝓑.ω l - 1)⁻¹
   rw [← sub_eq_zero, ← map_sub, ← mul_sub_one, inv_mul_cancel₀ (sub_ne_zero.2 hNonzero), ← map_one (algebraMap k⟮𝓑.t⟯ K),
     Algebra.trace_algebraMap, Module.finrank_eq_card_basis 𝓑.ω, nsmul_eq_mul, mul_one] at h0
   exact (Nat.cast_ne_zero.2 (Fintype.card_ne_zero)) h0
@@ -310,10 +310,10 @@ theorem pow_inv_linear_series_eq_mk {δ : P.L} {G : PowerSeries P.L} (hG : G * (
     rw [map_pow, ← mul_pow, mul_sub, mul_one, ← mul_assoc, ← map_mul, mul_neg, mul_inv_cancel₀ hδ, map_neg,
       map_one]
     ring
-  have hHX : PowerSeries.mk (inversePowerTaylorCoeff P δ (N + 1)) * (X + C δ) ^ (N + 1) = 1 := by
+  have hInvSeries : PowerSeries.mk (inversePowerTaylorCoeff P δ (N + 1)) * (X + C δ) ^ (N + 1) = 1 := by
     rw [hH, hX, mul_mul_mul_comm, ← map_mul, ← mul_pow, inv_mul_cancel₀ hδ, one_pow, map_one, one_mul, h0]
   calc G ^ (N + 1) = G ^ (N + 1) * (PowerSeries.mk (inversePowerTaylorCoeff P δ (N + 1)) * (X + C δ) ^ (N + 1)) := by
-        rw [hHX, mul_one]
+        rw [hInvSeries, mul_one]
     _ = PowerSeries.mk (inversePowerTaylorCoeff P δ (N + 1)) * (G * (X + C δ)) ^ (N + 1) := by rw [mul_pow]; ring
     _ = PowerSeries.mk (inversePowerTaylorCoeff P δ (N + 1)) := by rw [hG, one_pow, mul_one]
 
@@ -331,7 +331,7 @@ theorem has_expansion_kernel_inl (𝒪 : KernelLocalData Y) (i : ι) (q : 𝓑.I
   convert hk using 1
   have hc : ∀ f, ev_add_taylor (P.pd (.inr i)) (P.x (.inl q) f) = C (P.x (.inl q) f) :=
     fun f => taylor_series_of_deriv_eq_zero _ (pd_x_eq_zero_of_ne hNonzero f)
-  have hProdBound : ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q) * (X + C (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)) =
+  have hPdMul : ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q) * (X + C (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)) =
       ∑ l, P.x (.inl q) (𝓑.dual l) • PowerSeries.mk (copyTaylorCoeff P (.inr i) (𝓑.ω l)) := by
     have e1 := map_mul (taylorRingHom (P.pd (.inr i))) (dualBasisKernel P i q) (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)
     rw [dualBasisKernel, div_mul_cancel₀ _ hδ, map_sum, map_sub] at e1
@@ -346,7 +346,7 @@ theorem has_expansion_kernel_inl (𝒪 : KernelLocalData Y) (i : ι) (q : 𝓑.I
   calc ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q)
       = ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q) * ((X + C (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)) * G) := by
         rw [mul_comm _ G, hGX, mul_one]
-    _ = _ := by rw [← mul_assoc, hProdBound]
+    _ = _ := by rw [← mul_assoc, hPdMul]
 
 end Expansion
 
@@ -389,13 +389,13 @@ theorem coeff_regular_kernel_part_self [CharZero k] (𝒪 : KernelLocalData Y) (
       rw [show n + 1 = r + (n - r + 1) by omega, pow_add, inv_pow]
       field_simp
     · rw [← mul_pow, mul_inv_cancel₀ hπ, one_pow]
-  have hDual : ∀ l', X ^ (n + 1) ∣ T (𝓑.dual l') -
+  have hDualDvd : ∀ l', X ^ (n + 1) ∣ T (𝓑.dual l') -
       ∑ r ∈ range (n + 1), C (copyTaylorCoeff P (.inr i) (𝓑.dual l') r) * X ^ r := by
     intro l'
     rw [X_pow_dvd_iff]
     intro m hm
     simp [hT, mem_range.2 hm]
-  have hBase4 : ∑ l', T (𝓑.dual l') * T (𝓑.ω l') = 1 := by
+  have hDualSum : ∑ l', T (𝓑.dual l') * T (𝓑.ω l') = 1 := by
     have e := congrArg (taylorRingHom (P.pd (.inr i)) ∘ P.x (.inr i)) (sum_dual_mul_basis_eq_one 𝓑)
     simp only [Function.comp_apply, map_sum, map_mul, map_one] at e
     rw [← e]
@@ -403,14 +403,14 @@ theorem coeff_regular_kernel_part_self [CharZero k] (𝒪 : KernelLocalData Y) (
   have hdvd : X ^ (n + 1) ∣ F := by
     have e : F = ∑ l', (∑ r ∈ range (n + 1), C (copyTaylorCoeff P (.inr i) (𝓑.dual l') r) * X ^ r -
         T (𝓑.dual l')) * T (𝓑.ω l') - Q := by
-      simp only [hF, sub_mul, sum_sub_distrib, hBase4, sum_mul]
+      simp only [hF, sub_mul, sum_sub_distrib, hDualSum, sum_mul]
       rw [sub_right_comm]
       congr 2
       exact sum_congr rfl fun l' _ => sum_congr rfl fun r _ => by rw [smul_eq_C_mul]; ring
     rw [e]
     refine dvd_sub (dvd_sum fun l' _ => dvd_mul_of_dvd_left ?_ _) (dvd_sum fun q _ => ?_)
     · rw [← dvd_neg, neg_sub]
-      exact hDual l'
+      exact hDualDvd l'
     · rw [smul_eq_C_mul]
       exact dvd_mul_of_dvd_right (dvd_mul_right _ _) _
   obtain ⟨F', hF'⟩ := hdvd

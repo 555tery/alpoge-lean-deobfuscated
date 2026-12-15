@@ -286,7 +286,8 @@ private theorem combined_middle_constant_le {T S L : ℝ} (hL : (10 : ℝ) ^ 11 
         linarith
 
 omit [Fact p.Prime] in
-theorem middle_range_parameters_valid (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : Real.log p ^ 20 ≤ y) (hy' : y ≤ (p : ℝ) ^ (9 / 10 : ℝ)) :
+theorem middle_range_parameters_valid (hp : hugePrimeThreshold ≤ p) {y : ℝ} (hy : Real.log p ^ 20 ≤ y) (hy' :
+    y ≤ (p : ℝ) ^ (9 / 10 : ℝ)) :
     1 ≤ ⌊Real.log p * √(p / y)⌋₊ ∧ ⌊Real.log p * √(p / y)⌋₊ ≤ ⌊100 * Real.log p * √(p * y)⌋₊ ∧
       4 * ⌊100 * Real.log p * √(p * y)⌋₊ < p ∧ 48 * ⌊Real.log p * √(p / y)⌋₊ < p ∧
       48 ^ 3 * (48 ^ 2 * ((4 * p * (2 * (p : ℝ) ^ 2 / (p : ℝ) ^ 9) + (4 * p + 4 * (10 ^ 5 *

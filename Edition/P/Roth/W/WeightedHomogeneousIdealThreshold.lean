@@ -276,16 +276,16 @@ theorem containment_step_of_neither_dvd (hb : 0 < b) {f g : MvPolynomial (Fin 2)
   have hmn : wf / b ≤ real_weight_iff_rat_weight / b := Nat.div_le_div_right hle
   obtain ⟨t, ht⟩ : ∃ t : MvPolynomial (Fin 2) k, t = monomial (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b - wf / b))
       (g.coeff (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b)) / f.coeff (Finsupp.single (1 : Fin 2) (wf / b))) := ⟨_, rfl⟩
-  have hSlotAdd : t.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (real_weight_iff_rat_weight - wf) := by
+  have hTHomog : t.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (real_weight_iff_rat_weight - wf) := by
     have hw : (real_weight_iff_rat_weight / b - wf / b) * b = real_weight_iff_rat_weight - wf := by rw [Nat.sub_mul, hng, hmf]
     rw [ht]
     exact isWeightedHomogeneous_monomial _ _ _ (by rw [weight_two_variables2]; simpa using hw)
   have htf : (t * f).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) real_weight_iff_rat_weight := by
-    have := hSlotAdd.mul hf
+    have := hTHomog.mul hf
     rwa [Nat.sub_add_cancel hle] at this
   obtain ⟨g', hg'⟩ : ∃ g' : MvPolynomial (Fin 2) k, g' = g - t * f := ⟨_, rfl⟩
-  have hgPrime3 : g'.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) real_weight_iff_rat_weight := hg' ▸ is_weighted_homogeneous_sub2 hg htf
-  have hCoeffBound : g'.coeff (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b)) = 0 := by
+  have hGHomog : g'.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) real_weight_iff_rat_weight := hg' ▸ is_weighted_homogeneous_sub2 hg htf
+  have hCoeffZero : g'.coeff (Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b)) = 0 := by
     have hs : Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b) =
         Finsupp.single (1 : Fin 2) (real_weight_iff_rat_weight / b - wf / b) + Finsupp.single (1 : Fin 2) (wf / b) := by
       rw [← Finsupp.single_add, Nat.sub_add_cancel hmn]
@@ -296,11 +296,11 @@ theorem containment_step_of_neither_dvd (hb : 0 < b) {f g : MvPolynomial (Fin 2)
   by_cases hg0 : g' = 0
   · exact high_weight_containment_of_unit (hfg dvd_rfl ⟨t, by rw [hgt, hg0, zero_add, mul_comm]⟩)
   obtain ⟨q, hq⟩ : X 0 ∣ g' := by
-    have := X_zero_dvd_sub_pure_term hb hgPrime3
-    rwa [hCoeffBound, monomial_zero, sub_zero] at this
+    have := X_zero_dvd_sub_pure_term hb hGHomog
+    rwa [hCoeffZero, monomial_zero, sub_zero] at this
   have hrel : IsRelPrime f g' := fun d hd₁ hd₂ =>
     hfg hd₁ (by rw [hgt]; exact dvd_add hd₂ (dvd_mul_of_dvd_right hd₁ t))
-  refine (containment_step_of_X_zero_dvd hb hf hgPrime3 hrel hNotDvd7 hq IH).mono ?_
+  refine (containment_step_of_X_zero_dvd hb hf hGHomog hrel hNotDvd7 hq IH).mono ?_
   rw [hg']
   exact Ideal.mem_span_pair.2 ⟨-t, 1, by ring⟩
 

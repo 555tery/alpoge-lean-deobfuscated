@@ -45,16 +45,16 @@ theorem absorb_linear_terms_in_error_bound {X Z T : ℕ → ℕ → ℕ} (h : Pa
     push_cast
     ring
 
-theorem assemble_divisor_height_estimate (hL : ProductFormulaProperties) (hApprox : FiniteAtlasExistence) (hGrowth3 : BigDivisorIsBigBy) (hDual3 : DualBasisAndAlgebraicRelations)
-    (hLinearSolution : KaehlerRankEqDim) (formHeight2 : DetPairingExists) (hHeight6 : AdjoinBoundedValues) (hWeil : LocalWeilEquationBound)
-    (hBase8 : GenericProperClosedFacts) {G₀ c : ℕ → ℕ} (hIteratedEstimate : AtlasCoordinateBound G₀)
+theorem assemble_divisor_height_estimate (hL : ProductFormulaProperties) (hAtlasExists : FiniteAtlasExistence) (hBigDivisor : BigDivisorIsBigBy) (hTraceSelection : DualBasisAndAlgebraicRelations)
+    (hKaehlerRank : KaehlerRankEqDim) (hDetPairing : DetPairingExists) (hAdjoinBounded : AdjoinBoundedValues) (hWeilBound : LocalWeilEquationBound)
+    (hGenericClosed : GenericProperClosedFacts) {G₀ c : ℕ → ℕ} (hAtlasBound2 : AtlasCoordinateBound G₀)
     (h : AtlasHeightInequality (fun g _ => c g) fun g d L => c g * (d * (1 + Real.log d) ^ c g + L)) : VariableDivisorHeightInequality := by
   intro k _ _ V K A p D hK hA hD ε hε
-  obtain ⟨g, hg⟩ := AtlasMainInequalityReduction.finite_bddAbove hL hApprox hGrowth3 hDual3 hLinearSolution formHeight2 hHeight6 hWeil hBase8 hIteratedEstimate h k V K A p D hK hA
+  obtain ⟨g, hg⟩ := AtlasMainInequalityReduction.finite_bddAbove hL hAtlasExists hBigDivisor hTraceSelection hKaehlerRank hDetPairing hAdjoinBounded hWeilBound hGenericClosed hAtlasBound2 h k V K A p D hK hA
     hD ε hε
   obtain ⟨Z, hDataZ, hFamilyAux⟩ := hg {c g}
-  refine ⟨c g, Z, hDataZ, fun lK2 lA2 onePlusLogAbsDiscriminant hLMem2 hlAux hLD => ?_⟩
-  obtain ⟨C, hC⟩ := hFamilyAux lK2 lA2 onePlusLogAbsDiscriminant hLMem2 hlAux hLD
+  refine ⟨c g, Z, hDataZ, fun lK2 hLocPair8 onePlusLogAbsDiscriminant hLMem2 hlAux hLD => ?_⟩
+  obtain ⟨C, hC⟩ := hFamilyAux lK2 hLocPair8 onePlusLogAbsDiscriminant hLMem2 hlAux hLD
   refine ⟨c g * finrank ℚ k + max C 0, fun F _ _ _ P hP T j => (hC F P hP (Finset.mem_singleton_self _) T j).trans ?_⟩
   have : FiniteDimensional k F := Module.Finite.of_restrictScalars_finite ℚ k F
   have hd : (finrank ℚ F : ℝ) = finrank ℚ k * finrank k F := by exact_mod_cast (Module.finrank_mul_finrank ℚ k F).symm
@@ -126,26 +126,26 @@ theorem single_divisor_estimate_of_family (hW : WeilFunctionFiniteSupport) (hU :
     TruncatedCountingHeightInequality := by
   intro k _ _ V K D A hK hD hA ε hε
   obtain ⟨B, Z₀, hCoeffZero, H⟩ := h k V K A 1 (fun _ => D) hK hA (fun _ => hD) ε hε
-  obtain ⟨Z, hDataZ, hInclusion3, hDZero⟩ := exists_proper_closed_superset_support hU D Z₀ hCoeffZero
-  refine ⟨B, Z, hDataZ, fun S lK2 onePlusLogAbsDiscriminant lA2 hLMem2 hLD hlAux => ?_⟩
-  obtain ⟨C₀, hC₀⟩ := H lK2 lA2 (fun _ => onePlusLogAbsDiscriminant) hLMem2 hlAux (fun _ => hLD)
+  obtain ⟨Z, hDataZ, hZSuperset, hZSupp⟩ := exists_proper_closed_superset_support hU D Z₀ hCoeffZero
+  refine ⟨B, Z, hDataZ, fun S lK2 onePlusLogAbsDiscriminant hLocPair8 hLMem2 hLD hlAux => ?_⟩
+  obtain ⟨C₀, hC₀⟩ := H lK2 hLocPair8 (fun _ => onePlusLogAbsDiscriminant) hLMem2 hlAux (fun _ => hLD)
   obtain ⟨C, hC⟩ := hS k S
   refine ⟨(max C₀ 0 + max C 0) * 2 ^ B, fun F _ _ _ P hP => ?_⟩
-  have hfin := hW k V D onePlusLogAbsDiscriminant hLD F P fun hx => hP (hDZero hx)
+  have hfin := hW k V D onePlusLogAbsDiscriminant hLD F P fun hx => hP (hZSupp hx)
   obtain ⟨T₁, T, hT₁, hle⟩ :=
     finsum_sub_truncated_sum_le (n := fun w : IndexSet F => w.logNorm2) hfin logNorm_nonneg2
       (fun w => ∃ v ∈ S, w.IsCompatibleOver v) (fun w => ∀ v ∈ S, ¬ w.IsCompatibleOver v) fun w => by simp
-  have hT := hC₀ F P (fun hx => hP (hInclusion3 hx)) T fun _ => 0
+  have hT := hC₀ F P (fun hx => hP (hZSuperset hx)) T fun _ => 0
   simp only [Finset.sum_coe_sort T (fun w => onePlusLogAbsDiscriminant F P w - w.logNorm2)] at hT
   have hd : (0 : ℝ) ≤ finrank k F := Nat.cast_nonneg _
   have hsub := div_le_div_of_nonneg_right hle hd
   rw [sub_div, add_div] at hsub
-  have hAverageAux : (∑ w ∈ T₁, w.logNorm2) / finrank k F ≤ max C 0 :=
+  have hSumDivLeMax : (∑ w ∈ T₁, w.logNorm2) / finrank k F ≤ max C 0 :=
     div_le_of_le_mul₀ hd (le_max_right _ _) ((hC F T₁ hT₁).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hd))
   have hSumLe := log_bound_combine_le (B := B) (C := C₀) (C' := C) (Module.finrank_pos (R := ℚ) (M := F))
     (div_nonneg (log_abs_discr_nonneg23 F) (Nat.cast_nonneg (finrank ℚ F)))
   change lK2.height2 P + (∑ᶠ w, onePlusLogAbsDiscriminant F P w) / finrank k F ≤
-    (∑ᶠ (w : IndexSet F) (_ : ∀ v ∈ S, ¬ w.IsCompatibleOver v), min (onePlusLogAbsDiscriminant F P w) w.logNorm2) / finrank k F + ε * lA2.height2 P + _
+    (∑ᶠ (w : IndexSet F) (_ : ∀ v ∈ S, ¬ w.IsCompatibleOver v), min (onePlusLogAbsDiscriminant F P w) w.logNorm2) / finrank k F + ε * hLocPair8.height2 P + _
   linarith
 
 end ArithmeticCore.V.AtlasAssembly

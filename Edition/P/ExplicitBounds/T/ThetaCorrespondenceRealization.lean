@@ -6,8 +6,8 @@ lifts with explicit Gaussian scaling and transformed Hermitian pairing phases.
 import P.ExplicitBounds.G.GluingThetaFunctionsAndPolarizations
 import P.ExplicitBounds.T.ThetaCorrespondencesAndUniformization
 
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Matrix Filter Topology
 open scoped ComplexOrder
@@ -44,7 +44,7 @@ theorem ThetaCorrespondence.exists_theta_function_and_linear_lifts (h : ThetaCor
     exact ⟨fun e => (h.fst (P γ.1.2)).1 (by simpa using sub_mem k ((h.snd _).2 e)),
       fun e => (h.snd _).1 (by simpa using sub_mem k ((h.fst (P γ.1.2)).2 e))⟩
   have topGram : ∀ l, l ∈ L → ((0, l) : _ × _) ∈ Γ := fun l hl => (h.fst _).2 hl
-  have lt := h.localShiftPoint
+  have lt := h.hLatticeMem4
   have x0 : ∀ a, (fun b => σ (thetaCoordinates 4 Ω a b)) ≠ 0 := fun a e =>
     (theta_four_addition_law h.sg).ne a (funext fun b => by simpa using congrFun e b)
   let R : Set (Fin g → ℂ) → ((Fin g → ℂ) → BoundedCoordinatePair (Fin g) 4 → ℂ) → Prop := fun W q =>
@@ -58,9 +58,9 @@ theorem ThetaCorrespondence.exists_theta_function_and_linear_lifts (h : ThetaCor
   have height_bound_of_offdiag : IsPeriodicChartSystem Λ R := by
     refine ⟨fun x => ?_, fun W q k => ⟨k.1, k.2.1, fun z hz => Eventually.frequently
       (mem_of_superset (k.1.mem_nhds hz) (hrZeroCond W q k))⟩, fun W q W' q' k k' => ?_, ?_⟩
-    · obtain ⟨q, hq⟩ := h.holomorphic x
-      obtain ⟨W, hWidthBound, two_mul_dist_le_of_geodesics, hMul7⟩ := eventually_nhds_iff.1 hq
-      exact ⟨W, q, hMul7, two_mul_dist_le_of_geodesics, fun z hz => (hWidthBound z hz).1.differentiableWithinAt, fun γ hz =>
+    · obtain ⟨q, hq⟩ := h.hTranslate6 x
+      obtain ⟨W, hWidthBound, hNotMemRange, hMul7⟩ := eventually_nhds_iff.1 hq
+      exact ⟨W, q, hMul7, hNotMemRange, fun z hz => (hWidthBound z hz).1.differentiableWithinAt, fun γ hz =>
         (hWidthBound _ hz).2 _ (combinedGeneratorSystem.2 γ.2)⟩
     · have : ∀ z ∈ W ∩ W', ∃ c : ℂ, q' z = c • q z := fun z hz => by
         obtain ⟨a, rfl⟩ := P.surjective z
@@ -85,9 +85,9 @@ theorem ThetaCorrespondence.exists_theta_function_and_linear_lifts (h : ThetaCor
     fun a => Complex.exp (-(Real.pi / 2) * hermitianPairing H (P a) (P a))
   have : ∀ γ : Γ, ∃ c : ℂ, (fun b => σ (thetaCoordinates 4 Ω γ.1.1 b)) = c • η γ.1.2 • ϑ (P γ.1.2) :=
     fun γ => by
-    obtain ⟨W, q, hWidthBound, two_mul_dist_le_of_geodesics⟩ := height_bound_of_offdiag.ex (P γ.1.2)
-    obtain ⟨c, hc⟩ := two_mul_dist_le_of_geodesics.2.2 γ hWidthBound
-    obtain ⟨d, d0, hd⟩ := hComparisonStep W q two_mul_dist_le_of_geodesics _ hWidthBound
+    obtain ⟨W, q, hWidthBound, hNotMemRange⟩ := height_bound_of_offdiag.ex (P γ.1.2)
+    obtain ⟨c, hc⟩ := hNotMemRange.2.2 γ hWidthBound
+    obtain ⟨d, d0, hd⟩ := hComparisonStep W q hNotMemRange _ hWidthBound
     exact ⟨c * d⁻¹ * (η _)⁻¹, by
       rw [hc, hd, mul_smul, mul_smul, inv_smul_smul₀ (Complex.exp_ne_zero _), inv_smul_smul₀ d0]⟩
   choose c hc using this
@@ -104,18 +104,18 @@ theorem ThetaCorrespondence.exists_theta_function_and_linear_lifts (h : ThetaCor
     (fun _ _ _ => by simp [hermitianPairing]) fun _ _ _ => by simp [hermitianPairing]
   have a1 : ∀ a b, A a b = -A b a := fun a b => by
     change (hermitianPairing H _ _).im = -(hermitianPairing H _ _).im
-    rw [pairing_swap_eq_conj atomEval.polynomial_matrix_degree_bounds, Complex.conj_im]
+    rw [pairing_swap_eq_conj atomEval.hermitian2, Complex.conj_im]
   have a2 : ∀ a, A a a = 0 := fun a => by linarith [a1 a a]
   have normalize_permutation_endpoints : ∀ l, l ∈ L → ∃ χ : ℂ, (‖χ‖ = 1 ∧ ∀ z, ϑ (z + P l) =
       (χ * Complex.exp (Real.pi * (hermitianPairing H z (P l) + hermitianPairing H (P l) (P l) / 2))) • ϑ
         z) ∧ ∀ a,
       η (a + l) • ϑ (P (a + l)) = (χ * expPiI (A a l)) • η a • ϑ (P a) := fun l hl => by
-    obtain ⟨χ, h1, h2⟩ := atomEval.remaining_condition (P l) hl
+    obtain ⟨χ, h1, h2⟩ := atomEval.hPeriodic18 (P l) hl
     refine ⟨χ, ⟨h1, h2⟩, fun a => ?_⟩
     simp only [η, map_add, h2, smul_smul, expPiI]
     congr 1
     rw [mul_left_comm, mul_assoc, ← Complex.exp_add, ← Complex.exp_add, pairing_add_add,
-      pairing_swap_eq_conj atomEval.polynomial_matrix_degree_bounds (P a) (P l)]
+      pairing_swap_eq_conj atomEval.hermitian2 (P a) (P l)]
     congr 2
     have := Complex.sub_conj (hermitianPairing H (P a) (P l))
     push_cast at this
@@ -141,7 +141,7 @@ theorem ThetaCorrespondence.exists_theta_function_and_linear_lifts (h : ThetaCor
     obtain ⟨χ, ⟨h1, -⟩, h2⟩ := normalize_permutation_endpoints l hl
     have := congrArg norm (cp γ ⟨_, topGram l hl⟩ hl χ h2)
     simpa [h1, symplecticPairing3, expPiI, Complex.norm_exp] using this
-  choose Q hFirstProduct hSecondProduct using fun i : BoundedCoordinatePair (Fin g) 4 × BoundedCoordinatePair (Fin g) 4 =>
+  choose Q hHomogeneous15 hSecondProduct using fun i : BoundedCoordinatePair (Fin g) 4 × BoundedCoordinatePair (Fin g) 4 =>
     (theta_four_addition_law h.sg).law i.1 i.2 default
   let p : (Fin g → ℂ) × (Fin g → ℂ) → _ → ℂ := fun z i =>
     (Q i).eval₂ (σ : ℂ →+* ℂ) (Sum.elim (ϑ z.1) (ϑ z.2))
@@ -171,7 +171,7 @@ theorem ThetaCorrespondence.exists_theta_function_and_linear_lifts (h : ThetaCor
       Sum.comp_elim,
       show (σ : ℂ →+* ℂ) ∘ thetaCoordinates 4 Ω γ.1.1 = _ from hc γ,
         show (σ : ℂ →+* ℂ) ∘ thetaCoordinates 4 Ω δ.1.1 = _ from hc δ,
-      eval2_biquadratic_smul (hFirstProduct i), eval2_biquadratic_smul (hFirstProduct i)] at e
+      eval2_biquadratic_smul (hHomogeneous15 i), eval2_biquadratic_smul (hHomogeneous15 i)] at e
     rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div,
       eq_div_iff (mul_ne_zero (pow_ne_zero 2 (c0 γ)) (pow_ne_zero 2 (c0 δ)))]
     refine mul_left_cancel₀ (mul_ne_zero (pow_ne_zero 2 (Complex.exp_ne_zero _))
@@ -288,4 +288,4 @@ theorem ThetaCorrespondence.exists_theta_function_and_linear_lifts (h : ThetaCor
       simp only [g2, d2] at e
       exact (div_eq_one_iff_eq (exp_pi_i_ne_zero _)).1 e
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7

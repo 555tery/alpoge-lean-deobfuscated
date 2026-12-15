@@ -49,9 +49,12 @@ theorem pp_symm (w : Valuation F Γ) {u : Fin 4 → F} (hu : ArithmeticCore.Diop
   simp only [Valuation.map_mul, Valuation.map_pow, Valuation.map_neg]
   rw [mul_comm (w (u i)) (w (u j))]
 
-theorem full_bound_le_of_cross_pair_bounds (w : Valuation F Γ) {u : Fin 4 → F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
-    (hLt03 : pp D w u 0 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) (h13 : pp D w u 1 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u)
-    (hNondeg9 : pp D w u 0 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) (h12 : pp D w u 1 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) :
+theorem full_bound_le_of_cross_pair_bounds (w : Valuation F Γ) {u : Fin 4 →
+    F} (hu : ArithmeticCore.DiophantineExamples.NondegenerateSolution D u)
+    (hLt03 : pp D w u 0 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) (h13 : pp D w u 1 3 ≤
+        ArithmeticCore.DiophantineExamples.o153732 D w u)
+    (hNondeg9 : pp D w u 0 2 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u) (h12 : pp D w u 1 2 ≤
+        ArithmeticCore.DiophantineExamples.o153732 D w u) :
     ArithmeticCore.DiophantineExamples.f670928 D w u ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := by
   have hPair2 : pp D w u 0 1 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_left _ _
   have h23 : pp D w u 2 3 ≤ ArithmeticCore.DiophantineExamples.o153732 D w u := le_max_right _ _
@@ -161,7 +164,8 @@ theorem cancellation_of_pair_bound_gap : CrossPairBounds := by
       unfold pp
       simp only [Valuation.map_mul, Valuation.map_pow]
       exact this
-    exact absurd (cancellation_of_pair_bound_gap.full_bound_le_of_cross_pair_bounds D w hu error_zero_three_decomposition hPP13 hPP02Le kernel_inf_preserves_components) (not_le.2 hn)
+    exact absurd (cancellation_of_pair_bound_gap.full_bound_le_of_cross_pair_bounds D w hu error_zero_three_decomposition
+        hPP13 hPP02Le kernel_inf_preserves_components) (not_le.2 hn)
   · intro imported_bound_spec
     by_contra hlt
     rw [not_lt] at hlt
@@ -194,6 +198,7 @@ theorem cancellation_of_pair_bound_gap : CrossPairBounds := by
       · exact (mono i j 0 1 (hw i 0) (hw j 1) h).trans hPair2
       · exact (mono i j 2 3 (hw i 2) (hw j 3) h).trans h23
     exact absurd (cancellation_of_pair_bound_gap.full_bound_le_of_cross_pair_bounds D w hu (pick 0 3 (le_max_of_le_left hlt))
-      (pick 1 3 (le_max_of_le_left three_quarter_pow_mul_l_capacity_le_v)) (pick 0 2 hBlock02LeMax) (pick 1 2 scaled_index_count_le_v)) (not_le.2 hn)
+      (pick 1 3 (le_max_of_le_left three_quarter_pow_mul_l_capacity_le_v)) (pick 0 2 hBlock02LeMax)
+          (pick 1 2 scaled_index_count_le_v)) (not_le.2 hn)
 
 end ArithmeticCore.DiophantineExamples

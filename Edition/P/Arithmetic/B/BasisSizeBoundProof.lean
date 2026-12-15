@@ -12,7 +12,7 @@ public import P.Arithmetic.B.BasisElementSizeBound
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.Complete2 ArithmeticCore.EffectiveHeights Real
 open ArithmeticCore.V.Vojta.PolynomialBoundProperties
 open ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds (alg_of_size_mono2 val_eq_phi_of_mem23 mem_and_val_mul aeval_mem_and_val_eq5)
 open ArithmeticCore.ProofSteps.BasisSizeBound (det_coordinates_eq pos_log_sum_eq_height log_height_one_le_log_height)
@@ -30,7 +30,7 @@ theorem add_mul_le_growth {a : ℕ} {G : ℕ → ℕ} (hG : ShiftChainCondition 
   have h₂ : (a + g + 2) * (a + g + 2) ≤ (a + g + 2) ^ 4 := by
     rw [← pow_two]
     exact Nat.pow_le_pow_right (by omega) (by norm_num)
-  exact h₁.trans (h₂.trans (hG.tagCoordMap g))
+  exact h₁.trans (h₂.trans (hG.pow_four_le g))
 
 theorem quotient_size_of_basis {a : ℕ} {G : ℕ → ℕ} (hG : ShiftChainCondition a G) {g m k r : ℕ} {P : Pair}
     {T : Fin P.n → Fin (P.M + 1)} {f : Fin r → P.K} (hT : IsBoundedCoordinateBasis a P T) (hf : FormsBounded2 g P T m k f)

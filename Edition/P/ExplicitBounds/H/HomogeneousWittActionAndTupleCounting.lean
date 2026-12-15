@@ -44,7 +44,8 @@ private def wittCoordWeight (p : ℕ) {ι : Type} {dep : ι → ℕ} : CoordInde
 private theorem witt_substitution_eq_matrix_action (m N : ℕ) (matrix2 : Matrix (Fin N) (Fin N) (WittVector p K)) :
     matrixActionFamily p K m N matrix2 = WittAuxiliary.act2 matrix2 (wittVariables p (fun _ : Fin N => m + 1) K) := by
   funext i
-  simp only [matrixActionFamily, WittAuxiliary.act2, Matrix.mulVec, dotProduct, Matrix.map_apply, WittAuxiliary.constantLift, algebraMap_eq]
+  simp only [matrixActionFamily, WittAuxiliary.act2, Matrix.mulVec, dotProduct, Matrix.map_apply,
+      WittAuxiliary.constantLift, algebraMap_eq]
 
 private theorem witt_variable_homogeneous_degree (m N : ℕ) (l : Fin N) :
     WittAuxiliary.HasWittDegreeBound (homogeneousFiltration K (wittCoordWeight p (dep := fun _ : Fin N => m + 1))) 1 m

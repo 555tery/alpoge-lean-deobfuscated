@@ -16,13 +16,15 @@ open MvPolynomial
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {c : ℕ → ℕ}
   {K A E : Type} [Field K] [Infinite K] [CommRing A] [Algebra K A] [Ring E] [Algebra K E]
 
-def weightedColumnBlocks {t : WittMultiIndex dep →₀ E} (ht : IsWittRepresentation p K t) (f : A →ₐ[K] E) : StructuralData K A (ι → ℕ) where
+def weightedColumnBlocks {t : WittMultiIndex dep →₀ E} (ht : IsWittRepresentation p K t) (f : A →ₐ[K] E) :
+    StructuralData K A (ι → ℕ) where
   G S := (gradedPiece p K t S).comap f.toLinearMap
   mono h := Submodule.comap_mono (Submodule.span_mono fun _ ⟨I, hI, e⟩ => ⟨I, h _ hI, e⟩)
   one h := Submodule.subset_span ⟨0, by rwa [slot_degree_zero], by simp [ht.zero]⟩
   mul h x y hx hy := by simpa using ht.mul_mem2 h hx hy
 
-theorem mem_pullbackFiltration_iff {t : WittMultiIndex dep →₀ E} (ht : IsWittRepresentation p K t) {f : A →ₐ[K] E} {S : (ι → ℕ) → Prop} {x : A} :
+theorem mem_pullbackFiltration_iff {t : WittMultiIndex dep →₀ E} (ht : IsWittRepresentation p K t) {f :
+    A →ₐ[K] E} {S : (ι → ℕ) → Prop} {x : A} :
     x ∈ (weightedColumnBlocks ht f).G S ↔ f x ∈ gradedPiece p K t S := Iff.rfl
 
 variable [CharP K p] {D : ℕ} {t : WittMultiIndex (slotLengths dep) →₀ E} {f : A →ₐ[K] E}
@@ -30,8 +32,10 @@ variable [CharP K p] {D : ℕ} {t : WittMultiIndex (slotLengths dep) →₀ E} {
 theorem exists_val_eq_prod_wittCharacterSeries (hc : IsWittCharacterSequence p c) (ht : IsWittRepresentation p K t)
     (hCut3 : ∀ I (β : CoordIndex dep), p ^ (D + β.1.2 + 1) ≤ slotDegree p I β → t I = 0) (hf : Function.Injective f)
     {T : CoordPolynomial A (slotLengths dep)} (hT : IsWittExponential p T) (hcoeff : ∀ I, f (T.coeff I) = t I)
-    (hValEq14 : ∀ y : CoordinateFamily p (CoordIndex dep) K, f (ev A (slotLengths dep) (CoordinateFamily.map (algebraMap K A) y) T) = val t y) :
-    ∃ n M, SignedDigitExpansion p (weightedColumnBlocks ht f) D n ∧ (∀ β : CoordIndex dep, D + β.1.2 + 1 ≤ M) ∧ ∀ z : CoordIndex dep → ℤ, val t (integerWittPoint p K z) =
+    (hValEq14 : ∀ y : CoordinateFamily p (CoordIndex dep) K, f (ev A (slotLengths dep) (CoordinateFamily.map
+        (algebraMap K A) y) T) = val t y) :
+    ∃ n M, SignedDigitExpansion p (weightedColumnBlocks ht f) D n ∧ (∀ β : CoordIndex dep, D + β.1.2 + 1 ≤ M) ∧
+        ∀ z : CoordIndex dep → ℤ, val t (integerWittPoint p K z) =
       f (∏ β, ∏ i ∈ Finset.range M, wittCharacterSeries c (β.1.2 + 1) (z β : WittVector p A) (n β i)) := by
   obtain ⟨M, hM⟩ := Finite.exists_le fun β : CoordIndex dep => D + β.1.2 + 1
   obtain ⟨n, h1, h2, h3⟩ := hT.exists_restricted_action hc K M fun I β hI => hf (by
@@ -59,7 +63,8 @@ theorem map_mem_iSup_shiftedSpan {ht : IsWittRepresentation p K t} {S : WittMult
   exact le_iSup₂_of_le (f := fun s (_ : s ∈ {s | S s}) => scaledGradedPiece p K D t s) s hs le_rfl
     (Submodule.subset_span ⟨I, congrFun hI, rfl⟩)
 
-theorem lift_of_digit_factorization (hc : IsWittCharacterSequence p c) {ht : IsWittRepresentation p K t} {n : CoordIndex dep → ℕ → A} (h : SignedDigitExpansion p (weightedColumnBlocks ht f) D n) {M' : ℕ}
+theorem lift_of_digit_factorization (hc : IsWittCharacterSequence p c) {ht : IsWittRepresentation p K t} {n :
+    CoordIndex dep → ℕ → A} (h : SignedDigitExpansion p (weightedColumnBlocks ht f) D n) {M' : ℕ}
     {ν : ι → ℕ → A} (g : Refactorization p c (weightedColumnBlocks ht f) D n M' ν) {M : ℕ} (hM : ∀ β : CoordIndex dep, D + β.1.2 + 1 ≤ M)
     (hValEq14 : ∀ z : CoordIndex dep → ℤ, val t (integerWittPoint p K z) =
       f (∏ β, ∏ i ∈ Finset.range M, wittCharacterSeries c (β.1.2 + 1) (z β : WittVector p A) (n β i))) :
@@ -96,7 +101,8 @@ theorem lift_of_digit_factorization (hc : IsWittCharacterSequence p c) {ht : IsW
       exact (mem_pullbackFiltration_iff ht).1 (g.trivialAbelianVariety h hc z)
   top β := by
     obtain ⟨q, hq, hq'⟩ := h.exists_poly_tail_prod_pow_p hc β
-    refine ⟨f (negPrefixExpProduct p c D n β ((p : ℤ) ^ β.1.2)), (mem_pullbackFiltration_iff ht).1 (h.negPrefixExpProduct_mem_weight_le hc β _), q, hq, ?_⟩
+    refine ⟨f (negPrefixExpProduct p c D n β ((p : ℤ) ^ β.1.2)), (mem_pullbackFiltration_iff ht).1
+        (h.negPrefixExpProduct_mem_weight_le hc β _), q, hq, ?_⟩
     rw [hValEq14, Finset.prod_eq_single β, ← map_mul, Pi.single_eq_same, h.prod_mul_negPrefix_eq_tail hc β _ (hM β), hq',
       ← map_pow, Polynomial.aeval_algHom_apply]
     · intro γ _ hγ

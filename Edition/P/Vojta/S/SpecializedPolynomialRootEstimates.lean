@@ -28,8 +28,8 @@ theorem abs_int_cast_le_nat_abs4 {F : Type} [Field F] (w : AbsoluteValue F ℝ) 
   · simpa [w.map_neg] using abs_nat_cast_le2 w n
 
 theorem abs_aeval_le_coeff_l1_norm {F μ : Type} [Field F] (w : AbsoluteValue F ℝ) (v : μ → F) (hWitness : ∀ m, w (v m) ≤ 1)
-    (q : MvPolynomial μ ℤ) : w (aeval v q) ≤ UniformSelection.HeightDescent.coeffNatAbsSum5 q := by
-  rw [aeval_def, eval₂_eq, UniformSelection.HeightDescent.coeffNatAbsSum5, Nat.cast_sum]
+    (q : MvPolynomial μ ℤ) : w (aeval v q) ≤ UniformSelection.PolyNorms.coeffNatAbsSum5 q := by
+  rw [aeval_def, eval₂_eq, UniformSelection.PolyNorms.coeffNatAbsSum5, Nat.cast_sum]
   refine (w.sum_le _ _).trans (Finset.sum_le_sum fun s _ => ?_)
   rw [w.map_mul, w.map_prod]
   have h1 : ∏ i ∈ s.support, w (v i ^ s i) ≤ 1 := by
@@ -133,12 +133,12 @@ theorem max_one_mul_pow_le_pow_of_sq_le (X B B' d : ℕ) (hX : 2 ≤ X) (hB : 2 
   · exact_mod_cast h4
   · exact_mod_cast h3
 
-theorem coeff_l1_norm_c_nat_cast {μ : Type} (N : ℕ) : UniformSelection.HeightDescent.coeffNatAbsSum5 (C (N : ℤ) : MvPolynomial μ ℤ) = N := by
+theorem coeff_l1_norm_c_nat_cast {μ : Type} (N : ℕ) : UniformSelection.PolyNorms.coeffNatAbsSum5 (C (N : ℤ) : MvPolynomial μ ℤ) = N := by
   classical
   rcases Nat.eq_zero_or_pos N with rfl | hN
-  · simp [UniformSelection.HeightDescent.coeffNatAbsSum5]
+  · simp [UniformSelection.PolyNorms.coeffNatAbsSum5]
   · have : (N : ℤ) ≠ 0 := by exact_mod_cast hN.ne'
-    rw [UniformSelection.HeightDescent.coeffNatAbsSum5, support_C]
+    rw [UniformSelection.PolyNorms.coeffNatAbsSum5, support_C]
     simp only [this, ↓reduceIte, Finset.sum_singleton, coeff_C]
     simp
 
@@ -149,7 +149,7 @@ theorem specialized_root_bound_of_relation : IntegralValueBoundReduction := by
   intro hIE F _ _ 𝒢 a X L d μ _ y b w hs ha hX hμ hy hb hint hw hyw
   obtain ⟨P, N, hN, hlc, hUpper, hRealization⟩ :=
     hIE a X L 𝒢.s 𝒢.K μ 𝒢.T y b 𝒢.basis hs ha hX hμ (fun m => (hy m).2) hb.2 hint
-  generalize hBDef : size (L + endpointCutWeight a 3) = B at hUpper
+  generalize hSizeEq6 : size (L + endpointCutWeight a 3) = B at hUpper
   set φ : MvPolynomial μ ℤ →+* F := (aeval (𝒢.z.val ∘ y)).toRingHom with hφ
   have hPhiC : φ P.leadingCoeff = (N : F) := by simp [hφ, hlc]
   have hNF : (N : F) ≠ 0 := by exact_mod_cast hN.ne'
@@ -200,6 +200,6 @@ theorem specialized_root_bound_of_relation : IntegralValueBoundReduction := by
         abs_root_le_max_coeff_sum_div_leading w p hpne hRoot5
     _ ≤ max 1 ((B : ℝ) * (X : ℝ) ^ B * ((X : ℝ) ^ B) ^ d) := max_le_max le_rfl hDivEq2
     _ ≤ (X : ℝ) ^ ((d + 1) * size (L + endpointCutWeight a 4)) :=
-        max_one_mul_pow_le_pow_of_sq_le X B _ d hX (hBDef ▸ two_le_size3 _) (hBDef ▸ size_sq_le_next_endpoint_size a L)
+        max_one_mul_pow_le_pow_of_sq_le X B _ d hX (hSizeEq6 ▸ two_le_size3 _) (hSizeEq6 ▸ size_sq_le_next_endpoint_size a L)
 
 end ArithmeticCore.V.AtlasAssembly

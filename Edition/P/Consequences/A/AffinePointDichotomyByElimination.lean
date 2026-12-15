@@ -39,7 +39,8 @@ private theorem exists_alg_closed_independent_pair : ∃ (Ω : Type) (_ : Field 
   convert hX using 1
   funext i; fin_cases i <;> rfl
 
-private theorem exists_ne_zero_of_trdegLeOne {k : ℕ} {I : Set (MvPolynomial (Fin (k + 2)) ℤ)} (hI : TranscendenceDegreeLeOne I) : ∃ f ∈ I, f ≠ 0 := by
+private theorem exists_ne_zero_of_trdegLeOne {k : ℕ} {I : Set (MvPolynomial (Fin (k + 2)) ℤ)} (hI :
+    TranscendenceDegreeLeOne I) : ∃ f ∈ I, f ≠ 0 := by
   by_contra! hNonzero
   obtain ⟨Ω, _, _, _, a, b, hab⟩ := exists_alg_closed_independent_pair
   let u : Fin (k + 2) → Ω := Fin.cons a fun _ => b
@@ -100,7 +101,8 @@ private theorem card_le_degree_mul_shear_image {m n : ℕ} (c : Fin m → ℕ) (
     exact hlc hl.symm
   have hinj : Set.InjOn (fun x : Fin (m + 1) → ℤ => (x 0 : ℚ)) ({x ∈ T | shearCoords c x = u} : Finset _) := by
     intro x hx y hy hxy
-    exact eq_of_shear_eq_of_head_eq c ((Finset.mem_filter.1 (Finset.mem_coe.1 hx)).2.trans (Finset.mem_filter.1 (Finset.mem_coe.1 hy)).2.symm)
+    exact eq_of_shear_eq_of_head_eq c ((Finset.mem_filter.1 (Finset.mem_coe.1 hx)).2.trans (Finset.mem_filter.1
+        (Finset.mem_coe.1 hy)).2.symm)
       (Int.cast_injective hxy)
   rw [← Finset.card_image_of_injOn hinj]
   refine (card_le_degree_of_subset_roots fun r hr => ?_).trans
@@ -141,7 +143,8 @@ private theorem mul_exp_le_exp_of_one_le {n : ℕ} {J : ℝ} (hIndexJ : 1 ≤ J)
   calc ((n : ℝ) + 1) * exp J ≤ exp (((n : ℝ) + 1) * J) * exp J := mul_le_mul_of_nonneg_right h₁ (exp_pos _).le
     _ = exp (((n : ℝ) + 2) * J) := by rw [← exp_add]; ring_nf
 
-private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (elim : BoundedShearElimination G) (importedPlaneHeightTheorem : PlanePointDichotomy G) (k : ℕ) :
+private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (elim : BoundedShearElimination G)
+    (importedPlaneHeightTheorem : PlanePointDichotomy G) (k : ℕ) :
     ∀ (n : ℕ) (J h : ℝ) (I : Set (MvPolynomial (Fin (k + 1)) ℤ)) (T : Finset (Fin (k + 1) → ℤ)), k ≤ n → 1 ≤ J →
       0 ≤ h → (∀ f ∈ I, Sized2 n h f) → TranscendenceDegreeLeOne I → (∀ x ∈ T, (∀ i, |(x i : ℝ)| ≤ exp J) ∧ IsCommonZero I x) →
         SmallOrParametrized G^[6 * k + 1] n J T := by
@@ -156,7 +159,8 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
   | succ k ih =>
     intro n J h I T hk hIndexJ hh hAtomCount2 hThin hT
     rw [show 6 * (k + 1) + 1 = 6 * k + 7 by ring]
-    obtain ⟨c, F, a, I', hc, ha, hlc, hDegLt, hElimDegree, hElimAux, hE⟩ := elim n (k + 1) h I hk hh hAtomCount2 (exists_ne_zero_of_trdegLeOne hThin)
+    obtain ⟨c, F, a, I', hc, ha, hlc, hDegLt, hElimDegree, hElimAux, hE⟩ := elim n (k + 1) h I hk hh hAtomCount2
+        (exists_ne_zero_of_trdegLeOne hThin)
     have hThinPrime : TranscendenceDegreeLeOne I' := thinness_of_shear_lifting c hThin fun Ω _ _ u => (hE Ω u).2
     have hZeroTerm : ∀ x ∈ T, IsCommonZero I' (shearCoords c x) ∧
         F.eval₂ (MvPolynomial.aeval fun i => ((shearCoords c x i : ℤ) : ℚ)).toRingHom (x 0 : ℚ) = 0 := by
@@ -276,7 +280,8 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
           (x 0 : ℚ) = 0
         rw [eval_eval_map_mul_const, show (fun i => (p' i).eval (sf (shearCoords c x) : ℚ)) = fun i => ((shearCoords c x i : ℤ) : ℚ)
           from funext (hMulEvalBound _ hxs).2, (hZeroTerm x hNeZero17).2, zero_mul]
-      rcases importedPlaneHeightTheorem N J₂ _ _ (hIndexJ.trans hJLeJTwo) hmonic hPolyBound3 hPointSet with hPlaneBound | ⟨q, planeSubset, hPlaneSubset, hQSpec27, hQEstimate3, hQFinal2⟩
+      rcases importedPlaneHeightTheorem N J₂ _ _ (hIndexJ.trans hJLeJTwo) hmonic hPolyBound3 hPointSet with hPlaneBound | ⟨q,
+          planeSubset, hPlaneSubset, hQSpec27, hQEstimate3, hQFinal2⟩
       · left
         have hExp : J₂ / ((N : ℝ) + 1) ≤ J / (n + 1) := by
           have hN' : (N : ℝ) = ((n : ℝ) + 2) ^ 2 * v := by rw [hN]; push_cast; ring
@@ -321,10 +326,12 @@ private theorem affine_dichotomy_by_induction {G : ℕ → ℕ} (hG : Good G) (e
             simp only [p, Fin.cons_succ, eval_add, eval_comp, eval_mul, eval_C, h₀, h₁, (hMulEvalBound _ hxs).2 j]
             simp [shearCoords]
 
-theorem affine_dichotomy_of_elim_and_plane (G G' : ℕ → ℕ) (hG : ArithmeticCore.V.Vojta.IteratedLift 1 G G') (elim : BoundedShearElimination G) (importedPlaneHeightTheorem : PlanePointDichotomy G) :
+theorem affine_dichotomy_of_elim_and_plane (G G' : ℕ → ℕ) (hG : ArithmeticCore.V.Vojta.IteratedLift 1 G G')
+    (elim : BoundedShearElimination G) (importedPlaneHeightTheorem : PlanePointDichotomy G) :
     AffinePointDichotomy G' := by
   intro n m J h I T hm hIndexJ hh hAtomCount2 hThin hT
-  refine small_or_parametrized_mono (by linarith) ?_ (affine_dichotomy_by_induction hG.1 elim importedPlaneHeightTheorem m n J h I T hm hIndexJ hh hAtomCount2 hThin hT)
+  refine small_or_parametrized_mono (by linarith) ?_ (affine_dichotomy_by_induction hG.1 elim importedPlaneHeightTheorem
+      m n J h I T hm hIndexJ hh hAtomCount2 hThin hT)
   have h₁ : 6 * m + 1 ≤ G^[99] n := by
     have h₂ : (n + 2) ^ 2 ≤ (n + 2) ^ (n + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     have h₃ := hG.1.2 n

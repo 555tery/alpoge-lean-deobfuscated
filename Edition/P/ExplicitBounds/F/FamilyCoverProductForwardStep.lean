@@ -208,7 +208,8 @@ theorem family_cover_product_step : heightRelationFromDecomposition := by
     rw [hFunEq, PeriodBounds.selected_log_sum_mul_pow (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) (fun f => v f.2)
       (fun f => hScaledNeZero _) (fun f => hVNeZero _) b D a' b']
     have hS : ArithBounds.negativeLocalLogSum
-        (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) a' b' = ArithBounds.negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := rfl
+        (fun f : ψ × Φ => 𝒞.auxiliary_structure_of_components v u f.1) a' b' = ArithBounds.negativeLocalLogSum
+            (𝒞.auxiliary_structure_of_components v u) f₀ f₁ := rfl
     have hT : -(∑ f, logHeight₁ (v f)) ≤ ArithBounds.negativeLocalLogSum (fun f : ψ × Φ => v f.2) a' b' := by
       have := ArithBounds.IdealPrimes.log_place_sum_le_logHeight v hVNeZero y₀ y₁
       change -(∑ f, logHeight₁ (v f)) ≤

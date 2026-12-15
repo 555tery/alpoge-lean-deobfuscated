@@ -17,7 +17,8 @@ theorem join_shifted_unit_action2 {T : Closed2} {Γ : Type} [Group Γ] (a : T.Gr
   unfold Closed2.joinShiftedUnit
   rw [a.sup g _ hS _ (T.tensorPow_mem _ _ Closed2.base_pow_mem_closed), a.app_tensorPow_base]
 
-theorem local_shifted_rel_rename (A : ArithmeticModel) (ℓ : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (φ : ℝ) (U U' : A.M.Sub Unit) :
+theorem local_shifted_rel_rename (A : ArithmeticModel) (ℓ : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (φ :
+    ℝ) (U U' : A.M.Sub Unit) :
     LocalRelations.localShiftedRel ℓ φ (actOnSub A g U) (actOnSub A g U') = LocalRelations.localShiftedRel ℓ φ U U' := by
   have hU : A.placeImage ℓ U ∈ (A.pl ℓ).T.C Unit := (A.pure2 ℓ U).1.1
   have hU' : A.placeImage ℓ U' ∈ (A.pl ℓ).T.C Unit := (A.pure2 ℓ U').1.1

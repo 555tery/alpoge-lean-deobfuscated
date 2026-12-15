@@ -97,7 +97,8 @@ lemma SubFamily.two_rpow_le_triple_eq (h : SubFamily φ) {r : ℝ} (hr : 2 ^ r �
 lemma le_of_two_rpow_le_two_rpow {a b : ℝ} (h : (2:ℝ) ^ a ≤ 2 ^ b) : a ≤ b :=
   (Real.rpow_le_rpow_left_iff one_lt_two).1 h
 
-lemma RatRestricts.move (u v : V) (G : X → (V → Y) → K) : RatRestricts (controlledTensor u G) (tensor2 (wittVariables K X u v v) (controlledTensor v G)) := by
+lemma RatRestricts.move (u v : V) (G : X → (V → Y) → K) : RatRestricts (controlledTensor u G)
+    (tensor2 (wittVariables K X u v v) (controlledTensor v G)) := by
   classical
   by_cases huv : u = v
   · subst huv
@@ -129,7 +130,8 @@ lemma SubFamily.d_le_one (h : SubFamily φ) (u v) : d φ u v ≤ 1 := by
     (fun x => ?_) (b := 1) fun b => ?_).trans (by simp)
   · simp only [wittVariables]; cases x u <;> cases x v <;> simp
   · refine le_trans ?_ (h.single_coordinate_le_one v fun s => if s = b then 1 else 0)
-    exact h.upper_companion (RatRestricts.compare_of_coordinate_dependence u (fun s => if s = b then 1 else 0) (fun _ s => s) fun x => rfl)
+    exact h.upper_companion (RatRestricts.compare_of_coordinate_dependence u (fun s => if s = b then 1 else 0) (fun _ s =>
+        s) fun x => rfl)
 
 lemma SubFamily.degree_blockSum_ge (h : SubFamily φ) (u v w) : d φ u w ≤ d φ u v + d φ v w := by
   refine le_of_two_rpow_le_two_rpow ?_

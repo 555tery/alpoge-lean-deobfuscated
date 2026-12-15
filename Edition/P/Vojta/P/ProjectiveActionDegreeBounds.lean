@@ -74,7 +74,7 @@ private theorem modByMonic_coeff_degree_le (hW : W.Monic)
 end Division
 
 section Size
-open ArithmeticCore.V.AuxiliaryTower.ParameterPolynomial
+open ArithmeticCore.V.AuxiliaryTower.RootModel
 
 private theorem degree_sum_le_tower (g : ℕ) :
     g * g + 2 * g + 1 + g * ((g + 1) * ((g + 1) * (g + 2 * g * g))) ≤ (g + 2) ^ (g + 2) := by
@@ -135,7 +135,7 @@ end Size
 
 theorem projective_action_step_holds : projectiveActionStep := by
   intro G G' hGG' γ Φ B _ _ _ s 𝓜 g hGen
-  refine ⟨ArithmeticCore.V.AuxiliaryTower.ParameterPolynomial.modelDegreeBound2 𝓜, 𝓜.W.natDegree, ?_, fun I hMBound8 Λ _ c hc => ?_⟩
+  refine ⟨ArithmeticCore.V.AuxiliaryTower.RootModel.modelDegreeBound2 𝓜, 𝓜.W.natDegree, ?_, fun I hMBound8 Λ _ c hc => ?_⟩
   · have auxiliaryBlockCompatibility : id ≤ G := fun b => (Nat.le_add_right b 2).trans
       ((Nat.le_self_pow (by omega) _).trans (hGG'.1.2 b))
     calc _ ≤ _ := model_degree_add_natDegree_le hGen
@@ -143,7 +143,7 @@ theorem projective_action_step_holds : projectiveActionStep := by
       _ ≤ G g := hGG'.1.2 g
       _ ≤ G^[98] (G g) := Function.id_le_iterate_of_id_le auxiliaryBlockCompatibility 98 (G g)
       _ ≤ G' g := (Function.iterate_succ_apply G 98 g).symm.le.trans (hGG'.2 g)
-  · exact ⟨_, inferInstance, inferInstance, ArithmeticCore.V.AuxiliaryTower.ParameterPolynomial.realizedModel c 𝓜 hMBound8 hc,
-      ArithmeticCore.V.AuxiliaryTower.ParameterPolynomial.realized_model_compatible c 𝓜 hMBound8 hc⟩
+  · exact ⟨_, inferInstance, inferInstance, ArithmeticCore.V.AuxiliaryTower.RootModel.realizedModel c 𝓜 hMBound8 hc,
+      ArithmeticCore.V.AuxiliaryTower.RootModel.realized_model_compatible c 𝓜 hMBound8 hc⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

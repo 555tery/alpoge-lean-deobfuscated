@@ -30,8 +30,10 @@ def HasDenseSpecialisations {k : Type} [Field k] [Algebra k E] (F : Intermediate
 end Defs
 
 def EffectiveEstimatesToHeightBound : Prop :=
-  ∀ G G' : ℕ → ℕ, ArithmeticCore.V.Vojta.IteratedLift 4 G G' → ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates →
-    ArithmeticCore.V.Vojta.Field.JacobianStatement → ArithmeticCore.V.Vojta.TangentMinorHeightBound G (ArithmeticCore.V.Vojta.growthValue G) →
+  ∀ G G' : ℕ → ℕ, ArithmeticCore.V.Vojta.IteratedLift 4 G G' →
+      ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.Size2.BoxEstimates →
+    ArithmeticCore.V.Vojta.Field.JacobianStatement → ArithmeticCore.V.Vojta.TangentMinorHeightBound G
+        (ArithmeticCore.V.Vojta.growthValue G) →
     UniformHeightConductorBound G' (ArithmeticCore.V.Vojta.growthValue G')
 
 def SpecialisationsClosedUnderSubAdd : Prop :=
@@ -43,7 +45,8 @@ def SpecialisationsClosedUnderSubAdd : Prop :=
     ImageSpannedOverBase (fun (D : Derivation E K K) a => ω.value2 a o ξ D) (fun _ => True) →
     ∀ p q s : G.RationalPoint2 E, P.Specialises2 E p → P.Specialises2 E q → P.Specialises2 E s → P.Specialises2 E (p - q + s)
 
-def SpecialisationClosureToGroupBound : Prop := SpecialisationsClosedUnderSubAdd → ∀ A B, UniformHeightConductorBound A B → UniformCosetOrHeightBound A B
+def SpecialisationClosureToGroupBound : Prop := SpecialisationsClosedUnderSubAdd → ∀ A B,
+    UniformHeightConductorBound A B → UniformCosetOrHeightBound A B
 
 def GroupHeightBoundReduction : Prop := ∀ A B, UniformCosetOrHeightBound A B → CosetOrHeightBound
 
@@ -98,8 +101,10 @@ def DenseSpecialisationsGiveBaseSpan : Prop :=
     ∀ F : IntermediateField k E, FiniteDimensional k F → HasDenseSpecialisations F ξ →
     ImageSpannedOverBase (fun (D : Derivation E K K) a => ω.value2 a o ξ D) fun _ => True
 
-def DeriveBaseSpanFromDescent : Prop := StableDerivationsAndConstants → FormCombinationDescent → NoDenseRigidSpecialisations → DenseSpecialisationsGiveBaseSpan
+def DeriveBaseSpanFromDescent : Prop := StableDerivationsAndConstants → FormCombinationDescent →
+    NoDenseRigidSpecialisations → DenseSpecialisationsGiveBaseSpan
 
-def BaseSpanAndClosureReduction : Prop := DenseSpecialisationsGiveBaseSpan → SpecialisationsClosedUnderSubAdd → OrdinaryFiniteCosetDecomposition
+def BaseSpanAndClosureReduction : Prop := DenseSpecialisationsGiveBaseSpan → SpecialisationsClosedUnderSubAdd →
+    OrdinaryFiniteCosetDecomposition
 
 end ArithmeticResults.LogCotangent2

@@ -24,7 +24,8 @@ private theorem add_retarget_index_injective (l : Fin d) (b : WittMultiIndex (co
     Function.Injective fun I : WittMultiIndex (constantDepth 1 n) => b + mapDomain (embedWittCoord l) I :=
   (add_right_injective b).comp (mapDomain_injective (retarget_coord_injective l))
 
-private theorem retarget_index_eq_zero_off_slot {l : Fin d} (I : WittMultiIndex (constantDepth 1 n)) {v : CoordIndex (constantDepth d n)} (hWitness : v.1.1 ≠ l) :
+private theorem retarget_index_eq_zero_off_slot {l : Fin d} (I : WittMultiIndex (constantDepth 1 n)) {v :
+    CoordIndex (constantDepth d n)} (hWitness : v.1.1 ≠ l) :
     mapDomain (embedWittCoord l) I v = 0 :=
   mapDomain_of_notMem_range _ _ fun ⟨_, hu⟩ => hWitness (hu ▸ rfl)
 
@@ -86,13 +87,15 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d n : ℕ}
 
 private theorem translate_single_X_off_slot {l : Fin d} (z : ℤ) {v : CoordIndex (constantDepth d n)} (hWitness : v.1.1 ≠ l) :
     translateWitt _ K (integerWittPoint p K (Pi.single l z)) (X v) = X v := by
-  rw [translateWitt, ev_X, Pi.add_apply, CoordinateFamily.map_integer_family, integerWittPoint, Pi.single_eq_of_ne hWitness, Int.cast_zero, zero_add, wittVariables,
+  rw [translateWitt, ev_X, Pi.add_apply, CoordinateFamily.map_integer_family, integerWittPoint,
+      Pi.single_eq_of_ne hWitness, Int.cast_zero, zero_add, wittVariables,
     WittVector.coeff_mk]
   split_ifs with h
   · rfl
   · exact absurd v.2 h
 
-private theorem translate_single_monomial_off_slot {l : Fin d} (z : ℤ) {e : WittMultiIndex (constantDepth d n)} (he : ∀ v ∈ e.support, v.1.1 ≠ l)
+private theorem translate_single_monomial_off_slot {l : Fin d} (z : ℤ) {e : WittMultiIndex (constantDepth d n)}
+    (he : ∀ v ∈ e.support, v.1.1 ≠ l)
     (r : K) : translateWitt _ K (integerWittPoint p K (Pi.single l z)) (monomial e r) = monomial e r := by
   rw [monomial_eq, map_mul, ← algebraMap_eq, AlgHom.commutes, map_finsuppProd]
   congr 1
@@ -105,10 +108,14 @@ private theorem translate_single_rename_retarget (l : Fin d) (z : ℤ) (R : Coor
       (rename (embedWittCoord (n := n) l)).comp (translateWitt (constantDepth 1 n) K (integerWittPoint p K fun _ => z)) := by
     refine algHom_ext fun u => ?_
     rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, translateWitt, translateWitt, ev_X, ev_X]
-    have hw : WittVector.map (rename (embedWittCoord (n := n) l) : CoordPolynomial K (constantDepth 1 n) →ₐ[K] CoordPolynomial K (constantDepth d n)).toRingHom
-        ((CoordinateFamily.map (C : K →+* CoordPolynomial K (constantDepth 1 n)) (integerWittPoint p K fun _ => z) + wittVariables p (constantDepth 1 n) K : CoordinateFamily p (Fin 1) _) u.1.1) =
-        (CoordinateFamily.map (C : K →+* CoordPolynomial K (constantDepth d n)) (integerWittPoint p K (Pi.single l z)) + wittVariables p (constantDepth d n) K : CoordinateFamily p (Fin d) _) l := by
-      rw [Pi.add_apply, Pi.add_apply, map_add, CoordinateFamily.map_integer_family, CoordinateFamily.map_integer_family, integerWittPoint, integerWittPoint, map_intCast, Pi.single_eq_same]
+    have hw : WittVector.map (rename (embedWittCoord (n :=
+        n) l) : CoordPolynomial K (constantDepth 1 n) →ₐ[K] CoordPolynomial K (constantDepth d n)).toRingHom
+        ((CoordinateFamily.map (C : K →+* CoordPolynomial K (constantDepth 1 n)) (integerWittPoint p K fun _ =>
+            z) + wittVariables p (constantDepth 1 n) K : CoordinateFamily p (Fin 1) _) u.1.1) =
+        (CoordinateFamily.map (C : K →+* CoordPolynomial K (constantDepth d n)) (integerWittPoint p K (Pi.single l z)) +
+            wittVariables p (constantDepth d n) K : CoordinateFamily p (Fin d) _) l := by
+      rw [Pi.add_apply, Pi.add_apply, map_add, CoordinateFamily.map_integer_family, CoordinateFamily.map_integer_family,
+          integerWittPoint, integerWittPoint, map_intCast, Pi.single_eq_same]
       congr 1
       refine WittVector.ext fun j => ?_
       rw [WittVector.map_coeff, wittVariables, wittVariables, WittVector.coeff_mk, WittVector.coeff_mk]
@@ -124,10 +131,12 @@ theorem sliceCommutesWithTranslation : TranslationCompatibleCoeffSlice := by
   intro p _ K _ d n l b hb
   let c : CoordPolynomial K (constantDepth d n) →ₗ[K] CoordPolynomial K (constantDepth 1 n) :=
     (AddMonoidAlgebra.coeffLinearEquiv K).symm.toLinearMap ∘ₗ
-      Finsupp.lcomapDomain (fun I : WittMultiIndex (constantDepth 1 n) => b + mapDomain (embedWittCoord l) I) (add_retarget_index_injective l b) ∘ₗ
+      Finsupp.lcomapDomain (fun I : WittMultiIndex (constantDepth 1 n) => b + mapDomain (embedWittCoord l) I)
+          (add_retarget_index_injective l b) ∘ₗ
         (AddMonoidAlgebra.coeffLinearEquiv K).toLinearMap
   refine ⟨c, fun Q I => rfl, fun Q z => ?_⟩
-  have hc : ∀ (e : WittMultiIndex (constantDepth d n)), (∀ v ∈ e.support, v.1.1 ≠ l) → ∀ (r : K) (R : CoordPolynomial K (constantDepth 1 n)),
+  have hc : ∀ (e : WittMultiIndex (constantDepth d n)), (∀ v ∈ e.support, v.1.1 ≠ l) → ∀ (r : K) (R :
+      CoordPolynomial K (constantDepth 1 n)),
       c (monomial e r * rename (embedWittCoord l) R) =
         if e = b then r • R else 0 := by
     intro e he r R

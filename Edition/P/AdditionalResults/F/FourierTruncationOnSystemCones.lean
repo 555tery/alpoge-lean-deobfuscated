@@ -5,7 +5,7 @@ on the system cone from Fourier coefficients through degree B²k.
 
 import P.AdditionalResults.F.FourierDegreeBoundsAndUniqueness
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open Complex MvPolynomial
 
@@ -32,8 +32,8 @@ private theorem norm_eval_le_sum_coeff_mul_pow {ι : Type} [Fintype ι] {P : MvP
 private theorem scaled_geometric_tail_le_half {B k : ℕ} (hB : 0 < B) (hk : k ≠ 0) :
     (B : ℝ) ^ k * Real.exp (-(Real.pi * (1 / B))) ^ (B ^ 2 * k + 1) / (1 - Real.exp (-(Real.pi * (1 / B)))) ≤
       1 / 2 := by
-  have b1 : (1 : ℝ) ≤ B := by exact_mod_cast hB
-  have prodB : (0 : ℝ) < B := by linarith
+  have hOneLeB : (1 : ℝ) ≤ B := by exact_mod_cast hB
+  have hBPos5 : (0 : ℝ) < B := by linarith
   have pi := Real.pi_gt_three
   set q := Real.exp (-(Real.pi * (1 / B))) with hq
   have q0 : 0 < q := Real.exp_pos _
@@ -45,7 +45,7 @@ private theorem scaled_geometric_tail_le_half {B k : ℕ} (hB : 0 < B) (hk : k �
     rw [this]
     gcongr
     linarith
-  have hFirstProduct : 0 < 1 - q := pos_of_mul_pos_left (a := 1 - q) (b := B) (by nlinarith) prodB.le
+  have hOneSubQPos : 0 < 1 - q := pos_of_mul_pos_left (a := 1 - q) (b := B) (by nlinarith) hBPos5.le
   have h₃ : B * q ^ (B ^ 2) ≤ 1 / B := by
     have e : q ^ (B ^ 2) = Real.exp (-(Real.pi * B)) := by
       rw [hq, ← Real.exp_nat_mul]
@@ -56,14 +56,14 @@ private theorem scaled_geometric_tail_le_half {B k : ℕ} (hB : 0 < B) (hk : k �
     have l₂ : (B : ℝ) * B ≤ Real.exp (Real.pi * B) := by
       calc _ ≤ Real.exp B * Real.exp B := by gcongr
         _ ≤ _ := by rw [← Real.exp_add]; exact Real.exp_le_exp.2 (by nlinarith)
-    rw [e, Real.exp_neg, le_div_iff₀ prodB, mul_right_comm, mul_inv_le_iff₀ (Real.exp_pos _), one_mul]
+    rw [e, Real.exp_neg, le_div_iff₀ hBPos5, mul_right_comm, mul_inv_le_iff₀ (Real.exp_pos _), one_mul]
     exact l₂
   have h₄ : (B * q ^ (B ^ 2)) ^ k ≤ 1 / B :=
-    (pow_le_of_le_one (by positivity) (h₃.trans ((div_le_one prodB).2 b1)) hk).trans h₃
-  rw [div_le_iff₀ hFirstProduct, pow_succ, pow_mul, ← mul_assoc, ← mul_pow]
+    (pow_le_of_le_one (by positivity) (h₃.trans ((div_le_one hBPos5).2 hOneLeB)) hk).trans h₃
+  rw [div_le_iff₀ hOneSubQPos, pow_succ, pow_mul, ← mul_assoc, ← mul_pow]
   calc _ ≤ 1 / B * q := by gcongr
     _ ≤ _ := by
-      rw [one_div_mul_eq_div, div_le_iff₀ prodB]
+      rw [one_div_mul_eq_div, div_le_iff₀ hBPos5]
       nlinarith
 
 namespace System
@@ -88,17 +88,17 @@ private theorem halve_eval_bound_of_coeff_vanishing {P : MvPolynomial ι ℂ} {k
     ∀ p ∈ X.cone2, ‖eval p P‖ ≤ m * (1 / 2) * ‖p‖ ^ k := by
   rintro _ ⟨s, ξ, hξ, c, -, rfl⟩
   obtain ⟨s', η, hη, c', -, e⟩ := X.reduce s ξ hξ
-  have prodB : (0 : ℝ) < B := by exact_mod_cast X.pos
-  have key := (HasFourierExpansion.aeval (X.has_fourier_expansion_value s') P).combined_box_parameters_le (k := B ^ 2 * k + 1)
-    (fun d hd => h s' d (Nat.lt_succ_iff.1 hd)) (X.siegel hη) (ε := 1 / B)
+  have hBPos5 : (0 : ℝ) < B := by exact_mod_cast X.pos
+  have key := (HasFourierExpansion.aeval (X.has_fourier_expansion_value s') P).norm_le_bound (k := B ^ 2 * k + 1)
+    (fun d hd => h s' d (Nat.lt_succ_iff.1 hd)) (X.hSiegel4 hη) (ε := 1 / B)
     (m := m * (B * ‖X.value s' η‖) ^ k) (by positivity) fun t ht => by
       obtain ⟨l₁, l₂⟩ := X.lower η hη t (by rw [ht, neg_div])
       refine ⟨l₁, (hm _ (X.value_mem_cone s' l₁)).trans ?_⟩
       gcongr
       exact l₂ s'
-  have auxiliary_structure_of_components := scaled_geometric_tail_le_half X.pos hk
+  have hPosAux := scaled_geometric_tail_le_half X.pos hk
   have fin : ‖eval (X.value s' η) P‖ ≤ m * (1 / 2) * ‖X.value s' η‖ ^ k := by
-    refine key.trans ((le_of_eq ?_).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left auxiliary_structure_of_components m0)
+    refine key.trans ((le_of_eq ?_).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hPosAux m0)
       (by positivity)))
     ring
   rw [e, smul_smul, eval_smul_of_homogeneous4 hP, norm_mul, norm_pow, norm_smul, mul_pow, mul_left_comm]
@@ -126,9 +126,9 @@ theorem hEvalZero7 {P : MvPolynomial ι ℂ} {k : ℕ} (hP : P.IsHomogeneous k)
 theorem aeval_expansion_eq_zero_of_vanishes_on_cone (hNonzero : X.cone2.Nonempty) {P : MvPolynomial ι ℂ} (h : ∀ p ∈ X.cone2, eval p P = 0) (s : S) :
     aeval (X.expansion2 s) P = 0 := by
   obtain ⟨-, -, ξ, hξ, -⟩ := hNonzero
-  refine HasFourierExpansion.eq_zero2 (fun η hη => ?_) X.isOpen ⟨ξ, hξ⟩ fun η hη t => X.floor_scaled_dim_mem_Icc η hη t (by simp)
+  refine HasFourierExpansion.eq_zero2 (fun η hη => ?_) X.isOpen ⟨ξ, hξ⟩ fun η hη t => X.hPeriodShift η hη t (by simp)
   simpa only [h _ (X.value_mem_cone s hη)] using HasFourierExpansion.aeval (X.has_fourier_expansion_value s) P η hη
 
 end System
 
-end BoundedFourierSystems
+end HeightConstants

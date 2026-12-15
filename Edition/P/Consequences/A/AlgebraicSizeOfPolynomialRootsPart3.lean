@@ -73,11 +73,11 @@ theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hGSize : Size2.Speci
         BoundedSpecialisation.bounded_mono91 (by omega) (AlgebraicRootSizeReduction.bounded_X_sub_X _ _), ?_⟩
       · exact absurd (X_injective (sub_eq_zero.1 h0)) (by simp)
       · simp [w, E']
-    · obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := hCoeffBound (i : ℕ)
+    · obtain ⟨H, hHNe5, hHBound9, hHx⟩ := hCoeffBound (i : ℕ)
       refine ⟨rename (Option.map some) H,
-        fun h0 => hHNonneg (rename_injective _ (Option.map_injective (Option.some_injective _))
+        fun h0 => hHNe5 (rename_injective _ (Option.map_injective (Option.some_injective _))
           (h0.trans (map_zero _).symm)),
-        BoundedSpecialisation.bounded_mono91 (by omega) (AlgebraicRootSizeReduction.bounded_rename7 hErrorBound _), ?_⟩
+        BoundedSpecialisation.bounded_mono91 (by omega) (AlgebraicRootSizeReduction.bounded_rename7 hHBound9 _), ?_⟩
       rw [aeval_rename]
       have e : ((fun o : Option (Option E.τ) => o.elim (w (Sum.inr i)) E'.y) ∘ Option.map some) =
           fun o : Option E.τ => (algebraMap E.K (RatFunc E.K) (o.elim (R.coeff i) E.y) : E'.K) := by
@@ -92,7 +92,7 @@ theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hGSize : Size2.Speci
         (AlgebraicRootSizeReduction.bounded_mul46 (BoundedSpecialisation.bounded_X _) (AlgebraicRootSizeReduction.bounded_pow (BoundedSpecialisation.bounded_X _) _))
     rw [Finset.card_univ, Fintype.card_fin] at this
     exact BoundedSpecialisation.bounded_mono91 (by omega) this
-  obtain ⟨H, hHNonneg, hErrorBound, hHs⟩ := hGSize E' (2 * m + 2) _ w Sum.inl h rfl hsize hh hNonzero
+  obtain ⟨H, hHNe5, hHBound9, hHs⟩ := hGSize E' (2 * m + 2) _ w Sum.inl h rfl hsize hh hNonzero
   have hspec : Specialises2 w w' := by
     intro f hf
     rw [key] at hf
@@ -101,6 +101,6 @@ theorem algOfSize_root_of_bounded_coeffs {G : ℕ → ℕ} (hGSize : Size2.Speci
   have hZeroTerm : aeval w' h = 0 := by
     rw [hw', BoundedSpecialisation.aeval_comp_ringHom_int, hAevalEq3]
     simpa using hx
-  exact ⟨H, hHNonneg, hErrorBound, hHs E.K w' hspec hZeroTerm⟩
+  exact ⟨H, hHNe5, hHBound9, hHs E.K w' hspec hZeroTerm⟩
 
 end ArithmeticResults.LogCotangent2.PolynomialQuotientMapStatement

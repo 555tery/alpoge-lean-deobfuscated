@@ -14,7 +14,7 @@ import P.Arithmetic.S.ShearedDataHeightThresholdBounds
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.CoordDual
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 private def piecewiseWeight (q r : ℕ) (h o A J c : ℝ) (x : witnessIndex r) : ℝ :=
   if x = .inl 0 ∨ x = .inl 1 then (h + o) / J
@@ -29,7 +29,7 @@ private theorem piecewiseWeight_comp_eq_normalized (q r : ℕ) (h o A J c : ℝ)
   · simp [piecewiseWeight, normalizedConstraintWeight, embedSquarefreeConstraint]
 
 private theorem piecewiseWeight_bounds {r q K : ℕ} (hr : 1 ≤ r) {h o A J : ℝ} {ℓ : witnessIndex r → ℝ} (ho : 0 ≤ o)
-    (hBlockH : o ≤ h) (hA : 0 ≤ A) (hYPowMulLeQ : A ≤ q * h + o) (hJNonneg : 0 < J) (hIndexJ : 8 * ((K + q + 1) * h) ≤ J)
+    (hOLeH : o ≤ h) (hA : 0 ≤ A) (hALe14 : A ≤ q * h + o) (hJNonneg : 0 < J) (hIndexJ : 8 * ((K + q + 1) * h) ≤ J)
     (ha : ℓ (.inl 0) ≤ h + o) (hb : ℓ (.inl 1) ≤ h + o) (hβ : r * ℓ (.inl 2) ≤ q * h - A + o)
     (hc : ℓ (.inl 3) ≤ A + o) (imported_bound_spec : ∀ x, ℓ x ≤ (K + q + 1) * (h + o)) (x : witnessIndex r) :
     ℓ x ≤ piecewiseWeight q r h o A J ((K + q + 1) * (h + o) / J) x * J ∧
@@ -38,9 +38,9 @@ private theorem piecewiseWeight_bounds {r q K : ℕ} (hr : 1 ≤ r) {h o A J : �
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have hq : (0 : ℝ) ≤ q := Nat.cast_nonneg q
   have hK : (0 : ℝ) ≤ K := Nat.cast_nonneg K
-  have hh : 0 ≤ h := ho.trans hBlockH
+  have hh : 0 ≤ h := ho.trans hOLeH
   have hMulLower2 : 0 ≤ q * h := mul_nonneg hq hh
-  have hMulBound3 : 0 ≤ K * h := mul_nonneg hK hh
+  have hKhNonneg : 0 ≤ K * h := mul_nonneg hK hh
   have hJ' : 8 * (K * h) + 8 * (q * h) + 8 * h ≤ J := by linarith
   unfold piecewiseWeight
   split_ifs with h1 h2 h3
@@ -119,22 +119,22 @@ theorem coord_dual_reduction_of_estimates : RadicalReductionOfComponents := by
     have h2 : (0 : ℝ) ≤ Φ * H := mul_nonneg (Nat.cast_nonneg _) hH
     linarith
   have hONonneg : 0 ≤ o := by linarith
-  have hBlockH : o ≤ hgt := (le_mul_of_one_le_left hONonneg (by linarith)).trans hXAux
+  have hOLeH : o ≤ hgt := (le_mul_of_one_le_left hONonneg (by linarith)).trans hXAux
   have hScaledLe : (3 * (initialNumeratorDegree q s l m : ℝ) + 8) * o ≤ hgt := (mul_le_mul_of_nonneg_right (by linarith) hONonneg).trans hXAux
   have hQOLe : (Q : ℝ) * o ≤ hgt := (mul_le_mul_of_nonneg_right (by linarith) hONonneg).trans hXAux
   have hHgtPos : 0 < hgt := by linarith
-  obtain ⟨j, A, z, s₀, n₀, M, fd⟩ := hRefinement F q r (numeratorPower q m) G H a b hR hG hH hHG hb hy hBlockH
+  obtain ⟨j, A, z, s₀, n₀, M, fd⟩ := hRefinement F q r (numeratorPower q m) G H a b hR hG hH hHG hb hy hOLeH
   set G' := shearPolynomial j G
   replace fd : FactorizationDataConditions q r (numeratorPower q m) G' hgt N A o z s₀ n₀ M := fd
   have hGHomog : G'.IsHomogeneous q := (shear_identities (𝓞 F) (j : 𝓞 F) G).1 q hG
-  obtain ⟨target, u₀, w₀, hIsUnit, hBezout, hTargetSpec⟩ := hSumHeight F q j G o (by omega) hG hsq fd.lead hONonneg fd.hLift4.2.2.2
+  obtain ⟨target, u₀, w₀, hIsUnit, hBezout, hTargetSpec⟩ := hSumHeight F q j G o (by omega) hG hsq fd.lead hONonneg fd.hHeightBounds.2.2.2
   set J := heightScale2 1 q m hgt with hIndexJ
   have hJDef : J = 10 * (2 * (numeratorPower q m : ℝ) + 9 * q) * hgt := by
     rw [hIndexJ, heightScale2]
     push_cast
     ring
   have hK0 : (0 : ℝ) ≤ numeratorPower q m := Nat.cast_nonneg _
-  have hMulBound3 : 0 ≤ (numeratorPower q m : ℝ) * hgt := mul_nonneg hK0 hHgtPos.le
+  have hKhNonneg : 0 ≤ (numeratorPower q m : ℝ) * hgt := mul_nonneg hK0 hHgtPos.le
   have hMulLower2 : 3 * hgt ≤ q * hgt := mul_le_mul_of_nonneg_right hq' hHgtPos.le
   have hJNonneg : 0 < J := by rw [hJDef]; positivity
   have hJGe : 8 * (((numeratorPower q m : ℝ) + q + 1) * hgt) ≤ J := by rw [hJDef]; linarith
@@ -142,7 +142,7 @@ theorem coord_dual_reduction_of_estimates : RadicalReductionOfComponents := by
   have hJ2 : 2 * hgt ≤ J := by linarith
   set c := ((numeratorPower q m : ℝ) + q + 1) * (hgt + o) / J
   set τ := piecewiseWeight q r hgt o A J c
-  have hwt := piecewiseWeight_bounds (K := numeratorPower q m) (ℓ := fun x => logHouse (z x)) (by omega : 1 ≤ r) hONonneg hBlockH
+  have hwt := piecewiseWeight_bounds (K := numeratorPower q m) (ℓ := fun x => logHouse (z x)) (by omega : 1 ≤ r) hONonneg hOLeH
     fd.range.1 fd.range.2 hJNonneg hJGe fd.point.1 fd.point.2.1 fd.unit.1 fd.unit.2 fd.all
   have hTauComp : τ ∘ embedSquarefreeConstraint r = normalizedConstraintWeight q r hgt o A J (fun _ => c) := piecewiseWeight_comp_eq_normalized q r hgt o A J c
   set γ := stageThreshold 1 q r s l m κ (τ ∘ embedSquarefreeConstraint r)
@@ -166,8 +166,8 @@ theorem coord_dual_reduction_of_estimates : RadicalReductionOfComponents := by
   have hWeightLog : ∀ x, logHouse (z x) ≤ τ x * J ∧ τ x ≤ 1 / 4 := fun x => ⟨(hwt x).1, (hwt x).2.1⟩
   have hFamilyProp : ∀ i, hasDegreeAndHeightBound k Q J (auxiliaryPolynomialSystem r (numeratorPower q m) G' s₀ n₀ M i) ∧
       eval z (auxiliaryPolynomialSystem r (numeratorPower q m) G' s₀ n₀ M i) = 0 := fun i => by
-    obtain ⟨d1, d2⟩ := hRS F q r (numeratorPower q m) G' s₀ n₀ M o hR hGHomog hONonneg fd.hLift4.2.2.2 fd.hLift4.1 fd.hLift4.2.1
-      fd.hLift4.2.2.1 i
+    obtain ⟨d1, d2⟩ := hRS F q r (numeratorPower q m) G' s₀ n₀ M o hR hGHomog hONonneg fd.hHeightBounds.2.2.2 fd.hHeightBounds.1 fd.hHeightBounds.2.1
+      fd.hHeightBounds.2.2.1 i
     refine ⟨⟨d1.trans hHomogMonic, fun e => ?_⟩, fd.rel i⟩
     have := mul_le_mul_of_nonneg_left (d2 e) hQNonneg
     linarith
@@ -199,10 +199,10 @@ theorem coord_dual_reduction_of_estimates : RadicalReductionOfComponents := by
     have hExpEqPow2 := (hDivAux F (s₀ * n₀ * M) (z (.inl 0))).1
     have hPenaltyBound := (hDivAux F (s₀ * n₀) M).1
     have hDivSpec := (hDivAux F s₀ n₀).1
-    have hs0 : logHouse s₀ ≤ o := (le_mul_of_one_le_left (logHouse_nonneg2 _) hr1).trans fd.hLift4.1
+    have hs0 : logHouse s₀ ≤ o := (le_mul_of_one_le_left (logHouse_nonneg2 _) hr1).trans fd.hHeightBounds.1
     have hEvalLe : logHouse (eval ![0, 1] G') ≤ o := by
       rw [show eval ![0, 1] G' = G'.coeff (Finsupp.single 1 q) from ShearedFormHeightAndNormBounds.eval_zero_one_eq_top_coeff hGHomog]
-      exact fd.hLift4.2.2.2 _
+      exact fd.hHeightBounds.2.2.2 _
     have hNinetyQLe : (90 : ℝ) * q ≤ k := by
       have : 90 * q ≤ k := by omega
       exact_mod_cast this
@@ -214,7 +214,7 @@ theorem coord_dual_reduction_of_estimates : RadicalReductionOfComponents := by
     have hNineHgtLe : 9 * hgt ≤ (q : ℝ) ^ 2 * hgt := mul_le_mul_of_nonneg_right hNineLeSq hHgtPos.le
     have hOPlusOneLe : 8 * (q : ℝ) ^ 2 * (o + 1) ≤ 8 * (q : ℝ) ^ 2 * (2 * hgt) :=
       mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    linarith [fd.hLift4.2.1, fd.hLift4.2.2.1, fd.point.1]
+    linarith [fd.hHeightBounds.2.1, fd.hHeightBounds.2.2.1, fd.point.1]
   obtain ⟨p, hp, σ, hHomog, hkp, hHomogSpec2⟩ := hC z (auxiliaryPolynomialSystem r (numeratorPower q m) G' s₀ n₀ M) (stageVariable r)
     (stageOrder q s l m κ) τ γ _ hWeightLog hFamilyProp hSmallIdx hProdNeZero hProdLogLe
   simp only [map_mul, IsUnit.mul_iff] at hHomog

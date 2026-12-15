@@ -146,8 +146,8 @@ theorem coset_cover_of_generic_coordinates {p : ∀ {r : ℕ}, (Fin (r + 1) → 
     refine (importedLogForms.RationalPoint2.specialises_iff_normalized_aeval (E := E) hP₀ h3 hXiBase h4).2 fun q hq => ?_
     rw [MvPolynomial.aeval_def, Algebra.algebraMap_self]
     exact h5 q ((hξ q).1 hq)
-  have hSigma13 : importedLogForms.RationalPoint2.On2 P₀ σ := (hP₀.on_iff_fixed_by_preserving_maps hσ).2 fun i => hmem (σ i) fun P x _ h2 h3 _ _ => by
-    have := (h3.on_iff_fixed_by_preserving_maps hσ).1 h2 i
+  have hSigma13 : importedLogForms.RationalPoint2.On2 P₀ σ := (hP₀.isOn_iff_of_chart_coordinates hσ).2 fun i => hmem (σ i) fun P x _ h2 h3 _ _ => by
+    have := (h3.isOn_iff_of_chart_coordinates hσ).1 h2 i
     rwa [MvPolynomial.aeval_def, Algebra.algebraMap_self] at this
   have hPtNe := hspec s₀ hs₀
   let H : AddSubgroup (G.RationalPoint2 E) :=

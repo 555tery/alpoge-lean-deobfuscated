@@ -15,11 +15,13 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section lift
 variable {p : ℕ} [Fact p.Prime] {n : ℕ} {F : MvPolynomial (Fin 2) ℤ}
 
-theorem exists_weight_lower_bound_preimage (hW : wittEvaluationExactWeight) {A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {t : ℝ}
+theorem exists_weight_lower_bound_preimage (hW : wittEvaluationExactWeight) {A : CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {t : ℝ}
     (hA : A ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittEvalForm p n F) t) :
     ∃ E₀ ∈ weightAtLeast p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (extendWeights (ternaryWeights 0 1) 1) t,
         extendedSubstitution p n F E₀ = embedTwoIntoThree p n A := by
-  have hCompEq : (extendedSubstitution p n F).comp (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) fun _ => extendedWittDifference p n) =
+  have hCompEq : (extendedSubstitution p n F).comp (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit =>
+      n) fun _ => extendedWittDifference p n) =
       (embedTwoIntoThree p n).comp
           (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) fun _ => wittEvalForm p n F) := by
     refine MvPolynomial.algHom_ext fun u => ?_
@@ -62,14 +64,16 @@ theorem exists_weight_lower_bound_preimage (hW : wittEvaluationExactWeight) {A :
         smul_eq_mul, map_mul]⟩
 
 theorem exists_exact_weight_preimage (hW : wittEvaluationExactWeight) {d : ℕ} (hF : F.IsHomogeneous d)
-    {A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {E t : ℝ} (hAMem7 : A ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 E)
+    {A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {E t : ℝ} (hAMem7 :
+        A ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 E)
     (hA : A ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittEvalForm p n F) t) :
     ∃ E₁, E₁ ∈ exactWeight p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (extendWeights (ternaryWeights 1 d) d) E ∧
       E₁ ∈ weightAtLeast p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (extendWeights (ternaryWeights 0 1) 1) t ∧
           extendedSubstitution p n F E₁ = embedTwoIntoThree p n A := by
   classical
   obtain ⟨E₀, hE0Spec, hψ⟩ := exists_weight_lower_bound_preimage hW hA
-  have hExactWeight : ∀ v, extendedSubstitutionCoord p n F v ∈ exactWeight p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (ternaryWeights
+  have hExactWeight : ∀ v, extendedSubstitutionCoord p n F v ∈ exactWeight p (fun _ : Fin 3 =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) (ternaryWeights
       1 d)
       (extendWeights (ternaryWeights 1 d) d v.1.1 * coordWeight p v) := by
     rintro ⟨⟨_ | l, j⟩, hj⟩
@@ -82,7 +86,8 @@ theorem exists_exact_weight_preimage (hW : wittEvaluationExactWeight) {d : ℕ} 
         (dep := fun _ : Fin 3 => n) ⟨(l, j), hj⟩ 1
       rw [pow_one, Nat.cast_one, one_mul] at h
       exact h
-  have hMonomialMem : ∀ (a : WittMultiIndex (extendedDepth n)) (x : PrimeCoordinates.PrimeFieldClosure p), extendedSubstitution p n F (monomial a x) ∈
+  have hMonomialMem : ∀ (a : WittMultiIndex (extendedDepth n)) (x : PrimeCoordinates.PrimeFieldClosure p),
+      extendedSubstitution p n F (monomial a x) ∈
       exactWeight p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (ternaryWeights 1 d)
               (indexWeight p (extendWeights (ternaryWeights 1 d) d) a) :=
     fun a x => aeval_monomial_mem_exact_weight _ _ hExactWeight a x
@@ -94,7 +99,8 @@ theorem exists_exact_weight_preimage (hW : wittEvaluationExactWeight) {d : ℕ} 
       monomial a (E₀.coeff a) := ⟨_, rfl⟩
   have hsum : extendedSubstitution p n F S₁ + extendedSubstitution p n F S₂ = embedTwoIntoThree p n A := by
     rw [← map_add, hS₁, hS₂, Finset.sum_filter_add_sum_filter_not, ← E₀.as_sum, hψ]
-  have h1 : extendedSubstitution p n F S₁ ∈ exactWeight p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (ternaryWeights 1 d) E := by
+  have h1 : extendedSubstitution p n F S₁ ∈ exactWeight p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
+      (ternaryWeights 1 d) E := by
     rw [hS₁, map_sum]
     refine Submodule.sum_mem _ fun a ha => ?_
     have hd : indexWeight p (extendWeights (ternaryWeights 1 d) d) a = E := (Finset.mem_filter.1 ha).2
@@ -131,7 +137,8 @@ theorem exists_exact_weight_preimage (hW : wittEvaluationExactWeight) {d : ℕ} 
       weight_at_least_of_exact_weight (monomial_mem_exactWeight _ a _) (mem_weightedDegGeOne.1 hE0Spec a (Finset.mem_filter.1 ha).1)
   · rw [← hsum, h4, add_zero]
 
-theorem monomial_image_mem_relation_product {k : ℕ} {E : ℝ} (a : WittMultiIndex (extendedDepth n)) (x : PrimeCoordinates.PrimeFieldClosure p)
+theorem monomial_image_mem_relation_product {k : ℕ} {E : ℝ} (a : WittMultiIndex (extendedDepth n)) (x :
+    PrimeCoordinates.PrimeFieldClosure p)
     (h1 : 1 ≤ indexWeight p (extendWeights 0 1) a) (hk : indexWeight p (extendWeights 0 1) a ≤ k) (hE : indexWeight p
         (extendWeights 1 0) a ≤ E) :
     extendedSubstitution p n F (monomial a x) ∈
@@ -151,7 +158,8 @@ theorem monomial_image_mem_relation_product {k : ℕ} {E : ℝ} (a : WittMultiIn
     have hφ : ∀ v, extraFactorCoord p n v ∈ exactWeight p (fun _ : Unit => n) (PrimeCoordinates.PrimeFieldClosure p) 1
         (extendWeights 0 1 v.1.1 * coordWeight p v) := by
       rintro ⟨⟨_ | l, j⟩, hj⟩
-      · have h := SevenSlotEmbedding.X_pow_mem_weightedHomog (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := fun _ : Unit => n)
+      · have h := SevenSlotEmbedding.X_pow_mem_weightedHomog (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep :=
+          fun _ : Unit => n)
           (ω := (1 : Unit → ℝ))
           ⟨((), j), hj⟩ 1
         rw [pow_one, Nat.cast_one, one_mul] at h
@@ -173,7 +181,8 @@ theorem monomial_image_mem_relation_product {k : ℕ} {E : ℝ} (a : WittMultiIn
       · show (1 : CoordPolynomial _ _) ∈ exactWeight _ _ _ _ (0 * coordWeight p _)
         rw [zero_mul, ← C_1]
         exact const_mem_exact_weight_zero _ 1
-      · have h := SevenSlotEmbedding.X_pow_mem_weightedHomog (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := fun _ : Fin 3 => n)
+      · have h := SevenSlotEmbedding.X_pow_mem_weightedHomog (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep :=
+          fun _ : Fin 3 => n)
           (ω := (1 : Fin 3 → ℝ))
           ⟨(l, j), hj⟩ 1
         rw [pow_one, Nat.cast_one, one_mul] at h
@@ -203,7 +212,8 @@ theorem relation_product_of_witt_homogeneity (hW : wittEvaluationExactWeight) : 
           ((1 + s) * lam * E) :=
         mem_weightAtMost_iff.2 fun b hb => (indexWeight_mono hTauLe b).trans_eq
             (by rw [index_weight_scale, mem_exactWeight_iff.1 hA b hb])
-      have hr := SevenSlotEmbedding.rename_mem_weightedSubmodule (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := fun _ : Fin 3 => n)
+      have hr := SevenSlotEmbedding.rename_mem_weightedSubmodule (p := p) (K := PrimeCoordinates.PrimeFieldClosure p)
+          (dep := fun _ : Fin 3 => n)
         (depPrime := constDepth n) (φ := Fin.castSucc) (fun _ => rfl) hτ
       refine mem_weight_at_most_of_le5 hr (le_of_eq ?_)
       have e : lam * ((1 + s) * E - κ * ((t : ℝ) - 1)) = (1 + s) * lam * E - κ * lam *
@@ -257,7 +267,8 @@ theorem relation_product_of_witt_homogeneity (hW : wittEvaluationExactWeight) : 
           (dep := fun _ : Fin 3 => n) ⟨(l, j), hj⟩ 1
         rw [pow_one, Nat.cast_one, one_mul] at h
         exact mem_weight_at_most_of_exact_weight_of_le h le_rfl
-    have hAllWeightAtMost : ∀ v, extendedSubstitutionCoord p n F v ∈ weightAtMost p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) τ
+    have hAllWeightAtMost : ∀ v, extendedSubstitutionCoord p n F v ∈ weightAtMost p (fun _ : Fin 3 =>
+        n) (PrimeCoordinates.PrimeFieldClosure p) τ
         (extendWeights τ (d * (1 + s) * lam) v.1.1 * coordWeight p v) := by
       rintro ⟨⟨_ | l, j⟩, hj⟩
       · rw [extended_substitution_coord_none]

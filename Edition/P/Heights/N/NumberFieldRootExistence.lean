@@ -9,8 +9,10 @@ set_option autoImplicit false
 namespace CanonicalHeights2.P.reducesTo
 open Polynomial
 
-theorem closure_subset2 {K L E E' : Type} [Field K] [Field L] [Field E] [Field E'] [Algebra K E] [Algebra K L] [Algebra L E'] (ψ : E →+* E') {x : E}
-    (hx : IsAlgebraic K x) {y : L} (hy : aeval y (minpoly K x) = 0) (h1 : ψ.comp (algebraMap K E) = (algebraMap L E').comp (algebraMap K L))
+theorem closure_subset2 {K L E E' : Type} [Field K] [Field L] [Field E] [Field E'] [Algebra K E] [Algebra K L]
+    [Algebra L E'] (ψ : E →+* E') {x : E}
+    (hx : IsAlgebraic K x) {y : L} (hy : aeval y (minpoly K x) = 0) (h1 : ψ.comp (algebraMap K E) =
+        (algebraMap L E').comp (algebraMap K L))
     (h2 : letI := (algebraMap K E).toAlgebra; letI := (algebraMap L E').toAlgebra
       ∀ (n : ℕ) (v : Fin n → E), LinearIndependent K v → LinearIndependent L (ψ ∘ v)) : x ∈ Set.range (algebraMap K E) := by
   rw [toAlgebra_algebraMap, toAlgebra_algebraMap] at h2

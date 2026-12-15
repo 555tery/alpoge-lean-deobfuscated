@@ -23,15 +23,15 @@ theorem witt_representation_mono {A : ArithmeticModel} {d : DegreeTheory A} {n :
 theorem normalize_with_positions {A : ArithmeticModel} {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerObservable} {α γ : σ} {y : A.M.F} {ρ k H : ℕ}
     {N : Fin k → ℤ} {π' : ℝ} (F : Datum3 Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n) (b C : ℕ)
     (J t X : ℝ) (a : σ × Fin n → ℝ≥0) (e p m : ℝ) (s : ℤ × ℤ)
-    (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXZero : 0 ≤ X) (hXAux6 : X ≤ t)
-    (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkReal : 0 < k) (hCancels2 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)
+    (hN : ParameterSet S b J t) (hB : ContainsSpecialLinear2 n b C S.c₀ J t) (hXNonneg21 : 0 ≤ X) (hXLe9 : X ≤ t)
+    (ha : ∑ x, (a x : ℝ) ≤ X ^ 3) (hkReal : 0 < k) (hkLe8 : (k : ℝ) ≤ X ^ 9) (hH : (H : ℝ) ≤ X ^ 10)
     (hρ : (ρ : ℝ) ≤ X ^ (b + 16)) (hD : d.D y ≤ J ^ (5 / 4 : ℝ)) (htSpec : ht s ≤ J ^ (3 / 2 : ℝ))
     (hLogSum5 : mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) ≤ n * S.κ)
     (hfin : d.D (F.eval2 s) ≤ F.UpperStack S + (k * ρ : ℝ) ^ 2 * ht s)
     (hrep : ∀ T : ℝ, ht s + Real.log (H + 1) ≤ T → 2 * k + 8 ≤ S.pmin ∧ 2 * H < S.pmin →
       IsWittRepresentation S (transvectionElem Z α γ s.2 s.1) a ((k : ℝ≥0)⁻¹ • F.eval2 s)
         ((k * e + √(4 * (k * ρ) * S.η)) / k + √(2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j))
-          + S.rhoRight2 k (∑ x, (a x : ℝ))) / k)) (p - π') (m + 4 * (k * ρ) * F.UpperStack S / S.η + 2 * (k + 1) * T)) :
+          + S.scaled_bound k (∑ x, (a x : ℝ))) / k)) (p - π') (m + 4 * (k * ρ) * F.UpperStack S / S.η + 2 * (k + 1) * T)) :
     F.UpperStack S ≤ J ^ (3 / 2 : ℝ) ∧ d.D (F.eval2 s) ≤ J ^ 2 ∧ ((k * ρ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) ∧
       IsWittRepresentation S (transvectionElem Z α γ s.2 s.1) a ((k : ℝ≥0)⁻¹ • F.eval2 s) (e + 1 + S.lam * √(n / k)) (p - π') (m + J ^ 5) := by
   have hJGe : (20 : ℝ) ≤ J := hB.powerBound3
@@ -40,7 +40,7 @@ theorem normalize_with_positions {A : ArithmeticModel} {σ : Type} [Fintype σ] 
     have h1 := hB.t_lower_bound.2.1
     have h2 : (0 : ℝ) ≤ n := n.cast_nonneg
     linarith
-  have htLower : (1 : ℝ) ≤ t := by linarith
+  have hOneLeT : (1 : ℝ) ≤ t := by linarith
   have hTNonneg : (0 : ℝ) ≤ t := by linarith
   set u : ℝ := J ^ (1 / 20 : ℝ) with huDef
   have hu0 : 0 ≤ u := Real.rpow_nonneg hJNonneg _
@@ -52,7 +52,7 @@ theorem normalize_with_positions {A : ArithmeticModel} {σ : Type} [Fintype σ] 
   have hJ2 : J ^ 2 = u ^ 40 := by rw [hJEq]; ring
   have hJFive : J ^ 5 = u ^ 100 := by rw [hJEq]; ring
   have hJTen : J ^ 10 = u ^ 200 := by rw [hJEq]; ring
-  have hTPowLe : t ^ (10 * (b + 30)) ≤ u ^ 20 := by rw [← hJEq]; exact hB.hTPowLargeLeJ
+  have hTPowLe : t ^ (10 * (b + 30)) ≤ u ^ 20 := by rw [← hJEq]; exact hB.t_pow_le_j
   have hTPowLeSq : t ^ (b + 30) ≤ u ^ 2 := by
     have h1 : (t ^ (b + 30)) ^ 10 ≤ (u ^ 2) ^ 10 := by
       calc (t ^ (b + 30)) ^ 10 = t ^ (10 * (b + 30)) := by ring
@@ -60,29 +60,29 @@ theorem normalize_with_positions {A : ArithmeticModel} {σ : Type} [Fintype σ] 
         _ = (u ^ 2) ^ 10 := by ring
     exact (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num)).mp h1
   have htu : t ^ 25 ≤ u := by
-    have hb20 : 20 ≤ b := hB.hTwentyLeB
+    have hb20 : 20 ≤ b := hB.twenty_le_b
     have h1 : (t ^ 25) ^ 20 ≤ u ^ 20 := by
       calc (t ^ 25) ^ 20 = t ^ 500 := by ring
-        _ ≤ t ^ (10 * (b + 30)) := pow_le_pow_right₀ htLower (by omega)
+        _ ≤ t ^ (10 * (b + 30)) := pow_le_pow_right₀ hOneLeT (by omega)
         _ ≤ u ^ 20 := hTPowLe
     exact (pow_le_pow_iff_left₀ (by positivity) hu0 (by norm_num)).mp h1
-  have hTPowLeU : ∀ j : ℕ, j ≤ 25 → t ^ j ≤ u := fun j hj => (pow_le_pow_right₀ htLower hj).trans htu
+  have hTPowLeU : ∀ j : ℕ, j ≤ 25 → t ^ j ≤ u := fun j hj => (pow_le_pow_right₀ hOneLeT hj).trans htu
   have hUGe : (20 : ℝ) ≤ u := by
     have := hTPowLeU 1 (by norm_num); rw [pow_one] at this; linarith
   have hu1 : (1 : ℝ) ≤ u := by linarith
   have hUPowMono : ∀ i j : ℕ, i ≤ j → u ^ i ≤ u ^ j := fun i j h => pow_le_pow_right₀ hu1 h
-  have hXPowLe : ∀ j : ℕ, X ^ j ≤ t ^ j := fun j => pow_le_pow_left₀ hXZero hXAux6 j
+  have hXPowLe : ∀ j : ℕ, X ^ j ≤ t ^ j := fun j => pow_le_pow_left₀ hXNonneg21 hXLe9 j
   have hKNonneg : (0 : ℝ) ≤ k := k.cast_nonneg
   have hRhoNonneg : (0 : ℝ) ≤ ρ := ρ.cast_nonneg
   have hHNonneg : (0 : ℝ) ≤ H := H.cast_nonneg
-  have hku : (k : ℝ) ≤ u := hCancels2.trans ((hXPowLe 9).trans (hTPowLeU 9 (by norm_num)))
+  have hku : (k : ℝ) ≤ u := hkLe8.trans ((hXPowLe 9).trans (hTPowLeU 9 (by norm_num)))
   have hHLeU : (H : ℝ) ≤ u := hH.trans ((hXPowLe 10).trans (hTPowLeU 10 (by norm_num)))
   have hau : ∑ x, (a x : ℝ) ≤ u := ha.trans ((hXPowLe 3).trans (hTPowLeU 3 (by norm_num)))
   have hKRhoLeUSq : (k : ℝ) * ρ ≤ u ^ 2 := by
     calc (k : ℝ) * ρ ≤ t ^ 9 * t ^ (b + 16) :=
-          mul_le_mul (hCancels2.trans (hXPowLe 9)) (hρ.trans (hXPowLe (b + 16))) hRhoNonneg (by positivity)
+          mul_le_mul (hkLe8.trans (hXPowLe 9)) (hρ.trans (hXPowLe (b + 16))) hRhoNonneg (by positivity)
       _ = t ^ (b + 25) := by ring
-      _ ≤ t ^ (b + 30) := pow_le_pow_right₀ htLower (by omega)
+      _ ≤ t ^ (b + 30) := pow_le_pow_right₀ hOneLeT (by omega)
       _ ≤ u ^ 2 := hTPowLeSq
   have hP0 : (0 : ℝ) ≤ (k : ℝ) * ρ := by positivity
   have hLogNonneg : 0 ≤ Real.log (2 * H * (k * ρ)) := by
@@ -156,7 +156,7 @@ theorem normalize_with_positions {A : ArithmeticModel} {σ : Type} [Fintype σ] 
       rw [h1]
       linarith only [hr, hOneLeK]
     obtain ⟨-, hκκ', -, hκ'⟩ := hN.ackermannBound2
-    obtain ⟨-, hcb⟩ := hN.rhoRight2 k (∑ x, (a x : ℝ)) (hku.trans (by rw [hJEq]; simpa using hUPowMono 1 20 (by norm_num)))
+    obtain ⟨-, hcb⟩ := hN.scaled_bound k (∑ x, (a x : ℝ)) (hku.trans (by rw [hJEq]; simpa using hUPowMono 1 20 (by norm_num)))
       (Finset.sum_nonneg fun x _ => (a x).coe_nonneg) (hau.trans (by rw [hJEq]; simpa using hUPowMono 1 20 (by norm_num)))
     have hL2 : (0 : ℝ) ≤ (S.lam : ℝ) ^ 2 := sq_nonneg _
     have hNNonneg : (0 : ℝ) ≤ n := n.cast_nonneg
@@ -164,11 +164,11 @@ theorem normalize_with_positions {A : ArithmeticModel} {σ : Type} [Fintype σ] 
     have hc1 : (n : ℝ) * (S.lam : ℝ) ^ 2 / (2 * t ^ 2) ≤ n * (S.lam : ℝ) ^ 2 / 800 := by
       gcongr; nlinarith only [hTGe]
     have hNKappaLe : (n : ℝ) * S.κ ≤ n * (2 / 5 * (S.lam : ℝ) ^ 2) := mul_le_mul_of_nonneg_left (hκκ'.trans hκ') hNNonneg
-    have hμ : 2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) + S.rhoRight2 k (∑ x, (a x : ℝ)))
+    have hμ : 2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j)) + S.scaled_bound k (∑ x, (a x : ℝ)))
         ≤ (S.lam : ℝ) ^ 2 * n := by
       linarith only [hLogSum5, hcb, hc1, hNKappaLe, hNLamSqNonneg]
     have hsq : √(2 * (mass2 n S.κ (fun j => a (α, j)) - mass2 n S.κ (fun j => a (γ, j))
-          + S.rhoRight2 k (∑ x, (a x : ℝ))) / k) ≤ S.lam * √(n / k) := by
+          + S.scaled_bound k (∑ x, (a x : ℝ))) / k) ≤ S.lam * √(n / k) := by
       calc _ ≤ √((S.lam : ℝ) ^ 2 * n / k) := Real.sqrt_le_sqrt (by gcongr)
         _ = √((S.lam : ℝ) ^ 2 * (n / k)) := by rw [mul_div_assoc]
         _ = S.lam * √(n / k) := by rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (S.lam.coe_nonneg)]

@@ -109,7 +109,7 @@ theorem coeffHouseBound.mul {P Q : (𝓞 F)[X][X]} {A T : ℕ} {B C : ℝ} (hMea
   rintro ⟨i, j⟩
   have hB := hP.nonneg2
   have hC := hQ.nonneg2
-  have hPointwise : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal i, ∀ y ∈ Finset.HasAntidiagonal.antidiagonal j,
+  have hAntidiagonalPair : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal i, ∀ y ∈ Finset.HasAntidiagonal.antidiagonal j,
       house ((((P.coeff x.1).coeff y.1 * (Q.coeff x.2).coeff y.2 : 𝓞 F)) : F) ≤
         (if x.1 ≤ A then (1 : ℝ) else 0) * (if y.1 ≤ T then (1 : ℝ) else 0) * (B * C) := by
     intro x _ y _
@@ -131,7 +131,7 @@ theorem coeffHouseBound.mul {P Q : (𝓞 F)[X][X]} {A T : ℕ} {B C : ℝ} (hMea
         (house_int_sum_le _ _).trans (Finset.sum_le_sum fun x _ => house_int_sum_le _ _)
     _ ≤ ∑ x ∈ Finset.HasAntidiagonal.antidiagonal i, ∑ y ∈ Finset.HasAntidiagonal.antidiagonal j,
         (if x.1 ≤ A then (1 : ℝ) else 0) * (if y.1 ≤ T then (1 : ℝ) else 0) * (B * C) :=
-        Finset.sum_le_sum fun x hx => Finset.sum_le_sum fun y hy => hPointwise x hx y hy
+        Finset.sum_le_sum fun x hx => Finset.sum_le_sum fun y hy => hAntidiagonalPair x hx y hy
     _ = (∑ x ∈ Finset.HasAntidiagonal.antidiagonal i, (if x.1 ≤ A then (1 : ℝ) else 0)) *
         (∑ y ∈ Finset.HasAntidiagonal.antidiagonal j, (if y.1 ≤ T then (1 : ℝ) else 0)) * (B * C) := by
         rw [Finset.sum_mul_sum, Finset.sum_mul]
@@ -332,7 +332,7 @@ private theorem log_max_le_of_exp_sq_bound {h K Λ : ℝ} (hK : 1 ≤ K) (hΛ : 
         ring
 
 theorem matrix_entry_log_house_bounds : matrixEntryHeightBounds := by
-  intro a N F _ _ ParameterInputIndex Λ hΛ hG hCoeffBound
+  intro a N F _ _ inputData Λ hΛ hG hInputBound
   have hB : 1 ≤ Real.exp Λ := Real.one_le_exp hΛ
   have hK1 : (1 : ℝ) ≤ (sexticBound a N : ℝ) := by
     exact_mod_cast Nat.succ_le_of_lt (by unfold sexticBound; positivity)
@@ -343,30 +343,30 @@ theorem matrix_entry_log_house_bounds : matrixEntryHeightBounds := by
   have hn : (0 : ℝ) ≤ N := Nat.cast_nonneg _
   have hm : (0 : ℝ) ≤ ((a * N : ℕ) : ℝ) := Nat.cast_nonneg _
   have hnn : (N : ℝ) ≤ N + 1 := by linarith
-  have hMeasurable2 : bidegreeAtMost N (a * N) (dehomogenizeCoefficients ParameterInputIndex) := hG.dehomogenized_bidegree
-  have hGNonneg : coeffHouseBound (dehomogenizeCoefficients ParameterInputIndex) (Real.exp Λ) := hG.dehomogenized_coeff_house_bound hCoeffBound
-  have hGrowthG := hMeasurable2.derivative2
-  have hg := hGNonneg.derivative2 hMeasurable2
-  have hMonoG := hMeasurable2.innerDerivative2
-  have ht := hGNonneg.innerDerivative2 hMeasurable2
+  have hMeasurable2 : bidegreeAtMost N (a * N) (dehomogenizeCoefficients inputData) := hG.dehomogenized_bidegree
+  have hExpBound : coeffHouseBound (dehomogenizeCoefficients inputData) (Real.exp Λ) := hG.dehomogenized_coeff_house_bound hInputBound
+  have hFirstComponent := hMeasurable2.derivative2
+  have hg := hExpBound.derivative2 hMeasurable2
+  have hSecondComponent := hMeasurable2.innerDerivative2
+  have ht := hExpBound.innerDerivative2 hMeasurable2
   have hPolyBound6 : ∀ A k, A ≤ N → bidegreeAtMost N (a * N) (bivariateMonomial2 (bidegreeIndex A (a * N) k) : (𝓞 F)[X][X]) := fun A k hA =>
     (bidegree_monomial _).mono ((box_index_bounds k).1.trans hA) (box_index_bounds k).2
-  have hLin2 : (N + 1 : ℝ) * (((a * N : ℕ) : ℝ) + 1) * ((N + 1) * Real.exp Λ) ≤
+  have hProductLe : (N + 1 : ℝ) * (((a * N : ℕ) : ℝ) + 1) * ((N + 1) * Real.exp Λ) ≤
       (sexticBound a N : ℝ) * Real.exp Λ ^ 2 := linear_entry_bound_le hn hm hB hK
-  have hStep17 : ∀ c : ℝ, 0 ≤ c → c ≤ N + 1 →
+  have hScaledProductLe : ∀ c : ℝ, 0 ≤ c → c ≤ N + 1 →
       (N + 1 : ℝ) * (((a * N : ℕ) : ℝ) + 1) * (c * Real.exp Λ) ≤ (sexticBound a N : ℝ) * Real.exp Λ ^ 2 :=
     fun c hc0 hc => le_trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc (by linarith))
-      (by positivity)) hLin2
-  have hR : ∀ k, coeffHouseBound (derivationNumerator (dehomogenizeCoefficients ParameterInputIndex) (bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) k)))
+      (by positivity)) hProductLe
+  have hR : ∀ k, coeffHouseBound (derivationNumerator (dehomogenizeCoefficients inputData) (bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) k)))
       ((sexticBound a N : ℝ) * Real.exp Λ ^ 2) := by
     intro k
     have hu := coeff_house_bound_monomial (F := F) (bidegreeIndex (N - 1) (a * N) k)
     have hk := hPolyBound6 (N - 1) k (Nat.sub_le _ _)
-    have h1 : coeffHouseBound (curveDerivation (dehomogenizeCoefficients ParameterInputIndex) (bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) k))) _ :=
-      (coeffHouseBound.mul hGrowthG hg (hu.innerDerivative2 hk)).sub2 (coeffHouseBound.mul hMonoG ht (hu.derivative2 hk))
-    have h2 : coeffHouseBound (curveDerivation (dehomogenizeCoefficients ParameterInputIndex) (derivative (dehomogenizeCoefficients ParameterInputIndex))) _ :=
-      (coeffHouseBound.mul hGrowthG hg (hg.innerDerivative2 hGrowthG)).sub2 (coeffHouseBound.mul hMonoG ht (hg.derivative2 hGrowthG))
-    exact ((coeffHouseBound.mul hGrowthG hg h1).sub2 (coeffHouseBound.mul hk hu h2)).mono
+    have h1 : coeffHouseBound (curveDerivation (dehomogenizeCoefficients inputData) (bivariateMonomial2 (bidegreeIndex (N - 1) (a * N) k))) _ :=
+      (coeffHouseBound.mul hFirstComponent hg (hu.innerDerivative2 hk)).sub2 (coeffHouseBound.mul hSecondComponent ht (hu.derivative2 hk))
+    have h2 : coeffHouseBound (curveDerivation (dehomogenizeCoefficients inputData) (derivative (dehomogenizeCoefficients inputData))) _ :=
+      (coeffHouseBound.mul hFirstComponent hg (hg.innerDerivative2 hFirstComponent)).sub2 (coeffHouseBound.mul hSecondComponent ht (hg.derivative2 hFirstComponent))
+    exact ((coeffHouseBound.mul hFirstComponent hg h1).sub2 (coeffHouseBound.mul hk hu h2)).mono
       ((le_of_eq (by ring)).trans (quadratic_entry_bound_le hn hm hK))
   refine ⟨fun o c => log_max_le_of_exp_sq_bound hK1 hΛ ?_, fun o c => log_max_le_of_exp_sq_bound hK1 hΛ ?_⟩
   · induction c using Fin.addCases with
@@ -375,16 +375,16 @@ theorem matrix_entry_log_house_bounds : matrixEntryHeightBounds := by
       exact hR hAdmissible4 _
     | right card_fin_fun_le_pow_self =>
       simp only [differentialMatrix, Fin.addCases_right]
-      exact (coeffHouseBound.mul hMeasurable2 hGNonneg (coeff_house_bound_monomial _)).neg2.mono
-        ((le_of_eq (by ring)).trans (hStep17 1 zero_le_one (by linarith))) _
+      exact (coeffHouseBound.mul hMeasurable2 hExpBound (coeff_house_bound_monomial _)).neg2.mono
+        ((le_of_eq (by ring)).trans (hScaledProductLe 1 zero_le_one (by linarith))) _
   · induction c using Fin.addCases with
     | left hcLe2 =>
       simp only [syzygyMatrix, Fin.addCases_left]
-      exact (coeffHouseBound.mul (hPolyBound6 (N - 1) hcLe2 (Nat.sub_le _ _)) (coeff_house_bound_monomial _) hGNonneg).mono
-        ((le_of_eq (by ring)).trans (hStep17 1 zero_le_one (by linarith))) _
+      exact (coeffHouseBound.mul (hPolyBound6 (N - 1) hcLe2 (Nat.sub_le _ _)) (coeff_house_bound_monomial _) hExpBound).mono
+        ((le_of_eq (by ring)).trans (hScaledProductLe 1 zero_le_one (by linarith))) _
     | right hChainY2 =>
       simp only [syzygyMatrix, Fin.addCases_right]
       exact (coeffHouseBound.mul (hPolyBound6 (N - 1) hChainY2 (Nat.sub_le _ _)) (coeff_house_bound_monomial _) hg).mono
-        ((le_of_eq (by ring)).trans (hStep17 N hn hnn)) _
+        ((le_of_eq (by ring)).trans (hScaledProductLe N hn hnn)) _
 
 end ArithmeticCore.D

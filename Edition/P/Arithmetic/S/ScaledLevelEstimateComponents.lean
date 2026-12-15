@@ -35,7 +35,7 @@ def DirectionSelection : Prop := ∀ (F γ σ : Type) [Field F] [NumberField F] 
         w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ Real.exp Λ) →
   MatchedGenerated 𝓛 c₀ x A (fun b l => x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) 0) l) Λ
 
-def ExceptionalTransfer : Prop := Nullstellensatz2.HeightTransfer2 → ∀ (a : ℕ) (G G' : ℕ → ℕ), ForwardStep a G G' →
+def ExceptionalTransfer : Prop := HeightGrowth.HeightTransfer2 → ∀ (a : ℕ) (G G' : ℕ → ℕ), ForwardStep a G G' →
   genericTangentGeneratorExistence a G → standardRegularLocusDefinable a G → ∀ (F γ σ ι κ : Type) [Field F] [NumberField F] [Fintype γ] [Fintype σ]
   [DecidableEq σ] [Fintype ι] [Fintype κ] (s r g : ℕ) (e : Fin s ↪ σ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r))
   (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → F) (ϑ : F) (x : σ ⊕ Fin r → F)
@@ -43,30 +43,30 @@ def ExceptionalTransfer : Prop := Nullstellensatz2.HeightTransfer2 → ∀ (a : 
   𝒮.Regular2 c (fun i => x (.inl (e i))) ϑ → 𝒮.coord2 c (fun i => x (.inl (e i))) ϑ = x →
   card ι ≤ G (G (G g)) → (∀ i, Bounded2 (G (G (G g))) (Y i)) →
   (∀ (S : Type) [Field S] [CharZero S] (c : γ → S) (z : Fin (card σ) → γ → S) q t₀ hRatePos,
-    𝒮.HasIntegralTangentRelations ρ c (G (G g)) z q t₀ hRatePos → Nullstellensatz2.HasCommonZeroAt Y c) →
-  Exceptional2 (2 ^ G' g) (x ∘ .inl) ∨ Nullstellensatz2.HasCommonZeroAt Y (algebraMap F (AlgebraicClosure F) ∘ c)
+    𝒮.HasIntegralTangentRelations ρ c (G (G g)) z q t₀ hRatePos → HeightGrowth.HasCommonZeroAt Y c) →
+  Exceptional2 (2 ^ G' g) (x ∘ .inl) ∨ HeightGrowth.HasCommonZeroAt Y (algebraMap F (AlgebraicClosure F) ∘ c)
 
-def BoundedCertificateOfAuxiliaryVanishing : Prop := Nullstellensatz2.SmallHeightSolutionExists → ∀ (F γ σ ι κ : Type) [Field F] [NumberField F] [Fintype γ]
+def BoundedCertificateOfAuxiliaryVanishing : Prop := HeightGrowth.SmallHeightSolutionExists → ∀ (F γ σ ι κ : Type) [Field F] [NumberField F] [Fintype γ]
   [Fintype σ] [DecidableEq σ] [Fintype ι] [Fintype κ] (s r n M : ℕ) (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r))
   (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → F) (Y : κ → MvPolynomial (γ ⊕ ι) ℤ), card ι ≤ M →
   (∀ i, Bounded2 M (Y i)) →
   (∀ (S : Type) [Field S] [CharZero S] (c : γ → S) (y : ι → S), (∀ i, aeval (Sum.elim c y) (Y i) = 0) →
     ∃ (z : Fin (card σ) → γ → S) (q : _) (t₀ : _) (hRatePos : S), 𝒮.HasIntegralTangentRelations ρ c n z q t₀ hRatePos ∧
       (∀ b k, z b k ∈ Set.range y) ∧ ∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (Set.range y)) →
-  Nullstellensatz2.HasCommonZeroAt Y (algebraMap F (AlgebraicClosure F) ∘ c) →
+  HeightGrowth.HasCommonZeroAt Y (algebraMap F (AlgebraicClosure F) ∘ c) →
   ∃ (E : Type) (_ : Field E) (_ : NumberField E) (_ : Algebra F E) (y : Finset E) (z : Fin (card σ) → γ → E)
     (q : _) (t₀ : _) (hRatePos : E), 𝒮.HasIntegralTangentRelations ρ (algebraMap F E ∘ c) n z q t₀ hRatePos ∧
-    finrank F E ≤ Nullstellensatz2.certificateBound M M ^ M ∧ y.card ≤ M ∧
-    (∀ u ∈ y, ht u ≤ Nullstellensatz2.certificateBound M M ^ 3 * (1 + ∑ j, ht (c j))) ∧ (∀ b k, z b k ∈ y) ∧
+    finrank F E ≤ HeightGrowth.certificateBound M M ^ M ∧ y.card ≤ M ∧
+    (∀ u ∈ y, ht u ≤ HeightGrowth.certificateBound M M ^ 3 * (1 + ∑ j, ht (c j))) ∧ (∀ b k, z b k ∈ y) ∧
     ∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (y : Set E)
 
 def scaledLevelDegreeBound (G : ℕ → ℕ) (g m r s : ℕ) : ℕ :=
-  Nullstellensatz2.certificateBound (G (G (G g))) (G (G (G g))) ^ G (G (G g)) + G (G (G g)) +
+  HeightGrowth.certificateBound (G (G (G g))) (G (G (G g))) ^ G (G (G g)) + G (G (G g)) +
     (G (G g) + 1) ^ ((m + r) ^ s + 1)
 
 def scaledLevelHeightBound (G : ℕ → ℕ) (g m r s : ℕ) (S e₀ : ℝ) : ℝ :=
   ((scaledLevelDegreeBound G g m r s : ℝ) + 2) ^ 6 *
-    ((Nullstellensatz2.certificateBound (G (G (G g))) (G (G (G g))) : ℝ) ^ 3 * (1 + S) + e₀)
+    ((HeightGrowth.certificateBound (G (G (G g))) (G (G (G g))) : ℝ) ^ 3 * (1 + S) + e₀)
 
 def LevelSizeEstimate : Prop := ∀ (a : ℕ) (G G' : ℕ → ℕ), ForwardStep a G G' → ∀ (g m r s : ℕ) (H e₀ S : ℝ), s ≤ m →
   (m + r + 1) ^ (m + 1) ≤ a → 1 ≤ H → 0 ≤ e₀ → 0 ≤ S → S ≤ G g * (G g * H) →

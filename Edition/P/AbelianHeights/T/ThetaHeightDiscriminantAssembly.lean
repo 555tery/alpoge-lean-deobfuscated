@@ -61,7 +61,7 @@ def eventualFrameHeightUpperBound : Prop :=
     ∃ C : ℕ → ℝ, HeightUpperBound g M ε C
 
 lemma absorb_height_coefficient_error {h D K g ε η : ℝ} (hD : 0 ≤ D) (hg : 0 ≤ g) (hε : 0 < ε)
-    (hEtaNonneg : 0 ≤ η) (hη : η * (g + ε) ≤ ε) (hMainBound : (2 - η) * h ≤ g * D + K) :
+    (hEtaNonneg : 0 ≤ η) (hη : η * (g + ε) ≤ ε) (hValLe17 : (2 - η) * h ≤ g * D + K) :
     2 * h ≤ (g + ε) * D + 2 * |K| := by
   have hη₁ : η ≤ 1 := by nlinarith
   have hpos : 0 < 2 - η := by linarith
@@ -131,10 +131,10 @@ theorem theta_height_bound_of_genus_ge_two (h₁ : eventualFrameHeightLowerBound
     rw [mul_div_assoc']
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith
-  have hMainBound : (2 - η) * logHeight y ≤ g * Real.log |(discr L : ℝ)| + (C₈ d + g * C₁ d) := by
+  have hValLe17 : (2 - η) * logHeight y ≤ g * Real.log |(discr L : ℝ)| + (C₈ d + g * C₁ d) := by
     have h0 := logHeight_nonneg y
     nlinarith
-  exact absorb_height_coefficient_error (log_abs_discr_nonneg48 L) hg hε hEtaNonneg hη hMainBound
+  exact absorb_height_coefficient_error (log_abs_discr_nonneg48 L) hg hε hEtaNonneg hη hValLe17
 
 theorem theta_height_bound_of_frame_bounds (h₁ : eventualFrameHeightLowerBound) (h₂ : eventualFrameRealizability) (h₈ : eventualFrameHeightUpperBound)
     (hd : diagonalThetaFactorization) : thetaHeightDiscriminantBound := by

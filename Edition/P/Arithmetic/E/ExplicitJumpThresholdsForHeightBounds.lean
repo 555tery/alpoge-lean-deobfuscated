@@ -10,7 +10,7 @@ public import P.Arithmetic.A.ArithmeticGrowthStartingBounds
 @[expose] public section
 
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
-open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.HeightBounds3 RationalExtensions HeightTransfer2 Compatibility
+open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs ArithmeticCore.V.Main7 SubstMap HeightTransfer2 Compatibility
 
 def baseGrowthHypotheses : Prop := ArithmeticStartingBounds ackermannStartingBound
 
@@ -47,7 +47,7 @@ def OneJumpRegularCoordinateRelation : Prop := HoldsAboveArithmeticJumps 1 Regul
 def OneJumpSpecializedRelationTransfer : Prop := HoldsAboveArithmeticJumps 1 AuxPolynomialForTranscendenceBasis
 
 def MatrixHeightBoundMonotonicity : Prop := ∀ (d : ℕ) (e C e' C' : ℕ → ℕ), (∀ n, e n ≤ e' n) → (∀ n, C n ≤ C' n) →
-  WeightedHeightBounds.MatrixHeightBound d e C → WeightedHeightBounds.MatrixHeightBound d e' C'
+  HeightFunctions.MatrixHeightBound d e C → HeightFunctions.MatrixHeightBound d e' C'
 
 def LangHeightBoundReduction : Prop := Lang2.NormalizedHeightFromSections
 

@@ -185,7 +185,7 @@ theorem constant_bound_le_pow (s : ℕ) : 2 * (112 * s + 4 * s * 8 ^ s) * 208 ^ 
       _ ≤ 50 * 2000 ^ s := by omega
   nlinarith
 
-theorem exists_lt_of_weighted_sum_bounds {x Q a b : ℝ≥0∞} (L R : ℕ → ℕ) (hQNonneg : Q ≠ 0) (hQLe2 : Q ≠ ⊤)
+theorem exists_lt_of_weighted_sum_bounds {x Q a b : ℝ≥0∞} (L R : ℕ → ℕ) (hQNe3 : Q ≠ 0) (hQNeTop2 : Q ≠ ⊤)
     (hL : ∑' w, x ^ w * (L w : ℝ≥0∞) ≤ a * Q) (hR : b * Q ≤ ∑' w, x ^ w * (R w : ℝ≥0∞)) (hab : a < b) :
     ∃ w, L w < R w := by
   by_contra h
@@ -194,7 +194,7 @@ theorem exists_lt_of_weighted_sum_bounds {x Q a b : ℝ≥0∞} (L R : ℕ → �
     hR.trans ((ENNReal.tsum_le_tsum fun w => mul_le_mul_left_ennreal (Nat.cast_le.2 (h w)) _).trans hL)
   have h2 : b ≤ a := by
     have h3 := mul_le_mul_right_ennreal h1 Q⁻¹
-    rwa [mul_assoc, mul_assoc, ENNReal.mul_inv_cancel hQNonneg hQLe2, mul_one, mul_one] at h3
+    rwa [mul_assoc, mul_assoc, ENNReal.mul_inv_cancel hQNe3 hQNeTop2, mul_one, mul_one] at h3
   exact absurd hab (not_lt.2 h2)
 
 theorem weighted_convolution_le {x β γ : ℝ≥0∞} {n₀ : ℕ} {B C : ℕ → ℕ} (hB : ∑' w, x ^ w * (B w : ℝ≥0∞) ≤ β)

@@ -13,10 +13,10 @@ public import P.Arithmetic.K.KernelSeriesReductionAssemblyPart3
 
 @[expose] public section
 
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.LogJacobianRatios
 
 theorem combined_statement_holds : KernelSeriesExpansionReduction :=
   kernel_series_reduction_of_ratios ratio_bound_of_derivative_growth ratio_bound_lift_to_alg_closure log_jacobian_size_of_box_estimates ratio_bounds_of_unit_maximizer ratio_transfer_of_valuation_bounds
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

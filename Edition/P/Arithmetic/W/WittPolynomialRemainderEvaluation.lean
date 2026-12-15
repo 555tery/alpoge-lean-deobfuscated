@@ -46,7 +46,8 @@ def scaledWittRemainderNumerator (D : WittRemainderData p R) (B : R[X][Y]) (r : 
   B * wittQuotientNumerator D.G D.num D.den * D.U ^ p * C (D.a ^ (3 * p) * D.n ^ (2 * p - r))
 
 def value2 (D : WittRemainderData p R) (B : R[X][Y]) (r : ℕ) : R :=
-  (((D.scaledWittRemainderNumerator B r * derivative (reduceCoeffs2 D.G)) %ₘ reduceCoeffs2 D.G).coeff ((reduceCoeffs2 D.G).natDegree - 1) %ₘ
+  (((D.scaledWittRemainderNumerator B r * derivative (reduceCoeffs2 D.G)) %ₘ reduceCoeffs2 D.G).coeff
+      ((reduceCoeffs2 D.G).natDegree - 1) %ₘ
     D.m ^ p).coeff ((D.m ^ p).natDegree - 1)
 
 end WittRemainderData
@@ -57,14 +58,17 @@ theorem witt_derivative_bracket_map (f : R →+* S) (G Q : (WittTwo p R)[X][Y]) 
     Polynomial.map_pow, Polynomial.map_sub]
 
 theorem witt_quotient_numerator_map (f : R →+* S) (G num den : (WittTwo p R)[X][Y]) :
-    wittQuotientNumerator (mapWittCoeffs f G) (mapWittCoeffs f num) (mapWittCoeffs f den) = (wittQuotientNumerator G num den).map (mapRingHom f) := by
+    wittQuotientNumerator (mapWittCoeffs f G) (mapWittCoeffs f num) (mapWittCoeffs f den) =
+        (wittQuotientNumerator G num den).map (mapRingHom f) := by
   simp only [wittQuotientNumerator, witt_derivative_bracket_map, reduce_map_witt_coeffs, Polynomial.map_mul, Polynomial.map_pow,
     Polynomial.map_sub]
 
 theorem WittRemainderData.map_value2 [Nontrivial S] (D : WittRemainderData p R) (hG : D.G.Monic) (hm : D.m.Monic) (f : R →+* S)
     (B : R[X][Y]) (r : ℕ) : f (D.value2 B r) = (D.mapLattice f).value2 (B.map (mapRingHom f)) r := by
-  have hnum : (D.mapLattice f).scaledWittRemainderNumerator (B.map (mapRingHom f)) r = (D.scaledWittRemainderNumerator B r).map (mapRingHom f) := by
-    simp only [WittRemainderData.scaledWittRemainderNumerator, WittRemainderData.mapLattice, witt_quotient_numerator_map, Polynomial.map_mul, Polynomial.map_pow,
+  have hnum : (D.mapLattice f).scaledWittRemainderNumerator (B.map (mapRingHom f)) r =
+      (D.scaledWittRemainderNumerator B r).map (mapRingHom f) := by
+    simp only [WittRemainderData.scaledWittRemainderNumerator, WittRemainderData.mapLattice, witt_quotient_numerator_map,
+        Polynomial.map_mul, Polynomial.map_pow,
       map_C, coe_mapRingHom]
   have hGBound3 : reduceCoeffs2 (D.mapLattice f).G = (reduceCoeffs2 D.G).map (mapRingHom f) := reduce_map_witt_coeffs f D.G
   have hGAux2 : (reduceCoeffs2 D.G).Monic := reduce_coeffs_monic hG

@@ -29,8 +29,8 @@ theorem comparison_of_coordinate_laws : WittZeroExtensionReduction := by
   intro A d n S σ _ _ τ _ _ i Z a y e p m h ha
   obtain ⟨B, hB, hq⟩ := h
   refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-  have hEPrime := hComp _ Z E p hE i
-  have h1 := hq P hP hBControl (E ∘ i) hEPrime
+  have hCompE := hComp _ Z E p hE i
+  have h1 := hq P hP hBControl (E ∘ i) hCompE
   dsimp only at h1 ⊢
   rwa [(S.scheme_tensor_admissible P hP).sub E i a hE.1 ha]
 

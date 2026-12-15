@@ -27,7 +27,7 @@ structure Realization (Q : PartitionPath N → Prop) (f : Functional N) where
   U : PartitionPath N → T.Sub Unit
   U_zero : U PartitionPath.topPath = T.o
   mem : ∀ x, Q x → U x ∈ T.C Unit
-  gen : T.toMeasuredLattice.GeneralPosition2 fun p : {x // Q x} × ℝ => T.scale2 p.2 (U p.1.1)
+  gen : T.toMeasuredLattice.GeneratesByApproximation fun p : {x // Q x} × ℝ => T.scale2 p.2 (U p.1.1)
   value : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 N ρ κ), s.IsStandard Q →
     T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top s.v fun i => T.scale2 (-s.β i) (U (s.x i))) = f s
 

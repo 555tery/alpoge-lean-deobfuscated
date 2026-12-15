@@ -19,10 +19,10 @@ namespace MinimaProductFromMixedEmbedding
 section Box
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-theorem volume_preimage_box_of_det_zero (Ψ : Matrix ι ι ℝ) (hDetAux4 : Ψ.det = 0) (ρ : ι → ℝ)
+theorem volume_preimage_box_of_det_zero (Ψ : Matrix ι ι ℝ) (hDetZero5 : Ψ.det = 0) (ρ : ι → ℝ)
     (hρ : ∀ p, 0 < ρ p) :
     volume (Matrix.toLin' Ψ ⁻¹' Set.pi Set.univ fun p => Set.Ioo (-ρ p) (ρ p)) = ⊤ := by
-  obtain ⟨v, hNz2, hWitness⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hDetAux4
+  obtain ⟨v, hvNe, hMulVecZero⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hDetZero5
   set s : Set (ι → ℝ) := Matrix.toLin' Ψ ⁻¹' Set.pi Set.univ fun p => Set.Ioo (-ρ p) (ρ p)
     with hs
   have hopen : IsOpen s :=
@@ -33,13 +33,13 @@ theorem volume_preimage_box_of_det_zero (Ψ : Matrix ι ι ℝ) (hDetAux4 : Ψ.d
       Set.mem_Ioo, true_implies]
     exact fun p => ⟨neg_lt_zero.2 (hρ p), hρ p⟩
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 hopen 0 h0
-  have hvSpec : ‖v‖ ≠ 0 := norm_ne_zero_iff.2 hNz2
+  have hNormNe : ‖v‖ ≠ 0 := norm_ne_zero_iff.2 hvNe
   set u : ι → ℝ := (3 * δ / ‖v‖) • v with hu
-  have huAux : ‖u‖ = 3 * δ := by
-    rw [hu, norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hvSpec]
-  have hKer2 : ∀ k : ℕ, Matrix.toLin' Ψ ((k : ℝ) • u) = 0 := by
+  have hNormU : ‖u‖ = 3 * δ := by
+    rw [hu, norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hNormNe]
+  have hKernel : ∀ k : ℕ, Matrix.toLin' Ψ ((k : ℝ) • u) = 0 := by
     intro k
-    rw [Matrix.toLin'_apply, hu, smul_smul, Matrix.mulVec_smul, hWitness, smul_zero]
+    rw [Matrix.toLin'_apply, hu, smul_smul, Matrix.mulVec_smul, hMulVecZero, smul_zero]
   have hsub : (⋃ k : ℕ, Metric.ball ((k : ℝ) • u) δ) ⊆ s := by
     intro y hy
     obtain ⟨k, hk⟩ := Set.mem_iUnion.1 hy
@@ -47,12 +47,12 @@ theorem volume_preimage_box_of_det_zero (Ψ : Matrix ι ι ℝ) (hDetAux4 : Ψ.d
       rw [Metric.mem_ball, dist_eq_norm, sub_zero, ← dist_eq_norm]
       exact hk)
     have he : Matrix.toLin' Ψ (y - (k : ℝ) • u) = Matrix.toLin' Ψ y := by
-      rw [map_sub, hKer2, sub_zero]
+      rw [map_sub, hKernel, sub_zero]
     simpa only [hs, Set.mem_preimage, he] using hy'
   have hdisj : Pairwise (Function.onFun Disjoint fun k : ℕ => Metric.ball ((k : ℝ) • u) δ) := by
     intro i j hij
     apply Metric.ball_disjoint_ball
-    rw [dist_eq_norm, ← sub_smul, norm_smul, huAux, Real.norm_eq_abs]
+    rw [dist_eq_norm, ← sub_smul, norm_smul, hNormU, Real.norm_eq_abs]
     have h1 : (1 : ℝ) ≤ |(i : ℝ) - j| := by
       rcases Nat.lt_or_gt_of_ne hij with h | h
       · have h' : (i : ℝ) + 1 ≤ j := by exact_mod_cast h
@@ -70,7 +70,7 @@ theorem volume_preimage_box_of_det_zero (Ψ : Matrix ι ι ℝ) (hDetAux4 : Ψ.d
 theorem det_ne_zero_of_lattice_box_trivial (L : Submodule ℤ (ι → ℝ)) [DiscreteTopology L] [IsZLattice ℝ L]
     (Ψ : Matrix ι ι ℝ) (ρ : ι → ℝ) (hρ : ∀ p, 0 < ρ p)
     (h : ∀ y ∈ L, (∀ p, |(Ψ *ᵥ y) p| < ρ p) → y = 0) : Ψ.det ≠ 0 := by
-  intro hDetAux4
+  intro hDetZero5
   set s : Set (ι → ℝ) := Matrix.toLin' Ψ ⁻¹' Set.pi Set.univ fun p => Set.Ioo (-ρ p) (ρ p)
     with hs
   let b := Module.Free.chooseBasis ℤ L
@@ -91,17 +91,17 @@ theorem det_ne_zero_of_lattice_box_trivial (L : Submodule ℤ (ι → ℝ)) [Dis
     (convex_pi (fun i _ => convex_Ioo (-ρ i) (ρ i))).linear_preimage (Matrix.toLin' Ψ)
   have hlt : volume (ZSpan.fundamentalDomain (b.ofZLatticeBasis ℝ)) *
       2 ^ Module.finrank ℝ (ι → ℝ) < volume s := by
-    rw [hs, volume_preimage_box_of_det_zero Ψ hDetAux4 ρ hρ]
+    rw [hs, volume_preimage_box_of_det_zero Ψ hDetZero5 ρ hρ]
     exact ENNReal.mul_lt_top hVolNeTop.lt_top (ENNReal.pow_lt_top (by simp))
   obtain ⟨x, hx0, hxs⟩ :=
     exists_ne_zero_mem_lattice_of_measure_mul_two_pow_lt_measure hF' hsymm hconv hlt
   apply hx0
-  have hProduct3 : ∀ p, |(Ψ *ᵥ (x : ι → ℝ)) p| < ρ p := by
+  have hBoxBound8 : ∀ p, |(Ψ *ᵥ (x : ι → ℝ)) p| < ρ p := by
     intro p
     simp only [hs, Set.mem_preimage, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_Ioo,
       Matrix.toLin'_apply] at hxs
     exact abs_lt.mpr (hxs p)
-  exact Subtype.ext (h (x : ι → ℝ) x.2 hProduct3)
+  exact Subtype.ext (h (x : ι → ℝ) x.2 hBoxBound8)
 
 end Box
 
@@ -127,18 +127,18 @@ theorem norm_embedded_mul_vec_eq_place (G : InfinitePlace F → Matrix (Fin n) (
 theorem exists_outside_span_weight_lt (G : InfinitePlace F → Matrix (Fin n) (Fin n) F)
     (x : Fin n → Fin n → F) (hx : LinearIndependent F x) (lam : Fin n → ℝ) (hmono : Monotone lam)
     (hLamLowerBound : ∀ k, 0 ≤ lam k) (z : Fin n → F) (hZNonneg3 : z ≠ 0)
-    (hProduct3 : ∀ (w : InfinitePlace F) i, w ((G w *ᵥ z) (normBoundPermutation G x w i)) < lam i / (n * 2 ^ n)) :
+    (hBoxBound8 : ∀ (w : InfinitePlace F) i, w ((G w *ᵥ z) (normBoundPermutation G x w i)) < lam i / (n * 2 ^ n)) :
     ∃ m : Fin n, z ∉ Submodule.span F (x '' {i | i < m}) ∧ coordWeight3 G z < lam m := by
   have hn : 0 < n := Nat.pos_of_ne_zero fun h => by
     subst h
     exact hZNonneg3 (funext fun i => i.elim0)
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  let boxFinset : Module.Basis (Fin n) F (Fin n → F) :=
+  let basisX : Module.Basis (Fin n) F (Fin n → F) :=
     basisOfLinearIndependentOfCardEqFinrank hx (by simp)
-  have hbx : ⇑boxFinset = x := coe_basisOfLinearIndependentOfCardEqFinrank _ _
-  set t := boxFinset.repr z with ht
+  have hbx : ⇑basisX = x := coe_basisOfLinearIndependentOfCardEqFinrank _ _
+  set t := basisX.repr z with ht
   have hTNeZero : t ≠ 0 := fun h => hZNonneg3 (by
-    have := boxFinset.sum_repr z
+    have := basisX.sum_repr z
     rw [← ht, h] at this
     simpa using this.symm)
   have hsupp : t.support.Nonempty := Finsupp.support_nonempty_iff.2 hTNeZero
@@ -158,11 +158,11 @@ theorem exists_outside_span_weight_lt (G : InfinitePlace F → Matrix (Fin n) (F
   have hnr : (n : ℝ) * 2 ^ n * r = lam m := by rw [hr]; field_simp
   have hZEqSum : ∀ l, z l = ∑ i, t i * x i l := by
     intro l
-    have := congrFun (boxFinset.sum_repr z) l
+    have := congrFun (basisX.sum_repr z) l
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hbx] at this
     rw [← ht] at this
     exact this.symm
-  have imported_bound_spec : ∀ (w : InfinitePlace F) j, w ((G w *ᵥ z) j) < lam m := by
+  have hLtLam : ∀ (w : InfinitePlace F) j, w ((G w *ᵥ z) j) < lam m := by
     intro w j
     set π := normBoundPermutation G x w with hπ
     have hspec := Classical.choose_spec (ArithmeticCore.Roth2.Subspace2.permuted_coordinate_bound2 n
@@ -178,7 +178,7 @@ theorem exists_outside_span_weight_lt (G : InfinitePlace F → Matrix (Fin n) (F
     have hUle : ∀ i : Fin n, i ≤ m → ‖U (π i)‖ < r := by
       intro i hi
       rw [hU, norm_embedded_mul_vec_eq_place]
-      calc _ < lam i / (n * 2 ^ n) := hProduct3 w i
+      calc _ < lam i / (n * 2 ^ n) := hBoxBound8 w i
         _ ≤ r := div_le_div_of_nonneg_right (hmono hi) hc.le
     have hSumLtNR : (∑ i : Fin n, if i.val < m.val + 1 then ‖U (π i)‖ else 0) < n * r := by
       calc (∑ i : Fin n, if i.val < m.val + 1 then ‖U (π i)‖ else 0) < ∑ _i : Fin n, r := by
@@ -210,9 +210,9 @@ theorem exists_outside_span_weight_lt (G : InfinitePlace F → Matrix (Fin n) (F
   obtain ⟨w₀, hw₀⟩ := exists_eq_ciSup_of_finite (f := fun w : InfinitePlace F =>
     ⨆ r : Fin n, w ((G w *ᵥ z) r))
   rw [← hw₀]
-  obtain ⟨j₀, hjZero⟩ := exists_eq_ciSup_of_finite (f := fun r : Fin n => w₀ ((G w₀ *ᵥ z) r))
-  rw [← hjZero]
-  exact imported_bound_spec w₀ j₀
+  obtain ⟨j₀, hjMax⟩ := exists_eq_ciSup_of_finite (f := fun r : Fin n => w₀ ((G w₀ *ᵥ z) r))
+  rw [← hjMax]
+  exact hLtLam w₀ j₀
 
 theorem card_mixed_embedding_index_eq_finrank : Fintype.card (mixedEmbedding.index F) = Module.finrank ℚ F := by
   rw [← Module.finrank_eq_card_basis (mixedEmbedding.stdBasis F),
@@ -224,7 +224,7 @@ end MinimaProductFromMixedEmbedding
 
 open MinimaProductFromMixedEmbedding in
 theorem minima_product_from_mixed_embedding : MinimaProductFromMixedEmbedding := by
-  intro hStep12 F _ _ n Λ G x lam L _ _ hn hG hx hmono hLamLowerBound hLow4 hL
+  intro hStep F _ _ n Λ G x lam L _ _ hn hG hx hmono hLamLowerBound hLamSpec hL
   by_cases h0 : ∃ k, lam k = 0
   · obtain ⟨k, hk⟩ := h0
     have hp : ∏ k, lam k / (2 * n * 2 ^ n) = 0 := prod_eq_zero (mem_univ k) (by simp [hk])
@@ -236,14 +236,14 @@ theorem minima_product_from_mixed_embedding : MinimaProductFromMixedEmbedding :=
   set π := normBoundPermutation G x with hπ
   set G' : InfinitePlace F → Matrix (Fin n) (Fin n) F := fun w => (G w).submatrix (π w) id
     with hG'
-  obtain ⟨Ψ, hPsiAux5, hΨ⟩ := hStep12 F n G'
+  obtain ⟨Ψ, hPsiSpec, hΨ⟩ := hStep F n G'
   set c0 : ℝ := 2 * n * 2 ^ n with hc0
-  have hcPos : 0 < c0 := by positivity
+  have hc0Pos : 0 < c0 := by positivity
   set ρ : mixedEmbedding.index F × Fin n → ℝ := fun p => lam p.2 / c0 with hρ
-  have hRhoPos2 : ∀ p, 0 < ρ p := fun p => div_pos (hpos _) hcPos
-  have hProduct3 : ∀ y ∈ L, (∀ p, |(Ψ *ᵥ y) p| < ρ p) → y = 0 := by
+  have hRhoPos : ∀ p, 0 < ρ p := fun p => div_pos (hpos _) hc0Pos
+  have hBoxBound8 : ∀ y ∈ L, (∀ p, |(Ψ *ᵥ y) p| < ρ p) → y = 0 := by
     intro y hy hb
-    obtain ⟨z, hzMem5, rfl⟩ := hL y hy
+    obtain ⟨z, hzMem, rfl⟩ := hL y hy
     by_contra hy0
     have hZNonneg3 : z ≠ 0 := fun h => hy0 (by rw [h, map_zero])
     obtain ⟨m, hm, hlt⟩ := exists_outside_span_weight_lt G x hx lam hmono hLamLowerBound z hZNonneg3 fun w i => by
@@ -252,14 +252,14 @@ theorem minima_product_from_mixed_embedding : MinimaProductFromMixedEmbedding :=
       rw [he] at h
       calc _ < 2 * (lam i / c0) := h
         _ = lam i / (n * 2 ^ n) := by rw [hc0]; field_simp
-    exact absurd (hLow4 m z hzMem5 hm) (not_le.2 hlt)
-  have hAtZero2 : Ψ.det ≠ 0 := det_ne_zero_of_lattice_box_trivial L Ψ ρ hRhoPos2 hProduct3
-  have hMainBound := ArithmeticCore.Roth2.Subspace2.exists_short_lattice_vector2 L Ψ hAtZero2 ρ hRhoPos2 hProduct3
-  have hProdBound : ∏ p, ρ p = (∏ i, lam i / c0) ^ Module.finrank ℚ F := by
+    exact absurd (hLamSpec m z hzMem hm) (not_le.2 hlt)
+  have hDetNe : Ψ.det ≠ 0 := det_ne_zero_of_lattice_box_trivial L Ψ ρ hRhoPos hBoxBound8
+  have hMinkowski := ArithmeticCore.Roth2.Subspace2.exists_short_lattice_vector2 L Ψ hDetNe ρ hRhoPos hBoxBound8
+  have hProdRho : ∏ p, ρ p = (∏ i, lam i / c0) ^ Module.finrank ℚ F := by
     rw [Fintype.prod_prod_type]
     simp only [hρ]
     rw [prod_const, card_univ, card_mixed_embedding_index_eq_finrank]
-  have hDetAux4 : ∏ w : InfinitePlace F, w (G' w).det ^ w.mult =
+  have hDetZero5 : ∏ w : InfinitePlace F, w (G' w).det ^ w.mult =
       ∏ w : InfinitePlace F, w (G w).det ^ w.mult := by
     refine prod_congr rfl fun w _ => ?_
     rw [hG', Matrix.det_permute, map_mul]
@@ -267,10 +267,10 @@ theorem minima_product_from_mixed_embedding : MinimaProductFromMixedEmbedding :=
     · simp [h]
     · have h1 : w (-1 : F) = 1 := by rw [← InfinitePlace.norm_embedding_eq w (-1)]; simp
       simp [h, h1]
-  calc (∏ i, lam i / c0) ^ Module.finrank ℚ F = ∏ p, ρ p := hProdBound.symm
-    _ ≤ |Ψ.det| * ZLattice.covolume L := hMainBound
+  calc (∏ i, lam i / c0) ^ Module.finrank ℚ F = ∏ p, ρ p := hProdRho.symm
+    _ ≤ |Ψ.det| * ZLattice.covolume L := hMinkowski
     _ ≤ _ := by
-      rw [← hDetAux4]
-      exact mul_le_mul_of_nonneg_right hPsiAux5 (ZLattice.covolume_pos L _).le
+      rw [← hDetZero5]
+      exact mul_le_mul_of_nonneg_right hPsiSpec (ZLattice.covolume_pos L _).le
 
 end ArithmeticCore.FixedDegree2

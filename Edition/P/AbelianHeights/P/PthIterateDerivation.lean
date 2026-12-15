@@ -9,7 +9,7 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 open Finset
 
@@ -32,11 +32,11 @@ theorem pth_iterate_derivation : PthIterateDerivation := by
     rw [sum_eq_add_of_mem (0, p) (p, 0) (by simp) (by simp) (by simp [hp.out.ne_zero])]
     · simp only [Nat.choose_zero_right, Nat.choose_self, one_smul, Function.iterate_zero, id_eq]
       ring
-    · rintro ⟨i, j⟩ hij hNonzero
+    · rintro ⟨i, j⟩ hij hijCond
       rw [HasAntidiagonal.mem_antidiagonal] at hij
-      have hi : i ≠ 0 := by rintro rfl; exact hNonzero.1 (Prod.ext rfl (by omega))
-      have hip : i < p := (by omega : i ≤ p).lt_of_ne fun h => hNonzero.2 (Prod.ext h (by omega))
+      have hi : i ≠ 0 := by rintro rfl; exact hijCond.1 (Prod.ext rfl (by omega))
+      have hip : i < p := (by omega : i ≤ p).lt_of_ne fun h => hijCond.2 (Prod.ext h (by omega))
       rw [nsmul_eq_mul, (CharP.cast_eq_zero_iff K p _).2 (hp.out.dvd_choose_self hi hip), zero_mul]
   · simp [Module.End.coe_pow]
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

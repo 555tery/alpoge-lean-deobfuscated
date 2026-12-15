@@ -87,7 +87,7 @@ theorem exists_embedInterval_eq (T : ProjectiveGroupFunctor ρ) {B : Type} [Comm
 
 theorem exists_integral_chart_test (T : ProjectiveGroupFunctor ρ) {B : Type} [CommRing B] [Algebra k B] (Q : T.CoordinateFamily B) :
     ∃ F : Finset B, ∀ (L : Type) [Field L] [Algebra k L] (O : ValuationSubring L) (ψ : B →ₐ[k] L),
-      (∀ b ∈ F, ψ b ∈ O) → ∃ j x, T.IsChart2 j ∧ T.FieldInequalityAt (T.map ψ Q) j x ∧ ∀ l, x l ∈ O := by
+      (∀ b ∈ F, ψ b ∈ O) → ∃ j x, T.degreeBound30 j ∧ T.FieldInequalityAt (T.map ψ Q) j x ∧ ∀ l, x l ∈ O := by
   classical
   obtain ⟨n, c, h, j, hch, hz⟩ := exists_embedInterval_eq T Q
   choose z hz using hz
@@ -105,9 +105,9 @@ theorem exists_integral_chart_test (T : ProjectiveGroupFunctor ρ) {B : Type} [C
   have hMapEq12 : T.map ψ' (T.map (IsScalarTower.toAlgHom k B _) Q) = T.map ψ Q := by
     rw [T.map_map, show ψ'.comp (IsScalarTower.toAlgHom k B (Localization.Away (h i))) = ψ from
       AlgHom.ext fun b => hcomp b]
-  have hat := T.map_ratio_witness_iff ψ' (hz i)
+  have hat := T.mapsTo3 ψ' (hz i)
   rw [hMapEq12] at hat
-  refine ⟨j i, _, T.isChart_ev_range hat, hat, fun l => ha i l L O ψ'.toRingHom ?_ ?_⟩
+  refine ⟨j i, _, T.chartOf2 hat, hat, fun l => ha i l L O ψ'.toRingHom ?_ ?_⟩
   · simpa [hcomp] using ha' i l
   · simpa [hcomp] using hiSpec
 

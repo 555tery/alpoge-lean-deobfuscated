@@ -14,7 +14,7 @@ open ArithmeticCore.V.Bounded2 (homogenizeToDegree5 is_homogeneous_homogenize_to
   max_mul_height_bound_le_pow_finrank)
 open Fintype (card)
 
-section PolynomialDecomposition
+section MainLemmas2
 
 theorem bounded_mono148 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
     (hP : Bounded2 g P) : Bounded2 g' P :=
@@ -83,7 +83,7 @@ theorem sum_abs_coeff_homogenize_to_degree_le {τ : Type} {g : ℕ} {P : MvPolyn
     (hP : Bounded2 g P) :
     ∑ s ∈ (homogenizeToDegree5 g P).support, |((homogenizeToDegree5 g P).coeff s : ℝ)| ≤ 2 ^ g := by
   classical
-  have hPointwise : ∀ s, ∑ a ∈ (monomial (Finsupp.single none (g - s.degree)) (P.coeff s) *
+  have hMonomialSum : ∀ s, ∑ a ∈ (monomial (Finsupp.single none (g - s.degree)) (P.coeff s) *
       rename some (monomial s (1 : ℤ))).support, ((monomial (Finsupp.single none (g - s.degree))
         (P.coeff s) * rename some (monomial s (1 : ℤ))).coeff a).natAbs = (P.coeff s).natAbs := by
     intro s
@@ -91,19 +91,19 @@ theorem sum_abs_coeff_homogenize_to_degree_le {τ : Type} {g : ℕ} {P : MvPolyn
     by_cases hc : P.coeff s = 0
     · simp [hc]
     · simp [support_monomial, hc]
-  have hEstimate20 : ∑ s ∈ (homogenizeToDegree5 g P).support, ((homogenizeToDegree5 g P).coeff s).natAbs ≤
+  have hHomogenizedCoeffSumLe : ∑ s ∈ (homogenizeToDegree5 g P).support, ((homogenizeToDegree5 g P).coeff s).natAbs ≤
       2 ^ g := by
     refine (sum_nat_abs_coeff_sum_le2 _ _).trans ?_
-    simp only [hPointwise]
+    simp only [hMonomialSum]
     exact hP.2
   calc ∑ s ∈ (homogenizeToDegree5 g P).support, |((homogenizeToDegree5 g P).coeff s : ℝ)|
       = ((∑ s ∈ (homogenizeToDegree5 g P).support, ((homogenizeToDegree5 g P).coeff s).natAbs : ℕ) :
           ℝ) := by
         push_cast [Nat.cast_sum, Nat.cast_natAbs, Int.cast_abs]
         rfl
-    _ ≤ 2 ^ g := by exact_mod_cast hEstimate20
+    _ ≤ 2 ^ g := by exact_mod_cast hHomogenizedCoeffSumLe
 
-end PolynomialDecomposition
+end MainLemmas2
 
 section Quotients
 
@@ -166,18 +166,18 @@ theorem tangent_adjoin_quotient_equations [Fintype σ] [DecidableEq σ] [Fintype
       exact sub_eq_zero.2 (hu k).2
   · set M : Matrix (ν ⊕ κ) (ν ⊕ κ) F :=
       Matrix.of fun i j => aeval (extend2 x u) (pderiv (.inr j) (adjoinQuotientEquations ρ p q i))
-    have hEleven : M.toBlocks₁₁ = Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i)) := by
+    have hTopLeftBlock : M.toBlocks₁₁ = Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i)) := by
       ext i j
       exact aeval_extend_pderiv_rename_include_vars x u (.inr j) (ρ i)
     have h12 : M.toBlocks₁₂ = 0 := by
       ext i k
       simp [M, Matrix.toBlocks₁₂, adjoinQuotientEquations, pderiv_new_var_rename_include_vars]
-    have hPowTwentyTwo : M.toBlocks₂₂ = Matrix.diagonal fun k => aeval x (q k) := by
+    have hBottomRightBlock : M.toBlocks₂₂ = Matrix.diagonal fun k => aeval x (q k) := by
       ext k k'
       simp [M, Matrix.toBlocks₂₂, adjoinQuotientEquations, pderiv_new_var_rename_include_vars, Derivation.leibniz, pderiv_X,
         Pi.single_apply, Matrix.diagonal_apply, eq_comm]
       split_ifs <;> simp [aeval_extend_rename_include_vars]
-    rw [← Matrix.fromBlocks_toBlocks M, hEleven, h12, hPowTwentyTwo, Matrix.det_fromBlocks_zero₁₂,
+    rw [← Matrix.fromBlocks_toBlocks M, hTopLeftBlock, h12, hBottomRightBlock, Matrix.det_fromBlocks_zero₁₂,
       Matrix.det_diagonal]
     exact mul_ne_zero hT.2.1 (Finset.prod_ne_zero_iff.2 fun k _ => (hu k).1)
   · rintro s (i | k)

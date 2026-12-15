@@ -72,16 +72,16 @@ theorem derivation_aeval_eq_sum_pderiv10 {K σ : Type} [Field K] [CharZero K] [F
     rw [add_comm]
     exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun x _ => by ring) rfl
 
-theorem derivation_apply_eq_sum_basis_apply (𝒢 : Germ ℚ) (hExp : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, d = ∑ i, d (𝒢.T i) • 𝒢.D i)
+theorem derivation_apply_eq_sum_basis_apply (𝒢 : Germ ℚ) (hDerivDecomp : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, d = ∑ i, d (𝒢.T i) • 𝒢.D i)
     (d : Derivation ℚ 𝒢.K 𝒢.K) (y : 𝒢.K) : d y = ∑ i, d (𝒢.T i) * 𝒢.D i y := by
-  conv_lhs => rw [hExp d]
+  conv_lhs => rw [hDerivDecomp d]
   simp
 
-theorem span_eq_top_of_independent_card_eq_dim (𝒢 : Germ ℚ) (hExp : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, d = ∑ i, d (𝒢.T i) • 𝒢.D i)
+theorem span_eq_top_of_independent_card_eq_dim (𝒢 : Germ ℚ) (hDerivDecomp : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, d = ∑ i, d (𝒢.T i) • 𝒢.D i)
     (hD : LinearIndependent 𝒢.K 𝒢.D) {μ : Type} [Fintype μ] (w : μ → Derivation ℚ 𝒢.K 𝒢.K)
     (hw : LinearIndependent 𝒢.K w) (hcard : card μ = 𝒢.s) : Submodule.span 𝒢.K (Set.range w) = ⊤ := by
   let scaledDeriv : Module.Basis (Fin 𝒢.s) 𝒢.K (Derivation ℚ 𝒢.K 𝒢.K) := Module.Basis.mk hD fun d _ => by
-    rw [hExp d]
+    rw [hDerivDecomp d]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
   have : Module.Finite 𝒢.K (Derivation ℚ 𝒢.K 𝒢.K) := Module.Finite.of_basis scaledDeriv
   exact Submodule.eq_top_of_finrank_eq (by
@@ -93,14 +93,14 @@ open GermDerivationEvaluation in
 theorem germ_derivation_evaluation : GermDerivationEvaluation := by
   intro hWeight3 _ hSize5 𝒢 a X L ι κ β _ _ _ _ f v u hR hU hB hWitness hAction4
   have hSizeAux := hWeight3 ℚ 𝒢 a X L
-  have hExp := hSizeAux.2.2.1
+  have hDerivDecomp := hSizeAux.2.2.1
   have hLinearIndependent2 : LinearIndependent 𝒢.K 𝒢.D := (hSizeAux.2.1 hR.2.2.1).1.1
   have hmem : ∀ b l, u b (f l) ∈ 𝒢.z.A := fun b l =>
     (hSizeAux.2.2.2.2.2.1 (f l) (u b) hR (hU.2 l).1 fun i => hB.1.2 (Sum.inr b) i).1
   have hrank : (𝒢.importedIteratedJumpAckermannBound u f)ᵀ.rank = card β := by
     rw [rank_transpose, rank_eq_finrank_span_row, finrank_span_eq_card hAction4]
-  obtain ⟨I, hI⟩ := CutOutInWeight2.RelativeTangentHeightAdditivityBound.MaximalMinorFactorization.exists_submatrix_det_ne_zero_of_rank _ hrank
-  have hInj := CutOutInWeight2.RelativeTangentHeightAdditivityBound.MaximalMinorFactorization.injective_of_submatrix_det_ne_zero _ I hI
+  obtain ⟨I, hI⟩ := MatrixMinors.RelativeTangentHeightAdditivityBound.MaximalMinorFactorization.exists_submatrix_det_ne_zero_of_rank _ hrank
+  have hInj := MatrixMinors.RelativeTangentHeightAdditivityBound.MaximalMinorFactorization.injective_of_submatrix_det_ne_zero _ I hI
   have hDetAux4 : (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)).det ≠ 0 := by
     have : (Matrix.of fun b c => 𝒢.importedIteratedJumpAckermannBound u f b (I c)) = ((𝒢.importedIteratedJumpAckermannBound u f)ᵀ.submatrix I id)ᵀ := rfl
     rwa [this, det_transpose]
@@ -124,7 +124,7 @@ theorem germ_derivation_evaluation : GermDerivationEvaluation := by
     have hMg : extendLie *ᵥ g = 0 := by
       funext b
       calc (extendLie *ᵥ g) b = ∑ c, (∑ i, u b (𝒢.T i) * 𝒢.D i (f (I c))) * g c :=
-            Finset.sum_congr rfl fun c _ => by rw [← derivation_apply_eq_sum_basis_apply 𝒢 hExp (u b) (f (I c))]; rfl
+            Finset.sum_congr rfl fun c _ => by rw [← derivation_apply_eq_sum_basis_apply 𝒢 hDerivDecomp (u b) (f (I c))]; rfl
         _ = ∑ i, u b (𝒢.T i) * ∑ c, g c * 𝒢.D i (f (I c)) := by
             simp only [Finset.sum_mul, Finset.mul_sum]
             rw [Finset.sum_comm]
@@ -133,7 +133,7 @@ theorem germ_derivation_evaluation : GermDerivationEvaluation := by
     exact congrFun (eq_zero_of_mulVec_eq_zero hMLe5 hMg)
   have hVanish2 : ∀ d : Derivation ℚ 𝒢.K 𝒢.K, (∀ c, d (f (I c)) = 0) → ∀ l, d (f l) = 0 := by
     intro d hd l
-    have htop := span_eq_top_of_independent_card_eq_dim 𝒢 hExp hLinearIndependent2 (Sum.elim v u) hB.1.1 (by rw [Fintype.card_sum, hB.2])
+    have htop := span_eq_top_of_independent_card_eq_dim 𝒢 hDerivDecomp hLinearIndependent2 (Sum.elim v u) hB.1.1 (by rw [Fintype.card_sum, hB.2])
     obtain ⟨w, hw⟩ := (Submodule.mem_span_range_iff_exists_fun 𝒢.K).mp (htop ▸ Submodule.mem_top : d ∈ _)
     rw [Fintype.sum_sum_type] at hw
     have happ : ∀ y, (∀ k, v k y = 0) → d y = ∑ b, w (Sum.inr b) * u b y := fun y hy => by

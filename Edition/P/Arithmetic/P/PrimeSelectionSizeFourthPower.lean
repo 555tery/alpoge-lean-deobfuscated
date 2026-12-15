@@ -6,7 +6,7 @@ formula and an exponential estimate for a cubic polynomial.
 import P.Arithmetic.P.PrimeSelectionTowerPrerequisites
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm
+open ArithmeticCore.Gadget
 
 namespace SelectionSizeFourthPowerBound
 

@@ -32,7 +32,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
     (num : β → MvPolynomial α (WittVector p K))
     (e : σ → α) (u : α) (τ : α ⊕ β → ℝ) (γ t₀ : ℝ) (hden : den.totalDegree ≤ N)
     (hnum : ∀ l, (num l).totalDegree ≤ N) (hFrob : denominatorFrobeniusPower p K n (β := β) den ≠ 0)
-    (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) (hFrameCond : WeightedCopyFamily p K n den num e u τ γ κ k) :
+    (hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ t₀) (hSetup22 : WeightedCopyFamily p K n den num e u τ γ κ k) :
     IsLiftData p K n den num e u τ (a * γ + t₀ * (((n * N + N + 1) * 1 : ℕ) : ℝ)) a a κ
       (n * (b - 1) + n + a) (b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1) := by
   have := Fintype.ofFinite α
@@ -41,13 +41,13 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
   have hab : ∀ x : ℕ, x ≤ N + κ + 2 * k + 1 → a * x ≤ b := fun x hx =>
     hb ▸ (Nat.mul_le_mul_left a hx).trans (Nat.le_succ _)
   classical
-  obtain ⟨m, P, R, A, h, hPR, hARel, hhom, hY⟩ := hFrameCond
+  obtain ⟨m, P, R, A, h, hPR, hARel, hhom, hY⟩ := hSetup22
   obtain ⟨hRegular, -, -, hIterRegular, -⟩ := jump_iterate_property p K n
   obtain ⟨T, hTAdd, hFirst, hHomogeneous, hTSpec⟩ := hRegular α β den num N 1 hn one_pos hden hnum hFrob
   set k' : ℕ := b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1 with hk'
   set D := denominatorFrobeniusPower p K n (β := β) den with hDDef
   set H : JetCoeffIndex K n (α ⊕ β) := wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) with hHDef
-  set stageCost : JetCoeffIndex K n (α ⊕ β) := leftVariableFrobeniusPower p K n (β := β) u with hxb
+  set jetCoeff : JetCoeffIndex K n (α ⊕ β) := leftVariableFrobeniusPower p K n (β := β) u with hxb
   have ht₀ : 0 ≤ t₀ := (hτ (.inl u)).1.trans (hτ (.inl u)).2
   have hUnitBounds : ∀ l : α ⊕ β, 0 ≤ (1 : α ⊕ β → ℝ) l ∧ (1 : α ⊕ β → ℝ) l ≤ 1 :=
       fun _ => ⟨zero_le_one, le_rfl⟩
@@ -57,11 +57,11 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
         (hhom.rename_isHomogeneous
       (f := fun s => (Sum.inl (e s) : α ⊕ β)))
     exact mem_weightAtMost_iff.2 fun c hc => le_of_eq (mem_exactWeight_iff.1 h1 c hc)
-  have hLeftCoordWeight : stageCost ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 1 := coord_var_mem_weight_at_most_one hn (Sum.inl u : α ⊕ β)
-  have hWeightMem : ∀ x : JetCoeffIndex K n α, x ∈ weightAtMost p _ K 1 (a * k) →
+  have hLeftCoordWeight : jetCoeff ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 1 := coord_var_mem_weight_at_most_one hn (Sum.inl u : α ⊕ β)
+  have hWeightMap : ∀ x : JetCoeffIndex K n α, x ∈ weightAtMost p _ K 1 (a * k) →
       pull p K n Sum.inl x ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 (a * k) :=
     fun x hx => (hIterRegular Sum.inl Sum.inl_injective).1 1 _ x hx
-  have hT2 : ∀ x : JetCoeffIndex K n (α ⊕ β), x ∈ weightAtMost p _ K 1 (a * k) → T x ∈ weightAtMost p _ K 1 k' := fun x hx =>
+  have hTWeight : ∀ x : JetCoeffIndex K n (α ⊕ β), x ∈ weightAtMost p _ K 1 (a * k) → T x ∈ weightAtMost p _ K 1 k' := fun x hx =>
     mem_weight_at_most_of_le16 (hHomogeneous 1 1 _ x zero_le_one hUnitBounds hx) (by
       have h1 : a * k + (n * N + N + 1) * 1 ≤ k' := by rw [hk']; omega
       have h2 := (Nat.cast_le (α := ℝ)).2 h1
@@ -76,19 +76,19 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
   refine ⟨𝒳, ?_, ?_, ?_, h, hARel, hhom, ?_⟩
   · refine Submodule.span_le.2 ?_
     rintro _ ⟨f, rfl⟩
-    exact hT2 _ (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.1)
+    exact hTWeight _ (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.1)
   · refine Submodule.span_le.2 ?_
     rintro _ ⟨f, rfl⟩
     exact hHomogeneous τ t₀ _ _ ht₀ hτ (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).1)
   · have gen : ∀ f : Fin a → Fin m, ∃ B ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 k',
-        D ^ (n * (b - 1) + n + a) * (T (∏ j, P (f j)) - stageCost ^ a * B) ∈
+        D ^ (n * (b - 1) + n + a) * (T (∏ j, P (f j)) - jetCoeff ^ a * B) ∈
           relationSpace p K n k' (rel p K n den num) * weightAtMost p _ K 1 k' := by
       intro f
-      refine ⟨T (∏ j, R (f j)), hT2 _ (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.2.1), ?_⟩
-      have hEvalZero := jet_relation_prod_sub_pow_mul_prod (den := den) (num := num) (fun j => P (f j))
-          (fun j => R (f j)) stageCost
+      refine ⟨T (∏ j, R (f j)), hTWeight _ (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.2.1), ?_⟩
+      have hDiffMem12 := jet_relation_prod_sub_pow_mul_prod (den := den) (num := num) (fun j => P (f j))
+          (fun j => R (f j)) jetCoeff
         fun j => (hPR (f j)).2.2.2.2
-      have hIndexWeightEq : ∏ j, P (f j) - stageCost ^ a * ∏ j, R (f j) ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 b := by
+      have hIndexWeightEq : ∏ j, P (f j) - jetCoeff ^ a * ∏ j, R (f j) ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 b := by
         refine sub_mem (mem_weight_at_most_of_le16 (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.1) ?_)
           (mem_weight_at_most_of_le16 (mul_mem_weightAtMost (pow_mem_weight_le hLeftCoordWeight a)
               (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.2.1)) ?_)
@@ -97,15 +97,15 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
           have h' : ((a * (1 + k) : ℕ) : ℝ) ≤ (b : ℝ) := by exact_mod_cast this
           push_cast at h' ⊢
           linarith [h']
-      have hT := hTSpec b _ hb1 hIndexWeightEq hEvalZero
+      have hT := hTSpec b _ hb1 hIndexWeightEq hDiffMem12
       rw [hWeightStep2] at hT
-      have hTDiff : T (∏ j, P (f j) - stageCost ^ a * ∏ j, R (f j)) =
-          T (∏ j, P (f j)) - stageCost ^ a * T (∏ j, R (f j)) := by
+      have hTDiff : T (∏ j, P (f j) - jetCoeff ^ a * ∏ j, R (f j)) =
+          T (∏ j, P (f j)) - jetCoeff ^ a * T (∏ j, R (f j)) := by
         rw [map_sub, hxb, left_variable_frobenius_power_eq_pull, ← map_pow, hTAdd]
       rw [hTDiff] at hT
       have hmul := mul_mem_submodule_mul_weight_at_most6 hT (pow_mem_weight_le hD (n + a))
-      have heq : D ^ (n * (b - 1)) * (T (∏ j, P (f j)) - stageCost ^ a * T (∏ j, R (f j))) * D ^ (n + a) =
-          D ^ (n * (b - 1) + n + a) * (T (∏ j, P (f j)) - stageCost ^ a * T (∏ j, R (f j))) := by ring
+      have heq : D ^ (n * (b - 1)) * (T (∏ j, P (f j)) - jetCoeff ^ a * T (∏ j, R (f j))) * D ^ (n + a) =
+          D ^ (n * (b - 1) + n + a) * (T (∏ j, P (f j)) - jetCoeff ^ a * T (∏ j, R (f j))) := by ring
       rw [heq] at hmul
       refine relation_space_mul_weight_at_most_mono _ (by rw [hk']; omega) ?_ hmul
       have h1 : b + n * N * b + (a + n) * N ≤ k' := by rw [hk']; omega
@@ -122,27 +122,27 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
       obtain ⟨B₁, hB₁, h₁⟩ := hx
       obtain ⟨B₂, hB₂, h₂⟩ := hy
       refine ⟨B₁ + B₂, add_mem hB₁ hB₂, ?_⟩
-      have e : D ^ (n * (b - 1) + n + a) * (x + y - stageCost ^ a * (B₁ + B₂)) =
-          D ^ (n * (b - 1) + n + a) * (x - stageCost ^ a * B₁) + D ^ (n * (b - 1) + n + a) *
-              (y - stageCost ^ a * B₂) := by ring
+      have e : D ^ (n * (b - 1) + n + a) * (x + y - jetCoeff ^ a * (B₁ + B₂)) =
+          D ^ (n * (b - 1) + n + a) * (x - jetCoeff ^ a * B₁) + D ^ (n * (b - 1) + n + a) *
+              (y - jetCoeff ^ a * B₂) := by ring
       rw [e]
       exact add_mem h₁ h₂
     | smul c x _ hx =>
       obtain ⟨B, hB, h₁⟩ := hx
       refine ⟨c • B, Submodule.smul_mem _ c hB, ?_⟩
-      have e : D ^ (n * (b - 1) + n + a) * (c • x - stageCost ^ a * (c • B)) =
-          c • (D ^ (n * (b - 1) + n + a) * (x - stageCost ^ a * B)) := by
+      have e : D ^ (n * (b - 1) + n + a) * (c • x - jetCoeff ^ a * (c • B)) =
+          c • (D ^ (n * (b - 1) + n + a) * (x - jetCoeff ^ a * B)) := by
         simp only [Algebra.smul_def]
         ring
       rw [e]
       exact Submodule.smul_mem _ c h₁
   · set Y : JetCoeffIndex K n (α ⊕ β) := ∑ i, pull p K n Sum.inl (A i) * P i with hYDef
-    have hYAux3 : Y ^ a = ∑ f : Fin a → Fin m, pull p K n Sum.inl (∏ j, A (f j)) * ∏ j, P (f j) := by
+    have hYPow : Y ^ a = ∑ f : Fin a → Fin m, pull p K n Sum.inl (∏ j, A (f j)) * ∏ j, P (f j) := by
       rw [hYDef, ← Fin.prod_const, Finset.prod_univ_sum (fun _ => Finset.univ)
         (fun _ i => pull p K n Sum.inl (A i) * P i), Fintype.piFinset_univ]
       refine Finset.sum_congr rfl fun f _ => ?_
       rw [Finset.prod_mul_distrib, map_prod]
-    have hEvalZero : VanishesOnGraph p K n den num ((D * H) ^ a - Y ^ a) := jet_relation_pow_sub_pow a hY
+    have hDiffMem12 : VanishesOnGraph p K n den num ((D * H) ^ a - Y ^ a) := jet_relation_pow_sub_pow a hY
     have hYWeight : Y ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 (k + k) :=
       Submodule.sum_mem _ fun i _ => mul_mem_weightAtMost
           ((hIterRegular Sum.inl Sum.inl_injective).1 1 _ _ (hPR i).2.2.2.1) (hPR i).2.1
@@ -151,7 +151,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
           (mem_weight_at_most_of_le16 (pow_mem_weight_le hYWeight a) ?_)
       · exact_mod_cast hab (N + κ) (by omega)
       · exact_mod_cast hab (k + k) (by omega)
-    have hT := hTSpec b _ hb1 hIndexWeightEq hEvalZero
+    have hT := hTSpec b _ hb1 hIndexWeightEq hDiffMem12
     rw [hWeightStep2] at hT
     have hDProp : (D * H) ^ a = pull p K n Sum.inl
         (((evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0 ^ p ^ (n - 1) * wittFrobeniusSubstitution p _ K
@@ -163,7 +163,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
       conv_lhs => rw [← mul_one ((D * H) ^ a), hDProp, hTAdd, hFirst, ← hDProp]
     have hTY : T (Y ^ a) = ∑ f : Fin a → Fin m,
         pull p K n Sum.inl (∏ j, A (f j)) * T (∏ j, P (f j)) := by
-      rw [hYAux3, map_sum]
+      rw [hYPow, map_sum]
       exact Finset.sum_congr rfl fun f _ => hTAdd _ _
     have heq : D ^ (n * (b - 1) + n + a) * H ^ a =
         D ^ (n * (b - 1)) * T ((D * H) ^ a - Y ^ a) +
@@ -187,7 +187,7 @@ private theorem denominator_bound_of_quantitative_inputs (jump_iterate_property 
       exact_mod_cast h1
     · refine Submodule.mul_mem_mul (le_sup_left (a := 𝒳) (hgen f)) ?_
       refine mem_weight_at_most_of_le16 (mul_mem_weightAtMost (pow_mem_weight_le hD _)
-          (hWeightMem _ (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.2.2.1))) ?_
+          (hWeightMap _ (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.2.2.1))) ?_
       have h1 : n * (b - 1) * N ≤ n * N * b := by
         rw [show n * (b - 1) * N = n * N * (b - 1) by ring]
         exact Nat.mul_le_mul_left _ (Nat.sub_le _ _)
@@ -242,9 +242,9 @@ theorem ArithmeticBoundInputs.witt_membership_bound : holdsAfterForwardStep Weig
     nlinarith
   refine ⟨n * (a * (N + κ + 2 * k + 1) + 1 - 1) + n + a,
     (a * (N + κ + 2 * k + 1) + 1) + n * N * (a * (N + κ + 2 * k + 1) + 1) + (a + n) * N + a * k +
-      (n * N + N + 1) * 1, ?_, fun p _ K α β σ _ _ _ _ den num e u τ γ t₀ hden hnum hFrob hτ hFrameCond =>
+      (n * N + N + 1) * 1, ?_, fun p _ K α β σ _ _ _ _ den num e u τ γ t₀ hden hnum hFrob hτ hSetup22 =>
       denominator_bound_of_quantitative_inputs quantitative_inputs N hn k κ a _ rfl p K α β σ den num e u τ γ t₀ hden hnum
-        hFrob hτ hFrameCond⟩
+        hFrob hτ hSetup22⟩
   refine le_trans ?_ (add_add_two_pow_nine_le_forward_step hG (n + N + k + κ + a))
   set S := A + (n + N + k + κ + a) + 2 with hS4
   have hS : 2 ≤ S := by omega

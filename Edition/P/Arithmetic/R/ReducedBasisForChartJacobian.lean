@@ -56,7 +56,7 @@ theorem ChartExpressionBounds.exists_integral_basis_pair_of_bounds (hT : ChartTr
   obtain ⟨u, hu, hli, hSpan⟩ : ∃ u : Fin (weightSpaceDimension s.σ.g k.1) → X.K,
       (∀ a, X.BoundedSectionRepresentation J e (la s.σ.baseChart) k.1 (G^[5 + 140] b) (u a)) ∧
       LinearIndependent X.F u ∧ Submodule.span X.F (Set.range u) = X.indexedComponent k.1 :=
-    Datum3.IsFourCanonicalChart.exists_bounded_pluricanonical_basis hG hg hgb hdb hcb he (C.isChart_ev_range (s.σ.base 0)) (C.isChart_ev_range (s.σ.base 1))
+    Datum3.IsFourCanonicalChart.exists_bounded_pluricanonical_basis hG hg hgb hdb hcb he (C.localCharts (s.σ.base 0)) (C.localCharts (s.σ.base 1))
       C.covers (by omega) hKindsBound
   have hs0 : s.PolynomialSizeBound (G^[0] b) := hs
   have hm : weightSpaceDimension s.σ.g k.1 ≤ H b := hGH 9 (by norm_num) (weightSpaceDimension_le_iterate hG hgb hKindsBound)

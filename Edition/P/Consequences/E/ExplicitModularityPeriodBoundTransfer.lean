@@ -30,7 +30,8 @@ private theorem rpow_le_of_level_dvd {M N : ℕ} {s S : ℝ} (hM : 1 ≤ M) (hNM
         (rpow_nonneg (Nat.cast_nonneg _) _)
 
 private theorem exists_fricke_form_with_level_bounds (hU : CompatiblePeriodPairExists) (hE : WeierstrassLFunction)
-    (hF : MinimalLevelOfFrickeEigenform) (hC : weightedRadicalDividesLevel) (hL : MinimalLevelDividesWeightedRadicalMul) (hMod : WeierstrassFrickeModularity)
+    (hF : MinimalLevelOfFrickeEigenform) (hC : weightedRadicalDividesLevel) (hL : MinimalLevelDividesWeightedRadicalMul)
+        (hMod : WeierstrassFrickeModularity)
     (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0) (hW : ImportedIsGloballyMinimal W) :
     ∃ (L : PeriodPair) (M : ℕ) (f : CuspForm (Gamma0 M) 2), isCompatibleModularCurveData W L f ∧
       IsFrickeEigenform f ∧ curveWeightedRadical W ∣ M ∧ M ∣ 2 ^ 12 * 3 ^ 3 * curveWeightedRadical W := by

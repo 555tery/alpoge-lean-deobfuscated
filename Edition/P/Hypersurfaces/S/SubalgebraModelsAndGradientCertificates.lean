@@ -80,12 +80,12 @@ theorem exists_generators_head_one_of_fg (A : Subalgebra k E) (h : A.FG) : ∃ (
   intro a ha
   exact ⟨(s.equivFin ⟨a, ha⟩).succ, by simp⟩
 
-theorem bound {p q : ℕ} (a : Fin p → ℕ) (B : Fin p → ℝ) (y : Fin (q + 1) → ℂ) (hyPos : y 0 = 1) (v : Fin p → ℝ) (g : ℝ)
+theorem bound {p q : ℕ} (a : Fin p → ℕ) (B : Fin p → ℝ) (y : Fin (q + 1) → ℂ) (hHeadOne : y 0 = 1) (v : Fin p → ℝ) (g : ℝ)
     (hWitness : ∀ R : ℝ, 1 ≤ R → (∀ i, ‖y i‖ ≤ R) → ∀ b, v b ≤ B b * R ^ a b)
     (hg : ∀ S : ℝ, (∀ b, v b ≤ S) → g ≤ p.factorial * S ^ (2 * p)) :
     g ≤ (p.factorial * (∑ b, |B b|) ^ (2 * p)) * ∑ i, ‖y i ^ ((∑ b, a b) * p)‖ ^ 2 := by
   obtain ⟨i, hi⟩ := Finite.exists_max fun i => ‖y i‖
-  have hSizeBound8 : 1 ≤ ‖y i‖ := by simpa [hyPos] using hi 0
+  have hSizeBound8 : 1 ≤ ‖y i‖ := by simpa [hHeadOne] using hi 0
   have importedConstantZero : 0 ≤ ∑ b, |B b| := Finset.sum_nonneg fun _ _ => abs_nonneg _
   refine (hg ((∑ b, |B b|) * ‖y i‖ ^ ∑ b, a b) fun b => (hWitness _ hSizeBound8 hi b).trans ?_).trans ?_
   · refine mul_le_mul ((le_abs_self _).trans (Finset.single_le_sum (f := fun b => |B b|) (fun _ _ => abs_nonneg _)

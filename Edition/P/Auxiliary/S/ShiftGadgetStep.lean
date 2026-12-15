@@ -32,7 +32,8 @@ lemma decodable_sum {ν : (R → F) → N} (h : IsCheapDecodable Γ c ν) (r : �
     (pow_mono_exponent (c := 0) zero_le)).mono ((mul_le_pow_add (self_le_pow_self 2) le_rfl).trans (pow_mono_exponent (by omega))) le_rfl
 
 lemma block_slots : Condition z (card H + 4) (UniformBounds2 z H) :=
-  (Condition.abelianProd (Condition.abelianProd Condition.fin (Condition.constantLift H)) (Condition.constantLift (Bool ⊕ Unit))).mono (by simp; omega)
+  (Condition.abelianProd (Condition.abelianProd Condition.fin (Condition.constantLift H)) (Condition.constantLift
+      (Bool ⊕ Unit))).mono (by simp; omega)
 
 lemma weight_le (h β ld : ℕ) (s : TriState) : translationEdgeArity h β ld s ≤ ld + 1 + 2 * β * h := by
   cases s <;> simp [translationEdgeArity]
@@ -42,7 +43,8 @@ include hr
 
 lemma decodable_total_weight : IsCheapDecodable Γ (2 * c + 2 * (card H + 4 + (ld + 1 + 2 * β * card H)) + 410)
     fun ω => ∑ i, activeChoiceLoad β ld (r ω) (fun i => ω (slotMap i)) i :=
-  decodable_sum hr slotMap (fun i n t => if i.1.1 < n ∧ t = 1 then translationEdgeArity (card H) β ld (decodeChoice i.2) else 0) block_slots
+  decodable_sum hr slotMap (fun i n t => if i.1.1 < n ∧ t = 1 then translationEdgeArity (card H) β ld
+      (decodeChoice i.2) else 0) block_slots
     fun i n t => by split_ifs; exacts [weight_le .., zero_le]
 
 lemma decodable_offset (i : UniformBounds2 z H) : IsCheapDecodable Γ (2 * c + 2 * (card H + 4 + (ld + 1 + 2 * β * card H)) + 410)
@@ -51,21 +53,25 @@ lemma decodable_offset (i : UniformBounds2 z H) : IsCheapDecodable Γ (2 * c + 2
     (if i'.1.1 < n ∧ t = 1 then translationEdgeArity (card H) β ld (decodeChoice i'.2) else 0) else 0) block_slots
     fun i n t => by split_ifs; exacts [weight_le .., zero_le, zero_le]
 
-lemma decodable_badLocus (i : Option (Fin z × H)) : IsCheapDecodable Γ (2 * c + 2 * card H + 2000) fun ω => badLocus (r ω) (fun i => ω (slotMap i)) i := by
+lemma decodable_badLocus (i : Option (Fin z × H)) : IsCheapDecodable Γ (2 * c + 2 * card H + 2000) fun ω =>
+    badLocus (r ω) (fun i => ω (slotMap i)) i := by
   rcases i with _ | j
   · have h := (hr.left_independent_input_proof slotMap (fun i n t => ¬ i.1.1 < n ∧ t = 1) block_slots).map (· ≠ 0)
     exact (h.mono (by omega)).congr fun ω => by simp [badLocus]
-  · exact ((hr.pair2 (IsCheapDecodable.pi_family fun t => IsCheapDecodable.eval_coord (slotMap (j, t)))).map fun s => j.1 < s.1 ∧ ¬ IsOneHot s.2).mono
+  · exact ((hr.pair2 (IsCheapDecodable.pi_family fun t => IsCheapDecodable.eval_coord (slotMap (j, t)))).map fun s =>
+      j.1 < s.1 ∧ ¬ IsOneHot s.2).mono
       (by simp; omega)
 
-lemma decodable_operator (fl : G → Equiv.Perm H) (A : H → TranslationFactorFamily 𝓦.W H G β ld) (slotLabel : H → Fin z × H → Bool × Fin β → Λ)
+lemma decodable_operator (fl : G → Equiv.Perm H) (A : H → TranslationFactorFamily 𝓦.W H G β ld) (slotLabel : H →
+    Fin z × H → Bool × Fin β → Λ)
     (v : H) (i : UniformBounds2 z H ⊕ Option (Fin z × H)) : IsCheapDecodable Γ (3 * c + 2 * (card H + (ld + 1 + 2 * β * card H)) + 2000)
     fun ω => choiceLocalFactor fl A slotLabel (r ω) (fun i => ω (slotMap i)) v i := by
   rcases i with i | i
   · exact (((hr.pair2 (IsCheapDecodable.eval_coord (slotMap i))).pair2 (decodable_offset (β := β) (ld := ld) hr slotMap i)).map fun s =>
       shiftedBlockOp (z := z) (incidentEdge fl) (fun v w => A i.1.2 (decodeChoice i.2) v fun l => w (l.map (slotLabel v i.1) id))
         (i.1.1 < s.1.1 ∧ s.1.2 = 1) s.2 v).mono (by omega)
-  · exact ((decodable_badLocus hr slotMap i).map fun (s : Prop) (_ : Λ ⊕ (H × G) × Fin z → 𝓦.W) => (indicator2 (¬ s) : LaurentPoly)).mono (by omega)
+  · exact ((decodable_badLocus hr slotMap i).map fun (s : Prop) (_ : Λ ⊕ (H × G) × Fin z → 𝓦.W) =>
+      (indicator2 (¬ s) : LaurentPoly)).mono (by omega)
 end of_power_of_two_bounds
 
 section FiniteIndexMaps
@@ -78,7 +84,8 @@ abbrev extendedSlots (component2 : R → Option (ℕ × Bool)) (U : Type) (i : �
 lemma growth_of_extended {ω} (h : Good σ (extendedSlots component2 U i) ω) : Good σ component2 fun r => ω (.inl r) := fun j =>
   le_trans (card_le_card_of_injOn Sum.inl (fun r hr => by simpa using hr) Sum.inl_injective.injOn) (h j)
 
-lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : Bool) : o097893 (fun u : U => ω (.inr (u, .inl c)) = 1) ≤ σ :=
+lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : Bool) : o097893 (fun u : U =>
+    ω (.inr (u, .inl c)) = 1) ≤ σ :=
   le_trans (card_le_card_of_injOn (fun u => .inr (u, .inl c)) (fun r hr => by simpa using hr)
     fun _ _ _ _ e => by simpa using e) (h (i, c))
 
@@ -119,10 +126,12 @@ theorem shift_step (fl : G → Equiv.Perm H) (β ld c : ℕ) : ∃ c', c ≤ c' 
     [Fintype X'] [Fintype R] [Fintype Λ] (ε : X' × H ≃ X) (component2 : R → Option (ℕ × Bool))
     (V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly) (q : (R → F) → (X → Λ → 𝒜.W) → Prop) (r : X' → (R → F) → ℕ)
     (slotLabel : H → Fin 𝒜.z × H → Bool × Fin β → Λ) (N N' : ℕ), 𝒜.withinBounds → 𝒜.k < 𝒜.km →
-    HasTranslationFactorizations 𝒜.𝓕 𝒜.p (𝒜.P.i₀ + 𝒜.k) fl β ld → boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V → (∀ o, IsCheapDecodable 𝒜.Γ c (r o)) →
+    HasTranslationFactorizations 𝒜.𝓕 𝒜.p (𝒜.P.i₀ + 𝒜.k) fl β ld → boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V →
+        (∀ o, IsCheapDecodable 𝒜.Γ c (r o)) →
     (∀ o κ, c' * r o κ ≤ 𝒜.z) → card R ≤ 𝒜.nb → card X * 𝒜.Γ.budget c' ≤ 𝒜.nb →
     (∀ κ, Good 𝒜.σ₁ component2 κ → ∑ o, (r o κ + 1) ≤ N') →
-    HasLocalProductExpansion 𝒜 c N (Good 𝒜.σ₁ component2) V (fun κ a => indicator2 (q κ a ∧ ∀ o, shiftConsistent slotLabel (r o κ) fun v => a (ε (o, v)))) →
+    HasLocalProductExpansion 𝒜 c N (Good 𝒜.σ₁ component2) V (fun κ a => indicator2 (q κ a ∧
+        ∀ o, shiftConsistent slotLabel (r o κ) fun v => a (ε (o, v)))) →
     ∃ (R' Λ' : Type) (_ : Fintype R') (_ : Fintype Λ') (extendedStep : R' → Option (ℕ × Bool))
       (V' : (R' → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly) (ι : R → R') (μ : Λ → Λ') (M : X' → (R' → F) → ℕ)
       (cm : H → (H × G) × Fin 𝒜.z → Λ'), card R' ≤ card R + 3 * card X * 𝒜.z ∧ boundedProductExpansion 𝒜.P (𝒜.k + 1) 𝒜.f extendedStep V' ∧
@@ -147,7 +156,8 @@ theorem shift_step (fl : G → Equiv.Perm H) (β ld c : ℕ) : ∃ c', c ≤ c' 
     (fun κ a u => u.2.1 < r u.1 κ → ∀ v t, a (ε (u.1, v)) (slotLabel v u.2 (true, t)) =
       a (ε (u.1, v + u.2.2)) (slotLabel (v + u.2.2) u.2 (false, t)))
     (fun κ a u s => if u.2.1 < r u.1 κ then
-      permutationContraction (𝓦 := (𝒜.next 1).currentFamily) fl (A u.2.2) (fun v t => a (ε (u.1, v)) (slotLabel v u.2 t)) s else indicator2 (s = none))
+      permutationContraction (𝓦 := (𝒜.next 1).currentFamily) fl (A u.2.2) (fun v t => a (ε (u.1,
+          v)) (slotLabel v u.2 t)) s else indicator2 (s = none))
     (fun κ a u => centeredMatrixOfCode (u.2.1 < r u.1 κ)
       (permutationContraction (𝓦 := (𝒜.next 1).currentFamily) fl (A u.2.2) fun v t => a (ε (u.1, v)) (slotLabel v u.2 t)))
     (fun κ a u => by
@@ -163,17 +173,22 @@ theorem shift_step (fl : G → Equiv.Perm H) (β ld c : ℕ) : ∃ c', c ≤ c' 
     ∑ i, activeChoiceLoad β ld (r o fun i => ω (.inl i)) (fun i => ω (slotMap o i)) i
   have hM : ∀ o ω, M o ω ≤ c' * r o fun i => ω (.inl i) := fun o ω =>
     (sum_active_choice_load_le _).trans (Nat.mul_le_mul_right _ (by omega))
-  have hMatrixBound : ∀ o, IsCheapDecodable 𝒜.Γ c₁ (M o) := fun o => (decodable_total_weight ((hr o).comp Sum.inl) (slotMap o)).mono (by omega)
-  have s2 := HasLocalProductExpansion.expand_linked_factors (𝒜 := 𝒜.next 1) (Q := Unit) (en := permutationEdgeEndpoint fl) (c₂ := 2 * card H + card (H × G) + 10)
+  have hMatrixBound : ∀ o, IsCheapDecodable 𝒜.Γ c₁ (M o) := fun o => (decodable_total_weight ((hr o).comp Sum.inl)
+      (slotMap o)).mono (by omega)
+  have s2 := HasLocalProductExpansion.expand_linked_factors (𝒜 := 𝒜.next 1) (Q := Unit) (en :=
+      permutationEdgeEndpoint fl) (c₂ := 2 * card H + card (H × G) + 10)
     (U := (H × G) × Fin 𝒜.z) (C' := UniformBounds2 𝒜.z H ⊕ Option (Fin 𝒜.z × H)) (N' := n₁ * N')
-    (shareChannel := fun ω a => indicator2 (q (fun i => ω (.inl i)) a)) ((Condition.abelianProd (Condition.constantLift _) Condition.fin).mono (by omega))
+    (shareChannel := fun ω a => indicator2 (q (fun i => ω (.inl i)) a)) ((Condition.abelianProd
+        (Condition.constantLift _) Condition.fin).mono (by omega))
     ((Condition.sum2 block_slots (show Condition 𝒜.z (1 + card H + 0 + 1) (Option (Fin 𝒜.z × H)) by
       rw [Condition, Fintype.card_option]
-      exact add_le_pow_add_succ (c := 1 + card H) (c' := 0) (Condition.abelianProd Condition.fin (Condition.constantLift H)) (pow_zero _).ge)).mono (by omega))
+      exact add_le_pow_add_succ (c := 1 + card H) (c' := 0) (Condition.abelianProd Condition.fin
+          (Condition.constantLift H)) (pow_zero _).ge)).mono (by omega))
     (fun _ v o => ε (o, v)) (fun _ _ _ _ h => congrArg Prod.fst (ε.injective h)) id
     (fun _ o v s => (hMatrixBound o).map fun m => (∃ c, permutationEdgeEndpoint fl s.1 c = v) ∧ s.2 < m)
     (fun _ o v i => hc₁ ▸ decodable_operator (𝓦 := (𝒜.next 1).currentFamily) ((hr o).comp Sum.inl) (slotMap o) fl A slotLabel v i)
-    (fun _ o ω => encoded_product_linked_expansion (𝓦 := (𝒜.next 1).currentFamily) fl A hA' slotLabel (fun i => ω (slotMap o i)) ((hM o ω).trans (hz ..)))
+    (fun _ o ω => encoded_product_linked_expansion (𝓦 := (𝒜.next 1).currentFamily) fl A hA' slotLabel (fun i =>
+        ω (slotMap o i)) ((hM o ω).trans (hz ..)))
     (fun ω hω => by
       rw [Fintype.sum_unique, ← hL, ← hn₁, ← mul_sum]
       exact Nat.mul_le_mul_left _ (hN _ (growth_of_extended hω)))

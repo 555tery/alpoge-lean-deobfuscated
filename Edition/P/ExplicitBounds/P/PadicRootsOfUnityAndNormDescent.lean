@@ -9,7 +9,7 @@ import P.ExplicitBounds.A.AffineChartsAndArithmeticPoints
 import P.ExplicitBounds.A.AbelianVarietyPointsAndUniformization
 import P.ExplicitBounds.P.PlacesFromPadicEmbeddings
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open NumberField
 section
@@ -23,9 +23,9 @@ theorem antitone_of_le {m m' : ℕ} {g : RingAut RationalAlgebraicClosure} (h : 
 
 end
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 variable {l : ℕ} [hl : Fact l.Prime] (τ : ℤ√2 →+* PadicAlgCl l)
 variable {τ}
@@ -45,9 +45,9 @@ theorem exists_finset_fixed_implies_mem_fixing_group (M : AlgebraicIntermediateF
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_mul, map_ratCast, hg _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))]
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6
 
-namespace ArithBounds.importedTwoVarietyStatement.IndexSet
+namespace ArithBounds.Embedding6.IndexSet
 
 open NumberField Module IntermediateField Polynomial
 variable {p : ℕ} [hp : Fact p.Prime]
@@ -80,9 +80,9 @@ theorem one_le_norm_sub_of_distinct_roots2 {ζ ξ : PadicAlgCl p} {N : ℕ} (hN 
     have := geom_sum_mul η N
     rw [h3, sub_self] at this
     exact (mul_eq_zero.1 this).resolve_right h5
-  have hAuxBound := norm_sum_lt (Finset.range N) one_pos fun i _ => h6 i
-  rw [Finset.sum_sub_distrib, h7] at hAuxBound
-  exact hN (ImportedEmbedding.norm_natCast_lt_one_iff_dvd.1 (by simpa using hAuxBound))
+  have hBound104 := norm_sum_lt (Finset.range N) one_pos fun i _ => h6 i
+  rw [Finset.sum_sub_distrib, h7] at hBound104
+  exact hN (torsionInput.norm_natCast_lt_one_iff_dvd.1 (by simpa using hBound104))
 
 theorem exists_root_close_of_pow_near_one {x : PadicAlgCl p} {N : ℕ} (hN : N ≠ 0)
     (h : ‖x ^ N - 1‖ < 1) :
@@ -108,7 +108,7 @@ theorem norm_mem_adjoin_roots_eq_norm_base (E : IntermediateField ℚ_[p] (Padic
   have : FiniteDimensional E (adjoin E (T : Set (PadicAlgCl p))) :=
     finiteDimensional_adjoin fun x _ => Algebra.IsIntegral.isIntegral x
   generalize hL : adjoin E (T : Set (PadicAlgCl p)) = L at *
-  have hLimit4 := algHom_ext_of_eq_adjoin E (K := PadicAlgCl p) hL.symm
+  have hAlgHomExt := algHom_ext_of_eq_adjoin E (K := PadicAlgCl p) hL.symm
   have hsub : (T : Set (PadicAlgCl p)) ⊆ L := hL ▸ subset_adjoin E _
   have iso : ∀ (σ : L →ₐ[E] PadicAlgCl p) (y : L), ‖σ y‖ = ‖(y : PadicAlgCl p)‖ := by
     intro σ y
@@ -132,7 +132,7 @@ theorem norm_mem_adjoin_roots_eq_norm_base (E : IntermediateField ℚ_[p] (Padic
     (fun y => ?_) L.val (Finset.mem_univ _)
   · simp at this
   · by_contra h1
-    refine hNonzero (hLimit4 fun t ht => ?_)
+    refine hNonzero (hAlgHomExt fun t ht => ?_)
     obtain ⟨N, h2, h3⟩ := hT ht
     have h4 : (⟨t, hsub ht⟩ : L) ^ N = 1 := Subtype.ext h3
     by_contra h5
@@ -199,18 +199,18 @@ theorem inertia_fixed_norm_descent : InertiaFixedNormDescent2 := by
   rcases hx.eq_or_lt with h5 | h5
   · have : FiniteDimensional ℚ ℚ⟮x⟯ := adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)
     have : NumberField ℚ⟮x⟯ := ⟨⟩
-    obtain ⟨N, h6, h7, -, hAuxBound⟩ :=
+    obtain ⟨N, h6, h7, -, hBound104⟩ :=
       exists_exponent_pow_near_one (e.comp (algebraMap ℚ⟮x⟯ RationalAlgebraicClosure))
     obtain ⟨ζ, hGrowth, hAux2⟩ :=
-      exists_root_close_of_pow_near_one h6 (hAuxBound ⟨x, mem_adjoin_simple_self ℚ x⟩ h5)
+      exists_root_close_of_pow_near_one h6 (hBound104 ⟨x, mem_adjoin_simple_self ℚ x⟩ h5)
     replace hAux2 : ‖e x - ζ‖ < 1 := hAux2
     have hEleven := norm_sub_lt ((iso _).trans_lt hAux2) hAux2
     rwa [map_sub, hγ ζ (subset_adjoin _ _ ⟨N, h7, hGrowth⟩), sub_sub_sub_cancel_right] at hEleven
   · exact norm_sub_lt ((iso _).trans_lt h5) h5
 
-end ArithBounds.importedTwoVarietyStatement.IndexSet
+end ArithBounds.Embedding6.IndexSet
 
-namespace ArithBounds.importedTwoVarietyStatement
+namespace ArithBounds.Embedding6
 
 open MvPolynomial
 variable {J : Type} [Fintype J] {ι : J → Type} [∀ j, Fintype (ι j)]
@@ -257,8 +257,8 @@ theorem exists_defined_generators_of_galois_vanishing {σ : Type} (k : Algebraic
     rw [Finset.sum_apply]
     refine (Finset.sum_congr rfl fun a _ => ?_).trans h6
     have h7 : ∀ d, g.1 (c d a) = c d a := fun d => (c d a).2 g
-    have hAuxBound : ∀ y, g.1 (g⁻¹.1 y) = y := fun y => g.1.apply_symm_apply y
-    simp only [F, map_mul, eval_C, map_sum, eval_monomial, Finsupp.prod, map_prod, map_pow, h7, hAuxBound]
+    have hBound104 : ∀ y, g.1 (g⁻¹.1 y) = y := fun y => g.1.apply_symm_apply y
+    simp only [F, map_mul, eval_C, map_sum, eval_monomial, Finsupp.prod, map_prod, map_pow, h7, hBound104]
     exact mul_comm _ _
 
-end ArithBounds.importedTwoVarietyStatement
+end ArithBounds.Embedding6

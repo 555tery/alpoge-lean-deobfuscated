@@ -49,7 +49,8 @@ theorem prod_pow_mem_weight_at_most {κ : Type} (s : Finset κ) (x : κ → Coor
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 theorem aeval_mem_weight_at_most {ι' : Type} {depPrime : ι' → ℕ} (x : CoordIndex dep → CoordPolynomial K depPrime)
-    (hx : ∀ v, x v ∈ weightAtMost p depPrime K 1 (coordWeight p v)) {β : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K 1 β) :
+    (hx : ∀ v, x v ∈ weightAtMost p depPrime K 1 (coordWeight p v)) {β : ℝ} {Q : CoordPolynomial K dep} (hQ :
+        Q ∈ weightAtMost p dep K 1 β) :
     aeval x Q ∈ weightAtMost p depPrime K 1 β := by
   classical
   rw [Q.as_sum, map_sum]
@@ -302,9 +303,11 @@ theorem exists_generic_witt_solution {I : Ideal (MvPolynomial γ ℤ)} (hM : sat
       else 0
   have hEvalEqAlgebraMap : ∀ P, ev (PrimeFieldClosure p) (fun _ : Fin s => n) coordinateFamily2 P =
       algebraMap _ A (algebraMap (CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n) (Localization.Away δ) P) := by
-    have h : ev (PrimeFieldClosure p) (fun _ : Fin s => n) coordinateFamily2 = (IsScalarTower.toAlgHom (PrimeFieldClosure p) (Localization.Away
+    have h : ev (PrimeFieldClosure p) (fun _ : Fin s => n) coordinateFamily2 = (IsScalarTower.toAlgHom
+        (PrimeFieldClosure p) (Localization.Away
         δ) A).comp
-        (IsScalarTower.toAlgHom (PrimeFieldClosure p) (CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => n) (Localization.Away δ)) := by
+        (IsScalarTower.toAlgHom (PrimeFieldClosure p) (CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s =>
+            n) (Localization.Away δ)) := by
       refine MvPolynomial.algHom_ext fun x => ?_
       rw [ev_X]
       simp [coordinateFamily2, ι, x.2]
@@ -375,7 +378,8 @@ theorem norm_ne_zero_of_nonvanishing (hδ : zerothCoordHom p n hn c 𝓜.dl ≠ 
     (hEvalEqAlgebraMap : ∀ P, ev (PrimeFieldClosure p) (fun _ : Fin s => n) coordinateFamily2 P =
       algebraMap _ _ (algebraMap _ (Localization.Away (zerothCoordHom p n hn c 𝓜.dl)) P))
     (y : AdjoinRoot (localizedZerothCoordPolynomial 𝓜 hn c))
-    (hy : ∀ (Ω : Type) [Field Ω] [Algebra (PrimeFieldClosure p) Ω] (ψ : AdjoinRoot (localizedZerothCoordPolynomial 𝓜 hn c) →ₐ[PrimeFieldClosure p]
+    (hy : ∀ (Ω : Type) [Field Ω] [Algebra (PrimeFieldClosure p) Ω] (ψ :
+        AdjoinRoot (localizedZerothCoordPolynomial 𝓜 hn c) →ₐ[PrimeFieldClosure p]
         Ω),
       Function.Injective (ev (PrimeFieldClosure p) (fun _ : Fin s => n) fun i => WittVector.map (ψ : _ →+* Ω) (coordinateFamily2
           i)) →

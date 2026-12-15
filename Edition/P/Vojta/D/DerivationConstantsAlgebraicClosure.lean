@@ -12,7 +12,7 @@ public import P.Vojta.C.CutWeightAndSizedElementBasics
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly.FirstIntegralVolumeAssembly
 open MvPolynomial
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 
 variable {K : Type} [Field K] [CharZero K]
 
@@ -55,7 +55,7 @@ theorem derivation_eq_zero_of_root (D : Derivation ℚ K K) {p : Polynomial K} (
     (hc : ∀ n, D (p.coeff n) = 0) {x : K} (hx : p.eval x = 0) : D x = 0 := by
   induction h : p.natDegree using Nat.strong_induction_on generalizing p with
   | _ d ih =>
-    by_contra hCoeff2
+    by_contra hFactorNeZero8
     have hd : p.natDegree ≠ 0 := by
       intro h0
       rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.eval_C] at hx
@@ -63,13 +63,13 @@ theorem derivation_eq_zero_of_root (D : Derivation ℚ K K) {p : Polynomial K} (
     have hdx : (Polynomial.derivative p).eval x = 0 := by
       have := derivation_polynomial_eval_chain D p hc x
       rw [hx, D.map_zero] at this
-      exact (mul_eq_zero.1 this.symm).resolve_right hCoeff2
+      exact (mul_eq_zero.1 this.symm).resolve_right hFactorNeZero8
     have hNonzero : Polynomial.derivative p ≠ 0 := fun h0 =>
       hd (Polynomial.derivative_eq_zero.1 h0)
     have hc' : ∀ n, D ((Polynomial.derivative p).coeff n) = 0 := fun n => by
       have : ((n : K) + 1) = ((n + 1 : ℕ) : K) := by push_cast; ring
       rw [Polynomial.coeff_derivative, Derivation.leibniz, hc, smul_zero, add_zero, this, D.map_natCast, smul_zero]
-    exact hCoeff2 (ih _ (h ▸ Polynomial.natDegree_derivative_lt hd) hNonzero hc' hdx rfl)
+    exact hFactorNeZero8 (ih _ (h ▸ Polynomial.natDegree_derivative_lt hd) hNonzero hc' hdx rfl)
 
 omit [CharZero K] in
 private theorem eval_subst_eq_aeval {γ ι : Type} (y : γ → K) (w : ι → K) (G : MvPolynomial (γ ⊕ ι) ℤ) :
@@ -111,7 +111,7 @@ theorem derivation_kills_algebraic_point (hC : DualDerivationAlgIndepStatement) 
     (v : κ → Derivation ℚ K K) (hWitness : ∀ i k, v i (t k) = 0 ↔ i ≠ k) (hvy : ∀ i k, v i (y k) = 0)
     (G : MvPolynomial (γ ⊕ Option κ) ℤ) (hG : subst y G ≠ 0) (ξ : K)
     (hξ : MvPolynomial.aeval (Sum.elim y fun o : Option κ => o.elim ξ t) G = 0) (D : Derivation ℚ K K)
-    (hD2 : ∀ k, D (y k) = 0) (hDNe : ∀ i, D (t i) = 0) : D ξ = 0 := by
+    (hDy2 : ∀ k, D (y k) = 0) (hDt3 : ∀ i, D (t i) = 0) : D ξ = 0 := by
   set q := optionEquivLeft K κ (subst y G) with hq
   have hE : ∀ E : Derivation ℚ K K, (∀ k, E (y k) = 0) → ∀ n d, E ((q.coeff n).coeff d) = 0 := fun E hy n d => by
     rw [hq, optionEquivLeft_coeff_coeff]
@@ -126,7 +126,7 @@ theorem derivation_kills_algebraic_point (hC : DualDerivationAlgIndepStatement) 
       (hC K κ t v q.leadingCoeff hWitness (fun i α => hE (v i) (hvy i) _ α) hlc)
   have hc : ∀ n, D (p.coeff n) = 0 := fun n => by
     rw [hpDef, Polynomial.coeff_map]
-    exact derivation_eval_eq_zero_of_constants D _ t (fun α => hE D hD2 n α) hDNe
+    exact derivation_eval_eq_zero_of_constants D _ t (fun α => hE D hDy2 n α) hDt3
   have hx : p.eval ξ = 0 := by
     rw [hpDef, hq, ← optionEquivLeft_elim_eval, eval_subst_eq_aeval]
     exact hξ

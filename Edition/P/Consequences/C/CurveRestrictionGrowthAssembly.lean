@@ -13,7 +13,8 @@ noncomputable section
 
 namespace ArithmeticResults.Curves2
 
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
 
 namespace CurveRestrictionBounds
 
@@ -104,7 +105,8 @@ private theorem degree_compatible_mono {F K : Type} [Field F] [NumberField F] [F
     fun i j => (hAH i j).trans hH, fun j => (hB8 j).trans hH, he⟩
 
 private theorem nonempty_auxiliary_of_curve_model {k K : Type} [Field k] [CharZero k] [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K}
-    {ι : Type} [DecidableEq ι] (hLimit4 : CurveBaseChangeWithDerivations) (hK : IsCurveFunctionField k K) (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) :
+    {ι : Type} [DecidableEq ι] (hLimit4 : CurveBaseChangeWithDerivations) (hK : IsCurveFunctionField k K) (P :
+        IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)) :
     Nonempty (IndependentDifferentialExtension P) := by
   obtain ⟨E, _, _, _, _, y, -, hadj, hind, hDerivative⟩ := hLimit4 k K P.L hK
   choose D hDAux2 hD2 using fun j => hDerivative (P.pd j) 0
@@ -116,7 +118,8 @@ end CurveRestrictionBounds
 
 open CurveRestrictionBounds in
 theorem assemble_curve_restriction_bounds : CurveRestrictionBounds := by
-  intro hSelect hIterRegular hInput hRepresentation13 hTrans hPhiExists2 hTwoPLe hKeyEstimate2 hPow hValuationData hESpec3 hFiber hSlotCard hSlotBound4 hComp9 hGSize hDerivLemma hSumSpec3
+  intro hSelect hIterRegular hInput hRepresentation13 hTrans hPhiExists2 hTwoPLe hKeyEstimate2 hPow hValuationData
+      hESpec3 hFiber hSlotCard hSlotBound4 hComp9 hGSize hDerivLemma hSumSpec3
     hConsequence3 hKeyInput3 G G' hLift2 hLiftAux26 exists_theta_delta F K _ _ _ _ 𝓑 P₀ y g H q P z hS hPl hN hz
   have hG := hLift2.1
   obtain ⟨Γ, hcard, hrep, hΓ, hm⟩ := hRepresentation13 G hG F K 𝓑 P₀ y g H q hS hPl hN
@@ -228,7 +231,8 @@ theorem assemble_curve_restriction_bounds : CurveRestrictionBounds := by
       _ ≤ G^[99] (g + k) := iterate_mono_of_le hG (by norm_num) _
       _ ≤ G' (g + k) := hLift2.2 _
       _ ≤ D := hD
-  have key := hKeyEstimate2 G hG exists_theta_delta hKeyInput3 hSumSpec3 hConsequence3 hComp9 hGSize hDerivLemma F K 𝓑 M P' Y 𝒪 e Φ Φ₀ c k D L S' hBoundD hL
+  have key := hKeyEstimate2 G hG exists_theta_delta hKeyInput3 hSumSpec3 hConsequence3 hComp9 hGSize hDerivLemma
+      F K 𝓑 M P' Y 𝒪 e Φ Φ₀ c k D L S' hBoundD hL
     hcoeff hMapEq2 (fun i => ⟨hdiff i e he, by simpa using hdiff i 0 (Nat.zero_le _)⟩)
     (hDivBound e he 0 (Nat.zero_le _)) (hDivBound 0 (Nat.zero_le _) e he) β
   rw [hS'] at key

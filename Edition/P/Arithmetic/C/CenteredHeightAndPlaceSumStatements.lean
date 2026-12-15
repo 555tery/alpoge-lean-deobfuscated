@@ -42,7 +42,8 @@ def heightExtensionFromPlaceSums : Prop := infinitePlaceSumExtension → finiteP
 
 def centeredAndTranslatedHeightExtension : Prop := ∀ (F L : Type) [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L],
   (∀ g : F[X], centeredPolynomialHeight (g.map (algebraMap F L)) = finrank F L * centeredPolynomialHeight g) ∧
-    ∀ (f : F[X]) (t : F), mordell_two_step_corollary (f.map (algebraMap F L)) (algebraMap F L t) = finrank F L * mordell_two_step_corollary f t
+    ∀ (f : F[X]) (t : F), mordell_two_step_corollary (f.map (algebraMap F L)) (algebraMap F L t) =
+        finrank F L * mordell_two_step_corollary f t
 
 def centeredExtensionFromProjective : Prop := LogHeightExtension → centeredAndTranslatedHeightExtension
 

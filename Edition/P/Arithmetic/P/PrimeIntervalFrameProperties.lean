@@ -13,15 +13,15 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryThe
 
 theorem primeIntervalLocalLaws_holds : PrimeIntervalZetaLaws := by
   intro A d n W P hP
-  have hIndexJ : (0 : ℝ) ≤ W.J := by linarith [W.hGrowth3.powerBound3]
-  obtain ⟨-, h, h'⟩ := primeInterval_mem_bounds hIndexJ hP
-  obtain ⟨𝒥, hFamilySpec, -⟩ := W.hValid4.spanningFamily
+  have hJNonneg : (0 : ℝ) ≤ W.J := by linarith [W.special_linear.powerBound3]
+  obtain ⟨-, h, h'⟩ := primeInterval_mem_bounds hJNonneg hP
+  obtain ⟨𝒥, hFamilySpec, -⟩ := W.hScheme2.spanningFamily
   have eq := (hFamilySpec P h h').2
   have B := W.frameApproximation P h h'
   refine ⟨?_, B.exact, fun E a hE => ?_, fun E a β hE => ?_⟩
   · rw [eq]
-    exact schemeTensor_bound (𝒥 P h h') (ceilLogPow W.b W.J) (eta_of_scale_bounds W.hValid4.hLogLarge) fun x hx =>
-      ⟨(W.hValid4.mem x hx).1, (W.hValid4.mem x hx).2.trans (by exact_mod_cast log_pow_le_ceil)⟩
+    exact schemeTensor_bound (𝒥 P h h') (ceilLogPow W.b W.J) (eta_of_scale_bounds W.hScheme2.hLogLarge) fun x hx =>
+      ⟨(W.hScheme2.mem x hx).1, (W.hScheme2.mem x hx).2.trans (by exact_mod_cast log_pow_le_ceil)⟩
   · refine (B.controlled_approx_of_same_point E a hE).trans (le_of_eq ?_)
     simp only [Setup2.gramScale]
     push_cast

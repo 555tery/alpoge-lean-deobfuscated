@@ -14,12 +14,15 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.FramePeriodReduction
 open MvPolynomial ArithmeticCore.V.Vojta
 
-private theorem specialises_of_mapped_specialisation {G : ℕ → ℕ} (hG : Good G) (hCut : BoundedRelationsGiveSpecialisation G) {E Ω₁ ι κ : Type} [Field E]
+private theorem specialises_of_mapped_specialisation {G : ℕ → ℕ} (hG : Good G) (hCut :
+    BoundedRelationsGiveSpecialisation G) {E Ω₁ ι κ : Type} [Field E]
     [Field Ω₁] [CharZero Ω₁] [Algebra E Ω₁] [Fintype κ] (W : ι → Ω₁) (T' : Finset ι)
     (hind : AlgebraicIndependent ℚ fun t : T' => W t) (m : ℕ) (hsize : ∀ i, AlgOfSize2 m (fun t : T' => W t) (W i))
-    (hcard : Fintype.card T' ≤ m) (hκ : Fintype.card κ ≤ m) (modularRelationBound : ι → E) (hspec : SpecializesPolynomialRelations E W modularRelationBound)
+    (hcard : Fintype.card T' ≤ m) (hκ : Fintype.card κ ≤ m) (modularRelationBound : ι →
+        E) (hspec : SpecializesPolynomialRelations E W modularRelationBound)
     (hrel : ∀ h : MvPolynomial ι ℤ, Bounded2 (G^[50] m) h → aeval modularRelationBound h = 0 → aeval W h = 0)
-    (σ : E →+* E) (a b : κ → ι) (hab : ∀ j, modularRelationBound (b j) = σ (modularRelationBound (a j))) : Specialises2 (W ∘ a) (W ∘ b) := by
+    (σ : E →+* E) (a b : κ → ι) (hab : ∀ j, modularRelationBound (b j) = σ (modularRelationBound (a j))) :
+        Specialises2 (W ∘ a) (W ∘ b) := by
   let B : IndependentParameterField := { K := Ω₁, τ := T', y := fun t => W t, indep := hind }
   refine hCut B m κ (W ∘ a) ⟨hcard, hκ, fun j => hsize (a j)⟩ Ω₁ (W ∘ b) fun h hb h0 => ?_
   have h1 : aeval (modularRelationBound ∘ a) h = 0 := by
@@ -40,13 +43,15 @@ private theorem specialises_of_mapped_specialisation {G : ℕ → ℕ} (hG : Goo
 theorem exists_shift_weighted_dist_le {G : ℕ → ℕ} (hG : Good G) (hCut : BoundedRelationsGiveSpecialisation G) {E Ω₁ ι κ : Type} [Field E]
     [Field Ω₁] [IsAlgClosed Ω₁] [CharZero Ω₁] [Algebra E Ω₁] [Fintype κ] (W : ι → Ω₁) (T' : Finset ι)
     (hind : AlgebraicIndependent ℚ fun t : T' => W t) (m : ℕ) (hsize : ∀ i, AlgOfSize2 m (fun t : T' => W t) (W i))
-    (hcard : Fintype.card T' ≤ m) (hκ : Fintype.card κ ≤ m) (modularRelationBound : ι → E) (hspec : SpecializesPolynomialRelations E W modularRelationBound)
+    (hcard : Fintype.card T' ≤ m) (hκ : Fintype.card κ ≤ m) (modularRelationBound : ι →
+        E) (hspec : SpecializesPolynomialRelations E W modularRelationBound)
     (hrel : ∀ h : MvPolynomial ι ℤ, Bounded2 (G^[50] m) h → aeval modularRelationBound h = 0 → aeval W h = 0)
     (σ : E ≃+* E) (a b : κ → ι) (hab : ∀ j, modularRelationBound (b j) = σ (modularRelationBound (a j))) :
     ∃ s : Ω₁ ≃+* Ω₁, ∀ j, s (W (a j)) = W (b j) :=
   exists_aut_of_mutual_specialisation (W ∘ a) (W ∘ b)
     (specialises_of_mapped_specialisation hG hCut W T' hind m hsize hcard hκ modularRelationBound hspec hrel σ a b hab)
-    (specialises_of_mapped_specialisation hG hCut W T' hind m hsize hcard hκ modularRelationBound hspec hrel σ.symm.toRingHom b a fun j => by
+    (specialises_of_mapped_specialisation hG hCut W T' hind m hsize hcard hκ modularRelationBound hspec hrel
+        σ.symm.toRingHom b a fun j => by
       rw [hab j]; simp)
 
 end ArithmeticResults.LogCotangent2.FramePeriodReduction

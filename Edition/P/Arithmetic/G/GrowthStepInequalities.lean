@@ -9,7 +9,7 @@ import P.Arithmetic.P.ProjectiveHeightEstimateAssembly
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open Fintype (card)
 
 private theorem add_two_le_growth {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (b : ℕ) : b + 2 ≤ G b := by
@@ -88,7 +88,7 @@ theorem growth_step_norm_estimate : UniformAuxiliaryVanishingReduction := by
   have hKLeCB : k ≤ c * b := hKLeB2.trans (Nat.le_mul_of_pos_left b hc)
   have hYLeCB : y ≤ c * b := (by omega : y ≤ b).trans (Nat.le_mul_of_pos_left b hc)
   have hT : (c * b + 2) ^ G y + 1 ≤ (k + 2) ^ G' y := scaled_power_add_one_le_next_power hS hk
-  set Q : ℕ := (c * b + 2) ^ G y with hQEq2
+  set Q : ℕ := (c * b + 2) ^ G y with hQDef3
   have hQNonneg : (0 : ℝ) ≤ Q := Nat.cast_nonneg _
   have hQ : (0 : ℝ) < Q + 1 := by positivity
   refine ⟨1 / ((Q : ℝ) + 1), ?_, ?_⟩
@@ -111,7 +111,7 @@ theorem growth_step_norm_estimate : UniformAuxiliaryVanishingReduction := by
   have hKLeB : (k : ℝ) ≤ b := by exact_mod_cast hKLeB2
   have hCastMul : ((c * b : ℕ) : ℝ) = c * b := by push_cast; ring
   have hPowMulLeCJ : ((c * b + 2 : ℕ) : ℝ) ^ G y * logDegreeDiscScale (G y) F ≤ c * J := by
-    have e : ((c * b + 2 : ℕ) : ℝ) ^ G y = Q := by rw [hQEq2]; push_cast; ring
+    have e : ((c * b + 2 : ℕ) : ℝ) ^ G y = Q := by rw [hQDef3]; push_cast; ring
     rw [e]
     nlinarith
   have hC := hGAux F ι κ n s y (c * b) (c * J) le_rfl hYLeCB hn (by exact_mod_cast hPowMulLeCJ)

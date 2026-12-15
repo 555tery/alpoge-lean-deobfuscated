@@ -7,7 +7,7 @@ import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs
 
 namespace ThetaArithmetic.T
 
-open CategoryTheory Matrix MvPolynomial AbelianVarietyArithmetic flagWeightsSatisfy
+open CategoryTheory Matrix MvPolynomial AbelianVarietyArithmetic Torsion5
 
 structure HasPermutationExpansion {k G ι : Type} [Field k] (x : G → ι → k) : Prop where
   ne : ∀ a, x a ≠ 0
@@ -22,7 +22,7 @@ structure IsProjectiveTorusParametrization {k E ι : Type} [Field k] [NormedAddC
   diff : Differentiable ℂ X
   ne : ∀ z, X z ≠ 0
   inj : ∀ z w, (∃ c : ℂ, X z = c • X w) ↔ z - w ∈ Λ
-  theta_tangent_eq_zero_of_proportional : ∀ z t (c : ℂ), fderiv ℂ X z t = c • X z → t = 0
+  hFderivInj : ∀ z t (c : ℂ), fderiv ℂ X z t = c • X z → t = 0
   hCompact2 : ∃ C : Set E, IsCompact C ∧ ∀ z, ∃ w ∈ C, z - w ∈ Λ
   alg : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (y : ι → k), X z = c • fun i => e (y i)
 

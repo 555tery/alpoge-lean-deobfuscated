@@ -64,11 +64,13 @@ private theorem directional_derivative_isWeightedHomogeneous {a b δ : ℕ} {Φ 
   · exact ⟨_, (C_mul_isWeightedHomogeneous _ h0).add (C_mul_isWeightedHomogeneous _ h1)⟩
   · rcases mul_eq_zero.1 hlm with rfl | rfl
     · refine ⟨δ - b, ?_⟩
-      have : reducedDirectionalDerivative p 0 m Φ = C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * pderiv 1 (reducePolynomial p Φ) := by simp [reducedDirectionalDerivative]
+      have : reducedDirectionalDerivative p 0 m Φ = C (algebraMap (ZMod p) (ResidueFieldClosure p) m) *
+          pderiv 1 (reducePolynomial p Φ) := by simp [reducedDirectionalDerivative]
       rw [this]
       exact C_mul_isWeightedHomogeneous _ h1
     · refine ⟨δ - a, ?_⟩
-      have : reducedDirectionalDerivative p l 0 Φ = C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * pderiv 0 (reducePolynomial p Φ) := by simp [reducedDirectionalDerivative]
+      have : reducedDirectionalDerivative p l 0 Φ = C (algebraMap (ZMod p) (ResidueFieldClosure p) l) *
+          pderiv 0 (reducePolynomial p Φ) := by simp [reducedDirectionalDerivative]
       rw [this]
       exact C_mul_isWeightedHomogeneous _ h0
 
@@ -76,16 +78,20 @@ private theorem directional_derivative_pow_char (l m : ZMod p) (Φ : MvPolynomia
     reducedDirectionalDerivative p l m Φ ^ p = C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * pderiv 0 (reducePolynomial p Φ) ^ p +
       C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * pderiv 1 (reducePolynomial p Φ) ^ p := by
   haveI : CharP (ResidueFieldClosure p) p := charP_of_injective_algebraMap (algebraMap (ZMod p) (ResidueFieldClosure p)).injective p
-  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p) (BivariatePolynomial p)).injective p
-  rw [reducedDirectionalDerivative, add_pow_char, mul_pow, mul_pow, ← C_pow, ← C_pow, ← map_pow (algebraMap (ZMod p) (ResidueFieldClosure p)),
+  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p)
+      (BivariatePolynomial p)).injective p
+  rw [reducedDirectionalDerivative, add_pow_char, mul_pow, mul_pow, ← C_pow, ← C_pow, ← map_pow (algebraMap (ZMod p)
+      (ResidueFieldClosure p)),
     ← map_pow (algebraMap (ZMod p) (ResidueFieldClosure p)), ZMod.pow_card, ZMod.pow_card]
 
 private theorem coeff_relation_of {a b δ : ℕ} {Φ : MvPolynomial (Fin 2) ℤ}
     (hΦ : IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) Φ δ) :
-    (a : BivariatePolynomial p) * X 0 ^ p * pderiv 0 (reducePolynomial p Φ) ^ p + (b : BivariatePolynomial p) * X 1 ^ p * pderiv 1 (reducePolynomial p Φ) ^ p =
+    (a : BivariatePolynomial p) * X 0 ^ p * pderiv 0 (reducePolynomial p Φ) ^ p + (b : BivariatePolynomial p) *
+        X 1 ^ p * pderiv 1 (reducePolynomial p Φ) ^ p =
       (δ : BivariatePolynomial p) * reducePolynomial p Φ ^ p := by
   haveI : CharP (ResidueFieldClosure p) p := charP_of_injective_algebraMap (algebraMap (ZMod p) (ResidueFieldClosure p)).injective p
-  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p) (BivariatePolynomial p)).injective p
+  haveI : CharP (BivariatePolynomial p) p := charP_of_injective_algebraMap (algebraMap (ResidueFieldClosure p)
+      (BivariatePolynomial p)).injective p
   have h := (is_weighted_homogeneous_reduce_polynomial (p := p) hΦ).sum_weight_X_mul_pderiv
   simp only [Fin.sum_univ_two, ArithmeticCore.Roth2.wt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
     nsmul_eq_mul] at h
@@ -95,34 +101,45 @@ private theorem coeff_relation_of {a b δ : ℕ} {Φ : MvPolynomial (Fin 2) ℤ}
 
 private theorem directional_auxiliary_linear_eq (a b : ℕ) (l m : ZMod p) (Φ : MvPolynomial (Fin 2) ℤ) :
     directionalAuxiliaryLinear p a b l m Φ = Polynomial.C (reducedDirectionalDerivative p l m Φ ^ p) * Polynomial.X +
-      Polynomial.C (C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ) -
-        C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Φ)) := by
+      Polynomial.C (C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b : ResidueFieldClosure p) *
+          X 1 ^ p * reducedFrobeniusQuotient p Φ) -
+        C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p *
+            reducedFrobeniusQuotient p Φ)) := by
   rw [directional_derivative_pow_char, directionalAuxiliaryLinear, firstAuxiliaryLinear, secondAuxiliaryLinear]
   simp only [map_add, map_mul, map_sub, map_neg, map_pow]
   ring
 
 private theorem directional_auxiliary_cross_relation {a b δ : ℕ} {Φ : MvPolynomial (Fin 2) ℤ}
     (hΦ : IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) Φ δ) (l m l' m' : ZMod p) :
-    Polynomial.C (reducedDirectionalDerivative p l m Φ ^ p) * directionalAuxiliaryLinear p a b l' m' Φ = Polynomial.C (reducedDirectionalDerivative p l' m' Φ ^ p) * directionalAuxiliaryLinear p a b l m Φ +
-      Polynomial.C (reducePolynomial p Φ ^ p * (reducedFrobeniusQuotient p Φ * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l') * C (algebraMap (ZMod p) (ResidueFieldClosure p) m) -
-        C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * C (algebraMap (ZMod p) (ResidueFieldClosure p) m')) * (δ : BivariatePolynomial p))) := by
+    Polynomial.C (reducedDirectionalDerivative p l m Φ ^ p) * directionalAuxiliaryLinear p a b l' m' Φ =
+        Polynomial.C (reducedDirectionalDerivative p l' m' Φ ^ p) * directionalAuxiliaryLinear p a b l m Φ +
+      Polynomial.C (reducePolynomial p Φ ^ p * (reducedFrobeniusQuotient p Φ * (C (algebraMap (ZMod p)
+          (ResidueFieldClosure p) l') * C (algebraMap (ZMod p) (ResidueFieldClosure p) m) -
+        C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * C (algebraMap (ZMod p) (ResidueFieldClosure p) m')) * (δ :
+            BivariatePolynomial p))) := by
   have E := coeff_relation_of (p := p) hΦ
-  have hR : reducedDirectionalDerivative p l m Φ ^ p * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l') * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ) -
+  have hR : reducedDirectionalDerivative p l m Φ ^ p * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l') *
+      (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ) -
         C (algebraMap (ZMod p) (ResidueFieldClosure p) m') * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Φ)) =
-      reducedDirectionalDerivative p l' m' Φ ^ p * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b : ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ) -
+      reducedDirectionalDerivative p l' m' Φ ^ p * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * (C (b :
+          ResidueFieldClosure p) * X 1 ^ p * reducedFrobeniusQuotient p Φ) -
         C (algebraMap (ZMod p) (ResidueFieldClosure p) m) * (C (a : ResidueFieldClosure p) * X 0 ^ p * reducedFrobeniusQuotient p Φ)) +
-      reducePolynomial p Φ ^ p * (reducedFrobeniusQuotient p Φ * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l') * C (algebraMap (ZMod p) (ResidueFieldClosure p) m) -
-        C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * C (algebraMap (ZMod p) (ResidueFieldClosure p) m')) * (δ : BivariatePolynomial p)) := by
+      reducePolynomial p Φ ^ p * (reducedFrobeniusQuotient p Φ * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l') *
+          C (algebraMap (ZMod p) (ResidueFieldClosure p) m) -
+        C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * C (algebraMap (ZMod p) (ResidueFieldClosure p) m')) * (δ :
+            BivariatePolynomial p)) := by
     rw [directional_derivative_pow_char, directional_derivative_pow_char]
     simp only [map_natCast]
-    linear_combination (reducedFrobeniusQuotient p Φ * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l') * C (algebraMap (ZMod p) (ResidueFieldClosure p) m) -
+    linear_combination (reducedFrobeniusQuotient p Φ * (C (algebraMap (ZMod p) (ResidueFieldClosure p) l') *
+        C (algebraMap (ZMod p) (ResidueFieldClosure p) m) -
         C (algebraMap (ZMod p) (ResidueFieldClosure p) l) * C (algebraMap (ZMod p) (ResidueFieldClosure p) m'))) * E
   rw [directional_auxiliary_linear_eq a b l m, directional_auxiliary_linear_eq a b l' m']
   have hC := congrArg (Polynomial.C : BivariatePolynomial p → AuxiliaryPolynomial2 p) hR
   simp only [map_mul, map_add, map_sub] at hC ⊢
   linear_combination hC
 
-private theorem divisible_expansion_of_linear_relation {a b r w' : ℕ} {h u u' t : BivariatePolynomial p} {om omegaPrime Q : AuxiliaryPolynomial2 p}
+private theorem divisible_expansion_of_linear_relation {a b r w' : ℕ} {h u u' t : BivariatePolynomial p}
+    {om omegaPrime Q : AuxiliaryPolynomial2 p}
     (hu' : u'.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) w') (hrel : IsRelPrime u' h)
     (heq : Polynomial.C u * omegaPrime = Polynomial.C u' * om + Polynomial.C (h ^ p * t))
     (hQ : HasDivisibleExpansion p a b h om r Q) : HasDivisibleExpansion p a b h omegaPrime r Q := by

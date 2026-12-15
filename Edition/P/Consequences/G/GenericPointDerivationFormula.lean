@@ -15,7 +15,8 @@ open MvPolynomial
 
 namespace DerivePolynomialDerivativeExpansion
 
-theorem derive_coord_eq_sum_value_mul_aeval (S : ProductCompatibility) (hC : ClosedSubgroupFiniteIndexModel) {K : Type} [Field K] [Algebra S.k K]
+theorem derive_coord_eq_sum_value_mul_aeval (S : ProductCompatibility) (hC : ClosedSubgroupFiniteIndexModel)
+    {K : Type} [Field K] [Algebra S.k K]
     {o : Fin (S.r + 1)} {ζ : Fin (S.r + 1) → K} (hgen : S.ω.IsGenericPoint2 o ζ) (Φ : S.ω.GenericFrame o ζ)
     {b : Fin (S.r + 1)} (hb : S.ω.Λ b = ∅) (hZetaBaseNeZero : ζ b ≠ 0)
     (d : Fin S.ω.g → Fin (S.r + 1) → MvPolynomial (Fin (S.r + 1)) S.k)
@@ -50,7 +51,8 @@ theorem generic_cotangent_holds : DerivePolynomialDerivativeExpansion := by
   classical
   by_cases hZetaBaseNeZero : ζ b = 0
   · refine ⟨fun _ _ => 0, fun L _ _ x hx D l => absurd ?_ (one_ne_zero (α := L))⟩
-    obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hx.2.2 ⟨b, hx.1, by rw [hx.2.1]; exact one_ne_zero⟩
+    obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hx.2.2 ⟨b,
+        hx.1, by rw [hx.2.1]; exact one_ne_zero⟩
     have h0 := hgen.2.2 L P (X b) 1 (isHomogeneous_X k b) (by simp [hZetaBaseNeZero])
     obtain ⟨u, -, hxu⟩ := (importedLogForms.RationalPoint2.has_rep P).exists_finite_approx_smul hP
     have := congrFun hxu b

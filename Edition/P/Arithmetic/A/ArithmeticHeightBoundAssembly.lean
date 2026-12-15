@@ -11,16 +11,16 @@ open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 Ari
 
 structure ArithmeticProofInputs : Prop where
   sizes : ProofSteps.TranscendenceBasisAlgSize
-  derivativeUnitDrop : ProofSteps.DerivativeUnitDrop
+  derivation_step : ProofSteps.DerivativeUnitDrop
   fraction : ProofSteps.ValuationIntegralityCriterion
-  exists_sum_bound : ProofSteps.ValuationPowerRelation
+  power_relation : ProofSteps.ValuationPowerRelation
   descend : ProofSteps.ValuationDomination
-  coordinateValuationProps : ProofSteps.CoordinateValuationProps
-  exists_bad_primes : ProofSteps.DerivationIntegralityFromGenerator
-  iteratedDerivatives : ProofSteps.IteratedDerivatives
-  derivationDetCriterion : ProofSteps.DerivationDetCriterion
+  residue_step : ProofSteps.CoordinateValuationProps
+  ramification_modulus2 : ProofSteps.DerivationIntegralityFromGenerator
+  iterated_derivatives : ProofSteps.IteratedDerivatives
+  det_criterion : ProofSteps.DerivationDetCriterion
   derivationExtension : EffectiveDerivationBounds.IntegralLogDerivCriterion fun _ _ _ _ => True
-  boundedLogDerivative : IdealSheafHeightBounds.DivisorialPoleValuationExists
+  ideal_sheaf_bound : IdealSheafHeightBounds.DivisorialPoleValuationExists
   base : IdealSheafHeightBounds.DivisorialOverNumberField
   closure : TensorValuationExtension.DerivationStatement
   slot_optional_label_card_le : ProductFormulaProperties
@@ -44,13 +44,13 @@ structure ArithmeticProofInputs : Prop where
 structure AuxiliaryParameterEstimates : Prop where
   alg_of_size_finite_card_le2 : EffectiveTranscendence.BoundedAlgebraicElementCount
   transcendence : EffectiveTranscendence.ValuationPivot
-  change_of_transcendence_basis2 : EffectiveTranscendence.ChangeOfTranscendenceBasis
-  effective_monic_relation_of_inputs : EffectiveTranscendence.EffectiveMonicRelation
+  reductionBound5 : EffectiveTranscendence.ChangeOfTranscendenceBasis
+  monicRelation3 : EffectiveTranscendence.EffectiveMonicRelation
   integralityTransfer2 : EffectiveTranscendence.IntegralityTransfer
-  trailing_coeff_criterion : EffectiveTranscendence.TrailingCoeffCriterion
+  branchBound2 : EffectiveTranscendence.TrailingCoeffCriterion
   valuationJacobian : EffectiveTranscendence.ValuationJacobianBound
-  criterion_to_closure_step : EffectiveTranscendence.CriterionToClosureStep
-  transcendental_step_extension : EffectiveTranscendence.TranscendentalStepExtension
+  derivationLift : EffectiveTranscendence.CriterionToClosureStep
+  transcendentalStep : EffectiveTranscendence.TranscendentalStepExtension
   heightLemma : EffectiveTranscendence.TriangularModelConstruction
   localRegularity : EffectiveTranscendence.PoleClearingStep
   placewiseRegularity : EffectiveTranscendence.PlacewiseRegularityBound
@@ -59,18 +59,18 @@ structure AuxiliaryParameterEstimates : Prop where
   spanLemma : EffectiveTranscendence.LocalFormBoundStep
   basisSizeBound : EffectiveTranscendence.BasisSizeBound
   rankLemma : EffectiveTranscendence.SpecializedDivisorialStep
-  independent_specialization : EffectiveTranscendence.IndependentSpecializationStep
-  lifted_pair_height_bounds : EffectiveTranscendence.LiftedPairHeightBounds
-  lifted_lang_vojta_bounds2 : EffectiveTranscendence.LiftedLangVojtaBounds
+  lowDegreeStep : EffectiveTranscendence.IndependentSpecializationStep
+  liftedPairHeights : EffectiveTranscendence.LiftedPairHeightBounds
+  langVojta : EffectiveTranscendence.LiftedLangVojtaBounds
   growthLemma : EffectiveTranscendence.SpecializationHeightDichotomy
   denseLemma : EffectiveTranscendence.ArithmeticSizeBoundReduction
   approxLemma : EffectiveTranscendence.SizedElementClosure
   reductionLemma : EffectiveTranscendence.ShiftChainConditionReduction2
   preCutoff : EffectiveTranscendence.IterateTowerBound
-  cutoff_of_height : EffectiveTranscendence.CutoffBoundOfGrowth
+  growthBase : EffectiveTranscendence.CutoffBoundOfGrowth
   conductorLemma : EffectiveTranscendence.SpecialisationPointExists
   descentLemma : EffectiveTranscendence.GermAssembly
-  period_estimate_with_factorial_bound : EffectiveTranscendence.ExplicitPeriodBounds
+  sharpMordell : EffectiveTranscendence.ExplicitPeriodBounds
   sharp_mordell_all_down : EffectiveTranscendence.TangentMinorDerivedBounds
 
 theorem forward_step_of_iterate_gap {a : ℕ} {G : ℕ → ℕ} (h : ∀ i, 0 < i → ShiftChainCondition a G^[i]) {i j : ℕ} (hi : 0 < i) (hij : 99 * i ≤ j) :
@@ -78,7 +78,7 @@ theorem forward_step_of_iterate_gap {a : ℕ} {G : ℕ → ℕ} (h : ∀ i, 0 < 
   refine ⟨h i hi, fun b => ?_⟩
   have h₁ := h 1 one_pos
   have le : id ≤ G := fun x => by
-    have := (Nat.le_self_pow (n := 4) (by norm_num) (a + x + 2)).trans (h₁.tagCoordMap x)
+    have := (Nat.le_self_pow (n := 4) (by norm_num) (a + x + 2)).trans (h₁.pow_four_le x)
     simp only [Function.iterate_one] at this
     change x ≤ G x
     omega
@@ -95,9 +95,9 @@ theorem regularity_of_iterated_growth (k : ArithmeticProofInputs) (p : Auxiliary
   rw [← hc]
   have st : ∀ i j, 0 < i → 99 * i ≤ j → ForwardStep a (card_weightLevel_sqrt_growth a)^[i] (card_weightLevel_sqrt_growth a)^[j] := fun _ _ => forward_step_of_iterate_gap pairModel_property
   have tm := p.heightLemma _ _ (card_weightLevel_sqrt_growth a)^[99 * c] (pairModel_property 99 (by norm_num))
-    (fun b => by rw [← Function.iterate_mul, hc]) (p.criterion_to_closure_step k.derivationExtension p.alg_of_size_finite_card_le2 _ _ _ (st 1 99 one_pos le_rfl))
-    (p.transcendental_step_extension p.alg_of_size_finite_card_le2 _ _ _ (st 1 99 one_pos le_rfl))
-  exact p.localRegularity k.closure k.derivationDetCriterion k.boundedLogDerivative p.transcendence _ _ _
+    (fun b => by rw [← Function.iterate_mul, hc]) (p.derivationLift k.derivationExtension p.alg_of_size_finite_card_le2 _ _ _ (st 1 99 one_pos le_rfl))
+    (p.transcendentalStep p.alg_of_size_finite_card_le2 _ _ _ (st 1 99 one_pos le_rfl))
+  exact p.localRegularity k.closure k.det_criterion k.ideal_sheaf_bound p.transcendence _ _ _
     (st (99 * c) (99 ^ 2 * c) (by omega) (by omega)) tm
 
 theorem core_at_size_depth (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates) (g : ℕ) : Core g (size (depth g)) := by
@@ -108,13 +108,13 @@ theorem core_at_size_depth (k : ArithmeticProofInputs) (p : AuxiliaryParameterEs
   rw [← hc] at bound ignoreExtra
   have st : ∀ i j, 0 < i → 99 * i ≤ j → ForwardStep (g + 1) (card_weightLevel_sqrt_growth (g + 1))^[i] (card_weightLevel_sqrt_growth (g + 1))^[j] :=
     fun _ _ => forward_step_of_iterate_gap pairModel_property
-  have re := fun j hj => p.change_of_transcendence_basis2 _ _ _ (st 1 j one_pos hj)
-  have ge := p.effective_monic_relation_of_inputs _ _ _ (st 1 99 one_pos le_rfl)
-  have haStep := p.integralityTransfer2 k.derivativeUnitDrop k.fraction k.exists_sum_bound k.descend k.coordinateValuationProps k.exists_bad_primes
-    k.iteratedDerivatives _ _ _ (st 99 (99 ^ 2) (by norm_num) (by norm_num)) ge
-  have hbStep := p.trailing_coeff_criterion k.derivativeUnitDrop k.derivationDetCriterion _ _ _ (st (99 ^ 2) (99 ^ 3) (by norm_num) (by norm_num))
+  have re := fun j hj => p.reductionBound5 _ _ _ (st 1 j one_pos hj)
+  have ge := p.monicRelation3 _ _ _ (st 1 99 one_pos le_rfl)
+  have haStep := p.integralityTransfer2 k.derivation_step k.fraction k.power_relation k.descend k.residue_step k.ramification_modulus2
+    k.iterated_derivatives _ _ _ (st 99 (99 ^ 2) (by norm_num) (by norm_num)) ge
+  have hbStep := p.branchBound2 k.derivation_step k.det_criterion _ _ _ (st (99 ^ 2) (99 ^ 3) (by norm_num) (by norm_num))
     (re _ (by norm_num)) haStep
-  have isJacobianMinor := p.valuationJacobian k.derivationDetCriterion _ _ _ (st (99 ^ 3) (99 ^ 4) (by norm_num) (by norm_num)) (re _ (by norm_num)) hbStep
+  have isJacobianMinor := p.valuationJacobian k.det_criterion _ _ _ (st (99 ^ 3) (99 ^ 4) (by norm_num) (by norm_num)) (re _ (by norm_num)) hbStep
   have la := fun j hj => p.sizeLemma k.slot_optional_label_card_le _ _ _ (st (99 ^ 2 * c) j (by omega) hj) ignoreExtra
   have hOrderAux := fun j hj => p.basisSizeBound k.slot_optional_label_card_le _ _ _ (st 1 j one_pos hj)
   have isAscending := p.placewiseRegularity _ _ _ (st (99 ^ 4) (99 ^ 6 * c) (by norm_num) (by omega)) isJacobianMinor
@@ -123,20 +123,20 @@ theorem core_at_size_depth (k : ArithmeticProofInputs) (p : AuxiliaryParameterEs
     (la _ (by omega)) hZero5
   have hg := p.rankLemma k.slot_optional_label_card_le k.count _ _ _ (st (99 ^ 8 * c) (99 ^ 9 * c) (by omega) (by omega))
     (hOrderAux _ (by omega)) fa
-  exact ⟨_, pairModel_property _ (by omega), hOrderAux _ (by omega), hg, p.independent_specialization _ _ _ (st 1 _ one_pos (by omega)), bound⟩
+  exact ⟨_, pairModel_property _ (by omega), hOrderAux _ (by omega), hg, p.lowDegreeStep _ _ _ (st 1 _ one_pos (by omega)), bound⟩
 
 theorem explicit_bounds (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates)
     (h : GermLogJacobianPlaceSumBound (fun n β d => tangentMinorTowerBound (n + d) β) fun n β d L => L + tangentMinorTowerBound (n + d) β) :
     MainPeriodSpecializationBound ∧ MainSharpLangVojta ∧ MainDegreeAdjustedBound := by
   have good := p.descentLemma k.reg k.regular k.transfer p.alg_of_size_finite_card_le2 p.conductorLemma _ _ h
   beta_reduce at good
-  obtain ⟨h₁, h₂, h₃⟩ := p.sharp_mordell_all_down (p.cutoff_of_height k.baseGrowth)
-  have lang := h₂ (p.lifted_lang_vojta_bounds2 k.sizes _ _ _ _ (core_at_size_depth k p) (fun _ _ _ hL => add_nonneg hL (Nat.cast_nonneg _)) good)
-  refine ⟨h₁ (p.lifted_pair_height_bounds k.sizes _ _ _ _ (core_at_size_depth k p) (fun _ _ _ hL => add_nonneg hL (Nat.cast_nonneg _)) good), lang, ?_⟩
+  obtain ⟨h₁, h₂, h₃⟩ := p.sharp_mordell_all_down (p.growthBase k.baseGrowth)
+  have lang := h₂ (p.langVojta k.sizes _ _ _ _ (core_at_size_depth k p) (fun _ _ _ hL => add_nonneg hL (Nat.cast_nonneg _)) good)
+  refine ⟨h₁ (p.liftedPairHeights k.sizes _ _ _ _ (core_at_size_depth k p) (fun _ _ _ hL => add_nonneg hL (Nat.cast_nonneg _)) good), lang, ?_⟩
   unfold MainSharpLangVojta ProofSteps.ImportedSharpLangVojtaWith at lang
-  have importedLogarithmicGeneralBound := p.growthLemma k.trdeg k.basis k.evaluation k.base _ _ _ lang
-  beta_reduce at importedLogarithmicGeneralBound
-  exact h₃ importedLogarithmicGeneralBound
+  have hGrowthRes := p.growthLemma k.trdeg k.basis k.evaluation k.base _ _ _ lang
+  beta_reduce at hGrowthRes
+  exact h₃ hGrowthRes
 
 theorem bounds_of_parametric_jacobian_sum (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates) (E : ℕ → ℕ → ℕ) (hE : ∀ g, E (g + 1) (auxiliarySizeBound2 g) = powerDegreeTowerBound g)
     (h : GermLogJacobianPlaceSumBound (fun n β _ => E n β) fun n β d L => E n β * (d * (1 + Real.log d) ^ E n β + L) + d) :
@@ -147,12 +147,12 @@ theorem bounds_of_parametric_jacobian_sum (k : ArithmeticProofInputs) (p : Auxil
     fun g d L hL => by
       have := Real.log_natCast_nonneg d
       positivity
-  obtain ⟨h₁, h₂, h₃⟩ := p.period_estimate_with_factorial_bound (p.cutoff_of_height k.baseGrowth)
-  have lang := h₂ (p.lifted_lang_vojta_bounds2 k.sizes _ _ _ _ (core_at_size_depth k p) nonneg good)
-  refine ⟨h₁ (p.lifted_pair_height_bounds k.sizes _ _ _ _ (core_at_size_depth k p) nonneg good), lang, ?_⟩
+  obtain ⟨h₁, h₂, h₃⟩ := p.sharpMordell (p.growthBase k.baseGrowth)
+  have lang := h₂ (p.langVojta k.sizes _ _ _ _ (core_at_size_depth k p) nonneg good)
+  refine ⟨h₁ (p.liftedPairHeights k.sizes _ _ _ _ (core_at_size_depth k p) nonneg good), lang, ?_⟩
   unfold MainLangBound at lang
-  have importedLogarithmicGeneralBound := p.growthLemma k.trdeg k.basis k.evaluation k.base _ _ _ lang
-  beta_reduce at importedLogarithmicGeneralBound
-  exact h₃ importedLogarithmicGeneralBound
+  have hGrowthRes := p.growthLemma k.trdeg k.basis k.evaluation k.base _ _ _ lang
+  beta_reduce at hGrowthRes
+  exact h₃ hGrowthRes
 
 end ArithmeticCore.EffectiveTranscendence

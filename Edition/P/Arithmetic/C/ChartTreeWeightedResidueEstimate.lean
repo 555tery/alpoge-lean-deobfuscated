@@ -10,7 +10,7 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
@@ -54,7 +54,7 @@ theorem residue_bound_of_chart_laws : chartLawsImplyResidueBound := by
   obtain ⟨hmono, -, hmul⟩ := levelMap k (Ω → k) F
   have hC := (hRestriction3 k (Ω → k) F).2.1
   let ValuationLowerBound2 := polynomialFiltrationOfAxioms F (levelMap k (Ω → k) F)
-  have hMismatchMem : floorMismatchSet p (X - 1 : (Ω → k)[X]) 1 ∈ polynomialLevel F p := by
+  have hMismatchMem : signedWittAddCorrection p (X - 1 : (Ω → k)[X]) 1 ∈ polynomialLevel F p := by
     have h := (hRestriction3 k (Ω → k) F).2.2.1 p _ ((hCompatible7 p hp ℤ).2.2.2.2 1 1)
     rwa [← coe_mapRingHom, (hCompatible7 p hp ℤ[X]).1, coe_mapRingHom, Polynomial.map_sub, map_X,
       map_C, map_one, C_1] at h
@@ -106,7 +106,7 @@ theorem residue_bound_of_chart_laws : chartLawsImplyResidueBound := by
       hQp hν hRoot5
     obtain ⟨V', hV', hDvd8⟩ := hPowBound8 p k (Ω → k) F P bigQp V _ _ hV hQp hdvd
     let W : (Ω → k)[X] :=
-      C (fun ω => ub ω * normalizedSecondCoeff p (a j ω - a i ω)) + C ub * floorMismatchSet p (X - 1) 1
+      C (fun ω => ub ω * normalizedSecondCoeff p (a j ω - a i ω)) + C ub * signedWittAddCorrection p (X - 1) 1
     have hW : W ∈ polynomialLevel F (2 * p) :=
       add_mem (hC _ _ (hL i j hij)) (two_mul p ▸ hmul _ _ _ _ (hC _ _ hUpperBound7) hMismatchMem)
     let InitialLabel : List (Ω → k) := A'.toList.flatMap fun l => List.replicate (p + 1) (β l)
@@ -139,7 +139,7 @@ theorem residue_bound_of_chart_laws : chartLawsImplyResidueBound := by
     set R' := ρ⁻¹ • ∑ l ∈ A', res ω ((a l ω).coeff 0) with hRPrimeDef2
     have hEvalDifference : aeval (t ω) (wittChartPolynomial p (a j ω) - wittChartPolynomial p (a i ω)) =
         algebraMap k (K ω) ρ ^ p * (algebraMap k (K ω) (normalizedSecondCoeff p (a j ω - a i ω)) +
-          aeval x (floorMismatchSet p (X - 1 : k[X]) 1)) := by
+          aeval x (signedWittAddCorrection p (X - 1 : k[X]) 1)) := by
       have h := hConstEq p k (a i ω) (a j ω - a i ω) (by rwa [sub_coeff_zero])
       rw [add_sub_cancel, sub_coeff_zero, ← hRhoDef] at h
       have hxt : aeval (t ω) (C ρ⁻¹ * (X - C ((a i ω).coeff 0))) = x := by
@@ -178,10 +178,10 @@ theorem residue_bound_of_chart_laws : chartLawsImplyResidueBound := by
     have hEvalMapCompat : dividedDifference InitialLabel (G * W * V') ω =
         dividedDifference (InitialLabel.map (ev ω)) ((G * W * V').map (ev ω)) :=
       hLevelClosure.2 _ _ (ev ω) InitialLabel _
-    have hEvalEq30 : (floorMismatchSet p (X - 1 : (Ω → k)[X]) 1).map (ev ω) = floorMismatchSet p (X - 1) 1 := by
+    have hEvalEq30 : (signedWittAddCorrection p (X - 1 : (Ω → k)[X]) 1).map (ev ω) = signedWittAddCorrection p (X - 1) 1 := by
       rw [← coe_mapRingHom, (hCompatible7 p hp _).1, map_sub, map_one, coe_mapRingHom, map_X]
     have hWx : aeval x (W.map (ev ω)) = algebraMap k (K ω) (ub ω * normalizedSecondCoeff p (a j ω - a i ω)) +
-        algebraMap k (K ω) (ub ω) * aeval x (floorMismatchSet p (X - 1 : k[X]) 1) := by
+        algebraMap k (K ω) (ub ω) * aeval x (signedWittAddCorrection p (X - 1 : k[X]) 1) := by
       simp only [W, Polynomial.map_add, Polynomial.map_mul, map_C, hEvalEq30, map_add, map_mul,
         aeval_C, ev, Pi.evalRingHom_apply]
     have hRScale : ∀ Z, R' (algebraMap k (K ω) (ub ω * ρ) * Z) =
@@ -213,4 +213,4 @@ theorem residue_bound_of_chart_laws : chartLawsImplyResidueBound := by
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [← map_add, ← mul_add, ← map_add, sub_add_sub_cancel]
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

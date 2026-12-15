@@ -18,7 +18,7 @@ namespace IntegralBasisChange2
 
 private theorem op_one2 (ℓ : Nat.Primes) {ι : Type} [Fintype ι] [DecidableEq ι] (X : (B.pl ℓ).T.toSubmoduleModel.Sub ι) :
     B.op ℓ (1 : Matrix ι ι (𝓞 F)) X = X := by
-  have h := B.opIntMatrixCast ℓ (1 : Matrix ι ι ℤ) X
+  have h := B.op_intMatrix ℓ (1 : Matrix ι ι ℤ) X
   rw [SubmoduleModel.Sub.map_one2] at h
   simpa [intMatrixCast] using h
 
@@ -46,14 +46,14 @@ private def opOrderIso (ℓ : Nat.Primes) {ι : Type} [Fintype ι] [DecidableEq 
 
 private theorem frobeniusLift_map_univariateOver (ℓ : Nat.Primes) {ι : Type} [Fintype ι] [DecidableEq ι] {t t' : Matrix ι ι (𝓞 F)}
     (hDistinct : t' * t = 1) (S : B.M.Sub ι) : B.placeImage ℓ (S.map (toFieldMatrix t)) = B.op ℓ t (B.placeImage ℓ S) := by
-  refine le_antisymm ?_ (B.opMatrixCompat ℓ t S)
+  refine le_antisymm ?_ (B.op_sub ℓ t S)
   have hS : (S.map (toFieldMatrix t)).map (toFieldMatrix t') = S := by
     rw [SubmoduleModel.Sub.map_map2, toFieldMatrix, toFieldMatrix, ← Matrix.map_mul, hDistinct, Matrix.map_one _ (map_zero _) (map_one _),
       SubmoduleModel.Sub.map_one2]
   calc B.placeImage ℓ (S.map (toFieldMatrix t))
       = B.op ℓ t (B.op ℓ t' (B.placeImage ℓ (S.map (toFieldMatrix t)))) :=
         (op_left_inverse ℓ (mul_eq_one_comm.1 hDistinct) _).symm
-    _ ≤ B.op ℓ t (B.placeImage ℓ ((S.map (toFieldMatrix t)).map (toFieldMatrix t'))) := op_mono ℓ t (B.opMatrixCompat ℓ t' _)
+    _ ≤ B.op ℓ t (B.placeImage ℓ ((S.map (toFieldMatrix t)).map (toFieldMatrix t'))) := op_mono ℓ t (B.op_sub ℓ t' _)
     _ = B.op ℓ t (B.placeImage ℓ S) := by rw [hS]
 
 private theorem op_invariance_of_inverse (h : IntegralBasisChange2 (ω := ω) B) (ℓ : Nat.Primes) {ι : Type} [Fintype ι] [DecidableEq ι]

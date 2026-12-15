@@ -33,7 +33,8 @@ private theorem neg_padic_val_le_normalized_cost {x : ∀ v, X v} (hx : S x ≠ 
   push_cast at this
   linarith
 
-private theorem tensor_pow_cost_subadditive (h0 : S ≠ 0) : Subadditive fun n => padicDecompositionCost F ℓ G (scale2 n S) y := fun m n => by
+private theorem tensor_pow_cost_subadditive (h0 : S ≠ 0) : Subadditive fun n => padicDecompositionCost F ℓ G
+    (scale2 n S) y := fun m n => by
   refine le_of_forall_pos_le_add fun ε hε => ?_
   have hm := of_infVal_lt (F := F) (ℓ := ℓ) (y := y) hGPos3 (tensorPow_ne_zero h0 m) (lt_add_of_pos_right _ (half_pos hε))
   have hn := of_infVal_lt (F := F) (ℓ := ℓ) (y := y) hGPos3 (tensorPow_ne_zero h0 n) (lt_add_of_pos_right _ (half_pos hε))
@@ -59,10 +60,12 @@ theorem eventually_tensor_pow_decomposition (h0 : S ≠ 0) (h : asymptoticValuat
   filter_upwards [(tendsto_normalized_tensor_pow_cost hGPos3 h0).eventually_lt_const h, eventually_gt_atTop 0] with n hn hnNonneg
   exact of_infVal_lt hGPos3 (tensorPow_ne_zero h0 n) ((div_lt_iff₀' (by exact_mod_cast hnNonneg)).1 hn)
 
-theorem exists_tensor_pow_decomposition (h0 : S ≠ 0) (h : asymptoticValuation F ℓ G S y < a) : ∃ n : ℕ, 0 < n ∧ PadicDecompBound F ℓ G y (scale2 n S) (n * a) :=
+theorem exists_tensor_pow_decomposition (h0 : S ≠ 0) (h : asymptoticValuation F ℓ G S y < a) : ∃ n : ℕ, 0 < n ∧
+    PadicDecompBound F ℓ G y (scale2 n S) (n * a) :=
   ((eventually_gt_atTop 0).and (eventually_tensor_pow_decomposition hGPos3 h0 h)).exists
 
-theorem PadicDecompBound.mul_asymptotic_cost_le {n : ℕ} (h : PadicDecompBound F ℓ G y (scale2 n S) r) (h0 : S ≠ 0) : n * asymptoticValuation F ℓ G S y ≤ r := by
+theorem PadicDecompBound.mul_asymptotic_cost_le {n : ℕ} (h : PadicDecompBound F ℓ G y (scale2 n S) r) (h0 :
+    S ≠ 0) : n * asymptoticValuation F ℓ G S y ≤ r := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 h0
   rcases n.eq_zero_or_pos with rfl | hn
   · simpa [scale2] using h.neg_padicValRat_le hGPos3 (x := fun _ => Fin.elim0) (by simp [scale2])

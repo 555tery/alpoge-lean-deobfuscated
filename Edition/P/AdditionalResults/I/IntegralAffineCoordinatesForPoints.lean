@@ -14,10 +14,10 @@ open CategoryTheory AlgebraicGeometry MonObj Filter ArithmeticAuxiliaries Algebr
 open scoped TensorProduct
 variable {M : ComplexSubfield} {A : AbelianVariety3 M} (C : CoordinateChart A.X.hom)
 
-def RepresentsPoint2 (P : A.AffineChartFieldMaps (algebraMap M AlgNumbers)) (w : C.R →ₐ[M] AlgNumbers) : Prop :=
+def RepresentsPoint2 (P : A.PointsOverEmbedding (algebraMap M AlgNumbers)) (w : C.R →ₐ[M] AlgNumbers) : Prop :=
   P.left = specMapOfRingHom (w : C.R →+* AlgNumbers) ≫ C.ι
 
-variable {C} {P P' : A.AffineChartFieldMaps (algebraMap M AlgNumbers)} {w w' : C.R →ₐ[M] AlgNumbers}
+variable {C} {P P' : A.PointsOverEmbedding (algebraMap M AlgNumbers)} {w w' : C.R →ₐ[M] AlgNumbers}
 
 theorem exists_representative_of_spec_factorization {z : C.R →+* AlgNumbers} (h : P.left = specMapOfRingHom z ≫ C.ι) :
     ∃ w, RepresentsPoint2 C P w ∧ ∀ a, w a = z a := by
@@ -26,7 +26,7 @@ theorem exists_representative_of_spec_factorization {z : C.R →+* AlgNumbers} (
     exact Over.w P
   exact ⟨⟨z, RingHom.congr_fun (specMap_injective2 h1)⟩, h, fun _ => rfl⟩
 
-theorem RepresentsPoint2.unique2 (h : RepresentsPoint2 C P w) (h' : RepresentsPoint2 C P w') : w = w' :=
+theorem RepresentsPoint2.uniqueness2 (h : RepresentsPoint2 C P w) (h' : RepresentsPoint2 C P w') : w = w' :=
   AlgHom.coe_ringHom_injective (ringHom_eq_of_chart_comp_eq C.ι (h.symm.trans h'))
 
 theorem RepresentsPoint2.eq (h : RepresentsPoint2 C P w) (h' : RepresentsPoint2 C P' w') (e : ∀ l, w (C.x l) = w' (C.x l)) : P = P' := by
@@ -81,8 +81,8 @@ theorem exists_div_coordinate_formulas (C C₀ : CoordinateChart A.X.hom) {ε : 
   · obtain ⟨z, h4, h5⟩ := h3 AlgNumbers (productMap w w').toRingHom h0
     rw [e1, productMap_left, productMap_right, show pt w = P from Over.OverMorphism.ext hw.symm,
       show pt w' = P' from Over.OverMorphism.ext hw'.symm] at h4
-    obtain ⟨u, h6, h7⟩ := exists_representative_of_spec_factorization h4
-    exact ⟨u, h6, fun a => by rw [h7, map_pow]; exact h5 a⟩
+    obtain ⟨u, hzNe13, h7⟩ := exists_representative_of_spec_factorization h4
+    exact ⟨u, hzNe13, fun a => by rw [h7, map_pow]; exact h5 a⟩
 
 theorem exists_identity_coordinates {C₀ : CoordinateChart A.X.hom} {ε : C₀.R →+* M} (hε : η[A.X].left = specMapOfRingHom ε ≫ C₀.ι) :
     ∃ o, RepresentsPoint2 C₀ 1 o ∧ ∀ a, o a = algebraMap M AlgNumbers (ε a) :=
@@ -93,7 +93,7 @@ theorem exists_identity_coordinates {C₀ : CoordinateChart A.X.hom} {ε : C₀.
 variable [NumberField M]
 
 theorem eventually_exists_integral_chart {J : Type} [Finite J] (C : J → CoordinateChart A.X.hom)
-    (h : ∀ y, ∃ j, y ∈ Set.range (C j).ι) : ForLargePrimes fun _ _ e => ∀ P : A.AffineChartFieldMaps (algebraMap M AlgNumbers),
+    (h : ∀ y, ∃ j, y ∈ Set.range (C j).ι) : ForLargePrimes fun _ _ e => ∀ P : A.PointsOverEmbedding (algebraMap M AlgNumbers),
       ∃ j w, RepresentsPoint2 (C j) P w ∧ ∀ l, ‖e (w ((C j).x l))‖ ≤ 1 := by
   by_contra H
   simp only [ForLargePrimes, eventually_atTop, not_exists, not_forall] at H
@@ -140,30 +140,30 @@ theorem eventually_exists_integral_chart {J : Type} [Finite J] (C : J → Coordi
   obtain ⟨Q, hQ⟩ := nonempty_lift_int A.X.hom O ((z.comp (algebraMap M _)).codRestrict O h2)
     (specMapOfRingHom z ≫ (C i₀).ι) (by rw [Category.assoc, (C i₀).comp, ← specMap_comp3]; rfl)
   obtain ⟨j, hj⟩ := h (Q (IsLocalRing.closedPoint O))
-  obtain ⟨v, hWitness⟩ := factor_of_closed_point_mem (C j).ι Q hj
-  rw [hWitness, ← Category.assoc, ← specMap_comp3] at hQ
+  obtain ⟨v, hQEq⟩ := factor_of_closed_point_mem (C j).ι Q hj
+  rw [hQEq, ← Category.assoc, ← specMap_comp3] at hQ
   obtain ⟨f, h3, h4⟩ := exists_basicOpen_subset
     ((C j).ι.isOpenEmbedding.isOpen_range.preimage (C i₀).ι.continuous)
     (q := PrimeSpectrum.comap z (IsLocalRing.closedPoint _))
     ⟨_, (congrArg (· (IsLocalRing.closedPoint _)) hQ).symm⟩
   obtain ⟨g, k, h5⟩ := exists_principal_open_fractions (C j).ι (C i₀).ι f h4
-  have h6 : z f ≠ 0 := fun k => h3 (by
+  have hzNe13 : z f ≠ 0 := fun k => h3 (by
     change z f ∈ IsLocalRing.maximalIdeal _
     rw [k]
     exact zero_mem _)
-  obtain ⟨v', h7, hAuxBound⟩ := h5 _ z h6
+  obtain ⟨v', h7, hValEq⟩ := h5 _ z hzNe13
   obtain rfl := ringHom_eq_of_chart_comp_eq _ (hQ.symm.trans h7)
-  choose y one_le_y y2 using fun l => (v ((C j).x l)).2
-  have hGrowth : ∀ l, ∀ᶠ n in hyperfilter ℕ, y l n * w n f ^ k ((C j).x l) = w n (g ((C j).x l)) :=
-    fun l => Germ.coe_eq.1 ((congrArg (· * z f ^ k ((C j).x l)) (one_le_y l)).trans (hAuxBound ((C j).x l)))
-  have hAux2 : ∀ᶠ n in hyperfilter ℕ, w n f ≠ 0 :=
-    Ultrafilter.eventually_not.2 fun k => h6 (Germ.coe_eq.2 k)
-  obtain ⟨n, ⟨k1_2, k2⟩, hLower8, hFirstTerm⟩ :=
-    ((h0.and hAux2).and ((eventually_all.2 hGrowth).and (eventually_all.2 y2))).exists
-  obtain ⟨u, hMulLe18, hLeMulL⟩ := h5 AlgNumbers (w n : (C i₀).R →+* AlgNumbers) k2
-  obtain ⟨u', hMulLe19, hMulBound7⟩ := exists_representative_of_spec_factorization ((hw n k1_2).trans hMulLe18)
-  refine hP n j u' ⟨hMulLe19, fun l => ?_⟩
-  rw [hMulBound7, mul_right_cancel₀ (pow_ne_zero _ k2) ((hLeMulL _).trans (hLower8 l).symm)]
-  exact hFirstTerm l
+  choose y hRel25 y2 using fun l => (v ((C j).x l)).2
+  have hEventEq : ∀ l, ∀ᶠ n in hyperfilter ℕ, y l n * w n f ^ k ((C j).x l) = w n (g ((C j).x l)) :=
+    fun l => Germ.coe_eq.1 ((congrArg (· * z f ^ k ((C j).x l)) (hRel25 l)).trans (hValEq ((C j).x l)))
+  have hEventNeZero : ∀ᶠ n in hyperfilter ℕ, w n f ≠ 0 :=
+    Ultrafilter.eventually_not.2 fun k => hzNe13 (Germ.coe_eq.2 k)
+  obtain ⟨n, ⟨hN0, hAuxN⟩, hLowerN, hGrowthN⟩ :=
+    ((h0.and hEventNeZero).and ((eventually_all.2 hEventEq).and (eventually_all.2 y2))).exists
+  obtain ⟨u, hDiffMem, hUSpec⟩ := h5 AlgNumbers (w n : (C i₀).R →+* AlgNumbers) hAuxN
+  obtain ⟨u', hFactor, hAlgHom⟩ := exists_representative_of_spec_factorization ((hw n hN0).trans hDiffMem)
+  refine hP n j u' ⟨hFactor, fun l => ?_⟩
+  rw [hAlgHom, mul_right_cancel₀ (pow_ne_zero _ hAuxN) ((hUSpec _).trans (hLowerN l).symm)]
+  exact hGrowthN l
 
 end AbelianVarietyArithmetic.TorsionInertia

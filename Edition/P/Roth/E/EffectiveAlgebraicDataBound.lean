@@ -29,16 +29,16 @@ theorem charPoly_monic_natDegree {k : ℕ} (a : Fin k → ℤ) :
   rw [degree_sub_eq_left_of_degree_lt (by rwa [degree_X_pow]), degree_X_pow]
 
 theorem charPoly_map_eq_reversed_map {k : ℕ} (a : Fin k → ℤ) (F : Type*) [Field F] [CharZero F] :
-    (recurrencePoly k fun i => a (Fin.rev i)).map (Int.castRingHom F) =
+    (reverseStateCharacteristicPolynomial k fun i => a (Fin.rev i)).map (Int.castRingHom F) =
       (recurrenceCharPoly2 a).map (algebraMap ℚ F) := by
-  unfold recurrencePoly recurrenceCharPoly2
+  unfold reverseStateCharacteristicPolynomial recurrenceCharPoly2
   simp only [Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_sum,
     Polynomial.map_mul, Polynomial.map_C, eq_intCast, map_intCast]
   congr 1
   exact Fintype.sum_equiv Fin.revPerm _ _ fun i => by simp
 
 theorem isLinearRecurrence_cast {k : ℕ} {a : Fin k → ℤ} {u : ℕ → ℤ} (h : IsLinearRecurrence2 a u)
-    (R : Type*) [CommRing R] : SatisfiesRecurrence k (fun i => a (Fin.rev i)) fun m => (u m : R) := by
+    (R : Type*) [CommRing R] : SatisfiesReverseStateRecurrence k (fun i => a (Fin.rev i)) fun m => (u m : R) := by
   intro m
   simp only
   rw [h m]
@@ -55,13 +55,13 @@ theorem torsionBound_mono {a b : ℕ} (h : a ≤ b) : torsionBound2 a ≤ torsio
 
 theorem root_of_unity_pow_skolemPeriod {K : Type} [Field K] [NumberField K] {k : ℕ}
     (hK : Module.finrank ℚ K ≤ k.factorial) {ζ : K} (hζ : ∃ m : ℕ, 0 < m ∧ ζ ^ m = 1) :
-    ζ ^ skolemPeriod2 k = 1 := by
+    ζ ^ skolemResiduePeriod k = 1 := by
   obtain ⟨L, hLBound, hFamily, hVanish2⟩ := exists_bounded_torsion_exponent K
   obtain ⟨d, hd⟩ := Nat.dvd_factorial hLBound (hFamily.trans (torsionBound_mono hK))
-  rw [skolemPeriod2, hd, pow_mul, hVanish2 ζ hζ, one_pow]
+  rw [skolemResiduePeriod, hd, pow_mul, hVanish2 ζ hζ, one_pow]
 
 theorem exists_numberField_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ → ℤ}
-    (hu : IsRecurrence2 k H a u) :
+    (hu : BoundedRecurrenceData k H a u) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (σ : K →+* ℂ) (τ : K →+* K) (n : ℕ)
       (α : Fin n → K) (μ : Fin n → ℕ) (D : K) (P : Fin n → K[X]),
       Module.finrank ℚ K ≤ k.factorial ∧ (∀ x, σ (τ x) = starRingEnd ℂ (σ x)) ∧
@@ -69,7 +69,7 @@ theorem exists_numberField_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ
       ∑ i, μ i = k ∧ (∀ i, 0 < μ i) ∧ (∀ i, ∃ j, α j = τ (α i) ∧ μ j = μ i) ∧ D ≠ 0 ∧
       IsIntegralWithHouseBound (polyCoeffBound k H) D ∧ (∀ i, (P i).natDegree < μ i) ∧
       (∀ i j, IsIntegralWithHouseBound (polyCoeffBound k H) ((P i).coeff j)) ∧
-      ∀ m, D * (u m : K) = expPolySum2 α P m := by
+      ∀ m, D * (u m : K) = exponentialPolynomialValue α P m := by
   classical
   obtain ⟨hrec, h0, ha, hu0⟩ := hu
   obtain ⟨hfm, hfDegree⟩ := charPoly_monic_natDegree a
@@ -114,9 +114,9 @@ theorem exists_numberField_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ
   have hgDegree : g.natDegree = k := by rw [hg, natDegree_map, hfDegree]
   have hgCard : Multiset.card g.roots = k := by rw [← hgSplits.natDegree_eq_card_roots, hgDegree]
   have hg0 : g ≠ 0 := (hfm.map (algebraMap ℚ M)).ne_zero
-  have hSign5 : (recurrencePoly k fun i => a (Fin.rev i)).map (Int.castRingHom M) = g :=
+  have hSign5 : (reverseStateCharacteristicPolynomial k fun i => a (Fin.rev i)).map (Int.castRingHom M) = g :=
     charPoly_map_eq_reversed_map a M
-  have hRealization : ∀ x : M, aeval x (recurrencePoly k fun i => a (Fin.rev i)) = g.eval x := fun x => by
+  have hRealization : ∀ x : M, aeval x (reverseStateCharacteristicPolynomial k fun i => a (Fin.rev i)) = g.eval x := fun x => by
     rw [← hSign5]; exact (eval_map_algebraMap _ _).symm
   let S := g.roots.toFinset
   let e := S.equivFin.symm
@@ -142,19 +142,19 @@ theorem exists_numberField_expPoly_repr {k H : ℕ} {a : Fin k → ℤ} {u : ℕ
     by_cases h : P s = 0
     · simp [h, hMuPos s]
     · exact (natDegree_lt_iff_degree_lt h).2 (hNatDegEq s)
-  have h1 : SatisfiesRecurrence k (fun i => a (Fin.rev i)) fun m => D * (u m : M) := by
+  have h1 : SatisfiesReverseStateRecurrence k (fun i => a (Fin.rev i)) fun m => D * (u m : M) := by
     intro m
     have := isLinearRecurrence_cast hrec M m
     simp only at this ⊢
     rw [this, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
-  have hExp : ∀ m : ℕ, expPolySum2 α P m =
+  have hExp : ∀ m : ℕ, exponentialPolynomialValue α P m =
       ∑ s, ∑ j ∈ Finset.range (μ s), (P s).coeff j * ((m : M) ^ j * α s ^ m) := by
     intro m
     refine Finset.sum_congr rfl fun s _ => ?_
     rw [eval_eq_sum_range' (hPrimePowLe s), Finset.sum_mul]
     exact Finset.sum_congr rfl fun j _ => by ring
-  have h2 : SatisfiesRecurrence k (fun i => a (Fin.rev i)) (expPolySum2 α P) := by
+  have h2 : SatisfiesReverseStateRecurrence k (fun i => a (Fin.rev i)) (exponentialPolynomialValue α P) := by
     intro m
     simp only [hExp, Finset.mul_sum]
     rw [Finset.sum_comm]
@@ -196,21 +196,21 @@ theorem houseBound_mono {K : Type*} [Field K] {R R' : ℝ} {x : K} (h : R ≤ R'
 
 theorem ringHom_map_expPolySum {F E : Type*} [Field F] [Field E] (φ : F →+* E) {n : ℕ} (α : Fin n → F)
     (P : Fin n → F[X]) (m : ℕ) :
-    φ (expPolySum2 α P m) = expPolySum2 (fun i => φ (α i)) (fun i => (P i).map φ) m := by
-  unfold expPolySum2
+    φ (exponentialPolynomialValue α P m) = exponentialPolynomialValue (fun i => φ (α i)) (fun i => (P i).map φ) m := by
+  unfold exponentialPolynomialValue
   rw [map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_mul, map_pow, eval_map, ← map_natCast φ m, eval₂_hom]
 
 def algebraicDataBound (k H : ℕ) : ℕ :=
-  polyCoeffBound k H + (H + 1) ^ skolemPeriod2 k + zeroThreshold k H
+  polyCoeffBound k H + (H + 1) ^ skolemResiduePeriod k + zeroThreshold k H
 
 theorem algebraicDataBound_spec : AlgebraicDataBoundWith algebraicDataBound := by
   intro k H a u hu
   obtain ⟨K, _, _, σ, τ, n, α, μ, D, P, hdeg, hστ, hinj, hNonzero, hRootBound, hμ, hMuPos, -, hD, hDBound6, hPrimePowLe,
     hPc, hPe⟩ := exists_numberField_expPoly_repr hu
   refine ⟨K, inferInstance, inferInstance, σ, τ, hdeg, hστ, fun r hr => ?_⟩
-  have hL : 0 < skolemPeriod2 k := Nat.factorial_pos _
+  have hL : 0 < skolemResiduePeriod k := Nat.factorial_pos _
   have hKAux8 : ∀ i, μ i ≤ k := fun i =>
     hμ ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
   have hnk : n ≤ k := by
@@ -218,13 +218,13 @@ theorem algebraicDataBound_spec : AlgebraicDataBoundWith algebraicDataBound := b
       _ ≤ ∑ i, μ i := Finset.sum_le_sum fun i _ => hMuPos i
       _ = k := hμ
   obtain ⟨n', β, Q, -, hβ, hQNonneg, -, hBetaBound, hQb, hQe⟩ := exp_poly_progression_bound K k H
-    (skolemPeriod2 k) (polyCoeffBound k H) n α P hnk hinj hNonzero hRootBound
+    (skolemResiduePeriod k) (polyCoeffBound k H) n α P hnk hinj hNonzero hRootBound
     (fun i => (hPrimePowLe i).trans_le (hKAux8 i)) hPc hL (fun ζ hζ => root_of_unity_pow_skolemPeriod hdeg hζ) r hr
   have hB1 : (polyCoeffBound k H : ℝ) ≤ algebraicDataBound k H := by
     exact_mod_cast (Nat.le_add_right _ _).trans (Nat.le_add_right _ _)
-  have hTwoLe : (((H + 1) ^ skolemPeriod2 k : ℕ) : ℝ) ≤ algebraicDataBound k H := by
+  have hTwoLe : (((H + 1) ^ skolemResiduePeriod k : ℕ) : ℝ) ≤ algebraicDataBound k H := by
     exact_mod_cast (Nat.le_add_left _ _).trans (Nat.le_add_right _ _)
-  have hProbBound : (zeroSetConst k H (skolemPeriod2 k) (polyCoeffBound k H) : ℝ) ≤
+  have hProbBound : (zeroSetConst k H (skolemResiduePeriod k) (polyCoeffBound k H) : ℝ) ≤
       algebraicDataBound k H := by
     exact_mod_cast Nat.le_add_left _ _
   have hSigmaDNe : σ D ≠ 0 := (map_ne_zero σ).2 hD
@@ -238,9 +238,9 @@ theorem algebraicDataBound_spec : AlgebraicDataBoundWith algebraicDataBound := b
     rw [σ.injective h, pow_one, div_self (hβ.1 j)]
   · exact mul_ne_zero (C_ne_zero.2 (inv_ne_zero hSigmaDNe))
       ((Polynomial.map_ne_zero_iff σ.injective).2 (hQNonneg i))
-  · have hσ := congrArg σ ((hPe (skolemPeriod2 k * m + r)).trans (hQe m))
+  · have hσ := congrArg σ ((hPe (skolemResiduePeriod k * m + r)).trans (hQe m))
     rw [map_mul, map_intCast, ringHom_map_expPolySum] at hσ
-    unfold expPolySum2 at hσ ⊢
+    unfold exponentialPolynomialValue at hσ ⊢
     simp only [eval_mul, eval_C, mul_assoc, ← Finset.mul_sum]
     rw [← hσ, ← mul_assoc, inv_mul_cancel₀ hSigmaDNe, one_mul]
 
@@ -269,7 +269,7 @@ theorem algebraicDataBound_computable : Computable₂ algebraicDataBound := by
     fun hf hg => primrec_nat_pow4.to_comp.comp hf hg
   have hk : Computable fun p : ℕ × ℕ => p.1 := Computable.fst
   have hH : Computable fun p : ℕ × ℕ => p.2 := Computable.snd
-  have hL : Computable fun p : ℕ × ℕ => skolemPeriod2 p.1 :=
+  have hL : Computable fun p : ℕ × ℕ => skolemResiduePeriod p.1 :=
     (computable_skolem_period_and_bounds (fun _ _ _ => 0) (fun _ _ => 0) (Computable.const 0)
       (Computable.const 0)).1.comp hk
   have hC : Computable fun p : ℕ × ℕ => polyCoeffBound p.1 p.2 := by

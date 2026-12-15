@@ -36,7 +36,8 @@ theorem tendsto_log_prime_pow_div_J :
     refine div_le_div_of_nonneg_right ((Real.log_le_iff_le_exp pos).2 (le_trans ?_ hle)) (zero_le_one.trans hp)
     exact le_mul_of_one_le_left pos.le hp
 
-theorem tendsto_entropy_of_rare_nonzero {D : ∀ p : ℕ × Nat.Primes, SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)} (l : ∀ᶠ p in R.indexedPrimeFilter, Loc (D p))
+theorem tendsto_entropy_of_rare_nonzero {D : ∀ p : ℕ × Nat.Primes, SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)} (l :
+    ∀ᶠ p in R.indexedPrimeFilter, Loc (D p))
     (h : (fun p => prob fun ω => D p ω ≠ 0) =O[R.indexedPrimeFilter] fun p => 1 / R.J p.1) :
     Tendsto (fun p => PrimeCoordinates.H (D p)) R.indexedPrimeFilter (𝓝 0) := by
   have small : Tendsto (fun p => prob fun ω => D p ω ≠ 0) R.indexedPrimeFilter (𝓝 0) :=
@@ -47,7 +48,8 @@ theorem tendsto_entropy_of_rare_nonzero {D : ∀ p : ℕ × Nat.Primes, SampleDo
   refine squeeze_zero' (.of_forall fun p => PrimeCoordinates.entropy_nonneg _) (l.mono fun p hp => ?_) (by simpa using binary.add count)
   simpa [ZMod.card] using PrimeCoordinates.entropy_le_fano_const hp 0
 
-theorem tendsto_entropy_sub_unit_reps {Z : Unit → IntegerProcess} {E E'} (h : R.PrimePowerApproximation Z E) (h' : R.PrimePowerApproximation Z E') :
+theorem tendsto_entropy_sub_unit_reps {Z : Unit → IntegerProcess} {E E'} (h : R.PrimePowerApproximation Z E)
+    (h' : R.PrimePowerApproximation Z E') :
     Tendsto (fun p => PrimeCoordinates.H fun ω => E p () ω - E' p () ω) R.indexedPrimeFilter (𝓝 0) := by
   refine tendsto_entropy_of_rare_nonzero ((h.1.and h'.1).mono fun p hp => (hp.1.1.pair2 hp.2.1).comp fun c => c.1 () - c.2 ()) ?_
   refine ModularEquidistribution.isBigO_of_le2 (h.2.add h'.2) (fun _ => ModularEquidistribution.prob_nonneg _) (.of_forall fun p => ?_)

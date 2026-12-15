@@ -105,7 +105,7 @@ end WittAdicLifting
 
 open AuxiliaryTheory WittAdicLifting in
 theorem exists_witt_lift_of_simple_root2 : HenselWittLift := by
-  intro p _ f a hMon hRoot5 hDerivative
+  intro p _ f a hMonic hPolyRoot hPolyCond
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p := inferInstance
   haveI : PerfectRing (PrimeCoordinates.PrimeFieldClosure p) p := inferInstance
   haveI := importedComplete p (k := PrimeCoordinates.PrimeFieldClosure p)
@@ -123,15 +123,15 @@ theorem exists_witt_lift_of_simple_root2 : HenselWittLift := by
     rw [Ideal.mem_span_singleton, ← pow_one (p : WittVector p (PrimeCoordinates.PrimeFieldClosure p)), p_pow_dvd_iff_coeff_zero2]
     exact ⟨fun h => h 0 Nat.one_pos, fun h i hi => by rw [Nat.lt_one_iff.mp hi]; exact h⟩
   set F := f.map (algebraMap ℤ (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) with hF
-  obtain ⟨α, hAlphaMem7, hα⟩ := HenselianRing.is_henselian F (hMon.map _) (WittVector.teichmuller p a) (by
+  obtain ⟨α, hAlphaRoot, hα⟩ := HenselianRing.is_henselian F (hMonic.map _) (WittVector.teichmuller p a) (by
       rw [h1, hF, Polynomial.eval_map_algebraMap, c0, WittVector.teichmuller_coeff_zero]
-      exact hRoot5) (by
+      exact hPolyRoot) (by
       rw [hF, Polynomial.derivative_map, Polynomial.eval_map_algebraMap]
       refine IsUnit.map _ (WittVector.isUnit_of_coeff_zero_ne_zero _ ?_)
       rw [c0, WittVector.teichmuller_coeff_zero]
-      exact hDerivative)
+      exact hPolyCond)
   refine ⟨α, ?_, ?_⟩
-  · have := hAlphaMem7
+  · have := hAlphaRoot
     rwa [Polynomial.IsRoot, hF, Polynomial.eval_map_algebraMap] at this
   · have := (sub_coeff_zero_iff_coeff_eq p 1 α (WittVector.teichmuller p a)).1 (fun i hi => by
       rw [Nat.lt_one_iff.mp hi]; exact (h1 _).1 hα) 0 Nat.one_pos

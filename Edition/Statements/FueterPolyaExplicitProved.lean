@@ -6,7 +6,7 @@ import Statements.FueterPolyaExplicit
 import P.Arithmetic.S.SixfoldTowerRationalInjection
 
 theorem FueterPolyaExplicit2.definitions_eq :
-    @FueterPolyaExplicit.Arithmetic.Deduction.RationalValues.InjectiveFrom = @_root_.ArithmeticCore.Deduction2.RationalValues2.InjectiveFrom2 :=
+    @FueterPolyaExplicit.Arithmetic.Deduction.RationalValues.InjectiveFrom = @_root_.ArithmeticCore.Deduction2.RationalValues2.OddPowerInjectionFromTower :=
   rfl
 
 theorem FueterPolyaExplicit2.target_matches : FueterPolyaExplicit.Statement = (type_of% @ArithmeticCore.Deduction2.RationalValues2.injectiveFromProof) :=

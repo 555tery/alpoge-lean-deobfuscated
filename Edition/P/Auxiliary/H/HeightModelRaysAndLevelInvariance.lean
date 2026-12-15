@@ -114,13 +114,13 @@ private theorem dist_levelPoint_prime_power_add_le (hn : 0 < R.n) (hWithinBounds
 
 private theorem dist_scaled_levelPoint_inf_add_le (hn : 0 < R.n) {u : ℕ → ℕ} (hu : (Place2.inf u).withinBounds R) {r : ℝ≥0}
     (hd : r * (Place2.inf u).depth R = 1) (o : Fin R.n) {Z Y : IntegerProcess} {z} (hDataZ : R.BoxLaw Z z)
-    (hZ' : R.BoxLaw (Z + Y) z) {t : ℝ≥0} (hStable : t ≤ R.budget z) (hrNeTop : 2 ≤ r * t) (hY : ∀ i, Loc (Y i))
+    (hZ' : R.BoxLaw (Z + Y) z) {t : ℝ≥0} (hBudget7 : t ≤ R.budget z) (hTwoLeRT : 2 ≤ r * t) (hY : ∀ i, Loc (Y i))
     (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i))))
     (hb : R.Small2 Y) :
     dist (W.ν (.inf u) (r • W.toHeightModel.levelPoint o t (Z + Y))) (W.ν (.inf u) (r • W.toHeightModel.levelPoint o t Z)) ≤
       (4 * (o : ℕ) + 6) * √W.toHeightModel.topGram := by
   have pos := hu.2.2 u rfl
-  obtain ⟨ρ, hρ⟩ := Nat.exists_eq_add_of_le' (Nat.le_floor (n := 2) (a := (r * t : ℝ)) (by exact_mod_cast hrNeTop))
+  obtain ⟨ρ, hρ⟩ := Nat.exists_eq_add_of_le' (Nat.le_floor (n := 2) (a := (r * t : ℝ)) (by exact_mod_cast hTwoLeRT))
   have low : (ρ : ℝ) + 2 ≤ r * t := by exact_mod_cast hρ ▸ Nat.floor_le (by positivity : (0 : ℝ) ≤ r * t)
   have up : (r : ℝ) * t < ρ + 3 := by
     have := Nat.lt_floor_add_one (r * t : ℝ)
@@ -130,7 +130,7 @@ private theorem dist_scaled_levelPoint_inf_add_le (hn : 0 < R.n) {u : ℕ → �
   have depth : (ρ + 1) * (Place2.inf u).depth R < R.budget z := by
     calc (ρ + 1) * (Place2.inf u).depth R < r * t * (Place2.inf u).depth R := by gcongr; linarith
       _ = t := by rw [mul_right_comm, hd, one_mul]
-      _ ≤ R.budget z := hStable
+      _ ≤ R.budget z := hBudget7
   have step := W.dist_levelPoint_prime_power_add_le hn hu pos o hDataZ depth hY hi hb
   rw [Place2.convolveMatrix, one_pow, one_smul] at step
   have controlled_approx_of_same_point : ∀ {X}, R.BoxLaw X z → dist (W.ν (.inf u) (r • W.toHeightModel.levelPoint o t X))
@@ -148,12 +148,12 @@ private theorem dist_scaled_levelPoint_inf_add_le (hn : 0 < R.n) {u : ℕ → �
 
 theorem nu_inf_levelPoint_add_eq (hn : 0 < R.n) (hs : W.toHeightModel.InfiniteDepthScaling) {u : ℕ → ℕ} (hu : (Place2.inf u).withinBounds R)
     (hd : (Place2.inf u).depth R = 1) (o : Fin R.n) {Z Y : IntegerProcess} {z} (hDataZ : R.BoxLaw Z z) {t : ℝ≥0} (ht : 0 < t)
-    (hStable : t ≤ R.budget z) (hY : ∀ i, Loc (Y i))
+    (hBudget7 : t ≤ R.budget z) (hY : ∀ i, Loc (Y i))
     (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i))))
     (hb : R.Small2 Y) :
     W.ν (.inf u) (W.toHeightModel.levelPoint o t (Z + Y)) = W.ν (.inf u) (W.toHeightModel.levelPoint o t Z) := by
   have ht' : (0 : ℝ) < t := ht
-  have hZ' := BlockLocalApproximation.boxLaw_add_small hDataZ (ht'.trans_le hStable) hY hi hb
+  have hZ' := BlockLocalApproximation.boxLaw_add_small hDataZ (ht'.trans_le hBudget7) hY hi hb
   have norm : norm2 (W.toHeightModel.levelPoint o t (Z + Y)) = norm2 (W.toHeightModel.levelPoint o t Z) := by
     rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, W.toHeightModel.norm_singleLevel_sq hZ', W.toHeightModel.norm_singleLevel_sq hDataZ]
   refine W.toHeightModel.proj_eq_of_pairing_ge hu norm ?_
@@ -171,7 +171,7 @@ theorem nu_inf_levelPoint_add_eq (hn : 0 < R.n) (hs : W.toHeightModel.InfiniteDe
   have exists_cubic_dominant : 2 ≤ r * t := by
     rw [hr, div_mul_eq_mul_div, mul_div_mul_right _ _ ht.ne', le_div_iff₀ pos]
     exact mul_le_of_le_one_right zero_le_two le
-  have controlled_approx_of_same_point := W.dist_scaled_levelPoint_inf_add_le hn hWitness inv o hDataZ hZ' hStable exists_cubic_dominant hY hi hb
+  have controlled_approx_of_same_point := W.dist_scaled_levelPoint_inf_add_le hn hWitness inv o hDataZ hZ' hBudget7 exists_cubic_dominant hY hi hb
   have profile_le_add_abs := W.toHeightModel.pairing_sub_le_norm_mul_dist hWitness x (W.ν _ (r • x)) (W.ν _ (r • W.toHeightModel.levelPoint o t Z))
   rw [W.toHeightModel.pairing_proj_smul_self hWitness] at profile_le_add_abs
   have low : r * norm2 x ^ 2 - norm2 x * C ≤ W.busemannSlope _ x (W.ν (.inf v) (r • W.toHeightModel.levelPoint o t Z)) := by

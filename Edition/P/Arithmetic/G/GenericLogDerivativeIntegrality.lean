@@ -54,13 +54,13 @@ end Bounds14
 
 section ForGenericSequence
 variable {γ σ k : Type} [Fintype γ] [Fintype σ] [DecidableEq σ] [Field k] [CharZero k] {s r : ℕ}
-  (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (replaceActivityBit : γ → k)
+  (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (coeffs11 : γ → k)
 
 abbrev GenericFunctionFieldClosure (k : Type) [Field k] (s : ℕ) : Type := AlgebraicClosure (FractionRing (MvPolynomial (Fin s) k))
 
 def genericVariables : Fin s → GenericFunctionFieldClosure k s := fun i => algebraMap (MvPolynomial (Fin s) k) _ (X i)
 
-theorem exists_derivation_extension5 (hDual3 : LogJacobianBounds.DualDerivationsExist2) (hFiber : LogJacobianBounds.DerivationBasisExtensionality)
+theorem exists_derivation_extension5 (hDualDeriv : LogJacobianBounds.DualDerivationsExist2) (hDerivExt : LogJacobianBounds.DerivationBasisExtensionality)
     (hfg : (⊤ : IntermediateField ℚ k).FG) (D : Derivation ℚ k k) (K : Type) [Field K] [CharZero K] [Algebra k K] :
     ∃ δ : Derivation ℚ K K, ∀ x, δ (algebraMap k K x) = algebraMap k K (D x) := by
   classical
@@ -72,14 +72,14 @@ theorem exists_derivation_extension5 (hDual3 : LogJacobianBounds.DualDerivations
   obtain ⟨T', hT'⟩ := exists_isTranscendenceBasis k K
   have hx := ht.sumElim_comp (A := K) hT'
   rw [← is_transcendence_basis_bot_iff_rat] at hx
-  obtain ⟨part, hPart⟩ := hDual3 K ⊥ _ _ hx
+  obtain ⟨part, hPart⟩ := hDualDeriv K ⊥ _ _ hx
   have hp : ∀ j i : t, part (Sum.inr j) (algebraMap k K i) = if j = i then 1 else 0 := fun j i => by
     simpa using hPart.2 (Sum.inr j) (Sum.inr i)
   let δ : Derivation ℚ K K := ∑ i : t, algebraMap k K (D i) • part (Sum.inr i)
   refine ⟨δ, ?_⟩
   let d1 : Derivation ℚ k K := δ.compAlgebraMap k
   let d2 : Derivation ℚ k K := (Algebra.linearMap k K).compDer D
-  have key := hFiber k ⊥ K t (↑) ((is_transcendence_basis_bot_iff_rat _).mpr ht) (d1 - d2) ?_ ?_
+  have key := hDerivExt k ⊥ K t (↑) ((is_transcendence_basis_bot_iff_rat _).mpr ht) (d1 - d2) ?_ ?_
   · intro x
     have := congrArg (fun d : Derivation ℚ k K => d x) key
     simpa [sub_eq_zero, d1, d2] using this
@@ -90,12 +90,12 @@ theorem exists_derivation_extension5 (hDual3 : LogJacobianBounds.DualDerivations
     simp [d1, d2, δ, hp, Algebra.smul_def]
 
 theorem log_deriv_eq_deriv_coord_div {γ' σ' S : Type} [Fintype γ'] [Fintype σ'] [DecidableEq σ'] [Field S] {s' r' : ℕ}
-    (𝒯 : ScaledEmbedding γ' s' (σ' ⊕ Fin r')) (hHeightBound15 : DerivationEvalFormula) (d : Derivation ℤ S S) (c : γ' → S)
+    (𝒯 : ScaledEmbedding γ' s' (σ' ⊕ Fin r')) (hDerivEval6 : DerivationEvalFormula) (d : Derivation ℤ S S) (c : γ' → S)
     (t : Fin s' → S) (ϑ : S) (hW : evalCoeffPoly c t ϑ 𝒯.W = 0) (hW' : evalCoeffPoly c t ϑ (Polynomial.derivative 𝒯.W) ≠ 0)
     (hB : evalCoeffPoly c t ϑ 𝒯.B ≠ 0) (l : σ' ⊕ Fin r') (hA : evalCoeffPoly c t ϑ (𝒯.A l) ≠ 0) :
     𝒯.logDeriv4 c t ϑ (Sum.elim (d ∘ c) (d ∘ t)) l = d (𝒯.coord2 c t ϑ l) / 𝒯.coord2 c t ϑ l := by
   unfold ScaledEmbedding.logDeriv4 ScaledEmbedding.coord2
-  rw [← hHeightBound15 γ' σ' S s' r' 𝒯 d c t ϑ _ hW hW', ← hHeightBound15 γ' σ' S s' r' 𝒯 d c t ϑ _ hW hW',
+  rw [← hDerivEval6 γ' σ' S s' r' 𝒯 d c t ϑ _ hW hW', ← hDerivEval6 γ' σ' S s' r' 𝒯 d c t ϑ _ hW hW',
     Derivation.leibniz_div]
   simp only [smul_eq_mul]
   field_simp
@@ -122,70 +122,70 @@ theorem is_integral_adjoin_of_base_subset {k' K : Type} [Field k'] [Field K] [Ch
       map_add' := fun _ _ => rfl }
   exact IsIntegral.map_of_comp_eq φ (RingHom.id K) (by ext; rfl) h
 
-theorem log_deriv_quotient_integral_of_ext (hLog : LogJacobianBounds.SeparatingLogValuation) (hHeightBound15 : DerivationEvalFormula) {K : Type} [Field K]
+theorem log_deriv_quotient_integral_of_ext (hLog : LogJacobianBounds.SeparatingLogValuation) (hDerivEval6 : DerivationEvalFormula) {K : Type} [Field K]
     [CharZero K] [Algebra k K] (κ' : IntermediateField ℚ K) (hκ' : ∀ x, x ∈ κ' ↔ x ∈ Set.range (algebraMap k K))
     (hfg : (⊤ : IntermediateField κ' K).FG) (D : Derivation ℚ k k) (δ : Derivation ℚ K K)
     (hδ : ∀ x, δ (algebraMap k K x) = algebraMap k K (D x)) (t : Fin s → K) (ϑ : K)
-    (hW : aeval (trivialAbelianVariety t ϑ) (subst replaceActivityBit 𝒮.W) = 0) (I : Fin s → σ ⊕ Fin r)
-    (hd : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I) ≠ 0) (l : σ ⊕ Fin r) :
+    (hW : aeval (trivialAbelianVariety t ϑ) (subst coeffs11 𝒮.W) = 0) (I : Fin s → σ ⊕ Fin r)
+    (hd : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I) ≠ 0) (l : σ ⊕ Fin r) :
     IsIntegral (Algebra.adjoin k (Set.range fun I' =>
-        aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I') / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I)))
-      (aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 replaceActivityBit (fun g => D (replaceActivityBit g)) I l) /
-        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I)) := by
+        aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I') / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I)))
+      (aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 coeffs11 (fun g => D (coeffs11 g)) I l) /
+        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I)) := by
   classical
-  have hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ≠ 0 := by
+  have hP : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ≠ 0 := by
     rw [map_mul] at hd; exact left_ne_zero_of_mul hd
-  have hμ : aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I) ≠ 0 := by
+  have hμ : aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I) ≠ 0 := by
     rw [map_mul] at hd; exact right_ne_zero_of_mul hd
   have hP' := hP
   simp only [commonDenominator4, map_mul, map_prod] at hP'
-  have hW' : evalCoeffPoly (algebraMap k K ∘ replaceActivityBit) t ϑ (Polynomial.derivative 𝒮.W) ≠ 0 := by
+  have hW' : evalCoeffPoly (algebraMap k K ∘ coeffs11) t ϑ (Polynomial.derivative 𝒮.W) ≠ 0 := by
     rw [eval_coeff_poly_eq_aeval_subst]; exact left_ne_zero_of_mul (left_ne_zero_of_mul hP')
-  have hB : evalCoeffPoly (algebraMap k K ∘ replaceActivityBit) t ϑ 𝒮.B ≠ 0 := by
+  have hB : evalCoeffPoly (algebraMap k K ∘ coeffs11) t ϑ 𝒮.B ≠ 0 := by
     rw [eval_coeff_poly_eq_aeval_subst]; exact right_ne_zero_of_mul (left_ne_zero_of_mul hP')
-  have hA : ∀ l', evalCoeffPoly (algebraMap k K ∘ replaceActivityBit) t ϑ (𝒮.A l') ≠ 0 := by
+  have hA : ∀ l', evalCoeffPoly (algebraMap k K ∘ coeffs11) t ϑ (𝒮.A l') ≠ 0 := by
     intro l'; rw [eval_coeff_poly_eq_aeval_subst]
     exact (Finset.prod_ne_zero_iff.1 (right_ne_zero_of_mul hP')) l' (Finset.mem_univ _)
-  have hWZero : evalCoeffPoly (algebraMap k K ∘ replaceActivityBit) t ϑ 𝒮.W = 0 := by rw [eval_coeff_poly_eq_aeval_subst]; exact hW
-  have hTransform : ∀ J, 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ J * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ^ s =
-      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit J) := fun J => minor_mul_denom_pow_eq_aeval 𝒮 replaceActivityBit t ϑ hP J
-  have hNonzero : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ I ≠ 0 := by
+  have hWZero : evalCoeffPoly (algebraMap k K ∘ coeffs11) t ϑ 𝒮.W = 0 := by rw [eval_coeff_poly_eq_aeval_subst]; exact hW
+  have hTransform : ∀ J, 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ J * aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ s =
+      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 J) := fun J => minor_mul_denom_pow_eq_aeval 𝒮 coeffs11 t ϑ hP J
+  have hNonzero : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I ≠ 0 := by
     intro h; apply hμ; rw [← hTransform I, h, zero_mul]
-  have hz : algebraMap k K ∘ (Sum.elim (fun g => D (replaceActivityBit g)) 0 : γ ⊕ Fin s → k) =
-      Sum.elim (algebraMap k K ∘ fun g => D (replaceActivityBit g)) 0 := by
+  have hz : algebraMap k K ∘ (Sum.elim (fun g => D (coeffs11 g)) 0 : γ ⊕ Fin s → k) =
+      Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0 := by
     funext x; cases x <;> simp
-  have hDeriv : ∀ l', 𝒮.logDeriv4 (algebraMap k K ∘ replaceActivityBit) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (replaceActivityBit g)) 0) l' *
-      aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) = aeval (trivialAbelianVariety t ϑ) (logDerivNumerator 𝒮 replaceActivityBit (Sum.elim (fun g => D (replaceActivityBit g)) 0) l') := by
-    intro l'; rw [← hz]; exact log_deriv_mul_denom_eq_aeval 𝒮 replaceActivityBit t ϑ _ hP l'
-  have hV : aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 replaceActivityBit (fun g => D (replaceActivityBit g)) I l) /
-      aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I) =
-      (𝒮.logDeriv4 (algebraMap k K ∘ replaceActivityBit) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (replaceActivityBit g)) 0) l *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ I -
-        ∑ i, 𝒮.logDeriv4 (algebraMap k K ∘ replaceActivityBit) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (replaceActivityBit g)) 0) (I i) *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ (Function.update I i l)) / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ I := by
-    have hnum : aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 replaceActivityBit (fun g => D (replaceActivityBit g)) I l) =
-        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ^ (s + 1) *
-        (𝒮.logDeriv4 (algebraMap k K ∘ replaceActivityBit) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (replaceActivityBit g)) 0) l *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ I -
-        ∑ i, 𝒮.logDeriv4 (algebraMap k K ∘ replaceActivityBit) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (replaceActivityBit g)) 0) (I i) *
-          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ (Function.update I i l)) := by
+  have hDeriv : ∀ l', 𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) l' *
+      aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) = aeval (trivialAbelianVariety t ϑ) (logDerivNumerator 𝒮 coeffs11 (Sum.elim (fun g => D (coeffs11 g)) 0) l') := by
+    intro l'; rw [← hz]; exact log_deriv_mul_denom_eq_aeval 𝒮 coeffs11 t ϑ _ hP l'
+  have hV : aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 coeffs11 (fun g => D (coeffs11 g)) I l) /
+      aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I) =
+      (𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) l *
+          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I -
+        ∑ i, 𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) (I i) *
+          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l)) / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I := by
+    have hnum : aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 coeffs11 (fun g => D (coeffs11 g)) I l) =
+        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ (s + 1) *
+        (𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) l *
+          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I -
+        ∑ i, 𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) 0) (I i) *
+          𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l)) := by
       simp only [eliminatedLogDerivNumerator, map_sub, map_mul, map_sum, ← hDeriv, ← hTransform]
       rw [mul_sub, Finset.mul_sum]
       congr 1
       · ring
       · exact Finset.sum_congr rfl fun i _ => by ring
-    have hden : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I) =
-        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit) ^ (s + 1) * 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ I := by
+    have hden : aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I) =
+        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11) ^ (s + 1) * 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I := by
       rw [map_mul, ← hTransform]; ring
     rw [hnum, hden, mul_div_mul_left _ _ (pow_ne_zero _ hP)]
   by_contra hnot
   have hnot' : ¬ IsIntegral (Algebra.adjoin κ' (Set.range fun I' =>
-      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I') / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I)))
-      (aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 replaceActivityBit (fun g => D (replaceActivityBit g)) I l) /
-        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I)) :=
+      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I') / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I)))
+      (aeval (trivialAbelianVariety t ϑ) (eliminatedLogDerivNumerator 𝒮 coeffs11 (fun g => D (coeffs11 g)) I l) /
+        aeval (trivialAbelianVariety t ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I)) :=
     fun h => hnot (is_integral_adjoin_of_base_subset κ' (fun x hx => (hκ' x).1 hx) _ _ h)
   have hFG : (Algebra.adjoin κ' (Set.range fun I' =>
-      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I') / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I))).FG := by
+      aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I') / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I))).FG := by
     rw [← Set.image_univ, ← Finset.coe_univ, ← Finset.coe_image]
     exact Subalgebra.fg_adjoin_finset _
   obtain ⟨O, hOProp, hOSecond, hLogSpec⟩ := hLog K κ' hfg _ hFG _ hnot'
@@ -194,25 +194,25 @@ theorem log_deriv_quotient_integral_of_ext (hLog : LogJacobianBounds.SeparatingL
     obtain ⟨y, rfl⟩ := (hκ' x).1 hx
     rw [hδ]; exact (hκ' _).2 ⟨_, rfl⟩
   obtain ⟨E, hE, hDerivAgree⟩ := hLogSpec δ hpres
-  have hdc : ((δ - E).restrictScalars ℤ : Derivation ℤ K K) ∘ (algebraMap k K ∘ replaceActivityBit) =
-      algebraMap k K ∘ fun g => D (replaceActivityBit g) := by
+  have hdc : ((δ - E).restrictScalars ℤ : Derivation ℤ K K) ∘ (algebraMap k K ∘ coeffs11) =
+      algebraMap k K ∘ fun g => D (coeffs11 g) := by
     funext g
     simp only [Function.comp_apply, Derivation.restrictScalars_apply, Derivation.coe_sub, Pi.sub_apply, hδ,
       hE _ ((hκ' _).2 ⟨_, rfl⟩), sub_zero]
-  have hw : ∀ l', 𝒮.logDeriv4 (algebraMap k K ∘ replaceActivityBit) t ϑ
-      (Sum.elim (algebraMap k K ∘ fun g => D (replaceActivityBit g)) (((δ - E).restrictScalars ℤ : Derivation ℤ K K) ∘ t)) l' ∈ O := by
+  have hw : ∀ l', 𝒮.logDeriv4 (algebraMap k K ∘ coeffs11) t ϑ
+      (Sum.elim (algebraMap k K ∘ fun g => D (coeffs11 g)) (((δ - E).restrictScalars ℤ : Derivation ℤ K K) ∘ t)) l' ∈ O := by
     intro l'
-    rw [← hdc, log_deriv_eq_deriv_coord_div 𝒮 hHeightBound15 _ _ t ϑ hWZero hW' hB l' (hA l')]
+    rw [← hdc, log_deriv_eq_deriv_coord_div 𝒮 hDerivEval6 _ _ t ϑ hWZero hW' hB l' (hA l')]
     exact hDerivAgree _
   apply hOSecond
-  rw [hV, cramer_residual_independent_of_y 𝒮 (algebraMap k K ∘ replaceActivityBit) t ϑ I _ 0
+  rw [hV, cramer_residual_independent_of_y 𝒮 (algebraMap k K ∘ coeffs11) t ϑ I _ 0
     (((δ - E).restrictScalars ℤ : Derivation ℤ K K) ∘ t) l, sub_div, Finset.sum_div]
   refine sub_mem ?_ (sum_mem fun i _ => ?_)
   · rw [mul_div_assoc, div_self hNonzero, mul_one]; exact hw l
   · rw [mul_div_assoc]
     refine mul_mem (hw _) ?_
-    have : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ (Function.update I i l) / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ replaceActivityBit) t ϑ I =
-        aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit (Function.update I i l)) / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I) := by
+    have : 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ (Function.update I i l) / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap k K ∘ coeffs11) t ϑ I =
+        aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 (Function.update I i l)) / aeval (trivialAbelianVariety t ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I) := by
       rw [← hTransform, ← hTransform, mul_div_mul_right _ _ (pow_ne_zero _ hP)]
     rw [this]
     exact hOProp _ (Algebra.subset_adjoin ⟨_, rfl⟩)
@@ -279,31 +279,31 @@ theorem is_integral_adjoin_image {A B : Type} [CommRing A] [CommRing B] [Algebra
   ext a
   rfl
 
-theorem generic_log_deriv_quotient_integral (hLog : LogJacobianBounds.SeparatingLogValuation) (hDual3 : LogJacobianBounds.DualDerivationsExist2)
-    (hFiber : LogJacobianBounds.DerivationBasisExtensionality) (hHeightBound15 : DerivationEvalFormula) (hfg : (⊤ : IntermediateField ℚ k).FG)
-    (D : Derivation ℚ k k) (ϑ : GenericFunctionFieldClosure k s) (hW : aeval (trivialAbelianVariety genericVariables ϑ) (subst replaceActivityBit 𝒮.W) = 0)
-    (I : Fin s → σ ⊕ Fin r) (hd : aeval (trivialAbelianVariety genericVariables ϑ) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I) ≠ 0)
+theorem generic_log_deriv_quotient_integral (hLog : LogJacobianBounds.SeparatingLogValuation) (hDualDeriv : LogJacobianBounds.DualDerivationsExist2)
+    (hDerivExt : LogJacobianBounds.DerivationBasisExtensionality) (hDerivEval6 : DerivationEvalFormula) (hfg : (⊤ : IntermediateField ℚ k).FG)
+    (D : Derivation ℚ k k) (ϑ : GenericFunctionFieldClosure k s) (hW : aeval (trivialAbelianVariety genericVariables ϑ) (subst coeffs11 𝒮.W) = 0)
+    (I : Fin s → σ ⊕ Fin r) (hd : aeval (trivialAbelianVariety genericVariables ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I) ≠ 0)
     (l : σ ⊕ Fin r) :
     IsIntegral (Algebra.adjoin k (Set.range fun I' =>
-        aeval (trivialAbelianVariety genericVariables ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I') / aeval (trivialAbelianVariety genericVariables ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I)))
-      (aeval (trivialAbelianVariety genericVariables ϑ) (eliminatedLogDerivNumerator 𝒮 replaceActivityBit (fun g => D (replaceActivityBit g)) I l) /
-        aeval (trivialAbelianVariety genericVariables ϑ) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I)) := by
-  obtain ⟨δ, hδ⟩ := exists_derivation_extension5 hDual3 hFiber hfg D (genericRootField ϑ)
-  have hW' : aeval (trivialAbelianVariety (genericVariablesInField ϑ) (genericRootInField ϑ)) (subst replaceActivityBit 𝒮.W) = 0 := by
+        aeval (trivialAbelianVariety genericVariables ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I') / aeval (trivialAbelianVariety genericVariables ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I)))
+      (aeval (trivialAbelianVariety genericVariables ϑ) (eliminatedLogDerivNumerator 𝒮 coeffs11 (fun g => D (coeffs11 g)) I l) /
+        aeval (trivialAbelianVariety genericVariables ϑ) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I)) := by
+  obtain ⟨δ, hδ⟩ := exists_derivation_extension5 hDualDeriv hDerivExt hfg D (genericRootField ϑ)
+  have hW' : aeval (trivialAbelianVariety (genericVariablesInField ϑ) (genericRootInField ϑ)) (subst coeffs11 𝒮.W) = 0 := by
     apply Subtype.val_injective
     exact (val_aeval_generic_assignment ϑ _).trans hW
-  have hd' : aeval (trivialAbelianVariety (genericVariablesInField ϑ) (genericRootInField ϑ)) (commonDenominator4 𝒮 replaceActivityBit * jacobianMinorNumerator 𝒮 replaceActivityBit I) ≠ 0 := by
+  have hd' : aeval (trivialAbelianVariety (genericVariablesInField ϑ) (genericRootInField ϑ)) (commonDenominator4 𝒮 coeffs11 * jacobianMinorNumerator 𝒮 coeffs11 I) ≠ 0 := by
     intro h
     apply hd
     rw [← val_aeval_generic_assignment, h]
     rfl
-  have key := log_deriv_quotient_integral_of_ext 𝒮 replaceActivityBit hLog hHeightBound15 (baseImageField (k := k) (genericRootField ϑ)) mem_base_image_field_iff
+  have key := log_deriv_quotient_integral_of_ext 𝒮 coeffs11 hLog hDerivEval6 (baseImageField (k := k) (genericRootField ϑ)) mem_base_image_field_iff
     (generic_root_field_fg ϑ) D δ hδ (genericVariablesInField ϑ) (genericRootInField ϑ) hW' I hd' l
   have hImageResult := is_integral_adjoin_image (genericRootField ϑ).val _ key
   have hImageEq : (genericRootField ϑ).val '' (Set.range fun I' =>
-      aeval (trivialAbelianVariety (genericVariablesInField ϑ) (genericRootInField ϑ)) (jacobianMinorNumerator 𝒮 replaceActivityBit I') /
-        aeval (trivialAbelianVariety (genericVariablesInField ϑ) (genericRootInField ϑ)) (jacobianMinorNumerator 𝒮 replaceActivityBit I)) =
-      Set.range fun I' => aeval (trivialAbelianVariety genericVariables ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I') / aeval (trivialAbelianVariety genericVariables ϑ) (jacobianMinorNumerator 𝒮 replaceActivityBit I) := by
+      aeval (trivialAbelianVariety (genericVariablesInField ϑ) (genericRootInField ϑ)) (jacobianMinorNumerator 𝒮 coeffs11 I') /
+        aeval (trivialAbelianVariety (genericVariablesInField ϑ) (genericRootInField ϑ)) (jacobianMinorNumerator 𝒮 coeffs11 I)) =
+      Set.range fun I' => aeval (trivialAbelianVariety genericVariables ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I') / aeval (trivialAbelianVariety genericVariables ϑ) (jacobianMinorNumerator 𝒮 coeffs11 I) := by
     rw [← Set.range_comp]
     congr 1
     funext I'

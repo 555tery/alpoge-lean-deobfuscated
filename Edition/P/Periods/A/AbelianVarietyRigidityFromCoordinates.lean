@@ -9,7 +9,7 @@ import P.Periods.G.GoodReductionIsomorphismBound
 section
 
 open ArithBounds.IsArithmeticSubgroup
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open AlgebraicGeometry CategoryTheory NumberField
 
@@ -32,21 +32,21 @@ def importedCharts.HasChartCoordinates {K : Type} [Field K] {X : Over (Spec (.of
     [CommRing R] (P : Spec (.of R) ⟶ X.left) (x : ι → R) : Prop :=
   ∃ j, ⊤ ≤ P ⁻¹ᵁ c.domain j ∧ IsUnit (x j) ∧ ∀ i, x i = x j * evalSection P (c.domain j) (c.ratio j i)
 
-def HasBoundedProjectivePresentation (H : ℕ) {K : AlgebraicIntermediateField2} (p : K → Prop) (A : AbelianVariety5 K) : Prop :=
+def HasBoundedEquations (H : ℕ) {K : AlgebraicIntermediateField2} (p : K → Prop) (A : AbelianVariety5 K) : Prop :=
   ∃ m ≤ H, ∃ d ≤ H, ∃ (c : importedCharts A.X (Fin m)) (o : Fin m → K) (S : Set ((Fin d → Fin m) → K)),
     c.HasChartCoordinates (0 : GeometricPoints2 A).toSchemeHom (fun i => o i) ∧ (∀ i, p (o i)) ∧
       (∀ Q ∈ S, ∀ μ, p (Q μ)) ∧
       ∀ y : Fin m → AlgebraicClosureRat, (∃ P : GeometricPoints2 A, c.HasChartCoordinates P.toSchemeHom y) ↔
         y ≠ 0 ∧ ∀ Q ∈ S, ∑ μ, (Q μ : AlgebraicClosureRat) * ∏ j, y (μ j) = 0
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.IsArithmeticSubgroup ArithBounds.ThetaAlgebraization
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open AlgebraicGeometry CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonObj
 
@@ -56,11 +56,11 @@ private theorem sections_agree_of_affine_image {Y Z : Scheme.{0}} [IsIntegral Y]
       {s s' : Spec (.of AlgebraicClosureRat) ⟶ Y}
     (hs : s ≫ y = 𝟙 _) (hs' : s' ≫ y = 𝟙 _) : s ≫ g = s' ≫ g := by
   have : IsAffine W := hW
-  have jet_block_map_eq_top := (IsAlgClosed.ringHom_bijective_of_isIntegral _ (RingHom.IsIntegral.trans _ _
+  have hBijective := (IsAlgClosed.ringHom_bijective_of_isIntegral _ (RingHom.IsIntegral.trans _ _
     (RingHom.isIntegral_of_surjective _
       (Scheme.ΓSpecIso (.of AlgebraicClosureRat)).symm.commRingCatIsoToRingEquiv.surjective)
     (isIntegral_appTop_of_universallyClosed y))).2
-  have : Epi y.appTop := ConcreteCategory.epi_of_surjective _ (Function.Surjective.of_comp jet_block_map_eq_top)
+  have : Epi y.appTop := ConcreteCategory.epi_of_surjective _ (Function.Surjective.of_comp hBijective)
   rw [← IsOpenImmersion.lift_fac W.ι g (by rwa [W.range_ι]), ← Category.assoc, ← Category.assoc]
   refine congrArg (· ≫ W.ι) (ext_of_isAffine ?_)
   rw [Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop,
@@ -127,7 +127,7 @@ theorem eq_one_of_left_and_diagonal_eq_one {δ : A.X ⊗ A.X ⟶ B.X} (left : η
 
 variable {I : Type}
 
-theorem exists_complex_curve_evaluation (c : importedCharts A.X I) (c' : importedCharts B.X I)
+theorem exists_morphism_of_chart_points2 (c : importedCharts A.X I) (c' : importedCharts B.X I)
     (h : ∀ (y : I → AlgebraicClosureRat) (P : GeometricPoints2 A), c.HasChartCoordinates P.toSchemeHom y →
       ∃ Q : GeometricPoints2 B, c'.HasChartCoordinates Q.toSchemeHom y) :
     ∃ f : A.X ⟶ B.X, ∀ (y : I → AlgebraicClosureRat) (P : GeometricPoints2 A) (Q : GeometricPoints2 B),
@@ -159,9 +159,9 @@ theorem isomorphic_of_same_coordinates (c : importedCharts A.X I) (c' : imported
     (h : ∀ y : I → AlgebraicClosureRat, (∃ P : GeometricPoints2 A, c.HasChartCoordinates P.toSchemeHom y) ↔
       ∃ Q : GeometricPoints2 B, c'.HasChartCoordinates Q.toSchemeHom y) {o : I → AlgebraicClosureRat}
     (zero : c.HasChartCoordinates (0 : GeometricPoints2 A).toSchemeHom o) (zero' : c'.HasChartCoordinates
-      (0 : GeometricPoints2 B).toSchemeHom o) : Isomorphic2 A B := by
-  obtain ⟨f, hf⟩ := exists_complex_curve_evaluation c c' fun y P k => (h y).1 ⟨P, k⟩
-  obtain ⟨g, hg⟩ := exists_complex_curve_evaluation c' c fun y P k => (h y).2 ⟨P, k⟩
+      (0 : GeometricPoints2 B).toSchemeHom o) : AreIsomorphic A B := by
+  obtain ⟨f, hf⟩ := exists_morphism_of_chart_points2 c c' fun y P k => (h y).1 ⟨P, k⟩
+  obtain ⟨g, hg⟩ := exists_morphism_of_chart_points2 c' c fun y P k => (h y).2 ⟨P, k⟩
   have ext {T : Over (Spec (.of K))} [IsReduced T.left] [LocallyOfFiniteType T.hom]
     {C : AbelianVariety5 K} {u v : T ⟶ C.X}
       (k : ∀ P : specOver4 (algebraMap K AlgebraicClosureRat) ⟶ T, P ≫ u = P ≫ v) : u = v :=
@@ -194,6 +194,6 @@ theorem isomorphic_of_same_coordinates (c : importedCharts A.X I) (c' : imported
   change (P.toOverHom * Q.toOverHom) ≫ f = P.toOverHom ≫ f * Q.toOverHom ≫ f
   rw [Hom.mul_def, Category.assoc, div_eq_one.1 mul, comp_mul, lift_fst_assoc, lift_snd_assoc]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

@@ -12,7 +12,7 @@ import P.NumberFields.I.IntegralScalingFromIdealPlaceBounds
 import P.NumberFields.P.PolylogSpecializationStatements
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open MvPolynomial NumberField Module Height ArithmeticCore.V HeightElimination
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
@@ -128,7 +128,7 @@ def LogJacobianHeightBound3 : Prop := ∀ (P : StatementData.Pair) (B : Type) [F
 
 def heightScaleProperties : Prop := ∀ (F : Type) [Field F] [NumberField F], logDegreeDiscScale 1 F = fieldConstant2 F ∧
   ∀ B : ℕ, 1 ≤ logDegreeDiscScale B F ∧ parameterBound4 B F = B * logDegreeDiscScale B F ∧ ∀ B', B ≤ B' → logDegreeDiscScale B F ≤ logDegreeDiscScale B' F
-def AtlasFinitenessInput : Prop := PeriodRepresentation.rootDerivativePowerSumExistence → PeriodRepresentation.TrivialReductionExists → PeriodRepresentation.auxiliaryChartRepresentationStatement → RepresentationRelationsHold (· = 1) →
+def MainTheorem : Prop := PeriodRepresentation.rootDerivativePowerSumExistence → PeriodRepresentation.TrivialReductionExists → PeriodRepresentation.auxiliaryChartRepresentationStatement → RepresentationRelationsHold (· = 1) →
   RepresentationRelationsHold fun _ => True
 def ramifiedUniformizerReduction : Prop := fractionalIdealApproximation → ramifiedPlaceUniformizerBound
 def archimedeanBoundOfPlacement : Prop := fractionalIdealPlaceBounds → archimedeanPlacementBound
@@ -137,7 +137,7 @@ def auxiliaryPlaceSumReduction : Prop := AuxiliaryTower.selectedPlaceHeightBound
 def towerBoundedRelationReduction : Prop := heightScaleProperties → WittConstruction.FamilyEliminationBounds → AuxiliaryTower.Auxiliary11 → AuxiliaryTower.selectedPlaceHeightBound →
   (RepresentationRelationsHold fun _ => True) → towerBoundedRelationCriterion
 def ModelReductionStep : Prop := heightScaleProperties → AuxiliaryTower.uniformTowerWittPolynomialStatement → towerBoundedRelationCriterion → AuxiliaryTower.boundedTowerDataFiniteStatement → AuxiliaryTowerChoice → SmallAuxPolynomialOfPlaceLogJacobianSum
-def TransferPerDegreeGate : Prop := heightScaleProperties → FrameSpecialization.HasGaussianFiltrationModel → SmallAuxPolynomialOfPlaceLogJacobianSum → TransferCertificate
+def TransferPerDegreeGate : Prop := heightScaleProperties → Derivations2.HasGaussianFiltrationModel → SmallAuxPolynomialOfPlaceLogJacobianSum → TransferCertificate
 def SmallRelationFromTransfer : Prop := heightScaleProperties → SmallHeight.GeneratedFieldHeightBound → SmallHeight.HeightProductStatement → SmallHeight.numberFieldTransferStatement →
   JacobianContractionBound → TransferCertificate → SmallHeightPolynomialRelation
 def PrimeExclusionFromSmallRelation : Prop := heightScaleProperties → SmallHeight.OpenLocusPointLifting → SmallHeight.OpenLocusAlgebraicityTransfer →
@@ -149,4 +149,4 @@ def HeightEstimateOfChartAndJacobianBounds : Prop := heightRecursionProperties �
   importedCharts.TruncatedCountProperties → LogJacobianHeightBound3 → polylogSpecializationBound
 def BoundOfDiscriminantAndHeightEstimates : Prop := heightRecursionDiscriminantBound → polylogSpecializationBound → MainPeriodBound
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

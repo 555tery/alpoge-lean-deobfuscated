@@ -11,7 +11,8 @@ noncomputable section
 namespace UniformPoints2.RelationDegreeFromGrowth.S
 open MvPolynomial IntermediateField Set Module
 variable {k L ι : Type} [Field k] [Field L] [Algebra k L] [Fintype ι]
-theorem linear_independent_monomials_of_degree_le [DecidableEq ι] (w : ι → L) (b : ι → ℕ) {R : MvPolynomial ι k} (h : ∀ P, aeval w P = 0 → R ∣ P) (i : ι) (e : b i ≤ R.degreeOf i) :
+theorem linear_independent_monomials_of_degree_le [DecidableEq ι] (w : ι → L) (b : ι → ℕ) {R : MvPolynomial ι k} (h : ∀ P,
+    aeval w P = 0 → R ∣ P) (i : ι) (e : b i ≤ R.degreeOf i) :
     LinearIndependent k fun α : ∀ j, Fin (b j) => ∏ j, w j ^ (α j : ℕ) := by
   let f : (∀ j, Fin (b j)) → ι →₀ ℕ := fun α => Finsupp.equivFunOnFinite.symm fun j => (α j : ℕ)
   have bounds_pull : f.Injective := fun α β q => funext fun i => Fin.ext (congrFun (Finsupp.equivFunOnFinite.symm.injective q) i)
@@ -29,8 +30,10 @@ theorem linear_independent_monomials_of_degree_le [DecidableEq ι] (w : ι → L
     rw [degreeOf_mul_eq (left_ne_zero_of_mul n) (right_ne_zero_of_mul n)] at lt
     omega
   simpa [coeff_sum, coeff_monomial, bounds_pull.eq_iff] using congrArg (·.coeff (f α)) z0
-theorem indexWeight {n v m : ℕ} (m0 : 0 < m) (w : Fin (n + 1) → L) {R : MvPolynomial (Fin (n + 1)) k} (h : ∀ P, aeval w P = 0 → R ∣ P) (U : ℕ → Submodule k L) [SetLike.GradedMonoid U]
-    (fg : ∀ j, (U j).FG) (ev : ∀ᶠ j : ℕ in Filter.atTop, finrank k (U j) ≤ v * j ^ n) {g : L} (hStepAux5 : g ≠ 0) (a : g ∈ U m) (a' : ∀ i, g * w i ∈ U m) :
+theorem indexWeight {n v m : ℕ} (m0 : 0 < m) (w : Fin (n + 1) → L) {R : MvPolynomial (Fin (n + 1)) k} (h : ∀ P,
+    aeval w P = 0 → R ∣ P) (U : ℕ → Submodule k L) [SetLike.GradedMonoid U]
+    (fg : ∀ j, (U j).FG) (ev : ∀ᶠ j : ℕ in Filter.atTop, finrank k (U j) ≤ v * j ^ n) {g : L} (hStepAux5 :
+        g ≠ 0) (a : g ∈ U m) (a' : ∀ i, g * w i ∈ U m) :
     R.totalDegree ≤ (n + 1) * (v * ((n + 1) * m) ^ n) := by
   have key : ∀ i, R.degreeOf i ≤ v * ((n + 1) * m) ^ n := fun i => by
     obtain ⟨J₀, hIndexJ⟩ := Filter.eventually_atTop.1 ev
@@ -40,26 +43,34 @@ theorem indexWeight {n v m : ℕ} (m0 : 0 < m) (w : Fin (n + 1) → L) {R : MvPo
       by_cases c : j = i
       · simp only [b, c, Function.update_self]; exact hLambdaBounds.le
       · simp only [b, Function.update_of_ne c, le_refl]
-    have one_le_second_constant := (linear_independent_monomials_of_degree_le w b h i (by simp only [b, Function.update_self, le_refl])).map' (LinearMap.mulLeft k (g ^ ((n + 1) * J))) (LinearMap.ker_eq_bot.2 (mul_right_injective₀ (pow_ne_zero _ hStepAux5)))
+    have one_le_second_constant := (linear_independent_monomials_of_degree_le w b h i (by simp only [b,
+        Function.update_self, le_refl])).map' (LinearMap.mulLeft k (g ^ ((n + 1) * J))) (LinearMap.ker_eq_bot.2
+        (mul_right_injective₀ (pow_ne_zero _ hStepAux5)))
     have mem : ∀ α : ∀ j, Fin (b j), g ^ ((n + 1) * J) * ∏ j, w j ^ (α j : ℕ) ∈ U ((n + 1) * J * m) := fun α => by
-      obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le ((Finset.sum_le_card_nsmul Finset.univ (fun j => (α j : ℕ)) J fun j _ => (α j).2.le.trans (jFactor j)).trans_eq (by simp : _ = (n + 1) * J))
-      have := SetLike.mul_mem_graded (SetLike.prod_pow_mem_graded U (fun _ => m) (fun j => g * w j) (F := Finset.univ) (fun j => (α j : ℕ)) fun j _ => a' j) (SetLike.pow_mem_graded t a)
+      obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le ((Finset.sum_le_card_nsmul Finset.univ (fun j => (α j : ℕ)) J fun j _ =>
+          (α j).2.le.trans (jFactor j)).trans_eq (by simp : _ = (n + 1) * J))
+      have := SetLike.mul_mem_graded (SetLike.prod_pow_mem_graded U (fun _ => m) (fun j => g * w j) (F :=
+          Finset.univ) (fun j => (α j : ℕ)) fun j _ => a' j) (SetLike.pow_mem_graded t a)
       rw [← Finset.sum_smul, ← add_smul, ← ht, smul_eq_mul] at this
       convert this using 1
       simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, ht, pow_add]
       ring
     have := Module.Finite.iff_fg.2 (fg ((n + 1) * J * m))
-    have scaled_second_constant_le_aux : LinearIndependent k fun α => (⟨_, mem α⟩ : U ((n + 1) * J * m)) := LinearIndependent.of_comp (Submodule.subtype _) one_le_second_constant
-    have c := scaled_second_constant_le_aux.fintype_card_le_finrank.trans (hIndexJ _ (hOneLeJ.trans ((Nat.le_mul_of_pos_left J n.succ_pos).trans (Nat.le_mul_of_pos_right _ m0))))
+    have scaled_second_constant_le_aux : LinearIndependent k fun α => (⟨_, mem α⟩ : U ((n + 1) * J * m)) :=
+        LinearIndependent.of_comp (Submodule.subtype _) one_le_second_constant
+    have c := scaled_second_constant_le_aux.fintype_card_le_finrank.trans (hIndexJ _ (hOneLeJ.trans
+        ((Nat.le_mul_of_pos_left J n.succ_pos).trans (Nat.le_mul_of_pos_right _ m0))))
     rw [Fintype.card_pi] at c
     simp only [Fintype.card_fin, b] at c
-    rw [Finset.prod_update_of_mem (Finset.mem_univ i), Finset.prod_const, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin, Finset.card_singleton,
+    rw [Finset.prod_update_of_mem (Finset.mem_univ i), Finset.prod_const, Finset.card_sdiff_of_subset
+        (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin, Finset.card_singleton,
       Nat.add_sub_cancel, mul_right_comm, mul_pow, ← mul_assoc] at c
     exact Nat.le_of_mul_le_mul_right c (pow_pos (by omega) _)
   refine Finset.sup_le fun s hs => ?_
   rw [Finsupp.sum_fintype _ _ fun _ => rfl]
   exact (Finset.sum_le_card_nsmul _ _ _ fun i _ => (monomial_le_degreeOf i hs).trans (key i)).trans_eq (by simp)
-theorem discriminant_estimates_le_bound {n v m δ : ℕ} (hm : m = 2 ^ 2 ^ (n + 12)) (h : δ ≤ (n + 1) * (v * ((n + 1) * m) ^ n)) : (δ + 2) ^ 2 ^ (2 * (n + 1) + 24) ≤ (v + 2) ^ 2 ^ (4 * n + 44) := by
+theorem discriminant_estimates_le_bound {n v m δ : ℕ} (hm : m = 2 ^ 2 ^ (n + 12)) (h : δ ≤ (n + 1) * (v * ((n +
+    1) * m) ^ n)) : (δ + 2) ^ 2 ^ (2 * (n + 1) + 24) ≤ (v + 2) ^ 2 ^ (4 * n + 44) := by
   rw [show 4 * n + 44 = n + 12 + (n + 6) + (2 * (n + 1) + 24) by ring, pow_add 2 (n + 12 + (n + 6)), pow_mul (v + 2), pow_add 2 (n + 12)]
   refine Nat.pow_le_pow_left ?_ _
   have hFirstBound4 : n < 2 ^ n := n.lt_two_pow_self
@@ -77,7 +88,8 @@ theorem discriminant_estimates_le_bound {n v m δ : ℕ} (hm : m = 2 ^ 2 ^ (n + 
     _ ≤ (v + 2) ^ T * ((v + 2) ^ T * ((v + 2) ^ T * (v + 2) ^ T) ^ n) := by gcongr
     _ = (v + 2) ^ (T * (2 * n + 2)) := by generalize v + 2 = x; ring
     _ ≤ _ := Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_left _ e)
-theorem gen [IsAlgClosed k] {w : ι → L} {R : MvPolynomial ι k} (z : aeval w R = 0) (h : ∀ P, aeval w P = 0 → R ∣ P) (P : MvPolynomial ι k) :
+theorem gen [IsAlgClosed k] {w : ι → L} {R : MvPolynomial ι k} (z : aeval w R = 0) (h : ∀ P, aeval w P = 0 →
+    R ∣ P) (P : MvPolynomial ι k) :
     aeval w P = 0 ↔ ∀ x ∈ {x : ι → k | ∀ A ∈ ({R} : Set (MvPolynomial ι k)), eval x A = 0}, eval x P = 0 := by
   refine ⟨fun u x hx => ?_, fun u => ?_⟩
   · obtain ⟨Q, rfl⟩ := h P u

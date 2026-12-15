@@ -17,7 +17,8 @@ open MvPolynomial ArithmeticCore.V.Vojta
 theorem bounds2 {G G' : ℕ → ℕ} (h : IteratedLift 1 G G') (g : ℕ) :
     g ≤ G g ∧ G (G g) ≤ tripleGrowth G g ∧ 1 ≤ tripleGrowth G g ∧ g ≤ auxiliarySizeBound G g * g + tripleGrowth G g ∧
       G (G g) ≤ auxiliarySizeBound G g * g + tripleGrowth G g ∧ auxiliarySizeBound G g * g + tripleGrowth G g ≤ relationSizeBound G g ∧
-      relationSizeBound G g ≤ nextStageBound G g ∧ auxiliarySizeBound G g ≤ combinedStageBound G g ∧ 2 * nextStageBound G g ≤ combinedStageBound G g ∧
+      relationSizeBound G g ≤ nextStageBound G g ∧ auxiliarySizeBound G g ≤ combinedStageBound G g ∧
+          2 * nextStageBound G g ≤ combinedStageBound G g ∧
       G (G g) ≤ combinedStageBound G g ∧ finalRelationBound G g ≤ G' g ∧ 2 * combinedStageBound G g ≤ G' g ∧
       (auxiliarySizeBound G g + 1) ^ g * (2 * combinedStageBound G g + 1) ^ g + 1 ≤ G' g := by
   have hG := h.1
@@ -47,8 +48,10 @@ theorem bounds2 {G G' : ℕ → ℕ} (h : IteratedLift 1 G G') (g : ℕ) :
   have hFrame8 : auxiliarySizeBound G g * g + tripleGrowth G g ≤ G^[6] g := hG.val_add_le hFrame7 (hG.up d3 (by norm_num))
   have hPowLe15 : relationSizeBound G g ≤ G^[7] g := hG.growth_le_step hFrame8
   have hSecondBound3 : nextStageBound G g ≤ G^[8] g := hG.growth_le_step hPowLe15
-  have ground_dominates_nine_ack_iterates : 2 * nextStageBound G g ≤ G^[9] g := hG.val_prod_le_add (c (n := 2) (i := 8) (by norm_num) (by norm_num)) hSecondBound3
-  have hIterLe4 : 2 * nextStageBound G g + 1 ≤ G^[10] g := hG.val_add_le ground_dominates_nine_ack_iterates (c (n := 1) (i := 9) (by norm_num) (by norm_num))
+  have ground_dominates_nine_ack_iterates : 2 * nextStageBound G g ≤ G^[9] g := hG.val_prod_le_add (c (n :=
+      2) (i := 8) (by norm_num) (by norm_num)) hSecondBound3
+  have hIterLe4 : 2 * nextStageBound G g + 1 ≤ G^[10] g := hG.val_add_le ground_dominates_nine_ack_iterates (c (n :=
+      1) (i := 9) (by norm_num) (by norm_num))
   have hPowLeIterate : nextStageBound G g + 1 ≤ G^[10] g :=
     hG.up (hG.val_add_le hSecondBound3 (c (n := 1) (i := 8) (by norm_num) (by norm_num))) (by norm_num)
   have p11 : (2 * nextStageBound G g + 1) ^ (nextStageBound G g + 1) ≤ G^[11] g := hG.twice_pow_le hIterLe4 hPowLeIterate
@@ -60,18 +63,25 @@ theorem bounds2 {G G' : ℕ → ℕ} (h : IteratedLift 1 G G') (g : ℕ) :
       (2 * nextStageBound G g + 1) ^ (nextStageBound G g + 1) ≤ G^[15] g :=
     hG.val_add_le (hG.growth_le_step hBound13_2) (hG.up p11 (by norm_num))
   have hBaseIterateBound2 : combinedStageBound G g ≤ G^[16] g := hG.growth_le_step hSegmentBound2
-  have hAddTwo : combinedStageBound G g + 2 ≤ G^[17] g := hG.val_add_le hBaseIterateBound2 (c (n := 2) (i := 16) (by norm_num) (by norm_num))
-  have hAddFourBound : combinedStageBound G g + 4 ≤ G^[17] g := hG.val_add_le hBaseIterateBound2 (c (n := 4) (i := 16) (by norm_num) (by norm_num))
+  have hAddTwo : combinedStageBound G g + 2 ≤ G^[17] g := hG.val_add_le hBaseIterateBound2 (c (n := 2) (i :=
+      16) (by norm_num) (by norm_num))
+  have hAddFourBound : combinedStageBound G g + 4 ≤ G^[17] g := hG.val_add_le hBaseIterateBound2 (c (n :=
+      4) (i := 16) (by norm_num) (by norm_num))
   have hPowerIterateBound : finalRelationBound G g ≤ G^[19] g := hG.growth_le_step (hG.twice_pow_le hAddTwo hAddFourBound)
-  have hPowerEstimate2 : 2 * combinedStageBound G g ≤ G^[17] g := hG.val_prod_le_add (c (n := 2) (i := 16) (by norm_num) (by norm_num)) hBaseIterateBound2
-  have hDoubleAddOneBound : 2 * combinedStageBound G g + 1 ≤ G^[18] g := hG.val_add_le hPowerEstimate2 (c (n := 1) (i := 17) (by norm_num) (by norm_num))
+  have hPowerEstimate2 : 2 * combinedStageBound G g ≤ G^[17] g := hG.val_prod_le_add (c (n := 2) (i :=
+      16) (by norm_num) (by norm_num)) hBaseIterateBound2
+  have hDoubleAddOneBound : 2 * combinedStageBound G g + 1 ≤ G^[18] g := hG.val_add_le hPowerEstimate2 (c (n :=
+      1) (i := 17) (by norm_num) (by norm_num))
   have hSuccIterateBound : auxiliarySizeBound G g + 1 ≤ G^[17] g :=
     hG.up (hG.val_add_le hFrame6 (c (n := 1) (i := 4) (by norm_num) (by norm_num))) (by norm_num)
-  have hSuccPowBound : (auxiliarySizeBound G g + 1) ^ g ≤ G^[19] g := hG.up (hG.twice_pow_le hSuccIterateBound (hG.le_growth_iterate 17 g)) (by norm_num)
-  have hDoubleSuccPowBound : (2 * combinedStageBound G g + 1) ^ g ≤ G^[19] g := hG.twice_pow_le hDoubleAddOneBound (hG.le_growth_iterate 18 g)
+  have hSuccPowBound : (auxiliarySizeBound G g + 1) ^ g ≤ G^[19] g := hG.up (hG.twice_pow_le hSuccIterateBound
+      (hG.le_growth_iterate 17 g)) (by norm_num)
+  have hDoubleSuccPowBound : (2 * combinedStageBound G g + 1) ^ g ≤ G^[19] g :=
+      hG.twice_pow_le hDoubleAddOneBound (hG.le_growth_iterate 18 g)
   have hTwoLe12 : (auxiliarySizeBound G g + 1) ^ g * (2 * combinedStageBound G g + 1) ^ g + 1 ≤ G^[21] g :=
     hG.val_add_le (hG.val_prod_le_add hSuccPowBound hDoubleSuccPowBound) (c (n := 1) (i := 20) (by norm_num) (by norm_num))
-  refine ⟨l1.le, routing_index_count_le_two_pow_T.le, by omega, by omega, by omega, routing_cost_le_q_mul_overflow.le, overflow_le_bucket_capacity.le, by omega, by omega, by omega,
+  refine ⟨l1.le, routing_index_count_le_two_pow_T.le, by omega, by omega, by omega, routing_cost_le_q_mul_overflow.le,
+      overflow_le_bucket_capacity.le, by omega, by omega, by omega,
     hL.le hPowerIterateBound (by norm_num), hL.le hPowerEstimate2 (by norm_num), hL.le hTwoLe12 (by norm_num)⟩
 
 end RelationPolynomialBounds

@@ -106,7 +106,8 @@ theorem sum_rank_steps_eq {z : A.M.F} {R : ℕ} (hz : LocalModels.IsIntegerStep 
   have hAdjacent := intervalIntegral.sum_integral_adjacent_intervals (μ := volume) (n := 2 * R)
     (a := fun k => (k : ℝ) - R) (f := fun a => pairing2 (Filtration2.indicator2 (z.step a)) (Filtration2.const 1))
     fun k _ => Filtration2.intervalIntegrable_inner_indicator _ _ _ _
-  have hIntegralEq : ∀ k : ℕ, ∫ a in ((k : ℝ) - R)..((k + 1 : ℕ) - R), pairing2 (Filtration2.indicator2 (z.step a)) (Filtration2.const 1) =
+  have hIntegralEq : ∀ k : ℕ, ∫ a in ((k : ℝ) - R)..((k + 1 : ℕ) - R), pairing2 (Filtration2.indicator2 (z.step a))
+      (Filtration2.const 1) =
       FiniteRankModel.size2 (z.step (((k + 1 : ℕ) : ℝ) - R)) := fun k => by
     rw [intervalIntegral.integral_of_le (by push_cast; linarith),
       setIntegral_congr_fun (g := fun _ => FiniteRankModel.size2 (z.step (((k + 1 : ℕ) : ℝ) - R))) measurableSet_Ioc]

@@ -10,7 +10,8 @@ noncomputable section
 
 namespace ArithmeticCore.DiophantineExamples.Field
 
-open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
+open Classical MvPolynomial ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
+    ArithmeticCore.DiophantineExamples.ExplicitInequalities2 IntermediateField NumberField Height Module
 open IsDedekindDomain GaussNorm
 
 namespace frame_reduction
@@ -55,7 +56,8 @@ theorem coeffAbsSum_finset_sum_le {ι : Type*} (s : Finset ι) (g : ι → Polyn
   Finset.le_sum_of_subadditive absCoeffSum (by simp [absCoeffSum]) coeffAbsSum_add_le5 s g
 
 theorem coeffAbsSum_add_mul_neg (p q : Polynomial ℤ) :
-    absCoeffSum (p + q) ≤ absCoeffSum p + absCoeffSum q ∧ absCoeffSum (p * q) ≤ absCoeffSum p * absCoeffSum q ∧ absCoeffSum (-p) = absCoeffSum p := by
+    absCoeffSum (p + q) ≤ absCoeffSum p + absCoeffSum q ∧ absCoeffSum (p * q) ≤ absCoeffSum p * absCoeffSum q ∧
+        absCoeffSum (-p) = absCoeffSum p := by
   refine ⟨coeffAbsSum_add_le5 p q, ?_, ?_⟩
   · rw [Polynomial.mul_eq_sum_sum]
     refine (coeffAbsSum_finset_sum_le _ _).trans ?_
@@ -812,7 +814,8 @@ theorem exceptionalProjection_vanishes (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ)
 
 theorem exceptionalProjection_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (c : Fin 4 → Fin 3 → ℤ) {κ : Type} [Field κ]
     (s : Fin 4 → κ) (b x₀ y₀ : κ) (h : ArithmeticCore.DiophantineExamples.Field.Frame n Ψ c s b x₀ y₀) :
-    (exceptionalProjectionPolynomial Ψ c).natDegree ≤ 2 * n ^ 2 + 4 * n ∧ absCoeffSum (exceptionalProjectionPolynomial Ψ c) ≤ 2 ^ (10 * n ^ 2 + 10 * n) := by
+    (exceptionalProjectionPolynomial Ψ c).natDegree ≤ 2 * n ^ 2 + 4 * n ∧
+        absCoeffSum (exceptionalProjectionPolynomial Ψ c) ≤ 2 ^ (10 * n ^ 2 + 10 * n) := by
   obtain ⟨hd, hl⟩ := derivativeResultant_bounds n Ψ c s b x₀ y₀ h
   have hk := fun i => lineIntersectionPolynomial_bounds n Ψ c s b x₀ y₀ h i
   have m := fun p q => (coeffAbsSum_add_mul_neg p q).2.1
@@ -820,9 +823,11 @@ theorem exceptionalProjection_bounds (n : ℕ) (Ψ : MvPolynomial (Fin 2) ℤ) (
   rw [Fin.prod_univ_four]
   constructor
   · have e0 := Polynomial.natDegree_mul_le (p := derivativeResultant Ψ)
-      (q := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1 * lineIntersectionPolynomial Ψ c 2 * lineIntersectionPolynomial Ψ c 3)
+      (q := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1 * lineIntersectionPolynomial Ψ c 2 *
+          lineIntersectionPolynomial Ψ c 3)
     have e1 := Polynomial.natDegree_mul_le
-      (p := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1 * lineIntersectionPolynomial Ψ c 2) (q := lineIntersectionPolynomial Ψ c 3)
+      (p := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1 * lineIntersectionPolynomial Ψ c 2) (q :=
+          lineIntersectionPolynomial Ψ c 3)
     have e2 := Polynomial.natDegree_mul_le
       (p := lineIntersectionPolynomial Ψ c 0 * lineIntersectionPolynomial Ψ c 1) (q := lineIntersectionPolynomial Ψ c 2)
     have e3 := Polynomial.natDegree_mul_le (p := lineIntersectionPolynomial Ψ c 0) (q := lineIntersectionPolynomial Ψ c 1)

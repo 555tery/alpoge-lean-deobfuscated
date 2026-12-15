@@ -120,15 +120,15 @@ private theorem card_le_of_log_bound (B : Finset A.pairConsistencyIndicator) (w 
 
 private theorem forMostGoodPrimes_mono {m m' : ℝ} {q q' : A.pairConsistencyIndicator → Prop} (h : S.ForMostGoodPrimes m q) (hm : m ≤ m')
     (hq : ∀ P ∈ S.W, q P → q' P) : S.ForMostGoodPrimes m' q' := by
-  obtain ⟨B, hB, hQLe⟩ := h
+  obtain ⟨B, hB, hBBound⟩ := h
   exact ⟨B, hB.trans (mul_le_mul_of_nonneg_right hm (dim_pos3 A).le),
-    fun P hP hBControl => hq P hP (hQLe P hP hBControl)⟩
+    fun P hP hPNotMem2 => hq P hP (hBBound P hP hPNotMem2)⟩
 
 private theorem forMostGoodPrimes_of_reduction {f : A.pairConsistencyIndicator → ℝ} {g : Nat.Primes → ℝ} {X ε : ℝ} (hf : A.ImportedBelow f g)
     (hg : logWeightedSumBound g X) (hε : 0 < ε) : S.ForMostGoodPrimes (2 * X / ε) fun P => f P ≤ ε := by
   classical
   refine ⟨S.W.filter fun P => ε < f P, ?_,
-    fun P hP hBControl => not_lt.1 fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)⟩
+    fun P hP hPNotMem2 => not_lt.1 fun h => hPNotMem2 (Finset.mem_filter.2 ⟨hP, h⟩)⟩
   have hX : logWeightedSumBound (fun P => g P / ε) (X / ε) := by
     refine ⟨fun P => div_nonneg (hg.1 P) hε.le, fun s => ?_⟩
     calc ∑ P ∈ s, g P / ε * Real.log (P : ℕ) = (∑ P ∈ s, g P * Real.log (P : ℕ)) / ε := by
@@ -164,25 +164,25 @@ theorem good_primes_filter_holds : ModelBoundsFromWittCounts := by
     { mono := fun h hm hq => forMostGoodPrimes_mono S h hm hq
       and := fun {m m' q q'} h h' => ?_
       all := fun {ι} s m r h => ?_
-      of_dense := fun {m q} h hm => ?_
+      exists_of_lt_card := fun {m q} h hm => ?_
       of_forall := fun {q} h => ⟨∅, by simp, fun P hP _ => h P hP⟩
-      of_bound2 := fun hf hg hε => forMostGoodPrimes_of_reduction S hf hg hε
+      bound_of_rel := fun hf hg hε => forMostGoodPrimes_of_reduction S hf hg hε
       of_prime := fun hg hε => forMostGoodPrimes_of_weight S pc hg hε
       unit := fun u X hu hX => ?_
       ne := fun q => ?_
       depth := fun M X hM hX => ?_ }
   · obtain ⟨B, hB, hq⟩ := h
     obtain ⟨B', hB', hq'⟩ := h'
-    refine ⟨B ∪ B', ?_, fun P hP hBControl => ?_⟩
+    refine ⟨B ∪ B', ?_, fun P hP hPNotMem2 => ?_⟩
     · have h1 : ((B ∪ B').card : ℝ) ≤ (B.card : ℝ) + B'.card := by
         exact_mod_cast Finset.card_union_le B B'
       linarith
-    · rw [Finset.mem_union, not_or] at hBControl
-      exact ⟨hq P hP hBControl.1, hq' P hP hBControl.2⟩
+    · rw [Finset.mem_union, not_or] at hPNotMem2
+      exact ⟨hq P hP hPNotMem2.1, hq' P hP hPNotMem2.2⟩
   · have h' : ∀ i ∈ s, ∃ B : Finset A.pairConsistencyIndicator, (B.card : ℝ) ≤ m * A.dim ∧ ∀ P ∈ S.W, P ∉ B → r i P := h
     choose! B hB hr using h'
-    refine ⟨s.biUnion B, ?_, fun P hP hBControl i hi =>
-      hr i hi P hP fun hPi => hBControl (Finset.mem_biUnion.2 ⟨i, hi, hPi⟩)⟩
+    refine ⟨s.biUnion B, ?_, fun P hP hPNotMem2 i hi =>
+      hr i hi P hP fun hPi => hPNotMem2 (Finset.mem_biUnion.2 ⟨i, hi, hPi⟩)⟩
     calc ((s.biUnion B).card : ℝ) ≤ ((∑ i ∈ s, (B i).card : ℕ) : ℝ) := by
           exact_mod_cast Finset.card_biUnion_le
       _ = ∑ i ∈ s, ((B i).card : ℝ) := by push_cast; rfl
@@ -194,10 +194,10 @@ theorem good_primes_filter_holds : ModelBoundsFromWittCounts := by
       unfold IntervalDimensionModel.card at h1
       rwa [lt_div_iff₀ (dim_pos3 A)] at h1
     have hlt : B.card < S.W.card := by exact_mod_cast hB.trans_lt hm'
-    obtain ⟨P, hPBound2, hBControl⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-    exact ⟨P, hPBound2, hq P hPBound2 hBControl⟩
+    obtain ⟨P, hPNotMem, hPNotMem2⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+    exact ⟨P, hPNotMem, hq P hPNotMem hPNotMem2⟩
   · refine ⟨S.W.filter fun P => ¬ IsUnit (P.2 u), ?_,
-      fun P hP hBControl => not_not.1 fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)⟩
+      fun P hP hPNotMem2 => not_not.1 fun h => hPNotMem2 (Finset.mem_filter.2 ⟨hP, h⟩)⟩
     have hw : ∀ P, ((homFiberAtPrime (S.W.filter fun P => ¬ IsUnit (P.2 u)) P).card : ℝ) ≤
         A.dim * ((padicValInt P (Algebra.norm ℤ u) : ℝ) / Module.finrank ℚ A.F) := by
       intro P
@@ -217,7 +217,7 @@ theorem good_primes_filter_holds : ModelBoundsFromWittCounts := by
       unfold LocalExpansionData.dim
       exact_mod_cast (pc A.F).1 q _
     exact ⟨S.W.filter fun P => P.1 = q, by rwa [one_mul],
-      fun P hP hBControl h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)⟩
+      fun P hP hPNotMem2 h => hPNotMem2 (Finset.mem_filter.2 ⟨hP, h⟩)⟩
   · have hL := logNorm_bounds_padic_weights M hM
     have hNM : Algebra.norm ℤ M ≠ 0 := Algebra.norm_ne_zero_iff.2 hM
     refine forMostGoodPrimes_mono S (forMostGoodPrimes_of_weight S pc hL one_pos) (by rw [div_one]; linarith)
@@ -226,23 +226,23 @@ theorem good_primes_filter_holds : ModelBoundsFromWittCounts := by
     have hu0 : u ≠ 0 := by
       rintro rfl
       exact hM (zero_dvd_iff.1 hu)
-    have hNSpec2 : Algebra.norm ℤ u ≠ 0 := Algebra.norm_ne_zero_iff.2 hu0
-    have hPowBound8 : logNorm2 (u ^ G) = G * logNorm2 u := by
-      simp only [logNorm2, map_pow, logHeight_pow2 hNSpec2]
+    have hNormNeZero : Algebra.norm ℤ u ≠ 0 := Algebra.norm_ne_zero_iff.2 hu0
+    have hLogNormPow : logNorm2 (u ^ G) = G * logNorm2 u := by
+      simp only [logNorm2, map_pow, logHeight_pow2 hNormNeZero]
       ring
-    refine ⟨hPowBound8, ?_⟩
-    have hWitness : padicValInt P.1 (Algebra.norm ℤ u) ≤ padicValInt P.1 (Algebra.norm ℤ M) :=
+    refine ⟨hLogNormPow, ?_⟩
+    have hPadicLe : padicValInt P.1 (Algebra.norm ℤ u) ≤ padicValInt P.1 (Algebra.norm ℤ M) :=
       ((padicValInt_dvd_iff _ _).1
         ((padicValInt_dvd _).trans (map_dvd (Algebra.norm ℤ) hu))).resolve_left hNM
     have hd : (0 : ℝ) < Module.finrank ℚ A.F := dim_pos3 A
     have hle : (padicValInt P.1 (Algebra.norm ℤ u) : ℝ) / Module.finrank ℚ A.F ≤ 1 :=
-      (div_le_div_of_nonneg_right (by exact_mod_cast hWitness) hd.le).trans hg
-    have hLogBound28 : Real.log (P.1 : ℕ) ≤ S.linearTerm := (S.hP P hP).2
-    have hLogNonneg : 0 ≤ Real.log (P.1 : ℕ) := Real.log_natCast_nonneg _
+      (div_le_div_of_nonneg_right (by exact_mod_cast hPadicLe) hd.le).trans hg
+    have hLogBound28 : Real.log (P.1 : ℕ) ≤ S.logP2 := (S.hP P hP).2
+    have hLogPNonneg : 0 ≤ Real.log (P.1 : ℕ) := Real.log_natCast_nonneg _
     have key : (padicValInt P.1 (Algebra.norm ℤ u) : ℝ) / Module.finrank ℚ A.F *
-        Real.log (P.1 : ℕ) ≤ S.linearTerm :=
-      (mul_le_of_le_one_left hLogNonneg hle).trans hLogBound28
-    rw [logNormAwayFrom, hPowBound8, map_pow, padic_val_int_pow]
+        Real.log (P.1 : ℕ) ≤ S.logP2 :=
+      (mul_le_of_le_one_left hLogPNonneg hle).trans hLogBound28
+    rw [logNormAwayFrom, hLogNormPow, map_pow, padic_val_int_pow]
     push_cast
     have hG : (0 : ℝ) ≤ G := Nat.cast_nonneg G
     have e : (G : ℝ) * (padicValInt P.1 (Algebra.norm ℤ u) : ℝ) / Module.finrank ℚ A.F *

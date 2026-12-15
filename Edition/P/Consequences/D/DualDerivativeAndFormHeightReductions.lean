@@ -16,9 +16,11 @@ def NormalizedDualDerivativeHeightBound (G : ℕ → ℕ) : Prop := ∀ (F K : T
   (𝓑 : IntegralBasisData F K) (P₀ : F[X][X]) (y : K) (g : ℕ) (H : ℝ) (O : points2 F K), BoundedSmoothModel 𝓑 P₀ y g H →
     IsGoodPoint 𝓑 y H O → ∀ l (k : ℕ), ht (residueValue O (𝓑.D^[k] (𝓑.dual l)) / k.factorial) ≤ G (g + k) * (1 + H)
 
-def DualDerivativeHeightReduction : Prop := PlaceResidueProperties → ∀ G G' : ℕ → ℕ, Lift G G' → FunctionArithmeticAndValueBounds G → NormalizedDualDerivativeHeightBound G'
+def DualDerivativeHeightReduction : Prop := PlaceResidueProperties → ∀ G G' : ℕ → ℕ, Lift G G' →
+    FunctionArithmeticAndValueBounds G → NormalizedDualDerivativeHeightBound G'
 
-def SpecializedFormHeightReduction : Prop := PlaceResidueProperties → ∀ G G' : ℕ → ℕ, Lift G G' → FunctionArithmeticAndValueBounds G → NormalizedDualDerivativeHeightBound G →
+def SpecializedFormHeightReduction : Prop := PlaceResidueProperties → ∀ G G' : ℕ → ℕ, Lift G G' →
+    FunctionArithmeticAndValueBounds G → NormalizedDualDerivativeHeightBound G →
   SpecializedFormCoefficientHeight G'
 
 end ArithmeticResults.Curves2

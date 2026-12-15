@@ -75,7 +75,7 @@ theorem exists_valuation_excluding_transcendental {f : K} (hf : Transcendental k
 
 theorem finite_quotient_of_nonzero_ideal {R : Subalgebra k K} (hR : IsAffineDedekindModel R) (I : Ideal R) (hI : I ≠ ⊥) :
     Module.Finite k (R ⧸ I) := by
-  have := hR.dedekind
+  have := hR.isDedekind
   have := hR.finiteType
   have : Algebra.FiniteType k (R ⧸ I) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k I)
@@ -104,7 +104,7 @@ theorem finiteDimensional_valuation_quotient {R : Subalgebra k K} (hR : IsAffine
     (hW : Over k W) (hSpanAux2 : (R : Set K) ⊆ W)
     (hunit : ∀ f ∈ W, ∃ s ∈ R, W.valuation s = 1 ∧ s * f ∈ R) {τ : K} (hτ : τ ≠ 0) :
     FiniteDimensional k (Quot (forall_mem_countable k W 1) (forall_mem_countable k W τ)) := by
-  have := hR.dedekind
+  have := hR.isDedekind
   have := hR.fraction
   let I := valuationIdealIntersection R W hSpanAux2 τ
   have hI : I ≠ ⊥ := by
@@ -170,7 +170,7 @@ theorem finiteDimensional_algebraicClosure (hO : DedekindOverringProperties) {t 
       ((integralClosureAdjoin k t).toSubmodule.map (LinearMap.mulLeft k t)))) :
     FiniteDimensional k (algebraicClosure k K) := by
   have hmem : ∀ x : K, IsAlgebraic k x → x ∈ integralClosureAdjoin k t := fun x hx =>
-    (hO K (integralClosureAdjoin k t).toSubring hA.dedekind hA.fraction).1 _ le_rfl x
+    (hO K (integralClosureAdjoin k t).toSubring hA.isDedekind hA.fraction).1 _ le_rfl x
       (fun W hW => mem_of_is_algebraic (fun c => hW ((integralClosureAdjoin k t).algebraMap_mem c)) hx)
   let e : algebraicClosure k K →ₗ[k] (integralClosureAdjoin k t).toSubmodule :=
     { toFun := fun x => ⟨x, hmem x (mem_algebraicClosure_iff.1 x.2)⟩
@@ -202,8 +202,8 @@ theorem kernel_local_data_of_standard_charts : KernelLocalDataOfStandardCharts :
   intro hS hO k K _ _ _ _ hK
   obtain ⟨t, ht, hfin⟩ := id hK
   obtain ⟨⟨hA, hB, hcov⟩, -, -, -, hrank⟩ := hS k K hK t ht
-  have hOpen := hO K (integralClosureAdjoin k t).toSubring hA.dedekind hA.fraction
-  have hBlockBVal := hO K (integralClosureAdjoin k t⁻¹).toSubring hB.dedekind hB.fraction
+  have hOpen := hO K (integralClosureAdjoin k t).toSubring hA.isDedekind hA.fraction
+  have hBlockBVal := hO K (integralClosureAdjoin k t⁻¹).toSubring hB.isDedekind hB.fraction
   have hQ : FiniteDimensional k (Quot (integralClosureAdjoin k t).toSubmodule
       ((integralClosureAdjoin k t).toSubmodule.map (LinearMap.mulLeft k t))) := by
     apply Module.finite_of_finrank_pos

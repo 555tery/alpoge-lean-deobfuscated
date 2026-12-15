@@ -48,7 +48,8 @@ theorem det_chartMatrix (s : OnePoint K) : (chartMatrix s).det = 1 := by
   cases s <;> simp [chartMatrix]
 theorem pointToModel_ne_zero (s : OnePoint K) : point2 s ≠ 0 := by
   cases s <;> simp [point2]
-theorem kernelVector_chartMatrix_eq_or_neg (s : OnePoint K) : kernelVector (chartMatrix s) = point2 s ∨ kernelVector (chartMatrix s) = -point2 s := by
+theorem kernelVector_chartMatrix_eq_or_neg (s : OnePoint K) : kernelVector (chartMatrix s) = point2 s ∨
+    kernelVector (chartMatrix s) = -point2 s := by
   cases s <;> simp [chartMatrix, kernelVector, point2]
 theorem chart_first_coord_eq_zero_iff (v s : OnePoint K) :
     chartMatrix v 0 0 * (point2 s).1 + chartMatrix v 0 1 * (point2 s).2 = 0 ↔ v = s := by
@@ -77,7 +78,8 @@ private theorem eq_zero_of_multMatrix_mulVec_eq_zero {q : K[X]} (hq : q ≠ 0) {
     (hx : (multMatrix q e (e + m)).mulVec x = 0) : x = 0 := by
   obtain ⟨f, hf, rfl⟩ := PolynomialAction2.exists_polynomial_coeffVector x
   rw [PolynomialAction2.multMatrix_mulVec_coeffVector q hf] at hx
-  rw [(mul_eq_zero.1 (PolynomialAction2.eq_of_coeffVector_eq (f' := 0) (PolynomialAction2.degree_mul_lt_add hm hf) (by simp) hx)).resolve_left hq]
+  rw [(mul_eq_zero.1 (PolynomialAction2.eq_of_coeffVector_eq (f' := 0) (PolynomialAction2.degree_mul_lt_add hm hf)
+      (by simp) hx)).resolve_left hq]
   rfl
 theorem comap_multMatrix_bot {q : K[X]} (hq : q ≠ 0) (e m : ℕ) (hm : q.natDegree ≤ m) :
     SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) (multMatrix q e (e + m)) ⊥ = ⊥ :=
@@ -110,18 +112,21 @@ theorem distinct_chart_jet_matrix {k : ℕ} (g : Fin k → Matrix (Fin 2) (Fin 2
     (pairwise_first_rows_independent : Pairwise fun v w => g v 0 0 * g w 0 1 ≠ g v 0 1 * g w 0 0) (q : Fin k → ℕ) (e : ℕ) :
     let J : Matrix (Σ v, Fin (q v)) (Fin (e + ∑ v, q v)) K := fun i j => truncInvSymPow (g i.1) (q i.1) _ i.2 j
     SubmoduleModel.Sub.map (M := M.toSubmoduleModel) J ⊤ = ⊤ ∧
-      SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) J ⊥ = SubmoduleModel.Sub.map (multMatrix (∏ v, linearForm (g v) 0 ^ q v) e _) ⊤ := by
+      SubmoduleModel.Sub.comap2 (M := M.toSubmoduleModel) J ⊥ = SubmoduleModel.Sub.map (multMatrix (∏ v,
+          linearForm (g v) 0 ^ q v) e _) ⊤ := by
   intro J
   have hMulVecZeroIff : ∀ x, J.mulVec x = 0 ↔ ∀ v, (truncInvSymPow (g v) (q v) _).mulVec x = 0 := fun x =>
     ⟨fun h v => funext fun i => congrFun h ⟨v, i⟩, fun h => funext fun i => congrFun (h i.1) i.2⟩
   have hKerSubsetRange : ∀ x, J.mulVec x = 0 → ∃ y, (multMatrix (∏ v, linearForm (g v) 0 ^ q v) e _).mulVec y = x := fun x hx => by
     obtain ⟨f, hf, rfl⟩ := PolynomialAction2.exists_polynomial_coeffVector x
-    obtain ⟨u, hu, rfl⟩ := PolynomialAction2.factor_prod_of_all_truncations_zero hg q pairwise_first_rows_independent hf ((hMulVecZeroIff _).1 hx)
+    obtain ⟨u, hu, rfl⟩ := PolynomialAction2.factor_prod_of_all_truncations_zero hg q pairwise_first_rows_independent hf
+        ((hMulVecZeroIff _).1 hx)
     exact ⟨_, PolynomialAction2.multMatrix_mulVec_coeffVector _ hu _⟩
   refine ⟨SubmoduleModel.Sub.map_top_of_surjective2 (PolynomialAction2.surjective_of_ker_le_range_of_card hKerSubsetRange (by simp)),
     SubmoduleModel.Sub.comap_bot_eq_map_top_of_exact ?_ hKerSubsetRange⟩
   ext i j
-  exact congrFun ((hMulVecZeroIff _).2 (PolynomialAction2.truncInvSymPow_prod_mul_eq_zero hg q (PolynomialAction2.degree_X_pow_fin_lt j))) i
+  exact congrFun ((hMulVecZeroIff _).2 (PolynomialAction2.truncInvSymPow_prod_mul_eq_zero hg q
+      (PolynomialAction2.degree_X_pow_fin_lt j))) i
 
 namespace FrobeniusData
 variable (Λ : FrobeniusData K)

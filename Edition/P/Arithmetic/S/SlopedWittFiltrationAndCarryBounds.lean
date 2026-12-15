@@ -17,23 +17,27 @@ variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Φ : Filtration2 S} {
   {a b : WittVector p S}
 
 omit [Fact p.Prime] in
-theorem WittCoeffFiltrationBound2.degree_bound_through (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) {j : ℕ} (hj : j ≤ m) :
+theorem WittCoeffFiltrationBound2.degree_bound_through (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a)
+    {j : ℕ} (hj : j ≤ m) :
     HasWittDegreeBound Φ (γ + α * j) j a := fun i hi =>
   hΦ (mul_le_mul_of_nonneg_right (by gcongr) (by positivity)) (ha i (hi.trans hj))
 
 omit [Fact p.Prime] in
-theorem WittCoeffFiltrationBound2.mono (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) (h : γ ≤ δ) : WittCoeffFiltrationBound2 p Φ α δ m a :=
+theorem WittCoeffFiltrationBound2.mono (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) (h :
+    γ ≤ δ) : WittCoeffFiltrationBound2 p Φ α δ m a :=
   fun j hj => hΦ (mul_le_mul_of_nonneg_right (by linarith) (by positivity)) (ha j hj)
 
 theorem WittCoeffFiltrationBound2.topPath : WittCoeffFiltrationBound2 p Φ α γ m (0 : WittVector p S) := fun j _ => by
   rw [WittVector.zero_coeff]
   exact zero_mem _
 
-theorem WittCoeffFiltrationBound2.add (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) (hb : WittCoeffFiltrationBound2 p Φ α γ m b) :
+theorem WittCoeffFiltrationBound2.add (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) (hb :
+    WittCoeffFiltrationBound2 p Φ α γ m b) :
     WittCoeffFiltrationBound2 p Φ α γ m (a + b) :=
   fun j hj => (HasWittDegreeBound.add (ha.degree_bound_through hΦ hj) (hb.degree_bound_through hΦ hj)) j le_rfl
 
-theorem WittCoeffFiltrationBound2.neg2 (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) : WittCoeffFiltrationBound2 p Φ α γ m (-a) :=
+theorem WittCoeffFiltrationBound2.neg2 (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) :
+    WittCoeffFiltrationBound2 p Φ α γ m (-a) :=
   fun j hj => (HasWittDegreeBound.neg2 (ha.degree_bound_through hΦ hj)) j le_rfl
 
 theorem WittCoeffFiltrationBound2.sum2 (hΦ : Monotone Φ.F) {ι : Type} {t : Finset ι} {c : ι → WittVector p S}
@@ -46,7 +50,8 @@ theorem WittCoeffFiltrationBound2.sum2 (hΦ : Monotone Φ.F) {ι : Type} {t : Fi
     exact (h i (Finset.mem_insert_self _ _)).add hΦ (ih fun l hl => h l (Finset.mem_insert_of_mem hl))
 
 omit [Fact p.Prime] in
-theorem WittCoeffFiltrationBound2.of_witt_degree_bound (hΦ : Monotone Φ.F) (ha : HasWittDegreeBound Φ γ m a) : WittCoeffFiltrationBound2 p Φ α γ m a :=
+theorem WittCoeffFiltrationBound2.of_witt_degree_bound (hΦ : Monotone Φ.F) (ha : HasWittDegreeBound Φ γ m a) :
+    WittCoeffFiltrationBound2 p Φ α γ m a :=
   fun j hj => hΦ (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity)) (by positivity))
     (ha j hj)
 
@@ -79,7 +84,8 @@ theorem WittCoeffFiltrationBound2.congr (ha : WittCoeffFiltrationBound2 p Φ α 
   rw [← this]
   exact ha j hj
 
-theorem WittCoeffFiltrationBound2.mul [CharP S p] (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) (hb : WittCoeffFiltrationBound2 p Φ α δ m b) :
+theorem WittCoeffFiltrationBound2.mul [CharP S p] (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a)
+    (hb : WittCoeffFiltrationBound2 p Φ α δ m b) :
     WittCoeffFiltrationBound2 p Φ α (γ + δ) m (a * b) := by
   refine WittCoeffFiltrationBound2.congr (a := (∑ i ∈ Finset.range (m + 1), WittVanishing.shiftedTeich p i (a.coeff i)) *
     (∑ i ∈ Finset.range (m + 1), WittVanishing.shiftedTeich p i (b.coeff i))) ?_ ?_
@@ -151,7 +157,8 @@ theorem add_carry_eq_lower_coeff_add (j : ℕ) (a b : WittVector p S) :
       simp [P, hl]
 
 omit [Fact p.Prime] in
-theorem WittCoeffFiltrationBound2.degree_bound_select_lt (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) {j : ℕ} (hj : j ≤ m) :
+theorem WittCoeffFiltrationBound2.degree_bound_select_lt (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a)
+    {j : ℕ} (hj : j ≤ m) :
     HasWittDegreeBound Φ (γ - α + α * j) j (WittVector.select (· < j) a) := by
   intro l hl
   have selectionMatrix : (WittVector.select (· < j) a).coeff l = if l < j then a.coeff l else 0 := by
@@ -164,7 +171,8 @@ theorem WittCoeffFiltrationBound2.degree_bound_select_lt (hΦ : Monotone Φ.F) (
     nlinarith [mul_le_mul_of_nonneg_left h1 hα]
   · exact zero_mem _
 
-theorem WittCoeffFiltrationBound2.add_carry_mem (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a) (hb : WittCoeffFiltrationBound2 p Φ α γ m b) {j : ℕ}
+theorem WittCoeffFiltrationBound2.add_carry_mem (hΦ : Monotone Φ.F) (ha : WittCoeffFiltrationBound2 p Φ α γ m a)
+    (hb : WittCoeffFiltrationBound2 p Φ α γ m b) {j : ℕ}
     (hj : j ≤ m) : (a + b).coeff j - a.coeff j - b.coeff j ∈ Φ.F ((γ - α + α * j) * (p : ℤ) ^ j) := by
   rw [add_carry_eq_lower_coeff_add]
   exact (HasWittDegreeBound.add (ha.degree_bound_select_lt hΦ hj) (hb.degree_bound_select_lt hΦ hj)) j le_rfl
@@ -184,13 +192,16 @@ theorem WittCoeffFiltrationBound2.sum_carry_mem (hΦ : Monotone Φ.F) {ι : Type
         = ((c i + ∑ l ∈ t, c l).coeff j - (c i).coeff j - (∑ l ∈ t, c l).coeff j)
           + ((∑ l ∈ t, c l).coeff j - ∑ l ∈ t, (c l).coeff j) := by ring
     rw [e]
-    exact add_mem (WittCoeffFiltrationBound2.add_carry_mem hΦ (h i (Finset.mem_insert_self _ _)) (WittCoeffFiltrationBound2.sum2 hΦ hmem) hj)
+    exact add_mem (WittCoeffFiltrationBound2.add_carry_mem hΦ (h i (Finset.mem_insert_self _ _))
+        (WittCoeffFiltrationBound2.sum2 hΦ hmem) hj)
       (ih hmem)
 
 end ArithmeticCore.UniformSelection.AuxVar
 
-theorem ArithmeticCore.UniformSelection.AuxVar.sloped_witt_filtration_properties : ∀ (p : ℕ) [Fact p.Prime], ArithmeticCore.UniformSelection.AuxVar.SlopedWittFiltrationProperties p := by
+theorem ArithmeticCore.UniformSelection.AuxVar.sloped_witt_filtration_properties : ∀ (p : ℕ) [Fact p.Prime],
+    ArithmeticCore.UniformSelection.AuxVar.SlopedWittFiltrationProperties p := by
   intro p _ S _ _ Φ α m hΦ
   refine ⟨⟨slopedWittFiltration2 hΦ α m, fun γ δ h a ha => WittCoeffFiltrationBound2.mono hΦ ha h, fun γ a => Iff.rfl⟩,
-    fun γ a ha => ⟨WittCoeffFiltrationBound2.of_witt_degree_bound hΦ ha, fun h0 => WittCoeffFiltrationBound2.of_degree_bound_coeff_zero hΦ ha h0⟩,
+    fun γ a ha => ⟨WittCoeffFiltrationBound2.of_witt_degree_bound hΦ ha, fun h0 =>
+        WittCoeffFiltrationBound2.of_degree_bound_coeff_zero hΦ ha h0⟩,
     fun γ ι t c hc j _ hjm => WittCoeffFiltrationBound2.sum_carry_mem hΦ t c hc hjm⟩

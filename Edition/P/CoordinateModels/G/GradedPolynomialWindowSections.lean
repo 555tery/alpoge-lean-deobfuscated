@@ -22,9 +22,11 @@ theorem diagonal_finset_sum_smul {J : Type} (s : Finset J) (a : J → K) (c : J 
     G.subst_computed_inputs (fun H => ∑ j ∈ s, a j * c j H) = ∑ j ∈ s, a j • G.subst_computed_inputs (c j) := G.ext_mul_proj fun i => by
   simp only [G.diagonal_mul_proj, Finset.sum_mul, smul_mul_assoc, Finset.sum_smul, smul_smul]
 
-theorem diagonal_zero2 : G.subst_computed_inputs (fun _ => 0) = 0 := G.ext_mul_proj fun i => by rw [G.diagonal_mul_proj, zero_smul, zero_mul]
+theorem diagonal_zero2 : G.subst_computed_inputs (fun _ => 0) = 0 := G.ext_mul_proj fun i => by rw [G.diagonal_mul_proj,
+    zero_smul, zero_mul]
 
-theorem diagonal_range_le_projection_range {c : ℤ → K} {s : Set ℤ} (h : ∀ H ∉ s, c H = 0) : endoRange (G.subst_computed_inputs c) ≤ endoRange (G.prob s) := by
+theorem diagonal_range_le_projection_range {c : ℤ → K} {s : Set ℤ} (h : ∀ H ∉ s, c H =
+    0) : endoRange (G.subst_computed_inputs c) ≤ endoRange (G.prob s) := by
   rw [endoRange_le_iff_mul_eq (G.setProj_idempotent s), IntegerGrading.prob, ← G.diagonal_mul2]
   congr 1
   funext H
@@ -32,11 +34,13 @@ theorem diagonal_range_le_projection_range {c : ℤ → K} {s : Set ℤ} (h : �
   · simp [hH]
   · simp [h H hH]
 
-theorem diagonal_mem_upperTail {c : ℤ → K} {i : ℤ} (h : ∀ H < i, c H = 0) (v : M.W) : (G.subst_computed_inputs c).1 v ∈ toSubmodule2 (G.upperTail i) := by
+theorem diagonal_mem_upperTail {c : ℤ → K} {i : ℤ} (h : ∀ H < i, c H = 0) (v : M.W) : (G.subst_computed_inputs c).1 v ∈
+    toSubmodule2 (G.upperTail i) := by
   rw [G.upperTail_eq_range_setProj]
   exact diagonal_range_le_projection_range G (fun H hH => h H (by simpa using hH)) ⟨fun _ => v, trivial, rfl⟩
 
-theorem diagonal_mem_lowerTail {c : ℤ → K} {i : ℤ} (h : ∀ H ≥ i, c H = 0) (v : M.W) : (G.subst_computed_inputs c).1 v ∈ toSubmodule2 (G.lowerTail i) := by
+theorem diagonal_mem_lowerTail {c : ℤ → K} {i : ℤ} (h : ∀ H ≥ i, c H = 0) (v : M.W) : (G.subst_computed_inputs c).1 v ∈
+    toSubmodule2 (G.lowerTail i) := by
   rw [G.lowerTail_eq_range_setProj]
   exact diagonal_range_le_projection_range G (fun H hH => h H (by simpa using hH)) ⟨fun _ => v, trivial, rfl⟩
 
@@ -60,7 +64,8 @@ theorem neg_choose_succ_eq_add (b : ℤ) (n : ℕ) :
   rw [← Int.cast_add, ← Ring.choose_succ_succ, add_assoc]
 
 theorem binomial_shiftBound_of_neg_one {P : ℤ → M.Sub Unit} (anti : Antitone P)
-    (h : ∀ n, HasShiftBound P n (G.subst_computed_inputs (binomialSequence K (-1) (-1) n))) (R n : ℕ) : HasShiftBound P n (G.subst_computed_inputs (binomialSequence K (-1) R n)) := by
+    (h : ∀ n, HasShiftBound P n (G.subst_computed_inputs (binomialSequence K (-1) (-1) n))) (R n : ℕ) :
+        HasShiftBound P n (G.subst_computed_inputs (binomialSequence K (-1) R n)) := by
   induction R generalizing n with
   | zero => exact neg_choose_shift_bound G anti h n
   | succ R ih =>
@@ -79,29 +84,35 @@ theorem affineLineGrading_step (a : ℝ) : (affineLineGrading G).step a = G.uppe
   ring
 
 theorem oppositeAffineGrading_step (a : ℝ) : (oppositeAffineGrading G).step a = G.lowerTail (1 - ⌈a⌉) := by
-  rw [oppositeAffineGrading, Filtration2.step_translate, G.oppositeFiltration_step, show a - 1 / 2 - 1 / 2 = a - 1 by ring, Int.ceil_sub_one, neg_sub]
+  rw [oppositeAffineGrading, Filtration2.step_translate, G.oppositeFiltration_step, show a - 1 / 2 - 1 / 2 =
+      a - 1 by ring, Int.ceil_sub_one, neg_sub]
 
 theorem affine_firstMoments_add_eq_zero : (affineLineGrading G).mean2 + (oppositeAffineGrading G).mean2 = 0 := by
-  rw [affineLineGrading, oppositeAffineGrading, Filtration2.degree_translate, Filtration2.degree_translate, G.isOpposite_filtrations.mean2]
+  rw [affineLineGrading, oppositeAffineGrading, Filtration2.degree_translate, Filtration2.degree_translate,
+      G.isOpposite_filtrations.mean2]
   ring
 
-theorem shifted_steps_isCompl (R : ℕ) (m : ℤ) : IsCompl ((normalizeTrunc R (affineLineGrading G)).step m) ((normalizeTrunc R (oppositeAffineGrading G)).step (1 - m)) := by
+theorem shifted_steps_isCompl (R : ℕ) (m : ℤ) : IsCompl ((normalizeTrunc R (affineLineGrading G)).step m)
+    ((normalizeTrunc R (oppositeAffineGrading G)).step (1 - m)) := by
   rw [show 1 - (m : ℝ) = (1 - m : ℤ) by push_cast; rfl, normalize_trunc_step, normalize_trunc_step]
   rcases le_or_gt m (-R) with h | h
   · rw [ite_eq_left h, ite_eq_right (by omega), ite_eq_right (by omega)]
     exact isCompl_top_bot
   rcases le_or_gt m R with h' | h'
-  · rw [ite_eq_right h.not_ge, ite_eq_left h', ite_eq_right (by omega), ite_eq_left (by omega), affineLineGrading_step, oppositeAffineGrading_step,
+  · rw [ite_eq_right h.not_ge, ite_eq_left h', ite_eq_right (by omega), ite_eq_left (by omega), affineLineGrading_step,
+      oppositeAffineGrading_step,
       Int.ceil_intCast, Int.ceil_intCast, sub_sub_cancel]
     exact G.isCompl_step_of_no_atom m
   · rw [ite_eq_right h.not_ge, ite_eq_right h'.not_ge, ite_eq_left (by omega)]
     exact isCompl_bot_top
 
 def component2 (b : M.F) (R : ℕ) : FiltrationConfiguration M :=
-  ⟨normalizeTrunc R (affineLineGrading G), normalizeTrunc R (oppositeAffineGrading G), normalizeTrunc R b, R, boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _,
+  ⟨normalizeTrunc R (affineLineGrading G), normalizeTrunc R (oppositeAffineGrading G), normalizeTrunc R b, R,
+      boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _, boundedBy_rounded_truncation _ _,
     shifted_steps_isCompl G R⟩
 
-theorem coefficientSpace_le_sections (T : FiltrationConfiguration M) (e : ℕ) : coefficientSpace T.A T.A' T.P e T.R ≤ T.exists_geometric_base_change.product_le_sections e := by
+theorem coefficientSpace_le_sections (T : FiltrationConfiguration M) (e : ℕ) : coefficientSpace T.A T.A' T.P e T.R ≤
+    T.exists_geometric_base_change.product_le_sections e := by
   intro f hf
   obtain ⟨h₀, h₁⟩ := mem_coefficientSpace_iff.1 hf
   refine FiniteRankModel.mem_iInf_of_finite.2 fun v => ?_
@@ -117,14 +128,16 @@ theorem coefficientSpace_le_sections (T : FiltrationConfiguration M) (e : ℕ) :
     · have := h₁ j
       rwa [FiltrationConfiguration.P, Int.cast_sub, Int.cast_natCast, Int.cast_natCast] at this
     · change act2 M.W (symPowMatrix (FiltrationConfiguration.threeBranchMatrices K 2) e) _ = f
-      rw [arithmeticAction_comp_apply, mul_eq_one_comm.1 (FiltrationConfiguration.binomialMatrix_mul_symPow_sub_one e), arithmeticAction_one_apply]
+      rw [arithmeticAction_comp_apply, mul_eq_one_comm.1 (FiltrationConfiguration.binomialMatrix_mul_symPow_sub_one e),
+          arithmeticAction_one_apply]
 
 def right_base_of_compatible_forms (K : Type) [Field K] (R m : ℕ) (H : ℤ) : K[X] :=
   if H ∈ Set.Icc (-R : ℤ) R then (X - C 1) ^ m * X ^ (R - H).toNat else 0
 
 variable {R m : ℕ} {H : ℤ}
 
-theorem windowPolynomial_of_mem (h : H ∈ Set.Icc (-R : ℤ) R) : right_base_of_compatible_forms K R m H = (X - C 1) ^ m * X ^ (R - H).toNat := ite_eq_left h
+theorem windowPolynomial_of_mem (h : H ∈ Set.Icc (-R : ℤ) R) : right_base_of_compatible_forms K R m H =
+    (X - C 1) ^ m * X ^ (R - H).toNat := ite_eq_left h
 
 theorem window_coeff_zero_of_low_grade {i : ℕ} (h : H < R - i) : (right_base_of_compatible_forms K R m H).coeff i = 0 := by
   rw [right_base_of_compatible_forms]
@@ -159,7 +172,8 @@ theorem windowPolynomial_eval (h : H ∈ Set.Icc (-R : ℤ) R) {t : K} (ht : t �
     Int.toNat_of_nonneg (by have := h.2; omega), zpow_sub₀ ht, zpow_natCast, inv_zpow, div_eq_mul_inv]
 
 variable (R m) in
-def filteredWindow (v : M.W) (i : Fin (2 * R + m + 1)) : M.W := (G.subst_computed_inputs fun H => (right_base_of_compatible_forms K R m H).coeff i).1 v
+def filteredWindow (v : M.W) (i : Fin (2 * R + m + 1)) : M.W := (G.subst_computed_inputs fun H =>
+    (right_base_of_compatible_forms K R m H).coeff i).1 v
 
 theorem filteredWindow_linear_coeff_sum (v : M.W) (T : K[X] →ₗ[K] K[X]) (r : ℕ) :
     ∑ i : Fin (2 * R + m + 1), (T (X ^ (i : ℕ))).coeff r • filteredWindow G R m v i =
@@ -170,7 +184,8 @@ theorem filteredWindow_linear_coeff_sum (v : M.W) (T : K[X] →ₗ[K] K[X]) (r :
 
 variable {b : M.F} {v : M.W}
 
-theorem filteredWindow_mem_coefficientSpace (low : ∀ n, HasShiftBound (fun l : ℤ => b.step l) n (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)))
+theorem filteredWindow_mem_coefficientSpace (low : ∀ n, HasShiftBound (fun l : ℤ =>
+    b.step l) n (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)))
     (hWitness : (G.prob (Set.Icc (-R : ℤ) R)).1 v = v) (hb : v ∈ toSubmodule2 (b.step (R - m : ℤ))) :
     filteredWindow G R m v ∈ (coefficientSpace (component2 G b R).A (component2 G b R).A' (component2 G b R).P (2 * R + m + 1) R).1 := by
   refine mem_coefficientSpace_iff.2 ⟨fun i => ⟨?_, ?_⟩, fun j => ?_⟩
@@ -201,18 +216,22 @@ theorem eval_filteredWindow (hWitness : (G.prob (Set.Icc (-R : ℤ) R)).1 v = v)
     G.diagonal_smul2]
   rfl
 
-theorem diagonal_mem_genericFiber_step [Infinite K] (low : ∀ n, HasShiftBound (fun l : ℤ => b.step l) n (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)))
+theorem diagonal_mem_genericFiber_step [Infinite K] (low : ∀ n, HasShiftBound (fun l : ℤ =>
+    b.step l) n (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)))
     (hWitness : (G.prob (Set.Icc (-R : ℤ) R)).1 v = v) {l : ℤ} (hl : l ≤ R) (hb : v ∈ toSubmodule2 (b.step l)) {t : K} (h₀ : t ≠ 0)
-    (h₁ : t ≠ 1) : (G.subst_computed_inputs fun H => t⁻¹ ^ H).1 v ∈ toSubmodule2 (((component2 G b R).exists_geometric_base_change.supportFiltration.eval2 (t, 1)).step l) := by
+    (h₁ : t ≠ 1) : (G.subst_computed_inputs fun H => t⁻¹ ^ H).1 v ∈ toSubmodule2
+        (((component2 G b R).exists_geometric_base_change.supportFiltration.eval2 (t, 1)).step l) := by
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, l = R - m := ⟨(R - l).toNat, by omega⟩
   have off : (component2 G b R).exists_geometric_base_change.IsAdapted (t, 1) := by
     refine ⟨by simp, fun v => ?_⟩
-    fin_cases v <;> simp [Data2.ratio_scalar_descends, FiltrationConfiguration.exists_geometric_base_change, FiltrationConfiguration.threeBranchMatrices, h₀, ← sub_eq_add_neg, sub_eq_zero, h₁]
+    fin_cases v <;> simp [Data2.ratio_scalar_descends, FiltrationConfiguration.exists_geometric_base_change,
+        FiltrationConfiguration.threeBranchMatrices, h₀, ← sub_eq_add_neg, sub_eq_zero, h₁]
   have idx : (component2 G b R).exists_geometric_base_change.stepIndex (R - m : ℤ) = 2 * R + m + 1 := by
     rw [Data2.stepIndex, FiltrationConfiguration.totalRadius_eq_three_mul, Int.ceil_intCast, show (component2 G b R).R = R from rfl]
     omega
   have unit : (t - 1) ^ m * t ^ R ≠ 0 := mul_ne_zero (pow_ne_zero _ (sub_ne_zero.2 h₁)) (pow_ne_zero _ h₀)
-  rw [Data2.supportFiltration_eval_of_adapted _ off, Data2.eval_step_eq_map _ off, idx, ← Submodule.smul_mem_iff _ unit, ← eval_filteredWindow G hWitness h₀]
+  rw [Data2.supportFiltration_eval_of_adapted _ off, Data2.eval_step_eq_map _ off, idx, ← Submodule.smul_mem_iff _ unit,
+      ← eval_filteredWindow G hWitness h₀]
   exact ⟨_, coefficientSpace_le_sections (component2 G b R) _ (filteredWindow_mem_coefficientSpace G low hWitness hb), rfl⟩
 
 end AuxiliaryTheory.CoordinateModels.GradedThreePointLimits

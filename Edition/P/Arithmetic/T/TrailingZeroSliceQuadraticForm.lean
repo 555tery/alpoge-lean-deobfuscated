@@ -117,7 +117,8 @@ theorem translate_X0 (D : BinaryPolynomial2) : translateSecondVar D (X 0) = X 0 
 
 theorem translate_X1 (D : BinaryPolynomial2) : translateSecondVar D (X 1) = X 1 + D := by simp [translateSecondVar]
 
-theorem translate_second_var_const (D : BinaryPolynomial2) (r : ℚ) : translateSecondVar D (C r) = C r := by simp [translateSecondVar, algebraMap_eq]
+theorem translate_second_var_const (D : BinaryPolynomial2) (r : ℚ) : translateSecondVar D (C r) =
+    C r := by simp [translateSecondVar, algebraMap_eq]
 
 theorem translate_univariate_X0 (D : BinaryPolynomial2) (p : Polynomial ℚ) :
     translateSecondVar D (Polynomial.aeval (X 0) p) = Polynomial.aeval (X 0) p := by

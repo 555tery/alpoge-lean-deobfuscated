@@ -7,7 +7,7 @@ import P.Arithmetic.P.PlaneCurveShearChart
 import P.Arithmetic.B.BinaryFormsAndSylvesterRank
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -106,4 +106,4 @@ theorem common_divisor_degree_zero_of_no_common_zero {D : ℕ} {Δ Φ : BinaryPo
   · rw [hDeltaMapDef, hq, map_mul, map_mul, ← hh', hEvalZero, zero_mul]
   · rw [hPhiAux, hr, map_mul, map_mul, ← hh', hEvalZero, zero_mul]
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

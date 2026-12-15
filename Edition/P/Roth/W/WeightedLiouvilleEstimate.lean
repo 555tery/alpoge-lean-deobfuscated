@@ -333,7 +333,8 @@ theorem false_of_eval_le_of_parameters {a b δ k K J₀ Q : ℕ} {e μ β : ℝ}
       rw [mul_assoc, div_mul_cancel₀ _ hJNeZero]
       ring
     have g1 : logX * (e + 4 * B / k) ≤ logX * (μ * (sqrtDegreeSum a b δ + β)) := mul_le_mul_of_nonneg_left hExpLe13 hLogXNonneg
-    have g2 : integerLogHeight (evalBinary Φ x y) * μ ≤ ((δ : ℝ) - sqrtDegreeSum a b δ - β) * logX * μ := mul_le_mul_of_nonneg_right hLogM hμ.le
+    have g2 : integerLogHeight (evalBinary Φ x y) * μ ≤ ((δ : ℝ) - sqrtDegreeSum a b δ - β) * logX * μ :=
+        mul_le_mul_of_nonneg_right hLogM hμ.le
     have hJDivK : J / k = logX * (4 * B / k) := by rw [hJEq]; ring
     refine le_of_mul_le_mul_right ?_ hJPos
     rw [e1, e2, hJDivK]
@@ -438,12 +439,14 @@ theorem parameters_imply_lower_bound : AuxiliaryConstructionImpliesWeightedBound
   push_neg at hcon
   by_cases hxy : |(y : ℝ)| ^ ((1 : ℝ) / b) ≤ |(x : ℝ)| ^ ((1 : ℝ) / a)
   · have hHeightEqXPow : weightedPairHeight a b x y = |(x : ℝ)| ^ ((1 : ℝ) / a) := max_eq_left hxy
-    refine false_of_eval_le_of_parameters ha hab hPowLe hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ hx0 hy0 hm hLBound2 hJLe8 hQ hLogLe23 0
+    refine false_of_eval_le_of_parameters ha hab hPowLe hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ
+        hx0 hy0 hm hLBound2 hJLe8 hQ hLogLe23 0
       le_rfl hab ?_ hcon
     show |(x : ℝ)| = weightedPairHeight a b x y ^ a
     rw [hHeightEqXPow, one_div, Real.rpow_inv_natCast_pow (abs_nonneg _) ha.ne']
   · have hHeightEqYPow : weightedPairHeight a b x y = |(y : ℝ)| ^ ((1 : ℝ) / b) := max_eq_right (not_le.1 hxy).le
-    refine false_of_eval_le_of_parameters ha hab hPowLe hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ hx0 hy0 hm hLBound2 hJLe8 hQ hLogLe23 1
+    refine false_of_eval_le_of_parameters ha hab hPowLe hDeltaLe10 hKLe10 hμ hβ hDeltaMuLe hExpLe13 hN hC hΦ
+        hx0 hy0 hm hLBound2 hJLe8 hQ hLogLe23 1
       hab le_rfl ?_ hcon
     show |(y : ℝ)| = weightedPairHeight a b x y ^ b
     rw [hHeightEqYPow, one_div, Real.rpow_inv_natCast_pow (abs_nonneg _) hb.ne']

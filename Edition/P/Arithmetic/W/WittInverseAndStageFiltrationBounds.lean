@@ -184,7 +184,7 @@ theorem combined_degree_le_stage_bound {q s l m κ r : ℕ} (hq : 1 ≤ q) (hr :
     unfold depthScaledWeightBound auxiliaryDegreeAllowance
     nlinarith [Nat.zero_le (baseMultiplicity m * s)]
   have hrFourth : r ≤ r ^ 4 := Nat.le_self_pow (by norm_num) r
-  have hPowFourBound : 1 ≤ r ^ 4 := Nat.one_le_pow _ _ (by omega)
+  have hOneLePow : 1 ≤ r ^ 4 := Nat.one_le_pow _ _ (by omega)
   have hΨ : (r ^ 2 + 1) * r ^ 2 ≤ 2 * r ^ 4 := by nlinarith [Nat.one_le_pow 2 r (by omega)]
   have h1 : 2 * betaWeightDiscount r s l m ≤ r ^ 4 * depthScaledWeightBound s l m := by
     calc 2 * betaWeightDiscount r s l m ≤ r * (2 * (baseMultiplicity m * l)) := by nlinarith
@@ -194,15 +194,15 @@ theorem combined_degree_le_stage_bound {q s l m κ r : ℕ} (hq : 1 ≤ q) (hr :
       _ = r ^ 4 * (2 * (baseMultiplicity m * l)) := by ring
       _ ≤ r ^ 4 * depthScaledWeightBound s l m := Nat.mul_le_mul_left _ hC
   have h3 : initialVanishingOrder s l m ≤ r ^ 4 * depthScaledWeightBound s l m :=
-    (hG.trans (by omega)).trans (Nat.le_mul_of_pos_left _ hPowFourBound)
+    (hG.trans (by omega)).trans (Nat.le_mul_of_pos_left _ hOneLePow)
   set Y := numeratorPower q m + depthScaledWeightBound s l m + initialNumeratorDegree q s l m + stageVanishingOrder 1 q s l m κ (1 + 1) with hY
   have hY' : stageVanishingOrder 1 q s l m κ (1 + 1) = 64 * (initialNumeratorDegree q s l m + κ + 1) := by
     simp [stageVanishingOrder, successorOrderBase]
   have hqr : 1 ≤ q * r ^ 4 := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by omega) (by omega))
-  have hYBound : r ^ 4 * depthScaledWeightBound s l m ≤ q * r ^ 4 * Y :=
+  have hScaledLe : r ^ 4 * depthScaledWeightBound s l m ≤ q * r ^ 4 * Y :=
     calc r ^ 4 * depthScaledWeightBound s l m ≤ q * r ^ 4 * depthScaledWeightBound s l m := by nlinarith
       _ ≤ q * r ^ 4 * Y := Nat.mul_le_mul_left _ (by omega)
-  have hYAux : initialNumeratorDegree q s l m + κ ≤ q * r ^ 4 * Y :=
+  have hBudgetLe : initialNumeratorDegree q s l m + κ ≤ q * r ^ 4 * Y :=
       (show initialNumeratorDegree q s l m + κ ≤ Y by omega).trans (Nat.le_mul_of_pos_left _ hqr)
   have hA : numeratorPower q m * initialVanishingOrder s l m = initialNumeratorDegree q s l m := rfl
   have e : initialVanishingOrder s l m * (numeratorPower q m + (r ^ 2 + 1) * r ^ 2 + 1) =
@@ -253,7 +253,7 @@ theorem frobenius_lift_X_mem_weight_at_most_one5 {ι : Type} [Fintype ι] [Decid
 
 end replicate2
 
-section BlockDiagonalEmbedding
+section WittLift
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 
 omit [Fact p.Prime] in
@@ -267,7 +267,7 @@ theorem mem_null_succ3 {ι κ φ : Type} {n k : ℕ} {rr : CoordinateFamily p κ
   exact Submodule.mem_sup_right (Submodule.mem_inf.2
       ⟨Submodule.mem_inf.2 ⟨h1, h2⟩, (Submodule.mem_iInf _).2 h3⟩)
 
-end BlockDiagonalEmbedding
+end WittLift
 
 theorem degree_parameter_bounds2 {q s l m κ d r : ℕ} (hd : 1 ≤ d) (hq : 1 ≤ q) (hr : 2 ≤ r) :
     d * annihilatingPolynomialDegreeBound 1 q r s l m κ ≤ annihilatingPolynomialDegreeBound d q r s l m κ ∧

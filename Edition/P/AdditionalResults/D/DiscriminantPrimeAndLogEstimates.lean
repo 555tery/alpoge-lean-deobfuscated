@@ -14,6 +14,6 @@ namespace CyclicIsogenyBounds.F
 
 theorem discriminant_prime_and_log_bounds : BinaryField := by
   intro F _ _ lam L _ _ _ ι
-  exact ⟨DiscriminantEstimates.frame_logHeight_le F lam L ι, DiscriminantEstimates.height_le_of_small_polynomial_root F lam⟩
+  exact ⟨DiscriminantEstimates.local_place_of_prime_dvd_discr F lam L ι, DiscriminantEstimates.log_discr_le F lam⟩
 
 end CyclicIsogenyBounds.F

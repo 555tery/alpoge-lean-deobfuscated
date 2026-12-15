@@ -22,7 +22,8 @@ def localPairDefect (a : ℕ) (b l : OnePoint k) (f g : k[X]) : ℕ :=
 def pairDefect (a : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) (f g : k[X]) : ℕ :=
   ∑ v ∈ N, localPairDefect (a v) (b v) (l v) f g + pairDegree f g
 
-theorem local_score_eq_weight_sub_twice_defect (a : ℕ) (b l : OnePoint k) (f g : k[X]) : localPairScore a b l f g = a - 2 * localPairDefect a b l f g := by
+theorem local_score_eq_weight_sub_twice_defect (a : ℕ) (b l : OnePoint k) (f g : k[X]) : localPairScore a b l f g =
+    a - 2 * localPairDefect a b l f g := by
   unfold localPairScore localPairDefect
   split_ifs
   · simp
@@ -48,7 +49,8 @@ theorem exists_multiple_in_coefficientSpace (a : ι → ℕ) (N : Finset ι) (b 
     split_ifs with h0
     · exact Or.inl h0
     · exact Or.inr (by omega)
-  exact ⟨_, vanishingProduct_ne_zero _ N b, h.mul (natDegree_vanishingProduct_le _ N b) (fun v hWitness => vanishesToOrder_vanishingProduct _ b hWitness)
+  exact ⟨_, vanishingProduct_ne_zero _ N b, h.mul (natDegree_vanishingProduct_le _ N b) (fun v hWitness =>
+      vanishesToOrder_vanishingProduct _ b hWitness)
     fun v _ => by omega⟩
 
 theorem sum_le_defect_add_degree_of_det_ne (hb : Set.InjOn b N) (h : coefficientSpace a N b l D x y) (hNonzero : f * y ≠ g * x) :
@@ -82,14 +84,16 @@ theorem pairDefect_le_degree_of_multiple (hb : Set.InjOn b N) (hfg : IsCoprime f
     unfold localPairDefect
     split_ifs with h0
     · exact vanishesToOrder_zero_order _ _ _
-    · have h1 := (vanishes_iff_le_order_of_ne_zero (targetPolynomial_mul (l v) c f g ▸ mul_ne_zero hc h0) (h.generatorPencil v)).1 (h.transfer_coefficient_sum_vanishing v hWitness)
+    · have h1 := (vanishes_iff_le_order_of_ne_zero (targetPolynomial_mul (l v) c f g ▸ mul_ne_zero hc h0)
+        (h.generatorPencil v)).1 (h.transfer_coefficient_sum_vanishing v hWitness)
       rw [targetPolynomial_mul, projectiveVanishingOrder_mul _ hE (target_natDegree_le_pairDegree _ f g) hc h0] at h1
       exact (vanishes_iff_le_order_of_ne_zero hc hE).2 (by omega)
   obtain ⟨e, -, he, -⟩ := exists_vanishingProduct_quotient _ b N hb hc hE hWitness
   unfold pairDefect
   omega
 
-theorem pairDefect_eq_of_complementary_degrees (hb : Set.InjOn b N) (h : coefficientSpace a N b l D x y) (h' : coefficientSpace a N b l D' x' y')
+theorem pairDefect_eq_of_complementary_degrees (hb : Set.InjOn b N) (h : coefficientSpace a N b l D x y) (h' :
+    coefficientSpace a N b l D' x' y')
     (hD : D + D' = ∑ v ∈ N, a v) (hd : x * y' - y * x' ≠ 0) (hfg : IsCoprime f g) (e : f * y = g * x) :
     pairDefect a N b l f g = D := by
   obtain ⟨c, rfl, rfl⟩ := exists_multiple_of_coprime_cross_eq hfg e
@@ -110,7 +114,8 @@ theorem ratio_mul_left_of_ne_zero {u : k} (hu : u ≠ 0) (s t : k) : ratio_const
   · simp [hs]
   · rw [ite_eq_right hs, ite_eq_right (mul_ne_zero hu hs), mul_div_mul_left _ _ hu]
 
-theorem projectivePairEval_const_mul {u : k} (hu : u ≠ 0) (f g : k[X]) : projectivePairEval (C u * f) (C u * g) = projectivePairEval f g := by
+theorem projectivePairEval_const_mul {u : k} (hu : u ≠ 0) (f g : k[X]) : projectivePairEval (C u * f) (C u * g) =
+    projectivePairEval f g := by
   funext s
   induction s using OnePoint.rec with
   | infty => simp [projectivePairEval, pairDegree, natDegree_C_mul hu, ratio_mul_left_of_ne_zero hu]

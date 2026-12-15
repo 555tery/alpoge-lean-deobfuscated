@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields
 open AuxiliaryTheory Module
 
-namespace ScalarExtension3
+namespace BasisModel
 variable {𝔽 n : Type} [Field 𝔽] [Algebra ℚ 𝔽] [Fintype n] [DecidableEq n] (b : Basis n ℚ 𝔽) (M : FiniteRankModel.{0} ℚ)
 
 def extendedSpace (_b : Basis n ℚ 𝔽) (M : FiniteRankModel.{0} ℚ) : Type := n → M.W
@@ -279,9 +279,9 @@ def restrictionOfScalars : RestrictionOfScalars b M (extendedDimensionTheory b M
   comap t S := flattenSub_comap b M t S
   jet_block_map_eq_top S hS := exists_flattenSub_of_scalar_stable b M S hS
 
-end ScalarExtension3
+end BasisModel
 
-open ScalarExtension3 in
+open BasisModel in
 theorem scalar_extension_exists : ScalarExtensionExistence := fun _ _ _ _ _ _ b M => ⟨extendedDimensionTheory b M, ⟨restrictionOfScalars b M⟩⟩
 
 end ArithmeticCore.NumberFields

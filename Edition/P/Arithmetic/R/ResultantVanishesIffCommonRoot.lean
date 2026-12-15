@@ -7,7 +7,7 @@ root.
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 open D Polynomial
 
 variable {F : Type} [Field F]
@@ -78,4 +78,4 @@ theorem eval_upper_companion_eq_zero_iff {K : Type} [Field K] [IsAlgClosed K] {G
   rw [eval_upper_companion_eq_norm hG, norm_eq_zero_iff_not_is_unit, is_unit_adjoin_root_iff_no_common_root]
   simp only [value2, Polynomial.eval_map, not_forall, not_or, not_not]
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

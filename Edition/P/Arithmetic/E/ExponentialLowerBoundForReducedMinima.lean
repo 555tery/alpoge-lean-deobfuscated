@@ -21,7 +21,8 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 
 variable {Γ : ℕ → ℕ} {hT : ChartTreeHypotheses} {s : WeightedBasisSetup} {d b : ℕ}
 
-theorem ReducedBasisFamily.PolynomialSizeBound.exp_neg_le_lam_fourfold_degree (hΓ : IsWittGluingLogBound Γ) (hs : s.Admissible5) (hb : s.PolynomialSizeBound b) (hd : d ≤ b)
+theorem ReducedBasisFamily.PolynomialSizeBound.exp_neg_le_lam_fourfold_degree (hΓ : IsWittGluingLogBound Γ) (hs :
+    s.Admissible5) (hb : s.PolynomialSizeBound b) (hd : d ≤ b)
     {V : ReducedBasisFamily hT s d Unit} (hV : V.PolynomialSizeBound b) {m : ℕ} (hm : 0 < m) (hmb : m ≤ b)
     (hIndexJ : (jump2^[8] Γ b : ℕ) * (V.X ()).size ≤ V.J ()) (a : Fin (weightSpaceDimension s.σ.g (4 * (8 * s.σ.g - 8)))) :
     Real.exp (-((m : ℝ)⁻¹ * V.J ())) ≤ V.lam () ⟨PluricanonicalIndex.fourfoldDegree s.σ.g s.σ.two_le, a⟩ := by

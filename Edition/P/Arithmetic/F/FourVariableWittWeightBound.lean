@@ -38,25 +38,25 @@ theorem weight_bound_of_four_indicators {Q : CoordPolynomial K (auxVarDepth r m)
       ω AuxVar2.unitB * indicatorWeight2 {AuxVar2.unitB} x + (∑ y, ω y) * indicatorWeight2 ({AuxVar2.initialWeight2, AuxVar2.prodB, AuxVar2.unitA, AuxVar2.unitB}ᶜ) x := by
     intro x
     have n1 := mul_nonneg (hω AuxVar2.initialWeight2) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.initialWeight2} x)
-    have hFirstBound4 := mul_nonneg (hω AuxVar2.prodB) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.prodB} x)
-    have sampleDegrees := mul_nonneg (hω AuxVar2.unitA) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.unitA} x)
-    have hPeriod2 := mul_nonneg (hω AuxVar2.unitB) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.unitB} x)
-    have hPeriod3 := mul_nonneg hS (SevenSlotEmbedding.indicatorWeight_nonneg ({AuxVar2.initialWeight2, AuxVar2.prodB, AuxVar2.unitA, AuxVar2.unitB}ᶜ) x)
+    have hProdBWeightNonneg := mul_nonneg (hω AuxVar2.prodB) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.prodB} x)
+    have hUnitAWeightNonneg := mul_nonneg (hω AuxVar2.unitA) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.unitA} x)
+    have hUnitBWeightNonneg := mul_nonneg (hω AuxVar2.unitB) (SevenSlotEmbedding.indicatorWeight_nonneg {AuxVar2.unitB} x)
+    have hComplWeightNonneg := mul_nonneg hS (SevenSlotEmbedding.indicatorWeight_nonneg ({AuxVar2.initialWeight2, AuxVar2.prodB, AuxVar2.unitA, AuxVar2.unitB}ᶜ) x)
     by_cases hx : x ∈ ({AuxVar2.initialWeight2, AuxVar2.prodB, AuxVar2.unitA, AuxVar2.unitB} : Finset (AuxVar2 r))
     · simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl | rfl | rfl
       · have : indicatorWeight2 {AuxVar2.initialWeight2} (AuxVar2.initialWeight2 : AuxVar2 r) = 1 := by simp [indicatorWeight2]
         rw [this] at n1 ⊢; linarith
       · have : indicatorWeight2 {AuxVar2.prodB} (AuxVar2.prodB : AuxVar2 r) = 1 := by simp [indicatorWeight2]
-        rw [this] at hFirstBound4 ⊢; linarith
+        rw [this] at hProdBWeightNonneg ⊢; linarith
       · have : indicatorWeight2 {AuxVar2.unitA} (AuxVar2.unitA : AuxVar2 r) = 1 := by simp [indicatorWeight2]
-        rw [this] at sampleDegrees ⊢; linarith
+        rw [this] at hUnitAWeightNonneg ⊢; linarith
       · have : indicatorWeight2 {AuxVar2.unitB} (AuxVar2.unitB : AuxVar2 r) = 1 := by simp [indicatorWeight2]
-        rw [this] at hPeriod2 ⊢; linarith
+        rw [this] at hUnitBWeightNonneg ⊢; linarith
     · have : indicatorWeight2 ({AuxVar2.initialWeight2, AuxVar2.prodB, AuxVar2.unitA, AuxVar2.unitB}ᶜ) x = 1 := by
         show (if x ∈ ({AuxVar2.initialWeight2, AuxVar2.prodB, AuxVar2.unitA, AuxVar2.unitB}ᶜ : Finset (AuxVar2 r)) then (1 : ℝ) else 0) = 1
         exact if_pos (Finset.mem_compl.2 hx)
-      rw [this] at hPeriod3 ⊢
+      rw [this] at hComplWeightNonneg ⊢
       have := Finset.single_le_sum (fun y _ => hω y) (Finset.mem_univ x)
       linarith
   refine mem_weightAtMost_iff.2 fun a ha => ?_
@@ -69,11 +69,11 @@ theorem weight_bound_of_four_indicators {Q : CoordPolynomial K (auxVarDepth r m)
           (indicatorWeight2 ({AuxVar2.initialWeight2, AuxVar2.prodB, AuxVar2.unitA, AuxVar2.unitB}ᶜ)) a := by
     simp only [index_weight_eq_sum_support3, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun v _ => by ring
-  have k1_2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h1 a ha) (hω AuxVar2.initialWeight2)
-  have k2 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h2 a ha) (hω AuxVar2.prodB)
-  have hLower8 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h3 a ha) (hω AuxVar2.unitA)
-  have hFirstTerm := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h4 a ha) (hω AuxVar2.unitB)
-  have hMulLe18 := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h5 a ha) hS
+  have hAuxWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h1 a ha) (hω AuxVar2.initialWeight2)
+  have hProdBWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h2 a ha) (hω AuxVar2.prodB)
+  have hUnitAWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h3 a ha) (hω AuxVar2.unitA)
+  have hUnitBWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h4 a ha) (hω AuxVar2.unitB)
+  have hSWeightLe := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 h5 a ha) hS
   have := indexWeight_mono (p := p) hle a
   rw [e] at this
   linarith

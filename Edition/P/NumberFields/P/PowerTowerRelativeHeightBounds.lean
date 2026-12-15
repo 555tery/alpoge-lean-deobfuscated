@@ -44,11 +44,11 @@ theorem finite_bddAbove {κ ι : Type} [Fintype κ] [Fintype ι] (f : κ → ι 
       (Finset.mem_univ i)).trans (Finset.single_le_sum (f := fun p => ∑ i, |f p i|)
         (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ p)))⟩
 
-theorem lift_index_ne_top {A : LocalExpansionData} (hEnergyAux : satisfiesDegreeBound A.dg) {ι κ : Type} [Fintype ι] [Fintype κ]
+theorem lift_index_ne_top {A : LocalExpansionData} (hDegree16 : satisfiesDegreeBound A.dg) {ι κ : Type} [Fintype ι] [Fintype κ]
     (t : Matrix κ ι A.CoordPolynomial) (S : A.M.Sub ι) (hS : A.B.Generated S) (ℓ : Nat.Primes) :
         A.B.opDefect ℓ t S ≠ ∞ := by
   obtain ⟨c, hc, hle⟩ := finite_bddAbove fun p i => logHouse (t p i)
-  exact (hEnergyAux t S c ∅ hS hc hle).1 ℓ
+  exact (hDegree16 t S c ∅ hS hc hle).1 ℓ
 
 theorem op_pow_le_tower (A : LocalExpansionData) (ℓ : Nat.Primes) (a : A.CoordPolynomial) (Z : ℕ → A.M.Sub Unit) (r : ℕ) :
     A.B.op ℓ (Matrix.of fun _ _ : Unit => a ^ r) (A.bracket2 ℓ).T.o ≤ weightedLiftSup A ℓ a Z r :=
@@ -58,7 +58,7 @@ theorem valuation_sum_le_rel (hExpansionInput : WeightedLiftRelLowerBound) (hExp
     {k R H : ℕ}
     {N : Fin k → ℤ} {z : Fin k → A.M.F} (C : A.SaturatedFiltration k R H N z) (ℓ : Nat.Primes) (s : A.CoordPolynomial) (Q e : ℕ)
     (a : Fin k → A.CoordPolynomial) (U : A.M.Sub Unit) (ha : ∀ v, a v ≠ 0 ∧ DividesAt ℓ (a v) (s - N v * Q))
-    (hSelection : Pairwise fun v w => IsCoprimeAt ℓ (a v) (a w)) :
+    (hPairwise4 : Pairwise fun v w => IsCoprimeAt ℓ (a v) (a w)) :
     ∑ v, ENNReal.ofReal (padicValInt ℓ (Algebra.norm ℤ (a v)) / A.dim * ∑ i ∈ Finset.range (2 * R),
         max (FiniteRankModel.size2 U - FiniteRankModel.size2 ((z v).step ((R : ℝ) - i))) 0) ≤
       (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ U) (A.B.op ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e)
@@ -68,7 +68,7 @@ theorem valuation_sum_le_rel (hExpansionInput : WeightedLiftRelLowerBound) (hExp
     fun i i' h => (z v).anti (by have : (i : ℝ) ≤ i' := Nat.cast_le.2 h; linarith)).trans ?_
   exact hExpansionAux7 A ℓ k (fun v => a v ^ (2 * R))
       (fun v => weightedLiftSup A ℓ (a v) (fun i => (z v).step ((R : ℝ) - i)) (2 * R))
-    _ U (fun v w hvw => ell_coprime_pow ℓ.2 (hSelection hvw) (2 * R))
+    _ U (fun v w hvw => ell_coprime_pow ℓ.2 (hPairwise4 hvw) (2 * R))
     fun v => ⟨op_pow_le_tower _ _ _ _ _, hSelect A C ℓ s (a v) Q e v (ha v).2⟩
 
 end CoprimeCongruenceBound
@@ -76,7 +76,7 @@ end CoprimeCongruenceBound
 open CoprimeCongruenceBound in
 theorem coprime_congruence_bound : CoprimeCongruenceBound := by
   intro hExpansionInput hExpansionAux7 hSelect hExistsCoprimeProduct hJetEstimate hCardinalityBounds A k R H N z C s Q hParameterBounds hNonzero hQ hAuxCondition
-  obtain ⟨-, hEnergyAux⟩ := hParameterBounds
+  obtain ⟨-, hDegree16⟩ := hParameterBounds
   set u : Fin k → A.CoordPolynomial := fun v => s - (N v : A.CoordPolynomial) * (Q : A.CoordPolynomial)
   have hu0 : ∀ v, u v ≠ 0 := fun v => sub_ne_zero.2 (hNonzero v)
   have hX : 0 ≤ Real.log (2 * H) := by
@@ -95,18 +95,18 @@ theorem coprime_congruence_bound : CoprimeCongruenceBound := by
     have : |N v - N w| ≤ 2 * (H : ℤ) := (abs_sub _ _).trans (by linarith)
     rw [← Int.cast_abs]
     exact_mod_cast this
-  obtain ⟨𝔓, a, hPrimeFamily, ha, hSelection, hx⟩ := hExistsCoprimeProduct A.F k u (Real.log (2 * H)) hu0 hX pair
+  obtain ⟨𝔓, a, hPrimeFamily, ha, hPairwise4, hx⟩ := hExistsCoprimeProduct A.F k u (Real.log (2 * H)) hu0 hX pair
   refine ⟨𝔓, fun v => ∑ ℓ ∈ 𝔓, Real.log ℓ *
       (padicValInt ℓ (Algebra.norm ℤ (a ℓ v)) / Module.finrank ℚ A.F),
     hPrimeFamily, hx, ?_⟩
-  obtain ⟨-, hint, -, hSupport, -⟩ := hCardinalityBounds A C s Q hNonzero hQ
+  obtain ⟨-, hint, -, hCardBound18, -⟩ := hCardinalityBounds A C s Q hNonzero hQ
   set y := vectorJet C s Q with hy
   have hz : ∀ v, LocalModels.IsIntegerStep (z v) R := fun v => by
     have := C.E.int v
     rwa [C.component2 v, C.range v] at this
   have hLogBound28 : ∀ ℓ : Nat.Primes, 0 ≤ Real.log ℓ := fun ℓ =>
     Real.log_nonneg (Nat.one_le_cast.2 ℓ.2.one_lt.le)
-  obtain ⟨-, hint, -, hSupport, -⟩ := hCardinalityBounds A C s Q hNonzero hQ
+  obtain ⟨-, hint, -, hCardBound18, -⟩ := hCardinalityBounds A C s Q hNonzero hQ
   have hz : ∀ v, LocalModels.IsIntegerStep (z v) R := fun v => by
     have := C.E.int v
     rwa [C.component2 v, C.range v] at this
@@ -118,16 +118,16 @@ theorem coprime_congruence_bound : CoprimeCongruenceBound := by
             ((z v).step ((R : ℝ) - i))) 0) ≤
       (A.B.opDefect ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))).toReal := by
     intro j _ ℓ _
-    have hfin := lift_index_ne_top hEnergyAux (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))
+    have hfin := lift_index_ne_top hDegree16 (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) (C.E.product_le_sections (j + 1))
       (C.E.word_saturatedFamily_and_sections (fun v => (C.E.fin v).2) (j + 1) (j + 1)).2 ℓ
     have hle := valuation_sum_le_rel hExpansionInput hExpansionAux7 hSelect C ℓ s Q (j + 1) (a ℓ)
         ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ)))
-      (ha ℓ) (hSelection ℓ)
-    rw [← (hSupport j).2] at hle
+      (ha ℓ) (hPairwise4 ℓ)
+    rw [← (hCardBound18 j).2] at hle
     rw [← ENNReal.ofReal_le_iff_le_toReal hfin, ENNReal.ofReal_sum_of_nonneg fun v _ =>
       mul_nonneg (div_nonneg (Nat.cast_nonneg _) (zero_le_one.trans A.one_le_dim2))
         (Finset.sum_nonneg fun _ _ => le_max_right _ _)]
-    rw [← (hSupport j).2]
+    rw [← (hCardBound18 j).2]
     exact hle
   have comon : ∀ v, ((k * R : ℝ) + (vectorJet C s Q).mean2) * (R - (z v).mean2) - norm2
       (vectorJet C s Q).center2 * norm2 (z v).center2 ≤
@@ -205,7 +205,7 @@ private theorem univariate_unit_matrix (c : A.CoordPolynomial) :
 
 private theorem op_unit_le_lift (c : A.CoordPolynomial) (S : A.M.Sub Unit) :
     A.B.op ℓ (Matrix.of fun _ _ : Unit => c) (A.B.placeImage ℓ S) ≤ A.B.placeImage ℓ S := by
-  refine (A.B.opMatrixCompat ℓ _ S).trans ((A.B.placeImage ℓ).mono ?_)
+  refine (A.B.op_sub ℓ _ S).trans ((A.B.placeImage ℓ).mono ?_)
   rw [univariate_unit_matrix]
   exact (SubmoduleModel.Sub.map_smul_matrix_le _ _ S).trans_eq (SubmoduleModel.Sub.map_one2 S)
 
@@ -241,7 +241,7 @@ private theorem rel_inf_pow_submodule (a : A.CoordPolynomial) (ha : a ≠ 0) (S 
   have scalar : ∀ n : ℕ, (A.bracket2 ℓ).T.rel (A.B.placeImage ℓ S) (powSubmodule A ℓ a n) =
       ENNReal.ofReal (n * c) := by
     intro n
-    rw [powSubmodule, A.B.opNonzeroScalar ℓ (a ^ n) S (pow_ne_zero n ha), padic_val_norm_pow a n]
+    rw [powSubmodule, A.B.rel_scalar ℓ (a ^ n) S (pow_ne_zero n ha), padic_val_norm_pow a n]
     simp only [c, LocalExpansionData.dim]
     ring_nf
   have hle : powSubmodule A ℓ a (i + 1) ≤ powSubmodule A ℓ a i :=
@@ -340,8 +340,8 @@ variable {A : LocalExpansionData}
 theorem log_house_eval_row_le {s : A.CoordPolynomial} {Q : ℕ} (hQ : 0 < Q) (hs : house (s : A.F) ≤ Q) (j : ℕ)
     (i : Fin (j + 1)) :
     logHouse (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1) () i) ≤ j * Real.log Q := by
-  have hQLower : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
-  have formsComplexity : house ((Q : A.CoordPolynomial) : A.F) = Q := by
+  have hQGeOne : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
+  have hHouseQ : house ((Q : A.CoordPolynomial) : A.F) = Q := by
     rw [show ((Q : A.CoordPolynomial) : A.F) = ((Q : ℤ) : A.F) by push_cast; rfl, house_intCast]
     simp
   have hi : (i : ℕ) ≤ j := Nat.lt_succ_iff.1 i.2
@@ -352,11 +352,11 @@ theorem log_house_eval_row_le {s : A.CoordPolynomial} {Q : ℕ} (hQ : 0 < Q) (hs
           (house_mul_le _ _).trans (mul_le_mul (house_pow _ _).le (house_pow _ _).le
             (house_nonneg _) (pow_nonneg (house_nonneg _) _))
       _ ≤ (Q : ℝ) ^ (i : ℕ) * (Q : ℝ) ^ (j - i) := by
-          rw [formsComplexity, show j + 1 - 1 - (i : ℕ) = j - i by omega]
+          rw [hHouseQ, show j + 1 - 1 - (i : ℕ) = j - i by omega]
           exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (house_nonneg _) hs _) (by positivity)
       _ = (Q : ℝ) ^ j := by rw [← pow_add, Nat.add_sub_cancel' hi]
   rw [logHouse, ← Real.log_pow]
-  exact Real.log_le_log (by positivity) (max_le (one_le_pow₀ hQLower) key)
+  exact Real.log_le_log (by positivity) (max_le (one_le_pow₀ hQGeOne) key)
 
 theorem univariate_mul {ι κ μ : Type} [Fintype κ] (a : Matrix μ κ A.CoordPolynomial) (b : Matrix κ ι A.CoordPolynomial) :
     toFieldMatrix (a * b) = toFieldMatrix a * toFieldMatrix b :=
@@ -371,7 +371,7 @@ theorem eval_row_zero_one_cast (e : ℕ) : LocalModels.evalRow ((0 : A.CoordPoly
   ext k i
   simp [LocalModels.evalRow, intMatrixCast]
 
-theorem local_height_le_kernel_add_image (hDist8 : EvalShiftChangeOfBasis) (hAdditionEstimate : PrescribedPairingFiltration A) {q : Nat.Primes} {n : A.X q}
+theorem local_height_le_kernel_add_image (hChangeBasis : EvalShiftChangeOfBasis) (hAdditionEstimate : PrescribedPairingFiltration A) {q : Nat.Primes} {n : A.X q}
     (hStable5 : A.B.IsStableUnderIntegers q n) {s : A.CoordPolynomial} {Q j : ℕ} (hc : IsCoprime s (Q : A.CoordPolynomial))
     (S : A.M.Sub (Fin (j + 1)))
     (hfin : A.B.opDefect q (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) S ≠ ∞) :
@@ -379,61 +379,61 @@ theorem local_height_le_kernel_add_image (hDist8 : EvalShiftChangeOfBasis) (hAdd
         (⊥ : A.M.Sub Unit)) n +
       A.B.localHeight q (S.map (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1))) : A.M.Sub Unit) n +
       (A.B.opDefect q (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)) S).toReal := by
-  obtain ⟨m, m', hm⟩ := hDist8 A.CoordPolynomial s Q hc
-  obtain ⟨hinv, hRealization, -⟩ := hm (j + 1)
+  obtain ⟨m, m', hm⟩ := hChangeBasis A.CoordPolynomial s Q hc
+  obtain ⟨hinv, hmSpec, -⟩ := hm (j + 1)
   set e₀ : Matrix Unit (Fin (j + 1)) ℤ := LocalModels.evalRow ((0 : ℤ), (1 : ℤ)) (j + 1)
   set t := LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)
   set S₁ : A.M.Sub (Fin (j + 1)) := S.map (toFieldMatrix (m (j + 1)))
-  have ht' : t = intMatrixCast A.CoordPolynomial e₀ * m (j + 1) := by rw [hRealization, eval_row_zero_one_cast]
+  have ht' : t = intMatrixCast A.CoordPolynomial e₀ * m (j + 1) := by rw [hmSpec, eval_row_zero_one_cast]
   have hField : toFieldMatrix t = intMatrixCast A.F e₀ * toFieldMatrix (m (j + 1)) := by
     rw [ht', univariate_mul, map_int_matrix_cast]
   have himage : (S.map (toFieldMatrix t) : A.M.Sub Unit) = S₁.map (intMatrixCast A.F e₀) := by
     rw [hField, SubmoduleModel.Sub.map_map2]
-  have hMonoM : (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) (⊥ : A.M.Sub Unit)).map (toFieldMatrix (m (j + 1))) =
+  have hMapEq : (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) (⊥ : A.M.Sub Unit)).map (toFieldMatrix (m (j + 1))) =
       S₁ ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F e₀) (⊥ : A.M.Sub Unit) := by
     rw [hField, ← SubmoduleModel.Sub.comap_comap2, SubmoduleModel.Sub.map_inf_comap]
   have hS := hAdditionEstimate.1.hDetUnit q (m (j + 1)) (m' (j + 1)) S n hinv hStable5
   have hK := hAdditionEstimate.1.hDetUnit q (m (j + 1)) (m' (j + 1))
       (S ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix t) (⊥ : A.M.Sub Unit)) n
     hinv hStable5
-  rw [hMonoM] at hK
+  rw [hMapEq] at hK
   rw [← hS, ← hK, himage]
   have hbot : A.B.placeImage q (⊥ : A.M.Sub Unit) = ⊥ := by rw [A.B.embeddingEq, (A.bracket2 q).lift_bot]
-  have hFrobeniusInf : A.B.placeImage q (S₁ ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F e₀) (⊥ : A.M.Sub Unit)) =
+  have hOpEq : A.B.placeImage q (S₁ ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast A.F e₀) (⊥ : A.M.Sub Unit)) =
       A.B.placeImage q S₁ ⊓ SubmoduleModel.Sub.comap2 e₀ ⊥ := by
     rw [A.B.frobeniusLift_comap, hbot]
   have hle : (A.B.placeImage q S₁).map e₀ ≤ A.B.placeImage q (S₁.map (intMatrixCast A.F e₀)) := by
-    have h := A.B.opMatrixCompat q (intMatrixCast A.CoordPolynomial e₀) S₁
-    rwa [A.B.opIntMatrixCast, map_int_matrix_cast] at h
-  have hab2 : A.B.op q t (A.B.placeImage q S) ≤ (A.B.placeImage q S₁).map e₀ := by
-    rw [ht', A.B.op_mul, A.B.opIntMatrixCast]
-    exact SubmoduleModel.Sub.map_mono2 _ (A.B.opMatrixCompat q _ S)
+    have h := A.B.op_sub q (intMatrixCast A.CoordPolynomial e₀) S₁
+    rwa [A.B.op_intMatrix, map_int_matrix_cast] at h
+  have hOpLe : A.B.op q t (A.B.placeImage q S) ≤ (A.B.placeImage q S₁).map e₀ := by
+    rw [ht', A.B.op_mul, A.B.op_intMatrix]
+    exact SubmoduleModel.Sub.map_mono2 _ (A.B.op_sub q _ S)
   have hrel : (A.bracket2 q).T.rel (A.B.placeImage q (S₁.map (intMatrixCast A.F e₀))) ((A.B.placeImage q S₁).map e₀) ≤
       A.B.opDefect q t S := by
     rw [ArithmeticModel2.opDefect, himage]
-    exact MeasuredSystem2.rel_anti_right _ _ hab2
-  have hMainBound := Closed2.heightAt_le_kernel_add e₀ (A.B.pure2 q S₁).1 (hFrobeniusInf ▸ (A.B.pure2 q _).1)
+    exact MeasuredSystem2.rel_anti_right _ _ hOpLe
+  have hClosed := Closed2.heightAt_le_kernel_add e₀ (A.B.pure2 q S₁).1 (hOpEq ▸ (A.B.pure2 q _).1)
     (A.B.pure2 q (S₁.map (intMatrixCast A.F e₀))).1 hle (ne_top_of_le_ne_top hfin hrel) n.pt.2
   simp only [ArithmeticModel2.localHeight]
-  rw [hFrobeniusInf]
+  rw [hOpEq]
   linarith [ENNReal.toReal_mono hfin hrel]
 
 end LocalHeightBound2
 
 open LocalHeightBound2 in
 theorem local_height_bound : LocalHeightBound2 := by
-  intro hDist8 A q n s Q j S 𝔓 hAdditionEstimate hStable5 hQ hc hs hGenerated2 hq t
-  obtain ⟨hNonzero, hvol⟩ := hAdditionEstimate.2 t S (j * Real.log Q) (insert q 𝔓) hGenerated2
+  intro hChangeBasis A q n s Q j S 𝔓 hAdditionEstimate hStable5 hQ hc hs hSmall hq t
+  obtain ⟨hNonzero, hvol⟩ := hAdditionEstimate.2 t S (j * Real.log Q) (insert q 𝔓) hSmall
     (mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg Q)) fun _ i => log_house_eval_row_le hQ hs j i
   rw [Finset.sum_insert hq] at hvol
-  have hb := local_height_le_kernel_add_image hDist8 hAdditionEstimate hStable5 hc S (hNonzero q)
+  have hb := local_height_le_kernel_add_image hChangeBasis hAdditionEstimate hStable5 hc S (hNonzero q)
   have hlg : FiniteRankModel.size2 (S.map (toFieldMatrix t) : A.M.Sub Unit) ≤ 1 := by
     have h := FiniteRankModel.dim_strictMono.monotone (le_top : (S.map (toFieldMatrix t) : A.M.Sub Unit) ≤ ⊤)
     rwa [FiniteRankModel.dim_top, Fintype.card_unit, Nat.cast_one, one_mul, A.mass2] at h
-  have hTotalBound2 : 0 ≤ degreeErrorConstant2 A.F := by unfold degreeErrorConstant2; positivity
+  have hNonneg : 0 ≤ degreeErrorConstant2 A.F := by unfold degreeErrorConstant2; positivity
   have hlq : 0 ≤ Real.log q := Real.log_natCast_nonneg _
   have h1 := mul_le_mul_of_nonneg_left hb hlq
-  have h2 := mul_le_of_le_one_left hTotalBound2 hlg
+  have h2 := mul_le_of_le_one_left hNonneg hlg
   simp only [Fintype.card_fin, Fintype.card_unit] at hvol
   simp only [degreeWithLocalHeight, degreeMapError]
   push_cast at hvol ⊢

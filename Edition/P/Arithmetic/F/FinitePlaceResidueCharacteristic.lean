@@ -38,10 +38,10 @@ end ResidueCharacteristicFacts
 open ResidueCharacteristicFacts in
 theorem residue_characteristic_facts : ResidueCharacteristicFacts := by
   intro F _ _ P
-  obtain ⟨q, hq, hMemAux2, hmem, hle⟩ := exists_residue_prime P
+  obtain ⟨q, hq, hqSpec, hmem, hle⟩ := exists_residue_prime P
   refine ⟨q, hq, ?_, fun m hm => ?_, by exact_mod_cast hle⟩
   · rw [finitePlace_natCast_eq_norm]
-    exact (FinitePlace.norm_lt_one_iff_mem _ _ _).mpr hMemAux2
+    exact (FinitePlace.norm_lt_one_iff_mem _ _ _).mpr hqSpec
   · rw [finitePlace_natCast_eq_norm]
     exact (FinitePlace.norm_eq_one_iff_notMem _ _ _).mpr (hmem m hm)
 

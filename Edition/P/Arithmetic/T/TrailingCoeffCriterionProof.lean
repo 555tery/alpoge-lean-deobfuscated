@@ -13,7 +13,8 @@ public import P.Arithmetic.T.TrailingCoefficientValuationCriterion
 
 noncomputable section
 namespace ArithmeticCore.EffectiveTranscendence
-open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.Complete2 ArithmeticCore.ProofSteps ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
+open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.Complete2 ArithmeticCore.ProofSteps
+    ArithmeticCore.EffectiveHeights.LiftedPairHeightBounds
 
 namespace TrailingCoeffCriterion
 
@@ -74,7 +75,8 @@ theorem small_derivative_criterion : TrailingCoeffCriterion := by
       rcases eq_or_ne l j with rfl | hl
       · simpa using ⟨hx, alg_of_size_mono2 hPowLe hxz⟩
       · simpa [Function.update_apply, hl] using ⟨hzMem7 l, alg_of_size_mono2 hgOneLeGPrime (hzPrimeAlg l)⟩
-    have hmem : jacobianDet4 D (Function.update z' j x) ∈ O := derivative_det_mem D fun l k => hStarEq _ (hEntryBound l).1 (hEntryBound l).2 k
+    have hmem : jacobianDet4 D (Function.update z' j x) ∈ O := derivative_det_mem D fun l k =>
+        hStarEq _ (hEntryBound l).1 (hEntryBound l).2 k
     have hinv : (jacobianDet4 D z')⁻¹ ∈ O := (O.valuation_le_one_iff _).mp (by rw [map_inv₀, hJacUnit, inv_one])
     have h3 : D' j x = jacobianDet4 D (Function.update z' j x) * (jacobianDet4 D z')⁻¹ := by
       rw [← (hRefinement K n D' z').1 hD' j x, hchain, mul_inv_cancel_right₀ hInputNeZero]

@@ -48,7 +48,8 @@ end TaylorSmallnessAssembly
 
 open TaylorSmallnessAssembly in
 theorem taylor_smallness_assembly : TaylorSmallnessAssembly := by
-  intro hExpansion16 hBoundsOf hApprox4 hGroupEstimate2 hSumMul p _ Λ N T l S S' G G' c hp3 hodd hl hReductionBound hω hLabelBound hT hTPow5 hN hG hG' hc hcb hThreeCases a ha k hk
+  intro hExpansion16 hBoundsOf hApprox4 hGroupEstimate2 hSumMul p _ Λ N T l S S' G G' c hp3 hodd hl hReductionBound
+      hω hLabelBound hT hTPow5 hN hG hG' hc hcb hThreeCases a ha k hk
   have hw : 0 < ‖Λ.ω₁‖ := norm_pos_iff.mpr (first_period_ne_zero5 Λ)
   obtain ⟨hrn, hrAux, hSmallAux⟩ := hSumMul p N T l ‖Λ.ω₁‖ hp3 hl hw hω hLabelBound hT hTPow5 hN
   have hLamBound2 : (1 : ℝ) ≤ l := le_trans (by norm_num) hl

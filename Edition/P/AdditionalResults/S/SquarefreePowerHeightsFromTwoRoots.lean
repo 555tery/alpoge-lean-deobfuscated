@@ -31,19 +31,19 @@ private theorem sum_range_eq_nat_rec (c : ℕ → ℕ) (n : ℕ) :
 theorem squarefree_height_bound_computable {c : ℕ → ℕ} (hc : Computable c) :
     Computable₂ (squarefreePowerHeightBound c) := by
   have hmul : Computable₂ ((· * ·) : ℕ → ℕ → ℕ) := Primrec.nat_mul.to_comp
-  have hAdd2 : Computable₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add.to_comp
+  have hAddComp : Computable₂ ((· + ·) : ℕ → ℕ → ℕ) := Primrec.nat_add.to_comp
   have hB : Computable fun p : ℕ × ℕ => p.1 * p.2 ^ 2 :=
     (hmul.comp Computable.fst (hmul.comp Computable.snd Computable.snd)).of_eq fun p => by ring
   have hS : Computable fun p : ℕ × ℕ =>
       Nat.rec (motive := fun _ => ℕ) 0 (fun y s => s + c y) (p.1 * p.2 ^ 2 + 1) :=
-    Computable.nat_rec (hAdd2.comp hB (Computable.const 1)) (Computable.const 0)
-      (hAdd2.comp (Computable.snd.comp Computable.snd)
+    Computable.nat_rec (hAddComp.comp hB (Computable.const 1)) (Computable.const 0)
+      (hAddComp.comp (Computable.snd.comp Computable.snd)
         (hc.comp (Computable.fst.comp Computable.snd))).to₂
   have hTwoLe : Computable fun p : ℕ × ℕ => p.1 * p.2 ^ 2 * (p.1 * p.2 ^ 2) :=
     hmul.comp hB hB
   have hSixthIterBound : Computable fun p : ℕ × ℕ => 30 * (p.1 * p.2 ^ 2) ^ 6 :=
     (hmul.comp (Computable.const 30) (hmul.comp (hmul.comp hTwoLe hTwoLe) hTwoLe)).of_eq fun p => by ring
-  refine (hAdd2.comp (hmul.comp hS hSixthIterBound) (Computable.const 1)).of_eq fun p => ?_
+  refine (hAddComp.comp (hmul.comp hS hSixthIterBound) (Computable.const 1)).of_eq fun p => ?_
   simp only [squarefreePowerHeightBound, sum_range_eq_nat_rec]
 section Local
 

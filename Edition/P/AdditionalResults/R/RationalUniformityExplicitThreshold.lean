@@ -1,6 +1,7 @@
 /- Reading edition
-Combines two rational torsion results at a common threshold and evaluates the exponent
-parameters to obtain the explicit bound 2^(2^161).
+Specializes two results at k = 150 and l = 161. For primes strictly above 2^(2^161), the
+first gives full Galois image over ℚ for non-CM elliptic curves. The second compares
+curves with compatible torsion actions.
 -/
 
 import P.AdditionalResults.R.RationalTorsionUniformityStatements

@@ -9,13 +9,13 @@ import P.Arithmetic.S.SpecializationNonvanishingAlternative
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PointBounds2.PointBoundReduction
 open MvPolynomial NumberField StatementData ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.FourPointHypotheses.RationalTangentConditions
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.Main7.SubstMap (subst)
 open ArithmeticCore.UniformExplicitBoundsForm (FieldInequalityAt height2)
 open Fintype (card)
 
 def IsStablyMinimal {F K γ : Type} [Field F] [Field K] [Algebra F K] {s : ℕ} (c : γ → F) (T : Fin s → K) (Θ : K)
     (W : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) : Prop :=
-  ∀ (δ : Type) (d : δ → F), FrameSpecialization.IsMinimalForEvaluation (algebraMap F K ∘ Sum.elim c d) T Θ
+  ∀ (δ : Type) (d : δ → F), Derivations2.IsMinimalForEvaluation (algebraMap F K ∘ Sum.elim c d) T Θ
     (W.map (rename (Sum.map Sum.inl id)).toRingHom)
 
 def SpanningSpecializationAlternative (a : ℕ) (G : ℕ → ℕ) : Prop := ∀ (F γ σ : Type) [Field F] [NumberField F] [Fintype γ]

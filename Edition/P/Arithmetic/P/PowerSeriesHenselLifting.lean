@@ -104,7 +104,8 @@ theorem exists_power_series_correction {k ι : Type} [Field k] [Fintype ι] {T :
     exact dvd_mul_left _ _
   · simp [hx0, hm.ne']
   · obtain ⟨A, hA⟩ := hx i hi
-    obtain ⟨E, hE⟩ := sq_dvd_first_order_remainder (PowerSeries.X ^ m) x (fun l => PowerSeries.C (δ l) * PowerSeries.X ^ m) (fun l => dvd_mul_left _ _) (ρ i)
+    obtain ⟨E, hE⟩ := sq_dvd_first_order_remainder (PowerSeries.X ^ m) x (fun l => PowerSeries.C (δ l) *
+        PowerSeries.X ^ m) (fun l => dvd_mul_left _ _) (ρ i)
     have key : aeval (x + fun l => PowerSeries.C (δ l) * PowerSeries.X ^ m) (ρ i) =
         PowerSeries.X ^ m * (A + ∑ l, PowerSeries.C (δ l) * aeval x (pderiv l (ρ i)) + PowerSeries.X ^ m * E) := by
       rw [sub_sub, sub_eq_iff_eq_add] at hE
@@ -138,7 +139,8 @@ theorem power_series_lifting : PowerSeriesLifting := by
   let x0 : ι → PowerSeries k := (fun l => PowerSeries.C (a l)) + fun l => PowerSeries.C (u l) * PowerSeries.X
   have h0 : (∀ l, constantCoeff (x0 l) = a l) ∧ ∀ i ∉ T, PowerSeries.X ^ (0 + 2) ∣ aeval x0 (ρ i) := by
     refine ⟨fun l => by simp [x0], fun i hi => ?_⟩
-    obtain ⟨E, hE⟩ := sq_dvd_first_order_remainder (PowerSeries.X : PowerSeries k) (fun l => PowerSeries.C (a l)) (fun l => PowerSeries.C (u l) * PowerSeries.X)
+    obtain ⟨E, hE⟩ := sq_dvd_first_order_remainder (PowerSeries.X : PowerSeries k) (fun l =>
+        PowerSeries.C (a l)) (fun l => PowerSeries.C (u l) * PowerSeries.X)
       (fun l => dvd_mul_left _ _) (ρ i)
     have hC : ∀ p : MvPolynomial ι k, aeval (fun l => PowerSeries.C (a l)) p = PowerSeries.C (aeval a p) :=
       fun p => MvPolynomial.aeval_algebraMap_apply (R := k) (A := k) (B := PowerSeries k) a p

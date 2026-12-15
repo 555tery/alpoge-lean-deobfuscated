@@ -6,7 +6,7 @@ nonzero algebraic integer clearing every trace-dual denominator.
 import P.NumberFields.I.IntegralPresentationReductionCriteria
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module HeightElimination
 open scoped nonZeroDivisors
 

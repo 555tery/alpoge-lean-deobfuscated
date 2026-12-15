@@ -111,7 +111,8 @@ theorem common_zero_bound : CommonZeroBound := by
   have hdvd : ¬ P ∣ G := fun h => by
     have := natDegree_le_of_dvd h hGNonneg
     omega
-  have key := ArithmeticCore.IntegralPointCounting2.SaturatedFiltration.common_zero_bound_holds (2 * n) P G hP hdvd (total_degree_le_twice_bidegree hPrimePowLe.1 hPrimePowLe.2)
+  have key := ArithmeticCore.IntegralPointCounting2.SaturatedFiltration.common_zero_bound_holds (2 *
+      n) P G hP hdvd (total_degree_le_twice_bidegree hPrimePowLe.1 hPrimePowLe.2)
     (total_degree_le_twice_bidegree (by have := hPrimePowLe.1; omega) hGAux)
   let f : (Fin 2 → ℤ) → ℚ × ℚ := fun z => ((z 0 : ℚ), (z 1 : ℚ))
   have hinj : Set.InjOn f {z : Fin 2 → ℤ | P.evalEval (z 0 : ℚ) (z 1 : ℚ) = 0 ∧ H.evalEval (z 0 : k) (z 1 : k) = 0} :=

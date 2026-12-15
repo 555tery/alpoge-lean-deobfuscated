@@ -104,7 +104,8 @@ private theorem eval_witt_degree_le_total_degree {σ S : Type} [CommRing S] [Alg
     WittAuxiliary.HasWittDegreeBound Φ e m (Construction6.wittEval p K x P) := by
   rw [Construction6.wittEval, coe_eval₂Hom, eval₂_eq]
   refine WittAuxiliary.HasWittDegreeBound.sum2 fun a ha => ?_
-  refine ((WittAuxiliary.HasWittDegreeBound.constantLift hK (P.coeff a)).mul (has_witt_degree_bound_prod_pow _ x a fun i _ => hx i)).mono hΦ ?_
+  refine ((WittAuxiliary.HasWittDegreeBound.constantLift hK (P.coeff a)).mul (has_witt_degree_bound_prod_pow _ x a fun i _ =>
+      hx i)).mono hΦ ?_
   rw [zero_add, mul_one, Nat.cast_le]
   exact (le_totalDegree ha).trans hP
 

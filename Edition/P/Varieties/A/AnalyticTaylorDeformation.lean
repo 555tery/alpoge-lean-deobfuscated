@@ -19,7 +19,7 @@ section
 variable {δ φ} {v : Fin p → ℂ} {t : ℕ → A → ℂ} (h0 : ∀ a, t 0 a = φ a) (h1 : ∀ n a, t (n + 1) a * (n + 1) = ∑ i, v i * t n (δ i a))
 include h0 h1
 
-theorem exp_growth_add (n : ℕ) : ∀ a b, t n (a + b) = t n a + t n b := by
+theorem taylor_add2 (n : ℕ) : ∀ a b, t n (a + b) = t n a + t n b := by
   induction n with
   | zero => intro a b; rw [h0, h0, h0, map_add]
   | succ n ih =>
@@ -28,11 +28,11 @@ theorem exp_growth_add (n : ℕ) : ∀ a b, t n (a + b) = t n a + t n b := by
     simp only [add_mul (t _ a), h1, map_add, ih, mul_add (v _), Finset.sum_add_distrib]
 
 theorem higherDeriv_algebraMap_eq_zero (n : ℕ) (c : k) : t (n + 1) (algebraMap k A c) = 0 := by
-  have z : t n 0 = 0 := left_eq_add.1 ((congrArg _ (add_zero 0).symm).trans (exp_growth_add h0 h1 n 0 0))
+  have z : t n 0 = 0 := left_eq_add.1 ((congrArg _ (add_zero 0).symm).trans (taylor_add2 h0 h1 n 0 0))
   refine (mul_eq_zero.1 ((h1 n _).trans ?_)).resolve_right (Nat.cast_add_one_ne_zero n)
   simp only [Derivation.map_algebraMap, z, mul_zero, Finset.sum_const_zero]
 
-theorem exp_growth_mul (n : ℕ) (a b : A) : t n (a * b) = ∑ q ∈ Finset.HasAntidiagonal.antidiagonal n, t q.1 a * t q.2 b := by
+theorem taylor_mul_antidiagonal (n : ℕ) (a b : A) : t n (a * b) = ∑ q ∈ Finset.HasAntidiagonal.antidiagonal n, t q.1 a * t q.2 b := by
   have d : ∀ a, PowerSeries.derivative (R := ℂ) (PowerSeries.mk fun n => t n a) = ∑ i, v i • PowerSeries.mk fun n => t n (δ i a) := fun a =>
     PowerSeries.ext fun n => by simp only [PowerSeries.coeff_derivative, PowerSeries.coeff_mk, h1, map_sum, map_smul, smul_eq_mul]
   have : ∀ a b, t n (a * b) = PowerSeries.coeff n ((PowerSeries.mk fun n => t n a) * PowerSeries.mk fun n => t n b) := by
@@ -42,7 +42,7 @@ theorem exp_growth_mul (n : ℕ) (a b : A) : t n (a * b) = ∑ q ∈ Finset.HasA
       intro a b
       refine mul_right_cancel₀ (Nat.cast_add_one_ne_zero n) ?_
       rw [← PowerSeries.coeff_derivative, Derivation.leibniz, d, d, h1]
-      simp only [Derivation.leibniz, smul_eq_mul, exp_growth_add h0 h1, ih, Finset.mul_sum, mul_smul_comm, map_add, map_sum, map_smul, mul_add,
+      simp only [Derivation.leibniz, smul_eq_mul, taylor_add2 h0 h1, ih, Finset.mul_sum, mul_smul_comm, map_add, map_sum, map_smul, mul_add,
         Finset.sum_add_distrib]
   simp only [this, PowerSeries.coeff_mul, PowerSeries.coeff_mk]
 
@@ -58,23 +58,23 @@ theorem hom (top : Algebra.adjoin k (Set.range y) = ⊤) (s : ∀ i, Summable fu
       exact s i
     | algebraMap r => exact (c r).summable.norm
     | add a b _ _ ha hb =>
-      simp only [exp_growth_add h0 h1]
+      simp only [taylor_add2 h0 h1]
       exact (ha.of_norm.add hb.of_norm).norm
     | mul a b _ _ ha hb =>
-      simp only [exp_growth_mul h0 h1]
+      simp only [taylor_mul_antidiagonal h0 h1]
       exact summable_norm_sum_mul_antidiagonal_of_summable_norm (f := fun n => t n a) (g := fun n => t n b) ha hb
   exact ⟨{ toFun := fun a => ∑' n, t n a
            map_one' := by simpa only [map_one] using (c 1).tsum_eq
            map_zero' := by simpa only [map_zero] using (c 0).tsum_eq
            map_add' := fun a b => by
-             simp only [exp_growth_add h0 h1]
+             simp only [taylor_add2 h0 h1]
              exact (s a).of_norm.tsum_add (s b).of_norm
            map_mul' := fun a b => by
-             simp only [exp_growth_mul h0 h1]
+             simp only [taylor_mul_antidiagonal h0 h1]
              exact (tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm (f := fun n => t n a) (g := fun n => t n b) (s a) (s b)).symm
            commutes' := fun r => (c r).tsum_eq }, fun a => (s a).of_norm.hasSum⟩
 
-theorem ratio_scalar_descends {a : A} {j : Fin p} (h : ∀ i, δ i a = if i = j then 1 else 0) : HasSum (fun n => t n a) (φ a + v j) := by
+theorem hasSum_taylor_coord {a : A} {j : Fin p} (h : ∀ i, δ i a = if i = j then 1 else 0) : HasSum (fun n => t n a) (φ a + v j) := by
   have e : t 1 a = v j := by simpa [h, h0, apply_ite φ] using h1 0 a
   have := hasSum_sum_of_ne_finset_zero (L := .unconditional ℕ) (f := fun n => t n a) (s := Finset.range 2) fun n hn => by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (not_lt.1 (mt Finset.mem_range.2 hn))
@@ -105,7 +105,7 @@ variable {δ φ} {c : ℕ} {B R : ℝ} {S : ℕ → ℝ → A → Prop} (d : ∀
   (l : ∀ e b a, S e b a → ‖φ a‖ ≤ b * R ^ e)
 include d l
 
-theorem exists_scheme_bound_of_orthogonality (n : ℕ) : ∀ e b a, S e b a → n.factorial * ‖M δ φ n a‖ ≤ b * (∏ j ∈ Finset.range n, p * (B * (e + j * c : ℕ))) * R ^ (e + n * c) := by
+theorem factorial_mul_norm_iterate_le (n : ℕ) : ∀ e b a, S e b a → n.factorial * ‖M δ φ n a‖ ≤ b * (∏ j ∈ Finset.range n, p * (B * (e + j * c : ℕ))) * R ^ (e + n * c) := by
   induction n with
   | zero => intro e b a h; simpa [M] using l e b a h
   | succ n ih =>
@@ -118,16 +118,16 @@ theorem exists_scheme_bound_of_orthogonality (n : ℕ) : ∀ e b a, S e b a → 
     simp only [add_one_mul, add_assoc, add_comm c, zero_mul, add_zero]
     ring
 
-theorem taylorTerm_geometric_bound (importedConstantZero : 0 ≤ B) (r : 1 ≤ R) {x : A} (s : S 1 1 x) (n : ℕ) :
+theorem taylorTerm_geometric_bound (hBNonneg14 : 0 ≤ B) (r : 1 ≤ R) {x : A} (s : S 1 1 x) (n : ℕ) :
     ‖M δ φ (n + 1) x‖ * (4 * (p * B * (c + 1) + 1) * R ^ (c + 1))⁻¹ ^ (n + 1) ≤ 1 / 2 / 2 / 2 ^ n := by
-  have hRNonneg3 := one_pos.trans_le r
+  have hRPos30 := one_pos.trans_le r
   have a : ∏ j ∈ Finset.range (n + 1), p * (B * (1 + j * c : ℕ)) ≤ (n + 1).factorial * (p * B * (c + 1) + 1) ^ (n + 1) := by
     rw [← Finset.prod_range_add_one_eq_factorial, Nat.cast_prod, Finset.pow_eq_prod_const, ← Finset.prod_mul_distrib]
     refine Finset.prod_le_prod₀ (fun j _ => by positivity) fun j _ => ?_
     push_cast
     have : 0 ≤ (p : ℝ) * B * (j + c) + j + 1 := by positivity
     linarith
-  have e := (exists_scheme_bound_of_orthogonality d l (n + 1) 1 1 _ s).trans (mul_le_mul_of_nonneg_right ((one_mul _).trans_le a) (by positivity))
+  have e := (factorial_mul_norm_iterate_le d l (n + 1) 1 1 _ s).trans (mul_le_mul_of_nonneg_right ((one_mul _).trans_le a) (by positivity))
   rw [mul_assoc] at e
   have K0 : 0 < p * B * (c + 1) + 1 := by positivity
   generalize p * B * (c + 1) + 1 = K at e K0 ⊢
@@ -141,15 +141,15 @@ theorem taylorTerm_geometric_bound (importedConstantZero : 0 ≤ B) (r : 1 ≤ R
   linarith
 
 omit l in
-theorem reduction_main (hBOne : 0 ≤ B) (s : ∀ i, S 1 1 (y i)) (evalCoeffs : ∀ (φ : A →ₐ[k] ℂ) (R : ℝ), 1 ≤ R → (∀ i, ‖φ (y i)‖ ≤ R) → ∀ e b a, S e b a → ‖φ a‖ ≤ b * R ^ e)
+theorem exists_holomorphic_family_of_derivations (hBNonneg15 : 0 ≤ B) (s : ∀ i, S 1 1 (y i)) (hEvalBound13 : ∀ (φ : A →ₐ[k] ℂ) (R : ℝ), 1 ≤ R → (∀ i, ‖φ (y i)‖ ≤ R) → ∀ e b a, S e b a → ‖φ a‖ ≤ b * R ^ e)
     (top : Algebra.adjoin k (Set.range y) = ⊤) {τ : Fin p → A}
     (hτ : ∀ i j, δ i (τ j) = if i = j then 1 else 0) : ∃ (B : ℝ) (c : ℕ), 1 ≤ B ∧ ∀ (φ : A →ₐ[k] ℂ) (R : ℝ), 1 ≤ R → (∀ i, ‖φ (y i)‖ ≤ R) →
       ∃ Φ : (Fin p → ℂ) → A →ₐ[k] ℂ, (∀ a, AnalyticOnNhd ℂ (fun v => Φ v a) (ball 0 (B * R ^ c)⁻¹)) ∧ Φ 0 = φ ∧
         ∀ v ∈ ball (0 : Fin p → ℂ) (B * R ^ c)⁻¹, (∀ j, Φ v (τ j) = φ (τ j) + v j) ∧ ∀ i, ‖Φ v (y i) - φ (y i)‖ ≤ 1 / 2 := by
   have K0 : 0 ≤ p * B * (c + 1) := by positivity
   refine ⟨4 * (p * B * (c + 1) + 1), c + 1, by linarith, fun φ R r l => ?_⟩
-  have e := fun i => taylorTerm_geometric_bound d (evalCoeffs φ R r l) hBOne r (s i)
-  have hRNonneg3 := one_pos.trans_le r
+  have e := fun i => taylorTerm_geometric_bound d (hEvalBound13 φ R r l) hBNonneg15 r (s i)
+  have hRPos30 := one_pos.trans_le r
   have hRhoPositive : 0 < (4 * (p * B * (c + 1) + 1) * R ^ (c + 1))⁻¹ := by positivity
   generalize (4 * (p * B * (c + 1) + 1) * R ^ (c + 1))⁻¹ = ρ at e hRhoPositive ⊢
   have g := hasSum_geometric_two' (1 / 2)
@@ -159,7 +159,7 @@ theorem reduction_main (hBOne : 0 ≤ B) (s : ∀ i, S 1 1 (y i)) (evalCoeffs : 
   choose! Φ hΦ using fun v (m : v ∈ ball (0 : Fin p → ℂ) ρ) => hom (φ := φ) (t := fun n a => M δ φ n a fun _ => v) (fun _ => rfl) (taylorTerm_succ_mul δ φ v) top
     fun i => (summable_nat_add_iff 1).1 (.of_nonneg_of_le (fun _ => norm_nonneg _) (e' v m i) g.summable)
   refine ⟨Φ, fun a => ?_, AlgHom.ext fun a => (hΦ 0 (mem_ball_self hRhoPositive) a).unique (hasSum_single 0 fun n hn => ?_), fun v m =>
-    ⟨fun j => (hΦ v m _).unique (ratio_scalar_descends (t := fun n a => M δ φ n a fun _ => v) (fun _ => rfl) (taylorTerm_succ_mul δ φ v) fun i => hτ i j), fun i => ?_⟩⟩
+    ⟨fun j => (hΦ v m _).unique (hasSum_taylor_coord (t := fun n a => M δ φ n a fun _ => v) (fun _ => rfl) (taylorTerm_succ_mul δ φ v) fun i => hτ i j), fun i => ?_⟩⟩
   · induction (top.ge Algebra.mem_top : a ∈ Algebra.adjoin k (Set.range y)) using Algebra.adjoin_induction with
     | mem x h =>
       obtain ⟨i, rfl⟩ := h

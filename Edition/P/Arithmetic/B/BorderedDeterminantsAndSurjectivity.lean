@@ -39,13 +39,13 @@ theorem bordered_det_of_solution {K : Type} [Field K] {s : ℕ} (M : Matrix (Fin
     (α + ∑ j, y j * c j) * M.det = (borderedMatrix M a c α).det := by
   have hu : IsUnit M.det := isUnit_iff_ne_zero.mpr hM
   let _ : Invertible M := M.invertibleOfIsUnitDet hu
-  have hyAux4 : vecMul y M = -a := by
+  have hVecMulEq : vecMul y M = -a := by
     funext j
     have := hy j
     simp only [vecMul, dotProduct, Pi.neg_apply]
     linear_combination this
   have hy' : y = vecMul (-a) M⁻¹ := by
-    rw [← hyAux4, vecMul_vecMul, mul_nonsing_inv _ hu, vecMul_one]
+    rw [← hVecMulEq, vecMul_vecMul, mul_nonsing_inv _ hu, vecMul_one]
   rw [borderedMatrix, det_fromBlocks₁₁, invOf_eq_nonsing_inv, mul_comm]
   simp only [det_unique]
   congr 1

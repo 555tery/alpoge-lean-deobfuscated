@@ -26,7 +26,8 @@ theorem geometricCeil_bounds_strict2 (ht : 0 < t) (hμ : 0 < μ) : t ≤ geometr
   geometricCeil_of_pos (p := p) ht μ ▸ GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ
 theorem eq_mul_zpow_of_mem_Ico (ht : 0 < t) (hμ : 0 < μ) {n : ℤ} (h₁ : t ≤ μ * (p : ℝ) ^ n) (h₂ : μ * (p : ℝ) ^ n < p * t) :
     geometricCeil p t μ = μ * (p : ℝ) ^ n := by
-  rw [geometricCeil_of_pos ht, GeometricRounding.unique2 one_lt_prime_cast2 hμ (GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ) ⟨h₁, h₂⟩]
+  rw [geometricCeil_of_pos ht, GeometricRounding.unique2 one_lt_prime_cast2 hμ
+      (GeometricRounding.mem_hom_iff_intertwines one_lt_prime_cast2 ht hμ) ⟨h₁, h₂⟩]
 theorem geometricCeil_eq_scale (ht : 0 < t) (h₁ : t ≤ μ) (h₂ : μ < p * t) : geometricCeil p t μ = μ := by
   simpa using eq_mul_zpow_of_mem_Ico (p := p) ht (ht.trans_le h₁) (n := 0) (by simpa) (by simpa)
 theorem geometricCeil_mul_prime_scale (hμ : 0 < μ) (ht : 0 ≤ t) : geometricCeil p t (p * μ) = geometricCeil p t μ := by
@@ -114,7 +115,8 @@ theorem continuousOn_pair_score (ht : 0 ≤ t) : ContinuousOn (pairScore p t) (I
 section Integral
 variable {m : Measure ℝ} [IsFiniteMeasure m] (h : m (Ico 1 (p : ℝ))ᶜ = 0)
 omit [Fact p.Prime] [IsFiniteMeasure m] in
-theorem rounding_integral_eq_score_integral (γ : BoundedProfile (p := p)) : γ.roundingErrorIntegral m = ∫ μ, 2 * pairScore p (γ.1 μ) μ ^ 2 ∂m := by
+theorem rounding_integral_eq_score_integral (γ : BoundedProfile (p := p)) : γ.roundingErrorIntegral m = ∫ μ,
+    2 * pairScore p (γ.1 μ) μ ^ 2 ∂m := by
   simp only [roundingErrorIntegral, pair_score_sq]
 include h
 omit [Fact p.Prime] in

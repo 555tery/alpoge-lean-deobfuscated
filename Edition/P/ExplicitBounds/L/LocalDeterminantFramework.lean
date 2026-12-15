@@ -23,7 +23,8 @@ def localCorrection {F : Type} [Field F] [NumberField F] (P : HeightOneSpectrum 
               1 then 1 - 1 / (Construction6.negLogValuation P (q : F) : ℝ) else 1
 
 def RatioLinear : Prop := ∀ (F : Type) [Field F] [NumberField F] (d : ℕ) (x₀ : F) (c : ℚ)
-  (u u' : Fin d → ℚ), LevelBounds.rootVariation x₀ (c • u + u') = (c : F) * LevelBounds.rootVariation x₀ u + LevelBounds.rootVariation x₀ u'
+  (u u' : Fin d → ℚ), LevelBounds.rootVariation x₀ (c • u + u') = (c : F) * LevelBounds.rootVariation x₀ u +
+      LevelBounds.rootVariation x₀ u'
 
 def RatioDetMul : Prop := ∀ (F L : Type) [Field F] [NumberField F] [Field L] [CharZero L] (d s : ℕ)
     (x₀ : F)
@@ -118,15 +119,19 @@ def HeightAverageFormula : Prop := ∀ (L F : Type) [Field L] [NumberField L] [I
 def GaloisClosureExists : Prop := ∀ (F : Type) [Field F] [NumberField F] (d : ℕ), Module.finrank ℚ F = d →
   ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : IsGalois ℚ L), Nonempty (Fin d ≃ (F →ₐ[ℚ] L))
 
-def HeightLowerBoundStatement2 : Prop := GaloisClosureExists → conjugateMinorNonvanishing → RatioDetMul → LargePrimeDetBound → SmallPrimeDetBound →
-  ArchimedeanDetBound2 → HeightAverageFormula → Construction6.ProductFormula2 → Construction6.OrbitCountFormula → Construction6.RamifiedPrimeSumBound →
+def HeightLowerBoundStatement2 : Prop := GaloisClosureExists → conjugateMinorNonvanishing → RatioDetMul →
+    LargePrimeDetBound → SmallPrimeDetBound →
+  ArchimedeanDetBound2 → HeightAverageFormula → Construction6.ProductFormula2 → Construction6.OrbitCountFormula →
+      Construction6.RamifiedPrimeSumBound →
       tangentHeightLowerBound
 
-def LargePrimeDetBoundDeduction : Prop := padicRowReduction → RatioLinear → RatioDetMul → PlaceRatioOrderBound → DetOrderBound → LargePrimeDetBound
+def LargePrimeDetBoundDeduction : Prop := padicRowReduction → RatioLinear → RatioDetMul → PlaceRatioOrderBound →
+    DetOrderBound → LargePrimeDetBound
 def SmallPrimeAssembly : Prop := RatioLinear → RatioDetMul → PlaceRatioOrderBound → DetOrderBound → SmallPrimeDetBound
 def ArchimedeanAssembly : Prop := RatioDetMul → localTangentBound → ArchDetBound → ArchimedeanDetBound2
 def PlaceBoundFromRatio : Prop := localTangentBound → PlaceRatioOrderBound
-def HeightAverageAssembly : Prop := Construction6.ProductFormula2 → Construction6.OrbitCountFormula → Construction6.HeightLeAveragedPositivePart → HeightAverageFormula
+def HeightAverageAssembly : Prop := Construction6.ProductFormula2 → Construction6.OrbitCountFormula →
+    Construction6.HeightLeAveragedPositivePart → HeightAverageFormula
 def DetMulFromLinear : Prop := RatioLinear → RatioDetMul
 
 structure LocalComponents : Prop where
@@ -148,7 +153,8 @@ theorem main_of_hypotheses (s : LocalComponents) (hP : Construction6.ProductForm
     tangentBoundReduction := fun hB hM hL =>
   have mul := s.mul s.linear
   have place := s.place hB
-  s.auxiliary_structure_of_components s.frame hM mul (s.pairModel_property hL s.linear mul place s.order) (s.isArch s.linear mul place s.order)
+  s.auxiliary_structure_of_components s.frame hM mul (s.pairModel_property hL s.linear mul place s.order)
+      (s.isArch s.linear mul place s.order)
       (s.infinity mul hB s.arch)
     (s.avg hP hC hH) hP hC hR
 

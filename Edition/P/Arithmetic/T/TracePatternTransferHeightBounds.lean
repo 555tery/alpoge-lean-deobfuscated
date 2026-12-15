@@ -27,8 +27,8 @@ private theorem eq_inv_det_smul_adjugate {α K : Type*} [Fintype α] [DecidableE
   rw [← Matrix.inv_eq_left_inv hN, Matrix.inv_def, Ring.inverse_eq_inv']
 
 private theorem TraceMatrixPattern.scale_transfer_size_le {R : Type} [CommRing R] (ν : RingSize2 R) (hG : Good G) (t : TraceMatrixPattern s)
-    {tendsto_inv_one : WeightedBasisIndex s.σ.g → R} {quotOfSize_inv : R} (ht : ∀ i, ν.size (tendsto_inv_one i) ≤ b) (hq : ν.size quotOfSize_inv ≤ b) (hA : A ≤ b)
-    (c : ExtendedBasisIndex s.σ.g) : ν.size (t.scale_transfer_props A tendsto_inv_one quotOfSize_inv c) ≤ G^[1] b := by
+    {tendsto_inv_one : WeightedBasisIndex s.σ.g → R} {scale33 : R} (ht : ∀ i, ν.size (tendsto_inv_one i) ≤ b) (hq : ν.size scale33 ≤ b) (hA : A ≤ b)
+    (c : ExtendedBasisIndex s.σ.g) : ν.size (t.scale_transfer_props A tendsto_inv_one scale33 c) ≤ G^[1] b := by
   rcases c with i | _ | _
   · exact ν.size_ite_le hG (ν.size_ite_le hG (hG.up (i := 0) (ht i) (Nat.zero_le 1)) (ν.twice_pow_le hG (i := 0) hq hA)) (ν.one_le_bound3 hG)
   · exact ν.size_ite_le hG (ν.one_le_bound3 hG) (ν.size_zero_le_iterate hG)
@@ -73,7 +73,7 @@ theorem LocalTraceScalingData.IsCompatibleLineClassChart.classes_stack_and_matri
   · simp only [LineClassChart.selectiveStack, ScaledChartTables.selectiveStack, EquationTraceTable.constraintCoeffs, bivariateCoeffSet, coeffRange, Set.mem_union,
       Set.mem_insert_iff, Set.mem_iUnion, Set.mem_range] at hz
     rcases hz with ((rfl | ⟨η, -, (⟨c', ij, rfl⟩ | ⟨γ, k, rfl⟩)⟩) | ⟨a, rfl⟩) | ⟨j, rfl⟩
-    · rw [hD.quotOfSize_inv]
+    · rw [hD.scale33]
       exact low (n := 2) (by norm_num) (ν.twice_pow_le hG (hG.up (i := 0) hInvLe3 (Nat.zero_le 1)) (hε f))
     · exact top (n := 4) (by norm_num) (ν.size_coeff_le_iterate hH (ν.doubleCoverPoly.size_coeff_le_iterate hH ((hEvalEq4 f η).eqn c') _) _)
     · exact top (n := 3) (by norm_num) (ν.size_coeff_le_iterate hH ((hEvalEq4 f η).trace γ) _)
@@ -101,7 +101,7 @@ theorem LocalTraceScalingData.IsCompatibleLineClassChart.classes_stack_and_matri
         (ν.twice_pow_le hH (hH.of_le2 11 hq) (hH.le_iterate_add_two_of_le_thousand2 (x := 8 * f.1.infiniteIndicator) (i := 9) (by omega)))
       exact top (n := 15) (by norm_num) (ν.val_prod_le_add hH (ν.val_prod_le_add hH hPlace (hH.up ((hFourK _ _).trans hGOne) (by norm_num)))
         (hH.up hIndexBound17 (by norm_num)))
-  · rw [LineClassChart.convolveMatrix, hD.invU, hD.quotOfSize_inv]
+  · rw [LineClassChart.convolveMatrix, hD.invU, hD.scale33]
     exact low (n := 3) (by norm_num) (ν.val_prod_le_add hG (hG.up (i := 0) ((hinv _).trans_le hU) (by norm_num))
       (ν.twice_pow_le hG (hG.up (i := 0) hInvLe3 (Nat.zero_le 1)) (hε f)))
 

@@ -263,7 +263,8 @@ private theorem coordinateDerivation_mem_closure (P : IndependentCurveCopies �
     Ring.inverse_eq_inv']
   refine mul_mem (mul_mem (Subring.subset_closure (Or.inl (Or.inr rfl))) (hsub ?_))
     (partial_deriv_mem_taylor_closure P L j r hr)
-  have hWitness : ∀ j b, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b ∈ Subring.closure (basisPointGenerators P) :=
+  have hWitness : ∀ j b, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b ∈
+      Subring.closure (basisPointGenerators P) :=
     fun j b => Subring.subset_closure (show P.x (.inl j) (𝓑.D^[0] (𝓑.s b)) ∈ basisPointGenerators P from
       Or.inl ⟨j, b, 0, rfl⟩)
   exact adjugate_entry_mem_subring _ _ hWitness _ _

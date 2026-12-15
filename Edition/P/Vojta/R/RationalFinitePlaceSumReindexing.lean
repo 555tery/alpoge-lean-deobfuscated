@@ -9,7 +9,7 @@ public import P.Vojta.P.PrimeSelectionArithmeticFoundations
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+namespace ArithmeticCore.V.AbcCriteria.Assumptions2
 open NumberField
 
 private lemma finite_primes_place_norm_ne_one (primeDivisors : RationalFinitePlacePrimeEquivalence) {x : ℚ} (hx : x ≠ 0) :
@@ -58,4 +58,4 @@ theorem place_sum_of_prime_equivalence : PlaceLogJacobianSumReduction := by
     refine finsum_congr fun w => ?_
     simp only [(he w).1, (he w).2, Option.elim_some]
 
-end ArithmeticCore.V.AbcCriteria.ArithmeticFoundations
+end ArithmeticCore.V.AbcCriteria.Assumptions2

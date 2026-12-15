@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct.WeightClassCompression
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -50,7 +51,8 @@ lemma prod_pairConsistency_regroup [Fintype Q] [Fintype B] (blockMap : Q → B) 
 lemma exists_bucket_regrouping [Fintype Q] [Fintype J] {κ N : ℕ} (hκ : κ ≤ j) (hN : 2 ^ (j - κ) * card J ≤ N) :
     ∃ (m : ℕ) (ρ : Fin m × Fin N × ComplexSubfield (Fin j ⊕ CodeBit) Kv → F ⊕ Q × J × ComplexSubfield CodeBit Kv),
       2 ^ j * m ≤ 2 ^ κ * card Q + 2 ^ j ∧
-      ∀ z : Q × J × ComplexSubfield CodeBit Kv → F, ∏ b, pairConsistencyIndicator (fun p => (ρ (b, p)).elim id z) = ∏ q, pairConsistencyIndicator fun p => z (q, p) := by
+      ∀ z : Q × J × ComplexSubfield CodeBit Kv → F, ∏ b, pairConsistencyIndicator (fun p => (ρ (b, p)).elim id z) =
+          ∏ q, pairConsistencyIndicator fun p => z (q, p) := by
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hκ
   rw [Nat.add_sub_cancel_left] at hN
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := Q) (β := Fin (card Q / 2 ^ i + 1) × Fin (2 ^ i)) (by

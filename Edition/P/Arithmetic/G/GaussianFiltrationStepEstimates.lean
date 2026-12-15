@@ -39,15 +39,15 @@ theorem val_step_eq_scaled_gaussian_tail : totalVGram := by
   rwa [mul_one, div_one] at h
 
 theorem step_estimate_of_gaussian_tail_bounds : stepEstimateFromGaussianTailBounds := by
-  intro hT hV L _ x w v e r b hWitness hr law hd
-  have hSqrtVPos : 0 < Real.sqrt (v : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hWitness)
-  have hVal2 := hV L w v hWitness law
+  intro hT hV L _ x w v e r b hvPos hr law hd
+  have hSqrtVPos : 0 < Real.sqrt (v : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hvPos)
+  have hVBound := hV L w v hvPos law
   have e1 : Real.sqrt (2 * Real.pi * v) = Real.sqrt v * Real.sqrt (2 * Real.pi) := by
     rw [mul_comm (2 * Real.pi), Real.sqrt_mul (NNReal.coe_nonneg v)]
   have hStepRelLe : ∀ a : ℝ, rel (w.step (a - r)) (w.step a) ≤ r / Real.sqrt (2 * Real.pi * v) := by
     intro a
     have le : w.step a ≤ w.step (a - r) := w.anti (by linarith)
-    rw [rel, inf_eq_right.2 le, hVal2, hVal2, e1]
+    rw [rel, inf_eq_right.2 le, hVBound, hVBound, e1]
     have h := hT (Real.sqrt v) (a - r) a hSqrtVPos
     rw [show a - r - a = -r by ring, abs_neg, abs_of_pos hr] at h
     exact (le_abs_self _).trans h

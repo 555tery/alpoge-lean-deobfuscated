@@ -18,7 +18,8 @@ variable {R : Type} [CommRing R] {ι κ : Type} {s : ℕ}
 
 def extendedPoint4 (z : ι → R) (U V : Fin s → R) : ExtendedVariable ι s → R := Sum.elim z (Sum.elim U V)
 
-def extendedRelations4 (ρ : κ → MvPolynomial ι R) (u : ℕ → ι) (m : Fin s → R) : ExtendedRelation κ s → MvPolynomial (ExtendedVariable ι s) R :=
+def extendedRelations4 (ρ : κ → MvPolynomial ι R) (u : ℕ → ι) (m : Fin s → R) : ExtendedRelation κ s →
+    MvPolynomial (ExtendedVariable ι s) R :=
   Sum.elim (fun i => rename Sum.inl (ρ i))
     fun j => C (m j) * X (Sum.inl (u j)) - X (Sum.inr (Sum.inl j)) * X (Sum.inr (Sum.inr j))
 

@@ -10,7 +10,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.PrimeBounds
 open AuxiliaryTheory AuxiliaryTheory.FiniteRankModel AuxiliaryTheory.SubmoduleModel
-open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT GeometricPoint2 Orthogonal2 ratio_scalar_descends ratIndicator coordinateFamily lowerUnit coordLevel four_point_height_bound)
+open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (PrimeFieldClosure2 logT GeometricPoint2 Orthogonal2 ratio_scalar_descends ratIndicator coordinateFamily lowerUnit coordLevel coordinatesOverSlots)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.WeightedRegionComparison (isFixedCell measurable_set_ratio_ge ratio_zero_right_eq_sum
   ratio_zero_single_eq_snd ratio_single_single_eq_lower_unit measure_interval_projection_sub_low sum_indicator_mul_eq)
 
@@ -106,7 +106,7 @@ theorem liftThresholdBounds : pointBoundReduction := by
   set f := S.Z.ϱ (S.E z)
   have inj : Function.Injective f.1 :=
     injective_of_isUnit ((shift p ι dep S.Z.toGradedWittAction).2 _ (hd.aeval_sum_eq_zero_iff_coeffs_eq_zero z))
-  set U := four_point_height_bound dep T
+  set U := coordinatesOverSlots dep T
   have hUne : U.Nonempty := by
     obtain ⟨l, hl⟩ := hT
     exact ⟨⟨(l, 0), (S.depth l).1⟩, Finset.mem_filter.2 ⟨Finset.mem_univ _, hl⟩⟩

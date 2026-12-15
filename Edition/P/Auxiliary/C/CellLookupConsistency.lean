@@ -14,7 +14,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -46,7 +47,8 @@ lemma cellLabel_psi (hψ : p.IsInjectiveLayerRouting) (j : BinaryVector (𝓛.l 
 lemma lookup_eq_cell (hψ : p.IsInjectiveLayerRouting) (hγ : ∀ g k, γ g (.inr k) = p.auxAssignment w y g k)
     (sl : (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F) {g : BinaryVector 𝓛.T} {i : 𝓛.PortIndex} {n : 𝓛.IsPlaneNorm}
     (hi : p.nodeTag c g i = some n) (li : ¬ i.isLeft) :
-    𝓛.portValue (p.layerInput c (γ, (𝓛.splitCellAssignment c (p.slice2 w 0)).1, (𝓛.splitCellAssignment c (p.slice2 w 1)).1) g) sl i = 𝓛.evaluate w y n := by
+    𝓛.portValue (p.layerInput c (γ, (𝓛.splitCellAssignment c (p.slice2 w 0)).1, (𝓛.splitCellAssignment c
+        (p.slice2 w 1)).1) g) sl i = 𝓛.evaluate w y n := by
   funext j
   obtain s | q | r | u := i
   · simp at li
@@ -73,7 +75,8 @@ lemma consistency_indicator_eq (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRo
     indicator2 (∀ g s n, p.src (g, c, s.1) s.2 = some n → (fun j => sl g (s, j)) = 𝓛.evaluate w y n) := by
   subst hx
   rw [globalFlaggedConsistency, @pairing_indicator_eq Val.empty2]
-  refine bool_indicator_congr ((pairing_iff_selected_values (fun i : BinaryVector 𝓛.T × 𝓛.PortIndex => p.nodeTag c i.1 i.2) (fun i => i.2.isLeft) 𝓛.centeredMatrixOfCode
+  refine bool_indicator_congr ((pairing_iff_selected_values (fun i : BinaryVector 𝓛.T × 𝓛.PortIndex =>
+      p.nodeTag c i.1 i.2) (fun i => i.2.isLeft) 𝓛.centeredMatrixOfCode
     𝓛.nameCode_injective (𝓛.evaluate w y) (fun i => ?_) (fun i n hi => ?_) (fun i n hi => ?_)
     (fun i k n => occurrence_unique_on_side hp hψ i k) (fun i n => exists_opposite_occurrence hp hψ i)
     fun i n hi li => lookup_eq_cell hψ hγ (sl i.1) hi li).trans ⟨fun h g s n hs => h (g, .inl s) n hs rfl, ?_⟩)
@@ -86,7 +89,8 @@ lemma consistency_indicator_eq (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRo
 
 lemma aux_space_eval (hp : p.withinBounds) (hψ : p.IsInjectiveLayerRouting) (hγ : ∀ g k, γ g (.inr k) = p.auxAssignment w y g k)
     (Φ : (BinaryVector 𝓛.T → 𝓛.BlockIndex × 𝓛.GateInput → F) → LaurentPoly) :
-    𝓛.leadingCoefficientSpace Φ (p.layerInput c (γ, (𝓛.splitCellAssignment c (p.slice2 w 0)).1, (𝓛.splitCellAssignment c (p.slice2 w 1)).1)) =
+    𝓛.leadingCoefficientSpace Φ (p.layerInput c (γ, (𝓛.splitCellAssignment c (p.slice2 w 0)).1,
+        (𝓛.splitCellAssignment c (p.slice2 w 1)).1)) =
       Φ fun g k => p.joinShiftedUnit w y (g, c, k.1) k.2 := by
   let slice : BinaryVector 𝓛.T → (𝓛.BlockIndex × 𝓛.BoxRow) × BinaryVector (𝓛.l + 1) → F :=
     fun g k => (p.src (g, c, k.1.1) k.1.2).elim 0 (𝓛.evaluate w y) k.2

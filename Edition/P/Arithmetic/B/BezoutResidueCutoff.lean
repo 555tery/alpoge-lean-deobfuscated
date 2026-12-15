@@ -18,7 +18,7 @@ variable {p : ℕ} [Fact p.Prime] {k K : Type} [Field k] [Field K] [Algebra k K]
 open Classical in
 def exceptionalPlaceCutoff (x n g : K) : Place2 k K → K := fun P => if P.1 x ≤ 1 ∧ P.1 n = 1 then 0 else g
 
-theorem residue_cutoff_eq_bezout_infinity {x : K} (hx : isSeparatingParameter k x) {a b n m : k[X]} (hab : a * n + b * m = 1) {g : K}
+theorem residue_cutoff_eq_bezout_infinity {x : K} (hx : IsSeparatingElement k x) {a b n m : k[X]} (hab : a * n + b * m = 1) {g : K}
     {N : ℕ} (hN : N ≤ 3 * p) (hg : ∀ P : Place2 k K, P.1 x ≤ 1 → P.1 (g * aeval x n ^ N * aeval x m ^ p) ≤ 1) :
     residueSum k x (exceptionalPlaceCutoff x (aeval x n) g) = residueSum k x (archChart x (aeval x (a * n) ^ (3 * p) * g)) := by
   obtain ⟨ψ, hψ⟩ : ∃ ψ : K, ψ = aeval x (a * n) ^ (3 * p) := ⟨_, rfl⟩
@@ -74,7 +74,7 @@ theorem residue_cutoff_eq_bezout_infinity {x : K} (hx : isSeparatingParameter k 
     by_cases hP : P.1 x ≤ 1
     · refine (hfin P hP).trans ?_
       have h := valuation_deriv_le_of_integral hx P hP
-      rwa [deriv_self_of_separating hx, map_one] at h
+      rwa [derivative_self hx, map_one] at h
     · have h0 : α P = 0 := by
         rw [hα]
         simp [exceptionalPlaceCutoff, archChart, hP]

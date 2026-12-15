@@ -26,17 +26,17 @@ theorem weight_mono2 {σ : Type} [Fintype σ] {w w' : σ → ℕ} (h : ∀ v, w 
   rw [weight_eq_sum4, weight_eq_sum4]
   exact Finset.sum_le_sum fun v _ => Nat.mul_le_mul_left _ (h v)
 
-theorem chart_row_weight_le_total {s m : ℕ} (i : Fin s) (v : Fin s × Fin m) : hHeightLe8 p i v ≤ chartVariableWeight p v := by
-  unfold hHeightLe8 chartVariableWeight
+theorem chart_row_weight_le_total {s m : ℕ} (i : Fin s) (v : Fin s × Fin m) : rowPrimePowerWeight p i v ≤ chartVariableWeight p v := by
+  unfold rowPrimePowerWeight chartVariableWeight
   split_ifs
   · exact Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
   · exact Nat.zero_le _
 
 theorem weight_chartRowWeight_eq_sum2 {s m : ℕ} (i : Fin s) (a : Fin s × Fin m →₀ ℕ) :
-    Finsupp.weight (hHeightLe8 p i) a = ∑ j : Fin m, a (i, j) * p ^ ((j : ℕ) + 1) := by
+    Finsupp.weight (rowPrimePowerWeight p i) a = ∑ j : Fin m, a (i, j) * p ^ ((j : ℕ) + 1) := by
   rw [weight_eq_sum4, Fintype.sum_prod_type, Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => ?_
-  simp [hHeightLe8, mul_ite]
+  simp [rowPrimePowerWeight, mul_ite]
 
 variable [Fact p.Prime]
 
@@ -75,11 +75,11 @@ theorem minimal_weight_add_bound {w₀ : ℕ} {b : Fin s × Fin m →₀ ℕ} (h
     InChartWeightWindow p l (w₀ + l) w₀ b := by
   have hT : 1 ≤ p ^ m := Nat.one_le_pow _ _ (Fact.out : p.Prime).pos
   refine ⟨fun i => ?_, hb, ?_⟩
-  · have hd : Finsupp.weight (hHeightLe8 p i) b ≤ w₀ := (weight_mono2 (chart_row_weight_le_total i) b).trans hb
+  · have hd : Finsupp.weight (rowPrimePowerWeight p i) b ≤ w₀ := (weight_mono2 (chart_row_weight_le_total i) b).trans hb
     have hT' : (1 : ℤ) ≤ (p : ℤ) ^ m := by exact_mod_cast hT
-    have hd' : ((Finsupp.weight (hHeightLe8 p i) b : ℕ) : ℤ) ≤ w₀ := by exact_mod_cast hd
+    have hd' : ((Finsupp.weight (rowPrimePowerWeight p i) b : ℕ) : ℤ) ≤ w₀ := by exact_mod_cast hd
     have hw : (w₀ : ℤ) ≤ w₀ * (p : ℤ) ^ m := le_mul_of_one_le_right (by positivity) hT'
-    have hCastWeightNonneg : (0 : ℤ) ≤ ((Finsupp.weight (hHeightLe8 p i) b : ℕ) : ℤ) := by positivity
+    have hCastWeightNonneg : (0 : ℤ) ≤ ((Finsupp.weight (rowPrimePowerWeight p i) b : ℕ) : ℤ) := by positivity
     have hMulPowNonneg : (0 : ℤ) ≤ l * (p : ℤ) ^ m := by positivity
     rw [abs_le]
     push_cast
@@ -101,21 +101,21 @@ theorem exists_window_entry {c w₀ : ℕ} {b : Fin s × Fin m →₀ ℕ} (hb :
 theorem initial_weight_le {c w₀ : ℕ} {b : Fin s × Fin m →₀ ℕ} (hb : InChartWeightWindow p l c w₀ b) :
     w₀ ≤ (m * s * (l + c) + c) * p ^ m := by
   obtain ⟨h1, -, h3⟩ := hb
-  have hWeightLe : ∀ i, Finsupp.weight (hHeightLe8 p i) b ≤ (l + c) * p ^ m := fun i => by
+  have hWeightLe : ∀ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ (l + c) * p ^ m := fun i => by
     have h := (abs_le.1 (h1 i)).2
-    have : ((Finsupp.weight (hHeightLe8 p i) b : ℕ) : ℤ) ≤ (((l + c) * p ^ m : ℕ) : ℤ) := by push_cast; linarith
+    have : ((Finsupp.weight (rowPrimePowerWeight p i) b : ℕ) : ℤ) ≤ (((l + c) * p ^ m : ℕ) : ℤ) := by push_cast; linarith
     exact_mod_cast this
-  have hWeightLeMulSum : ∀ v : Fin s × Fin m, chartVariableWeight p v ≤ m * ∑ i, hHeightLe8 p i v := fun v => by
-    have hs : ∑ i, hHeightLe8 p i v = p ^ ((v.2 : ℕ) + 1) := by simp [hHeightLe8]
+  have hWeightLeMulSum : ∀ v : Fin s × Fin m, chartVariableWeight p v ≤ m * ∑ i, rowPrimePowerWeight p i v := fun v => by
+    have hs : ∑ i, rowPrimePowerWeight p i v = p ^ ((v.2 : ℕ) + 1) := by simp [rowPrimePowerWeight]
     rw [hs]
     unfold chartVariableWeight
     exact Nat.mul_le_mul_right _ v.2.isLt
-  have heq : Finsupp.weight (fun v => m * ∑ i, hHeightLe8 p i v) b = m * ∑ i, Finsupp.weight (hHeightLe8 p i) b := by
+  have heq : Finsupp.weight (fun v => m * ∑ i, rowPrimePowerWeight p i v) b = m * ∑ i, Finsupp.weight (rowPrimePowerWeight p i) b := by
     simp only [weight_eq_sum4, Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun v _ => by ring
-  have hwt : Finsupp.weight (chartVariableWeight p) b ≤ m * ∑ i, Finsupp.weight (hHeightLe8 p i) b := (weight_mono2 hWeightLeMulSum b).trans heq.le
-  have hsum : ∑ i, Finsupp.weight (hHeightLe8 p i) b ≤ s * ((l + c) * p ^ m) :=
+  have hwt : Finsupp.weight (chartVariableWeight p) b ≤ m * ∑ i, Finsupp.weight (rowPrimePowerWeight p i) b := (weight_mono2 hWeightLeMulSum b).trans heq.le
+  have hsum : ∑ i, Finsupp.weight (rowPrimePowerWeight p i) b ≤ s * ((l + c) * p ^ m) :=
     (Finset.sum_le_sum fun i _ => hWeightLe i).trans (by simp)
   calc w₀ ≤ Finsupp.weight (chartVariableWeight p) b + c * p ^ m := h3
     _ ≤ m * (s * ((l + c) * p ^ m)) + c * p ^ m :=
@@ -207,7 +207,7 @@ theorem rank_zero_iff_root {β : B} : 𝒯.rk β = 0 ↔ β = 𝒯.root :=
   ⟨fun h => by
     by_contra hNonzero
     have := (𝒯.step β hNonzero).1
-    omega, fun h => h ▸ 𝒯.rkRoot⟩
+    omega, fun h => h ▸ 𝒯.base_eq⟩
 
 theorem stage_polynomial_root (Q₀ : ChartPolynomial R s m) (n : ℕ) : iterateChartSubstitution p K 𝒯 η N Q₀ n 𝒯.root = Q₀ := by
   cases n <;> simp [iterateChartSubstitution]
@@ -261,7 +261,7 @@ theorem tree_poly_at_depth (Q₀ : ChartPolynomial R s m) {β : B} (h : β ≠ �
 
 end Frames
 
-section SlotIndex3
+section Counting4
 variable {s m : ℕ}
 
 def extendedIndex (a : Fin s × Fin m →₀ ℕ) (k : Fin s → ℕ) : CoordIndex (fun _ : Fin s => m + 1) →₀ ℕ :=
@@ -311,7 +311,7 @@ theorem sum_coordIdx_eq_sum_split {M : Type} [AddCommMonoid M] (φ : CoordIndex 
   rfl
 
 theorem frobenius_weight_le (p : ℕ) [Fact p.Prime] (a : Fin s × Fin m →₀ ℕ) (k : Fin s → ℕ) {d : ℕ}
-    (hk : ∀ i, k i ≤ p ^ m) (ha : ∀ i, Finsupp.weight (hHeightLe8 p i) a ≤ d * p ^ m) :
+    (hk : ∀ i, k i ≤ p ^ m) (ha : ∀ i, Finsupp.weight (rowPrimePowerWeight p i) a ≤ d * p ^ m) :
     indexWeight p (1 : Fin s → ℝ) (extendedIndex a k) ≤ ((s * (d + 1) : ℕ) : ℝ) := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have key : indexWeight p (1 : Fin s → ℝ) (extendedIndex a k) =
@@ -320,7 +320,7 @@ theorem frobenius_weight_le (p : ℕ) [Fact p.Prime] (a : Fin s × Fin m →₀ 
     refine Finset.sum_congr rfl fun v _ => ?_
     simp only [coordWeight, Pi.one_apply, one_mul, nsmul_eq_mul]
     ring
-  have hw : ∀ i, (Finsupp.weight (hHeightLe8 p i) a : ℝ) = ∑ j : Fin m, (a (i, j) : ℝ) * (p : ℝ) ^ ((j : ℕ) + 1) :=
+  have hw : ∀ i, (Finsupp.weight (rowPrimePowerWeight p i) a : ℝ) = ∑ j : Fin m, (a (i, j) : ℝ) * (p : ℝ) ^ ((j : ℕ) + 1) :=
     fun i => by rw [weight_chartRowWeight_eq_sum2]; push_cast; rfl
   rw [key, div_le_iff₀ (pow_pos hp _), sum_coordIdx_eq_sum_split]
   simp only [extended_index_zero_coord, extended_index_succ_coord]
@@ -334,7 +334,7 @@ theorem frobenius_weight_le (p : ℕ) [Fact p.Prime] (a : Fin s × Fin m →₀ 
               = p * ∑ j : Fin m, (a (i, j) : ℝ) * (p : ℝ) ^ ((j : ℕ) + 1) := by
                 rw [Finset.mul_sum]
                 exact Finset.sum_congr rfl fun j _ => by ring
-            _ = p * (Finsupp.weight (hHeightLe8 p i) a : ℝ) := by rw [hw]
+            _ = p * (Finsupp.weight (rowPrimePowerWeight p i) a : ℝ) := by rw [hw]
             _ ≤ p * (d * (p : ℝ) ^ m) := mul_le_mul_of_nonneg_left (by exact_mod_cast ha i) hp.le
     _ = ((s * (d + 1) : ℕ) : ℝ) * (p : ℝ) ^ (m + 1) := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -374,7 +374,7 @@ theorem auxiliary_polynomial_ne_zero (A : Finset (Fin s × Fin m →₀ ℕ)) (n
   rfl
 
 theorem frobenius_support_bound (p : ℕ) [Fact p.Prime] {A : Finset (Fin s × Fin m →₀ ℕ)} {d : ℕ}
-    (hA : ∀ a ∈ A, ∀ i, Finsupp.weight (hHeightLe8 p i) a ≤ d * p ^ m) (u : A × (Fin s → Fin (p ^ m + 1)) → K) :
+    (hA : ∀ a ∈ A, ∀ i, Finsupp.weight (rowPrimePowerWeight p i) a ≤ d * p ^ m) (u : A × (Fin s → Fin (p ^ m + 1)) → K) :
     wittMonomialLinearMap K A (p ^ m) u ∈ weightAtMost p (fun _ : Fin s => m + 1) K 1 ((s * (d + 1) : ℕ) : ℝ) := by
   rw [wittMonomialLinearMap, Fintype.linearCombination_apply]
   refine Submodule.sum_mem _ fun x _ => Submodule.smul_mem _ _ ?_
@@ -411,11 +411,11 @@ theorem space_prod_mem {R : Type} [CommRing R] [Algebra K R] {H : ℕ} (Φ : fil
   · refine Finset.sum_eq_zero fun x _ => ?_
     rw [if_neg (fun h : (x.1 : Fin s × Fin m →₀ ℕ) = b => hb (h ▸ x.1.2)), smul_zero]
 
-end SlotIndex3
+end Counting4
 
 section Arithmetic
 
-theorem depth_degree_bound {s g T r c y : ℕ} (hr : r + 1 ≤ s) (hCoeff3 : c ≤ y) :
+theorem depth_degree_bound {s g T r c y : ℕ} (hr : r + 1 ≤ s) (hcLeY : c ≤ y) :
     s * T + r * (25 * g * s * c * T) + 25 * g * s * y * T ≤ s * T + 25 * g * s ^ 2 * y * T := by
   have h1 : r * (25 * g * s * c * T) ≤ r * (25 * g * s * y * T) := Nat.mul_le_mul_left _ (by gcongr)
   calc s * T + r * (25 * g * s * c * T) + 25 * g * s * y * T

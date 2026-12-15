@@ -29,7 +29,7 @@ structure DiscriminantBoundCounterexample (P : Pair) (𝒰 : SmallHeight.Frames2
   degree : ∀ i, finrank ℚ (F i) = d
   𝔸 : BoundedUltraproduct U J F
   ι : P.K →+* 𝔸.L
-  exists_cubic_dominant : ∀ᶠ i in U, ∃ a b, ε * J i + Real.log |(discr (F i) : ℝ)| <
+  hEventuallyLt2 : ∀ᶠ i in U, ∃ a b, ε * J i + Real.log |(discr (F i) : ℝ)| <
     placeLogSum (fun β => 𝔸.val i (ι (P.logJacobian2 (𝒰.u β)))) (fun β k => 𝔸.val i (ι (𝒰.u β k))) a b
 
 attribute [instance] DiscriminantBoundCounterexample.field DiscriminantBoundCounterexample.numberField
@@ -40,7 +40,7 @@ structure TowerConstants2 (K K₁ : Type) [Field K] [CharZero K] [Field K₁] [C
   κ : IntermediateField ℚ K
   T : Fin s → K
   basis : IsTranscendenceBasis κ T
-  hAlgebraic2 : Algebra.IsAlgebraic K K₁
+  logDeriv6 : Algebra.IsAlgebraic K K₁
   D : Fin s → Derivation ℚ K₁ K₁
   vertical : ∀ a, ∀ x ∈ κ, D a (algebraMap K K₁ x) = 0
   dual : ∀ a b, D a (algebraMap K K₁ (T b)) = if a = b then 1 else 0
@@ -105,29 +105,29 @@ def SimpleRootTowerLift : Prop := ∀ (𝒮 : ProductCompatibility) (L : Type) [
       (ι₀ : K₀ →+* K₁) (ι₁ : K₁ →+* L), 𝒯.κ = X.κ ∧ ι₁.comp ι₀ = ι ∧ ι₁.comp (algebraMap X.K K₁) = j.comp X.ι ∧
       ∀ a f, 𝒯.D a (algebraMap X.K K₁ f) = algebraMap X.K K₁ (X.D a f)
 
-def ProductEmbeddingOfHeightsAndValues : Prop := ArithmeticFoundations.DegreeEstimates → ArithmeticFoundations.PlaceResidueProperties → AlgebraicRationalProductEmbedding
+def ProductEmbeddingOfHeightsAndValues : Prop := Assumptions2.DegreeEstimates → Assumptions2.PlaceResidueProperties → AlgebraicRationalProductEmbedding
 def ExpansionOfTensorValuationBound : Prop := TensorValuationExtension.UniformLogJacobianRatioBound → LogDerivativeExpansion2
-def TowerPlaceSumComparisonReduction : Prop := DualDerivationsExist → LogJacobianBounds.DerivationBasisExtensionality → ArithmeticFoundations.FiniteConstantFieldDescent → JacobianContractionBound →
+def TowerPlaceSumComparisonReduction : Prop := DualDerivationsExist → LogJacobianBounds.DerivationBasisExtensionality → Assumptions2.FiniteConstantFieldDescent → JacobianContractionBound →
   SmallHeight.numberFieldTransferStatement → TowerPlaceSumComparison
 def RationalRowTransformReduction : Prop :=
-  ArithmeticFoundations.PlaceResidueProperties → LogJacobianBounds.DerivationBasisExtensionality → RationalPlaces.RationalExtensionExistence → CoordinateRowTransformBound → RationalRowTransformBound
+  Assumptions2.PlaceResidueProperties → LogJacobianBounds.DerivationBasisExtensionality → stages2.RationalExtensionExistence → CoordinateRowTransformBound → RationalRowTransformBound
 def TangentMinorPlaceSumAssembly : Prop := FinitePlaceRamificationDiscriminantBounds → NonarchimedeanDetRankOneUpdateBound → HasDeterminantBound
 def SimpleRootTowerLiftReduction : Prop := DualDerivationsExist → LogJacobianBounds.DerivationBasisExtensionality → ScaledEmbeddingsExist → SimpleRootTowerLift
-def CounterexampleExclusionReduction : Prop := BoundedUltraproductExists → ArithmeticFoundations.PlaceResidueProperties → ArithmeticFoundations.FiniteSetPointRealization → AlgebraicRationalProductEmbedding → SimpleRootTowerLift →
+def CounterexampleExclusionReduction : Prop := BoundedUltraproductExists → Assumptions2.PlaceResidueProperties → Assumptions2.FiniteSetPointRealization → AlgebraicRationalProductEmbedding → SimpleRootTowerLift →
   TowerPlaceSumComparison → LogDerivativeExpansion2 → RationalRowTransformBound → HasDeterminantBound → NoDiscriminantBoundCounterexample
-def ExceptionalSplitStatement : Prop := BoundedUltraproductExists → ArithmeticFoundations.PlaceResidueProperties → SmallHeight.GeneratedFieldHeightBound → SmallHeight.HeightProductStatement →
+def ExceptionalSplitStatement : Prop := BoundedUltraproductExists → Assumptions2.PlaceResidueProperties → SmallHeight.GeneratedFieldHeightBound → SmallHeight.HeightProductStatement →
   SmallHeight.PlaceLogJacobianBound → NoDiscriminantBoundCounterexample → ∀ d, LogJacobianHeightBound3 {d} fun C L => L + C
 
 theorem assemble_sharp_discriminant_bound (dual : DualDerivationsExist) (ext : LogJacobianBounds.DerivationBasisExtensionality) (contraction : JacobianContractionBound)
-    (toImportedCharts : AdditiveErrorToSharpBound) (ambient2 : BoundedUltraproductExists) (lintegral_fiber_tsum_change_variables : ScaledEmbeddingsExist) (free : CoordinateRowTransformBound)
-    (importedMixedShimuraHeightsProof : ArithmeticFoundations.DegreeEstimates) (values : ArithmeticFoundations.PlaceResidueProperties) (points : ArithmeticFoundations.FiniteSetPointRealization)
-    (constants : ArithmeticFoundations.FiniteConstantFieldDescent) (adjoin : RationalPlaces.RationalExtensionExistence) (bound : TensorValuationExtension.UniformLogJacobianRatioBound)
+    (toChartAtlas : AdditiveErrorToSharpBound) (hInput42 : BoundedUltraproductExists) (reduction9 : ScaledEmbeddingsExist) (free : CoordinateRowTransformBound)
+    (importedMixedShimuraHeightsProof : Assumptions2.DegreeEstimates) (values : Assumptions2.PlaceResidueProperties) (points : Assumptions2.FiniteSetPointRealization)
+    (constants : Assumptions2.FiniteConstantFieldDescent) (adjoin : stages2.RationalExtensionExistence) (bound : TensorValuationExtension.UniformLogJacobianRatioBound)
     (compare : SmallHeight.numberFieldTransferStatement) (independence : SmallHeight.GeneratedFieldHeightBound) (coordinate : SmallHeight.HeightProductStatement)
-    (le : SmallHeight.PlaceLogJacobianBound) (slot_optional_label_card_le : FinitePlaceRamificationDiscriminantBounds) (rankOne : NonarchimedeanDetRankOneUpdateBound) (hAlgebraic2 : ProductEmbeddingOfHeightsAndValues)
+    (le : SmallHeight.PlaceLogJacobianBound) (slot_optional_label_card_le : FinitePlaceRamificationDiscriminantBounds) (rankOne : NonarchimedeanDetRankOneUpdateBound) (logDeriv6 : ProductEmbeddingOfHeightsAndValues)
     (expansion : ExpansionOfTensorValuationBound) (residue2 : TowerPlaceSumComparisonReduction) (pole : RationalRowTransformReduction) (sum : TangentMinorPlaceSumAssembly)
     (expTower : SimpleRootTowerLiftReduction) (contradiction : CounterexampleExclusionReduction) (frames : ExceptionalSplitStatement) : SharpDiscriminantPairHeightBound :=
-  toImportedCharts (frames ambient2 values independence coordinate le
-    (contradiction ambient2 values points (hAlgebraic2 importedMixedShimuraHeightsProof values) (expTower dual ext lintegral_fiber_tsum_change_variables)
+  toChartAtlas (frames hInput42 values independence coordinate le
+    (contradiction hInput42 values points (logDeriv6 importedMixedShimuraHeightsProof values) (expTower dual ext reduction9)
       (residue2 dual ext constants contraction compare) (expansion bound) (pole values ext adjoin free)
       (sum slot_optional_label_card_le rankOne)))
 

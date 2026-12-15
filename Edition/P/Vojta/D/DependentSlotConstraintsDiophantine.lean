@@ -12,15 +12,18 @@ open scoped Classical
 
 variable {V : Type} {G : ℕ → ℕ}
 
-theorem bounded_definability_mono {b b' : ℕ} {R : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (le : b ≤ b') : IsBoundedDiophantine b' R := by
+theorem bounded_definability_mono {b b' : ℕ} {R : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (le : b ≤ b') :
+    IsBoundedDiophantine b' R := by
   obtain ⟨E, v, hE, h⟩ := h
   exact ⟨E, v, hE.trans le, h⟩
 
-theorem boundedDiophantine_congr {b : ℕ} {R S : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (e : ∀ y, S y ↔ R y) : IsBoundedDiophantine b S := by
+theorem boundedDiophantine_congr {b : ℕ} {R S : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (e : ∀ y, S y ↔
+    R y) : IsBoundedDiophantine b S := by
   obtain ⟨E, v, hE, h⟩ := h
   exact ⟨E, v, hE, fun y => (e y).trans (h y)⟩
 
-theorem boundedDiophantine_and (L : DefinabilityClosure G) {b : ℕ} {R S : (V → ℂ) → Prop} (h : IsBoundedDiophantine b R) (h' : IsBoundedDiophantine b S) :
+theorem boundedDiophantine_and (L : DefinabilityClosure G) {b : ℕ} {R S : (V → ℂ) →
+    Prop} (h : IsBoundedDiophantine b R) (h' : IsBoundedDiophantine b S) :
     IsBoundedDiophantine (G (b + 2)) fun y => R y ∧ S y := by
   refine boundedDiophantine_congr (L.all V Bool (fun j => cond j R S) (b + 2) ?_ fun j => ?_) fun y =>
     (⟨fun h j => ?_, fun h => ⟨h true, h false⟩⟩ : (R y ∧ S y) ↔ ∀ j, cond j R S y)
@@ -56,7 +59,8 @@ theorem cutOut_eval_eq {W : Type} {n : ℕ} {v : ℕ → Option (V ⊕ W)} {y : 
     | inl k => rfl
     | inr j => exact h j hWitness
 
-theorem boundedDiophantine_slotConstraint (L : DefinabilityClosure G) {W : Type} {n b : ℕ} {v : ℕ → Option (V ⊕ W)} {T : W → (V ⊕ Unit → ℂ) → Prop}
+theorem boundedDiophantine_slotConstraint (L : DefinabilityClosure G) {W : Type} {n b : ℕ} {v : ℕ →
+    Option (V ⊕ W)} {T : W → (V ⊕ Unit → ℂ) → Prop}
     (hT : ∀ j, IsBoundedDiophantine b (T j)) (hb : G 0 ≤ b) (i : Fin n) : IsBoundedDiophantine b (slotConstraint v T i) := by
   show IsBoundedDiophantine b fun y => (v i).elim True
     (Sum.elim (fun _ => True) fun j => T j (y ∘ Sum.elim Sum.inl fun _ => Sum.inr i))

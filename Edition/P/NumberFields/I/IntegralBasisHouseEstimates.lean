@@ -69,11 +69,11 @@ theorem integral_basis_consequence : integralBasisConsequenceStep := by
   intro basis F _ _
   classical
   obtain ⟨ω, hω⟩ := basis F
-  have hdNonneg : 0 < finrank ℚ F := finrank_pos
+  have hFinrankPos : 0 < finrank ℚ F := finrank_pos
   obtain ⟨e, he⟩ := exists_option_embedding_of_le_pow (d := finrank ℚ F) (r := Nat.clog 2 (finrank ℚ F + 1))
     (Nat.le_pow_clog (by norm_num) _)
   let m : Option (Fin (finrank ℚ F)) → 𝓞 F := fun o => o.elim 1 fun j => ω j
-  refine ⟨⟨Nat.clog 2 (finrank ℚ F + 1), two_pow_clog_succ_le_four_mul _ hdNonneg, Function.extend e m 0, ?_, ?_, ?_⟩⟩
+  refine ⟨⟨Nat.clog 2 (finrank ℚ F + 1), two_pow_clog_succ_le_four_mul _ hFinrankPos, Function.extend e m 0, ?_, ?_, ?_⟩⟩
   · rw [← he, e.injective.extend_apply]
     rfl
   · intro I
@@ -113,7 +113,7 @@ theorem integral_basis_consequence : integralBasisConsequenceStep := by
         | some j =>
           have hS : integralBasisConstant F ≤ Real.exp (degreeErrorConstant F) :=
             Real.exp_le_exp.2 log_degree_sq_le_error_constant
-          calc |((ω.repr x j : ℤ) : ℝ)| ≤ integralBasisConstant F * house (x : F) := hω.reprBound x j
+          calc |((ω.repr x j : ℤ) : ℝ)| ≤ integralBasisConstant F * house (x : F) := hω.repr_le_house x j
             _ ≤ Real.exp (degreeErrorConstant F) * Real.exp (logHouse x) :=
               mul_le_mul hS (house_le_exp_log_house x) (house_nonneg _) (Real.exp_pos _).le
             _ = Real.exp (degreeErrorConstant F + logHouse x) := (Real.exp_add _ _).symm

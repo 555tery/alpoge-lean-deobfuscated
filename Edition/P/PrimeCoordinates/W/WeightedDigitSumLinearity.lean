@@ -121,7 +121,7 @@ theorem weightedSupport_combo_eq {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleW
   simpa [D.scaleParameter hγ u hc] using this
 
 theorem weighted_digit_sum_pair_eq_box_sum (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i)) (h : Uniform2 (pair2 L L')) :
-    weighted_digit_sum_mem D n γ L ⊞₂ weighted_digit_sum_mem D n γ' L' =
+    weightedDigitConeSum D n γ L ⊞₂ weightedDigitConeSum D n γ' L' =
       coneSum (Finset.range n) fun i => D.fibre_interp_indicator_eq_box_add (γ i) (slotCompression p i ∘ L) ⊞₂ D.fibre_interp_indicator_eq_box_add (γ' i) (slotCompression p i ∘ L') := by
   have u := h.comp (uniform_fibers_equiv (((digitsEquiv p n).prodCongr (digitsEquiv p n)).trans
     (Equiv.sumArrowEquivProdArrow _ _ _).symm))
@@ -135,26 +135,26 @@ theorem weighted_digit_sum_pair_eq_box_sum (hγ : ∀ i, isAdmissibleWeight p (�
 
 theorem weighted_digit_sum_combo_eq (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i))
     (hle : ∀ i, ∀ μ ∈ Set.Ico (1 : ℝ) p, γ i μ ≤ γ' i μ) (h : Uniform2 (pair2 L L')) {c : ZMod p} (hc : c ≠ 0)
-    (c' : ZMod p) : weighted_digit_sum_mem D n γ (bracket2 c c' L L') ⊞₂ weighted_digit_sum_mem D n γ' L' = weighted_digit_sum_mem D n γ L ⊞₂ weighted_digit_sum_mem D n γ' L' := by
+    (c' : ZMod p) : weightedDigitConeSum D n γ (bracket2 c c' L L') ⊞₂ weightedDigitConeSum D n γ' L' = weightedDigitConeSum D n γ L ⊞₂ weightedDigitConeSum D n γ' L' := by
   rw [weighted_digit_sum_pair_eq_box_sum D hγ hγ' h, weighted_digit_sum_pair_eq_box_sum D hγ hγ' (nondegenerate_combo_pair hc c' h)]
   refine finsetBoxSum_congr fun i hi => ?_
   rw [slot_digitLinearCombo c c' L L' (Finset.mem_range.1 hi)]
   exact weightedSupport_combo_eq D (hγ i) (hγ' i) (hle i) (nondegenerate_slot_pair h (Finset.mem_range.1 hi)) hc c'
 
 theorem weighted_digit_sum_congr (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i))
-    (h : ∀ i < n, ∀ μ ∈ Set.Ico (1 : ℝ) p, γ i μ = γ' i μ) (hL : Uniform2 L) : weighted_digit_sum_mem D n γ L = weighted_digit_sum_mem D n γ' L := by
+    (h : ∀ i < n, ∀ μ ∈ Set.Ico (1 : ℝ) p, γ i μ = γ' i μ) (hL : Uniform2 L) : weightedDigitConeSum D n γ L = weightedDigitConeSum D n γ' L := by
   refine finsetBoxSum_congr fun i hi => D.congr (hγ i) (hγ' i) (hL.comp (balanced_digit (Finset.mem_range.1 hi))) ?_
   filter_upwards [show Set.Ico (1 : ℝ) p ∈ ae D.m from D.measure_finite_support_mass.2.1] with μ hμ using h i (Finset.mem_range.1 hi) μ hμ
 
 theorem weightedDigitSum_single {m : ℕ} (hm : m < n) (a : ℝ → ℝ≥0) (hL : Uniform2 L) :
-    weighted_digit_sum_mem D n (fun i => if i = m then a else 0) L = D.fibre_interp_indicator_eq_box_add a (slotCompression p m ∘ L) := by
-  rw [weighted_digit_sum_mem, finsetBoxSum_eq_single (Finset.mem_range.2 hm) fun i hi hINe => by
+    weightedDigitConeSum D n (fun i => if i = m then a else 0) L = D.fibre_interp_indicator_eq_box_add a (slotCompression p m ∘ L) := by
+  rw [weightedDigitConeSum, finsetBoxSum_eq_single (Finset.mem_range.2 hm) fun i hi hINe => by
     rw [ite_eq_right hINe, D.topPath (hL.comp (balanced_digit (Finset.mem_range.1 hi)))], ite_eq_left rfl]
 
-theorem weighted_digit_sum_zero (hL : Uniform2 L) : weighted_digit_sum_mem D n 0 L = 0 :=
+theorem weighted_digit_sum_zero (hL : Uniform2 L) : weightedDigitConeSum D n 0 L = 0 :=
   finsetBoxSum_eq_zero fun _ hi => D.topPath (hL.comp (balanced_digit (Finset.mem_range.1 hi)))
 
-theorem weighted_digit_sum_const (θ : ℝ≥0) (hL : Uniform2 L) : weighted_digit_sum_mem D n (fun _ _ => θ) L = θ • partitionValue W L := by
+theorem weighted_digit_sum_const (θ : ℝ≥0) (hL : Uniform2 L) : weightedDigitConeSum D n (fun _ _ => θ) L = θ • partitionValue W L := by
   have one : ∀ _ : ℕ, isAdmissibleWeight p 1 := fun _ => isAdmissibleWeight.const 1
   rw [← weighted_digit_sum_one (D := D) hL, ← (weighted_digit_sum_linear_and_gram one one θ hL).2.1]
   congr 1
@@ -163,10 +163,10 @@ theorem weighted_digit_sum_const (θ : ℝ≥0) (hL : Uniform2 L) : weighted_dig
 
 theorem weighted_digit_sum_add_split (hγ : ∀ i, isAdmissibleWeight p (γ i)) (hγ' : ∀ i, isAdmissibleWeight p (γ' i)) (hδ : ∀ i, isAdmissibleWeight p (δ i))
     (hDiffPos : ∀ i, isAdmissibleWeight p (δ' i)) (h : Uniform2 (pair2 L L')) :
-    weighted_digit_sum_mem D n (γ + δ) L ⊞₂ weighted_digit_sum_mem D n (γ' + δ') L' =
-      (weighted_digit_sum_mem D n γ L ⊞₂ weighted_digit_sum_mem D n γ' L') ⊞₂ (weighted_digit_sum_mem D n δ L ⊞₂ weighted_digit_sum_mem D n δ' L') ∧
-    pairing2 (weighted_digit_sum_mem D n γ L ⊞₂ weighted_digit_sum_mem D n γ' L') (weighted_digit_sum_mem D n δ L ⊞₂ weighted_digit_sum_mem D n δ' L') =
-      pairing2 (weighted_digit_sum_mem D n γ L) (weighted_digit_sum_mem D n δ L) + pairing2 (weighted_digit_sum_mem D n γ' L') (weighted_digit_sum_mem D n δ' L') := by
+    weightedDigitConeSum D n (γ + δ) L ⊞₂ weightedDigitConeSum D n (γ' + δ') L' =
+      (weightedDigitConeSum D n γ L ⊞₂ weightedDigitConeSum D n γ' L') ⊞₂ (weightedDigitConeSum D n δ L ⊞₂ weightedDigitConeSum D n δ' L') ∧
+    pairing2 (weightedDigitConeSum D n γ L ⊞₂ weightedDigitConeSum D n γ' L') (weightedDigitConeSum D n δ L ⊞₂ weightedDigitConeSum D n δ' L') =
+      pairing2 (weightedDigitConeSum D n γ L) (weightedDigitConeSum D n δ L) + pairing2 (weightedDigitConeSum D n γ' L') (weightedDigitConeSum D n δ' L') := by
   obtain ⟨u, u', i⟩ := nondegenerate_pair_iff.1 h
   have e := (weighted_digit_sum_linear_and_gram (D := D) hγ hδ 1 u).1
   have := indep_product_formulas i ((weighted_digit_sum_symmetric hγ).outputNode L u) ((weighted_digit_sum_symmetric hδ).outputNode L u)
@@ -174,7 +174,7 @@ theorem weighted_digit_sum_add_split (hγ : ∀ i, isAdmissibleWeight p (γ i)) 
     ((weighted_digit_sum_symmetric (D := D) hδ).eqv.perm_apply_eq_of_fixes_torsion u) ((weighted_digit_sum_symmetric (D := D) hγ').eqv.perm_apply_eq_of_fixes_torsion u') ((weighted_digit_sum_symmetric (D := D) hDiffPos).eqv.perm_apply_eq_of_fixes_torsion u')
   exact ⟨by rw [this.2.2, e, (weighted_digit_sum_linear_and_gram hγ' hDiffPos 1 u').1], this.2.1⟩
 
-def digitVectorSum (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0) (e : SampleDomain → Fin n → ZMod p) : W.M.F := weighted_digit_sum_mem D n γ ((digitsEquiv p n).symm ∘ e)
+def digitVectorSum (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0) (e : SampleDomain → Fin n → ZMod p) : W.M.F := weightedDigitConeSum D n γ ((digitsEquiv p n).symm ∘ e)
 
 theorem symmetric_digitVectorSum (hγ : ∀ i, isAdmissibleWeight p (γ i)) : EquivariantPolarFamily (digitVectorSum (n := n) D γ) :=
   ⟨(weighted_digit_sum_symmetric hγ).eqv.comp (uniform_fibers_equiv _), fun _ he => (weighted_digit_sum_symmetric hγ).outputNode _ (he.comp (uniform_fibers_equiv _))⟩
@@ -183,7 +183,7 @@ theorem splitting_digitVectorSum (hγ : ∀ i, isAdmissibleWeight p (γ i)) (θ 
     ThetaSplitting θ (digitVectorSum (n := n) D (γ ⊓ fun _ _ => θ)) (digitVectorSum D ((fun _ _ => θ) - γ)) := by
   have hM : ∀ i, isAdmissibleWeight p ((γ ⊓ fun _ _ => θ) i) := fun i => (hγ i).min measurable_const
   have hP : ∀ i, isAdmissibleWeight p (((fun _ _ => θ) - γ : ℕ → ℝ → ℝ≥0) i) := fun i => (isAdmissibleWeight.const θ).sub2 (hγ i).1
-  have top : ∀ e : SampleDomain → Fin n → ZMod p, Uniform2 e → weighted_digit_sum_mem D n (fun _ _ => θ) ((digitsEquiv p n).symm ∘ e) = θ • partitionValue W e :=
+  have top : ∀ e : SampleDomain → Fin n → ZMod p, Uniform2 e → weightedDigitConeSum D n (fun _ _ => θ) ((digitsEquiv p n).symm ∘ e) = θ • partitionValue W e :=
     fun e he => by
       rw [weighted_digit_sum_const D θ (he.comp (uniform_fibers_equiv _)),
         partitionElement_eq_of_refines (determined_comp e _) fun _ _ h => (digitsEquiv p n).symm.injective h]

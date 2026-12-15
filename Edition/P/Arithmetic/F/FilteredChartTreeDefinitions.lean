@@ -10,18 +10,18 @@ public import Mathlib
 
 noncomputable section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 open Polynomial
 
-def floorMismatchSet (p : ℕ) {R : Type} [CommRing R] (a b : R) : R :=
+def signedWittAddCorrection (p : ℕ) {R : Type} [CommRing R] (a b : R) : R :=
   -∑ m ∈ Finset.Ioo 0 p, ((p.choose m / p : ℕ) : R) * a ^ m * b ^ (p - m)
 
 def normalizedSecondCoeff (p : ℕ) {k : Type} [Field k] (u : WittVector p k) : k :=
   u.coeff 1 / u.coeff 0 ^ p
 
 def wittChartPolynomial (p : ℕ) {R : Type} [CommRing R] (a : WittVector p R) : R[X] :=
-  C (a.coeff 1) + floorMismatchSet p (X - C (a.coeff 0)) (C (a.coeff 0))
+  C (a.coeff 1) + signedWittAddCorrection p (X - C (a.coeff 0)) (C (a.coeff 0))
 
 structure AlgebraFiltration (k A : Type) [CommRing k] [CommRing A] [Algebra k A] where
   level : ℕ → Submodule k A
@@ -98,4 +98,4 @@ def factorProduct2 [Fintype ι] (r : ι × ι × ι × ι → R) (T : Finset ι)
 
 end CrossRatioDistanceBound
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

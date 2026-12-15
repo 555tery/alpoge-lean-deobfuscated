@@ -29,28 +29,38 @@ inductive ElementaryConstraint (A : ArithmeticModel) : (EquivariantBasisChanges 
   | add (a b : EquivariantBasisChanges A) : ElementaryConstraint A (scaleParameter (a + b) - (scaleParameter a + scaleParameter b)) 0
   | sub (a b : EquivariantBasisChanges A) : ElementaryConstraint A (scaleParameter a + scaleParameter b - scaleParameter (a + b)) 0
   | commutant_bound_of_pow_sub {ι κ : Type} [Fintype ι] [Fintype κ] {g : Matrix κ ι ℤ} (hg : Function.Injective g.mulVec)
-      {S : A.M.Sub ι} (h : A.Generated S) : ElementaryConstraint A (scaleParameter (weightLevelSet (commutant_bound_of_pow_sub g S) (generated_map _ h)) - scaleParameter (weightLevelSet S h))
+      {S : A.M.Sub ι} (h : A.Generated S) : ElementaryConstraint A (scaleParameter (weightLevelSet
+          (commutant_bound_of_pow_sub g S) (generated_map _ h)) - scaleParameter (weightLevelSet S h))
         (A.tau2 g S - FiniteRankModel.size2 S * Real.log (matrixHeight g) - logRowSupport g)
   | cut {ι κ : Type} [Fintype ι] [Fintype κ] {S : A.M.Sub (ι ⊕ κ)} (h : A.Generated S) :
-      ElementaryConstraint A (scaleParameter (weightLevelSet (flat S) (generated_comap _ h)) + scaleParameter (weightLevelSet (sharp_inequalities_and_all_degrees S) (generated_map _ h)) - scaleParameter (weightLevelSet S h))
+      ElementaryConstraint A (scaleParameter (weightLevelSet (flat S) (generated_comap _ h)) + scaleParameter
+          (weightLevelSet (sharp_inequalities_and_all_degrees S) (generated_map _ h)) - scaleParameter
+          (weightLevelSet S h))
         (A.tau2 (projLeft ι κ) S - Fintype.card (ι ⊕ κ) * Real.log 2)
 
-theorem act_mem_basicSubs (g : finiteRenamingGroup CoordSlot) {U : A.M.Sub Unit} (hU : U ∈ A.basicSubs) : (A.act.hom g).app Unit U ∈ A.basicSubs := by
+theorem act_mem_basicSubs (g : finiteRenamingGroup CoordSlot) {U : A.M.Sub Unit} (hU : U ∈ A.basicSubs) :
+    (A.act.hom g).app Unit U ∈ A.basicSubs := by
   obtain ⟨x, a, hx, rfl⟩ := hU
   exact ⟨x.move g.1, a, hx.move g.2, A.act_filtration_step g x a hx⟩
 
-def move (g : finiteRenamingGroup CoordSlot) : (EquivariantBasisChanges A →₀ ℤ) →+ (EquivariantBasisChanges A →₀ ℤ) := Finsupp.mapDomain.addMonoidHom (g • ·)
+def move (g : finiteRenamingGroup CoordSlot) : (EquivariantBasisChanges A →₀ ℤ) →+ (EquivariantBasisChanges A →₀ ℤ) :=
+    Finsupp.mapDomain.addMonoidHom (g • ·)
 
-theorem move_single (g : finiteRenamingGroup CoordSlot) (a : EquivariantBasisChanges A) : move g (scaleParameter a) = scaleParameter (g • a) := Finsupp.mapDomain_single
+theorem move_single (g : finiteRenamingGroup CoordSlot) (a : EquivariantBasisChanges A) : move g (scaleParameter a) =
+    scaleParameter (g • a) := Finsupp.mapDomain_single
 
-theorem ElementaryConstraint.move (g : finiteRenamingGroup CoordSlot) {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h : ElementaryConstraint A c γ) : ElementaryConstraint A (move g c) γ := by
+theorem ElementaryConstraint.move (g : finiteRenamingGroup CoordSlot) {c : EquivariantBasisChanges A →₀ ℤ} {γ :
+    ℝ} (h : ElementaryConstraint A c γ) : ElementaryConstraint A (move g c) γ := by
   cases h with
   | neg t => simpa only [map_neg, move_single] using ElementaryConstraint.neg (g • t)
   | step hU => simpa only [move_single, smul_class, A.hActDim] using ElementaryConstraint.step (act_mem_basicSubs g hU)
-  | add a b => simpa only [map_sub, map_add, move_single, EquivariantBasisChanges.smul_add2] using ElementaryConstraint.add (g • a) (g • b)
-  | sub a b => simpa only [map_sub, map_add, move_single, EquivariantBasisChanges.smul_add2] using ElementaryConstraint.sub (g • a) (g • b)
+  | add a b => simpa only [map_sub, map_add, move_single,
+      EquivariantBasisChanges.smul_add2] using ElementaryConstraint.add (g • a) (g • b)
+  | sub a b => simpa only [map_sub, map_add, move_single,
+      EquivariantBasisChanges.smul_add2] using ElementaryConstraint.sub (g • a) (g • b)
   | commutant_bound_of_pow_sub hg h =>
-    simpa only [map_sub, move_single, smul_class, SubmoduleModel.Hom.mapComm, tau_act, A.hActDim] using ElementaryConstraint.commutant_bound_of_pow_sub hg (generated_action g h)
+    simpa only [map_sub, move_single, smul_class, SubmoduleModel.Hom.mapComm, tau_act,
+        A.hActDim] using ElementaryConstraint.commutant_bound_of_pow_sub hg (generated_action g h)
   | cut h =>
     simpa only [map_sub, map_add, move_single, smul_class, SubmoduleModel.Hom.mapComm, SubmoduleModel.Hom.comapComm, tau_act]
       using ElementaryConstraint.cut (generated_action g h)
@@ -73,26 +83,33 @@ instance : MulAction (finiteRenamingGroup CoordSlot) (ExcessPairs A) where
 
 def toGroundRelation : (EquivariantBasisChanges A →₀ ℤ) →+ GroundRelation A := (Finsupp.linearCombination ℤ inducedMap).toAddMonoidHom
 
-theorem toGroundRelation_single (a : EquivariantBasisChanges A) : toGroundRelation (scaleParameter a) = inducedMap a := (Finsupp.linearCombination_single ℤ 1 a).trans (one_smul _ _)
+theorem toGroundRelation_single (a : EquivariantBasisChanges A) : toGroundRelation (scaleParameter a) =
+    inducedMap a := (Finsupp.linearCombination_single ℤ 1 a).trans (one_smul _ _)
 
-theorem ElementaryConstraint.to_ground_constraint {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h : ElementaryConstraint A c γ) : HasExcessBound (toGroundRelation c) γ := by
+theorem ElementaryConstraint.to_ground_constraint {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h :
+    ElementaryConstraint A c γ) : HasExcessBound (toGroundRelation c) γ := by
   cases h with
   | neg t => simpa only [map_neg, toGroundRelation_single] using HasExcessBound.neg2 t
   | step hU => simpa only [toGroundRelation_single] using HasExcessBound.remove_basic_tensor (.exists_power_series_correction hU)
   | add a b => simpa only [map_sub, map_add, toGroundRelation_single, sub_self] using HasExcessBound.topPath
   | sub a b => simpa only [map_sub, map_add, toGroundRelation_single, sub_self] using HasExcessBound.topPath
-  | commutant_bound_of_pow_sub hg h => simpa only [map_sub, toGroundRelation_single] using HasExcessBound.of_polynomialAction (.commutant_bound_of_pow_sub hg h)
+  | commutant_bound_of_pow_sub hg h => simpa only [map_sub,
+      toGroundRelation_single] using HasExcessBound.of_polynomialAction (.commutant_bound_of_pow_sub hg h)
   | cut h => simpa only [map_sub, map_add, toGroundRelation_single] using HasExcessBound.of_polynomialAction (.cut2 h)
 
 def constraintCoeffs (r : ExcessPairs A) : EquivariantBasisChanges A →₀ ℤ := r.1.1
 
-theorem weightedGeneratorSum_add (n n' : ExcessPairs A →₀ ℕ) : AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs (n + n') = AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n + AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n' :=
+theorem weightedGeneratorSum_add (n n' : ExcessPairs A →₀ ℕ) : AdditiveSeparation.trivial_of_quartic_vanish
+    constraintCoeffs (n + n') = AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n +
+    AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n' :=
   Finsupp.sum_add_index' (fun _ => zero_smul _ _) fun _ _ _ => add_smul _ _ _
 
-theorem weightedGeneratorSum_single (r : ExcessPairs A) (k : ℕ) : AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs (Finsupp.single r k) = k • constraintCoeffs r :=
+theorem weightedGeneratorSum_single (r : ExcessPairs A) (k : ℕ) : AdditiveSeparation.trivial_of_quartic_vanish
+    constraintCoeffs (Finsupp.single r k) = k • constraintCoeffs r :=
   Finsupp.sum_single_index (zero_smul _ _)
 
-theorem weighted_sum_ground_constraint (n : ExcessPairs A →₀ ℕ) : HasExcessBound (toGroundRelation (AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n)) (n.sum fun r k => (k : ℝ) * r.1.2) := by
+theorem weighted_sum_ground_constraint (n : ExcessPairs A →₀ ℕ) : HasExcessBound (toGroundRelation
+    (AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n)) (n.sum fun r k => (k : ℝ) * r.1.2) := by
   induction n using Finsupp.induction_linear with
   | zero => simpa [AdditiveSeparation.trivial_of_quartic_vanish] using HasExcessBound.topPath
   | add n n' h h' =>
@@ -102,19 +119,23 @@ theorem weighted_sum_ground_constraint (n : ExcessPairs A →₀ ℕ) : HasExces
     rw [weightedGeneratorSum_single, map_nsmul, Finsupp.sum_single_index (by simp)]
     exact r.2.to_ground_constraint.shift_nsmul k
 
-def IsGeneratedByConstraints (c : EquivariantBasisChanges A →₀ ℤ) : Prop := ∃ n, AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n = c
+def IsGeneratedByConstraints (c : EquivariantBasisChanges A →₀ ℤ) : Prop :=
+    ∃ n, AdditiveSeparation.trivial_of_quartic_vanish constraintCoeffs n = c
 
-theorem ElementaryConstraint.is_generated {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h : ElementaryConstraint A c γ) : IsGeneratedByConstraints c :=
+theorem ElementaryConstraint.is_generated {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h : ElementaryConstraint A c γ) :
+    IsGeneratedByConstraints c :=
   ⟨Finsupp.single ⟨(c, γ), h⟩ 1, (weightedGeneratorSum_single _ _).trans (one_smul _ _)⟩
 
-theorem IsGeneratedByConstraints.add {c c' : EquivariantBasisChanges A →₀ ℤ} (h : IsGeneratedByConstraints c) (h' : IsGeneratedByConstraints c') : IsGeneratedByConstraints (c + c') := by
+theorem IsGeneratedByConstraints.add {c c' : EquivariantBasisChanges A →₀ ℤ} (h : IsGeneratedByConstraints c)
+    (h' : IsGeneratedByConstraints c') : IsGeneratedByConstraints (c + c') := by
   obtain ⟨n, rfl⟩ := h
   obtain ⟨n', rfl⟩ := h'
   exact ⟨n + n', weightedGeneratorSum_add n n'⟩
 
 theorem single_is_generated (a : EquivariantBasisChanges A) : IsGeneratedByConstraints (scaleParameter a) := by
   induction a using EquivariantBasisChanges.indicator2 with | _ ι S h
-  refine generated_induction (P := fun ι _ S => ∀ h : A.Generated S, IsGeneratedByConstraints (scaleParameter (weightLevelSet S h))) ?_ ?_ ?_ ?_ ?_ h h
+  refine generated_induction (P := fun ι _ S => ∀ h : A.Generated S, IsGeneratedByConstraints (scaleParameter
+      (weightLevelSet S h))) ?_ ?_ ?_ ?_ ?_ h h
   · exact fun U hU _ => (ElementaryConstraint.step hU).is_generated
   · intro ι κ _ _ S S' h h' ih ih' _
     have := (ElementaryConstraint.add (weightLevelSet S h) (weightLevelSet S' h')).is_generated.add ((ih h).add (ih' h'))
@@ -129,14 +150,17 @@ theorem single_is_generated (a : EquivariantBasisChanges A) : IsGeneratedByConst
     have := (ElementaryConstraint.cut h).is_generated.add (ih h)
     rw [sub_add_cancel] at this
     refine ⟨fun _ => ?_, fun _ => ?_⟩
-    · have h₁ := this.add (ElementaryConstraint.neg (weightLevelSet (sharp_inequalities_and_all_degrees S) (generated_map _ h))).is_generated
+    · have h₁ := this.add (ElementaryConstraint.neg (weightLevelSet (sharp_inequalities_and_all_degrees S)
+        (generated_map _ h))).is_generated
       rwa [add_neg_cancel_right] at h₁
     · have h₁ := this.add (ElementaryConstraint.neg (weightLevelSet (flat S) (generated_comap _ h))).is_generated
       rwa [add_neg_cancel_comm] at h₁
 
-theorem exists_jacobian_solution (A : ArithmeticModel) : ∃ f : EquivariantBasisChanges A → ℝ, (∀ (g : finiteRenamingGroup CoordSlot) a, f (g • a) = f a) ∧
+theorem exists_jacobian_solution (A : ArithmeticModel) : ∃ f : EquivariantBasisChanges A →
+    ℝ, (∀ (g : finiteRenamingGroup CoordSlot) a, f (g • a) = f a) ∧
     ∃ φ : (EquivariantBasisChanges A →₀ ℤ) →+ ℝ, (∀ a, φ (scaleParameter a) = f a) ∧ ∀ c γ, ElementaryConstraint A c γ → γ ≤ φ c := by
-  obtain ⟨f, hf, hg⟩ := AdditiveSeparation.exists_invariant_majorant (G := finiteRenamingGroup CoordSlot) finiteRenamingGroup.finite_closure_finset
+  obtain ⟨f, hf, hg⟩ := AdditiveSeparation.exists_invariant_majorant (G :=
+      finiteRenamingGroup CoordSlot) finiteRenamingGroup.finite_closure_finset
     (constraintCoeffs (A := A)) (fun r => r.1.2)
     (fun g r b => Finsupp.mapDomain_apply_of_injective (MulAction.injective g) _ _) (fun _ _ => rfl)
     (fun n hn => HasExcessBound.nonpos_of_zero (A := A) (by simpa only [hn, map_zero] using weighted_sum_ground_constraint n))

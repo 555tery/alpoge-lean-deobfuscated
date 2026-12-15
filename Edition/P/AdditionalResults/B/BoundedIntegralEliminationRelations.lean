@@ -30,7 +30,7 @@ theorem total_degree_map_rat (p : TenVarPoly) : (mul_le_shifted_ack_pow p).total
 
 theorem vars_map_rat (p : TenVarPoly) : (mul_le_shifted_ack_pow p).vars = p.vars := vars_map_of_injective _ int_cast_rat_injective
 
-theorem is_lead_output_map_rat {w : Fin 10} {N : TenVarPoly} (h : IsLeadOutput w N) : IsLeadOutput w (mul_le_shifted_ack_pow N) := by
+theorem is_lead_output_map_rat {w : Fin 10} {N : TenVarPoly} (h : IsLeadingNonconstant w N) : IsLeadingNonconstant w (mul_le_shifted_ack_pow N) := by
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [vars_map_rat]; exact h.1.1
   · rw [total_degree_map_rat, coeff_map]; exact fun h' => h.1.2 (int_cast_rat_injective (by simpa using h'))
@@ -41,8 +41,8 @@ theorem total_degree_le_mul_of_left_ne_zero (p q : polyQbar) (hp : p ≠ 0) : q.
   · simp [hq]
   · rw [totalDegree_mul_of_isDomain hp hq]; omega
 
-theorem isUnit_of_dvd2 (w : Fin 10) (N R d : polyQbar) (hN : IsLeadOutput w N) (hR : R ≠ 0)
-    (hR2 : ∀ m ∈ R.support, m w = 0) (h1 : d ∣ N) (h2 : d ∣ R) : IsUnit d := by
+theorem isUnit_of_dvd2 (w : Fin 10) (N R d : polyQbar) (hN : IsLeadingNonconstant w N) (hR : R ≠ 0)
+    (hSupportZero5 : ∀ m ∈ R.support, m w = 0) (h1 : d ∣ N) (h2 : d ∣ R) : IsUnit d := by
   obtain ⟨e, he⟩ := h1
   obtain ⟨f, hf⟩ := h2
   have hNNeZero : N ≠ 0 := by
@@ -51,7 +51,7 @@ theorem isUnit_of_dvd2 (w : Fin 10) (N R d : polyQbar) (hN : IsLeadOutput w N) (
   have he0 : e ≠ 0 := by rintro rfl; rw [mul_zero] at he; exact hNNeZero he
   have hFNeZero : f ≠ 0 := by rintro rfl; rw [mul_zero] at hf; exact hR hf
   have hDegreeOfRZero : degreeOf w R = 0 :=
-    Nat.eq_zero_of_le_zero ((degreeOf_le_iff).mpr fun m hm => (hR2 m hm).le)
+    Nat.eq_zero_of_le_zero ((degreeOf_le_iff).mpr fun m hm => (hSupportZero5 m hm).le)
   have hDegreeOfDZero : degreeOf w d = 0 := by rw [hf, degreeOf_mul_eq hd hFNeZero] at hDegreeOfRZero; omega
   have hTotalDegreeLeDegreeOf : N.totalDegree ≤ degreeOf w N := by
     have hm : Finsupp.single w N.totalDegree ∈ N.support := mem_support_iff.mpr hN.1.2
@@ -66,7 +66,7 @@ theorem isUnit_of_dvd2 (w : Fin 10) (N R d : polyQbar) (hN : IsLeadOutput w N) (
   rw [hPowDvdPow]
   exact (isUnit_iff_ne_zero.mpr hc).map C
 
-theorem rel_prime_of_eliminating_combination (w : Fin 10) (z : ℕ) (hz : w.val + 1 = z) (hPos13 exists_injective_family_of_distinct_fibers : TenVarPoly) (hN : IsLeadOutput w hPos13)
+theorem rel_prime_of_eliminating_combination (w : Fin 10) (z : ℕ) (hz : w.val + 1 = z) (hPos13 exists_injective_family_of_distinct_fibers : TenVarPoly) (hN : IsLeadingNonconstant w hPos13)
     (hc : HasEliminatingCombination z hPos13 exists_injective_family_of_distinct_fibers) : IsRelPrime (mul_le_shifted_ack_pow hPos13) (mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers) := by
   obtain ⟨A, B, -, -, hNonzero, hBProperty⟩ := hc
   intro d h1 h2
@@ -100,15 +100,15 @@ theorem truncate_vars_mem_supported (w : Fin 10) (p : polyQbar) : energy w p ∈
   have := vars_bind₁ (fun i => if i ≤ w then (X i : polyQbar) else 0) p (Finset.mem_coe.mp hi)
   rw [Finset.mem_biUnion] at this
   obtain ⟨j, -, hj⟩ := this
-  split_ifs at hj with hValAux3
-  · rw [vars_X, Finset.mem_singleton] at hj; subst hj; exact hValAux3
+  split_ifs at hj with hIdxNe3
+  · rw [vars_X, Finset.mem_singleton] at hj; subst hj; exact hIdxNe3
   · simp at hj
 
 theorem lower_indices_subset_le_indices (w : Fin 10) : {i : Fin 10 | i < w} ⊆ {i : Fin 10 | i ≤ w} := Set.ofPred_subset_ofPred.mpr fun _ h => le_of_lt h
 
 
-theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomialExists) (w : Fin 10) (δ : ℕ) (hδ : 1024 ≤ δ) (hPos13 exists_injective_family_of_distinct_fibers : TenVarPoly) (hN : IsLeadOutput w hPos13)
-    (hNBound2 : hPos13.totalDegree ≤ δ ^ 14) (hbs : mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers ∈ supported ℚ {i : Fin 10 | i ≤ w})
+theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomialExists) (w : Fin 10) (δ : ℕ) (hδ : 1024 ≤ δ) (hPos13 exists_injective_family_of_distinct_fibers : TenVarPoly) (hN : IsLeadingNonconstant w hPos13)
+    (hDegLe24 : hPos13.totalDegree ≤ δ ^ 14) (hbs : mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers ∈ supported ℚ {i : Fin 10 | i ≤ w})
     (hBounded3 : exists_injective_family_of_distinct_fibers.totalDegree ≤ δ ^ 43) (hcop : IsRelPrime (mul_le_shifted_ack_pow hPos13) (mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers)) :
     ∃ α β P : polyQbar, P ≠ 0 ∧ P ∈ supported ℚ {i : Fin 10 | i < w} ∧
       α ∈ supported ℚ {i : Fin 10 | i ≤ w} ∧ β ∈ supported ℚ {i : Fin 10 | i ≤ w} ∧
@@ -126,7 +126,7 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
   have hValLeNine : w.val ≤ 9 := by have := w.isLt; omega
   have hNSupported : mul_le_shifted_ack_pow hPos13 ∈ supported ℚ {i : Fin 10 | i ≤ w} := by
     rw [mem_supported, vars_map_rat]; intro i hi
-    have := hNMain.1 (Finset.mem_coe.mp hi); simpa [le_ack_five_factorial_add] using this
+    have := hNMain.1 (Finset.mem_coe.mp hi); simpa [indicesLe] using this
   let e : (Fin w.val → Fin a) → (Fin 10 →₀ ℕ) := fun f =>
     Finsupp.equivFunOnFinite.symm (fun i => if h : i.val < w.val then ((f ⟨i.val, h⟩ : Fin a) : ℕ) else 0)
   have he : ∀ f i, e f i = if h : i.val < w.val then ((f ⟨i.val, h⟩ : Fin a) : ℕ) else 0 :=
@@ -164,13 +164,13 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
       exact (Nat.mul_le_mul (Nat.lt_succ_iff.mp ι.1.isLt) hBounded3).trans ha.symm.le
     omega
   let Rel : Fin 10 → Polynomial polyQbar := fun j => Polynomial.C (if j = w then mul_le_shifted_ack_pow hPos13 else X j)
-  have hRelConstCoeff : ∀ j : Fin 10, w.val ≤ j.val → IsLeadOutput j ((Rel j).coeff 0) := by
+  have hRelConstCoeff : ∀ j : Fin 10, w.val ≤ j.val → IsLeadingNonconstant j ((Rel j).coeff 0) := by
     intro j _
     simp only [Rel, Polynomial.coeff_C_zero]
-    split_ifs with hValAux3
-    · subst hValAux3; exact is_lead_output_map_rat ⟨hNMain, hNAux⟩
+    split_ifs with hIdxNe3
+    · subst hIdxNe3; exact is_lead_output_map_rat ⟨hNMain, hNAux⟩
     · refine ⟨⟨?_, ?_⟩, ?_⟩
-      · rw [vars_X]; intro i hi; rw [Finset.mem_singleton] at hi; subst hi; simp [le_ack_five_factorial_add]
+      · rw [vars_X]; intro i hi; rw [Finset.mem_singleton] at hi; subst hi; simp [indicesLe]
       · rw [totalDegree_X]; simp
       · rw [totalDegree_X]; exact Nat.one_pos
   have hRelPosCoeffDegree : ∀ j : Fin 10, w.val ≤ j.val → ∀ i, 1 ≤ i → ((Rel j).coeff i).totalDegree ≤ 0 * i := by
@@ -179,7 +179,7 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
   have hConstDegreeProdEq : ∏ j ∈ upperIndices (n := 10) w.val, ((Rel j).coeff 0).totalDegree = D := by
     rw [Finset.prod_eq_single w]
     · simp [Rel, total_degree_map_rat, hD]
-    · intro j _ hValAux3; simp [Rel, hValAux3, totalDegree_X]
+    · intro j _ hIdxNe3; simp [Rel, hIdxNe3, totalDegree_X]
     · intro h; exact absurd hwu h
   have hcard : Fintype.card I = (k + 1) * a ^ w.val := by
     simp [I, Fintype.card_prod]
@@ -195,7 +195,7 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
           rw [one_mul]; exact Nat.mul_le_mul_left _ h1
       _ = k * a ^ w.val := by rw [hk]; ring
       _ < (k + 1) * a ^ w.val := by rw [add_mul, one_mul]; omega
-  obtain ⟨v, hNz2, A, -, hA⟩ := hInput8 10 w.val 1 0 (11 * a) Rel I Ψ hRelConstCoeff hRelPosCoeffDegree hPsiDegreeBound hDegreeProdBound
+  obtain ⟨v, hVBound9, A, -, hA⟩ := hInput8 10 w.val 1 0 (11 * a) Rel I Ψ hRelConstCoeff hRelPosCoeffDegree hPsiDegreeBound hDegreeProdBound
   have hAAtZero := hA 0 Nat.one_pos
   simp only [Polynomial.coeff_sub, Polynomial.coeff_C_zero, Polynomial.finsetSum_coeff, Rel,
     Polynomial.coeff_mul_C] at hAAtZero
@@ -207,10 +207,10 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
     rw [truncate_vars_eq_of_supported w _ hSumSupported, map_sum] at h1
     rw [h1, Finset.sum_eq_single w]
     · simp [truncate_vars_eq_of_supported w _ hNSupported]
-    · intro j hj hValAux3
+    · intro j hj hIdxNe3
       have hj' : ¬ j ≤ w := by
-        intro hle; apply hValAux3; simp [upperIndices] at hj; exact Fin.ext (by have := Fin.le_def.mp hle; omega)
-      simp [hValAux3, energy, hj']
+        intro hle; apply hIdxNe3; simp [upperIndices] at hj; exact Fin.ext (by have := Fin.le_def.mp hle; omega)
+      simp [hIdxNe3, energy, hj']
     · intro h; exact absurd hwu h
   let ArithmeticCompatibleForms : Polynomial polyQbar := ∑ ι : I, Polynomial.monomial (ι.1 : ℕ) (v ι • M ι.2)
   have hEvalSum : ArithmeticCompatibleForms.eval (mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers) = ∑ ι, v ι • Ψ ι := by
@@ -230,7 +230,7 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
     · exact (totalDegree_smul_le _ _).trans (hMDegreeBound _)
     · simp
   have hFormNeZero3 : ArithmeticCompatibleForms ≠ 0 := by
-    obtain ⟨diffIndex, hValuesNe⟩ := Function.ne_iff.mp hNz2
+    obtain ⟨diffIndex, hValuesNe⟩ := Function.ne_iff.mp hVBound9
     intro hP
     have h1 : (ArithmeticCompatibleForms.coeff (diffIndex.1 : ℕ)).coeff (e diffIndex.2) = v diffIndex := by
       rw [hCoeffSum2, coeff_sum, Finset.sum_eq_single diffIndex]
@@ -249,7 +249,7 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
   have hQCoeffShift : ∀ j, Q.coeff j = ArithmeticCompatibleForms.coeff (j + r) := fun j => by rw [hQ, Polynomial.coeff_X_pow_mul]
   have hP0 : Q.coeff 0 ≠ 0 := fun h => hNotDvdQ (Polynomial.X_dvd_iff.mpr h)
   have hPs : Q.coeff 0 ∈ supported ℚ {i : Fin 10 | i < w} := by rw [hQCoeffShift]; exact hCoeffSupported _
-  have hNatDegEq : (Q.coeff 0).totalDegree ≤ 10 * a := by rw [hQCoeffShift]; exact hCoeffDegree2 _
+  have hCoeffDegLe : (Q.coeff 0).totalDegree ≤ 10 * a := by rw [hQCoeffShift]; exact hCoeffDegree2 _
   have hYE : Q.eval (mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers) = Q.divX.eval (mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers) * mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers + Q.coeff 0 := by
     have := congrArg (Polynomial.eval (mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers)) (Polynomial.divX_mul_X_add Q)
     simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C] at this
@@ -296,7 +296,7 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
     exact h1.trans ((totalDegree_sub _ _).trans (max_le hQEvalDegreeBound (by omega)))
   have hElevenALeDeltaPow : 11 * a ≤ δ ^ 61 := by
     have h4 : 11 * 12 ^ 9 ≤ δ ^ 4 := le_trans (by norm_num) (Nat.pow_le_pow_left hδ 4)
-    have hDLeDeltaPow : D ≤ δ ^ 14 := hD ▸ hNBound2
+    have hDLeDeltaPow : D ≤ δ ^ 14 := hD ▸ hDegLe24
     calc 11 * a = 11 * 12 ^ 9 * (D * δ ^ 43) := by rw [ha, hk]; ring
       _ ≤ δ ^ 4 * (δ ^ 14 * δ ^ 43) := Nat.mul_le_mul h4 (Nat.mul_le_mul_right _ hDLeDeltaPow)
       _ = δ ^ 61 := by ring
@@ -308,13 +308,13 @@ theorem exists_bounded_rational_elimination (hInput8 : RationalAuxiliaryPolynomi
 def mul_vec_eq_of_cm_fixed_torsion (f : TenVarPoly) : (Fin 10 →₀ ℕ) →₀ ℤ :=
   Finsupp.onFinset f.support (fun m => f.coeff m) (fun _ h => mem_support_iff.mpr h)
 
-theorem active_sum_apply_of_absent (f : TenVarPoly) (m : Fin 10 →₀ ℕ) : mul_vec_eq_of_cm_fixed_torsion f m = f.coeff m := rfl
+theorem coeff_def (f : TenVarPoly) (m : Fin 10 →₀ ℕ) : mul_vec_eq_of_cm_fixed_torsion f m = f.coeff m := rfl
 
 theorem coeff_finsupp_norm_eq (f : TenVarPoly) : finsuppCoeffNorm (mul_vec_eq_of_cm_fixed_torsion f) = mvPolynomialCoeffNorm f := by
   classical
   unfold finsuppCoeffNorm mvPolynomialCoeffNorm
   have : (mul_vec_eq_of_cm_fixed_torsion f).support = f.support := by
-    ext m; rw [Finsupp.mem_support_iff, active_sum_apply_of_absent, mem_support_iff]
+    ext m; rw [Finsupp.mem_support_iff, coeff_def, mem_support_iff]
   rw [this]; rfl
 
 theorem exists_bounded_int_relation {T : Type} [Fintype T] (Φ : T → TenVarPoly) (c : T → ℚ) (t₀ : T) (h : ℕ)
@@ -322,19 +322,19 @@ theorem exists_bounded_int_relation {T : Type} [Fintype T] (Φ : T → TenVarPol
     ∃ d : T → ℤ, d t₀ ≠ 0 ∧ (∀ t, |d t| ≤ 2 ^ (Fintype.card T * (2 * h + Fintype.card T))) ∧
       ∑ t, d t • Φ t = 0 := by
   let e : Fin (Fintype.card T) ≃ T := (Fintype.equivFin T).symm
-  obtain ⟨v, hNz2, hvb, hRelation13⟩ := CyclicIsogenyBounds.G.exists_bounded_integer_relation (Fin 10 →₀ ℕ) (Fintype.card T) h
+  obtain ⟨v, hVBound9, hvb, hRelation13⟩ := CyclicIsogenyBounds.G.exists_bounded_integer_relation (Fin 10 →₀ ℕ) (Fintype.card T) h
     (fun i => mul_vec_eq_of_cm_fixed_torsion (Φ (e i))) (e.symm t₀) (fun i => by rw [coeff_finsupp_norm_eq]; exact hΦ _)
     ⟨fun i => c (e i), by simpa using hc, fun x => by
       have := congrArg (fun q : polyQbar => q.coeff x) hrel
       simp only [coeff_sum, coeff_smul, coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, smul_eq_mul] at this
       rw [← e.sum_comp] at this
-      simpa [active_sum_apply_of_absent] using this⟩
-  refine ⟨fun t => v (e.symm t), hNz2, fun t => hvb _, ?_⟩
+      simpa [coeff_def] using this⟩
+  refine ⟨fun t => v (e.symm t), hVBound9, fun t => hvb _, ?_⟩
   ext x
   have := hRelation13 x
   rw [coeff_sum, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, ← e.sum_comp]
   simp only [coeff_smul, Equiv.symm_apply_apply, smul_eq_mul]
-  simpa only [active_sum_apply_of_absent] using this
+  simpa only [coeff_def] using this
 
 theorem support_sum_monomials_subset (s : Finset (Fin 10 →₀ ℕ)) (g : s → ℤ) :
     (∑ m : s, monomial m.1 (g m) : TenVarPoly).support ⊆ s := by
@@ -362,7 +362,7 @@ theorem coeff_sum_monomials_of_mem (s : Finset (Fin 10 →₀ ℕ)) (g : s → �
   · intro m _ hm; rw [coeff_monomial, if_neg]; intro h; exact hm (Subtype.ext h)
   · simp
 
-theorem totalDegree_le2 (p : TenVarPoly) (q : polyQbar) (h : p.support ⊆ q.support) : p.totalDegree ≤ q.totalDegree := by
+theorem totalDegree_le_of_support_subset3 (p : TenVarPoly) (q : polyQbar) (h : p.support ⊆ q.support) : p.totalDegree ≤ q.totalDegree := by
   unfold totalDegree; exact Finset.sup_mono h
 
 theorem vars_subset_of_support_subset (p : TenVarPoly) (q : polyQbar) (h : p.support ⊆ q.support) : p.vars ⊆ q.vars := by
@@ -371,7 +371,7 @@ theorem vars_subset_of_support_subset (p : TenVarPoly) (q : polyQbar) (h : p.sup
   obtain ⟨d, hd, hDWitness⟩ := hi
   exact ⟨d, h hd, hDWitness⟩
 
-theorem support_card_le_of_degree_sum_le (p : polyQbar) (Dg : ℕ) (hp : p.totalDegree ≤ Dg) : p.support.card ≤ (Dg + 1) ^ 10 := by
+theorem card_support_le7 (p : polyQbar) (Dg : ℕ) (hp : p.totalDegree ≤ Dg) : p.support.card ≤ (Dg + 1) ^ 10 := by
   classical
   have := Finset.card_le_card_of_injOn (s := p.support) (t := Fintype.piFinset fun _ : Fin 10 => Finset.range (Dg + 1))
     (fun m : Fin 10 →₀ ℕ => (⇑m : Fin 10 → ℕ)) ?_ ?_
@@ -385,7 +385,7 @@ theorem support_card_le_of_degree_sum_le (p : polyQbar) (Dg : ℕ) (hp : p.total
     omega
   · intro m _ m' _ h; exact DFunLike.coe_injective h
 
-theorem sum_eq_sum_extend_zero (p : polyQbar) : ∑ m : p.support, p.coeff m.1 • monomial m.1 (1 : ℚ) = p := by
+theorem sum_coeff_monomial_eq2 (p : polyQbar) : ∑ m : p.support, p.coeff m.1 • monomial m.1 (1 : ℚ) = p := by
   calc ∑ m : p.support, p.coeff m.1 • monomial m.1 (1 : ℚ)
       = ∑ m ∈ p.support, p.coeff m • monomial m (1 : ℚ) :=
         Finset.sum_coe_sort _ (fun m => p.coeff m • monomial m (1 : ℚ))
@@ -414,10 +414,10 @@ theorem exists_bounded_integral_combination (α β P : polyQbar) (hPos13 exists_
     intro p f
     simp only [map_mul, map_monomial, map_one]
     simp only [← smul_mul_assoc]
-    rw [← Finset.sum_mul, sum_eq_sum_extend_zero]
+    rw [← Finset.sum_mul, sum_coeff_monomial_eq2]
   have hMonomialSumNegP : ∑ m : P.support, P.coeff m.1 • mul_le_shifted_ack_pow (monomial m.1 (-1)) = -P := by
     simp only [map_monomial, map_neg, map_one, smul_neg, Finset.sum_neg_distrib]
-    rw [sum_eq_sum_extend_zero]
+    rw [sum_coeff_monomial_eq2]
   have hLinearCombinationZero : ∑ t, c t • mul_le_shifted_ack_pow (Φ t) = 0 := by
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
     simp only [Φ, c, Sum.elim_inl, Sum.elim_inr]
@@ -435,7 +435,7 @@ theorem exists_bounded_integral_combination (α β P : polyQbar) (hPos13 exists_
     rw [← smul_mul_assoc, smul_monomial, smul_eq_mul, mul_one]
   have hMonomialSumNegPi : ∑ m : P.support, d (Sum.inr (Sum.inr m)) • (monomial m.1 (-1) : TenVarPoly) = -Pi := by
     simp only [Pi, map_neg, smul_neg, Finset.sum_neg_distrib, smul_monomial, smul_eq_mul, mul_one]
-  have hPiEq : Pi = αi * hPos13 + βi * exists_injective_family_of_distinct_fibers := by
+  have hLinComb2 : Pi = αi * hPos13 + βi * exists_injective_family_of_distinct_fibers := by
     have := hVanishing5
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type] at this
     simp only [Φ, Sum.elim_inl, Sum.elim_inr] at this
@@ -447,7 +447,7 @@ theorem exists_bounded_integral_combination (α β P : polyQbar) (hPos13 exists_
     rw [show (∑ m : P.support, monomial m.1 (d (Sum.inr (Sum.inr m))) : TenVarPoly) = Pi from rfl, h0,
       AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at this
     exact hPowDvdPow this.symm
-  refine ⟨αi, βi, Pi, hProdNonneg12, support_sum_monomials_subset _ _, support_sum_monomials_subset _ _, support_sum_monomials_subset _ _, hPiEq, ?_⟩
+  refine ⟨αi, βi, Pi, hProdNonneg12, support_sum_monomials_subset _ _, support_sum_monomials_subset _ _, support_sum_monomials_subset _ _, hLinComb2, ?_⟩
   intro n hn
   have hCardTEq : Fintype.card T = α.support.card + β.support.card + P.support.card := by
     simp [T, Fintype.card_sum, add_assoc]
@@ -462,7 +462,7 @@ theorem exists_bounded_integral_combination (α β P : polyQbar) (hPos13 exists_
   · exact (coeff_norm_sum_monomials_le2 _ _ _ fun m => hAbsDBound _).trans (Nat.mul_le_mul_right _ (by omega))
   · exact (coeff_norm_sum_monomials_le2 _ _ _ fun m => hAbsDBound _).trans (Nat.mul_le_mul_right _ (by omega))
 
-theorem auxiliary_height_costs_lt_bound (δ n : ℕ) (hδ : 1024 ≤ δ) (hn : n ≤ 3 * (δ ^ 61 + 1) ^ 10) :
+theorem mul_two_pow_le_two_pow (δ n : ℕ) (hδ : 1024 ≤ δ) (hn : n ≤ 3 * (δ ^ 61 + 1) ^ 10) :
     n * 2 ^ (n * (2 * δ ^ 892 + n)) ≤ 2 ^ (δ ^ 1530) := by
   have hδ1 : 1 ≤ δ := le_trans (by norm_num) hδ
   have hN : n ≤ δ ^ 612 := by
@@ -515,22 +515,22 @@ namespace CyclicIsogenyBounds.X
 
 open MvPolynomial CyclicIsogenyBounds.G CyclicIsogenyBounds.E CyclicIsogenyBounds.X.IntegralElimination2
 
-theorem homogeneous_ratio_representations (hInput8 : RationalAuxiliaryPolynomialExists) : hXLe2 := by
-  intro z δ w hz hδ hPos13 exists_injective_family_of_distinct_fibers hN hNBound2 hBAux hbv hBounded3 hBoundAux hc
+theorem homogeneous_ratio_representations (hInput8 : RationalAuxiliaryPolynomialExists) : EliminationStatement2 := by
+  intro z δ w hz hδ hPos13 exists_injective_family_of_distinct_fibers hN hDegLe24 hBAux hbv hBounded3 hBoundAux hc
   have hδ1 : 1 ≤ δ := le_trans (by norm_num) hδ
   have hbs : mul_le_shifted_ack_pow exists_injective_family_of_distinct_fibers ∈ supported ℚ {i : Fin 10 | i ≤ w} := by
     rw [mem_supported, vars_map_rat]; intro i hi
     have := hbv (Finset.mem_coe.mp hi); simp [lowerIndexFinset] at this
     show i ≤ w; rw [Fin.le_def]; omega
-  obtain ⟨α, β, P, hP0, hPs, hAlphaSome, hBetaSome, hAlphaBound, hBetaBound, hNatDegEq, hrel⟩ :=
-    exists_bounded_rational_elimination hInput8 w δ hδ hPos13 exists_injective_family_of_distinct_fibers hN hNBound2 hbs hBounded3 (rel_prime_of_eliminating_combination w z hz hPos13 exists_injective_family_of_distinct_fibers hN hc)
-  obtain ⟨αi, βi, Pi, hProdNonneg12, hBetaAux15, hPiAux7, hBetaIntAux, hPiEq, hnorm⟩ :=
+  obtain ⟨α, β, P, hP0, hPs, hAlphaSome, hBetaSome, hAlphaBound, hBetaBound, hCoeffDegLe, hrel⟩ :=
+    exists_bounded_rational_elimination hInput8 w δ hδ hPos13 exists_injective_family_of_distinct_fibers hN hDegLe24 hbs hBounded3 (rel_prime_of_eliminating_combination w z hz hPos13 exists_injective_family_of_distinct_fibers hN hc)
+  obtain ⟨αi, βi, Pi, hProdNonneg12, hBetaAux15, hPiAux7, hBetaIntAux, hLinComb2, hnorm⟩ :=
     exists_bounded_integral_combination α β P hPos13 exists_injective_family_of_distinct_fibers (δ ^ 892) hP0 hrel (input_bound_le_two_pow_delta892 δ hδ _ hBAux) hBoundAux
-  have c1 := support_card_le_of_degree_sum_le α _ hAlphaBound
-  have c2 := support_card_le_of_degree_sum_le β _ hBetaBound
-  have hPDegreeAux := support_card_le_of_degree_sum_le P _ hNatDegEq
+  have c1 := card_support_le7 α _ hAlphaBound
+  have c2 := card_support_le7 β _ hBetaBound
+  have hPDegreeAux := card_support_le7 P _ hCoeffDegLe
   obtain ⟨h1, h2, h3⟩ := hnorm _ le_rfl
-  have hB := auxiliary_height_costs_lt_bound δ (α.support.card + β.support.card + P.support.card) hδ (by omega)
+  have hB := mul_two_pow_le_two_pow δ (α.support.card + β.support.card + P.support.card) hδ (by omega)
   have hDeltaPowMono : δ ^ 61 ≤ δ ^ 62 := Nat.pow_le_pow_right hδ1 (by norm_num)
   have hSupportedOfSubset : ∀ (p : TenVarPoly) (q : polyQbar), p.support ⊆ q.support → q ∈ supported ℚ {i : Fin 10 | i ≤ w} →
       p.vars ⊆ lowerIndexFinset z := by
@@ -539,15 +539,15 @@ theorem homogeneous_ratio_representations (hInput8 : RationalAuxiliaryPolynomial
     have := Fin.le_def.mp this
     simp [lowerIndexFinset]; omega
   refine ⟨αi, βi, ?_⟩
-  rw [← hPiEq]
+  rw [← hLinComb2]
   refine ⟨hSupportedOfSubset αi α hBetaAux15 hAlphaSome, hSupportedOfSubset βi β hPiAux7 hBetaSome, hProdNonneg12, ?_, ?_, ?_, ?_, h1.trans hB, h2.trans hB,
     h3.trans hB⟩
   · intro i hi
     have := mem_supported.mp hPs (Finset.mem_coe.mpr (vars_subset_of_support_subset Pi P hBetaIntAux hi))
     have := Fin.lt_def.mp this
     simp [lowerIndexFinset]; omega
-  · exact (totalDegree_le2 αi α hBetaAux15).trans (hAlphaBound.trans hDeltaPowMono)
-  · exact (totalDegree_le2 βi β hPiAux7).trans (hBetaBound.trans hDeltaPowMono)
-  · exact (totalDegree_le2 Pi P hBetaIntAux).trans (hNatDegEq.trans hDeltaPowMono)
+  · exact (totalDegree_le_of_support_subset3 αi α hBetaAux15).trans (hAlphaBound.trans hDeltaPowMono)
+  · exact (totalDegree_le_of_support_subset3 βi β hPiAux7).trans (hBetaBound.trans hDeltaPowMono)
+  · exact (totalDegree_le_of_support_subset3 Pi P hBetaIntAux).trans (hCoeffDegLe.trans hDeltaPowMono)
 
 end CyclicIsogenyBounds.X

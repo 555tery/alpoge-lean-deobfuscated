@@ -10,7 +10,7 @@ import P.Roth.S.SkolemReductionAssembly
 namespace ArithmeticCore.Roth2.Subspace2
 
 noncomputable def specializedSkolemBound (N M : ℕ) : ℕ :=
-  finalZeroBound (exponentialZeroBoundConstant (kappa40_2 specializedKappa39) heightGapDenominator) cubicDegreeBound N M
+  zeroSearchCutoff (exponentialZeroBoundConstant (kappa40_2 specializedKappa39) heightGapDenominator) cubicDegreeBound N M
 
 private theorem specialized_rec_bound_computable :
     Computable fun q : ℕ × ℕ × ℕ => exponentialZeroBoundConstant (kappa40_2 specializedKappa39) heightGapDenominator q.1 q.2.1 q.2.2 :=
@@ -23,11 +23,11 @@ private theorem cube_bound_computable : Computable fun q : ℕ × ℕ => cubicDe
       Computable.snd)).of_eq fun p => by simp only [cubicDegreeBound]; ring
 
 theorem skolem_zeros_periodic :
-    SkolemZerosPeriodic2 skolemPeriod2
-      (cumulativeBound (exponentialZeroBoundConstant (kappa40_2 specializedKappa39) heightGapDenominator) cubicDegreeBound) :=
+    UniformZeroPeriodicity skolemResiduePeriod
+      (zeroPeriodicityCutoff (exponentialZeroBoundConstant (kappa40_2 specializedKappa39) heightGapDenominator) cubicDegreeBound) :=
   skolem_periodicity_of_bounds _ _ specialized_rec_bound_valid cube_bound_valid
 
-theorem specialized_skolem_bound_valid : SkolemBound2 specializedSkolemBound :=
+theorem specialized_skolem_bound_valid : FirstZeroWithinBound specializedSkolemBound :=
   skolem_bound_of_bounds _ _ specialized_rec_bound_valid cube_bound_valid
 
 theorem specialized_skolem_bound_computable : Computable₂ specializedSkolemBound :=
@@ -36,10 +36,10 @@ theorem specialized_skolem_bound_computable : Computable₂ specializedSkolemBou
 theorem skolem_bound_exists : ComputableRecurrenceZeroBound :=
   ⟨specializedSkolemBound, specialized_skolem_bound_computable, specialized_skolem_bound_valid⟩
 
-theorem skolemDecidabilityProof : SkolemDecidable2 :=
+theorem skolem_zero_existence_decidable : SkolemZeroExistenceDecidable :=
   skolem_decidable_of_computable_bound computable_recSeqList _ specialized_skolem_bound_computable specialized_skolem_bound_valid
 
-theorem skolemZeroSetProof : SkolemZeroSet2 := by
+theorem skolem_zero_description_computable : ComputableSkolemZeroDescription := by
   have hc := computable_skolem_period_and_bounds _ _ specialized_rec_bound_computable cube_bound_computable
   exact computable_zeros_of_periodicity computable_recSeqList _ _ hc.1 hc.2.1 skolem_zeros_periodic
 

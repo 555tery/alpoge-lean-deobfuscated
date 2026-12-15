@@ -13,7 +13,7 @@ public import Mathlib.GroupTheory.Perm.Cycle.Type
 @[expose] public section
 
 noncomputable section
-namespace CountingFields2
+namespace DedekindLocal
 open NumberField Module
 
 abbrev EmbeddedNumberField : Type := {K : IntermediateField ℚ (AlgebraicClosure ℚ) // FiniteDimensional ℚ K}
@@ -44,4 +44,4 @@ def ClassGroupTorsion2 : Prop := ∀ d l : ℕ, 0 < l → ∀ ε > (0 : ℝ), �
   ∀ (K : Type) [Field K] [NumberField K], finrank ℚ K = d →
     (Nat.card {c : ClassGroup (𝓞 K) // c ^ l = 1} : ℝ) ≤ C * |(discr K : ℝ)| ^ ε
 
-end CountingFields2
+end DedekindLocal

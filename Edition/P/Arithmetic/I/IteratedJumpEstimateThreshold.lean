@@ -11,6 +11,7 @@ public import P.Vojta.E.ExplicitAckermannArithmeticBounds
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds
 open ArithmeticCore.V.Vojta
 
-def HoldsAboveIteratedJump (k : ℕ) (P : (ℕ → ℕ) → Prop) : Prop := ∀ G : ℕ → ℕ, Good G → EffectivePrimeSelectionBound G → HoldsAbove (jump2^[k] G) P
+def HoldsAboveIteratedJump (k : ℕ) (P : (ℕ → ℕ) → Prop) : Prop := ∀ G : ℕ → ℕ, Good G → EffectivePrimeSelectionBound G →
+    HoldsAbove (jump2^[k] G) P
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitGrowthBounds

@@ -17,7 +17,7 @@ namespace SL2LiftCounting
 private theorem count_lower_bound_of_lower_left_ne_zero {p : ℕ} [hpf : Fact p.Prime]
     (G : Matrix (Fin 2) (Fin 2) (ZMod p)) (hG : G.det = 1) (hG₀ : G 1 0 ≠ 0) {T : ℕ}
     (hT : p ^ 12 ≤ T) (hT₀ : 2 ^ 800 ≤ T) :
-    (T : ℝ) ^ 2 / (1000 * p ^ 3 * Real.log T ^ 2) ≤ count2 p G T := by
+    (T : ℝ) ^ 2 / (1000 * p ^ 3 * Real.log T ^ 2) ≤ boundedLiftCount2 p G T := by
   classical
   have hp := hpf.out
   have : NeZero p := ⟨hp.ne_zero⟩
@@ -42,10 +42,10 @@ private theorem count_lower_bound_of_lower_left_ne_zero {p : ℕ} [hpf : Fact p.
     intro hdvd
     have := (Nat.prime_dvd_prime_iff_eq hp hLogHeight2).1 hdvd
     omega
-  have hTControl : ∀ l ∈ P, deflatedFiber p (G 1 0) l * l ≤ T := by
+  have hTControl : ∀ l ∈ P, liftedQuotient p (G 1 0) l * l ≤ T := by
     intro l hl
     obtain ⟨-, -, -, hlLeL⟩ := hPrimeMem l hl
-    have h1 : deflatedFiber p (G 1 0) l * l ≤ 2 * p * l :=
+    have h1 : liftedQuotient p (G 1 0) l * l ≤ 2 * p * l :=
       Nat.mul_le_mul_right _ (deflatedFiber_lt_two_mul (G 1 0) l).le
     have h2 : 2 * p * l ≤ 2 * p * L := Nat.mul_le_mul_left _ hlLeL
     omega
@@ -58,7 +58,7 @@ private theorem count_lower_bound_of_lower_left_ne_zero {p : ℕ} [hpf : Fact p.
       have e2 : 17 * p * l = 17 * (p * l) := by ring
       omega
     omega
-  have hs : ∀ c ∈ P.image (fun l => deflatedFiber p (G 1 0) l * l),
+  have hs : ∀ c ∈ P.image (fun l => liftedQuotient p (G 1 0) l * l),
       2 ≤ c ∧ c ≤ T ∧ (c : ZMod p) = G 1 0 := by
     intro c hc
     obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hc
@@ -67,12 +67,12 @@ private theorem count_lower_bound_of_lower_left_ne_zero {p : ℕ} [hpf : Fact p.
     have h1 := le_deflatedFiber p (G 1 0) l
     have h2 := hLogHeight2.two_le
     calc 2 ≤ 1 * 2 := by norm_num
-      _ ≤ deflatedFiber p (G 1  0) l * l := Nat.mul_le_mul (by omega) h2
+      _ ≤ liftedQuotient p (G 1  0) l * l := Nat.mul_le_mul (by omega) h2
   have hCount := sum_inversePairCount_le_count G hG (isUnit_iff_ne_zero.2 hG₀) _ hs
   rw [Finset.sum_image fun l hl l' hl' h => deflatedFiber_mul_injOn (G 1 0)
     ⟨(hPrimeMem l hl).1, (hPrimeMem l hl).2.1.le⟩ ⟨(hPrimeMem l' hl').1, (hPrimeMem l' hl').2.1.le⟩ h] at hCount
   have hper : ∀ l ∈ P, (l : ℝ) / (3 * p * (Nat.log 2 p + 2)) ≤
-      inversePairCount p (deflatedFiber p (G 1 0) l * l) (G 0 0) (G 1 1) := by
+      inversePairCount p (liftedQuotient p (G 1 0) l * l) (G 0 0) (G 1 1) := by
     intro l hl
     obtain ⟨hLogHeight2, hLabelBound, -, -⟩ := hPrimeMem l hl
     exact inversePairCount_lower_bound_of_large_prime hp hLogHeight2 hLabelBound hG₀ (hTControl l hl)
@@ -87,14 +87,14 @@ private theorem count_lower_bound_of_lower_left_ne_zero {p : ℕ} [hpf : Fact p.
         gcongr
         exact Nat.prime_sum_Ioc_eighth_lower_bound hAux14
     _ = ∑ l ∈ P, (l : ℝ) / (3 * p * (Nat.log 2 p + 2)) := Finset.sum_div _ _ _
-    _ ≤ ∑ l ∈ P, (inversePairCount p (deflatedFiber p (G 1 0) l * l) (G 0 0) (G 1 1) : ℝ) :=
+    _ ≤ ∑ l ∈ P, (inversePairCount p (liftedQuotient p (G 1 0) l * l) (G 0 0) (G 1 1) : ℝ) :=
         Finset.sum_le_sum hper
-    _ ≤ count2 p G T := by exact_mod_cast hCount
+    _ ≤ boundedLiftCount2 p G T := by exact_mod_cast hCount
 
-theorem volume_le_ncard_weight_lt {p : ℕ} [Fact p.Prime] (g : Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) {T : ℕ}
+theorem lift_count_lower_bound {p : ℕ} [Fact p.Prime] (g : Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) {T : ℕ}
     (hT : p ^ 12 ≤ T) (hT₀ : 2 ^ 800 ≤ T) :
     (T : ℝ) ^ 2 / (1000 * p ^ 3 * Real.log T ^ 2) ≤
-      count2 p (g : Matrix (Fin 2) (Fin 2) (ZMod p)) T := by
+      boundedLiftCount2 p (g : Matrix (Fin 2) (Fin 2) (ZMod p)) T := by
   have hDetAux4 : (g : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 := g.det_coe
   by_cases h : (g : Matrix (Fin 2) (Fin 2) (ZMod p)) 1 0 = 0
   · rw [← count_mul_rotation_eq]

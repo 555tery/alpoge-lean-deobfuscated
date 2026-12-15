@@ -16,7 +16,7 @@ noncomputable section
 namespace ArithmeticCore.One
 open NumberField ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses Real
 open ArithmeticCore.V.AbcCriteria (placeNorm)
-open ArithmeticCore.V.AbcCriteria.RationalPlaces (stageFactor place_properties)
+open ArithmeticCore.V.AbcCriteria.stages2 (stageFactor place_properties)
 
 theorem log_stage_factor_eq_neg_padic_val_mul_log (q : Nat.Primes) {x : ℚ} (hx : x ≠ 0) : log (stageFactor (some q) x) = -(padicValRat q x * log (q : ℕ)) := by
   rw [place_properties.1, placeNorm, Option.elim, padicNorm.eq_zpow_of_nonzero hx]
@@ -61,7 +61,7 @@ section
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} {𝓛 : RationalPolynomialData σ r} (ε : Fin s ≃ σ) {x : σ ⊕ Fin r → ℚ}
   {V : Matrix σ (σ ⊕ Fin r) ℚ} {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ} {ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ}
 
-theorem local_model_log_estimate (hApprox : 𝓛.FieldInequalityAt x V A) (w : AbsoluteValue ℚ ℝ) (integerShift : GaussianRayAgreement σ s 𝓛.s r) (u : Bool × Bool → ℚˣ) (D l' : ℕ)
+theorem local_model_log_estimate (hLattice12 : 𝓛.FieldInequalityAt x V A) (w : AbsoluteValue ℚ ℝ) (integerShift : GaussianRayAgreement σ s 𝓛.s r) (u : Bool × Bool → ℚˣ) (D l' : ℕ)
     {W : ℕ} (coordinateSetoid : integerShift.IsAdmissible12 W) (hu : ∀ b, w (u (b, integerShift.real)) ≤ 1) (hw : if integerShift.real then w 2 = 2 else IsNonarchimedean w)
     (hk : integerShift.kind = 1 → w (integerShift.e integerShift.i₀) = 1 ∧ ∀ l, w (integerShift.e l) ≤ 1)
     (hx : ∀ l, w (x l / 1 * (u (false, integerShift.real) : ℚ) ^ (-integerShift.e l)) ≤ 1 ∧
@@ -76,9 +76,9 @@ theorem local_model_log_estimate (hApprox : 𝓛.FieldInequalityAt x V A) (w : A
         D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, integerShift.real))) +
           (integerShift.exists_prime_valuation_of_not_integral D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
-  have x0 := hApprox.ne_zero
+  have x0 := hLattice12.ne_zero
   have hV : ∀ a b, (normalizedColumnExchange ε x V A ν).x (.inl (ε b)) * (normalizedColumnExchange ε x V A ν).V (.inl (ε b)) a = if a = b then 1 else 0 :=
-    fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hApprox.dual _ _).trans (by simp))
+    fun a b => (mul_div_cancel₀ _ (x0 _)).trans ((hLattice12.dual _ _).trans (by simp))
   have base : integerShift.base_proof (normalizedColumnExchange ε x V A ν) ≠ 0 := by
     refine ne_of_eq_of_ne ?_ (mul_ne_zero (Finset.prod_ne_zero_iff.2 fun i (_ : i ∈ Finset.univ) =>
       inv_ne_zero (x0 (integerShift.B i))) hB.1)
@@ -153,10 +153,10 @@ theorem exists_nat_with_prescribed_place_logs (T : Finset Nat.Primes) (k : Nat.P
 
 theorem gaussian_ray_approximation : LocalAgreementReduction := by
   classical
-  rintro - - σ _ _ r r' s K k D W l' 𝓛 ε x V A ν J Λ hr hK hk hLD hOpenAux2 hl hApprox ⟨-, -, m₀, m₁, m0, m1, hΛ, hB⟩ hIndexJ hH
-    ⟨S, o, o', hZeroMem2, hG, ho⟩ z
+  rintro - - σ _ _ r r' s K k D W l' 𝓛 ε x V A ν J Λ hr hK hk hLD hOpenAux2 hl hLattice12 ⟨-, -, m₀, m₁, m0, m1, hΛ, hB⟩ hIndexJ hH
+    ⟨S, o, o', hVanish50, hG, ho⟩ z
   choose B hB using hB
-  have x0 := hApprox.ne_zero
+  have x0 := hLattice12.ne_zero
   have hCardSumLe : Fintype.card (σ ⊕ Fin r) ≤ K := by
     rwa [Fintype.card_sum, ← Fintype.card_congr ε, Fintype.card_fin, Fintype.card_fin]
   have hWPos : 0 < W := lt_of_lt_of_le (by positivity) (hl.trans (hLD.trans hOpenAux2))
@@ -221,7 +221,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
     · have inv : ∀ m : ℕ, log (stageFactor none (m : ℚ)⁻¹) = -log m := fun m => by rw [map_inv₀, stage_factor_none_nat, log_inv]
       choose e e₁ e₂ using fun l => exists_bounded_exponent_of_log_le (stageFactor none) (inv_ne_zero         (Nat.cast_ne_zero.2 M0)) (x0 l)
         (by rwa [inv, neg_neg]) (by rw [inv, neg_neg]; exact (coordGrading _ l).trans M₂)
-      obtain ⟨κ, κ₁, κ₂, κ₃⟩ := local_model_log_estimate ε hApprox (stageFactor none) ⟨2, true, e, .inr ⟨0, hr⟩, τ₀, B none⟩ u D l'
+      obtain ⟨κ, κ₁, κ₂, κ₃⟩ := local_model_log_estimate ε hLattice12 (stageFactor none) ⟨2, true, e, .inr ⟨0, hr⟩, τ₀, B none⟩ u D l'
         ⟨e₁, nofun, nofun⟩ (by
           rintro (_ | _) <;> simp only [u₃, u₄, map_inv₀, stage_factor_none_nat] <;>
             exact inv_le_one_of_one_le₀ (Nat.one_le_cast.2 (by omega))) (stage_factor_none_nat 2) nofun (fun l => u₃ ▸ e₂ l)
@@ -260,7 +260,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
       have hP' := mul_nonpos_of_nonneg_of_nonpos (by positivity : (0 : ℝ) ≤ (K + 1) * W) hP
       have main := fun (kind : Fin 3) e i₀ coordinateSetoid hk hx (hq : kind = 1 → -log (stageFactor (some q) U) = log (q : ℕ) ∧
           e = fun l => padicValRat q (x l)) =>
-        local_model_log_estimate ε hApprox (stageFactor (some q)) ⟨kind, false, e, i₀, τ₀, B (some q)⟩ u D l' (W := W) coordinateSetoid
+        local_model_log_estimate ε hLattice12 (stageFactor (some q)) ⟨kind, false, e, i₀, τ₀, B (some q)⟩ u D l' (W := W) coordinateSetoid
           (by rintro (_ | _) <;> simp only [u₁, hTrueFalseEq, stage_factor_some_nat_le_one]) (place_properties.2.1 q) hk hx
           ⟨(hB _).1, fun b y h l => by rw [hTrueFalseEq, place_properties.1]; exact (hB _).2 b y h l⟩ (O := o q * log (q : ℕ)) fun C C0 h => by
             rw [log_stage_factor_eq_neg_padic_val_mul_log q C0, neg_neg]
@@ -276,7 +276,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
               rw [map_mul, map_mul, u₁, e]
             · exact ⟨0, by simp, fun l => val_nonneg q (by simpa [h₁ hk] using h₂ l)⟩
       simp only [u₁, hTrueFalseEq] at main
-      clear ho hB hG hZeroMem2 hH hIndexJ hΛ hl hSumNLe hn hU₁ fin M₁ M₂ M₃ u₃ u₄ hK hk hCardSumLe hLD hOpenAux2
+      clear ho hB hG hVanish50 hH hIndexJ hΛ hl hSumNLe hn hU₁ fin M₁ M₂ M₃ u₃ u₄ hK hk hCardSumLe hLD hOpenAux2
       have exact : ∀ e : σ ⊕ Fin r → ℤ, (∀ l, log (stageFactor (some q) (x l)) = e l * log (stageFactor (some q) U)) → ∀ l,
           stageFactor (some q) (x l / 1 * (U : ℚ) ^ (-e l)) ≤ 1 ∧ stageFactor (some q) (1 / x l * (U : ℚ) ^ (e l + 0)) ≤ 1 := fun e h l => by
         have p₁ := (stageFactor (some q)).pos (x0 l)
@@ -336,8 +336,8 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
         rw [hUq]
         linarith [mul_le_mul_of_nonneg_left h₂ (by positivity   : (0 : ℝ) ≤ K + 1)]
   choose κ κ₁ κ₂ κ₃ using key
-  clear ho hB hH hn coordGrading pole hU hK hCardSumLe hOpenAux2 τ₀ hApprox hr hN
-  obtain ⟨e, he⟩ := AbcCriteria.ArithmeticFoundations.rational_finite_place_prime_equivalence
+  clear ho hB hH hn coordGrading pole hU hK hCardSumLe hOpenAux2 τ₀ hLattice12 hr hN
+  obtain ⟨e, he⟩ := AbcCriteria.Assumptions2.rational_finite_place_prime_equivalence
   have hLambdaBounds : 8 * (1 + Λ) ≤ J ∧ 0 ≤ Λ := by
     have hLamPos2 : 0 ≤ Λ := le_trans (by exact_mod_cast log_natCast_nonneg (m₀ * m₁)) hΛ
     refine ⟨le_trans (mul_le_mul_of_nonneg_right ?_ (by linarith)) hIndexJ, hLamPos2⟩
@@ -386,7 +386,7 @@ theorem gaussian_ray_approximation : LocalAgreementReduction := by
   have total := Finset.sum_le_sum fun w (_ : w ∈ T) => κ₃ w
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     zero _ (Finset.prod_ne_zero_iff.2 fun l _ => x0 l) s₂, zero _ (Finset.prod_ne_zero_iff.2 fun l _ => x0 _) s₃,
-    zero _ (Nat.cast_ne_zero.2 m0.ne') s₄, zero _ P0 s₅, elim _ _ fun q h => mul_eq_zero_of_left (hZeroMem2 q h) _,
+    zero _ (Nat.cast_ne_zero.2 m0.ne') s₄, zero _ P0 s₅, elim _ _ fun q h => mul_eq_zero_of_left (hVanish50 q h) _,
     elim _ _ fun _ _ => rfl, Finset.sum_const_zero] at total
   have ord : negativeLocalLogSum β (fun _ => κ none) (fun w => κ (some (e w))) = -∑ w ∈ T, log (stageFactor w (β (κ w))) := by
     rw [negativeLocalLogSum, ← finsum_eq_sum_of_support_subset _ s₁, finsum_option (f := fun w => log (stageFactor w (β (κ w))))

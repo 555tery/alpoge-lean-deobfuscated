@@ -53,29 +53,29 @@ private lemma min_order_le_order_sub {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) (ha
   · rw [max_eq_left (WithZero.exp_le_exp.2 h'), WithZero.exp_le_exp] at h
     omega
 
-private lemma order_j_inv_div_1728 {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hcFour : W.c₄ ≠ 0) :
+private lemma order_j_inv_div_1728 {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hcFourNeZero : W.c₄ ≠ 0) :
     projectiveVanishingOrder v (jInv2 W / 1728) = 3 * projectiveVanishingOrder v W.c₄ - projectiveVanishingOrder v W.Δ - projectiveVanishingOrder v (1728 : F) := by
   have h1728 : (1728 : F) ≠ 0 := by norm_num
   have e : jInv2 W / 1728 = W.c₄ ^ 3 * (W.Δ⁻¹ * (1728 : F)⁻¹) := by
     rw [jInv2]
     ring
-  rw [e, projective_vanishing_order_mul2 v (pow_ne_zero 3 hcFour) (mul_ne_zero (inv_ne_zero hΔ) (inv_ne_zero h1728)),
+  rw [e, projective_vanishing_order_mul2 v (pow_ne_zero 3 hcFourNeZero) (mul_ne_zero (inv_ne_zero hΔ) (inv_ne_zero h1728)),
     projective_vanishing_order_mul2 v (inv_ne_zero hΔ) (inv_ne_zero h1728), projective_vanishing_order_pow, projectiveVanishingOrder_inv, projectiveVanishingOrder_inv]
   push_cast
   ring
 
-private lemma minDiscOrd_add_1728_order_le {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hcFour : W.c₄ ≠ 0)
-    (hSixAux : W.c₆ ≠ 0) :
+private lemma minDiscOrd_add_1728_order_le {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hcFourNeZero : W.c₄ ≠ 0)
+    (hcSixNeZero : W.c₆ ≠ 0) :
     (minDiscOrd2 v W : ℤ) + projectiveVanishingOrder v (1728 : F) ≤
       max 0 (-projectiveVanishingOrder v (jInv2 W / 1728)) + localCommonOrder v W := by
   have h1728 : (1728 : F) ≠ 0 := by norm_num
   have hrel : W.c₆ ^ 2 = W.c₄ ^ 3 - 1728 * W.Δ := by linear_combination W.c_relation
   have h6 : min (projectiveVanishingOrder v (W.c₄ ^ 3)) (projectiveVanishingOrder v (1728 * W.Δ)) ≤ projectiveVanishingOrder v (W.c₆ ^ 2) := by
     rw [hrel]
-    exact min_order_le_order_sub v (pow_ne_zero 3 hcFour) (mul_ne_zero h1728 hΔ)
-      (hrel ▸ pow_ne_zero 2 hSixAux)
+    exact min_order_le_order_sub v (pow_ne_zero 3 hcFourNeZero) (mul_ne_zero h1728 hΔ)
+      (hrel ▸ pow_ne_zero 2 hcSixNeZero)
   rw [projective_vanishing_order_pow, projective_vanishing_order_pow, projective_vanishing_order_mul2 v h1728 hΔ] at h6
-  rw [order_j_inv_div_1728 v hΔ hcFour]
+  rw [order_j_inv_div_1728 v hΔ hcFourNeZero]
   simp only [localCommonOrder, adjustedC4Order, adjustedC6Order, localScaleOrder]
   push_cast at h6 ⊢
   omega
@@ -177,10 +177,10 @@ private def exceptionalInvariantPlaces (W : WeierstrassCurve F) : Set (HeightOne
   {v | ¬ IntegralAt2 v W} ∪ {v | v.valuation F W.Δ ≠ 1} ∪ {v | v.valuation F W.c₄ ≠ 1} ∪
     {v | v.valuation F W.c₆ ≠ 1} ∪ {v | v.valuation F (1728 : F) ≠ 1}
 
-private lemma finite_exceptionalInvariantPlaces {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hcFour : W.c₄ ≠ 0)
-    (hSixAux : W.c₆ ≠ 0) : (exceptionalInvariantPlaces W).Finite := by
+private lemma finite_exceptionalInvariantPlaces {W : WeierstrassCurve F} (hΔ : W.Δ ≠ 0) (hcFourNeZero : W.c₄ ≠ 0)
+    (hcSixNeZero : W.c₆ ≠ 0) : (exceptionalInvariantPlaces W).Finite := by
   refine ((((?_ : Set.Finite _).union (finite_valuation_ne_one5 hΔ)).union
-    (finite_valuation_ne_one5 hcFour)).union (finite_valuation_ne_one5 hSixAux)).union
+    (finite_valuation_ne_one5 hcFourNeZero)).union (finite_valuation_ne_one5 hcSixNeZero)).union
     (finite_valuation_ne_one5 (by norm_num))
   refine ((((finite_nonintegral_places2 W.a₁).union (finite_nonintegral_places2 W.a₂)).union
     (finite_nonintegral_places2 W.a₃)).union ((finite_nonintegral_places2 W.a₄).union
@@ -190,15 +190,15 @@ private lemma finite_exceptionalInvariantPlaces {W : WeierstrassCurve F} (hΔ : 
   tauto
 
 private lemma orders_zero_off_exceptional_places {W : WeierstrassCurve F} {v : HeightOneSpectrum (𝓞 F)}
-    (hΔ : W.Δ ≠ 0) (hcFour : W.c₄ ≠ 0) (hSixAux : W.c₆ ≠ 0) (hWitness : v ∉ exceptionalInvariantPlaces W) :
+    (hΔ : W.Δ ≠ 0) (hcFourNeZero : W.c₄ ≠ 0) (hcSixNeZero : W.c₆ ≠ 0) (hWitness : v ∉ exceptionalInvariantPlaces W) :
     minDiscOrd2 v W = 0 ∧ projectiveVanishingOrder v (1728 : F) = 0 ∧ localCommonOrder v W = 0 := by
   simp only [exceptionalInvariantPlaces, Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at hWitness
   obtain ⟨⟨⟨⟨hW, hValDelta⟩, hFourth2⟩, hvSix⟩, hVal1728⟩ := hWitness
   have hn := minDiscOrd_zero_of_integral_unit_disc hW hValDelta
   have h1728 := order_zero_of_valuation_eq_one2 v (by norm_num) hVal1728
   have hOrderDelta := order_zero_of_valuation_eq_one2 v hΔ hValDelta
-  have hFourAux2 := order_zero_of_valuation_eq_one2 v hcFour hFourth2
-  have hSixEstimate := order_zero_of_valuation_eq_one2 v hSixAux hvSix
+  have hFourAux2 := order_zero_of_valuation_eq_one2 v hcFourNeZero hFourth2
+  have hSixEstimate := order_zero_of_valuation_eq_one2 v hcSixNeZero hvSix
   refine ⟨hn, h1728, ?_⟩
   simp only [localCommonOrder, adjustedC4Order, adjustedC6Order, localScaleOrder, hn, h1728, hOrderDelta, hFourAux2, hSixEstimate]
   norm_num
@@ -266,30 +266,30 @@ private lemma archimedean_j_sum_le_normalized (W : WeierstrassCurve F) :
       ring
 
 theorem disc_and_archimedean_j_height_bound : DiscriminantJLocalCorrectionBound := by
-  intro F _ _ W hΔ hcFour hSixAux
+  intro F _ _ W hΔ hcFourNeZero hcSixNeZero
   set x := jInv2 W / 1728 with hx
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 Module.finrank_pos
-  have hS := finite_exceptionalInvariantPlaces hΔ hcFour hSixAux
+  have hS := finite_exceptionalInvariantPlaces hΔ hcFourNeZero hcSixNeZero
   have hsub : ∀ f : HeightOneSpectrum (𝓞 F) → ℝ, (∀ v, v ∉ exceptionalInvariantPlaces W → f v = 0) →
       (Function.support f).Finite := fun f hf ↦
     hS.subset fun v hWitness ↦ by_contra fun h ↦ hWitness (hf v h)
   have combined_bound3 :
       (Function.support fun v ↦ (minDiscOrd2 v W : ℝ) * log (Ideal.absNorm v.asIdeal)).Finite :=
-    hsub _ fun v hWitness ↦ by simp [(orders_zero_off_exceptional_places hΔ hcFour hSixAux hWitness).1]
+    hsub _ fun v hWitness ↦ by simp [(orders_zero_off_exceptional_places hΔ hcFourNeZero hcSixNeZero hWitness).1]
   have hSupportFinite :
       (Function.support fun v ↦ (projectiveVanishingOrder v (1728 : F) : ℝ) * log (Ideal.absNorm v.asIdeal)).Finite :=
-    hsub _ fun v hWitness ↦ by simp [(orders_zero_off_exceptional_places hΔ hcFour hSixAux hWitness).2.1]
+    hsub _ fun v hWitness ↦ by simp [(orders_zero_off_exceptional_places hΔ hcFourNeZero hcSixNeZero hWitness).2.1]
   have hWSupportFinite :
       (Function.support fun v ↦ (localCommonOrder v W : ℝ) * log (Ideal.absNorm v.asIdeal)).Finite :=
-    hsub _ fun v hWitness ↦ by simp [(orders_zero_off_exceptional_places hΔ hcFour hSixAux hWitness).2.2]
+    hsub _ fun v hWitness ↦ by simp [(orders_zero_off_exceptional_places hΔ hcFourNeZero hcSixNeZero hWitness).2.2]
   have finite_dimensional_over_first_coord := finite_support_posLog_finitePlace x
   have hloc : ∀ v, (minDiscOrd2 v W : ℝ) * log (Ideal.absNorm v.asIdeal) +
       (projectiveVanishingOrder v (1728 : F) : ℝ) * log (Ideal.absNorm v.asIdeal) ≤
       posLog (FinitePlace.mk v x) + (localCommonOrder v W : ℝ) * log (Ideal.absNorm v.asIdeal) := by
     intro v
-    have hx0 : x ≠ 0 := div_ne_zero (div_ne_zero (pow_ne_zero 3 hcFour) hΔ) (by norm_num)
+    have hx0 : x ≠ 0 := div_ne_zero (div_ne_zero (pow_ne_zero 3 hcFourNeZero) hΔ) (by norm_num)
     rw [pos_log_finite_place_eq_max_neg_order_mul v hx0]
-    have h := minDiscOrd_add_1728_order_le v hΔ hcFour hSixAux
+    have h := minDiscOrd_add_1728_order_le v hΔ hcFourNeZero hcSixNeZero
     have hvProp := log_ideal_absNorm_pos v
     have h' : (minDiscOrd2 v W : ℝ) + (projectiveVanishingOrder v (1728 : F) : ℝ) ≤
         ((max 0 (-projectiveVanishingOrder v x) : ℤ) : ℝ) + (localCommonOrder v W : ℝ) := by

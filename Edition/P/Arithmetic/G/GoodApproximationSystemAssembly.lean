@@ -9,7 +9,8 @@ import P.ExplicitBounds.P.PowerHeightArithmetic
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.ScaleApproximation.Setup2
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+    AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 theorem additive_degree_error_bound (t X Y J c L : ℝ) (t1 : 1 ≤ t) (hX : 4 * t ^ 19 ≤ X) (hYNonneg : 0 ≤ Y) (hY : Y ≤ J)
     (hIndexJ : 8 * t ^ 31 ≤ J) (hc0 : 0 ≤ c) (hc : c ≤ t ^ 2) (hL : X ≤ L) :
@@ -71,9 +72,11 @@ theorem good_system_assembly : goodSystemAssembly := by
   have hT2Le2J : W.t ^ 2 ≤ 2 * W.J := by have := hTPowLeJ 2 (by norm_num); linarith
   have hT3LeJ : W.t ^ 3 ≤ W.J := hTPowLeJ 3 (by norm_num)
   have F : ∀ (z : ℝ) (j : Fin n), ∃ (y : A.M.F) (B : Finset Nat.Primes), W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J →
-      (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.stepRadius ∧ d.D y ≤ (1 + W.relativeDegreeError) * ((j : ℕ) + 1) * ackermannBound2 W.t W.Λ * z + W.additiveDegreeError ∧
+      (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y W.stepRadius ∧ d.D y ≤ (1 + W.relativeDegreeError) * ((j :
+          ℕ) + 1) * ackermannBound2 W.t W.Λ * z + W.additiveDegreeError ∧
       (B.card : ℝ) ≤ 2 * W.t⁻¹ ^ 3 * primeDivisors W.J + 2 * W.J ^ 4 ∧
-      ∀ P ∈ ArithBounds.scalePrimes W.J, P ∉ B → ∃ E, ArithBounds.NondegenerateModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E (W.J⁻¹ ^ 4) ∧
+      ∀ P ∈ ArithBounds.scalePrimes W.J, P ∉ B → ∃ E, ArithBounds.NondegenerateModApprox ((P : ℕ) ^ n) (fun _ : Unit =>
+          PrimeCoordinates.centeredCoord z 0) E (W.J⁻¹ ^ 4) ∧
         dist (A.restrictValue P y) (W.ζ P E (Pi.single ((), j) 1)) ≤ W.reductionError) := by
     intro z j
     by_cases hz : W.t ^ 2 ≤ z ∧ z ≤ 2 * W.J
@@ -184,7 +187,8 @@ theorem good_system_assembly : goodSystemAssembly := by
       η := rfl }
   · show ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) = ((⌈W.t ^ W.b⌉₊ : ℕ) : ℝ)
     rw [hl]
-  · show ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) ^ 2 / 3 ≤ ackermannBound2 W.t W.Λ ∧ ackermannBound2 W.t W.Λ ≤ CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ∧
+  · show ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) ^ 2 / 3 ≤ ackermannBound2 W.t W.Λ ∧ ackermannBound2 W.t W.Λ ≤
+      CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ∧
       CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ≤ (1 + 3 / W.t ^ 2) * ackermannBound2 W.t W.Λ ∧
       CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ ≤ 2 / 5 * ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) ^ 2
     rw [hl]
@@ -221,7 +225,8 @@ theorem good_system_assembly : goodSystemAssembly := by
         _ ≤ W.t * W.t ^ 31 := mul_le_mul_of_nonneg_right hTLe11 h31
         _ = W.t ^ 32 := by ring
         _ ≤ W.J := h32
-    exact additive_degree_error_bound W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ t1 hX (pow_nonneg t0 _) hB.hPowC hEightT31LeJ c0 hB.htLarge.2.2 hTbLeCeil
+    exact additive_degree_error_bound W.t (W.t ^ W.b) (W.t ^ W.C) W.J W.c₀ _ t1 hX (pow_nonneg t0 _) hB.hPowC
+        hEightT31LeJ c0 hB.htLarge.2.2 hTbLeCeil
   · show W.reductionError ≤ ((ceilLogPow W.b W.t : ℝ≥0) : ℝ) * (4 / W.t ^ 3 + 1 / W.t ^ 5)
     rw [hl]
     unfold Setup2.reductionError

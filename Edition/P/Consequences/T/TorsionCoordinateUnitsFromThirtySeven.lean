@@ -19,7 +19,7 @@ namespace ArithmeticResults
 open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix
 open scoped MatrixGroups Classical WithZero
 
-section Bounds9
+section NumberFieldBounds5
 
 private lemma eq_one_of_mul_eq_one_of_le_one5 {a b : ℤᵐ⁰} (ha : a ≤ 1) (hb : b ≤ 1) (h : a * b = 1) :
     a = 1 := by
@@ -74,7 +74,7 @@ private lemma valuation_sub_twelfth_le_one {A B D : K} (hA : V (A ^ 12 / D ^ 2) 
   · exact (mul_le_mul_left (pow_le_pow_left₀ zero_le h 12) _).trans hA
   · exact (mul_le_mul_left (pow_le_pow_left₀ zero_le h 12) _).trans hB
 
-end Bounds9
+end NumberFieldBounds5
 
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
 

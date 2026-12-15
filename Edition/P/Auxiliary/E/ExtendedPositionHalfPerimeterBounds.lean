@@ -14,7 +14,8 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors
 variable {B V : Type} {D : PlanarGrowthData B}
 
-def indexPosition (D : PlanarGrowthData B) : Q D → EuclideanPlane := Sum.elim D.pos (Sum.elim (fun j => D.pos (D.selectedPoint j)) D.position2)
+def indexPosition (D : PlanarGrowthData B) : Q D → EuclideanPlane := Sum.elim D.pos (Sum.elim (fun j =>
+    D.pos (D.selectedPoint j)) D.position2)
 
 open Classical in
 def indexSet (V : Type) [Fintype V] (r : Q D → Prop) : Finset (V ⊕ Q D) := {p | ∃ q, p = .inr q ∧ r q}
@@ -29,7 +30,8 @@ theorem indexSet_mono (h : ∀ q, r q → r' q) : indexSet V r ⊆ indexSet V r'
   · exact absurd hp (inl_not_mem_indexSet v)
   · exact inr_mem_indexSet_iff.2 (h q (inr_mem_indexSet_iff.1 hp))
 
-theorem extendedPositions_image_indexSet (y : V → EuclideanPlane) : D.extendedPositions y '' (indexSet V r : Finset _) = indexPosition D '' {q | r q} := by
+theorem extendedPositions_image_indexSet (y : V → EuclideanPlane) : D.extendedPositions y '' (indexSet V r :
+    Finset _) = indexPosition D '' {q | r q} := by
   ext x
   constructor
   · rintro ⟨v | q, hp, rfl⟩
@@ -52,7 +54,8 @@ theorem left_node_image_eq_nodePoints (b : B) : indexPosition D '' {q | q.isLeft
   · rintro ⟨a, ha, rfl⟩
     exact ⟨.inl a, ⟨rfl, ha⟩, rfl⟩
 
-theorem halfPerimeter_segment_endpoints (j : D.J) : halfSupportIntegral2 (indexPosition D '' {q | q = .inr (.inl j) ∨ q = .inr (.inr j)}) = D.segmentLength j := by
+theorem halfPerimeter_segment_endpoints (j : D.J) : halfSupportIntegral2 (indexPosition D '' {q | q = .inr (.inl j) ∨
+    q = .inr (.inr j)}) = D.segmentLength j := by
   rw [PlanarGrowthData.segmentLength, ← halfSupport_pair, halfSupport_eq_halfPerimeter]
   congr 1
   rw [show {q : Q D | q = .inr (.inl j) ∨ q = .inr (.inr j)} = {.inr (.inl j), .inr (.inr j)} from rfl,
@@ -63,7 +66,8 @@ theorem halfPerimeter_single_index (q₀ : Q D) : halfSupportIntegral2 (indexPos
   rw [show {q : Q D | q = q₀} = {q₀} from rfl, Set.image_singleton, halfPerimeter_singleton]
 
 theorem halfPerimeter_component_indices_le [Fintype B] [DecidableEq B] {ε γ₀ : ℝ} (hD : D.Good ε γ₀) (i : D.C) :
-    halfSupportIntegral2 (indexPosition D '' {q | auxClass D q = some i}) ≤ halfSupportIntegral2 (D.pos '' {a | D.indexOf a = some i}) := by
+    halfSupportIntegral2 (indexPosition D '' {q | auxClass D q = some i}) ≤ halfSupportIntegral2 (D.pos ''
+        {a | D.indexOf a = some i}) := by
   refine halfPerimeter_mono ?_ (Set.toFinite _).isBounded
   rintro _ ⟨a | j | j, hq, rfl⟩
   · exact ⟨a, hq, rfl⟩

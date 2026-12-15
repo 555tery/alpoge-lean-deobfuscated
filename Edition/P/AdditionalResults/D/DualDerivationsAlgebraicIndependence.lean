@@ -55,9 +55,9 @@ theorem aeval_etale_of_dual_derivations [Finite ι] [Algebra.FiniteType k C]
     (MvPolynomial.aeval x : MvPolynomial ι k →ₐ[k] C).toRingHom.Etale := by
   have hx := algebraic_independent_of_dual_derivations x E hE
   let : Algebra (MvPolynomial ι k) C := (MvPolynomial.aeval x).toRingHom.toAlgebra
-  have hMapEq12 : ∀ p, algebraMap (MvPolynomial ι k) C p = MvPolynomial.aeval x p := fun _ ↦ rfl
+  have hAlgebraMapEqAeval : ∀ p, algebraMap (MvPolynomial ι k) C p = MvPolynomial.aeval x p := fun _ ↦ rfl
   have : IsScalarTower k (MvPolynomial ι k) C := .of_algebraMap_eq fun r ↦ by
-    rw [hMapEq12, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
+    rw [hAlgebraMapEqAeval, MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
   change Algebra.Etale (MvPolynomial ι k) C
   have hinj : Function.Injective (algebraMap (MvPolynomial ι k) C) :=
     (algebraicIndependent_iff_injective_aeval.mp hx)
@@ -88,12 +88,12 @@ theorem aeval_etale_of_dual_derivations [Finite ι] [Algebra.FiniteType k C]
     .of_isSeparable _ _
   have : Algebra.FormallyEtale (MvPolynomial ι k) (FractionRing C) :=
     .comp _ (FractionRing (MvPolynomial ι k)) _
-  have hESpec : ∀ i p, E i (algebraMap (MvPolynomial ι k) C p) =
+  have hEAlgebraMap : ∀ i p, E i (algebraMap (MvPolynomial ι k) C p) =
       algebraMap (MvPolynomial ι k) C (MvPolynomial.pderiv i p) :=
     derivation_aeval_eq_pderiv x E hE
   have : Algebra.Smooth (MvPolynomial ι k) C := by
-    refine smooth_of_derivation_stable_ideals (k := k) (fun i ↦ MvPolynomial.pderiv i) E hESpec
-      (nonZeroDivisors C) (FractionRing C) fun J hIndexJ ⟨t, ht, htJ⟩ ↦ ?_
+    refine smooth_of_derivation_stable_ideals (k := k) (fun i ↦ MvPolynomial.pderiv i) E hEAlgebraMap
+      (nonZeroDivisors C) (FractionRing C) fun J hJCondition ⟨t, ht, htJ⟩ ↦ ?_
     have hNonzero : J.under (MvPolynomial ι k) ≠ ⊥ :=
       Ideal.under_ne_bot_of_algebraic_mem (nonZeroDivisors.ne_zero ht) htJ
         (Algebra.IsAlgebraic.isAlgebraic t)
@@ -101,8 +101,8 @@ theorem aeval_etale_of_dual_derivations [Finite ι] [Algebra.FiniteType k C]
         MvPolynomial.pderiv i p ∈ J.under (MvPolynomial ι k) := by
       intro i p hp
       rw [Ideal.mem_under] at hp ⊢
-      rw [← hESpec]
-      exact hIndexJ i _ hp
+      rw [← hEAlgebraMap]
+      exact hJCondition i _ hp
     have h1 := (Ideal.eq_top_iff_one _).mp (ideal_stable_pderiv_eq_top _ hstab hNonzero)
     rw [Ideal.mem_under, map_one] at h1
     exact (Ideal.eq_top_iff_one _).mpr h1
@@ -117,9 +117,9 @@ theorem aeval_etale_of_dual_derivations [Finite ι] [Algebra.FiniteType k C]
       Function.Injective.moduleIsTorsionFree s hs.injective (map_smul s)
     have hω : KaehlerDifferential.map (MvPolynomial ι k) (MvPolynomial ι k) C (FractionRing C) ω
         = 0 := Subsingleton.elim _ _
-    obtain ⟨⟨c, hc⟩, hEvalEq30⟩ := (IsLocalizedModule.eq_zero_iff (nonZeroDivisors C)
+    obtain ⟨⟨c, hc⟩, hSmulEqZero⟩ := (IsLocalizedModule.eq_zero_iff (nonZeroDivisors C)
       (KaehlerDifferential.map (MvPolynomial ι k) (MvPolynomial ι k) C (FractionRing C))).mp hω
-    exact (smul_eq_zero_iff_right (nonZeroDivisors.ne_zero hc)).mp hEvalEq30
+    exact (smul_eq_zero_iff_right (nonZeroDivisors.ne_zero hc)).mp hSmulEqZero
   exact Algebra.Etale.iff_formallyUnramified_and_smooth.mpr ⟨inferInstance, inferInstance⟩
 
 end CotangentLifting

@@ -49,13 +49,13 @@ private lemma hasSum_shift_by_pole_order {y : ℂ⸨X⸩} {k : ℕ} {t a : ℂ} 
     HasSum (fun j : ℕ => y.coeff ((j : ℤ) - k) * t ^ j) (a * t ^ k) := by
   have hinj : Function.Injective (fun j : ℕ => (j : ℤ) - k) := fun i j hij => by
     simpa using hij
-  have hZeroTerm : ∀ n ∉ Set.range (fun j : ℕ => (j : ℤ) - k), y.coeff n * t ^ n = 0 := by
+  have hNormLe49 : ∀ n ∉ Set.range (fun j : ℕ => (j : ℤ) - k), y.coeff n * t ^ n = 0 := by
     intro n hn
     have hlt : n < -(k : ℤ) := by
       by_contra hControl4
       exact hn ⟨(n + k).toNat, by simp only; omega⟩
     simp [hy n hlt]
-  have h' := ((hinj.hasSum_iff hZeroTerm).mpr h).mul_right (t ^ k)
+  have h' := ((hinj.hasSum_iff hNormLe49).mpr h).mul_right (t ^ k)
   convert h' using 2 with j
   simp only [Function.comp_apply]
   rw [zpow_sub₀ ht, zpow_natCast, zpow_natCast, mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ ht)]
@@ -115,7 +115,7 @@ theorem plane_model_injective_near_zero : PlaneModelInjectiveNearZero := by
   have hlo : ‖s - s'‖ * (24 / 25) * (24 / 25) ≤ ‖s - s'‖ * ‖a * s ^ k‖ * ‖b * s' ^ (k + 1)‖ := by
     gcongr
   have he := norm_nonneg (s - s')
-  have hZeroTerm : ‖s - s'‖ ≤ 0 := by nlinarith
-  exact sub_eq_zero.mp (norm_le_zero_iff.mp hZeroTerm)
+  have hNormLe49 : ‖s - s'‖ ≤ 0 := by nlinarith
+  exact sub_eq_zero.mp (norm_le_zero_iff.mp hNormLe49)
 
 end ArithmeticCore.MilnorWood2.Approximation3

@@ -85,7 +85,8 @@ theorem fixed_field_bound_of_small_mass : SmallMassImpliesFixedFieldBound := by
     obtain ⟨hReduction, hw⟩ := hDist8 p hp.1
     have h2 := ((hh F _ _ _ _ hReduction hDeltaAux).2.1)
     rw [hw] at h2
-    have h3 : LocalAlgebraicChart * (1 + ht (u ^ 4 * a) + ht (u ^ 6 * b) + weightedPointHeight2 a b p.1) ≤ LocalAlgebraicChart * (1 + B₀ + B₁) :=
+    have h3 : LocalAlgebraicChart * (1 + ht (u ^ 4 * a) + ht (u ^ 6 * b) + weightedPointHeight2 a b p.1) ≤
+        LocalAlgebraicChart * (1 + B₀ + B₁) :=
       mul_le_mul_of_nonneg_left (by linarith [hp.2]) hCBound
     have := ht_nonneg4 (u ^ 3 * p.2)
     show ht (u ^ 2 * p.1) ≤ LocalAlgebraicChart * (1 + B₀ + B₁)

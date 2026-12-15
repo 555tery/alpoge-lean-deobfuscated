@@ -143,13 +143,15 @@ theorem exists_uniform_weight_bound_of_relations (d a c : ℕ) (G : Fin d → �
     rw [show R * W * ((t j * h j) ^ (a + r) * (w j * v j) ^ (N - (a + r))) =
       R * h j ^ a * (W * t j ^ (a + r) * h j ^ r * (w j * v j) ^ (N - (a + r))) by ring]
     exact Submodule.mul_mem_mul hRMemT <| mem_weight_at_most_mul_mono
-      (mul_mem_weight_at_most_add_mul (mul_mem_weight_at_most_add_mul (mul_mem_weight_at_most_add_mul hWMem (pow_mem_weight_at_most_mul (ht j) _))
+      (mul_mem_weight_at_most_add_mul (mul_mem_weight_at_most_add_mul (mul_mem_weight_at_most_add_mul hWMem
+          (pow_mem_weight_at_most_mul (ht j) _))
         (pow_mem_weight_at_most_mul (hh j) r)) (pow_mem_weight_at_most_mul hwv _)) (by omega)
   · obtain ⟨s, hs⟩ : ∃ s, N - m = G j + s := ⟨a - m, by omega⟩
     rw [hs, show R * W * ((t j * h j) ^ m * (w j * v j) ^ (G j + s)) =
       w j ^ G j * W * (R * (t j * h j) ^ m * w j ^ s * v j ^ (G j + s)) by ring, ← hProdPow]
     exact Submodule.mul_mem_mul hProdMemT <| mem_weight_at_most_mul_mono
-      (mul_mem_weight_at_most_add_mul (mul_mem_weight_at_most_add_mul (mul_mem_weight_at_most_add_mul hRMem (pow_mem_weight_at_most_mul hTH m))
+      (mul_mem_weight_at_most_add_mul (mul_mem_weight_at_most_add_mul (mul_mem_weight_at_most_add_mul hRMem
+          (pow_mem_weight_at_most_mul hTH m))
         (pow_mem_weight_at_most_mul (hw j) s)) (pow_mem_weight_at_most_mul (hWitness j) _)) (by omega)
 
 end ArithBounds.PeriodBounds.QuotientAndDeterminantSizeBounds

@@ -44,7 +44,7 @@ theorem uniformizer_ne_zero3 : v.exists_uniform_multiplier_of_lifts ≠ 0 := fun
 @[simp] theorem order_one6 : v.ord2 1 = 0 := by simp [ord2]
 @[simp] theorem order_neg3 (u : Φ) : v.ord2 (-u) = v.ord2 u := by simp [ord2]
 @[simp] theorem order_inv2 (u : Φ) : v.ord2 u⁻¹ = -v.ord2 u := by simp [ord2]
-@[simp] theorem valuation_order_pow (u : Φ) (n : ℕ) : v.ord2 (u ^ n) = n * v.ord2 u := by simp [ord2]
+@[simp] theorem order_pow_mul (u : Φ) (n : ℕ) : v.ord2 (u ^ n) = n * v.ord2 u := by simp [ord2]
 @[simp] theorem order_zpow2 (u : Φ) (n : ℤ) : v.ord2 (u ^ n) = n * v.ord2 u := by simp [ord2]
 @[simp] theorem order_algebra_map (c : k) : v.ord2 (algebraMap k Φ c) = 0 := by
   by_cases h : c = 0

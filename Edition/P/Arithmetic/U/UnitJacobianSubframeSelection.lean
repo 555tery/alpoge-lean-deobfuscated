@@ -32,11 +32,11 @@ theorem exists_submatrix_det_ne_zero3 {K : Type} [Field K] {r n : ℕ} (M : Matr
     (hM : LinearIndependent K M.row) : ∃ l : Fin r ↪ Fin n, (M.submatrix id l).det ≠ 0 := by
   have hrank : M.rank = r := by
     rw [rank_eq_finrank_span_row, finrank_span_eq_card hM, Fintype.card_fin]
-  obtain ⟨κ, a, ha, hSpan, hli⟩ := exists_linearIndependent' K M.col
+  obtain ⟨κ, a, ha, hSpanEq, hli⟩ := exists_linearIndependent' K M.col
   have : Finite κ := Finite.of_injective a ha
   have : Fintype κ := Fintype.ofFinite κ
   have hcard : Fintype.card κ = r := by
-    rw [← finrank_span_eq_card hli, hSpan, ← rank_eq_finrank_span_cols, hrank]
+    rw [← finrank_span_eq_card hli, hSpanEq, ← rank_eq_finrank_span_cols, hrank]
   let e : Fin r ≃ κ := (Fintype.equivFinOfCardEq hcard).symm
   refine ⟨⟨a ∘ e, ha.comp e.injective⟩, ?_⟩
   have hcols : LinearIndependent K (M.submatrix id (a ∘ e)).col := hli.comp e e.injective
@@ -49,8 +49,8 @@ namespace ArithmeticCore.Complete2
 open IsLocalRing Matrix SelectUnitJacobianSubframe
 
 theorem select_unit_jacobian_subframe : SelectUnitJacobianSubframe := by
-  intro R _ _ n r δ p z hp hDetAux4 hz
-  have hpPow : ∀ k, p k ∈ maximalIdeal R := fun k => hp ▸ Ideal.subset_span (Set.mem_range_self k)
+  intro R _ _ n r δ p z hp hDeriv hz
+  have hpMaxIdeal : ∀ k, p k ∈ maximalIdeal R := fun k => hp ▸ Ideal.subset_span (Set.mem_range_self k)
   have hza : ∀ i, ∃ a : Fin n → R, ∑ k, a k * p k = z i := fun i =>
     Ideal.mem_span_range_iff_exists_fun.1 (hp ▸ hz.1 i)
   choose a ha using hza
@@ -64,29 +64,29 @@ theorem select_unit_jacobian_subframe : SelectUnitJacobianSubframe := by
       simp only [b, ← ha, Finset.mul_sum, Finset.sum_mul]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ => by ring
-    have hAction4 : ∀ j, ∑ i, c i * δ j (z i) ∈ maximalIdeal R := by
+    have hSumDeltaMem : ∀ j, ∑ i, c i * δ j (z i) ∈ maximalIdeal R := by
       intro j
       rw [← residue_eq_zero_iff]
       have := congrFun hg j
       simpa [Z, hc] using this
-    have hbBound2 : ∀ j, (b ᵥ* Matrix.of fun k j => δ j (p k)) j ∈ maximalIdeal R := by
+    have hVecMulMem : ∀ j, (b ᵥ* Matrix.of fun k j => δ j (p k)) j ∈ maximalIdeal R := by
       intro j
       have h1 := deriv_sum_mul_sub_sum_mul_deriv_mem _ (δ j) c z hz.1
-      have h2 := deriv_sum_mul_sub_sum_mul_deriv_mem _ (δ j) b p hpPow
+      have h2 := deriv_sum_mul_sub_sum_mul_deriv_mem _ (δ j) b p hpMaxIdeal
       have h3 : (b ᵥ* Matrix.of fun k j => δ j (p k)) j = ∑ i, c i * δ j (z i)
           + (δ j (∑ i, c i * z i) - ∑ i, c i * δ j (z i)) - (δ j (∑ k, b k * p k) - ∑ k, b k * δ j (p k)) := by
         rw [hsum]
         simp only [vecMul, dotProduct, of_apply]
         abel
       rw [h3]
-      exact Ideal.sub_mem _ (Ideal.add_mem _ (hAction4 j) h1) h2
-    have hb : ∀ k, b k ∈ maximalIdeal R := mem_ideal_of_vec_mul_mem _ _ hDetAux4 b hbBound2
-    have hHalfBound : ∑ i, c i * z i ∈ maximalIdeal R ^ 2 := by
+      exact Ideal.sub_mem _ (Ideal.add_mem _ (hSumDeltaMem j) h1) h2
+    have hb : ∀ k, b k ∈ maximalIdeal R := mem_ideal_of_vec_mul_mem _ _ hDeriv b hVecMulMem
+    have hSumSqMem : ∑ i, c i * z i ∈ maximalIdeal R ^ 2 := by
       rw [hsum, pow_two]
-      exact Ideal.sum_mem _ fun k _ => Ideal.mul_mem_mul (hb k) (hpPow k)
+      exact Ideal.sum_mem _ fun k _ => Ideal.mul_mem_mul (hb k) (hpMaxIdeal k)
     intro i
     rw [← hc i]
-    exact (residue_eq_zero_iff _).2 (hz.2 c hHalfBound i)
+    exact (residue_eq_zero_iff _).2 (hz.2 c hSumSqMem i)
   obtain ⟨l, hl⟩ := exists_submatrix_det_ne_zero3 Z hrows
   refine ⟨l, ?_⟩
   rw [← residue_ne_zero_iff_isUnit, jacobianDet4, RingHom.map_det]

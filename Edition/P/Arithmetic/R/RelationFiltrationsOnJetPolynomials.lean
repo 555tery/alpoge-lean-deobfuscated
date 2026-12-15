@@ -15,7 +15,7 @@ public import P.CoordinateModels.W.WittAdditionPullbackVariables
 
 noncomputable section
 namespace ArithmeticCore.UniformSelection.IsSplitGadget.RelationFiltrations
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget
 
 section degrees
 variable {p : ℕ} {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
@@ -267,7 +267,7 @@ theorem coeff_height_le {c : ℝ} {γ δ : ℤ} {P : CoordPolynomial (JetCoeffIn
 
 end coordinateTransport
 
-section Estimates7
+section WittLifts2
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n : ℕ} {ι κ : Type}
 
 theorem map_eval_witt_polynomial4 {α S S' : Type} [CommRing S] [Algebra K S] [CommRing S'] [Algebra K S'] (φ : S →+* S')
@@ -483,12 +483,12 @@ theorem D_monomial_mul_mem_relationEvalSubmodule [Fintype ι] (F : κ → MvPoly
   have hMulWeightLe : (c : ℝ) * indexWeight p 1 a ≤ c * k := mul_le_mul_of_nonneg_left hak (Nat.cast_nonneg c)
   exact interval_bound_mono (by linarith) hak (by linarith) h3
 
-end Estimates7
+end WittLifts2
 
 end ArithmeticCore.UniformSelection.IsSplitGadget.RelationFiltrations
 
 namespace ArithmeticCore.UniformSelection.IsSplitGadget
-open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs RelationFiltrations
+open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget RelationFiltrations
 
 theorem witt_coordinate_degree_bound : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (n : ℕ), HasRelationDerivativeBound p K n := by
   intro p _ K _ _ n ι κ _ _ F c k t b I A hF hA

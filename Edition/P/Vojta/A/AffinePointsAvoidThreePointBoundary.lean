@@ -29,14 +29,14 @@ private lemma chart_value_zero_eq_mul_sub_one :
   change (1 : projectiveLineModel.K) / 1 * (lineParameter / 1) * (lineParameter / 1 - 1 / 1) = _
   ring
 
-private lemma residue_mul_sub_one_eq_zero (hExpandEq : BoundaryIdealChartEquations)
+private lemma residue_mul_sub_one_eq_zero (hBoundaryGen : BoundaryIdealChartEquations)
     (y : projectiveLine) (hy : y ∈ boundaryIdeal.support)
     (s : projectiveLine.presheaf.stalk y)
     (hs : algebraMap (projectiveLine.presheaf.stalk y) projectiveLine.functionField s =
       affineCoordinate) :
     (projectiveLine.residue y).hom s * ((projectiveLine.residue y).hom s - 1) = 0 := by
   have hRecover : y ∈ chartOpen 0 := (affine_coord_regular_iff y).1.2 ⟨s, hs⟩
-  obtain ⟨h, hSpan, hGerm3⟩ := hExpandEq 0
+  obtain ⟨h, hSpan, hGerm3⟩ := hBoundaryGen 0
   have hh : h ∈ boundaryIdeal.ideal (lineAffineChart 0) := by
     rw [hSpan]
     exact Ideal.subset_span rfl
@@ -54,10 +54,10 @@ private lemma residue_mul_sub_one_eq_zero (hExpandEq : BoundaryIdealChartEquatio
   exact (IsLocalRing.residue_eq_zero_iff _).2 ((IsLocalRing.mem_maximalIdeal _).2 hUnit)
 
 theorem avoid_boundary_of_chart_equations : AvoidBoundaryOfChartEquations := by
-  intro hExpandEq F _ _ P s x hs hx hx0 hx1 hmem
+  intro hBoundaryGen F _ _ P s x hs hx hx0 hx1 hmem
   have hres : (projectiveLineModel.X.residue P.pt).hom s *
       ((projectiveLineModel.X.residue P.pt).hom s - 1) = 0 :=
-    residue_mul_sub_one_eq_zero hExpandEq P.pt hmem s hs
+    residue_mul_sub_one_eq_zero hBoundaryGen P.pt hmem s hs
   have hVal2 := congrArg P.iso hres
   rw [map_mul, map_sub, map_one, hx, map_zero] at hVal2
   rcases mul_eq_zero.1 hVal2 with h0 | h1

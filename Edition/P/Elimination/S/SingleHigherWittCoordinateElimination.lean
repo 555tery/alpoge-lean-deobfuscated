@@ -22,7 +22,8 @@ private theorem supported_diff_of_exponent_zero {σ K : Type} [Field K] {S : Set
   obtain ⟨a, ha, hxa⟩ := (mem_vars_iff_mem_support x).1 hx
   exact (Finsupp.mem_support_iff.1 hxa) (h a ha)
 
-private theorem prime_mul_lowest_weight_le_higher {p : ℕ} [Fact p.Prime] {r n : ℕ} {v y : CoordIndex (constantDepth r n)} (hWitness : v.1.2 = 0)
+private theorem prime_mul_lowest_weight_le_higher {p : ℕ} [Fact p.Prime] {r n : ℕ} {v y : CoordIndex (constantDepth r n)}
+    (hWitness : v.1.2 = 0)
     (hy : y.1.2 ≠ 0) : (p : ℝ) * coordWeight p v ≤ coordWeight p y := by
   have hp : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
   simp only [coordWeight, constantDepth, hWitness, zero_add, pow_one]
@@ -30,7 +31,8 @@ private theorem prime_mul_lowest_weight_le_higher {p : ℕ} [Fact p.Prime] {r n 
   gcongr
   all_goals first | exact hp | omega
 
-private theorem coord_weight_le_index_weight {p : ℕ} [Fact p.Prime] {r n : ℕ} {y : CoordIndex (constantDepth r n)} {a : WittMultiIndex (constantDepth r n)}
+private theorem coord_weight_le_index_weight {p : ℕ} [Fact p.Prime] {r n : ℕ} {y : CoordIndex (constantDepth r n)}
+    {a : WittMultiIndex (constantDepth r n)}
     (ha : a y ≠ 0) : coordWeight p y ≤ indexWeight p 1 a := by
   have h := multiIndexWeight_add (p := p) 1 (Finsupp.single y (a y)) (a.erase y)
   rw [Finsupp.single_add_erase, PolynomialElimination.multiIndexWeight_single] at h

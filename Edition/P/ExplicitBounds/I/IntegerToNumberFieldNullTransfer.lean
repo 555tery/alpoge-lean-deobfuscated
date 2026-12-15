@@ -124,7 +124,8 @@ theorem number_field_null_of_integer_null {F : Type} [Field F] [NumberField F] {
   have hN := prod_linear_forms_eq_norm_polynomial θ Nf p σ hEvalNorm3 hσ
   have hU : ∀ j < s, ∀ _ : Unit, wittMatrixSubst p _ ι d n c
       ((∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j, i))) ^ g j) ∈
-      Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)
+      Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p (fun _ : ι × Fin d =>
+          n) (PrimeCoordinates.PrimeFieldClosure p)
         (map (Int.castRingHom _) (signedNormPolynomial co Nf z u j)) ^ g j} := by
     intro j _ _
     obtain ⟨t, ht⟩ := subst_prod_lifts_eq_smul_norm_lift p (n := n) _ (fun q a => σ q (θ ^ (a : ℕ)))

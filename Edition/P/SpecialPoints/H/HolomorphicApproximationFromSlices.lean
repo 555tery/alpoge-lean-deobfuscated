@@ -8,7 +8,7 @@ import Mathlib
 
 set_option autoImplicit false
 noncomputable section
-namespace PureShimuraBounds2.CanonicalFormConstruction
+namespace PureShimuraBounds2.ConeVanishingIdealPrimeDependence
 open Metric Complex Finset Set
 
 theorem exists_finite_holomorphic_approximation {η M : ℝ} (hη : 0 < η) (hM : 0 < M) : ∃ (N : ℕ) (s : ℕ → ℂ) (w : ℕ → ℂ → ℂ), (∀ m, s m ∈ ball (0 : ℂ) 2 ∧
@@ -16,27 +16,27 @@ theorem exists_finite_holomorphic_approximation {η M : ℝ} (hη : 0 < η) (hM 
       DifferentiableOn ℂ φ (ball 0 2) → (∀ s ∈ ball (0 : ℂ) 2, ‖φ s‖ ≤ M) → ‖φ z - ∑ m ∈ range N, w m z * φ (s m)‖ ≤ η := by
   have p0 := Real.two_pi_pos
   obtain ⟨N, hN⟩ := exists_nat_gt (2 * Real.pi / min (1 / 8) (η / (96 * M)))
-  have hPos13 : (0 : ℝ) < N := lt_trans (by positivity) hN
+  have hNRealPos : (0 : ℝ) < N := lt_trans (by positivity) hN
   obtain ⟨h, hh⟩ : ∃ h : ℝ, h = 2 * Real.pi / N := ⟨_, rfl⟩
   have h0 : 0 < h := by rw [hh]; positivity
-  rw [div_lt_comm₀ (by positivity) hPos13, ← hh, lt_min_iff, lt_div_iff₀ (by positivity : 0 < 96 * M)] at hN
+  rw [div_lt_comm₀ (by positivity) hNRealPos, ← hh, lt_min_iff, lt_div_iff₀ (by positivity : 0 < 96 * M)] at hN
   have n : ∀ θ, ‖circleMap 0 (3 / 2) θ‖ = 3 / 2 := fun θ => by rw [norm_circleMap_zero]; norm_num
-  have eventually_low_gap_top : ∀ z ∈ ball (0 : ℂ) 1, ∀ θ, 1 / 2 ≤ ‖circleMap 0 (3 / 2) θ - z‖ := fun z hz θ => by
+  have hCircleDistLower : ∀ z ∈ ball (0 : ℂ) 1, ∀ θ, 1 / 2 ≤ ‖circleMap 0 (3 / 2) θ - z‖ := fun z hz θ => by
     linarith [norm_sub_norm_le (circleMap 0 (3 / 2) θ) z, n θ, mem_ball_zero_iff.1 hz]
   refine ⟨N, fun m => circleMap 0 (3 / 2) (m * h), fun m z => (N : ℂ)⁻¹ * (circleMap 0 (3 / 2) (m * h) *
     (circleMap 0 (3 / 2) (m * h) - z)⁻¹), fun m => ⟨by rw [mem_ball_zero_iff, n]; norm_num, (((differentiableOn_id.const_sub _).inv
-      fun z hz => norm_pos_iff.1 (lt_of_lt_of_le (by norm_num) (eventually_low_gap_top z hz _))).const_mul _).const_mul _⟩, fun z hz => ⟨?_, fun φ d b => ?_⟩⟩
-  · refine (sum_le_card_nsmul _ _ ((N : ℝ)⁻¹ * 3) fun m _ => ?_).trans (by simp [hPos13.ne'])
+      fun z hz => norm_pos_iff.1 (lt_of_lt_of_le (by norm_num) (hCircleDistLower z hz _))).const_mul _).const_mul _⟩, fun z hz => ⟨?_, fun φ d b => ?_⟩⟩
+  · refine (sum_le_card_nsmul _ _ ((N : ℝ)⁻¹ * 3) fun m _ => ?_).trans (by simp [hNRealPos.ne'])
     rw [norm_mul, norm_mul, norm_inv, norm_inv, norm_natCast, n]
     gcongr
-    linarith [inv_anti₀ (by norm_num) (eventually_low_gap_top z hz (m * h))]
+    linarith [inv_anti₀ (by norm_num) (hCircleDistLower z hz (m * h))]
   let g := fun s : ℂ => s * (s - z)⁻¹ * φ s
   have L : ∀ a θ, |θ - a| ≤ h → ContinuousAt g (circleMap 0 (3 / 2) a) ∧
       ‖g (circleMap 0 (3 / 2) θ) - g (circleMap 0 (3 / 2) a)‖ ≤ η := fun a θ l => by
     have u : ∀ s ∈ ball (circleMap 0 (3 / 2) a) (1 / 4), s ∈ ball (0 : ℂ) 2 ∧ 1 / 4 ≤ ‖s - z‖ := fun s hs => by
       rw [mem_ball_iff_norm] at hs
       exact ⟨mem_ball_zero_iff.2 (by linarith [norm_sub_norm_le s (circleMap 0 (3 / 2) a), n a]), by
-        linarith [norm_sub_le_norm_sub_add_norm_sub (circleMap 0 (3 / 2) a) s z, eventually_low_gap_top z hz a, norm_sub_rev s (circleMap 0 (3 / 2) a)]⟩
+        linarith [norm_sub_le_norm_sub_add_norm_sub (circleMap 0 (3 / 2) a) s z, hCircleDistLower z hz a, norm_sub_rev s (circleMap 0 (3 / 2) a)]⟩
     have D : DifferentiableOn ℂ g (ball (circleMap 0 (3 / 2) a) (1 / 4)) := (differentiableOn_id.mul ((differentiableOn_id.sub_const
       z).inv fun s hs => norm_pos_iff.1 (lt_of_lt_of_le (by norm_num) (u s hs).2))).mul (d.mono fun s hs => (u s hs).1)
     have B : ∀ s ∈ ball (circleMap 0 (3 / 2) a) (1 / 4), ‖g s‖ ≤ 2 * (1 / 4)⁻¹ * M := fun s hs => by
@@ -60,11 +60,11 @@ theorem exists_finite_holomorphic_approximation {η M : ℝ} (hη : 0 < η) (hM 
     refine mul_left_cancel₀ I_ne_zero (Eq.trans ?_ (e.trans (by push_cast; rw [smul_eq_mul]; ring)))
     rw [← intervalIntegral.integral_const_mul, circleIntegral]
     exact congrArg (intervalIntegral · _ _ _) (funext fun θ => by simp only [g, deriv_circleMap, smul_eq_mul]; ring)
-  have hNPos4 : (N : ℂ) ≠ 0 := by exact_mod_cast hPos13.ne'
-  refine le_of_mul_le_mul_left ?_ (mul_pos hPos13 h0)
-  rw [← Complex.norm_of_nonneg (mul_pos hPos13 h0).le, ← norm_mul, mul_sub, ← e', ← intervalIntegral.sum_integral_adjacent_intervals
+  have hNComplexNeZero : (N : ℂ) ≠ 0 := by exact_mod_cast hNRealPos.ne'
+  refine le_of_mul_le_mul_left ?_ (mul_pos hNRealPos h0)
+  rw [← Complex.norm_of_nonneg (mul_pos hNRealPos h0).le, ← norm_mul, mul_sub, ← e', ← intervalIntegral.sum_integral_adjacent_intervals
     (a := fun m : ℕ => m * h) fun _ _ => c.intervalIntegrable _ _, mul_sum, ← sum_sub_distrib,
-    Complex.norm_of_nonneg (mul_pos hPos13 h0).le]
+    Complex.norm_of_nonneg (mul_pos hNRealPos h0).le]
   refine (norm_sum_le_of_le _ (n := fun _ => η * h) fun m _ => ?_).trans (by simp; linarith)
   have q : ((m + 1 : ℕ) : ℝ) * h - m * h = h := by push_cast; ring
   have := intervalIntegral.norm_integral_le_of_norm_le_const (a := m * h) (b := (m + 1 : ℕ) * h) fun θ hθ => (L (m * h) θ (by
@@ -100,16 +100,16 @@ theorem auxiliary_bound_of_function_estimate (e : ℕ) {δ : ℝ} (hδ : 0 < δ)
       by_cases q : i ∈ T
       · rw [Finset.piecewise_eq_of_mem _ _ _ q]; exact ball_subset_ball one_le_two ((pb one_pos).1 hx i)
       · rw [Finset.piecewise_eq_of_notMem _ _ _ q]; exact (pb two_pos).1 hy i) j
-    obtain ⟨hWidthBound, two_mul_dist_le_of_geodesics⟩ := s2 _ xj
+    obtain ⟨hXjLeft, hXjRight⟩ := s2 _ xj
     have a1 := p2 _ (ball_subset_ball one_le_two xj)
-    have a2 := two_mul_dist_le_of_geodesics φ p1 fun t ht => (norm_le_norm_add_norm_sub _ _).trans (add_le_add (b _) (p2 t ht))
+    have a2 := hXjRight φ p1 fun t ht => (norm_le_norm_add_norm_sub _ _).trans (add_le_add (b _) (p2 t ht))
     have a3 : ‖∑ m ∈ range N, w m (x j) * φ (s m) - ∑ m ∈ range N, w m (x j) * Φ m x‖ ≤ 3 * (3 ^ (T.card + 1) * δ - 2 * δ) := by
       have u : ∀ m, ‖φ (s m) - Φ m x‖ ≤ 3 ^ (T.card + 1) * δ - 2 * δ := fun m => by
         have := l m x hx
         rw [← Finset.update_piecewise_of_notMem _ _ _ o] at this
         linarith [norm_sub_le_norm_sub_add_norm_sub (φ (s m)) _ (Φ m x) |>.trans (add_le_add (norm_sub_rev _ _).le this), p2 _ (s1 m).1]
       rw [← sum_sub_distrib]
-      refine (norm_sum_le_of_le _ fun m _ => ?_).trans ((sum_mul _ _ _).ge.trans (mul_le_mul_of_nonneg_right hWidthBound
+      refine (norm_sum_le_of_le _ fun m _ => ?_).trans ((sum_mul _ _ _).ge.trans (mul_le_mul_of_nonneg_right hXjLeft
         ((norm_nonneg _).trans (u 0))))
       rw [← mul_sub, norm_mul]
       exact mul_le_mul_of_nonneg_left (u m) (norm_nonneg _)
@@ -121,28 +121,28 @@ theorem chain_of_normal {G ι : Type} [TopologicalSpace G] {K : Set G} (hp : IsP
     (hU : ∀ i, IsOpen (U i)) (cast_val_of_dvd : ∀ x ∈ K, ∃ i ∈ T, x ∈ U i) {v : G → ℂ} {ε : ℝ} (e0 : 0 ≤ ε)
     (h : ∀ i ∈ T, ∀ x ∈ K ∩ U i, ∀ p ∈ K ∩ U i, ‖v p - v x‖ ≤ ε) : ∀ o ∈ K, ∀ p ∈ K, ‖v p - v o‖ ≤ T.card * ε := fun o ho => by
   classical
-  obtain ⟨i, hi, mulVec_mem⟩ := cast_val_of_dvd o ho
-  obtain ⟨S, hS, hMax2⟩ := (T.powerset.filter fun S => i ∈ S ∧ ∀ j ∈ S, ∀ p ∈ K ∩ U j, ‖v p - v o‖ ≤ S.card * ε).exists_max_image card
-    ⟨{i}, by simpa [hi] using h i hi o ⟨ho, mulVec_mem⟩⟩
-  simp only [Finset.mem_filter, Finset.mem_powerset] at hS hMax2
-  obtain ⟨s1, s2, hSumEstimate3⟩ := hS
+  obtain ⟨i, hi, hoMemUi⟩ := cast_val_of_dvd o ho
+  obtain ⟨S, hS, hSMaxCard⟩ := (T.powerset.filter fun S => i ∈ S ∧ ∀ j ∈ S, ∀ p ∈ K ∩ U j, ‖v p - v o‖ ≤ S.card * ε).exists_max_image card
+    ⟨{i}, by simpa [hi] using h i hi o ⟨ho, hoMemUi⟩⟩
+  simp only [Finset.mem_filter, Finset.mem_powerset] at hS hSMaxCard
+  obtain ⟨s1, s2, hVariationBound⟩ := hS
   intro p m
   suffices ∃ j ∈ S, p ∈ U j from let ⟨j, a, b⟩ := this
-    (hSumEstimate3 j a p ⟨m, b⟩).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (card_le_card s1)) e0)
+    (hVariationBound j a p ⟨m, b⟩).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (card_le_card s1)) e0)
   by_contra n
-  obtain ⟨q, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := hp (⋃ j ∈ S, U j) (⋃ j ∈ T \ S, U j) (isOpen_biUnion fun j _ => hU j) (isOpen_biUnion fun j _ => hU j)
+  obtain ⟨q, hqMemK, hqMemUnionS, hqMemUnionDiff⟩ := hp (⋃ j ∈ S, U j) (⋃ j ∈ T \ S, U j) (isOpen_biUnion fun j _ => hU j) (isOpen_biUnion fun j _ => hU j)
     (fun x hx => let ⟨j, a, b⟩ := cast_val_of_dvd x hx; (em (j ∈ S)).imp (fun c => mem_iUnion₂.2 ⟨j, c, b⟩)
-      fun c => mem_iUnion₂.2 ⟨j, Finset.mem_sdiff.2 ⟨a, c⟩, b⟩) ⟨o, ho, mem_iUnion₂.2 ⟨i, s2, mulVec_mem⟩⟩
+      fun c => mem_iUnion₂.2 ⟨j, Finset.mem_sdiff.2 ⟨a, c⟩, b⟩) ⟨o, ho, mem_iUnion₂.2 ⟨i, s2, hoMemUi⟩⟩
     (let ⟨j, a, b⟩ := cast_val_of_dvd p m; ⟨p, m, mem_iUnion₂.2 ⟨j, Finset.mem_sdiff.2 ⟨a, fun c => n ⟨j, c, b⟩⟩, b⟩⟩)
-  obtain ⟨a, a1, a2⟩ := mem_iUnion₂.1 hSecondProduct
-  obtain ⟨b, b1, b2⟩ := mem_iUnion₂.1 hDeltaLe4
-  obtain ⟨first_index_card_le_two_pow_T, first_construction_cost_le_size⟩ := Finset.mem_sdiff.1 b1
-  have := hMax2 (insert b S) ⟨Finset.insert_subset first_index_card_le_two_pow_T s1, Finset.mem_insert_of_mem s2, fun j hj r hr => by
-    rw [card_insert_of_notMem first_construction_cost_le_size]
+  obtain ⟨a, a1, a2⟩ := mem_iUnion₂.1 hqMemUnionS
+  obtain ⟨b, hbMemDiff, hqMemUb⟩ := mem_iUnion₂.1 hqMemUnionDiff
+  obtain ⟨hbMemT, hbNotMemS⟩ := Finset.mem_sdiff.1 hbMemDiff
+  have := hSMaxCard (insert b S) ⟨Finset.insert_subset hbMemT s1, Finset.mem_insert_of_mem s2, fun j hj r hr => by
+    rw [card_insert_of_notMem hbNotMemS]
     push_cast
     obtain rfl | hj := Finset.mem_insert.1 hj
-    · linarith [norm_sub_le_norm_sub_add_norm_sub (v r) (v q) (v o), h j first_index_card_le_two_pow_T q ⟨hFirstProduct, b2⟩ r hr, hSumEstimate3 a a1 q ⟨hFirstProduct, a2⟩]
-    · linarith [hSumEstimate3 j hj r hr]⟩
-  rw [card_insert_of_notMem first_construction_cost_le_size] at this
+    · linarith [norm_sub_le_norm_sub_add_norm_sub (v r) (v q) (v o), h j hbMemT q ⟨hqMemK, hqMemUb⟩ r hr, hVariationBound a a1 q ⟨hqMemK, a2⟩]
+    · linarith [hVariationBound j hj r hr]⟩
+  rw [card_insert_of_notMem hbNotMemS] at this
   omega
-end PureShimuraBounds2.CanonicalFormConstruction
+end PureShimuraBounds2.ConeVanishingIdealPrimeDependence

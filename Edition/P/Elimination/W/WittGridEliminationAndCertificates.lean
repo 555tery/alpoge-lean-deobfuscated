@@ -37,12 +37,20 @@ import P.Elimination.E.EliminationCertificateReduction
 noncomputable section
 namespace ArithmeticCore.PolynomialElimination
 
-theorem grid_extension_and_elimination : GridExtension gridBound ∧ Elimination ∧ AuxiliaryToBoundedConclusion ∧ CertificateFamily E.LocalCertificateExistence.mul_integer_log_height_zero_le2 E.LocalCertificateExistence.basePowerFourBound certificateSizeBound ∧
+theorem grid_extension_and_elimination : GridExtension gridBound ∧ Elimination ∧ AuxiliaryToBoundedConclusion ∧
+    CertificateFamily E.LocalCertificateExistence.mul_integer_log_height_zero_le2
+    E.LocalCertificateExistence.basePowerFourBound certificateSizeBound ∧
     ∀ d, GridVanishing d :=
   elimination_conclusions_of_inputs
-    polynomialDependence reduceSubspacePreservingImage uniqueBoxRemainder weightedRemainderBound divisorPreservesSupport eliminateOneVariableFromPair constructLeadingCoefficientRelation determinantIdealPowerBound reduceIdealPowers descendFromIdealPower
-    derivativePreservesClosedSupport translationOnComplement powerBoundForClosedSupport idealPowerDerivativeBound productWeightExtremes extractIrreducibleFactor nonzeroLevelZeroDerivative removeHigherCoordinate reduceToLevelZero homogeneousLiftFromLevelZero
-    oneSlotGridVanishing sliceCommutesWithTranslation oneSlotZeroCriterion extendZeroCriterionToAllDimensions gridExtensionFromZeroCriterion eliminationOverAlgebraicClosure descendEliminationToBaseField auxiliary_of_elimination auxiliaryToCertificateFamily_holds
+    polynomialDependence reduceSubspacePreservingImage uniqueBoxRemainder weightedRemainderBound divisorPreservesSupport
+        eliminateOneVariableFromPair constructLeadingCoefficientRelation determinantIdealPowerBound reduceIdealPowers
+        descendFromIdealPower
+    derivativePreservesClosedSupport translationOnComplement powerBoundForClosedSupport idealPowerDerivativeBound
+        productWeightExtremes extractIrreducibleFactor nonzeroLevelZeroDerivative removeHigherCoordinate
+        reduceToLevelZero homogeneousLiftFromLevelZero
+    oneSlotGridVanishing sliceCommutesWithTranslation oneSlotZeroCriterion extendZeroCriterionToAllDimensions
+        gridExtensionFromZeroCriterion eliminationOverAlgebraicClosure descendEliminationToBaseField
+        auxiliary_of_elimination auxiliaryToCertificateFamily_holds
 
 theorem extend_from_bounded_grid : GridExtension gridBound := grid_extension_and_elimination.1
 
@@ -50,7 +58,8 @@ theorem elim : Elimination := grid_extension_and_elimination.2.1
 
 theorem auxiliaryToBoundedConclusion_holds : AuxiliaryToBoundedConclusion := grid_extension_and_elimination.2.2.1
 
-theorem parameter_elimination_certificates : CertificateFamily E.LocalCertificateExistence.mul_integer_log_height_zero_le2 E.LocalCertificateExistence.basePowerFourBound certificateSizeBound := grid_extension_and_elimination.2.2.2.1
+theorem parameter_elimination_certificates : CertificateFamily E.LocalCertificateExistence.mul_integer_log_height_zero_le2
+    E.LocalCertificateExistence.basePowerFourBound certificateSizeBound := grid_extension_and_elimination.2.2.2.1
 
 theorem grid_vanishing (d : ℕ) : GridVanishing d := grid_extension_and_elimination.2.2.2.2 d
 

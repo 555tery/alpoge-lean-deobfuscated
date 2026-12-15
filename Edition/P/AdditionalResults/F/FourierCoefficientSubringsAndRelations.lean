@@ -10,11 +10,11 @@ import P.AdditionalResults.P.ProjectedConeChartsAndDomination
 import P.AdditionalResults.H.HomogeneousRelationsForLinearImages
 import P.AdditionalResults.B.BoundedFourierRelationCoefficients
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial PeriodLatticeRealization
 
-open private kernel_coeff_bound_succ degree_eq_of_mem_homogeneous_support coeff_aeval_sum_monomials from P.AdditionalResults.B.BoundedFourierRelationCoefficients
+open private kernel_coeff_bound_succ hDegEq19 coeff_aeval_sum_monomials from P.AdditionalResults.B.BoundedFourierRelationCoefficients
 
 section
 
@@ -88,38 +88,38 @@ theorem exists_bounded_kernel_vector2 (O : Subring ℂ) {ρ υ : Type} (s : Fins
         split_ifs
         exacts [one_mem _, zero_mem _]
     push Not at hp
-    obtain ⟨r₀, u₀, hAux4, hEvalNoneNeZero, hp⟩ := hp
-    have hc : (s.erase u₀).card = n := by rw [Finset.card_erase_of_mem hAux4, hn, Nat.add_sub_cancel]
+    obtain ⟨r₀, u₀, hUMem, hSelectedPair, hp⟩ := hp
+    have hc : (s.erase u₀).card = n := by rw [Finset.card_erase_of_mem hUMem, hn, Nat.add_sub_cancel]
     have key (x : υ → ℂ) (r) : ∑ u ∈ s.erase u₀, (A r₀ u₀ * A r u + -(A r u₀ * A r₀ u)) * x u =
         A r₀ u₀ * ∑ u ∈ s.erase u₀, A r u * x u - A r u₀ * ∑ u ∈ s.erase u₀, A r₀ u * x u := by
       rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun u _ => by ring
     obtain ⟨c, hc₁, hc₂, hc₃, hc₄⟩ := ih (s.erase u₀) (b := b * b + b * b) (by positivity)
       (A := fun r u => A r₀ u₀ * A r u + -(A r u₀ * A r₀ u))
-      (fun r u hu => ((hA r₀ u₀ hAux4).mul (hA r u (Finset.mem_of_mem_erase hu))).add
-        ((hA r u₀ hAux4).mul (hA r₀ u (Finset.mem_of_mem_erase hu))).neg2)
+      (fun r u hu => ((hA r₀ u₀ hUMem).mul (hA r u (Finset.mem_of_mem_erase hu))).add
+        ((hA r u₀ hUMem).mul (hA r₀ u (Finset.mem_of_mem_erase hu))).neg2)
       (fun r u => add_mem (mul_mem (hO _ _) (hO _ _)) (neg_mem (mul_mem (hO _ _) (hO _ _))))
       (fun r => by
         have h₁ := hq r
         have h₂ := hq r₀
-        rw [← Finset.add_sum_erase _ _ hAux4] at h₁ h₂
+        rw [← Finset.add_sum_erase _ _ hUMem] at h₁ h₂
         rw [key]
         linear_combination A r₀ u₀ * h₁ - A r u₀ * h₂)
-      (Finset.mem_erase.2 ⟨hEvalNoneNeZero.symm, ho⟩) hc
+      (Finset.mem_erase.2 ⟨hSelectedPair.symm, ho⟩) hc
     refine ⟨fun u => if u = u₀ then -∑ v ∈ s.erase u₀, A r₀ v * c v else A r₀ u₀ * c u, fun r => ?_,
-      by simp [hEvalNoneNeZero.symm, hp, hc₂], fun u => ?_, fun u => ?_⟩
+      by simp [hSelectedPair.symm, hp, hc₂], fun u => ?_, fun u => ?_⟩
     · have h := hc₁ r
       rw [key, Finset.mul_sum] at h
-      rw [← Finset.add_sum_erase _ _ hAux4, ← h, sub_eq_neg_add]
+      rw [← Finset.add_sum_erase _ _ hUMem, ← h, sub_eq_neg_add]
       refine congrArg₂ _ (by simp) (Finset.sum_congr rfl fun u hu => ?_)
       simp only [Finset.ne_of_mem_erase hu, ite_false, mul_left_comm]
     · refine IsSumOfRootsOfUnity.mono ?_ (kernel_coeff_bound_succ b n)
       beta_reduce
       split_ifs
-      · refine (IsSumOfRootsOfUnity.sum2 fun v hWitness => (hA r₀ v (Finset.mem_of_mem_erase hWitness)).mul (hc₃ v)).neg2.mono ?_
+      · refine (IsSumOfRootsOfUnity.sum2 fun v hVMemErase => (hA r₀ v (Finset.mem_of_mem_erase hVMemErase)).mul (hc₃ v)).neg2.mono ?_
         rw [hc]
         exact Nat.mul_le_mul_right _ n.le_succ
-      · exact ((hA r₀ u₀ hAux4).mul (hc₃ u)).mono (Nat.le_mul_of_pos_left _ n.succ_pos)
+      · exact ((hA r₀ u₀ hUMem).mul (hc₃ u)).mono (Nat.le_mul_of_pos_left _ n.succ_pos)
     · beta_reduce
       split_ifs
       exacts [neg_mem (sum_mem fun v _ => mul_mem (hO _ _) (hc₄ v)), mul_mem (hO _ _) (hc₄ u)]
@@ -132,7 +132,7 @@ theorem System.expansion_mem_of_value_mem {O : Subring ℂ} (hNonzero : X.cone2.
   obtain ⟨-, -, ξ, hξ, -⟩ := hNonzero
   have e : X.expansion2 s i - a = 0 := HasFourierExpansion.eq_zero2
     (fun η hη => by simpa only [map_sub, sub_mul, sub_self] using (X.has_fourier_expansion_value s i η hη).sub (h η hη)) X.isOpen
-    ⟨ξ, hξ⟩ fun η hη t => X.floor_scaled_dim_mem_Icc η hη t (by simp)
+    ⟨ξ, hξ⟩ fun η hη t => X.hPeriodShift η hη t (by simp)
   rwa [sub_eq_zero.1 e]
 
 theorem System.exists_relation_over_subring {τ : Type} [Fintype τ] {O : Subring ℂ}
@@ -148,10 +148,10 @@ theorem System.exists_relation_over_subring {τ : Type} [Fintype τ] {O : Subrin
     P.support (b := (B ^ 2 * algebraic_dependence_degree B + 2) ^ (2 * B * algebraic_dependence_degree B)) (by positivity)
     (A := fun r u => MvPowerSeries.coeff r.2.1 (aeval (X.expansion2 r.1 ∘ y) (monomial u (1 : ℂ))))
     (fun r u hu => (coeff_aeval_monomial_root_sum_bound (fun o => X.coeff_is_sum_of_roots_of_unity r.1 (y o)) u r.2.1).mono (by
-      rw [degree_eq_of_mem_homogeneous_support hP hu]
+      rw [hDegEq19 hP hu]
       refine (Nat.pow_le_pow_left (Nat.add_le_add_right r.2.2 2) _).trans (Nat.pow_le_pow_right (by omega) ?_)
       rw [mul_comm]
-      exact Nat.mul_le_mul_right _ (by have := X.card_sym2_le; omega)))
+      exact Nat.mul_le_mul_right _ (by have := X.hCard19; omega)))
     (fun r u => by
       have k : aeval (X.expansion2 r.1 ∘ y) (monomial u (1 : ℂ)) ∈ powerSeriesOver O σ := by
         rw [aeval_monomial, map_one, one_mul]
@@ -162,15 +162,15 @@ theorem System.exists_relation_over_subring {τ : Type} [Fintype τ] {O : Subrin
         X.aeval_expansion_eq_zero_of_vanishes_on_cone hNonzero fun p hp => (eval_rename y p P).trans (h p hp), map_zero])
     (mem_support_iff.2 he) he
   have hQ : (∑ u ∈ P.support, monomial u (c u)).IsHomogeneous (algebraic_dependence_degree B) :=
-    .sum _ _ _ fun u hu => isHomogeneous_monomial _ (degree_eq_of_mem_homogeneous_support hP hu)
-  have hSelection (d) : (∑ u ∈ P.support, monomial u (c u)).coeff d = if d ∈ P.support then c d else 0 := by
+    .sum _ _ _ fun u hu => isHomogeneous_monomial _ (hDegEq19 hP hu)
+  have hSumCoeff (d) : (∑ u ∈ P.support, monomial u (c u)).coeff d = if d ∈ P.support then c d else 0 := by
     simp [coeff_monomial]
-  refine ⟨_, hQ, by rwa [hSelection, ite_eq_left (mem_support_iff.2 he)], ?_, fun d => ?_, fun p hp => ?_⟩
-  · rw [hSelection, ite_eq_left (mem_support_iff.2 he)]
+  refine ⟨_, hQ, by rwa [hSumCoeff, ite_eq_left (mem_support_iff.2 he)], ?_, fun d => ?_, fun p hp => ?_⟩
+  · rw [hSumCoeff, ite_eq_left (mem_support_iff.2 he)]
     have hl := support_card_le_of_homogeneous2 hτ hP
     refine (hc₃ e).mono ((Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (Nat.succ_le_succ hl)) _).trans
       (Nat.pow_le_pow_right (by positivity) (Nat.pow_le_pow_right (by omega) hl)))
-  · rw [hSelection]
+  · rw [hSumCoeff]
     split_ifs
     exacts [hc₄ d, zero_mem _]
   · refine (eval_rename y p _).symm.trans (X.hEvalZero7 hQ.rename_isHomogeneous (fun s d hd => ?_) p hp)
@@ -182,29 +182,29 @@ theorem System.bounded_relation_of_cyclotomic_coefficients {κ : Type} [Fintype 
     {y : κ → ι} {f : ι} {l : κ} (hκ : Fintype.card κ ≤ B) (hy : X.IsProjectiveImmersion y)
     (hl : X.HasCompactRatioSuperlevels y (y l)) (hNonzero : ∃ p ∈ X.cone2, p (y l) ≠ 0) {C : ℝ}
     (bound : ∀ s, ∀ ξ ∈ X.reduced, ‖X.value s ξ f‖ ≤ C * ‖X.value s ξ ∘ y‖) :
-    UniformPoleBound (dependenceHeightBound B ^ n) (algebraic_dependence_degree B * n) X.cone2 (fun p => p ∘ y) fun p => p f := by
+    IsBoundedIntegralRelation (dependenceHeightBound B ^ n) (algebraic_dependence_degree B * n) X.cone2 (fun p => p ∘ y) fun p => p f := by
   obtain ⟨p₀, hp₀, h₀⟩ := hNonzero
-  have hAnalytic2 (s : S) : AnalyticOnNhd ℂ (X.value s) X.domain := fun ξ hξ =>
+  have hValueAnalytic (s : S) : AnalyticOnNhd ℂ (X.value s) X.domain := fun ξ hξ =>
     analyticAt_pi_iff.2 fun i => (X.has_fourier_expansion_value s i).analytic_on_nhd X.isOpen ξ hξ
   obtain ⟨G, h₁, h₂, h₃⟩ := cone_relation_of_closed_on_coord (τ := Option σ) (E := ℂ × (σ → ℂ))
     (T := X.projectedCone y f) (by simp [add_comm]) (r := algebraic_dependence_degree B) (C := C) (by
       rintro _ ⟨_, ⟨s, ξ, hξ, c, hc, rfl⟩, rfl⟩ d hd
       exact ⟨_, ⟨s, ξ, hξ, d * c, mul_ne_zero hd hc, rfl⟩, by funext o; simp [mul_assoc]⟩)
-    (System.exists_immersive_chart_of_dominates hAnalytic2 hy hl) (o := some l) ⟨_, ⟨p₀, hp₀, rfl⟩, h₀⟩
-    (System.mem_of_closure_of_coord_ne_zero hAnalytic2 (some l) hl) (by
+    (System.exists_immersive_chart_of_dominates hValueAnalytic hy hl) (o := some l) ⟨_, ⟨p₀, hp₀, rfl⟩, h₀⟩
+    (System.mem_of_closure_of_coord_ne_zero hValueAnalytic (some l) hl) (by
       rintro _ ⟨_, ⟨s, ξ, hξ, c, -, rfl⟩, rfl⟩
       obtain ⟨s', combined, hXi, d, -, e⟩ := X.reduce s ξ hξ
       rw [e, smul_smul]
       change ‖(c * d) • X.value s' combined f‖ ≤ C * ‖(c * d) • (X.value s' combined ∘ y)‖
       rw [norm_smul, norm_smul, mul_left_comm]
       exact mul_le_mul_of_nonneg_left (bound s' combined hXi) (norm_nonneg _))
-    (System.vanishes_on_cone_of_eventually hAnalytic2) fun L => by
+    (System.vanishes_on_cone_of_eventually hValueAnalytic) fun L => by
       obtain ⟨P, h₁, h₂, h₃⟩ := homogeneous_linear_image_relation σ ι S B X (L ∘ₗ LinearMap.funLeft ℂ ℂ fun o : Option κ => o.elim f y)
       exact ⟨P, h₁, h₂, by rintro _ ⟨p, hp, rfl⟩; exact h₃ p hp⟩
-  obtain ⟨Q, k₁, k₂, k₃, k₄, hTwoAux⟩ := X.exists_relation_over_subring hO ⟨p₀, hp₀⟩ (fun o : Option κ => o.elim f y)
+  obtain ⟨Q, k₁, k₂, k₃, k₄, hQSpec⟩ := X.exists_relation_over_subring hO ⟨p₀, hp₀⟩ (fun o : Option κ => o.elim f y)
     (by simpa using hκ) (P := G) h₁ (fun p hp => h₃ _ ⟨p, hp, rfl⟩) (e := Finsupp.single none (algebraic_dependence_degree B)) h₂
-  refine UniformPoleBound.of_homogeneous_cyclotomic_relation hn hζ k₁ k₂ k₃ k₄ fun p hp => ?_
-  refine Eq.trans (congrArg (fun x => MvPolynomial.eval x Q) (funext fun o => ?_)) (hTwoAux p hp)
+  refine IsBoundedIntegralRelation.of_homogeneous_cyclotomic_relation hn hζ k₁ k₂ k₃ k₄ fun p hp => ?_
+  refine Eq.trans (congrArg (fun x => MvPolynomial.eval x Q) (funext fun o => ?_)) (hQSpec p hp)
   cases o <;> rfl
 
-end BoundedFourierSystems
+end HeightConstants

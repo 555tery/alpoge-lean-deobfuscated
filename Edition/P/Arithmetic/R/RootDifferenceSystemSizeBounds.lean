@@ -80,7 +80,7 @@ theorem bounded_root_difference_equation {k n g : ℕ} (T : Finset (Fin (k + 1))
     · rw [totalDegree_X]; omega
     · rw [totalDegree_X]; omega
     · exact (extended_root_var_total_degree_le n T p.2).trans (by omega)
-  · have hPowBound8 : 4 ≤ 2 ^ g := by
+  · have hFourLeTwoPow : 4 ≤ 2 ^ g := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hg
     rw [sub_eq_add_neg]

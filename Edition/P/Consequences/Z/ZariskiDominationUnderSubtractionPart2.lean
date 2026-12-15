@@ -142,7 +142,8 @@ private theorem zariski_dominated_const {N : Type} [Field N] [Algebra S.k N] [Al
   rw [this, hEvalZero c hc, map_zero]
 
 private theorem zariski_dominated_map {K N : Type} [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K]
-    [Field N] [Algebra S.k N] [Algebra S.E N] [IsScalarTower S.k S.E N] (f : K →ₐ[S.E] N) {H : Set (S.G.RationalPoint2 S.E)} {δ : S.G.RationalPoint2 K} (hδ : S.zariskiDominated H δ) :
+    [Field N] [Algebra S.k N] [Algebra S.E N] [IsScalarTower S.k S.E N] (f : K →ₐ[S.E] N) {H :
+        Set (S.G.RationalPoint2 S.E)} {δ : S.G.RationalPoint2 K} (hδ : S.zariskiDominated H δ) :
     S.zariskiDominated H (S.G.map S.homogeneous (f.restrictScalars S.k) δ) := by
   intro q e hq hEvalZero
   have hy := S.G.map_has_coords S.homogeneous (f.restrictScalars S.k) (RationalPoint2.has_rep δ)
@@ -168,8 +169,10 @@ private theorem aeval_law_zero_of_dominated_sub {N : Type} [Field N] [Algebra S.
     exact (aeval_eq_zero_iff_of_has_coords2 S (RationalPoint2.has_rep _) hs hq).1 (hAB q e hq hEvalZero)
 
 private theorem zariski_dominated_sub {M : Type} [Field M] [Algebra S.k M] [Algebra S.E M] [IsScalarTower S.k S.E M]
-    (H : AddSubgroup (S.G.RationalPoint2 S.E)) {δ δ' : S.G.RationalPoint2 M} (hδ : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ)
-    (hDiffPos : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ') : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) (δ - δ') := by
+    (H : AddSubgroup (S.G.RationalPoint2 S.E)) {δ δ' : S.G.RationalPoint2 M} (hδ : S.zariskiDominated (H :
+        Set (S.G.RationalPoint2 S.E)) δ)
+    (hDiffPos : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) δ') : S.zariskiDominated (H :
+        Set (S.G.RationalPoint2 S.E)) (δ - δ') := by
   intro q e hq hEvalZero
   have hX : ∀ (w : Fin (S.r + 1) → M) (z : Fin (S.r + 1) → M),
       (fun s => aeval z (Sum.elim X (fun m => C (w m)) s)) = Sum.elim z w := by
@@ -204,9 +207,11 @@ private theorem zariski_dominated_sub {M : Type} [Field M] [Algebra S.k M] [Alge
     exact hMemStep hx h hh s hs j
   obtain ⟨j, l, hjl⟩ := S.G.complete M δ δ' _ _ (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ')
   have hs := S.G.sound M δ δ' _ _ (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ') j l hjl
-  exact (aeval_eq_zero_iff_of_has_coords2 S hs (RationalPoint2.has_rep _) hq).1 (hXLeNull (RationalPoint2.has_rep δ) (RationalPoint2.has_rep δ') j)
+  exact (aeval_eq_zero_iff_of_has_coords2 S hs (RationalPoint2.has_rep _) hq).1 (hXLeNull (RationalPoint2.has_rep δ)
+      (RationalPoint2.has_rep δ') j)
 
-theorem zariski_dominated_map_sub_map (H : AddSubgroup (S.G.RationalPoint2 S.E)) {K K' K₂ : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
+theorem zariski_dominated_map_sub_map (H : AddSubgroup (S.G.RationalPoint2 S.E)) {K K' K₂ : Type} [Field K]
+    [Algebra S.k K] [Algebra S.E K]
     [IsScalarTower S.k S.E K] [Field K'] [Algebra S.k K'] [Algebra S.E K'] [IsScalarTower S.k S.E K'] [Field K₂]
     [Algebra S.k K₂] [Algebra S.E K₂] [IsScalarTower S.k S.E K₂] (i : K →ₐ[S.E] K₂) (i' : K' →ₐ[S.E] K₂)
     (hi : Function.Injective (Algebra.TensorProduct.productMap i i')) {P : S.G.RationalPoint2 K} {P' : S.G.RationalPoint2 K'}
@@ -216,7 +221,8 @@ theorem zariski_dominated_map_sub_map (H : AddSubgroup (S.G.RationalPoint2 S.E))
   zariski_dominated_sub S H (zariski_dominated_map S i hP) (zariski_dominated_map S i' hP')
 
 theorem zariski_dominated_add_const (H : AddSubgroup (S.G.RationalPoint2 S.E)) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K]
-    [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K} (hP : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) P) {c : S.G.RationalPoint2 S.E}
+    [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K} (hP : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) P)
+        {c : S.G.RationalPoint2 S.E}
     (hc : c ∈ H) : S.zariskiDominated (H : Set (S.G.RationalPoint2 S.E)) (P + S.const K c) := by
   have := zariski_dominated_sub S H hP (zariski_dominated_const S (N := K) (H.neg_mem hc))
   rwa [map_neg, sub_neg_eq_add] at this

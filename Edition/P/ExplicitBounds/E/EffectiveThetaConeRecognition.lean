@@ -8,8 +8,8 @@ import P.ExplicitBounds.E.EffectiveThetaNullVanishingBounds
 
 section
 
-open ArithBounds.ThetaUniformization ArithBounds.importedTwoVarietyStatement
-namespace ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+open ArithBounds.ThetaUniformization ArithBounds.Embedding6
+namespace ArithBounds.CoordinateBoundParameters.Torsion7
 
 open Matrix Filter Topology
 open scoped ComplexOrder
@@ -141,9 +141,9 @@ theorem ThetaAction.exists_algebraic_theta_action [NumberField M] {j : RealCoord
     conv_rhs => rw [← this, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
   have lw : ∀ (γ : absoluteFixingGroup M') (N : ℕ), N ≠ 0 → ∃ U, respectsThetaAndPairingOnTorsion E θ γ.1 N U ∧
       ∀ a : RationalCoordinatePair (Fin g), N • a ∈ integerLattice2 _ → φ (s γ) (π a) = π (U a) :=
-        fun γ N hPos13 => by
+        fun γ N hNNe6 => by
     obtain ⟨U, d, u₁, secondVolume, u₃⟩ := key (s γ)
-      (fun z hz => by rw [hs, γ.2 z (hM z (Finset.mem_union_left _ hz))]) n₀ N n0 hPos13
+      (fun z hz => by rw [hs, γ.2 z (hM z (Finset.mem_union_left _ hz))]) n₀ N n0 hNNe6
       fun b hb => hS _ (fun z hz => by rw [hs, γ.2 z (hM z (Finset.mem_union_right _ hz))]) b hb
     have d0 : d ≠ 0 := fun c => (map_ne_zero (s γ).1).2 scaled_C_zero_add_beta_le_C_zero_aux (by rw [secondVolume a₀ hn, c, zero_mul])
     refine ⟨U, ⟨u₁, fun a ha => ⟨e.injective ?_, fun b hb => e.injective ?_⟩⟩,
@@ -153,8 +153,8 @@ theorem ThetaAction.exists_algebraic_theta_action [NumberField M] {j : RealCoord
       exact (u₃ a ha).2.2 b hb
   have ex' : ∀ (γ : absoluteFixingGroup M') a, ∃ a', φ (s γ) (π a) = π a' ∧ (a ∈ integerLattice2 _ →
     a' ∈ integerLattice2 _) := fun γ a => by
-    obtain ⟨N, hPos13, hN⟩ := exists_nsmul_mem_lattice a
-    obtain ⟨U, u1, hLeMul3⟩ := lw γ N hPos13
+    obtain ⟨N, hNNe6, hN⟩ := exists_nsmul_mem_lattice a
+    obtain ⟨U, u1, hLeMul3⟩ := lw γ N hNNe6
     exact ⟨U a, hLeMul3 a hN, u1.1 a⟩
   let α : absoluteFixingGroup M' → π.range →+ π.range := fun γ =>
     ((φ (s γ)).toAddMonoidHom.comp π.range.subtype).codRestrict _ (by
@@ -176,16 +176,16 @@ theorem ThetaAction.exists_algebraic_theta_action [NumberField M] {j : RealCoord
   replace hΦ : ∀ γ (a a' : RationalCoordinatePair (Fin g)), φ (s γ) (π a) = π a' → Φ γ a = a' :=
     fun γ a a' q => hΦ γ a a' (Subtype.ext q)
   refine ⟨_, E, θ, M', inferInstance, Φ, le, scaled_C_zero_add_beta_le_C_zero_aux, ⟨h.sg, hE, fun a => by
-    rw [hθ, mul_div_cancel₀ _ scaled_C_zero_add_beta_le_C_zero_aux]⟩, ⟨fun γ N hPos13 => (lw γ N hPos13).imp fun U u =>
-      ⟨u.1, fun a ha => hΦ γ a _ (u.2 a ha)⟩, fun N hPos13 => ?_⟩, fun γ σ q a a' c =>
+    rw [hθ, mul_div_cancel₀ _ scaled_C_zero_add_beta_le_C_zero_aux]⟩, ⟨fun γ N hNNe6 => (lw γ N hNNe6).imp fun U u =>
+      ⟨u.1, fun a ha => hΦ γ a _ (u.2 a ha)⟩, fun N hNNe6 => ?_⟩, fun γ σ q a a' c =>
       hΦ γ a a' ((ind _ σ (fun z => by rw [hs, q]) a).trans c)⟩
-  obtain ⟨Z, hDataZ⟩ := exists_finset_fixing_rational_torsion h hPos13
+  obtain ⟨Z, hDataZ⟩ := exists_finset_fixing_rational_torsion h hNNe6
   refine ⟨Z, fun γ q y hy => ?_⟩
   induction y using QuotientAddGroup.induction_on with | H a => ?_
   exact hΦ γ a a (hDataZ _ (fun z hz => by rw [hs, q z hz]) a
     ((QuotientAddGroup.eq_zero_iff (N • a)).1 hy))
 
-end ArithBounds.CoordinateBoundParameters.QuadraticPackingNormalForm
+end ArithBounds.CoordinateBoundParameters.Torsion7
 
 end
 
@@ -195,7 +195,7 @@ section
 open ArithBounds.EffectiveBounds ArithBounds.IsDecidableDiophantine
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -322,7 +322,7 @@ theorem exists_computable_cone_degree :
   refine ⟨c⁻¹, Ω, inv_ne_zero c₀, s, fun b => ?_⟩
   rw [congrFun t b, Pi.smul_apply, smul_eq_mul, inv_mul_cancel_left₀ c₀, thetaValueVector]
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -331,7 +331,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+namespace ArithBounds.CoordinateBoundParameters.oddChar
 
 variable {k k' : Type} [Field k] [Field k'] {g r D : ℕ} {N : ℕ∞} {ζ : k}
 section
@@ -375,7 +375,7 @@ theorem exists_computable_recognition_bound :
       SatisfiesThetaRelations2 ζ (D (g + r)) ⊤ y → HasComplexThetaRealization e y :=
         Cone.exists_computable_cone_degree
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity
+end ArithBounds.CoordinateBoundParameters.oddChar
 
 end
 

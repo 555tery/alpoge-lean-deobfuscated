@@ -68,9 +68,9 @@ theorem mem_closure_iff_forall_valuationSubring (E : FieldArithmeticInputs) (O :
     f ∈ integralClosureAdjoin k t ↔ ∀ W : ValuationSubring K, Over k W → t ∈ W → f ∈ W := by
   refine ⟨fun hf W hW htMemW => mem_valuation_of_integral_adjoin hW htMemW hf, fun h => ?_⟩
   have hA := closure_dedekind_finite_type E ht
-  have := hA.dedekind
+  have := hA.isDedekind
   have := hA.fraction
-  refine (O K (integralClosureAdjoin k t).toSubring hA.dedekind hA.fraction).1 (integralClosureAdjoin k t).toSubring le_rfl f
+  refine (O K (integralClosureAdjoin k t).toSubring hA.isDedekind hA.fraction).1 (integralClosureAdjoin k t).toSubring le_rfl f
     fun W hW => h W (fun c => hW ((integralClosureAdjoin k t).algebraMap_mem c)) (hW (self_mem_closure7 t))
 
 end

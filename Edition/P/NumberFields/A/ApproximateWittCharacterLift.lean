@@ -46,11 +46,11 @@ end ApproximateCharacterLift
 open ApproximateCharacterLift in
 theorem approximate_character_lift (h1 : WittRepresentationFactorization) (h2 : NegativePrefixDegreeBound) (h3 : PrefixCancellation) (h4 : TailPolynomialEvaluation) (h5 : RefactorizationErrorBound) :
     ApproximateCharacterLift := by
-  intro p _ ι _ _ dep K _ _ _ _ c hc E _ _ D t ht hEstimate
+  intro p _ ι _ _ dep K _ _ _ _ c hc E _ _ D t ht hSpec
   obtain ⟨A, _, _, f, T, hf, hT, hcoeff, hLast⟩ := ht.exists_universal_realization
-  obtain ⟨n, M, h, hM, hEventually21⟩ := h1 p dep c K A E D t ht f T hc hEstimate hf hT hcoeff hLast
+  obtain ⟨n, M, h, hM, hBound⟩ := h1 p dep c K A E D t ht f T hc hSpec hf hT hcoeff hLast
   obtain ⟨M', ν, g⟩ := h.exists_refactorization hc
-  refine ⟨_, _, lift_of_digit_factorization hc h g hM (representation_val_integer_point hEventually21), fun x y hxy => ?_⟩
+  refine ⟨_, _, lift_of_digit_factorization hc h g hM (representation_val_integer_point hBound), fun x y hxy => ?_⟩
   have hR : IsAdditiveRelation fun u w : CoordIndex dep → ℕ => ∀ β, w β ≤ u β :=
     ⟨fun _ => le_rfl, fun _ _ _ _ h h' β => add_le_add (h β) (h' β)⟩
   refine ⟨f (∏ β, negativePrefixProduct c D n β (x β)), (mem_pullbackFiltration_iff ht).1 ?_, ?_⟩
@@ -60,7 +60,7 @@ theorem approximate_character_lift (h1 : WittRepresentationFactorization) (h2 : 
         · simpa [e] using hw.1
         · simp [hw.2 γ e]) (h2 p dep c K A (weightedColumnBlocks ht f) D n h hc β (x β))
     rwa [Finset.univ_sum_single fun β : CoordIndex dep => 2 * p ^ (D + β.1.2)] at this
-  · rw [AlgHom.comp_apply, aeval_witt_character_polynomial, hEventually21, ← map_mul, ← Finset.prod_mul_distrib,
+  · rw [AlgHom.comp_apply, aeval_witt_character_polynomial, hBound, ← map_mul, ← Finset.prod_mul_distrib,
       Finset.prod_congr rfl fun β _ => h3 p dep c K A (weightedColumnBlocks ht f) D n h hc β (x β) M (hM β),
       ← h4 p dep c K A (weightedColumnBlocks ht f) D n h hc y x hxy, ← map_sub]
     exact (mem_pullbackFiltration_iff ht).1 (h5 p dep c K A (weightedColumnBlocks ht f) D n M' ν g h hc y)

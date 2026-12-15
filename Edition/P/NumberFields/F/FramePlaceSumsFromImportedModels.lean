@@ -7,8 +7,8 @@ import P.NumberFields.E.ExplicitHeightReductionStatements
 import P.Vojta.F.FrameSpecializationAndDeterminantSigns
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
-open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2
+open StatementData NumberField Height MvPolynomial Module ArithmeticCore.V ArithmeticCore.V.Derivations2
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
 open ArithmeticCore.V.Vojta (Good Lift Bounded2 ImportedModelSize AlgOfSize2 IndependentParameterField)
@@ -258,4 +258,4 @@ theorem chart_transfer_of_model_and_gate : FrameRelationOfImportedModel := by
   have h2 := iterate_le_lift_of_le_ninety_nine hL (k := 2) (by norm_num) g₁
   simpa using h2
 
-end ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2
+end ArithmeticCore.NumberFields.Constants2.ExplicitInequalities2

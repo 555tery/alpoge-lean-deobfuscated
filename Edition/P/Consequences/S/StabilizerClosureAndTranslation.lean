@@ -51,7 +51,8 @@ theorem const_self3 (c : S.G.RationalPoint2 S.E) : S.const S.E c = c := by
   simp only [IsScalarTower.toAlgHom_apply, Algebra.algebraMap_self, RingHom.id_apply] at this
   exact RationalPoint2.Has2.ext this (RationalPoint2.has_rep c)
 
-theorem zariskiClosure_translate {A : Set (S.G.RationalPoint2 S.E)} {δ : S.G.RationalPoint2 K} (h : S.zariskiDominated A δ) (b : S.G.RationalPoint2 S.E) :
+theorem zariskiClosure_translate {A : Set (S.G.RationalPoint2 S.E)} {δ : S.G.RationalPoint2 K} (h :
+    S.zariskiDominated A δ) (b : S.G.RationalPoint2 S.E) :
     S.zariskiDominated ((· + b) '' A) (δ + S.const K b) := by
   intro q e hq hEvalZero
   have hEvalVanish : ∀ p ∈ A, aeval (p + b).1.rep q = 0 := fun p hp => hEvalZero _ ⟨p, hp, rfl⟩

@@ -10,7 +10,7 @@ public import P.Arithmetic.I.InertiaFixedIntegralValuation
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 def InertiaGeneratorForLargePrimes : Prop :=
@@ -106,4 +106,4 @@ def LocalCoordinateChoice : Prop :=
 
 def LocalDeterminantInputsImply : Prop := InertiaPreservesValuation → OrbitSumReconstruction → OrbitBaseOrderLowerBound → DeterminantRowSelection → LocalCoordinateChoice → LocalOrbitDeterminantBound
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

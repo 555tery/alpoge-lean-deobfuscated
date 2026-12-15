@@ -49,8 +49,8 @@ theorem weighted_shifted_relation_bounds2 : WeightedShiftedRelationBounds := by
 
 open WeightedRelationEstimates in
 theorem e2 : WeightedShiftedRelationTriangle := by
-  intro A m φ U U' uDoublePrime hφ
+  intro A m φ U U' hUSpec hφ
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-  exact factor_log_sum_le fun ℓ => LocalRelations.localShiftedRel_triangle ℓ (mul_factorization_nonneg hφ ℓ) U U' uDoublePrime
+  exact factor_log_sum_le fun ℓ => LocalRelations.localShiftedRel_triangle ℓ (mul_factorization_nonneg hφ ℓ) U U' hUSpec
 
 end ArithmeticCore.E.Preliminaries

@@ -28,26 +28,26 @@ def HallConjecture2 : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, ∀ x y : ℤ, x ^ 3 ≠ y ^ 2 →
     |(x : ℝ)| ≤ C * |((x ^ 3 - y ^ 2 : ℤ) : ℝ)| ^ (2 + δ)
 
-def AbcImpliesHall : Prop := AbcConjecture → HallConjecture2
+def AbcImpliesHall : Prop := ExplicitEstimateStatements → HallConjecture2
 
 def PrimitiveWeightedRadicalBound : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, ∀ x y : ℤ, x ^ 3 ≠ y ^ 2 → IsFourthSixthPrimitive x y →
     ((max (max (|x| ^ 3) (y ^ 2)) |x ^ 3 - y ^ 2| : ℤ) : ℝ) ≤
       C * (weightedRadical x (x ^ 3 - y ^ 2) : ℝ) ^ (6 + δ)
 
-def AbcImpliesPrimitiveRadicalBound : Prop := AbcConjecture → PrimitiveWeightedRadicalBound
+def AbcImpliesPrimitiveRadicalBound : Prop := ExplicitEstimateStatements → PrimitiveWeightedRadicalBound
 
 def SzpiroDiscriminantBound : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, ∀ W : WeierstrassCurve ℤ, W.Δ ≠ 0 → ImportedIsGloballyMinimal W →
     (|W.Δ| : ℝ) ≤ C * (curveWeightedRadical W : ℝ) ^ (6 + δ)
 
-def AbcImpliesSzpiro : Prop := AbcConjecture → SzpiroDiscriminantBound
+def AbcImpliesSzpiro : Prop := ExplicitEstimateStatements → SzpiroDiscriminantBound
 
 def SzpiroInvariantBound : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, ∀ W : WeierstrassCurve ℤ, W.Δ ≠ 0 → ImportedIsGloballyMinimal W →
     ((max (max (|W.c₄| ^ 3) (W.c₆ ^ 2)) |W.Δ| : ℤ) : ℝ) ≤ C * (curveWeightedRadical W : ℝ) ^ (6 + δ)
 
-def AbcImpliesInvariantBound : Prop := AbcConjecture → SzpiroInvariantBound
+def AbcImpliesInvariantBound : Prop := ExplicitEstimateStatements → SzpiroInvariantBound
 
 def BoundedRadicalInvariantFiniteness : Prop :=
   ∀ X : ℕ, {q : ℤ × ℤ | ∃ W : WeierstrassCurve ℤ, W.Δ ≠ 0 ∧ ImportedIsGloballyMinimal W ∧

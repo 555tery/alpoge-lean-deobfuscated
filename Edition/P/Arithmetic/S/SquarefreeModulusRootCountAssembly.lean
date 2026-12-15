@@ -22,7 +22,8 @@ theorem prod_primeFactors_pow_le (n k : ℕ) (hn : n ≠ 0) : ∏ p ∈ n.primeF
 end SquarefreeModulusRootCountBound
 
 open SquarefreePowerRootCountBound SquarefreeModulusRootCountBound in
-theorem squarefree_root_count_of_local_bounds (hM : RootCountMultiplicative) (hB : BoundedDerivativeBezout2) (hP : PrimeRootCountDegreeBound)
+theorem squarefree_root_count_of_local_bounds (hM : RootCountMultiplicative) (hB : BoundedDerivativeBezout2)
+    (hP : PrimeRootCountDegreeBound)
     (hL : PrimePowerRootCountBound) : SquarefreeModulusRootCountBound := by
   classical
   intro f H k hsep hdeg hH hk d hd

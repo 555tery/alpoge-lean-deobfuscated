@@ -11,19 +11,19 @@ public import P.Arithmetic.C.CoeffL1NormCalculus
 
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3
-open ArithmeticCore.UniformSelection.HeightDescent (coeffNatAbsSum5)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst RegularSystemExtension)
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Main7
+open ArithmeticCore.UniformSelection.PolyNorms (coeffNatAbsSum5)
+open ArithmeticCore.V.Main7.SubstMap (subst RegularSystemExtension)
 open Fintype (card)
 
 namespace GermPointExtensionReduction
 
 private theorem small_mono12 {σ : Type} {X b b' : ℕ} (hX : 1 ≤ X) (hb : b ≤ b') {P : MvPolynomial σ ℤ}
-    (hP : UniformSelection.HeightDescent.Small2 X b P) : UniformSelection.HeightDescent.Small2 X b' P :=
+    (hP : UniformSelection.PolyNorms.Small2 X b P) : UniformSelection.PolyNorms.Small2 X b' P :=
   ⟨hP.1.trans hb, hP.2.trans (Nat.pow_le_pow_right hX hb)⟩
 
 private theorem small_rename_of_injective {σ σ' : Type} {f : σ → σ'} (hf : Function.Injective f) {X b : ℕ}
-    {P : MvPolynomial σ ℤ} (hP : UniformSelection.HeightDescent.Small2 X b P) : UniformSelection.HeightDescent.Small2 X b (rename f P) := by
+    {P : MvPolynomial σ ℤ} (hP : UniformSelection.PolyNorms.Small2 X b P) : UniformSelection.PolyNorms.Small2 X b (rename f P) := by
   classical
   refine ⟨(totalDegree_rename_le f P).trans hP.1, ?_⟩
   have h : coeffNatAbsSum5 (rename f P) = coeffNatAbsSum5 P := by
@@ -34,11 +34,11 @@ private theorem small_rename_of_injective {σ σ' : Type} {f : σ → σ'} (hf :
   exact hP.2
 
 private theorem small_var {σ : Type} {B b : ℕ} (hB : 1 ≤ B) (hb : 1 ≤ b) (i : σ) :
-    UniformSelection.HeightDescent.Small2 B b (X i : MvPolynomial σ ℤ) := by
+    UniformSelection.PolyNorms.Small2 B b (X i : MvPolynomial σ ℤ) := by
   classical
   refine ⟨by rw [totalDegree_X]; exact hb, ?_⟩
   have h : coeffNatAbsSum5 (X i : MvPolynomial σ ℤ) = 1 := by
-    rw [X, ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_monomial]
+    rw [X, ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_monomial]
     rfl
   rw [h]
   exact Nat.one_le_pow _ _ hB
@@ -94,8 +94,8 @@ private theorem iterate_pderiv_degree_and_coeff_l1_norm_le2 {τ : Type} (i : τ)
   | zero => exact ⟨hP, by simp⟩
   | succ k ih =>
     rw [Function.iterate_succ_apply']
-    refine ⟨(ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.total_degree_pderiv_le _ i).trans ih.1,
-      (ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates.coeff_l1_norm_pderiv_le4 _ i).trans ?_⟩
+    refine ⟨(ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.total_degree_pderiv_le _ i).trans ih.1,
+      (ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates.coeff_l1_norm_pderiv_le4 _ i).trans ?_⟩
     calc _ ≤ b * (b ^ k * coeffNatAbsSum5 P) := Nat.mul_le_mul ih.1 ih.2
       _ = b ^ (k + 1) * coeffNatAbsSum5 P := by ring
 
@@ -112,27 +112,27 @@ private theorem pow_mul_pow_le_pow_sq2 {X b k : ℕ} (hX : 2 ≤ X) (hk : k < b)
         ring
 
 private theorem exists_small_simple_root_relation [CharZero K] (hy : AlgebraicIndependent ℚ y) {X L : ℕ} (hX : 2 ≤ X) {f : K}
-    (hf : Sized2 X L y f) : ∃ Q : MvPolynomial (Option σ) ℤ, UniformSelection.HeightDescent.Small2 X (size (L + 1)) Q ∧
+    (hf : Sized2 X L y f) : ∃ Q : MvPolynomial (Option σ) ℤ, UniformSelection.PolyNorms.Small2 X (size (L + 1)) Q ∧
       aeval (fun o : Option σ => o.elim f y) Q = 0 ∧ aeval (fun o : Option σ => o.elim f y) (pderiv none Q) ≠ 0 := by
-  obtain ⟨H, hHNonneg, hHs, hHx⟩ := hf
+  obtain ⟨H, hHNeZero, hHs, hHEval2⟩ := hf
   set q := specializeToUnivariate2 y H with hq
   have hinj : Function.Injective (aeval y : MvPolynomial σ ℤ →ₐ[ℤ] K) :=
     hy.restrictScalars (R := ℤ) (RingHom.injective_int (algebraMap ℤ ℚ))
-  have hqPos2 : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr (EmbeddingLike.map_ne_zero_iff.mpr hHNonneg)
-  have hRoot5 : q.IsRoot f := by rw [Polynomial.IsRoot, hq, eval_as_univariate]; exact hHx
+  have hqNeZero : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr (EmbeddingLike.map_ne_zero_iff.mpr hHNeZero)
+  have hqRoot : q.IsRoot f := by rw [Polynomial.IsRoot, hq, eval_as_univariate]; exact hHEval2
   set m := q.rootMultiplicity f with hmDef
-  have hm : 0 < m := (Polynomial.rootMultiplicity_pos hqPos2).mpr hRoot5
-  have hNonzero : (Polynomial.derivative^[m] q).eval f ≠ 0 := by
+  have hm : 0 < m := (Polynomial.rootMultiplicity_pos hqNeZero).mpr hqRoot
+  have hDerivEvalNe : (Polynomial.derivative^[m] q).eval f ≠ 0 := by
     rw [hmDef, Polynomial.eval_iterate_derivative_rootMultiplicity]
-    exact smul_ne_zero (Nat.factorial_ne_zero _) (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero f hqPos2)
+    exact smul_ne_zero (Nat.factorial_ne_zero _) (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero f hqNeZero)
   have hmb : m ≤ size L := by
-    have hdeg : m ≤ q.natDegree := by
+    have hmLeDeg : m ≤ q.natDegree := by
       by_contra h
-      exact hNonzero (by rw [Polynomial.iterate_derivative_eq_zero (by omega)]; simp)
-    refine hdeg.trans (Polynomial.natDegree_map_le.trans ?_)
+      exact hDerivEvalNe (by rw [Polynomial.iterate_derivative_eq_zero (by omega)]; simp)
+    refine hmLeDeg.trans (Polynomial.natDegree_map_le.trans ?_)
     rw [natDegree_optionEquivLeft]
     exact (degreeOf_le_totalDegree H none).trans hHs.1
-  have hIterate : ∀ k, specializeToUnivariate2 y ((pderiv none)^[k] H) = Polynomial.derivative^[k] q := by
+  have hDerivComm : ∀ k, specializeToUnivariate2 y ((pderiv none)^[k] H) = Polynomial.derivative^[k] q := by
     intro k
     induction k with
     | zero => rfl
@@ -142,11 +142,11 @@ private theorem exists_small_simple_root_relation [CharZero K] (hy : AlgebraicIn
     rw [size_succ_eq_mul_self]
     refine ⟨h1.trans (Nat.le_mul_of_pos_right _ (by unfold size; positivity)), h2.trans ?_⟩
     exact (Nat.mul_le_mul_left _ hHs.2).trans (pow_mul_pow_le_pow_sq2 hX (by omega))
-  · rw [← eval_as_univariate, hIterate]
+  · rw [← eval_as_univariate, hDerivComm]
     exact Polynomial.isRoot_iterate_derivative_of_lt_rootMultiplicity (by omega)
   · have hsucc : m - 1 + 1 = m := by omega
-    rw [← Function.iterate_succ_apply' (pderiv none), ← eval_as_univariate, hIterate, Nat.succ_eq_add_one, hsucc]
-    exact hNonzero
+    rw [← Function.iterate_succ_apply' (pderiv none), ← eval_as_univariate, hDerivComm, Nat.succ_eq_add_one, hsucc]
+    exact hDerivEvalNe
 
 end Simple
 
@@ -158,21 +158,21 @@ private theorem val_eq_phi_of_mem7 {K F : Type} [Field K] [Field F] (z : Rationa
 
 private theorem aeval_mem_and_val_aeval15 {K F ι : Type} [Field K] [Field F] (z : RationalPoint2 K F) {y : ι → K} (hy : ∀ i, y i ∈ z.A)
     (P : MvPolynomial ι ℤ) : aeval y P ∈ z.A ∧ z.val (aeval y P) = aeval (z.val ∘ y) P := by
-  set Y_eq_A : ι → z.A := fun i => ⟨y i, hy i⟩
-  have h1 : ∀ P : MvPolynomial ι ℤ, aeval y P = ((aeval Y_eq_A P : z.A) : K) := by
+  set yA : ι → z.A := fun i => ⟨y i, hy i⟩
+  have h1 : ∀ P : MvPolynomial ι ℤ, aeval y P = ((aeval yA P : z.A) : K) := by
     intro P
     induction P using MvPolynomial.induction_on with
     | C a => simp
     | add p q hp hq => simp [hp, hq]
-    | mul_X p n hp => simp [hp, Y_eq_A]
-  have h2 : ∀ P : MvPolynomial ι ℤ, z.φ (aeval Y_eq_A P) = aeval (z.val ∘ y) P := by
+    | mul_X p n hp => simp [hp, yA]
+  have h2 : ∀ P : MvPolynomial ι ℤ, z.φ (aeval yA P) = aeval (z.val ∘ y) P := by
     intro P
     induction P using MvPolynomial.induction_on with
     | C a => simp
     | add p q hp hq => simp [hp, hq]
-    | mul_X p n hp => simp [hp, Y_eq_A, val_eq_phi_of_mem7 z (hy n)]
+    | mul_X p n hp => simp [hp, yA, val_eq_phi_of_mem7 z (hy n)]
   rw [h1]
-  exact ⟨(aeval Y_eq_A P).2, by rw [val_eq_phi_of_mem7 z (aeval Y_eq_A P).2]; exact h2 P⟩
+  exact ⟨(aeval yA P).2, by rw [val_eq_phi_of_mem7 z (aeval yA P).2]; exact h2 P⟩
 
 private theorem sum_mul_eq_sum_compl_of_zero_on2 {τ R : Type} [Fintype τ] [DecidableEq τ] [CommRing R] (U : Finset τ) (v B : τ → R)
     (hWitness : ∀ l ∈ U, v l = 0) : ∑ l, v l * B l = ∑ l : {l // l ∉ U}, B l * v l := by
@@ -185,26 +185,26 @@ private theorem eq_zero_of_specialized_kernel_trivial {K F τ : Type} [Field K] 
     (hF : ∀ v : τ → F, (∀ l ∈ U, v l = 0) → (∀ i ∉ U, ∑ l, v l * z.val (A i l) = 0) → v = 0)
     (w : τ → K) (hw : ∀ l ∈ U, w l = 0) (hs : ∀ i ∉ U, ∑ l, w l * A i l = 0) : w = 0 := by
   classical
-  let MeasureStatement : Matrix {l // l ∉ U} {l // l ∉ U} z.A := fun i l => ⟨A i l, hA i l⟩
-  have hDetAux4 : MeasureStatement.det ≠ 0 := by
+  let subMatrix : Matrix {l // l ∉ U} {l // l ∉ U} z.A := fun i l => ⟨A i l, hA i l⟩
+  have hDetNeZero : subMatrix.det ≠ 0 := by
     intro h0
-    have hF0 : (z.φ.mapMatrix MeasureStatement).det = 0 := by rw [← RingHom.map_det, h0, map_zero]
+    have hF0 : (z.φ.mapMatrix subMatrix).det = 0 := by rw [← RingHom.map_det, h0, map_zero]
     obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hF0
     set v : τ → F := fun l => if h : l ∈ U then 0 else u ⟨l, h⟩
-    have hNz2 : ∀ l ∈ U, v l = 0 := fun l hl => by simp [v, hl]
+    have hvZeroOnU : ∀ l ∈ U, v l = 0 := fun l hl => by simp [v, hl]
     have hWitness : v = 0 := by
-      refine hF v hNz2 (fun i hi => ?_)
-      rw [sum_mul_eq_sum_compl_of_zero_on2 U v _ hNz2]
-      have hAction4 := congrFun hu ⟨i, hi⟩
-      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply, RingHom.mapMatrix_apply, Matrix.map_apply] at hAction4
-      rw [← hAction4]
+      refine hF v hvZeroOnU (fun i hi => ?_)
+      rw [sum_mul_eq_sum_compl_of_zero_on2 U v _ hvZeroOnU]
+      have hComponent := congrFun hu ⟨i, hi⟩
+      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply, RingHom.mapMatrix_apply, Matrix.map_apply] at hComponent
+      rw [← hComponent]
       refine Finset.sum_congr rfl fun l _ => ?_
-      simp [v, l.2, val_eq_phi_of_mem7 z (hA i l), MeasureStatement]
+      simp [v, l.2, val_eq_phi_of_mem7 z (hA i l), subMatrix]
     exact hu0 (funext fun l => by simpa [v, l.2] using congrFun hWitness l)
-  have hK : ((z.A.subtype).mapMatrix MeasureStatement).det ≠ 0 := by
+  have hK : ((z.A.subtype).mapMatrix subMatrix).det ≠ 0 := by
     rw [← RingHom.map_det]
     intro h
-    exact hDetAux4 (Subtype.ext (by simpa using h))
+    exact hDetNeZero (Subtype.ext (by simpa using h))
   have hw' : (fun l : {l // l ∉ U} => w l) = 0 := by
     refine Matrix.eq_zero_of_mulVec_eq_zero hK (funext fun i => ?_)
     have h := hs i i.2
@@ -255,19 +255,19 @@ private theorem pderiv_subst {π ι F : Type} [Field F] (p : π → F) (l : ι) 
 private theorem is_algebraic_adjoin_of_sized {σ K : Type} [Field K] [CharZero K] {y : σ → K} {X L : ℕ} {f : K}
     (hy : AlgebraicIndependent ℚ y) (hf : Sized2 X L y f) :
     IsAlgebraic (IntermediateField.adjoin ℚ (Set.range y)) f := by
-  obtain ⟨H, hH, -, hZeroTerm⟩ := hf
+  obtain ⟨H, hH, -, hHEval⟩ := hf
   by_contra hna
-  have hStepError : Transcendental (Algebra.adjoin ℚ (Set.range y)) f := fun halg =>
+  have hTransc : Transcendental (Algebra.adjoin ℚ (Set.range y)) f := fun halg =>
     hna (IsAlgebraic.tower_top_of_subalgebra_le (IntermediateField.algebra_adjoin_le_adjoin ℚ (Set.range y)) halg)
-  have hind := (AlgebraicIndependent.option_iff_transcendental hy f).2 hStepError
+  have hind := (AlgebraicIndependent.option_iff_transcendental hy f).2 hTransc
   have h0 : MvPolynomial.map (algebraMap ℤ ℚ) H = 0 :=
-    hind.eq_zero_of_aeval_eq_zero _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hZeroTerm)
+    hind.eq_zero_of_aeval_eq_zero _ (by rw [MvPolynomial.aeval_map_algebraMap]; exact hHEval)
   exact hH (MvPolynomial.map_injective _ (RingHom.injective_int (algebraMap ℤ ℚ)) (by rw [h0, map_zero]))
 
 private theorem is_algebraic_map_of_maps_to {A B : Type} [Field A] [Field B] [CharZero A] [CharZero B] (φ : A →+* B)
     {E : IntermediateField ℚ A} {E' : IntermediateField ℚ B} (h : ∀ y ∈ E, φ y ∈ E') {x : A}
     (hx : IsAlgebraic E x) : IsAlgebraic E' (φ x) := by
-  obtain ⟨q, hq, hEvalQ2⟩ := hx
+  obtain ⟨q, hq, hqSpec⟩ := hx
   let ψ : E →+* E' :=
     { toFun := fun y => ⟨φ y, h y y.2⟩
       map_one' := Subtype.ext (map_one φ)
@@ -276,7 +276,7 @@ private theorem is_algebraic_map_of_maps_to {A B : Type} [Field A] [Field B] [Ch
       map_add' := fun a b => Subtype.ext (map_add φ (a : A) b) }
   refine ⟨q.map ψ, (Polynomial.map_ne_zero_iff ψ.injective).2 hq, ?_⟩
   have hcomp : (algebraMap E' B).comp ψ = φ.comp (algebraMap E A) := by ext y; rfl
-  rw [Polynomial.aeval_def, Polynomial.eval₂_map, hcomp, ← Polynomial.hom_eval₂, ← Polynomial.aeval_def, hEvalQ2,
+  rw [Polynomial.aeval_def, Polynomial.eval₂_map, hcomp, ← Polynomial.hom_eval₂, ← Polynomial.aeval_def, hqSpec,
     map_zero]
 
 private def comapIntermediateField {A B : Type} [Field A] [Field B] [CharZero A] [CharZero B] (φ : A →+* B) (M : Subfield B) :
@@ -291,7 +291,7 @@ end GermPointExtensionReduction
 
 open GermPointExtensionReduction in
 theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
-  intro hSizeAux hDE hDX hES F₀ F _ _ _ _ 𝒢 a X L π τ _ _ p U ρ ω hsa hLimitEq hX hcard hp hρ het
+  intro hSizeAu hDE hDX hES F₀ F _ _ _ _ 𝒢 a X L π τ _ _ p U ρ ω hsa hLimitEq hX hcard hp hρ het
   classical
   let z₀ : RationalPoint2 𝒢.K F := ⟨𝒢.z.A, (algebraMap F₀ F).comp 𝒢.z.φ⟩
   have hz₀ : ∀ x, z₀.val x = algebraMap F₀ F (𝒢.z.val x) := by
@@ -300,86 +300,86 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
     · rw [val_eq_phi_of_mem7 z₀ hx, val_eq_phi_of_mem7 𝒢.z hx]
       rfl
     · simp [RationalPoint2.val, hx, z₀]
-  have hRegular6 : IsRegularSystemAt U (fun i => subst (z₀.val ∘ p) (ρ i)) ω := by
+  have hSmallSubst : IsRegularSystemAt U (fun i => subst (z₀.val ∘ p) (ρ i)) ω := by
     have hc : z₀.val ∘ p = fun k => algebraMap F₀ F (𝒢.z.val (p k)) := funext fun k => hz₀ (p k)
     rw [hc]
     exact het
-  obtain ⟨K', hK', hA', x', z', hloc, hVal2, hx', heq, hind, htop⟩ :=
-    hSizeAux 𝒢.K F π τ z₀ p U ρ ω (fun k => (hp k).1) 𝒢.rescaleUnit hRegular6
+  obtain ⟨K', hK', hA', x', z', hloc, hzSpec, hx', heq, hind, htop⟩ :=
+    hSizeAu 𝒢.K F π τ z₀ p U ρ ω (fun k => (hp k).1) 𝒢.bound28 hSmallSubst
   have : CharZero K' := charZero_of_injective_algebraMap (algebraMap 𝒢.K K').injective
   have hxA : ∀ t, x' t ∈ z'.A := fun t => (hx' t).1
-  have hpAux2 : ∀ k, algebraMap 𝒢.K K' (p k) ∈ z'.A := fun k => (hVal2 _ (hp k).1).1
+  have hpMem : ∀ k, algebraMap 𝒢.K K' (p k) ∈ z'.A := fun k => (hzSpec _ (hp k).1).1
   let eq : Fin 𝒢.s ⊕ U ≃ Fin (𝒢.s + U.card) := (Equiv.sumCongr (Equiv.refl _) U.equivFin).trans finSumFinEquiv
   let y₀ : Fin 𝒢.s ⊕ U → K' := Sum.elim (fun i => algebraMap 𝒢.K K' (𝒢.T i)) fun u => x' u
   let T' : Fin (𝒢.s + U.card) → K' := fun k => y₀ (eq.symm k)
-  have hETBound : ∀ w, T' (eq w) = y₀ w := fun w => by simp [T']
-  have hT4 : ∀ k, T' k ∈ z'.A := by
+  have hTEq : ∀ w, T' (eq w) = y₀ w := fun w => by simp [T']
+  have hTMem : ∀ k, T' k ∈ z'.A := by
     intro k
     show y₀ (eq.symm k) ∈ z'.A
     generalize eq.symm k = w
     rcases w with i | u
-    · exact (hVal2 _ (𝒢.mem i)).1
+    · exact (hzSpec _ (𝒢.mem i)).1
     · exact hxA u
   let A : τ → τ → K' := fun i l => aeval (Sum.elim (algebraMap 𝒢.K K' ∘ p) x') (pderiv (Sum.inr l) (ρ i))
   have hyA : ∀ l, Sum.elim (algebraMap 𝒢.K K' ∘ p) x' l ∈ z'.A := by
     rintro (k | t)
-    · exact hpAux2 k
+    · exact hpMem k
     · exact hxA t
   have hyV : z'.val ∘ Sum.elim (algebraMap 𝒢.K K' ∘ p) x' = Sum.elim (z₀.val ∘ p) ω := by
     funext l
     rcases l with k | t
-    · exact (hVal2 _ (hp k).1).2
+    · exact (hzSpec _ (hp k).1).2
     · exact (hx' t).2
-  have hKer : ∀ w : τ → K', (∀ l ∈ U, w l = 0) → (∀ i ∉ U, ∑ l, w l * A i l = 0) → w = 0 := by
-    refine eq_zero_of_specialized_kernel_trivial z' U A (fun i l => (aeval_mem_and_val_aeval15 z' hyA _).1) fun v hWitness hs => hRegular6.2 v hWitness fun i hi => ?_
+  have hKerTrivial : ∀ w : τ → K', (∀ l ∈ U, w l = 0) → (∀ i ∉ U, ∑ l, w l * A i l = 0) → w = 0 := by
+    refine eq_zero_of_specialized_kernel_trivial z' U A (fun i l => (aeval_mem_and_val_aeval15 z' hyA _).1) fun v hWitness hs => hSmallSubst.2 v hWitness fun i hi => ?_
     refine (Finset.sum_congr rfl fun l _ => ?_).trans (hs i hi)
     show v l * aeval ω (pderiv l (subst (z₀.val ∘ p) (ρ i))) = v l * z'.val (A i l)
     rw [pderiv_subst, aeval_subst, (aeval_mem_and_val_aeval15 z' hyA _).2, hyV]
-  have hQ : ∀ k, ∃ Q : MvPolynomial (Option (Fin 𝒢.s)) ℤ, UniformSelection.HeightDescent.Small2 X (size (L + 1)) Q ∧
+  have hQ : ∀ k, ∃ Q : MvPolynomial (Option (Fin 𝒢.s)) ℤ, UniformSelection.PolyNorms.Small2 X (size (L + 1)) Q ∧
       aeval (fun o : Option (Fin 𝒢.s) => o.elim (p k) 𝒢.T) Q = 0 ∧
       aeval (fun o : Option (Fin 𝒢.s) => o.elim (p k) 𝒢.T) (pderiv none Q) ≠ 0 :=
     fun k => exists_small_simple_root_relation 𝒢.T 𝒢.basis.1 hX (hp k).2
   choose Q hQs hQNonneg hQLower using hQ
   let T₀ : Finset (Fin 𝒢.s ⊕ (π ⊕ τ)) := (Finset.univ : Finset (Fin 𝒢.s)).disjSum ((∅ : Finset π).disjSum U)
-  let reducedPoly : π → Option (Fin 𝒢.s) → Fin 𝒢.s ⊕ (π ⊕ τ) := fun k o => o.elim (Sum.inr (Sum.inl k)) Sum.inl
-  have hfNeZero : ∀ k, Function.Injective (reducedPoly k) := by
+  let indexMap : π → Option (Fin 𝒢.s) → Fin 𝒢.s ⊕ (π ⊕ τ) := fun k o => o.elim (Sum.inr (Sum.inl k)) Sum.inl
+  have hIndexInj : ∀ k, Function.Injective (indexMap k) := by
     intro k o o' h
-    cases o <;> cases o' <;> simp_all [reducedPoly]
+    cases o <;> cases o' <;> simp_all [indexMap]
   let ρ' : Fin 𝒢.s ⊕ (π ⊕ τ) → MvPolynomial (Fin 𝒢.s ⊕ (π ⊕ τ)) ℤ :=
-    Sum.elim (fun _ => 0) (Sum.elim (fun k => rename (reducedPoly k) (Q k)) fun t => rename Sum.inr (ρ t))
-  let hGram : Fin 𝒢.s ⊕ (π ⊕ τ) → K' :=
+    Sum.elim (fun _ => 0) (Sum.elim (fun k => rename (indexMap k) (Q k)) fun t => rename Sum.inr (ρ t))
+  let coordVals : Fin 𝒢.s ⊕ (π ⊕ τ) → K' :=
     Sum.elim (fun i => algebraMap 𝒢.K K' (𝒢.T i)) (Sum.elim (fun k => algebraMap 𝒢.K K' (p k)) x')
-  have hCoordComp : ∀ k, hGram ∘ reducedPoly k = algebraMap 𝒢.K K' ∘ fun o : Option (Fin 𝒢.s) => o.elim (p k) 𝒢.T := by
+  have hCoordComp : ∀ k, coordVals ∘ indexMap k = algebraMap 𝒢.K K' ∘ fun o : Option (Fin 𝒢.s) => o.elim (p k) 𝒢.T := by
     intro k
     funext o
     cases o <;> rfl
-  have hCoordInr : hGram ∘ Sum.inr = Sum.elim (algebraMap 𝒢.K K' ∘ p) x' := by
+  have hCoordInr : coordVals ∘ Sum.inr = Sum.elim (algebraMap 𝒢.K K' ∘ p) x' := by
     funext l
     cases l <;> rfl
   have hInlMem : ∀ i, (Sum.inl i : Fin 𝒢.s ⊕ (π ⊕ τ)) ∈ T₀ := fun i => by simp [T₀]
   have hInrNotMem2 : ∀ k, (Sum.inr (Sum.inl k) : Fin 𝒢.s ⊕ (π ⊕ τ)) ∉ T₀ := fun k => by simp [T₀]
-  have hMemPhi : ∀ t, (Sum.inr (Sum.inr t) : Fin 𝒢.s ⊕ (π ⊕ τ)) ∈ T₀ ↔ t ∈ U := fun t => by simp [T₀]
-  have hRegular5 : IsRegularSystemAt T₀ ρ' hGram := by
+  have hMemT0 : ∀ t, (Sum.inr (Sum.inr t) : Fin 𝒢.s ⊕ (π ⊕ τ)) ∈ T₀ ↔ t ∈ U := fun t => by simp [T₀]
+  have hSmallRho : IsRegularSystemAt T₀ ρ' coordVals := by
     refine ⟨?_, fun v hWitness hs => ?_⟩
     · rintro (i | k | t) hi
       · exact absurd (hInlMem i) hi
-      · show aeval hGram (rename (reducedPoly k) (Q k)) = 0
+      · show aeval coordVals (rename (indexMap k) (Q k)) = 0
         rw [aeval_rename, hCoordComp, MvPolynomial.aeval_algebraMap_apply, hQNonneg, map_zero]
-      · show aeval hGram (rename Sum.inr (ρ t)) = 0
+      · show aeval coordVals (rename Sum.inr (ρ t)) = 0
         rw [aeval_rename, hCoordInr]
-        exact heq t fun h => hi ((hMemPhi t).2 h)
+        exact heq t fun h => hi ((hMemT0 t).2 h)
     · have hk : ∀ k, v (Sum.inr (Sum.inl k)) = 0 := by
         intro k
         have h := hs _ (hInrNotMem2 k)
-        change ∑ l, v l * aeval hGram (pderiv l (rename (reducedPoly k) (Q k))) = 0 at h
-        rw [sum_mul_aeval_pderiv_rename3 (hfNeZero k), hCoordComp, Fintype.sum_option] at h
+        change ∑ l, v l * aeval coordVals (pderiv l (rename (indexMap k) (Q k))) = 0 at h
+        rw [sum_mul_aeval_pderiv_rename3 (hIndexInj k), hCoordComp, Fintype.sum_option] at h
         simp only [MvPolynomial.aeval_algebraMap_apply] at h
-        rw [Finset.sum_eq_zero (fun i _ => by simp [reducedPoly, hWitness _ (hInlMem i)]), add_zero] at h
+        rw [Finset.sum_eq_zero (fun i _ => by simp [indexMap, hWitness _ (hInlMem i)]), add_zero] at h
         exact (mul_eq_zero.1 h).resolve_right ((map_ne_zero _).2 (hQLower k))
       have ht : (fun t => v (Sum.inr (Sum.inr t))) = 0 := by
-        refine hKer _ (fun l hl => hWitness _ ((hMemPhi l).2 hl)) fun i hi => ?_
-        have h := hs _ fun h => hi ((hMemPhi i).1 h)
-        change ∑ l, v l * aeval hGram (pderiv l (rename Sum.inr (ρ i))) = 0 at h
+        refine hKerTrivial _ (fun l hl => hWitness _ ((hMemT0 l).2 hl)) fun i hi => ?_
+        have h := hs _ fun h => hi ((hMemT0 i).1 h)
+        change ∑ l, v l * aeval coordVals (pderiv l (rename Sum.inr (ρ i))) = 0 at h
         rw [sum_mul_aeval_pderiv_rename3 Sum.inr_injective, hCoordInr, Fintype.sum_sum_type,
           Finset.sum_eq_zero (fun k _ => by simp [hk k]), zero_add] at h
         exact h
@@ -388,19 +388,19 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
       · exact hWitness _ (hInlMem i)
       · exact hk k
       · exact congrFun ht t
-  have hCardCast : card (Fin 𝒢.s ⊕ (π ⊕ τ)) ≤ 2 ^ (a + 2) := by
+  have hCardLe : card (Fin 𝒢.s ⊕ (π ⊕ τ)) ≤ 2 ^ (a + 2) := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     have h1 := a.lt_two_pow_self
     rw [show 2 ^ (a + 2) = 4 * 2 ^ a by ring]
     generalize 2 ^ a = N at h1 hcard ⊢
     omega
-  have hUpper : ∀ i, UniformSelection.HeightDescent.Small2 X (size (L + 1)) (ρ' i) := by
+  have hRhoSmall : ∀ i, UniformSelection.PolyNorms.Small2 X (size (L + 1)) (ρ' i) := by
     rintro (i | k | t)
     · exact ⟨by simp [ρ'], by simp [ρ', coeffNatAbsSum5]⟩
-    · exact small_rename_of_injective (hfNeZero k) (hQs k)
+    · exact small_rename_of_injective (hIndexInj k) (hQs k)
     · exact small_rename_of_injective Sum.inr_injective (small_mono12 (by omega) (size_mono9 (by omega)) (hρ t))
   let φ : Fin 𝒢.s ⊕ U → T₀ :=
-    Sum.elim (fun i => ⟨Sum.inl i, hInlMem i⟩) fun u => ⟨Sum.inr (Sum.inr u.1), (hMemPhi u).2 u.2⟩
+    Sum.elim (fun i => ⟨Sum.inl i, hInlMem i⟩) fun u => ⟨Sum.inr (Sum.inr u.1), (hMemT0 u).2 u.2⟩
   have hφ : Function.Bijective φ := by
     refine ⟨?_, ?_⟩
     · rintro (i | u) (i' | u') h <;> simp [φ] at h ⊢
@@ -409,21 +409,21 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
     · rintro ⟨i | k | t, hm⟩
       · exact ⟨Sum.inl i, rfl⟩
       · exact absurd hm (hInrNotMem2 k)
-      · exact ⟨Sum.inr ⟨t, (hMemPhi t).1 hm⟩, rfl⟩
+      · exact ⟨Sum.inr ⟨t, (hMemT0 t).1 hm⟩, rfl⟩
   let e₀ := Equiv.ofBijective φ hφ
   have hsize : ∀ t, Sized2 X (L + endpointCutWeight a 1) T' (x' t) := by
     intro t
-    have h := hES a X (L + 1) K' (Fin 𝒢.s ⊕ (π ⊕ τ)) T₀ ρ' (MvPolynomial.X (Sum.inr (Sum.inr t))) hGram hCardCast
-      (by omega) hX hUpper (small_var (by omega) (by unfold size; exact Nat.one_le_two_pow) _) hRegular5
+    have h := hES a X (L + 1) K' (Fin 𝒢.s ⊕ (π ⊕ τ)) T₀ ρ' (MvPolynomial.X (Sum.inr (Sum.inr t))) coordVals hCardLe
+      (by omega) hX hRhoSmall (small_var (by omega) (by unfold size; exact Nat.one_le_two_pow) _) hSmallRho
     rw [aeval_X] at h
     refine sized_mono_level2 (by omega) (by simp only [endpointCutWeight, pow_one]; omega)
       (sized_of_injective_reindex (g := fun t => eq (e₀.symm t)) (fun t t' h => e₀.symm.injective (eq.injective h))
         (fun t => ?_) h)
-    rw [hETBound]
+    rw [hTEq]
     conv_rhs => rw [← e₀.apply_symm_apply t]
     generalize e₀.symm t = w
     rcases w with i | u <;> rfl
-  have hAlgIndep14 : AlgebraicIndependent ℚ T' := by
+  have hAlgIndep : AlgebraicIndependent ℚ T' := by
     have hs := AlgebraicIndependent.sumElim_comp 𝒢.basis.1 hind
     convert hs.comp (fun k => (eq.symm k).swap) (fun k k' h => eq.symm.injective (by simpa using congrArg Sum.swap h))
       using 1
@@ -432,7 +432,7 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
     generalize eq.symm k = w
     rcases w with i | u <;> rfl
   have hbasis : IsTranscendenceBasis ℚ T' := by
-    refine hAlgIndep14.isTranscendenceBasis_iff_isAlgebraic.2
+    refine hAlgIndep.isTranscendenceBasis_iff_isAlgebraic.2
       (IntermediateField.isAlgebraic_adjoin_iff_top.mp ⟨fun f => ?_⟩)
     let M : Subfield K' := (algebraicClosure (IntermediateField.adjoin ℚ (Set.range T')) K').toSubfield
     have hK : ∀ f : 𝒢.K, algebraMap 𝒢.K K' f ∈ M := by
@@ -444,24 +444,24 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
           comapIntermediateField (algebraMap 𝒢.K K') (IntermediateField.adjoin ℚ (Set.range T')).toSubfield := by
         rw [IntermediateField.adjoin_le_iff]
         rintro _ ⟨i, rfl⟩
-        exact IntermediateField.subset_adjoin _ _ ⟨eq (Sum.inl i), hETBound _⟩
+        exact IntermediateField.subset_adjoin _ _ ⟨eq (Sum.inl i), hTEq _⟩
       exact hle hy
     have hN : IntermediateField.adjoin 𝒢.K (Set.range x') ≤ M.toIntermediateField hK := by
       rw [IntermediateField.adjoin_le_iff]
       rintro _ ⟨t, rfl⟩
-      exact mem_algebraicClosure_iff.2 (is_algebraic_adjoin_of_sized hAlgIndep14 (hsize t))
+      exact mem_algebraicClosure_iff.2 (is_algebraic_adjoin_of_sized hAlgIndep (hsize t))
     exact mem_algebraicClosure_iff.1 (hN (htop ▸ IntermediateField.mem_top : f ∈ _))
   obtain ⟨D', -, hD'⟩ := hDE K' ⊥ (𝒢.s + U.card) T'
     ((Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ (⊥ : IntermediateField ℚ K')).mp hbasis)
-  have hRatioBound : Subfield.closure (z'.A : Set K') = ⊤ := by
-    have hKS : ∀ f : 𝒢.K, algebraMap 𝒢.K K' f ∈ Subfield.closure (z'.A : Set K') := by
+  have hClosureTop : Subfield.closure (z'.A : Set K') = ⊤ := by
+    have hMapInClosure : ∀ f : 𝒢.K, algebraMap 𝒢.K K' f ∈ Subfield.closure (z'.A : Set K') := by
       have hle : Subfield.closure (𝒢.z.A : Set 𝒢.K) ≤
           (Subfield.closure (z'.A : Set K')).comap (algebraMap 𝒢.K K') := by
         rw [Subfield.closure_le]
         intro f hf
-        exact Subfield.subset_closure (hVal2 f hf).1
+        exact Subfield.subset_closure (hzSpec f hf).1
       intro f
-      have hf : f ∈ Subfield.closure (𝒢.z.A : Set 𝒢.K) := by rw [𝒢.rescaleUnit]; exact Subfield.mem_top f
+      have hf : f ∈ Subfield.closure (𝒢.z.A : Set 𝒢.K) := by rw [𝒢.bound28]; exact Subfield.mem_top f
       exact hle hf
     rw [eq_top_iff]
     intro f _
@@ -469,12 +469,12 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
     have hle : (IntermediateField.adjoin 𝒢.K (Set.range x')).toSubfield ≤ Subfield.closure (z'.A : Set K') := by
       rw [IntermediateField.adjoin_toSubfield, Subfield.closure_le]
       rintro _ (⟨g, rfl⟩ | ⟨t, rfl⟩)
-      · exact hKS g
+      · exact hMapInClosure g
       · exact Subfield.subset_closure (hxA t)
     exact hle hf
   let 𝒢' : Germ F :=
     { K := K', s := 𝒢.s + U.card, T := T', basis := hbasis, D := D', dual := hD', z := z', isLocal := hloc,
-      rescaleUnit := hRatioBound, mem := hT4 }
+      bound28 := hClosureTop, mem := hTMem }
   have hderiv : ∀ (k : Fin (𝒢.s + U.card)) (δ : Derivation ℚ 𝒢.K 𝒢.K),
       (∀ l, D' k (T' (eq (Sum.inl l))) = algebraMap 𝒢.K K' (δ (𝒢.T l))) →
       ∀ x, D' k (algebraMap 𝒢.K K' x) = algebraMap 𝒢.K K' (δ x) := by
@@ -487,7 +487,7 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
         exact d.map_algebraMap q)
       (fun l => by
         have h := hT l
-        simp only [hETBound, y₀, Sum.elim_inl] at h
+        simp only [hTEq, y₀, Sum.elim_inl] at h
         simp [d, h])
     have h := congrArg (fun d' : Derivation ℚ 𝒢.K K' => d' x) hd
     simp only [d, Derivation.zero_apply] at h
@@ -495,8 +495,8 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
   let ε : 𝒢.Extension3 𝒢' :=
     { j := algebraMap 𝒢.K K'
       e := ⟨fun i => eq (Sum.inl i), fun i i' h => Sum.inl_injective (eq.injective h)⟩
-      coord := fun i => hETBound (Sum.inl i)
-      val := fun x hx => ⟨(hVal2 x hx).1, (hVal2 x hx).2.trans (hz₀ x)⟩
+      coord := fun i => hTEq (Sum.inl i)
+      val := fun x hx => ⟨(hzSpec x hx).1, (hzSpec x hx).2.trans (hz₀ x)⟩
       deriv := fun x => ⟨fun i => hderiv (eq (Sum.inl i)) (𝒢.D i) (fun l => by
           rw [hD', 𝒢.dual]
           by_cases h : i = l
@@ -506,10 +506,10 @@ theorem implicit_germ_extension_assembly : GermPointExtensionReduction := by
             simp [h, h']) x,
         fun k hk => by
           have h := hderiv k 0 (fun l => by
-            have hCeil : k ≠ eq (Sum.inl l) := fun h' => hk ⟨l, h'.symm⟩
-            simp [hD', hCeil]) x
+            have hkNe : k ≠ eq (Sum.inl l) := fun h' => hk ⟨l, h'.symm⟩
+            simp [hD', hkNe]) x
           simpa using h⟩ }
-  exact ⟨𝒢', ε, x', eq, fun t => ⟨⟨hxA t, hsize t⟩, (hx' t).2⟩, fun i => rfl, fun u => hETBound (Sum.inr u),
+  exact ⟨𝒢', ε, x', eq, fun t => ⟨⟨hxA t, hsize t⟩, (hx' t).2⟩, fun i => rfl, fun u => hTEq (Sum.inr u),
     fun t ht => heq t ht⟩
 
 end ArithmeticCore.V.AtlasAssembly

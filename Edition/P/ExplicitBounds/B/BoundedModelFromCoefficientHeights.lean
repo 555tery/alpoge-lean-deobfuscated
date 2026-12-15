@@ -61,7 +61,8 @@ theorem conclusion_of_existence_witness : ExistsBoundedModelWithHeightControl :=
     mul_nonneg (by positivity) (by linarith)
   obtain ⟨M, Ω, _, _, C, y, g, hgen, hGenus, hg2, hGenusAux, hPeriod⟩ :=
     exists_model_of_integral_multiple δ K i G H hδ hG hH G₀ (m : K) (by exact_mod_cast hm.ne') hG₀ _ hL hGZeroAux
-  exact ⟨M.enlargeHeightBound (height_bound_le_fourteenth_power_mul δ (finrank ℚ K) hδ1 hd H hHNonneg), Ω, inferInstance, inferInstance, C, y, g,
+  exact ⟨M.enlargeHeightBound (height_bound_le_fourteenth_power_mul δ (finrank ℚ K) hδ1 hd H hHNonneg), Ω,
+      inferInstance, inferInstance, C, y, g,
       hgen, hGenus, hg2,
     hGenusAux, hPeriod⟩
 

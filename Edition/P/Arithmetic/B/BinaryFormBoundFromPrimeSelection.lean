@@ -9,7 +9,7 @@ import P.Arithmetic.C.ComputableAuxiliaryPolynomialFamilies
 import P.Arithmetic.N.NumberFieldVanishingReductionAssembly
 
 namespace ArithmeticCore.ExtendedVars.ExplicitInequalities2.BinaryFormBounds.CoordDual
-open ArithmeticCore.SquarefreeHomogeneousForm
+open ArithmeticCore.Gadget
 
 namespace BinaryFormOfPrimeSelection
 
@@ -34,8 +34,8 @@ theorem binary_form_of_prime_selection : BinaryFormOfPrimeSelection := by
   · exact squarefree_height_bound_degree_zero _ _ _
   obtain ⟨-, h2, -, h4, h5, -, -, -, -⟩ :=
     instance_size_bounds (LocalCertificateExistence.rootAuxiliaryOffset q) (specializedCertificateDepth q t) (specializedEliminationBound q t) d q t hd hq
-  have hcard : Fintype.card (SquarefreeHomogeneousForm.Constraint (exponentR2 q t)) = exponentR2 q t ^ 2 + 10 := by simp; ring
-  change Fintype.card (SquarefreeHomogeneousForm.Constraint (exponentR2 q t)) ≤ dimensionBound2 d q t at h2
+  have hcard : Fintype.card (Gadget.Constraint (exponentR2 q t)) = exponentR2 q t ^ 2 + 10 := by simp; ring
+  change Fintype.card (Gadget.Constraint (exponentR2 q t)) ≤ dimensionBound2 d q t at h2
   change d + 1 ≤ dimensionBound2 d q t at h4
   change specializedCertificateDepth q t + 1 ≤ dimensionBound2 d q t at h5
   have ha : dualDegreeBound d q t ≤ importedBlockSize (dimensionBound2 d q t) := linear_product_le_imported_block_size (hcard ▸ h2) h4 h5
@@ -43,7 +43,7 @@ theorem binary_form_of_prime_selection : BinaryFormOfPrimeSelection := by
     unfold dualDegreeBound; nlinarith
   refine exists_pow_eval_lower_bound factorizationConstant factorization_statement2 MonicPolynomialData.null_membership_statement witt_form_splitting (LocalCertificateExistence.rootAuxiliaryOffset q) (specializedCertificateDepth q t) (specializedEliminationBound q t) d q t
     _ _ hd hq (LocalCertificateExistence.auxiliary_polynomial_family_exists q _) ?_
-  change NumberFieldPrimeSelectionBound d (SquarefreeHomogeneousForm.Constraint (exponentR2 q t)) (Fin 5) (specializedCertificateDepth q t + 1) (d + 1) (dimensionBound2 d q t)
+  change NumberFieldPrimeSelectionBound d (Gadget.Constraint (exponentR2 q t)) (Fin 5) (specializedCertificateDepth q t + 1) (d + 1) (dimensionBound2 d q t)
     (B (dualDegreeBound d q t) (importedBlockSize (dimensionBound2 d q t)))
     ((B (dualDegreeBound d q t) (importedBlockSize (dimensionBound2 d q t)) + 1) * importedBlockSize (dimensionBound2 d q t))
   exact number_field_vanishing_reduction.2 d _ _ _ _ _ _ _ h2 (by rw [Fintype.card_fin]; omega) (by omega) (Nat.succ_pos _) h5 h4

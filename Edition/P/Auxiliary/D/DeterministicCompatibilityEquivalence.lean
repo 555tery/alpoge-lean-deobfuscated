@@ -29,7 +29,8 @@ theorem eq_of_tensor_ne_zero (h : IsDeterministic e φ) {ω x} (hx : e.T ω x �
   by_contra hn
   exact hx (h.zero ω x hn)
 
-theorem commutant_bound_of_pow_sub (h : IsDeterministic e φ) (h' : IsDeterministic e' φ') (hd : ∀ l, e.d l = 0 ∨ ∃ l', e'.d l' = e.d l) (hw : e.w0 ≤ e'.w0)
+theorem commutant_bound_of_pow_sub (h : IsDeterministic e φ) (h' : IsDeterministic e' φ') (hd : ∀ l, e.d l = 0 ∨
+    ∃ l', e'.d l' = e.d l) (hw : e.w0 ≤ e'.w0)
     (hφ : ∀ l ω ω', (∀ l', e'.d l' = e.d l → φ' ω l' = φ' ω' l') → φ ω l = φ ω' l) : e.Reaches e' := by
   classical
   let P : Finset EuclideanPlane := univ.image e.d ∪ univ.image e'.d
@@ -76,7 +77,8 @@ theorem mul (h : IsDeterministic e φ) (h' : IsDeterministic f ψ) :
     exacts [h.wt l x, h'.wt l x]
 
 theorem attach2 [Fintype A] (h : IsDeterministic e φ) {Q : Type} [Fintype Q] (M : Q → Type) [∀ p, Fintype (M p)]
-    (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) : IsDeterministic (e.attach2 M component2 q) fun ω => Sum.rec (φ ω) fun p => component2 p ω where
+    (component2 : ∀ p, A → M p) (q : Q → EuclideanPlane) : IsDeterministic (e.attach2 M component2 q) fun ω =>
+        Sum.rec (φ ω) fun p => component2 p ω where
   one ω := (ite_eq_left fun _ => rfl).trans (h.one ω)
   zero ω z hz := by
     by_contra hn
@@ -109,14 +111,17 @@ theorem coordinate_model_deterministic {q : ℕ} (n : Fin q → ℕ) (j : ℕ) (
 
 def MutuallyComparable [Fintype A] (e e' : Compatibility A) : Prop := e.IsAttachRefinement e' ∧ e'.IsAttachRefinement e
 
-theorem MutuallyComparable.up [Fintype A] {e e' : Compatibility A} (h : MutuallyComparable e e') (c : ℝ) : MutuallyComparable (e.up c) (e'.up c) :=
+theorem MutuallyComparable.up [Fintype A] {e e' : Compatibility A} (h : MutuallyComparable e e') (c : ℝ) :
+    MutuallyComparable (e.up c) (e'.up c) :=
   ⟨h.1.up c, h.2.up c⟩
 
-theorem MutuallyComparable.mul [Fintype A] [Fintype B] {e e' : Compatibility A} {f f' : Compatibility B} (h : MutuallyComparable e e') (h' : MutuallyComparable f f') :
+theorem MutuallyComparable.mul [Fintype A] [Fintype B] {e e' : Compatibility A} {f f' : Compatibility B} (h :
+    MutuallyComparable e e') (h' : MutuallyComparable f f') :
     MutuallyComparable (e.mul f) (e'.mul f') := ⟨h.1.mul h'.1, h.2.mul h'.2⟩
 
 theorem matrix_ex_eq_of_mutual_comparison [Fintype A] {ι κ : Type} [Fintype ι] [Fintype κ] (F : Flat) {s G : ℝ} (hG : 0 < G)
-    {b b' : κ → Compatibility A} {a a' : ι → Compatibility A} (hb : ∀ k, MutuallyComparable (b k) (b' k)) (ha : ∀ i, MutuallyComparable (a i) (a' i))
+    {b b' : κ → Compatibility A} {a a' : ι → Compatibility A} (hb : ∀ k, MutuallyComparable (b k) (b' k)) (ha : ∀ i,
+        MutuallyComparable (a i) (a' i))
     (m : Matrix κ ι ℚ) : (matrixPair s b a m).ex F G = (matrixPair s b' a' m).ex F G :=
   le_antisymm (ex_le_of_refines F hG (fun k => (hb k).1) (fun i => (ha i).1) m)
     (ex_le_of_refines F hG (fun k => (hb k).2) (fun i => (ha i).2) m)

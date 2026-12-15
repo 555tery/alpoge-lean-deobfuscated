@@ -11,7 +11,8 @@ public import P.Arithmetic.L.LangVojtaSizeAndGrowthEstimates
 
 noncomputable section
 namespace ArithmeticCore.EffectiveHeights
-open StatementData NumberField Height Module MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.PolynomialBoundProperties
+open StatementData NumberField Height Module MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta
+    ArithmeticCore.V.Vojta.PolynomialBoundProperties
 
 namespace LangVojtaReduction
 
@@ -119,6 +120,7 @@ end LangVojtaReduction
 
 open LangVojtaReduction
 
-theorem lifted_lang_vojta_bounds2 : LiftedLangVojtaBounds := fun _ _ hL hS => ⟨imported_lang_vojta_of_lift hL hS, imported_companion_of_lift hL hS⟩
+theorem lifted_lang_vojta_bounds2 : LiftedLangVojtaBounds := fun _ _ hL hS => ⟨imported_lang_vojta_of_lift hL hS,
+    imported_companion_of_lift hL hS⟩
 
 end ArithmeticCore.EffectiveHeights

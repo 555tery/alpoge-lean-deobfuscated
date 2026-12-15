@@ -12,7 +12,8 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2.FramePeriodReduction
 open MvPolynomial ArithmeticPeriodReduction
 
-theorem log_deriv_span_maps_to_companion_image (S : ProductCompatibility) {Ω₁ : Type} [Field Ω₁] [CharZero Ω₁] [Algebra S.k Ω₁] [Algebra S.E Ω₁]
+theorem log_deriv_span_maps_to_companion_image (S : ProductCompatibility) {Ω₁ : Type} [Field Ω₁] [CharZero Ω₁]
+    [Algebra S.k Ω₁] [Algebra S.E Ω₁]
     [IsScalarTower S.k S.E Ω₁] {p : ℕ} (lam : Fin p → Fin S.ω.g → S.E) (Φ : Polynomial ℤ) (hn : 1 ≤ Φ.natDegree)
     (CoordinateFamily : Fin (Φ.natDegree + 1) → S.G.RationalPoint2 Ω₁) (s : Ω₁ ≃ₐ[S.k] Ω₁) (τ : S.E ≃+* S.E)
     (hs : ∀ a, s (algebraMap S.E Ω₁ a) = algebraMap S.E Ω₁ (τ a)) (hτ : ∀ b a, τ (lam b a) = lam b a)

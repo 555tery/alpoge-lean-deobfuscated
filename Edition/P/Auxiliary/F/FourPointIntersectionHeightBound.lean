@@ -28,14 +28,17 @@ theorem cast_fromCols_one_zero : intMatrixCast ℚ (fromCols (1 : Matrix ι ι �
   ext k (i | i) <;> simp [one_apply]
 
 theorem evalGraphClosure (Γ : A.M.Sub ι) (S : A.M.Sub κ) :
-    commutant_bound_of_pow_sub (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) =
+    commutant_bound_of_pow_sub (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)) (nsmul_eq_zero_of_mem_kernel
+        (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) =
             Γ ⊓ S.comap2 (intMatrixCast ℚ r) ∧
-      nsmul_eq_zero_of_mem_kernel (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) = ⊥ := by
+      nsmul_eq_zero_of_mem_kernel (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)) (nsmul_eq_zero_of_mem_kernel
+          (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)) = ⊥ := by
   have hMemIff : ∀ {x}, x ∈ (nsmul_eq_zero_of_mem_kernel (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S)).1 ↔
       ((fun i => x (.inl i)) ∈ Γ.1 ∧ (fun k => x (.inr k)) ∈ S.1) ∧
         act2 A.M.W (intMatrixCast ℚ r) (fun i => x (.inl i)) = -fun k => x (.inr k) := by
     intro x
-    simp only [nsmul_eq_zero_of_mem_kernel, cast_fromCols_right_one, mem_inf2, mem_prod2, mem_comap2, mem_bot2, arithmeticAction_fromCols, arithmeticAction_one_apply,
+    simp only [nsmul_eq_zero_of_mem_kernel, cast_fromCols_right_one, mem_inf2, mem_prod2, mem_comap2, mem_bot2,
+        arithmeticAction_fromCols, arithmeticAction_one_apply,
       eq_neg_iff_add_eq_zero]
   have fst : ∀ x, act2 A.M.W (intMatrixCast ℚ (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ))) x = fun i => x (.inl i) :=
     fun x => by rw [cast_fromCols_one_zero, arithmeticAction_fromCols, arithmeticAction_one_apply, arithmeticAction_zero_apply, add_zero]
@@ -52,7 +55,8 @@ theorem evalGraphClosure (Γ : A.M.Sub ι) (S : A.M.Sub κ) :
     cases k
     exacts [congrFun h₁ _, congrFun h₂ _]
 
-theorem map_fromCols_eq_top_of_dim (h : FiniteRankModel.size2 Γ + FiniteRankModel.size2 S = FiniteRankModel.size2 (Γ ⊓ S.comap2 (intMatrixCast ℚ r)) + Fintype.card κ) :
+theorem map_fromCols_eq_top_of_dim (h : FiniteRankModel.size2 Γ + FiniteRankModel.size2 S =
+    FiniteRankModel.size2 (Γ ⊓ S.comap2 (intMatrixCast ℚ r)) + Fintype.card κ) :
     commutant_bound_of_pow_sub (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S) = ⊤ := by
   have h₁ := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (fromCols r (1 : Matrix κ κ ℤ))) (blockSum2 Γ S)
   have h₂ := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (fromCols (1 : Matrix ι ι ℤ) (0 : Matrix ι κ ℤ)))
@@ -66,9 +70,11 @@ theorem map_fromCols_eq_top_of_dim (h : FiniteRankModel.size2 Γ + FiniteRankMod
   linarith
 
 theorem adjustedDegree_inf_comap_ge (ν : LocalPointData A) (hΓ : A.Generated Γ) (hS : A.Generated S)
-    (top : commutant_bound_of_pow_sub (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S) = ⊤) (s : Finset Nat.Primes) (hs : Disjoint s ν.supp)
+    (top : commutant_bound_of_pow_sub (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S) = ⊤) (s : Finset Nat.Primes)
+        (hs : Disjoint s ν.supp)
     {q : ℚ} (hq : 0 < q) :
-    d.adjustedDegree2 ν Γ + d.adjustedDegree2 ν S + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (fromCols r (1 : Matrix κ κ ℤ)) (blockSum2 Γ S) +
+    d.adjustedDegree2 ν Γ + d.adjustedDegree2 ν S + ∑ ℓ ∈ s, Real.log ℓ * A.localDefect ℓ (fromCols r (1 :
+        Matrix κ κ ℤ)) (blockSum2 Γ S) +
         FiniteRankModel.size2 S * Real.log q - d.rationalVolume (blockSum2 Γ S) (fromCols (intMatrixCast ℚ r) (q • 1)) -
         sizeLogCost (Fintype.card ι + Fintype.card κ) ≤ d.adjustedDegree2 ν (Γ ⊓ S.comap2 (intMatrixCast ℚ r)) := by
   have hsum := generated_direct_sum hΓ hS
@@ -78,7 +84,8 @@ theorem adjustedDegree_inf_comap_ge (ν : LocalPointData A) (hΓ : A.Generated �
   have scale := d.degree_scaleCols_add_eq hΓ hS (intMatrixCast ℚ r) (1 : Matrix κ κ ℚ) hq.ne'
   have cut := d.height_fst_le (generated_inf hsum (generated_comap (fromCols (intMatrixCast ℚ r) (q • (1 : Matrix κ κ ℚ))) generated_bot))
   rw [top, d.adjustedDegree_top, d.adjustedDegree_blockSum ν hΓ hS, ← d.rationalVolume_intMatrixCast hsum, cast_fromCols_right_one] at h₁
-  rw [(evalGraphClosure r Γ S).1, (evalGraphClosure r Γ S).2, d.adjustedDegree_bot, Finset.sum_empty, ← d.rationalVolume_intMatrixCast hK, cast_fromCols_one_zero] at h₂
+  rw [(evalGraphClosure r Γ S).1, (evalGraphClosure r Γ S).2, d.adjustedDegree_bot, Finset.sum_empty,
+      ← d.rationalVolume_intMatrixCast hK, cast_fromCols_one_zero] at h₂
   rw [SubmoduleModel.Sub.map_one2, abs_of_pos (Rat.cast_pos.2 hq), ← cast_fromCols_right_one] at scale
   rw [← cast_fromCols_right_one] at h₁
   linarith

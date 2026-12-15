@@ -32,7 +32,8 @@ def homogeneous_vanish_of_generic : Fin 4 → Bool → Fin 4 :=
 
 def DiagonalApproximationHypothesis : Prop :=
   ∀ ρ : ℕ, 0 < ρ → ∃ n₀ β : ℕ, ∀ C C' n : ℕ, 1 ≤ C → 1 ≤ C' → n₀ * (C + C') ^ 3 ≤ n →
-    HasDyadicApproximation (diagonalIndicator2 n) (fun t => ∃ p ≤ n, IsSignNetwork (CellSide := fun _ => Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] t)
+    HasDyadicApproximation (diagonalIndicator2 n) (fun t => ∃ p ≤ n, IsSignNetwork (CellSide := fun _ =>
+        Fin (2 ^ n)) homogeneous_vanish_of_generic ![p, p, n - p, n - p] t)
       (2 ^ (n / ρ)) ((C + β) * n) (C' * n) (C * n) (β * n)
 
 def PermutationApproximationHypothesis : Prop :=

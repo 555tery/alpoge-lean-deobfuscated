@@ -135,7 +135,7 @@ private lemma max_abs_duplication_eq_max_pow_four (hWitness : IsNonarchimedean v
 
 end Bounds
 
-section SaturatedFiltration
+section CurveCells
 
 variable {L : Type} [Field L]
 
@@ -219,7 +219,7 @@ private lemma scaled_x_duplication_formula (W : WeierstrassCurve L) (δ : L) (h�
         field_simp
         ring
 
-end SaturatedFiltration
+end CurveCells
 
 private lemma prod_double_torsion_multiples {G : Type} [AddCommGroup G] (f : G → ℝ) {p : ℕ}
     (hp : p.Prime) (hp3 : 3 ≤ p) {T : G} (hT : addOrderOf T = p) :

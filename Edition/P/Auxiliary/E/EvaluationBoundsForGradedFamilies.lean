@@ -53,7 +53,8 @@ theorem map_eval_comap_shift_le {p : K × K} {α β : K} (h : α * p.1 + β * p.
   rw [← map_smul_of_isUnit h.isUnit, ← evalRow_mul_shiftMatrix, ← SubmoduleModel.Sub.map_map2]
   exact map_mono2 _ (map_comap_le2 _ A)
 
-theorem monotone_eval_image {a : StructuralData M} (h : a.IsShiftStable) {p : K × K} (hp : p ≠ 0) : Monotone fun e => (a e).map (evalRow p e) := by
+theorem monotone_eval_image {a : StructuralData M} (h : a.IsShiftStable) {p : K × K} (hp : p ≠ 0) : Monotone fun e =>
+    (a e).map (evalRow p e) := by
   obtain ⟨α, β, hl⟩ : ∃ α β, α * p.1 + β * p.2 ≠ 0 := by
     by_cases h₁ : p.1 = 0
     · exact ⟨0, 1, by simpa using fun h₂ => hp (Prod.ext h₁ h₂)⟩
@@ -105,7 +106,8 @@ theorem exists_poly_dim_le_sum_eval_add (T : Finset (OnePoint K)) : ∃ q, IsLin
     have h₂ := ih e _ rfl (comap2 (shiftMatrix (point2 s).2 (-(point2 s).1) (e + T.card)) A)
     have h₃ := Finset.sum_le_sum fun s' (hs' : s' ∈ T) =>
       dim_mono (map_eval_comap_shift_le (pointToModel_det_ne_zero (ne_of_mem_of_not_mem hs' hs)) (e := e + T.card) A)
-    rw [comap_comap2, shiftMatrix_eq_multMatrix, mulMatrix_mul_mulMatrix _ (by have := hq.natDegree_le2; omega), ← shiftMatrix_eq_multMatrix] at h₂
+    rw [comap_comap2, shiftMatrix_eq_multMatrix, mulMatrix_mul_mulMatrix _ (by have := hq.natDegree_le2; omega),
+        ← shiftMatrix_eq_multMatrix] at h₂
     rw [Finset.sum_insert hs]
     linarith
 
@@ -138,7 +140,8 @@ theorem tendsto_dim_genericFiber_of_growth {a : StructuralData M} (h : a.IsShift
     (homogeneousEvaluation : ∀ s e, size2 (M := M) ((a e).map (evalRow (point2 s) e)) ≤ ρ) (hlg : ∀ e : ℕ, e * ρ - C ≤ size2 (a e)) :
     Tendsto (fun s => size2 (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) cofinite (𝓝 ρ) := by
   have := tendsto_zero_of_finset_sum_le (f := fun s => ρ - size2 (M := M) (⨆ e, (a e).map (evalRow (point2 s) e))) (c := C)
-    (fun s => sub_nonneg.2 (dim_iSup_le_of_directed (monotone_eval_image h (pointToModel_ne_zero s)).directed_le (homogeneousEvaluation s))) fun T => by
+    (fun s => sub_nonneg.2 (dim_iSup_le_of_directed (monotone_eval_image h (pointToModel_ne_zero s)).directed_le
+        (homogeneousEvaluation s))) fun T => by
       have h₁ := (hlg _).trans (dim_le_sum_eval T (a _))
       have h₂ := Finset.sum_le_sum fun s (_ : s ∈ T) =>
         dim_mono (le_iSup (α := M.Sub Unit) (fun e => (a e).map (evalRow (point2 s) e)) T.card)

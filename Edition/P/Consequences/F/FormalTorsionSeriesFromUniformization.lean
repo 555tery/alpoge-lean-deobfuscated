@@ -30,7 +30,8 @@ private theorem torsion_series_of_analytic_inputs (hE : CountableCharZeroEmbedsI
     (hS : AnalyticTorsionFamilyExists) (hM : IsogenyUniformizationAtEllipticPoint) (hF : ModularJLocalExpansionAtFixedPoint)
     (hB : SeriesCompositionUniqueness) :
     TorsionExpansionIsAdaptedLift :=
-  hT hE (special_j_prime_norm_series_reduction hC hS hM hF hB local_j_relation_gives_differential_eq_proof series_condition_of_analytic_solution)
+  hT hE (special_j_prime_norm_series_reduction hC hS hM hF hB local_j_relation_gives_differential_eq_proof
+      series_condition_of_analytic_solution)
 
 private theorem torsion_series_of_uniformization (hS : AnalyticTorsionFamilyExists)
     (hG : ComplexUniformization3) (hL : normalizedTorsionCubicProduct) : TorsionExpansionIsAdaptedLift :=

@@ -7,15 +7,15 @@ import Mathlib
 
 namespace PeriodLatticeRealization.PeriodEncodingEnumeration
 
-def rationalPointsSize (D R c : ℕ) : ℕ := c * D.factorial * (c * D * R ^ (2 * D) + 1) ^ D
+def coordinateBound2 (D R c : ℕ) : ℕ := c * D.factorial * (c * D * R ^ (2 * D) + 1) ^ D
 
-def presentationInputBound (A : ℕ) : ℕ :=
+def enumerationBound2 (A : ℕ) : ℕ :=
   let N := (2 * A + 1) ^ (A + 1) * A
   let D := A ^ N
   let R := (N + 1) * (N * D ^ 2 + 1) ^ N * (A.factorial * (A + 1))
-  D + (2 * R) ^ D + rationalPointsSize D R A.factorial
+  D + (2 * R) ^ D + coordinateBound2 D R A.factorial
 
-def certificateCodeSize {n : ℕ} (T : Fin n → Matrix (Fin n) (Fin n) ℤ) (H : ℕ) : ℕ :=
-  presentationInputBound (H + n + (2 * (∑ i, ∑ j, ∑ k, (T i j k).natAbs + 1)) ^ n)
+def fieldSearchBound {n : ℕ} (T : Fin n → Matrix (Fin n) (Fin n) ℤ) (H : ℕ) : ℕ :=
+  enumerationBound2 (H + n + (2 * (∑ i, ∑ j, ∑ k, (T i j k).natAbs + 1)) ^ n)
 
 end PeriodLatticeRealization.PeriodEncodingEnumeration

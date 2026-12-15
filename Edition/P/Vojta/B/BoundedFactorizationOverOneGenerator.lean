@@ -12,7 +12,7 @@ public import P.Vojta.I.IntegerPolynomialBoundProperties
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.HeightTransfer2
+namespace ArithmeticCore.V.Main7.HeightTransfer2
 open ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field MvPolynomial
 
 private theorem algOfSize_mono10 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
@@ -137,4 +137,4 @@ theorem bounded_factorization_of_root_bound : GeneratorFactorizationReduction :=
     simp only
     omega
 
-end ArithmeticCore.V.HeightBounds3.HeightTransfer2
+end ArithmeticCore.V.Main7.HeightTransfer2

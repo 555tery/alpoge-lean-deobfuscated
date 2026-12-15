@@ -78,14 +78,14 @@ theorem sup_subset_valuationSubring {A B : Subalgebra k K} {W : ValuationSubring
 
 theorem mem_of_support_monomials_mem2 (hO : DedekindOverringProperties) {A : Subalgebra k K} (hA : IsAffineDedekindModel A) (C : Subalgebra k K)
     (hAC : A ≤ C) (f : K) (h : ∀ W : ValuationSubring K, (C : Set K) ⊆ W → f ∈ W) : f ∈ C :=
-  (hO K A.toSubring hA.dedekind hA.fraction).1 C.toSubring (fun _ hx => hAC hx) f h
+  (hO K A.toSubring hA.isDedekind hA.fraction).1 C.toSubring (fun _ hx => hAC hx) f h
 
 theorem approx (hP : ApproximationConditions) {A : Subalgebra k K} (hA : IsAffineDedekindModel A)
     (r : ValuationSubring K → K) (hr : {W : ValuationSubring K | Over k W ∧ r W ∉ W}.Finite) :
     ∃ f : K, ∀ W : ValuationSubring K, (A : Set K) ⊆ W → r W - f ∈ W := by
   classical
   let S := hr.toFinset.filter fun W : ValuationSubring K => (A : Set K) ⊆ W
-  obtain ⟨f, h1, h2⟩ := hP K A.toSubring hA.dedekind hA.fraction S r 1
+  obtain ⟨f, h1, h2⟩ := hP K A.toSubring hA.isDedekind hA.fraction S r 1
     (fun P hP => (Finset.mem_filter.mp hP).2)
   refine ⟨f, fun W hW => ?_⟩
   by_cases hS : W ∈ S

@@ -22,7 +22,8 @@ private lemma log_abs_norm_eq_inertia_deg_mul {K L : Type} [Field K] [NumberFiel
   have : w.asIdeal.LiesOver q.asIdeal := ⟨hw.symm⟩
   rw [← Ideal.absNorm_pow_inertiaDeg q.asIdeal w.asIdeal, Nat.cast_pow, Real.log_pow]
 
-theorem prime_norm_bound_of_local_heights (hPAux2 : LocalToGlobalHeightEstimate) {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
+theorem prime_norm_bound_of_local_heights (hPAux2 : LocalToGlobalHeightEstimate) {K L : Type} [Field K]
+    [NumberField K] [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L] [IsGalois K L] (ρ j₁ j₂ : L) (p N A : ℕ) (hp : p.Prime) (hN : 0 < N)
     (hA : A ≤ 10 ^ 8 * p * N) (hρ : ρ ≠ 0)
     (hbase : ∀ w, weightedNegativeJOrders p A w j₁ j₂ ≤ projectiveVanishingOrder w ρ)

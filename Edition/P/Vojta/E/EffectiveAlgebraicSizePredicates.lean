@@ -102,7 +102,8 @@ def isNormalizedIntegral : Prop := ∀ (E : IndependentParameterField) (g : ℕ)
     IsAlgebraic (gen c) ϑ ∧ (minpoly (gen c) ϑ).natDegree ≤ G g ∧ ∀ l,
         w l ∈ IntermediateField.adjoin (gen c) {ϑ}
 
-def BoxEstimates : Prop := ArithmeticSizeBounds G ∧ QuotientAndDeterminantSizeBounds G ∧ ExceptionalFamily G ∧ RelativeSimpleRelationBound G ∧ Quot G ∧ Span G ∧
+def BoxEstimates : Prop := ArithmeticSizeBounds G ∧ QuotientAndDeterminantSizeBounds G ∧ ExceptionalFamily G ∧
+    RelativeSimpleRelationBound G ∧ Quot G ∧ Span G ∧
     HasFiniteDegreeSteps G ∧ DerivationSizeBound G ∧
   SpecialisationVanishingBound G ∧ Unramified2 G ∧ Integral G ∧ isNormalizedIntegral G
 

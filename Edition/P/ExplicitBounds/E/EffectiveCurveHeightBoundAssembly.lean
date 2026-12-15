@@ -31,7 +31,8 @@ variable (F) in
 theorem log_abs_discr_nonneg5 : 0 ≤ Real.log |(discr F : ℝ)| :=
   Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F))
 
-theorem one_le_curve_data_height (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) : 1 ≤ Curves2.dataHeight G α β lam := by
+theorem one_le_curve_data_height (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) :
+    1 ≤ Curves2.dataHeight G α β lam := by
   have h₁ : 0 ≤ nestedCoeffHeightSum G := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => ht_nonneg _
   have h₂ : 0 ≤ multivariateCoeffHeightSum lam := Finset.sum_nonneg fun _ _ => ht_nonneg _
   unfold Curves2.dataHeight
@@ -129,19 +130,24 @@ theorem bound_of_number_field_prime_selection {a N d J₀ Q : ℕ} (hO :
   have hJLeHt : (J₀ : ℝ) ≤ StatementData.ht t := by linarith
   have hc : ((curveHeightMultiplier a N d * (Q + 1) : ℕ) : ℝ) * Curves2.dataHeight G α β lam < StatementData.ht t := by
     linarith [Nat.cast_nonneg (α := ℝ) J₀]
-  obtain ⟨J, integralModel, m0, z, weightScale, M, hSelectionThresholdLeJ, hDiscriminantTermLeJ, hTauNonneg, hz, hρ, hnx, hγ, hExcludedIntegerNe, hMk, hp⟩ :=
+  obtain ⟨J, integralModel, m0, z, weightScale, M, hSelectionThresholdLeJ, hDiscriminantTermLeJ, hTauNonneg,
+      hz, hρ, hnx, hγ, hExcludedIntegerNe, hMk, hp⟩ :=
     large_height_auxiliary_construction a N d J₀ Q F hd G α β lam hD s t hst hc hJLeHt
-  obtain ⟨p, hpp, σ, hPrimeAvoidsExcluded, hkp, -, hUniversalVanishing⟩ := hO F hd J z (Curves2.curveRelations integralModel m0) (fun _ => 0)
+  obtain ⟨p, hpp, σ, hPrimeAvoidsExcluded, hkp, -, hUniversalVanishing⟩ :=
+      hO F hd J z (Curves2.curveRelations integralModel m0) (fun _ => 0)
       (fun _ => Curves2.witnessWeightBound a N + 1)
-    (fun l => weightScale * Curves2.fiveVariableWeights a l) (fun _ => d * Curves2.witnessWeightBound a N * weightScale) M hSelectionThresholdLeJ
+    (fun l => weightScale * Curves2.fiveVariableWeights a l) (fun _ => d * Curves2.witnessWeightBound a N *
+        weightScale) M hSelectionThresholdLeJ
         hDiscriminantTermLeJ hz hρ
     (fun j _ => ⟨le_trans (base_size_add_one_le_size a N) (size_le_selection_size a N d), hnx,
       mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hTauNonneg, hγ⟩)
     hExcludedIntegerNe hMk
   have hk : Curves2.relationWeightCutoff a N < p := lt_of_le_of_lt (size_le_selection_size a N d) hkp
   obtain ⟨productWitness, hProductInNull, hProductEvaluationNe⟩ := Curves2.combine_witt_witnesses a N d
-      (Curves2.curveSelectionDegreeBound a N d) p σ integralModel m0 z weightScale hTauNonneg (two_mul_degree_mul_size_le_selection_size a N d) fun i => by
-    obtain ⟨α', β', reducedLambda, hWittRingAdmissible, hReducedCurveData, hDerivativeNormAtInfinityNe, hxz, hx, hm, hLiftedRelationsVanish⟩ := hp p (σ i) hPrimeAvoidsExcluded hkp
+      (Curves2.curveSelectionDegreeBound a N d) p σ integralModel m0 z weightScale hTauNonneg
+          (two_mul_degree_mul_size_le_selection_size a N d) fun i => by
+    obtain ⟨α', β', reducedLambda, hWittRingAdmissible, hReducedCurveData, hDerivativeNormAtInfinityNe, hxz,
+        hx, hm, hLiftedRelationsVanish⟩ := hp p (σ i) hPrimeAvoidsExcluded hkp
     exact Curves2.single_witt_witness a N p hk (integralModel.map (MvPolynomial.map (σ i))) (σ i m0)
         (fun l => σ i (z l)) α' β' reducedLambda hWittRingAdmissible hReducedCurveData hDerivativeNormAtInfinityNe hxz
       hx hm hLiftedRelationsVanish
@@ -192,7 +198,8 @@ theorem weighted_parameter_height_bound : WeightedHeightLinearDegreeExponents :=
       (hQ.succ_of_scale_by_q h2)).pow 2
   refine h.trans (add_le_add (mul_le_mul_of_nonneg_right (Nat.cast_le.2 ?_)
     (zero_le_one.trans (one_le_curve_data_height G α β lam))) (Nat.cast_le.2 ?_))
-  · exact (((ImportedBelow.mk hc).mul ((((hQ.succ_of_scale_by_q h2).succ_of_scale_by_q h2).mul hK').succ_of_scale_by_q h2)).mono h2 (by omega)).le
+  · exact (((ImportedBelow.mk hc).mul ((((hQ.succ_of_scale_by_q h2).succ_of_scale_by_q h2).mul hK').succ_of_scale_by_q
+      h2)).mono h2 (by omega)).le
   · exact max_le (max_le (hIndexJ.mono h2 (by omega)).le (hQ.mono h2 (by omega)).le)
         (hS.mono h2 (by omega)).le
 

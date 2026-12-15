@@ -14,16 +14,16 @@ variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ}
 
 private theorem sum_exp_neg_abs_shift_le {t : ℝ} (ht : 0 < t) (v : ℝ) (s : Finset ℤ) :
     ∑ l ∈ s, Real.exp (-(t * |v + l|)) ≤ 2 + 2 / t := by
-  have hrZeroCond : 0 ≤ Real.exp (-t) := (Real.exp_pos _).le
+  have hExpNonneg : 0 ≤ Real.exp (-t) := (Real.exp_pos _).le
   have r1 : Real.exp (-t) < 1 := Real.exp_lt_one_iff.2 (neg_lt_zero.2 ht)
-  have hg := hasSum_geometric_of_lt_one hrZeroCond r1
+  have hg := hasSum_geometric_of_lt_one hExpNonneg r1
   have hs := (Equiv.addRight ⌊v⌋).hasSum_iff.2 (hg.int_rec hg)
-  have hPointwise : ∀ m : ℤ, Real.exp (-(t * |Int.fract v + m|)) ≤
+  have hExpBound : ∀ m : ℤ, Real.exp (-(t * |Int.fract v + m|)) ≤
       (Int.rec (fun n => Real.exp (-t) ^ n) (fun n => Real.exp (-t) ^ n) m : ℝ) := by
     have key : ∀ (n : ℕ) (y : ℝ), (n : ℝ) ≤ |y| → Real.exp (-(t * |y|)) ≤ Real.exp (-t) ^ n := fun n y h => by
       rw [← Real.exp_nat_mul]
       exact Real.exp_le_exp.2 (by nlinarith)
-    have hAtZero3 := Int.fract_nonneg v
+    have hFractNonneg := Int.fract_nonneg v
     have f1 := Int.fract_lt_one v
     rintro (n | n)
     · refine key n _ (le_trans ?_ (le_abs_self _))
@@ -35,17 +35,17 @@ private theorem sum_exp_neg_abs_shift_le {t : ℝ} (ht : 0 < t) (v : ℝ) (s : F
   have hle : (1 - Real.exp (-t))⁻¹ ≤ 1 + 1 / t := by
     have h1 : Real.exp (-t) * (t + 1) ≤ 1 := by
       calc Real.exp (-t) * (t + 1) ≤ Real.exp (-t) * Real.exp t :=
-            mul_le_mul_of_nonneg_left (Real.add_one_le_exp t) hrZeroCond
+            mul_le_mul_of_nonneg_left (Real.add_one_le_exp t) hExpNonneg
         _ = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
     rw [inv_le_iff_one_le_mul₀ (by linarith), show 1 + 1 / t = (t + 1) / t by field_simp, div_mul_eq_mul_div,
       one_le_div ht]
     nlinarith
   refine le_trans ?_ ((sum_le_hasSum s (fun l _ => ?_) hs).trans ?_)
-  · refine Finset.sum_le_sum fun l _ => le_trans (le_of_eq ?_) (hPointwise (l + ⌊v⌋))
+  · refine Finset.sum_le_sum fun l _ => le_trans (le_of_eq ?_) (hExpBound (l + ⌊v⌋))
     rw [Int.cast_add, Int.fract]
     congr 4
     ring
-  · exact (Real.exp_pos _).le.trans (hPointwise (l + ⌊v⌋))
+  · exact (Real.exp_pos _).le.trans (hExpBound (l + ⌊v⌋))
   · calc _ ≤ (1 + 1 / t) + (1 + 1 / t) := add_le_add hle hle
       _ = _ := by ring
 
@@ -86,7 +86,7 @@ theorem norm_theta_kernel (s x : ν → ℝ) : ‖gaussianPhase Ω s x‖ = Real
   simp [hcLe2, dotProduct, Complex.im_sum]
 
 omit [DecidableEq ν] in
-theorem exists_rational_pair_above_le (h : (Ω.map im).PosDef) : ∃ K, RationalPairAbove K Ω := by
+theorem exists_rationalPairAbove_of_posDef (h : (Ω.map im).PosDef) : ∃ K, RationalPairAbove K Ω := by
   obtain ⟨c, c0, hc⟩ := exists_posDef_l1_lower_bound h
   obtain ⟨K, hK⟩ := exists_nat_ge (1 / c)
   refine ⟨K, fun x => ?_⟩

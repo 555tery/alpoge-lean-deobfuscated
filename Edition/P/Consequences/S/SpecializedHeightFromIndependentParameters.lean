@@ -47,7 +47,7 @@ theorem is_algebraic_of_independent_family (P : Pair) {ρ : Fin P.n → P.K} (h�
   by_contra h
   have h' : AlgebraicIndependent ℚ (fun o : Option (Fin P.n) => o.elim y ρ) :=
     AlgebraicIndependent.option_iff.2 ⟨hρ, h⟩
-  exact PairHeightApplications.not_alg_indep_of_derivation_basis P.shiftDerivation _
+  exact Northcott3.not_alg_indep_of_derivation_basis P.shiftDerivation _
     (h'.comp (finSuccEquiv P.n) (finSuccEquiv P.n).injective)
 
 theorem exists_polynomial_coeff_relation {K : Type} [Field K] [CharZero K] {n : ℕ} (ρ : Fin n → K) {y : K}
@@ -78,7 +78,7 @@ theorem exists_specialised_height_bound (P : Pair) {ρ : Fin P.n → P.K} (hρ :
   classical
   have hrel := fun b => exists_polynomial_coeff_relation ρ (is_algebraic_of_independent_family P hρ (P.x b))
   choose L Q hlead hsum using hrel
-  have hHeight := fun b => PairHeightApplications.exists_logHeight_aeval_linear_bound (K := F) (Q b)
+  have hHeight := fun b => Northcott3.exists_logHeight_aeval_linear_bound (K := F) (Q b)
   choose e C hC using hHeight
   refine ⟨Finset.univ.image (fun b => P.x b) ∪
       Finset.univ.image (fun b => (aeval ρ (Q b (Fin.last (L b))))⁻¹), ∑ b, (e b : ℝ),
@@ -102,11 +102,11 @@ theorem exists_specialised_height_bound (P : Pair) {ρ : Fin P.n → P.K} (hρ :
       rw [← h]
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [z.mem_and_val_mul (hQAux2 b l).1 (pow_mem (hx b) _), z.val_pow_of_mem4 (hx b), (hQAux2 b l).2]
-    have h1 := PairHeightApplications.log_height_root_le_of_sum_eq_zero (fun l => aeval w (Q b l)) hlv _ hrel
+    have h1 := Northcott3.log_height_root_le_of_sum_eq_zero (fun l => aeval w (Q b l)) hlv _ hrel
     have h2 := hC b w
     linarith
   calc logHeight (fun b => z.val (P.x b)) ≤ ∑ b, logHeight₁ (z.val (P.x b)) :=
-        PairHeightApplications.log_height_le_sum_log_height_one3 _
+        Northcott3.log_height_le_sum_log_height_one3 _
     _ ≤ ∑ b, (Multiset.card (archAbsVal (K := F)) * Real.log (L b + 1) +
           (e b * logHeight (Fin.cons 1 w : Fin (P.n + 1) → F) + C b)) :=
         Finset.sum_le_sum fun b _ => hRoot5 b

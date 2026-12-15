@@ -41,7 +41,8 @@ def LocalValueDegreeSum : Prop := ∀ (A : LocalExpansionData) (q : Nat.Primes) 
   LocalModels.IsIntegerStep y R → A.localFiltrationValue q n y = -∑ j ∈ Finset.range (2 * R),
       degreeWithLocalHeight A q n (y.step ((R : ℝ) - j))
 
-def SectionAdjustedDegreeLowerBound : Prop := ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k) (q : Nat.Primes) (n : A.X q),
+def SectionAdjustedDegreeLowerBound : Prop := ∀ (A : LocalExpansionData) {k : ℕ} (E : A.B.IntegralSupportData k)
+    (q : Nat.Primes) (n : A.X q),
     (A.bracket2 q).volume3 n = 0 →
   ∑ v, -A.localFiltrationValue q n (E.z v) - 720 * (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2) ≤
       degreeWithLocalHeight A q n (E.product_le_sections (2 * E.degree2))
@@ -81,7 +82,8 @@ def CoprimeRelSumBound : Prop := ∀ (A : LocalExpansionData) (ℓ : Nat.Primes)
 
 def EvalLiftLeWeightedSup : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z) (ℓ : Nat.Primes)
     (s a : A.CoordPolynomial) (Q e : ℕ) (v : Fin k),
-  DividesAt ℓ a (s - N v * Q) → A.B.op ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e) (A.B.placeImage ℓ (C.E.product_le_sections e)) ≤
+  DividesAt ℓ a (s - N v * Q) → A.B.op ℓ (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) e) (A.B.placeImage ℓ
+      (C.E.product_le_sections e)) ≤
     weightedLiftSup A ℓ a (fun i => (z v).step ((R : ℝ) - i)) (2 * R)
 
 def LocalCoprimeDivisorSelection : Prop := ∀ (F : Type) [Field F] [NumberField F] (k : ℕ) (u : Fin k → 𝓞 F) (X : ℝ),
@@ -102,10 +104,12 @@ def StepDimDifferenceLowerBound : Prop := ∀ (A : LocalExpansionData) (y z : A.
       ∑ i ∈ Finset.range (2 * R),
     max (FiniteRankModel.size2 (y.step ((R' : ℝ) - j)) - FiniteRankModel.size2 (z.step ((R : ℝ) - i))) 0
 
-def AdaptedFiberIdentities : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z) (s : A.CoordPolynomial) (Q : ℕ),
+def AdaptedFiberIdentities : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z)
+    (s : A.CoordPolynomial) (Q : ℕ),
     (∀ v, s ≠ N v * Q) → 0 < Q →
   A.isFiniteBasic (vectorJet C s Q) ∧ LocalModels.IsIntegerStep (vectorJet C s Q) (k * R) ∧ (vectorJet C s Q).mean2 = ∑ v, (z v).mean2 ∧
-  (∀ j : ℕ, C.E.product_le_sections (j + 1) ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1)))
+  (∀ j : ℕ, C.E.product_le_sections (j + 1) ⊓ SubmoduleModel.Sub.comap2 (toFieldMatrix (LocalModels.evalRow (s,
+      (Q : A.CoordPolynomial)) (j + 1)))
       (⊥ : A.M.Sub Unit) =
       (C.E.product_le_sections j).map (toFieldMatrix (LocalModels.shiftMatrix (Q : A.CoordPolynomial) (-s) j)) ∧
     (C.E.product_le_sections (j + 1)).map (toFieldMatrix (LocalModels.evalRow (s, (Q : A.CoordPolynomial)) (j + 1))) =
@@ -114,7 +118,8 @@ def AdaptedFiberIdentities : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C
       ((vectorJet C s Q).step ((k * R : ℕ) - (j : ℝ)))) =
     norm2 (vectorJet C s Q) ^ 2 - (k * R : ℝ) ^ 2
 
-def WeightedEvalDefectLowerBound : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z) (s : A.CoordPolynomial) (Q : ℕ),
+def WeightedEvalDefectLowerBound : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z)
+    (s : A.CoordPolynomial) (Q : ℕ),
     PrescribedPairingFiltration A → (∀ v, s ≠ N v * Q) →
   0 < Q → IsCoprime s Q → ∃ (𝔓 : Finset Nat.Primes) (x : Fin k → ℝ),
     (∀ ℓ ∈ 𝔓, ∃ v, ((ℓ : ℕ) : ℤ) ∣ Algebra.norm ℤ (s - N v * Q)) ∧
@@ -128,22 +133,28 @@ def WeightedEvalDefectLowerBound : Prop := ∀ (A : LocalExpansionData) {k R H N
 def FiberReductionEstimates : Prop := ∀ (A : LocalExpansionData) {k R H N z} (C : A.SaturatedFiltration k R H N z),
     ∃ (f : A.pairConsistencyIndicator → ℝ) (g : Nat.Primes → ℝ),
   A.ImportedBelow f g ∧ logWeightedSumBound g (2 * (k * R) * (∑ v, A.D (z v) + boxErrorTerm 2000 k R H)) ∧
-  ∀ (P : A.pairConsistencyIndicator) (s : A.CoordPolynomial) (Q : ℕ) (σ : ResidueClosureWittVectors P.1), 2 * H < (P.1 : ℕ) → IsUnit (Q : ResidueClosureWittVectors P.1) →
+  ∀ (P : A.pairConsistencyIndicator) (s : A.CoordPolynomial) (Q : ℕ) (σ : ResidueClosureWittVectors P.1),
+      2 * H < (P.1 : ℕ) → IsUnit (Q : ResidueClosureWittVectors P.1) →
       Q * σ = P.2 s →
     (∀ v, IsUnit (σ - (N v : ResidueClosureWittVectors P.1))) → dist (A.restrictValue P (vectorJet C s Q))
-      (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v => A.restrictValue P (z v)) (wittResiduePoint σ)) ^ 2 ≤
+      (perfectFieldFiltration P.1 (fun v => residueProjectivePoint (N v : ZMod P.1)) (fun v =>
+          A.restrictValue P (z v)) (wittResiduePoint σ)) ^ 2 ≤
                4 * (k * R) * f P
 
 def ShiftDegreeReduction : Prop := EvalShiftChangeOfBasis → ScaledShiftLeftInverse → ShiftAdjustedDegreeBound
 def LocalHeightBound2 : Prop := EvalShiftChangeOfBasis → EvalAdjustedDegreeBound
-def CoprimeCongruenceBound : Prop := WeightedLiftRelLowerBound → CoprimeRelSumBound → EvalLiftLeWeightedSup → LocalCoprimeDivisorSelection →
+def CoprimeCongruenceBound : Prop := WeightedLiftRelLowerBound → CoprimeRelSumBound → EvalLiftLeWeightedSup →
+    LocalCoprimeDivisorSelection →
     StepDimDifferenceLowerBound → AdaptedFiberIdentities →
   WeightedEvalDefectLowerBound
-def ArithmeticReductionEstimates : Prop := LocalValueDegreeSum → SectionAdjustedDegreeLowerBound → ShiftAdjustedDegreeBound → EvalAdjustedDegreeBound →
+def ArithmeticReductionEstimates : Prop := LocalValueDegreeSum → SectionAdjustedDegreeLowerBound →
+    ShiftAdjustedDegreeBound → EvalAdjustedDegreeBound →
     AdaptedFiberIdentities →
-  WeightedEvalDefectLowerBound → FiberReductionEstimates → ∀ A : LocalExpansionData, PrescribedPairingFiltration A → JetReductionProperties A 2000
+  WeightedEvalDefectLowerBound → FiberReductionEstimates → ∀ A : LocalExpansionData, PrescribedPairingFiltration A →
+      JetReductionProperties A 2000
 
-theorem jet_extension_of_jet_reduction (h : ArithmeticModelExistence) (additionLawsExistIff : ∀ A : LocalExpansionData, PrescribedPairingFiltration A → JetReductionProperties A 2000) :
+theorem jet_extension_of_jet_reduction (h : ArithmeticModelExistence) (additionLawsExistIff : ∀ A : LocalExpansionData,
+    PrescribedPairingFiltration A → JetReductionProperties A 2000) :
     jetExtensionStatement :=
   fun A₀ d₀ F _ _ frob =>
     let ⟨B, dg, h₁, h₂⟩ := h A₀ d₀ F frob

@@ -21,10 +21,12 @@ namespace ArithmeticResults
 open StatementData IsDedekindDomain NumberField Real Module UpperHalfPlane Matrix
 open scoped MatrixGroups
 
-theorem paired_torsion_data_of_modular_inputs (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3) (hTB : GeometricTorsionProductIdentity)
+theorem paired_torsion_data_of_modular_inputs (hU : CompatiblePeriodPairExists) (hKeyLe : ComplexUniformization3)
+    (hTB : GeometricTorsionProductIdentity)
     (hF : WeierstrassPFiberDescription) (hPowLe8 : GaloisDetCyclotomicCompatibility) (hJEstimate5 : jIntegralExpansion)
     (hTranslate2 : orbitPolynomialIntegral) (hLocal34 : frickeInvariance) (hComp9 : frickeIntegralExpansion) (hPairs : wpDifferenceUnits)
-    (hIndexJ : jSurjectiveOrbits) (hJRel : latticeJEqJ) (hTwoBound : TwoVariableQExpansionPolynomialInJ) : PairedTorsionEvaluationData := by
+    (hIndexJ : jSurjectiveOrbits) (hJRel : latticeJEqJ) (hTwoBound : TwoVariableQExpansionPolynomialInJ) :
+        PairedTorsionEvaluationData := by
   intro K _ _ W₁ W₂ σ₀ p _ hΔ₁ hDisc hp
   obtain ⟨W, rfl, rfl⟩ : ∃ W : Fin 2 → WeierstrassCurve K, W 0 = W₁ ∧ W 1 = W₂ :=
     ⟨![W₁, W₂], rfl, rfl⟩
@@ -124,7 +126,8 @@ theorem paired_torsion_data_of_modular_inputs (hU : CompatiblePeriodPairExists) 
     refine ⟨ρ, hρ, fun w => ?_, fun σ => ?_⟩
     · exact ModularExpansionData.weighted_neg_j_orders_le_eval_order hTwoBound ι θ hθ hL (τ 0) (τ 1) _ _ (hj 0).symm (hj 1).symm
         ψ hψ ρ hρ w
-    · exact ModularExpansionData.exists_conjugate_approximation_value hTranslate2 hJEstimate5 hIndexJ ι hcyc hL (τ 0) (τ 1) (fun k => ⟨hb 0 k, hb 1 k⟩)
+    · exact ModularExpansionData.exists_conjugate_approximation_value hTranslate2 hJEstimate5 hIndexJ ι hcyc hL (τ 0)
+        (τ 1) (fun k => ⟨hb 0 k, hb 1 k⟩)
         _ _ (hj 0).symm (hj 1).symm ψ hψ ρ hρ σ
 
 end ArithmeticResults

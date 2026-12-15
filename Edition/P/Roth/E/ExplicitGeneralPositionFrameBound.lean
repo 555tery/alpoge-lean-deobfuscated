@@ -192,27 +192,27 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
   have hFinChoice : ∀ v : FinitePlace K, ∃ fr : Fin n → Fin q, Function.Injective fr ∧
       ∀ j, j ∉ Set.range fr → ∀ i, v (L (fr i) ⬝ᵥ x) ≤ v (L j ⬝ᵥ x) := fun v =>
     exists_injective_min_selection hnLeQ2 (fun j => v (L j ⬝ᵥ x))
-  choose fI2 hInfiniteMem hInfiniteSpec using hInfChoice
-  choose fF2 hFiniteMem hFiniteSpec using hFinChoice
-  refine ⟨T, fI2, fF2, ⟨fun w => hgen _ (hInfiniteMem w), fun v _ => hgen _ (hFiniteMem v)⟩, ?_⟩
+  choose archIndex hInfiniteMem hInfiniteSpec using hInfChoice
+  choose finiteIndex3 hFiniteMem hFiniteSpec using hFinChoice
+  refine ⟨T, archIndex, finiteIndex3, ⟨fun w => hgen _ (hInfiniteMem w), fun v _ => hgen _ (hFiniteMem v)⟩, ?_⟩
   have hInfSumLe : ∀ w : InfinitePlace K,
       ∑ j, Real.log (infiniteNorm2 w x * infiniteNorm2 w (L j) / w (L j ⬝ᵥ x)) ≤
-        ∑ i, Real.log (infiniteNorm2 w x / w (L (fI2 w i) ⬝ᵥ x)) +
+        ∑ i, Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x)) +
           ((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, infiniteNorm2 w (L j))) +
           ((q - n : ℕ) : ℝ) * (Real.log ((n : ℝ) * n.factorial) -
-            Real.log (w (Matrix.of fun i j => L (fI2 w i) j).det)) := fun w =>
+            Real.log (w (Matrix.of fun i j => L (archIndex w i) j).det)) := fun w =>
     abv_sum_le2 w.1 (fun m => (m : ℝ)) (fun m => Nat.cast_nonneg m)
-      (fun t f B hB h => infinite_place_sum_le_card_mul w t f B hB h) hn L x hx hxNe (fI2 w) (hInfiniteMem w) (hInfiniteSpec w)
+      (fun t f B hB h => infinite_place_sum_le_card_mul w t f B hB h) hn L x hx hxNe (archIndex w) (hInfiniteMem w) (hInfiniteSpec w)
       (InfinitePlace.pos_iff.mpr (hDetAux4 _ (hInfiniteMem w)))
       (mul_pos (Nat.cast_pos.mpr hn) (Nat.cast_pos.mpr (Nat.factorial_pos n)))
   have hFinSumLe : ∀ v : FinitePlace K,
       ∑ j, Real.log (finiteNorm2 v x * finiteNorm2 v (L j) / v (L j ⬝ᵥ x)) ≤
-        ∑ i, Real.log (finiteNorm2 v x / v (L (fF2 v i) ⬝ᵥ x)) +
+        ∑ i, Real.log (finiteNorm2 v x / v (L (finiteIndex3 v i) ⬝ᵥ x)) +
           ((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
           ((q - n : ℕ) : ℝ) * (Real.log ((1 : ℝ) * 1) -
-            Real.log (v (Matrix.of fun i j => L (fF2 v i) j).det)) := fun v =>
+            Real.log (v (Matrix.of fun i j => L (finiteIndex3 v i) j).det)) := fun v =>
     abv_sum_le2 v.1 (fun _ => (1 : ℝ)) (fun _ => zero_le_one)
-      (fun t f B hB h => finite_place_sum_le_one_mul v t f B hB h) hn L x hx hxNe (fF2 v) (hFiniteMem v) (hFiniteSpec v)
+      (fun t f B hB h => finite_place_sum_le_one_mul v t f B hB h) hn L x hx hxNe (finiteIndex3 v) (hFiniteMem v) (hFiniteSpec v)
       (FinitePlace.pos_iff.mpr (hDetAux4 _ (hFiniteMem v))) (mul_pos one_pos one_pos)
   have hLogHeightEq : Real.log (relativeMultiplicativeHeight x) = ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
       ∑ v ∈ U, Real.log (finiteNorm2 v x) := log_relative_height_eq_sum_log_norms x U (hInfNormPos x hx) (hFinNormPos x hx) hxU
@@ -245,52 +245,52 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
           simp only [Finset.mul_sum]
           congr 1 <;> exact Finset.sum_comm
   have hI2 : ∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ j, Real.log (infiniteNorm2 w x * infiniteNorm2 w (L j) / w (L j ⬝ᵥ x)) ≤
-      ∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (fI2 w i) ⬝ᵥ x)) +
+      ∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x)) +
         ∑ w : InfinitePlace K, (w.mult : ℝ) *
           (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, infiniteNorm2 w (L j))) +
             ((q - n : ℕ) : ℝ) * (Real.log ((n : ℝ) * n.factorial) -
-              Real.log (w (Matrix.of fun i j => L (fI2 w i) j).det))) := by
-    calc _ ≤ ∑ w : InfinitePlace K, (w.mult : ℝ) * (∑ i, Real.log (infiniteNorm2 w x / w (L (fI2 w i) ⬝ᵥ x)) +
+              Real.log (w (Matrix.of fun i j => L (archIndex w i) j).det))) := by
+    calc _ ≤ ∑ w : InfinitePlace K, (w.mult : ℝ) * (∑ i, Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x)) +
           (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, infiniteNorm2 w (L j))) +
             ((q - n : ℕ) : ℝ) * (Real.log ((n : ℝ) * n.factorial) -
-              Real.log (w (Matrix.of fun i j => L (fI2 w i) j).det)))) :=
+              Real.log (w (Matrix.of fun i j => L (archIndex w i) j).det)))) :=
           Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (by linarith [hInfSumLe w]) (Nat.cast_nonneg _)
       _ = _ := by
           rw [← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun w _ => ?_
           rw [mul_add, Finset.mul_sum]
   have hTSumLe : ∑ v ∈ T, ∑ j : Fin q, Real.log (finiteNorm2 v x * finiteNorm2 v (L j) / v (L j ⬝ᵥ x)) ≤
-      ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (fF2 v i) ⬝ᵥ x)) +
+      ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (finiteIndex3 v i) ⬝ᵥ x)) +
         ∑ v ∈ T, (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
-          ((q - n : ℕ) : ℝ) * (Real.log ((1 : ℝ) * 1) - Real.log (v (Matrix.of fun i j => L (fF2 v i) j).det))) := by
+          ((q - n : ℕ) : ℝ) * (Real.log ((1 : ℝ) * 1) - Real.log (v (Matrix.of fun i j => L (finiteIndex3 v i) j).det))) := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_le_sum fun v _ => by linarith [hFinSumLe v]
   have ha0 : 0 ≤ (n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1) := by positivity
   have hSubNonneg : 0 ≤ ((q - n : ℕ) : ℝ) := Nat.cast_nonneg _
-  have hDetLogLe : ∀ w : InfinitePlace K, -Real.log (w (Matrix.of fun i j => L (fI2 w i) j).det) ≤
+  have hDetLogLe : ∀ w : InfinitePlace K, -Real.log (w (Matrix.of fun i j => L (archIndex w i) j).det) ≤
       ∑ s : Fin n → Fin q, Real.posLog (w (Matrix.of fun i j => L (s i) j).det)⁻¹ := by
     intro w
-    have h0 := Real.posLog_sub_posLog_inv (x := w (Matrix.of fun i j => L (fI2 w i) j).det)
-    have h1 := Real.posLog_nonneg (x := w (Matrix.of fun i j => L (fI2 w i) j).det)
-    have h2 : Real.posLog (w (Matrix.of fun i j => L (fI2 w i) j).det)⁻¹ ≤
+    have h0 := Real.posLog_sub_posLog_inv (x := w (Matrix.of fun i j => L (archIndex w i) j).det)
+    have h1 := Real.posLog_nonneg (x := w (Matrix.of fun i j => L (archIndex w i) j).det)
+    have h2 : Real.posLog (w (Matrix.of fun i j => L (archIndex w i) j).det)⁻¹ ≤
         ∑ s : Fin n → Fin q, Real.posLog (w (Matrix.of fun i j => L (s i) j).det)⁻¹ :=
       Finset.single_le_sum (f := fun (s : Fin n → Fin q) => Real.posLog (w (Matrix.of fun i j => L (s i) j).det)⁻¹)
-        (fun s _ => Real.posLog_nonneg) (Finset.mem_univ (fI2 w))
+        (fun s _ => Real.posLog_nonneg) (Finset.mem_univ (archIndex w))
     linarith
-  have hDF : ∀ v : FinitePlace K, -Real.log (v (Matrix.of fun i j => L (fF2 v i) j).det) ≤
+  have hDF : ∀ v : FinitePlace K, -Real.log (v (Matrix.of fun i j => L (finiteIndex3 v i) j).det) ≤
       ∑ s : Fin n → Fin q, Real.posLog (v (Matrix.of fun i j => L (s i) j).det)⁻¹ := by
     intro v
-    have h0 := Real.posLog_sub_posLog_inv (x := v (Matrix.of fun i j => L (fF2 v i) j).det)
-    have h1 := Real.posLog_nonneg (x := v (Matrix.of fun i j => L (fF2 v i) j).det)
-    have h2 : Real.posLog (v (Matrix.of fun i j => L (fF2 v i) j).det)⁻¹ ≤
+    have h0 := Real.posLog_sub_posLog_inv (x := v (Matrix.of fun i j => L (finiteIndex3 v i) j).det)
+    have h1 := Real.posLog_nonneg (x := v (Matrix.of fun i j => L (finiteIndex3 v i) j).det)
+    have h2 : Real.posLog (v (Matrix.of fun i j => L (finiteIndex3 v i) j).det)⁻¹ ≤
         ∑ s : Fin n → Fin q, Real.posLog (v (Matrix.of fun i j => L (s i) j).det)⁻¹ :=
       Finset.single_le_sum (f := fun (s : Fin n → Fin q) => Real.posLog (v (Matrix.of fun i j => L (s i) j).det)⁻¹)
-        (fun s _ => Real.posLog_nonneg) (Finset.mem_univ (fF2 v))
+        (fun s _ => Real.posLog_nonneg) (Finset.mem_univ (finiteIndex3 v))
     linarith
   have hInfBound : ∑ w : InfinitePlace K, (w.mult : ℝ) *
         (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, infiniteNorm2 w (L j))) +
           ((q - n : ℕ) : ℝ) * (Real.log ((n : ℝ) * n.factorial) -
-            Real.log (w (Matrix.of fun i j => L (fI2 w i) j).det))) ≤
+            Real.log (w (Matrix.of fun i j => L (archIndex w i) j).det))) ≤
       ((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) *
           ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (max 1 (⨆ j, infiniteNorm2 w (L j))) +
         ((q - n : ℕ) : ℝ) * ((Module.finrank ℚ K : ℝ) * Real.log ((n : ℝ) * n.factorial)) +
@@ -315,7 +315,7 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
             ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, hSumMultEqFinrank]
           ring
   have hSumLog : ∑ v ∈ T, (((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
-          ((q - n : ℕ) : ℝ) * (Real.log ((1 : ℝ) * 1) - Real.log (v (Matrix.of fun i j => L (fF2 v i) j).det))) ≤
+          ((q - n : ℕ) : ℝ) * (Real.log ((1 : ℝ) * 1) - Real.log (v (Matrix.of fun i j => L (finiteIndex3 v i) j).det))) ≤
       ((n : ℝ) + ((q - n : ℕ) : ℝ) * ((n : ℝ) + 1)) * ∑ v ∈ U, Real.log (max 1 (⨆ j, finiteNorm2 v (L j))) +
         ((q - n : ℕ) : ℝ) * ∑ v ∈ U, ∑ s : Fin n → Fin q, Real.posLog (v (Matrix.of fun i j => L (s i) j).det)⁻¹ := by
     have hLogOneMulOne : Real.log ((1 : ℝ) * 1) = 0 := by norm_num
@@ -375,21 +375,21 @@ theorem general_position_frame_inequality : GeneralPositionFrameInequality frame
   have h2 := mul_le_mul_of_nonneg_left hP hSubNonneg
   have h4 := mul_le_mul_of_nonneg_left (hBound.trans (mul_le_mul_of_nonneg_left hHeightLe hCastNonneg2)) hFinrankPos.le
   have hLogHeightLe : (q : ℝ) * Real.log (relativeMultiplicativeHeight x) ≤
-      ((∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (fI2 w i) ⬝ᵥ x))) +
-        ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (fF2 v i) ⬝ᵥ x))) +
+      ((∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x))) +
+        ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (finiteIndex3 v i) ⬝ᵥ x))) +
       truncatedCountingSum L x * (Module.finrank ℚ K : ℝ) - (n.choose 2 : ℝ) * Real.log (placesNormProduct T) +
       (frameInequalityConstant n q : ℝ) * hhNonneg2 L * (Module.finrank ℚ K : ℝ) := by
     linarith [hA, hSumEq, hI2, hTSumLe, hInfBound, hSumLog, h1, h2, h3, h4]
   have hFinrankMul : (Module.finrank ℚ K : ℝ) * (Module.finrank ℚ K : ℝ)⁻¹ = 1 := mul_inv_cancel₀ hFinrankPos.ne'
   show (q : ℝ) * (Real.log (relativeMultiplicativeHeight x) / (Module.finrank ℚ K : ℝ)) ≤
-    ((∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (fI2 w i) ⬝ᵥ x))) +
-        ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (fF2 v i) ⬝ᵥ x))) / (Module.finrank ℚ K : ℝ) +
+    ((∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x))) +
+        ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (finiteIndex3 v i) ⬝ᵥ x))) / (Module.finrank ℚ K : ℝ) +
       truncatedCountingSum L x - (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ)) +
       (frameInequalityConstant n q : ℝ) * hhNonneg2 L
   calc (q : ℝ) * (Real.log (relativeMultiplicativeHeight x) / (Module.finrank ℚ K : ℝ)) =
         (q : ℝ) * Real.log (relativeMultiplicativeHeight x) * (Module.finrank ℚ K : ℝ)⁻¹ := by ring
-    _ ≤ (((∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (fI2 w i) ⬝ᵥ x))) +
-        ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (fF2 v i) ⬝ᵥ x))) +
+    _ ≤ (((∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (archIndex w i) ⬝ᵥ x))) +
+        ∑ v ∈ T, ∑ i, Real.log (finiteNorm2 v x / v (L (finiteIndex3 v i) ⬝ᵥ x))) +
       truncatedCountingSum L x * (Module.finrank ℚ K : ℝ) - (n.choose 2 : ℝ) * Real.log (placesNormProduct T) +
       (frameInequalityConstant n q : ℝ) * hhNonneg2 L * (Module.finrank ℚ K : ℝ)) * (Module.finrank ℚ K : ℝ)⁻¹ :=
         mul_le_mul_of_nonneg_right hLogHeightLe (inv_nonneg.mpr hFinrankPos.le)

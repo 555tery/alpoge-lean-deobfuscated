@@ -14,7 +14,8 @@ import P.NumberFields.W.WittCoordinateEvaluationReindexingPart2
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.NumberFields
+    ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 
 namespace WittRemainderIdentity
 
@@ -81,11 +82,13 @@ theorem int_mv_polynomial_ring_hom_ext2 {σ S : Type} [CommRing S] {f g : MvPoly
 variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 
 theorem frobenius_lift_X5 (hn : 0 < n) {ι : Type} (l : ι) :
-    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) = X (σ := CoordIndex (fun _ : ι => n)) ⟨(l, 0), hn⟩ ^ p ^ (n - 1) := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) = X (σ :=
+        CoordIndex (fun _ : ι => n)) ⟨(l, 0), hn⟩ ^ p ^ (n - 1) := by
   rw [wittFrobeniusSubstitution, aeval_X]
   simp only [wittVariables, WittVector.coeff_mk, dif_pos hn]
 
-theorem index_weight_single_pow_of_coord_zero (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (v : CoordIndex (fun _ : ι => n)) (hWitness : v.1.2 = 0) :
+theorem index_weight_single_pow_of_coord_zero (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (v : CoordIndex (fun _ : ι =>
+    n)) (hWitness : v.1.2 = 0) :
     indexWeight p ω (Finsupp.single v (p ^ (n - 1))) = ω v.1.1 := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -96,7 +99,8 @@ theorem index_weight_single_pow_of_coord_zero (hn : 0 < n) {ι : Type} (ω : ι 
   ring
 
 theorem frobenius_lift_X_mem_weight_at_most3 (hn : 0 < n) {ι : Type} (ω : ι → ℝ) (l : ι) :
-    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω (ω l) := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ weightAtMost p (fun _ :
+        ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω (ω l) := by
   classical
   let v : CoordIndex (fun _ : ι => n) := ⟨(l, 0), hn⟩
   have hsupp : (X v ^ p ^ (n - 1) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)).support =
@@ -111,7 +115,8 @@ theorem frobenius_lift_X_mem_weight_at_most3 (hn : 0 < n) {ι : Type} (ω : ι �
   exact (index_weight_single_pow_of_coord_zero hn ω _ rfl).le
 
 theorem mem_weight_at_most_of_le11 {ι : Type} {ω : ι → ℝ} {γ γ' : ℝ} (h : γ ≤ γ') {Q : CombinationSystem p n ι}
-    (hQ : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω γ) : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω γ' :=
+    (hQ : Q ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω γ) : Q ∈ weightAtMost p (fun _ :
+        ι => n) (PrimeCoordinates.PrimeFieldClosure p) ω γ' :=
   (mem_weightAtMost_iff (p := p)).2 fun a ha => ((mem_weightAtMost_iff (p := p)).1 hQ a ha).trans h
 
 theorem extend_eq_rename_inl {ι Φ Ψ : Type} :
@@ -126,7 +131,8 @@ theorem extend_lift {ι Φ Ψ : Type} (f : MvPolynomial ι ℤ) :
     extend2 p n (Φ := Φ) (Ψ := Ψ) (frobeniusSymbol p n f) = frobeniusSymbol p n (rename Sum.inl f) := by
   have h : (extend2 p n (Φ := Φ) (Ψ := Ψ)).toRingHom.comp
         ((wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)).toRingHom.comp (map (Int.castRingHom _))) =
-      ((wittFrobeniusSubstitution p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p)).toRingHom.comp (map (Int.castRingHom _))).comp
+      ((wittFrobeniusSubstitution p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p)).toRingHom.comp
+          (map (Int.castRingHom _))).comp
         (rename Sum.inl).toRingHom := by
     refine int_mv_polynomial_ring_hom_ext2 fun l => ?_
     simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_X, rename_X]
@@ -146,7 +152,8 @@ theorem eq_symbol_coeff_zero_pow {ι : Type} (f : MvPolynomial ι ℤ) :
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p := charP_of_injective_algebraMap (algebraMap (ZMod p) _).injective p
   haveI : CharP (CombinationSystem p n ι) p := charP_of_injective_algebraMap (MvPolynomial.C_injective _ _) p
   haveI : ExpChar (CombinationSystem p n ι) p := ExpChar.prime (Fact.out : p.Prime)
-  have h : (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)).toRingHom.comp (map (Int.castRingHom _)) =
+  have h : (wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)).toRingHom.comp
+      (map (Int.castRingHom _)) =
       (iterateFrobenius (CombinationSystem p n ι) p (n - 1)).comp
         ((WittVector.constantCoeff (p := p)).comp
           (eval₂Hom (Int.castRingHom _) (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)))) := by
@@ -191,12 +198,14 @@ theorem exists_weighted_remainders (p : ℕ) [Fact p.Prime] (n k k' G E : ℕ) (
     ∃ R : Φ → Ψ → CombinationSystem p n ι,
       frobeniusSymbol p n (X (.inr (.inl 1))) * ∑ f, ∑ ψ ∈ use f, frobeniusSymbol p n (X (.inr (.inr (.inr (f, ψ, false))))) *
           extend2 p n (R f ψ) ∈
-        wittNullSpace p n k' (fun i => map (Int.castRingHom (ResidueClosureWittVectors p)) (extendedSystem2 ρ Λ μ use i)) (fun _ => .inr (.inl 0))
+        wittNullSpace p n k' (fun i => map (Int.castRingHom (ResidueClosureWittVectors p)) (extendedSystem2 ρ Λ μ use i))
+            (fun _ => .inr (.inl 0))
           (fun _ => 1) τ (fun _ => (G + 1) * t) 1 ∧
       (∀ f, frobeniusSymbol p n (Λ f) * P - ∑ ψ ∈ use f, frobeniusSymbol p n (μ f ψ) * R f ψ ∈ truncatedRelationSpace p n k ρ) ∧
       ∀ f, ∀ ψ ∈ use f, R f ψ ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
   classical
-  have hR : ∀ f, ∃ R : Ψ → CombinationSystem p n ι, (∀ ψ ∈ use f, R ψ ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k ⊓
+  have hR : ∀ f, ∃ R : Ψ → CombinationSystem p n ι, (∀ ψ ∈ use f, R ψ ∈ weightAtMost p (fun _ : ι =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) 1 k ⊓
       weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (w l : ℝ)) (((E + lam f : ℕ) : ℝ) - mu f ψ)) ∧
       frobeniusSymbol p n (Λ f) * P - ∑ ψ ∈ use f, frobeniusSymbol p n (μ f ψ) * R ψ ∈ truncatedRelationSpace p n k ρ := by
     intro f
@@ -208,13 +217,17 @@ theorem exists_weighted_remainders (p : ℕ) [Fact p.Prime] (n k k' G E : ℕ) (
   choose R hSize hMapMem3 using hR
   refine ⟨R, ?_, hMapMem3, fun f ψ hψ => (Submodule.mem_inf.1 (hSize f ψ hψ)).1⟩
   have hkBound5 : (k : ℝ) + 3 ≤ k' := by exact_mod_cast hk
-  have hb1 : ∀ a : Ext ι Φ Ψ, frobeniusSymbol p n (X a) ∈ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 :=
+  have hb1 : ∀ a : Ext ι Φ Ψ, frobeniusSymbol p n (X a) ∈ weightAtMost p (fun _ : Ext ι Φ Ψ =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 :=
     fun a => by rw [frobeniusSymbol, map_X]; exact frobenius_lift_X_mem_weight_at_most3 hn 1 a
-  have hVarWeight : ∀ a : Ext ι Φ Ψ, frobeniusSymbol p n (X a) ∈ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (τ a) :=
+  have hVarWeight : ∀ a : Ext ι Φ Ψ, frobeniusSymbol p n (X a) ∈ weightAtMost p (fun _ : Ext ι Φ Ψ =>
+      n) (PrimeCoordinates.PrimeFieldClosure p) τ (τ a) :=
     fun a => by rw [frobeniusSymbol, map_X]; exact frobenius_lift_X_mem_weight_at_most3 hn τ a
-  have hRenameWeight := (reindex_weight_bounds p (PrimeCoordinates.PrimeFieldClosure p) ι (Ext ι Φ Ψ) n Sum.inl 1 1 1 k zero_le_one (fun l => by simp)).1
+  have hRenameWeight := (reindex_weight_bounds p (PrimeCoordinates.PrimeFieldClosure p) ι
+      (Ext ι Φ Ψ) n Sum.inl 1 1 1 k zero_le_one (fun l => by simp)).1
   have hExtendWeight : ∀ x ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k,
-      extend2 p n (Φ := Φ) (Ψ := Ψ) x ∈ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := fun x hx => by
+      extend2 p n (Φ := Φ) (Ψ := Ψ) x ∈ weightAtMost p (fun _ : Ext ι Φ Ψ =>
+          n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := fun x hx => by
     have := hRenameWeight (Submodule.mem_map_of_mem hx)
     rw [one_mul] at this
     rw [extend_eq_rename_inl]
@@ -224,7 +237,8 @@ theorem exists_weighted_remainders (p : ℕ) [Fact p.Prime] (n k k' G E : ℕ) (
     fun f ψ hψ => hExtendWeight _ (Submodule.mem_inf.1 (hSize f ψ hψ)).1
   have hPBound4 := hExtendWeight P hP
   have hRWeight3 : ∀ f, ∀ ψ ∈ use f, extend2 p n (Φ := Φ) (Ψ := Ψ) (R f ψ) ∈
-      weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (t * (((E + lam f : ℕ) : ℝ) - mu f ψ)) := fun f ψ hψ => by
+      weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (t * (((E + lam f :
+          ℕ) : ℝ) - mu f ψ)) := fun f ψ hψ => by
     have := (reindex_weight_bounds p (PrimeCoordinates.PrimeFieldClosure p) ι (Ext ι Φ Ψ) n Sum.inl (fun l => (w l : ℝ)) τ t _ ht
       (fun l => by rw [hTauCoord, mul_comm])).1 (Submodule.mem_map_of_mem (Submodule.mem_inf.1 (hSize f ψ hψ)).2)
     rw [extend_eq_rename_inl]
@@ -232,7 +246,8 @@ theorem exists_weighted_remainders (p : ℕ) [Fact p.Prime] (n k k' G E : ℕ) (
   have hS : ∑ f, ∑ ψ ∈ use f, frobeniusSymbol p n (X (Sum.inr (Sum.inr (Sum.inr (f, ψ, false))) : Ext ι Φ Ψ)) *
       extend2 p n (R f ψ) ∈ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (1 + k) :=
     sum_mem fun f _ => sum_mem fun ψ hψ => mul_mem_weightAtMost (hb1 _) (hRBound2 f ψ hψ)
-  have hOneLeZ : _ ∈ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (k' : ℝ) := mem_weight_at_most_of_le11 (by linarith) (mul_mem_weightAtMost (hb1 (Sum.inr (Sum.inl 1))) hS)
+  have hOneLeZ : _ ∈ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (k' : ℝ) :=
+      mem_weight_at_most_of_le11 (by linarith) (mul_mem_weightAtMost (hb1 (Sum.inr (Sum.inl 1))) hS)
   have hSumBound28 : ∑ f, ∑ ψ ∈ use f, frobeniusSymbol p n (X (Sum.inr (Sum.inr (Sum.inr (f, ψ, false))) : Ext ι Φ Ψ)) *
       extend2 p n (R f ψ) ∈ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) τ (G * t) :=
     sum_mem fun f _ => sum_mem fun ψ hψ => mem_weight_at_most_of_le11 (le_of_eq (by push_cast; ring))
@@ -271,7 +286,8 @@ theorem exists_weighted_remainders (p : ℕ) [Fact p.Prime] (n k k' G E : ℕ) (
   have hrel : ∀ j, frobeniusSymbol p n (extendedSystem2 ρ Λ μ use j) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (extendedSystem2 ρ Λ μ use i)) :=
     fun j => symbol_coeff_zero_pow_mem_relation_space hn k' (by omega) _ j
-  have hN : ∀ {x y : CombinationSystem p n (Ext ι Φ Ψ)}, x ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (extendedSystem2 ρ Λ μ use i)) →
+  have hN : ∀ {x y : CombinationSystem p n (Ext ι Φ Ψ)}, x ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k'
+      (fun i => symbol p n (extendedSystem2 ρ Λ μ use i)) →
       y ∈ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (k' : ℝ) →
       x * y ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {frobeniusSymbol p n (X (Sum.inr (Sum.inl 0) : Ext ι Φ Ψ))} ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (extendedSystem2 ρ Λ μ use i))) *
@@ -286,37 +302,44 @@ theorem exists_weighted_remainders (p : ℕ) [Fact p.Prime] (n k k' G E : ℕ) (
       (sum_mem fun f _ => sum_mem fun ψ hψ => mem_weight_at_most_of_le11 (by linarith) (mul_mem_weightAtMost (hb1 _) (hRBound2 f ψ hψ))))
       (mem_weight_at_most_of_le11 (by linarith) (mul_mem_weightAtMost (mul_mem_weightAtMost (hb1 _) (hb1 _)) hS))
   have hRelation2 : ∀ i, (fun i => symbol p n (extendedSystem2 ρ Λ μ use i)) (Sum.inl i) =
-      WittVector.map (reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl : ι → Ext ι Φ Ψ)).toRingHom (symbol p n (ρ i)) := fun i => by
+      WittVector.map (reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl : ι →
+          Ext ι Φ Ψ)).toRingHom (symbol p n (ρ i)) := fun i => by
     show symbol p n (rename Sum.inl (ρ i)) = _
     rw [symbol_eq_eval_witt_variables, symbol_eq_eval_witt_variables, map_rename, eval_witt_variables_rename]
-  have hEstimate := reindex_relation_space_le reindex_weight_bounds ev_reindex_witt_coordinates p (PrimeCoordinates.PrimeFieldClosure p) ι (Ext ι Φ Ψ) κ _ n k k' Sum.inl Sum.inl
+  have hEstimate := reindex_relation_space_le reindex_weight_bounds ev_reindex_witt_coordinates p
+      (PrimeCoordinates.PrimeFieldClosure p) ι (Ext ι Φ Ψ) κ _ n k k' Sum.inl Sum.inl
     (fun i => symbol p n (ρ i)) (fun i => symbol p n (extendedSystem2 ρ Λ μ use i)) (by omega) hRelation2
   have hOff2 : ∀ f, extend2 p n (Φ := Φ) (Ψ := Ψ) (frobeniusSymbol p n (Λ f) * P - ∑ ψ ∈ use f, frobeniusSymbol p n (μ f ψ) * R f ψ) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k' (fun i => symbol p n (extendedSystem2 ρ Λ μ use i)) *
         weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 ((1 : ℝ) * k) := fun f => by
     rw [extend_eq_rename_inl]
-    have := Submodule.mem_map_of_mem (f := (reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl : ι → Ext ι Φ Ψ)).toLinearMap) (hMapMem3 f)
+    have := Submodule.mem_map_of_mem (f := (reindexWittCoordinates (PrimeCoordinates.PrimeFieldClosure p) n (Sum.inl : ι →
+        Ext ι Φ Ψ)).toLinearMap) (hMapMem3 f)
     rw [truncatedRelationSpace, Submodule.map_mul] at this
     exact SetLike.le_def.1 (mul_le_mul' hEstimate hRenameWeight) this
   have hWeightMul2 : weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 ((1 : ℝ) * k) *
-      weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 2 ≤ weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (k' : ℝ) :=
+      weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 2 ≤ weightAtMost p (fun _ :
+          Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 (k' : ℝ) :=
     Submodule.mul_le.2 fun a ha b hb => mem_weight_at_most_of_le11 (by linarith) (mul_mem_weightAtMost ha hb)
   refine add_mem (Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _)) hW) ?_
   refine add_mem (add_mem (add_mem (hN (hrel _) (mem_weight_at_most_of_le11 (by linarith) hPBound4)) ?_) ?_) (sum_mem fun f _ => ?_)
   · exact sum_mem fun f _ => sum_mem fun ψ hψ => hN (hrel _) (mem_weight_at_most_of_le11 (by linarith) (hRBound2 f ψ hψ))
-  · exact sum_mem fun f _ => sum_mem fun ψ hψ => hN (hrel _) (mem_weight_at_most_of_le11 (by linarith) (mul_mem_weightAtMost (hb1 _) (hRBound2 f ψ hψ)))
+  · exact sum_mem fun f _ => sum_mem fun ψ hψ => hN (hrel _) (mem_weight_at_most_of_le11 (by linarith)
+      (mul_mem_weightAtMost (hb1 _) (hRBound2 f ψ hψ)))
   · rw [show ∀ a b : CombinationSystem p n (Ext ι Φ Ψ), a * b = b * a from fun a b => mul_comm a b]
     have h2 : frobeniusSymbol p n (X (Sum.inr (Sum.inr (Sum.inl (f, true))))) - frobeniusSymbol p n (X (Sum.inr (Sum.inl 1))) *
         frobeniusSymbol p n (X (Sum.inr (Sum.inr (Sum.inl (f, false))))) ∈
         weightAtMost p (fun _ : Ext ι Φ Ψ => n) (PrimeCoordinates.PrimeFieldClosure p) 1 2 :=
-      sub_mem (mem_weight_at_most_of_le11 (by norm_num) (hb1 _)) (mem_weight_at_most_of_le11 (by norm_num) (mul_mem_weightAtMost (hb1 _) (hb1 _)))
+      sub_mem (mem_weight_at_most_of_le11 (by norm_num) (hb1 _)) (mem_weight_at_most_of_le11 (by norm_num)
+          (mul_mem_weightAtMost (hb1 _) (hb1 _)))
     have h3 := Submodule.mul_mem_mul (hOff2 f) h2
     rw [mul_assoc] at h3
     exact SetLike.le_def.1 (mul_le_mul' le_sup_right le_rfl) (SetLike.le_def.1 (mul_le_mul' le_rfl hWeightMul2) h3)
 
 theorem witt_remainder_identity : WittRemainderIdentity := by
   intro p _ n k k' G E ι κ Φ Ψ _ w ρ Λ lam μ mu use τ t P hn hk ht hTauCoord hTau9 hMapEqSum hP hExp
-  obtain ⟨R, h₁, h₂, -⟩ := exists_weighted_remainders p n k k' G E ι κ Φ Ψ w ρ Λ lam μ mu use τ t P hn hk ht hTauCoord hTau9 hMapEqSum hP hExp
+  obtain ⟨R, h₁, h₂, -⟩ := exists_weighted_remainders p n k k' G E ι κ Φ Ψ w ρ Λ lam μ mu use τ t P hn hk ht
+      hTauCoord hTau9 hMapEqSum hP hExp
   exact ⟨R, h₁, h₂⟩
 
 end ArithmeticCore.Flat

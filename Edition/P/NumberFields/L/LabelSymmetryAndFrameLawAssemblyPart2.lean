@@ -20,14 +20,14 @@ theorem frame_transport_of_symmetry_inputs (mul : LabelSymmetryMonoidLaws) (cong
     (fun a t => sc p W n ζ ξ κ hn hp ex rule a t) hm.1 hm.2
     (fun g h hgh hg => congr p W n ζ ξ κ hn hp ex rule g h hgh hg)).2 g hg
 
-theorem frame_laws_of_transport_inputs (hGramInput : FrameLinearityOfTransport) (gram : FrameGramOfTransport) (sub : RowRestrictionOfTransport) (normal : GaussianLimitsOfFrameTransport) (auxData2 : LeftInvarianceOfTransport)
+theorem frame_laws_of_transport_inputs (frameLinearity : FrameLinearityOfTransport) (gram : FrameGramOfTransport) (sub : RowRestrictionOfTransport) (normal : GaussianLimitsOfFrameTransport) (leftInvariance : LeftInvarianceOfTransport)
     (teichmuller2 : TeichmullerDiagonalOfTransport) (one : PrincipalUnitDiagonalOfTransport) (unit : UnitRowInvarianceOfDiagonalLaws) (auxData7 : ShearBaseOfUnitInvariance) (shearMatrix : AdmissibleRowAdditionInvariance) :
     FrameCombinationLawsOfTransport := by
   intro lim p _ _ W n ζ ξ κ hn hp ex rule tr
-  have u : FrameUnitRowInvariance ξ := unit lim auxData2 teichmuller2 one p W n ζ ξ κ hn hp ex rule tr
-  have as : FrameWeightAdditivity ξ ∧ FrameWeightHomogeneity ξ := hGramInput lim p W n ζ ξ κ hn hp ex rule tr
+  have u : FrameUnitRowInvariance ξ := unit lim leftInvariance teichmuller2 one p W n ζ ξ κ hn hp ex rule tr
+  have as : FrameWeightAdditivity ξ ∧ FrameWeightHomogeneity ξ := frameLinearity lim p W n ζ ξ κ hn hp ex rule tr
   exact ⟨rule.base, rule.pull, rule.hEquivariant, as.1, as.2, gram lim p W n ζ ξ κ hn hp ex rule tr,
     sub lim p W n ζ ξ κ hn hp ex rule tr, normal lim p W n ζ ξ κ hn hp ex rule tr, u,
-    shearMatrix lim auxData2 auxData7 p W n ζ ξ κ hn hp ex rule tr u⟩
+    shearMatrix lim leftInvariance auxData7 p W n ζ ξ κ hn hp ex rule tr u⟩
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.Frames2

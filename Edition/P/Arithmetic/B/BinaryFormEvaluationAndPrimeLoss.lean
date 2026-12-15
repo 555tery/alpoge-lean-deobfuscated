@@ -36,7 +36,7 @@ private theorem factorial_mul_pow_le_exp (q : ℕ) (B' : ℝ) (hq : 1 ≤ q) (hB
   have hN2 : (N : ℝ) ≤ 2 * q := by
     have : N ≤ 2 * q := by omega
     exact_mod_cast this
-  have hQPos3 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hOneLeQ9 : (1 : ℝ) ≤ q := by exact_mod_cast hq
   have hfac : (N.factorial : ℝ) ≤ (2 * q : ℝ) ^ N := by
     calc (N.factorial : ℝ) ≤ ((N ^ N : ℕ) : ℝ) := by exact_mod_cast Nat.factorial_le_pow N
       _ = (N : ℝ) ^ N := by push_cast; ring
@@ -61,15 +61,15 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
   intro F _ _ q f B' hq hIndexWeightEq hsep hB hHouseBound2
   set φ := algebraMap (𝓞 F) F
   have hφ : Function.Injective φ := RingOfIntegers.coe_injective
-  set fF := f.map φ with hFSpec
-  have hFDeg : fF.natDegree = q := by rw [hFSpec, natDegree_map_eq_of_injective hφ, hIndexWeightEq]
+  set fF := f.map φ with hFDef6
+  have hFDeg : fF.natDegree = q := by rw [hFDef6, natDegree_map_eq_of_injective hφ, hIndexWeightEq]
   have hDerivDeg : (derivative fF).natDegree = q - 1 := by rw [natDegree_derivative, hFDeg]
   obtain ⟨u, w, -, -, auxiliaryBlockCompatibility⟩ := exists_mul_add_mul_eq_C_resultant (m := q) (n := q - 1) f
       (derivative f)
     hIndexWeightEq.le ((natDegree_derivative_le f).trans (by rw [hIndexWeightEq])) (Or.inl (by omega))
   have hMapRes : φ (resultant f (derivative f) q (q - 1)) =
       resultant fF (derivative fF) q (q - 1) := by
-    rw [hFSpec, derivative_map, resultant_map_map]
+    rw [hFDef6, derivative_map, resultant_map_map]
   refine ⟨resultant f (derivative f) q (q - 1), u, w, ?_, ?_, ?_⟩
   · intro h0
     have hResNeZero := resultant_ne_zero fF (derivative fF) hsep
@@ -83,13 +83,13 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
       rw [logHouse, Real.log_le_iff_le_exp (by positivity)] at h1
       exact (le_max_right _ _).trans h1
     set x : ℝ := q * Real.exp B' with hx
-    have hQPos3 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-    have hx1 : 1 ≤ x := one_le_mul_of_one_le_of_one_le hQPos3 (Real.one_le_exp hB)
+    have hOneLeQ9 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    have hx1 : 1 ≤ x := one_le_mul_of_one_le_of_one_le hOneLeQ9 (Real.one_le_exp hB)
     have hcf : ∀ k, house (fF.coeff k) ≤ x := by
       intro k
-      rw [hFSpec, coeff_map]
+      rw [hFDef6, coeff_map]
       calc house (φ (f.coeff k)) ≤ 1 * Real.exp B' := by rw [one_mul]; exact hc k
-        _ ≤ x := mul_le_mul_of_nonneg_right hQPos3 (Real.exp_pos _).le
+        _ ≤ x := mul_le_mul_of_nonneg_right hOneLeQ9 (Real.exp_pos _).le
     have hcd : ∀ k, house ((derivative fF).coeff k) ≤ x := by
       intro k
       rw [coeff_derivative]
@@ -98,7 +98,7 @@ theorem separable_bezout_height_bound : SeparableBezoutHeightBound := by
         rw [hcast, mul_comm, house_nat_mul]
         have hk' : ((k + 1 : ℕ) : ℝ) ≤ q := by exact_mod_cast hk
         calc ((k + 1 : ℕ) : ℝ) * house (fF.coeff (k + 1)) ≤ q * Real.exp B' :=
-              mul_le_mul hk' (by rw [hFSpec, coeff_map]; exact hc (k + 1)) (house_nonneg _)
+              mul_le_mul hk' (by rw [hFDef6, coeff_map]; exact hc (k + 1)) (house_nonneg _)
                   (by positivity)
           _ = x := rfl
       · rw [coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
@@ -171,19 +171,19 @@ theorem house_homogeneous_eval_le {q : ℕ} {G : MvPolynomial (Fin 2) (𝓞 F)} 
     house ((evalBinaryForm G x y : 𝓞 F) : F) ≤
       (q + 1) * (Real.exp B * max 1 (max (house (x : F)) (house (y : F))) ^ q) := by
   set M := max 1 (max (house (x : F)) (house (y : F)))
-  have hxM : house (x : F) ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
-  have hyAux4 : house (y : F) ≤ M := le_trans (le_max_right _ _) (le_max_right _ _)
-  have hPointwise : ∀ m ∈ G.support,
+  have hHouseXLe : house (x : F) ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hHouseYLe : house (y : F) ≤ M := le_trans (le_max_right _ _) (le_max_right _ _)
+  have hTermHouseLe : ∀ m ∈ G.support,
       house ((G.coeff m : F) * ((x : F) ^ m 0 * (y : F) ^ m 1)) ≤ Real.exp B * M ^ q := by
     intro m hm
     rw [← HomogeneousEvalLogHouseBound.support_exponents_add_eq_degree hG hm, pow_add]
     refine le_trans (house_mul_le _ _) (mul_le_mul (house_le_exp_of_log_house_le4 (hB m)) ?_
       (house_nonneg _) (Real.exp_pos B).le)
     refine le_trans (house_mul_le _ _) (mul_le_mul ?_ ?_ (house_nonneg _) (by positivity))
-    · exact le_trans (house_pow _ _).le (pow_le_pow_left₀ (house_nonneg _) hxM _)
-    · exact le_trans (house_pow _ _).le (pow_le_pow_left₀ (house_nonneg _) hyAux4 _)
+    · exact le_trans (house_pow _ _).le (pow_le_pow_left₀ (house_nonneg _) hHouseXLe _)
+    · exact le_trans (house_pow _ _).le (pow_le_pow_left₀ (house_nonneg _) hHouseYLe _)
   rw [coe_homogeneous_eval_eq_sum]
-  refine le_trans (house_sum_le_sum_house _ _) (le_trans (Finset.sum_le_card_nsmul _ _ _ hPointwise) ?_)
+  refine le_trans (house_sum_le_sum_house _ _) (le_trans (Finset.sum_le_card_nsmul _ _ _ hTermHouseLe) ?_)
   rw [nsmul_eq_mul]
   gcongr
   exact_mod_cast card_support_le_degree_add_one3 hG
@@ -204,15 +204,15 @@ theorem homogeneous_eval_log_house_bound : HomogeneousEvalLogHouseBound := by
   set M := max 1 (max (house (x : F)) (house (y : F)))
   have hM : 1 ≤ M := le_max_left _ _
   have hq : (1 : ℝ) ≤ q + 1 := by linarith [(Nat.cast_nonneg q : (0 : ℝ) ≤ q)]
-  have hPowLe : 1 ≤ (q + 1) * (Real.exp B * M ^ q) :=
+  have hOneLeBound : 1 ≤ (q + 1) * (Real.exp B * M ^ q) :=
     one_le_mul_of_one_le_of_one_le hq
       (one_le_mul_of_one_le_of_one_le (Real.one_le_exp hB0) (one_le_pow₀ hM))
   have hle : max 1 (house ((evalBinaryForm G x y : 𝓞 F) : F)) ≤ (q + 1) * (Real.exp B * M ^ q) :=
-    max_le hPowLe (house_homogeneous_eval_le x y hG hB)
-  have hlog := Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) hle
+    max_le hOneLeBound (house_homogeneous_eval_le x y hG hB)
+  have hLogLe := Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _)) hle
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
-    Real.log_exp, Real.log_pow] at hlog
-  have hMBound3 : (q : ℝ) * Real.log M ≤ q * max (logHouse x) (logHouse y) :=
+    Real.log_exp, Real.log_pow] at hLogLe
+  have hQLogMLe : (q : ℝ) * Real.log M ≤ q * max (logHouse x) (logHouse y) :=
     mul_le_mul_of_nonneg_left (log_max_house_le_max_log_house x y) (Nat.cast_nonneg q)
   have hWitness : logHouse (evalBinaryForm G x y) = Real.log (max 1 (house ((evalBinaryForm G x y : 𝓞 F) : F))) := rfl
   linarith
@@ -352,10 +352,10 @@ namespace ProjectiveLossInvariance
 theorem homogeneous_eval_scale2 {R : Type} [CommRing R] {q : ℕ} {G : MvPolynomial (Fin 2) R}
     (hG : G.IsHomogeneous q)
     (c x y : R) : evalBinaryForm G (c * x) (c * y) = c ^ q * evalBinaryForm G x y := by
-  have hPoint4 : (![c * x, c * y] : Fin 2 → R) = fun i => c * ![x, y] i := by
+  have hPairMulEq : (![c * x, c * y] : Fin 2 → R) = fun i => c * ![x, y] i := by
     ext i; fin_cases i <;> rfl
   unfold evalBinaryForm
-  rw [hPoint4, eval_eq, eval_eq, Finset.mul_sum]
+  rw [hPairMulEq, eval_eq, eval_eq, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
   have hIndexWeightEq : ∑ i ∈ d.support, d i = q := by
     have := hG (mem_support_iff.mp hd)
@@ -380,9 +380,9 @@ theorem valuation_drop_iff_of_cross_mul_eq {F : Type} [Field F] [NumberField F] 
       mul_comm b μ]
   have pb : 0 < v.intValuation b ^ q := zero_lt_iff.mpr
       (pow_ne_zero _ (v.intValuation_ne_zero _ hb))
-  have hMuBound2 : 0 < v.intValuation μ ^ q := zero_lt_iff.mpr
+  have hValuationPowPos : 0 < v.intValuation μ ^ q := zero_lt_iff.mpr
       (pow_ne_zero _ (v.intValuation_ne_zero _ hμ))
-  rw [← mul_lt_mul_iff_right₀ pb, e1, ← mul_pow, e2, mul_pow, mul_lt_mul_iff_right₀ hMuBound2]
+  rw [← mul_lt_mul_iff_right₀ pb, e1, ← mul_pow, e2, mul_pow, mul_lt_mul_iff_right₀ hValuationPowPos]
 
 end ProjectiveLossInvariance
 

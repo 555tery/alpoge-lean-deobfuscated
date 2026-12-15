@@ -93,9 +93,11 @@ theorem thue_int_bound_mono {d : ℕ} {ε B B' : ℝ} (h : BinaryFormRadicalBoun
   exact mul_le_mul_of_nonneg_right hB hr
 
 set_option maxHeartbeats 800000 in
-theorem thue_int_bound_of_binary_form_bound (hsize : IntegerPolynomialSizeBounds2) (hShearEq : BinaryFormShearReduction) {d : ℕ} (hd : 3 ≤ d)
+theorem thue_int_bound_of_binary_form_bound (hsize : IntegerPolynomialSizeBounds2) (hShearEq :
+    BinaryFormShearReduction) {d : ℕ} (hd : 3 ≤ d)
     {ε e BoxColumn : ℝ} (he0 : 0 ≤ e) (he1 : e ≤ 1) (hde : 2 * d * e ≤ ε) (hBAux16 : 0 ≤ BoxColumn)
-    (hEstimate44 : UniformBinaryFormValueBound d e BoxColumn) : BinaryFormRadicalBoundWith d ε (BoxColumn * ResidueVector d ^ (6 * d)) := by
+    (hEstimate44 : UniformBinaryFormValueBound d e BoxColumn) : BinaryFormRadicalBoundWith d ε (BoxColumn *
+        ResidueVector d ^ (6 * d)) := by
   intro G L hG hsq hL x y H hxy hV0 hH
   set V := MvPolynomial.eval ![x, y] G with hVDef
   obtain ⟨f, t, ht, hfNeZero2, hfd, hD0, hFrameEstimate, hfG⟩ := hShearEq d G L hG hsq hL

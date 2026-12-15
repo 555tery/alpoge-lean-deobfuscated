@@ -10,7 +10,8 @@ import P.ExplicitBounds.S.SpecializationAndIntegralHeightBounds
 
 noncomputable section
 namespace ArithBounds.ProjectiveEstimates.OrderedLevels
-open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module _root_.StatementData
+open ArithmeticCore ArithmeticCore.V AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
+    NumberField Module _root_.StatementData
   Height ArithmeticCore.V.Vojta
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
@@ -35,11 +36,13 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
   obtain ⟨den, cof, num, hDenBound, hCofBound, hnum, hpres⟩ :=
     jacobianMatrix γ (σ ⊕ ν) ζ φ 𝒜 (n * k) e jacobianSize hW (by omega) (presentation_bound_mono hcover (by omega))
   obtain ⟨supportSize, hSupportSizeEq⟩ : ∃ supportSize : ℕ, supportSize = G jacobianSize + enlargedSize := ⟨_, rfl⟩
-  obtain ⟨Hc, hHcEq⟩ : ∃ Hc : ℕ, Hc = ProjectiveEstimates.PolynomialEstimates3.QuotientBounds.evaluatedRatioHeightBound G enlargedSize := ⟨_, rfl⟩
+  obtain ⟨Hc, hHcEq⟩ : ∃ Hc : ℕ, Hc = ProjectiveEstimates.PolynomialEstimates3.QuotientBounds.evaluatedRatioHeightBound
+      G enlargedSize := ⟨_, rfl⟩
   obtain ⟨g1, hg1⟩ : ∃ g1 : ℕ, g1 = Hc + enlargedSize + n * k := ⟨_, rfl⟩
   obtain ⟨mergeBound, hMerge, hWeightBound⟩ :=
     merge ζ φ d (n * k) g1 (Hc : ℝ) (by omega) (by exact_mod_cast (by omega : Hc ≤ g1))
-  obtain ⟨km, hKmEq⟩ : ∃ km : ℕ, km = G supportSize + mergeBound + 2 * d * enlargedSize * enlargedSize + d * enlargedSize + 2 * enlargedSize + k + 1 :=
+  obtain ⟨km, hKmEq⟩ : ∃ km : ℕ, km = G supportSize + mergeBound + 2 * d * enlargedSize * enlargedSize + d *
+      enlargedSize + 2 * enlargedSize + k + 1 :=
     ⟨_, rfl⟩
   have hGSupportLeKm : G supportSize ≤ km := by omega
   have hKAddOneLeKm : k + 1 ≤ km := by omega
@@ -57,8 +60,10 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
     have h1 : (2 * sz : ℝ) ≤ km := by exact_mod_cast (show 2 * sz ≤ km by omega)
     rw [div_le_div_iff₀ hKmCastPos two_pos]
     nlinarith [mul_le_mul_of_nonneg_right h1 hδ.le]
-  obtain ⟨totalSize, hg3⟩ : ∃ totalSize : ℕ, totalSize = km + G jacobianSize + 8 * (enlargedSize * enlargedSize) + 8 * enlargedSize + 8 := ⟨_, rfl⟩
-  have hTotalSizeBound : n + km + d + e + card (Option γ) + card (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ) + card
+  obtain ⟨totalSize, hg3⟩ : ∃ totalSize : ℕ, totalSize = km + G jacobianSize + 8 * (enlargedSize * enlargedSize) +
+      8 * enlargedSize + 8 := ⟨_, rfl⟩
+  have hTotalSizeBound : n + km + d + e + card (Option γ) +
+      card (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ) + card
       (PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ) +
       card (Option σ) ≤ totalSize := by
     simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
@@ -69,9 +74,11 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
         _ ≤ 2 * (enlargedSize * enlargedSize) := by omega
     omega
   have hCardOptionAddDLe : card (Option σ) + d ≤ a := by rw [Fintype.card_option]; omega
-  obtain ⟨scaleUpper, hFactorLe, hRhoSpec⟩ := hScaleUpper (Option γ) (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ)
+  obtain ⟨scaleUpper, hFactorLe, hRhoSpec⟩ := hScaleUpper (Option γ)
+      (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ)
       (PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ) (Option σ) den
-    num PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2 (.inr (.inr 0)) n km d e totalSize Q r hCardOptionAddDLe hn hKmPos hTotalSizeBound
+    num PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2 (.inr
+        (.inr 0)) n km d e totalSize Q r hCardOptionAddDLe hn hKmPos hTotalSizeBound
     (bounded_mono12 hDenBound (by omega)) (fun l => bounded_mono12 (hnum l) (by omega)) hQAux7
   have hE := composite_growth_add_product_le_forward hS (card3 := card γ) (show n ≤ a by omega) (show d ≤ a by omega)
     (show k ≤ sz by omega) hCardGammaLeSize hsa hJacobianSizeEq hHcEq hg1 hMerge hSupportSizeEq hKmEq hg3
@@ -91,7 +98,8 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
     linarith
   have hDiscLeJ : onePlusLogAbsDiscriminant F ≤ J := hDiscLeScaleJ.trans (mul_le_of_le_one_left hJPos.le hScaleLeOne)
   have hHeightNonneg : ∀ x : 𝓞 F, 0 ≤ logHouse x := fun x => ((hSizeConstraint F).2 x 0).2.2.2.1
-  have hIntCastHeight : ∀ m : ℤ, logHouse (m : 𝓞 F) = ArithmeticCore.integerLogHeight m := fun m => ((hSizeConstraint F).2 0 0).2.2.2.2.2.2.2.2.2 m
+  have hIntCastHeight : ∀ m : ℤ, logHouse (m : 𝓞 F) = ArithmeticCore.integerLogHeight m := fun m =>
+      ((hSizeConstraint F).2 0 0).2.2.2.2.2.2.2.2.2 m
   have hdR : (finrank ℚ F : ℝ) = d := by rw [hd]
   have inj := IsFractionRing.injective (𝓞 F) F
   have hCZeroJLeSizeJ : C0 * J ≤ sz * J := mul_le_mul_of_nonneg_right hSizeLower6 hJPos.le
@@ -104,7 +112,8 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
       * J :=
     fun P hP => hHcEq ▸ ProjectiveEstimates.PolynomialEstimates3.QuotientBounds.ht_evaluated_ratio_le quot
         (bounded_mono12 hcover.1 hSizeLeEnlarged)
-      (univariate_coefficient_bound_mono hP hSizeLeEnlarged) hCardGammaLeEnlarged hCardSumLeEnlarged c t ϑ J hJ1 hcHeight (fun l => (htJ l).trans hSizeJLeEnlargedJ)
+      (univariate_coefficient_bound_mono hP hSizeLeEnlarged) hCardGammaLeEnlarged hCardSumLeEnlarged c t ϑ J hJ1 hcHeight
+          (fun l => (htJ l).trans hSizeJLeEnlargedJ)
       (hThetaHeightLeSizeJ.trans hSizeJLeEnlargedJ)
   have hz : ∀ f i, ht (evalAtRoot c t ϑ (𝒜.z f i) / evalParamsAndVars c t 𝒜.D) ≤ Hc * J :=
     fun f i => hquot _ (hcover.2.2.1 f i)
@@ -135,7 +144,8 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
   have hNumTBoundLeKmJ : 2 * d * (Fintype.card (σ ⊕ ν) * ((sz : ℝ) * J)) ≤ km * J := by
     have := mul_le_mul_of_nonneg_right hScaledCardSumLeKm hJPos.le
     linarith
-  obtain ⟨nn, ww, auxiliaryData, gg, U, M, μ, upperBound, heightBound, hNormEq, hyg, hNuLe, hNuPrime, hU, hMuLeHi, hMBound, hRewrite, hMuDivPos, hS0, hAuxiliaryCompatibility,
+  obtain ⟨nn, ww, auxiliaryData, gg, U, M, μ, upperBound, heightBound, hNormEq, hyg, hNuLe, hNuPrime, hU,
+      hMuLeHi, hMBound, hRewrite, hMuDivPos, hS0, hAuxiliaryCompatibility,
     hnorm⟩ :=
     hWeightBound F hd J (fun f i => evalAtRoot c t ϑ (𝒜.z f i) / evalParamsAndVars c t 𝒜.D)
       (fun f => evalAtRoot c t ϑ (𝒜.β f) / evalParamsAndVars c t 𝒜.D) pa pb hDiscLeJ hz hBetaQuotientSpec
@@ -148,9 +158,11 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
       (fun q => if q.2 = 2 then auxiliaryData q.1 else if q.2 = 3 then gg q.1 else nn q.1 (decide (q.2 = 1)))
       (fun j => if j = 0 then U else M))
   let w' : PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → 𝓞 F := fun o => o.elim μ fun q => ww q.1 q.2.1 q.2.2
-  let combinedValues : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → 𝓞 F := Sum.elim x w'
+  let combinedValues : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable
+      (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → 𝓞 F := Sum.elim x w'
   let c' : Option γ → 𝓞 F := fun o => o.elim (denC : 𝓞 F) numC
-  let τ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → ℝ := Sum.elim
+  let τ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable
+      (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ → ℝ := Sum.elim
     (Sum.elim (fun _ => (km : ℝ))
       (Sum.elim (fun q => if q.2 = 2 then heightBound / J else if q.2 = 3 then (km : ℝ) else upperBound / J)
         (fun j => if j = 0 then (km : ℝ) else logHouse M / J)))
@@ -224,7 +236,8 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
     linear_combination this
   have hDenCBoundNonneg : 0 ≤ (d : ℝ) * (Fintype.card γ * (scale * J)) := by positivity
   have hpost : 0 ≤ (d : ℝ) * (Fintype.card (σ ⊕ ν) * ((sz : ℝ) * J)) := by positivity
-  have hDenNumSpec : PeriodBounds.QuotientAndDeterminantSizeBounds.IntegralPresentationBounds den num km scaleUpper J c' combinedValues τ (denC : ℤ) := by
+  have hDenNumSpec : PeriodBounds.QuotientAndDeterminantSizeBounds.IntegralPresentationBounds den num km
+      scaleUpper J c' combinedValues τ (denC : ℤ) := by
     refine ⟨hDiscLeScaleJ.trans (mul_le_mul_of_nonneg_right ?_ hJPos.le), ?_, ?_, ?_, ?_, ?_⟩
     · exact hLeDiv
     · intro o
@@ -311,16 +324,19 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
       field_simp
       ring
     rw [expand]
-    have h_a : (d : ℝ) * logHouse M ≤ d * (mergeBound * onePlusLogAbsDiscriminant F) := mul_le_mul_of_nonneg_left hRewrite (Nat.cast_nonneg d)
+    have h_a : (d : ℝ) * logHouse M ≤ d * (mergeBound * onePlusLogAbsDiscriminant F) :=
+        mul_le_mul_of_nonneg_left hRewrite (Nat.cast_nonneg d)
     have hScaledDiscLe : ((d : ℝ) + 1) * mergeBound * onePlusLogAbsDiscriminant F ≤ ((d : ℝ) + 1) * mergeBound * (scale * J) :=
       mul_le_mul_of_nonneg_left hDiscLeScaleJ (by positivity)
     have h_c : ((d : ℝ) + 1) * mergeBound * scale * J ≤ δ / 2 * J := mul_le_mul_of_nonneg_right hSmallDelta hJPos.le
     have h_e : 1 / (km : ℝ) * J ≤ δ / 2 * J := mul_le_mul_of_nonneg_right hInvKmLeHalfDelta hJPos.le
     linear_combination hnorm + horder + h_a + hScaledDiscLe + h_c + h_e
   have hPrimeCondition : ∀ (p : ℕ) [Fact p.Prime], km < p → ¬ (p : ℤ) ∣ (denC : ℤ) →
-      ∀ s : 𝓞 F →+* WittVector p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p), PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer p _ n
+      ∀ s : 𝓞 F →+* WittVector p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p),
+          PeriodBounds.QuotientAndDeterminantSizeBounds.CoordinateDualityTransfer p _ n
           (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c') den)
-        (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c') (num l)) PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2
+        (fun l => PeriodBounds.QuotientAndDeterminantSizeBounds.specialize (s ∘ c')
+            (num l)) PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2
             (.inr (.inr 0)) τ
         (logHouse M / J + heightBound / J + ((n * k : ℕ) : ℝ) * (upperBound / J)) e km := by
     intro p _ hp hpNotDvdDenCInt s
@@ -333,7 +349,8 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
       rw [h1, map_natCast]
       exact fun h0 => hpNotDvdDenC ((CharP.cast_eq_zero_iff (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) p denC).mp h0)
     have hu : s (denC : 𝓞 F) * ↑hsN.unit⁻¹ = 1 := hsN.mul_val_inv
-    have hIntegralRelation := PeriodBounds.QuotientAndDeterminantSizeBounds.ideal_relations_of_cleared_denominators hI denC numC (fun g => (hyc g).1) s _ hu
+    have hIntegralRelation := PeriodBounds.QuotientAndDeterminantSizeBounds.ideal_relations_of_cleared_denominators
+        hI denC numC (fun g => (hyc g).1) s _ hu
     have himp := hImp p (by omega) _ hIntegralRelation
     have hNormalizedCoords : ∀ g, (s ∘ c') (some g) = (s ∘ c') none * (↑hsN.unit⁻¹ * s (numC g)) := fun g => by
       change s (numC g) = s (denC : 𝓞 F) * (↑hsN.unit⁻¹ * s (numC g))
@@ -347,7 +364,8 @@ theorem slope_one_level_bound_holds : independenceToDegreeOneHeight := by
       (bounded_mono12 hCofBound (by omega)) (fun l => bounded_mono12 (hnum l) (by omega)) p (s ∘ c') _
       hNormalizedCoords himp τ (upperBound / J) (heightBound / J) (div_nonneg hUpperBoundNonneg hJPos.le) hτ km hGSupportLeKm
   have hRhoEstimate := hRhoSpec F hd J _ c' combinedValues τ (denC : ℤ) hDenNumSpec hHeightSumNonneg hScaledHeightSumLe hPrimeCondition
-  exact PeriodBounds.QuotientAndDeterminantSizeBounds.small_relation_of_homogeneous_relation _ (denT : 𝓞 F) (Nat.cast_ne_zero.mpr hDenTPos.ne')
+  exact PeriodBounds.QuotientAndDeterminantSizeBounds.small_relation_of_homogeneous_relation _ (denT : 𝓞 F)
+      (Nat.cast_ne_zero.mpr hDenTPos.ne')
     (fun l => numT (.inl l)) (fun l => t (.inl l)) rfl (fun l => rfl)
     (fun l => by rw [map_natCast]; exact (hNumTSpec (.inl l)).1) hRhoEstimate
 

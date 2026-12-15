@@ -25,7 +25,8 @@ def IsUniformSignNetwork (en : P → Bool → V) (Y : Type) [Fintype Y] (t : (�
     ∀ x, t x = ∑ y : P → Y, ∏ v, (A v (x v) y : ℤ)
 
 omit [DecidableEq V] in
-theorem IsUniformSignNetwork.of_card_eq2 {t : (∀ v, CellSide v) → ℤ} (h : IsUniformSignNetwork en Y t) (hY : Fintype.card Y' = Fintype.card Y) :
+theorem IsUniformSignNetwork.of_card_eq2 {t : (∀ v, CellSide v) → ℤ} (h : IsUniformSignNetwork en Y t) (hY :
+    Fintype.card Y' = Fintype.card Y) :
     IsUniformSignNetwork en Y' t := by
   obtain ⟨A, hA, ht⟩ := h
   let e := Fintype.equivOfCardEq hY
@@ -33,7 +34,8 @@ theorem IsUniformSignNetwork.of_card_eq2 {t : (∀ v, CellSide v) → ℤ} (h : 
   rw [ht]
   exact (Fintype.sum_equiv (Equiv.arrowCongr (Equiv.refl P) e) _ _ fun y => rfl).symm
 
-theorem sign_network_iff_uniform {l : ℕ} {t : (∀ v, CellSide v) → ℤ} : IsSignNetwork en (fun _ => l) t ↔ IsUniformSignNetwork en (Fin (2 ^ l)) t :=
+theorem sign_network_iff_uniform {l : ℕ} {t : (∀ v, CellSide v) → ℤ} : IsSignNetwork en (fun _ => l) t ↔
+    IsUniformSignNetwork en (Fin (2 ^ l)) t :=
   Iff.rfl
 
 omit [DecidableEq V] in

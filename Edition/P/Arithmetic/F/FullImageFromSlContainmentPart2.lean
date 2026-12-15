@@ -19,7 +19,8 @@ open ArithmeticResults ArithmeticCore.ExtendedVars.RationalPlaces
 
 theorem sl_containment_implies_full_image : SLContainmentImpliesFullImage :=
   galois_torsion_reduction
-    (theta_realization_of_modular_data modular_value_galois_compatibility eisenstein_forms_galois_action theta_eta_transformation_expansion uniformization_group_hom geometric_torsion_product_identity)
+    (theta_realization_of_modular_data modular_value_galois_compatibility eisenstein_forms_galois_action
+        theta_eta_transformation_expansion uniformization_group_hom geometric_torsion_product_identity)
     theta_weight_exists exists_weil_representation bounded_fundamental_domain_modulus
 
 theorem full_image_discriminant_bound : NumberFieldFullImageBound discriminantBound :=

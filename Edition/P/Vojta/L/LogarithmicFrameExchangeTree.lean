@@ -9,7 +9,7 @@ public import P.Vojta.D.DifferentialModelAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.FrameSpecialization
+namespace ArithmeticCore.V.Derivations2
 
 theorem coordinate_ne_zero_of_log_jacobian_det {K ι : Type} [Field K] [CharZero K] [Fintype ι] [DecidableEq ι]
     {d : ι → Derivation ℚ K K} {u : ι → K} (h : logJacobianDet d u ≠ 0) (i : ι) : u i ≠ 0 := by
@@ -117,4 +117,4 @@ theorem exchange_tree_of_permutation_choice : ExchangeTreeOfMixedDeterminants :=
     show (if (i : ℕ) < X.s - 1 + 1 then (ξ b ∘ π b) i else X.T i) = (ξ b ∘ π b) i
     rw [ite_eq_left hi]
 
-end ArithmeticCore.V.FrameSpecialization
+end ArithmeticCore.V.Derivations2

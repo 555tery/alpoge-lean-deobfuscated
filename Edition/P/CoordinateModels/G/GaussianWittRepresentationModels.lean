@@ -89,7 +89,8 @@ structure GeometricPoint2 (Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (j :
 abbrev slotLengths (j : B → ℕ) : B → ℕ := fun β => j β + 1
 
 variable {p} {j : B → ℕ}
-abbrev evaluate2 {A : Type} [Ring A] [Algebra (PrimeFieldClosure2 p) A] (T : WittPolynomials.WittMultiIndex (slotLengths j) →₀ A) (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : A :=
+abbrev evaluate2 {A : Type} [Ring A] [Algebra (PrimeFieldClosure2 p) A] (T : WittPolynomials.WittMultiIndex
+    (slotLengths j) →₀ A) (ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) : A :=
   WittPolynomials.val T ε
 
 namespace GeometricPoint2
@@ -100,7 +101,8 @@ def M (P : Orthogonal2) : Ω.Sub Unit := X.C.cell P.admissibleRegion
 def CoordPolynomial (P : Orthogonal2) : Ω.Sub Unit := X.C.cell P.exceptionalRegion
 def baseKernel (P : Orthogonal2) : Ω.Sub Unit := X.C.cell (P.admissibleRegion \ P.boundedStrip)
 def relativeMass (P : Orthogonal2) : ℝ := ValuedLattice.rel (X.M P) (X.CoordPolynomial P)
-def HasGradedPolynomialBlocks (D : ℕ) (F : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → Ω.toSubmoduleModel.endomorphismAlgebra) : Prop :=
+def HasGradedPolynomialBlocks (D : ℕ) (F : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) →
+    Ω.toSubmoduleModel.endomorphismAlgebra) : Prop :=
   ∀ k k' : B → ℤ, ∃ co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ Ω.toSubmoduleModel.endomorphismAlgebra,
     (∀ I ∈ co.support, ∀ β, (WittPolynomials.slotDegree p I β : ℤ) = (k β - k' β) * p ^ j β) ∧
     ∀ ξ, X.e (grading_rep (p := p) D k') * F ξ * X.e (grading_rep (p := p) D k) = evaluate2 co ξ
@@ -115,7 +117,8 @@ structure ApproximateWittAction {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   compat4 : ∀ ξ β (a : ℝ), (X.C.cell {ω | a ≤ (ω β).2}).mapEnd (U ξ).1 = X.C.cell {ω | a ≤ (ω β).2}
   valBound2 : ∀ ξ ε β (a : ℝ), (X.C.cell {ω | a ≤ (ω β).1}).mapEnd ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)).1 ≤
     X.C.cell {ω | a - c / (p : ℝ) ^ D ≤ (ω β).1}
-  pt : ∀ (z : B → ℤ) (T : Finset B) (a : ℝ), (X.Y 0 (ratIndicator T) 0 a).mapEnd (U (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)).1 ≤
+  pt : ∀ (z : B → ℤ) (T : Finset B) (a : ℝ), (X.Y 0 (ratIndicator T) 0 a).mapEnd (U (WittPolynomials.integerWittPoint p
+      (PrimeFieldClosure2 p) z)).1 ≤
     X.Y z (ratIndicator T) 0 (a - c / (p : ℝ) ^ D)
 
 structure IntervalDimensionModel (M : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (j : B → ℕ) (c : ℕ) where
@@ -136,7 +139,8 @@ structure GradedWittRepresentation (N : FiniteRankModel.{0} (PrimeFieldClosure2 
   rep : WittPolynomials.IsWittRepresentation p (PrimeFieldClosure2 p) T
   shiftDegree : ∀ I d, T I * G.π d = G.π (d + WittPolynomials.slotDegree p I) * T I
 
-structure GradedRepresentationLift {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c : ℕ} (w : IntervalDimensionModel M j c) (s : ℕ) (η : ℝ) where
+structure GradedRepresentationLift {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {c : ℕ} (w :
+    IntervalDimensionModel M j c) (s : ℕ) (η : ℝ) where
   N : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   a : GradedWittRepresentation N j
   lift : M.Sub Unit → N.Sub Unit
@@ -152,7 +156,8 @@ structure GradedRepresentationLift {M : FiniteRankModel.{0} (PrimeFieldClosure2 
 
 def relativeDimensionGain (p : ℕ) (j : B → ℕ) (D : ℕ) (d : B → ℕ) (β : B) : ℝ := d β / (p : ℝ) ^ (D + j β)
 
-structure AsympMonotone {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} (X : GeometricPoint2 p Ω j κ) (P : Orthogonal2) (D : ℕ) where
+structure AsympMonotone {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ} (X : GeometricPoint2 p Ω j κ)
+    (P : Orthogonal2) (D : ℕ) where
   N : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   a : GradedWittRepresentation N j
   lift : Ω.Sub Unit → N.Sub Unit
@@ -163,11 +168,13 @@ structure AsympMonotone {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : 
   lowerBound5 : ∀ S, size2 (S ⊓ X.M P) - size2 (S ⊓ X.baseKernel P) ≤ size2 (lift S)
   upperBound5 : ∀ S, size2 (lift S) ≤ size2 (S ⊓ X.M P) - size2 (S ⊓ X.baseKernel P) + P.ε ^ 2 * (P.r * P.Δ ^ Fintype.card B)
   top : ∀ d, a.G.π d ≠ 0 → ∀ β, relativeDimensionGain p j D d β ≤ P.R + P.Δ + 2
-  singleton_le_lift_cell : ∀ d, a.G.sub2 {d} ≤ lift (X.C.cell (P.boundedStrip ∩ {ω | ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}))
+  singleton_le_lift_cell : ∀ d, a.G.sub2 {d} ≤ lift (X.C.cell (P.boundedStrip ∩ {ω | ∀ β,
+      |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}))
   lift_cell_le_sub : ∀ E, MeasurableSet E →
     lift (X.C.cell E) ≤ a.G.sub2 {d | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}
   move : ∀ (z : B → ℤ) (T : Finset B) d (c : ℝ), c ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - relativeDimensionGain p j D d β) →
-    (a.G.sub2 {d}).mapEnd (evaluate2 a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ lift (X.Y z (ratIndicator T) 0 c)
+    (a.G.sub2 {d}).mapEnd (evaluate2 a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤
+        lift (X.Y z (ratIndicator T) 0 c)
 end Geometry
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

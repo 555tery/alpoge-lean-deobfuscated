@@ -12,14 +12,16 @@ public import P.Consequences.S.SpecializationPipelineStatements
 
 noncomputable section
 namespace ArithmeticResults.Curves2
-open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData ArithmeticResults.RelativeHeightBounds Finset
+open NumberField Module Polynomial IntermediateField ArithmeticCore.V ArithmeticCore.V.Vojta StatementData
+    ArithmeticResults.RelativeHeightBounds Finset
 
 section PrimitivePart
 variable (G : ℕ → ℕ)
 
 def LocalSpecializationBoundsData : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K] (𝓑 : IntegralBasisData F K)
   (P₀ : F[X][X]) (y : K) (g k : ℕ) (H₀ H : ℝ) (q : 𝓑.Index2 → points2 F K) (M : Type) [Fintype M] [DecidableEq M]
-  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M), BoundedSmoothModel 𝓑 P₀ y g H₀ → H₀ ≤ H → (∀ b, IsGoodPoint 𝓑 y H (q b)) →
+  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M), BoundedSmoothModel 𝓑 P₀ y g H₀ → H₀ ≤ H →
+      (∀ b, IsGoodPoint 𝓑 y H (q b)) →
     IsAdmissiblePointFamily 𝓑 q → Nonempty 𝓑.Index2 → Fintype.card M ≤ g →
     ∃ (n : ℕ) (Φ : Fin n → K) (Λ : Finset K) (𝒰 : Finset P.L) (S : Finset F) (Ξ : M → Finset P.L)
       (h : M → P.L) (r N : ℕ) (B : Set (points2 F K)),
@@ -35,7 +37,8 @@ def LocalSpecializationBoundsData : Prop := ∀ (F K : Type) [Field F] [NumberFi
         ∃ (c : 𝓑.Index2 → F) (m : 𝓑.Index2 → ℕ) (e : 𝓑.Index2 → 𝓑.Index2 → ℕ),
         (∀ a, c a ≠ 0 ∧ 0 < m a ∧ ∀ b, e a b ≤ 2 ^ Fintype.card 𝓑.Index2 * m a) ∧ ∀ (w : AbsoluteValue F ℝ) (μ : M → ℝ),
           (IsNonarchimedean w ∨ ∀ n : ℕ, (n : ℝ) ≤ w n) → (∀ i, 0 < μ i) →
-          (∀ ν : ℝ, 1 ≤ ν → (∀ s ∈ S, w s ≤ ν) → (∀ i, ∀ f ∈ Λ, w (residueValue (x i) f) ≤ ν) → (∀ i, ∀ u ∈ Ξ i, w (z.val (P.pd (.inr i) u / u)) ≤ μ i) →
+          (∀ ν : ℝ, 1 ≤ ν → (∀ s ∈ S, w s ≤ ν) → (∀ i, ∀ f ∈ Λ, w (residueValue (x i) f) ≤ ν) → (∀ i, ∀ u ∈ Ξ i,
+              w (z.val (P.pd (.inr i) u / u)) ≤ μ i) →
             (∀ i, w (z.val (h i)) ≤
               max 1 (w (N : F)) * max 1 (w (N : F)⁻¹) * μ i ^ r * ν ^ ((r : ℝ) / (k + 1))) ∧
             ((∀ i l, l ≠ i → w (z.val (P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t))⁻¹ ≤ μ i) → ∀ a i,
@@ -48,13 +51,22 @@ def LocalSpecializationBoundsData : Prop := ∀ (F K : Type) [Field F] [NumberFi
 
 end PrimitivePart
 
-def LocalBoundsReduction : Prop := AbsoluteValueRestrictionExistence → ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → GrowthClosureProperties → IndependentCurveCopiesExistence → CompatibleSpecializationExistence →
-  TaylorHomAndHankelProperties → DifferentialBasisProperties → IndependentEvaluationDetNonzero → SumIntDetClosure → PolynomialRestrictionExtension → ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G →
-    LocalAuxiliaryFunctionBounds G → SpecializedFormsCommonZero G → SpecializedFormCoefficientHeight G → SubstitutedFormRestrictions G → WeightedCoordinatePowerBound G → LocalSpecializationBoundsData G'
+def LocalBoundsReduction : Prop := AbsoluteValueRestrictionExistence →
+    ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → GrowthClosureProperties →
+    IndependentCurveCopiesExistence → CompatibleSpecializationExistence →
+  TaylorHomAndHankelProperties → DifferentialBasisProperties → IndependentEvaluationDetNonzero → SumIntDetClosure →
+      PolynomialRestrictionExtension → ∀ G G', Lift G G' → FunctionArithmeticAndValueBounds G →
+    LocalAuxiliaryFunctionBounds G → SpecializedFormsCommonZero G → SpecializedFormCoefficientHeight G →
+        SubstitutedFormRestrictions G → WeightedCoordinatePowerBound G → LocalSpecializationBoundsData G'
 
 def MainPipelineReduction : Prop := ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.LogProductFormula2 →
-  ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum → ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedMixedDifferenceBound → ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedPositiveDifferenceBound →
-  ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedZeroSumLowerBound → ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.NonarchimedeanDeterminantBound → ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.LocalLogDerivativeBounds → OrderedDerivativeFamilies → AbsoluteValueRestrictionExistence → EvaluationRatioSeparationReduction → LocalBoundsReduction →
+  ArithmeticCore.ReciprocalDifferenceHeights.Frame.Local2.InverseNatFiniteLogSum →
+      ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedMixedDifferenceBound →
+      ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedPositiveDifferenceBound →
+  ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.WeightedZeroSumLowerBound →
+      ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.NonarchimedeanDeterminantBound →
+      ArithmeticCore.forAllCurveFunctionFields.heightsBoundedBy.LocalLogDerivativeBounds → OrderedDerivativeFamilies →
+      AbsoluteValueRestrictionExistence → EvaluationRatioSeparationReduction → LocalBoundsReduction →
     PointHeightSmallnessReduction → IndependentEvaluationAssembly
 
 
@@ -70,7 +82,8 @@ end PolynomialReduction
 
 def HankelPowerFamilyProperty (G : ℕ → ℕ) : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K]
   (𝓑 : IntegralBasisData F K) (P₀ : F[X][X]) (y : K) (g D₀ : ℕ) (H : ℝ) (q : 𝓑.Index2 → points2 F K)
-  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) →
+  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H →
+      (∀ j, IsGoodPoint 𝓑 y H (q j)) →
     IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) → 1 ≤ D₀ →
       InvariantHomogeneousSystem ⊥ ((G (g + D₀)).factorial ^ 2) (hankelPowerFamily P z D₀ (G (g + D₀)))
 
@@ -82,7 +95,8 @@ def PowerCoeffLocalBound : Prop := SumIntDetClosure → PolynomialRestrictionExt
     (∀ β, (segmentPoint u H).coeff β ∈ S.V (β.sum fun j k => k • wt j) ρ l) →
       ∀ β, (segmentPoint u (H ^ p)).coeff β ∈ S.V (β.sum fun j k => k • wt j) (p * ρ) (p * (l + n))
 
-def SpecializationRestrictionsCriterion : Prop := PlaceResidueProperties → ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K]
+def SpecializationRestrictionsCriterion : Prop := PlaceResidueProperties → ∀ (F K : Type) [Field F] [NumberField F]
+    [Field K] [Algebra F K]
   (𝓑 : IntegralBasisData F K) (q : 𝓑.Index2 → points2 F K) (M : Type) [DecidableEq M] [Fintype M] (x : M → points2 F K)
   (Γ : Finset K) (L : ℕ) (S : LeveledWeightedFiltration F M L) (w : AbsoluteValue F ℝ) (μ : M → ℝ) (ν θ : ℝ),
     (∀ i, 0 < μ i) → 1 ≤ ν → 1 ≤ θ → (∀ α ρ l a, a ∈ S.V α ρ l ↔ w a ≤ θ ^ l * (∏ i, μ i ^ α i) * ν ^ ρ) →
@@ -113,33 +127,40 @@ def NonvanishingHankelSpecialization (G : ℕ → ℕ) : Prop := ∀ (F K : Type
     (∀ j, IsGoodPoint 𝓑 y H (q j)) → IsAdmissiblePointFamily 𝓑 q → Nonempty 𝓑.Index2 → 1 ≤ D₀ → ∃ e ≤ Fintype.card 𝓑.Index2, ∃ D, D₀ ≤ D ∧
       D ≤ G (g + D₀) ∧ MvPolynomial.aeval (fun a => mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) (taylorHankelDet P e D) ≠ 0
 
-def NonvanishingReduction : Prop := PlaceResidueProperties → TaylorHomAndHankelProperties → CompatibleSpecializationExistence → IndependentCurveCopiesExistence → CurveCopiesEmbedding →
+def NonvanishingReduction : Prop := PlaceResidueProperties → TaylorHomAndHankelProperties →
+    CompatibleSpecializationExistence → IndependentCurveCopiesExistence → CurveCopiesEmbedding →
   SpecializedHankelCoeffCompatibility → ∀ G : ℕ → ℕ, SpecializedFormsCommonZero G → NonvanishingHankelSpecialization G
 
 def NonvanishingSpecializedHankel (G : ℕ → ℕ) : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K]
   (𝓑 : IntegralBasisData F K) (P₀ : F[X][X]) (y : K) (g D₀ : ℕ) (H : ℝ) (q : 𝓑.Index2 → points2 F K)
-  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) →
+  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H →
+      (∀ j, IsGoodPoint 𝓑 y H (q j)) →
     IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) → Nonempty 𝓑.Index2 → 1 ≤ D₀ →
       ∃ e ≤ Fintype.card 𝓑.Index2, ∃ D, D₀ ≤ D ∧ D ≤ G (g + D₀) ∧
         MvPolynomial.aeval 𝓑.s (projectiveForm2 z (taylorHankelDet P e D)) ≠ 0
 
-def SpecializedNonvanishingReduction : Prop := PlaceResidueProperties → TaylorHomAndHankelProperties → ∀ G : ℕ → ℕ, SpecializedFormsCommonZero G →
+def SpecializedNonvanishingReduction : Prop := PlaceResidueProperties → TaylorHomAndHankelProperties → ∀ G : ℕ →
+    ℕ, SpecializedFormsCommonZero G →
   NonvanishingSpecializedHankel G
 
 def HankelCoeffIntegrality (G : ℕ → ℕ) : Prop := ∀ (F K : Type) [Field F] [NumberField F] [Field K] [Algebra F K]
   (𝓑 : IntegralBasisData F K) (P₀ : F[X][X]) (y : K) (g : ℕ) (H : ℝ) (q : 𝓑.Index2 → points2 F K)
-  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H → (∀ j, IsGoodPoint 𝓑 y H (q j)) →
+  (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (z : RationalPoint2 P.L F), BoundedSmoothModel 𝓑 P₀ y g H →
+      (∀ j, IsGoodPoint 𝓑 y H (q j)) →
     IsAdmissiblePointFamily 𝓑 q → CompatibleSpecialization P z (Sum.elim q Empty.elim) →
       ∃ S : Finset F, S.card ≤ G g ∧ (∀ s ∈ S, s ≠ 0 ∧ ht s ≤ G g * (1 + H)) ∧
         ∀ (w : AbsoluteValue F ℝ) (L : ℕ), IsNonarchimedean w → (∀ s ∈ S, w s ≤ 1) →
           w (L.factorial : F) = 1 → ∀ e ≤ Fintype.card 𝓑.Index2, ∀ (D : ℕ) β, 4 * D ≤ L →
             w ((projectiveForm2 z (taylorHankelDet P e D)).coeff β) ≤ 1
 
-def IntegralityReduction : Prop := PlaceResidueProperties → TaylorHomAndHankelProperties → ∀ G G' : ℕ → ℕ, Lift G G' → FunctionArithmeticAndValueBounds G →
+def IntegralityReduction : Prop := PlaceResidueProperties → TaylorHomAndHankelProperties → ∀ G G' : ℕ →
+    ℕ, Lift G G' → FunctionArithmeticAndValueBounds G →
   HankelCoeffIntegrality G'
 
-def LocalBoundsAssembly : Prop := PlaceResidueProperties → CurveCopiesEmbedding → SpecializedHankelCoeffCompatibility → HankelPowerReduction →
-  PowerCoeffLocalBound → SpecializationRestrictionsCriterion → FactorialScaleExists → InverseEvaluationSpecialization → NonvanishingReduction →
+def LocalBoundsAssembly : Prop := PlaceResidueProperties → CurveCopiesEmbedding → SpecializedHankelCoeffCompatibility →
+    HankelPowerReduction →
+  PowerCoeffLocalBound → SpecializationRestrictionsCriterion → FactorialScaleExists → InverseEvaluationSpecialization →
+      NonvanishingReduction →
     IntegralityReduction → LocalBoundsReduction
 
 end ArithmeticResults.Curves2

@@ -32,7 +32,7 @@ theorem weighted_ratio_error_bound : rescaledWeightedRuleInequality := by
   intro α pl c a b a' b' γ R D l₀ η e hl hη hc hR hab h1
   have hX := weighted_sum_le_scaled_add_error c a b a' b' l₀ η pl hc hab
   set S := (pl.map c).sum with hS
-  set X := (pl.map fun f => c f * (a f + b f)).sum with hdStep
+  set X := (pl.map fun f => c f * (a f + b f)).sum with hXEq10
   set Y := (pl.map fun f => c f * (a' f + b' f)).sum with hYBound7
   have key : (S - γ) * (l₀ * D - R) ≤ |S - γ| * (η * l₀) := by
     calc (S - γ) * (l₀ * D - R) ≤ |(S - γ) * (l₀ * D - R)| := le_abs_self _

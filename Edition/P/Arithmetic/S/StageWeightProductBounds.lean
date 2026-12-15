@@ -103,9 +103,11 @@ theorem index_weight_map_domain_include_witt_coord3 (ω : AuxiliaryBounds ι κ 
     simp only [indexWeight, Finsupp.weight_single]
     rfl
 
-theorem copy_index_mem_weight_at_most3 {ω : AuxiliaryBounds ι κ φ s → ℝ} {γ : ℝ} {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)}
+theorem copy_index_mem_weight_at_most3 {ω : AuxiliaryBounds ι κ φ s → ℝ} {γ : ℝ} {P : CoordPolynomial
+    (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)}
     (h : P ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) (fun l => ω (.inl l)) γ) :
-    copyIndex (κ := κ) (φ := φ) (s := s) p n P ∈ weightAtMost p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) ω γ := by
+    copyIndex (κ := κ) (φ := φ) (s := s) p n P ∈ weightAtMost p (coordinateDepth ι κ φ n s)
+        (PrimeCoordinates.PrimeFieldClosure p) ω γ := by
   classical
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   change a ∈ (rename (includeWittCoord (κ := κ) (φ := φ) (s := s) n) P).support at ha
@@ -137,7 +139,8 @@ theorem weighted_rule_statement_holds : CopiedProductWeightBound := by
   have hKBound := three_mul_div_sz_le_inverse_twelve_square hk
   have he : 0 ≤ hEvalAux7 k := by unfold hEvalAux7; positivity
   have hfac : ∀ a, copyIndex (κ := κ) (φ := φ) (s := s) p n (P a) ∈
-      weightAtMost p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (stageWeight3 κ x i l : ℝ)) (roundedThreshold x i) := by
+      weightAtMost p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (fun l =>
+          (stageWeight3 κ x i l : ℝ)) (roundedThreshold x i) := by
     intro a
     apply copy_index_mem_weight_at_most3
     refine mem_weightAtMost_iff.2 fun b hb => ?_
@@ -148,7 +151,8 @@ theorem weighted_rule_statement_holds : CopiedProductWeightBound := by
       mul_le_mul_of_nonneg_left h1 hc
     have hInvSquareDivMul : hEvalAux7 k / k * k = hEvalAux7 k := by field_simp
     have hDivSizeMulEq : 3 / (Size2.sz k : ℝ) * k = 3 * k / Size2.sz k := by ring
-    have h4 : (hEvalAux7 k / k + 3 / Size2.sz k) * k = hEvalAux7 k + 3 * k / Size2.sz k := by rw [add_mul, hInvSquareDivMul, hDivSizeMulEq]
+    have h4 : (hEvalAux7 k / k + 3 / Size2.sz k) * k = hEvalAux7 k + 3 * k / Size2.sz k := by rw [add_mul,
+        hInvSquareDivMul, hDivSizeMulEq]
     have h5 := hTauSpec i
     have key : indexWeight p (fun l => τ l + (hEvalAux7 k / k + 3 / Size2.sz k)) b ≤ roundedThreshold x i := by
       rw [index_weight_add_const]

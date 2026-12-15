@@ -193,10 +193,12 @@ def AlgebraicOverLogMinorRatios : Prop :=
   ∀ (K : Type) [Field K] [CharZero K] (m r : ℕ) (shiftDerivation : Basis (Fin r) K (Derivation ℚ K K))
     (y : Fin m → K), IntermediateField.adjoin ℚ (Set.range y) = ⊤ → ∑ j, y j = 1 →
     (∀ T : Finset (Fin m), T.Nonempty → ∑ j ∈ T, y j ≠ 0) →
-    (∃ I, logDerivativeMinor shiftDerivation y I ≠ 0) ∧ Algebra.IsAlgebraic (coordinateRatioField (logDerivativeMinor shiftDerivation y)) K
+    (∃ I, logDerivativeMinor shiftDerivation y I ≠ 0) ∧ Algebra.IsAlgebraic (coordinateRatioField
+        (logDerivativeMinor shiftDerivation y)) K
 
 def LogMinorAlgebraicityReduction : Prop :=
-  NormalizedLogDerivationBasisExists → LogDerivativeMinorRatio → NormalizedLogDerivationsCommute → NonzeroRelativeDerivationExists → LogDerivativeKernelGivesZeroSubsum →
+  NormalizedLogDerivationBasisExists → LogDerivativeMinorRatio → NormalizedLogDerivationsCommute →
+      NonzeroRelativeDerivationExists → LogDerivativeKernelGivesZeroSubsum →
     AlgebraicOverLogMinorRatios
 
 def HomogeneousAlgebraicRelation : Prop :=
@@ -224,7 +226,8 @@ def GenericHeightBoundOfAlgebraicRatios : Prop :=
             logHeight (Fin.cons 1 x : Fin (m + 1) → ℚ) ≤
               e * logHeight (fun i => eval x (num i)) + C
 
-def GenericHeightBoundReduction : Prop := HomogeneousAlgebraicRelation → RationalRootLogHeightBound → TupleHeightBoundByCoordinateSum → GenericHeightBoundOfAlgebraicRatios
+def GenericHeightBoundReduction : Prop := HomogeneousAlgebraicRelation → RationalRootLogHeightBound →
+    TupleHeightBoundByCoordinateSum → GenericHeightBoundOfAlgebraicRatios
 
 def PrimeIdealOpenLocusStatement : Prop :=
   ∀ (m : ℕ) (P : Ideal (MvPolynomial (Fin m) ℚ)), P.IsPrime →
@@ -234,10 +237,12 @@ def OpenLocusOfPairHeightConjecture : Prop := PairHeightConjecture → PrimeIdea
 
 def PrimeIdealHeightReduction : Prop :=
   FunctionFieldPresentationExists → FunctionFieldGeneratedByCoordinates → FiniteDimensionalDerivations →
-    AlgebraicOverLogMinorRatios → CommonDenominatorExists → PairHeightImpliesLogMinorBound → GenericHeightBoundOfAlgebraicRatios → OpenLocusOfPairHeightConjecture
+    AlgebraicOverLogMinorRatios → CommonDenominatorExists → PairHeightImpliesLogMinorBound →
+        GenericHeightBoundOfAlgebraicRatios → OpenLocusOfPairHeightConjecture
 
 def NTermAbcReduction : Prop :=
-  NoetherianOpenCoverInduction → UnitSumHeightBoundUnion → ZeroSumNormalization → PrimitiveCoordinateHeightBound → CoordinateTruncCountRadicalBound →
+  NoetherianOpenCoverInduction → UnitSumHeightBoundUnion → ZeroSumNormalization → PrimitiveCoordinateHeightBound →
+      CoordinateTruncCountRadicalBound →
     OpenLocusOfPairHeightConjecture → pairHeight_implies_nTermAbc
 
 end ArithmeticResults.PairHeightReductions

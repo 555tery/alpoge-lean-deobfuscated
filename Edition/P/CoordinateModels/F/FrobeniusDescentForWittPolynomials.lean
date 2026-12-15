@@ -18,32 +18,40 @@ open MvPolynomial
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [Fintype ι] [DecidableEq ι] {dep depPrime : ι → ℕ} {K : Type} [Field K]
 
 variable (p K dep depPrime) in
-def frobeniusDepthLift : CoordPolynomial K depPrime →ₐ[K] CoordPolynomial K dep := ev K depPrime (CoordinateFamily.iterateFrobenius2 (fun l => dep l - depPrime l) (wittVariables p dep K))
+def frobeniusDepthLift : CoordPolynomial K depPrime →ₐ[K] CoordPolynomial K dep :=
+    ev K depPrime (CoordinateFamily.iterateFrobenius2 (fun l => dep l - depPrime l) (wittVariables p dep K))
 
 variable (p K dep) in
-def wittFrobeniusSubstitution : MvPolynomial ι K →ₐ[K] CoordPolynomial K dep := aeval fun l => (wittVariables p dep K l).coeff 0 ^ p ^ (dep l - 1)
+def wittFrobeniusSubstitution : MvPolynomial ι K →ₐ[K] CoordPolynomial K dep := aeval fun l =>
+    (wittVariables p dep K l).coeff 0 ^ p ^ (dep l - 1)
 
-theorem diff_mem_derivative_ideal {c : ℝ} {Q R : CoordPolynomial K dep} (h : R ∈ derivativeIdeal p c Q) (I : WittMultiIndex dep) : D p K I R ∈ derivativeIdeal p (c + indexWeight p 1 I) Q :=
+theorem diff_mem_derivative_ideal {c : ℝ} {Q R : CoordPolynomial K dep} (h : R ∈ derivativeIdeal p c Q) (I :
+    WittMultiIndex dep) : D p K I R ∈ derivativeIdeal p (c + indexWeight p 1 I) Q :=
   PolynomialElimination.D_mem_of_mem_eliminationSpace h I
 
-theorem derivative_ideal_le_of_mem {c c' : ℝ} {Q R : CoordPolynomial K dep} (h : R ∈ derivativeIdeal p c Q) : derivativeIdeal p c' R ≤ derivativeIdeal p (c + c') Q := by
+theorem derivative_ideal_le_of_mem {c c' : ℝ} {Q R : CoordPolynomial K dep} (h : R ∈ derivativeIdeal p c Q) :
+    derivativeIdeal p c' R ≤ derivativeIdeal p (c + c') Q := by
   refine Ideal.span_le.2 ?_
   rintro _ ⟨I, hI, rfl⟩
   exact PolynomialElimination.eliminationSpace_mono (by linarith) Q (diff_mem_derivative_ideal h I)
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem frobenius_depth_lift_X [CharP K p] (h : ∀ l, depPrime l ≤ dep l) (v : CoordIndex depPrime) :
-    frobeniusDepthLift p dep depPrime K (X v) = X (PolynomialElimination.genericFiberProjection h v) ^ p ^ (dep v.1.1 - depPrime v.1.1) := by
-  rw [frobeniusDepthLift, ev_X, CoordinateFamily.iterateFrobenius2, WittVector.iterate_frobenius_coeff, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.genericFiberProjection h v)]
+    frobeniusDepthLift p dep depPrime K (X v) = X (PolynomialElimination.genericFiberProjection h v) ^ p ^
+        (dep v.1.1 - depPrime v.1.1) := by
+  rw [frobeniusDepthLift, ev_X, CoordinateFamily.iterateFrobenius2, WittVector.iterate_frobenius_coeff,
+      ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.genericFiberProjection h v)]
   rfl
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 private theorem frobenius_lift_X (h0 : ∀ l, 1 ≤ dep l) (l : ι) :
     wittFrobeniusSubstitution p dep K (X l) = X (PolynomialElimination.map_const_bot h0 l) ^ p ^ (dep l - 1) := by
-  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
+  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p :=
+      p) (PolynomialElimination.map_const_bot h0 l)]
   rfl
 
-theorem depth_lift_mem_derivative_ideal [CharP K p] (h : ∀ l, depPrime l ≤ dep l) {c : ℝ} {Q R : CoordPolynomial K depPrime} (hR : R ∈ derivativeIdeal p c Q) :
+theorem depth_lift_mem_derivative_ideal [CharP K p] (h : ∀ l, depPrime l ≤ dep l) {c : ℝ} {Q R :
+    CoordPolynomial K depPrime} (hR : R ∈ derivativeIdeal p c Q) :
     frobeniusDepthLift p dep depPrime K R ∈ derivativeIdeal p c (frobeniusDepthLift p dep depPrime K Q) :=
   PolynomialElimination.map_mem_eliminationSpace (frobenius_depth_lift_X h) hR
 
@@ -55,7 +63,8 @@ theorem depth_lift_frobenius_lift [CharP K p] (h : ∀ l, depPrime l ≤ dep l) 
       have := h l
       have := h0 l
       omega
-    rw [AlgHom.comp_apply, frobenius_lift_X h0, map_pow, frobenius_depth_lift_X h, frobenius_lift_X fun l => (h0 l).trans (h l), ← pow_mul, ← pow_add]
+    rw [AlgHom.comp_apply, frobenius_lift_X h0, map_pow, frobenius_depth_lift_X h, frobenius_lift_X fun l =>
+        (h0 l).trans (h l), ← pow_mul, ← pow_add]
     exact congrArg (fun k => X _ ^ p ^ k) he
   exact DFunLike.congr_fun this f
 
@@ -67,7 +76,8 @@ theorem homogeneous_lift_exactWeight (h0 : ∀ l, 1 ≤ dep l) {f : MvPolynomial
   exact congrArg Nat.cast (hf (mem_support_iff.1 ha))
 
 theorem descend_of_top_coord_absent [CharP K p] [Infinite K] {y : CoordIndex dep} (hy : y.1.2 + 1 = dep y.1.1) (hy0 : y.1.2 ≠ 0)
-    {Q : CoordPolynomial K dep} {γ : ℝ} (hQ : Q ≠ 0) (hγ : Q ∈ exactWeight p dep K 1 γ) (hs : Q ∈ supported K {u : CoordIndex dep | u ≠ y}) :
+    {Q : CoordPolynomial K dep} {γ : ℝ} (hQ : Q ≠ 0) (hγ : Q ∈ exactWeight p dep K 1 γ) (hs : Q ∈ supported K {u :
+        CoordIndex dep | u ≠ y}) :
     ∃ (Q' : CoordPolynomial K (Function.update dep y.1.1 y.1.2)) (γ' : ℝ), Q' ≠ 0 ∧ Q' ∈ exactWeight p _ K 1 γ' ∧ γ' ≤ γ ∧
       frobeniusDepthLift p dep _ K Q' ∈ derivativeIdeal p 1 Q := by
   obtain ⟨R, γ', hR, hRAux, hγ', hGammaBound, hRs, hElimResult⟩ := PolynomialElimination.exists_block_pderiv_zero_elimination hy hQ hγ hs
@@ -121,7 +131,8 @@ private theorem descend_one_depth_step [CharP K p] [Infinite K] {l : ι} (hl : 2
   let y : CoordIndex dep := ⟨(l, dep l - 1), by dsimp only; omega⟩
   have hy : y.1.2 + 1 = dep y.1.1 := by dsimp only [y]; omega
   have hy0 : y.1.2 ≠ 0 := by dsimp only [y]; omega
-  obtain ⟨Q₁, γ₁, hQ₁, hEliminantWeight, hle₁, hEliminantInDerivativeIdeal, hs₁⟩ := exists_eliminant_top_coord hy hy0 hQ hγ (hN.trans_lt (Nat.cast_lt.2 hp))
+  obtain ⟨Q₁, γ₁, hQ₁, hEliminantWeight, hle₁, hEliminantInDerivativeIdeal, hs₁⟩ :=
+      exists_eliminant_top_coord hy hy0 hQ hγ (hN.trans_lt (Nat.cast_lt.2 hp))
   obtain ⟨Q', γ', hQ', hγ', hle', hD'⟩ := descend_of_top_coord_absent hy hy0 hQ₁ hEliminantWeight hs₁
   refine ⟨Q', γ', hQ', hγ', ?_, ?_⟩
   · have h0 := PolynomialElimination.weight_nonneg_of_ne_zero hQ hγ
@@ -133,7 +144,8 @@ private theorem descend_one_depth_step [CharP K p] [Infinite K] {l : ι} (hl : 2
 theorem exists_bounded_homogeneous_lift (S N₁ : ℕ) : ∃ κ : ℕ, ∀ (p : ℕ) [Fact p.Prime], κ < p →
     ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
       (Q : CoordPolynomial K dep) (γ : ℝ), (∀ l, 1 ≤ dep l) → ∑ l, (dep l - 1) ≤ S → Q ≠ 0 → Q ∈ exactWeight p dep K 1 γ → γ ≤ N₁ →
-      ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧ wittFrobeniusSubstitution p dep K h ∈ derivativeIdeal p (2 * S) Q := by
+      ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧ wittFrobeniusSubstitution p dep K h ∈
+          derivativeIdeal p (2 * S) Q := by
   induction S generalizing N₁ with
   | zero =>
     refine ⟨N₁, fun p _ _ K _ _ _ ι _ _ dep Q γ h0 hS hQ hγ hN => ?_⟩
@@ -148,7 +160,8 @@ theorem exists_bounded_homogeneous_lift (S N₁ : ℕ) : ∃ κ : ℕ, ∀ (p : 
     refine ⟨max N₁ κ, fun p _ hp K _ _ _ ι _ _ dep Q γ h0 hS hQ hγ hN => ?_⟩
     by_cases h1 : ∀ l, dep l = 1
     · obtain ⟨h, δ, hh, hδ, hDegreeEqWeight, rfl⟩ := exists_homogeneous_lift_depth_one h1 hQ hγ
-      exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hDegreeEqWeight.trans_le hN)), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
+      exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hDegreeEqWeight.trans_le hN)),
+          PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
     obtain ⟨l, hl⟩ := not_forall.1 h1
     have hTwoLeDepth : 2 ≤ dep l := by have := h0 l; omega
     obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ := descend_one_depth_step hTwoLeDepth hQ hγ hN ((le_max_left _ _).trans_lt hp)
@@ -159,7 +172,8 @@ theorem exists_bounded_homogeneous_lift (S N₁ : ℕ) : ∃ κ : ℕ, ∀ (p : 
     rw [← depth_lift_frobenius_lift hle hDepthBound h, h2]
     exact derivative_ideal_le_of_mem hD (depth_lift_mem_derivative_ideal hle hb)
 
-theorem mem_span_derivative_products {c γ δ : ℝ} {Q R : CoordPolynomial K dep} (hQ : Q ∈ exactWeight p dep K 1 γ) (hR : R ∈ exactWeight p dep K 1 δ)
+theorem mem_span_derivative_products {c γ δ : ℝ} {Q R : CoordPolynomial K dep} (hQ : Q ∈ exactWeight p dep K 1 γ)
+    (hR : R ∈ exactWeight p dep K 1 δ)
     (h : R ∈ derivativeIdeal p c Q) :
     R ∈ Submodule.span K {x | ∃ I : WittMultiIndex dep, indexWeight p 1 I ≤ c ∧ ∃ A ∈ weightAtMost p dep K 1 δ, x = D p K I Q * A} := by
   have hc := PolynomialElimination.comp_mul_mem_span_of_elimination (δ := δ) hQ h 1

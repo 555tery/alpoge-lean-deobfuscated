@@ -77,67 +77,67 @@ private theorem log_placesNormProduct_nonneg (T : Finset (FinitePlace K)) : 0 �
   exact Real.log_natCast_nonneg _
 
 theorem minimal_subsum_height_bound (A : ℕ → ℕ → ℕ) : NormalizedHeightBoundReduction A := by
-  intro hA K _ _ d hd T r a x I j₀ hjZero hx₀ hunit hMin2 j hj
-  obtain ⟨-, hNonzero, hsum, hsub⟩ := hMin2
-  have ha₀ : a j₀ ≠ 0 := left_ne_zero_of_mul (hNonzero j₀ hjZero)
-  have hLBound2 : 0 ≤ Real.log |(discr K : ℝ)| := log_abs_discr_nonneg29
+  intro hA K _ _ d hd T r a x I j₀ hjZero hx₀ hunit hMin j hj
+  obtain ⟨-, hProdNe, hsum, hsub⟩ := hMin
+  have ha₀ : a j₀ ≠ 0 := left_ne_zero_of_mul (hProdNe j₀ hjZero)
+  have hLogDiscr : 0 ≤ Real.log |(discr K : ℝ)| := log_abs_discr_nonneg29
   have hL2 : 0 ≤ Real.log (placesNormProduct T) := log_placesNormProduct_nonneg T
   have hS : 0 ≤ ∑ j' ∈ I, formHeight2 ![a j' / a j₀] :=
     Finset.sum_nonneg fun _ _ => formHeight_nonneg3 _
-  have hNonneg : (0 : ℝ) ≤ (A (I.card - 1) d : ℝ) := Nat.cast_nonneg _
+  have hANonneg : (0 : ℝ) ≤ (A (I.card - 1) d : ℝ) := Nat.cast_nonneg _
   by_cases hJ3 : j = j₀
   · subst hJ3
     rw [hx₀, formHeight_single_eq, Height.logHeight₁_one, zero_div]
-    exact mul_nonneg hNonneg (by linarith)
+    exact mul_nonneg hANonneg (by linarith)
   have hjm : j ∈ I.erase j₀ := Finset.mem_erase.2 ⟨hJ3, hj⟩
   set m := I.card - 1
-  have hExpFactor : (I.erase j₀).card = m := Finset.card_erase_of_mem hjZero
-  let e : Fin m ≃ ↥(I.erase j₀) := ((I.erase j₀).equivFinOfCardEq hExpFactor).symm
-  have hTailBound : ∀ {M : Type} [AddCommMonoid M] (g : Fin r → M),
+  have hCard : (I.erase j₀).card = m := Finset.card_erase_of_mem hjZero
+  let e : Fin m ≃ ↥(I.erase j₀) := ((I.erase j₀).equivFinOfCardEq hCard).symm
+  have hSumReindex : ∀ {M : Type} [AddCommMonoid M] (g : Fin r → M),
       ∑ i, g (e i) = ∑ j ∈ I.erase j₀, g j := fun g => by
     rw [← Finset.sum_coe_sort (I.erase j₀)]
     exact e.sum_comp (fun j => g j)
   let a' : Fin m → K := fun i => -(a (e i) / a j₀)
   let x' : Fin m → K := fun i => x (e i)
-  have hUnit3 : ∀ i, isUnitOutside T (x' i) :=
+  have hUnit : ∀ i, isUnitOutside T (x' i) :=
     fun i => hunit _ (Finset.mem_of_mem_erase (e i).2)
-  have hErase : ∑ j ∈ I.erase j₀, a j * x j = -a j₀ := by
+  have hSumEq : ∑ j ∈ I.erase j₀, a j * x j = -a j₀ := by
     have h := Finset.add_sum_erase I (fun j => a j * x j) hjZero
     rw [hsum, hx₀, mul_one] at h
     linear_combination h
   have heq : ∑ i, a' i * x' i = 1 := by
     calc ∑ i, a' i * x' i = ∑ j ∈ I.erase j₀, -(a j / a j₀) * x j :=
-          hTailBound fun j => -(a j / a j₀) * x j
+          hSumReindex fun j => -(a j / a j₀) * x j
       _ = -(∑ j ∈ I.erase j₀, a j * x j) / a j₀ := by
           rw [neg_div, Finset.sum_div, ← Finset.sum_neg_distrib]
           exact Finset.sum_congr rfl fun _ _ => by ring
-      _ = 1 := by rw [hErase, neg_neg, div_self ha₀]
-  have hNormV : ∀ J : Finset (Fin m), J.Nonempty → ∑ i ∈ J, a' i * x' i ≠ 0 := by
-    intro J hIndexJ
+      _ = 1 := by rw [hSumEq, neg_neg, div_self ha₀]
+  have hSubsumNe : ∀ J : Finset (Fin m), J.Nonempty → ∑ i ∈ J, a' i * x' i ≠ 0 := by
+    intro J hJNonempty
     let f : Fin m ↪ Fin r := e.toEmbedding.trans (Function.Embedding.subtype _)
-    have hSubset5 : J.map f ⊆ I.erase j₀ := by
+    have hMapSub : J.map f ⊆ I.erase j₀ := by
       intro y hy
       obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hy
       exact (e i).2
-    have hne' := hsub _ (hSubset5.trans_ssubset (Finset.erase_ssubset hjZero)) (hIndexJ.map)
+    have hne' := hsub _ (hMapSub.trans_ssubset (Finset.erase_ssubset hjZero)) (hJNonempty.map)
     rw [Finset.sum_map] at hne'
     have h : ∑ i ∈ J, a' i * x' i = -(∑ i ∈ J, a (f i) * x (f i)) / a j₀ := by
       rw [neg_div, Finset.sum_div, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun _ _ => by simp only [a', x', f]; simp; ring
     rw [h]
     exact div_ne_zero (neg_ne_zero.2 hne') ha₀
-  have hB := hA m d K hd T a' x' hUnit3 heq hNormV
+  have hB := hA m d K hd T a' x' hUnit heq hSubsumNe
   have ha' : formHeight2 a' ≤ ∑ j' ∈ I, formHeight2 ![a j' / a j₀] := by
     calc formHeight2 a' ≤ ∑ i, formHeight2 ![a' i] := formHeight_le_sum_single a'
       _ = ∑ i, formHeight2 ![a (e i) / a j₀] := Finset.sum_congr rfl fun i _ => by
           simp only [a', formHeight_single_eq, Height.logHeight₁_neg]
-      _ = ∑ j ∈ I.erase j₀, formHeight2 ![a j / a j₀] := hTailBound fun j => formHeight2 ![a j / a j₀]
+      _ = ∑ j ∈ I.erase j₀, formHeight2 ![a j / a j₀] := hSumReindex fun j => formHeight2 ![a j / a j₀]
       _ ≤ ∑ j' ∈ I, formHeight2 ![a j' / a j₀] :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
             fun _ _ _ => formHeight_nonneg3 _
   have hxj : x' (e.symm ⟨j, hjm⟩) = x j := by simp [x']
   calc formHeight2 ![x j] ≤ formHeight2 x' := hxj ▸ formHeight_single_le x' (e.symm ⟨j, hjm⟩)
     _ ≤ (A m d : ℝ) * (1 + formHeight2 a' + Real.log |(discr K : ℝ)| + Real.log (placesNormProduct T)) := hB
-    _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) hNonneg
+    _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) hANonneg
 
 end ArithmeticCore.Roth2.Subspace2

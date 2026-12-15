@@ -10,8 +10,8 @@ import P.Vojta.E.EndpointWeightAndGermBasicsPart2
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open MvPolynomial Module ArithmeticCore.V.Vojta
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
-open ArithmeticCore.UniformSelection.HeightDescent (Small2)
+open ArithmeticCore.V.Main7.SubstMap (subst)
+open ArithmeticCore.UniformSelection.PolyNorms (Small2)
 open Fintype (card)
 
 namespace LiftAssemblyStatement

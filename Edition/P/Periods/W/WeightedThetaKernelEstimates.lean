@@ -14,7 +14,7 @@ open Transcendence.K Matrix Complex
 variable {ν : Type} [Fintype ν] [DecidableEq ν] {Ω : Matrix ν ν ℂ} {K : ℕ} {p : (ν → ℝ) → ℂ}
 
 omit [DecidableEq ν] in
-private theorem RationalPairAbove.projector_eq_zero_of_radius_lt (k : RationalPairAbove 0 Ω) (x : ν → ℝ) : x = 0 := by
+private theorem RationalPairAbove.eq_zero_of_zero_bound (k : RationalPairAbove 0 Ω) (x : ν → ℝ) : x = 0 := by
   have h := k x
   rw [Nat.cast_zero, zero_mul] at h
   funext i
@@ -24,7 +24,7 @@ private theorem RationalPairAbove.projector_eq_zero_of_radius_lt (k : RationalPa
 omit [DecidableEq ν] in
 private theorem RationalPairAbove.quadratic_nonneg (k : RationalPairAbove K Ω) (x : ν → ℝ) : 0 ≤ imaginaryQuadForm Ω x := by
   rcases Nat.eq_zero_or_pos K with rfl | hK
-  · rw [k.projector_eq_zero_of_radius_lt x]
+  · rw [k.eq_zero_of_zero_bound x]
     simp [imaginaryQuadForm]
   · have hK' : (0 : ℝ) < K := by exact_mod_cast hK
     exact (mul_nonneg_iff_of_pos_left hK').1 ((Finset.sum_nonneg fun i _ => sq_nonneg (x i)).trans (k x))
@@ -35,7 +35,7 @@ theorem RationalPairAbove.norm_weighted_theta_kernel_le (k : RationalPairAbove K
   have hq := k.quadratic_nonneg x
   have h1 : 2 * ∑ i, |x i| ≤ imaginaryQuadForm Ω x + (K * Fintype.card ν : ℕ) := by
     rcases Nat.eq_zero_or_pos K with rfl | hK
-    · have h0 : x = 0 := k.projector_eq_zero_of_radius_lt x
+    · have h0 : x = 0 := k.eq_zero_of_zero_bound x
       subst h0
       simpa using hq
     · have hK' : (0 : ℝ) < K := by exact_mod_cast hK
@@ -58,7 +58,7 @@ theorem RationalPairAbove.norm_weighted_theta_kernel_le (k : RationalPairAbove K
     _ ≤ _ := by gcongr
 
 omit [DecidableEq ν] in
-theorem RationalPairAbove.summable_log_mul_toReal (k : RationalPairAbove K Ω) (hp : IsExpBounded2 p) {N : ℕ} (hN : N ≠ 0) (s v : ν → ℝ) :
+theorem RationalPairAbove.summable_weighted_gaussian2 (k : RationalPairAbove K Ω) (hp : IsExpBounded2 p) {N : ℕ} (hN : N ≠ 0) (s v : ν → ℝ) :
     Summable fun n : ν → ℤ => p (fun i => v i + N * n i) * gaussianPhase Ω s fun i => v i + N * n i := by
   have hinj : Function.Injective fun n : ν → ℤ => fun i => (N : ℤ) * n i := fun n n' h =>
     funext fun i => mul_left_cancel₀ (Int.natCast_ne_zero.2 hN) (congrFun h i)
@@ -70,36 +70,36 @@ theorem RationalPairAbove.summable_log_mul_toReal (k : RationalPairAbove K Ω) (
   exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (by positivity) h1) (Real.exp_pos _).le
 
 omit [DecidableEq ν] in
-theorem weighted_theta_eq_tsum (a : V ν) (p : (ν → ℝ) → ℂ) :
-    rootMomentVector Ω a p = ∑' l : ν → ℤ, p (fun i => l i + a.1 i) * term Ω a l := by
-  unfold rootMomentVector latticeThetaSum
+theorem weightedThetaConstant_eq_tsum (a : V ν) (p : (ν → ℝ) → ℂ) :
+    weightedThetaConstant Ω a p = ∑' l : ν → ℤ, p (fun i => l i + a.1 i) * term Ω a l := by
+  unfold weightedThetaConstant latticeThetaSum
   rw [← tsum_mul_left]
   refine tsum_congr fun l => ?_
   have e : (fun i => a.1 i + ((1 : ℕ) : ℝ) * l i) = fun i => l i + a.1 i := by
     funext i
     rw [Nat.cast_one, one_mul, add_comm]
-  have e' : hcLe2 (fun i => (l i : ℝ) + a.1 i) = parameterTimesShear a l := by
+  have e' : hcLe2 (fun i => (l i : ℝ) + a.1 i) = characteristicShift a l := by
     funext i
-    simp [hcLe2, parameterTimesShear]
+    simp [hcLe2, characteristicShift]
   rw [e, mul_left_comm, gaussianPhase, term, ← ex_add2, e']
   congr 2
-  have e'' : (fun i => 2 * (l i : ℂ) + a.1 i) = (2 : ℂ) • parameterTimesShear a l - hcLe2 a.1 := by
+  have e'' : (fun i => 2 * (l i : ℂ) + a.1 i) = (2 : ℂ) • characteristicShift a l - hcLe2 a.1 := by
     funext i
-    simp only [parameterTimesShear, hcLe2, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [characteristicShift, hcLe2, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
   rw [e'', sub_dotProduct, smul_dotProduct, smul_eq_mul]
   ring
 
 omit [DecidableEq ν] in
-theorem jets_eq_weightedTheta (a : V ν) (j : Option ν) : jets Ω a j = rootMomentVector Ω a fun x => j.elim 1 fun i => (x i : ℂ) := by
-  rw [weighted_theta_eq_tsum, jet_eq_truncatedFamily_split]
+theorem jets_eq_weightedTheta (a : V ν) (j : Option ν) : jets Ω a j = weightedThetaConstant Ω a fun x => j.elim 1 fun i => (x i : ℂ) := by
+  rw [weightedThetaConstant_eq_tsum, jet_eq_truncatedFamily_split]
   refine tsum_congr fun l => ?_
-  cases j <;> simp [parameterTimesShear]
+  cases j <;> simp [characteristicShift]
 
 omit [DecidableEq ν] in
 theorem RationalPairAbove.monomial_growth_bound (k : RationalPairAbove K Ω) (hp : IsExpBounded2 p) (a : V ν) {m : ℝ}
     (hm : ∀ l : ν → ℤ, m ≤ imaginaryQuadForm Ω fun i => a.1 i + l i) :
-    ‖rootMomentVector Ω a p‖ ≤ 12 ^ (K * Fintype.card ν) * Real.exp (-(Real.pi / 2 * m)) := by
+    ‖weightedThetaConstant Ω a p‖ ≤ 12 ^ (K * Fintype.card ν) * Real.exp (-(Real.pi / 2 * m)) := by
   have h0 : ‖ex (-(hcLe2 a.1 ⬝ᵥ hcLe2 a.2))‖ = 1 := by
     rw [norm_ex, complexify_dotProduct]
     simp
@@ -115,10 +115,10 @@ theorem RationalPairAbove.monomial_growth_bound (k : RationalPairAbove K Ω) (hp
   have h4 : (4 : ℝ) ^ Fintype.card ν ≤ 4 ^ (K * Fintype.card ν) := by
     refine pow_le_pow_right₀ (by norm_num) ?_
     rcases Nat.eq_zero_or_pos K with rfl | hK
-    · have : IsEmpty ν := ⟨fun i => one_ne_zero (congrFun (k.projector_eq_zero_of_radius_lt 1) i)⟩
+    · have : IsEmpty ν := ⟨fun i => one_ne_zero (congrFun (k.eq_zero_of_zero_bound 1) i)⟩
       simp
     · exact Nat.le_mul_of_pos_left _ hK
-  rw [rootMomentVector, norm_mul, h0, one_mul]
+  rw [weightedThetaConstant, norm_mul, h0, one_mul]
   calc _ ≤ C * 4 ^ (K * Fintype.card ν) := hb.trans (mul_le_mul_of_nonneg_left (ht.trans h4) (by positivity))
     _ = _ := by
       rw [hC, show (12 : ℝ) = 3 * 4 by norm_num, mul_pow]

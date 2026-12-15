@@ -129,12 +129,12 @@ theorem coord2 {d B : ℕ} (e : Basis (Fin d) ℚ K) (i : ∀ j, IsIntegral ℤ 
       cramer_eq_adjugate_mulVec, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]
     rfl
 
-theorem squareZeroMap {ζ : K} (i : IsIntegral ℤ ζ) {B : ℕ} (hBOne : 1 ≤ B) (b : ∀ φ : K →+* ℂ, ‖φ ζ‖ ≤ B) :
+theorem squareZeroMap {ζ : K} (i : IsIntegral ℤ ζ) {B : ℕ} (hOneLeB7 : 1 ≤ B) (b : ∀ φ : K →+* ℂ, ‖φ ζ‖ ≤ B) :
     (minpoly ℤ ζ).natDegree ≤ finrank ℚ K ∧ ∀ j, |(minpoly ℤ ζ).coeff j| ≤ (B ^ finrank ℚ K * finrank ℚ K ^ finrank ℚ K : ℕ) := by
   have e := minpoly.isIntegrallyClosed_eq_field_fractions' ℚ i
   refine ⟨by rw [← (minpoly.monic i).natDegree_map (algebraMap ℤ ℚ), ← e]; exact minpoly.natDegree_le ζ, fun j => ?_⟩
   have := Embeddings.coeff_bdd_of_norm_le b j
-  rw [e, coeff_map, eq_intCast, Int.norm_cast_rat, Int.norm_eq_abs, max_eq_left (Nat.one_le_cast.2 hBOne)] at this
+  rw [e, coeff_map, eq_intCast, Int.norm_cast_rat, Int.norm_eq_abs, max_eq_left (Nat.one_le_cast.2 hOneLeB7)] at this
   refine le_trans (by exact_mod_cast this) (Int.ofNat_le.2 (Nat.mul_le_mul_left (B ^ finrank ℚ K) ((Nat.choose_le_pow _ (finrank ℚ K / 2)).trans
     (Nat.pow_le_pow_right finrank_pos (Nat.div_le_self _ _)))))
 
@@ -150,18 +150,18 @@ theorem kerFixedField {N h : ℕ} (w : Fin N → K) (i : ∀ j, IsIntegral ℤ (
   have b' : ∀ (φ : K →+* ℂ) j, ‖φ (w j)‖ ≤ (N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h + 1 : ℕ) := fun φ j =>
     (b φ j).trans (Nat.cast_le.2 (by omega))
   have hCastLe3 := fun φ => (hZetaBound φ).trans (Nat.cast_le.2 ((Nat.le_add_right _ h).trans (Nat.le_add_right _ 1)))
-  have hBOne := Nat.le_add_left 1 (N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h)
-  generalize N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h + 1 = B at hCompositeBound b' hCastLe3 hBOne
-  obtain ⟨m1, hGeneratorBound⟩ := squareZeroMap hZetaSpec hBOne hCastLe3
+  have hOneLeB7 := Nat.le_add_left 1 (N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h)
+  generalize N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h + 1 = B at hCompositeBound b' hCastLe3 hOneLeB7
+  obtain ⟨m1, hGeneratorBound⟩ := squareZeroMap hZetaSpec hOneLeB7 hCastLe3
   obtain ⟨pb, rfl⟩ : ∃ pb : PowerBasis ℚ K, pb.gen = ζ :=
     ⟨(adjoin.powerBasis (hZetaSpec.tower_top (A := ℚ))).map ((equivOfEq top).trans topEquiv), rfl⟩
   have d0 : 0 < pb.dim := pb.dim_pos
   rw [pb.finrank] at r m1 hGeneratorBound ⊢
   obtain ⟨Δ, D_one_pos, D1, D2, co⟩ := coord2 (B := B ^ pb.dim) pb.basis (fun j => by rw [pb.basis_eq_pow]; exact hZetaSpec.pow _) fun φ j => by
     rw [pb.basis_eq_pow, map_pow, norm_pow, Nat.cast_pow]
-    exact (pow_le_pow_left₀ (norm_nonneg _) (hCastLe3 φ) _).trans (pow_le_pow_right₀ (Nat.one_le_cast.2 hBOne) j.2.le)
+    exact (pow_le_pow_left₀ (norm_nonneg _) (hCastLe3 φ) _).trans (pow_le_pow_right₀ (Nat.one_le_cast.2 hOneLeB7) j.2.le)
   have hProductBound := r.branchSelector.mul ((r.mul ((hCompositeBound.pow r).mul (hCompositeBound.pow r))).pow r)
-  have hBPowDimPos : 0 < B ^ pb.dim := pow_pos hBOne _
+  have hBPowDimPos : 0 < B ^ pb.dim := pow_pos hOneLeB7 _
   refine ⟨_, _, Δ, hProductBound.mono (by omega), hZetaSpec, top, m1, fun j => (hGeneratorBound j).trans ?_, D_one_pos, D1, D2.trans D1, fun j =>
     ⟨ofFn _ (pb.basis.repr (w j)), ofFn_degree_lt _, ?_, fun m => ?_⟩⟩
   · rw [← Nat.cast_mul, Int.ofNat_le]

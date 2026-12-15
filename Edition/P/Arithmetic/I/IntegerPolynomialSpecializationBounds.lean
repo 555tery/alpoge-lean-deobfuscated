@@ -42,7 +42,8 @@ theorem specialize_monomial [Fintype γ] (c : γ → ℤ) (m : γ ⊕ ι →₀ 
   | single_add a b f _ _ ih =>
     rw [show monomial (Finsupp.single a b + f) r = X a ^ b * monomial f r by
       rw [X_pow_eq_monomial, monomial_mul, one_mul], map_mul, ih, map_pow, remaining_exponents_add]
-    have hw : specializedMonomialFactor c (Finsupp.single a b + f) = specializedMonomialFactor c (Finsupp.single a b) * specializedMonomialFactor c f := by
+    have hw : specializedMonomialFactor c (Finsupp.single a b + f) = specializedMonomialFactor c (Finsupp.single a b) *
+        specializedMonomialFactor c f := by
       simp only [specializedMonomialFactor, Finsupp.add_apply, pow_add, Finset.prod_mul_distrib]
     rw [hw]
     rcases a with g | i
@@ -140,7 +141,8 @@ theorem log_height_coeff_specialize_le [Fintype γ] (c : γ → ℤ) (F : MvPoly
 private theorem integer_log_height_nonneg9 (z : ℤ) : 0 ≤ integerLogHeight z := Real.log_nonneg (le_max_left _ _)
 
 theorem polynomial_bound_specialize [Fintype γ] (F : MvPolynomial (γ ⊕ ι) ℤ) (Q : ℕ) (J : ℝ) (c : γ → ℤ)
-    (hIndexJ : (specializationHeightThreshold F Q : ℝ) ≤ J) (hc : ∀ g, (specializationHeightMultiplier γ F Q : ℝ) * integerLogHeight (c g) ≤ J) :
+    (hIndexJ : (specializationHeightThreshold F Q : ℝ) ≤ J) (hc : ∀ g, (specializationHeightMultiplier γ F Q :
+        ℝ) * integerLogHeight (c g) ≤ J) :
     SmallHeight F.totalDegree Q J (evalParameters c MvPolynomial.X F) := by
   refine ⟨total_degree_specialize_le3 c F, fun a => ?_⟩
   have hQ : (0 : ℝ) ≤ Q := Nat.cast_nonneg _
@@ -169,6 +171,8 @@ theorem polynomial_bound_specialize [Fintype γ] (F : MvPolynomial (γ ⊕ ι) �
 
 end ArithmeticCore.UniformSelection.Loc
 
-theorem ArithmeticCore.UniformSelection.Loc.exists_uniform_specialization_bound : ArithmeticCore.UniformSelection.Loc.specializedHeightBound := fun γ _ _ F =>
-  ⟨F.totalDegree, fun Q => ⟨ArithmeticCore.UniformSelection.Loc.specializationHeightThreshold F Q, ArithmeticCore.UniformSelection.Loc.specializationHeightMultiplier γ F Q,
+theorem ArithmeticCore.UniformSelection.Loc.exists_uniform_specialization_bound :
+    ArithmeticCore.UniformSelection.Loc.specializedHeightBound := fun γ _ _ F =>
+  ⟨F.totalDegree, fun Q => ⟨ArithmeticCore.UniformSelection.Loc.specializationHeightThreshold F Q,
+      ArithmeticCore.UniformSelection.Loc.specializationHeightMultiplier γ F Q,
     fun J c hIndexJ hc => ArithmeticCore.UniformSelection.Loc.polynomial_bound_specialize F Q J c hIndexJ hc⟩⟩

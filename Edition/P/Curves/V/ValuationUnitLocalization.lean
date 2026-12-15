@@ -109,7 +109,7 @@ theorem local_germs_of_unit_localization : ComponentGermsOfChartReduction := by
         rw [hB] at hx'
         obtain ⟨g, hg, rfl⟩ := hx'
         exact (hW g).1.1 (hCoeff4 hg)
-      obtain ⟨-, -, hloc⟩ := hOver5 Γ.L B.toSubring hBasicOpenAffine.dedekind hBasicOpenAffine.fraction
+      obtain ⟨-, -, hloc⟩ := hOver5 Γ.L B.toSubring hBasicOpenAffine.isDedekind hBasicOpenAffine.fraction
       obtain ⟨s', hs', hSLeOne, hLocalSpec12⟩ := (hloc Q hBSub).1 q hq
       have hs'' : s' ∈ (B : Set Γ.L) := hs'
       have hsq : s' * q ∈ (B : Set Γ.L) := hLocalSpec12
@@ -194,7 +194,7 @@ theorem local_germs_of_unit_localization : ComponentGermsOfChartReduction := by
       obtain ⟨a, ha, haAux⟩ := (hmem g).1 hg
       exact ⟨a, ha, hMemA haAux⟩
     obtain ⟨hOBound, -, -⟩ :=
-      hOver5 M.K (Algebra.adjoin M.F (c.1 : Set M.K)).toSubring hCover3.dedekind hCover3.fraction
+      hOver5 M.K (Algebra.adjoin M.F (c.1 : Set M.K)).toSubring hCover3.isDedekind hCover3.fraction
     have hfC : f ∈ C := by
       refine hOBound C hle f (fun W' hW' => hf W' (fun x => hW' ?_) (fun g hg => hW' ?_))
       · obtain ⟨⟨p, q⟩, hpq⟩ := IsLocalization.surj (nonZeroDivisors M.O) x

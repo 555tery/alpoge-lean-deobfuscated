@@ -9,7 +9,7 @@ open MvPolynomial Topology Filter
 
 namespace ProjectiveVarieties2.DiscriminantComplement
 
-theorem joinedRays {ι : Type} (x y : ι → ℂ) {Δ : MvPolynomial ι ℂ} (h : eval x Δ ≠ 0) : {s : ℂ | eval (x + s • (y - x)) Δ = 0}.Finite := by
+theorem finite_zeros_on_line4 {ι : Type} (x y : ι → ℂ) {Δ : MvPolynomial ι ℂ} (h : eval x Δ ≠ 0) : {s : ℂ | eval (x + s • (y - x)) Δ = 0}.Finite := by
   have e : ∀ s : ℂ, (aeval (fun i => Polynomial.C (x i) + Polynomial.X * Polynomial.C (y i - x i)) Δ).eval s =
       eval (x + s • (y - x)) Δ := fun s => by
     clear h
@@ -24,7 +24,7 @@ theorem joinedRays {ι : Type} (x y : ι → ℂ) {Δ : MvPolynomial ι ℂ} (h 
   have := (e 0).symm
   rwa [z, zero_smul, add_zero, Polynomial.eval_zero] at this
 
-theorem arithmetic_action_preserves_curve {ι : Type} {V : Set (ι → ℂ)} (o : IsOpen V) (c : Convex ℝ V) (Δ : MvPolynomial ι ℂ) :
+theorem isPreconnected_compl_zero_locus {ι : Type} {V : Set (ι → ℂ)} (o : IsOpen V) (c : Convex ℝ V) (Δ : MvPolynomial ι ℂ) :
     IsPreconnected {w ∈ V | eval w Δ ≠ 0} := by
   refine isPreconnected_of_forall_pair fun x hx y hy => ?_
   have k : Continuous fun p : ℝ × ℝ => x + ((p.2 : ℂ) + (p.1 * (p.2 * (1 - p.2)) : ℝ) * Complex.I) • (y - x) := by fun_prop
@@ -32,7 +32,7 @@ theorem arithmetic_action_preserves_curve {ι : Type} {V : Set (ι → ℂ)} (o 
     (P := fun t s => x + ((s : ℂ) + (t * (s * (1 - s)) : ℝ) * Complex.I) • (y - x) ∈ V) fun s m =>
       k.continuousAt.eventually_mem (o.mem_nhds (by simpa using c.add_smul_sub_mem hx.1 hy.1 m))
   obtain ⟨t, ht, map_uniformizer_lt_one_not_over⟩ := (infinite_of_mem_nhds (0 : ℝ) ev).exists_notMem_finite
-    ((joinedRays x y hx.2).image fun z => z.im / (z.re * (1 - z.re)))
+    ((finite_zeros_on_line4 x y hx.2).image fun z => z.im / (z.re * (1 - z.re)))
   refine ⟨(fun s : ℝ => x + ((s : ℂ) + (t * (s * (1 - s)) : ℝ) * Complex.I) • (y - x)) '' Set.Icc 0 1, ?_, ⟨0, by simp, by simp⟩,
     ⟨1, by simp, by simp⟩, isPreconnected_Icc.image _ (k.comp (Continuous.prodMk_right t)).continuousOn⟩
   rintro _ ⟨s, m, rfl⟩
@@ -56,14 +56,14 @@ theorem point2 {A : Type} [CommRing A] [IsDomain A] [Algebra k A] [Algebra.Finit
   exact ⟨(IsAlgClosed.lift : (A ⧸ M) →ₐ[k] ℂ).comp (Ideal.Quotient.mkₐ k M),
     (map_ne_zero (IsAlgClosed.lift : (A ⧸ M) →ₐ[k] ℂ)).2 (mt Ideal.Quotient.eq_zero_iff_mem.1 n)⟩
 
-theorem normalizeTransport {ι : Type} [Fintype ι] {Δ : MvPolynomial ι k} (h : Δ ≠ 0) (w : ι → ℂ) : ∃ᶠ w' in 𝓝 w, aeval w' Δ ≠ 0 := fun e =>
+theorem frequently_aeval_ne_zero {ι : Type} [Fintype ι] {Δ : MvPolynomial ι k} (h : Δ ≠ 0) (w : ι → ℂ) : ∃ᶠ w' in 𝓝 w, aeval w' Δ ≠ 0 := fun e =>
   h (map_injective _ (algebraMap k ℂ).injective (MvPolynomial.funext fun x => by
     have := (AnalyticOnNhd.eval_mvPolynomial (map (algebraMap k ℂ) Δ)).eq_of_eventuallyEq (analyticOnNhd_const (v := 0))
       (e.mono fun y q => by simpa [aeval_def] using q)
     simpa using congrFun this x))
 
 omit [Algebra k ℂ] in
-theorem of_dvd2 {E ι : Type} [Field E] [Algebra k E] {A : Subalgebra k E} {τ : ι → A} (b : IsTranscendenceBasis k fun i => (τ i : E))
+theorem exists_nonzero_polynomial_dvd {E ι : Type} [Field E] [Algebra k E] {A : Subalgebra k E} {τ : ι → A} (b : IsTranscendenceBasis k fun i => (τ i : E))
     {g : A} (h : g ≠ 0) : ∃ Δ : MvPolynomial ι k, Δ ≠ 0 ∧ g ∣ aeval τ Δ := by
   obtain ⟨t, m, ⟨r, hr⟩, hrZeroCond, e⟩ := (b.isAlgebraic.isAlgebraic (g : E)).exists_nonzero_eq_adjoin_mul
     (mem_nonZeroDivisors_of_ne_zero fun z => h (Subtype.ext z))

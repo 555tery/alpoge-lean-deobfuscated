@@ -27,7 +27,7 @@ theorem hermitianDomain2 {B : ℝ} {c : ℕ → ℝ} (b : 1 ≤ B) (h : ∀ i, l
   have u1 : 1 ≤ u := by nlinarith
   have p := one_le_pow₀ (n := N) u1
   have g := geom_sum_mul u N
-  have hStepAux5 : 0 ≤ ∑ i ∈ range N, u ^ i := by positivity
+  have hGeomNonneg : 0 ≤ ∑ i ∈ range N, u ^ i := by positivity
   have t : |∑ i ∈ range N, c i * u ^ i| ≤ B * ∑ i ∈ range N, u ^ i := (abs_sum_le_sum_abs _ _).trans (mul_sum _ _ B ▸ sum_le_sum fun i _ => by
     rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ u ^ i)]; exact mul_le_mul_of_nonneg_right (h i).1 (by positivity))
   obtain ⟨h1, h2⟩ := h N
@@ -37,15 +37,15 @@ theorem hermitianDomain2 {B : ℝ} {c : ℕ → ℝ} (b : 1 ≤ B) (h : ∀ i, l
   have a0 := abs_pos.2 z
   have k : 2 * |x| ≤ |a| * U := by
     have : 2 * B ^ 2 * G ≤ U := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left this a0.le, mul_le_mul_of_nonneg_right h2 (mul_nonneg (zero_le_one.trans b) hStepAux5)]
+    nlinarith [mul_le_mul_of_nonneg_left this a0.le, mul_le_mul_of_nonneg_right h2 (mul_nonneg (zero_le_one.trans b) hGeomNonneg)]
   have e : |a * U| = |a| * U := by rw [abs_mul, abs_of_nonneg (zero_le_one.trans p)]
-  have k1_2 := abs_add_le x (a * U)
-  have k2 := abs_sub_abs_le_abs_add (a * U) x
-  rw [add_comm (a * U), e] at k2
+  have hAbsAdd := abs_add_le x (a * U)
+  have hAbsSub := abs_sub_abs_le_abs_add (a * U) x
+  rw [add_comm (a * U), e] at hAbsSub
   have q : |a| ≤ |a| * U := le_mul_of_one_le_right a0.le p
-  have hB6 : 2 * B ≤ u := by nlinarith
+  have hTwoBLe : 2 * B ≤ u := by nlinarith
   refine ⟨?_, by nlinarith, fun _ => h2.trans (le_trans (by nlinarith) (mul_le_mul_of_nonneg_right
-    (hB6.trans (le_mul_of_one_le_left (by linarith) p)) (abs_nonneg _)))⟩
+    (hTwoBLe.trans (le_mul_of_one_le_left (by linarith) p)) (abs_nonneg _)))⟩
   rcases lt_or_gt_of_ne z with n | n
   · rw [abs_of_neg n] at k q; rw [sign_neg n, sign_neg (by linarith [le_abs_self x])]
   · rw [abs_of_pos n] at k q; rw [sign_pos n, sign_pos (by linarith [neg_abs_le x])]
@@ -86,7 +86,7 @@ theorem leading_block_matrix_bound (R : ℕ) : 2 * (2 ^ 2 ^ R + 1) ^ 2 + 1 ≤ a
   refine (hSqLe4 _).trans (le_trans ?_ ((ack_succ_right_le_ack_succ_left 4 _).trans (ack_succ_right_le_ack_succ_left 5 R)))
   rw [ack_succ_succ, ack_succ_succ]
   exact ack_mono_right 3 ((hStep16 _).trans (ack_mono_right 3 ((hStep16 R).trans (ack_mono_left R (by norm_num)))))
-theorem hMulRightLe (R : ℕ) : 2 * ((ack 6)^[4] (R + 1) + 1) ^ 2 + 1 ≤ (ack 6)^[5] R := by
+theorem ack_iterate_bound (R : ℕ) : 2 * ((ack 6)^[4] (R + 1) + 1) ^ 2 + 1 ≤ (ack 6)^[5] R := by
   have := (ack_strictMono_right 6).iterate 3 (show R + 1 < ack 6 R by have := add_lt_ack 6 R; omega)
   rw [Function.iterate_succ_apply (n := 4), Function.iterate_succ_apply' (n := 3), Function.iterate_succ_apply' (n := 3)]
   exact (hSqLe4 _).trans ((ack_mono_left _ (by norm_num)).trans ((ack_succ_succ 5 _).ge.trans (ack_mono_right 6 this)))

@@ -27,9 +27,9 @@ private theorem geodesic_profile_sum_of_disjoint {α β : Type} [Fintype α] [Fi
     (fun _ => le_rfl) (by simp [AuxiliaryTheory.PrimeCoordinates.prob])
 
 theorem bounded_product_expansion_exists : BoundedProductExpansionReduction := by
-  intro initialInput hStepStage hBaseStage replicate2 A n ι _ _ K dep τ hDerivAux3 hKey6
+  intro initialInput hStepStage hBaseStage replicate A n ι _ _ K dep τ hDerivAux hKey
   obtain ⟨box_approx_restrict, -, -, -, -, -, -, exists_disjoint_box_family, -⟩ := ArithmeticCore.E.witt_coordinate_laws
-  have additionLawsExistIff := initialInput K dep τ hDerivAux3.num hKey6
+  have additionLawsExistIff := initialInput K dep τ hDerivAux.num hKey
   obtain ⟨halfSupportIntegral2, I₀, -, hSumAux2⟩ := exists_disjoint_box_family (∅ : Finset CoordSlot) (K.flipFirstBlock (budget K dep τ))
   obtain ⟨hInj2, I₁, d₁, hYAux4⟩ := exists_disjoint_box_family I₀ fun x : DigitLayerIndex K dep => K.flipFirstBlock (budget K dep τ) (.inl x, ∅)
   obtain ⟨hZeroSum, I₂, d₂, hFinrank⟩ := exists_disjoint_box_family (I₀ ∪ I₁) fun x : IsPlaneNorm dep => K.flipFirstBlock (budget K dep τ) (.inr x, ∅)
@@ -55,26 +55,26 @@ theorem bounded_product_expansion_exists : BoundedProductExpansionReduction := b
   have hLeftGeodesic : JointLawApproximation (Z ∘ Prod.map Sum.inl id) (K.flipFirstBlock (budget K dep τ ∘ Sum.inl)) 0 :=
     box_approx_restrict _ _ _ hBaseRelation ⟨Prod.map Sum.inl id, Sum.inl_injective.prodMap Function.injective_id⟩
   have hGeodesicFlip : JointLawApproximation (Z ∘ Prod.map (base_proof K dep τ) id) (K.flipFirstBlock (budget K dep τ ∘ base_proof K dep τ)) 0 :=
-    box_approx_restrict _ _ _ hBaseRelation ⟨Prod.map (base_proof K dep τ) id, additionLawsExistIff.three_injective.prodMap Function.injective_id⟩
-  obtain ⟨y₀, -, hy₀, -⟩ := hStepStage K hDerivAux3 (Z ∘ Prod.map Sum.inl id) (budget K dep τ ∘ Sum.inl) (activeLayerWeight K dep τ)
+    box_approx_restrict _ _ _ hBaseRelation ⟨Prod.map (base_proof K dep τ) id, additionLawsExistIff.injective9.prodMap Function.injective_id⟩
+  obtain ⟨y₀, -, hy₀, -⟩ := hStepStage K hDerivAux (Z ∘ Prod.map Sum.inl id) (budget K dep τ ∘ Sum.inl) (activeLayerWeight K dep τ)
     hLeftGeodesic (fun x => (additionLawsExistIff.size (.inl x)).1) additionLawsExistIff.card.2.1 additionLawsExistIff.sum.1
-  obtain ⟨yp, hSubseq, hyp, -⟩ := hStepStage K hDerivAux3 Z (budget K dep τ) (action2 K dep τ) hBaseRelation
+  obtain ⟨yp, hSubseq, hyp, -⟩ := hStepStage K hDerivAux Z (budget K dep τ) (action2 K dep τ) hBaseRelation
     (fun x => (additionLawsExistIff.size x).1) additionLawsExistIff.card.1 additionLawsExistIff.sum.2.1
   have hSize20 : ∀ α : IsPlaneNorm dep, K.Size2 (IndexIntegrality.int α) ((budget K dep τ ∘ base_proof K dep τ) α) := fun α => by
     rw [← additionLawsExistIff.kind.2 α]
     exact (additionLawsExistIff.size _).1
-  choose Θ hΘ using fun ω => hStepStage K hDerivAux3 (Z ∘ Prod.map (base_proof K dep τ) id) (budget K dep τ ∘ base_proof K dep τ)
+  choose Θ hΘ using fun ω => hStepStage K hDerivAux (Z ∘ Prod.map (base_proof K dep τ) id) (budget K dep τ ∘ base_proof K dep τ)
     (exceptionRateNNReal K dep τ ω) hGeodesicFlip hSize20 additionLawsExistIff.card.2.2 (additionLawsExistIff.sum.2.2 ω)
   have ha0 : ∀ x : LayeredIndex K dep × Fin n, x.1 ∉ Set.range Sum.inl → prodA K dep τ x = 0 := by
     rintro ⟨x | x, j⟩ h
     · exact absurd ⟨x, rfl⟩ h
     · rfl
-  have hInit : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) y₀ (K.invLogPow 60) 100 1 :=
-    hBaseStage K hDerivAux3.num Sum.inl Z _ _ _ _ _ _ hBaseRelation.1 Sum.inl_injective (fun _ => rfl)
+  have hZBound : K.WittRepresentable Z (K.importedIteratedJumpAckermannBound _) (prodA K dep τ) y₀ (K.invLogPow 60) 100 1 :=
+    hBaseStage K hDerivAux.num Sum.inl Z _ _ _ _ _ _ hBaseRelation.1 Sum.inl_injective (fun _ => rfl)
       (fun _ _ => rfl) ha0 hy₀
-  obtain ⟨U, h, eval_pairing_cancels, hU⟩ := replicate2 K hDerivAux3.num Z (budget K dep τ) I₀ (I₁ ∪ I₂) (prodA K dep τ) y₀ hBaseRelation additionLawsExistIff.card.1
+  obtain ⟨U, h, eval_pairing_cancels, hU⟩ := replicate K hDerivAux.num Z (budget K dep τ) I₀ (I₁ ∪ I₂) (prodA K dep τ) y₀ hBaseRelation additionLawsExistIff.card.1
     (Finset.disjoint_union_right.2 ⟨d₁, (Finset.disjoint_union_left.1 d₂).1⟩) digitVectorSum
-    (Sum.rec (fun x => left I₂ (hDependsY x)) fun x => right I₁ (diagScale x)) hInit
+    (Sum.rec (fun x => left I₂ (hDependsY x)) fun x => right I₁ (diagScale x)) hZBound
   exact ⟨{
     I₀ := I₀
     I := I₀ ∪ I₁
@@ -86,17 +86,17 @@ theorem bounded_product_expansion_exists : BoundedProductExpansionReduction := b
     U := U
     h := h
     hDisjoint7 := d₂
-    split2 := fun x c => if hc : c = ∅ then hc ▸ right I₀ (hDependsY x) else left I₁ (digitVectorSum _ c hc)
-    compat3 := diagScale
+    hBasis16 := fun x c => if hc : c = ∅ then hc ▸ right I₀ (hDependsY x) else left I₁ (digitVectorSum _ c hc)
+    hFinrankEq7 := diagScale
     side := ⟨Finset.subset_union_left, digitVectorSum, eval_pairing_cancels⟩
     hCoordFamily := hBaseRelation
-    geodesicProfile := hGeodesicFlip
-    hInitial2 := hy₀
-    initial2 := hInit
-    valid4 := ⟨hSubseq, hyp⟩
-    nonneg3 := fun ω => (hΘ ω).2.1
-    extend4 := fun ω => hBaseStage K hDerivAux3.num (base_proof K dep τ) Z _ _ _ _ _ _ hBaseRelation.1 additionLawsExistIff.three_injective
-      additionLawsExistIff.kind.2 (additionLawsExistIff.extendSpec ω).1 (additionLawsExistIff.extendSpec ω).2 (hΘ ω).2.1
-    replicate2 := hU }⟩
+    hFrameFixed2 := hGeodesicFlip
+    hBase45 := hy₀
+    extension9 := hZBound
+    hYp := ⟨hSubseq, hyp⟩
+    thetaProp := fun ω => (hΘ ω).2.1
+    consistency := fun ω => hBaseStage K hDerivAux.num (base_proof K dep τ) Z _ _ _ _ _ _ hBaseRelation.1 additionLawsExistIff.injective9
+      additionLawsExistIff.kind.2 (additionLawsExistIff.weightSpec3 ω).1 (additionLawsExistIff.weightSpec3 ω).2 (hΘ ω).2.1
+    replicate := hU }⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

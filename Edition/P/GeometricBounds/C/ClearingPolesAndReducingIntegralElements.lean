@@ -19,13 +19,13 @@ variable {F K : Type} [Field F] [NumberField F] [Field K] [Algebra F K] {g : ℕ
 namespace FrobeniusPointReduction
 variable (D : FrobeniusPointReduction F K g)
 
-theorem exists_pow_mul_mem_ring (pl : PlaceProperties) (hFlatRep : LocalAlgebraProperties) (j : K →ₐ[F] F⸨X⸩) (hj : ∃ t, (j t).order = 1) {ψ v f : K}
-    (hψ : ψ ∈ ({D.φ.1, D.φ.1⁻¹} : Set K)) (hWitness : v ∈ D.ring ψ) (hNz2 : 0 ≤ (j ψ).order → (j v).coeff 0 = 0)
+theorem exists_pow_mul_mem_ring (pl : PlaceProperties) (hRegular51 : LocalAlgebraProperties) (j : K →ₐ[F] F⸨X⸩) (hj : ∃ t, (j t).order = 1) {ψ v f : K}
+    (hψ : ψ ∈ ({D.φ.1, D.φ.1⁻¹} : Set K)) (hWitness : v ∈ D.ring ψ) (hCoeffZero40 : 0 ≤ (j ψ).order → (j v).coeff 0 = 0)
     (hf : f ∈ D.V) (hoff : IsRegularAwayFromCenter j f) : ∃ d : ℕ, v ^ d * f ∈ D.ring ψ := by
   have hMemV3 : ψ ∈ D.V := by
     obtain rfl | rfl := hψ
     exacts [D.φ.2, D.inv2.2]
-  refine ⟨(-(j f).order).toNat + 1, ((hFlatRep F K g D).2.2.2 ψ hψ).2 _ |>.2 ⟨D.V.mul_mem _ _ (pow_mem
+  refine ⟨(-(j f).order).toNat + 1, ((hRegular51 F K g D).2.2.2 ψ hψ).2 _ |>.2 ⟨D.V.mul_mem _ _ (pow_mem
     (D.ring_le_of_generators D.V hMemV3 (fun a => (D.const a).2) hWitness) _) hf, (is_integral_iff_mem_valuation_subrings _ _).2 fun P hP hPsiAux12 => ?_⟩⟩
   have symplecticPoly := D.ring_le_of_generators P hPsiAux12 (fun a => hP a) hWitness
   by_cases h : ∃ y ∈ P, (j y).order < 0
@@ -34,10 +34,10 @@ theorem exists_pow_mul_mem_ring (pl : PlaceProperties) (hFlatRep : LocalAlgebraP
   refine (pl F K g j D.genus2.1 hj).2 P hP h _ ?_
   obtain rfl | h0 := eq_or_ne v 0
   · simp
-  obtain rfl | hfNeZero2 := eq_or_ne f 0
+  obtain rfl | hfNe16 := eq_or_ne f 0
   · simp
-  have h1 := (order_pos_iff_ne_zero_and_coeff_zero (h v symplecticPoly)).2 ⟨(map_ne_zero j).2 h0, hNz2 (h ψ hPsiAux12)⟩
-  rw [order_map_mul j (pow_ne_zero _ h0) hfNeZero2, order_map_pow]
+  have h1 := (order_pos_iff_ne_zero_and_coeff_zero (h v symplecticPoly)).2 ⟨(map_ne_zero j).2 h0, hCoeffZero40 (h ψ hPsiAux12)⟩
+  rw [order_map_mul j (pow_ne_zero _ h0) hfNe16, order_map_pow]
   push_cast
   nlinarith [Int.self_le_toNat (-(j f).order), Int.natCast_nonneg (-(j f).order).toNat]
 

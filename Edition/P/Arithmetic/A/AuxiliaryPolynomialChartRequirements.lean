@@ -42,7 +42,7 @@ def WittCoeffFormulaOfTaylorEstimate : Prop := FilteredTaylorEstimate → WittSu
 def chartRowPenalty {s : ℕ} (g : ℕ) (i₀ i : Fin s) : ℕ := if i = i₀ then 4 * g else 8 * g
 
 def coefficientFiltrationLevel {s m : ℕ} (g α : ℕ) (i₀ : Fin s) (x : ℤ) (b : Fin s × Fin m →₀ ℕ) : ℤ :=
-  x - α * Finsupp.weight (chartVariableWeight p) b + ∑ i, (chartRowPenalty g i₀ i : ℤ) * Finsupp.weight (hHeightLe8 p i) b
+  x - α * Finsupp.weight (chartVariableWeight p) b + ∑ i, (chartRowPenalty g i₀ i : ℤ) * Finsupp.weight (rowPrimePowerWeight p i) b
 
 def HasChartCoefficientBound {R : Type} [CommRing R] [Algebra K R] {s H : ℕ} (Φ : filtrationScore K R s H) {m : ℕ} (g α : ℕ) (i₀ : Fin s) (x : ℤ)
     (Q : ChartPolynomial R s m) : Prop :=
@@ -65,7 +65,7 @@ def WittRootCoefficientRepresentation : Prop := ∀ (s g H m : ℕ) (R : Type) [
 def ImplicitExpansionOfFiltrationInputs : Prop := SlopedWittFiltrationProperties p → FilteredTaylorEstimate → WittSuccessorCoeffFormula p → ChartPolynomialFiltrationProperties p K → WittRootCoefficientRepresentation p K
 
 def InChartWeightWindow {s m : ℕ} (l y w₀ : ℕ) (b : Fin s × Fin m →₀ ℕ) : Prop :=
-  (∀ i, |(Finsupp.weight (hHeightLe8 p i) b : ℤ) - l * p ^ m| ≤ y * p ^ m) ∧
+  (∀ i, |(Finsupp.weight (rowPrimePowerWeight p i) b : ℤ) - l * p ^ m| ≤ y * p ^ m) ∧
     Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧ w₀ ≤ Finsupp.weight (chartVariableWeight p) b + y * p ^ m
 
 def scaledRowSubstitution {R : Type} [CommRing R] {s m : ℕ} (i₀ : Fin s) (η : Fin m → ChartPolynomial R s m) (M' : R) (N : ℕ)
@@ -111,20 +111,20 @@ def ChartWeightNormalization : Prop := ∀ (s l : ℕ), 2 * 2 ^ l ≤ p → ∃ 
 
 def ChartWeightUpperTailBound : Prop := ∀ (s l : ℕ) (x : ENNReal), 2 * 2 ^ l ≤ p → 0 < x → x < 1 → x ^ p ^ 2 ^ l = 2⁻¹ →
   ∀ (i : Fin s) (y : ℕ),
-    2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤
+    2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
       4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)
 
 def ChartWeightLowerTailBound : Prop := ∀ (s l : ℕ) (x : ENNReal), 2 * 2 ^ l ≤ p → 0 < x → x < 1 → x ^ p ^ 2 ^ l = 2⁻¹ →
   ∀ (i : Fin s) (y : ℕ),
-    2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (hHeightLe8 p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+    2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
       2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)
 
 def ChartWeightSeriesBounds : Prop := ∀ (s l : ℕ), 2 * 2 ^ l ≤ p → ∃ x : ENNReal, 0 < x ∧ x < 1 ∧ x ^ p ^ 2 ^ l = 2⁻¹ ∧
   chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ≠ 0 ∧ chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ≠ ⊤ ∧
   ∀ (i : Fin s) (y : ℕ),
-    2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤
+    2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
       4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ∧
-    2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (hHeightLe8 p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+    2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
       2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)
 
 def ChartWindowCountingBound : Prop := ∀ (s g n₀ l c' : ℕ), 0 < s → 0 < g → 0 < n₀ → 2 * 2 ^ l ≤ p →
@@ -133,7 +133,7 @@ def ChartWindowCountingBound : Prop := ∀ (s g n₀ l c' : ℕ), 0 < s → 0 < 
   ∃ w₀ : ℕ, n₀ * ((∑ᶠ (y : ℕ) (_ : c < y), {b : Fin s × Fin m →₀ ℕ | InChartWeightWindow p l y w₀ b ∧ ¬ InChartWeightWindow p l (y - 1) w₀ b}.ncard *
         (52 * g * s ^ 2 * y * p ^ m) ^ s) +
       ∑ᶠ (e : Fin s → ℤ) (i₀ : Fin s), {b : Fin s × Fin m →₀ ℕ | Finsupp.weight (chartVariableWeight p) b ≤ w₀ ∧
-        (l + c + ∑ i, (e i).natAbs) * p ^ m < Finsupp.weight (hHeightLe8 p i₀) b}.ncard * (52 * g * s ^ 2 * c * p ^ m) ^ s) <
+        (l + c + ∑ i, (e i).natAbs) * p ^ m < Finsupp.weight (rowPrimePowerWeight p i₀) b}.ncard * (52 * g * s ^ 2 * c * p ^ m) ^ s) <
     {b : Fin s × Fin m →₀ ℕ | InChartWeightWindow p l c w₀ b}.ncard * (p ^ m + 1) ^ s
 
 def WindowCountingOfTailBounds : Prop := ChartWeightSeriesBounds p → ChartWindowCountingBound p

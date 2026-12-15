@@ -35,6 +35,7 @@ def AlgOfSizeFromScaledMonicRelation : Prop := ∀ {τ K : Type} [Field K] (y : 
     W.eval₂ (aeval y).toRingHom (aeval y c * x) = 0 → AlgOfSize2 ((s + 2) ^ 2) y x
 
 def AlgebraicSizeArithmeticStep : Prop :=
-  ElementaryAlgebraicSizeBounds → ScaledMonicRelationBound → CharacteristicPolynomialBound → MonicRootAddMulBound → AlgOfSizeFromScaledMonicRelation → ArithmeticBoundsOfLift
+  ElementaryAlgebraicSizeBounds → ScaledMonicRelationBound → CharacteristicPolynomialBound → MonicRootAddMulBound →
+      AlgOfSizeFromScaledMonicRelation → ArithmeticBoundsOfLift
 
 end ArithmeticCore.V.Vojta.Size2

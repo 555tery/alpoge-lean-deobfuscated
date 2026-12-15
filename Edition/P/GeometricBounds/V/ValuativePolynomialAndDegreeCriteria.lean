@@ -77,13 +77,15 @@ theorem valuative_polynomial_degree_criterion : RationalFunctionFieldFacts := by
         rw [Polynomial.map_div, ← hmul, mul_div_cancel_right₀ _ hs']
       rw [hP', Polynomial.coeff_map]
       exact ((r / s).coeff i).2
-  · obtain ⟨A, hA⟩ := valuative_polynomial_degree_criterion.exists_polynomial_of_valuation_mem u hu htop f (fun V hK huV => (hf V hK).1 huV)
+  · obtain ⟨A, hA⟩ := valuative_polynomial_degree_criterion.exists_polynomial_of_valuation_mem u hu htop f
+      (fun V hK huV => (hf V hK).1 huV)
     have hu0 : u ≠ 0 := hu.ne_zero
     have hWitness : Transcendental K u⁻¹ := fun h => hu (by simpa using h.inv)
     have hAdjoinTop19 : IntermediateField.adjoin K {u⁻¹} = ⊤ := by
       refine top_le_iff.mp (htop ▸ IntermediateField.adjoin_simple_le_iff.mpr ?_)
       simpa using IntermediateField.inv_mem _ (IntermediateField.mem_adjoin_simple_self K u⁻¹)
-    obtain ⟨C, hC⟩ := valuative_polynomial_degree_criterion.exists_polynomial_of_valuation_mem u⁻¹ hWitness hAdjoinTop19 (f / u ^ e) (fun V hK hvV => by
+    obtain ⟨C, hC⟩ := valuative_polynomial_degree_criterion.exists_polynomial_of_valuation_mem u⁻¹ hWitness hAdjoinTop19
+        (f / u ^ e) (fun V hK hvV => by
       by_cases huV : u ∈ V
       · rw [div_eq_mul_inv, ← inv_pow]
         exact mul_mem ((hf V hK).1 huV) (pow_mem hvV e)

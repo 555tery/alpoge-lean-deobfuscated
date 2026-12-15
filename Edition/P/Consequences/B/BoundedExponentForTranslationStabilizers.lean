@@ -45,7 +45,8 @@ theorem exists_bounded_root_set {Ω : Type} [Field Ω] [CharZero Ω] {a M : ℕ}
       ← aeval_option_elim_eq_eval2_optionEquivLeft]
     exact hx
 
-theorem exists_nsmul_mem_of_stabilizer_factorial_bound {S : ProductCompatibility} {Ω : Type} [Field Ω] [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
+theorem exists_nsmul_mem_of_stabilizer_factorial_bound {S : ProductCompatibility} {Ω : Type} [Field Ω]
+    [CharZero Ω] [IsAlgClosed Ω] [Algebra S.k Ω]
     [Algebra S.E Ω] [IsScalarTower S.k S.E Ω] (P : S.G.RationalPoint2 Ω) {a M : ℕ} {w : Fin a → Ω}
     (hw : AlgebraicIndependent ℚ w) (hfix : ∀ (σ : Ω ≃ₐ[S.E] Ω) (s : S.G.RationalPoint2 S.E),
       S.G.map S.homogeneous ((σ : Ω →ₐ[S.E] Ω).restrictScalars S.k) P = P + S.const Ω s → ∀ i, σ (w i) = w i)

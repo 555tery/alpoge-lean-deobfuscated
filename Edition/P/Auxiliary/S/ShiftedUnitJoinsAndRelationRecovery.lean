@@ -64,12 +64,15 @@ theorem shifted_unit_le_joinShiftedUnit (φ : ℝ) (S : T.Sub ι) : T.scale2 φ 
 
 theorem joinShiftedUnit_mono (φ : ℝ) (h : S ≤ S') : T.joinShiftedUnit φ S ≤ T.joinShiftedUnit φ S' := sup_le_sup_right h _
 
-theorem joinShiftedUnit_antitone {φ φ' : ℝ} (h : φ ≤ φ') (S : T.Sub ι) : T.joinShiftedUnit φ' S ≤ T.joinShiftedUnit φ S := sup_le_sup_left (shifted_unit_antitone h) _
+theorem joinShiftedUnit_antitone {φ φ' : ℝ} (h : φ ≤ φ') (S : T.Sub ι) : T.joinShiftedUnit φ' S ≤ T.joinShiftedUnit φ S :=
+    sup_le_sup_left (shifted_unit_antitone h) _
 
-theorem joinShiftedUnit_absorb {φ φ' : ℝ} (h : φ ≤ φ') (S : T.Sub ι) : T.joinShiftedUnit φ (T.joinShiftedUnit φ' S) = T.joinShiftedUnit φ S := by
+theorem joinShiftedUnit_absorb {φ φ' : ℝ} (h : φ ≤ φ') (S : T.Sub ι) : T.joinShiftedUnit φ (T.joinShiftedUnit φ' S) =
+    T.joinShiftedUnit φ S := by
   rw [joinShiftedUnit, joinShiftedUnit, joinShiftedUnit, sup_assoc, sup_eq_right.2 (shifted_unit_antitone h)]
 
-theorem joinShiftedUnit_tensorPow (t φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) = T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.tensorPow_limit_sup_shiftedBase t φ S hS
+theorem joinShiftedUnit_tensorPow (t φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ (T.scale2 t S) =
+    T.scale2 t (T.joinShiftedUnit (φ - t) S) := T.tensorPow_limit_sup_shiftedBase t φ S hS
 
 theorem joinShiftedUnit_map (φ : ℝ) (g : Matrix κ ι ℤ) (S : T.Sub ι) :
     T.joinShiftedUnit φ (S.map g) = (T.joinShiftedUnit φ S).map g ⊔ T.scale2 φ (T.o.pow κ) := by
@@ -81,7 +84,8 @@ theorem rel_eq_iSup_join_shifted_unit (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) 
   refine iSup_congr fun n => ?_
   rw [← T.toMeasuredSystem.rel_sup_left (T.joinShiftedUnit n S), joinShiftedUnit, joinShiftedUnit, ← sup_sup_distrib_right]
 
-theorem rel_joinShiftedUnit_mono (S S' : T.Sub ι) : Monotone fun φ : ℝ => T.rel (T.joinShiftedUnit φ S) (T.joinShiftedUnit φ S') := fun φ φ' h => by
+theorem rel_joinShiftedUnit_mono (S S' : T.Sub ι) : Monotone fun φ : ℝ => T.rel (T.joinShiftedUnit φ S)
+    (T.joinShiftedUnit φ S') := fun φ φ' h => by
   have := T.toMeasuredSystem.rel_sup_le (T.joinShiftedUnit φ' S) (T.joinShiftedUnit φ' S') (T.scale2 φ (T.o.pow ι))
   change T.rel (T.joinShiftedUnit φ (T.joinShiftedUnit φ' S)) (T.joinShiftedUnit φ (T.joinShiftedUnit φ' S')) ≤ _ at this
   rwa [joinShiftedUnit_absorb h, joinShiftedUnit_absorb h] at this
@@ -91,7 +95,8 @@ theorem le_of_le_joinShiftedUnit (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : 
   rw [rel_eq_iSup_join_shifted_unit hS hS', ENNReal.iSup_eq_zero]
   exact fun n => T.rel_eq_zero_of_le (sup_le (h n) (shifted_unit_le_joinShiftedUnit _ _))
 
-theorem eq_of_joinShiftedUnit_eq (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : ∀ φ : ℝ, T.joinShiftedUnit φ S = T.joinShiftedUnit φ S') : S = S' :=
+theorem eq_of_joinShiftedUnit_eq (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : ∀ φ : ℝ, T.joinShiftedUnit φ S =
+    T.joinShiftedUnit φ S') : S = S' :=
   le_antisymm (le_of_le_joinShiftedUnit hS hS' fun n => (height_le_append_identity _ S).trans (h n).le)
     (le_of_le_joinShiftedUnit hS' hS fun n => (height_le_append_identity _ S').trans (h n).ge)
 

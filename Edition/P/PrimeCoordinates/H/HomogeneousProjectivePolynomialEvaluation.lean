@@ -96,7 +96,8 @@ theorem triple_form_comp_linear (D : ℕ) (q : k[X]) {L L' : k[X]} (hL : L.natDe
   refine Finset.sum_congr rfl fun i hi => ?_
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
   rw [Nat.add_sub_cancel_left, mul_assoc, algebraMap_eq, triple_form_const_mul,
-    triple_form_mul (nat_degree_linear_pow_le hL i) (nat_degree_linear_pow_le hL' j), triple_form_linear_pow hL, triple_form_linear_pow hL',
+    triple_form_mul (nat_degree_linear_pow_le hL i) (nat_degree_linear_pow_le hL' j), triple_form_linear_pow hL,
+        triple_form_linear_pow hL',
     mul_assoc]
 
 def projectiveNumerator (s : OnePoint k) : k := s.elim 1 id
@@ -130,7 +131,8 @@ theorem eq_const_mul_point_linear_of_val_zero {L : k[X]} (hL : L.natDegree ≤ 1
   | infty => exact ⟨b, by simpa [val, triple_form_linear, projectiveNumerator, projectiveDenominator, ratio_scalar_descends] using h⟩
   | coe v =>
     have hb : b = -(a * v) := by
-      simp only [val, triple_form_linear, projectiveNumerator, projectiveDenominator, OnePoint.elim_some, id, Algebra.algebraMap_self_apply] at h
+      simp only [val, triple_form_linear, projectiveNumerator, projectiveDenominator, OnePoint.elim_some, id,
+          Algebra.algebraMap_self_apply] at h
       linear_combination h
     exact ⟨a, by simp [hb, ratio_scalar_descends, sub_eq_add_neg, mul_add]⟩
 
@@ -142,7 +144,8 @@ theorem coprime_point_linear_of_val_ne_zero {D : ℕ} {q : k[X]} (hq : q.natDegr
     rw [val_coe hq] at h
     exact (irreducible_X_sub_C v).coprime_iff_not_dvd.mpr fun hd => h (dvd_iff_isRoot.mp hd)
 
-theorem target_polynomial_eq_triple_form (l : OnePoint k) (f g : k[X]) : targetPolynomial l f g = tripleForm 1 (ratio_scalar_descends l) g f := by
+theorem target_polynomial_eq_triple_form (l : OnePoint k) (f g : k[X]) : targetPolynomial l f g =
+    tripleForm 1 (ratio_scalar_descends l) g f := by
   cases l <;> simp [targetPolynomial, ratio_scalar_descends, tripleForm]
 
 theorem projective_pair_eval_eq_ratio (f g : k[X]) (s : OnePoint k) :
@@ -210,9 +213,12 @@ theorem ratio_mul_left_cancel {c : k} (hc : c ≠ 0) (x y : k) : ratio_const_of_
   by_cases hx : x = 0 <;> simp [ratio_const_of_sq_eq, hc, hx, mul_div_mul_left _ _ hc]
 
 theorem exists_scale_projective_coordinates {x y : k} (h : x ≠ 0 ∨ y ≠ 0) :
-    ∃ c : k, c ≠ 0 ∧ y = c * projectiveNumerator (ratio_const_of_sq_eq x y) ∧ x = c * projectiveDenominator (ratio_const_of_sq_eq x y) := by
+    ∃ c : k, c ≠ 0 ∧ y = c * projectiveNumerator (ratio_const_of_sq_eq x y) ∧ x = c * projectiveDenominator
+        (ratio_const_of_sq_eq x y) := by
   by_cases hx : x = 0
-  · exact ⟨y, h.resolve_left (not_not.mpr hx), by simp [ratio_const_of_sq_eq, hx, projectiveNumerator], by simp [ratio_const_of_sq_eq, hx, projectiveDenominator]⟩
-  · exact ⟨x, hx, by simp [ratio_const_of_sq_eq, hx, projectiveNumerator, mul_div_cancel₀], by simp [ratio_const_of_sq_eq, hx, projectiveDenominator]⟩
+  · exact ⟨y, h.resolve_left (not_not.mpr hx), by simp [ratio_const_of_sq_eq, hx,
+      projectiveNumerator], by simp [ratio_const_of_sq_eq, hx, projectiveDenominator]⟩
+  · exact ⟨x, hx, by simp [ratio_const_of_sq_eq, hx, projectiveNumerator, mul_div_cancel₀], by simp [ratio_const_of_sq_eq,
+      hx, projectiveDenominator]⟩
 
 end AuxiliaryTheory.PrimeCoordinates.ProjectivePolynomialPairs

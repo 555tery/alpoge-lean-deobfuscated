@@ -104,7 +104,7 @@ theorem has_witt_degree_bound_eval_sub_eval2 (hm : Monotone Φ.F) (f : R →+* W
     exact ((hP.mul (hu0 i)).of_eq2 (add_zero γ)).add ((hEvalDegBound.mul (hu i)).of_eq2 (zero_add γ))
 end subst
 
-section tupleRuleSystem
+section ModPReduction2
 variable {ι κ : Type} [Fintype ι] [Fintype κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
 
 def pairedDepth2 (κ : Type) (n : ℕ) : Bool × κ → ℕ := fun _ => n
@@ -153,7 +153,7 @@ theorem paired_substitution_degree_bound {k : ℕ} (hk : 1 ≤ k) (ρ : κ → M
     rw [sub_eq_add_neg]
     exact (hr.of_eq2 (by ring)).add hy.neg2
   · exact hy
-end tupleRuleSystem
+end ModPReduction2
 
 section split
 variable {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
@@ -291,7 +291,7 @@ theorem paired_coeff_mem_vanishing_filtration {k : ℕ} (z : ι → ResidueClosu
     rw [hw]; exact hE j (by have : j < n := hj; omega)
 end split
 
-section PowerEstimates
+section PrimeReduction3
 variable {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]
 
 variable (κ n) in
@@ -389,7 +389,7 @@ theorem ev_paired_sum_monomial_eq_copy (ρ : κ → MvPolynomial ι (ResidueClos
   rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff,
       WittVector.map_coeff] at h
   exact h
-end PowerEstimates
+end PrimeReduction3
 
 section mono
 variable {ι κ : Type} [Fintype ι] [Fintype κ] [DecidableEq κ] {n s : ℕ} (p : ℕ) [Fact p.Prime]

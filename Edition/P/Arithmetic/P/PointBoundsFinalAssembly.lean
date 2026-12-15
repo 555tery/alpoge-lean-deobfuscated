@@ -26,11 +26,14 @@ namespace ArithmeticCore.PointBounds2
 
 theorem explicit_tangent_and_radical_bounds : ExplicitTangentAndRadicalBounds :=
   main_theorem_of_frames
-    ⟨specialised_generator_bounds_hold, kernel_alternative_holds, auxiliary_alternative_holds, elimination_step_holds, zero_stage_height_bound_holds, initial_system_exists, successive_product_step_holds,
+    ⟨specialised_generator_bounds_hold, kernel_alternative_holds, auxiliary_alternative_holds, elimination_step_holds,
+        zero_stage_height_bound_holds, initial_system_exists, successive_product_step_holds,
       iterated_descent_exceptional, tangent_bound_from_det_bound_holds, nonvanishing_extension_holds, point_bounds_main⟩
 
 theorem tower_bound_instances_hold : TowerBoundInstances :=
   tower_instances_of_inputs
-    ⟨quotient_reduction_holds, gradient_reduction_holds, conductor_consequence_holds, pair_minor_bound_holds, specialised_polynomial_reduction_holds, explicit_unit_equation_statement_holds⟩ explicit_tangent_and_radical_bounds
+    ⟨quotient_reduction_holds, gradient_reduction_holds, conductor_consequence_holds, pair_minor_bound_holds,
+        specialised_polynomial_reduction_holds, explicit_unit_equation_statement_holds⟩
+        explicit_tangent_and_radical_bounds
 
 end ArithmeticCore.PointBounds2

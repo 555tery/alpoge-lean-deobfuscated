@@ -104,7 +104,8 @@ private theorem nested_growth_sum_le_iterate {G : ℕ → ℕ} (hG : Good G) {n 
   have hTLe : G (G n) ≤ G^[3] b := growth_le_next_iterate hG h2
   have hFour2 : n + G (G n) ≤ G^[4] b := add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG h1 (by norm_num)) hTLe
   have hFiveBound : G (n + G (G n)) ≤ G^[5] b := growth_le_next_iterate hG hFour2
-  exact le_iterate_of_le_iterate2 hG (add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG hFiveBound (by norm_num)) hAuxBound) (by norm_num)
+  exact le_iterate_of_le_iterate2 hG (add_le_iterate_succ6 hG (le_iterate_of_le_iterate2 hG hFiveBound
+      (by norm_num)) hAuxBound) (by norm_num)
 
 private theorem nested_growth_bound_le_iterate {G : ℕ → ℕ} (hG : Good G) {n b d : ℕ} (hn : n ≤ G b) (hd : d ≤ b)
     (hb : 2 ≤ b) :

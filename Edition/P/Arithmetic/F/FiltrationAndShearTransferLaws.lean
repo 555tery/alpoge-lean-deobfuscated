@@ -22,7 +22,7 @@ def frameShiftedTransvectionBound : Prop := ∀ {A : ArithmeticModel} {d : Degre
 structure BoundedFiltrationLaws {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n) : Prop where
   low : ∀ c y, K.HasScaledBounds c y → c ≤ K.Q ^ 60 → K.S.ActiveKeysBounded y
   mid : ∀ c y, K.HasScaledBounds c y → c ≤ K.Q ^ 10 → K.TowerSandwichBounds y
-  activeKeysBounded : ∀ y, K.TowerSandwichBounds y → K.S.ActiveKeysBounded y
+  regular7 : ∀ y, K.TowerSandwichBounds y → K.S.ActiveKeysBounded y
   mono : ∀ c c' y, K.HasScaledBounds c y → c ≤ c' → K.HasScaledBounds c' y
   mv : ∀ (g : finiteRenamingGroup) y, A.isFiniteBasic y → d.D (g • y) = d.D y ∧ norm2 (g • y).center2 = norm2 y.center2 ∧ (∀ c, K.HasScaledBounds c y → K.HasScaledBounds c (g • y)) ∧
     (K.UniformlyBounded y → K.UniformlyBounded (g • y)) ∧ (K.TowerSandwichBounds y → K.TowerSandwichBounds (g • y))
@@ -47,7 +47,7 @@ structure LocalFactorNetworkLaws {A : ArithmeticModel} {d : DegreeTheory A} {n :
   ext : ∀ {τ : Type} [Fintype τ] [DecidableEq τ] (f : τ → σ) (Z : σ → IntegerObservable) (a : σ × Fin n → ℝ≥0) b y e i c,
     Function.Injective f → (∀ β j, a (f β, j) = b (β, j)) → (∀ x, x.1 ∉ Set.range f → a x = 0) →
     K.WittRepresentable (Z ∘ f) b y e i c → K.WittRepresentable Z a y e i c
-  to_frame_control : ∀ (Z : σ → IntegerObservable) a y e i c, K.WittRepresentable Z a y e i c → HasBoundedFibers.HasModApproxInvariantApprox K.S Z y e (i * K.π) (c * K.μ)
+  shift16 : ∀ (Z : σ → IntegerObservable) a y e i c, K.WittRepresentable Z a y e i c → HasBoundedFibers.HasModApproxInvariantApprox K.S Z y e (i * K.π) (c * K.μ)
 def UniversalLocalFactorNetworkLaws : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n), K.Admissible6 → ∀ (σ : Type) [Fintype σ] [DecidableEq σ], LocalFactorNetworkLaws K σ
 
 def gradedFamilyOfGeodesicProfile : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n), K.Admissible6 → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z Z' : σ → IntegerObservable) (z : σ → ℝ) (g : finiteRenamingGroup),
@@ -73,7 +73,7 @@ def pairedWeightShearInvariance : Prop := ∀ {A : ArithmeticModel} {d : DegreeT
 def singleStepContractionLaws : Prop := ∀ {A : ArithmeticModel} {q : Nat.Primes} {σ : Type} [Fintype σ] (Z : σ → IntegerObservable) (pt : A.X q), (∀ α, Loc (Z α)) →
   HasAdaptedRenamingWithSmallDisplacement Z pt id 0 0 ∧ (∀ φ p δ p' δ', HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → p ≤ p' → δ ≤ δ' → HasAdaptedRenamingWithSmallDisplacement Z pt φ p' δ') ∧
   (∀ φ φ' p δ p' δ', HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → HasAdaptedRenamingWithSmallDisplacement Z pt φ' p' δ' → HasAdaptedRenamingWithSmallDisplacement Z pt (φ' ∘ φ) (p + p') (δ + δ')) ∧
-  ∀ φ p δ (newPoint : A.X q), HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → HasAdaptedRenamingWithSmallDisplacement Z newPoint φ p (δ + 2 * dist pt newPoint)
+  ∀ φ p δ (otherPt2 : A.X q), HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → HasAdaptedRenamingWithSmallDisplacement Z otherPt2 φ p (δ + 2 * dist pt otherPt2)
 def IntegralRepresentation : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (K : ValueContext d n), K.Std → ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (α γ : σ) (a : σ × Fin n → ℝ≥0) (y : A.M.F),
   K.TransvectionHypotheses Z z α γ a y → K.S.ForMostGoodPrimes K.μ fun q => ∀ m : ℕ, m * Real.log (q : ℕ) + z γ + K.hXAux ≤ z α →
     m * Real.log (q : ℕ) ≤ K.J → HasAdaptedRenamingWithSmallDisplacement (A := A) (q := q) Z ((A.pl q).nu2 ((m : ℝ≥0) • y))
@@ -86,12 +86,12 @@ def upperLengthBound : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (C
   -localFiltrationValue d q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤ X → localFiltrationValue d q Λ x ≤ Y →
   k * constrainedValue d q p T ≤ X + Y + C * R * Real.log (2 * R) +
     J * (k * pairing2 (Filtration2.indicator2 T).center2 x.center2 + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.center2 + k))
-def localLiouvilleInequality : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (J c coordValue eL eg : ℝ) (q : Nat.Primes) (Λ p : A.X q) (g : finiteRenamingGroup)
+def localLiouvilleInequality : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (J c slack10 eL eg : ℝ) (q : Nat.Primes) (Λ p : A.X q) (g : finiteRenamingGroup)
   (x x' : A.M.F) (S K : A.M.Sub Unit), A.Generated S → A.Generated K → (A.pl q).volume3 p = 0 → 0 ≤ J →
   (S ⊔ K) ⊓ x.step c ≤ K → S ≤ x'.step 0 →
-  (∀ T, T = S ⊔ K ∨ T = S ⊓ K → constrainedValue d q p T ≤ J * pairing2 (Filtration2.indicator2 T).center2 x.center2 + coordValue) →
+  (∀ T, T = S ⊔ K ∨ T = S ⊓ K → constrainedValue d q p T ≤ J * pairing2 (Filtration2.indicator2 T).center2 x.center2 + slack10) →
   (∀ T, constrainedValue d q Λ T + J * pairing2 (Filtration2.indicator2 T).center2 x.center2 - eL ≤ constrainedValue d q p T) → Real.log (q : ℕ) * dist (g • p) p ≤ eg →
-  joinDefectAwayFrom A q S K ≤ J * c * ValuedLattice.rel S K - constrainedValue d q (g • Λ) S - constrainedValue d q Λ K + 4 + 2 * coordValue + 2 * eL + eg +
+  joinDefectAwayFrom A q S K ≤ J * c * ValuedLattice.rel S K - constrainedValue d q (g • Λ) S - constrainedValue d q Λ K + 4 + 2 * slack10 + 2 * eL + eg +
     J * (dist (g • x) x + 2 * dist x x')
 
 end ArithmeticCore.E.InfiniteDepthScaling

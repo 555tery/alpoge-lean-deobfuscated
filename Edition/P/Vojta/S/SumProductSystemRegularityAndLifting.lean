@@ -61,7 +61,7 @@ theorem is_algebraic_field_adjoin_of_alg_of_size {K : Type} [Field K] [CharZero 
 
 end SelectionBounds
 
-section PolynomialDifferentiation2
+section ProofAssembly
 
 variable {σ τ R : Type} [CommRing R]
 
@@ -117,7 +117,7 @@ theorem pderiv_substitute_left_constants (c : γ → F) (P : MvPolynomial (γ �
         Sum.inr.injEq, map_add]
       split_ifs <;> simp
 
-end PolynomialDifferentiation2
+end ProofAssembly
 
 section JointlyUniformIndependent
 
@@ -333,7 +333,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     rw [← htop]
     exact IntermediateField.fg_adjoin_of_finite (Set.finite_range w)
   let X : DerivationFrame :=
-    { K := K, κ := gen (w ∘ Sum.inl), fg2 := IntermediateField.fg_adjoin_of_finite (Set.finite_range _),
+    { K := K, κ := gen (w ∘ Sum.inl), finiteSet := IntermediateField.fg_adjoin_of_finite (Set.finite_range _),
       fg := hfg, s := card S.T, T := b, basis := hbasis, D := D, vertical := hRestrict2, dual := hDual }
   refine ⟨X, w ∘ Sum.inl, w ∘ Sum.inr, eT, fun i => rfl, ⟨hVanish, rfl, ?_, ?_, ?_⟩, ?_, fun i => ?_⟩
   · rw [Sum.elim_comp_inl_inr]

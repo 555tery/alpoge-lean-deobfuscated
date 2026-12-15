@@ -17,7 +17,7 @@ def SmallModel2 (A : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F] [NumberFiel
 theorem function_field_of_has_genus {k L : Type} [Field k] [Field L] [Algebra k L] {g : ℕ} (h : HasRiemannRochGenus k L g) : hasGraphSizeBound k L :=
   ⟨h.1.imp fun φ hφ => ⟨(h.2 φ hφ).1, (h.2 φ hφ).2.1⟩⟩
 
-theorem genus_eq_of_has_genus (exists_universal_exponential : IntegralClosureChartProperties) {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] {g : ℕ}
+theorem genus_eq_of_has_genus (hTranscRank : IntegralClosureChartProperties) {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] {g : ℕ}
     (h : HasRiemannRochGenus k L g) : coordinateData.V.genus2 k L = g := by
   have := function_field_of_has_genus h
   obtain ⟨φ, hφ⟩ := h.1
@@ -39,7 +39,7 @@ theorem genus_eq_of_has_genus (exists_universal_exponential : IntegralClosureCha
         WithZero.exp_nsmul]
   have eq : polePowerSpace k φ m = combinedStageValue (m • (principalDivisorOfFunction k φ)⁻) := by
     ext f
-    rw [(exists_universal_exponential k L ⟨φ, tr, fin⟩ φ tr).2.2.2.1, mem_riemann_roch_iff_valuation_le]
+    rw [(hTranscRank k L ⟨φ, tr, fin⟩ φ tr).2.2.2.1, mem_riemann_roch_iff_valuation_le]
     refine ⟨fun a P => (key P f).1 (a _ fun c => (P.order_nonneg_iff_valuation_le_one2 _).1 (P.order_algebraMap c).ge), fun a W hW => ?_⟩
     by_cases top : W = ⊤
     · exact ((W.valuation_le_one_iff f).2 (top ▸ trivial)).trans (one_le_pow₀ (le_max_left _ _))
@@ -56,21 +56,21 @@ theorem ExplicitBoundsAndTwoVarietyInputs.exists_geometric_base_change (T : Expl
     (_ : IsScalarTower F (AlgebraicClosure F) L), Algebra.IsPushout F C.field (AlgebraicClosure F) L ∧
       hasGraphSizeBound (AlgebraicClosure F) L ∧ coordinateData.V.genus2 (AlgebraicClosure F) L = C.genus2 ∧ ∀ l : HeightOneSpectrum (𝓞 F),
         C.HasGoodReduction2 (l.valuation F).valuationSubring → HasGoodFrobeniusReduction C.field (AlgebraicClosure F) L l := by
-  obtain ⟨fn, -, gen, -⟩ := T.cmFieldPropertiesProof F C
-  obtain ⟨L, _, _, _, _, _, _, top⟩ := T.compositum F C.field (AlgebraicClosure F)
+  obtain ⟨fn, -, gen, -⟩ := T.curveFieldComparison F C
+  obtain ⟨L, _, _, _, _, _, _, top⟩ := T.commonExt F C.field (AlgebraicClosure F)
   have up := T.lift10 F C.field _ L fn inferInstance top _ gen
   refine ⟨L, _, _, _, _, ‹_›, ‹_›, (T.familyData F C.field _ L fn inferInstance top).1, function_field_of_has_genus up,
     genus_eq_of_has_genus T.standard up, fun l good => ?_⟩
   obtain ⟨hFirstCoord2, ExtendedLabel, _, _, _, _, W, ρ, τ, x, jet_block_map_eq_top, hMuSurj, const, base, low, ⟨y, hy⟩, tr, deg, span⟩ :=
     T.descend3 F C.field _ L _ _ top gen ((T.genus_input F C _ _ (T.orderValuationSubring F l)).1 good)
-  let R : FrobeniusPointReduction (AlgebraicClosure F) L hFirstCoord2 ExtendedLabel := ⟨W, ρ, τ, jet_block_map_eq_top, (T.exists_valuationSubring_comap L ExtendedLabel W ρ ⊤ jet_block_map_eq_top).1, hMuSurj, const⟩
-  have res (f : W) : R.localBallFamily f = ρ f := FrobeniusPointReduction.reduce_coe (R := R) f
+  let R : FrobeniusPointReduction (AlgebraicClosure F) L hFirstCoord2 ExtendedLabel := ⟨W, ρ, τ, jet_block_map_eq_top, (T.jetLift L ExtendedLabel W ρ ⊤ jet_block_map_eq_top).1, hMuSurj, const⟩
+  have res (f : W) : R.residueMap8 f = ρ f := FrobeniusPointReduction.reduce_coe (R := R) f
   refine ⟨hFirstCoord2, ExtendedLabel, _, _, _, ‹_›, function_field_of_has_genus low, R, fun a => (base a).trans (T.orderValuationSubring F l a).symm,
     ⟨y, hy ▸ ⟨x.2, (res x).symm ▸ tr, (res x).symm ▸ deg⟩⟩,
     (genus_eq_of_has_genus T.standard up).trans (genus_eq_of_has_genus T.standard low).symm, top_unique (span.ge.trans ?_)⟩
   refine adjoin.mono _ _ _ ?_
   rintro _ ⟨f, ⟨a, ha⟩, rfl⟩
-  exact ⟨a, (congrArg R.localBallFamily ha).trans (res f)⟩
+  exact ⟨a, (congrArg R.residueMap8 ha).trans (res f)⟩
 
 theorem shafarevich_bound_of_uniform (T : ExplicitBoundsAndTwoVarietyInputs) {A : ℕ → ℕ} (h : ∀ g d, 2 ≤ g → PlaneHeightBoundForGenusDegree g d (A (g + d))) : SmallModel2 A := by
   intro F _ _ C S two good

@@ -78,7 +78,7 @@ structure IntegralGraphData {F : Type} [Field F] [NumberField F] (q r K : ℕ) (
   rel : ∀ i, eval z (auxiliaryPolynomialSystem r K (shearPolynomial j G) s₀ n₀ M i) = 0
   shift : j ≤ finrank ℚ F + q
   lead : eval ![0, 1] (shearPolynomial j G) ≠ 0
-  value_ne_zero_iff_isUnitAt2 : shearedFormValue j G z ≠ 0
+  ySpec : shearedFormValue j G z ≠ 0
   ne : s₀ ≠ 0 ∧ n₀ ≠ 0 ∧ M ≠ 0 ∧ z (.inl 0) ≠ 0 ∧ z (.inl 7) ≠ 0
   coeff : ∀ i, logHouse ((shearPolynomial j G).coeff i) ≤ H + q * Real.log (2 * (finrank ℚ F + q + 1)) + Real.log (q + 1)
   const : logHouse s₀ ≤ 2 * logApproximationFactor F ∧ logHouse n₀ ≤ (r ^ 4 + 1) * logApproximationFactor F ∧ logHouse M ≤ 2 * logApproximationFactor F
@@ -89,7 +89,7 @@ structure IntegralGraphData {F : Type} [Field F] [NumberField F] (q r K : ℕ) (
     logHouse (z (.inl 3)) ≤ logNorm2 (shearedFormValue j G z) + 2 * r * logApproximationFactor F
   auxiliary_structure_of_components : K * logNorm2 (z (.inl 0)) + ((1 - 2 / (r : ℝ)) * logNorm2 (shearedFormValue j G z) - N - logApproximationFactor F) ≤
     logNorm2 (z (.inl 7))
-  houseBound : logHouse (z (.inl 7)) ≤ K * logHouse (z (.inl 0)) + logNorm2 (shearedFormValue j G z) + r ^ 4 * logApproximationFactor F
+  logHouseBound2 : logHouse (z (.inl 7)) ≤ K * logHouse (z (.inl 0)) + logNorm2 (shearedFormValue j G z) + r ^ 4 * logApproximationFactor F
   sizes : logHouse (z (.inl 4)) ≤ logHouse (z (.inl 7)) + logApproximationFactor F ∧ logHouse (z (.inl 5)) ≤ logHouse (z (.inl 2)) + 3 * logApproximationFactor F ∧
     logHouse (z (.inl 6)) ≤ logHouse (shearedFormValue j G z) + (r ^ 4 + 1) * logApproximationFactor F ∧
     logHouse (z (.inl 8)) ≤ logHouse (z (.inl 1)) + 3 * logApproximationFactor F ∧ logHouse (z (.inl 9)) ≤ logHouse (z (.inl 0)) + logApproximationFactor F ∧

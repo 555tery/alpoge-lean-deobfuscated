@@ -50,7 +50,8 @@ def patchState {Y : V → Type} {M : Type} :
   | .inl v, z => z (.inl v)
   | .inr q, z => z (.inr (Sum.elim id (Sum.elim D.selectedPoint D.selectedPoint) q))
 
-theorem pushed_grades_restrict_copy_all : RatRestricts (push (Sum.map id Sum.inl) (T₀.exposeGrades D.node)) (maskedGradedTensor (D := D) T₀ fun _ => True) := by
+theorem pushed_grades_restrict_copy_all : RatRestricts (push (Sum.map id Sum.inl) (T₀.exposeGrades D.node))
+    (maskedGradedTensor (D := D) T₀ fun _ => True) := by
   refine RatRestricts.trans (T := maskedGradedTensor T₀ fun q => q.isLeft)
     (RatRestricts.sub' patchState fun z => by rw [copy_left_eq_grade_sum, push, node_tensor_eq_sum_indicator]; rfl) ?_
   refine weightedProductSum_ratRestricts (Equiv.refl _) (fun _ => rfl) ?_
@@ -80,7 +81,8 @@ def fullBoxFactor : ∀ p, (∀ v, X v) × LabelAssignment t → sumFamily X (fu
   | .inl v, h, x => indicator2 (x = h.1 v)
   | .inr q, h, x => boxCoord t (IsSelected univ q) q (readCoordinate t q h.2) x.1 x.2
 
-def act2 : (∀ p, sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p) → ℚ := weightedProductSum (fun h => nodeWeightedContraction t T h.2.1 h.1) (fullBoxFactor t)
+def act2 : (∀ p, sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p) → ℚ := weightedProductSum (fun h =>
+    nodeWeightedContraction t T h.2.1 h.1) (fullBoxFactor t)
 
 def embedAuxFiber : ∀ p, sumFamily X t.auxFibers p → sumFamily X (fun _ : Q D => CoordinatePair t × SegmentOutputs t) p
   | .inl _, x => x
@@ -95,13 +97,16 @@ theorem full_box_point_eq_indicator (a : D.A) (l l' : t.ExtendedLabel) (m : t.Db
   | none => rw [box_coord_of_inactive t (by simp [IsSelected, auxClass, h])]; simp
   | some i => rw [box_coord_of_active t ⟨i, mem_univ i, h⟩]; simp [post]
 
-theorem weighted_label_sum_eq_reindexed_tensor (x : ∀ p, sumFamily X t.auxFibers p) : t.weightedLabelSum T x = act2 t T fun p => embedAuxFiber t p (x p) := by
+theorem weighted_label_sum_eq_reindexed_tensor (x : ∀ p, sumFamily X t.auxFibers p) : t.weightedLabelSum T x =
+    act2 t T fun p => embedAuxFiber t p (x p) := by
   rw [act2, weightedProductSum, Fintype.sum_prod_type, Fintype.sum_eq_single (fun v => x (.inl v)) fun ξ hξ => ?_,
     Fintype.sum_prod_type, Decoration.weightedLabelSum]
   · refine sum_congr rfl fun l _ => ?_
     rw [Fintype.sum_eq_single (fun j => x (.inr (.inr (.inr j)))) fun m hm => ?_]
-    · simp only [Fintype.prod_sum_type, fullBoxFactor, embedAuxFiber, full_box_point_eq_indicator, box_coord_of_active t (first_endpoint_active_iff.2 (mem_univ _)),
-        box_coord_of_inactive t second_endpoint_not_active, prod_boolIndicator, post, readCoordinate, Function.update_self, prod_const_one, boolIndicator_true, nodeWeightedContraction]
+    · simp only [Fintype.prod_sum_type, fullBoxFactor, embedAuxFiber, full_box_point_eq_indicator,
+        box_coord_of_active t (first_endpoint_active_iff.2 (mem_univ _)),
+        box_coord_of_inactive t second_endpoint_not_active, prod_boolIndicator, post, readCoordinate,
+            Function.update_self, prod_const_one, boolIndicator_true, nodeWeightedContraction]
       split_ifs with hx
       · rw [boolIndicator_of_true hx]
         ring
@@ -113,6 +118,7 @@ theorem weighted_label_sum_eq_reindexed_tensor (x : ∀ p, sumFamily X t.auxFibe
   · obtain ⟨v, hWitness⟩ := Function.ne_iff.1 hξ
     exact sum_eq_zero fun _ _ => mul_eq_zero_of_right _ (prod_eq_zero (mem_univ (Sum.inl v)) (boolIndicator_of_false hWitness.symm))
 
-theorem aux_tensor_restrict_full_box : RatRestricts (t.weightedLabelSum T) (act2 t T) := RatRestricts.sub' (embedAuxFiber t) (weighted_label_sum_eq_reindexed_tensor t T)
+theorem aux_tensor_restrict_full_box : RatRestricts (t.weightedLabelSum T) (act2 t T) :=
+    RatRestricts.sub' (embedAuxFiber t) (weighted_label_sum_eq_reindexed_tensor t T)
 
 end AuxiliaryTheory.PlanarValuation.PlanarGrowthTensors

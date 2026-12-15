@@ -34,7 +34,7 @@ private theorem integral_iff_is_integral_elem :
     rw [h] at e
     exact e.symm
 
-theorem IsIntegralOverCoordinates.of_nat_mul_pow {n e : ℕ} (hn : n ≠ 0) (he : e ≠ 0) (h : IsIntegralOverCoordinates H x fun d => n * f d ^ e) :
+theorem IsIntegralOverCoordinates.of_nsmul_pow {n e : ℕ} (hn : n ≠ 0) (he : e ≠ 0) (h : IsIntegralOverCoordinates H x fun d => n * f d ^ e) :
     IsIntegralOverCoordinates H x f := by
   rw [integral_iff_is_integral_elem] at h ⊢
   let := (coordinateEvaluation2 H x).toRingHom.toAlgebra
@@ -66,7 +66,7 @@ private theorem none_exp_lt_degree_of_ne_pure [Fintype ι] {m : Option ι →₀
   | none => simp only [Finsupp.single_eq_same]; omega
   | some i => simpa using Finset.sum_eq_zero_iff.1 h0 i (Finset.mem_univ i)
 
-theorem IsIntegralOverCoordinates.of_homogeneous_cyclotomic_relation [Fintype ι] {G : MvPolynomial (Option ι) ℂ} {n : ℕ} (hG : G.IsHomogeneous n)
+theorem IsIntegralOverCoordinates.of_homogeneous_vanishing [Fintype ι] {G : MvPolynomial (Option ι) ℂ} {n : ℕ} (hG : G.IsHomogeneous n)
     (hn : G.coeff (Finsupp.single none n) ≠ 0) (alg : ∀ m, IsAlgebraic ℚ (G.coeff m))
     (h : ∀ d ∈ H, eval (fun o => o.elim (f d) (x d)) G = 0) : IsIntegralOverCoordinates H x f := by
   classical

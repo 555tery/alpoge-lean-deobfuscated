@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.E.PositivelyHomogeneous
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-namespace GradingFacts
+namespace Auxiliary40
 
 section
 variable {ι φ : Type} {s : ℕ} (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n k : ℕ) (τ : ι → ℝ)
@@ -98,9 +98,9 @@ theorem has_witt_degree_bound_prod_pow2 {σ : Type} (t : Finset σ) (f : σ → 
       (ih fun w hw => h w (Finset.mem_insert_of_mem hw))
 end
 
-end GradingFacts
+end Auxiliary40
 
-open GradingFacts in
+open Auxiliary40 in
 theorem homogeneous_witt_relation_coeffs : homogeneousWittRelationCoefficients := by
   intro ι κ φ _ _ _ n s k τ ρ u p _ i j _
   apply mem_scaledWeightExact_of_grading

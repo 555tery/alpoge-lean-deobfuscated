@@ -27,8 +27,8 @@ def CapColoringExists : Prop := ∀ (m : ℕ) (ρ : ℝ), 0 < ρ → ∃ gradedP
 
 def CapBoundFromPrimitive : Prop := DivisorCountBound3 → CapColoringExists → PrimitiveSmallCapBound → ∃ C : ℝ → ℝ, RealCapCountBound C
 
-theorem exists_cap_bound_of_primitive (divisors : DivisorCountBound3) (gradedRepresentative : CapColoringExists) (small : PrimitiveSmallCapBound) (independence_transfer : CapBoundFromPrimitive) :
+theorem exists_cap_bound_of_primitive (divisors : DivisorCountBound3) (hPair6 : CapColoringExists) (small : PrimitiveSmallCapBound) (independence_transfer : CapBoundFromPrimitive) :
     ∃ C : ℝ → ℝ, RealCapCountBound C :=
-  independence_transfer divisors gradedRepresentative small
+  independence_transfer divisors hPair6 small
 
 end ArithmeticCore.IntegralPointCounting2.SphereCaps

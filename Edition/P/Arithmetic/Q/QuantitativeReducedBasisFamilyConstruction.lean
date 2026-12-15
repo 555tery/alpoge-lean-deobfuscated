@@ -51,8 +51,8 @@ theorem BoundedDatumFamily.PolynomialSizeBound.exists_reduced_basis_family (hG :
             patchState := (L : ℝ)
             reduced := fun o k => (hf k o).1
             bounded := fun i => bounded_section_family_of_forall fun o => ((hf i.1 o).2 i.2).1
-            eventually_lam_pos := fun o i => ((hf i.1 o).2 i.2).2.1
-            log_lam_le_T := fun o i => ((hf i.1 o).2 i.2).2.2 }, rfl, ?_⟩
+            coeffMem2 := fun o i => ((hf i.1 o).2 i.2).2.1
+            valuePos := fun o i => ((hf i.1 o).2 i.2).2.2 }, rfl, ?_⟩
   exact ⟨hV.mono (hG.le_iterated_jump_of_le 6 le_rfl), fun o i => ((hf i.1 o).2 i.2).1.mono hL, hL, Nat.cast_le.2 hL⟩
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

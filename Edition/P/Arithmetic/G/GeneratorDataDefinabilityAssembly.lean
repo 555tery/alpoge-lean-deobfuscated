@@ -49,18 +49,18 @@ theorem card_integral_vars_le_growth {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthF
   refine le_trans ?_ (hG.2 g)
   unfold baseGrowth
   simp only [IntegralVars, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_fun, Fintype.card_unit]
-  have hSigmaMem : card σ ≤ card σ + r := Nat.le_add_right _ _
+  have hCardLeAdd : card σ ≤ card σ + r := Nat.le_add_right _ _
   generalize card σ + r = p at *
   have hp : p + 1 ≤ a := (Nat.le_self_pow (by omega) _).trans ha
   have hps : p ^ s ≤ a :=
     (Nat.pow_le_pow_left (Nat.le_succ p) s).trans ((Nat.pow_le_pow_right (by omega) (by omega)).trans ha)
   have hng : (n + 1) ^ p ^ s ≤ (g + 1) ^ a :=
     (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hps)
-  have hMEstimate : a + 1 ≤ a + g + 2 := by omega
+  have hSuccALeSum : a + 1 ≤ a + g + 2 := by omega
   have hMg : g + 1 ≤ a + g + 2 := by omega
   have hM : 3 ≤ a + g + 2 := by omega
   generalize a + g + 2 = M at *
-  have hMBound7 : (n + 1) ^ p ^ s ≤ M ^ a := hng.trans (Nat.pow_le_pow_left hMg a)
+  have hSuccNPowLeMPow : (n + 1) ^ p ^ s ≤ M ^ a := hng.trans (Nat.pow_le_pow_left hMg a)
   calc card σ * card γ + (card σ * (p ^ s * (p * (n * (n + 1) ^ p ^ s))) + (s + 1))
       ≤ M * M + (M * (M * (M * (M * M ^ a))) + M) := by
         gcongr <;> omega
@@ -78,22 +78,22 @@ end GeneratorDefinability
 
 open GeneratorDefinability in
 theorem generator_data_definable_of_parts : generatorAssembly := by
-  intro additionLawsExistIff encoding spanning clause a G G' step γ σ _ _ _ s r n g 𝒮 ρ hs ha hn hsize
+  intro hReduction encoding spanning clause a G G' step γ σ _ _ _ s r n g 𝒮 ρ hs ha hn hsize
   obtain ⟨hG, hG'⟩ := step
   have h13 : G g ≤ G^[3] g := admissible_growth_iterate_mono hG (i := 1) (by norm_num) le_rfl
-  have hBoth3 := additionLawsExistIff.2.2 γ (IntegralVars γ σ s r n) Bool
+  have hBoolEncoding := hReduction.2.2 γ (IntegralVars γ σ s r n) Bool
     (fun j S _ _ c u => cond j (𝒮.Regular2 c (basePointCoords u) (rootValue u) ∧ 𝒮.TangentDirectionsSpan c (basePointCoords u) (rootValue u) (directionVectors u))
       (integralityHolds 𝒮 ρ c n (directionVectors u) (coeffPolys u))) (G^[3] g) (by
         rintro (_ | _)
         · exact clause a G hG γ σ s r n g 𝒮 ρ hs ha hn hsize
-        · exact additionLawsExistIff.1 _ _ _ _ _ h13 (spanning a G hG γ σ s r n g 𝒮 ρ hs ha hn hsize))
-  have hW := additionLawsExistIff.2.1 γ (IntegralVars γ σ s r n) _
+        · exact hReduction.1 _ _ _ _ _ h13 (spanning a G hG γ σ s r n g 𝒮 ρ hs ha hn hsize))
+  have hW := hReduction.2.1 γ (IntegralVars γ σ s r n) _
     (fun S _ _ c u => 𝒮.HasIntegralTangentRelations ρ c n (directionVectors u) (coeffPolys u) (basePointCoords u) (rootValue u)) _ (by
       intro S _ _ c u
       simp only [Bool.forall_bool, Bool.cond_true, Bool.cond_false]
       exact ⟨fun h => ⟨fun b I l k => ((encoding γ σ S s r n).1 u b I l k).1, h.2.1, h.2.2, h.1⟩,
         fun h => ⟨h.2.2.2, h.2.1, h.2.2.1⟩⟩)
-    hBoth3
+    hBoolEncoding
   obtain ⟨α, κ, _, _, Y, hα, hY, hiff⟩ := hW
   simp only [Fintype.card_bool] at hα hY
   have h3 : 3 * G^[3] g ≤ G' g := by
@@ -111,8 +111,8 @@ theorem generator_data_definable_of_parts : generatorAssembly := by
     omega
   refine ⟨IntegralVars γ σ s r n ⊕ α, κ, inferInstance, inferInstance, Y, by rwa [Fintype.card_sum],
     fun i => bounded_mono (by omega) (hY i), fun S _ _ c => ⟨?_, ?_⟩⟩
-  · rintro z q t₀ theta2 hw
-    obtain ⟨u, rfl, rfl, rfl, rfl⟩ := (encoding γ σ S s r n).2 z q t₀ theta2 hw.1
+  · rintro z q t₀ hEncodingCond hw
+    obtain ⟨u, rfl, rfl, rfl, rfl⟩ := (encoding γ σ S s r n).2 z q t₀ hEncodingCond hw.1
     obtain ⟨w, hw⟩ := (hiff S c u).1 hw
     exact ⟨Sum.elim u w, hw⟩
   · intro y hy

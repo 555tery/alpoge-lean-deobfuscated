@@ -14,7 +14,8 @@ namespace ArithmeticResults.UniformPowerValues
 def IntegralPointBound2 (B : ℕ) : Prop := ∀ a b : ℤ, 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 → (∃ k : ℕ, Int.gcd a b ∣ 6 ^ k) →
   {p : ℤ × ℤ | p.2 ^ 2 = p.1 ^ 3 + a * p.1 + b}.encard ≤ B
 
-theorem integral_point_bound_of_integral {B : ℕ} (h : ArithmeticResults.Integral.rationalIntegralPointBoundWith B) : IntegralPointBound2 B := by
+theorem integral_point_bound_of_integral {B : ℕ} (h : ArithmeticResults.Integral.rationalIntegralPointBoundWith B) :
+    IntegralPointBound2 B := by
   rintro a b hΔ ⟨k, hk⟩
   refine le_trans ?_ (h a b hΔ fun p hp h5 ⟨ha, hb⟩ => ?_)
   · refine Set.encard_le_encard_of_injOn (f := fun q : ℤ × ℤ => ((q.1 : ℚ), (q.2 : ℚ))) (fun q hq => ⟨?_, ?_⟩) ?_

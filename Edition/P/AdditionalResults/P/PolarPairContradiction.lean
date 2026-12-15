@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 noncomputable section
-namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+namespace TwoEmbeddingInterpolation.Resultant3
 open Polynomial NumberField Finset Module Height
 open scoped Classical
 
@@ -49,7 +49,7 @@ theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_r
   have hU : (1 : ℝ) ≤ S.U := le_trans (by exact_mod_cast finrank_pos) S.hU
   have hWeight8 : 0 ≤ S.Λ.wt := sum_nonneg fun w hw => (hl w hw).le
   have hwt : 0 < S.Λ.wt := hWeight8.lt_of_ne fun h => by have := S.hwt; rw [← h] at this; linarith
-  have hm := S.P.hCubeLe
+  have hm := S.P.m_ge_three
   have hM' : 1 ≤ S.P.M' := le_trans (by have := S.P.hQ; have := S.P.hD; exact Nat.succ_le_of_lt (by positivity)) S.P.hM'
   have hX3 : S.P.N < S.X.card := hN.trans_le (card_le_card (filter_subset _ _))
   have hEqvScaled : 4096 * (S.P.m ^ 2 * S.P.M' * S.P.fail) ≤ S.P.N := by
@@ -165,7 +165,7 @@ theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_r
       _ = _ := by ring
   have ht : ∀ x ∈ S.X, logHeight₁ (S.s x) ≤ 2 * S.U := by
     intro x hx
-    have a := (S.admissibleScale_weightTarget x hx).2.2
+    have a := (S.fits2 x hx).2.2
     have b := (abs_le.1 (S.A.close (S.s x))).1
     have c : (1 : ℝ) ≤ S.P.E * S.P.s₀ := by
       have hs₀ : 0 < S.P.s₀ := Nat.pos_of_ne_zero fun h => by have := S.P.hm; simp [h] at this
@@ -210,4 +210,4 @@ theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_r
       omega
     exact_mod_cast this
 
-end TwoEmbeddingInterpolation.HasLocalProductExpansion
+end TwoEmbeddingInterpolation.Resultant3

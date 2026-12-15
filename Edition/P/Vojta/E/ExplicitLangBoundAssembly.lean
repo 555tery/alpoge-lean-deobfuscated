@@ -32,7 +32,8 @@ private theorem pair_bounded_mono {P : Pair} {T : Fin P.n → Fin (P.M + 1)} {a 
     fun j => bounded_mono120 (h.2.2.2 j) hab⟩
 
 private theorem period_representation_sized_mono {P : Pair} {m k N : ℕ} {f : Fin N → P.K}
-    {𝒞 : importedCharts.PeriodRepresentation P m k f} {a b : ℕ} (h : PeriodRepresentationSized a 𝒞) (hab : a ≤ b) : PeriodRepresentationSized b 𝒞 :=
+    {𝒞 : importedCharts.PeriodRepresentation P m k f} {a b : ℕ} (h : PeriodRepresentationSized a 𝒞) (hab :
+        a ≤ b) : PeriodRepresentationSized b 𝒞 :=
   ⟨h.1.trans hab, fun t => ⟨bounded_mono120 (h.2.1 t).1 hab, bounded_mono120 (h.2.1 t).2 hab⟩,
     fun t i c => bounded_mono120 (h.2.2.1 t i c) hab,
     fun t c l i => quot_of_size_mono (h.2.2.2 t c l i) hab⟩

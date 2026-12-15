@@ -14,8 +14,8 @@ import P.NumberFields.B.BetaWeightDiscountEstimatesPart2
 noncomputable section
 namespace ArithmeticCore.Flat.One
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField HeightElimination ArithmeticCore.NumberFields
-open ArithmeticCore.SquarefreeHomogeneousForm
-open ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData (lowWeightTaylorSum frobeniusWeight2)
+open ArithmeticCore.Gadget
+open ArithmeticCore.Gadget.MonicPolynomialData (lowWeightTaylorSum frobeniusWeight2)
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 namespace RootConstraintExpansion
@@ -110,8 +110,8 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
     exact h f.1 f.e he1 preliminary_input_proof
   obtain ⟨hGeneratedAux, hPD⟩ := ArithmeticCore.NumberFields.CoordDual.MonicPolynomialData.DiscountedWeightBound.weighted_homogeneous_weight_bounds hhom
   have hN : N₀ ≤ p ^ m * auxiliaryDegreeAllowance s l m := hPD _ hP0 hPdeg
-  have hW := ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.witt_arithmetic_weight_bounds
-  obtain ⟨w, hw1, hWeightAux4⟩ := exists_stage_representative_of_log (K := PrimeFieldClosure p) (ι := Constraint r) (m := m) ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.bounded_witt_inverse_numerator
+  have hW := ArithmeticCore.Gadget.MonicPolynomialData.witt_arithmetic_weight_bounds
+  obtain ⟨w, hw1, hWeightAux4⟩ := exists_stage_representative_of_log (K := PrimeFieldClosure p) (ι := Constraint r) (m := m) ArithmeticCore.Gadget.MonicPolynomialData.bounded_witt_inverse_numerator
     (wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2)))
   set c := (wittVariables p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (.inr (f, 2))).coeff 0 ^ (m + 1) with hcEq
   set θ : WittVector p (PrimeFieldClosure p) := (exists_root_of_pow_eq f.1 : ResidueClosureWittVectors p) with hθ
@@ -122,7 +122,7 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
   set e : CoordinateFamily p (Fin 2) (CombinationSystem p (m + 1) (Constraint r)) := ![0, Flat.symbol p (m + 1) f.constraintPolynomial * w] with heDef
   have hScale9 : c ^ N₀ * ev (PrimeFieldClosure p) (constantDepth 2 (m + 1)) (fun i => wittVariables p (fun _ : Constraint r => m + 1) (PrimeFieldClosure p) (.inl i)) P =
       ev (PrimeFieldClosure p) (constantDepth 2 (m + 1)) (x + e) P := by
-    rw [← ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.teichmuller_scaling p (PrimeFieldClosure p) (constantDepth 2 (m + 1)) _
+    rw [← ArithmeticCore.Gadget.MonicPolynomialData.teichmuller_scaling p (PrimeFieldClosure p) (constantDepth 2 (m + 1)) _
       (fun i => wittVariables p (fun _ : Constraint r => m + 1) (PrimeFieldClosure p) (.inl i)) c N₀ P hhom]
     refine congrArg (fun g => g P) (ev_eq_of_truncate_eq (K := PrimeFieldClosure p) (dep := constantDepth 2 (m + 1))
       (z := fun i => WittVector.teichmuller p c * wittVariables p (fun _ : Constraint r => m + 1) (PrimeFieldClosure p) (.inl i))
@@ -212,7 +212,7 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
       c ^ (p ^ m * auxiliaryDegreeAllowance s l m - N₀) * lowWeightTaylorSum p (PrimeFieldClosure p) m P x e ∈ weightAtMost p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) ω
         ((p ^ m * auxiliaryDegreeAllowance s l m - N₀ : ℕ) * ((m + 1) * ω (.inr (f, 2)) / p ^ m) + Λ * ((N₀ : ℝ) / p ^ m)) := by
     intro ω hω Λ hΛ hc hL hx1 he1
-    have hLow4 := ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData.low_weight_taylor_weight_bound p (PrimeFieldClosure p) (constDepthSucc (Constraint r) m) m ω P x e Λ _ hΛ hω ?_ hGeneratedAux
+    have hLow4 := ArithmeticCore.Gadget.MonicPolynomialData.low_weight_taylor_weight_bound p (PrimeFieldClosure p) (constDepthSucc (Constraint r) m) m ω P x e Λ _ hΛ hω ?_ hGeneratedAux
     · exact mul_mem_weightAtMost (pow_mem_weight_le hc _) hLow4
     · intro i j hj
       fin_cases i

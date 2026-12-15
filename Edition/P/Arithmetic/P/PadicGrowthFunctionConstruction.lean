@@ -1069,7 +1069,8 @@ theorem exists_frame_of_uniformizer_residues (p : ℕ) [Fact p.Prime] (F : Inter
     rw [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_toSubring,
       Polynomial.map_toSubring] at hMapEq12
     have hWeighted2 : ∀ k, (Polynomial.map (padicIntegerAdjoin p ζ).subtype
-        (G.toSubring (padicIntegerAdjoin p ζ) hGSub %ₘ f.toSubring (padicIntegerAdjoin p ζ) hContinuous9)).coeff k ∈ padicIntegerAdjoin p ζ := by
+        (G.toSubring (padicIntegerAdjoin p ζ) hGSub %ₘ f.toSubring (padicIntegerAdjoin p ζ) hContinuous9)).coeff k ∈
+            padicIntegerAdjoin p ζ := by
       intro k
       rw [Polynomial.coeff_map]
       exact SetLike.coe_mem _
@@ -1083,7 +1084,8 @@ theorem exists_frame_of_uniformizer_residues (p : ℕ) [Fact p.Prime] (F : Inter
         omega)
       rwa [Polynomial.natDegree_toSubring, hNatDeg9] at h1
     have hSc : ∀ k, (Polynomial.map (padicIntegerAdjoin p ζ).subtype
-        (G.toSubring (padicIntegerAdjoin p ζ) hGSub /ₘ f.toSubring (padicIntegerAdjoin p ζ) hContinuous9)).coeff k ∈ padicIntegerAdjoin p ζ := by
+        (G.toSubring (padicIntegerAdjoin p ζ) hGSub /ₘ f.toSubring (padicIntegerAdjoin p ζ) hContinuous9)).coeff k ∈
+            padicIntegerAdjoin p ζ := by
       intro k
       rw [Polynomial.coeff_map]
       exact SetLike.coe_mem _
@@ -1298,7 +1300,8 @@ theorem frame_log_derivative_factor_ne_zero (p : ℕ) [Fact p.Prime] (F : Interm
   have hDAux2 : ∀ j, (Polynomial.derivative E).coeff j ∈ padicIntegerAdjoin p ζ := by
     intro j
     rw [Polynomial.coeff_derivative]
-    exact (padicIntegerAdjoin p ζ).mul_mem (hComponent _) ((padicIntegerAdjoin p ζ).add_mem (natCast_mem _ j) (padicIntegerAdjoin p ζ).one_mem)
+    exact (padicIntegerAdjoin p ζ).mul_mem (hComponent _) ((padicIntegerAdjoin p ζ).add_mem (natCast_mem _ j)
+        (padicIntegerAdjoin p ζ).one_mem)
   have hDerivZero5 : π * (Polynomial.derivative E).eval π = 0 := by
     have h1 : π * (Polynomial.derivative E).eval π =
         (k + 1 : PadicAlgCl p) * π ^ (k + 1) - p * π * (Polynomial.derivative u).eval π := by
@@ -1475,7 +1478,8 @@ theorem growth_mul_error_of_derivative_bound (p : ℕ) [Fact p.Prime] (F : Inter
     exists_scaled_poly_with_derivative p F e m ζ π u hF γ hGamma l hl a ha ha0 N haAux3
   obtain ⟨encodedChartWitness, j, hPb, hIdxB, hNormB, hj, hSpecB⟩ :=
     exists_scaled_poly_with_derivative p F e m ζ π u hF γ hGamma l hl b hb hNonneg6 N hNAux
-  have h := scaled_eval_derivative_error_bound p F e m ζ π u hF γ hGamma l hl hKey5 (a * b) (F.mul_mem ha hb) (HasAdaptedValuationBasis * encodedChartWitness)
+  have h := scaled_eval_derivative_error_bound p F e m ζ π u hF γ hGamma l hl hKey5 (a * b) (F.mul_mem ha hb)
+      (HasAdaptedValuationBasis * encodedChartWitness)
     (N + N) (i + j) (coeff_mul_mem_subring _ _ _ hPa hPb)
     (by rw [pow_add]; exact mul_dvd_mul hIdxA hIdxB)
     (by rw [Polynomial.eval_mul, hNormA2, hNormB]; ring)
@@ -1545,7 +1549,8 @@ theorem growth_add_error_of_derivative_bound (p : ℕ) [Fact p.Prime] (F : Inter
     rcases le_total i j with h | h
     · rw [min_eq_left h, max_eq_left (pow_le_pow_of_le_one hPiPos2.le hPiValue.le h)]
     · rw [min_eq_right h, max_eq_right (pow_le_pow_of_le_one hPiPos2.le hPiValue.le h)]
-  have h := scaled_eval_derivative_error_bound p F e m ζ π u hF γ hGamma l hl hKey5 (a + b) (F.add_mem ha hb) (HasAdaptedValuationBasis + encodedChartWitness)
+  have h := scaled_eval_derivative_error_bound p F e m ζ π u hF γ hGamma l hl hKey5 (a + b) (F.add_mem ha hb)
+      (HasAdaptedValuationBasis + encodedChartWitness)
     N (min i j) (coeff_add_mem_subring _ _ _ hPa hPb)
     (dvd_add ((pow_dvd_pow _ (min_le_left i j)).trans hIdxA)
       ((pow_dvd_pow _ (min_le_right i j)).trans hIdxB))
@@ -1865,7 +1870,9 @@ theorem weighted_growth_boundedStrip_bound (p : ℕ) [Fact p.Prime] (F : Interme
     · rw [norm_neg]
       exact hE.trans (mul_le_of_le_one_right (norm_nonneg _) (max_le hx1 hx1))
   · rintro x y - - ⟨hxF, hx1, hxl⟩ ⟨point_count_hypotheses_is_formula, hy1, general_type_specialization_of_inputs⟩
-    refine ⟨F.mul_mem hxF point_count_hypotheses_is_formula, ?_, weighted_growth_mul_bound hl hxF point_count_hypotheses_is_formula hx1 hy1 hxl general_type_specialization_of_inputs⟩
+    refine ⟨F.mul_mem hxF point_count_hypotheses_is_formula, ?_,
+        weighted_growth_mul_bound hl hxF point_count_hypotheses_is_formula hx1 hy1 hxl
+        general_type_specialization_of_inputs⟩
     rw [norm_mul]
     exact (mul_le_of_le_one_left (norm_nonneg _) hx1).trans hy1
 
@@ -2067,7 +2074,8 @@ theorem compare_growth_functions_of_frame (p : ℕ) [Fact p.Prime] (F : Intermed
     have h2 := one_lt_pow₀ h he.ne'
     rw [hnπ] at h2
     linarith [algCl_norm_p_le_one p]
-  have hAct : ∀ r ∈ padicIntegerAdjoin p ζ, r ∈ F ∧ ‖r‖ ≤ 1 := fun r hr => boundedStrip_mem_field_and_norm_le p F ζ m hm hRootPow hZetaSpec8 hr
+  have hAct : ∀ r ∈ padicIntegerAdjoin p ζ, r ∈ F ∧ ‖r‖ ≤ 1 := fun r hr =>
+      boundedStrip_mem_field_and_norm_le p F ζ m hm hRootPow hZetaSpec8 hr
   have hPolyBound4 : ∀ U : Polynomial (PadicAlgCl p), (∀ k, U.coeff k ∈ padicIntegerAdjoin p ζ) →
       ∃ T : PadicAlgCl p, U.eval π ∈ F ∧ ‖U.eval π‖ ≤ 1 ∧
         ‖U.eval π * l (U.eval π) - T * l π‖ ≤ ‖(p : PadicAlgCl p)‖ ∧
@@ -2204,7 +2212,8 @@ theorem approximate_logs_close_up_to_scaling (p : ℕ) [Fact p.Prime] (F : Inter
   have hF' := hF
   unfold Frame at hF'
   obtain ⟨-, hm, hpPow, hRootPow, hZetaSpec8, -⟩ := hF'
-  exact compare_growth_functions_of_frame p F e m ζ π u hF l l' hl hl' (weighted_growth_boundedStrip_bound p F ζ m hm hpPow hRootPow hZetaSpec8 l hl)
+  exact compare_growth_functions_of_frame p F e m ζ π u hF l l' hl hl' (weighted_growth_boundedStrip_bound p
+      F ζ m hm hpPow hRootPow hZetaSpec8 l hl)
     (weighted_growth_boundedStrip_bound p F ζ m hm hpPow hRootPow hZetaSpec8 l' hl')
 
 theorem exists_padic_approximate_logarithm2 (p : ℕ) [Fact p.Prime] : ∃ l : PadicAlgCl p → PadicAlgCl p,
@@ -2219,7 +2228,8 @@ theorem exists_padic_approximate_logarithm2 (p : ℕ) [Fact p.Prime] : ∃ l : P
     have := hfin n
     have := hfin (n + 1)
     obtain ⟨relativeMass, hLowerBound⟩ := exists_approximate_log_on_finite_extension p (Fs (n + 1))
-    obtain ⟨c, hc, hClosed4⟩ := approximate_logs_close_up_to_scaling p (Fs n) hl (approximate_log_of_le (hmono (Nat.le_succ n)) hLowerBound)
+    obtain ⟨c, hc, hClosed4⟩ := approximate_logs_close_up_to_scaling p (Fs n) hl (approximate_log_of_le (hmono
+        (Nat.le_succ n)) hLowerBound)
     exact ⟨fun x => c * relativeMass x, growth_mul_const_near_one hLowerBound hc, hClosed4⟩
   choose leftOutputKeys hOutputSpec using step
   have h0 : ∃ l : PadicAlgCl p → PadicAlgCl p, Good p (Fs 0) l := by

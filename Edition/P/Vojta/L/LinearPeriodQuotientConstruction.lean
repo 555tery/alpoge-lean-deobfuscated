@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticCore.V.QuotientClosure
 open MvPolynomial
 
-namespace QuotientConstruction
+namespace Auxiliary42
 
 theorem eval_params_vars_X {γ ι S : Type} [CommRing S] (c : γ → S) (x : ι → S) (v : γ ⊕ ι) :
     evaluationHom2 c x (X v) = Sum.elim c x v := by
@@ -95,9 +95,9 @@ theorem mul_eq_iff_of_unit_cross_sub {R : Type} [CommRing R] {d u s n a m v : R}
   rw [mul_eq_iff_of_unit_cross_mul hd hus hn]
   constructor <;> intro h <;> linear_combination -h
 
-end QuotientConstruction
+end Auxiliary42
 
-open QuotientConstruction in
+open Auxiliary42 in
 theorem exists_quotient_of_linear_period : linearPeriodEncodingExists := by
   intro γ ι ζ φ _ _ 𝒜 A e hW
   classical
@@ -106,19 +106,19 @@ theorem exists_quotient_of_linear_period : linearPeriodEncodingExists := by
   obtain ⟨K₃, h₃⟩ := exists_uniform_bihomogenization (φ := φ) fun f => (𝒜.β f).eval (-𝒜.W.coeff 0)
   obtain ⟨pairThreshold, h₄⟩ := exists_uniform_bihomogenization (φ := φ) fun indexPair : φ × ζ =>
     (𝒜.z indexPair.1 indexPair.2).eval (-𝒜.W.coeff 0)
-  obtain ⟨boundConst, h₅⟩ := exists_uniform_bihomogenization (φ := φ) fun f =>
+  obtain ⟨hBase, h₅⟩ := exists_uniform_bihomogenization (φ := φ) fun f =>
     𝒜.D * ∏ f' ∈ Finset.univ.erase f, (𝒜.β f').eval (-𝒜.W.coeff 0)
-  set K := K₁ + K₂ + K₃ + pairThreshold + boundConst with hK
+  set K := K₁ + K₂ + K₃ + pairThreshold + hBase with hK
   obtain ⟨dPoly, hD⟩ := h₁ K (by omega)
   obtain ⟨pPoly, hP⟩ := h₂ K (by omega)
   obtain ⟨bPoly, hB⟩ := h₃ K (by omega)
   obtain ⟨pairPoly, hPairPoly⟩ := h₄ K (by omega)
-  obtain ⟨hSmulMem, hE⟩ := h₅ K (by omega)
+  obtain ⟨polyE, hE⟩ := h₅ K (by omega)
   refine ⟨(X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
       (X (.inr (.inl none)) ^ A * dPoly * (∏ f, bPoly f) *
         (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
         X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1))) *
-        ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * hSmulMem f),
+        ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * polyE f),
     X (.inl none) * X (.inr (.inl none)) * pPoly * dPoly * (∏ f, bPoly f) *
       (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
       X (.inr (.inr (.inr 0))) * (X (.inl none) * X (.inr (.inl none))) ^ K * X (.inr (.inl none)) ^ e,
@@ -128,22 +128,22 @@ theorem exists_quotient_of_linear_period : linearPeriodEncodingExists := by
           (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
           X (.inr (.inr (.inr 1)))) *
         (X (.inr (.inr (.inr 1))) *
-            ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * hSmulMem f -
+            ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * polyE f -
           X (.inr (.inr (.inr 0))) *
-            ∑ f, X (.inr (.inr (.inl (f, 3)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)) ^ A * hSmulMem f))
+            ∑ f, X (.inr (.inr (.inl (f, 3)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)) ^ A * polyE f))
       fun idx => (X (.inl none) * X (.inr (.inl none))) ^ (K + 1) *
         (X (.inr (.inl none)) ^ A * (∏ f, bPoly f) *
           (∏ f, (X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f false)))) *
           X (.inr (.inr (.inr 0))) * X (.inr (.inr (.inr 1))) *
-          ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * hSmulMem f) *
+          ∑ f, X (.inr (.inr (.inl (f, 2)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f true)) ^ A * polyE f) *
         (X (.inr (GridBoundary.exists_shift_large_norm_denominator idx.1 idx.2.1)) * pairPoly (idx.1, idx.2.2)),
     fun R _ c' x => ⟨fun hu => ?_, fun c t Θ hc hx hΘ => ?_⟩⟩
   · simp only [map_mul, map_pow, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr] at hu
     have h := (IsUnit.mul_iff.mp hu).1
     rw [isUnit_pow_succ_iff, IsUnit.mul_iff] at h
     exact h
-  · have hRoot5 := eval_coeff_poly_of_linear_root 𝒜 hW c t Θ hΘ
-    have hScale : ∀ j s, evaluationHom2 c' x (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f s)) ^ A * hSmulMem f) =
+  · have hThetaInput := eval_coeff_poly_of_linear_root 𝒜 hW c t Θ hΘ
+    have hSumEval : ∀ j s, evaluationHom2 c' x (∑ f, X (.inr (.inr (.inl (f, j)))) * X (.inr (GridBoundary.exists_shift_large_norm_denominator f s)) ^ A * polyE f) =
         (c' none * x (.inl none)) ^ K *
           gridCofactorSum A x (evaluationHom2 c t 𝒜.D) (fun f => evaluationHom2 c t ((𝒜.β f).eval (-𝒜.W.coeff 0))) j s := by
       intro j s
@@ -151,8 +151,8 @@ theorem exists_quotient_of_linear_period : linearPeriodEncodingExists := by
         Finset.mul_sum]
       refine Finset.sum_congr rfl fun f _ => ?_
       ring
-    simp only [hRoot5, map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
-      hD R c' x c t hc hx, hP R c' x c t hc hx, hB R c' x c t hc hx, hScale]
+    simp only [hThetaInput, map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
+      hD R c' x c t hc hx, hP R c' x c t hc hx, hB R c' x c t hc hx, hSumEval]
     have hN := fun (h₁ : IsUnit (c' none)) (h₂ : IsUnit (x (.inl none))) => (h₁.mul h₂).pow K
     refine ⟨?_, by ring, ?_⟩
     · rw [IsUnit.mul_iff, isUnit_pow_succ_iff, IsUnit.mul_iff]
@@ -183,22 +183,22 @@ theorem exists_quotient_of_linear_period : linearPeriodEncodingExists := by
         · have h' := h (some (f, s, i))
           dsimp only [Option.elim] at h'
           simp only [map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr, hB R c' x c t hc hx,
-            hPairPoly R c' x c t hc hx, hScale] at h'
+            hPairPoly R c' x c t hc hx, hSumEval] at h'
           exact (mul_eq_iff_of_unit_cross_mul hu hD' (by ring)).mp h'
         · have h' := h none
           dsimp only [Option.elim] at h'
           simp only [map_mul, map_pow, map_prod, map_sub, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
-            hD R c' x c t hc hx, hB R c' x c t hc hx, hScale] at h'
+            hD R c' x c t hc hx, hB R c' x c t hc hx, hSumEval] at h'
           exact (mul_eq_iff_of_unit_cross_sub hu (hU'.mul hW') (by ring)).mp h'
       · rintro ⟨hs, hn⟩ l
         rcases l with _ | ⟨f, s, i⟩
         · dsimp only [Option.elim]
           simp only [map_mul, map_pow, map_prod, map_sub, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr,
-            hD R c' x c t hc hx, hB R c' x c t hc hx, hScale]
+            hD R c' x c t hc hx, hB R c' x c t hc hx, hSumEval]
           exact (mul_eq_iff_of_unit_cross_sub hu (hU'.mul hW') (by ring)).mpr hn
         · dsimp only [Option.elim]
           simp only [map_mul, map_pow, map_prod, eval_params_vars_X, Sum.elim_inl, Sum.elim_inr, hB R c' x c t hc hx,
-            hPairPoly R c' x c t hc hx, hScale]
+            hPairPoly R c' x c t hc hx, hSumEval]
           exact (mul_eq_iff_of_unit_cross_mul hu hD' (by ring)).mpr (hs f s i)
 
 end ArithmeticCore.V.QuotientClosure

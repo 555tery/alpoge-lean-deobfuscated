@@ -19,19 +19,19 @@ theorem component_generator_comparison : GenusBoundOfDifferentialReduction := by
   have hbij : Function.Bijective fun s : M.K => s • KaehlerDifferential.D M.F M.K c.2 :=
     (hPairs M.F M.K M.function.1).2.2 c.2 hsep
   obtain ⟨-, hKAux6⟩ := ((formHeight2 M.F M.K).1 g).mp hg
-  have hFinrankLe7 : FiniteDimensional M.F (regularDifferentials3 M.F M.K) := ((formHeight2 M.F M.K).2 M.function).1
+  have hFinrankLe7 : FiniteDimensional M.F (regularFormsAtAllValuationRings M.F M.K) := ((formHeight2 M.F M.K).2 M.function).1
   obtain ⟨hRestrictEq2, hgSpec⟩ := ((formHeight2 M.residueField4 Γ.L).1 g').mp hg'
-  have hFinDim : FiniteDimensional M.residueField4 (regularDifferentials3 M.residueField4 Γ.L) := ((formHeight2 M.residueField4 Γ.L).2 hRestrictEq2).1
+  have hFinDim : FiniteDimensional M.residueField4 (regularFormsAtAllValuationRings M.residueField4 Γ.L) := ((formHeight2 M.residueField4 Γ.L).2 hRestrictEq2).1
   obtain ⟨-, -, -, -, hD, -⟩ := hDerivationAux M Γ z c hc hVAux4 hz
   let φ : M.K →ₗ[M.F] Ω[M.K⁄M.F] :=
     { toFun := fun s => s • KaehlerDifferential.D M.F M.K c.2
       map_add' := fun a b => add_smul a b _
       map_smul' := fun a s => by simp [smul_assoc] }
   let e : M.K ≃ₗ[M.F] Ω[M.K⁄M.F] := LinearEquiv.ofBijective φ hbij
-  let E : Submodule M.F M.K := (regularDifferentials3 M.F M.K).comap e.toLinearMap
-  have hMapEq12 : E.map e.toLinearMap = regularDifferentials3 M.F M.K :=
+  let E : Submodule M.F M.K := (regularFormsAtAllValuationRings M.F M.K).comap e.toLinearMap
+  have hMapEq12 : E.map e.toLinearMap = regularFormsAtAllValuationRings M.F M.K :=
     Submodule.map_comap_eq_of_surjective e.surjective _
-  let hE5 : E ≃ₗ[M.F] regularDifferentials3 M.F M.K :=
+  let hE5 : E ≃ₗ[M.F] regularFormsAtAllValuationRings M.F M.K :=
     (e.submoduleMap E).trans (LinearEquiv.ofEq _ _ hMapEq12)
   have hFinDim4 : FiniteDimensional M.F E := LinearEquiv.finiteDimensional hE5.symm
   obtain ⟨E', hEPrime, hrk⟩ := hExistence M Γ E hFinDim4
@@ -39,17 +39,17 @@ theorem component_generator_comparison : GenusBoundOfDifferentialReduction := by
     { toFun := fun s => s.1 • KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ z)
       map_add' := fun a b => by simp [add_smul]
       map_smul' := fun a s => by simp [smul_assoc] }
-  have hψ : ∀ s, chart_reciprocal_coord s ∈ regularDifferentials3 M.residueField4 Γ.L := by
+  have hψ : ∀ s, chart_reciprocal_coord s ∈ regularFormsAtAllValuationRings M.residueField4 Γ.L := by
     intro s
     have hs : s.1 ∈ (E' : Set Γ.L) := s.2
     rw [hEPrime] at hs
     obtain ⟨f, hf, hFrameEstimate⟩ := hs
-    have hfE : f.1 • KaehlerDifferential.D M.F M.K z.1 ∈ regularDifferentials3 M.F M.K := by
+    have hfE : f.1 • KaehlerDifferential.D M.F M.K z.1 ∈ regularFormsAtAllValuationRings M.F M.K := by
       rw [hz]; exact hf
     have := hReduced M Γ f z hfE
-    show s.1 • KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ z) ∈ regularDifferentials3 M.residueField4 Γ.L
+    show s.1 • KaehlerDifferential.D M.residueField4 Γ.L (Γ.ρ z) ∈ regularFormsAtAllValuationRings M.residueField4 Γ.L
     rw [← hFrameEstimate]; exact this
-  let ψ : E' →ₗ[M.residueField4] regularDifferentials3 M.residueField4 Γ.L := LinearMap.codRestrict _ chart_reciprocal_coord hψ
+  let ψ : E' →ₗ[M.residueField4] regularFormsAtAllValuationRings M.residueField4 Γ.L := LinearMap.codRestrict _ chart_reciprocal_coord hψ
   have hinj : Function.Injective ψ := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro s hs

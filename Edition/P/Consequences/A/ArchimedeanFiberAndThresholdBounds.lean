@@ -33,18 +33,18 @@ theorem error_threshold_pos_and_bound (c η : ℝ) (hc : 0 < c) (hη : 0 < η) (
     have h32 : 1 ≤ 32 / ε := by rw [le_div_iff₀ hε0, hε]; linarith
     have hT1 : 1 ≤ T := by rw [hTDef]; nlinarith
     have hb1 : 1 ≤ b := hT1.trans hb
-    have hNonneg6 : 0 < b := by linarith
+    have hBPos : 0 < b := by linarith
     simp only [id, Real.norm_eq_abs]
-    rw [abs_of_nonneg (Real.log_nonneg hb1), abs_of_nonneg hNonneg6.le]
-    have hs : 0 < Real.sqrt b := Real.sqrt_pos.mpr hNonneg6
+    rw [abs_of_nonneg (Real.log_nonneg hb1), abs_of_nonneg hBPos.le]
+    have hs : 0 < Real.sqrt b := Real.sqrt_pos.mpr hBPos
     have hLogBound28 : Real.log b ≤ 2 * Real.sqrt b := by
       have h1 := Real.log_le_sub_one_of_pos hs
-      have h2 : Real.log (Real.sqrt b) = Real.log b / 2 := Real.log_sqrt hNonneg6.le
+      have h2 : Real.log (Real.sqrt b) = Real.log b / 2 := Real.log_sqrt hBPos.le
       linarith
-    have hSqrtBound : Real.sqrt T = 32 / ε := by rw [hTDef]; exact Real.sqrt_sq (by positivity)
-    have hsb : 32 / ε ≤ Real.sqrt b := hSqrtBound ▸ Real.sqrt_le_sqrt hb
-    have hEpsSqrtLower : 32 ≤ ε * Real.sqrt b := by rwa [div_le_iff₀' hε0] at hsb
-    have hbSqrt : Real.sqrt b * Real.sqrt b = b := Real.mul_self_sqrt hNonneg6.le
+    have hSqrtT : Real.sqrt T = 32 / ε := by rw [hTDef]; exact Real.sqrt_sq (by positivity)
+    have hSqrtBGe : 32 / ε ≤ Real.sqrt b := hSqrtT ▸ Real.sqrt_le_sqrt hb
+    have hEpsSqrtLower : 32 ≤ ε * Real.sqrt b := by rwa [div_le_iff₀' hε0] at hSqrtBGe
+    have hSqrtMul : Real.sqrt b * Real.sqrt b = b := Real.mul_self_sqrt hBPos.le
     nlinarith
   set L : ℝ := Real.log (c + 1) with hL
   have hLBound : 0 ≤ L := Real.log_nonneg (by linarith)
@@ -84,13 +84,13 @@ theorem error_threshold_pos_and_bound (c η : ℝ) (hc : 0 < c) (hη : 0 < η) (
   refine ⟨hCNonneg, fun d r m hrd hm => ?_⟩
   have hd : (r : ℝ) ≤ d := by exact_mod_cast hrd
   have hr0 : (0 : ℝ) ≤ r := r.cast_nonneg
-  have hLogAux3 : Real.log (2 * r + 2) ≤ Real.log (2 * d + 2) :=
+  have hLogLe : Real.log (2 * r + 2) ≤ Real.log (2 * d + 2) :=
     Real.log_le_log (by positivity) (by linarith)
   have hLogTwoLe5 : Real.log 2 ≤ Real.log (2 * r + 2) := Real.log_le_log (by norm_num) (by linarith)
-  have hOneLe3 : C₀ * (r + 1) * Real.log (2 * r + 2) ≤ m := by
+  have hC0Le : C₀ * (r + 1) * Real.log (2 * r + 2) ≤ m := by
     refine le_trans ?_ hm
     have : (r + 1 : ℝ) * Real.log (2 * r + 2) ≤ (d + 1) * Real.log (2 * d + 2) :=
-      mul_le_mul (by linarith) hLogAux3 (hLogTwo3.le.trans hLogTwoLe5) (by positivity)
+      mul_le_mul (by linarith) hLogLe (hLogTwo3.le.trans hLogTwoLe5) (by positivity)
     calc C₀ * (r + 1) * Real.log (2 * r + 2) = C₀ * ((r + 1) * Real.log (2 * r + 2)) := by ring
       _ ≤ C₀ * ((d + 1) * Real.log (2 * d + 2)) := mul_le_mul_of_nonneg_left this hCNonneg.le
       _ = C₀ * (d + 1) * Real.log (2 * d + 2) := by ring
@@ -100,15 +100,15 @@ theorem error_threshold_pos_and_bound (c η : ℝ) (hc : 0 < c) (hη : 0 < η) (
       Real.log_le_log (by norm_num) (by linarith [(d.cast_nonneg : (0 : ℝ) ≤ d)])
     have : 0 ≤ C₀ * (d + 1) := by positivity
     exact mul_le_mul_of_nonneg_left ‹_› this
-  have hdNonneg : (0 : ℝ) ≤ d := d.cast_nonneg
-  have hMeas : C₀ * Real.log 2 ≤ m := by
+  have hDNonneg : (0 : ℝ) ≤ d := d.cast_nonneg
+  have hC0Log2Le : C₀ * Real.log 2 ≤ m := by
     refine le_trans ?_ hMulLogTwoLe3
     have : C₀ * Real.log 2 * 1 ≤ C₀ * Real.log 2 * (d + 1) :=
       mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     linarith
-  have hm0 : 0 ≤ m := le_trans (by positivity) hMeas
+  have hm0 : 0 ≤ m := le_trans (by positivity) hC0Log2Le
   have ha : Real.log 2 ≤ ε * m := by
-    have : 1 / ε * Real.log 2 ≤ m := le_trans (mul_le_mul_of_nonneg_right h1 hLogTwo3.le) hMeas
+    have : 1 / ε * Real.log 2 ≤ m := le_trans (mul_le_mul_of_nonneg_right h1 hLogTwo3.le) hC0Log2Le
     have h' : Real.log 2 = ε * (1 / ε * Real.log 2) := by field_simp
     rw [h']
     exact mul_le_mul_of_nonneg_left this hε0.le
@@ -123,30 +123,30 @@ theorem error_threshold_pos_and_bound (c η : ℝ) (hc : 0 < c) (hη : 0 < η) (
       have := mul_le_mul_of_nonneg_left this (show (0 : ℝ) ≤ η / 4 by positivity)
       have e2 : η / 4 * (4 / η * ((d + 1) / ε)) = (d + 1) / ε := by field_simp
       linarith
-    have hExp : η / 4 * m < Real.exp (η / 4 * m) := by
+    have hLtExp : η / 4 * m < Real.exp (η / 4 * m) := by
       linarith [Real.add_one_le_exp (η / 4 * m)]
     rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)]
     have : d + 1 ≤ ε * (η / 4 * m) := by
       rw [div_le_iff₀ hε0] at hx; linarith
     calc (d : ℝ) + 1 ≤ ε * (η / 4 * m) := this
-      _ ≤ ε * Real.exp (η / 4 * m) := mul_le_mul_of_nonneg_left hExp.le hε0.le
+      _ ≤ ε * Real.exp (η / 4 * m) := mul_le_mul_of_nonneg_left hLtExp.le hε0.le
   have hc' : r * Real.log (c * m ^ 2 + 1) ≤ ε * m := by
     rcases Nat.eq_zero_or_pos r with hr | hr
     · simp [hr]; positivity
     have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hr
     set t : ℝ := m / (r + 1) with ht
-    have hrAux5 : (0 : ℝ) < r + 1 := by positivity
+    have hRPos : (0 : ℝ) < r + 1 := by positivity
     have hmt : m = (r + 1) * t := by rw [ht]; field_simp
-    have hPos12 : 0 ≤ t := by positivity
-    have htLog : C₀ * Real.log (2 * r + 2) ≤ t := by
-      rw [ht, le_div_iff₀ hrAux5]; linarith
-    have hLogBound2 : Real.log (c * m ^ 2 + 1) ≤ L + 2 * Real.log (m + 1) := by
+    have hTNonneg : 0 ≤ t := by positivity
+    have hC0LogLeT : C₀ * Real.log (2 * r + 2) ≤ t := by
+      rw [ht, le_div_iff₀ hRPos]; linarith
+    have hLogPolyLe : Real.log (c * m ^ 2 + 1) ≤ L + 2 * Real.log (m + 1) := by
       rw [hL, ← Real.log_rpow (by linarith) 2, ← Real.log_mul (by positivity) (by positivity)]
       refine Real.log_le_log (by positivity) ?_
       rw [show ((m + 1) ^ (2 : ℝ)) = (m + 1) ^ 2 by norm_cast]
       have : 0 ≤ 2 * c * m + c + m ^ 2 + 2 * m := by positivity
       linarith
-    have hLogM : Real.log (m + 1) ≤ Real.log (r + 1) + Real.log (t + 1) := by
+    have hLogMLe : Real.log (m + 1) ≤ Real.log (r + 1) + Real.log (t + 1) := by
       rw [← Real.log_mul (by positivity) (by positivity)]
       refine Real.log_le_log (by positivity) ?_
       rw [hmt]
@@ -155,7 +155,7 @@ theorem error_threshold_pos_and_bound (c η : ℝ) (hc : 0 < c) (hη : 0 < η) (
     have hlr : Real.log (r + 1) ≤ ε / 8 * t := by
       have e1 : Real.log (r + 1) ≤ Real.log (2 * r + 2) := Real.log_le_log (by positivity) (by linarith)
       have : 8 / ε * Real.log (2 * r + 2) ≤ t :=
-        le_trans (mul_le_mul_of_nonneg_right h4 (hLogTwo3.le.trans hLogTwoLe5)) htLog
+        le_trans (mul_le_mul_of_nonneg_right h4 (hLogTwo3.le.trans hLogTwoLe5)) hC0LogLeT
       have e2 : ε / 8 * (8 / ε * Real.log (2 * r + 2)) = Real.log (2 * r + 2) := by field_simp
       have := mul_le_mul_of_nonneg_left this (show (0 : ℝ) ≤ ε / 8 by positivity)
       linarith
@@ -163,18 +163,18 @@ theorem error_threshold_pos_and_bound (c η : ℝ) (hc : 0 < c) (hη : 0 < η) (
       have htT : max T 1 ≤ t := by
         have : max T 1 / Real.log 2 * Real.log 2 ≤ t :=
           le_trans (mul_le_mul_of_nonneg_right h5 hLogTwo3.le)
-            (le_trans (mul_le_mul_of_nonneg_left hLogTwoLe5 hCNonneg.le) htLog)
+            (le_trans (mul_le_mul_of_nonneg_left hLogTwoLe5 hCNonneg.le) hC0LogLeT)
         rwa [div_mul_cancel₀ _ hLogTwo3.ne'] at this
       have hT1 : T ≤ t + 1 := by linarith [le_max_left T 1]
-      have htLower : 1 ≤ t := le_trans (le_max_right T 1) htT
+      have hOneLeT : 1 ≤ t := le_trans (le_max_right T 1) htT
       have := hT (t + 1) hT1
       simp only [id, Real.norm_eq_abs] at this
       rw [abs_of_nonneg (Real.log_nonneg (by linarith)), abs_of_nonneg (by linarith)] at this
-      have : ε * 1 ≤ ε * t := mul_le_mul_of_nonneg_left htLower hε0.le
+      have : ε * 1 ≤ ε * t := mul_le_mul_of_nonneg_left hOneLeT hε0.le
       linarith
-    have hRankAux : r * L ≤ ε / 2 * m := by
+    have hRLLe : r * L ≤ ε / 2 * m := by
       have : 2 * L / (ε * Real.log 2) * (r + 1) * Real.log 2 ≤ m := by
-        refine le_trans ?_ hOneLe3
+        refine le_trans ?_ hC0Le
         have := mul_le_mul_of_nonneg_right h3 (show (0 : ℝ) ≤ r + 1 by positivity)
         exact mul_le_mul this hLogTwoLe5 hLogTwo3.le (by positivity)
       have e : 2 * L / (ε * Real.log 2) * (r + 1) * Real.log 2 = 2 / ε * (L * (r + 1)) := by
@@ -190,7 +190,7 @@ theorem error_threshold_pos_and_bound (c η : ℝ) (hc : 0 < c) (hη : 0 < η) (
         _ ≤ (r + 1) * (ε / 2 * t) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
         _ = ε / 2 * m := by rw [hmt]; ring
     calc r * Real.log (c * m ^ 2 + 1) ≤ r * (L + 2 * Real.log (m + 1)) :=
-          mul_le_mul_of_nonneg_left hLogBound2 hr0
+          mul_le_mul_of_nonneg_left hLogPolyLe hr0
       _ ≤ ε * m := by rw [mul_add]; linarith
   have : η / 70 * m = 3 * (ε * m) := by rw [hε]; ring
   rw [this]
@@ -254,7 +254,7 @@ theorem error_threshold_le_quadratic (s : ℕ) (η : ℝ) (hEtaLe : η ≤ 1) (h
   have hu1 : 1 ≤ u := by rw [hu, le_div_iff₀ hη]; linarith
   have hus : u ≤ s := by rw [hu, div_le_iff₀ hη]; linarith
   have hLogTwo3 := Real.log_two_gt_d9
-  have hLogTwoPos3 : 0 < Real.log 2 := by linarith
+  have hLogTwoPos : 0 < Real.log 2 := by linarith
   have hLogThirtySixPos : Real.log 36 ≤ 35 := by have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 36); linarith
   have hLogThirtySixNonneg : 0 ≤ Real.log 36 := Real.log_nonneg (by norm_num)
   have hLogTwoHundredOneLe : Real.log 201 ≤ 200 := by
@@ -264,7 +264,7 @@ theorem error_threshold_le_quadratic (s : ℕ) (η : ℝ) (hEtaLe : η ≤ 1) (h
   have hau : a ≤ 2100 * u := by
     have e : a = 60 * Real.log 36 * u := by rw [ha, hu]; ring
     rw [e]; nlinarith
-  have haEval : 1 ≤ Real.exp a := Real.one_le_exp ha0
+  have hOneLeExp : 1 ≤ Real.exp a := Real.one_le_exp ha0
   have e0 : 50 / (Real.exp (-a) / 2) ^ 2 = 200 * Real.exp a ^ 2 := by
     rw [Real.exp_neg]; field_simp; ring
   have hL : Real.log (50 / (Real.exp (-a) / 2) ^ 2 + 1) ≤ 4400 * u := by
@@ -282,26 +282,26 @@ theorem error_threshold_le_quadratic (s : ℕ) (η : ℝ) (hEtaLe : η ≤ 1) (h
   rw [← hLDef]
   have e1 : 1 / (η / 210) = 210 * u := by rw [hu]; field_simp
   have e2 : 4 / (η * (η / 210) * Real.log 2) = 840 * u ^ 2 / Real.log 2 := by rw [hu]; field_simp; ring
-  have e3 : 2 * L / (η / 210 * Real.log 2) = 420 * u * L / Real.log 2 := by rw [hu]; field_simp; ring
-  have hEstimate12 : 8 / (η / 210) = 1680 * u := by rw [hu]; field_simp; ring
-  have hRelBound : 32 / (η / 210) = 6720 * u := by rw [hu]; field_simp; ring
-  rw [e1, e2, e3, hEstimate12, hRelBound]
+  have hDivEq : 2 * L / (η / 210 * Real.log 2) = 420 * u * L / Real.log 2 := by rw [hu]; field_simp; ring
+  have hEightDiv : 8 / (η / 210) = 1680 * u := by rw [hu]; field_simp; ring
+  have hThirtyTwoDiv : 32 / (η / 210) = 6720 * u := by rw [hu]; field_simp; ring
+  rw [e1, e2, hDivEq, hEightDiv, hThirtyTwoDiv]
   have hmax : max ((6720 * u) ^ 2) 1 = (6720 * u) ^ 2 := max_eq_left (by nlinarith)
   rw [hmax]
   have hnum : 840 * u ^ 2 + 420 * u * L + (6720 * u) ^ 2 ≤ 47007240 * (s : ℝ) ^ 2 := by
     have h1 : u * L ≤ s * (4400 * s) := mul_le_mul hus (hL.trans (by linarith)) hLBound hs0
     have h2 : u ^ 2 ≤ (s : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) hus 2
     nlinarith
-  have hDivEq2 : (840 * u ^ 2 + 420 * u * L + (6720 * u) ^ 2) / Real.log 2 ≤ 4700724000 / 69 * (s : ℝ) ^ 2 := by
+  have hConstLe : (840 * u ^ 2 + 420 * u * L + (6720 * u) ^ 2) / Real.log 2 ≤ 4700724000 / 69 * (s : ℝ) ^ 2 := by
     calc (840 * u ^ 2 + 420 * u * L + (6720 * u) ^ 2) / Real.log 2 ≤ 47007240 * (s : ℝ) ^ 2 / Real.log 2 :=
-          div_le_div_of_nonneg_right hnum hLogTwoPos3.le
+          div_le_div_of_nonneg_right hnum hLogTwoPos.le
       _ ≤ 47007240 * (s : ℝ) ^ 2 / (69 / 100) := div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith)
       _ = 4700724000 / 69 * (s : ℝ) ^ 2 := by ring
   have hsum : 210 * u + 840 * u ^ 2 / Real.log 2 + 420 * u * L / Real.log 2 + 1680 * u +
       (6720 * u) ^ 2 / Real.log 2 = 1890 * u + (840 * u ^ 2 + 420 * u * L + (6720 * u) ^ 2) / Real.log 2 := by ring
   rw [hsum]
   have hss : (s : ℝ) ≤ (s : ℝ) ^ 2 := by nlinarith
-  have hSqrtLe4 : (0 : ℝ) ≤ (s : ℝ) ^ 2 := by positivity
+  have hSSqNonneg : (0 : ℝ) ≤ (s : ℝ) ^ 2 := by positivity
   linarith
 
 open ArchimedeanScaleDifferences ConditionalEntropyBounds in
@@ -314,9 +314,9 @@ theorem archimedean_fiber_estimate : QuotientEntropyGivenProductBound := by
     · exact h
     · nlinarith
   set θ : ℝ := Real.exp (-(60 * Real.log 36 / η)) / 2 with hThetaDef
-  have hTheta : 0 < θ := by positivity
+  have hThetaPos : 0 < θ := by positivity
   have hLogThirtySixPos : 0 < Real.log 36 := Real.log_pos (by norm_num)
-  have hFourAux4 : θ < 1 / 4 := by
+  have hThetaLt : θ < 1 / 4 := by
     have : Real.exp (-(60 * Real.log 36 / η)) < 1 / 2 := by
       rw [show (1 / 2 : ℝ) = Real.exp (-Real.log 2) by rw [Real.exp_neg, Real.exp_log (by norm_num)]; norm_num]
       refine Real.exp_lt_exp.2 (neg_lt_neg ?_)
@@ -325,11 +325,11 @@ theorem archimedean_fiber_estimate : QuotientEntropyGivenProductBound := by
         rw [le_div_iff₀ hη]; nlinarith
       linarith
     rw [hThetaDef]; linarith
-  have hLogTheta3 : Real.log (1 / (2 * θ)) = 60 * Real.log 36 / η := by
+  have hLogInvTheta : Real.log (1 / (2 * θ)) = 60 * Real.log 36 / η := by
     rw [hThetaDef, show 2 * (Real.exp (-(60 * Real.log 36 / η)) / 2) = Real.exp (-(60 * Real.log 36 / η)) by ring,
       one_div, ← Real.exp_neg, neg_neg, Real.log_exp]
   obtain ⟨-, hbound⟩ := error_threshold_pos_and_bound (50 / θ ^ 2) η (by positivity) hη hEtaLe
-  have hLogLePow : errorThreshold (50 / θ ^ 2) η * (Module.finrank ℚ K + 1) * Real.log (2 * Module.finrank ℚ K + 2) ≤
+  have hBoundLe : errorThreshold (50 / θ ^ 2) η * (Module.finrank ℚ K + 1) * Real.log (2 * Module.finrank ℚ K + 2) ≤
       Real.log N := by
     refine le_trans ?_ hLogBound28
     have hd : (0 : ℝ) ≤ Module.finrank ℚ K + 1 := by positivity
@@ -338,51 +338,51 @@ theorem archimedean_fiber_estimate : QuotientEntropyGivenProductBound := by
   have hN1 : 1 ≤ N := Nat.succ_le_of_lt (hA.card_pos.trans_le hAN)
   have hNPos : (0 : ℝ) < N := by exact_mod_cast hN1
   have hm0 : 0 ≤ Real.log N := Real.log_nonneg (by exact_mod_cast hN1)
-  have hSizeBound34 : (36 : ℝ) ^ (15 * Real.log N / Real.log (1 / (2 * θ))) ≤ (N : ℝ) ^ (η / 4) := by
-    rw [hLogTheta3, Real.rpow_def_of_pos (by norm_num), Real.rpow_def_of_pos hNPos]
+  have hPowLe : (36 : ℝ) ^ (15 * Real.log N / Real.log (1 / (2 * θ))) ≤ (N : ℝ) ^ (η / 4) := by
+    rw [hLogInvTheta, Real.rpow_def_of_pos (by norm_num), Real.rpow_def_of_pos hNPos]
     apply le_of_eq
     congr 1
     field_simp
     ring
   set μ := FiniteDistribution.uniform2 (A ×ˢ B ×ˢ C) with hμ
-  have hApplyMain := prob_missing_place_scale_le hD η θ hη hTheta hFourAux4 A B C N hA hB hC hCNonneg hAN hBN hScaled hsum hSizeBound34
+  have hMain := prob_missing_place_scale_le hD η θ hη hThetaPos hThetaLt A B C N hA hB hC hCNonneg hAN hBN hScaled hsum hPowLe
   set k := ⌊50 * Real.log N ^ 2 / θ ^ 2⌋₊ with hk
   set r := Fintype.card (InfinitePlace K) with hr
-  have imported_bound_spec : #(μ.supp.image fun ω => Quotient.mk (archimedeanDyadicSetoid K) ω.2.2) ≤ N := by
+  have hCardLe : #(μ.supp.image fun ω => Quotient.mk (archimedeanDyadicSetoid K) ω.2.2) ≤ N := by
     refine le_trans ?_ hScaled
     refine le_trans (card_le_card ?_) (card_image_le (s := C) (f := Quotient.mk (archimedeanDyadicSetoid K)))
     intro q hq
     obtain ⟨ω, hω, rfl⟩ := mem_image.1 hq
     exact mem_image_of_mem _ (mem_product.1 (mem_product.1 hω).2).2
-  have hMainBound := condEntropy_le_of_good_fibers μ (uniform_is_probability _ (hA.product (hB.product hC)))
+  have hEntropy := condEntropy_le_of_good_fibers μ (uniform_is_probability _ (hA.product (hB.product hC)))
     (fun ω => Quotient.mk (archimedeanDyadicSetoid K) ω.2.2) (fun ω => (ω.1 * ω.2.2, ω.2.1))
     (fun ω => hasAllPlaceScales θ A B C ω.1 ω.2.1 ω.2.2) ((k + 1) ^ r) N (Nat.one_le_pow _ _ k.succ_pos)
-    (fun y => by convert card_fiber_classes_le hD θ hTheta hFourAux4 A B C N hAN hBN hScaled y; rfl) (by convert imported_bound_spec)
+    (fun y => by convert card_fiber_classes_le hD θ hThetaPos hThetaLt A B C N hAN hBN hScaled y; rfl) (by convert hCardLe)
   have hind := condEntropy_uniform_middle_eq A B C hA hB hC (fun p => Quotient.mk (archimedeanDyadicSetoid K) p.2)
     (fun p => p.1 * p.2)
   have hrd : r ≤ Module.finrank ℚ K := by
     rw [hr, InfinitePlace.card_eq_nrRealPlaces_add_nrComplexPlaces,
       ← InfinitePlace.card_add_two_mul_card_eq_rank]
     omega
-  have hfin := hbound (Module.finrank ℚ K) r (Real.log N) hrd hLogLePow
-  have hkBound5 : ((k + 1 : ℕ) : ℝ) ≤ 50 / θ ^ 2 * Real.log N ^ 2 + 1 := by
+  have hfin := hbound (Module.finrank ℚ K) r (Real.log N) hrd hBoundLe
+  have hKLe : ((k + 1 : ℕ) : ℝ) ≤ 50 / θ ^ 2 * Real.log N ^ 2 + 1 := by
     push_cast
     have : (k : ℝ) ≤ 50 * Real.log N ^ 2 / θ ^ 2 := Nat.floor_le (by positivity)
     rw [show 50 / θ ^ 2 * Real.log N ^ 2 = 50 * Real.log N ^ 2 / θ ^ 2 by ring]
     linarith
-  have hLogM2 : Real.log (((k + 1) ^ r : ℕ) : ℝ) ≤ r * Real.log (50 / θ ^ 2 * Real.log N ^ 2 + 1) := by
+  have hLogPowLe : Real.log (((k + 1) ^ r : ℕ) : ℝ) ≤ r * Real.log (50 / θ ^ 2 * Real.log N ^ 2 + 1) := by
     rw [Nat.cast_pow, Real.log_pow]
-    exact mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) hkBound5) (Nat.cast_nonneg _)
+    exact mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) hKLe) (Nat.cast_nonneg _)
   have hP : μ.hProb2 (fun ω => ¬ hasAllPlaceScales θ A B C ω.1 ω.2.1 ω.2.2) * Real.log N ≤
       (Module.finrank ℚ K + 1) * Real.exp (-(η / 4 * Real.log N)) * Real.log N := by
-    refine mul_le_mul_of_nonneg_right (hApplyMain.trans ?_) hm0
+    refine mul_le_mul_of_nonneg_right (hMain.trans ?_) hm0
     rw [Real.rpow_def_of_pos hNPos, show Real.log N * -(η / 4) = -(η / 4 * Real.log N) by ring]
     have : (r : ℝ) ≤ Module.finrank ℚ K := by exact_mod_cast hrd
     exact mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
   calc μ.condEntropy (fun ω => Quotient.mk (archimedeanDyadicSetoid K) ω.2.2) (fun ω => ω.1 * ω.2.2)
       = μ.condEntropy (fun ω => Quotient.mk (archimedeanDyadicSetoid K) ω.2.2) (fun ω => (ω.1 * ω.2.2, ω.2.1)) := hind.symm
     _ ≤ Real.log 2 + Real.log (((k + 1) ^ r : ℕ) : ℝ) +
-        μ.hProb2 (fun ω => ¬ hasAllPlaceScales θ A B C ω.1 ω.2.1 ω.2.2) * Real.log N := hMainBound
+        μ.hProb2 (fun ω => ¬ hasAllPlaceScales θ A B C ω.1 ω.2.1 ω.2.2) * Real.log N := hEntropy
     _ ≤ η / 70 * Real.log N := by linarith
 
 end ArithmeticResults.SumProduct2.ExplicitConstantsForm2

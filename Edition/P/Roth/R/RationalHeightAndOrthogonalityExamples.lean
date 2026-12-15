@@ -178,9 +178,11 @@ theorem large_height_with_zero_height_normal (t : ℕ) (B : ℝ) :
     have := congrFun h 0
     simp [coordinatePlaneVector] at this
   · rw [coordinate_lhs_zero_of_last_zero _ (by simp [coordinatePlaneVector]),
-      rat_relative_height_of_coord_one (coordinatePlaneVector N) 0 (by simp [coordinatePlaneVector]), sup_norm_coordinate_plane_vector N hN]
+      rat_relative_height_of_coord_one (coordinatePlaneVector N) 0 (by simp [coordinatePlaneVector]),
+          sup_norm_coordinate_plane_vector N hN]
     positivity
-  · rwa [rat_affine_height_of_coord_one (coordinatePlaneVector N) 0 (by simp [coordinatePlaneVector]), sup_norm_coordinate_plane_vector N hN]
+  · rwa [rat_affine_height_of_coord_one (coordinatePlaneVector N) 0 (by simp [coordinatePlaneVector]),
+      sup_norm_coordinate_plane_vector N hN]
   · intro h
     have := congrFun h 2
     simp [lastUnitVector] at this

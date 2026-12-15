@@ -21,10 +21,13 @@ private theorem lD_nonneg (F : Type) [Field F] [NumberField F] : 0 ≤ Arithmeti
 
 theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) (hr : 1 ≤ r) (y : 𝓞 F)
     (hy : y ≠ 0) :
-    ∃ (ζ α : 𝓞 F) (s : ℤ), s ≠ 0 ∧ ζ * α = s ∧ Real.log |(s : ℝ)| ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
+    ∃ (ζ α : 𝓞 F) (s : ℤ), s ≠ 0 ∧ ζ * α = s ∧ Real.log |(s : ℝ)| ≤ finrank ℚ F *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
         F ∧
-      ArithmeticCore.HeightElimination.logHouse (y * ζ ^ r) ≤ logNorm2 y / finrank ℚ F + r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
-      ArithmeticCore.HeightElimination.logHouse α ≤ ArithmeticCore.HeightElimination.logHouse y / r + finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+      ArithmeticCore.HeightElimination.logHouse (y * ζ ^ r) ≤ logNorm2 y / finrank ℚ F + r *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
+      ArithmeticCore.HeightElimination.logHouse α ≤ ArithmeticCore.HeightElimination.logHouse y / r + finrank ℚ F *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   classical
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
@@ -60,9 +63,11 @@ theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) 
     exact sub_nonpos.2 (hLogZetaLe w)
   have hWeightedNonpos : ∀ w, (w.mult : ℝ) * ρ w ≤ 0 := fun w ↦
     mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (hRhoNonpos w)
-  have hLogNormZetaEq : logNorm2 ζ = finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + ∑ w, (w.mult : ℝ) * ρ w := by
+  have hLogNormZetaEq : logNorm2 ζ = finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + ∑ w,
+      (w.mult : ℝ) * ρ w := by
     have e : ∀ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (ζ : F)) =
-        w.mult * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + w.mult * g w + w.mult * ρ w := fun w ↦ by rw [hRhoDef]; ring
+        w.mult * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + w.mult * g w + w.mult * ρ w :=
+            fun w ↦ by rw [hRhoDef]; ring
     rw [← sum_log_infinitePlace_eq_logAbsNorm ζ hZetaNeZero, Finset.sum_congr rfl fun w _ ↦ e w,
       Finset.sum_add_distrib, Finset.sum_add_distrib, hWeightedSumZero, ← Finset.sum_mul, hm, add_zero]
   have hWeightedSumLe : ∀ w, ∑ w', (w'.mult : ℝ) * ρ w' ≤ ρ w := fun w ↦ by

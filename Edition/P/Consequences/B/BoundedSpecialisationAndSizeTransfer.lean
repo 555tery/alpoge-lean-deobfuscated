@@ -74,7 +74,8 @@ theorem gen_theta_and_coordinates_eq_top {k K : Type} [Field k] [CharZero k] [Fi
 
 variable {k : Type} [Field k] {r : ℕ} {Index3 : Type} {ρ : Index3 → MvPolynomial (Fin (r + 1)) k}
 
-theorem exists_point_of_bounded [CharZero k] {G : ℕ → ℕ} (hG6 : BoundedSpecialisationLifting G) {θ : k} (hθ : IntermediateField.adjoin ℚ {θ} = ⊤)
+theorem exists_point_of_bounded [CharZero k] {G : ℕ → ℕ} (hG6 : BoundedSpecialisationLifting G) {θ : k} (hθ :
+    IntermediateField.adjoin ℚ {θ} = ⊤)
     {K : Type} [Field K] [CharZero K] [Algebra k K] {ξ : Fin (r + 1) → K}
     (hξ : IntermediateField.adjoin k (Set.range ξ) = ⊤) {τ : Type} [Fintype τ] (y : τ → K)
     (hy : AlgebraicIndependent ℚ y) (n : ℕ) (hcard : Fintype.card τ ≤ n) (hr : r + 2 ≤ n)
@@ -84,7 +85,8 @@ theorem exists_point_of_bounded [CharZero k] {G : ℕ → ℕ} (hG6 : BoundedSpe
       ∀ (F : Type) [Field F] [Algebra k F] (x : Fin (r + 1) → F),
         (∀ p : MvPolynomial (Fin (r + 1)) k, aeval ξ p = 0 → aeval x p = 0) →
         aeval (fun v : Option (Fin (r + 1)) => v.elim (algebraMap k F θ) x) h ≠ 0 →
-        ∃ hNormLe9 : ArithmeticCore.V.RationalPoint2 K F, HasFiniteFieldModel n y hNormLe9 ∧ hNormLe9.val (algebraMap k K θ) = algebraMap k F θ ∧
+        ∃ hNormLe9 : ArithmeticCore.V.RationalPoint2 K F, HasFiniteFieldModel n y hNormLe9 ∧
+            hNormLe9.val (algebraMap k K θ) = algebraMap k F θ ∧
           ∀ l, hNormLe9.val (ξ l) = x l := by
   classical
   let E : IndependentParameterField := ⟨K, τ, y, hy⟩
@@ -171,7 +173,8 @@ theorem alg_of_size_of_bounded_relation {k K τ : Type} [Field k] [Field K] [Alg
     exact h2
 
 theorem mem_and_val_aeval_specialise {k K F : Type} [Field k] [Field K] [Field F] [Algebra k K] [Algebra k F]
-    (z : ArithmeticCore.V.RationalPoint2 K F) {θ : k} (hθ : algebraMap k K θ ∈ z.A) (hThetaAux5 : z.val (algebraMap k K θ) = algebraMap k F θ)
+    (z : ArithmeticCore.V.RationalPoint2 K F) {θ : k} (hθ : algebraMap k K θ ∈ z.A) (hThetaAux5 :
+        z.val (algebraMap k K θ) = algebraMap k F θ)
     {r : ℕ} (u : Fin (r + 1) → K) (hu : ∀ l, u l ∈ z.A) (p : MvPolynomial (Option (Fin (r + 1))) ℤ) :
     aeval u (specialise2 θ p) ∈ z.A ∧ z.val (aeval u (specialise2 θ p)) = aeval (fun l => z.val (u l)) (specialise2 θ p) := by
   rw [aeval_specialise6, aeval_specialise6]

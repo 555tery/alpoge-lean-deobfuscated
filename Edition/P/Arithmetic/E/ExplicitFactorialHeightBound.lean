@@ -15,7 +15,7 @@ def sourceAbcRelativeFixedDegree : Prop := ∀ r n : ℕ,
 
 def SharpInequalityFixedDegree2 : Prop := ∀ d n : ℕ, SharpInequalityAt2 d (1 / (n + 1)) (2 ^ 2 ^ ((d + 3).factorial ^ 160 * (n + 2) ^ 2) : ℕ)
 
-theorem rational_bound_of_relative_bound (h : sourceAbcRelativeFixedDegree) : SharpInequalityFixedDegree2 := fun d n F _ _ hF x h₀ h₁ => by
+theorem absolute_degree_abc_of_relative_degree_abc (h : sourceAbcRelativeFixedDegree) : SharpInequalityFixedDegree2 := fun d n F _ _ hF x h₀ h₁ => by
   have := h d n ℚ F hF x h₀ h₁
   rw [hF] at this
   simpa [discr_rat] using this

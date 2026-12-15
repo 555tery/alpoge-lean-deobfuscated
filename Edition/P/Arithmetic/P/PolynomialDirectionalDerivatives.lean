@@ -10,7 +10,7 @@ public import P.Arithmetic.S.SmallPolynomialClosure
 
 noncomputable section
 namespace ArithmeticCore.One.PolynomialDirectionalCalculus
-open MvPolynomial ArithmeticCore.UniformSelection.HeightDescent
+open MvPolynomial ArithmeticCore.UniformSelection.PolyNorms
 
 section FiniteIndex2
 variable {τ : Type} [Fintype τ]

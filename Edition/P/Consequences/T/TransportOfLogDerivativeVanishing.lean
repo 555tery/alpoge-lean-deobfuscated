@@ -63,7 +63,7 @@ theorem deriv_vanish_of_log_relations_map (S : ProductCompatibility) {Ω Ω' : T
     (K : IntermediateField S.E Ω) (f : K →ₐ[S.E] Ω') {P : S.G.RationalPoint2 Ω} {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → Ω}
     (hP : P.Has2 ξ) (ho : S.ω.InChart2 o ξ) (hXiMem8 : ∀ l, ξ l ∈ K) {p : ℕ}
     (lam : Fin p → Fin S.ω.g → S.E) (z : K)
-    (hVanish2 : ∀ D : Derivation S.E Ω Ω, (∀ i, ∑ a, lam i a • S.logDerivative D P a = 0) → D z = 0)
+    (hKill3 : ∀ D : Derivation S.E Ω Ω, (∀ i, ∑ a, lam i a • S.logDerivative D P a = 0) → D z = 0)
     {P' : S.G.RationalPoint2 Ω'} (hP' : P'.Has2 fun l => f ⟨ξ l, hXiMem8 l⟩) (D : Derivation S.E Ω' Ω')
     (hD : ∀ i, ∑ a, lam i a • S.logDerivative D P' a = 0) : D (f z) = 0 := by
   have : CharZero S.E := charZero_of_injective_algebraMap (algebraMap S.k S.E).injective
@@ -83,7 +83,7 @@ theorem deriv_vanish_of_log_relations_map (S : ProductCompatibility) {Ω Ω' : T
     apply hEllSpec4
     apply (algebraMap K Ω).injective
     rw [map_zero, ← hWitness]
-    refine hVanish2 derivCoeffs3 fun i => ?_
+    refine hKill3 derivCoeffs3 fun i => ?_
     rw [sum_log_deriv_eq_mapped_chart_sum S K K.val hxc hP derivCoeffs3 lam i, ← map_zero (algebraMap K Ω), ← hTripleFormZero i, linear_map_weighted_kaehler_form]
     simp only [map_sum, map_mul, smul_eq_mul]
     exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun l _ => by rw [← hWitness]; rfl

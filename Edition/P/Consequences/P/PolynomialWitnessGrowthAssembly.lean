@@ -27,7 +27,8 @@ theorem result_of_polynomial_witnesses : LocalHeightBoundStatement := by
   let X : LocalHeightBoundStatement.WeightedCopyFamily r p γ K := ⟨W, U, T, D, Λ, o, q, J⟩
   have hX : X.satisfiesStageHypotheses g := ⟨hcard, hgen, hind, hAtomCount2, hDual, hq, hXiBase, hRecover, hf, hJac⟩
   obtain ⟨h, hb, hW, hBounded3⟩ := X.exists_polynomial_height_bound hIndexJ.1 hT hX
-  refine ⟨h, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ ℤ _ _ h h).1 (iterate_le_of_iterated_lift hIndexJ (by norm_num) le_rfl) hb, hW, ?_⟩
+  refine ⟨h, (ArithmeticCore.V.Vojta.polynomial_bound_properties2 _ ℤ _ _ h h).1 (iterate_le_of_iterated_lift hIndexJ
+      (by norm_num) le_rfl) hb, hW, ?_⟩
   intro F _ _ c x hs hh V hV
   refine (hBounded3 F c x hs hh V hV).trans ?_
   have hV0 : 0 ≤ ∑ u ∈ V, Real.log (Ideal.absNorm u.maximalIdeal.asIdeal) + ∑ j, logHeight₁ (c j) :=

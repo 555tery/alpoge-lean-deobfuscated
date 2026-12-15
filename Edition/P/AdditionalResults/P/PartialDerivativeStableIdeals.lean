@@ -18,7 +18,7 @@ private theorem degree_add_single_one {ι : Type*} (m : ι →₀ ℕ) (i : ι) 
     ((m + Finsupp.single i 1).sum fun _ e => e) = (m.sum fun _ e => e) + 1 := by
   rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl]
 
-private theorem pderiv_total_degree_lt {k ι : Type*} [Field k] (p : MvPolynomial ι k) (i : ι)
+private theorem totalDegree_pderiv_lt4 {k ι : Type*} [Field k] (p : MvPolynomial ι k) (i : ι)
     (hp : pderiv i p ≠ 0) : (pderiv i p).totalDegree < p.totalDegree := by
   have key : ∀ m ∈ (pderiv i p).support, (m.sum fun _ e => e) < p.totalDegree := by
     intro m hm
@@ -36,17 +36,17 @@ private theorem pderiv_total_degree_lt {k ι : Type*} [Field k] (p : MvPolynomia
 theorem ideal_stable_pderiv_eq_top {k ι : Type*} [Field k] [CharZero k] (J : Ideal (MvPolynomial ι k))
     (hIndexJ : ∀ i, ∀ p ∈ J, MvPolynomial.pderiv i p ∈ J) (h0 : J ≠ ⊥) : J = ⊤ := by
   classical
-  obtain ⟨p, hProjAux, hp0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h0
-  suffices H : ∀ n, ∀ p ∈ J, p ≠ 0 → p.totalDegree = n → J = ⊤ from H _ p hProjAux hp0 rfl
+  obtain ⟨p, hpMem13, hp0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h0
+  suffices H : ∀ n, ∀ p ∈ J, p ≠ 0 → p.totalDegree = n → J = ⊤ from H _ p hpMem13 hp0 rfl
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-  intro p hProjAux hp0 hn
+  intro p hpMem13 hp0 hn
   by_cases hd : p.totalDegree = 0
   · rw [totalDegree_eq_zero_iff_eq_C] at hd
     have hc : p.coeff 0 ≠ 0 := fun h => hp0 (by rw [hd, h, map_zero])
-    rw [hd] at hProjAux
-    exact Ideal.eq_top_of_isUnit_mem _ hProjAux (hc.isUnit.map C)
+    rw [hd] at hpMem13
+    exact Ideal.eq_top_of_isUnit_mem _ hpMem13 (hc.isUnit.map C)
   · obtain ⟨m, hm, hmax⟩ := Finset.exists_mem_eq_sup p.support
       ((support_nonempty (p := p)).mpr hp0) fun s => s.sum fun _ e => e
     have hm0 : m ≠ 0 := by
@@ -60,6 +60,6 @@ theorem ideal_stable_pderiv_eq_top {k ι : Type*} [Field k] [CharZero k] (J : Id
       have := congrArg (fun q => q.coeff (m - Finsupp.single i 1)) h
       rw [coeff_pderiv, tsub_add_cancel_of_le hle] at this
       exact mul_ne_zero (mem_support_iff.mp hm) (Nat.cast_add_one_ne_zero _) (this.trans (by simp))
-    exact ih _ (hn ▸ pderiv_total_degree_lt p i hd') _ (hIndexJ i p hProjAux) hd' rfl
+    exact ih _ (hn ▸ totalDegree_pderiv_lt4 p i hd') _ (hIndexJ i p hpMem13) hd' rfl
 
 end CotangentLifting

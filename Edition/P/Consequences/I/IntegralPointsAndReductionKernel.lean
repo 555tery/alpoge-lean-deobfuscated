@@ -75,7 +75,8 @@ theorem congruent_sub (hO : S.IntegralGroupLaw O) {p p' q q' : S.G.RationalPoint
   have hApprox2 : ∀ l, O.valuation (aeval (Sum.elim x y) (S.G.law j l) - aeval (Sum.elim x' y') (S.G.law j l)) < 1 :=
     fun l => aeval_sub_valuation_lt_one O _ (fun α => hO.1 j l α) (fun s => by cases s <;> simp [hxp.1, hyp.1])
       (fun s => by cases s <;> simp [hxIntegral2.1, hyIntegral2.1]) (fun s => by cases s <;> simp [hxx, hYY])
-  exact ⟨_, _, has_difference_of_integral_law hx hy hj, has_difference_of_integral_law hx' hy' (integral_rep_of_congruent hj hApprox2), hj, hApprox2⟩
+  exact ⟨_, _, has_difference_of_integral_law hx hy hj, has_difference_of_integral_law hx' hy'
+      (integral_rep_of_congruent hj hApprox2), hj, hApprox2⟩
 
 theorem integral_sub2 (hO : S.IntegralGroupLaw O) {p q : S.G.RationalPoint2 S.E} (hp : S.Integral O p) (hq : S.Integral O q) :
     S.Integral O (p - q) :=

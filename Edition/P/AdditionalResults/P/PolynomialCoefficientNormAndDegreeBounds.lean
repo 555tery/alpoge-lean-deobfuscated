@@ -25,7 +25,7 @@ theorem coeff_norm_eq_sum_of_support_subset8 (f : MvPolynomial σ ℤ) (S : Fins
   rw [notMem_support_iff.mp hm]
   rfl
 
-theorem mv_coeff_norm_add_le (f g : MvPolynomial σ ℤ) : mvPolynomialCoeffNorm (f + g) ≤ mvPolynomialCoeffNorm f + mvPolynomialCoeffNorm g := by
+theorem coeffNorm_add_le9 (f g : MvPolynomial σ ℤ) : mvPolynomialCoeffNorm (f + g) ≤ mvPolynomialCoeffNorm f + mvPolynomialCoeffNorm g := by
   classical
   rw [coeff_norm_eq_sum_of_support_subset8 (f + g) (f.support ∪ g.support) support_add,
     coeff_norm_eq_sum_of_support_subset8 f (f.support ∪ g.support) Finset.subset_union_left,
@@ -40,9 +40,9 @@ theorem coeff_norm_sum_le7 {ι : Type} (s : Finset ι) (f : ι → MvPolynomial 
   classical
   induction s using Finset.induction_on with
   | empty => simp [mvPolynomialCoeffNorm]
-  | insert a s has_transfer ih =>
-    rw [Finset.sum_insert has_transfer, Finset.sum_insert has_transfer]
-    exact (mv_coeff_norm_add_le _ _).trans (Nat.add_le_add_left ih _)
+  | insert a s isUnit_of_commutesWithCalc ih =>
+    rw [Finset.sum_insert isUnit_of_commutesWithCalc, Finset.sum_insert isUnit_of_commutesWithCalc]
+    exact (coeffNorm_add_le9 _ _).trans (Nat.add_le_add_left ih _)
 
 theorem coeff_norm_monomial4 (m : σ →₀ ℕ) (c : ℤ) : mvPolynomialCoeffNorm (monomial m c) = c.natAbs := by
   classical
@@ -82,11 +82,11 @@ theorem coeff_norm_prod_le4 {ι : Type} (s : Finset ι) (f : ι → MvPolynomial
   classical
   induction s using Finset.induction_on with
   | empty => simpa using (coeff_norm_one_le2 (σ := σ))
-  | insert a s has_transfer ih =>
-    rw [Finset.prod_insert has_transfer, Finset.prod_insert has_transfer]
+  | insert a s isUnit_of_commutesWithCalc ih =>
+    rw [Finset.prod_insert isUnit_of_commutesWithCalc, Finset.prod_insert isUnit_of_commutesWithCalc]
     exact (coeff_norm_mul_le4 _ _).trans (Nat.mul_le_mul_left _ ih)
 
-theorem exponent_le_sum_exponents (m : σ →₀ ℕ) (i : σ) : m i ≤ m.sum fun _ e => e := by
+theorem le_sum2 (m : σ →₀ ℕ) (i : σ) : m i ≤ m.sum fun _ e => e := by
   by_cases hi : i ∈ m.support
   · exact Finset.single_le_sum (f := fun j => m j) (fun _ _ => Nat.zero_le _) hi
   · rw [Finsupp.notMem_support_iff.mp hi]
@@ -128,7 +128,7 @@ theorem polynomial_partial_derivative_bounds : PolynomialPartialDerivativeBounds
   · rw [show mvPolynomialCoeffNorm f = ∑ m ∈ f.support, (f.coeff m).natAbs from rfl, Finset.mul_sum]
     refine Finset.sum_le_sum fun m hm => ?_
     rw [coeff_norm_monomial4, Int.natAbs_mul, Int.natAbs_natCast, Nat.mul_comm]
-    exact Nat.mul_le_mul_right _ ((exponent_le_sum_exponents m i).trans (le_totalDegree hm))
+    exact Nat.mul_le_mul_right _ ((le_sum2 m i).trans (le_totalDegree hm))
   · refine totalDegree_finsetSum_le fun m hm => ?_
     exact (totalDegree_monomial_le _ _).trans ((sum_exponents_sub_le m (Finsupp.single i 1)).trans (le_totalDegree hm))
 
@@ -139,7 +139,7 @@ theorem polynomial_substitution_bounds : PolynomialSubstitutionBounds := by
     rw [map_sum]
     simp only [bind₁_monomial]
   rw [e]
-  refine ⟨fun M hM hLamBound => (coeff_norm_sum_le7 _ _).trans ?_, fun hdeg => ?_⟩
+  refine ⟨fun M hM hEntryBound => (coeff_norm_sum_le7 _ _).trans ?_, fun hArg => ?_⟩
   · rw [show mvPolynomialCoeffNorm f = ∑ m ∈ f.support, (f.coeff m).natAbs from rfl, Finset.sum_mul]
     refine Finset.sum_le_sum fun m hm => ?_
     refine (coeff_norm_mul_le4 _ _).trans ?_
@@ -149,7 +149,7 @@ theorem polynomial_substitution_bounds : PolynomialSubstitutionBounds := by
         ≤ ∏ i ∈ m.support, mvPolynomialCoeffNorm (lam i ^ m i) := coeff_norm_prod_le4 _ _
       _ ≤ ∏ i ∈ m.support, M ^ m i :=
           Finset.prod_le_prod₀ (fun _ _ => Nat.zero_le _)
-            (fun i _ => (coeff_norm_pow_le3 _ _).trans (Nat.pow_le_pow_left (hLamBound i) _))
+            (fun i _ => (coeff_norm_pow_le3 _ _).trans (Nat.pow_le_pow_left (hEntryBound i) _))
       _ = M ^ (∑ i ∈ m.support, m i) := Finset.prod_pow_eq_pow_sum _ _ _
       _ ≤ M ^ f.totalDegree := Nat.pow_le_pow_right hM (le_totalDegree hm)
   · refine totalDegree_finsetSum_le fun m hm => ?_
@@ -159,7 +159,7 @@ theorem polynomial_substitution_bounds : PolynomialSubstitutionBounds := by
     calc ∑ i ∈ m.support, (lam i ^ m i).totalDegree
         ≤ ∑ i ∈ m.support, m i :=
           Finset.sum_le_sum fun i _ =>
-            (totalDegree_pow _ _).trans (by simpa using Nat.mul_le_mul_left (m i) (hdeg i))
+            (totalDegree_pow _ _).trans (by simpa using Nat.mul_le_mul_left (m i) (hArg i))
       _ ≤ f.totalDegree := le_totalDegree hm
 
 end CyclicIsogenyBounds.G

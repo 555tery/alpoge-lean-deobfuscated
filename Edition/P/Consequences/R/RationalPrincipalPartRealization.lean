@@ -61,7 +61,8 @@ private theorem HasMatrixLaurentExpansion.increase_pole_bound {F : Matrix (Fin 2
     · ring
   exact (hasSum_nat_add_iff' B).mp h2
 
-theorem HasMatrixLaurentExpansion.coeffs_unique {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A A' : ℕ} {c c' : ℤ → Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ}
+theorem HasMatrixLaurentExpansion.coeffs_unique {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ} {A A' : ℕ} {c c' : ℤ →
+    Matrix (Fin 2) (Fin 2) (ZMod p) → ℂ}
     (h : HasMatrixLaurentExpansion F A c) (h' : HasMatrixLaurentExpansion F A' c') : c = c' := by
   have e1 := h.increase_pole_bound A'
   have e2 := h'.increase_pole_bound A

@@ -139,7 +139,8 @@ theorem exists_distinct_and_inv_sum_valuation (hp : Odd p) (p1 : 1 < p) (d1 : �
   · exact valuation_inv_sum_mixed_roots p1 hx (small a) b
   · exact valuation_inv_sum_small_roots hp hx h2 a b
 
-theorem exists_invariant_valuation_one (hp : p.Prime) (Γ : Subgroup (RingAut ℂ)) {R : Set ℂ} (f : R.Finite) (hR : ∀ σ ∈ Γ, ∀ z ∈ R, σ z ∈ R)
+theorem exists_invariant_valuation_one (hp : p.Prime) (Γ : Subgroup (RingAut ℂ)) {R : Set ℂ} (f : R.Finite) (hR :
+    ∀ σ ∈ Γ, ∀ z ∈ R, σ z ∈ R)
     {N : ℕ} (hN : ∀ σ ∈ Γ, ∀ z ∈ R, (σ ^ N) z = z) (shiftedPoint : ¬p ∣ N) (hz : z ∈ R) (hz' : z' ∈ R) (n : z ≠ z')
     (hWitness : ∀ a ∈ R, ∀ b ∈ R, a ≠ b → O.valuation (a⁻¹ + b⁻¹) ^ p * O.valuation x = 1) :
     ∃ F m, ¬p ∣ m ∧ (∀ σ ∈ Γ, σ F = F) ∧ O.valuation (F ^ p * x ^ m) = 1 := by

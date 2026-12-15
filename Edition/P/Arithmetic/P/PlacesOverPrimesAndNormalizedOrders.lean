@@ -11,7 +11,7 @@ public import P.Arithmetic.R.RationalValuationThresholdEquivalence
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent.HeightBoundFromLocalEstimates
+namespace ArithmeticCore.UniformSelection.PolyNorms.HeightBoundFromLocalEstimates
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 
 variable {L F : Type} [Field L] [NumberField L] [Field F] [NumberField F]
@@ -174,4 +174,4 @@ theorem finrank_le_card_galois_aut [IsGalois ℚ L] (σ : F →ₐ[ℚ] L) : Mod
   rw [IsGalois.card_aut_eq_finrank]
   exact LinearMap.finrank_le_finrank_of_injective (f := σ.toLinearMap) σ.toRingHom.injective
 
-end ArithmeticCore.UniformSelection.HeightDescent.HeightBoundFromLocalEstimates
+end ArithmeticCore.UniformSelection.PolyNorms.HeightBoundFromLocalEstimates

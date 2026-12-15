@@ -20,7 +20,8 @@ def PrimeBoundOfStableTorsionLines : Prop :=
       galoisAction W σ T ∈ AddSubgroup.zmultiples T) → p ≤ 12 * finrank F K * finrank ℚ F
 
 def StableLinePrimeBoundOfThetaInputs : Prop :=
-  TruncatedXAdditionLaw → VariableChangePointEquivalence → GeometricTorsionProductIdentity → ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation →
+  TruncatedXAdditionLaw → VariableChangePointEquivalence → GeometricTorsionProductIdentity →
+      ThetaTorsionGaloisRealization → ThetaWeightExists → FiniteWeilRepresentation →
     BoundedFundamentalDomainModulus → PrimeBoundOfStableTorsionLines
 
 def SmallJHeightOrRadicalOfSmallImage : Prop :=
@@ -29,7 +30,8 @@ def SmallJHeightOrRadicalOfSmallImage : Prop :=
       ht (jInv2 W) ≤ log p ^ 21 ∨ logarithmicRadical2 (jInv2 W / 1728) ≤ 47 / 48 * ht (jInv2 W) + log p ^ 4
 
 def JHeightOrRadicalOfImageEstimates : Prop :=
-  GeometricTorsionProductIdentity → GLTwoSubgroupDichotomy → PrimeToPSubgroupClassification → TorsionLocalHeightBound → InertiaActionOfDiscriminantOrder → NumberFieldHeights →
+  GeometricTorsionProductIdentity → GLTwoSubgroupDichotomy → PrimeToPSubgroupClassification → TorsionLocalHeightBound →
+      InertiaActionOfDiscriminantOrder → NumberFieldHeights →
     StableLinePairHeightOrAuxiliary → PrimeBoundOfStableTorsionLines → heightOrRadicalBound →
     (∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) (p : ℕ), W.Δ ≠ 0 → p.Prime →
       3 ≤ p → ¬ GaloisImageContainsSL W p → logDenominatorRadical (jInv2 W) ≤ 2 / (p + 1) * ht (jInv2 W) + 80) →

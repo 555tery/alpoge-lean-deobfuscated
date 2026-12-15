@@ -407,7 +407,7 @@ private lemma norm_eds_conservation
 end EllipticDivisibility
 
 
-section SaturatedFiltration
+section CurveCells
 
 variable {K : Type} [Field K] (W : WeierstrassCurve K) (x y : K)
 
@@ -483,7 +483,7 @@ private lemma psi_three_ne_zero_of_psi_two_zero (h : W.toAffine.Nonsingular x y)
   rw [key, neg_ne_zero]
   exact pow_ne_zero 2 (sub_ne_zero.mpr hX)
 
-end SaturatedFiltration
+end CurveCells
 
 private lemma norm_eds_recurrence_of_input (hW : NormEDSIsElliptic) {R : Type} [CommRing R]
     (b c d : R) (m : ℤ) :

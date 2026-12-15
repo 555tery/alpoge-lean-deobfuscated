@@ -21,7 +21,9 @@ private theorem integerLogHeight_le_of_log_abs_le {n : ℤ} (hn : n ≠ 0) {B : 
   (integerLogHeight_eq_log_abs n hn).trans_le h
 
 private theorem integerLogHeight_five_mul_le (a b c e f : ℤ) :
-    ArithmeticCore.integerLogHeight (a * b * c * e * f) ≤ ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b + ArithmeticCore.integerLogHeight c + ArithmeticCore.integerLogHeight e + ArithmeticCore.integerLogHeight f := by
+    ArithmeticCore.integerLogHeight (a * b * c * e * f) ≤ ArithmeticCore.integerLogHeight a +
+        ArithmeticCore.integerLogHeight b + ArithmeticCore.integerLogHeight c + ArithmeticCore.integerLogHeight e +
+        ArithmeticCore.integerLogHeight f := by
   linarith [integerLogHeight_mul_le (a * b * c * e) f, integerLogHeight_mul_le (a * b * c) e, integerLogHeight_mul_le (a * b)
       c,
     integerLogHeight_mul_le a b]
@@ -35,15 +37,22 @@ private theorem reduced_factor_product_ne_zero {F : Type} [Field F] [NumberField
 theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F] (r : ℕ) (hr : 2 ≤ r) (δ : ℝ)
     (X : F) (R : IntegralRelationData F r) (hR : R.AdmissibleBounds X)
     (hGapLe : δ * StatementData.ht X - (7 * finrank ℚ F + 5) ≤ StatementData.ht X - StatementData.logarithmicRadical2 X)
-    (hBound16 : (heightThreshold3 (finrank ℚ F) r : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ StatementData.ht X) :
-    relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.c ≠ 0 ∧ relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.m ≠ 0 ∧
-      finrank ℚ F * (StatementData.ht X - heightThreshold3 (finrank ℚ F) r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ≤
+    (hBound16 : (heightThreshold3 (finrank ℚ F) r : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤
+        StatementData.ht X) :
+    relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.c ≠ 0 ∧
+        relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.m ≠ 0 ∧
+      finrank ℚ F * (StatementData.ht X - heightThreshold3 (finrank ℚ F) r *
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ≤
         ArithmeticCore.integerLogHeight (Algebra.norm ℤ (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.c)) ∧
-      finrank ℚ F * (ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.prodA) + ArithmeticCore.HeightElimination.logHouse (relationAssignment R
+      finrank ℚ F * (ArithmeticCore.HeightElimination.logHouse (relationAssignment R
+          ArithmeticCore.HeightElimination.AuxVar2.prodA) + ArithmeticCore.HeightElimination.logHouse
+          (relationAssignment R
           ArithmeticCore.HeightElimination.AuxVar2.prodB) + StatementData.ht X * (δ - 6 / r) -
-          heightThreshold3 (finrank ℚ F) r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ (relationAssignment R
+          heightThreshold3 (finrank ℚ F) r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ≤
+              ArithmeticCore.integerLogHeight (Algebra.norm ℤ (relationAssignment R
               ArithmeticCore.HeightElimination.AuxVar2.energy)) ∧
-      ArithmeticCore.integerLogHeight (Algebra.norm ℤ (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.energy)) ≤ 10 * finrank ℚ F * StatementData.ht
+      ArithmeticCore.integerLogHeight (Algebra.norm ℤ (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.energy)) ≤
+          10 * finrank ℚ F * StatementData.ht
           X := by
   obtain ⟨hna, hnb, hnc, hsa, hsb, hsc⟩ := R.hn
   have hL : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := one_le_onePlusLogAbsDiscriminant F
@@ -60,20 +69,26 @@ theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F
   have hC : (heightThreshold3 (finrank ℚ F) r : ℝ) =
       100 * ((bezoutConstant (finrank ℚ F) : ℝ) + ((finrank ℚ F : ℝ) + 1) * (r : ℝ) ^ 4) := by
     simp [heightThreshold3]
-  have hRankLDProductLe : (r : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ≤ (r : ℝ) ^ 4 * (finrank ℚ F *
+  have hRankLDProductLe : (r : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ≤ (r :
+      ℝ) ^ 4 * (finrank ℚ F *
       ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) :=
     mul_le_mul_of_nonneg_right hRLeFourth (by positivity)
   have hPowLeMulLD : (r : ℝ) ^ 4 ≤ (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := le_mul_of_one_le_right
       (by positivity) hL
-  have hRankLeRankMulLD : (finrank ℚ F : ℝ) ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := le_mul_of_one_le_right
+  have hRankLeRankMulLD : (finrank ℚ F : ℝ) ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
+      le_mul_of_one_le_right
       (by positivity) hL
-  have hRankMulNonneg : 0 ≤ (finrank ℚ F : ℝ) * ((r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by positivity
-  have hRMulLDLe : (r : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
+  have hRankMulNonneg : 0 ≤ (finrank ℚ F : ℝ) * ((r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
+      F) := by positivity
+  have hRMulLDLe : (r : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ (r : ℝ) ^ 4 *
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
       mul_le_mul_of_nonneg_right hRLeFourth (by positivity)
-  have hHeightParamBound : 100 * ((finrank ℚ F : ℝ) + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ bezoutConstant (finrank ℚ F) *
+  have hHeightParamBound : 100 * ((finrank ℚ F : ℝ) + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤
+      bezoutConstant (finrank ℚ F) *
       ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
     mul_le_mul_of_nonneg_right (by rw [hE]; linarith) (by linarith)
-  have hThresholdMulLDEq : (heightThreshold3 (finrank ℚ F) r : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F = 100 * (bezoutConstant (finrank ℚ
+  have hThresholdMulLDEq : (heightThreshold3 (finrank ℚ F) r :
+      ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F = 100 * (bezoutConstant (finrank ℚ
       F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) +
       100 * (finrank ℚ F * ((r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)) + 100 * ((r : ℝ) ^ 4 *
           ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
@@ -82,7 +97,8 @@ theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F
     simp only [IntegralRelationData.commonMultiplier]; positivity
   have hμ : (R.scale_transfer_props : 𝓞 F) ≠ 0 := Int.cast_ne_zero.mpr (mul_ne_zero hsc hM₁)
   have hMuMulMNeZero : (R.scale_transfer_props : 𝓞 F) * R.commonMultiplier ≠ 0 := mul_ne_zero hμ (Int.cast_ne_zero.mpr hM₁)
-  have zc : relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.c = (R.scale_transfer_props : 𝓞 F) * R.commonMultiplier * R.c := rfl
+  have zc : relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.c = (R.scale_transfer_props :
+      𝓞 F) * R.commonMultiplier * R.c := rfl
   have hAssignmentZeta : relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.prodA =
       ((R.scale_transfer_props * R.betaProduct ^ r * R.hInPolar * R.nb * R.nc : ℤ) : 𝓞 F) * (R.a * R.ζ ^ r) := by
     have hFactorEqA : (R.hInPolar : 𝓞 F) * R.a = R.factorProductA * R.a₂ := R.hFactorEqA
@@ -95,7 +111,8 @@ theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F
     change (R.scale_transfer_props : 𝓞 F) * R.factorProductB * R.scaledCofactorB = _
     simp only [IntegralRelationData.scaledCofactorB]; push_cast
     linear_combination (-((R.scale_transfer_props : 𝓞 F) * R.ξ ^ r * (R.alphaProduct : 𝓞 F) ^ r * R.hInPolar * R.nc)) * hFactorEqB
-  have hMZeroHeight : ArithmeticCore.integerLogHeight R.M₀ ≤ ((finrank ℚ F : ℝ) + bezoutConstant (finrank ℚ F)) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
+  have hMZeroHeight : ArithmeticCore.integerLogHeight R.M₀ ≤ ((finrank ℚ F : ℝ) + bezoutConstant (finrank ℚ F)) *
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
       F :=
     integerLogHeight_le_of_log_abs_le hsc (by linarith [hR.hLogMUpper2, hR.gcd])
   have hHeightSa := integerLogHeight_le_of_log_abs_le hsa hR.hBalanceA.1
@@ -106,25 +123,31 @@ theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F
   have hRMulHeightSa := mul_le_mul_of_nonneg_left hHeightSa (Nat.cast_nonneg r)
   have hRMulHeightSb := mul_le_mul_of_nonneg_left lsb (Nat.cast_nonneg r)
   have hMuHeightLe : ArithmeticCore.integerLogHeight R.scale_transfer_props ≤
-      ArithmeticCore.integerLogHeight R.M₀ + ArithmeticCore.integerLogHeight (R.alphaProduct ^ r * R.betaProduct ^ r * R.hInPolar * R.nb * R.nc) :=
+      ArithmeticCore.integerLogHeight R.M₀ + ArithmeticCore.integerLogHeight (R.alphaProduct ^ r * R.betaProduct ^ r *
+          R.hInPolar * R.nb * R.nc) :=
     integerLogHeight_mul_le _ _
   have hPowPair := integerLogHeight_five_mul_le (R.alphaProduct ^ r) (R.betaProduct ^ r) R.hInPolar R.nb R.nc
   have hHeightSaPow := integerLogHeight_pow_le R.alphaProduct r
   have hHeightSbPow := integerLogHeight_pow_le R.betaProduct r
-  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = ((finrank ℚ F : ℝ) + bezoutConstant (finrank ℚ F)) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = ((finrank ℚ F : ℝ) + bezoutConstant (finrank ℚ F)) *
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
       F +
       3 * r * finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + 6 * (r : ℝ) ^ 4 * finrank ℚ F *
           ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := ⟨_, rfl⟩
-  have hZetaCoeffHeightLe : ArithmeticCore.integerLogHeight (R.scale_transfer_props * R.betaProduct ^ r * R.hInPolar * R.nb * R.nc) ≤ K := by
+  have hZetaCoeffHeightLe : ArithmeticCore.integerLogHeight (R.scale_transfer_props * R.betaProduct ^ r *
+      R.hInPolar * R.nb * R.nc) ≤ K := by
     have := integerLogHeight_five_mul_le R.scale_transfer_props (R.betaProduct ^ r) R.hInPolar R.nb R.nc
     linarith
-  have hXiCoeffHeightLe : ArithmeticCore.integerLogHeight (R.scale_transfer_props * R.alphaProduct ^ r * R.hInPolar * R.nb * R.nc) ≤ K := by
+  have hXiCoeffHeightLe : ArithmeticCore.integerLogHeight (R.scale_transfer_props * R.alphaProduct ^ r *
+      R.hInPolar * R.nb * R.nc) ≤ K := by
     have := integerLogHeight_five_mul_le R.scale_transfer_props (R.alphaProduct ^ r) R.hInPolar R.nb R.nc
     linarith
-  have ha₀ : ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.prodA) ≤ K + ArithmeticCore.HeightElimination.logHouse (R.a * R.ζ ^ r) := by
+  have ha₀ : ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.prodA) ≤
+      K + ArithmeticCore.HeightElimination.logHouse (R.a * R.ζ ^ r) := by
     rw [hAssignmentZeta]; linarith [logHouse_mul_le ((R.scale_transfer_props * R.betaProduct ^ r * R.hInPolar * R.nb * R.nc : ℤ) : 𝓞 F)
       (R.a * R.ζ ^ r), logHouse_intCast (F := F) (R.scale_transfer_props * R.betaProduct ^ r * R.hInPolar * R.nb * R.nc)]
-  have hb₀ : ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.prodB) ≤ K + ArithmeticCore.HeightElimination.logHouse ((R.c - R.a) * R.ξ ^ r) :=
+  have hb₀ : ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.prodB) ≤
+      K + ArithmeticCore.HeightElimination.logHouse ((R.c - R.a) * R.ξ ^ r) :=
       by
     rw [hAssignmentXi]; linarith [logHouse_mul_le ((R.scale_transfer_props * R.alphaProduct ^ r * R.hInPolar * R.nb * R.nc : ℤ) : 𝓞 F)
       ((R.c - R.a) * R.ξ ^ r), logHouse_intCast (F := F) (R.scale_transfer_props * R.alphaProduct ^ r * R.hInPolar * R.nb * R.nc)]
@@ -137,7 +160,8 @@ theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F
       logNorm2 (R.c - R.a) + finrank ℚ F * (r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
     have := mul_le_mul_of_nonneg_left hR.hBalanceB.2.1 (by positivity : (0 : ℝ) ≤ finrank ℚ F)
     rwa [mul_add, mul_div_cancel₀ _ hRankNeZero] at this
-  have lowerCoeffs : logNorm2 R.a ≤ finrank ℚ F * (StatementData.ht X + ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + (3 * finrank ℚ F +
+  have lowerCoeffs : logNorm2 R.a ≤ finrank ℚ F * (StatementData.ht X +
+      ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + (3 * finrank ℚ F +
       1)) :=
     (logAbsNorm_bounds _ hR.ha).2.trans (by gcongr; exact hR.hLogHouseA)
   have ub : logNorm2 (R.c - R.a) ≤
@@ -168,7 +192,8 @@ theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F
     change logNorm2 _ ≤ _ at h1
     rw [zc, logAbsNorm_mul _ _ hMuMulMNeZero R.hc] at h1
     rw [zc]
-    have h2 : 3 * (finrank ℚ F : ℝ) + 1 ≤ heightThreshold3 (finrank ℚ F) r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
+    have h2 : 3 * (finrank ℚ F : ℝ) + 1 ≤ heightThreshold3 (finrank ℚ F) r *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
         by linarith
     linarith [(logAbsNorm_bounds _ hMuMulMNeZero).1, hR.nc, mul_le_mul_of_nonneg_left h2
       (by positivity : (0 : ℝ) ≤ finrank ℚ F)]
@@ -189,27 +214,35 @@ theorem assignment_norm_bounds_of_height_gap {F : Type} [Field F] [NumberField F
     have ta := mul_le_mul_of_nonneg_left lowerCoeffs hInvRNonneg
     have tb := mul_le_mul_of_nonneg_left ub hInvRNonneg
     have hScaledBound := mul_le_mul_of_nonneg_left factorsC hInvRNonneg
-    obtain ⟨errBound, hErrBoundEq⟩ : ∃ errBound : ℝ, errBound = 2 * K + 2 * r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + 10 * finrank ℚ F +
+    obtain ⟨errBound, hErrBoundEq⟩ : ∃ errBound : ℝ, errBound = 2 * K + 2 * r *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + 10 * finrank ℚ F +
         6 +
-        t * (6 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + 12 * finrank ℚ F + 6) + 3 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := ⟨_, rfl⟩
-    have main : (finrank ℚ F : ℝ) * (ArithmeticCore.HeightElimination.logHouse (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.prodA) + ArithmeticCore.HeightElimination.logHouse
+        t * (6 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + 12 * finrank ℚ F + 6) + 3 *
+            ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := ⟨_, rfl⟩
+    have main : (finrank ℚ F : ℝ) * (ArithmeticCore.HeightElimination.logHouse (relationAssignment R
+        ArithmeticCore.HeightElimination.AuxVar2.prodA) + ArithmeticCore.HeightElimination.logHouse
         (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.prodB)) +
         finrank ℚ F * (δ * StatementData.ht X) - 6 * t * (finrank ℚ F * StatementData.ht X) -
         finrank ℚ F * errBound ≤ logNorm2 R.reducedFactorProduct := by
       rw [hErrBoundEq]; linarith
     have tX : 0 ≤ (1 - 2 * t) * (6 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + 12 * finrank ℚ F + 6) :=
       mul_nonneg (sub_nonneg.2 hTwoMulInvLeOne) (by positivity)
-    have hRankTermLeMulLD : 16 * (finrank ℚ F : ℝ) + 9 ≤ (16 * finrank ℚ F + 9) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
+    have hRankTermLeMulLD : 16 * (finrank ℚ F : ℝ) + 9 ≤ (16 * finrank ℚ F + 9) *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
       le_mul_of_one_le_right (by positivity) hL
-    have hErrLeThresholdMulLD : errBound ≤ heightThreshold3 (finrank ℚ F) r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+    have hErrLeThresholdMulLD : errBound ≤ heightThreshold3 (finrank ℚ F) r *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
       rw [hErrBoundEq, hK]; linarith
     linarith [mul_le_mul_of_nonneg_left hErrLeThresholdMulLD (by positivity : (0 : ℝ) ≤ finrank ℚ F)]
   ·
-    have h1 : ArithmeticCore.integerLogHeight (Algebra.norm ℤ (relationAssignment R ArithmeticCore.HeightElimination.AuxVar2.energy)) ≤ finrank ℚ F * ArithmeticCore.HeightElimination.logHouse
+    have h1 : ArithmeticCore.integerLogHeight (Algebra.norm ℤ (relationAssignment R
+        ArithmeticCore.HeightElimination.AuxVar2.energy)) ≤ finrank ℚ F * ArithmeticCore.HeightElimination.logHouse
         R.reducedFactorProduct :=
       integerLogHeight_norm_le _
-    have h2 : ArithmeticCore.HeightElimination.logHouse R.reducedFactorProduct ≤ ArithmeticCore.HeightElimination.logHouse (∏ j, R.lowerCoeffs j ^ (ex r j - 1)) +
-        ArithmeticCore.HeightElimination.logHouse (∏ j, R.ub j ^ (ex r j - 1)) + ArithmeticCore.HeightElimination.logHouse (∏ j, R.factorsC j ^ (ex r j - 1)) := by
+    have h2 : ArithmeticCore.HeightElimination.logHouse R.reducedFactorProduct ≤ ArithmeticCore.HeightElimination.logHouse
+        (∏ j, R.lowerCoeffs j ^ (ex r j - 1)) +
+        ArithmeticCore.HeightElimination.logHouse (∏ j, R.ub j ^ (ex r j - 1)) + ArithmeticCore.HeightElimination.logHouse
+            (∏ j, R.factorsC j ^ (ex r j - 1)) := by
       rw [IntegralRelationData.reducedFactorProduct]
       linarith [logHouse_mul_le ((∏ j, R.lowerCoeffs j ^ (ex r j - 1)) * (∏ j, R.ub j ^ (ex r j - 1)))
         (∏ j, R.factorsC j ^ (ex r j - 1)), logHouse_mul_le (∏ j, R.lowerCoeffs j ^ (ex r j - 1))

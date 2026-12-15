@@ -19,8 +19,8 @@ theorem real_weighted_homogeneous_sum {σ R ι : Type} [CommSemiring R] {w : σ 
   classical
   intro d hd
   rw [MvPolynomial.coeff_sum] at hd
-  obtain ⟨i, hi, hNonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hd
-  exact h i hi hNonzero
+  obtain ⟨i, hi, hTermNe⟩ := Finset.exists_ne_zero_of_sum_ne_zero hd
+  exact h i hi hTermNe
 
 theorem is_weighted_homogeneous_sub3 {σ R : Type} [CommRing R] {w : σ → ℝ} {m : ℝ} {φ ψ : MvPolynomial σ R}
     (hφ : φ.IsWeightedHomogeneous w m) (hψ : ψ.IsWeightedHomogeneous w m) :

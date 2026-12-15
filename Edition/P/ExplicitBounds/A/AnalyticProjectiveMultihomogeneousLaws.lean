@@ -51,15 +51,15 @@ theorem exists_param_of_graph_relations (h : AnalyticConeFamily U G) (hAnalytic2
         obtain ⟨i, hi⟩ := Function.ne_iff.1 (h.ne u hu)
         obtain ⟨k, hk⟩ := Function.ne_iff.1 (ne u hu)
         exact mul_ne_zero hi hk (congrFun e (i, k))
-      hCompact2 := by
-        obtain ⟨K, k1_2, k2, hLower8⟩ := h.hCompact2
-        refine ⟨K, k1_2, k2, fun u hu => ?_⟩
+      exists_compact := by
+        obtain ⟨K, hEval65, k2, hLower8⟩ := h.exists_compact
+        refine ⟨K, hEval65, k2, fun u hu => ?_⟩
         obtain ⟨w, hw, c, hc⟩ := hLower8 u hu
         obtain ⟨c', hc'⟩ := h₂ u hu w (k2 hw) ⟨c, hc⟩
         exact ⟨w, hw, c * c', funext fun z => by simp [hc, hc']; ring⟩
-      theta_tangent_eq_zero_of_proportional := fun u hu t c hc => by
+      vanishing4 := fun u hu t c hc => by
         obtain ⟨k, hk⟩ := Function.ne_iff.1 (ne u hu)
-        refine h.theta_tangent_eq_zero_of_proportional u hu t (c - fderiv ℂ (fun u => f u k) u t / f u k) (funext fun i => ?_)
+        refine h.vanishing4 u hu t (c - fderiv ℂ (fun u => f u k) u t / f u k) (funext fun i => ?_)
         have h1 := congrFun hc (i, k)
         rw [fderiv_pi fun z : I × κ => ((a1 u hu z.1).fun_mul (a2 u hu z.2)).differentiableAt,
           ContinuousLinearMap.pi_apply, fderiv_fun_mul (a1 u hu i).differentiableAt
@@ -136,7 +136,7 @@ theorem exists_polynomial_coordinate_ratio (h : AnalyticConeFamily U G)
     ((map_one _).symm.trans ((hP5 1).1 (e ▸ Submodule.mem_top) (u₀, 1) hu h₀)), fun {j j'} H => by
       rw [or_iff_not_imp_left, hP5, hP5]
       push Not
-      rintro ⟨v, v1, v2, v3⟩ w hWidthBound two_mul_dist_le_of_geodesics
+      rintro ⟨v, v1, v2, v3⟩ w hWidthBound hNotMemRange
       obtain ⟨N, F, a, b⟩ := den j
       obtain ⟨N', F', a', b'⟩ := den j'
       have := analytic_zero_of_zero_where_ne_zero localVectors flattenMatrix
@@ -147,8 +147,8 @@ theorem exists_polynomial_coordinate_ratio (h : AnalyticConeFamily U G)
           rw [map_mul] at this
           rw [b' z three_term_ratio_bound, (mul_eq_zero.1 this).resolve_left fun e =>
             left_ne_zero_of_mul topGram (by rw [b z three_term_ratio_bound, e, mul_zero]), mul_zero]) w ⟨hWidthBound, trivial⟩
-      rw [b' w two_mul_dist_le_of_geodesics] at this
-      exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ two_mul_dist_le_of_geodesics)⟩
+      rw [b' w hNotMemRange] at this
+      exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ hNotMemRange)⟩
   obtain ⟨Ω, _, _, φ, hφ⟩ : ∃ (Ω : Type) (_ : Field Ω) (_ : IsAlgClosed Ω)
       (φ : MvPolynomial κ (MvPolynomial I ℂ) →+* Ω), ∀ j, φ j = 0 ↔ j ∈ P :=
     ⟨AlgebraicClosure (FractionRing (_ ⧸ P)), inferInstance, inferInstance,
@@ -172,19 +172,19 @@ theorem exists_polynomial_coordinate_ratio (h : AnalyticConeFamily U G)
       eval₂ (eval (c • G u)) (t • f u) j = 0) → φ j = 0 := fun j H =>
     (hφ j).2 ((hP5 j).2 fun v v1 _ => H v.1 v1 _ _)
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 (h.ne u₀ hu)
-  obtain ⟨a, b, prodB, hab⟩ := exists_fraction_of_unique_fibers φ (i₀ := i₀)
+  obtain ⟨a, b, hPairing14, hab⟩ := exists_fraction_of_unique_fibers φ (i₀ := i₀)
     (fun e => hi (by simpa using (hC _).1 e u₀ hu 1)) (fun x y y' hx H H' => by
-      have k1_2 : ∀ {y : κ → ℂ}, (∀ j, φ j = 0 → eval₂ (eval x) y j = 0) → y k₀ = 1 := fun H => by
+      have hEval65 : ∀ {y : κ → ℂ}, (∀ j, φ j = 0 → eval₂ (eval x) y j = 0) → y k₀ = 1 := fun H => by
         have := H (X k₀ - 1) (by simp [one])
         rwa [eval₂_sub, eval₂_X, eval₂_one, sub_eq_zero] at this
       obtain ⟨u, u1, ⟨c, rfl⟩, d, rfl⟩ := exists_param_of_graph_relations h hAnalytic2 ne h₂ hx
-        (fun e => by simpa [e] using k1_2 H) fun j hj => H j (sub j hj)
+        (fun e => by simpa [e] using hEval65 H) fun j hj => H j (sub j hj)
       obtain ⟨u', hGridMem, ⟨c', e⟩, d', rfl⟩ := exists_param_of_graph_relations h hAnalytic2 ne h₂ hx
-        (fun e => by simpa [e] using k1_2 H') fun j hj => H' j (sub j hj)
+        (fun e => by simpa [e] using hEval65 H') fun j hj => H' j (sub j hj)
       obtain ⟨m, hm⟩ := h₂ u u1 u' hGridMem ⟨c⁻¹ * c', by
         rw [mul_smul, ← e, inv_smul_smul₀ (left_ne_zero_of_smul hx)]⟩
-      have a := k1_2 H
-      have a' := k1_2 H'
+      have a := hEval65 H
+      have a' := hEval65 H'
       simp only [hm, smul_smul, Pi.smul_apply, smul_eq_mul] at a a' ⊢
       have e' : d * m = d' := mul_right_cancel₀ (right_ne_zero_of_mul_eq_one a') (by
         rw [a', ← a]; ring)
@@ -212,7 +212,7 @@ theorem exists_polynomial_coordinate_ratio (h : AnalyticConeFamily U G)
   change Q.eval₂ (φ.comp C) (φ (C a₀) * φ (X k)) = 0 at IsGoodPlace2
   obtain ⟨a', b', c1, c2⟩ :=
     exists_local_fraction_of_integral h h₁ hu (a := a₀ * a) (b := b)
-    (by simpa [hC] using prodB) hPowLe14 fun u u1 c hb => by
+    (by simpa [hC] using hPairing14) hPowLe14 fun u u1 c hb => by
       have e := (hC ((Q.scaleRoots b).eval (a₀ * a))).1 (by
         change (φ.comp C) _ = 0
         rw [← Polynomial.eval₂_at_apply, show (φ.comp C) (a₀ * a) =
@@ -223,7 +223,7 @@ theorem exists_polynomial_coordinate_ratio (h : AnalyticConeFamily U G)
       exact (mul_eq_zero.1 e).resolve_left (pow_ne_zero _ hb)
   refine ⟨a', a₀ * b', by simp [a1, c1], fun u u1 hLeMul3 c => ?_⟩
   have e := (hC _).2 c2
-  have := (hP5 _).1 ((hφ (C a' - C (a₀ * b') * X k)).1 (mul_left_cancel₀ prodB (by
+  have := (hP5 _).1 ((hφ (C a' - C (a₀ * b') * X k)).1 (mul_left_cancel₀ hPairing14 (by
     simp only [map_sub, map_mul] at e ⊢
     linear_combination -e - φ (C a₀) * φ (C b') * hab))) (u, c) u1 hLeMul3
   simp only [ev, map_sub, map_mul, eval₂Hom_C, eval₂Hom_X', Pi.smul_apply, smul_eq_mul] at this ⊢
@@ -239,7 +239,7 @@ theorem exists_homogeneous_coordinate_law (h : AnalyticConeFamily U G)
         (fun k => eval (G u) (p k)) = c • f u := by
   classical
   obtain ⟨k₀, h₀⟩ := Function.ne_iff.1 (ne u₀ hu)
-  choose a b prodB hab using exists_polynomial_coordinate_ratio h h₁ hAnalytic2 ne h₂ hu h₀
+  choose a b hPairing14 hab using exists_polynomial_coordinate_ratio h h₁ hAnalytic2 ne h₂ hu h₀
   let p : κ → MvPolynomial I ℂ := fun k => a k * ∏ l ∈ Finset.univ.erase k, b l
   have p1 : ∀ u ∈ U, f u k₀ ≠ 0 → ∀ (c : ℂ) k,
       eval (c • G u) (p k) * f u k₀ = eval (c • G u) (∏ l, b l) * f u k := fun u u1 hLeMul3 c k => by
@@ -249,7 +249,7 @@ theorem exists_homogeneous_coordinate_law (h : AnalyticConeFamily U G)
     have := mul_right_cancel₀ h₀ (p1 u₀ hu h₀ 1 k₀)
     rw [one_smul] at this
     rw [this, map_prod]
-    exact Finset.prod_ne_zero_iff.2 fun l _ => prodB l
+    exact Finset.prod_ne_zero_iff.2 fun l _ => hPairing14 l
   rw [← sum_homogeneousComponent (p k₀), map_sum] at p0
   obtain ⟨d, -, hd⟩ := Finset.exists_ne_zero_of_sum_ne_zero p0
   have a1 := fun r => analyticOnNhd_eval_mvPolynomial (RingHom.id ℂ) (g := fun i u => G u i)
@@ -262,12 +262,12 @@ theorem exists_homogeneous_coordinate_law (h : AnalyticConeFamily U G)
   refine ⟨eval (G u) (homogeneousComponent d (p l)) / f u l, funext fun k => ?_⟩
   have := analytic_zero_of_zero_where_ne_zero h.isOpen h.conn (a2 k₀)
     (((a2 l).mul (a1 (homogeneousComponent d (p k)))).sub
-    ((a2 k).mul (a1 (homogeneousComponent d (p l))))) hu h₀ (fun w hWidthBound two_mul_dist_le_of_geodesics => by
+    ((a2 k).mul (a1 (homogeneousComponent d (p l))))) hu h₀ (fun w hWidthBound hNotMemRange => by
       have := homogeneous_eval_zero_of_smul (q := C (f w l) * p k - C (f w k) * p l)
         (x := G w) (fun c => by
-        refine mul_right_cancel₀ two_mul_dist_le_of_geodesics ?_
+        refine mul_right_cancel₀ hNotMemRange ?_
         simp only [map_sub, map_mul (eval _) (C _), eval_C]
-        linear_combination f w l * p1 w hWidthBound two_mul_dist_le_of_geodesics c k - f w k * p1 w hWidthBound two_mul_dist_le_of_geodesics c l) d
+        linear_combination f w l * p1 w hWidthBound hNotMemRange c k - f w k * p1 w hWidthBound hNotMemRange c l) d
       simp only [map_sub, homogeneousComponent_C_mul, map_mul, eval_C] at this
       exact this) u u1
   change f u l * eval _ _ - f u k * eval _ _ = 0 at this
@@ -295,8 +295,8 @@ theorem factor_proportional_of_product {P Q : ∀ j, ι j → ℂ} (hP : ∀ j, 
 theorem local_projective_lifts_product (h : AnalyticConeFamilies U g) (h₁ : hasLocalProjectiveLifts U g) :
     hasLocalProjectiveLifts U fun (_ : Unit) u (y : ∀ j, ι j) => ∏ j, g j u (y j) := fun u hu u' hu' H N hN =>
   (h₁ u hu u' hu' (factor_proportional_of_product (h.ne u' hu') (H ()).choose_spec) N hN).mono
-    fun w ⟨w', hWidthBound, two_mul_dist_le_of_geodesics⟩ => ⟨w', hWidthBound, fun _ => by
-      choose c hc using two_mul_dist_le_of_geodesics
+    fun w ⟨w', hWidthBound, hNotMemRange⟩ => ⟨w', hWidthBound, fun _ => by
+      choose c hc using hNotMemRange
       exact ⟨∏ j, c j, funext fun x => by simp [hc, Finset.prod_mul_distrib]⟩⟩
 
 theorem eval_bind_product_variables (z : (Σ j, ι j) → ℂ) (Q : MvPolynomial (∀ j, ι j) ℂ) :

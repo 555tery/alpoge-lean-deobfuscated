@@ -20,7 +20,8 @@ open NumberField Module
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 theorem exists_integral_generator_data : ExistsIntegralGenerator :=
-  primitive_element_data_of_auxiliary exists_generator_of_finrank_eq exists_bounded_monic_model bounded_denominator power_basis_coordinate_height_bound
+  primitive_element_data_of_auxiliary exists_generator_of_finrank_eq exists_bounded_monic_model bounded_denominator
+      power_basis_coordinate_height_bound
 
 theorem integerLogHeight_nonneg (n : ℤ) : 0 ≤ integerLogHeight n := Real.log_nonneg (le_max_left _ _)
 

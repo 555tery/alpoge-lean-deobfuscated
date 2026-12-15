@@ -53,12 +53,14 @@ def finiteSupportRenamingCoupling : Prop := ∀ {σ : Type} [Fintype σ] (Z Z' :
   ∃ g : finiteRenamingGroup, Renaming g.1 I ∧ IsAdapted (renameFamily2 g Z) Z' π
 
 def localRenamingCoupling : Prop := ∀ {σ : Type} [Fintype σ] (Z Z' : σ → IntegerObservable) (π : ℝ),
-  (∀ α, Loc (Z α)) → (∀ α, Loc (Z' α)) → totalVariationDistance (extendedGroupLaw Z) (extendedGroupLaw Z') ≤ π → ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) Z' π
+  (∀ α, Loc (Z α)) → (∀ α, Loc (Z' α)) → totalVariationDistance (extendedGroupLaw Z) (extendedGroupLaw Z') ≤ π →
+      ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) Z' π
 
 def centeredCoordinateCoupling : Prop := ∀ (X : IntegerObservable) (x π : ℝ), LawApproximation X x π → 0 ≤ x →
   ∃ g : finiteRenamingGroup, prob (fun ω => rename2 g (PrimeCoordinates.centeredCoord x 0) ω ≠ X ω) ≤ π
 
-def profileToUniformResidues : Prop := ∀ {σ : Type} [Fintype σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (π : ℝ), JointLawApproximation Z z π →
+def profileToUniformResidues : Prop := ∀ {σ : Type} [Fintype σ] (Z : σ → IntegerObservable) (z : σ →
+    ℝ) (π : ℝ), JointLawApproximation Z z π →
   ∀ Q : σ → ℕ, (∀ α, 1 ≤ Q α) → ControlData Z Q (π + ∑ α, if Q α =
       1 then 0 else 2 * (Q α : ℝ) / Real.exp (z α))
 
@@ -120,9 +122,11 @@ def modApproxRestriction : Prop := ∀ {σ τ : Type} [Fintype σ] [DecidableEq 
 def disagreementRenaming : Prop := ∀ {σ : Type} [Fintype σ] (Z Z' : σ → IntegerObservable) (π : ℝ) (g : finiteRenamingGroup),
   (∀ α, Loc (Z α)) → (∀ α, Loc (Z' α)) → IsAdapted Z Z' π → IsAdapted (renameFamily2 g Z) (renameFamily2 g Z') π
 
-def renameFamilyComposition : Prop := ∀ {σ : Type} (g g' : finiteRenamingGroup) (Z : σ → IntegerObservable), renameFamily2 (g * g') Z = renameFamily2 g (renameFamily2 g' Z)
+def renameFamilyComposition : Prop := ∀ {σ : Type} (g g' : finiteRenamingGroup) (Z : σ → IntegerObservable),
+    renameFamily2 (g * g') Z = renameFamily2 g (renameFamily2 g' Z)
 
-def profileErrorMonotonicity : Prop := ∀ {σ : Type} [Fintype σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (π π' : ℝ), JointLawApproximation Z z π →
+def profileErrorMonotonicity : Prop := ∀ {σ : Type} [Fintype σ] (Z : σ → IntegerObservable) (z : σ →
+    ℝ) (π π' : ℝ), JointLawApproximation Z z π →
     π ≤ π' → JointLawApproximation Z z π'
 
 def profileCoordinateShear : Prop := ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (π : ℝ),
@@ -133,10 +137,15 @@ def commonProfileRenamingCoupling : Prop := ∀ {σ : Type} [Fintype σ] (Z Z' :
   JointLawApproximation Z z π → JointLawApproximation Z' z π' → ∃ g : finiteRenamingGroup, IsAdapted (renameFamily2 g Z) Z' (π + π')
 
 def wittCoordinateLaws : Prop :=
-  profileRestriction ∧ profileMarginal ∧ profileRenaming ∧ profileTransferByDisagreement ∧ disagreementUnderFunctions ∧ sizedTailBound ∧ profileBoundedCoordinateShift ∧ freshProductFamilyExistence ∧
+  profileRestriction ∧ profileMarginal ∧ profileRenaming ∧ profileTransferByDisagreement ∧ disagreementUnderFunctions ∧
+      sizedTailBound ∧ profileBoundedCoordinateShift ∧ freshProductFamilyExistence ∧
       profileExtensionByShiftedFamily ∧ disagreementRenaming ∧ renameFamilyComposition ∧
-  finiteSupportRenamingCoupling ∧ localRenamingCoupling ∧ centeredCoordinateCoupling ∧ profileToUniformResidues ∧ modApproxExistence ∧ modApproxWithFreshSupport ∧ modApproxTransferByDisagreement ∧ modApproxRenaming ∧ modApproxSurjectiveAdditiveMap ∧
+  finiteSupportRenamingCoupling ∧ localRenamingCoupling ∧ centeredCoordinateCoupling ∧ profileToUniformResidues ∧
+      modApproxExistence ∧ modApproxWithFreshSupport ∧ modApproxTransferByDisagreement ∧ modApproxRenaming ∧
+      modApproxSurjectiveAdditiveMap ∧
       modApproxCoordinateUpdate ∧
-  modApproxCoordinateUpdateInverse ∧ modApproxDifferenceEntropyBound ∧ disagreementSymmetry ∧ disagreementTriangle ∧ ModularApproximationMonotonicity ∧ modApproxRestriction ∧ profileErrorMonotonicity ∧ profileCoordinateShear ∧ commonProfileRenamingCoupling
+  modApproxCoordinateUpdateInverse ∧ modApproxDifferenceEntropyBound ∧ disagreementSymmetry ∧ disagreementTriangle ∧
+      ModularApproximationMonotonicity ∧ modApproxRestriction ∧ profileErrorMonotonicity ∧ profileCoordinateShear ∧
+      commonProfileRenamingCoupling
 
 end ArithmeticCore.E

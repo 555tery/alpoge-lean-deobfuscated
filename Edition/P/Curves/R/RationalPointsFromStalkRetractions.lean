@@ -65,7 +65,7 @@ theorem apply_eq_of_sub_mem_maximalIdeal {x : C.X} (τ : C.X.presheaf.stalk x �
 
 theorem rational_valuation_of_stalk_retraction {x : C.X} (W : ValuationSubring C.field) (hW : W.toSubring = localRing2 x)
     (τ : C.X.presheaf.stalk x ⟶ CommRingCat.of F) (hl : IsLocalHom τ.hom)
-    (hτ : τ.hom.comp (constantsToStalk C x) = RingHom.id F) : W ∈ slot_optional_label_card_le F C.field := by
+    (hτ : τ.hom.comp (constantsToStalk C x) = RingHom.id F) : W ∈ rationalValuationRings F C.field := by
   have := hl
   refine ⟨fun c => ?_, fun y hy => ?_⟩
   · rw [valuation_algebraMap_eq_one7 C x]
@@ -84,7 +84,7 @@ theorem rational_valuation_of_stalk_retraction {x : C.X} (W : ValuationSubring C
     exact not_isUnit_zero h2
 
 theorem stalk_retraction_unique {x : C.X} (W : ValuationSubring C.field) (hW : W.toSubring = localRing2 x)
-    (hP : W ∈ slot_optional_label_card_le F C.field) (τ τ' : C.X.presheaf.stalk x ⟶ CommRingCat.of F)
+    (hP : W ∈ rationalValuationRings F C.field) (τ τ' : C.X.presheaf.stalk x ⟶ CommRingCat.of F)
     (hl : IsLocalHom τ.hom) (hl' : IsLocalHom τ'.hom) (hτ : τ.hom.comp (constantsToStalk C x) = RingHom.id F)
     (hτ' : τ'.hom.comp (constantsToStalk C x) = RingHom.id F) : τ = τ' := by
   ext a
@@ -97,7 +97,7 @@ theorem stalk_retraction_unique {x : C.X} (W : ValuationSubring C.field) (hW : W
   rw [apply_eq_of_sub_mem_maximalIdeal C τ hl hτ a c hc, apply_eq_of_sub_mem_maximalIdeal C τ' hl' hτ' a c hc]
 
 theorem exists_stalk_retraction {x : C.X} (W : ValuationSubring C.field) (hW : W.toSubring = localRing2 x)
-    (hP : W ∈ slot_optional_label_card_le F C.field) : ∃ σ : C.X.presheaf.stalk x ⟶ CommRingCat.of F,
+    (hP : W ∈ rationalValuationRings F C.field) : ∃ σ : C.X.presheaf.stalk x ⟶ CommRingCat.of F,
       IsLocalHom σ.hom ∧ σ.hom.comp (constantsToStalk C x) = RingHom.id F := by
   let r : F →+* ResidueField (C.X.presheaf.stalk x) :=
     (residue (C.X.presheaf.stalk x)).comp (constantsToStalk C x)
@@ -147,7 +147,7 @@ theorem stalk_closed_point_comp_constants (s : Spec (.of F) ⟶ C.X) (φ : CommR
   rfl
 
 theorem point_eq_of_stalk_retractions {x y : C.X} (hxy : x = y) (W : ValuationSubring C.field)
-    (hW : W.toSubring = localRing2 x) (hP : W ∈ slot_optional_label_card_le F C.field)
+    (hW : W.toSubring = localRing2 x) (hP : W ∈ rationalValuationRings F C.field)
     (τ : C.X.presheaf.stalk x ⟶ CommRingCat.of F) (τ' : C.X.presheaf.stalk y ⟶ CommRingCat.of F)
     (hl : IsLocalHom τ.hom) (hl' : IsLocalHom τ'.hom)
     (hτ : τ.hom.comp (constantsToStalk C x) = RingHom.id F)
@@ -172,7 +172,7 @@ theorem localRing_points : PointsImplication := by
     intro s
     have := stalk_closed_point_comp_constants C s.1 (𝟙 _) (by rw [s.2, Spec.map_id])
     exact this
-  let f : C.RationalPoint2 → slot_optional_label_card_le F C.field := fun s =>
+  let f : C.RationalPoint2 → rationalValuationRings F C.field := fun s =>
     ⟨(e s.centre2).1,
       rational_valuation_of_stalk_retraction C _ (he s.centre2).1 (Scheme.stalkClosedPointTo s.1) (hloc s) (auxiliaryBlockCompatibility s)⟩
   have hinj : Function.Injective f := by

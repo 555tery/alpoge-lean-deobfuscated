@@ -24,12 +24,12 @@ theorem one_le_thetaChar_norm_bound (h : CellAssignment Ω) {t : ℝ} (k : ∀ a
   simpa [measureReal_def, QuasiPeriodic.volume_unitCube2] using this
 
 theorem exists_thetaChar_norm_bound (h : CellAssignment Ω) : ∃ t : ℝ, ∀ a, ‖thetaChar Ω a‖ ≤ t := by
-  obtain ⟨K, k⟩ := exists_rational_pair_above_le h.2
+  obtain ⟨K, k⟩ := exists_rationalPairAbove_of_posDef h.2
   simp only [← jets_none_eq_theta h.1, jets_eq_weightedTheta]
   exact ⟨_, fun a => k.monomial_growth_bound (exp_bound_option_coord none) a (m := 0) fun l => by
     simpa [imaginaryQuadForm] using h.2.posSemidef.dotProduct_mulVec_nonneg _⟩
 
-theorem exists_gaussian_limit_joint (h : CellAssignment Ω) : ∃ W, ReflTransGen ForwardStep Ω W ∧ CellAssignment W ∧ (∀ i j, |(W i j).re| ≤ 1 / 2) ∧
+theorem exists_reduced_theta_norm (h : CellAssignment Ω) : ∃ W, ReflTransGen ForwardStep Ω W ∧ CellAssignment W ∧ (∀ i j, |(W i j).re| ≤ 1 / 2) ∧
     IsHermiteReduced (W.map im) ∧ ∀ c, ∃ a, ‖thetaChar W c‖ = ‖thetaChar Ω a‖ := by
   obtain ⟨U, hU⟩ := exists_reduced_conjugate h.2
   have u : IsUnit (U : Matrix (Fin g) (Fin g) ℤ).det := (isUnit_iff_isUnit_det _).1 U.isUnit
@@ -53,7 +53,7 @@ theorem exists_gaussian_limit_joint (h : CellAssignment Ω) : ∃ W, ReflTransGe
   · obtain ⟨a, ha⟩ := exists_theta_norm_translate h₁ _ hS c
     exact (n₁ a).imp fun _ => ha.trans
 
-theorem exists_poly_coeff_zero_ne_zero (h : CellAssignment Ω) : ∃ W, LatticeBasisCoordinateBound W ∧ ReflTransGen ForwardStep Ω W := by
+theorem exists_reduced_reachable (h : CellAssignment Ω) : ∃ W, IsSiegelReduced3 W ∧ ReflTransGen ForwardStep Ω W := by
   obtain ⟨t, ht⟩ := exists_thetaChar_norm_bound h
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt (2 * t ^ 4) (one_lt_two (α := ℝ))
   replace hk : ∀ a, 2 * ‖thetaChar Ω a‖ ^ 4 ≤ 2 ^ k := fun a => le_trans (by gcongr; exact ht a) hk.le
@@ -64,18 +64,18 @@ theorem exists_poly_coeff_zero_ne_zero (h : CellAssignment Ω) : ∃ W, LatticeB
       le_of_pow_le_pow_left₀ four_ne_zero (by norm_num) (by linarith [hk a])
     norm_num at this
   | succ k ih =>
-    obtain ⟨W, s, hW, re, preliminary_input_proof, n⟩ := exists_gaussian_limit_joint h
+    obtain ⟨W, s, hW, re, hWCondition, n⟩ := exists_reduced_theta_norm h
     by_cases d : ∀ i, 1 / 2 ≤ (W i i).im
-    · exact ⟨W, ⟨hW.1, re, d, preliminary_input_proof⟩, s⟩
+    · exact ⟨W, ⟨hW.1, re, d, hWCondition⟩, s⟩
     obtain ⟨i, d⟩ := not_forall.1 d
     obtain ⟨W', r, s'⟩ := ih ((ForwardStep.invert W i).siegelProof hW) fun c => by
       obtain ⟨a, ha⟩ := exists_theta_norm_sq_partial_inv hW i c
       obtain ⟨b, hb⟩ := n a
       have small : ‖W i i‖ ^ 2 ≤ 1 / 2 := by
         rw [Complex.sq_norm, normSq_apply]
-        nlinarith [abs_le.1 (re i i), diagonal_im_pos hW i]
+        nlinarith [abs_le.1 (re i i), diag_im_pos2 hW i]
       have := hk b
-      rw [show ‖thetaChar (partialInversionMatrix i W) c‖ ^ 4 = ‖W i i‖ ^ 2 * ‖thetaChar Ω b‖ ^ 4 by
+      rw [show ‖thetaChar (partialInversion i W) c‖ ^ 4 = ‖W i i‖ ^ 2 * ‖thetaChar Ω b‖ ^ 4 by
         rw [show 4 = 2 * 2 from rfl, pow_mul, ha, hb, mul_pow, ← pow_mul]]
       nlinarith [pow_nonneg (norm_nonneg (thetaChar Ω b)) 4, pow_succ (2 : ℝ) k]
     exact ⟨W', r, (s.tail (ForwardStep.invert W i)).trans s'⟩

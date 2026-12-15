@@ -66,14 +66,14 @@ def ChartWeightUpperTailBound : Prop := ∀ (s l : ℕ) (x : ENNReal), 2 * 2 ^ l
     x ^ p ^ 2 ^ l = 2⁻¹ →
   ∀ (i : Fin s) (y : ℕ),
     2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x
-        (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤
+        (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
       4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)
 
 def ChartWeightLowerTailBound : Prop := ∀ (s l : ℕ) (x : ENNReal), 2 * 2 ^ l ≤ p → 0 < x → x < 1 →
     x ^ p ^ 2 ^ l = 2⁻¹ →
   ∀ (i : Fin s) (y : ℕ),
     2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b =>
-        Finsupp.weight (hHeightLe8 p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+        Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
       2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)
 
 def ChartWeightSeriesBounds : Prop := ∀ (s l : ℕ), 2 * 2 ^ l ≤ p → ∃ x : ENNReal, 0 < x ∧ x < 1 ∧
@@ -82,10 +82,10 @@ def ChartWeightSeriesBounds : Prop := ∀ (s l : ℕ), 2 * 2 ^ l ≤ p → ∃ x
       chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ≠ ⊤ ∧
   ∀ (i : Fin s) (y : ℕ),
     2 ^ (y / 2) * chartWeightSeries p (m := 2 ^ l) x
-        (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (hHeightLe8 p i) b) ≤
+        (fun b => (l + y) * p ^ 2 ^ l < Finsupp.weight (rowPrimePowerWeight p i) b) ≤
       4 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) ∧
     2 ^ y * chartWeightSeries p (m := 2 ^ l) x (fun b =>
-        Finsupp.weight (hHeightLe8 p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
+        Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ 2 ^ l < l * p ^ 2 ^ l) ≤
       2 * chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True)
 
 def StagedCommonKernelExistence : Prop := ∀ (U R ι : Type) [AddCommGroup U] [Module K U] [Module.Finite K U]
@@ -138,41 +138,41 @@ theorem sum_range_pow_succ_le_two_mul_pow {p : ℕ} (hp : 2 ≤ p) (n : ℕ) : �
 
 theorem chartWeightSeries_bound (p : ℕ) [Fact p.Prime] {s m l y : ℕ} {x : ℝ≥0∞} (hx1 : x ≤ 1)
     (hx : x ^ p ^ m = 2⁻¹) (i : Fin s) :
-    2 ^ y * chartWeightSeries p (m := m) x (fun b => Finsupp.weight (hHeightLe8 p i) b + y * p ^ m < l * p ^ m) ≤
-      2 ^ l * ∑' b : Fin s × Fin m →₀ ℕ, x ^ Finsupp.weight (fun v => chartVariableWeight p v + hHeightLe8 p i v) b := by
+    2 ^ y * chartWeightSeries p (m := m) x (fun b => Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ m < l * p ^ m) ≤
+      2 ^ l * ∑' b : Fin s × Fin m →₀ ℕ, x ^ Finsupp.weight (fun v => chartVariableWeight p v + rowPrimePowerWeight p i v) b := by
   unfold chartWeightSeries
   rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left]
   refine ENNReal.tsum_le_tsum fun b => ?_
   split_ifs with h
-  · have hw : Finsupp.weight (fun v => chartVariableWeight p v + hHeightLe8 p i v) b =
-        Finsupp.weight (chartVariableWeight p) b + Finsupp.weight (hHeightLe8 p i) b := by
+  · have hw : Finsupp.weight (fun v => chartVariableWeight p v + rowPrimePowerWeight p i v) b =
+        Finsupp.weight (chartVariableWeight p) b + Finsupp.weight (rowPrimePowerWeight p i) b := by
       simp only [weight_eq_sum4, mul_add, Finset.sum_add_distrib]
-    have hTwoPow4 : (2 : ℝ≥0∞) ^ l ≠ 0 := pow_ne_zero _ two_ne_zero
-    have hPowNeTop2 : (2 : ℝ≥0∞) ^ l ≠ ⊤ := ENNReal.pow_ne_top ENNReal.ofNat_ne_top
-    have hTwo2 : (2 : ℝ≥0∞) ^ y ≠ 0 := pow_ne_zero _ two_ne_zero
+    have hPowLNeZero : (2 : ℝ≥0∞) ^ l ≠ 0 := pow_ne_zero _ two_ne_zero
+    have hPowLNeTop : (2 : ℝ≥0∞) ^ l ≠ ⊤ := ENNReal.pow_ne_top ENNReal.ofNat_ne_top
+    have hPowYNeZero : (2 : ℝ≥0∞) ^ y ≠ 0 := pow_ne_zero _ two_ne_zero
     have hPowYNeTop : (2 : ℝ≥0∞) ^ y ≠ ⊤ := ENNReal.pow_ne_top ENNReal.ofNat_ne_top
-    have hLow4 : ((2 : ℝ≥0∞) ^ l)⁻¹ ≤ x ^ Finsupp.weight (hHeightLe8 p i) b * ((2 : ℝ≥0∞) ^ y)⁻¹ := by
+    have hInvPowLe : ((2 : ℝ≥0∞) ^ l)⁻¹ ≤ x ^ Finsupp.weight (rowPrimePowerWeight p i) b * ((2 : ℝ≥0∞) ^ y)⁻¹ := by
       calc ((2 : ℝ≥0∞) ^ l)⁻¹ = x ^ (l * p ^ m) := by
             rw [mul_comm, pow_mul, hx, ENNReal.inv_pow]
-        _ ≤ x ^ (Finsupp.weight (hHeightLe8 p i) b + y * p ^ m) := pow_le_pow_of_le_one zero_le hx1 h.le
-        _ = x ^ Finsupp.weight (hHeightLe8 p i) b * ((2 : ℝ≥0∞) ^ y)⁻¹ := by
+        _ ≤ x ^ (Finsupp.weight (rowPrimePowerWeight p i) b + y * p ^ m) := pow_le_pow_of_le_one zero_le hx1 h.le
+        _ = x ^ Finsupp.weight (rowPrimePowerWeight p i) b * ((2 : ℝ≥0∞) ^ y)⁻¹ := by
             rw [pow_add, mul_comm y, pow_mul, hx, ENNReal.inv_pow]
-    have key : (2 : ℝ≥0∞) ^ y ≤ 2 ^ l * x ^ Finsupp.weight (hHeightLe8 p i) b := by
+    have key : (2 : ℝ≥0∞) ^ y ≤ 2 ^ l * x ^ Finsupp.weight (rowPrimePowerWeight p i) b := by
       calc (2 : ℝ≥0∞) ^ y = 2 ^ y * (2 ^ l * (2 ^ l)⁻¹) := by
-            rw [ENNReal.mul_inv_cancel hTwoPow4 hPowNeTop2, mul_one]
-        _ ≤ 2 ^ y * (2 ^ l * (x ^ Finsupp.weight (hHeightLe8 p i) b * (2 ^ y)⁻¹)) := by gcongr
-        _ = 2 ^ l * x ^ Finsupp.weight (hHeightLe8 p i) b * (2 ^ y * (2 ^ y)⁻¹) := by ring
-        _ = 2 ^ l * x ^ Finsupp.weight (hHeightLe8 p i) b := by
-          rw [ENNReal.mul_inv_cancel hTwo2 hPowYNeTop, mul_one]
+            rw [ENNReal.mul_inv_cancel hPowLNeZero hPowLNeTop, mul_one]
+        _ ≤ 2 ^ y * (2 ^ l * (x ^ Finsupp.weight (rowPrimePowerWeight p i) b * (2 ^ y)⁻¹)) := by gcongr
+        _ = 2 ^ l * x ^ Finsupp.weight (rowPrimePowerWeight p i) b * (2 ^ y * (2 ^ y)⁻¹) := by ring
+        _ = 2 ^ l * x ^ Finsupp.weight (rowPrimePowerWeight p i) b := by
+          rw [ENNReal.mul_inv_cancel hPowYNeZero hPowYNeTop, mul_one]
     rw [hw, pow_add]
     calc (2 : ℝ≥0∞) ^ y * x ^ Finsupp.weight (chartVariableWeight p) b
-        ≤ 2 ^ l * x ^ Finsupp.weight (hHeightLe8 p i) b * x ^ Finsupp.weight (chartVariableWeight p) b := by gcongr
-      _ = 2 ^ l * (x ^ Finsupp.weight (chartVariableWeight p) b * x ^ Finsupp.weight (hHeightLe8 p i) b) := by ring
+        ≤ 2 ^ l * x ^ Finsupp.weight (rowPrimePowerWeight p i) b * x ^ Finsupp.weight (chartVariableWeight p) b := by gcongr
+      _ = 2 ^ l * (x ^ Finsupp.weight (chartVariableWeight p) b * x ^ Finsupp.weight (rowPrimePowerWeight p i) b) := by ring
   · simp
 
 theorem tsum_rowWeight_le_two_mul (p : ℕ) [Fact p.Prime] {s m : ℕ} (hm : 0 < m) (hmp : 2 * m ≤ p) {x : ℝ≥0∞}
     (hx1 : x < 1) (hx : x ^ p ^ m = 2⁻¹) (i : Fin s) :
-    (m : ℝ≥0∞) * ∑' b : Fin s × Fin m →₀ ℕ, x ^ Finsupp.weight (fun v => chartVariableWeight p v + hHeightLe8 p i v) b ≤
+    (m : ℝ≥0∞) * ∑' b : Fin s × Fin m →₀ ℕ, x ^ Finsupp.weight (fun v => chartVariableWeight p v + rowPrimePowerWeight p i v) b ≤
       2 * ∑' b : Fin s × Fin m →₀ ℕ, x ^ Finsupp.weight (chartVariableWeight p) b := by
   rw [tsum_pow_weight_eq_prod_inv, tsum_pow_weight_eq_prod_inv]
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
@@ -180,12 +180,12 @@ theorem tsum_rowWeight_le_two_mul (p : ℕ) [Fact p.Prime] {s m : ℕ} (hm : 0 <
   have hf : ∀ v : Fin s × Fin (n + 1),
       (if v.1 = i ∧ (v.2 : ℕ) + 1 < n + 1 then
         (((v.2 : ℕ) + 2 : ℕ) : ℝ≥0∞) * x ^ (((v.2 : ℕ) + 2) * p ^ ((v.2 : ℕ) + 1)) else 1) *
-        (1 - x ^ (chartVariableWeight p v + hHeightLe8 p i v))⁻¹ ≤
+        (1 - x ^ (chartVariableWeight p v + rowPrimePowerWeight p i v))⁻¹ ≤
       (if v.1 = i ∧ (v.2 : ℕ) + 1 < n + 1 then (((v.2 : ℕ) + 1 : ℕ) : ℝ≥0∞) else 1) *
         (1 - x ^ chartVariableWeight p v)⁻¹ := by
     intro v
     by_cases h : v.1 = i ∧ (v.2 : ℕ) + 1 < n + 1
-    · have hD : hHeightLe8 p i v = p ^ ((v.2 : ℕ) + 1) := if_pos h.1
+    · have hD : rowPrimePowerWeight p i v = p ^ ((v.2 : ℕ) + 1) := if_pos h.1
       have hW : chartVariableWeight p v = ((v.2 : ℕ) + 1) * p ^ ((v.2 : ℕ) + 1) := rfl
       have hq : 0 < p ^ ((v.2 : ℕ) + 1) := pow_pos hp _
       have hg := WittAuxiliary.mul_pow_inv_one_sub_pow_le hx1 (α := ((v.2 : ℕ) + 1) * p ^ ((v.2 : ℕ) + 1))
@@ -235,15 +235,15 @@ theorem tsum_rowWeight_le_two_mul (p : ℕ) [Fact p.Prime] {s m : ℕ} (hm : 0 <
   have hF0 : (n.factorial : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Nat.factorial_pos n).ne'
   rw [← ENNReal.mul_le_mul_iff_right hF0 (ENNReal.natCast_ne_top n.factorial)]
   calc _ = ((n + 1).factorial : ℝ≥0∞) * ∏ v : Fin s × Fin (n + 1),
-        (1 - x ^ (chartVariableWeight p v + hHeightLe8 p i v))⁻¹ := by
+        (1 - x ^ (chartVariableWeight p v + rowPrimePowerWeight p i v))⁻¹ := by
         rw [Nat.factorial_succ]; push_cast; ring
     _ = 2 * (2⁻¹ * (((n + 1).factorial : ℝ≥0∞) *
-          ∏ v : Fin s × Fin (n + 1), (1 - x ^ (chartVariableWeight p v + hHeightLe8 p i v))⁻¹)) := by
+          ∏ v : Fin s × Fin (n + 1), (1 - x ^ (chartVariableWeight p v + rowPrimePowerWeight p i v))⁻¹)) := by
         rw [← mul_assoc, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
     _ ≤ 2 * (x ^ E * (((n + 1).factorial : ℝ≥0∞) *
-          ∏ v : Fin s × Fin (n + 1), (1 - x ^ (chartVariableWeight p v + hHeightLe8 p i v))⁻¹)) := by gcongr
+          ∏ v : Fin s × Fin (n + 1), (1 - x ^ (chartVariableWeight p v + rowPrimePowerWeight p i v))⁻¹)) := by gcongr
     _ = 2 * (((n + 1).factorial : ℝ≥0∞) * x ^ E *
-          ∏ v : Fin s × Fin (n + 1), (1 - x ^ (chartVariableWeight p v + hHeightLe8 p i v))⁻¹) := by ring
+          ∏ v : Fin s × Fin (n + 1), (1 - x ^ (chartVariableWeight p v + rowPrimePowerWeight p i v))⁻¹) := by ring
     _ ≤ 2 * ((n.factorial : ℝ≥0∞) * ∏ v : Fin s × Fin (n + 1), (1 - x ^ chartVariableWeight p v)⁻¹) :=
         by first | (gcongr; done) | (gcongr; exact hProdLe)
     _ = _ := by ring
@@ -403,7 +403,7 @@ theorem pow_antitone_of_le_one {a : ℝ≥0∞} (ha : a ≤ 1) {i j : ℕ} (h : 
   calc a ^ i * a ^ k ≤ a ^ i * 1 := by gcongr; exact pow_le_one₀ (zero_le) ha
     _ = a ^ i := mul_one _
 
-theorem exists_lt_of_weighted_sum_bounds {x Q a b : ℝ≥0∞} (L R : ℕ → ℕ) (hQNonneg : Q ≠ 0) (hQLe2 : Q ≠ ⊤)
+theorem exists_lt_of_weighted_sum_bounds {x Q a b : ℝ≥0∞} (L R : ℕ → ℕ) (hQNe3 : Q ≠ 0) (hQNeTop2 : Q ≠ ⊤)
     (hL : ∑' w, x ^ w * (L w : ℝ≥0∞) ≤ a * Q) (hR : b * Q ≤ ∑' w, x ^ w * (R w : ℝ≥0∞))
     (hab : a < b) :
     ∃ w, L w < R w := by
@@ -414,7 +414,7 @@ theorem exists_lt_of_weighted_sum_bounds {x Q a b : ℝ≥0∞} (L R : ℕ → �
         mul_le_mul_left_ennreal (Nat.cast_le.2 (h w)) _).trans hL)
   have h2 : b ≤ a := by
     have h3 := mul_le_mul_right_ennreal h1 Q⁻¹
-    rwa [mul_assoc, mul_assoc, ENNReal.mul_inv_cancel hQNonneg hQLe2, mul_one, mul_one] at h3
+    rwa [mul_assoc, mul_assoc, ENNReal.mul_inv_cancel hQNe3 hQNeTop2, mul_one, mul_one] at h3
   exact absurd hab (not_lt.2 h2)
 
 end ArithmeticCore.UniformSelection.AuxVar.ChartWeightCounting

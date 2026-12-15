@@ -51,7 +51,8 @@ def exponentialSystemBound (A : ℕ → ℕ) (s G P : ℕ) : ℕ :=
   (2 * G ^ (s + 1) * P ^ (s + 1)) ^ cumulativeExponentBound A s * G
 
 def eliminationHeightBound (A : ℕ → ℕ) (s L H : ℕ) : ℕ :=
-  minorDeterminantBound L H + (minorDeterminantBound L H).factorial + (s + 2) * exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)
+  minorDeterminantBound L H + (minorDeterminantBound L H).factorial + (s + 2) * exponentialSystemBound A s
+      (eliminatedCoefficientBound L H) (H + 1)
 
 def linearResidualBound (A : ℕ → ℕ) (s L H : ℕ) : ℕ := (H + 1) + s * (H + 1) * (H + 1) ^ eliminationHeightBound A s L H
 

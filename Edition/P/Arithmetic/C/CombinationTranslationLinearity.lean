@@ -19,10 +19,14 @@ theorem extract_constant_term : InterpolationConstantSplit := by
   have hi' : Indep (reduce2 p j ∘ E) Z := hi.mono (fun _ _ e => congrArg (reduce2 p j) e) fun _ _ e => e
   obtain ⟨B, hB, hZ'⟩ := hNondegComp.exists_representative_of_blocks hi'
   have hG := L.good j
-  have symmetric2 : EquivariantPolarFamily (complementDigitSum D η l j) := weighted_digit_sum_symmetric fun _ => (isAdmissibleWeight.const 1).sub2 (window_indicator_admissible (p := p) η l).1
-  obtain ⟨node, outputNode, on, -⟩ := composeLeft ⟨hG.symmetric2.outputNode _ hNondegComp, (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
-    ⟨symmetric2.outputNode _ hNondegComp, (symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩ ((hG.box_complement_and_gram_zero h hNondegComp).1.trans hB.top.symm)
-  have keep := eval_int_add_common_opposite p hc' node (fun v => (cancellation_and_gram_of_adapted node ⟨hG.symmetric2.outputNode _ hNondegComp, (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
+  have symmetric2 : EquivariantPolarFamily (complementDigitSum D η l j) := weighted_digit_sum_symmetric fun _ =>
+      (isAdmissibleWeight.const 1).sub2 (window_indicator_admissible (p := p) η l).1
+  obtain ⟨node, outputNode, on, -⟩ := composeLeft ⟨hG.symmetric2.outputNode _ hNondegComp,
+      (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
+    ⟨symmetric2.outputNode _ hNondegComp, (symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
+        ((hG.box_complement_and_gram_zero h hNondegComp).1.trans hB.top.symm)
+  have keep := eval_int_add_common_opposite p hc' node (fun v => (cancellation_and_gram_of_adapted node
+      ⟨hG.symmetric2.outputNode _ hNondegComp, (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hNondegComp).on hB.ge⟩
     ⟨outputNode, on⟩ ((hy v).agreeOff hZ')).1) α s
   simp only [LevelFunction.up, box_comm (α • _), box_comm (((k : ℝ≥0) * α) • _)]
   exact keep

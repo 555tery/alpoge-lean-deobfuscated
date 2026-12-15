@@ -36,15 +36,15 @@ theorem different_dvd_of_exponent_bound : differentDvdOfExponent := by
   have hDifferentNeBot : differentIdeal (𝓞 F) (𝓞 L) ≠ ⊥ := differentIdeal_ne_bot
   rw [dvd_iff_normalizedFactors_le_normalizedFactors hDifferentNeBot hX, Multiset.le_iff_count]
   intro P
-  by_cases hPMem : P ∈ normalizedFactors (differentIdeal (𝓞 F) (𝓞 L))
+  by_cases hMem117 : P ∈ normalizedFactors (differentIdeal (𝓞 F) (𝓞 L))
   swap
-  · rw [Multiset.count_eq_zero_of_notMem hPMem]
+  · rw [Multiset.count_eq_zero_of_notMem hMem117]
     exact Nat.zero_le _
-  have hPprime : Prime P := prime_of_normalized_factor P hPMem
+  have hPprime : Prime P := prime_of_normalized_factor P hMem117
   have hPirr : Irreducible P := hPprime.irreducible
-  have hPNonzero : P ≠ ⊥ := ne_zero_of_mem_normalizedFactors hPMem
+  have hPNonzero : P ≠ ⊥ := ne_zero_of_mem_normalizedFactors hMem117
   have : P.IsPrime := Ideal.isPrime_of_prime hPprime
-  have hIdealDvd : P ∣ differentIdeal (𝓞 F) (𝓞 L) := dvd_of_mem_normalizedFactors hPMem
+  have hIdealDvd : P ∣ differentIdeal (𝓞 F) (𝓞 L) := dvd_of_mem_normalizedFactors hMem117
   set w := P.under (𝓞 F)
   have hw : w ≠ ⊥ := mt Ideal.eq_bot_of_under_eq_bot hPNonzero
   have hwAux4 : w ∈ S := by

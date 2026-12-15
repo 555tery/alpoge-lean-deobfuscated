@@ -39,7 +39,7 @@ private theorem wt_sum_eq_of_not_mem {ι : Type} [Fintype ι] [DecidableEq ι] {
     G.wt (n := n) dep 0 (fun b => if b ∈ insert c s then r b else 0) =
       r c • G.wt (n := n) dep 0 (Pi.single c 1) + G.wt (n := n) dep 0 (fun b => if b ∈ s then r b else 0) := by
   funext q
-  obtain ⟨⟨β, hRescale2⟩, j⟩ := q
+  obtain ⟨⟨β, hBeta21⟩, j⟩ := q
   by_cases hβ : β = c
   · subst hβ
     simp only [G.wt, Finset.mem_insert, true_or, if_true, hc, if_false, Pi.add_apply, Pi.smul_apply,
@@ -91,7 +91,7 @@ private theorem sum_abs_floor_wt_sub_le_one {ι : Type} [Fintype ι] [DecidableE
     ∑ j : Fin n, |((((N : ℝ≥0) • G.wt dep 0 t) (α, j) : ℝ≥0) : ℝ) -
       (G.wt dep 0 (fun b => ((⌊(N : ℝ) * t b⌋₊ : ℕ) : ℝ≥0)) (α, j) : ℝ)| ≤ 1 := by
   refine le_trans (Finset.sum_le_sum fun j _ => ?_) (sum_ite_eq_le_one n (G.SignedDigitExpansion.depth3 α.1))
-  obtain ⟨β, hRescale2⟩ := α
+  obtain ⟨β, hBeta21⟩ := α
   simp only [G.wt, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
   split_ifs with hj hb
   · have h₀ : 0 ≤ (N : ℝ) * t β := by positivity
@@ -104,12 +104,12 @@ private theorem sum_abs_floor_wt_sub_le_one {ι : Type} [Fintype ι] [DecidableE
   · simp
 
 theorem rectangleThreshold_holds : RectangleThresholdReduction := by
-  intro infinite_depth_scaling_laws initialInput firstConsequence auxiliaryInput secondConsequence
+  intro hInfiniteDepthScalingLaws hInitialInput hFirstConsequence hAuxiliaryInput hSecondConsequence
   intro A d n ι _ _ K dep τ a hN hS V t ht
-  have hSizeAux := initialInput K dep τ hN hS
-  have hR : LocalFactorNetworkLaws K (IsPlaneNorm dep) := firstConsequence K hN (IsPlaneNorm dep)
-  have gram_dist_sq_le_block_sum : GramDistanceBlockBound := infinite_depth_scaling_laws.rep.2.2.2.2.2.2.1
-  have hCardLe : Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15 := hSizeAux.card.2.2
+  have hInitialSpec := hInitialInput K dep τ hN hS
+  have hR : LocalFactorNetworkLaws K (IsPlaneNorm dep) := hFirstConsequence K hN (IsPlaneNorm dep)
+  have hScalingComponent : GramDistanceBlockBound := hInfiniteDepthScalingLaws.rep.2.2.2.2.2.2.1
+  have hCardLe : Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15 := hInitialSpec.card.2.2
   have hCardSignedLe : Fintype.card (SignedDigitExpansion dep) ≤ K.Q ^ 15 := by
     have h := hCardLe
     rw [Fintype.card_prod, Fintype.card_bool] at h
@@ -137,19 +137,19 @@ theorem rectangleThreshold_holds : RectangleThresholdReduction := by
     exact_mod_cast h
   have hx : ∀ b, K.WittRepresentable a.F (G.wt dep 0 (Pi.single b 1)) (V.x 0 (Pi.single b 1)) (K.invLogPow 60) 100 1 := fun b =>
     (V.rep 0 (Pi.single b 1) fun β => ⟨by simp, by by_cases h : β = b <;> simp [Pi.single_apply, h]⟩).2.1
-  obtain ⟨y, hy, hStep17⟩ := exists_combined_point hR a.F (fun b => V.x 0 (Pi.single b 1)) r N (K.invLogPow 60)
+  obtain ⟨y, hy, hYApprox⟩ := exists_combined_point hR a.F (fun b => V.x 0 (Pi.single b 1)) r N (K.invLogPow 60)
     (hN.errorBound_pos 60).le hx hr hCardMulLePow Finset.univ
   refine ⟨(N : ℝ≥0)⁻¹ • y, ?_, fun S hS' => ?_⟩
   ·
     have hxt : K.WittRepresentable a.F (G.wt dep 0 t) (V.x 0 t) (K.invLogPow 60) 100 1 :=
       (V.rep 0 t fun β => ⟨by simp, ht β⟩).2.1
-    have hMulX := hR.smul _ _ _ _ _ _ N hxt
-    have weightedColumnBlocks : StructuralData K.S a.F (10 * K.π) 0 :=
-      (auxiliaryInput K hN a.F a.F a.finiteBlockFiltration 1 a.hCoordFamily (fun α => (a.size α).2) hCardLe).2.1
-    have hd := (secondConsequence K hN a.F _ _ _ _ _ _ _ _ _ _ weightedColumnBlocks hMulX hy (by norm_num) (by norm_num)
+    have hSmulEstimate := hR.smul _ _ _ _ _ _ N hxt
+    have hAuxAtZero : StructuralData K.S a.F (10 * K.π) 0 :=
+      (hAuxiliaryInput K hN a.F a.F a.finiteBlockFiltration 1 a.hCoordFamily (fun α => (a.size α).2) hCardLe).2.1
+    have hd := (hSecondConsequence K hN a.F _ _ _ _ _ _ _ _ _ _ hAuxAtZero hSmulEstimate hy (by norm_num) (by norm_num)
       (by rw [Finset.card_univ]; nlinarith)).1
     have hdist := (abs_sub_le_iff.1 hd).1
-    have hgd := gram_dist_sq_le_block_sum K.S ((N : ℝ≥0) • G.wt dep 0 t) (G.wt dep 0 fun b => if b ∈ Finset.univ then (r b : ℝ≥0) else 0)
+    have hgd := hScalingComponent K.S ((N : ℝ≥0) • G.wt dep 0 t) (G.wt dep 0 fun b => if b ∈ Finset.univ then (r b : ℝ≥0) else 0)
     simp only [Finset.mem_univ, if_true] at hgd
     have hsum : ∑ α : IsPlaneNorm dep, (∑ j : Fin n, |((((N : ℝ≥0) • G.wt dep 0 t) (α, j) : ℝ≥0) : ℝ) -
         (G.wt dep 0 (fun b => ((⌊(N : ℝ) * t b⌋₊ : ℕ) : ℝ≥0)) (α, j) : ℝ)|) ^ 2 ≤ K.Q ^ 15 := by
@@ -161,7 +161,7 @@ theorem rectangleThreshold_holds : RectangleThresholdReduction := by
     have hu1 : 1 ≤ u := hN.one_le_inv_log_pow_of_le_sixty (by norm_num)
     have hLamEq : K.lam = (K.Q : ℝ) ^ 10 * u := by
       rw [hN.q_pow_mul_inv_log_pow_of_eq_add (a := 10) (i := 0) (j := 10) rfl, ValueContext.Admissible6.inv_log_pow_zero]
-    have hMulBound25 : hRelation3 K.S ((N : ℝ≥0) • G.wt dep 0 t) (G.wt dep 0 fun b => (r b : ℝ≥0)) ≤ (K.Q : ℝ) ^ 18 * u := by
+    have hWeightDistLe : hRelation3 K.S ((N : ℝ≥0) • G.wt dep 0 t) (G.wt dep 0 fun b => (r b : ℝ≥0)) ≤ (K.Q : ℝ) ^ 18 * u := by
       have hM : 0 ≤ (K.Q : ℝ) ^ 18 * u := by positivity
       have hsq : hRelation3 K.S ((N : ℝ≥0) • G.wt dep 0 t) (G.wt dep 0 fun b => (r b : ℝ≥0)) ^ 2 ≤ ((K.Q : ℝ) ^ 18 * u) ^ 2 := by
         refine hgd.trans ?_
@@ -215,7 +215,7 @@ theorem rectangleThreshold_holds : RectangleThresholdReduction := by
     rw [hNEq]
     exact hDistLe
   ·
-    refine le_step_smul_of_le _ _ (hStep17 S fun b _ => ?_)
+    refine le_step_smul_of_le _ _ (hYApprox S fun b _ => ?_)
     have h := hS' b
     have hValStep : V.val ⟨0, 0, Pi.single b 1, 0⟩ =
         (V.x 0 (Pi.single b 1)).step (V.level2 0 (Pi.single b 1) 0) := by

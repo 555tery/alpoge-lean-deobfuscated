@@ -9,14 +9,14 @@ public import P.Arithmetic.F.FilteredChartTreeStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+namespace ArithmeticCore.FrobeniusProjectiveFiltration.Difference
 
 theorem prime_mul_witt_carry : wittCarryScaleIdentity := by
   intro p hp R _ a b
   have hsum : ∑ m ∈ Finset.Ioo 0 p, ((p.choose m / p : ℕ) : R) * a ^ m * b ^ (p - m) =
       ∑ m ∈ Finset.Ioo 0 p, a ^ m * b ^ (p - m) * ((p.choose m / p : ℕ) : R) :=
     Finset.sum_congr rfl fun _ _ => by ring
-  rw [floorMismatchSet, hsum, add_pow_prime_eq' hp]
+  rw [signedWittAddCorrection, hsum, add_pow_prime_eq' hp]
   ring
 
-end ArithmeticCore.FrobeniusProjectiveFiltration.FilteredChartTree
+end ArithmeticCore.FrobeniusProjectiveFiltration.Difference

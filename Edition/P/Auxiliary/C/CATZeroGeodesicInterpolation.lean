@@ -14,7 +14,8 @@ open Filter Topology Set
 namespace AuxiliaryTheory.CompleteCATZeroSpace.GeodesicGeometry
 variable {X : Type*} [MetricSpace X] [CompleteCATZeroSpace X]
 
-theorem isGeodesicPoint_interp (x y : X) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) : IsGeodesicPoint x y t (interp x y t) := fun z => dist_sq_interp_le x y z ht
+theorem isGeodesicPoint_interp (x y : X) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) : IsGeodesicPoint x y t (interp x y t) :=
+    fun z => dist_sq_interp_le x y z ht
 
 theorem half_mem_Icc : (1 / 2 : ℝ) ∈ Icc (0:ℝ) 1 := ⟨by norm_num, by norm_num⟩
 
@@ -25,7 +26,8 @@ theorem dist_geodesic_right (x y : X) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) : dis
   (isGeodesicPoint_interp x y ht).right ht
 
 theorem dist_interp_interp (x y : X) {s t : ℝ} (hs : s ∈ Icc (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) :
-    dist (interp x y s) (interp x y t) = |s - t| * dist x y := (isGeodesicPoint_interp x y hs).dist_eq2 (isGeodesicPoint_interp x y ht) hs ht
+    dist (interp x y s) (interp x y t) = |s - t| * dist x y := (isGeodesicPoint_interp x y hs).dist_eq2
+        (isGeodesicPoint_interp x y ht) hs ht
 
 theorem eq_geodesic_of_dist_le {x y p : X} {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) (h₁ : dist x p ≤ t * dist x y)
     (h₂ : dist p y ≤ (1 - t) * dist x y) : p = interp x y t := by

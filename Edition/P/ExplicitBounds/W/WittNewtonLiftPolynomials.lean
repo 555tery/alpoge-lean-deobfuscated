@@ -70,7 +70,8 @@ private theorem newtonSolution_cleared_degree_le {t g : ℕ}
           (Construction6.chartLevelWeight p) 0).F ((((2 : ℕ) : ℤ) * (k + 1) - ((1 : ℕ) : ℤ)) * (p : ℤ) ^ (k +
               1)) ∧
       newtonSolution (F := FractionRing (MvPolynomial (Fin (t + 1)) K)) p f m k i ∈
-        (weightedPolynomialFiltration (FiltrationTools.weightFiltration (L := FractionRing (MvPolynomial (Fin (t + 1)) K)) (reducedJacobian p
+        (weightedPolynomialFiltration (FiltrationTools.weightFiltration (L := FractionRing (MvPolynomial (Fin (t +
+            1)) K)) (reducedJacobian p
             f).det hΔ)
           (Construction6.chartLevelWeight p) 0).F
         ((((2 * (t + 1) * g : ℕ) : ℤ) * (k + 1) - (((t + 1) * g : ℕ) : ℤ)) *
@@ -119,7 +120,8 @@ private theorem newtonSolution_cleared_degree_le {t g : ℕ}
       convert X_mem_coeffwiseFiltration (trivialFiltration F) (Construction6.chartLevelWeight p) 1 (l, ⟨k, hk⟩) using 2
       simp [Construction6.chartLevelWeight])
     (by omega) (by omega) k hk i, ?_, ?_⟩
-  · refine newtonSolution_mem_filtration (F := F) p f g hf m _ (weighted_polynomial_filtration_mono (denominatorFiltration_monotone Δ) _ _)
+  · refine newtonSolution_mem_filtration (F := F) p f g hf m _ (weighted_polynomial_filtration_mono
+      (denominatorFiltration_monotone Δ) _ _)
       (fun r => by
         rw [hAlgebraMapEqC]
         exact C_mem_coeffwiseFiltration _ _ (hMemOfMulPowToNat _ (algebraMap K R r) le_rfl (by simp [hAlgebraMapTower])))

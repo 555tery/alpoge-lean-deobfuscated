@@ -36,13 +36,13 @@ theorem trace_idempotent_eq_bounded_rank (R S : Type) [CommRing R] [IsLocalRing 
     [Module.Free R S] [Module.Finite R S] (ε : S) (hε : ε * ε = ε) (hNonzero : ε ≠ 0) :
     ∃ r : ℕ, 1 ≤ r ∧ r ≤ Module.finrank R S ∧ Algebra.trace R S ε = r := by
   set f : S →ₗ[R] S := Algebra.lmul R S ε with hf
-  have auxiliaryBlockCompatibility : IsIdempotentElem f := by
+  have hIdempotent : IsIdempotentElem f := by
     show f * f = f
     rw [hf, ← map_mul, hε]
   have hP : LinearMap.IsProj (LinearMap.range f) f :=
-    (LinearMap.isProj_range_iff_isIdempotentElem f).2 auxiliaryBlockCompatibility
+    (LinearMap.isProj_range_iff_isIdempotentElem f).2 hIdempotent
   have hff : ∀ x, f (f x) = f x := fun x => by
-    have := congrArg (fun g : S →ₗ[R] S => g x) auxiliaryBlockCompatibility.eq
+    have := congrArg (fun g : S →ₗ[R] S => g x) hIdempotent.eq
     simpa using this
   have hRangeCompId : f.rangeRestrict.comp (LinearMap.range f).subtype = LinearMap.id := by
     ext ⟨x, hx⟩
@@ -99,7 +99,7 @@ theorem mem_span_of_zmod_tensor_eq_zero (q : ℕ) (m : 𝓞 K) (h : (1 : ZMod q)
   exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
 
 theorem different_count_lt_prime_pow_count (p k : ℕ) (hp : p.Prime) (hk : Module.finrank ℚ K < p ^ k)
-    (P : Ideal (𝓞 K)) [hPm : P.IsMaximal] (hpP : (p : 𝓞 K) ∈ P) :
+    (P : Ideal (𝓞 K)) [hPMaximal3 : P.IsMaximal] (hpP : (p : 𝓞 K) ∈ P) :
     (normalizedFactors (differentIdeal ℤ (𝓞 K))).count P <
       (normalizedFactors (Ideal.span {((p ^ k : ℕ) : 𝓞 K)})).count P := by
   classical
@@ -111,44 +111,44 @@ theorem different_count_lt_prime_pow_count (p k : ℕ) (hp : p.Prime) (hk : Modu
   set q := p ^ k with hq
   have hqPos2 : (q : 𝓞 K) ≠ 0 := by
     rw [hq]; exact_mod_cast pow_ne_zero k hp.ne_zero
-  set tailIndices : Ideal (𝓞 K) := Ideal.span {(q : 𝓞 K)} with hI0
-  have hIdealNeBot6 : tailIndices ≠ ⊥ := by rw [hI0, Ne, Ideal.span_singleton_eq_bot]; exact hqPos2
-  have hqAux2 : (q : 𝓞 K) ∈ P := by
+  set idealQ : Ideal (𝓞 K) := Ideal.span {(q : 𝓞 K)} with hI0
+  have hIdealNeBot6 : idealQ ≠ ⊥ := by rw [hI0, Ne, Ideal.span_singleton_eq_bot]; exact hqPos2
+  have hqMemP : (q : 𝓞 K) ∈ P := by
     rw [hq, Nat.cast_pow]; exact Ideal.pow_mem_of_mem P hpP k (Nat.pos_of_ne_zero hKNeZero)
-  have hIdealLeP2 : tailIndices ≤ P := (Ideal.span_singleton_le_iff_mem P).2 hqAux2
+  have hIdealLeP2 : idealQ ≤ P := (Ideal.span_singleton_le_iff_mem P).2 hqMemP
   obtain ⟨Q, hPQ, hCoprime6⟩ := Ideal.eq_prime_pow_mul_coprime hIdealNeBot6 P
-  set j := (normalizedFactors tailIndices).count P with hj
+  set j := (normalizedFactors idealQ).count P with hj
   have hj0 : j ≠ 0 := by
     intro h0
     rw [h0, pow_zero, one_mul] at hCoprime6
     rw [← hCoprime6] at hPQ
-    exact hPm.ne_top (by rw [← hPQ]; exact (sup_eq_left.2 hIdealLeP2).symm)
-  obtain ⟨Q', -, hDExpand⟩ := Ideal.eq_prime_pow_mul_coprime
+    exact hPMaximal3.ne_top (by rw [← hPQ]; exact (sup_eq_left.2 hIdealLeP2).symm)
+  obtain ⟨Q', -, hDifferentEq⟩ := Ideal.eq_prime_pow_mul_coprime
     (differentIdeal_ne_bot (A := ℤ) (B := 𝓞 K)) P
   by_contra hControl4
   rw [not_lt] at hControl4
   have hdvd : P ^ j ∣ differentIdeal ℤ (𝓞 K) := by
-    rw [hDExpand]
+    rw [hDifferentEq]
     exact dvd_mul_of_dvd_left (pow_dvd_pow P hControl4) _
   have hcop : P ^ j ⊔ Q = ⊤ := by
     rw [← Ideal.isCoprime_iff_sup_eq] at hPQ ⊢
     exact hPQ.pow_left
-  obtain ⟨u, hu, x, hx, huSpec⟩ := Submodule.mem_sup.1 (hcop ▸ Submodule.mem_top : (1 : 𝓞 K) ∈ P ^ j ⊔ Q)
-  have hxx : x * x - x ∈ tailIndices := by
+  obtain ⟨u, hu, x, hx, hSumOne⟩ := Submodule.mem_sup.1 (hcop ▸ Submodule.mem_top : (1 : 𝓞 K) ∈ P ^ j ⊔ Q)
+  have hxx : x * x - x ∈ idealQ := by
     have e : x * x - x = -(u * x) := by
-      have : x = 1 - u := by rw [← huSpec]; ring
+      have : x = 1 - u := by rw [← hSumOne]; ring
       rw [this]; ring
     rw [e, hCoprime6]
     exact (Ideal.neg_mem_iff _).2 (Ideal.mul_mem_mul hu hx)
-  have hxI : x ∉ tailIndices := by
+  have hxI : x ∉ idealQ := by
     intro h
     have h1 : (1 : 𝓞 K) ∈ P := by
-      rw [← huSpec]
+      rw [← hSumOne]
       exact P.add_mem (Ideal.pow_le_self hj0 hu) (hIdealLeP2 h)
-    exact hPm.ne_top ((Ideal.eq_top_iff_one P).2 h1)
+    exact hPMaximal3.ne_top ((Ideal.eq_top_iff_one P).2 h1)
   have : IsLocalRing (ZMod q) := isLocalRing_zmod_prime_pow p k hp hKNeZero
   set ε : ZMod q ⊗[ℤ] 𝓞 K := (1 : ZMod q) ⊗ₜ[ℤ] x with hEpsDef
-  have hEpsLe6 : ε * ε = ε := by
+  have hEpsIdem : ε * ε = ε := by
     obtain ⟨t, ht⟩ := Ideal.mem_span_singleton'.1 hxx
     have h0 : (1 : ZMod q) ⊗ₜ[ℤ] (x * x - x) = 0 := by
       rw [← ht, show t * (q : 𝓞 K) = (q : ℤ) • t by rw [zsmul_eq_mul]; push_cast; ring,
@@ -157,18 +157,18 @@ theorem different_count_lt_prime_pow_count (p k : ℕ) (hp : p.Prime) (hk : Modu
     rw [TensorProduct.tmul_sub, sub_eq_zero] at h0
     rw [hEpsDef, Algebra.TensorProduct.tmul_mul_tmul, one_mul, h0]
   have hEpsNe : ε ≠ 0 := fun h => hxI (mem_span_of_zmod_tensor_eq_zero q x h)
-  obtain ⟨r, hr1, hrn, hrNeTop⟩ := trace_idempotent_eq_bounded_rank (ZMod q) _ ε hEpsLe6 hEpsNe
+  obtain ⟨r, hr1, hrn, hRootSpec⟩ := trace_idempotent_eq_bounded_rank (ZMod q) _ ε hEpsIdem hEpsNe
   rw [Module.finrank_baseChange, NumberField.RingOfIntegers.rank] at hrn
-  rw [hEpsDef, trace_baseChange_zmod] at hrNeTop
-  have hStepError : Algebra.intTrace ℤ (𝓞 K) x ∉ Ideal.span {(q : ℤ)} := by
+  rw [hEpsDef, trace_baseChange_zmod] at hRootSpec
+  have hTraceNotMem : Algebra.intTrace ℤ (𝓞 K) x ∉ Ideal.span {(q : ℤ)} := by
     rw [Algebra.intTrace_eq_trace, Ideal.mem_span_singleton]
     intro hd
-    rw [(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 hd, eq_comm, ZMod.natCast_eq_zero_iff] at hrNeTop
-    have := Nat.le_of_dvd hr1 hrNeTop
+    rw [(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 hd, eq_comm, ZMod.natCast_eq_zero_iff] at hRootSpec
+    have := Nat.le_of_dvd hr1 hRootSpec
     omega
-  have hMapEq12 : P ^ j * Q = Ideal.map (algebraMap ℤ (𝓞 K)) (Ideal.span {(q : ℤ)}) := by
+  have hProdEqMap : P ^ j * Q = Ideal.map (algebraMap ℤ (𝓞 K)) (Ideal.span {(q : ℤ)}) := by
     rw [Ideal.map_span, Set.image_singleton, map_natCast, ← hI0, ← hCoprime6]
-  exact not_dvd_differentIdeal_of_intTrace_not_mem ℤ (P ^ j) Q hMapEq12 x hx hStepError hdvd
+  exact not_dvd_differentIdeal_of_intTrace_not_mem ℤ (P ^ j) Q hProdEqMap x hx hTraceNotMem hdvd
 
 theorem absNorm_factorization_le_of_counts (p : ℕ) (hp : p.Prime) (I J : Ideal (𝓞 K)) (hI : I ≠ ⊥)
     (hIndexJ : J ≠ ⊥) (h : ∀ P ∈ normalizedFactors I, (p : 𝓞 K) ∈ P →
@@ -178,49 +178,49 @@ theorem absNorm_factorization_le_of_counts (p : ℕ) (hp : p.Prime) (I J : Ideal
   set S := normalizedFactors I with hS4
   set A := S.filter (fun P => (p : 𝓞 K) ∈ P) with hA
   set B := S.filter (fun P => (p : 𝓞 K) ∉ P) with hB
-  have hIEq : I = A.prod * B.prod := by
+  have hIdealSplit : I = A.prod * B.prod := by
     rw [← Multiset.prod_add, hA, hB, Multiset.filter_add_not, hS4,
       Ideal.prod_normalizedFactors_eq_self hI]
-  have hDvd : A.prod ∣ J := by
+  have hProdDvd : A.prod ∣ J := by
     rw [← Ideal.prod_normalizedFactors_eq_self hIndexJ]
     apply Multiset.prod_dvd_prod_of_le
     rw [Multiset.le_iff_count]
     intro P
     by_cases hP : P ∈ A
-    · obtain ⟨hPIn, hpP⟩ := Multiset.mem_filter.1 hP
+    · obtain ⟨hPFactor2, hpP⟩ := Multiset.mem_filter.1 hP
       rw [hA, Multiset.count_filter_of_pos (p := fun Q => (p : 𝓞 K) ∈ Q) (a := P) hpP]
-      exact h P hPIn hpP
+      exact h P hPFactor2 hpP
     · rw [Multiset.count_eq_zero.2 hP]
       exact Nat.zero_le _
-  have hBMax : ¬ p ∣ Ideal.absNorm B.prod := by
+  have hNotDvdNorm : ¬ p ∣ Ideal.absNorm B.prod := by
     rw [map_multiset_prod]
     intro hd
     obtain ⟨a, ha, hpa⟩ := (Nat.prime_iff.1 hp).exists_mem_multiset_dvd hd
-    obtain ⟨P, hBControl, rfl⟩ := Multiset.mem_map.1 ha
-    obtain ⟨hPIn, hpP⟩ := Multiset.mem_filter.1 hBControl
-    have hPprime : P.IsPrime := Ideal.isPrime_of_prime (prime_of_normalized_factor P hPIn)
+    obtain ⟨P, hPMem, rfl⟩ := Multiset.mem_map.1 ha
+    obtain ⟨hPFactor2, hpP⟩ := Multiset.mem_filter.1 hPMem
+    have hPprime : P.IsPrime := Ideal.isPrime_of_prime (prime_of_normalized_factor P hPFactor2)
     have hP0 : P ≠ ⊥ := by
-      have := (irreducible_of_normalized_factor P hPIn).ne_zero
+      have := (irreducible_of_normalized_factor P hPFactor2).ne_zero
       rwa [Ideal.zero_eq_bot] at this
     have hPMaximal : P.IsMaximal := hPprime.isMaximal hP0
-    obtain ⟨Q, hQ2, hPairAux3, hQP⟩ := Ideal.exists_isMaximal_dvd_of_dvd_absNorm
+    obtain ⟨Q, hQMaximal, hQDvd, hQP⟩ := Ideal.exists_isMaximal_dvd_of_dvd_absNorm
       (Nat.prime_iff_prime_int.1 hp) P (by exact_mod_cast hpa)
-    have hPQ : P = Q := hPMaximal.eq_of_le hQ2.ne_top (Ideal.le_of_dvd hQP)
+    have hPQ : P = Q := hPMaximal.eq_of_le hQMaximal.ne_top (Ideal.le_of_dvd hQP)
     apply hpP
-    have h1 : (p : ℤ) ∈ Q.under ℤ := by rw [hPairAux3]; exact Ideal.mem_span_singleton_self _
+    have h1 : (p : ℤ) ∈ Q.under ℤ := by rw [hQDvd]; exact Ideal.mem_span_singleton_self _
     rw [hPQ]
     rw [Ideal.under_def, Ideal.mem_comap] at h1
     simpa using h1
   have hN : Ideal.absNorm I = Ideal.absNorm A.prod * Ideal.absNorm B.prod := by
-    rw [← map_mul, ← hIEq]
+    rw [← map_mul, ← hIdealSplit]
   have hI0 : Ideal.absNorm I ≠ 0 := by rwa [Ne, Ideal.absNorm_eq_zero_iff]
-  have hJNonneg : Ideal.absNorm J ≠ 0 := by rwa [Ne, Ideal.absNorm_eq_zero_iff]
+  have hNormJNe : Ideal.absNorm J ≠ 0 := by rwa [Ne, Ideal.absNorm_eq_zero_iff]
   rw [hN] at hI0 ⊢
-  have hNonneg : Ideal.absNorm A.prod ≠ 0 := left_ne_zero_of_mul hI0
+  have hNormANe : Ideal.absNorm A.prod ≠ 0 := left_ne_zero_of_mul hI0
   have hB0 : Ideal.absNorm B.prod ≠ 0 := right_ne_zero_of_mul hI0
-  rw [Nat.factorization_mul hNonneg hB0, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hBMax, add_zero]
-  exact (Nat.factorization_le_iff_dvd hNonneg hJNonneg).2 (map_dvd Ideal.absNorm hDvd) p
+  rw [Nat.factorization_mul hNormANe hB0, Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd hNotDvdNorm, add_zero]
+  exact (Nat.factorization_le_iff_dvd hNormANe hNormJNe).2 (map_dvd Ideal.absNorm hProdDvd) p
 
 theorem discr_factorization_le_degree_sq (p : ℕ) (hp : p.Prime) :
     (discr K).natAbs.factorization p ≤ Module.finrank ℚ K ^ 2 := by
@@ -245,19 +245,19 @@ theorem discr_factorization_le_degree_sq (p : ℕ) (hp : p.Prime) :
   have : P.IsMaximal := hPprime.isMaximal hP0
   exact (different_count_lt_prime_pow_count p n hp hk P hpP).le
 
-theorem height_le_of_small_polynomial_root (F : Type) [Field F] [NumberField F] (lam : F) :
-    Real.log |(discr (LogJacobianHeightBound lam) : ℝ)| ≤
-      (Module.finrank ℚ (LogJacobianHeightBound lam) : ℝ) ^ 2 *
-        ∑ p ∈ (discr (LogJacobianHeightBound lam)).natAbs.primeFactors, Real.log p := by
-  set d := discr (LogJacobianHeightBound lam) with hd
+theorem log_discr_le (F : Type) [Field F] [NumberField F] (lam : F) :
+    Real.log |(discr (ratAdjoin lam) : ℝ)| ≤
+      (Module.finrank ℚ (ratAdjoin lam) : ℝ) ^ 2 *
+        ∑ p ∈ (discr (ratAdjoin lam)).natAbs.primeFactors, Real.log p := by
+  set d := discr (ratAdjoin lam) with hd
   have habs : |(d : ℝ)| = ((d.natAbs : ℕ) : ℝ) := by
     rw [Nat.cast_natAbs, Int.cast_abs]
   rw [habs, Real.log_nat_eq_sum_factorization, Finsupp.sum, Nat.support_factorization,
     Finset.mul_sum]
   refine Finset.sum_le_sum fun p hp => ?_
   have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
-  have h1 : (d.natAbs.factorization p : ℝ) ≤ (Module.finrank ℚ (LogJacobianHeightBound lam) : ℝ) ^ 2 := by
-    exact_mod_cast discr_factorization_le_degree_sq (K := LogJacobianHeightBound lam) p hpp
+  have h1 : (d.natAbs.factorization p : ℝ) ≤ (Module.finrank ℚ (ratAdjoin lam) : ℝ) ^ 2 := by
+    exact_mod_cast discr_factorization_le_degree_sq (K := ratAdjoin lam) p hpp
   exact mul_le_mul_of_nonneg_right h1 (Real.log_natCast_nonneg p)
 
 end CyclicIsogenyBounds.F.DiscriminantEstimates

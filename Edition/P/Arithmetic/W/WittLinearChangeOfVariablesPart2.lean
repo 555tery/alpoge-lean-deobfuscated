@@ -9,11 +9,11 @@ import P.Arithmetic.W.WittSubstitutionInterfaceStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.UniformSelection.WittPolynomialInputs (JetCoeffIndex)
+open ArithmeticCore.UniformSelection.SplitGadget (JetCoeffIndex)
 
 namespace LinearChangeOfVariables
 
-section Analytic3
+section ModPrime2
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
 
 private def agreeThrough {R : Type} [CommRing R] (m : ℕ) (x y : WittVector p R) : Prop :=
@@ -95,7 +95,7 @@ private theorem eval_coeff_eq_support_sum {ι μ S : Type} [CommRing S]
     rw [C_mul_monomial, mul_one], map_mul]
   simp only [ev, aeval_C, algebraMap_eq, coeff_C_mul]
 
-end Analytic3
+end ModPrime2
 
 section JetIndex
 variable (p : ℕ) [Fact p.Prime] (m : ℕ) {κ μ : Type} [Fintype μ]
@@ -180,7 +180,7 @@ private theorem affine_eval_eq_row_eval_shift {K S : Type} [Field K] [CommRing S
 end JetIndex
 
 
-section Frames3
+section PadicAux
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
 
 private def weightedSupport {σ K : Type} [Field K] (w : σ → ℤ) (n : ℤ) : Submodule K (MvPolynomial σ K) :=
@@ -270,7 +270,7 @@ private theorem twice_weight_eq_weight_twice {ι : Type} [Finite ι] (b : WittMu
   refine Finset.sum_congr rfl fun v _ => ?_
   ring
 
-end Frames3
+end PadicAux
 
 section Main
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}

@@ -25,11 +25,11 @@ include hG
 theorem ScaledChartTables.Valid2.exists_trace_polynomials {u : ChartBranchData s A} {t : ScaledChartTables s φ A} {c : LineSelection s φ}
     (hu : u.Valid2) (ht : t.Valid2 c u) (hIndexWeightEq : t.PolynomialSizeBound (trivialSize A) (G^[i] b)) :
     ∃ D ≤ G^[i + 5] b, ∀ (p : ℕ) [Fact p.Prime] (f : φ), ∀ η ∈ c.lines f, ∀ β : ExtendedBasisIndex s.σ.g → ℕ,
-      ∃ Q ∈ FilteredChartTree.polynomialLevel (wittWeightedFiltration p (t.selectiveStack c u f)) (D * (∑ l, β l + 1)),
-        ∀ (x : WittPoint p A) (C : RectangleRealization (u.filtrationRingMap x.localBallFamily).core),
-          Algebra.trace (PrimeCoordinates.PrimeFieldClosure p)⟮(u.filtrationRingMap x.localBallFamily).lineParameter2 C η⟯ C.K
-              (∏ l, (u.filtrationRingMap x.localBallFamily).extendedFrameValues C ((t.filtrationRingMap x.localBallFamily).scale f) η l ^ β l) =
-            aeval (AdjoinSimple.gen (PrimeCoordinates.PrimeFieldClosure p) ((u.filtrationRingMap x.localBallFamily).lineParameter2 C η))
+      ∃ Q ∈ Difference.polynomialLevel (wittWeightedFiltration p (t.selectiveStack c u f)) (D * (∑ l, β l + 1)),
+        ∀ (x : WittPoint p A) (C : RectangleRealization (u.filtrationRingMap x.residueMap8).core),
+          Algebra.trace (PrimeCoordinates.PrimeFieldClosure p)⟮(u.filtrationRingMap x.residueMap8).lineParameter2 C η⟯ C.K
+              (∏ l, (u.filtrationRingMap x.residueMap8).extendedFrameValues C ((t.filtrationRingMap x.residueMap8).scale f) η l ^ β l) =
+            aeval (AdjoinSimple.gen (PrimeCoordinates.PrimeFieldClosure p) ((u.filtrationRingMap x.residueMap8).lineParameter2 C η))
               (Q.map (Pi.evalRingHom (fun _ => PrimeCoordinates.PrimeFieldClosure p) x)) := by
   classical
   set B := G^[i + 1] b with hB
@@ -61,10 +61,10 @@ theorem ScaledChartTables.Valid2.exists_trace_polynomials {u : ChartBranchData s
   have hQ' : Q ∈ ((wittEvaluationFiltration p (t.selectiveStack c u f)).Estimates6 1).F ((1 + (B + B)) * (∑ l, β l + 1) : ℕ) 0 :=
     ((wittEvaluationFiltration p (t.selectiveStack c u f)).Estimates6 1).mono (le_of_eq (by push_cast; ring)) le_rfl hQ
   refine ⟨Q, mem_weighted_polynomials_of_filtered hQ', fun x C => ?_⟩
-  have hRealization : (Pi.evalRingHom (fun _ => PrimeCoordinates.PrimeFieldClosure p) x).comp (residueEvaluation p) = x.localBallFamily :=
+  have hRealization : (Pi.evalRingHom (fun _ => PrimeCoordinates.PrimeFieldClosure p) x).comp (residueEvaluation p) = x.residueMap8 :=
     RingHom.ext fun _ => rfl
-  have hu' : (u.filtrationRingMap x.localBallFamily).Valid2 := ChartBranchData.Valid2.map (f := x.localBallFamily) hu
-  have hh := ChartBranchData.Valid2.grade_exposed_of_table_compatible (C := C) hu' (ht.map hu x.localBallFamily f η hη)
+  have hu' : (u.filtrationRingMap x.residueMap8).Valid2 := ChartBranchData.Valid2.map (f := x.residueMap8) hu
+  have hh := ChartBranchData.Valid2.grade_exposed_of_table_compatible (C := C) hu' (ht.map hu x.residueMap8 f η hη)
   refine hIdealEq2 _ _ (Pi.evalRingHom _ x) _ _ (fun c' => ?_) (fun γ => ?_)
   · rw [Polynomial.map_map, mapRingHom_comp, hRealization]
     exact hh.eqn c'

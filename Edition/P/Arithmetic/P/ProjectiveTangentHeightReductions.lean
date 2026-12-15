@@ -42,7 +42,8 @@ def BoundedProjectiveHeightFiniteness : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (r : ℕ) (B : ℝ),
     {P : Projectivization F (Fin (r + 1) → F) | logHeight P.rep ≤ B}.Finite
 
-def ProjectivePointFinitenessReduction : Prop := TangentMinorHeightLowerBound2 → InfiniteSubsetTangentHeightUpperBound → BoundedProjectiveHeightFiniteness → ProjectivePointFiniteness
+def ProjectivePointFinitenessReduction : Prop := TangentMinorHeightLowerBound2 → InfiniteSubsetTangentHeightUpperBound →
+    BoundedProjectiveHeightFiniteness → ProjectivePointFiniteness
 
 def AffineToProjectiveTangentBound : Prop := AffineTangentHeightUpperBound → InfiniteSubsetTangentHeightUpperBound
 

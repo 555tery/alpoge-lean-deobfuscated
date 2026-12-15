@@ -14,7 +14,8 @@ namespace FinitePlaceTripleReduction
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem six_orders_compatible_and_sum_le {r : ℕ} (f : RelationIndex3 r) {m δ y u w hOne budget3 : ℕ} (hMemAll : AdmissibleScale f m δ y) (o : Fin 6 → ℝ)
+theorem six_orders_compatible_and_sum_le {r : ℕ} (f : RelationIndex3 r) {m δ y u w hOne budget3 : ℕ} (hMemAll :
+    AdmissibleScale f m δ y) (o : Fin 6 → ℝ)
     (ho : o = ![((u + m : ℕ) : ℝ), (u : ℝ), (w : ℝ), ((f.e * y : ℕ) : ℝ), (hOne : ℝ), ((δ + 1 : ℕ) : ℝ)])
     (habc : 2 * u + m ≤ budget3) (hOneLe32 : 1 ≤ budget3) (hDeltaLeN2 : 3 * δ ≤ budget3)
     (hL : if f.shift then u + 1 ≤ w ∧ w ≤ u + δ + 1 ∧ hOne + u = δ + w
@@ -81,7 +82,8 @@ end FinitePlaceTripleReduction
 open FinitePlaceTripleReduction in
 theorem finite_place_estimate_of_auxiliary_data : FinitePlaceTripleReduction := by
   intro hR hT hL hP F _ _ x θ a b r f S m y hB hf hS
-  obtain ⟨π, A, n, E, L, hπ, hn, hE, hLBound, hLDef, hNonneg, hrel, hBoundedPi, hComm4, hCount5, hcLe3, hf3, hFixQ, evenLinearForm, fn, hFixPair, hValEq⟩ :=
+  obtain ⟨π, A, n, E, L, hπ, hn, hE, hLBound, hLDef, hNonneg, hrel, hBoundedPi, hComm4, hCount5, hcLe3, hf3,
+      hFixQ, evenLinearForm, fn, hFixPair, hValEq⟩ :=
     exists_left_auxiliary_integers hR hT hL hP hB hf hS
   obtain ⟨hLowerBound, hlNonempty, hThetaBound15, hTailBound5, hsum⟩ := pair_ne_zero_and_log_house_and_order_bounds hB f.eventual_base_mem
   have hθ := theta_nonneg_of_level_downward_closed hB
@@ -140,13 +142,15 @@ theorem finite_place_estimate_of_auxiliary_data : FinitePlaceTripleReduction := 
     obtain ⟨hSMem5, hm, hMemAll⟩ := hS v hWitness
     obtain ⟨hValPi, hNormV, hvProp⟩ := hValEq v hWitness
     have hpo : finiteOrders f a b ![π ^ f.e, E, n, 1, A] v =
-        ![((primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v : ℕ) : ℝ), (primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) : ℝ), (primeMultiplicity2 v L : ℝ),
+        ![((primeMultiplicity2 v (![b, a, a] f.eventual_base_mem) + m v : ℕ) : ℝ), (primeMultiplicity2 v (![b,
+            a, a] f.eventual_base_mem) : ℝ), (primeMultiplicity2 v L : ℝ),
           ((f.e * y v : ℕ) : ℝ), (primeMultiplicity2 v E : ℝ), ((differentOrder v + 1 : ℕ) : ℝ)] := by
       funext s
       unfold finiteOrders
       rw [hEvalEq6]
       fin_cases s <;> simp [hm, order_pow6 v hπ, hValPi, hNormV]
-    have hValSum : primeMultiplicity2 v n + primeMultiplicity2 v L = f.k * primeMultiplicity2 v π + (primeMultiplicity2 v E + primeMultiplicity2 v (![b, a, a] f.eventual_base_mem)) := by
+    have hValSum : primeMultiplicity2 v n + primeMultiplicity2 v L = f.k * primeMultiplicity2 v π +
+        (primeMultiplicity2 v E + primeMultiplicity2 v (![b, a, a] f.eventual_base_mem)) := by
       have := congrArg (primeMultiplicity2 v) hrel
       rwa [order_mul12 v hn hLBound, order_mul12 v (pow_ne_zero _ hπ) (mul_ne_zero hE hlNonempty), order_pow6 v hπ,
         order_mul12 v hE hlNonempty] at this

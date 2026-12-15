@@ -164,17 +164,17 @@ theorem isPrime_theta_const_cone_ideal : thetaPrimeOfDifferentiable := by
     have hUo := isOpen_siegelLineSlice τ₁ (τ₂ - τ₁)
     have hf := (differentiableOn_eval_theta_line hθ s₁ (s₂ - s₁) τ₁ (τ₂ - τ₁) hΔ P).mono hUS
     have hh := (differentiableOn_eval_theta_line hθ s₁ (s₂ - s₁) τ₁ (τ₂ - τ₁) hΔ Q).mono hUS
-    have hfNeZero2 : eval ((s₁ + (0 : ℂ) * (s₂ - s₁)) • thetaConstant M (τ₁ + (0 : ℂ) • (τ₂ - τ₁))) P
+    have hEvalZero : eval ((s₁ + (0 : ℂ) * (s₂ - s₁)) • thetaConstant M (τ₁ + (0 : ℂ) • (τ₂ - τ₁))) P
         ≠ 0 := by simpa using hP₁
-    have hRealization : (fun t : ℂ => eval ((s₁ + t * (s₂ - s₁)) •
+    have hEvalFun : (fun t : ℂ => eval ((s₁ + t * (s₂ - s₁)) •
         thetaConstant M (τ₁ + t • (τ₂ - τ₁))) Q) =ᶠ[𝓝 0] 0 := by
-      filter_upwards [(hf.continuousOn.continuousAt (hUo.mem_nhds h0)).eventually_ne hfNeZero2,
+      filter_upwards [(hf.continuousOn.continuousAt (hUo.mem_nhds h0)).eventually_ne hEvalZero,
         hUo.mem_nhds h0] with t hft htU
       have hz := (mem_theta_const_cone_ideal_iff (P * Q)).1 hPQ (s₁ + t * (s₂ - s₁)) _ (hUS htU)
       rw [eval_mul] at hz
       exact (mul_eq_zero.1 hz).resolve_left hft
-    have hZeroTerm := (hh.analyticOnNhd hUo).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-      (convex_siegelLineSlice τ₁ (τ₂ - τ₁)).isPreconnected h0 hRealization h1
-    exact hQ₂ (by simpa using hZeroTerm)
+    have hEqZero := (hh.analyticOnNhd hUo).eqOn_zero_of_preconnected_of_eventuallyEq_zero
+      (convex_siegelLineSlice τ₁ (τ₂ - τ₁)).isPreconnected h0 hEvalFun h1
+    exact hQ₂ (by simpa using hEqZero)
 
 end ArithmeticCore.AbelianHeights2

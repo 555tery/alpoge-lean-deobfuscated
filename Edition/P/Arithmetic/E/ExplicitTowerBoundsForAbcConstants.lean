@@ -21,7 +21,7 @@ theorem tower_add_le_tower_add_input (h y c : ℕ) : expTower h y + c ≤ expTow
     rw [expTower, pow_add]
     nlinarith
 
-theorem tower_mono_input (h : ℕ) {y y' : ℕ} (hy : y ≤ y') : expTower h y ≤ expTower h y' := by
+theorem tower_mono10 (h : ℕ) {y y' : ℕ} (hy : y ≤ y') : expTower h y ≤ expTower h y' := by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hy
   exact (Nat.le_add_right _ c).trans (tower_add_le_tower_add_input h y c)
 
@@ -33,7 +33,7 @@ def ImportedBelow (h y c a : ℕ) : Prop := a ≤ 2 ^ 2 ^ expTower h (y + c)
 variable {h y c c' a b : ℕ}
 
 theorem ImportedBelow.mono (ha : ImportedBelow h y c a) (hc : c ≤ c') : ImportedBelow h y c' a :=
-  ha.trans (tower_mono_input (h + 2) (Nat.add_le_add_left hc y))
+  ha.trans (tower_mono10 (h + 2) (Nat.add_le_add_left hc y))
 theorem ImportedBelow.of_le2 (ha : ImportedBelow h y c a) (hb : b ≤ a) : ImportedBelow h y c b := hb.trans ha
 theorem tower_bound_of_le_two_pow (ha : a ≤ 2 ^ (y + c)) : ImportedBelow h y c a :=
   ha.trans (Nat.pow_le_pow_right two_pos (le_tower (h + 1) _))
@@ -67,10 +67,10 @@ include hy hk
 
 theorem block_size_tower_bound : ImportedBelow h y 30 (importedBlockSize k) := by
   have n := @tower_bound_of_le_two_pow_twenty h y hy
-  have k1_2 := hk.add (n 1)
-  have k2 := hk.add (n 2)
-  exact (((n 32).mul (k1_2.pow 2)).mul (((((n 128).mul (k2.pow 2)).mul (k2.pow 5)).add ((n 16).mul (k2.pow 5))).add
-    ((n 16).mul (k1_2.pow 3)))).mono (by decide)
+  have hkAddOne := hk.add (n 1)
+  have hkAddTwo := hk.add (n 2)
+  exact (((n 32).mul (hkAddOne.pow 2)).mul (((((n 128).mul (hkAddTwo.pow 2)).mul (hkAddTwo.pow 5)).add ((n 16).mul (hkAddTwo.pow 5))).add
+    ((n 16).mul (hkAddOne.pow 3)))).mono (by decide)
 
 theorem diagonal_comparison_tower_bound : ImportedBelow (h + 1) y 80 (UniformDimensionBounds.importedComparisonConstantDiagonal k) := by
   have n₀ := @tower_bound_of_le_two_pow_twenty h y hy
@@ -127,7 +127,7 @@ theorem height_constant_shifted_tower_bound (d t : ℕ) : ImportedBelow 7 (certi
     have : 4 ^ ((l + 6 + 1) / 2) ≤ 2 ^ (l + 7) := by
       rw [show 4 = 2 ^ 2 from rfl, ← pow_mul]
       exact Nat.pow_le_pow_right two_pos (by omega)
-    rw [LocalCertificateExistence.basePowerFourBound, LocalCertificateExistence.powerFourBound, LocalCertificateExistence.baseOffset, pow_succ]
+    rw [LocalCertificateExistence.basePowerFourBound, LocalCertificateExistence.powerFourBound, LocalCertificateExistence.bounded_C_of_natAbs_le2, pow_succ]
     omega
   have M : ImportedBelow 0 l 8 (LocalCertificateExistence.basePowerFourBound l) := tower_bound_of_le_two_pow (by omega)
   have T := (n₀ 8).mul ((M.add (n₀ 1)).pow 2)
@@ -154,11 +154,11 @@ end TowerArith
 open TowerArith
 
 theorem height_constant_le_ninefold_tower (d n : ℕ) : explicitTotalBound d n ≤ expTower 9 (2 ^ (d + 14) * (n + 2)) :=
-  le_trans (height_constant_shifted_tower_bound d n) (tower_mono_input 9 ((Nat.add_le_add_left (by decide) _).trans (extended_offset_add_le d n)))
+  le_trans (height_constant_shifted_tower_bound d n) (tower_mono10 9 ((Nat.add_le_add_left (by decide) _).trans (extended_offset_add_le d n)))
 
 theorem abc_constant_le_tenfold_tower (n : ℕ) : baseKernel n ≤ expTower 10 (2 ^ 15 * (n + 2)) := by
   have h3 : ImportedBelow 8 (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 1 n) 2 3 := tower_bound_of_le_two_pow (by rw [pow_add]; have := Nat.two_pow_pos (certificateScaleIndex LocalCertificateExistence.mul_integer_log_height_zero_le2 1 n); omega)
-  exact le_trans ((h3.compare_rescaled_matrices (height_constant_shifted_tower_bound 1 n)).mono (c' := 302) (by decide)) (tower_mono_input 10 (extended_offset_add_le 1 n))
+  exact le_trans ((h3.compare_rescaled_matrices (height_constant_shifted_tower_bound 1 n)).mono (c' := 302) (by decide)) (tower_mono10 10 (extended_offset_add_le 1 n))
 
 theorem uniform_ninefold_of_height_bounds (h : ∀ d n : ℕ, FieldInequalityAt d (1 / (n + 1)) (explicitTotalBound d n)) : FieldAbcWithNineLevels := fun d n F _ _ hF x h0 h1 =>
   (h d n F hF x h0 h1).trans (add_le_add le_rfl

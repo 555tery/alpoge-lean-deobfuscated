@@ -11,7 +11,7 @@ import P.Vojta.N.NormBalancingAndGrowthSequences
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.UniformSelection.WittPolynomialInputs
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.UniformSelection.SplitGadget
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 open ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.AuxiliaryPolynomials2 ArithmeticCore.V.QuotientClosure.PeriodEstimates2
 open ArithmeticCore.V.QuotientClosure.NormBalancing ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.Vojta.TransferCertificate.MonomialConstruction
@@ -28,20 +28,20 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
     (bound : SpecializationDegreeAndLogHouseBounds G) {γ α β σ : Type} [Fintype α] [Fintype β]
     [Finite σ] [DecidableEq σ] (den : MvPolynomial (γ ⊕ α) ℤ) (num : β → MvPolynomial (γ ⊕ α) ℤ)
     (e : σ → α)
-    (u : α) {n k d a a' κ E g natSmulCancels W₀ degreeBound10 T A K₁ k' : ℕ} {Γ : ℕ → ℕ} {r r₁ ρ : ℝ}
-    [Fintype (HomogeneousIndex σ κ)] (hn : 0 < n) (hg1 : 1 ≤ g) (hAMem2 : a + E ≤ g) (hκ : κ ≤ g)
+    (u : α) {n k d a a' κ E g widthBound4 W₀ degreeBound10 T A K₁ k' : ℕ} {Γ : ℕ → ℕ} {r r₁ ρ : ℝ}
+    [Fintype (HomogeneousIndex σ κ)] (hn : 0 < n) (hg1 : 1 ≤ g) (hAELeG : a + E ≤ g) (hκ : κ ≤ g)
     (hden : Bounded2 g den) (hnum : ∀ l, Bounded2 g (num l)) (hr0 : 0 < r) (hr1 : r ≤ 1)
-    (hrSq : r ≤ r₁) (hnLarge : (short d (HomogeneousIndex σ κ)).choose ≤ natSmulCancels) (hMonic10 : W₀ = κ * k + natSmulCancels + 2)
-    (hPrimePowLe : degreeBound10 = G g * (k + 1) + 2 * d) (hT : T = k + a * k + (d + 1 + E) * degreeBound10 + 2 * W₀)
+    (hRLe26 : r ≤ r₁) (hShortLe2 : (short d (HomogeneousIndex σ κ)).choose ≤ widthBound4) (hMonic10 : W₀ = κ * k + widthBound4 + 2)
+    (hStepEq12 : degreeBound10 = G g * (k + 1) + 2 * d) (hT : T = k + a * k + (d + 1 + E) * degreeBound10 + 2 * W₀)
     (hA : A = (algebra d g n k a a' κ E hn).choose * T + 1 + a' * W₀ + d * a' * W₀)
     (hΓ : ∀ j, (A : ℝ) + W₀ * d * ∑ i ∈ Finset.range j, (Γ i : ℝ) ≤ r / 4 * Γ j)
     (hK₁ : K₁ = k + d * (2 * degreeBound10 + W₀ + Fintype.card (HomogeneousIndex σ κ) * W₀ +
       (Fintype.card (HomogeneousIndex σ κ)).factorial))
     (hk' : G (d + g + n + k + a + a' + κ + E + ∑ j ∈ Finset.range d, Γ j) + k + 2 + T +
       ∑ j ∈ Finset.range d, Γ j + G (g + 1) + K₁ ≤ k') (hkPos2 : 0 < k')
-    (hRhoPos : 0 < ρ) (hRhoLeOne3 : ρ ≤ 1) (hRhoLeRatio : ρ ≤ r / (4 * (natSmulCancels + 1)))
-    (hRhoAux3 : ρ ≤ 1 / (8 * E * d ^ 2 + 1))
-    (hrLower : ρ ≤ (wide d (AuxiliaryRelationVar α β (HomogeneousIndex σ κ))
+    (hRhoPos : 0 < ρ) (hRhoLeOne3 : ρ ≤ 1) (hRhoLeRatio : ρ ≤ r / (4 * (widthBound4 + 1)))
+    (hRhoLeInv2 : ρ ≤ 1 / (8 * E * d ^ 2 + 1))
+    (hRhoLeWide3 : ρ ≤ (wide d (AuxiliaryRelationVar α β (HomogeneousIndex σ κ))
       (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) n (d + 1) k' hn hkPos2).choose /
       (G (g + 1) + 1)) :
     ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ (J γ' : ℝ) (c : γ → 𝓞 F) z τ M,
@@ -59,20 +59,20 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
   obtain ⟨baseBound2, hN₀⟩ := bound γ α den g hden
   have hbq := fun q => bound γ (AuxiliaryRelationVar α β (HomogeneousIndex σ κ))
     (clearedMonomial den num e u a E Subtype.val q) (g + 1)
-    (bounded_parametricClearedSubstitution den num e u Subtype.val hg1 hAMem2 hκ (fun b => b.2) hden hnum q)
+    (bounded_parametricClearedSubstitution den num e u Subtype.val hg1 hAELeG hκ (fun b => b.2) hden hnum q)
   obtain ⟨-, hc₀⟩ := (algebra d g n k a a' κ E hn).choose_spec
   generalize (algebra d g n k a a' κ E hn).choose = c₀ at hA hc₀
   obtain ⟨-, hC⟩ := (short d (HomogeneousIndex σ κ)).choose_spec
-  generalize (short d (HomogeneousIndex σ κ)).choose = smallCols at hnLarge hC
+  generalize (short d (HomogeneousIndex σ κ)).choose = shortWidth at hShortLe2 hC
   obtain ⟨hWide, hScaleAux⟩ :=
     (wide d (AuxiliaryRelationVar α β (HomogeneousIndex σ κ))
       (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) n (d + 1) k' hn hkPos2).choose_spec
   generalize (wide d (AuxiliaryRelationVar α β (HomogeneousIndex σ κ))
     (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) n (d + 1) k' hn hkPos2).choose = ρ'
-    at hrLower hWide hScaleAux
+    at hRhoLeWide3 hWide hScaleAux
   classical
   have hRhoPrimePos : 0 < ρ' := pos_of_mul_pos_right (one_pos.trans_le hWide) (by positivity)
-  generalize hN₂ : G (g + 1) = N₂ at hbq hk' hrLower
+  generalize hN₂ : G (g + 1) = N₂ at hbq hk' hRhoLeWide3
   have hgk : g + 1 ≤ k' := by have := hG (g + 1); omega
   set m := Fintype.card (HomogeneousIndex σ κ) with hm
   by_contra hContra2
@@ -85,7 +85,7 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
   have hJ1 : 1 ≤ J := hOneLeRhoMulJ.trans hRhoMulJLeJ
   have hDiscrBound2 : onePlusLogAbsDiscriminant F ≤ J := hMSpec.discr.trans hRhoMulJLeJ
   have hEvalEq6 : ¬ hasSmallHomogeneousRelation κ (r * J) fun i => z (.inl (e i)) := fun h =>
-    hContra2 (tuple_bound_mono h (mul_le_mul_of_nonneg_right hrSq hJPos.le))
+    hContra2 (tuple_bound_mono h (mul_le_mul_of_nonneg_right hRLe26 hJPos.le))
   have hOneLeD : 1 ≤ d := by
     have : 0 < finrank ℚ F := Module.finrank_pos
     omega
@@ -98,7 +98,7 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
     (by rw [zero_mul]; exact (logHouse_nonneg2 additionLawsExistIff (z l)).trans (hMSpec.size l).1) hJPos
   set D : 𝓞 F := evaluationHom2 c (z ∘ Sum.inl) den with hD
   have hDenEval : eval (z ∘ Sum.inl) (specialize c den) = D := eval_specialize2 c _ den
-  have hD0 : D ≠ 0 := hMSpec.hDenNeZero2
+  have hD0 : D ≠ 0 := hMSpec.hDenom6
   have hLogHouseD : logHouse D ≤ G g * ((k + 1) * J) :=
     have hKJNonneg : (0 : ℝ) ≤ k * J := by positivity
     (hN₀ F c ((k + 1) * J) (by linarith) (fun j => by have := hMSpec.small j; linarith)).2
@@ -114,11 +114,11 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
     have := log_house_eval_monomial_one_le additionLawsExistIff b.1 (fun s => z (.inl (e s))) (k * J) (fun s => hSizeLeKMulJ _)
     rw [b.2] at this
     linarith
-  obtain ⟨w, hw1, hwLower, hwUpper⟩ := exists_nat_log_between2 (r * J + κ * k * J + natSmulCancels * onePlusLogAbsDiscriminant F) (by positivity)
-  have hNatSmulBound : (natSmulCancels : ℝ) * onePlusLogAbsDiscriminant F ≤ r * J / 4 := by
-    have h1 : (natSmulCancels : ℝ) * onePlusLogAbsDiscriminant F ≤ natSmulCancels * (ρ * J) :=
+  obtain ⟨w, hw1, hwLower, hwUpper⟩ := exists_nat_log_between2 (r * J + κ * k * J + widthBound4 * onePlusLogAbsDiscriminant F) (by positivity)
+  have hNatSmulBound : (widthBound4 : ℝ) * onePlusLogAbsDiscriminant F ≤ r * J / 4 := by
+    have h1 : (widthBound4 : ℝ) * onePlusLogAbsDiscriminant F ≤ widthBound4 * (ρ * J) :=
       mul_le_mul_of_nonneg_left hMSpec.discr (Nat.cast_nonneg _)
-    have h2 : ρ * (4 * (natSmulCancels + 1)) ≤ r := (le_div_iff₀ (by positivity)).mp hRhoLeRatio
+    have h2 : ρ * (4 * (widthBound4 + 1)) ≤ r := (le_div_iff₀ (by positivity)).mp hRhoLeRatio
     have h3 := mul_le_mul_of_nonneg_right h2 hJPos.le
     have h4 : 0 ≤ ρ * J := by positivity
     linarith
@@ -126,7 +126,7 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
       ∑ i, cc i * y i = 0 → cc = 0 :=
     fun cc hc hs => homogeneous_eval_height_bound additionLawsExistIff κ (r * J) (by positivity) _ hEvalEq6 cc hc hs
   obtain ⟨t, v, hTProp, hVProp⟩ := hC F hd y w (r * J) (κ * k * J) (by positivity) hLogHouseY
-    (by linarith [mul_le_mul_of_nonneg_right hnLarge (by linarith : (0 : ℝ) ≤ onePlusLogAbsDiscriminant F)]) hind
+    (by linarith [mul_le_mul_of_nonneg_right hShortLe2 (by linarith : (0 : ℝ) ≤ onePlusLogAbsDiscriminant F)]) hind
   set mm : (HomogeneousIndex σ κ) → (HomogeneousIndex σ κ) → 𝓞 F :=
     fun b i => t b * y i + (w : 𝓞 F) * v b i with hZDef2
   have hLogHouseW : logHouse (w : 𝓞 F) = Real.log w := by
@@ -137,20 +137,20 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
     rw [abs_of_nonneg (by positivity), max_eq_right (by exact_mod_cast hw1)]
   have hmm : ∀ b i, logHouse (mm b i) ≤ Real.log w - r * J / 4 := fun b i => by
     have h1 := (hVProp b i).1
-    have h2 : smallCols * onePlusLogAbsDiscriminant F ≤ natSmulCancels * onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right hnLarge (by linarith)
+    have h2 : shortWidth * onePlusLogAbsDiscriminant F ≤ widthBound4 * onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right hShortLe2 (by linarith)
     change logHouse (t b * y i + (w : 𝓞 F) * v b i) ≤ _
     linarith
-  have hW0Eq : (W₀ : ℝ) = κ * k + natSmulCancels + 2 := by rw [hMonic10]; push_cast; ring
-  have hSumLeW0J : r * J + κ * k * J + natSmulCancels * J + J ≤ W₀ * J := by
+  have hW0Eq : (W₀ : ℝ) = κ * k + widthBound4 + 2 := by rw [hMonic10]; push_cast; ring
+  have hSumLeW0J : r * J + κ * k * J + widthBound4 * J + J ≤ W₀ * J := by
     rw [hW0Eq]
     have := mul_le_of_le_one_left hJPos.le hr1
     linarith
-  have hSmulLeJ : (natSmulCancels : ℝ) * onePlusLogAbsDiscriminant F ≤ natSmulCancels * J := mul_le_mul_of_nonneg_left hDiscrBound2 (Nat.cast_nonneg _)
+  have hSmulLeJ : (widthBound4 : ℝ) * onePlusLogAbsDiscriminant F ≤ widthBound4 * J := mul_le_mul_of_nonneg_left hDiscrBound2 (Nat.cast_nonneg _)
   have hLogWUpper : Real.log w ≤ W₀ * J := by linarith
   have hLogWLower : r * J ≤ Real.log w := by
-    have : 0 ≤ κ * k * J + natSmulCancels * onePlusLogAbsDiscriminant F := by positivity
+    have : 0 ≤ κ * k * J + widthBound4 * onePlusLogAbsDiscriminant F := by positivity
     linarith
-  have hDimEq : (degreeBound10 : ℝ) = G g * (k + 1) + 2 * d := by rw [hPrimePowLe]; push_cast; ring
+  have hDimEq : (degreeBound10 : ℝ) = G g * (k + 1) + 2 * d := by rw [hStepEq12]; push_cast; ring
   have hLogHouseDBound : logHouse D ≤ degreeBound10 * J := by
     have : (0 : ℝ) ≤ 2 * d * J := by positivity
     rw [hDimEq]
@@ -217,7 +217,7 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
     · exact ⟨hTauNonneg l, (hMSpec.size l).2.trans hKLeT⟩
     · exact ⟨div_nonneg (logHouse_nonneg2 additionLawsExistIff _) hJPos.le, (div_le_iff₀ hJPos).mpr (hCrossHeightBound x)⟩
   set rr := fun q : β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ) =>
-    specialize c (clearedMonomial den num e u a E Subtype.val q) with hrSq
+    specialize c (clearedMonomial den num e u a E Subtype.val q) with hRLe26
   have hSumZero3 : ∀ l, eval (z ∘ Sum.inl) (specialize c den) * z (.inr l) =
       eval (z ∘ Sum.inl) (specialize c (num l)) :=
     fun l => by rw [eval_specialize2, eval_specialize2]; exact hMSpec.rel l
@@ -226,7 +226,7 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
     intro q
     refine ⟨((hbq q).1 (𝓞 F) c).trans hgk, fun a₀ => ?_, ?_⟩
     · have hb := ((hbq q).2 F c (ρ * J) hOneLeRhoMulJ (fun j => hMSpec.small j)).1 a₀
-      have h2 : ρ * (N₂ + 1) ≤ ρ' := (le_div_iff₀ (by positivity)).mp hrLower
+      have h2 : ρ * (N₂ + 1) ≤ ρ' := (le_div_iff₀ (by positivity)).mp hRhoLeWide3
       have h3 := mul_le_mul_of_nonneg_right h2 hJPos.le
       linarith
     · have := den_num_degree_bound (specialize c den) (fun l => specialize c (num l)) e u a E
@@ -318,7 +318,7 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
         mul_le_mul_of_nonneg_left hZetaEstimate (by positivity)
       have h3 : (d : ℝ) ^ 2 * E * onePlusLogAbsDiscriminant F ≤ d ^ 2 * E * (ρ * J) :=
         mul_le_mul_of_nonneg_left hMSpec.discr (by positivity)
-      have h4 : ρ * (8 * E * d ^ 2 + 1) ≤ 1 := (le_div_iff₀ (by positivity)).mp hRhoAux3
+      have h4 : ρ * (8 * E * d ^ 2 + 1) ≤ 1 := (le_div_iff₀ (by positivity)).mp hRhoLeInv2
       have h5 : 8 * E * (d : ℝ) ^ 2 * ρ * J ≤ J := by
         have := mul_le_mul_of_nonneg_right h4 hJPos.le
         linarith [mul_nonneg hRhoPos.le hJPos.le]
@@ -362,7 +362,7 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
       linarith only [hsum, hG', h3, h4, h5, hGammaS, h6]
   obtain ⟨p, hp, sigmaEquiv, hpM, hkp, hnorm, hEvalZero⟩ := hScaleAux F hd J combinedPoint rr
     (fun j => .inr (.inl (if j = 0 then 2 else 3))) (fun j => if j = 0 then 1 else Γ (j - 1)) tauExt
-    degreeBound M' (hMSpec.discr.trans (mul_le_mul_of_nonneg_right (hrLower.trans (div_le_self hRhoPrimePos.le
+    degreeBound M' (hMSpec.discr.trans (mul_le_mul_of_nonneg_right (hRhoLeWide3.trans (div_le_self hRhoPrimePos.le
       (by linarith [(Nat.cast_nonneg N₂ : (0 : ℝ) ≤ N₂)]))) hJPos.le))
     (by
       rintro (l | x)
@@ -411,7 +411,7 @@ theorem explicit_independence_of_witt_bounds (hIndependent2 : IdealLogApproximat
         (clearedSubstitution (specialize (sigmaEquiv q.2 ∘ c) den) (fun l => specialize (sigmaEquiv q.2 ∘ c) (num l))
           e u a E Subtype.val q.1) := by
     funext q
-    rw [← eval₂_map, hrSq, map_specialize, eval_cleared_monomial]
+    rw [← eval₂_map, hRLe26, map_specialize, eval_cleared_monomial]
   rw [hFun] at hEvalVanish
   obtain ⟨i, hi⟩ := hc₀ Γ k' (by omega) p (PrimeCoordinates.PrimeFieldClosure p) α β σ (HomogeneousIndex σ κ)
     (fun i => specialize (sigmaEquiv i ∘ c) den) (fun i l => specialize (sigmaEquiv i ∘ c) (num l)) e u

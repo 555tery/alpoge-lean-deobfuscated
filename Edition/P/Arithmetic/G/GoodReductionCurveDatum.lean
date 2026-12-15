@@ -63,7 +63,7 @@ structure Datum3 (g d : ℕ) : Type 1 where
   [isPushout : Algebra.IsPushout F K (AlgebraicClosure F) L]
   [fn : hasGraphSizeBound (AlgebraicClosure F) L]
   finrank_eq : finrank ℚ F = d
-  genus_eq_sum_basis_degrees_sub_one : genus2 (AlgebraicClosure F) L = g
+  genusEq : genus2 (AlgebraicClosure F) L = g
   x : K
   transcendental : Transcendental F x
   S : Finset (HeightOneSpectrum (𝓞 F))

@@ -28,7 +28,8 @@ structure IsAdmissibleExtension (y : ℕ → A.M.F) : Prop where
   mean : (fun i => (y i).mean2) =o[(R.U : Filter ℕ)] fun i => (lam i : ℝ)
   height : (fun i => d.D (y i)) =O[(R.U : Filter ℕ)] fun i => (lam i : ℝ) ^ 2 * R.J i
 abbrev ambientCone (A : ArithmeticModel) := MetricUltralimit R.U (fun _ => A.M.F) (fun _ => 0) fun i => 1 / (lam i : ℝ)
-def DegreeCompatible (y : ℕ → A.M.F) (x : ambientCone R lam A) : Prop := IsAdmissibleExtension d R lam y ∧ ∃ h, x = SeparationQuotient.mk ⟨y, h⟩
+def DegreeCompatible (y : ℕ → A.M.F) (x : ambientCone R lam A) : Prop := IsAdmissibleExtension d R lam y ∧
+    ∃ h, x = SeparationQuotient.mk ⟨y, h⟩
 def boundedStepSet (a : ℝ≥0) : Set (ambientCone R lam A) :=
   {x | ∃ y, DegreeCompatible d R lam y x ∧ ∀ᶠ i in (R.U : Filter ℕ), LocalModels.IsIntegerStep (y i) ⌈(a : ℝ) * lam i⌉₊}
 def ShiftChainCondition : Set (ambientCone R lam A) := {x | ∃ y, DegreeCompatible d R lam y x} ∩ closure (⋃ a, boundedStepSet d R lam a)
@@ -59,8 +60,10 @@ structure FinitePlace2 (R : GrowthScale) where
   auxiliary_arithmetic_input : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (α γ : σ) (a : σ × Fin R.n → ℝ≥0) (k : ℕ) (ε : ℝ), α ≠ γ →
     InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → 0 < ε →
     ∀ᶠ p in R.indexedPrimeFilter, CoordinateUpdateGramBound (ζ p) (numerator p.1) α γ a k (ε * (lam p.1 : ℝ) ^ 2)
-  lift : ∀ z, R.AdmissibleLogWidth z → ∀ j : Fin R.n, ∃ (L : IntegerProcess) (y : ℕ → A.M.F) (E : _), R.BoxLaw L z ∧ IsAdmissibleExtension d R lam y ∧
-    exists_ultrafilter_limit R.U (fun i => d.D (y i) / ((lam i : ℝ) ^ 2 * R.J i)) ≤ (j + 1) * κ * R.budget z ∧ R.PrimePowerApproximation (fun _ : Unit => L) E ∧
+  lift : ∀ z, R.AdmissibleLogWidth z → ∀ j : Fin R.n, ∃ (L : IntegerProcess) (y : ℕ → A.M.F) (E : _), R.BoxLaw L z ∧
+      IsAdmissibleExtension d R lam y ∧
+    exists_ultrafilter_limit R.U (fun i => d.D (y i) / ((lam i : ℝ) ^ 2 * R.J i)) ≤ (j + 1) * κ * R.budget z ∧
+        R.PrimePowerApproximation (fun _ : Unit => L) E ∧
     (fun p => dist (A.restrictValue p.2 (y p.1)) (ζ p (E p) (Pi.single ((), j) 1))) =o[R.indexedPrimeFilter] fun p => (lam p.1 : ℝ)
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

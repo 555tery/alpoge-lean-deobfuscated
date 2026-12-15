@@ -9,12 +9,12 @@ public import P.Arithmetic.L.LocalAndGlobalDeterminantHypotheses
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open ArithmeticCore.UniformSelection.Core NumberField IsDedekindDomain
 open scoped Pointwise
 
 theorem card_smul_mem_eq_ncard_mul_card_stabilizer {G X : Type*} [Group G] [Finite G] [MulAction G X] (x : X)
-    (Y : Set X) (hY : Y.Finite) (hFrobLe : Y ⊆ MulAction.orbit G x) :
+    (Y : Set X) (hY : Y.Finite) (hSubsetOrbit2 : Y ⊆ MulAction.orbit G x) :
     Nat.card {g : G // g • x ∈ Y} = Y.ncard * Nat.card {h : G // h • x = x} := by
   classical
   let := Fintype.ofFinite G
@@ -25,7 +25,7 @@ theorem card_smul_mem_eq_ncard_mul_card_stabilizer {G X : Type*} [Group G] [Fini
       simpa using hg)]
   refine Finset.sum_const_nat fun y hy => ?_
   rw [Set.Finite.mem_toFinset] at hy
-  obtain ⟨g₀, rfl⟩ := hFrobLe hy
+  obtain ⟨g₀, rfl⟩ := hSubsetOrbit2 hy
   refine Finset.card_nbij' (fun g => g₀⁻¹ * g) (fun h => g₀ * h) ?_ ?_ ?_ ?_
   · intro g hg
     simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hg ⊢
@@ -168,4 +168,4 @@ theorem orbit_count_formula : GaloisPrimeMultiplicityFormula := by
   push_cast
   linear_combination Real.log q * hRealCardMulFinrank
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

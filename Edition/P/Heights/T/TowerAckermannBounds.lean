@@ -12,7 +12,8 @@ variable {m n a b z : ℕ}
 
 theorem up : id ≤ fun x : ℕ => 2 ^ x := fun _ => Nat.lt_two_pow_self.le
 theorem two_pow_monotone : Monotone fun x : ℕ => 2 ^ x := fun _ _ h => Nat.pow_le_pow_right two_pos h
-theorem mono (h : m ≤ n) (k : a ≤ b) : (2 ^ ·)^[m] a ≤ (2 ^ ·)^[n] b := (Function.monotone_iterate_of_id_le up h a).trans (two_pow_monotone.iterate n k)
+theorem mono (h : m ≤ n) (k : a ≤ b) : (2 ^ ·)^[m] a ≤ (2 ^ ·)^[n] b :=
+    (Function.monotone_iterate_of_id_le up h a).trans (two_pow_monotone.iterate n k)
 theorem le (n a : ℕ) : a ≤ (2 ^ ·)^[n] a := Function.id_le_iterate_of_id_le up n a
 theorem add_self_le_two_pow (a : ℕ) : a + a ≤ 2 ^ a := (two_mul a).ge.trans (Nat.mul_le_pow (by decide) a)
 
@@ -67,9 +68,11 @@ theorem ack_triple_le_ack_succ (j R : ℕ) : ack j (ack j (ack j R)) ≤ ack (j 
   rw [ack_succ_succ j (R + 2), ack_succ_succ j (R + 1), ack_succ_succ j R]
   exact ack_mono_right j (ack_mono_right j (ack_mono_right j (lt_ack_right _ R).le))
 
-theorem iterate_two_pow_ack_iterate_le_ack_succ {j : ℕ} (h : n ≤ 1980) (l : 5 ≤ j) (p : 2 ≤ a) : (2 ^ ·)^[n] (ack j ((2 ^ ·)^[n] (a + 65536)) + 65536) ≤ ack (j + 1) a := by
+theorem iterate_two_pow_ack_iterate_le_ack_succ {j : ℕ} (h : n ≤ 1980) (l : 5 ≤ j) (p : 2 ≤ a) : (2 ^ ·)^[n]
+    (ack j ((2 ^ ·)^[n] (a + 65536)) + 65536) ≤ ack (j + 1) a := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' p
   rw [ack_succ_succ j (r + 1), ack_succ_succ j r]
-  exact (iterate_two_pow_le_ack_five h (ack_pos _ _)).trans (ack_le_ack l (ack_mono_right j ((hMulRightLe r (by omega)).trans ((ack_mono_left _ l).trans (ack_succ_right_le_ack_succ_left j r)))))
+  exact (iterate_two_pow_le_ack_five h (ack_pos _ _)).trans (ack_le_ack l (ack_mono_right j ((hMulRightLe r
+      (by omega)).trans ((ack_mono_left _ l).trans (ack_succ_right_le_ack_succ_left j r)))))
 
 end CanonicalHeights2.P.TowerBounds2

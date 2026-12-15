@@ -46,25 +46,25 @@ theorem small_of_quotient (hG : ShiftChainCondition a G) {z : Fin n → K} (hz :
 
 theorem div_coordinate_small (hG : ShiftChainCondition a G) {z : Fin n → K} (hz : AlgebraicIndependent ℚ z) (i : Fin n) {b : ℕ} {x : K}
     (hx : AlgOfSize2 b z x) : AlgOfSize2 (G^[3] b) z (x / z i) := by
-  obtain ⟨-, -, -, -, hBoundE2, -⟩ := hG.arithmetic (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) b x x hx hx
-  obtain ⟨-, -, -, hinv, -⟩ := hG.arithmetic (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) (G b) (z i) (z i) (hBoundE2 i) (hBoundE2 i)
+  obtain ⟨-, -, -, -, hBoundE2, -⟩ := hG.independence3 (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) b x x hx hx
+  obtain ⟨-, -, -, hinv, -⟩ := hG.independence3 (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) (G b) (z i) (z i) (hBoundE2 i) (hBoundE2 i)
   have hb : b ≤ G (G b) := hG.le_growth_iterate 2 b
-  obtain ⟨-, hmul, -⟩ := hG.arithmetic (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) (G (G b)) x (z i)⁻¹
+  obtain ⟨-, hmul, -⟩ := hG.independence3 (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) (G (G b)) x (z i)⁻¹
     (alg_of_size_mono2 hb hx) hinv
   rw [div_eq_mul_inv]
   exact hmul
 
 theorem coordinate_div_small (hG : ShiftChainCondition a G) {z : Fin n → K} (hz : AlgebraicIndependent ℚ z) (i : Fin n) {b : ℕ} {x : K}
     (hx : AlgOfSize2 b z x) : AlgOfSize2 (G^[3] b) z (z i / x) := by
-  obtain ⟨-, -, -, hinv, hBoundE2, -⟩ := hG.arithmetic (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) b x x hx hx
-  obtain ⟨-, hmul, -⟩ := hG.arithmetic (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) (G b) (z i) x⁻¹ (hBoundE2 i) hinv
+  obtain ⟨-, -, -, hinv, hBoundE2, -⟩ := hG.independence3 (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) b x x hx hx
+  obtain ⟨-, hmul, -⟩ := hG.independence3 (ProofSteps.IntegralityTransfer.toIndependentFamily z hz) (G b) (z i) x⁻¹ (hBoundE2 i) hinv
   rw [div_eq_mul_inv]
   exact alg_of_size_mono2 (hG.mono (hG.le_growth_iterate 1 (G b))) hmul
 
 variable {O : ValuationSubring K} {z : Fin n → K} {D : Fin n → Derivation ℚ K K} {i : Fin n}
 
 theorem div_coordinate_mem (hG : ShiftChainCondition a G) (hz : AlgebraicIndependent ℚ z) (hD : isDualDerivationBasis D z) {b : ℕ}
-    (hStarEq : ∀ x ∈ O, AlgOfSize2 (G^[3] b) z x → ∀ j, D j x ∈ O) {x : K} (hxv : O.valuation x < 1)
+    (hDerivMem23 : ∀ x ∈ O, AlgOfSize2 (G^[3] b) z x → ∀ j, D j x ∈ O) {x : K} (hxv : O.valuation x < 1)
     (hx : AlgOfSize2 b z x) : x / z i ∈ O := by
   by_contra hq
   have hx0 : x ≠ 0 := by rintro rfl; simp at hq
@@ -75,21 +75,21 @@ theorem div_coordinate_mem (hG : ShiftChainCondition a G) (hz : AlgebraicIndepen
   have hu1 : O.valuation (z i / x) < 1 := by
     refine lt_of_le_of_ne ((O.valuation_le_one_iff _).2 hu) fun h1 => hq ?_
     rw [← O.valuation_le_one_iff, ← inv_div, map_inv₀, h1, inv_one]
-  have hXIntegral : x ∈ O := (O.valuation_le_one_iff x).1 hxv.le
+  have hxMem22 : x ∈ O := (O.valuation_le_one_iff x).1 hxv.le
   have h1 : D i (x * (z i / x)) = x * D i (z i / x) + z i / x * D i x := by
     rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
   have hxz : x * (z i / x) = z i := by field_simp
   rw [hxz, hD i i, if_pos rfl] at h1
   have hlt : O.valuation (x * D i (z i / x) + z i / x * D i x) < 1 :=
     Valuation.map_add_lt _
-      (ProofSteps.IntegralityTransfer.valuation_mul_lt_one_of_mem_right hxv (hStarEq _ hu (coordinate_div_small hG hz i hx) i))
-      (ProofSteps.IntegralityTransfer.valuation_mul_lt_one_of_mem_right hu1 (hStarEq x hXIntegral (alg_of_size_mono2 (hG.le_growth_iterate 3 b) hx) i))
+      (ProofSteps.IntegralityTransfer.valuation_mul_lt_one_of_mem_right hxv (hDerivMem23 _ hu (coordinate_div_small hG hz i hx) i))
+      (ProofSteps.IntegralityTransfer.valuation_mul_lt_one_of_mem_right hu1 (hDerivMem23 x hxMem22 (alg_of_size_mono2 (hG.le_growth_iterate 3 b) hx) i))
   rw [← h1, map_one] at hlt
   exact lt_irrefl _ hlt
 
-theorem adapted_of_small_derivatives (hG : ShiftChainCondition a G) (hSAux5 : DerivativeUnitDrop) (hT : IsTranscendenceBasis ℚ z) (hn : n ≤ a)
+theorem adapted_of_small_derivatives (hG : ShiftChainCondition a G) (hUnitDrop : DerivativeUnitDrop) (hT : IsTranscendenceBasis ℚ z) (hn : n ≤ a)
     (hD : isDualDerivationBasis D z) (hc : ContainsCoords O z) (hi : O.valuation (z i) < 1) {h : ℕ}
-    (hStarEq : ∀ x ∈ O, AlgOfSize2 (G^[3] (G (h * h + h + 2))) z x → ∀ j, D j x ∈ O) : isCoordinateDivisorialAt h O z i := by
+    (hDerivMem23 : ∀ x ∈ O, AlgOfSize2 (G^[3] (G (h * h + h + 2))) z x → ∀ j, D j x ∈ O) : isCoordinateDivisorialAt h O z i := by
   have hz : AlgebraicIndependent ℚ z := hT.1
   refine ⟨hc, hi, fun c hbc hdvd => ?_⟩
   have hsplit : aeval z c = z i * aeval z (divMonomial c (Finsupp.single i 1)) +
@@ -102,12 +102,12 @@ theorem adapted_of_small_derivatives (hG : ShiftChainCondition a G) (hSAux5 : De
       (ProofSteps.IntegralityTransfer.aeval_mem_of_contains_coords hc (modMonomial c (Finsupp.single i 1)))) hNonzero
     have hr0 : modMonomial c (Finsupp.single i 1) ≠ 0 := fun h0 => hdvd (X_dvd_iff_modMonomial_eq_zero.2 h0)
     obtain ⟨p, j, hp, hj, hvAux6, hpd⟩ :=
-      hSAux5 K O n h z _ hc hr0 (ProofSteps.IntegralityTransfer.bounded_mod_monomial i hbc) hlt
+      hUnitDrop K O n h z _ hc hr0 (ProofSteps.IntegralityTransfer.bounded_mod_monomial i hbc) hlt
     have hji : j ≠ i := by rintro rfl; exact ProofSteps.IntegralityTransfer.not_mem_vars_mod_monomial c j hj
     have hx : AlgOfSize2 (G (h * h + h + 2)) z (aeval z p) :=
       aeval_small hG hT hn (by omega) (polynomial_bound_mono (by omega) hp)
-    have hq := div_coordinate_mem (i := i) hG hz hD hStarEq hvAux6 hx
-    have hd := hStarEq _ hq (div_coordinate_small hG hz i hx) j
+    have hq := div_coordinate_mem (i := i) hG hz hD hDerivMem23 hvAux6 hx
+    have hd := hDerivMem23 _ hq (div_coordinate_small hG hz i hx) j
     have heq : D j (aeval z p) = z i * D j (aeval z p / z i) := by
       have hp' : aeval z p = z i * (aeval z p / z i) := by field_simp [hz.ne_zero i]
       conv_lhs => rw [hp']
@@ -121,7 +121,7 @@ end IntegralityTransfer
 
 open ArithmeticCore.EffectiveTranscendence.IntegralityTransfer in
 theorem integrality_transfer : IntegralityTransfer := by
-  intro hSAux5 hFApplied hOrderBound3 hWeightStep hAD hAdjoinRoot hComp22 a G G' hEnergy hRepr2 g K _ _ O n z D i hSpan hD hc hi hStarEq
+  intro hUnitDrop hFApplied hOrderBound3 hWeightStep hAD hAdjoinRoot hComp22 a G G' hEnergy hRepr2 g K _ _ O n z D i hSpan hD hc hi hDerivMem23
   have hG : ShiftChainCondition a G := hEnergy.1
   have hT : IsTranscendenceBasis ℚ z := hSpan.1
   have hn : n ≤ a := hSpan.2.1
@@ -129,7 +129,7 @@ theorem integrality_transfer : IntegralityTransfer := by
   have hzi : z i ≠ 0 := hz.ne_zero i
   have iterate_doubling_span_relation : ∀ {m m' : ℕ}, m ≤ m' → G^[m] g ≤ G^[m'] g := fun hm => hG.iterate_mono_in_count hm le_rfl
   have star : ∀ m ≤ 99, ∀ x ∈ O, AlgOfSize2 (G^[m] g) z x → ∀ j, D j x ∈ O :=
-    fun m hm x hx hs => hStarEq x hx (alg_of_size_mono2 ((iterate_doubling_span_relation hm).trans (hEnergy.2 g)) hs)
+    fun m hm x hx hs => hDerivMem23 x hx (alg_of_size_mono2 ((iterate_doubling_span_relation hm).trans (hEnergy.2 g)) hs)
   obtain ⟨y, W, hgen, hW, hy⟩ := hRepr2 g K n z hSpan
   have hIterBound5 := fun k => hComp22 K n (G g) k z D i y W hD hgen hW
   have hGSq : 2 ≤ G g := (hG.val_add_le g).trans' (by omega)
@@ -164,7 +164,7 @@ theorem integrality_transfer : IntegralityTransfer := by
     have e : G^[3] (G^[9] g) = G^[12] g := (Function.iterate_add_apply G 3 9 g).symm
     exact (hG.mono.iterate 3 h2).trans e.le
   have hAdapted13 : isCoordinateDivisorialAt (G^[7] g) O z i :=
-    adapted_of_small_derivatives hG hSAux5 hT hn hD hc hi fun x hx hs => star 12 (by norm_num) x hx (alg_of_size_mono2 hComp2 hs)
+    adapted_of_small_derivatives hG hUnitDrop hT hn hD hc hi fun x hx hs => star 12 (by norm_num) x hx (alg_of_size_mono2 hComp2 hs)
   obtain ⟨O', hOPrime, hunit⟩ := hWeightStep K O n z i hz hc hi
   have hc' : ContainsCoords O' z := (hOPrime 0).1
   have step : ∀ a ∈ O, AlgOfSize2 (G^[7] g) z a → a ∈ O' := fun a ha hs =>
@@ -186,7 +186,7 @@ theorem integrality_transfer : IntegralityTransfer := by
   have hquot := (hOrderBound3 K O' n (G (4 * G g)) z i _ hz (hOPrime _) hde hgen.2.2.1).1 hDerivEvalMem
   refine ⟨O', hAD K O' n z i hzi hOPrime,
     hAdjoinRoot K O' n (G (4 * G g)) z D i y W hT hD hOPrime hgen hquot (fun k hk => step _ (hIterMem2 k hk) (hDerivative k hk)),
-    fun x hx => ⟨fun hXIntegral => step x hXIntegral (alg_of_size_mono2 (hG.le_growth_iterate 7 g) hx), fun hxv => ?_⟩⟩
+    fun x hx => ⟨fun hxMem22 => step x hxMem22 (alg_of_size_mono2 (hG.le_growth_iterate 7 g) hx), fun hxv => ?_⟩⟩
   have hq : x / z i ∈ O := div_coordinate_mem hG hz hD (fun x hx hs => star 3 (by norm_num) x hx hs) hxv hx
   have hq' : x / z i ∈ O' := step _ hq (alg_of_size_mono2 (iterate_doubling_span_relation (by norm_num)) (div_coordinate_small hG hz i hx))
   have hxz : x = z i * (x / z i) := by field_simp

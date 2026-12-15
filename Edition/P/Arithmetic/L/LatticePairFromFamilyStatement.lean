@@ -116,7 +116,7 @@ theorem Datum3.lattice_pair_of_family_statement {G : ℕ → ℕ} (hG : Good G) 
       C := fun _ => C
       size_le := fun _ => hIndexJ
       admissible := fun _ => he
-      aeval_mem_valuation := fun _ => mem_height_controlled_ring_unit J _
+      coeffInt := fun _ => mem_height_controlled_ring_unit J _
       value_mem_filtration := fun _ => mem_height_controlled_ring_unit J _ }
   have hV : V.PolynomialSizeBound (jump2^[6] G b) := by
     refine ⟨fun _ => ?_, fun _ k => ?_⟩

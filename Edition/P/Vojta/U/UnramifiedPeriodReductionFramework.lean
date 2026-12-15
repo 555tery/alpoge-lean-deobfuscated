@@ -142,8 +142,8 @@ def auxiliaryChartLiftingStatement : Prop := ∀ (γ σ ν ζ φ : Type) (𝒜 :
 def weightedRootTraceReduction : Prop := weightedSpanLawsStatement → simpleRootWeightStatement → TeichmullerInverseWeightClearing → rootSumWeightStatement → weightedRootTraceStatement
 def auxiliaryChartRepresentationReduction : Prop := weightedSpanLawsStatement → weightedRootTraceStatement → scaledRootExpansionStatement → WittSplittingOfSeparableReduction → CoordinateExistence → auxiliaryChartRepresentationStatement
 
-theorem unramified_reduction_of_components (sum : rootDerivativePowerSumExistence) (base : TrivialReductionExists) (form : auxiliaryChartRepresentationStatement) (lift : auxiliaryChartLiftingStatement) : AtlasFinitenessInput := by
-  intro h γ σ ν ζ φ _ _ _ _ _ 𝒜 I n k e d _ hn intervalProjection2 forms2 δ hδ C
+theorem unramified_reduction_of_components (sum : rootDerivativePowerSumExistence) (base : TrivialReductionExists) (form : auxiliaryChartRepresentationStatement) (lift : auxiliaryChartLiftingStatement) : MainTheorem := by
+  intro h γ σ ν ζ φ _ _ _ _ _ 𝒜 I n k e d _ hn hInterval hStep δ hδ C
   obtain ⟨M, hM⟩ : ∃ M, ∀ f, (𝒜.β f).natDegree ≤ M ∧ ∀ i, (𝒜.z f i).natDegree ≤ M := by
     obtain ⟨M₁, h₁⟩ := (Set.finite_range fun f => (𝒜.β f).natDegree).bddAbove
     obtain ⟨M₂, h₂⟩ := (Set.finite_range fun q : φ × ζ => (𝒜.z q.1 q.2).natDegree).bddAbove
@@ -152,13 +152,13 @@ theorem unramified_reduction_of_components (sum : rootDerivativePowerSumExistenc
   obtain ⟨τ, hτ⟩ := sum 𝒜.W.natDegree E
   obtain ⟨ℬ, hℬ⟩ := base γ σ ν ζ φ 𝒜 M τ
   have et' : ℬ.Unramified2 I := fun S _ c x Θ _ _ _ => by simp [hℬ.trivial, evalCoeffPoly]
-  have hApprox27 : ℬ.HasBoundedCoordDualDecomposition I n k' e := fun p _ hp c hc => by
-    obtain ⟨m, Q, A, R, g, h₀, he, hg, hR⟩ := forms2 p (hk.trans_lt hp) c hc
-    choose R' h₁ h₂ using fun i f => form γ σ ν ζ φ 𝒜 I τ ℬ rfl hM intervalProjection2 hτ hℬ p c f (Q i) hc
+  have hNextStep : ℬ.HasBoundedCoordDualDecomposition I n k' e := fun p _ hp c hc => by
+    obtain ⟨m, Q, A, R, g, h₀, he, hg, hR⟩ := hStep p (hk.trans_lt hp) c hc
+    choose R' h₁ h₂ using fun i f => form γ σ ν ζ φ 𝒜 I τ ℬ rfl hM hInterval hτ hℬ p c f (Q i) hc
       fun S _ _ _ x hD => ⟨R i f, ((hR i).2 f).1, fun Θ β Z => ((hR i).2 f).2 S x Θ β Z hD⟩
     exact ⟨m, Q, A, R', g, h₀, he, hg, fun i =>
       ⟨mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 (hR i).1 a ha).trans (Nat.cast_le.2 hk), fun f => ⟨h₁ i f, h₂ i f⟩⟩⟩
-  exact lift γ σ ν ζ φ 𝒜 I M E τ ℬ d e δ C hE intervalProjection2 hτ hℬ
-    (h γ σ (Option ν) _ φ ℬ I n k' e d (by simp [hℬ.trivial]) hn et' hApprox27 δ hδ C)
+  exact lift γ σ ν ζ φ 𝒜 I M E τ ℬ d e δ C hE hInterval hτ hℬ
+    (h γ σ (Option ν) _ φ ℬ I n k' e d (by simp [hℬ.trivial]) hn et' hNextStep δ hδ C)
 
 end ArithmeticCore.V.PeriodRepresentation

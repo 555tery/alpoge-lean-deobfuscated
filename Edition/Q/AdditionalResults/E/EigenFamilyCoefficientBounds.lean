@@ -66,7 +66,8 @@ theorem algHom_mem_tiltedFiltration (T : MvPolynomial σ k →ₐ[k] (MvPolynomi
     (hP : ∀ a ∈ P.support, Finsupp.weight u a ≤ x) : T P ∈ (tiltedFiltration u e).F x := by
   have h := congrArg (fun φ => φ P) (aeval_unique T)
   rw [h]
-  exact Filtration2.aeval_mem_of_weight_le (tiltedFiltration u e) (tiltedFiltration_monotone u e) (algebraMap_mem_tiltedFiltration u e) u _ x P hg hP
+  exact Filtration2.aeval_mem_of_weight_le (tiltedFiltration u e) (tiltedFiltration_monotone u e)
+      (algebraMap_mem_tiltedFiltration u e) u _ x P hg hP
 
 theorem weight_neg_nat_cast {w : σ → ℕ} (a : σ →₀ ℕ) :
     Finsupp.weight (fun v => -(w v : ℤ)) a = -(Finsupp.weight w a : ℤ) := by
@@ -133,7 +134,8 @@ theorem IsEigen.coeff_order_bound (hT : IsEigen w rk T) {P : MvPolynomial σ k} 
 theorem IsEigen.coeff_supported_lower_rank (hT : IsEigen w rk T) {P : MvPolynomial σ k} {l : ℕ}
     (h : P ∈ supported k {v | rk v < l}) (i : α) (a : ℕ) :
     (T i P).coeff a ∈ supported k {v | rk v < l} :=
-  PolynomialMultiplicity.coeff_mem_supported_of_stable (T i) _ _ (fun v hWitness => if_pos hWitness) (WeightedBounds.mem_supported_iff_weighted _)
+  PolynomialMultiplicity.coeff_mem_supported_of_stable (T i) _ _ (fun v hWitness =>
+      if_pos hWitness) (WeightedBounds.mem_supported_iff_weighted _)
     (fun v hWitness b => supported_mono (fun u (hu : rk u ≤ rk v) => lt_of_le_of_lt hu hWitness) (hT.supp i v b))
     h a
 

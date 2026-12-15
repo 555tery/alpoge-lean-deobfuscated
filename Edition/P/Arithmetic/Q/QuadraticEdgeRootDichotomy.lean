@@ -29,7 +29,8 @@ theorem quadratic_edge_root_dichotomy : EvenCaseReduction := by
     rw [hfR, map_add, map_mul, map_pow, map_C, hq]
   have hRK : (map (algebraMap ℚ K) R).totalDegree < 2 * k := by
     rwa [totalDegree, support_map_of_injective _ (algebraMap ℚ K).injective]
-  rcases exists_asymmetric_conjugate_normal_form τ α α' hαα' hTauAlpha hTauAux13 hfix f k hk c hc _ hRK hf with h | ⟨F, b, hFf, hsupp, hKLe, hlt⟩
+  rcases exists_asymmetric_conjugate_normal_form τ α α' hαα' hTauAlpha hTauAux13 hfix f k hk c hc _ hRK hf with h | ⟨F,
+      b, hFf, hsupp, hKLe, hlt⟩
   · exact Or.inl h
   · right
     set j : K →+* ℝ := (IntermediateField.val K).toRingHom with hjInvDef

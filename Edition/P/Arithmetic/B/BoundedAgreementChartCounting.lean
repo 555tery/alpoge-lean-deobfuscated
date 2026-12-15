@@ -29,7 +29,8 @@ def boundedAgreementData (σ : Type) [Fintype σ] [DecidableEq σ] (s s' r W : �
   Finset.univ ×ˢ Finset.univ ×ˢ Fintype.piFinset (fun _ => Finset.Icc (-(W : ℤ)) W) ×ˢ
     Finset.univ ×ˢ Finset.univ ×ˢ Finset.univ
 
-theorem agreement_data_mem_of_admissible {W : ℕ} {κ : GaussianRayAgreement σ s s' r} (h : κ.IsAdmissible12 W) : agreementData κ ∈ boundedAgreementData σ s s' r W := by
+theorem agreement_data_mem_of_admissible {W : ℕ} {κ : GaussianRayAgreement σ s s' r} (h : κ.IsAdmissible12 W) :
+    agreementData κ ∈ boundedAgreementData σ s s' r W := by
   simp only [boundedAgreementData, agreementData, Finset.mem_product, Finset.mem_univ, Fintype.mem_piFinset, Finset.mem_Icc, true_and,
     and_true]
   intro l
@@ -76,7 +77,8 @@ theorem admissible_finite_and_card_le : AdmissibleFiniteness := by
   have hinj : Set.InjOn agreementData {κ : GaussianRayAgreement σ s s' r | κ.IsAdmissible12 W} := agreement_data_injective.injOn
   refine ⟨Set.Finite.of_finite_image ((Finset.finite_toSet _).subset hsub) hinj, ?_⟩
   rw [← hinj.ncard_image]
-  calc (agreementData '' {κ : GaussianRayAgreement σ s s' r | κ.IsAdmissible12 W}).ncard ≤ (↑(boundedAgreementData σ s s' r W) : Set _).ncard :=
+  calc (agreementData '' {κ : GaussianRayAgreement σ s s' r | κ.IsAdmissible12 W}).ncard ≤
+      (↑(boundedAgreementData σ s s' r W) : Set _).ncard :=
         Set.ncard_le_ncard hsub (Finset.finite_toSet _)
     _ = (boundedAgreementData σ s s' r W).card := Set.ncard_coe_finset _
     _ ≤ agreementCountBound (card σ + r) s' W := card_bounded_agreement_data_le W

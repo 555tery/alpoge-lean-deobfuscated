@@ -22,7 +22,8 @@ theorem range_galois_inclusion (k : ComplexSubfield) : (toRatAlgAut k).range = k
   rw [IntermediateField.mem_fixingSubgroup_iff]
   exact ⟨fun ⟨g, hg⟩ x hx => hg ▸ g.2 x hx, fun h => ⟨⟨f.toRingEquiv, h⟩, rfl⟩⟩
 
-theorem fixing_subgroup_fixed_field_map {k : ComplexSubfield} [NumberField k] {N : Subgroup (absoluteGaloisGroup k)} (hN : ContainsFiniteStabilizer N) :
+theorem fixing_subgroup_fixed_field_map {k : ComplexSubfield} [NumberField k] {N : Subgroup (absoluteGaloisGroup k)}
+    (hN : ContainsFiniteStabilizer N) :
     (fixedField (N.map (toRatAlgAut k))).fixingSubgroup = N.map (toRatAlgAut k) := by
   have : IsAlgClosure ℚ AlgNumbers := ⟨inferInstance, AlgebraicClosure.isAlgebraic ℚ⟩
   have : IsGalois ℚ AlgNumbers := IsAlgClosure.isGalois ℚ AlgNumbers

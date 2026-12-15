@@ -26,7 +26,8 @@ theorem filtrationDist_self (x : Filtration2 L) : filtrationDist x x = 0 := by
     shiftOverlap_eq_zero_of_step_le fun a => x.anti (sub_le_self a (le_of_lt hr))
   simpa [zero] using filtrationDist_sq_eq_sum_integrals x x
 
-theorem shiftOverlap_add_le2 (x y z : Filtration2 L) (r r' : ℝ) : shiftOverlap x z (r + r') ≤ shiftOverlap x y r + shiftOverlap y z r' := by
+theorem shiftOverlap_add_le2 (x y z : Filtration2 L) (r r' : ℝ) : shiftOverlap x z (r + r') ≤ shiftOverlap x y r +
+    shiftOverlap y z r' := by
   have shift : shiftOverlap y z r' = ∫ a, rel (y.step (a - r)) (z.step (a - r - r')) :=
     (integral_sub_right_eq_self (fun a => rel (y.step a) (z.step (a - r'))) r).symm
   have int : Integrable fun a => rel (y.step (a - r)) (z.step (a - r - r')) :=
@@ -112,7 +113,8 @@ theorem integral_sq_le_mass_mul_integral_sq {Ω : Type*} [MeasurableSpace Ω] {�
   linarith
 
 theorem integrable_step_dist_and_bound (x y : Filtration2 L) : ∫ a, dist2 (x.step a) (y.step a) ≤ √(mass2 L) * filtrationDist x y := by
-  have cs := integral_sq_le_mass_mul_integral_sq (show MemLp (fun p : ℝ × ℝ => |p.1 - p.2|) 2 (jointMeasure x y) from (memLp_joint_sub x y).abs)
+  have cs := integral_sq_le_mass_mul_integral_sq (show MemLp (fun p : ℝ × ℝ =>
+      |p.1 - p.2|) 2 (jointMeasure x y) from (memLp_joint_sub x y).abs)
   simp only [sq_abs, ← filtrationDist_sq_eq_integral, jointMeasure_univ] at cs
   rw [integral_step_dist_eq_joint]
   refine (abs_le_of_sq_le_sq' ?_ (mul_nonneg (Real.sqrt_nonneg _) (filtrationDist_nonneg x y))).2

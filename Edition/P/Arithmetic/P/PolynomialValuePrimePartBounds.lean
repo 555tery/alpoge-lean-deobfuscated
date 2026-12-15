@@ -24,6 +24,7 @@ def RadicalMulSPartBound : Prop :=
 def PolynomialEvalGrowthBound : Prop :=
   ∀ f : ℤ[X], ∃ C : ℝ, ∀ m : ℤ, m ≠ 0 → |((f.eval m : ℤ) : ℝ)| ≤ C * |(m : ℝ)| ^ f.natDegree
 
-def RadicalToPolynomialSPartBound : Prop := RadicalMulSPartBound → PolynomialEvalGrowthBound → PolynomialValueRadicalLowerBound → PolynomialValueSPartBound
+def RadicalToPolynomialSPartBound : Prop := RadicalMulSPartBound → PolynomialEvalGrowthBound →
+    PolynomialValueRadicalLowerBound → PolynomialValueSPartBound
 
 end ArithmeticCore.ExplicitTowerInstances

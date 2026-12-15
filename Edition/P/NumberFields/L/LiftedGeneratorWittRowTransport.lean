@@ -8,8 +8,10 @@ import P.NumberFields.O.OrbitFrameTransformationLaws
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
-open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone AuxiliaryTheory.CoordinateModels
-open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel WeightedSupportSystem Core)
+open ArithmeticCore.NumberFields AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+    AuxiliaryTheory.CoordinateModels
+open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure LevelVector LinearGroup basisVector ResidueClosureModel
+    WeightedSupportSystem Core)
 
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
 
@@ -18,14 +20,16 @@ private def reduceCoordinates (v : WittCoordinates3 p) : ℕ →₀ PrimeFieldCl
 private def zmodToResidueClosure (p m : ℕ) [Fact p.Prime] : ZMod (p ^ (m + 1)) →+* PrimeFieldClosure p :=
   ZMod.castHom (dvd_pow_self p m.succ_ne_zero) (PrimeFieldClosure p)
 
-private def residueGeneratorAction (g : LinearGroup p m) : (ℕ →₀ PrimeFieldClosure p) →ₗ[PrimeFieldClosure p] (ℕ →₀ PrimeFieldClosure p) :=
+private def residueGeneratorAction (g : LinearGroup p m) : (ℕ →₀ PrimeFieldClosure p) →ₗ[PrimeFieldClosure p]
+    (ℕ →₀ PrimeFieldClosure p) :=
   Finsupp.linearCombination (PrimeFieldClosure p) fun l => (g.1 (basisVector l)).mapRange (zmodToResidueClosure p m) (map_zero _)
 
 private theorem residueEmbed_apply (x : ZMod (p ^ (m + 1))) : zmodToResidueClosure p m x = (x.val : PrimeFieldClosure p) := by
   rw [zmodToResidueClosure, ZMod.castHom_apply, ZMod.cast_eq_val]
 
 private theorem residueGeneratorAction_mapRange (g : LinearGroup p m) (a : LevelVector p m) :
-    residueGeneratorAction g (a.mapRange (zmodToResidueClosure p m) (map_zero _)) = (g.1 a).mapRange (zmodToResidueClosure p m) (map_zero _) := by
+    residueGeneratorAction g (a.mapRange (zmodToResidueClosure p m) (map_zero _)) =
+        (g.1 a).mapRange (zmodToResidueClosure p m) (map_zero _) := by
   induction a using Finsupp.induction_linear with
   | zero => simp
   | add x y hx hy =>
@@ -37,7 +41,8 @@ private theorem residueGeneratorAction_mapRange (g : LinearGroup p m) (a : Level
     ext k
     simp [map_mul]
 
-private theorem residueGeneratorAction_inv_apply (g : LinearGroup p m) (x : ℕ →₀ PrimeFieldClosure p) : residueGeneratorAction g⁻¹ (residueGeneratorAction g x) = x := by
+private theorem residueGeneratorAction_inv_apply (g : LinearGroup p m) (x : ℕ →₀ PrimeFieldClosure p) :
+    residueGeneratorAction g⁻¹ (residueGeneratorAction g x) = x := by
   have : (residueGeneratorAction g⁻¹).comp (residueGeneratorAction g) = LinearMap.id := by
     refine Finsupp.lhom_ext fun l c => ?_
     have e : residueGeneratorAction g (Finsupp.single l c) = c • (g.1 (basisVector l)).mapRange (zmodToResidueClosure p m) (map_zero _) :=
@@ -51,7 +56,8 @@ private theorem residueGeneratorAction_inv_apply (g : LinearGroup p m) (x : ℕ 
     simp [Finsupp.single_apply]
   exact congrArg (fun f : (ℕ →₀ PrimeFieldClosure p) →ₗ[PrimeFieldClosure p] (ℕ →₀ PrimeFieldClosure p) => f x) this
 
-private theorem residue_liftedGeneratorAction (g : LinearGroup p m) (v : WittCoordinates3 p) : reduceCoordinates (liftedGeneratorAction g v) = residueGeneratorAction g (reduceCoordinates v) := by
+private theorem residue_liftedGeneratorAction (g : LinearGroup p m) (v : WittCoordinates3 p) :
+    reduceCoordinates (liftedGeneratorAction g v) = residueGeneratorAction g (reduceCoordinates v) := by
   unfold reduceCoordinates
   rw [residueGeneratorAction, Finsupp.linearCombination_apply, Finsupp.sum_mapRange_index (by intros; simp),
     liftedGeneratorAction]
@@ -70,7 +76,8 @@ private theorem primitive_iff_residue_ne_zero (v : WittCoordinates3 p) : v.IsPri
     obtain ⟨l, hl⟩ := Finsupp.ne_iff.1 h
     exact ⟨l, WittVector.isUnit_of_coeff_zero_ne_zero _ (by simpa [reduceCoordinates] using hl)⟩
 
-private theorem liftedGeneratorAction_primitive (g : LinearGroup p m) {v : WittCoordinates3 p} (hWitness : v.IsPrimitive3) : (liftedGeneratorAction g v).IsPrimitive3 := by
+private theorem liftedGeneratorAction_primitive (g : LinearGroup p m) {v : WittCoordinates3 p} (hWitness :
+    v.IsPrimitive3) : (liftedGeneratorAction g v).IsPrimitive3 := by
   rw [primitive_iff_residue_ne_zero] at hWitness ⊢
   intro h
   rw [residue_liftedGeneratorAction] at h
@@ -78,23 +85,28 @@ private theorem liftedGeneratorAction_primitive (g : LinearGroup p m) {v : WittC
 
 private theorem tagNode_ne_zero {A : Type} [Fintype A] (k : A) : positiveIndex A k ≠ 0 := Nat.succ_ne_zero _
 
-private theorem embed_row_positive_index {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) (k : A) : taggedWittRow r (positiveIndex A k) = r k := by
+private theorem embed_row_positive_index {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) (k :
+    A) : taggedWittRow r (positiveIndex A k) = r k := by
   classical
   simp [taggedWittRow, Finsupp.finsetSum_apply, Finsupp.single_apply, (positiveIndex A).injective.eq_iff]
 
-private theorem taggedRow_zero_off_tags {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) {l : ℕ} (hl : ∀ k, positiveIndex A k ≠ l) :
+private theorem taggedRow_zero_off_tags {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) {l : ℕ} (hl : ∀ k,
+    positiveIndex A k ≠ l) :
     taggedWittRow r l = 0 := by
   classical
   simp [taggedWittRow, Finsupp.finsetSum_apply, hl]
 
-private theorem is_primitive_embed_row_of_is_frame {A σ : Type} [Fintype A] {w : Matrix σ A (ResidueClosureWittVectors p)} (hw : IsFrame2 w) (α : σ) :
+private theorem is_primitive_embed_row_of_is_frame {A σ : Type} [Fintype A] {w : Matrix σ A (ResidueClosureWittVectors p)}
+    (hw : IsFrame2 w) (α : σ) :
     (taggedWittRow (w α)).IsPrimitive3 := by
   obtain ⟨k, hk⟩ := Function.ne_iff.1 (hw.ne_zero α)
   exact ⟨positiveIndex A k, by rw [embed_row_positive_index]; exact WittVector.isUnit_of_coeff_zero_ne_zero _ hk⟩
 
 private theorem pow_dvd_zmod_val_sub_intCast (n : ℤ) :
-    (p : ResidueClosureWittVectors p) ^ (m + 1) ∣ (((n : ZMod (p ^ (m + 1))).val : ℕ) : ResidueClosureWittVectors p) - (n : ResidueClosureWittVectors p) := by
-  have e : (((n : ZMod (p ^ (m + 1))).val : ℕ) : ResidueClosureWittVectors p) = (((n : ZMod (p ^ (m + 1))).val : ℤ) : ResidueClosureWittVectors p) := by
+    (p : ResidueClosureWittVectors p) ^ (m + 1) ∣ (((n : ZMod (p ^ (m + 1))).val : ℕ) : ResidueClosureWittVectors p) -
+        (n : ResidueClosureWittVectors p) := by
+  have e : (((n : ZMod (p ^ (m + 1))).val : ℕ) : ResidueClosureWittVectors p) = (((n : ZMod (p ^ (m + 1))).val :
+      ℤ) : ResidueClosureWittVectors p) := by
     norm_cast
   refine ⟨-((n / ((p ^ (m + 1) : ℕ) : ℤ) : ℤ) : ResidueClosureWittVectors p), ?_⟩
   rw [e, ZMod.val_intCast, Int.emod_def]
@@ -108,35 +120,41 @@ private theorem tagged_basis_sum_apply_tagNode {A : Type} [Fintype A] (c : A →
   simp [Finsupp.finsetSum_apply, Finsupp.single_apply, (positiveIndex A).injective.eq_iff]
 
 omit [Fact p.Prime] in
-private theorem tagged_basis_sum_zero_off_tags {A : Type} [Fintype A] (c : A → ZMod (p ^ (m + 1))) {l : ℕ} (hl : ∀ β, positiveIndex A β ≠ l) :
+private theorem tagged_basis_sum_zero_off_tags {A : Type} [Fintype A] (c : A → ZMod (p ^ (m + 1))) {l : ℕ} (hl : ∀ β,
+    positiveIndex A β ≠ l) :
     (∑ γ, c γ • (basisVector (positiveIndex A γ) : LevelVector p m)) l = 0 := by
   classical
   simp [Finsupp.finsetSum_apply, hl]
 
 private theorem liftedGeneratorAction_taggedRow (g : LinearGroup p m) {A : Type} [Fintype A] (r : A → ResidueClosureWittVectors p) :
     liftedGeneratorAction g (taggedWittRow r) = ∑ k, r k • liftLevelVector (g.1 (basisVector (positiveIndex A k))) := by
-  rw [liftedGeneratorAction, taggedWittRow, ← Finsupp.sum_finsetSum_index (h := fun l x => x • liftLevelVector (g.1 (basisVector l))) (fun _ => zero_smul _ _) (fun _ _ _ => add_smul _ _ _)]
+  rw [liftedGeneratorAction, taggedWittRow, ← Finsupp.sum_finsetSum_index (h := fun l x =>
+      x • liftLevelVector (g.1 (basisVector l))) (fun _ => zero_smul _ _) (fun _ _ _ => add_smul _ _ _)]
   exact Finset.sum_congr rfl fun k _ => Finsupp.sum_single_index (zero_smul _ _)
 
 section PairingTheory
 variable {A A' σ : Type} [Fintype A] [Fintype A'] (g : LinearGroup p m) (L : Matrix A A' ℤ)
-  (hg : ∀ k, g.1 (basisVector (positiveIndex A k)) = ∑ β, (L k β : ZMod (p ^ (m + 1))) • (basisVector (positiveIndex A' β) : LevelVector p m))
+  (hg : ∀ k, g.1 (basisVector (positiveIndex A k)) = ∑ β, (L k β : ZMod (p ^ (m + 1))) • (basisVector
+      (positiveIndex A' β) : LevelVector p m))
 include hg
 
-private theorem lifted_taggedRow_zero_off_tags (r : A → ResidueClosureWittVectors p) {l : ℕ} (hl : ∀ β, positiveIndex A' β ≠ l) : liftedGeneratorAction g (taggedWittRow r) l = 0 := by
+private theorem lifted_taggedRow_zero_off_tags (r : A → ResidueClosureWittVectors p) {l : ℕ} (hl : ∀ β,
+    positiveIndex A' β ≠ l) : liftedGeneratorAction g (taggedWittRow r) l = 0 := by
   rw [liftedGeneratorAction_taggedRow, Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   rw [Finsupp.smul_apply, liftLevelVector, Finsupp.mapRange_apply, hg, tagged_basis_sum_zero_off_tags _ hl]
   simp
 
 private theorem lifted_taggedRow_congr_matrix_mul (w : Matrix σ A (ResidueClosureWittVectors p)) (α : σ) :
-    (liftedGeneratorAction g (taggedWittRow (w α))).CompatibleOrder (m + 1) (taggedWittRow ((w * L.map (Int.cast : ℤ → ResidueClosureWittVectors p)) α)) := by
+    (liftedGeneratorAction g (taggedWittRow (w α))).CompatibleOrder (m + 1) (taggedWittRow ((w * L.map (Int.cast : ℤ →
+        ResidueClosureWittVectors p)) α)) := by
   intro l
   by_cases hl : ∃ β, positiveIndex A' β = l
   · obtain ⟨β, rfl⟩ := hl
     rw [embed_row_positive_index, Matrix.mul_apply, liftedGeneratorAction_taggedRow, Finsupp.finsetSum_apply, ← Finset.sum_sub_distrib]
     refine Finset.dvd_sum fun k _ => ?_
-    rw [Finsupp.smul_apply, smul_eq_mul, liftLevelVector, Finsupp.mapRange_apply, hg, tagged_basis_sum_apply_tagNode, Matrix.map_apply, ← mul_sub]
+    rw [Finsupp.smul_apply, smul_eq_mul, liftLevelVector, Finsupp.mapRange_apply, hg, tagged_basis_sum_apply_tagNode,
+        Matrix.map_apply, ← mul_sub]
     exact Dvd.dvd.mul_left (pow_dvd_zmod_val_sub_intCast _) _
   · simp only [not_exists] at hl
     rw [lifted_taggedRow_zero_off_tags g L hg _ hl, taggedRow_zero_off_tags _ hl, sub_zero]

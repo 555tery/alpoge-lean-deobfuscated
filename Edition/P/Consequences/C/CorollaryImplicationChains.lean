@@ -13,19 +13,23 @@ public import P.Consequences.M.ModularLevelAndPeriodBoundReductions
 namespace ArithmeticResults
 
 def CentralValueBoundChain : Prop :=
-  CentralValueNumeratorBound → MinimalLevelOfFrickeEigenform → MinimalLevelDividesWeightedRadicalMul → CuspFormMellinContinuation → WeierstrassLFunction →
+  CentralValueNumeratorBound → MinimalLevelOfFrickeEigenform → MinimalLevelDividesWeightedRadicalMul →
+      CuspFormMellinContinuation → WeierstrassLFunction →
     AbcImpliesCentralValueBounds
 
 def LargeTorsionImageChain : Prop := SmallImageHeightAndLargeImageBounds → AbcImpliesLargeTorsionImage
 
 def LDerivativeBoundChain : Prop :=
-  FrickeCentralDerivativeBound → LFunctionStripGrowthBound → ZeroFreeCentralDerivativeBound → AbcToInvariantBound → RealPeriodLowerBound → LatticePeriodLowerBound →
-    MinimalLevelOfFrickeEigenform → MinimalLevelDividesWeightedRadicalMul → CuspFormMellinContinuation → WeierstrassLFunction → WeierstrassCoefficientBound →
+  FrickeCentralDerivativeBound → LFunctionStripGrowthBound → ZeroFreeCentralDerivativeBound → AbcToInvariantBound →
+      RealPeriodLowerBound → LatticePeriodLowerBound →
+    MinimalLevelOfFrickeEigenform → MinimalLevelDividesWeightedRadicalMul → CuspFormMellinContinuation →
+        WeierstrassLFunction → WeierstrassCoefficientBound →
       AbcImpliesLDerivativeBounds
 
 def UniformHeightBoundChain : Prop := CanonicalHeightConvergence → ShortCurveBoundsImplyUniformBounds
 
 def SmallExponentPrimeChain : Prop :=
-  AbcBoundImpliesGcdScaledBound → GcdScaledAbcImpliesRadicalPowerBound → MinimalModelCommonScaleBound → RadicalPowerImpliesInvariantPower → AbcImpliesSmallExponentPrime
+  AbcBoundImpliesGcdScaledBound → GcdScaledAbcImpliesRadicalPowerBound → MinimalModelCommonScaleBound →
+      RadicalPowerImpliesInvariantPower → AbcImpliesSmallExponentPrime
 
 end ArithmeticResults

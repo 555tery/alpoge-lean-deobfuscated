@@ -87,7 +87,7 @@ theorem exists_bounded_relation_not_divisible [CharZero K] {h : ℕ} {z : Fin n 
   have hcoeff : ∀ l, q.coeff l = X i ^ e * p.coeff l := fun l => by
     rw [hp, Polynomial.coeff_C_mul]
   refine ⟨p, ?_, fun l => bounded_of_X_pow_mul i e ((hcoeff l) ▸ hqb l), ?_⟩
-  · have h1 := ArithmeticCore.V.HeightBounds3.Compatibility.SimpleRootTowerLift.eval_map_option_equiv_left2 z a H
+  · have h1 := ArithmeticCore.V.Main7.Compatibility.SimpleRootTowerLift.eval_map_option_equiv_left2 z a H
     rw [hHLocal, ← hq, hp, Polynomial.map_mul, Polynomial.map_C, Polynomial.eval_mul, Polynomial.eval_C] at h1
     refine (mul_eq_zero.mp h1).resolve_left ?_
     simpa using pow_ne_zero e (hz.ne_zero i)

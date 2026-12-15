@@ -180,7 +180,7 @@ theorem exists_infinite_subgroup_of_incidence [CharZero k] (hCoset : Specialisat
     field_simp
     rfl
   have hSigmaVanish : ∀ i, aeval Ξ.1.rep (σ i) = 0 :=
-    (hXiSpec.on_iff_fixed_by_preserving_maps hσ).2 fun i => aeval_eq_zero_of_stageSlot σ ξ o hMemRange8 hsFamily hAevalZero14 i
+    (hXiSpec.isOn_iff_of_chart_coordinates hσ).2 fun i => aeval_eq_zero_of_stageSlot σ ξ o hMemRange8 hsFamily hAevalZero14 i
   let H : AddSubgroup (G.RationalPoint2 E) :=
     { carrier := {b | Ξ.Specialises2 E (P + b)}
       zero_mem' := by

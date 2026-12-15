@@ -29,8 +29,8 @@ structure SeparatingPlaneChart (M : WittCurveModel p k K A) (E : α → A) where
   mulMemSpan : x * s ∈ Submodule.span (WittTwo p k) (Set.range E)
   redNeZero : M.red s ≠ 0
   pluricanonical_coordinate_identity : ∀ a, E a * aevalAeval x y (derivative G) ^ N = aevalAeval x y (Q a) * s
-  adjoin_eq_top2 : IntermediateField.adjoin k {M.red x, M.red y} = ⊤
-  is_separating_parameter2 : isSeparatingParameter k (M.red x)
+  heightBound22 : IntermediateField.adjoin k {M.red x, M.red y} = ⊤
+  is_separating_parameter2 : IsSeparatingElement k (M.red x)
 
 namespace SeparatingPlaneChart
 variable {M : WittCurveModel p k K A} {E : α → A} (c : SeparatingPlaneChart M E) {P : Place2 k K}
@@ -82,7 +82,7 @@ theorem Good.exists_max_section_matching_scale (h : c.Good P) :
       | zero => rw [map_zero, map_zero]; exact zero_lt_iff.2 hs0
       | add u w _ _ hu hw => rw [map_add]; exact lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt hu hw)
       | smul l u _ hu =>
-        rw [Algebra.smul_def, map_mul, map_mul, M.reduction_algebraMap]
+        rw [Algebra.smul_def, map_mul, map_mul, M.red_algebraMap]
         exact lt_of_le_of_lt (mul_le_of_le_one_left' (valuation_constant_le_one P _)) hu
     exact lt_irrefl _ (key _ c.section_mem_point_ring)
   obtain ⟨b, hb⟩ := hex

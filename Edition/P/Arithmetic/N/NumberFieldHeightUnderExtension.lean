@@ -72,13 +72,13 @@ theorem mul_height_algebra_map_integral {ι L L' : Type*} [Finite ι] [Field L] 
   have h1 := absNorm_mul_finprod_finitePlace_eq_one hx
   have h2 := absNorm_mul_finprod_finitePlace_eq_one hy
   simp only [hcoe, hN, Nat.cast_pow] at h2
-  have hSup4 : ∏ w : InfinitePlace L', (⨆ i, w (algebraMap L L' (x i))) ^ w.mult =
+  have hProdEq : ∏ w : InfinitePlace L', (⨆ i, w (algebraMap L L' (x i))) ^ w.mult =
       (∏ v : InfinitePlace L, (⨆ i, v (x i)) ^ v.mult) ^ finrank L L' :=
     prod_comap_places_eq_pow_finrank (fun v : InfinitePlace L ↦ ⨆ i, v (x i))
   have hfin : ∏ᶠ w : FinitePlace L', ⨆ i, w (algebraMap L L' (x i)) =
       (∏ᶠ v : FinitePlace L, ⨆ i, v (x i)) ^ finrank L L' := by
     rw [eq_inv_of_mul_eq_one_right h1, eq_inv_of_mul_eq_one_right h2, inv_pow]
-  rw [NumberField.mulHeight_eq hxL, NumberField.mulHeight_eq hyL, hSup4, hfin, mul_pow]
+  rw [NumberField.mulHeight_eq hxL, NumberField.mulHeight_eq hyL, hProdEq, hfin, mul_pow]
 
 theorem log_height_algebra_map {ι L L' : Type*} [Finite ι] [Field L] [NumberField L] [Field L']
     [NumberField L'] [Algebra L L'] (x : ι → L) : logHeight (algebraMap L L' ∘ x) = finrank L L' * logHeight x := by
@@ -89,15 +89,15 @@ theorem log_height_algebra_map {ι L L' : Type*} [Finite ι] [Field L] [NumberFi
   have hint (i : ι) : IsIntegral ℤ (n • x i) :=
     Algebra.natDenominator_dvd_iff.mp (Finset.dvd_prod_of_mem _ (Finset.mem_univ i))
   let a : ι → 𝓞 L := fun i ↦ ⟨n • x i, hint i⟩
-  have hnBound : (n : L) ≠ 0 := by exact_mod_cast hn
-  have hDegreeNeZero : (n : L') ≠ 0 := by exact_mod_cast hn
+  have hNCastNe : (n : L) ≠ 0 := by exact_mod_cast hn
+  have hNCastNe2 : (n : L') ≠ 0 := by exact_mod_cast hn
   have e1 : logHeight x = logHeight (fun i ↦ (a i : L)) := by
-    rw [← logHeight_smul_eq_logHeight x hnBound]
+    rw [← logHeight_smul_eq_logHeight x hNCastNe]
     congr 1
     ext i
     simp [a, nsmul_eq_mul]
   have e2 : logHeight (algebraMap L L' ∘ x) = logHeight (fun i ↦ algebraMap L L' (a i)) := by
-    rw [← logHeight_smul_eq_logHeight _ hDegreeNeZero]
+    rw [← logHeight_smul_eq_logHeight _ hNCastNe2]
     congr 1
     ext i
     simp [a, nsmul_eq_mul]

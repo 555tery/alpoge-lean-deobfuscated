@@ -46,12 +46,12 @@ structure SchemeEvalAgreement {B B' R η ζ : Type} [CommRing B] [CommRing B'] [
   vp : χ 𝒞.vp = χ' 𝒞'.vp
   β : χ 𝒞.β = χ' 𝒞'.β
   W : 𝒞.W.map χ = 𝒞'.W.map χ'
-  hMemSet : ∀ i, (𝒞.hMemSet i).map χ = (𝒞'.hMemSet i).map χ'
+  secondaryRate : ∀ i, (𝒞.secondaryRate i).map χ = (𝒞'.secondaryRate i).map χ'
   be : ∀ x, 𝒞.be.eval₂ χ x = 𝒞'.be.eval₂ χ' x
   e : ∀ x, 𝒞.e.eval₂ χ x = 𝒞'.e.eval₂ χ' x
   y : ∀ j x, (𝒞.y j).eval₂ χ x = (𝒞'.y j).eval₂ χ' x
   exceptionRateNNReal : ∀ i x, (𝒞.exceptionRateNNReal i).eval₂ χ x = (𝒞'.exceptionRateNNReal i).eval₂ χ' x
-  traceOrthogonalCenter : ∀ i x, (𝒞.traceOrthogonalCenter i).eval₂ χ x = (𝒞'.traceOrthogonalCenter i).eval₂ χ' x
+  extraSets : ∀ i x, (𝒞.extraSets i).eval₂ χ x = (𝒞'.extraSets i).eval₂ χ' x
   θ : ∀ i x, (𝒞.θ i).eval₂ χ x = (𝒞'.θ i).eval₂ χ' x
   e' : ∀ i x, (𝒞.e' i).eval₂ χ x = (𝒞'.e' i).eval₂ χ' x
 
@@ -65,12 +65,12 @@ def SchemeEvalAgreement.exists_iterated_contraction (h : SchemeEvalAgreement �
   ρ := S.ρ
   s := S.s
   inj := S.inj
-  exists_iterated_contraction := ⟨h.W.trans S.exists_iterated_contraction.1, fun i => (h.hMemSet i).trans (S.exists_iterated_contraction.2 i)⟩
+  exists_iterated_contraction := ⟨h.W.trans S.exists_iterated_contraction.1, fun i => (h.secondaryRate i).trans (S.exists_iterated_contraction.2 i)⟩
   exceptionRateNNReal := fun i a => (h.exceptionRateNNReal i _).trans (S.exceptionRateNNReal i a)
 
 theorem SchemeEvalAgreement.transport_admissibleScale_iff (h : SchemeEvalAgreement 𝒞 χ 𝒞' χ') (S : 𝒞'.SplittingData χ' A E) (T : LocalFrame R η ζ A E) :
     (h.exists_iterated_contraction S).AdmissibleScale T ↔ S.AdmissibleScale T := by
-  simp only [LocalPolynomialData.SplittingData.AdmissibleScale, SchemeEvalAgreement.exists_iterated_contraction, h.D, h.vp, h.β, h.be, h.e, h.y, h.θ, h.e', h.traceOrthogonalCenter]
+  simp only [LocalPolynomialData.SplittingData.AdmissibleScale, SchemeEvalAgreement.exists_iterated_contraction, h.D, h.vp, h.β, h.be, h.e, h.y, h.θ, h.e', h.extraSets]
 
 theorem SchemeEvalAgreement.general_position_iff (h : SchemeEvalAgreement 𝒞 χ 𝒞' χ') (S : 𝒞'.SplittingData χ' A E) (k₂ : ℕ) :
     (h.exists_iterated_contraction S).GeneralPosition2 k₂ ↔ S.GeneralPosition2 k₂ := by
@@ -145,7 +145,7 @@ theorem archimedean_frame_reduction : archimedeanFrameReduction := by
   have Y_eq_A : ∀ j, ‖τ (aeval (S.Θ a₀) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).y j) / (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L))‖ ≤
       Real.exp h := fun j => by
     rw [hΘ]; exact (congrArg (fun z => ‖τ z‖) (hVal2 _ ϑ)).le.trans (hy j)
-  have weightedProjectiveTriple : ∀ i, ‖τ (aeval (S.ρ i (S.s i a₀)) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).traceOrthogonalCenter i) /
+  have weightedProjectiveTriple : ∀ i, ‖τ (aeval (S.ρ i (S.s i a₀)) ((specializeLocalPolynomialData 𝒜 𝒜.inf c t).extraSets i) /
       (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L))‖ ≤ Real.exp h := fun i => by
     rw [hxi i]; exact (congrArg (fun z => ‖τ z‖) (hVal2 _ _)).le.trans (hz i)
   have hbe : aeval (S.Θ a₀) (specializeLocalPolynomialData 𝒜 𝒜.inf c t).be / (((specializeLocalPolynomialData 𝒜 𝒜.inf c t).D : ℚ) : L) =

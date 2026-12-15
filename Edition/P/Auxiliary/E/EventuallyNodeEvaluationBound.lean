@@ -21,7 +21,8 @@ variable {A : ArithmeticModel} (d : DegreeTheory A)
 theorem eventually_nodeEvaluationBound : ∀ᶠ C in atTop, d.NodeEvaluationBound C := by
   obtain ⟨C₀, h₀, hCSpec⟩ := ((eventually_ge_atTop 0).and d.eventually_section_degree_defect_bound).exists
   filter_upwards [eventually_ge_atTop (16 * C₀ + 416)] with C hC k E p hp
-  exact ⟨ArithmeticModel.finite_basic_h_fiber_of_ne_zero E.toData2 E.fin (PrimeDefects2.cast_coprime_pair_ne_zero ℚ hp), PrimeDefects2.fiber_degree_and_reduction_error_bound d E h₀ hCSpec hC hp⟩
+  exact ⟨ArithmeticModel.finite_basic_h_fiber_of_ne_zero E.toData2 E.fin (PrimeDefects2.cast_coprime_pair_ne_zero ℚ hp),
+      PrimeDefects2.fiber_degree_and_reduction_error_bound d E h₀ hCSpec hC hp⟩
 
 end DegreeTheory
 end AuxiliaryTheory

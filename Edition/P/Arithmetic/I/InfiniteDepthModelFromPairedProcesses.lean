@@ -333,8 +333,8 @@ theorem paired_process_existence : InfiniteDepthModelConstruction.PairedProcessE
       weighted_point_eq_zero_family := fun y hy s t h => weighted_point_eq_zero_family hn hd hτ hDataZ hy h
       degree_eq_gram_witt_filtration := fun y hy s t => degree_eq_gram_witt_filtration hn hd hτ hDataZ hy s t
       gram_opposite_weights_eq_zero := fun y hy s t => gram_opposite_weights_eq_zero hn hd hτ hDataZ hy s t
-      witt_filtration_top := fun y hy 𝔭 hWithinBounds3 hDeg5 => witt_filtration_top hn hd hτ hDataZ hy hWithinBounds3 hDeg5
-      weighted_points_pairing_box_lower := fun y hy 𝔭 hWithinBounds3 hDeg5 s s' t t' => weighted_points_pairing_box_lower hn hd hDataZ hy hWithinBounds3 hDeg5 s s' t t'
+      witt_filtration_top := fun y hy 𝔭 hWithinBounds3 hDimPos => witt_filtration_top hn hd hτ hDataZ hy hWithinBounds3 hDimPos
+      weighted_points_pairing_box_lower := fun y hy 𝔭 hWithinBounds3 hDimPos s s' t t' => weighted_points_pairing_box_lower hn hd hDataZ hy hWithinBounds3 hDimPos s s' t t'
       finite_valuation_slot_six_eq_zero_family := fun y hy u l hl hu hdu h2 e s hs => finite_valuation_slot_six_eq_zero_family hn hd hτ hDataZ hy hl hu hdu h2 e hs
       nu_inf_levelPoint_add_eq := fun hs u hu hdu y hy => nu_inf_levelPoint_add_eq hn hd hτ hDataZ hs hu hdu hy }
 

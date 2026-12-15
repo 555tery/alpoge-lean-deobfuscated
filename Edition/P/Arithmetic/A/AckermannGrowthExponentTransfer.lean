@@ -9,7 +9,7 @@ import P.Arithmetic.W.WittChainTransferStatements
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses HeightElimination
-open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open Fintype (card)
 
 private theorem arith_bound_le_pow2 {k y : ℕ} (hk : 0 < k) : 4 * k * (y + k) + 2 ≤ (k + 2) ^ (2 * y + 3) := by
@@ -54,19 +54,19 @@ private theorem le_of_exponent_bound {G G' : ℕ → ℕ} {y : ℕ} (hE : (2 * y
 private theorem logNorm_zero (F : Type) [Field F] [NumberField F] : logNorm2 (0 : 𝓞 F) = 0 := by
   simp [logNorm2, ArithmeticCore.integerLogHeight]
 
-private theorem general_bound_of_exponent_dominated (hGrowthAux3 : heightScaleProperties) {G G' : ℕ → ℕ}
-    (hG : ∀ y, (2 * y + 3) * G y + 1 ≤ G' y) (hRelation : UniformExplicitBoundsForm.primeSelectionBound G) :
+private theorem general_bound_of_exponent_dominated (hGeneral2 : heightScaleProperties) {G G' : ℕ → ℕ}
+    (hG : ∀ y, (2 * y + 3) * G y + 1 ≤ G' y) (hPrime28 : UniformExplicitBoundsForm.primeSelectionBound G) :
     UniformExplicitBoundsForm.UniformAuxiliaryVanishing G' := by
   intro ι κ _ _ n s k hn hk
   set y := card ι + card κ + n + s with hyDef
   set b := y + k with hbDef2
-  set c := 4 * k with hcDef
+  set c := 4 * k with hC11
   have hc : 0 < c := by omega
   have hKLeB2 : k ≤ b := by omega
   have hKLeCB : k ≤ c * b := hKLeB2.trans (Nat.le_mul_of_pos_left b hc)
   have hYLeCB : y ≤ c * b := (by omega : y ≤ b).trans (Nat.le_mul_of_pos_left b hc)
   have hT : (c * b + 2) ^ G y + 1 ≤ (k + 2) ^ G' y := arith_bound_pow_le (hG y) hk
-  set Q : ℕ := (c * b + 2) ^ G y with hQEq2
+  set Q : ℕ := (c * b + 2) ^ G y with hQDef3
   have hQNonneg : (0 : ℝ) ≤ Q := Nat.cast_nonneg _
   have hQ : (0 : ℝ) < Q + 1 := by positivity
   refine ⟨1 / ((Q : ℝ) + 1), ?_, ?_⟩
@@ -75,25 +75,25 @@ private theorem general_bound_of_exponent_dominated (hGrowthAux3 : heightScalePr
   intro F _ _ J z r u g τ γ M hSmallBound hz hr hg hM hJBound2
   have scale : ∀ x : ℝ, x ≤ 1 / ((Q : ℝ) + 1) * J → ((Q : ℝ) + 1) * x ≤ J := fun x hx => by
     rwa [one_div_mul_eq_div, le_div_iff₀' hQ] at hx
-  obtain ⟨-, hLogDegreeSpec⟩ := hGrowthAux3 F
-  have hLBound2 : 1 ≤ logDegreeDiscScale (G y) F := (hLogDegreeSpec (G y)).1
+  obtain ⟨-, hLogDegreeSpec⟩ := hGeneral2 F
+  have hOneLeScale : 1 ≤ logDegreeDiscScale (G y) F := (hLogDegreeSpec (G y)).1
   have hmono : logDegreeDiscScale (G y) F ≤ logDegreeDiscScale (G' y) F :=
     (hLogDegreeSpec (G y)).2.2 _ (le_of_exponent_bound (hG y))
   have hScaledLeJ := scale _ hSmallBound
   have hJ1 : (Q : ℝ) + 1 ≤ J := by nlinarith
   have hJPos : 0 < J := by linarith
   have hOneLeK : (1 : ℝ) ≤ k := Nat.one_le_cast.2 hk
-  have hcR : (c : ℝ) = 4 * k := by rw [hcDef]; push_cast; ring
+  have hcR : (c : ℝ) = 4 * k := by rw [hC11]; push_cast; ring
   have hc1 : (1 : ℝ) ≤ c := Nat.one_le_cast.2 hc
   have hcpos : (0 : ℝ) < c := by linarith
   have hJLeCJ : J ≤ c * J := by nlinarith
   have hKLeB : (k : ℝ) ≤ b := by exact_mod_cast hKLeB2
   have hCastMul : ((c * b : ℕ) : ℝ) = c * b := by push_cast; ring
   have hPowMulLeCJ : ((c * b + 2 : ℕ) : ℝ) ^ G y * logDegreeDiscScale (G y) F ≤ c * J := by
-    have e : ((c * b + 2 : ℕ) : ℝ) ^ G y = Q := by rw [hQEq2]; push_cast; ring
+    have e : ((c * b + 2 : ℕ) : ℝ) ^ G y = Q := by rw [hQDef3]; push_cast; ring
     rw [e]
     nlinarith
-  have hC := hRelation F ι κ n s y (c * b) (c * J) le_rfl hYLeCB hn (by exact_mod_cast hPowMulLeCJ)
+  have hC := hPrime28 F ι κ n s y (c * b) (c * J) le_rfl hYLeCB hn (by exact_mod_cast hPowMulLeCJ)
   obtain ⟨p, hp, σ, hSigmaSpec, hkp, hFinalBound⟩ :=
     hC z r u g (fun l => τ l / c) (fun j => γ j / c) M
     (fun l => by
@@ -141,16 +141,16 @@ private theorem imported_level_bound_le_pow (additionLawsExistIff : GrowthIterat
     exact (additionLawsExistIff 0).2.1 9 y
   rw [zero_add, zero_add] at h1
   set E : ℕ := 11 ^ (2 * 9) with hE
-  have hTwoLeE : E + 2 ≤ 6 * 10 ^ 18 := by rw [hE]; norm_num
+  have hEBound : E + 2 ≤ 6 * 10 ^ 18 := by rw [hE]; norm_num
   set X : ℕ := (y + 2) ^ E with hX
   have hX1 : 1 ≤ X := Nat.one_le_pow _ _ (by omega)
   have hsq : (y + 2) ^ (E + 2) = (y + 2) ^ 2 * X := by rw [pow_add, mul_comm]
   calc (2 * y + 3) * importedProjectiveLevelBound 0 1 y + 1 ≤ (2 * y + 3) * X + 1 := by gcongr
     _ ≤ (y + 2) ^ 2 * X := by nlinarith [Nat.zero_le (y * y * X)]
     _ = (y + 2) ^ (E + 2) := hsq.symm
-    _ ≤ (y + 2) ^ (6 * 10 ^ 18) := Nat.pow_le_pow_right (by omega)  hTwoLeE
+    _ ≤ (y + 2) ^ (6 * 10 ^ 18) := Nat.pow_le_pow_right (by omega)  hEBound
 
-theorem general_bound_polynomial_exponent : NumberFieldWittVanishingReduction := fun hGrowthAux3 growth_iterate_estimates hRelation =>
-  general_bound_of_exponent_dominated hGrowthAux3 (imported_level_bound_le_pow growth_iterate_estimates) hRelation
+theorem general_bound_polynomial_exponent : NumberFieldWittVanishingReduction := fun hGeneral2 growth_iterate_estimates hPrime28 =>
+  general_bound_of_exponent_dominated hGeneral2 (imported_level_bound_le_pow growth_iterate_estimates) hPrime28
 
 end ArithmeticCore.FixedDegree2

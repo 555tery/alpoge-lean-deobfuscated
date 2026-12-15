@@ -12,7 +12,7 @@ import P.Periods.B.BlockThetaProductsAndTorsionBounds
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix Filter
 
@@ -23,15 +23,15 @@ abbrev TorsionCharacteristics (g : ℕ) : Type := RationalCoordinatePair (Fin g)
 
 def AffineCompatible (σ : RingAut ℂ) (u : AddMonoid.End (TorsionCharacteristics g)) (F F' : RealCoordinatePair (Fin g) → ℂ) :
     Prop :=
-  ∀ n ≠ 0, ∀ a a', n • a ∈ integerLattice2 _ → HasLabelSymmetry u (2 * n) a a' →
+  ∀ n ≠ 0, ∀ a a', n • a ∈ integerLattice2 _ → MapsDivided u (2 * n) a a' →
     σ (F (rationalToRealPair a)) = F' (rationalToRealPair a')
 
 def PairingCompatible (σ : RingAut ℂ) (u : AddMonoid.End (TorsionCharacteristics g)) : Prop :=
   ∀ n ≠ 0, ∀ a a' b b', n • a ∈ integerLattice2 _ → n • b ∈ integerLattice2 _ →
-    HasLabelSymmetry u (2 * n) a a' → HasLabelSymmetry u (2 * n) b b' →
+    MapsDivided u (2 * n) a a' → MapsDivided u (2 * n) b b' →
     σ (expPiI (rationalSymplecticPairing a b : ℚ)) = expPiI (rationalSymplecticPairing a' b' : ℚ)
 
-theorem HasLabelSymmetry.smul_mem_lattice {u : AddMonoid.End (TorsionCharacteristics g)} {m : ℕ} (h : HasLabelSymmetry u m a a')
+theorem MapsDivided.smul_mem_lattice {u : AddMonoid.End (TorsionCharacteristics g)} {m : ℕ} (h : MapsDivided u m a a')
     (m₀ : m ≠ 0)
     (ha : n • a ∈ integerLattice2 _) : n • a' ∈ integerLattice2 _ := by
   have k : ∀ x : RationalCoordinatePair (Fin g),
@@ -43,9 +43,9 @@ theorem HasLabelSymmetry.smul_mem_lattice {u : AddMonoid.End (TorsionCharacteris
     (QuotientAddGroup.eq_zero_iff _).2 ha, map_zero]
 
 theorem exists_label_symmetry (u : AddMonoid.End (TorsionCharacteristics g)) (n₀ : n ≠ 0) (a : RationalCoordinatePair (Fin g)) :
-    ∃ a', HasLabelSymmetry u n a a' := by
+    ∃ a', MapsDivided u n a a' := by
   obtain ⟨x, hx⟩ := QuotientAddGroup.mk_surjective (u ((n : ℚ)⁻¹ • a : RationalCoordinatePair (Fin g)))
-  exact ⟨(n : ℚ) • x, by rw [HasLabelSymmetry, inv_smul_smul₀ (Nat.cast_ne_zero.2 n₀), hx]⟩
+  exact ⟨(n : ℚ) • x, by rw [MapsDivided, inv_smul_smul₀ (Nat.cast_ne_zero.2 n₀), hx]⟩
 
 private theorem complex_sym_eq_rat_symp2 (a b : RationalCoordinatePair (Fin g)) :
     ((symplecticPairing3 (rationalToRealPair a) (rationalToRealPair b) : ℝ) : ℂ) = (rationalSymplecticPairing a b : ℚ) := by
@@ -80,12 +80,12 @@ private theorem translate_twice_lattice_eq_self (h : IsSignedThetaSection Ω (in
     ← translate_witt_comp_rat2, k, this, k, smul_smul, ← sq,
     e, one_smul]
 
-private theorem level_four_of_half_lattice_translate (hOmegaPos : IsPeriodMatrix Ω) (h : IsSignedThetaSection Ω
+private theorem level_four_of_half_lattice_translate (hPeriod12 : IsPeriodMatrix Ω) (h : IsSignedThetaSection Ω
     (integerLattice2 _) F) (ht : 2 • t ∈ integerLattice2 _) :
-    IsLatticeSection Ω (integerLattice2 _) (2 ^ 2) fun x =>
+    IsPeriodicThetaForm Ω (integerLattice2 _) (2 ^ 2) fun x =>
       twisted_translate 1 (rationalToRealPair t) F (((2 : ℕ) : ℝ) • x) := by
   refine ⟨?_, fun l hl => funext fun x => ?_⟩
-  · obtain ⟨f, d, hf⟩ := h.1.twisted_translate hOmegaPos (rationalToRealPair t)
+  · obtain ⟨f, d, hf⟩ := h.1.twisted_translate hPeriod12 (rationalToRealPair t)
     refine ⟨fun z => f ((2 : ℂ) • z), by fun_prop, fun x => ?_⟩
     have c : ∀ y : Fin g → ℝ, complexifyVector (((2 : ℕ) : ℝ) • y) = (2 : ℂ) • complexifyVector y :=
       fun y => funext fun i => by simp [complexifyVector]
@@ -117,9 +117,9 @@ private theorem level_four_of_half_lattice_translate (hOmegaPos : IsPeriodMatrix
     push_cast
     ring
 
-private theorem exists_closed_join_representative (U : ℕ → RationalCoordinatePair (Fin g) →ₗ[ℚ] RationalCoordinatePair (Fin g)) (hU : ∀ N,
+private theorem exists_ultralimit_torsion_endomorphism (U : ℕ → RationalCoordinatePair (Fin g) →ₗ[ℚ] RationalCoordinatePair (Fin g)) (hU : ∀ N,
     ∀ l ∈ integerLattice2 _, U N l ∈ integerLattice2 _) :
-    ∃ u : AddMonoid.End (TorsionCharacteristics g), ∀ n ≠ 0, ∀ a a', HasLabelSymmetry u n a a' →
+    ∃ u : AddMonoid.End (TorsionCharacteristics g), ∀ n ≠ 0, ∀ a a', MapsDivided u n a a' →
       ∀ᶠ N in hyperfilter ℕ, ∃ l ∈ integerLattice2 _, a' = U N a + n • l := by
   let W (N) : TorsionCharacteristics g →+ TorsionCharacteristics g :=
     QuotientAddGroup.map _ _ (U N).toAddMonoidHom (hU N)
@@ -141,12 +141,12 @@ private theorem exists_closed_join_representative (U : ℕ → RationalCoordinat
     rw [map_smul, ← smul_sub, ← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ (Nat.cast_ne_zero.2 n₀),
       add_sub_cancel]
 
-theorem exists_transferred_frame_of_spec (hOmegaPos : IsPeriodMatrix Ω) (σ : RingAut ℂ) :
+theorem exists_conjugate_period_matrix (hPeriod12 : IsPeriodMatrix Ω) (σ : RingAut ℂ) :
     ∃ Ω' u, IsPeriodMatrix Ω' ∧ PairingCompatible σ u ∧ ∀ t, 2 • t ∈ integerLattice2 _ →
-    ∃ F', IsLatticeSection Ω' (integerLattice2 _) (2 ^ 2) F' ∧ AffineCompatible σ u (uniformCoordIndex Ω 2 t) F' := by
-  obtain ⟨Ω', F, s, sec, k⟩ := exists_conjugate_theta_realization hOmegaPos σ
+    ∃ F', IsPeriodicThetaForm Ω' (integerLattice2 _) (2 ^ 2) F' ∧ AffineCompatible σ u (coordinate10 Ω 2 t) F' := by
+  obtain ⟨Ω', F, s, sec, k⟩ := exists_conjugate_theta_realization hPeriod12 σ
   choose U keep hU using fun N : ℕ => k N.factorial N.factorial_ne_zero
-  obtain ⟨u, hu⟩ := exists_closed_join_representative U keep
+  obtain ⟨u, hu⟩ := exists_ultralimit_torsion_endomorphism U keep
   have deep : ∀ a : RationalCoordinatePair (Fin g), ∀ᶠ N :
     ℕ in hyperfilter ℕ, N.factorial • a ∈ integerLattice2 _ := fun a => by
     obtain ⟨m, m₀, hm⟩ := exists_nsmul_mem_lattice a
@@ -193,20 +193,20 @@ theorem exists_transferred_frame_of_spec (hOmegaPos : IsPeriodMatrix Ω) (σ : R
   rw [ex_eq_of_add_two_mul_int2 (y := 0) x (by rw [hx, zero_add]), Rat.cast_zero, exp_pi_i_zero, one_smul,
     mul_smul,
     translate_twice_lattice_eq_self sec (nsmul_mem hl 2), ← mul_smul] at move
-  rw [shift, ← move, uniformCoordIndex, two_smul_rat_embedding, two_smul_rat_embedding, twisted_translate, twisted_translate,
+  rw [shift, ← move, coordinate10, two_smul_rat_embedding, two_smul_rat_embedding, twisted_translate, twisted_translate,
     complex_sym_eq_rat_symp2, complex_sym_eq_rat_symp2, Complex.ofReal_one, one_mul,
     one_mul,
     ← real_pair_cast_add, ← real_pair_cast_add, map_mul, (hU N t d).2 _ d', (hU N _ d'').1,
       map_add, map_nsmul]
 
-end PeriodLatticeRealization
+end Reduction24
 
 end
 
 section
 
 open ArithBounds.CoordinateBoundParameters
-namespace PeriodLatticeRealization
+namespace Reduction24
 
 open Matrix
 
@@ -214,11 +214,11 @@ variable {g n : ℕ} {σ τ : RingAut ℂ} {u v : AddMonoid.End (TorsionCharacte
     {F G H : RealCoordinatePair (Fin g) → ℂ}
   {a a' a'' : RationalCoordinatePair (Fin g)}
 
-private theorem HasLabelSymmetry.right (h : HasLabelSymmetry (v * u) n a a'') (k : HasLabelSymmetry u n a a') : HasLabelSymmetry v n a' a'' :=
+private theorem MapsDivided.right (h : MapsDivided (v * u) n a a'') (k : MapsDivided u n a a') : MapsDivided v n a' a'' :=
   (congrArg v k).symm.trans h
 
-private theorem HasLabelSymmetry.list_reverse2 (h : HasLabelSymmetry v n a a') (one : u * v = 1) : HasLabelSymmetry u n a' a :=
-  HasLabelSymmetry.right (one ▸ rfl) h
+private theorem MapsDivided.symm_of_mul_eq_one (h : MapsDivided v n a a') (one : u * v = 1) : MapsDivided u n a' a :=
+  MapsDivided.right (one ▸ rfl) h
 
 private theorem AffineCompatible.mul (h : AffineCompatible τ v G H) (k : AffineCompatible σ u F G) :
     AffineCompatible (τ * σ) (v * u) F H := by
@@ -227,9 +227,9 @@ private theorem AffineCompatible.mul (h : AffineCompatible τ v G H) (k : Affine
   rw [RingAut.mul_apply, k n n₀ a a' ha q, h n n₀ a' a'' (q.smul_mem_lattice (by
     positivity) ha) (p.right q)]
 
-private theorem AffineCompatible.inv2 (h : AffineCompatible σ u F G) (one : u * v = 1) : AffineCompatible σ⁻¹ v G F :=
+private theorem AffineCompatible.inv_of_mul_eq_one (h : AffineCompatible σ u F G) (one : u * v = 1) : AffineCompatible σ⁻¹ v G F :=
     fun n n₀ a a' ha p => by
-  rw [← h n n₀ a' a (p.smul_mem_lattice (by positivity) ha) (p.list_reverse2 one)]
+  rw [← h n n₀ a' a (p.smul_mem_lattice (by positivity) ha) (p.symm_of_mul_eq_one one)]
   exact σ.symm_apply_apply _
 
 private theorem PairingCompatible.mul (h : PairingCompatible τ v) (k : PairingCompatible σ u) :
@@ -241,13 +241,13 @@ private theorem PairingCompatible.mul (h : PairingCompatible τ v) (k : PairingC
     positivity) ha)
     (q'.smul_mem_lattice (by positivity) hb) (p.right q) (p'.right q')]
 
-private theorem PairingCompatible.inv2 (h : PairingCompatible σ u) (one : u * v = 1) : PairingCompatible σ⁻¹ v := by
+private theorem PairingCompatible.inv_of_mul_eq_one (h : PairingCompatible σ u) (one : u * v = 1) : PairingCompatible σ⁻¹ v := by
   intro n n₀ a a' b b' ha hb p p'
   rw [← h n n₀ a' a b' b (p.smul_mem_lattice (by positivity) ha) (p'.smul_mem_lattice (by
-    positivity) hb) (p.list_reverse2 one) (p'.list_reverse2 one)]
+    positivity) hb) (p.symm_of_mul_eq_one one) (p'.symm_of_mul_eq_one one)]
   exact σ.symm_apply_apply _
 
-theorem PairingCompatible.exists_restricted_right_inverse (h : PairingCompatible σ u) : ∃ v, u * v = 1 ∧ v * u = 1 := by
+theorem PairingCompatible.exists_two_sided_inverse2 (h : PairingCompatible σ u) : ∃ v, u * v = 1 ∧ v * u = 1 := by
   have inj : Function.Injective u := (injective_iff_map_eq_zero u).2 fun y hy => by
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
     obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_lattice a
@@ -282,7 +282,7 @@ theorem PairingCompatible.exists_restricted_right_inverse (h : PairingCompatible
     refine (QuotientAddGroup.eq_zero_iff _).2 ⟨fun i _ => ?_, fun i _ => ?_⟩
     · simpa [rationalSymplecticPairing] using int (0, Pi.single i 1) ⟨zero_mem _, unit i⟩
     · simpa [rationalSymplecticPairing] using int (Pi.single i 1, 0) ⟨unit i, zero_mem _⟩
-  have jet_block_map_eq_top : Function.Surjective u := fun y => by
+  have hSurjective : Function.Surjective u := fun y => by
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
     obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_lattice a
     exact (((torsion_finite_and_ncard_le (g := g) n₀).1.injOn_iff_bijOn_of_mapsTo (f := u) fun y
@@ -290,7 +290,7 @@ theorem PairingCompatible.exists_restricted_right_inverse (h : PairingCompatible
       show n • u y = 0 by rw [← map_nsmul, hy, map_zero]).1 inj.injOn).surjOn
         ((QuotientAddGroup.eq_zero_iff _).2 hn : n • (a : TorsionCharacteristics g) = 0) |>.imp fun _ =>
           And.right
-  let e := AddEquiv.ofBijective u ⟨inj, jet_block_map_eq_top⟩
+  let e := AddEquiv.ofBijective u ⟨inj, hSurjective⟩
   exact ⟨e.symm.toAddMonoidHom, AddMonoidHom.ext e.apply_symm_apply,
     AddMonoidHom.ext e.symm_apply_apply⟩
 
@@ -298,39 +298,39 @@ private theorem ex_finset_sum2 {I : Type} (s : Finset I) (x : I → ℚ) :
     expPiI (∑ i ∈ s, x i : ℚ) = ∏ i ∈ s, expPiI (x i) := by
   simp only [expPiI, Rat.cast_sum, Finset.mul_sum, Complex.exp_sum]
 
-private theorem exists_product_theta_system_bound {h : ℕ} {I : Type} [Fintype I] [DecidableEq I]
+private theorem exists_cover_bounding_fixed_tuples {h : ℕ} {I : Type} [Fintype I] [DecidableEq I]
     [MulAction (RingAut ℂ) I]
-    (ε : Fin h ≃ Fin g × I) {Ω : I → Matrix (Fin g) (Fin g) ℂ} (hOmegaPos : ∀ i, IsPeriodMatrix (Ω i))
+    (ε : Fin h ≃ Fin g × I) {Ω : I → Matrix (Fin g) (Fin g) ℂ} (hPeriod12 : ∀ i, IsPeriodMatrix (Ω i))
     (m : RingAut ℂ → I → AddMonoid.End (TorsionCharacteristics g)) (one : ∀ i, m 1 i = 1)
     (mul : ∀ σ τ i, m (σ * τ) i = m σ i * m τ (σ⁻¹ • i)) (pair : ∀ σ i, PairingCompatible σ (m σ i))
     {F : I → RealCoordinatePair (Fin g) → ℂ} (F₀ : ∀ i, F i ≠ 0) (form : ∀ i,
-      IsLatticeSection (Ω i) (integerLattice2 _) (2 ^ 2) (F i))
-    (conj : ∀ σ i, ∃ G, IsLatticeSection (Ω i) (integerLattice2 _) (2 ^ 2) G ∧
+      IsPeriodicThetaForm (Ω i) (integerLattice2 _) (2 ^ 2) (F i))
+    (conj : ∀ σ i, ∃ G, IsPeriodicThetaForm (Ω i) (integerLattice2 _) (2 ^ 2) G ∧
       AffineCompatible σ (m σ i) (F (σ⁻¹ • i)) G) :
-    ∃ Y : ArithmeticThetaSystem h 1 ⊤,
-      {y : I → TorsionCharacteristics g | ∀ σ i, m σ i (y (σ⁻¹ • i)) = y i}.encard ≤ Y.fix_target_keys.encard := by
+    ∃ Y : GaloisThetaSystem h 1 ⊤,
+      {y : I → TorsionCharacteristics g | ∀ σ i, m σ i (y (σ⁻¹ • i)) = y i}.encard ≤ Y.fixedPoints2.encard := by
   obtain ⟨Q, hQ⟩ := exists_quotient_block_equiv ε
   obtain ⟨A, hA⟩ : ∃ A : RingAut ℂ → AddMonoid.End (TorsionCharacteristics h), ∀ σ y i,
     Q (A σ y) i = m σ i (Q y (σ⁻¹ • i)) :=
     ⟨fun σ => Q.symm.toAddMonoidHom.comp ((AddMonoidHom.pi fun i => (m σ i).comp
       (Pi.evalAddMonoidHom (fun _ => TorsionCharacteristics g) (σ⁻¹ • i))).comp Q.toAddMonoidHom),
       fun σ y i => congrFun (Q.apply_symm_apply _) i⟩
-  have move_agreeOn : ∀ {σ n a a'}, HasLabelSymmetry (A σ) n a a' → ∀ i,
-      HasLabelSymmetry (m σ i) n (weightedComponent ε (σ⁻¹ • i) a) (weightedComponent ε i a') := fun {σ n a a'} p i => by
+  have hSymmetry : ∀ {σ n a a'}, MapsDivided (A σ) n a a' → ∀ i,
+      MapsDivided (m σ i) n (blockComponent ε (σ⁻¹ • i) a) (blockComponent ε i a') := fun {σ n a a'} p i => by
     have := hA σ ((n : ℚ)⁻¹ • a : RationalCoordinatePair (Fin h)) i
     rw [show _ = _ from p, hQ, hQ] at this
     exact this.symm
   have mem : ∀ {n : ℕ} {a}, n • a ∈ integerLattice2 (Fin h) → ∀ i,
-    n • weightedComponent ε i a ∈ integerLattice2 (Fin g) := fun k i =>
+    n • blockComponent ε i a ∈ integerLattice2 (Fin g) := fun k i =>
     ⟨fun _ _ => k.1 _ trivial, fun _ _ => k.2 _ trivial⟩
   choose G hG carry using conj
   refine ⟨⟨blockPeriodMatrix ε Ω, integerLattice2 _, ⟨⟨fun σ => A σ, AddMonoidHom.ext fun y =>
     Q.injective (funext fun i => ?_)⟩,
     fun σ τ => AddMonoidHom.ext fun y => Q.injective (funext fun i => ?_)⟩,
-      block_period_matrix_is_siegel ε hOmegaPos, one_ne_zero,
+      block_period_matrix_is_siegel ε hPeriod12, one_ne_zero,
     le_rfl, fun l hl => nsmul_mem hl 1, fun σ a b => ?_, fun σ =>
       ⟨2, two_ne_zero, _, prod_block_functions_ne_zero ε F₀, _,
-      conjugate_prod_is_lattice_section ε form, conjugate_prod_is_lattice_section ε (hG σ), fun a => ?_⟩⟩,
+      periodicThetaForm_prod_blockComponents ε form, periodicThetaForm_prod_blockComponents ε (hG σ), fun a => ?_⟩⟩,
     Set.encard_le_encard_of_injOn (f := Q.symm) (fun y hy σ => Q.injective (funext fun i =>
       ?_)) Q.symm.injective.injOn⟩
   · exact (hA 1 y i).trans (by rw [one, inv_one, one_smul]; rfl)
@@ -344,25 +344,25 @@ private theorem exists_product_theta_system_bound {h : ℕ} {I : Type} [Fintype 
       ← Equiv.prod_comp (MulAction.toPerm σ.1⁻¹)]
     exact Finset.prod_congr rfl fun i _ => pair σ i _ (by positivity) _ _ _ _
       (mem (mul_nsmul a n k ▸ nsmul_mem ha k) _) (mem (mul_smul n k b ▸ nsmul_mem hb n) _)
-        (move_agreeOn p i) (move_agreeOn q i)
+        (hSymmetry p i) (hSymmetry q i)
   · obtain ⟨n, n₀, ha⟩ := exists_nsmul_mem_lattice a
     refine ⟨2 * n, by positivity, fun a' p => ?_⟩
     rw [map_prod, ← Equiv.prod_comp (MulAction.toPerm σ.1⁻¹)]
-    exact Finset.prod_congr rfl fun i _ => carry σ i n n₀ _ _ (mem ha _) (move_agreeOn p i)
+    exact Finset.prod_congr rfl fun i _ => carry σ i n n₀ _ _ (mem ha _) (hSymmetry p i)
   · exact (hA σ _ i).trans (by rw [Q.apply_symm_apply, hy])
 
 theorem arithmetic_theta_index_reduction : FullGroupFixedClassReduction := by
   classical
   rintro g Γ ⟨Ω₀, L, α, s₀, k₀, le, ge, pairing, conjugate⟩ index
   obtain rfl : L = integerLattice2 _ := le.antisymm fun l hl => one_smul ℕ l ▸ ge l hl
-  set X : ArithmeticThetaSystem g 1 Γ := ⟨Ω₀, _, α, s₀, k₀, le, ge, pairing, conjugate⟩
+  set X : GaloisThetaSystem g 1 Γ := ⟨Ω₀, _, α, s₀, k₀, le, ge, pairing, conjugate⟩
   have := Subgroup.fintypeOfIndexNeZero index
-  choose Ω u hOmegaPos pair coord using fun i : RingAut ℂ ⧸ Γ => exists_transferred_frame_of_spec s₀ i.out
-  choose v right left using fun i => (pair i).exists_restricted_right_inverse
-  have transport : ∀ i F, IsLatticeSection Ω₀ (integerLattice2 _) (2 ^ 2) F →
-      ∃ G, IsLatticeSection (Ω i) (integerLattice2 _) (2 ^ 2) G ∧ AffineCompatible i.out (u i) F G :=
+  choose Ω u hPeriod12 pair coord using fun i : RingAut ℂ ⧸ Γ => exists_conjugate_period_matrix s₀ i.out
+  choose v right left using fun i => (pair i).exists_two_sided_inverse2
+  have transport : ∀ i F, IsPeriodicThetaForm Ω₀ (integerLattice2 _) (2 ^ 2) F →
+      ∃ G, IsPeriodicThetaForm (Ω i) (integerLattice2 _) (2 ^ 2) G ∧ AffineCompatible i.out (u i) F G :=
         fun i F hF => by
-    obtain ⟨c, -, rfl, -⟩ := X.exists_coeffs_of_fibrewise_span two_ne_zero even_two hF
+    obtain ⟨c, -, rfl, -⟩ := X.exists_translate_decomposition two_ne_zero even_two hF
     choose G hG carry using fun b : BoundedCoordinatePair (Fin g) (2 * 1) =>
       coord i (boundedToRationalPair b) (nsmul_bounded_pair_mem_lattice two_ne_zero b)
     refine ⟨∑ b, i.out (c b) • G b, (latticeSectionSpace _ _ _).sum_mem fun b _ =>
@@ -375,11 +375,11 @@ theorem arithmetic_theta_index_reduction : FullGroupFixedClassReduction := by
     rw [← smul_eq_mul, MulAction.Quotient.coe_smul_out, smul_inv_smul, QuotientGroup.out_eq'])⟩
   have split : ∀ σ i, i.out * ((γ σ i).1 * (σ⁻¹ • i).out⁻¹) = σ := fun σ i => by simp [γ, mul_assoc]
   obtain ⟨ρ, hρ, -⟩ := X.exists_galois_rep_on_sections two_ne_zero even_two
-  have base : IsLatticeSection Ω₀ (integerLattice2 _) (2 ^ 2) (uniformCoordIndex Ω₀ 2 0) :=
+  have base : IsPeriodicThetaForm Ω₀ (integerLattice2 _) (2 ^ 2) (coordinate10 Ω₀ 2 0) :=
     X.scaled_theta_is_lattice_section even_two fun l _ => ⟨0, by simp [rationalSymplecticPairing]⟩
   choose F form carry using fun i => transport i _ base
-  obtain ⟨Y, hY⟩ := exists_product_theta_system_bound (finProdFinEquiv.symm.trans ((Equiv.refl _).prodCongr
-    (Finite.equivFinOfCardEq Γ.index_eq_card.symm).symm)) hOmegaPos (fun σ i =>
+  obtain ⟨Y, hY⟩ := exists_cover_bounding_fixed_tuples (finProdFinEquiv.symm.trans ((Equiv.refl _).prodCongr
+    (Finite.equivFinOfCardEq Γ.index_eq_card.symm).symm)) hPeriod12 (fun σ i =>
       u i * (α (γ σ i) * v (σ⁻¹ • i)))
     (fun i => by rw [show γ 1 i = 1 from Subtype.ext (by simp [γ]), map_one, one_mul, inv_one,
       one_smul, right])
@@ -390,15 +390,15 @@ theorem arithmetic_theta_index_reduction : FullGroupFixedClassReduction := by
           _root_.mul_inv_rev, mul_smul,
         mul_assoc])
     (fun σ i => (congrArg (PairingCompatible · _) (split σ i)).mp ((pair i).mul (PairingCompatible.mul
-      (fun _ n₀ _ _ _ _ => X.action_symp_phase_of_label_symmetry n₀) ((pair _).inv2 (right _)))))
-    (fun i z => scaled_theta_translate_ne_zero s₀ two_ne_zero 0 (eq_zero_of_vanish_on_rational_points s₀ base.1 fun a => by
+      (fun _ n₀ _ _ _ _ => X.action_symp_phase_of_label_symmetry n₀) ((pair _).inv_of_mul_eq_one (right _)))))
+    (fun i z => uniformCoordIndex_ne_zero s₀ two_ne_zero 0 (eq_zero_of_vanishing_rational s₀ base.1 fun a => by
       obtain ⟨n, n₀, ha⟩ := exists_nsmul_mem_lattice a
       obtain ⟨a', p⟩ := exists_label_symmetry (u i) (mul_ne_zero two_ne_zero n₀) a
       exact (map_eq_zero i.out).1 ((carry i n n₀ a a' ha p).trans (congrFun z _)))) form fun σ i =>
     (transport i _ (ρ (γ σ i) ⟨_, base⟩).2).imp fun G k =>
       ⟨k.1, (congrArg (AffineCompatible · _ _ _) (split σ i)).mp
-      (k.2.mul (AffineCompatible.mul (fun _ n₀ _ _ => X.conj_eval_of_section (ρ (γ σ i) ⟨_, base⟩).2 (hρ _ _) n₀)
-        ((carry _).inv2 (right _))))⟩
+      (k.2.mul (AffineCompatible.mul (fun _ n₀ _ _ => X.galois_apply_eval (ρ (γ σ i) ⟨_, base⟩).2 (hρ _ _) n₀)
+        ((carry _).inv_of_mul_eq_one (right _))))⟩
   refine ⟨Y, le_trans ?_ hY⟩
   refine Set.encard_le_encard_of_injOn (f := fun y i => u i y) (fun y hy σ i => congrArg (u i)
     ((congrArg (α _) (DFunLike.congr_fun (left _) y)).trans (hy _))) fun x _ y _ e => ?_
@@ -406,6 +406,6 @@ theorem arithmetic_theta_index_reduction : FullGroupFixedClassReduction := by
     ((congrArg (v default) (congrFun e default)).trans
     (DFunLike.congr_fun (left default) y))
 
-end PeriodLatticeRealization
+end Reduction24
 
 end

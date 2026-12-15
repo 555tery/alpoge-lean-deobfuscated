@@ -28,7 +28,8 @@ omit [DecidableEq N] in
 private theorem comparable_self_of_adapted (h : x.Adapted2 I) : PartitionPath.Comparable3 I x x :=
   ⟨h, h, fun s t => (le_total s t).imp (fun e => sup_le_sup_right (h.mono e) _) fun e => sup_le_sup_right (h.mono e) _⟩
 
-theorem firstMoment_eq_zero_of_adapted {K : Type} [Field K] {M : FiniteRankModel.{u} K} {Q : PartitionPath N → Prop} {F : PartitionPath N → M.F}
+theorem firstMoment_eq_zero_of_adapted {K : Type} [Field K] {M : FiniteRankModel.{u} K} {Q : PartitionPath N →
+    Prop} {F : PartitionPath N → M.F}
     (h : GaussianStepIntersections Q F) (hx : Q x) (hI : x.Adapted2 I) : (F x).mean2 = 0 := by
   set p := √(PartitionPath.quantileInner I x x)
   have sq : p ^ 2 = PartitionPath.quantileInner I x x := Real.sq_sqrt (quantile_inner_self_nonneg I x)

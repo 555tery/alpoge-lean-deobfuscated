@@ -29,8 +29,8 @@ variable (S : ProductCompatibility)
 def BoundedDataWithUniversalPoint (g : ℕ) (θ : S.k) : Prop :=
   S.DataAndLawsOfSize g θ ∧ (∀ b, S.ω.Λ b = ∅) ∧
     ∃ (K₀ : Type) (_ : Field K₀) (_ : Algebra S.k K₀) (_ : Algebra S.E K₀) (_ : IsScalarTower S.k S.E K₀)
-      (Z : S.G.RationalPoint2 K₀) (pt0 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
-      S.PointOfSize g Z pt0 ζ T₀ ∧ S.specialisations Z = Set.univ
+      (Z : S.G.RationalPoint2 K₀) (chartIndex4 : Fin (S.r + 1)) (ζ : Fin (S.r + 1) → K₀) (T₀ : Finset (Fin (S.r + 1))),
+      S.PointOfSize g Z chartIndex4 ζ T₀ ∧ S.specialisations Z = Set.univ
 
 structure SpecialisationSubgroupData (g : ℕ) {Ω : Type} [Field Ω] [Algebra S.k Ω] [Algebra S.E Ω] [IsScalarTower S.k S.E Ω]
     (P : S.G.RationalPoint2 Ω) (o : Fin (S.r + 1)) (ξ : Fin (S.r + 1) → Ω) (T : Finset (Fin (S.r + 1))) where

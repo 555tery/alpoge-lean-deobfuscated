@@ -8,7 +8,7 @@ import P.Vojta.A.AuxiliaryPlaceSumReduction
 import P.Vojta.L.LogHouseAndIdealElementBounds
 
 noncomputable section
-namespace ArithmeticCore.NumberFields.PeriodBounds
+namespace ArithmeticCore.NumberFields.Constants2
 open NumberField Module Height ArithmeticCore.V HeightElimination
 open StatementData (ht)
 open ArithmeticCore.UniformSelection.Core (ImportedModel)
@@ -34,10 +34,10 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
   classical
   have : Nonempty Φ := ⟨𝓜.twistedBlock 𝓜.root⟩
   have hVNeZero : ∀ g, v g ≠ 0 := fun g h => by simpa [h] using hWitness g
-  choose fa hfa2 using fun w : InfinitePlace F => Finite.exists_max fun g => w (v g)
+  choose fa hFinBound2 using fun w : InfinitePlace F => Finite.exists_max fun g => w (v g)
   choose fb hfb using fun w : FinitePlace F => Finite.exists_max fun g => w (v g)
   have hInfGeOne : ∀ w : InfinitePlace F, 1 ≤ w (v (fa w)) := fun w =>
-    one_le_max_abs_of_inv_closed w.1 𝓜.inv v hWitness (hfa2 w)
+    one_le_max_abs_of_inv_closed w.1 𝓜.inv v hWitness (hFinBound2 w)
   have hFinGeOne : ∀ w : FinitePlace F, 1 ≤ w (v (fb w)) := fun w =>
     one_le_max_abs_of_inv_closed w.1 𝓜.inv v hWitness (hfb w)
   obtain ⟨hsupp, hsum⟩ := hApproximation11 F Φ v fa fb
@@ -77,7 +77,7 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
     linarith [hqPos2 w]
   have hmNeZero : (m : F) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.mpr hm0
   let u : Bool → Fˣ := fun j => cond j (Units.mk0 t hTNeZero) (Units.mk0 (m : F) hmNeZero)
-  have hBasicBound : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
+  have hOneLeFinrank : (1 : ℝ) ≤ finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hHeightSum2 : ∑ f, ht (v f) = H / finrank ℚ F := by rw [hH, Finset.sum_div]; rfl
   have hfE := field_constant_nonneg2 F
   have hHAux : 0 ≤ H / finrank ℚ F := by positivity
@@ -115,9 +115,9 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
       rw [← hp]
       calc Real.posLog (w (v (fa w))) = A * (Real.posLog (w (v (fa w))) / A) := (mul_div_cancel₀ _ hNonneg.ne').symm
         _ ≤ A * -Real.log (w t) := mul_le_mul_of_nonneg_left (by linarith) hNonneg.le
-    obtain ⟨κ, hadm, hFinrankTower, hg⟩ :=
-      (hLocal8 γ Φ B s 𝓜 l D c W A F w.1 v u (a w) (fa w) true hWitness (hfa2 w) hlt.le).1 hlt hA'
-    refine ⟨κ, hadm, hFinrankTower, ?_⟩
+    obtain ⟨κ, hadm, hKappaLe17, hg⟩ :=
+      (hLocal8 γ Φ B s 𝓜 l D c W A F w.1 v u (a w) (fa w) true hWitness (hFinBound2 w) hlt.le).1 hlt hA'
+    refine ⟨κ, hadm, hKappaLe17, ?_⟩
     have hg' : Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤ l * Real.log (w (v (𝓜.twistedBlock (a w)))) +
         D * Real.log (w (v (fa w))) + W * -Real.log (w t) := hg
     rw [← hp] at hg'
@@ -146,9 +146,9 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
       have hA' : Real.log (w.1 (v (fb w))) ≤ A * -Real.log (w.1 ((u false : Fˣ) : F)) := by
         change Real.log (w (v (fb w))) ≤ A * -Real.log (w (m : F))
         rw [← hNEq w]; exact hnA
-      obtain ⟨κ, hadm, hFinrankTower, hg⟩ :=
+      obtain ⟨κ, hadm, hKappaLe17, hg⟩ :=
         (hLocal8 γ Φ B s 𝓜 l D c W A F w.1 v u (b w) (fb w) false hWitness (hfb w) hm1).1 hlt hA'
-      refine ⟨κ, hadm, hFinrankTower, fun r hr0 _ => ?_, fun h _ => absurd hwMem3 h⟩
+      refine ⟨κ, hadm, hKappaLe17, fun r hr0 _ => ?_, fun h _ => absurd hwMem3 h⟩
       have hg' : Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤ l * Real.log (w (v (𝓜.twistedBlock (b w)))) +
           D * Real.log (w (v (fb w))) + W * -Real.log (w (m : F)) := hg
       rw [← hNEq w] at hg'
@@ -156,11 +156,11 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
       have := mul_nonneg (Nat.cast_nonneg l : (0 : ℝ) ≤ l) hr0
       linarith
     · by_cases hunit : ∀ i, w (v (𝓜.fr (b w) i)) = 1
-      · obtain ⟨κ, hadm, hFinrankTower, hg⟩ :=
+      · obtain ⟨κ, hadm, hKappaLe17, hg⟩ :=
           (hLocal8 γ Φ B s 𝓜 l D c W A F w.1 v u (b w) (fb w) false hWitness (hfb w) hm1).2.1 hunit
         have hg' : Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock (b w)))) +
             D * Real.log (w (v (fb w))) := hg
-        refine ⟨κ, hadm, hFinrankTower, fun r hr0 _ => ?_, fun _ h0 => ?_⟩
+        refine ⟨κ, hadm, hKappaLe17, fun r hr0 _ => ?_, fun _ h0 => ?_⟩
         · rw [← hNEq w] at hg'
           rw [htS w, if_neg hwMem3, hLogInv]
           have := mul_nonneg (Nat.cast_nonneg l : (0 : ℝ) ≤ l) hr0
@@ -183,9 +183,9 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
         have hPowBound8 : ∀ i, ∃ e : ℤ, w.1 (v (𝓜.fr (b w) i)) = w.1 ((u false : Fˣ) : F) ^ e := fun i => by
           obtain ⟨e, he⟩ := hVal2 _ (hVNeZero (𝓜.fr (b w) i))
           exact ⟨e, by change w (v (𝓜.fr (b w) i)) = w (m : F) ^ e; rw [he, hu, inv_zpow']⟩
-        obtain ⟨κ, hadm, hFinrankTower, hg⟩ :=
+        obtain ⟨κ, hadm, hKappaLe17, hg⟩ :=
           (hLocal8 γ Φ B s 𝓜 l D c W A F w.1 v u (b w) (fb w) false hWitness (hfb w) hm1).2.2 hlt hA' hPowBound8
-        refine ⟨κ, hadm, hFinrankTower, fun r _ hr => ?_, fun _ h0 => absurd h0 hn'⟩
+        refine ⟨κ, hadm, hKappaLe17, fun r _ hr => ?_, fun _ h0 => absurd h0 hn'⟩
         have hg' : Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤ l * (Real.log (w (v (𝓜.twistedBlock (b w)))) +
             -Real.log (w (m : F))) + (D + c + s) * Real.log (w (v (fb w))) := hg
         rw [← hNEq w, hLogLower] at hg'
@@ -254,4 +254,4 @@ theorem auxiliary_place_sum_reduction : auxiliaryPlaceSumReduction := by
     mul_le_mul_of_nonneg_left (by linarith) hSumNonneg5
   linarith
 
-end ArithmeticCore.NumberFields.PeriodBounds
+end ArithmeticCore.NumberFields.Constants2

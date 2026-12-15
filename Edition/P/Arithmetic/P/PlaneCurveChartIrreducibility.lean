@@ -6,7 +6,7 @@ masked chart of a smooth plane curve is irreducible over the algebraic closure.
 import P.Arithmetic.P.PlaneCurveShearChart
 
 noncomputable section
-namespace ArithmeticCore.ControlledApproximation.PlaneCurveChart
+namespace ArithmeticCore.ControlledApproximation.heights
 
 section Approximation3
 open MvPolynomial
@@ -227,4 +227,4 @@ theorem irreducible_lift_masked_pushforward {N : ℕ} {G : MvPolynomial (Fin 3) 
   rw [hMapEq, irreducible_isUnit_mul hu, MulEquiv.irreducible_iff]
   exact irreducible_of_gradient_ne_zero (hS.1.map _) hS.2
 
-end ArithmeticCore.ControlledApproximation.PlaneCurveChart
+end ArithmeticCore.ControlledApproximation.heights

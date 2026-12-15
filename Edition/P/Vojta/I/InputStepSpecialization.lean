@@ -14,7 +14,7 @@ public import P.Arithmetic.W.WittGeometricInverseAndHomogenization
 
 noncomputable section
 namespace ArithmeticCore.V.FourPointHypotheses
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V ArithmeticCore.V.QuotientClosure
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V ArithmeticCore.V.QuotientClosure
 open ArithmeticCore.V.QuotientClosure.periodWeightedCopyConstruction ArithmeticCore.V.PeriodRepresentation ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate
 open PrimeCoordinates (PrimeFieldClosure)
 
@@ -82,7 +82,7 @@ private theorem degree_one_period_eval {γ σ ν ζ φ : Type} [Finite σ] [Fini
       ∃ q : Fin m → S, (∀ i f, q i = scaledWittEval (β f) (R i f) (Z f)) ∧
         ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ h) =
           ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * q i)
-    (hWeightPreserved : HasInjectivePullbackProperties p (PrimeFieldClosure p) n)
+    (hResidue12 : HasInjectivePullbackProperties p (PrimeFieldClosure p) n)
     {R' : Fin m → φ → JetCoeffIndex (PrimeFieldClosure p) n (Option ζ)} {A' : Fin m → JetCoeffIndex (PrimeFieldClosure p) n (Option σ)}
     (hR' : ∀ i f, ∀ (S : Type) [Field S] [Algebra (PrimeFieldClosure p) S] (x : CoordinateFamily p (Option ζ) S) (y : CoordinateFamily p ζ S),
       (x none).coeff 0 ≠ 0 → (∀ w, x (some w) = x none * y w) →
@@ -126,29 +126,29 @@ private theorem degree_one_period_eval {γ σ ν ζ φ : Type} [Finite σ] [Fini
   obtain ⟨-, -, hD, hB, hUnitAux, -, -⟩ := hunit.1 hden
   obtain ⟨hz, hComponentEq⟩ := (hComponents hden (x ∘ Sum.inr)).1 hrel
   simp only [Function.comp_apply] at hz hComponentEq auxiliaryBlockCompatibility hUnitAux
-  obtain ⟨dInv, hTSq⟩ := hD.exists_left_inv
-  obtain ⟨q, hq, hQSpecAux⟩ := hValEq14 S t Θ (fun f => dInv * evalCoeffPoly cc t Θ (𝒜.β f))
+  obtain ⟨dInv, hLeftInv⟩ := hD.exists_left_inv
+  obtain ⟨q, hq, hQSpec⟩ := hValEq14 S t Θ (fun f => dInv * evalCoeffPoly cc t Θ (𝒜.β f))
     (fun f j => dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (coeff_zero_ne_zero_of_is_unit hD) hΘ
-    (fun f j => mul_mul_cancel_of_mul_eq_one hTSq _) (fun f => mul_mul_cancel_of_mul_eq_one hTSq _)
+    (fun f j => mul_mul_cancel_of_mul_eq_one hLeftInv _) (fun f => mul_mul_cancel_of_mul_eq_one hLeftInv _)
   have hQ : ∀ i f, q i = frobeniusMap p n S (dInv * evalCoeffPoly cc t Θ (𝒜.β f)) *
       ev (PrimeFieldClosure p) _ (fun j => dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (R i f) := fun i f => by
     rw [hq i f, scaledWittEval, coeff_map_frobenius]
-  have hEvalW2 : ∀ f b j, x (.inr (some (f, b, j))) =
+  have hRightCoordEq : ∀ f b j, x (.inr (some (f, b, j))) =
       x (.inl (GridBoundary.exists_shift_large_norm_denominator f b)) * (dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) := fun f b j => by
-    linear_combination dInv * hz f b j - x (.inr (some (f, b, j))) * hTSq
-  have hR2 : ∀ i f b, ev (PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) =
+    linear_combination dInv * hz f b j - x (.inr (some (f, b, j))) * hLeftInv
+  have hPullEval : ∀ i f b, ev (PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) =
       frobeniusMap p n S (x (.inl (GridBoundary.exists_shift_large_norm_denominator f b))) ^ (n * k) *
         ev (PrimeFieldClosure p) _ (fun j => dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (R i f) := fun i f b => by
-    rw [(hWeightPreserved _ (grid_block_index_injective b f)).2.2.1 S x]
-    exact hR' i f S (x ∘ gridBlockIndex b f) _ (coeff_zero_ne_zero_of_is_unit (hUnitAux f b)) (fun j => hEvalW2 f b j)
+    rw [(hResidue12 _ (grid_block_index_injective b f)).2.2.1 S x]
+    exact hR' i f S (x ∘ gridBlockIndex b f) _ (coeff_zero_ne_zero_of_is_unit (hUnitAux f b)) (fun j => hRightCoordEq f b j)
   have hd : frobeniusMap p n S dInv * frobeniusMap p n S (evaluationHom2 cc t 𝒜.D) = 1 := by
-    rw [← map_mul, hTSq, map_one]
-  have pairedRowProduct : ∀ i f b, ev (PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) *
+    rw [← map_mul, hLeftInv, map_one]
+  have hPullEvalMul : ∀ i f b, ev (PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) *
       frobeniusMap p n S (evalCoeffPoly cc t Θ (𝒜.β f)) =
         frobeniusMap p n S (x (.inl (GridBoundary.exists_shift_large_norm_denominator f b))) ^ (n * k) *
           frobeniusMap p n S (evaluationHom2 cc t 𝒜.D) * q i :=
       fun i f b => by
-    rw [hR2, hQ i f, map_mul]
+    rw [hPullEval, hQ i f, map_mul]
     linear_combination -(frobeniusMap p n S (x (.inl (GridBoundary.exists_shift_large_norm_denominator f b))) ^ (n * k) *
       frobeniusMap p n S (evalCoeffPoly cc t Θ (𝒜.β f)) *
       ev (PrimeFieldClosure p) _ (fun j => dInv * evalCoeffPoly cc t Θ (𝒜.z f j)) (R i f)) * hd
@@ -162,32 +162,32 @@ private theorem degree_one_period_eval {γ σ ν ζ φ : Type} [Finite σ] [Fini
     refine Finset.sum_congr rfl fun f _ => ?_
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ f)]
     linear_combination (frobeniusMap p n S (x (.inl (.inr (.inl (f, j))))) *
-      ∏ f' ∈ Finset.univ.erase f, frobeniusMap p n S (evalCoeffPoly cc t Θ (𝒜.β f'))) * pairedRowProduct i f b
-  have hProdBound : ∏ f, frobeniusMap p n S (evalCoeffPoly cc t Θ (𝒜.β f)) ≠ 0 :=
+      ∏ f' ∈ Finset.univ.erase f, frobeniusMap p n S (evalCoeffPoly cc t Θ (𝒜.β f'))) * hPullEvalMul i f b
+  have hProductNeZero : ∏ f, frobeniusMap p n S (evalCoeffPoly cc t Θ (𝒜.β f)) ≠ 0 :=
     Finset.prod_ne_zero_iff.2 fun f _ => ((hB f).map (frobeniusMap p n S)).ne_zero
   have hMappedComponentEq := congrArg (frobeniusMap p n S) hComponentEq
   have hMappedBlockEq := congrArg (frobeniusMap p n S) auxiliaryBlockCompatibility
   simp only [map_mul, map_add, map_pow, map_prod] at hMappedComponentEq hMappedBlockEq
-  have hEvalAux4 : ∀ i (j : Fin 4) b, ev (PrimeFieldClosure p) _ x (gridWeightedSum p _ n (ι := σ ⊕ ν) j b (R' i)) =
+  have hSectionEval : ∀ i (j : Fin 4) b, ev (PrimeFieldClosure p) _ x (gridWeightedSum p _ n (ι := σ ⊕ ν) j b (R' i)) =
       ∑ f, frobeniusMap p n S (x (.inl (.inr (.inl (f, j))))) *
         ev (PrimeFieldClosure p) _ x (pull p _ n (gridBlockIndex b f) (R' i f)) := fun i j b => by
     simp only [gridWeightedSum, map_sum, map_mul, ev_coord_var_eq_frobenius_map hn]
   refine ⟨fun i => ?_, ?_⟩
-  · rw [map_sub, map_mul, scaledGridSum, gridSumCombination, map_mul, map_add, map_mul, hEvalAux4, hEvalAux4,
+  · rw [map_sub, map_mul, scaledGridSum, gridSumCombination, map_mul, map_add, map_mul, hSectionEval, hSectionEval,
       ev_coord_var_eq_frobenius_map hn, ev_coord_var_eq_frobenius_map hn, ev_coord_var_eq_frobenius_map hn]
-    refine (mul_left_inj' hProdBound).1 ?_
+    refine (mul_left_inj' hProductNeZero).1 ?_
     rw [zero_mul]
     linear_combination frobeniusMap p n S (x (.inl (.inr (.inr 1)))) * hL i 2 true -
       frobeniusMap p n S (x (.inl (.inr (.inr 0)))) * hL i 3 false -
       frobeniusMap p n S (x (.inl (.inr (.inr 0)))) * frobeniusMap p n S (x (.inr none)) * hL i 2 true +
       q i * hMappedComponentEq
   ·
-    have hEvSpecialize : ev (PrimeFieldClosure p) _ x (denominatorFrobeniusPower p _ n (β := HasTranscendenceBound ζ φ) (specialize c' den)) =
+    have hSpecializeEval : ev (PrimeFieldClosure p) _ x (denominatorFrobeniusPower p _ n (β := HasTranscendenceBound ζ φ) (specialize c' den)) =
         frobeniusMap p n S (evaluationHom2 cS (x ∘ Sum.inl) den) := by
       rw [denominatorFrobeniusPower, map_pow, ev_eval_witt_polynomial_coeff_zero hn Sum.inl, eval_witt_polynomial_specialize]
       rfl
-    have hBridge := ev_frobenius_lift2 (K := PrimeFieldClosure p) hn (fun l => t (.inl l)) h
-    have hEv : ev (PrimeFieldClosure p) (fun _ : GridBoundary (σ ⊕ ν) φ ⊕ HasTranscendenceBound ζ φ => n) x
+    have hAux := ev_frobenius_lift2 (K := PrimeFieldClosure p) hn (fun l => t (.inl l)) h
+    have hEvalEq : ev (PrimeFieldClosure p) (fun _ : GridBoundary (σ ⊕ ν) φ ⊕ HasTranscendenceBound ζ φ => n) x
         (wittFrobeniusSubstitution p _ _ (rename (fun s => Sum.inl (GridBoundary.coordinate8 s)) (homogenizeToDegree8 e h))) =
         frobeniusMap p n S (x (.inl (.inl none))) ^ e * ∑ i, ev (PrimeFieldClosure p) _ (fun l => t (.inl l)) (A i) *
           q i := by
@@ -196,21 +196,21 @@ private theorem degree_one_period_eval {γ σ ν ζ φ : Type} [Finite σ] [Fini
         change frobeniusMap p n S (x (.inl (.inl (some (.inl l))))) =
           frobeniusMap p n S (x (.inl (.inl none))) * frobeniusMap p n S (t (.inl l))
         rw [ht', map_mul])]
-      rw [← hBridge, hQSpecAux]
+      rw [← hAux, hQSpec]
       rfl
     have hAv : ∀ i, ev (PrimeFieldClosure p) _ x (pull p _ n Sum.inl (cofactorFrobeniusMulPull p _ n c' cof (A' i))) =
         frobeniusMap p n S (evaluationHom2 cS (x ∘ Sum.inl) cof) *
           (frobeniusMap p n S (x (.inl (.inl none))) ^ (n * k) *
             ev (PrimeFieldClosure p) _ (fun l => t (.inl l)) (A i)) := fun i => by
-      rw [(hWeightPreserved _ Sum.inl_injective).2.2.1, cofactorFrobeniusMulPull, map_mul, map_pow,
-        ev_eval_witt_polynomial_coeff_zero hn (fun a => a), (hWeightPreserved _ grid_boundary_coord_index_injective).2.2.1,
+      rw [(hResidue12 _ Sum.inl_injective).2.2.1, cofactorFrobeniusMulPull, map_mul, map_pow,
+        ev_eval_witt_polynomial_coeff_zero hn (fun a => a), (hResidue12 _ grid_boundary_coord_index_injective).2.2.1,
         eval_witt_polynomial_specialize,
         hA' i S ((x ∘ Sum.inl) ∘ GridBoundary.coordinate8) (fun l => t (.inl l)) (coeff_zero_ne_zero_of_is_unit hN)
           (fun l => ht' (.inl l))]
       rfl
-    rw [map_sub, map_mul, hEvSpecialize, hEv, map_sum]
-    simp only [map_mul, hAv, scaledGridSum, ev_coord_var_eq_frobenius_map hn, hEvalAux4]
-    refine (mul_left_inj' hProdBound).1 ?_
+    rw [map_sub, map_mul, hSpecializeEval, hEvalEq, map_sum]
+    simp only [map_mul, hAv, scaledGridSum, ev_coord_var_eq_frobenius_map hn, hSectionEval]
+    refine (mul_left_inj' hProductNeZero).1 ?_
     rw [zero_mul]
     have hs : (∑ i, frobeniusMap p n S (evaluationHom2 cS (x ∘ Sum.inl) cof) *
           (frobeniusMap p n S (x (.inl (.inl none))) ^ (n * k) *
@@ -235,25 +235,25 @@ theorem ArithmeticBoundInputs.degree_one_period_input : holdsAfterForwardStep Li
   obtain ⟨m, A, R, h, h0, he, hConstructionAux, hValEq14⟩ := hExists3
   have hk : ((n * k + 2 + g : ℕ) : ℝ) ≤ k'' := by
     exact_mod_cast (mul_add_two_add_le_forward_step hG (by omega) (by omega)).trans hk''
-  have hWeightPreserved : HasInjectivePullbackProperties p (PrimeFieldClosure p) n := ArithmeticCore.UniformSelection.IsSplitGadget.split_gadget_property_all_levels p (PrimeFieldClosure p) n
-  have hEvalFamily : HomogenizationProperty p (PrimeFieldClosure p) n := ArithmeticCore.UniformSelection.IsSplitGadget.clear p (PrimeFieldClosure p) n
-  choose R' hR' using fun i f => hEvalFamily (ζ := ζ) k (R i f) hn ((hConstructionAux i).2 f)
-  choose A' hA' using fun i => hEvalFamily (ζ := σ) k (A i) hn (hConstructionAux i).1
-  have key := degree_one_period_eval hn hW hP hc he hValEq14 hWeightPreserved
+  have hResidue12 : HasInjectivePullbackProperties p (PrimeFieldClosure p) n := ArithmeticCore.UniformSelection.IsSplitGadget.split_gadget_property_all_levels p (PrimeFieldClosure p) n
+  have hClear : HomogenizationProperty p (PrimeFieldClosure p) n := ArithmeticCore.UniformSelection.IsSplitGadget.clear p (PrimeFieldClosure p) n
+  choose R' hR' using fun i f => hClear (ζ := ζ) k (R i f) hn ((hConstructionAux i).2 f)
+  choose A' hA' using fun i => hClear (ζ := σ) k (A i) hn (hConstructionAux i).1
+  have key := degree_one_period_eval hn hW hP hc he hValEq14 hResidue12
     (fun i f => (hR' i f).2.2) (fun i => (hA' i).2.2)
   simp only [Nat.cast_add, Nat.cast_ofNat] at hk
   have hGNonneg : (0 : ℝ) ≤ g := Nat.cast_nonneg _
   have hnk : (0 : ℝ) ≤ ((n * k : ℕ) : ℝ) := Nat.cast_nonneg _
   have hPullMem : ∀ i f b, pull p _ n (gridBlockIndex (ι := σ ⊕ ν) b f) (R' i f) ∈
       weightAtMost p (fun _ => n) (PrimeFieldClosure p) 1 ((n * k : ℕ) : ℝ) := fun i f b =>
-    (hWeightPreserved _ (grid_block_index_injective b f)).1 1 _ _ (by
+    (hResidue12 _ (grid_block_index_injective b f)).1 1 _ _ (by
       rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hR' i f).1)
-  have hPAux3 : ∀ i j b, gridWeightedSum p (PrimeFieldClosure p) n (ι := σ ⊕ ν) j b (R' i) ∈
+  have hSectionMem : ∀ i j b, gridWeightedSum p (PrimeFieldClosure p) n (ι := σ ⊕ ν) j b (R' i) ∈
       weightAtMost p (fun _ => n) (PrimeFieldClosure p) 1 (1 + ((n * k : ℕ) : ℝ)) := fun i j b =>
     Submodule.sum_mem _ fun f _ => mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPullMem i f b)
-  have hPullMem3 : ∀ i f, pull p _ n (gridBlockIndex (ι := σ ⊕ ν) true f) (R' i f) ∈
+  have hTruePullMem : ∀ i f, pull p _ n (gridBlockIndex (ι := σ ⊕ ν) true f) (R' i f) ∈
       weightAtMost p (fun _ => n) (PrimeFieldClosure p) τ (s * ((n * k : ℕ) : ℝ)) := fun i f =>
-    (hWeightPreserved _ (grid_block_index_injective true f)).1 τ _ _ (mem_weight_at_most_of_exact_weight3 (fun o => by
+    (hResidue12 _ (grid_block_index_injective true f)).1 τ _ _ (mem_weight_at_most_of_exact_weight3 (fun o => by
       cases o with
       | none => exact (hτ f).1
       | some j => exact (hτ f).2.2 j) (hR' i f).1)
@@ -263,13 +263,13 @@ theorem ArithmeticBoundInputs.degree_one_period_input : holdsAfterForwardStep Li
     jet_relation_of_vanishes_on_graph fun S _ _ _ x h0 hrel => (key S x h0 hrel).2⟩
   ·
     refine mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most hn τ _) (Submodule.sum_mem _ fun f _ =>
-      mul_mem_weightAtMost (mem_weight_at_most_of_le15 (coord_var_mem_weight_at_most hn τ _) (hτ f).2.1) (hPullMem3 i f))) (le_of_eq ?_)
+      mul_mem_weightAtMost (mem_weight_at_most_of_le15 (coord_var_mem_weight_at_most hn τ _) (hτ f).2.1) (hTruePullMem i f))) (le_of_eq ?_)
     ring
-  · exact mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPAux3 i 2 true)) (by linarith)
-  · exact add_mem (mem_weight_at_most_of_le15 (hPAux3 i 3 false) (by linarith))
-      (mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hPAux3 i 2 true)) (by linarith))
+  · exact mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hSectionMem i 2 true)) (by linarith)
+  · exact add_mem (mem_weight_at_most_of_le15 (hSectionMem i 3 false) (by linarith))
+      (mem_weight_at_most_of_le15 (mul_mem_weightAtMost (coord_var_mem_weight_at_most_one2 hn _) (hSectionMem i 2 true)) (by linarith))
   · refine mem_weight_at_most_of_le15 (mul_mem_weightAtMost (eval_witt_coeff_zero_pow_mem_weight_at_most hn _)
-      ((hWeightPreserved _ grid_boundary_coord_index_injective).1 1 _ _ (by
+      ((hResidue12 _ grid_boundary_coord_index_injective).1 1 _ _ (by
         rw [Pi.one_comp]; exact WeightBounds.exactWeight_implies_upper_bound (hA' i).1))) ?_
     have : ((specialize c' cof).totalDegree : ℝ) ≤ g := by
       exact_mod_cast (total_degree_specialize_le2 c' cof).trans hAuxInput.1

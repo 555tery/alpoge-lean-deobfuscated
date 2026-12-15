@@ -10,7 +10,7 @@ public import P.Vojta.I.IndependentSectionsFromPeriodBounds
 
 noncomputable section
 namespace ArithmeticCore.V.QuotientClosure
-open MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.WittPolynomialInputs Height
+open MvPolynomial NumberField Module StatementData ArithmeticCore.UniformSelection.SplitGadget Height
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 namespace HeightEstimates2
@@ -89,8 +89,8 @@ theorem exists_ht_eval_int_poly_bound {V : Type} (P : MvPolynomial V ℤ) : ∃ 
     linarith
   | add p q hp hq =>
     obtain ⟨HasBoundedProjectiveCoords, hRatioNonneg13, hp⟩ := hp
-    obtain ⟨isAlgebraicPoint, hqPos3, hq⟩ := hq
-    refine ⟨HasBoundedProjectiveCoords + isAlgebraicPoint + Real.log 2, by positivity, fun F _ _ x L hL hx => ?_⟩
+    obtain ⟨heightConst2, hqPos3, hq⟩ := hq
+    refine ⟨HasBoundedProjectiveCoords + heightConst2 + Real.log 2, by positivity, fun F _ _ x L hL hx => ?_⟩
     rw [eval₂_add]
     have h := ht_add_le (eval₂ (Int.castRingHom F) x p) (eval₂ (Int.castRingHom F) x q)
     have h1 := hp F x L hL hx
@@ -109,8 +109,8 @@ theorem exists_ht_eval_int_poly_bound {V : Type} (P : MvPolynomial V ℤ) : ∃ 
 theorem exists_eval_height_bound {γ ι : Type} (P : MvPolynomial (γ ⊕ ι) ℤ) : ∃ A : ℝ, 0 ≤ A ∧
     ∀ (F : Type) [Field F] [NumberField F] (c : γ → F) (x : ι → F) (L : ℝ), 0 ≤ L → (∀ g, ht (c g) ≤ L) →
       (∀ l, ht (x l) ≤ L) → ht (evaluationHom2 c x P) ≤ A * (L + 1) := by
-  obtain ⟨A, hNonneg, hA⟩ := exists_ht_eval_int_poly_bound P
-  refine ⟨A, hNonneg, fun F _ _ c x L hL hc hx => hA F (Sum.elim c x) L hL ?_⟩
+  obtain ⟨A, hANonneg10, hA⟩ := exists_ht_eval_int_poly_bound P
+  refine ⟨A, hANonneg10, fun F _ _ c x L hL hc hx => hA F (Sum.elim c x) L hL ?_⟩
   rintro (g | l)
   exacts [hc g, hx l]
 
@@ -120,15 +120,15 @@ theorem exists_height_bound {γ ι : Type} (P : Polynomial (MvPolynomial (γ ⊕
   have hLogBound28 : (0 : ℝ) ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   induction P using Polynomial.induction_on with
   | C a =>
-    obtain ⟨A, hNonneg, hA⟩ := exists_eval_height_bound a
-    refine ⟨A, hNonneg, fun F _ _ c x ϑ L hL hc hx _ => ?_⟩
+    obtain ⟨A, hANonneg10, hA⟩ := exists_eval_height_bound a
+    refine ⟨A, hANonneg10, fun F _ _ c x ϑ L hL hc hx _ => ?_⟩
     unfold evalCoeffPoly
     rw [Polynomial.eval₂_C]
     exact hA F c x L hL hc hx
   | add p q hp hq =>
     obtain ⟨HasBoundedProjectiveCoords, hRatioNonneg13, hp⟩ := hp
-    obtain ⟨isAlgebraicPoint, hqPos3, hq⟩ := hq
-    refine ⟨HasBoundedProjectiveCoords + isAlgebraicPoint + Real.log 2, by positivity, fun F _ _ c x ϑ L hL hc hx hTheta13 => ?_⟩
+    obtain ⟨heightConst2, hqPos3, hq⟩ := hq
+    refine ⟨HasBoundedProjectiveCoords + heightConst2 + Real.log 2, by positivity, fun F _ _ c x ϑ L hL hc hx hTheta13 => ?_⟩
     have e : evalCoeffPoly c x ϑ (p + q) = evalCoeffPoly c x ϑ p + evalCoeffPoly c x ϑ q := by
       unfold evalCoeffPoly; rw [Polynomial.eval₂_add]
     rw [e]
@@ -138,7 +138,7 @@ theorem exists_height_bound {γ ι : Type} (P : Polynomial (MvPolynomial (γ ⊕
     have h3 : Real.log 2 ≤ Real.log 2 * (L + 1) := le_mul_of_one_le_right hLogBound28 (by linarith)
     linear_combination h + h1 + h2 + h3
   | monomial m a hp =>
-    obtain ⟨A, hNonneg, hA⟩ := hp
+    obtain ⟨A, hANonneg10, hA⟩ := hp
     refine ⟨A + 1, by positivity, fun F _ _ c x ϑ L hL hc hx hTheta13 => ?_⟩
     have e : evalCoeffPoly c x ϑ (Polynomial.C a * Polynomial.X ^ (m + 1)) =
         evalCoeffPoly c x ϑ (Polynomial.C a * Polynomial.X ^ m) * ϑ := by
@@ -190,12 +190,12 @@ theorem independent_section_bound {γ F R : Type} [Fintype γ] [Field F] [Number
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [map_mul, map_pow, map_prod, map_natCast, map_intCast, eq_intCast, hy]
   have hR := eval_homogeneous_scale (Int.castRingHom R) P D le_rfl (s N) fun g => u * s (y g)
-  have hSqrtBound3 : ∑ a ∈ P.support, Int.castRingHom R (P.coeff a) * s N ^ (D - a.degree) * ∏ i, (s N * (u * s (y i))) ^ a i
+  have hSumEq : ∑ a ∈ P.support, Int.castRingHom R (P.coeff a) * s N ^ (D - a.degree) * ∏ i, (s N * (u * s (y i))) ^ a i
       = s X := by
     rw [hX, map_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [map_mul, map_pow, map_prod, map_intCast, eq_intCast, ← mul_assoc, hu, one_mul]
-  rw [hSqrtBound3, hXZero, map_zero, ← coe_eval₂Hom, ← algebraMap_int_eq, ← aeval_eq_eval₂Hom] at hR
+  rw [hSumEq, hXZero, map_zero, ← coe_eval₂Hom, ← algebraMap_int_eq, ← aeval_eq_eval₂Hom] at hR
   have hunit : IsUnit (s N ^ D) := (isUnit_iff_exists_inv.mpr ⟨u, hu⟩).pow D
   exact hunit.mul_right_eq_zero.mp hR
 

@@ -26,7 +26,8 @@ private lemma mem_places_above_iff_singleton {X : Set (FinitePlace F)} {v : Fini
     v ∈ four_point_height_bound E X ↔ ∃ w ∈ X, v ∈ four_point_height_bound E {w} := by
   simp [four_point_height_bound]
 
-private lemma places_above_union (X Y : Set (FinitePlace F)) : four_point_height_bound E (X ∪ Y) = four_point_height_bound E X ∪ four_point_height_bound E Y := by
+private lemma places_above_union (X Y : Set (FinitePlace F)) : four_point_height_bound E (X ∪ Y) =
+    four_point_height_bound E X ∪ four_point_height_bound E Y := by
   ext v
   simp only [four_point_height_bound, Set.mem_union, Set.mem_ofPred_eq, or_and_right, exists_or]
 
@@ -215,7 +216,8 @@ theorem branch_totals_from_ramification : BranchTotalsFromRamification := by
       have h0 := (hP.1 F (S ∩ HasBoundedEqualityExpansion) (S ∩ HasBoundedEqualityExpansion)).1
       simp only [primeSum2] at h0 ⊢
       linarith
-    have hAStep := hA F E IsRamanujanSystem u hExceptionalFinite hu0 hSupportFinite6 fun w hw => ⟨exists_uniform_multiplier_of_lifts w, hValLeOne5 w, hValLtOne2 w, fun v hWitness => by
+    have hAStep := hA F E IsRamanujanSystem u hExceptionalFinite hu0 hSupportFinite6 fun w hw =>
+        ⟨exists_uniform_multiplier_of_lifts w, hValLeOne5 w, hValLtOne2 w, fun v hWitness => by
       have hBMem : v ∈ B := mem_places_above_iff_singleton.2 ⟨w, hw, hWitness⟩
       rw [unique_place_below hWitness (hbelow v)]
       simp [huEq, hBMem]⟩

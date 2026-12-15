@@ -40,7 +40,8 @@ namespace importedLogForms
 variable {E K L L' R : Type} [Field E] [Field K] [Field L] [Field L'] [Algebra k E] [Algebra k K] [Algebra k L] [Algebra k L']
   [Algebra E K] [Algebra E L] [Algebra E L']
 
-theorem RationalPoint2.Specialises2.trans {P : ω.RationalPoint2 K} {p : ω.RationalPoint2 L} {p' : ω.RationalPoint2 L'} (h : P.Specialises2 E p)
+theorem RationalPoint2.Specialises2.trans {P : ω.RationalPoint2 K} {p : ω.RationalPoint2 L} {p' :
+    ω.RationalPoint2 L'} (h : P.Specialises2 E p)
     (h' : p.Specialises2 E p') : P.Specialises2 E p' :=
   fun q e hq h0 => h' q e hq (h q e hq h0)
 
@@ -52,7 +53,8 @@ theorem RationalPoint2.specialises_of_common_coordinates [CommRing R] [Algebra E
   rw [hrep, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hq, SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4] at h0
   have h1 : aeval z q = 0 := hi (by rw [map_zero]; exact (mul_eq_zero.1 h0).resolve_left (pow_ne_zero _ hu))
   obtain ⟨v, -, hExpansion3⟩ := hp.exists_finite_approx_smul (RationalPoint2.has_rep p)
-  rw [hExpansion3, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hq, SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4, h1, map_zero,
+  rw [hExpansion3, SpecialisationsClosedUnderSubAdd.aeval_smul_of_is_homogeneous4 hq,
+      SpecialisationsClosedUnderSubAdd.aeval_comp_alg_hom4, h1, map_zero,
     mul_zero]
 
 theorem RationalPoint2.Specialises2.local_model_log_estimate (hρ : Homogeneous2 ρ) {P : ω.RationalPoint2 K} {p : ω.RationalPoint2 L}
@@ -70,7 +72,8 @@ theorem RationalPoint2.Specialises2.reverse_of_trdeg_le {P : ω.RationalPoint2 K
     (hx : x b = 1) (ht : Algebra.trdeg E (IntermediateField.adjoin E (Set.range ξ)) ≤
       Algebra.trdeg E (IntermediateField.adjoin E (Set.range x))) : p.Specialises2 E P := by
   rw [RationalPoint2.specialises_iff_normalized_aeval hp hP hx hξ]
-  exact fun q hq => SpecialisationsClosedUnderSubAdd.aeval_eq_zero_of_transfer_of_trdeg_le ξ x ((RationalPoint2.specialises_iff_normalized_aeval hP hp hξ hx).1 h) ht q hq
+  exact fun q hq => SpecialisationsClosedUnderSubAdd.aeval_eq_zero_of_transfer_of_trdeg_le ξ x
+      ((RationalPoint2.specialises_iff_normalized_aeval hP hp hξ hx).1 h) ht q hq
 
 end importedLogForms
 end ArithmeticResults.LogCotangent2

@@ -70,7 +70,7 @@ private theorem mem_collision_places_of_lt {F : Type} [Field F] [NumberField F] 
   rw [aeval_boundary_poly_eq_prod_diff h₀, map_prod, Finset.prod_eq_one fun p hp => one _ _ (Finset.mem_offDiag.1 hp).2.2, hb] at h
   simp at h
 
-private theorem exceptional_or_height_le_collision_sum (count : importedCharts.TruncatedCountProperties) (sums2 : ArithmeticModel.FinitePlaceFacts) {G : ℕ → ℕ} (hG : Good G)
+private theorem exceptional_or_height_le_collision_sum (count : importedCharts.TruncatedCountProperties) (hFacts : ArithmeticModel.FinitePlaceFacts) {G : ℕ → ℕ} (hG : Good G)
     (additionLawsExistIff : Size2.BoxEstimates G) (small : BoundedAuxiliaryFormExists G) {e : ℕ → ℕ → ℕ} {err : ℕ → ℕ → ℕ → ℝ → ℝ} (periodBounds_simplify : ProofSteps.DivisorialFormHeightBound e err)
     {g : ℕ} (X : DifferentialFieldPresentation d) (hy : X.StructuralData g X.y) : ∃ m : ℕ, 0 < m ∧ ∀ (F : Type) [Field F] [NumberField F]
       (y : Fin (d + 2) → F), Function.Injective y → Specialises2 X.y y →
@@ -109,7 +109,7 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
     rw [Function.iterate_succ_apply' G 4]
     rw [← Function.iterate_succ_apply' G 3] at h₄
     exact additionLawsExistIff.2.2.2.2.1 E _ _ P.x _ ⟨by simpa [E] using (pairBounded_n_le_and_M_lt (hP 4 (by norm_num))).1,
-      by simpa using (pairBounded_n_le_and_M_lt (hP 4 (by norm_num))).2, (hP 4 (by norm_num)).2.2.1⟩ h₄ (P.adjoin_eq_top.ge trivial)
+      by simpa using (pairBounded_n_le_and_M_lt (hP 4 (by norm_num))).2, (hP 4 (by norm_num)).2.2.1⟩ h₄ (P.auxProof.ge trivial)
   have hDivEq2 : ∀ i, ProofSteps.IsDivisorialForm2 P m 0 (P.x i ^ j * f) := fun i O b hO hx => by
     obtain ⟨u, hu, hle⟩ := hEvalEq6 i.succ O hO
     have hNonzero : placeVolumeSum X.D u ≠ 0 := fun h => by
@@ -141,8 +141,8 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
   have hr : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.2 finrank_pos
   have hCount : P.truncCount2 (y ∘ Fin.succ) ≤ primeSum2 (collisionPlaces y) / finrank ℚ F := by
     rw [(count P F _).1]
-    refine div_le_div_of_nonneg_right ((sums2.1 F {w | importedCharts.IsBadFinitePlace P (y ∘ Fin.succ) w} _).2
-      (sums2.2.1 F _ y hinj) fun w hw => ?_) hr.le
+    refine div_le_div_of_nonneg_right ((hFacts.1 F {w | importedCharts.IsBadFinitePlace P (y ∘ Fin.succ) w} _).2
+      (hFacts.2.1 F _ y hinj) fun w hw => ?_) hr.le
     obtain ⟨b, hb⟩ := hw 0
     exact mem_collision_places_of_lt h₀ h₁ w b _ hb
   rw [hPowBound8, htail, mul_div_assoc] at h
@@ -165,10 +165,10 @@ private theorem exceptional_or_height_le_collision_sum (count : importedCharts.T
   nlinarith
 
 theorem derive_truncated_height_bounds : AuxiliaryFormPeriodReduction := by
-  intro count sums2 G₀ G G' le hL additionLawsExistIff small
+  intro count hFacts G₀ G G' le hL additionLawsExistIff small
   have hG := hL.1
   refine ⟨fun v g d X hy F _ _ y hinj hspec => ?_, fun v g d X hy F _ _ y hinj hspec => ?_⟩ <;>
-    obtain ⟨m, hm, h⟩ := exceptional_or_height_le_collision_sum count sums2 hG additionLawsExistIff small v X hy <;>
+    obtain ⟨m, hm, h⟩ := exceptional_or_height_le_collision_sum count hFacts hG additionLawsExistIff small v X hy <;>
     have hm' : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
   · have hb : G₀ (G^[5] g + finrank ℚ F) ≤ G' (g + finrank ℚ F) := (le _).trans (hL.le (hG.growth_le_step (hG.val_add_le
       (hG.iterate_growth_le_tower le_rfl (Nat.le_add_right _ _)) ((Nat.le_add_left _ _).trans (hG.le_growth_iterate 5 _)))) (by norm_num))

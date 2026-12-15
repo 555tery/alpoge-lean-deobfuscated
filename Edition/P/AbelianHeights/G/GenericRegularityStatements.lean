@@ -9,7 +9,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open TensorProduct
 
@@ -55,4 +55,4 @@ def GenericLocalizationIntersection : Prop :=
           z * algebraMap (F ⊗[D] A) _ (((1 : F) ⊗ₜ[D] b) ^ n) = algebraMap (F ⊗[D] A) _ v) →
         ∃ t : F ⊗[D] A, z = algebraMap (F ⊗[D] A) _ t
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

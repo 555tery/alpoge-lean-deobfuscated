@@ -27,7 +27,7 @@ theorem exists_compatible_specialization_homs {K Ω F L ι κ : Type} [Field K] 
     exact congrArg ψ (Subtype.ext ((map_mul j _ _).symm.trans (congrArg j ((mul_comm _ _).trans (hw a).symm))))
   simp [eq_div_of_mul_eq ((map_ne_zero f).2 n0) this]
 
-theorem univ2 (σ J : Type) [Fintype σ] [Fintype J] (d : ℕ) : ∃ (ι : Type) (_ : Fintype ι) (G : J → MvPolynomial σ (MvPolynomial ι ℚ)),
+theorem exists_universal_homogeneous_family (σ J : Type) [Fintype σ] [Fintype J] (d : ℕ) : ∃ (ι : Type) (_ : Fintype ι) (G : J → MvPolynomial σ (MvPolynomial ι ℚ)),
     (∀ j, (G j).IsHomogeneous d) ∧ (∀ i, ∃ j α, (G j).coeff α = X i) ∧ ∀ (F : Type) [Field F] [CharZero F] (G' : J → MvPolynomial σ F),
       (∀ j, (G' j).IsHomogeneous d) → ∃ y : ι → F, (fun j => map (aeval y : _ →ₐ[ℚ] F).toRingHom (G j)) = G' := by
   classical

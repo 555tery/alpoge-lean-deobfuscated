@@ -280,7 +280,7 @@ private lemma divisor_coeff_height_bound {G : ℕ → ℕ} (hR : Lang2.ImplicitD
     Polynomial.map_dvd _ hwp
   have hsplit : (w.map (algebraMap F p.SplittingField)).Splits :=
     (Polynomial.SplittingField.splits p).of_dvd hpL hMapDvd
-  have hRoot5 : ∀ x ∈ (p.map (algebraMap F p.SplittingField)).roots, ht x ≤ G D * (1 + (D + 1) * h) := by
+  have hRootHt : ∀ x ∈ (p.map (algebraMap F p.SplittingField)).roots, ht x ≤ G D * (1 + (D + 1) * h) := by
     intro x hx
     have hMapDegreeLe : (p.map (algebraMap F p.SplittingField)).natDegree ≤ D := by
       rw [Polynomial.natDegree_map]
@@ -301,19 +301,19 @@ private lemma divisor_coeff_height_bound {G : ℕ → ℕ} (hR : Lang2.ImplicitD
     by_contra hc
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)] at hk₀
     exact zero_ne_one hk₀
-  have hEstimate20 : (w.map (algebraMap F p.SplittingField)).natDegree = w.natDegree := Polynomial.natDegree_map _
+  have hDegMap : (w.map (algebraMap F p.SplittingField)).natDegree = w.natDegree := Polynomial.natDegree_map _
   have hcard : (w.map (algebraMap F p.SplittingField)).roots.card =
       (w.map (algebraMap F p.SplittingField)).natDegree := hsplit.natDegree_eq_card_roots.symm
   set l := (w.map (algebraMap F p.SplittingField)).roots.toList with hl
   have hRootsEnum : Finset.univ.val.map l.get = (w.map (algebraMap F p.SplittingField)).roots := by
     rw [Fin.univ_val_map, List.ofFn_get, Multiset.coe_toList]
   have hlen : l.length = w.natDegree := by
-    rw [hl, Multiset.length_toList, hcard, hEstimate20]
+    rw [hl, Multiset.length_toList, hcard, hDegMap]
   have hcoeff : ∀ j ≤ w.natDegree, algebraMap F p.SplittingField (w.coeff j) =
       (w.map (algebraMap F p.SplittingField)).leadingCoeff *
         aeval l.get ((-1) ^ (w.natDegree - j) * esymm (Fin l.length) ℤ (w.natDegree - j)) := by
     intro j hj
-    rw [← Polynomial.coeff_map, Polynomial.coeff_eq_esymm_roots_of_card hcard (by rwa [hEstimate20]), hEstimate20, map_mul,
+    rw [← Polynomial.coeff_map, Polynomial.coeff_eq_esymm_roots_of_card hcard (by rwa [hDegMap]), hDegMap, map_mul,
       map_pow, map_neg, map_one, aeval_esymm_eq_multiset_esymm, hRootsEnum, mul_assoc]
   have hσ : Fintype.card (Fin l.length) ≤ D := by
     rw [Fintype.card_fin, hlen]
@@ -328,7 +328,7 @@ private lemma divisor_coeff_height_bound {G : ℕ → ℕ} (hR : Lang2.ImplicitD
     · exact (ne_zero_and_mul_eq_of_inverse h1 (hcoeff k hk)).2
   have hsum : ∑ i, ht (l.get i) ≤ D * (G D * (1 + (D + 1) * h)) := by
     calc ∑ i, ht (l.get i) ≤ ∑ _i : Fin l.length, (G D * (1 + (D + 1) * h) : ℝ) :=
-          Finset.sum_le_sum fun i _ => hRoot5 _ (Multiset.mem_of_le (Polynomial.roots.le_of_dvd hpL hMapDvd)
+          Finset.sum_le_sum fun i _ => hRootHt _ (Multiset.mem_of_le (Polynomial.roots.le_of_dvd hpL hMapDvd)
             (Multiset.mem_toList.mp (List.get_mem _ _)))
       _ = l.length * (G D * (1 + (D + 1) * h)) := by simp
       _ ≤ D * (G D * (1 + (D + 1) * h)) := by
@@ -377,7 +377,7 @@ private lemma growth_height_combination_le {a : ℕ} {G G' : ℕ → ℕ} (hs : 
   have hn : ((G D * (1 + D * (D + 1) * G D) : ℕ) : ℝ) ≤ G' g := by exact_mod_cast growth_product_le hs hD
   push_cast at hn
   have hG : (0 : ℝ) ≤ G D := Nat.cast_nonneg _
-  have hDAux5 : (0 : ℝ) ≤ D := Nat.cast_nonneg _
+  have hDNonneg : (0 : ℝ) ≤ D := Nat.cast_nonneg _
   calc (G D : ℝ) * (1 + D * (G D * (1 + (D + 1) * h))) ≤ (G D : ℝ) * (1 + D * (D + 1) * G D) * (1 + h) := by
         nlinarith [mul_nonneg hG hh, sq_nonneg ((D : ℝ) * G D)]
     _ ≤ G' g * (1 + h) := mul_le_mul_of_nonneg_right hn (by linarith)

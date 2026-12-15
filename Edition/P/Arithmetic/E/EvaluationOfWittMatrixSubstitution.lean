@@ -21,11 +21,13 @@ theorem eval_comp_witt_matrix_subst2 : EvalCompSubst := by
   obtain ⟨⟨q, j⟩, hj⟩ := v
   have hjn : j < n := hj
   rw [AlgHom.comp_apply]
-  have e1 := ev_X (K := K) (dep := fun _ : ι × Fin d => n) (fun q => ∑ a : Fin d, WittVector.map (algebraMap K S) (c q.2 a) * z (q.1, a)) ⟨(q, j), hj⟩
+  have e1 := ev_X (K := K) (dep := fun _ : ι × Fin d => n) (fun q => ∑ a : Fin d, WittVector.map (algebraMap K S)
+      (c q.2 a) * z (q.1, a)) ⟨(q, j), hj⟩
   rw [e1]
   unfold wittLinearSubstitution
   have e2 := ev_X (K := K) (dep := fun _ : ι × Fin d => n) (fun q => ∑ a : Fin d,
-    WittVector.map (C : K →+* CoordPolynomial K (fun _ : ι × Fin d => n)) (c q.2 a) * wittVariables p (fun _ : ι × Fin d => n) K (q.1, a)) ⟨(q, j), hj⟩
+    WittVector.map (C : K →+* CoordPolynomial K (fun _ : ι × Fin d => n)) (c q.2 a) * wittVariables p (fun _ :
+        ι × Fin d => n) K (q.1, a)) ⟨(q, j), hj⟩
   rw [e2]
   let f : CoordPolynomial K (fun _ : ι × Fin d => n) →+* S := (ev K (fun _ : ι × Fin d => n) z : CoordPolynomial K _ →+* S)
   have h1 : ev K (fun _ : ι × Fin d => n) z

@@ -40,7 +40,8 @@ private theorem aut_eval_of_fixed_coeffs {k E n : Type} [Field k] [Field E] [Alg
     σ (eval x R) = eval (fun l => σ (x l)) R := by
   simp only [eval_eq, map_sum, map_mul, map_prod, map_pow, hR]
 
-theorem exists_specialization_with_fixed_data (S : ProductCompatibility) {K : Type} [Field K] [Algebra S.k K] [Algebra S.E K] [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K}
+theorem exists_specialization_with_fixed_data (S : ProductCompatibility) {K : Type} [Field K] [Algebra S.k K]
+    [Algebra S.E K] [IsScalarTower S.k S.E K] {P : S.G.RationalPoint2 K}
     {o : Fin (S.r + 1)} {ξ : Fin (S.r + 1) → K} (hHas : P.Has2 ξ) (hXiBase : ξ o = 1)
     (hξ : IntermediateField.adjoin S.E (Set.range ξ) = ⊤) {N : ℕ} (Y : Fin N → Fin (S.r + 1) → K)
     {S₀ : AddSubgroup (S.G.RationalPoint2 S.E)}
@@ -60,7 +61,8 @@ theorem exists_specialization_with_fixed_data (S : ProductCompatibility) {K : Ty
   haveI : Algebra.IsAlgebraic S.k S.E := IsAlgClosure.isAlgebraic
   haveI : IsGalois S.k S.E := {}
   set ζ := combinedPointCoords ξ Y
-  have hRatioBound : ∀ i, ∃ Pi filteredDerivIdeal : MvPolynomial (Fin (S.r + 1)) S.E, aeval ξ filteredDerivIdeal ≠ 0 ∧ ζ i * aeval ξ filteredDerivIdeal = aeval ξ Pi := by
+  have hRatioBound : ∀ i, ∃ Pi filteredDerivIdeal : MvPolynomial (Fin (S.r + 1)) S.E, aeval ξ filteredDerivIdeal ≠ 0 ∧
+      ζ i * aeval ξ filteredDerivIdeal = aeval ξ Pi := by
     intro i
     have hmem : ζ i ∈ IntermediateField.adjoin S.E (Set.range ξ) := hξ ▸ IntermediateField.mem_top
     obtain ⟨a, b, hab⟩ := (IntermediateField.mem_adjoin_range_iff S.E ξ (ζ i)).1 hmem

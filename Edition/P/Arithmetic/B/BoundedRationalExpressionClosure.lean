@@ -58,9 +58,9 @@ theorem aevalAeval2 {P : F[X][Y]} (hu : HasBoundedRationalExpression2 F J x y (G
 
 theorem trans (h : HasBoundedRationalExpression2 F J u v (G^[i] b) w) (hu : HasBoundedRationalExpression2 F J x y (G^[i] b) u)
     (hWitness : HasBoundedRationalExpression2 F J x y (G^[i] b) v) : HasBoundedRationalExpression2 F J x y (G^[i + 11] b) w := by
-  obtain ⟨P, Q, hP, hQ, hQNonneg, e⟩ := h
+  obtain ⟨P, Q, hP, hQ, hNonneg60, e⟩ := h
   have hw : w = Polynomial.aevalAeval u v P / Polynomial.aevalAeval u v Q := by
-    rw [← e, mul_div_cancel_right₀ _ hQNonneg]
+    rw [← e, mul_div_cancel_right₀ _ hNonneg60]
   rw [hw]
   exact HasBoundedRationalExpression2.isBetweenAt_of_affine hG (i := i + 10) (HasBoundedRationalExpression2.aevalAeval2 hG hu hWitness hP)
     (HasBoundedRationalExpression2.aevalAeval2 hG hu hWitness hQ)
@@ -73,7 +73,7 @@ theorem exists_common_denominator15 {α : Type*} [Finite α] {f : α → K} (hα
   classical
   have := Fintype.ofFinite α
   unfold HasBoundedRationalExpression2 at hf
-  choose P Q hP hQ hQNonneg e using hf
+  choose P Q hP hQ hNonneg60 e using hf
   have hcard : (Finset.univ : Finset α).card ≤ G^[i] b := by
     rwa [Finset.card_univ, ← Nat.card_eq_fintype_card]
   have hCardCast : ∀ a, (Finset.univ.erase a).card ≤ G^[i] b := fun a => Finset.card_erase_le.trans hcard
@@ -82,7 +82,7 @@ theorem exists_common_denominator15 {α : Type*} [Finite α] {f : α → K} (hα
       ((scaledHeightSize F J).importedPlaneHeightTheorem.size_prod_le_iterate hG (hCardCast a) fun c _ => hQ c)
   · exact hG.up ((scaledHeightSize F J).importedPlaneHeightTheorem.size_prod_le_iterate hG hcard fun c _ => hQ c) (Nat.le_succ _)
   · rw [map_prod]
-    exact Finset.prod_ne_zero_iff.mpr fun c _ => hQNonneg c
+    exact Finset.prod_ne_zero_iff.mpr fun c _ => hNonneg60 c
   · rw [map_mul, map_prod, map_prod,
       ← Finset.mul_prod_erase Finset.univ (fun c => Polynomial.aevalAeval x y (Q c)) (Finset.mem_univ a),
       ← mul_assoc, e a]

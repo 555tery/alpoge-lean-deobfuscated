@@ -12,7 +12,7 @@ namespace ProjectiveVarieties2.F.BaseChangePrimes
 open MvPolynomial TensorProduct
 variable {k L V : Type} [Field k] [Field L]
 
-theorem rounding_balance_identity [Algebra k L] {P : Ideal (MvPolynomial V k)} {f : MvPolynomial V L} (h : f ∉ P.map (map (algebraMap k L))) :
+theorem exists_witness_of_not_mem_map [Algebra k L] {P : Ideal (MvPolynomial V k)} {f : MvPolynomial V L} (h : f ∉ P.map (map (algebraMap k L))) :
     ∃ p ∉ P, ∀ x : V → k, eval (algebraMap k L ∘ x) f = 0 → eval x p = 0 := by
   have b := Module.Basis.ofVectorSpace k L
   obtain ⟨F, rfl⟩ : ∃ F : _ →₀ MvPolynomial V k, f = F.sum fun i p => C (b i) * map (algebraMap k L) p := by
@@ -42,14 +42,14 @@ theorem up [IsAlgClosed k] [Finite V] (ψ : k →+* L) {P : Ideal (MvPolynomial 
     rw [Ideal.mem_comap, RingHom.mem_ker, eval_map, ← eval₂_comp, show eval x p = 0 from m p q, map_zero]
   refine ⟨fun t => h.one_notMem (n 1 fun x m => (one_ne_zero ((map_one _).symm.trans (z x m (t.ge Submodule.mem_top)))).elim),
     fun {f g} m => by_contra fun q => ?_⟩
-  obtain ⟨p, p1, p2⟩ := rounding_balance_identity (not_or.1 q).1
-  obtain ⟨r, r1, r2⟩ := rounding_balance_identity (not_or.1 q).2
+  obtain ⟨p, p1, p2⟩ := exists_witness_of_not_mem_map (not_or.1 q).1
+  obtain ⟨r, r1, r2⟩ := exists_witness_of_not_mem_map (not_or.1 q).2
   refine (h.mem_or_mem (n (p * r) fun x w => ?_)).elim p1 r1
   rw [map_mul]
   exact mul_eq_zero.2 ((mul_eq_zero.1 ((map_mul _ f g).symm.trans (z x w m))).imp (p2 x) (r2 x))
 
-theorem common_denominator {k₀ k₁ : Type} [Field k₀] [Field k₁] (φ₀ : k →+* k₀) (φ₁ : k →+* k₁) :
-    ∃ (L : Type) (_ : Field L) (liftMap : k₀ →+* L) (ψ₁ : k₁ →+* L), liftMap.comp φ₀ = ψ₁.comp φ₁ := by
+theorem exists_common_field_extension2 {k₀ k₁ : Type} [Field k₀] [Field k₁] (φ₀ : k →+* k₀) (φ₁ : k →+* k₁) :
+    ∃ (L : Type) (_ : Field L) (embedZero : k₀ →+* L) (ψ₁ : k₁ →+* L), embedZero.comp φ₀ = ψ₁.comp φ₁ := by
   let _ := φ₀.toAlgebra
   let _ := φ₁.toAlgebra
   have := Algebra.TensorProduct.nontrivial_of_algebraMap_injective_of_isDomain k k₀ k₁ φ₀.injective φ₁.injective
@@ -58,7 +58,7 @@ theorem common_denominator {k₀ k₁ : Type} [Field k₀] [Field k₁] (φ₀ :
     (Ideal.Quotient.mk M).comp Algebra.TensorProduct.includeRight.toRingHom,
     congrArg (Ideal.Quotient.mk M).comp Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap⟩
 
-theorem mul_supported {A B : Type} [CommRing A] [CommRing B] (φ : k →+* A) (ψ : A →+* B) (I : Ideal (MvPolynomial V k)) :
+theorem ideal_map_map_comp2 {A B : Type} [CommRing A] [CommRing B] (φ : k →+* A) (ψ : A →+* B) (I : Ideal (MvPolynomial V k)) :
     (I.map (map φ)).map (map ψ) = I.map (map (ψ.comp φ)) := by
   rw [Ideal.map_map, show (map ψ).comp (map φ) = map (ψ.comp φ) from RingHom.ext (map_map φ ψ)]
 

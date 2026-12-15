@@ -15,7 +15,8 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate
 open AuxiliaryTheory.PrimeCoordinates
 
-variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ}
+variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ} {Ω : FiniteRankModel.{0}
+    (PrimeFieldClosure2 p)} {κ : ℝ}
 
 namespace GeometricPoint2
 variable (X : GeometricPoint2 p Ω j κ) {E : Set (logT B)}
@@ -39,7 +40,8 @@ theorem cell_proj_eq_indicator_operator (hE : MeasurableSet E) : X.e E = funCalc
     exact congrArg _ (Set.ext fun ω => by simp)
   have compl : 1 - funCalc X.C (E.indicator 1) = funCalc X.C (Eᶜ.indicator 1) := by
     rw [sub_eq_iff_eq_add, ← funCalc_add (.indicator3 hE.compl) (.indicator3 hE), Set.indicator_compl_add_self, funCalc_one]
-  refine SubmoduleModel.projector_eq_of_ranges_eq (X.cell_proj_idempotent hE) ?_ ((X.endoRange_cell_proj hE).trans (hIndicatorCell E hE).symm) ?_
+  refine SubmoduleModel.projector_eq_of_ranges_eq (X.cell_proj_idempotent hE) ?_ ((X.endoRange_cell_proj hE).trans
+      (hIndicatorCell E hE).symm) ?_
   · rw [← funCalc_mul (.indicator3 hE) (.indicator3 hE), ← Set.inter_indicator_one, Set.inter_self]
   · rw [compl]
     exact (X.endoRange_one_sub_cell_proj hE).trans (hIndicatorCell _ hE.compl).symm
@@ -68,9 +70,11 @@ theorem weight_cell_proj_of_coord_steps {N : B → GradingRep Ω} (up : ∀ β a
     X.e (grading_rep (p := p) D k) = orderedProd fun β => (N β).prob p D (k β) := by
   have line : ∀ i, MeasurableSet {a | scaledFloor p D a = i} := fun i =>
     (measurable_id.mul_const _).floor (measurableSet_singleton i)
-  have measurable_coe_real : ∀ β, MeasurableSet {ω : logT B | scaledFloor p D (ω β).1 = k β} := fun β => (X.first_coord_measurable_memLp β).measurable_coe_real (line _)
+  have measurable_coe_real : ∀ β, MeasurableSet {ω : logT B | scaledFloor p D (ω β).1 = k β} := fun β =>
+      (X.first_coord_measurable_memLp β).measurable_coe_real (line _)
   have one : ∀ β, (N β).prob p D (k β) = X.e {ω | scaledFloor p D (ω β).1 = k β} := fun β => by
-    rw [← ofL2_eq (X.first_coord_measurable_memLp β) (up β) (down2 β), GradingRep.prob, ofL2_calc _ (.indicator3 (line _)), X.cell_proj_eq_indicator_operator (measurable_coe_real β)]
+    rw [← ofL2_eq (X.first_coord_measurable_memLp β) (up β) (down2 β), GradingRep.prob,
+        ofL2_calc _ (.indicator3 (line _)), X.cell_proj_eq_indicator_operator (measurable_coe_real β)]
     rfl
   simp only [one]
   rw [orderedProd, ← X.cell_proj_list_inter measurable_coe_real]

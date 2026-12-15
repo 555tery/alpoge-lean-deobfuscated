@@ -42,6 +42,7 @@ def importedCosetListWith (A : ℕ → ℕ) (B : ℕ → ℕ → ℕ) : Prop :=
 
 def FiniteRelationFamilies : Prop :=
   ∀ (k : Type) [Field k] [CharZero k] (r : ℕ) (ι : Type) (ρ : ι → MvPolynomial (Fin (r + 1)) k) (ω : importedLogForms ρ)
-    (G : ω.importedGroupLaw) (g : ℕ) (E : Type) [Field E] [Algebra k E], {H : AddSubgroup (G.RationalPoint2 E) | G.SizedSubgroup2 g H}.Finite
+    (G : ω.importedGroupLaw) (g : ℕ) (E : Type) [Field E] [Algebra k E],
+        {H : AddSubgroup (G.RationalPoint2 E) | G.SizedSubgroup2 g H}.Finite
 
 end ArithmeticResults.LogCotangent2

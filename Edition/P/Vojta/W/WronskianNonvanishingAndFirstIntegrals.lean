@@ -10,9 +10,9 @@ public import P.Vojta.F.FirstIntegralsFromBoundedRowsAssembly
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+namespace ArithmeticCore.V.AbcCriteria.Main9
 
-namespace PreliminaryHeightHypotheses
+namespace Main9
 
 theorem derivation_eq_zero_of_mem_span2 {K : Type} [Field K] [CharZero K] {s : Set (Derivation ℚ K K)} {x : K}
     (hs : ∀ d ∈ s, d x = 0) {d : Derivation ℚ K K} (hd : d ∈ Submodule.span K s) : d x = 0 := by
@@ -43,7 +43,7 @@ theorem exists_iterated_deriv_combo_ne_zero {K L : Type} [Field K] [CharZero K] 
   rw [← h]
   exact Finset.sum_congr rfl fun l _ => mul_comm _ _
 
-end PreliminaryHeightHypotheses
+end Main9
 
 theorem first_integrals_from_row_transforms_step : FirstIntegralsFromRowTransformsStep := by
   intro commuting span wronskian independent small order 𝒮 X Φ r v lam hLamBound hΦ hWitness hLatticeNorm
@@ -54,7 +54,7 @@ theorem first_integrals_from_row_transforms_step : FirstIntegralsFromRowTransfor
   have hExclusion2 : ¬ X.HasIndependentFirstIntegrals v' := by
     rintro ⟨b, t, hb, ht, hVanish2⟩
     refine hno ⟨b, t, hb, ht, fun a k => ?_⟩
-    refine PreliminaryHeightHypotheses.derivation_eq_zero_of_mem_span2 (s := Set.range v') ?_ ?_
+    refine Main9.derivation_eq_zero_of_mem_span2 (s := Set.range v') ?_ ?_
     · rintro d ⟨c, rfl⟩
       exact hVanish2 c k
     · rw [hSpan]
@@ -67,7 +67,7 @@ theorem first_integrals_from_row_transforms_step : FirstIntegralsFromRowTransfor
     exact hy0 (funext fun b => (b 0).elim0))
   classical
   have hex : ∃ m, ∃ a : Fin m → Fin r, ∑ b, y b * X.ι (generated_app (v' ∘ a) (power2 t b)) ≠ 0 :=
-    PreliminaryHeightHypotheses.exists_iterated_deriv_combo_ne_zero X.ι wronskian v' (power2 t) (hind k) y hy0
+    Main9.exists_iterated_deriv_combo_ne_zero X.ι wronskian v' (power2 t) (hind k) y hy0
   have hm : (Nat.find hex : ℝ) * lam ≤ k * H := hH Φ r k (Nat.find hex) v' lam y hΦ hVanish hRowTransform hySmall
     (fun j hj a => by
       by_contra h
@@ -85,4 +85,4 @@ theorem first_integrals_from_row_transforms_step : FirstIntegralsFromRowTransfor
   have hCast : (0 : ℝ) < k := by exact_mod_cast hk
   nlinarith [mul_le_mul_of_nonneg_right hCastAux4 hLamBound.le, mul_lt_mul_of_pos_left hA hCast]
 
-end ArithmeticCore.V.AbcCriteria.PreliminaryHeightHypotheses
+end ArithmeticCore.V.AbcCriteria.Main9

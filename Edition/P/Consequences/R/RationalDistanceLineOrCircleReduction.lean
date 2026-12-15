@@ -42,7 +42,8 @@ def QuantitativeQuadraticFieldBound (B N : ℕ) : Prop :=
     HasRationalSquareNormDifferences3 σ S → BoundedBilinearIntersections σ S B → S.encard ≤ N
 
 def CombinedCurvePointBoundReduction : Prop :=
-  CrossRatioMapProperties → BivariateSwapProperties → IntegerPolyAsBivariate → ReducibleCurvePointBound → ∀ B n N N' : ℕ, QuantitativePolynomialCover B n N →
+  CrossRatioMapProperties → BivariateSwapProperties → IntegerPolyAsBivariate → ReducibleCurvePointBound →
+      ∀ B n N N' : ℕ, QuantitativePolynomialCover B n N →
     QuantitativeCurveSquareBound n 2 N' → QuantitativeQuadraticFieldBound B (N + 2 * n * (B + N') + 1)
 
 def SexticGenusTwoPointBound (B : ℕ) : Prop :=
@@ -81,7 +82,8 @@ def ComplexRationalDistanceBound (N : ℕ) : Prop :=
     ∃ T ⊆ S, (S \ T).encard ≤ 4 ∧ (Collinear ℝ T ∨ EuclideanGeometry.Cospherical T)
 
 def ComplexDistanceReduction : Prop :=
-  NormalizedRationalDistanceCoordinates → ImaginaryQuadraticFieldRealization → QuadraticFieldOfInvolution → ConicEquationLineOrCircle → ∀ B N : ℕ,
+  NormalizedRationalDistanceCoordinates → ImaginaryQuadraticFieldRealization → QuadraticFieldOfInvolution →
+      ConicEquationLineOrCircle → ∀ B N : ℕ,
     QuantitativeQuadraticFieldBound B N → LineOrCircleExtension B → ComplexRationalDistanceBound (B + N + 1)
 
 def RationalDistanceStructureAt (N : ℕ) : Prop :=

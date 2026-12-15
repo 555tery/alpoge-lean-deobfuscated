@@ -346,7 +346,8 @@ theorem _root_.ArithmeticCore.V.Vojta.QuotOfSize2.mono {K : Type} [CommRing K] {
     (hx : QuotOfSize2 g w x) (h : g ≤ g') : QuotOfSize2 g' w x :=
   let ⟨a, b, ha, hb, hNonzero, he⟩ := hx; ⟨a, b, ha.mono h, hb.mono h, hNonzero, he⟩
 
-theorem _root_.ArithmeticCore.V.Vojta.IndependentParameterField.StructuralData.mono (E : IndependentParameterField) {ι : Type} [Fintype ι] {w : ι → E.K}
+theorem _root_.ArithmeticCore.V.Vojta.IndependentParameterField.StructuralData.mono (E : IndependentParameterField)
+    {ι : Type} [Fintype ι] {w : ι → E.K}
     (hw : E.StructuralData g w) (h : g ≤ g') : E.StructuralData g' w :=
   ⟨hw.1.trans h, hw.2.1.trans h, fun l => (hw.2.2 l).mono h⟩
 

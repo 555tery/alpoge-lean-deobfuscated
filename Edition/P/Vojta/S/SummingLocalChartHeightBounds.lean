@@ -150,13 +150,13 @@ theorem height_bound_from_local_estimates : HeightBoundFromLocalEstimates := by
     have hX : 0 < ⨆ b, w (x b) := iSup_pos_of_pos _ b₀ (FinitePlace.pos_iff.mpr hb₀)
     have hY : 0 < ⨆ i, w (y i) := iSup_pos_of_pos _ i₀ (FinitePlace.pos_iff.mpr hi₀)
     have hFiniteJPos : ∀ l, 0 < w (J (finiteChart l w)) := fun l => FinitePlace.pos_iff.mpr (hJNeZero _)
-    have hRAux5 : 0 < w (R : F) := FinitePlace.pos_iff.mpr hSizePos2
+    have hAbsPos4 : 0 < w (R : F) := FinitePlace.pos_iff.mpr hSizePos2
     have hle : ⨆ i, w (y i) ≤ (⨆ b, w (x b)) ^ k * (∏ l, w (J (finiteChart l w))) / w (R : F) :=
-      ciSup_le fun i => (le_div_iff₀' hRAux5).2 (hL.finite w i)
+      ciSup_le fun i => (le_div_iff₀' hAbsPos4).2 (hL.finite w i)
     calc log (⨆ i, w (y i)) ≤ log ((⨆ b, w (x b)) ^ k * (∏ l, w (J (finiteChart l w))) / w (R : F)) :=
           Real.log_le_log hY hle
       _ = _ := by
-        rw [Real.log_div (mul_pos (pow_pos hX k) (Finset.prod_pos fun l _ => hFiniteJPos l)).ne' hRAux5.ne',
+        rw [Real.log_div (mul_pos (pow_pos hX k) (Finset.prod_pos fun l _ => hFiniteJPos l)).ne' hAbsPos4.ne',
           Real.log_mul (pow_pos hX k).ne' (Finset.prod_pos fun l _ => hFiniteJPos l).ne', Real.log_pow,
           Real.log_prod (fun l _ => (hFiniteJPos l).ne')]
         ring
@@ -177,9 +177,9 @@ theorem height_bound_from_local_estimates : HeightBoundFromLocalEstimates := by
       linarith
     · have hN : 0 ≤ logNorm2 w := Real.log_natCast_nonneg _
       have hR1 := finite_place_nat_cast_le_one10 w R
-      have hRAux5 : 0 < w (R : F) := FinitePlace.pos_iff.mpr hSizePos2
+      have hAbsPos4 : 0 < w (R : F) := FinitePlace.pos_iff.mpr hSizePos2
       have hNegLogRNonneg : 0 ≤ -log (w (R : F)) := by
-        have := Real.log_nonpos hRAux5.le hR1
+        have := Real.log_nonpos hAbsPos4.le hR1
         linarith
       have key : (∃ i, w (U (finiteChart l w) i) ≠ 1) → ¬ badLocus w → logNorm2 w ≤ -log (w (R : F)) := by
         intro ⟨i, hi⟩ hb

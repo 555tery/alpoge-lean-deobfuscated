@@ -18,7 +18,7 @@ namespace Size2
 
 namespace HasFiniteDegreeSteps
 
-open ArithmeticCore.UniformSelection.HeightDescent ArithmeticCore.UniformSelection.HeightDescent.SmallPolynomialEstimates
+open ArithmeticCore.UniformSelection.PolyNorms ArithmeticCore.UniformSelection.PolyNorms.SmallPolynomialEstimates
 
 variable {τ K : Type} [Field K] (y : τ → K)
 
@@ -73,18 +73,18 @@ theorem finite_degree_steps_holds : SimpleRelationOfLift := by
   set q := HasFiniteDegreeSteps.specializeToUnivariate4 E.y H with hq
   have hinj : Function.Injective (aeval E.y : MvPolynomial E.τ ℤ →ₐ[ℤ] E.K) :=
     algebraicIndependent_iff_injective_aeval.mp (E.indep.restrictScalars (K := ℚ) Int.cast_injective)
-  have hqPos2 : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr (EmbeddingLike.map_ne_zero_iff.mpr hHNonneg)
+  have hqNeZero : q ≠ 0 := (Polynomial.map_ne_zero_iff hinj).mpr (EmbeddingLike.map_ne_zero_iff.mpr hHNonneg)
   have hRoot5 : q.IsRoot x := by rw [Polynomial.IsRoot, hq, HasFiniteDegreeSteps.eval_specialize_to_univariate3]; exact hHx
   set m := q.rootMultiplicity x with hmDef
-  have hm : 0 < m := (Polynomial.rootMultiplicity_pos hqPos2).mpr hRoot5
+  have hm : 0 < m := (Polynomial.rootMultiplicity_pos hqNeZero).mpr hRoot5
   have hNonzero : (Polynomial.derivative^[m] q).eval x ≠ 0 := by
     rw [hmDef, Polynomial.eval_iterate_derivative_rootMultiplicity]
-    exact smul_ne_zero (Nat.factorial_ne_zero _) (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero x hqPos2)
+    exact smul_ne_zero (Nat.factorial_ne_zero _) (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero x hqNeZero)
   have hProductBound3 : m ≤ g := by
-    have hdeg : m ≤ q.natDegree := by
+    have hmLeDeg : m ≤ q.natDegree := by
       by_contra h
       exact hNonzero (by rw [Polynomial.iterate_derivative_eq_zero (by omega)]; simp)
-    refine hdeg.trans (Polynomial.natDegree_map_le.trans ?_)
+    refine hmLeDeg.trans (Polynomial.natDegree_map_le.trans ?_)
     rw [natDegree_optionEquivLeft]
     exact (degreeOf_le_totalDegree H none).trans hErrorBound.1
   have hIterate : ∀ k, HasFiniteDegreeSteps.specializeToUnivariate4 E.y ((pderiv none)^[k] H) = Polynomial.derivative^[k] q := by

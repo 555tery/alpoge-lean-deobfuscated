@@ -64,10 +64,12 @@ private theorem mul_pow_inv_pow_le {c x : ℝ} (hx : 0 < x) (hc : c ≤ x) (b a 
   calc c * x ^ b * x⁻¹ ^ (a + b + 1) ≤ x * x ^ b * x⁻¹ ^ (a + b + 1) := by gcongr
     _ = (x * x⁻¹) ^ (b + 1) * x⁻¹ ^ a := by ring
     _ = x⁻¹ ^ a := by rw [mul_inv_cancel₀ hx.ne', one_pow, one_mul]
-theorem eventually_log_power_absorption (c : ℝ) (b a : ℕ) : ∀ᶠ s : Sc in scaleFilter, c * s.t ^ b * s.invLogPow (a + b + 1) ≤ s.invLogPow a := by
+theorem eventually_log_power_absorption (c : ℝ) (b a : ℕ) : ∀ᶠ s : Sc in scaleFilter, c * s.t ^ b * s.invLogPow (a +
+    b + 1) ≤ s.invLogPow a := by
   filter_upwards [eventually_le_log c, eventually_le_log 1] with s hc h1
   exact mul_pow_inv_pow_le (one_pos.trans_le h1) hc b a
-theorem eventually_lambda_power_absorption (c : ℝ) (b a : ℕ) : ∀ᶠ s : Sc in scaleFilter, c * s.lam ^ b * s.invLambdaPow (a + b + 1) ≤ s.invLambdaPow a := by
+theorem eventually_lambda_power_absorption (c : ℝ) (b a : ℕ) : ∀ᶠ s : Sc in scaleFilter, c * s.lam ^ b *
+    s.invLambdaPow (a + b + 1) ≤ s.invLambdaPow a := by
   filter_upwards [eventually_le_lambda c, eventually_le_lambda 1] with s hc h1
   exact mul_pow_inv_pow_le (one_pos.trans_le h1) hc b a
 theorem eventually_invLambda_le_invLogPow (c : ℝ) (a : ℕ) : ∀ᶠ s : Sc in scaleFilter, c * s.invLambdaPow 1 ≤ s.invLogPow a := by
@@ -79,7 +81,8 @@ theorem eventually_one_le_invLogPow_mul_lambda (a : ℕ) : ∀ᶠ s : Sc in scal
   filter_upwards [eventually_mul_log_pow_le_lambda 1 a, eventually_le_log 1] with s hc ht
   rw [Sc.invLogPow, inv_pow, ← div_eq_inv_mul, le_div_iff₀ (by positivity)]
   exact hc
-theorem eventually_invPowers_pos_antitone : ∀ᶠ s : Sc in scaleFilter, (∀ a, 0 < s.invLogPow a) ∧ Antitone s.invLogPow ∧ (∀ a, 0 < s.invLambdaPow a) ∧ Antitone s.invLambdaPow := by
+theorem eventually_invPowers_pos_antitone : ∀ᶠ s : Sc in scaleFilter, (∀ a, 0 < s.invLogPow a) ∧ Antitone s.invLogPow ∧
+    (∀ a, 0 < s.invLambdaPow a) ∧ Antitone s.invLambdaPow := by
   filter_upwards [eventually_le_log 1, eventually_le_lambda 1] with s ht hl
   refine ⟨fun a => by unfold Sc.invLogPow; positivity, fun a b hab => ?_, fun a => by unfold Sc.invLambdaPow; positivity,
     fun a b hab => ?_⟩
@@ -138,10 +141,12 @@ theorem PowerOfTwoConstraints.mem_prime_interval_iff {C₀ : ℕ} {J : ℝ} {q :
     exact ⟨⟨Nat.ceil_le.2 p.2.1, Nat.le_floor p.2.2⟩, p.1.2⟩
 theorem PowerOfTwoConstraints.finite_pairs (C₀ : ℕ) (J : ℝ) : Finite (PowerOfTwoConstraints C₀ J) :=
   Finite.of_injective (β := ↥((Finset.Icc ⌈J ^ C₀⌉₊ ⌊2 * J ^ C₀⌋₊).filter Nat.Prime))
-    (fun p => ⟨p.1.1, PowerOfTwoConstraints.mem_prime_interval_iff.2 ⟨p, rfl⟩⟩) fun _ _ h => PowerOfTwoConstraints.val_injective2 C₀ J (Subtype.mk.inj h)
+    (fun p => ⟨p.1.1, PowerOfTwoConstraints.mem_prime_interval_iff.2 ⟨p, rfl⟩⟩) fun _ _ h =>
+        PowerOfTwoConstraints.val_injective2 C₀ J (Subtype.mk.inj h)
 instance (C₀ : ℕ) (J : ℝ) : Finite (PowerOfTwoConstraints C₀ J) := PowerOfTwoConstraints.finite_pairs C₀ J
 def goodPrimeCount (C₀ : ℕ) (J : ℝ) : ℕ := ((Finset.Icc ⌈J ^ C₀⌉₊ ⌊2 * J ^ C₀⌋₊).filter Nat.Prime).card
-theorem PowerOfTwoConstraints.card_le_pow_two_of_fixed_squares {C₀ : ℕ} {J : ℝ} (T : Finset (PowerOfTwoConstraints C₀ J)) : T.card ≤ goodPrimeCount C₀ J :=
+theorem PowerOfTwoConstraints.card_le_pow_two_of_fixed_squares {C₀ : ℕ} {J : ℝ} (T :
+    Finset (PowerOfTwoConstraints C₀ J)) : T.card ≤ goodPrimeCount C₀ J :=
   Finset.card_le_card_of_injOn (fun p => p.1.1) (fun p _ => Finset.mem_coe.2 (PowerOfTwoConstraints.mem_prime_interval_iff.2 ⟨p, rfl⟩))
     (PowerOfTwoConstraints.val_injective2 C₀ J).injOn
 def ForMostGoodPrimes {C₀ : ℕ} {J : ℝ} (ε : ℝ) (Q : PowerOfTwoConstraints C₀ J → Prop) : Prop :=
@@ -152,7 +157,8 @@ theorem of_forall2 (hε : 0 ≤ ε) (h : ∀ p, Q p) : ForMostGoodPrimes ε Q :=
 theorem mono (h : ForMostGoodPrimes ε Q) (hε : ε ≤ ε') (hQ : ∀ p, Q p → Q' p) : ForMostGoodPrimes ε' Q' :=
   let ⟨b, hb, H⟩ := h
   ⟨b, hb.trans (mul_le_mul_of_nonneg_right hε (Nat.cast_nonneg _)), fun p hp => hQ p (H p hp)⟩
-theorem of_exceptional_finset (T : Finset (PowerOfTwoConstraints C₀ J)) (hT : (T.card : ℝ) ≤ ε * goodPrimeCount C₀ J) (h : ∀ p ∉ T, Q p) : ForMostGoodPrimes ε Q :=
+theorem of_exceptional_finset (T : Finset (PowerOfTwoConstraints C₀ J)) (hT : (T.card : ℝ) ≤ ε * goodPrimeCount C₀ J)
+    (h : ∀ p ∉ T, Q p) : ForMostGoodPrimes ε Q :=
   ⟨T.image fun p => p.1.1, le_trans (by exact_mod_cast Finset.card_image_le) hT,
     fun p hp => h p fun hpT => hp (Finset.mem_image_of_mem _ hpT)⟩
 theorem conj2 (h : ForMostGoodPrimes ε Q) (h' : ForMostGoodPrimes ε' Q') : ForMostGoodPrimes (ε + ε') fun p => Q p ∧ Q' p := by
@@ -196,7 +202,8 @@ theorem of_log_weighted_sum_bound (f : Nat.Primes → ℝ) (h0 : ∀ p, 0 ≤ f 
             fun _ _ _ _ h => Subtype.ext h).symm
       _ ≤ 2 * B := by gcongr; exact h _
       _ ≤ δ * (ε * goodPrimeCount C₀ J) := by linarith
-  exact of_exceptional_finset _ (InfiniteDepthScaling.markov_card_gt_le _ _ (fun p _ => h0 p.1) hδ.le hM hsum) fun p hp => by simpa using hp
+  exact of_exceptional_finset _ (InfiniteDepthScaling.markov_card_gt_le _ _ (fun p _ =>
+      h0 p.1) hδ.le hM hsum) fun p hp => by simpa using hp
 theorem not_dvd_of_log_bound {m : ℤ} (hm : m ≠ 0) (h : 2 * Real.log |(m : ℝ)| ≤ ε * goodPrimeCount C₀ J) :
     ForMostGoodPrimes (C₀ := C₀) (J := J) ε fun p => ¬ ((p.1.1 : ℕ) : ℤ) ∣ m := by
   have hm' : m.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hm

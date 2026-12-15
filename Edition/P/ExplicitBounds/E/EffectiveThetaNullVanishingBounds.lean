@@ -14,7 +14,7 @@ import P.ExplicitBounds.T.ThetaMapParametrizationAndNondegeneracy
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -99,7 +99,7 @@ theorem exists_reduced_representative (d : 2 ∣ r) (z : r ≠ 0) (s : IsPeriodM
     rw [e₃, e₂, e]
     simp [this, smul_smul, c0]
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -108,7 +108,7 @@ end
 section
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -201,7 +201,7 @@ theorem mem_cone_of_mem_closure (d : 8 ∣ r) (z : r ≠ 0) {v} (h : v ∈ closu
   exact e' ▸ IsThetaConeSymmetry.map m _ (mem_thetaImage_of_mem_closure d z q
     (IsThetaConeSymmetry.support_of_symmetry_support m (by rwa [e'])))
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -211,7 +211,7 @@ section
 open ArithBounds.EffectiveBounds
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -295,7 +295,7 @@ theorem exists_computable_vanishing_order_bound : ∃ A : ℕ → ℕ, Computabl
     norm_num)).const_mul
     S).mul_const (‖thetaValueVector r Ω‖ ^ l)
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -305,7 +305,7 @@ section
 open ArithBounds.EffectiveBounds
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -418,7 +418,7 @@ theorem exists_computable_coeff_vanishing_bound : ∃ A : ℕ → ℕ, Computabl
   have := k u o
   rwa [e, ← End.mul_apply, mul_eq_one_comm.1 i] at this
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 
@@ -428,7 +428,7 @@ section
 open ArithBounds.EffectiveBounds ArithBounds.IsDecidableDiophantine
 open Module Matrix
 noncomputable section
-namespace ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+namespace ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 variable {g r : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -519,7 +519,7 @@ theorem linearIndependent_card_bound :
   exact this.trans (Nat.mul_le_mul (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
     (Nat.pow_le_pow_left (by nlinarith) _))
 
-end ArithBounds.CoordinateBoundParameters.HasJacobianPowerIdentity.Cone
+end ArithBounds.CoordinateBoundParameters.oddChar.Cone
 
 end
 

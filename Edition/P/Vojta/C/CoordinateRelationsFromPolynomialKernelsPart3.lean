@@ -12,7 +12,7 @@ public import P.Arithmetic.V.VanishingOfLowestDegreeCoefficients
 public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.Main7.SubstMap
 open StatementData MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -350,4 +350,4 @@ theorem coordinate_relation_of_kernel_bound : RegularPointHeightFromSmallSolutio
   exact ⟨H, hHNonneg, hHDegree.trans hMulDLeGPrime,
     fun α => (hHRel α).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hGLeGPrime) hr0), hHSpec⟩
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

@@ -30,7 +30,8 @@ theorem branch_restrict_apply (T : StructuralData B Z W V X) (node : A → B) (c
     (θ : B → Z × M → ℚ) (x : ∀ p, sumFamily X (fun _ : A => M) p) :
     (T.attachLabels node choices).weightedContraction u θ x = ∑ m ∈ Fintype.piFinset choices, if ∀ a, x (.inr a) = m (node a) then
       T.weightedContraction (fun b z => u b (z, m b)) (fun b z => θ b (z, m b)) fun v => x (.inl v) else 0 := by
-  rw [StructuralData.weightedContraction, ← (Equiv.arrowProdEquivProdArrow B (fun _ => Z) fun _ => M).symm.sum_comp, Fintype.sum_prod_type,
+  rw [StructuralData.weightedContraction, ← (Equiv.arrowProdEquivProdArrow B (fun _ => Z) fun _ =>
+      M).symm.sum_comp, Fintype.sum_prod_type,
     sum_comm, ← sum_subset (subset_univ (Fintype.piFinset choices))]
   · refine sum_congr rfl fun m hm => ?_
     rw [Fintype.mem_piFinset] at hm
@@ -130,8 +131,10 @@ theorem exists_tensorPow_placementBound (F : TensorValuation Q) (T : StructuralD
     ring
 
 omit [Fintype W] in
-theorem placementBound_convex_comb {F : Flat} {y : V → EuclideanPlane} {node : A → B} {pos pos' : A → EuclideanPlane} {s s' τ : ℝ} {r r' : B → ℝ}
-    (h : HasLabelCostBound F.toTensorValuation T y node pos s r) (h' : HasLabelCostBound F.toTensorValuation T y node pos' s' r') (h0 : 0 ≤ τ)
+theorem placementBound_convex_comb {F : Flat} {y : V → EuclideanPlane} {node : A → B} {pos pos' : A →
+    EuclideanPlane} {s s' τ : ℝ} {r r' : B → ℝ}
+    (h : HasLabelCostBound F.toTensorValuation T y node pos s r) (h' : HasLabelCostBound F.toTensorValuation
+        T y node pos' s' r') (h0 : 0 ≤ τ)
     (h1 : τ ≤ 1) : HasLabelCostBound F.toTensorValuation T y node (fun a => (1 - τ) • pos a + τ • pos' a) ((1 - τ) * s + τ * s')
       fun b => (1 - τ) * r b + τ * r' b := by
   intro M _ choices u θ hTheta

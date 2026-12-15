@@ -7,7 +7,7 @@ import P.AdditionalResults.C.ComplexLinearityOnRationalPeriods
 import P.AdditionalResults.B.BlockDecompositionOfPeriodSpaces
 import P.AdditionalResults.E.EtaleIdentityChartsAndDimension
 
-open Module Matrix Transcendence.K flagWeightsSatisfy BoundedRepresentation
+open Module Matrix Transcendence.K Torsion5 Jacobian2
 open AbelianVarietyArithmetic
 open scoped InnerProductSpace
 noncomputable section

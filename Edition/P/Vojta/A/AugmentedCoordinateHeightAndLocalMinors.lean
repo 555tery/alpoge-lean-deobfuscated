@@ -182,14 +182,14 @@ private theorem exists_minors_bounding_place_log_norm_sum {F : Type} [Field F] [
       logHeight (augmentedCoordinates3 x) - ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
         importedCharts.logNorm2 w ≤ placeLogSum (tangentLogMinor (augmentedCoordinates3 x) augmentedTangent) (fun I s => augmentedCoordinates3 x (I s)) a b := by
   set z := augmentedCoordinates3 x with hDef9
-  set P := ∏ k, z k with hPEq
+  set P := ∏ k, z k with hPDef10
   have hP : P ≠ 0 := Finset.prod_ne_zero_iff.2 fun k _ => hz k
   set J : Option (Fin n) → F := fun k => z k / P with hJDef2
   have hJNeZero : ∀ k, J k ≠ 0 := fun k => div_ne_zero (hz k) hP
   have hJ' : ∀ k, tangentLogMinor z augmentedTangent (omitIndex k) = J k := tangent_log_minor_omit_index_eq_div_prod z hz
-  choose selectedPoint hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
+  choose maxIndex2 hkv using fun v : InfinitePlace F => exists_eq_ciSup_of_finite (f := fun k => v (J k))
   choose kw hWeightAux2 using fun w : FinitePlace F => exists_eq_ciSup_of_finite (f := fun k => w (J k))
-  refine ⟨fun v => omitIndex (selectedPoint v), fun w => omitIndex (kw w), fun v => by rw [hJ']; exact hJNeZero _,
+  refine ⟨fun v => omitIndex (maxIndex2 v), fun w => omitIndex (kw w), fun v => by rw [hJ']; exact hJNeZero _,
     fun w => by rw [hJ']; exact hJNeZero _, ?_⟩
   have hfin := finite_nonunit_places_augmented_coords x hz
   set S := hfin.toFinset with hS
@@ -204,7 +204,7 @@ private theorem exists_minors_bounding_place_log_norm_sum {F : Type} [Field F] [
     | some i => exact hw.2 i
   have hJSupOne : ∀ w ∉ S, ⨆ k, w (J k) = 1 := by
     intro w hw
-    have hwP : w P = 1 := by rw [hPEq, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
+    have hwP : w P = 1 := by rw [hPDef10, map_prod]; exact Finset.prod_eq_one fun k _ => hzUnitOutside w hw k
     simp [hJDef2, map_div₀, hzUnitOutside w hw, hwP]
   have hInfSupPos : ∀ v : InfinitePlace F, 0 < ⨆ k, v (J k) := fun v =>
     (v.pos_iff.2 (hJNeZero none)).trans_le (le_ciSup (f := fun k => v (J k)) (Finite.bddAbove_range _) none)
@@ -315,8 +315,8 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
     exact ⟨H, hHNonneg, bounded_mono114 hErrorBound (growth_add_two_sq_le_lift hL g), hHx⟩
   right
   obtain ⟨a, b, ha, hb, hLow4⟩ := exists_minors_bounding_place_log_norm_sum x hz
-  have hInd2 := imported_bound_spec a b ha hb
-  simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hInd2
+  have hSumEq := imported_bound_spec a b ha hb
+  simp only [Fintype.sum_sum_type, Sum.elim_inl, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hSumEq
   set Y := logHeight (Fin.cons 1 x : Fin (n + 1) → F)
   set N := ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1), importedCharts.logNorm2 w
   set d := finrank ℚ F
@@ -329,32 +329,32 @@ theorem tuple_height_of_quotient_jacobian : TupleHeightOfQuotientJacobian := by
   have hS1 : ∑ i, logHeight₁ (x i) ≤ n * Y := by
     simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => log_height_one_le_log_height_cons_one x i
   have hc := log_height_cons_one_le_augmented_height x
-  have hlog : Real.log (n + 1) ≤ n + 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
+  have hLogLeSucc : Real.log (n + 1) ≤ n + 1 := (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
   have hC := twice_linear_add_growth_sq_le_lift hL hn d
   set C0 : ℝ := (G ((g + 2) ^ 2 + d) : ℝ) with hCNonneg
   set α : ℝ := 1 / ((((g + 2) ^ 2 : ℕ) : ℝ) + 1) with hAlphaEq2
   have hα0 : 0 ≤ α := by positivity
-  have hNormPos8 : α * n ≤ 1 / (g + 2) := by
+  have hAlphaN : α * n ≤ 1 / (g + 2) := by
     have hng : (n : ℝ) * (g + 2) ≤ (((g + 2) ^ 2 : ℕ) : ℝ) + 1 := by
       have : n * (g + 2) ≤ (g + 2) ^ 2 + 1 := by nlinarith
       exact_mod_cast this
     rw [hAlphaEq2, one_div_mul_eq_div, div_le_div_iff₀ (by positivity) (by positivity)]
     linarith
-  have hScaledSum : α * ∑ i, logHeight₁ (x i) ≤ 1 / (g + 2) * Y :=
-    (mul_le_mul_of_nonneg_left hS1 hα0).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hNormPos8 hY)
+  have hAlphaSum : α * ∑ i, logHeight₁ (x i) ≤ 1 / (g + 2) * Y :=
+    (mul_le_mul_of_nonneg_left hS1 hα0).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hAlphaN hY)
   set K : ℝ := d * Real.log (n + 1) + C0 * (1 + L) with hKEq
   have hK0 : 0 ≤ K := by
     have : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
     positivity
-  have hYLe4 : Y - 1 / (g + 2) * Y ≤ N + K := by
+  have hYSub : Y - 1 / (g + 2) * Y ≤ N + K := by
     have := hc
     linarith
-  have hYAux : Y ≤ (1 + 1 / (g + 1 : ℝ)) * (N + K) := by
-    have auxiliaryBlockCompatibility : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
+  have hYLe : Y ≤ (1 + 1 / (g + 1 : ℝ)) * (N + K) := by
+    have hYEq : Y = (1 + 1 / (g + 1 : ℝ)) * (Y - 1 / (g + 2) * Y) := by
       field_simp
       ring
-    rw [auxiliaryBlockCompatibility]
-    exact mul_le_mul_of_nonneg_left hYLe4 (by positivity)
+    rw [hYEq]
+    exact mul_le_mul_of_nonneg_left hYSub (by positivity)
   have hdAux2 : (d : ℝ) * Real.log (n + 1) ≤ d * (n + 1) * (1 + L) := by
     rw [mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg d)

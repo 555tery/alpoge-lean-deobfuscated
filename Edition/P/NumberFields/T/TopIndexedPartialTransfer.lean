@@ -84,14 +84,14 @@ theorem partialShear_add_single3 [DecidableEq ι] (u : ℤ) (c : SignedDigitExpa
       by_cases hb : x.1 = β
       · subst hb
         have hNonzero : top K τ (G.SignedDigitExpansion.slot x.1) ≠ c x.1 + 1 + x.2 := fun he => hx (by
-          rw [← additionLawsExistIff.chainIndexInl x (by omega), he, Nat.add_sub_cancel])
+          rw [← additionLawsExistIff.hTop13 x (by omega), he, Nat.add_sub_cancel])
         simp only [Pi.add_apply, Pi.single_eq_same]
         omega
       · simp [hb]
 
 end
 
-theorem hasSmallDisplacement_partialShear [Fintype ι] [DecidableEq ι] (hMonoInput : singleStepContractionLaws) {K : ValueContext A n}
+theorem hasSmallDisplacement_partialShear [Fintype ι] [DecidableEq ι] (hDecomp33 : singleStepContractionLaws) {K : ValueContext A n}
     {dep : ι → ℕ} {τ : ι → ℝ≥0} (additionLawsExistIff : LayeredChainIndexLaws K dep τ) {q : Nat.Primes}
     (Z : LayeredIndex K dep × K.C → IntegerObservable) (pt : A.X q) (u : ℤ)
     {p δ : ℝ} (hDataZ : ∀ α, Loc (Z α))
@@ -99,7 +99,7 @@ theorem hasSmallDisplacement_partialShear [Fintype ι] [DecidableEq ι] (hMonoIn
       HasAdaptedRenamingWithSmallDisplacement Z pt (mapEmptyColumn (singleCoordinateShear (chainIndex K dep τ β (i + 1)) (chainIndex K dep τ β i) u)) p δ) :
     ∀ (N : ℕ) (c : SignedDigitExpansion dep → ℕ), (∀ β, c β ≤ top K τ (G.SignedDigitExpansion.slot β)) → ∑ β, c β = N →
       HasAdaptedRenamingWithSmallDisplacement Z pt (mapEmptyColumn (partialShear5 K dep τ u c)) (N * p) (N * δ) := by
-  obtain ⟨hMono, -, hcomp, -⟩ := hMonoInput Z pt hDataZ
+  obtain ⟨hMono, -, hcomp, -⟩ := hDecomp33 Z pt hDataZ
   intro N
   induction N with
   | zero =>
@@ -119,7 +119,7 @@ theorem hasSmallDisplacement_partialShear [Fintype ι] [DecidableEq ι] (hMonoIn
       by_cases hb : β' = β
       · subst hb; simp [c₀]; omega
       · simp [c₀, hb]
-    have hSumEq2 : ∑ β', c₀ β' = N := by
+    have hSumReduced : ∑ β', c₀ β' = N := by
       have := hsum
       rw [hsplit] at this
       simpa [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single'] using this
@@ -130,7 +130,7 @@ theorem hasSmallDisplacement_partialShear [Fintype ι] [DecidableEq ι] (hMonoIn
       · simp only [c₀, Function.update_of_ne hb]; exact hle β'
     have hDigitSucc : c₀ β + 1 = c β := by simp [c₀]; omega
     have htop : c₀ β + 1 ≤ top K τ (G.SignedDigitExpansion.slot β) := hDigitSucc ▸ hle β
-    have hMapEq := hcomp _ _ _ _ _ _ (ih c₀ hcZeroLe hSumEq2) (hStepDistLe β (c₀ β) htop)
+    have hMapEq := hcomp _ _ _ _ _ _ (ih c₀ hcZeroLe hSumReduced) (hStepDistLe β (c₀ β) htop)
     rw [← empty_slot_lift_comp, ← partialShear_add_single3 additionLawsExistIff u c₀ β htop, ← hsplit] at hMapEq
     convert hMapEq using 1 <;> push_cast <;> ring
 
@@ -138,9 +138,9 @@ end LayeredContractionConclusion
 
 open LayeredContractionConclusion in
 theorem layered_contraction_reduction : partialShearReduction := by
-  intro hBase hMonoInput A n ι _ _ K dep τ hTau hDepSpec q Z pt u p δ hDataZ hp hδ hStepDistLe
+  intro hBase hDecomp33 A n ι _ _ K dep τ hTau hDepSpec q Z pt u p δ hDataZ hp hδ hStepDistLe
   have additionLawsExistIff := hBase K dep τ hTau hDepSpec
-  obtain ⟨-, hmono, -, -⟩ := hMonoInput Z pt hDataZ
+  obtain ⟨-, hmono, -, -⟩ := hDecomp33 Z pt hDataZ
   have hN : ∑ β : SignedDigitExpansion dep, top K τ (G.SignedDigitExpansion.slot β) ≤ K.Q ^ 15 :=
     calc ∑ β : SignedDigitExpansion dep, top K τ (G.SignedDigitExpansion.slot β) ≤ ∑ _β : SignedDigitExpansion dep, (K.Q ^ 13 + 1) :=
           Finset.sum_le_sum fun β _ => (additionLawsExistIff.top_mem _).2.2.1
@@ -148,7 +148,7 @@ theorem layered_contraction_reduction : partialShearReduction := by
       _ ≤ K.Q ^ 15 := additionLawsExistIff.card.2.1
   have hN' : ((∑ β : SignedDigitExpansion dep, top K τ (G.SignedDigitExpansion.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
     exact_mod_cast hN
-  have hMapEq := hasSmallDisplacement_partialShear hMonoInput additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
+  have hMapEq := hasSmallDisplacement_partialShear hDecomp33 additionLawsExistIff Z pt u hDataZ (fun β i hi => hStepDistLe β i hi) _
     (fun β => top K τ (G.SignedDigitExpansion.slot β)) (fun _ => le_rfl) rfl
   rw [partialTransfer_top_eq_chainPowerSum] at hMapEq
   exact hmono _ _ _ _ _ hMapEq (mul_le_mul_of_nonneg_right hN' hp)

@@ -15,7 +15,8 @@ namespace AuxiliaryTheory.SignedSumProduct.DecodeBudget
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -77,11 +78,13 @@ end
 
 variable [Val] {D j l s : ℕ} {M : Type} [Fintype M] {row : Bool} {ψ : (Fin 4 → Fin 4 → LatticeExpression l) → LaurentPoly}
 
-def HasBoundedSideFactorization (D j s : ℕ) (row : Bool) (M : Type) [Fintype M] (ψ : (Fin 4 → Fin 4 → LatticeExpression l) → LaurentPoly) : Prop :=
+def HasBoundedSideFactorization (D j s : ℕ) (row : Bool) (M : Type) [Fintype M] (ψ : (Fin 4 → Fin 4 →
+    LatticeExpression l) → LaurentPoly) : Prop :=
   ∃ B : Bool → (Bool × Fin 4 ⊕ M → LatticeExpression l) → LaurentPoly, (∀ sd, IsBoundedCubeFunction D j s (B sd)) ∧
     ∀ x, ψ x = ∑ θ, ∏ sd, B sd (Sum.elim (fun p => x (sideVertex row sd p.1) p.2) θ)
 
-lemma HasBoundedSideFactorization.mono {s' : ℕ} (h : HasBoundedSideFactorization D j s row M ψ) (hs : s ≤ s') : HasBoundedSideFactorization D j s' row M ψ :=
+lemma HasBoundedSideFactorization.mono {s' : ℕ} (h : HasBoundedSideFactorization D j s row M ψ) (hs : s ≤ s') :
+    HasBoundedSideFactorization D j s' row M ψ :=
   let ⟨B, h1, h2⟩ := h; ⟨B, fun sd => (h1 sd).mono hs, h2⟩
 
 lemma HasBoundedSideFactorization.combinedTensor (h : HasBoundedSideFactorization D j s row M ψ) :
@@ -92,7 +95,8 @@ lemma HasBoundedSideFactorization.combinedTensor (h : HasBoundedSideFactorizatio
     (by rintro (p | m) <;> exact IsCoordinateOrZero.coord3 _)
   exact ((IsBoundedCubeFunction.abelianProd side).sum2.mono (by simp)).congr fun a => h2 _
 
-lemma HasBoundedSideFactorization.of_bounded_tensor_card_eight (h : IsBoundedCubeFunction D j s fun a : Fin 4 × Fin 4 → LatticeExpression l => ψ fun v t => a (v, t)) (hM : card M = 8) :
+lemma HasBoundedSideFactorization.of_bounded_tensor_card_eight (h : IsBoundedCubeFunction D j s fun a : Fin 4 × Fin 4 →
+    LatticeExpression l => ψ fun v t => a (v, t)) (hM : card M = 8) :
     HasBoundedSideFactorization D j (s + 8 * 2 ^ l) row M ψ := by
   let q : Bool × Fin 4 ≃ M := Fintype.equivOfCardEq (by simp [hM])
   let z : Fin 4 → Fin 4 → Bool × Fin 4 ⊕ M := fun v t =>
@@ -108,10 +112,12 @@ lemma HasBoundedSideFactorization.of_bounded_tensor_card_eight (h : IsBoundedCub
 abbrev VertexInputIndex := Option (Fin 4 ⊕ Bool × Fin 5)
 def evaluate2 {W : Type} (θ : W) (x : Fin 4 → W) (u : Bool → Fin 5 → W) : VertexInputIndex → W :=
   fun o => o.elim θ (Sum.elim x fun p => u p.1 p.2)
-def fourVertexContraction (B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly) (x : Fin 4 → Fin 4 → LatticeExpression l) : LaurentPoly :=
+def fourVertexContraction (B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly) (x : Fin 4 →
+    Fin 4 → LatticeExpression l) : LaurentPoly :=
   ∑ θ, ∑ u : Fin 4 → Fin 5 → LatticeExpression l, ∏ v, B v (evaluate2 θ (x v) fun c => u (sharedEdgeIndex v c))
 
-def sideContraction (B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly) (row sd : Bool) (x : Bool × Fin 4 → LatticeExpression l)
+def sideContraction (B : Fin 4 → (VertexInputIndex → LatticeExpression l) → LaurentPoly) (row sd : Bool) (x :
+    Bool × Fin 4 → LatticeExpression l)
     (z : Option (Bool × Fin 5) → LatticeExpression l) : LaurentPoly :=
   ∑ i : Fin 5 → LatticeExpression l, ∏ b, B (sideVertex row sd b)
     (evaluate2 (z none) (fun t => x (b, t)) fun c => if c = row then i else fun q => z (some (b == sd, q)))
@@ -141,7 +147,8 @@ lemma side_contraction_bound (hB : ∀ v, IsBoundedCubeFunction D j s (B v)) (ga
   exact ((IsBoundedCubeFunction.abelianProd hRowComp).sum2.mono (by simp)).congr fun a => rfl
 
 omit [Val] in
-lemma shared_input_zero_off_support {isActiveSlot : Fin 5 → Prop} (h0 : ∀ v y, B v y ≠ 0 → ∀ q, ¬ isActiveSlot q → y (some (.inr (!row, q))) = 0)
+lemma shared_input_zero_off_support {isActiveSlot : Fin 5 → Prop} (h0 : ∀ v y, B v y ≠ 0 → ∀ q, ¬ isActiveSlot q →
+    y (some (.inr (!row, q))) = 0)
     {x z} (h : sideContraction B row false x z ≠ 0) (t : Bool) {q : Fin 5} (hq : ¬ isActiveSlot q) : z (some (t, q)) = 0 := by
   obtain ⟨i, -, hi⟩ := exists_ne_zero_of_sum_ne_zero h
   have := h0 _ _ (prod_ne_zero_iff.1 hi (!t) (mem_univ _)) q hq

@@ -22,8 +22,8 @@ theorem sum_pow_mul_pow_le_sub {M t : ℝ} (hM : 0 ≤ M) (ht : 2 * M ≤ t) (n 
       rw [show n + 1 - k = n - k + 1 by have := mem_range.1 hk; omega, pow_succ']
       ring
     have h₁ := mul_le_mul_of_nonneg_left ih hM
-    have hPos12 : 0 ≤ t := by linarith
-    have h₂ := mul_le_mul_of_nonneg_right ht (pow_nonneg hPos12 n)
+    have htNonneg : 0 ≤ t := by linarith
+    have h₂ := mul_le_mul_of_nonneg_right ht (pow_nonneg htNonneg n)
     rw [sum_range_succ, hs, Nat.add_sub_cancel_left, pow_one, pow_succ, pow_succ]
     nlinarith
 
@@ -55,18 +55,18 @@ theorem infinite_place_trace_bound : InfinitePlaceTraceBound := by
   let _ : Algebra F ℂ := w.embedding.toAlgebra
   have hσ : ∀ σ : E →ₐ[F] ℂ, ‖σ (ω * x)‖ ≤ R * (2 * M) := by
     intro σ
-    have hAuxBound6 : InfinitePlace.mk ((σ : E →+* ℂ).comp (algebraMap F E)) = w := by
+    have hPlaceEq : InfinitePlace.mk ((σ : E →+* ℂ).comp (algebraMap F E)) = w := by
       have he : (σ : E →+* ℂ).comp (algebraMap F E) = w.embedding := by
         ext a
         exact σ.commutes a
       rw [he, InfinitePlace.mk_embedding]
-    obtain ⟨hC, hω⟩ := hτ σ hAuxBound6
-    have hSigmaEq2 : σ x ^ n + ∑ k, σ (C k) * σ x ^ (k : ℕ) = 0 := by
+    obtain ⟨hC, hω⟩ := hτ σ hPlaceEq
+    have hRootEq : σ x ^ n + ∑ k, σ (C k) * σ x ^ (k : ℕ) = 0 := by
       have := congrArg σ hx
       simpa only [map_add, map_pow, map_sum, map_mul, map_zero] using this
-    have hxM := norm_root_le_twice_bound (fun k => σ (C k)) (σ x) hM (fun k => hC k) hSigmaEq2
+    have hBound := norm_root_le_twice_bound (fun k => σ (C k)) (σ x) hM (fun k => hC k) hRootEq
     rw [map_mul, norm_mul]
-    exact mul_le_mul hω hxM (norm_nonneg _) ((norm_nonneg _).trans hω)
+    exact mul_le_mul hω hBound (norm_nonneg _) ((norm_nonneg _).trans hω)
   have hsum := trace_eq_sum_embeddings ℂ (K := F) (L := E) (x := ω * x)
   have hw : w (Algebra.trace F E (ω * x)) = ‖algebraMap F ℂ (Algebra.trace F E (ω * x))‖ :=
     (InfinitePlace.norm_embedding_eq w _).symm

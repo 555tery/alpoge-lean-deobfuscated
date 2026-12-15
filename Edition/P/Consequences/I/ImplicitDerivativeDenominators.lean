@@ -14,14 +14,14 @@ noncomputable section
 namespace ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates
 open NumberField Height Module MvPolynomial ArithmeticCore.V.Vojta
 
-private def jacobianMinor2 {ι : Type} (T : Finset ι) (residueMap : ι → MvPolynomial ι ℤ) :
+private def jacobianMinor2 {ι : Type} (T : Finset ι) (polys5 : ι → MvPolynomial ι ℤ) :
     Matrix {i : ι // i ∉ T} {i : ι // i ∉ T} (MvPolynomial ι ℤ) :=
-  fun i j => pderiv (j : ι) (residueMap i)
+  fun i j => pderiv (j : ι) (polys5 i)
 
 private def implicitDerivNumerator {ι : Type} [Fintype ι] [DecidableEq ι] (T : Finset ι)
-    (residueMap : ι → MvPolynomial ι ℤ) (t : T) (j : ι) : MvPolynomial ι ℤ :=
-  if hj : j ∈ T then (if j = (t : ι) then (jacobianMinor2 T residueMap).det else 0)
-  else ∑ i, (jacobianMinor2 T residueMap).adjugate ⟨j, hj⟩ i * -pderiv (t : ι) (residueMap i)
+    (polys5 : ι → MvPolynomial ι ℤ) (t : T) (j : ι) : MvPolynomial ι ℤ :=
+  if hj : j ∈ T then (if j = (t : ι) then (jacobianMinor2 T polys5).det else 0)
+  else ∑ i, (jacobianMinor2 T polys5).adjugate ⟨j, hj⟩ i * -pderiv (t : ι) (polys5 i)
 
 private theorem bounded_adjugate_entry2 {σ n : Type} [Fintype n] [DecidableEq n] {g : ℕ}
     (M : Matrix n n (MvPolynomial σ ℤ)) (h : ∀ i j, Bounded2 g (M i j)) (i j : n) :
@@ -38,11 +38,11 @@ private theorem bounded_adjugate_entry2 {σ n : Type} [Fintype n] [DecidableEq n
   · exact h a b
 
 theorem exists_bounded_implicit_derivative {ι F : Type} [Fintype ι] [Field F]
-    (T : Finset ι) (residueMap : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : IsRegularSystemAt T residueMap x) (m : ℕ)
-    (hm : ∀ i ∉ T, Bounded2 m (residueMap i)) (hcard : Fintype.card ι ≤ m)
+    (T : Finset ι) (polys5 : ι → MvPolynomial ι ℤ) (x : ι → F) (hx : IsRegularSystemAt T polys5 x) (m : ℕ)
+    (hm : ∀ i ∉ T, Bounded2 m (polys5 i)) (hcard : Fintype.card ι ≤ m)
     (w : ι → MvPowerSeries T F)
-    (hTEstimate : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
-    (hw : ∀ i ∉ T, aeval w (residueMap i) = 0) :
+    (hShiftX3 : ∀ t : T, w t = algebraMap F (MvPowerSeries T F) (x t) + MvPowerSeries.X t)
+    (hw : ∀ i ∉ T, aeval w (polys5 i) = 0) :
     ∃ (leftKer : MvPolynomial ι ℤ) (N : T → ι → MvPolynomial ι ℤ), Bounded2 (4 * (m + 1) ^ 2) leftKer ∧
       (∀ t j, Bounded2 (4 * (m + 1) ^ 2) (N t j)) ∧ aeval x leftKer ≠ 0 ∧
       ∀ t j, aeval w leftKer * MvPowerSeries.pderiv t (w j) = aeval w (N t j) := by
@@ -52,17 +52,17 @@ theorem exists_bounded_implicit_derivative {ι F : Type} [Fintype ι] [Field F]
   have hnum : k * (2 * m + k) + 2 * m + k ≤ 4 * (m + 1) ^ 2 := by
     have := Nat.mul_le_mul hk (Nat.add_le_add_left hk (2 * m))
     nlinarith
-  have hIndexJ : ∀ i j, Bounded2 (2 * m) (jacobianMinor2 T residueMap i j) :=
+  have hIndexJ : ∀ i j, Bounded2 (2 * m) (jacobianMinor2 T polys5 i j) :=
     fun i j => Bounded2.pderiv2 _ (hm i i.2)
-  have hDetAux4 : Bounded2 (k * (2 * m + k)) (jacobianMinor2 T residueMap).det := Bounded2.det _ hIndexJ
-  refine ⟨(jacobianMinor2 T residueMap).det, implicitDerivNumerator T residueMap, Bounded2.mono (by omega) hDetAux4, ?_, ?_, ?_⟩
+  have hDetAux4 : Bounded2 (k * (2 * m + k)) (jacobianMinor2 T polys5).det := Bounded2.det _ hIndexJ
+  refine ⟨(jacobianMinor2 T polys5).det, implicitDerivNumerator T polys5, Bounded2.mono (by omega) hDetAux4, ?_, ?_, ?_⟩
   · intro t j
     unfold implicitDerivNumerator
     split_ifs with hj hjAux
     · exact Bounded2.mono (by omega) hDetAux4
     · exact bounded_zero _
     · have := Bounded2.sum2 (Finset.univ : Finset {i : ι // i ∉ T})
-        (fun i => (jacobianMinor2 T residueMap).adjugate ⟨j, hj⟩ i * -pderiv (t : ι) (residueMap i))
+        (fun i => (jacobianMinor2 T polys5).adjugate ⟨j, hj⟩ i * -pderiv (t : ι) (polys5 i))
         (fun i _ => Bounded2.mul (bounded_adjugate_entry2 _ hIndexJ _ _)
           (Bounded2.neg2 (Bounded2.pderiv2 _ (hm i i.2))))
       rw [Finset.card_univ] at this
@@ -85,10 +85,10 @@ theorem exists_bounded_implicit_derivative {ι F : Type} [Fintype ι] [Field F]
     funext j
     simpa [u, j.2] using congrFun hu j
   · intro t j
-    set J' := (aeval w).mapMatrix (jacobianMinor2 T residueMap) with hJ'
+    set J' := (aeval w).mapMatrix (jacobianMinor2 T polys5) with hJ'
     have hCardLe : ∀ l : T, MvPowerSeries.pderiv t (w l) = if l = t then 1 else 0 := by
       intro l
-      rw [hTEstimate l, map_add, Derivation.map_algebraMap, zero_add, MvPowerSeries.pderiv_X,
+      rw [hShiftX3 l, map_add, Derivation.map_algebraMap, zero_add, MvPowerSeries.pderiv_X,
         Pi.single_apply]
     unfold implicitDerivNumerator
     split_ifs with hj hjAux
@@ -97,9 +97,9 @@ theorem exists_bounded_implicit_derivative {ι F : Type} [Fintype ι] [Field F]
     · rw [show w j = w (⟨j, hj⟩ : T) from rfl, hCardLe]
       simp [Subtype.ext_iff, hjAux]
     have hComponents : Matrix.mulVec J' (fun j : {i : ι // i ∉ T} => MvPowerSeries.pderiv t (w j)) =
-        fun i : {i : ι // i ∉ T} => -aeval w (pderiv (t : ι) (residueMap i)) := by
+        fun i : {i : ι // i ∉ T} => -aeval w (pderiv (t : ι) (polys5 i)) := by
       funext i
-      have hc := pderiv_aeval (residueMap i) w t
+      have hc := pderiv_aeval (polys5 i) w t
       rw [hw i i.2, map_zero, ← Fintype.sum_subtype_add_sum_subtype (· ∈ T)] at hc
       simp only [hCardLe, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
         ite_true] at hc

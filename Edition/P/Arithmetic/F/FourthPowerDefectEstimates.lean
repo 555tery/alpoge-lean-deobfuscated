@@ -21,7 +21,8 @@ theorem z_pow_four_sub_one_factor (N : NormalForm2 C μ φ a δ) : C.z ^ 4 - 1 =
   rw [N.hz]
   linear_combination (μ * a * (2 + μ ^ 4 * φ ^ 8) + 3 * μ ^ 2 * a ^ 2 + μ ^ 3 * a ^ 3 * (2 + μ ^ 4 * φ ^ 8)) * N.two
 
-theorem fourth_pow_difference_factorization (N : NormalForm2 C μ φ a δ) : ∃ r, C.x ^ 4 + 1 - T ^ 4 - C.z ^ 4 = μ ^ 4 * φ ^ 4 * (δ ^ 4 + φ ^ 4 * μ ^ 2 * r) := by
+theorem fourth_pow_difference_factorization (N : NormalForm2 C μ φ a δ) : ∃ r, C.x ^ 4 + 1 - T ^ 4 - C.z ^ 4 =
+    μ ^ 4 * φ ^ 4 * (δ ^ 4 + φ ^ 4 * μ ^ 2 * r) := by
   obtain ⟨r, hr⟩ := quartic_gap_expansion μ (φ ^ 8) a (φ * δ) T N.two
   rw [← N.hz, ← N.hx] at hr
   exact ⟨r, by linear_combination hr + μ ^ 2 * r * N.two⟩

@@ -249,7 +249,7 @@ private theorem dim_prod_kernel_inf_graded_le (T : Finset (WittPolynomials.Coord
     · exact inf_le_left.trans (inf_le_right.trans
         (S.m.a.G.sub_mono_on_support fun d hd _ => ⟨hd.1 β (Finset.mem_insert_self _ _), hd.2⟩))
 
-theorem kernel : size2 (S.nsmul_eq_zero_of_mem_kernel ⊓ S.m.a.G.sub2 {d | ∀ β, S.relativeDimensionGain d β ≤ S.sizeCeiling}) ≤
+theorem kernel : size2 (S.monomialActionKernel ⊓ S.m.a.G.sub2 {d | ∀ β, S.relativeDimensionGain d β ≤ S.sizeCeiling}) ≤
     5 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) := by
   refine le_trans (dim_mono (inf_le_inf_left _ (S.m.a.G.sub_mono_on_support fun d hd _ => ?_)))
     ((S.dim_prod_kernel_inf_graded_le Finset.univ).trans_eq ?_)

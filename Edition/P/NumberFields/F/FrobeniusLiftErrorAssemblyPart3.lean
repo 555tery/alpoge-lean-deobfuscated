@@ -91,7 +91,7 @@ private theorem chain_count_le_U {Q V U n p r j : ℕ} (hq : 100 ≤ Q) (hj : j 
     _ ≤ U := hU
 
 private theorem combined_lift_error_le {q u v l J κ c X a z : ℝ} (hq : 100 ≤ q) (hu : 1 ≤ u)
-    (hc : c * v * q ^ 95 ≤ u) (hc0 : 0 ≤ c) (hWitness : 0 ≤ v) (hIndexJ : 0 ≤ J) (hKappaPos : 0 ≤ κ)
+    (hc : c * v * q ^ 95 ≤ u) (hc0 : 0 ≤ c) (hWitness : 0 ≤ v) (hIndexJ : 0 ≤ J) (hKappaNonneg8 : 0 ≤ κ)
     (hκ : κ ≤ 2 / 5 * l ^ 2) (ha0 : 0 ≤ a) (ha : a ≤ q) (hX : X * q ^ 95 ≤ 3 * J) :
     κ * (a * (z + X)) + c * (l ^ 2 * (v * J) / u) + c * (l ^ 2 * (v * J) / u ^ 3) ≤
       a * κ * z + l / q ^ 90 * l * J := by
@@ -166,7 +166,7 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction2 := by
       _ = t ^ 3 := by ring
       _ ≤ t ^ 49 := pow_le_pow_right₀ hOneLeT4 (by norm_num)
       _ ≤ J := hTPowLeJ
-  have hKappaPos : 0 ≤ S.κ := le_trans (by positivity) hL.lam.2.1
+  have hKappaNonneg8 : 0 ≤ S.κ := le_trans (by positivity) hL.lam.2.1
   have hx0 : 0 ≤ Ω.x := (Real.log_nonneg (le_max_left _ _)).trans (Ω.le.1 ∅)
   have hJPos : 0 < J := lt_of_lt_of_le (by positivity) hTPowLeJ
   refine ⟨fun b z j W hsize hBaseRelation => ?_, fun y z hy hz hx => ?_⟩
@@ -240,7 +240,7 @@ theorem frobenius_lift_assembly_reduction : contextLawsReduction2 := by
     refine ⟨y, labeled_graded_family_mono hy1 ?_, is_witt_representation_mono hMost hDistBound9 S hy2 (mul_div_pow_five_le_div_pow_ninety hOneLeQ hU (NNReal.coe_nonneg _) hcU)
       le_rfl (mul_rpow_le_pow_six_div_pow_twenty hOneLeQ hU hUPowLeJ hcU)⟩
     have key := combined_lift_error_le (q := Q) (u := U) (v := V) (l := (S.lam : ℝ)) (J := J) (κ := S.κ) (c := c)
-      (a := ((j : ℕ) : ℝ) + 1) (z := z) hq hOneLeU hcR (Nat.cast_nonneg _) (Nat.cast_nonneg _) hJNonneg hKappaPos hL.lam.2.2 ha0 hJCastAddOneLeQ hX
+      (a := ((j : ℕ) : ℝ) + 1) (z := z) hq hOneLeU hcR (Nat.cast_nonneg _) (Nat.cast_nonneg _) hJNonneg hKappaNonneg8 hL.lam.2.2 ha0 hJCastAddOneLeQ hX
     rw [Nat.cast_succ]
     exact key
   · obtain ⟨c, h1, h2, h3⟩ := Ω.coeffRepresentation y z hy hz hx

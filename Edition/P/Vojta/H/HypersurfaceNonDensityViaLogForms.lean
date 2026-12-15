@@ -67,10 +67,10 @@ theorem algebraicIndependent_of_dual_derivs {K : Type*} [Field K] [CharZero K] {
   induction d using Nat.strong_induction_on with
   | _ d ih =>
   intro p hpd hp
-  have hDerivative : ∀ j, pderiv j p = 0 := fun j => by
+  have hPderivZero : ∀ j, pderiv j p = 0 := fun j => by
     by_contra hNonzero
     exact hNonzero (ih _ (hpd ▸ total_degree_pderiv_lt_of_ne_zero6 hNonzero) _ rfl (by rw [hd, hp, map_zero]))
-  have hC := eq_constant_of_pderiv_eq_zero3 hDerivative
+  have hC := eq_constant_of_pderiv_eq_zero3 hPderivZero
   rw [hC, aeval_C] at hp
   rw [hC, (algebraMap ℚ K).injective (hp.trans (map_zero _).symm), C_0]
 
@@ -134,30 +134,30 @@ theorem homogeneous_scaled_substitution {R K σ τ : Type*} [CommSemiring R] [Co
 
 theorem non_density_from_hypersurface_model : NonDensityFromHypersurfaceModel := by
   unfold NonDensityFromHypersurfaceModel ConductorConsequence HypersurfaceNonDensity
-  intro points prime model residue unbounded_specialization_conductor K _ _ n N F hn hnN hF hOff2
+  intro points prime model residue unbounded_specialization_conductor K _ _ n N F hn hnN hF hFProp
   obtain ⟨n', rfl⟩ : ∃ n', n = n' + 2 := ⟨n - 2, by omega⟩
   have hN2 : 2 ≤ N := by omega
-  have hprime : Prime F := prime K (n' + 2) N F hn (by omega) hF hOff2
-  have hlast : pderiv (Fin.last _) F ≠ 0 := pderiv_ne_zero_of_smooth hF hN2 hOff2 _
+  have hprime : Prime F := prime K (n' + 2) N F hn (by omega) hF hFProp
+  have hlast : pderiv (Fin.last _) F ≠ 0 := pderiv_ne_zero_of_smooth hF hN2 hFProp _
   obtain ⟨P, h, ⟨W⟩⟩ := model K n' N F hN2 hF hprime hlast
   subst h
-  have hRename : ∀ h : P.n + 2 = P.n + 2, rename (Fin.cast h) F = F := fun h => by
+  have hRenameCast : ∀ h : P.n + 2 = P.n + 2, rename (Fin.cast h) F = F := fun h => by
     rw [Fin.cast_refl]; exact rename_id_apply F
-  rw [hRename] at W
+  rw [hRenameCast] at W
   have hD0 : eval₂ W.ι W.z (pderiv (Fin.last _) F) ≠ 0 := by
     intro h0
     obtain ⟨q, hq⟩ := (W.generic2 (N - 1) _ hF.pderiv).1 h0
-    have hqPos2 : q ≠ 0 := by rintro rfl; rw [mul_zero] at hq; exact hlast hq
+    have hqNeZero : q ≠ 0 := by rintro rfl; rw [mul_zero] at hq; exact hlast hq
     have h1 := hF.pderiv.totalDegree hlast
-    rw [hq, totalDegree_mul_of_isDomain hprime.ne_zero hqPos2, hF.totalDegree hprime.ne_zero] at h1
+    rw [hq, totalDegree_mul_of_isDomain hprime.ne_zero hqNeZero, hF.totalDegree hprime.ne_zero] at h1
     omega
-  have hGamma : W.γ 0 = 1 := by
-    have := W.hCoordOrOne 0
+  have hGammaZero : W.γ 0 = 1 := by
+    have := W.hXOneOrVar 0
     rw [P.x_zero, W.aeval_sum_eq_zero_iff_coeffs_eq_zero, W.z_zero, mul_one] at this
     exact W.ι.injective (by rw [← this, map_one])
-  have hlog : ∀ i : Fin (P.n + 1), P.IsLogForm2 1 0
+  have hCoordBound : ∀ i : Fin (P.n + 1), P.IsLogForm2 1 0
       (W.z (Fin.castSucc i) / eval₂ W.ι W.z (pderiv (Fin.last _) F)) :=
-    fun i => residue K P N F W (by omega) hF hOff2 (Fin.castSucc i)
+    fun i => residue K P N F W (by omega) hF hFProp (Fin.castSucc i)
   have hind : AlgebraicIndependent ℚ (fun i : Fin P.n =>
       (W.z (Fin.castSucc i.succ) / eval₂ W.ι W.z (pderiv (Fin.last _) F)) /
         (W.z (Fin.castSucc 0) / eval₂ W.ι W.z (pderiv (Fin.last _) F))) := by
@@ -168,7 +168,7 @@ theorem non_density_from_hypersurface_model : NonDensityFromHypersurfaceModel :=
       rw [Fin.castSucc_zero, W.z_zero, div_div_div_cancel_right₀ hD0, div_one]
     rw [this]
     exact algebraicIndependent_of_dual_derivs _ (fun j => P.shiftDerivation j) fun i j => W.dual i j
-  obtain ⟨U, hU⟩ := unbounded_specialization_conductor P 1 _ (by omega) hlog hind K 0
+  obtain ⟨U, hU⟩ := unbounded_specialization_conductor P 1 _ (by omega) hCoordBound hind K 0
   have htc : ∀ y : Fin (P.M + 1) → K, P.truncCount2 y = 0 := by
     intro y
     obtain ⟨j, -⟩ := P.proper
@@ -180,23 +180,23 @@ theorem non_density_from_hypersurface_model : NonDensityFromHypersurfaceModel :=
     rw [finsum_eq_zero_of_forall_eq_zero, zero_div]
     intro v
     simp only [finsum_eq_if, ite_eq_right_iff]
-    intro hWitness
-    obtain ⟨b, hb⟩ := hWitness j
+    intro hExists
+    obtain ⟨b, hb⟩ := hExists j
     rw [W.empty j, hIndexWeightEq, map_one, map_one, pow_zero] at hb
     exact absurd hb (lt_irrefl _)
   have hno : ∀ φ : U.A →ₐ[ℚ] K, False := fun φ => by
     have := hU φ
     rw [htc] at this
     exact lt_irrefl _ this
-  obtain ⟨e, G₀, hG₀, hGAtX, hPeriod⟩ := points P U.A U.mapped_mem_singleton_field U.fg
+  obtain ⟨e, G₀, hG₀, hG0Prop, hG0Last⟩ := points P U.A U.mapped_mem_singleton_field U.fg
   refine ⟨X 0 * eval₂ (C.comp (Int.castRingHom K)) (fun b => C (W.γ b) * X (W.e b)) G₀, ?_, ?_⟩
   · intro hdvd
-    apply hGAtX
-    have hGPrime2 := (isHomogeneous_X K (0 : Fin (P.n + 2))).mul (homogeneous_scaled_substitution (Int.castRingHom K) W.γ W.e hG₀)
-    have := (W.generic2 _ _ hGPrime2).2 hdvd
+    apply hG0Prop
+    have hHomog := (isHomogeneous_X K (0 : Fin (P.n + 2))).mul (homogeneous_scaled_substitution (Int.castRingHom K) W.γ W.e hG₀)
+    have := (W.generic2 _ _ hHomog).2 hdvd
     rw [eval₂_mul, eval₂_X, W.z_zero, one_mul, eval2_scaled_variable_substitution] at this
     rwa [aeval_def, show algebraMap ℤ P.K = W.ι.comp (Int.castRingHom K) from Subsingleton.elim _ _,
-      show P.x = fun b => W.ι (W.γ b) * W.z (W.e b) from funext W.hCoordOrOne]
+      show P.x = fun b => W.ι (W.γ b) * W.z (W.e b) from funext W.hXOneOrVar]
   · intro x hx
     rw [eval_mul, eval_X, eval_scaled_variable_substitution]
     by_cases hx0 : x 0 = 0
@@ -206,22 +206,22 @@ theorem non_density_from_hypersurface_model : NonDensityFromHypersurfaceModel :=
       funext b
       simp only [hy, Pi.smul_apply, smul_eq_mul]
       field_simp
-    have hy0 : y 0 = 1 := by simp [hy, W.aeval_sum_eq_zero_iff_coeffs_eq_zero, hGamma, hx0]
-    have hOn : PreservesHomogeneousRelations P y := by
+    have hy0 : y 0 = 1 := by simp [hy, W.aeval_sum_eq_zero_iff_coeffs_eq_zero, hGammaZero, hx0]
+    have hPY : PreservesHomogeneousRelations P y := by
       intro d p hp hpx
       have hp' := homogeneous_scaled_substitution (algebraMap ℚ K) W.γ W.e hp
       have h1 : eval₂ W.ι W.z (eval₂ (C.comp (algebraMap ℚ K)) (fun b => C (W.γ b) * X (W.e b)) p) = 0 := by
         rw [eval2_scaled_variable_substitution, show W.ι.comp (algebraMap ℚ K) = algebraMap ℚ P.K from RingHom.ext_rat _ _,
-          show (fun b => W.ι (W.γ b) * W.z (W.e b)) = P.x from funext fun b => (W.hCoordOrOne b).symm, ← aeval_def, hpx]
+          show (fun b => W.ι (W.γ b) * W.z (W.e b)) = P.x from funext fun b => (W.hXOneOrVar b).symm, ← aeval_def, hpx]
       obtain ⟨q, hq⟩ := (W.generic2 _ _ hp').1 h1
       have h2 := congrArg (eval x) hq
       rw [eval_mul, hx, zero_mul, eval_scaled_variable_substitution, hxy, eval2_smul_of_homogeneous4 hp] at h2
       rw [aeval_def]
       exact (mul_eq_zero.1 h2).resolve_left (pow_ne_zero _ hx0)
-    have hYAlgOfSize : aeval y G₀ = 0 := by
+    have hG0Root : aeval y G₀ = 0 := by
       by_contra hNonzero
-      obtain ⟨φ, -⟩ := hPeriod K y hy0 hOn hNonzero
+      obtain ⟨φ, -⟩ := hG0Last K y hy0 hPY hNonzero
       exact hno φ
-    rw [hxy, eval2_smul_of_homogeneous4 hG₀, ← algebraMap_int_eq, ← aeval_def, hYAlgOfSize, mul_zero, mul_zero]
+    rw [hxy, eval2_smul_of_homogeneous4 hG₀, ← algebraMap_int_eq, ← aeval_def, hG0Root, mul_zero, mul_zero]
 
 end ArithmeticCore.V.importedCharts

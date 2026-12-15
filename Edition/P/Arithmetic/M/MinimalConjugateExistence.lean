@@ -24,7 +24,8 @@ def ExistsMinimalConjugate : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (δ : ℕ) (f : HomogeneousMap2 F δ), ¬ f.preperiodicCountAtMost 2 →
     ∃ (g : HomogeneousMap2 F δ) (M : GL (Fin 2) F), f.IsConjugateBy g M ∧ isSizeMinimal g
 
-def MinimalConjugateReduction : Prop := FiniteBoundedMapHeightValues → NormalizeThreePreperiodic → ConjugationComposes → ExistsMinimalConjugate
+def MinimalConjugateReduction : Prop := FiniteBoundedMapHeightValues → NormalizeThreePreperiodic →
+    ConjugationComposes → ExistsMinimalConjugate
 
 def MinimalCaseReduction : Prop := CountInvariantUnderConjugation → ExistsMinimalConjugate → MinimalCaseSuffices
 

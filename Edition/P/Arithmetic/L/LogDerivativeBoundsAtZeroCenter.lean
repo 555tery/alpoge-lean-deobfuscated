@@ -18,7 +18,8 @@ variable {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Algebra (PadicAlgCl p) F
 local notation "K" => PadicAlgCl p
 local notation "ι" => algebraMap (PadicAlgCl p) F
 
-theorem AdmissibleRadiusDirection.exists_nearby_admissible_radius {c : K} (h : AdmissibleRadiusDirection c a ρ o) {x y : ℝ} (hx : x < ‖ρ‖) (hy : ‖ρ‖ < y) : ∃ r > 0, x ≤ r ∧ r ≤ y ∧
+theorem AdmissibleRadiusDirection.exists_nearby_admissible_radius {c : K} (h : AdmissibleRadiusDirection c a ρ o)
+    {x y : ℝ} (hx : x < ‖ρ‖) (hy : ‖ρ‖ < y) : ∃ r > 0, x ≤ r ∧ r ≤ y ∧
     (if o then ‖ρ‖ < r else r < ‖ρ‖) ∧ ∀ τ : K, min r ‖ρ‖ < ‖τ‖ → ‖τ‖ < max r ‖ρ‖ → AdmissibleRadius c a τ ∧
       if o then ‖ρ‖ < ‖τ‖ ∧ ‖τ‖ < y else x < ‖τ‖ ∧ ‖τ‖ < ‖ρ‖ := by
   have p0 : 0 < ‖ρ‖ := norm_pos_iff.2 h.2.1
@@ -47,8 +48,10 @@ theorem AdmissibleRadiusDirection.exists_nearby_admissible_radius {c : K} (h : A
     exact ⟨h.admissible_of_larger_radius t t'.2, t, t'.1⟩
 
 variable (A j) in
-theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A.c j) 0 ρ) (S : DirectionalValuationSystem p K F D) (d : S.Dir)
-    (h0 : S.projectedUnitValuation = (A.H j).v 0 ρ) (hw : IsDirectionalGermValuation A j 0 ρ o (S.w d)) : IsLogDerivativeCompatible S d := by
+theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A.c j) 0 ρ) (S :
+    DirectionalValuationSystem p K F D) (d : S.Dir)
+    (h0 : S.projectedUnitValuation = (A.H j).v 0 ρ) (hw : IsDirectionalGermValuation A j 0 ρ o (S.w d)) :
+        IsLogDerivativeCompatible S d := by
   obtain ⟨hKappa, hKappaPos, hst⟩ := A.one4 j
   simp only [if_neg hc] at hst
   have p0 : 0 < ‖ρ‖ := norm_pos_iff.2 h.2.1
@@ -61,8 +64,10 @@ theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A
     intro g hg τ hτ
     obtain ⟨P, Q, hs, -⟩ := (A.H j).split g hg
     obtain ⟨n1, hFirstBound4⟩ := rat_restricts_of_param_ne_zero.aeval_ne_zero_of_ratio_approx _ _ g P Q (hs 0 ρ h)
-    obtain ⟨ε, e, -, k1_2, k2, a1, a2⟩ := rat_restricts_of_param_ne_zero.exists_dominant_indices_both_sides P (fun e => n1 (by simp [e])) _ p0
-    obtain ⟨ε', e', -, k1', hSizeLower2, b1, b2⟩ := rat_restricts_of_param_ne_zero.exists_dominant_indices_both_sides Q (fun e => hFirstBound4 (by simp [e])) _ p0
+    obtain ⟨ε, e, -, k1_2, k2, a1, a2⟩ := rat_restricts_of_param_ne_zero.exists_dominant_indices_both_sides P (fun e =>
+        n1 (by simp [e])) _ p0
+    obtain ⟨ε', e', -, k1', hSizeLower2, b1, b2⟩ := rat_restricts_of_param_ne_zero.exists_dominant_indices_both_sides Q
+        (fun e => hFirstBound4 (by simp [e])) _ p0
     have m0 := lt_min e e'
     obtain ⟨k, k', dom⟩ : ∃ k k', ∀ t : ℝ, (if o then ‖ρ‖ < t ∧ t < ‖ρ‖ + min ε ε' else ‖ρ‖ - min ε ε' < t ∧ t < ‖ρ‖) →
         rat_restricts_of_param_ne_zero.IsStrictlyDominant P t k ∧ rat_restricts_of_param_ne_zero.IsStrictlyDominant Q t k' := by
@@ -93,7 +98,8 @@ theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A
         · rw [abs_of_pos (sub_pos.2 (Real.log_lt_log p0 r1)), abs_lt] at t2
           exact ⟨min_lt_of_right_lt t1, lt_max_of_lt_left ((Real.log_lt_log_iff s0 hrZeroCond).1 (by linarith [t2.2]))⟩
       have complexDimension2 := dom _ (r2 σ this.1 this.2).2
-      exact rat_restricts_of_param_ne_zero.log_deriv_dim_lower_of_norm_ne (A.H j).toHypotheses2 hKappa hKappaPos hst σ s g hg P Q (hs 0 σ s) k k' complexDimension2.1 complexDimension2.2 τ hτ
+      exact rat_restricts_of_param_ne_zero.log_deriv_dim_lower_of_norm_ne (A.H j).toHypotheses2 hKappa hKappaPos
+          hst σ s g hg P Q (hs 0 σ s) k k' complexDimension2.1 complexDimension2.2 τ hτ
     obtain ⟨-, -, -, x0, -⟩ := ev.exists_admissible_of_eventually_within h
     refine ⟨x0, not_lt.1 fun hlt => ?_⟩
     generalize D g / g - ι (hKappa * τ) = x at *
@@ -101,7 +107,8 @@ theorem rat_restricts_of_zero_center (hc : A.c j ≠ 0) (h : AdmissibleRadius (A
     have scaleChain : EventuallyAlongRadius (A.c j) 0 ρ o fun σ =>
         |Real.log ‖σ‖ - Real.log ‖ρ‖| < (L - size2 (S.w d x)) / (|(secondaryOrder (S.w d x) : ℝ)| + 1) :=
       ⟨_, by have := sub_pos.2 hlt; positivity, fun _ _ _ t => t⟩
-    obtain ⟨σ, -, t, ⟨c1, c2⟩, finiteness_branch_of_auxiliary_results⟩ := ((ev.eventually_within_and scaleChain).eventually_within_and (hw x x0)).exists_admissible_of_eventually_within h
+    obtain ⟨σ, -, t, ⟨c1, c2⟩, finiteness_branch_of_auxiliary_results⟩ :=
+        ((ev.eventually_within_and scaleChain).eventually_within_and (hw x x0)).exists_admissible_of_eventually_within h
     have slotLabels := (lt_div_iff₀ (by positivity)).1 c2
     have widthFactor := c1.2
     rw [finiteness_branch_of_auxiliary_results] at widthFactor

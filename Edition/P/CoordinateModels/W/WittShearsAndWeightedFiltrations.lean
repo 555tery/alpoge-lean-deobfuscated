@@ -108,12 +108,12 @@ theorem gram_opposite_weights_eq_zero (s t : SignedDigitExpansion R.n → ℝ≥
 
 theorem witt_filtration_top {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) (hd : 𝔭.depth R = 1) : W.toHeightModel.Top 𝔭 (wittFiltration W τ Z y) := by
   let e : SignedDigitExpansion R.n ↪ IsPlaneNorm R.n := ⟨fun β => (β, false), fun _ _ e => congrArg Prod.fst e⟩
-  have weightedColumnBlocks := HeightModel.StructuralData.of_joint_box_law (joint_box_law_shear h hy)
+  have hDecomp := HeightModel.StructuralData.of_joint_box_law (joint_box_law_shear h hy)
   have off : ∀ p, p.1 ∉ Set.range e → wt (fun β => τ β.slot) 0 p = 0 := by
     rintro ⟨⟨β, _ | _⟩, j⟩ hp
     · exact absurd ⟨β, rfl⟩ hp
     · simp [wt]
-  rw [wittFiltration, weightedWittPoint, W.combination_comp_embedding _ e _ weightedColumnBlocks.1 weightedColumnBlocks.2 off, wt_eq_block_level_weights hn]
+  rw [wittFiltration, weightedWittPoint, W.combination_comp_embedding _ e _ hDecomp.1 hDecomp.2 off, wt_eq_block_level_weights hn]
   exact W.top_of_blockLevelWeights hn hWithinBounds3 hd ((joint_box_law_shear h hy).comp e) (ord2 hn) (t := fun β => τ β.slot)
     fun β => ⟨(hτ β.slot).1, (weight_scale_bounds_and_budget hτ (β, false)).2.symm⟩
 

@@ -344,7 +344,7 @@ theorem update_col_mul_column_inverse {i₀ : ι} {e : ι → ℤ} {u : F} (he :
 variable [NumberField F]
 
 theorem order_eq_of_mutual_norm_bounds {w : FinitePlace F} {y u : F} {k : ℤ} (hy : y ≠ 0) (hu : u ≠ 0)
-    (hEvalNoneNeZero : order w u = 1) (h₁ : w (y * u ^ (-k)) ≤ 1) (h₂ : w (u ^ k / y) ≤ 1) : order w y = k := by
+    (hOrderOne5 : order w u = 1) (h₁ : w (y * u ^ (-k)) ≤ 1) (h₂ : w (u ^ k / y) ≤ 1) : order w y = k := by
   have hL := log_prime_norm_pos w
   have projectiveDenominator : 0 < w y := FinitePlace.pos_iff.2 hy
   have pu : 0 < w u := FinitePlace.pos_iff.2 hu
@@ -352,20 +352,20 @@ theorem order_eq_of_mutual_norm_bounds {w : FinitePlace F} {y u : F} {k : ℤ} (
   rw [map_div₀, map_zpow₀] at h₂
   have a₁ := Real.log_nonpos (by positivity) h₁
   have a₂ := Real.log_nonpos (by positivity) h₂
-  rw [Real.log_mul projectiveDenominator.ne' (by positivity), Real.log_zpow, log_place_eq_neg_order_mul w hy, log_place_eq_neg_order_mul w hu, hEvalNoneNeZero] at a₁
-  rw [Real.log_div (by positivity) projectiveDenominator.ne', Real.log_zpow, log_place_eq_neg_order_mul w hy, log_place_eq_neg_order_mul w hu, hEvalNoneNeZero] at a₂
+  rw [Real.log_mul projectiveDenominator.ne' (by positivity), Real.log_zpow, log_place_eq_neg_order_mul w hy, log_place_eq_neg_order_mul w hu, hOrderOne5] at a₁
+  rw [Real.log_div (by positivity) projectiveDenominator.ne', Real.log_zpow, log_place_eq_neg_order_mul w hy, log_place_eq_neg_order_mul w hu, hOrderOne5] at a₂
   push_cast at a₁ a₂
   have b₁ : (k : ℝ) ≤ order w y := le_of_mul_le_mul_right (by linarith) hL
   have b₂ : (order w y : ℝ) ≤ k := le_of_mul_le_mul_right (by linarith) hL
   exact_mod_cast le_antisymm b₂ b₁
 
-theorem norm_eq_inv_abs_norm_of_order_one {w : FinitePlace F} {u : F} (hu : u ≠ 0) (hEvalNoneNeZero : order w u = 1) :
+theorem norm_eq_inv_abs_norm_of_order_one {w : FinitePlace F} {u : F} (hu : u ≠ 0) (hOrderOne5 : order w u = 1) :
     w u = ((Ideal.absNorm w.maximalIdeal.asIdeal : ℕ) : ℝ)⁻¹ := by
   have pu : 0 < w u := FinitePlace.pos_iff.2 hu
   have shiftedPoint : (0 : ℝ) < (Ideal.absNorm w.maximalIdeal.asIdeal : ℕ) :=
     Nat.cast_pos.2 (lt_trans one_pos (HeightOneSpectrum.one_lt_absNorm w.maximalIdeal))
   have h := log_place_eq_neg_order_mul w hu
-  rw [hEvalNoneNeZero, Int.cast_one, one_mul, logPrimeNorm, ← Real.log_inv] at h
+  rw [hOrderOne5, Int.cast_one, one_mul, logPrimeNorm, ← Real.log_inv] at h
   exact Real.log_injOn_pos pu (inv_pos.2 shiftedPoint) h
 
 end RectanglePlaceMatrixConditions
@@ -378,7 +378,7 @@ theorem finite_place_rectangle_condition : RectanglePlaceMatrixConditions := by
   have hAux4 := (hu false).1
   by_cases hk : (κ₁ w).kind = 1
   · have he : ((κ₁ w).e (κ₁ w).i₀ : F) ≠ 0 := Int.cast_ne_zero.2 (hPointwise2 hk)
-    obtain ⟨hEvalNoneNeZero, hwe⟩ := hBase4 hk
+    obtain ⟨hOrderOne5, hwe⟩ := hBase4 hk
     have hM := update_col_mul_column_inverse he hAux4
     show (rectanglePlaceMatrix (κ₁ w) (u false)).det ≠ 0 ∧ _
     simp only [rectanglePlaceMatrix, hk, ↓reduceIte, Matrix.inv_eq_right_inv hM]
@@ -401,10 +401,10 @@ theorem finite_place_rectangle_condition : RectanglePlaceMatrixConditions := by
         rw [← update_col_one_mul_vec_apply (κ₁ w).i₀ (fun l => ((κ₁ w).e l : F) / u false) t l]
         simp only [t, Matrix.mulVec_mulVec, hM, Matrix.one_mulVec]
       refine ⟨t (κ₁ w).i₀ / u false, ?_, fun l => ?_⟩
-      · rw [map_div₀, norm_eq_inv_abs_norm_of_order_one hAux4 hEvalNoneNeZero, div_inv_eq_mul]
+      · rw [map_div₀, norm_eq_inv_abs_norm_of_order_one hAux4 hOrderOne5, div_inv_eq_mul]
         exact le_trans (mul_le_mul_of_nonneg_right (hWitness _) (Nat.cast_nonneg _)) (one_mul _).le
       · have ho : order w (x l) = (κ₁ w).e l :=
-          order_eq_of_mutual_norm_bounds (hx l) hAux4 hEvalNoneNeZero (hExp l).1 (by simpa [hk] using (hExp l).2)
+          order_eq_of_mutual_norm_bounds (hx l) hAux4 hOrderOne5 (hExp l).1 (by simpa [hk] using (hExp l).2)
         rw [ho]
         change w (y l - _) ≤ 1
         rw [hy l, show ∀ a b c d : F, a + b / c * d - d / c * b = a by intros; ring]

@@ -31,13 +31,15 @@ def ExceptionalTorsionDataExists : Prop :=
         IsCompatibleTorsionData L j Λ A
 
 def TorsionDataFromUniformization : Prop :=
-  CompatiblePeriodPairExists → ComplexUniformization3 → GeometricTorsionProductIdentity → RestrictedTorsionImageExists → ExceptionalTorsionDataExists
+  CompatiblePeriodPairExists → ComplexUniformization3 → GeometricTorsionProductIdentity → RestrictedTorsionImageExists →
+      ExceptionalTorsionDataExists
 
 def NormalizerExclusion : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) (p : ℕ), p.Prime → 5 ≤ p →
     HasCartanNormalizerImage W p → ¬ GaloisImageContainsSL W p
 
-def ExceptionalPrimeBound : Prop := ExceptionalTorsionDataExists → CompatibleTorsionPrimeBound → NormalizerExclusion → ExplicitPrimeBoundConjunction
+def ExceptionalPrimeBound : Prop := ExceptionalTorsionDataExists → CompatibleTorsionPrimeBound → NormalizerExclusion →
+    ExplicitPrimeBoundConjunction
 
 def NonarchimedeanTorsionXBound2 : Prop :=
   ∀ (K : Type) [Field K] (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) (m : ℕ) (x y : K) (h),
@@ -62,7 +64,8 @@ def ComplexTorsionXBound : Prop :=
       ‖x‖ ≤ 10 ^ 9 * m ^ 2 * max 1 ‖c₄‖
 
 def ComplexTorsionBoundFromPeriods : Prop :=
-  CompatiblePeriodPairExists → ComplexUniformization3 → LatticePeriodLowerBound → WeierstrassPBounds → HalfPeriodSecondDerivativeBounds → ComplexTorsionXBound
+  CompatiblePeriodPairExists → ComplexUniformization3 → LatticePeriodLowerBound → WeierstrassPBounds →
+      HalfPeriodSecondDerivativeBounds → ComplexTorsionXBound
 
 def PeriodAndPolynomialValueBounds : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (L : IntermediateField ℚ AlgebraicNumbers2) [NumberField L] (j : L) (Λ : PeriodPair)
@@ -77,7 +80,8 @@ def PeriodAndPolynomialValueBounds : Prop :=
             Real.log ‖((γ : AlgebraicNumbers2) : ℂ)‖
 
 def ValueBoundsFromTorsionEstimates : Prop :=
-  ComplexUniformization3 → LatticePeriodLowerBound → HalfPeriodSecondDerivativeBounds → NonarchimedeanTorsionXBound2 → ComplexTorsionXBound →
+  ComplexUniformization3 → LatticePeriodLowerBound → HalfPeriodSecondDerivativeBounds → NonarchimedeanTorsionXBound2 →
+      ComplexTorsionXBound →
     PeriodAndPolynomialValueBounds
 
 def InvariantLineHeightLowerBound : Prop :=
@@ -121,10 +125,12 @@ def AuxiliaryDerivativeLowerBound : Prop :=
       Real.exp (-(torsionHeightBound (finrank ℚ L) (ht j) p ^ 2 * T / 10)) ≤
         ‖torsionDirectionalDeriv Λ (∑ i, (b i : ℂ) • fun m => torsionSecondDerivativeSum Λ (S i m)) ![1, (a : ℕ)] k‖
 
-def DerivativeBoundFromPolynomialValues : Prop := WeierstrassDerivativePolynomials → PeriodAndPolynomialValueBounds → AuxiliaryDerivativeLowerBound
+def DerivativeBoundFromPolynomialValues : Prop := WeierstrassDerivativePolynomials → PeriodAndPolynomialValueBounds →
+    AuxiliaryDerivativeLowerBound
 
 def AuxiliaryFunctionConstruction : Prop :=
-  WeierstrassPBounds → LatticePeriodLowerBound → PeriodAndPolynomialValueBounds → InvariantLineHeightLowerBound → IndependentTorsionSumsExist → AuxiliaryDerivativeLowerBound →
+  WeierstrassPBounds → LatticePeriodLowerBound → PeriodAndPolynomialValueBounds → InvariantLineHeightLowerBound →
+      IndependentTorsionSumsExist → AuxiliaryDerivativeLowerBound →
     AuxiliaryCombinationExists → VanishingOrderSubgroupBound → CompatibleTorsionPrimeBound
 
 def StripInterpolation : Prop :=
@@ -154,6 +160,7 @@ def PigeonholeSmallCombination : Prop :=
     (∀ i, H * ∑ k, ‖u i k‖ ≤ M) → (5 * M / ε) ^ (2 * Fintype.card ι) < (H + 1 : ℝ) ^ N →
       ∃ b : Fin N → ℤ, b ≠ 0 ∧ (∀ k, |b k| ≤ H) ∧ ∀ i, ‖∑ k, (b k : ℂ) * u i k‖ ≤ ε
 
-def TranscendenceParameterChoice : Prop := StripInterpolation → DiskInterpolationBound → PeriodicPoleClearingBounds → PigeonholeSmallCombination → AuxiliaryCombinationExists
+def TranscendenceParameterChoice : Prop := StripInterpolation → DiskInterpolationBound → PeriodicPoleClearingBounds →
+    PigeonholeSmallCombination → AuxiliaryCombinationExists
 
 end ArithmeticResults.EllipticTorsionTheory

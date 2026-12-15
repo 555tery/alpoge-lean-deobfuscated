@@ -227,7 +227,7 @@ theorem order_map_constant_nonneg {k K : Type} [Field k] [Field K] [Algebra k K]
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
 theorem exists_rational_place_of_expansion (j : K →ₐ[k] k⸨X⸩) :
-    ∃ P ∈ slot_optional_label_card_le k K, ∀ f, 0 ≤ (j f).order ↔ f ∈ P := by
+    ∃ P ∈ rationalValuationRings k K, ∀ f, 0 ≤ (j f).order ↔ f ∈ P := by
   refine ⟨(nonnegativeOrderSubring k).comap j.toRingHom, ⟨fun c => ?_, fun y hy => ?_⟩, fun f => Iff.rfl⟩
   · exact order_map_constant_nonneg j c
   · set c := (j y).coeff 0
@@ -266,7 +266,7 @@ open scoped LaurentSeries
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem exists_expansion_of_rational_dvr (P : ValuationSubring K) (hP : P ∈ slot_optional_label_card_le k K)
+theorem exists_expansion_of_rational_dvr (P : ValuationSubring K) (hP : P ∈ rationalValuationRings k K)
     [IsDiscreteValuationRing P] :
     ∃ j : K →ₐ[k] k⸨X⸩, (∃ t, (j t).order = 1) ∧ ∀ f, 0 ≤ (j f).order ↔ f ∈ P := by
   obtain ⟨hk, hres⟩ := hP

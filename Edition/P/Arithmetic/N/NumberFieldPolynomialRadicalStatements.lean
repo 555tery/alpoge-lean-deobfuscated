@@ -45,11 +45,11 @@ def NumberFieldFormCoeffHeightBound : Prop :=
 
 def NumberFieldFormEvalIdentity : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (g : (𝓞 F)[X]) (a b : 𝓞 F), b ≠ 0 →
-    ((ArithmeticCore.SquarefreeHomogeneousForm.evalBinaryForm (augmentedHomogenization2 g) a b : 𝓞 F) : F) = (b : F) ^ (g.natDegree + 1) * aeval ((a : F) / b) g
+    ((ArithmeticCore.Gadget.evalBinaryForm (augmentedHomogenization2 g) a b : 𝓞 F) : F) = (b : F) ^ (g.natDegree + 1) * aeval ((a : F) / b) g
 
 def ValuationLossLePolynomialLogRadical : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (g : (𝓞 F)[X]) (a b : 𝓞 F), b ≠ 0 → aeval ((a : F) / b) g ≠ 0 →
-    ArithmeticCore.SquarefreeHomogeneousForm.normalizedValuationLoss (g.natDegree + 1) (augmentedHomogenization2 g) a b ≤ polynomialLogRadical g ((a : F) / b)
+    ArithmeticCore.Gadget.normalizedValuationLoss (g.natDegree + 1) (augmentedHomogenization2 g) a b ≤ polynomialLogRadical g ((a : F) / b)
 
 def NumberFieldBasicFacts : Prop :=
   ∀ (F : Type) [Field F] [NumberField F],

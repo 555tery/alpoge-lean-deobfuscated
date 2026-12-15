@@ -64,7 +64,8 @@ section PrimeField
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 
 theorem map_wittEmbed_genericWitt (j : Fin 3) :
-    WittVector.map (embedWittCoordinates K).toRingHom (twoCoordinateWittTriple p K j) = wittVariables p depthTwo K (firstThreeIndices j) := by
+    WittVector.map (embedWittCoordinates K).toRingHom (twoCoordinateWittTriple p K j) =
+        wittVariables p depthTwo K (firstThreeIndices j) := by
   refine WittVector.ext fun n => ?_
   rw [WittVector.map_coeff]
   match n with
@@ -84,7 +85,8 @@ theorem wittEmbed_polyCoord_eq_system_zero (G : (MvPolynomial (Fin 2) (WittVecto
       (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoCoordinateWittTriple p K) (embedCurveThreeVars G))).coeff i := by
     rw [WittVector.map_coeff]
     rfl
-  have hu : WittVector.map (embedWittCoordinates K).toRingHom ∘ twoCoordinateWittTriple p K = wittVariables p depthTwo K ∘ firstThreeIndices :=
+  have hu : WittVector.map (embedWittCoordinates K).toRingHom ∘ twoCoordinateWittTriple p K =
+      wittVariables p depthTwo K ∘ firstThreeIndices :=
     funext fun j => map_wittEmbed_genericWitt j
   rw [h, MvPolynomial.eval₂_comp_left, map_wittEmbed_comp_map_C, hu, wittRelationValues, ← MvPolynomial.eval₂_rename,
     rename_embed3to5_toTrivariate]
@@ -92,7 +94,8 @@ theorem wittEmbed_polyCoord_eq_system_zero (G : (MvPolynomial (Fin 2) (WittVecto
 
 theorem system_one_coeff_zero (G : (MvPolynomial (Fin 2) (WittVector p K))[X]) (m0 : WittVector p K) :
     (wittRelationValues p K G m0 1).coeff 0 = MvPolynomial.C (wittConstCoeff m0) -
-      (MvPolynomial.X (boundedPolyCount_bound 3 0) * MvPolynomial.X (boundedPolyCount_bound 0 0) + MvPolynomial.X (boundedPolyCount_bound 4 0) * MvPolynomial.X (boundedPolyCount_bound 2 0)) := by
+      (MvPolynomial.X (boundedPolyCount_bound 3 0) * MvPolynomial.X (boundedPolyCount_bound 0 0) +
+          MvPolynomial.X (boundedPolyCount_bound 4 0) * MvPolynomial.X (boundedPolyCount_bound 2 0)) := by
   have hc : ∀ x : WittVector p (CoordPolynomial K depthTwo), x.coeff 0 = WittVector.constantCoeff x := fun _ => rfl
   have hr : rho2 G m0 1 = MvPolynomial.C m0 - MvPolynomial.X 3 * MvPolynomial.X 0 -
       MvPolynomial.X 4 * MvPolynomial.X 2 := rfl
@@ -123,19 +126,22 @@ theorem eval_truncate_eq {R ι : Type} [CommRing R] (n : ℕ) (F : MvPolynomial 
 theorem eval_proj_polyCoord_eq_zero (G : (MvPolynomial (Fin 2) (WittVector p K))[X]) (m0 : WittVector p K)
     (ζ : Fin 5 → WittVector p K) (hζ : MvPolynomial.eval ζ (rho2 G m0 0) = 0) (i : ℕ) (hi : i < 2) :
     MvPolynomial.eval (firstThreeWittCoeffs ζ) (ternaryWittCoeff p K G i) = 0 := by
-  have h1 : (WittVector.map (MvPolynomial.eval (firstThreeWittCoeffs ζ))).comp (WittVector.map (MvPolynomial.C : K →+* hInitialBound3 K)) =
+  have h1 : (WittVector.map (MvPolynomial.eval (firstThreeWittCoeffs ζ))).comp (WittVector.map (MvPolynomial.C :
+      K →+* hInitialBound3 K)) =
       RingHom.id (WittVector p K) := by
     refine RingHom.ext fun x => WittVector.ext fun n => ?_
     simp [WittVector.map_coeff]
   have e1 : MvPolynomial.eval (firstThreeWittCoeffs ζ) (ternaryWittCoeff p K G i) = (MvPolynomial.eval
-      (fun j => WittVector.map (MvPolynomial.eval (firstThreeWittCoeffs ζ)) (twoCoordinateWittTriple p K j)) (embedCurveThreeVars G)).coeff i := by
+      (fun j => WittVector.map (MvPolynomial.eval (firstThreeWittCoeffs ζ)) (twoCoordinateWittTriple p K j))
+          (embedCurveThreeVars G)).coeff i := by
     rw [ternaryWittCoeff, ← WittVector.map_coeff, MvPolynomial.eval₂_comp_left, h1]
     rfl
   have e2 : MvPolynomial.eval (ζ ∘ firstThreeIndices) (embedCurveThreeVars G) = 0 := by
     rw [← MvPolynomial.eval_rename, rename_embed3to5_toTrivariate]
     exact hζ
   have hMapEval := eval_truncate_eq 2 (embedCurveThreeVars G)
-    (fun j => WittVector.map (MvPolynomial.eval (firstThreeWittCoeffs ζ)) (twoCoordinateWittTriple p K j)) (ζ ∘ firstThreeIndices) fun j => by
+    (fun j => WittVector.map (MvPolynomial.eval (firstThreeWittCoeffs ζ)) (twoCoordinateWittTriple p K j))
+        (ζ ∘ firstThreeIndices) fun j => by
       refine TruncatedWittVector.ext fun k => ?_
       rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff]
       fin_cases k <;> simp [twoCoordinateWittTriple, firstThreeWittCoeffs]
@@ -144,13 +150,16 @@ theorem eval_proj_polyCoord_eq_zero (G : (MvPolynomial (Fin 2) (WittVector p K))
 end PrimeField
 
 theorem weighted_coordWeight_eq_div_prime (a p : ℕ) (hp : (p : ℝ) ≠ 0) (v : Fin 3 × Fin 2) :
-    wt a (firstThreeIndices v.1) * AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p (boundedPolyCount_bound (firstThreeIndices v.1) v.2) = (hWidth a p v : ℝ) / p := by
+    wt a (firstThreeIndices v.1) * AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p
+        (boundedPolyCount_bound (firstThreeIndices v.1) v.2) = (hWidth a p v : ℝ) / p := by
   obtain ⟨j, l⟩ := v
-  fin_cases j <;> fin_cases l <;> simp [wt, hMul7, hWidth, firstThreeIndices, boundedPolyCount_bound, AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight] <;>
+  fin_cases j <;> fin_cases l <;> simp [wt, hMul7, hWidth, firstThreeIndices, boundedPolyCount_bound,
+      AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight] <;>
     field_simp
 
 theorem unit_coordWeight_le_div_prime (a p : ℕ) (hp : (p : ℝ) ≠ 0) (ha : 1 ≤ a) (v : Fin 3 × Fin 2) :
-    (1 : Fin 5 → ℝ) (firstThreeIndices v.1) * AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p (boundedPolyCount_bound (firstThreeIndices v.1) v.2) ≤
+    (1 : Fin 5 → ℝ) (firstThreeIndices v.1) * AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p
+        (boundedPolyCount_bound (firstThreeIndices v.1) v.2) ≤
       (hWidth a p v : ℝ) / p := by
   rw [← weighted_coordWeight_eq_div_prime a p hp v, Pi.one_apply]
   refine mul_le_mul_of_nonneg_right ?_ (by unfold AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight; positivity)
@@ -160,7 +169,8 @@ theorem unit_coordWeight_le_div_prime (a p : ℕ) (hp : (p : ℝ) ≠ 0) (ha : 1
 
 theorem wittEmbed_mem_weightAtMost {a p : ℕ} [Fact p.Prime] {K : Type} [Field K] (ω : Fin 5 → ℝ)
     (hω : ∀ v : Fin 3 × Fin 2,
-      ω (firstThreeIndices v.1) * AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p (boundedPolyCount_bound (firstThreeIndices v.1) v.2) ≤ (hWidth a p v : ℝ) / p)
+      ω (firstThreeIndices v.1) * AuxiliaryTheory.CoordinateModels.WittPolynomials.coordWeight p (boundedPolyCount_bound
+          (firstThreeIndices v.1) v.2) ≤ (hWidth a p v : ℝ) / p)
     {e : ℕ} {P : hInitialBound3 K} (hP : P.IsWeightedHomogeneous (hWidth a p) e) :
     embedWittCoordinates K P ∈ weightAtMost p depthTwo K ω ((e : ℝ) / p) := by
   rw [weightAtMost, MvPolynomial.mem_restrictSupport_iff]
@@ -184,7 +194,8 @@ theorem frobenius_X_zero {p : ℕ} [Fact p.Prime] {K : Type} [Field K] :
 theorem witt_embedding_compat_holds : wittCoordinateCompatibility := by
   intro p _ K _ a N G m0 ζ hG
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  exact ⟨isWeightedHomogeneous_toTrivariate hG, map_embed_curve_three_vars wittConstCoeff G, fun i _ => wittEmbed_polyCoord_eq_system_zero G m0 i,
+  exact ⟨isWeightedHomogeneous_toTrivariate hG, map_embed_curve_three_vars wittConstCoeff G, fun i _ =>
+      wittEmbed_polyCoord_eq_system_zero G m0 i,
     system_one_coeff_zero G m0, ev_wittEmbed_eq_eval_proj ζ, fun h i hi => eval_proj_polyCoord_eq_zero G m0 ζ h i hi,
     fun ha _ _ hP => ⟨wittEmbed_mem_weightAtMost _ (fun v => (weighted_coordWeight_eq_div_prime a p hp v).le) hP,
       wittEmbed_mem_weightAtMost _ (unit_coordWeight_le_div_prime a p hp ha) hP⟩, frobenius_X_zero⟩

@@ -33,7 +33,8 @@ theorem shift_rule_kernel_eq_map (o : V) (r : Rule2 ι V) : (shiftRule e r).K o 
 theorem shifted_threshold_bounds {θ k : ℝ} (he : 0 ≤ e) (hOneLeE4 : e ≤ 1 / 4) (h : 2 * e ≤ θ) (h' : θ ≤ k) :
     0 ≤ (1 - e) * θ - e ∧ (1 - e) * θ - e ≤ k := ⟨by nlinarith, by nlinarith⟩
 
-theorem shift_preserves_bounds_and_support {k : ℕ} {A : Set V} (he : 0 ≤ e) (hOneLeE4 : e ≤ 1 / 4) (hk : 1 ≤ k) {x : LatticeExpression (Constraint ι V)}
+theorem shift_preserves_bounds_and_support {k : ℕ} {A : Set V} (he : 0 ≤ e) (hOneLeE4 : e ≤ 1 / 4) (hk :
+    1 ≤ k) {x : LatticeExpression (Constraint ι V)}
     (h : x.everyAtom fun a => a.withinBounds k ∧ a.Support2 A) (h' : x.everyAtom (atomThresholdAtLeast (2 * e))) :
     (x.map (contractAtom e)).everyAtom fun a => a.withinBounds k ∧ a.Support2 A := by
   induction x with
@@ -52,7 +53,8 @@ end CMFieldProperties2
 
 variable {T : RuleSystem} {vertexWeight : T.V → ℝ} {e : ℝ}
 
-theorem shift_rule_system_valid (wf : T.WellFormed) (he : 0 ≤ e) (hOneLeE4 : e ≤ 1 / 4) (sp : rulesWeightAdmissible T vertexWeight e) : (shiftRuleSystem e T).WellFormed := by
+theorem shift_rule_system_valid (wf : T.WellFormed) (he : 0 ≤ e) (hOneLeE4 : e ≤ 1 / 4) (sp :
+    rulesWeightAdmissible T vertexWeight e) : (shiftRuleSystem e T).WellFormed := by
   refine ⟨wf.card, wf.ne, wf.dep, wf.tau, wf.zero, ?_, fun r' hr' => ?_⟩
   · refine le_trans (le_of_eq (congrArg List.sum ((List.map_map ..).trans (List.map_congr_left fun r _ => ?_)))) wf.size
     exact (congrArg atomCount (shift_rule_kernel_eq_map T.o r)).trans (atomCount_map _ _)
@@ -75,7 +77,8 @@ theorem admissible_data_shift {Q q : ℕ} {J : ℝ} {y : T.V → T.ι → ℤ} {
     obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hf'
     exact (h.sum_product_of_injective_placement r hr).1 f hf
 
-theorem rule_inequality_of_shift {len : LatticeExpression (Constraint T.ι T.V) → LatticeExpression (Constraint T.ι T.V) → ℝ} {dp : T.V → T.ι → ℝ} {F η η' : ℝ}
+theorem rule_inequality_of_shift {len : LatticeExpression (Constraint T.ι T.V) → LatticeExpression (Constraint T.ι T.V) →
+    ℝ} {dp : T.V → T.ι → ℝ} {F η η' : ℝ}
     (he : 0 ≤ e) (hOneLeE4 : e ≤ 1 / 4) (hF : 0 ≤ F) (hη : F * η ≤ (1 - e) * η')
     (pos : ∀ x x', 0 ≤ F * len (LatticeExpression.map (contractAtom e) x) (LatticeExpression.map (contractAtom e) x'))
     (h : satisfiesRuleBounds (shiftRuleSystem e T) (fun v => (1 - e) * vertexWeight v - e) len dp 0 η) :
@@ -89,7 +92,8 @@ theorem rule_inequality_of_shift {len : LatticeExpression (Constraint T.ι T.V) 
     exact congrArg List.sum ((List.map_map ..).trans (List.map_congr_left fun f _ => mul_left_comm _ _ _))
   have h₂ : F * ((shiftRule e r).pl.map fun f => dp r.z f.ϖ * f.g * (len ((ruleThresholdAtom vertexWeight r).map (contractAtom e)) f.P +
       len ((ruleThresholdAtom vertexWeight r).map (contractAtom e)) (.atom (.t r.z {f.ϖ} ((1 - e) * r.θ - e))))).sum =
-      (1 - e) * (r.pl.map fun f => dp r.z f.ϖ * f.g * (F * len ((ruleThresholdAtom vertexWeight r).map (contractAtom e)) (f.P.map (contractAtom e)) +
+      (1 - e) * (r.pl.map fun f => dp r.z f.ϖ * f.g * (F * len ((ruleThresholdAtom vertexWeight r).map (contractAtom e))
+          (f.P.map (contractAtom e)) +
         F * len ((ruleThresholdAtom vertexWeight r).map (contractAtom e)) (.atom (.t r.z {f.ϖ} ((1 - e) * r.θ - e))))).sum := by
     rw [← List.sum_map_mul_left, ← List.sum_map_mul_left]
     refine congrArg List.sum ((List.map_map ..).trans (List.map_congr_left fun f _ => ?_))
@@ -128,7 +132,8 @@ theorem apply_rule_with_height : scaleToLengthReduction := by
   have km : (T.k : ℝ) + 1 ≤ ((T.k + 1) * F ^ 2 : ℕ) := by rw [hm]; nlinarith
   have hJNonneg : 0 ≤ J := (Nat.cast_nonneg _).trans hBound
   obtain ⟨q, hq, hMBound, hQSpec, hy⟩ := hL (shiftRuleSystem e T) (fun v => (1 - e) * vertexWeight v - e) s ((T.k + 1) * F ^ 2) J
-    ⟨shift_rule_system_valid wf he hOneLeE4 sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km), hSSpec.trans hFLeSuccMulSq, hSupport, boxAverage,
+    ⟨shift_rule_system_valid wf he hOneLeE4 sp, hτ, Nat.cast_le.1 ((le_add_of_nonneg_right zero_le_one).trans km),
+        hSSpec.trans hFLeSuccMulSq, hSupport, boxAverage,
       sF.trans (mul_le_mul_of_nonneg_right hFLeSuccMulSq s.N_pos.le)⟩
     (fun r' hr' => by
       obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hr'

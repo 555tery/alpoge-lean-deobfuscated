@@ -74,7 +74,7 @@ private theorem log_deriv_pow (δ : Derivation E K K) {π : K} (hπ : π ≠ 0) 
 theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ⁰)
     {π : K} (hπ : v π = WithZero.exp (-1 : ℤ)) (hE : ∀ e : E, v (algebraMap E K e) ≤ 1)
     (hres : ∀ x, v x ≤ 1 → ∃ f : Polynomial E, f ≠ 0 ∧ v (Polynomial.aeval x f) < 1) {D : Derivation E K K}
-    {c : K} (hD : D ≠ 0) (hc : c ≠ 0) (hDAux2 : ∀ x, v x ≤ 1 → v (c * D x) ≤ 1) :
+    {c : K} (hD : D ≠ 0) (hc : c ≠ 0) (hScaledBound16 : ∀ x, v x ≤ 1 → v (c * D x) ≤ 1) :
     ∃ δ : Derivation E K K, (∀ x, v x ≤ 1 → v (δ x) ≤ 1) ∧ (∀ x, v x ≤ 1 → x ≠ 0 → v (δ x / x) ≤ 1) ∧
       ∀ s, 1 < v s → 1 < v (δ s) := by
   classical
@@ -104,7 +104,7 @@ theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ�
     (P := fun n => ∃ x, v x ≤ 1 ∧ D x ≠ 0 ∧ WithZero.log (v (D x)) = n)
     ⟨-WithZero.log (v c), by
       rintro _ ⟨x, hx, hCoeff2, rfl⟩
-      have h := hDAux2 x hx
+      have h := hScaledBound16 x hx
       rw [map_mul, ← WithZero.exp_log hc0, ← WithZero.exp_log ((map_ne_zero v).mpr hCoeff2), ← WithZero.exp_add,
         WithZero.exp_le_one_iff] at h
       omega⟩
@@ -183,11 +183,11 @@ theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ�
     exact hE _
   refine ⟨δ, fun x hx => (hQLower x hx).trans hOneLeExp, fun x hx hx0 => ?_, fun s hs => ?_⟩
   · obtain ⟨n, hn⟩ := exists_exp_neg_nat_of_le_one ((map_ne_zero v).mpr hx0) hx
-    set w := x / π ^ n with hwInv
+    set w := x / π ^ n with hwDef5
     have hw0 : w ≠ 0 := div_ne_zero hx0 (pow_ne_zero _ hPiNeZero)
     have hwv : v w = 1 := by
-      rw [hwInv, map_div₀, hn, hValPowN, div_self WithZero.exp_ne_zero]
-    have hxw : x = π ^ n * w := by rw [hwInv, mul_div_cancel₀ _ (pow_ne_zero _ hPiNeZero)]
+      rw [hwDef5, map_div₀, hn, hValPowN, div_self WithZero.exp_ne_zero]
+    have hxw : x = π ^ n * w := by rw [hwDef5, mul_div_cancel₀ _ (pow_ne_zero _ hPiNeZero)]
     rw [hxw, log_derivative_mul δ (pow_ne_zero _ hPiNeZero) hw0, log_deriv_pow δ hPiNeZero]
     refine (v.map_add _ _).trans (max_le ?_ ?_)
     · rw [map_mul, hLPull, mul_one]
@@ -196,13 +196,13 @@ theorem exists_pole_preserving_derivation [CharZero E] (v : Valuation K ℤᵐ�
       exact (hQLower w (le_of_eq hwv)).trans hOneLeExp
   · obtain ⟨n, hnNonneg, hn⟩ := exists_exp_pos_nat_of_one_lt hs
     have hs0 : s ≠ 0 := (map_ne_zero v).mp (lt_trans zero_lt_one hs).ne'
-    set w := s * π ^ n with hwInv
+    set w := s * π ^ n with hwDef5
     have hw0 : w ≠ 0 := mul_ne_zero hs0 (pow_ne_zero _ hPiNeZero)
     have hwv : v w = 1 := by
-      rw [hwInv, map_mul, hn, hValPowN, ← WithZero.exp_add]
+      rw [hwDef5, map_mul, hn, hValPowN, ← WithZero.exp_add]
       simp
     have hL : δ s / s = δ w / w - n * (δ π / π) := by
-      rw [hwInv, log_derivative_mul δ hs0 (pow_ne_zero _ hPiNeZero), log_deriv_pow δ hPiNeZero]
+      rw [hwDef5, log_derivative_mul δ hs0 (pow_ne_zero _ hPiNeZero), log_deriv_pow δ hPiNeZero]
       ring
     have hNormV : v ((n : K) * (δ π / π)) = 1 := by
       rw [map_mul, hLPull, mul_one, ← map_natCast (algebraMap E K)]

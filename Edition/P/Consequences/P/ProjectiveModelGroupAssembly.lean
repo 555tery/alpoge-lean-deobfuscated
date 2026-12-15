@@ -20,7 +20,7 @@ theorem projModel_group_law_holds : CotangentRealizationReduction := by
   let ω : importedLogForms ρ :=
     { M := M, g := r + 1, c := c, Λ := fun _ => ∅, homogeneous := hhom
       unit := fun L _ _ x _ _ b _ l hl => absurd hl (Finset.notMem_empty l)
-      radial2 := fun L _ _ x _ _ a b hb => by
+      linearRelation2 := fun L _ _ x _ _ a b hb => by
         have h1 : ∑ l, aeval x (c a b l) * x l = 0 := by simpa using congrArg (aeval x) (hMemRadical a b)
         simp [logValue2, h1]
       glue := fun L _ _ x y hxy _ a b b' hb hb' => by

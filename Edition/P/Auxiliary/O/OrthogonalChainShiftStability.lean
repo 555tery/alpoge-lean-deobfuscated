@@ -21,7 +21,8 @@ namespace HeightModel
 open GrowthScale TransvectionCancel L2
 variable {R : GrowthScale} (W : HeightModel R)
 
-private theorem exists_combination_realization {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} (h : StructuralData R Z) {m : ℕ} (a : σ × Fin R.n → ℝ≥0)
+private theorem exists_combination_realization {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} (h :
+    StructuralData R Z) {m : ℕ} (a : σ × Fin R.n → ℝ≥0)
     (b : Fin m → σ × Fin R.n → ℝ≥0) :
     ∃ (Γ : Option (Fin m) → Option (Fin m) → ℝ) (c : GramCombination W.X _ Γ), Set.range c.comb ⊆ Set.range (W.K Z) ∧
       c.comb (Pi.single none 1) = W.K Z a ∧ ∀ l, c.comb (Pi.single (some l) 1) = W.K Z (b l) := by
@@ -83,8 +84,10 @@ private theorem chain_scales_mem {𝔭 : Place2} {𝔖 r z} (hl : W.ForwardChain
   · exact (hl.1 _ q.2.2.le).1
 
 private theorem cancels_on_branch_chain {𝔭 : Place2} {𝔖 r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z) {m : ℕ} (l : Fin m) :
-    CancelsOnSteps W 𝔭 (chainScales2 z r m) (endpointWeights R.n r m + branchWeights R.n r l) (.inl 0) (.inl 1) (𝔭.convolveMatrix ^ r) := by
-  have h := cancels_on_steps_chain_pow_and_neg (a := endpointWeights R.n r m + branchWeights R.n r l) hl (W.chain_scales_mem hl m) (chainIndex r l) ?_ ?_ ?_
+    CancelsOnSteps W 𝔭 (chainScales2 z r m) (endpointWeights R.n r m + branchWeights R.n r l) (.inl 0) (.inl 1)
+        (𝔭.convolveMatrix ^ r) := by
+  have h := cancels_on_steps_chain_pow_and_neg (a := endpointWeights R.n r m + branchWeights R.n r l) hl
+      (W.chain_scales_mem hl m) (chainIndex r l) ?_ ?_ ?_
     (r - 1) (by omega)
   · rw [Nat.sub_add_cancel hr] at h
     simpa only [chainIndex, ite_true, hr.ne', ite_false, lt_irrefl, dite_false] using h.1
@@ -118,7 +121,8 @@ private theorem comb_endpointWeights {r m : ℕ} {Z : Fin 2 ⊕ Fin m × Fin r �
     W.K Z (endpointWeights R.n r m) = W.K (Z ∘ .inl) (pairWeights R.n r) :=
   W.combination_comp_embedding Z Function.Embedding.inl _ h.1 h.2 (by rintro ⟨α | q, j⟩ hp <;> simp_all [endpointWeights])
 
-private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r)
+private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc :
+    W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r)
     (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     R.JointBoxLaw ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] ![z 0, z r] ∧
     W.ν 𝔭 (W.K ![Z, Y] (pairWeights R.n r)) = W.ν 𝔭 (W.K ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] (pairWeights R.n r)) := by
@@ -126,7 +130,8 @@ private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hWithinBounds3 : 𝔭.
     obtain ⟨V, -, -, hV⟩ := exists_independent_box_extension h.1 (w := fun q : Fin m × Fin r => z q.2) fun q => (hl.1 _ q.2.2.le).2
     exact ⟨V, hV (fun α _ x => x α) _ h⟩
   have hProcProp : ∀ {m : ℕ} (V : Fin m × Fin r → IntegerProcess),
-      shearMatrix (.inl 0) (.inl 1) (𝔭.convolveMatrix ^ r) (Sum.elim ![Z, Y] V) ∘ .inl = ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] := fun V => by
+      shearMatrix (.inl 0) (.inl 1) (𝔭.convolveMatrix ^ r) (Sum.elim ![Z, Y] V) ∘ .inl = ![Z + (𝔭.convolveMatrix ^ r) • Y,
+          Y] := fun V => by
     funext α
     fin_cases α <;> rfl
   constructor
@@ -140,7 +145,8 @@ private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hWithinBounds3 : 𝔭.
   have hF' := StructuralData.of_joint_box_law hV'
   refine ⟨_, inferInstance, _, _, endpointWeights R.n r (m + 1), endpointWeights R.n r (m + 1), fun l => branchWeights R.n r l.succ,
     fun l => branchWeights R.n r l.succ, hF, hF', hc _ _ hV (W.chain_scales_mem hl _), hc _ _ hV' (W.chain_scales_mem hl _),
-    W.comb_endpointWeights hF, by rw [W.comb_endpointWeights hF', hProcProp], fun l => W.combination_congr_on_support hF hF' _ ?_, fun l => ?_, fun l l' hNonzero => ?_,
+    W.comb_endpointWeights hF, by rw [W.comb_endpointWeights hF', hProcProp], fun l =>
+        W.combination_congr_on_support hF hF' _ ?_, fun l => ?_, fun l l' hNonzero => ?_,
     fun l => ?_⟩
   · rintro (α | q) ⟨j, hj⟩
     · exact absurd rfl hj
@@ -150,7 +156,8 @@ private theorem map_pairWeights_shift_eq {𝔭 : Place2} (hWithinBounds3 : 𝔭.
   · exact (W.gram_branchWeights hF _ _).trans (ite_eq_right fun e => hNonzero (Fin.succ_injective _ e))
   · rw [(W.cancels_on_branch_chain hr hl l.succ _ hV).2, dist_self]
 
-theorem dist_map_zeta_shift_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z)
+theorem dist_map_zeta_shift_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖)
+    {r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z)
     {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     dist (W.ν 𝔭 (W.ζ r Z)) (W.ν 𝔭 (W.ζ r (Z + (𝔭.convolveMatrix ^ r) • Y))) ≤ 2 * R.n * √W.topGram := by
   obtain ⟨h', e⟩ := W.map_pairWeights_shift_eq hWithinBounds3 hc hr hl h
@@ -161,10 +168,12 @@ theorem dist_map_zeta_shift_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBoun
     (W.ν 𝔭 (W.K ![Z, Y] (pairWeights R.n r)))]
 
 private theorem indep_of_tv_bound {Z Y : IntegerProcess} (hDataZ : ∀ i, Loc (Z i)) (hY : ∀ i, Loc (Y i))
-    (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i)))) :
+    (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω =>
+        (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i)))) :
     R.ApproxIndependent Z fun _ : Unit => Y := by
   refine hi.mono (fun _ => total_variation_nonneg _ _) fun i => ?_
-  have := total_variation_map_le (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i)))
+  have := total_variation_map_le (pairConsistencyIndicator.map fun ω => (Z i ω,
+      Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i)))
     (Prod.map id fun y (_ : Unit) => y)
   rwa [Measure.map_map Measurable.of_discrete ((measurable_of_local (hDataZ i)).prodMk (measurable_of_local (hY i))),
     ← Measure.map_prod_map _ _ measurable_id Measurable.of_discrete, Measure.map_id,
@@ -175,9 +184,11 @@ private theorem joint_law_of_indep {X Y : IntegerProcess} {x y} (hX : R.BoxLaw X
   have := (JointBoxLaw.option hX hY h).comp ⟨![some (), none], by decide⟩
   convert this using 1 <;> funext a <;> fin_cases a <;> rfl
 
-theorem dist_map_zeta_indep_perturbation_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess}
+theorem dist_map_zeta_indep_perturbation_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc :
+    W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess}
     (hDataZ : R.BoxLaw Z (z 0)) (hY : ∀ i, Loc (Y i))
-    (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i))))
+    (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω =>
+        (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i))))
     (hb : R.ImportedBelow Y fun i => Real.exp (z r i) / R.J i) :
     dist (W.ν 𝔭 (W.ζ r Z)) (W.ν 𝔭 (W.ζ r (Z + (𝔭.convolveMatrix ^ r) • Y))) ≤ 4 * R.n * √W.topGram := by
   have small : R.ImportedBelow ((𝔭.convolveMatrix ^ r) • Y) fun i => 1 * Real.exp (z 0 i) / R.J i := by
@@ -186,7 +197,8 @@ theorem dist_map_zeta_indep_perturbation_le {𝔭 : Place2} (hWithinBounds3 : �
     rw [Pi.pow_apply, abs_of_nonneg (by exact_mod_cast pow_nonneg (rank_multiplier_nonneg 𝔭 i) r), one_mul, ← mul_div_assoc]
     exact div_le_div_of_nonneg_right (by exact_mod_cast h) hIndexJ.le
   have hZ' : R.BoxLaw (Z + (𝔭.convolveMatrix ^ r) • Y) (z 0) :=
-    (box_indep_add_small_shift hDataZ (fun _ => hY) (indep_of_tv_bound (hDataZ.1 ()) hY hi) (fun i y => (𝔭.convolveMatrix ^ r) i * y ()) ⟨1, small⟩).1
+    (box_indep_add_small_shift hDataZ (fun _ => hY) (indep_of_tv_bound (hDataZ.1 ()) hY hi) (fun i y =>
+        (𝔭.convolveMatrix ^ r) i * y ()) ⟨1, small⟩).1
   rcases r.eq_zero_or_pos with rfl | hr
   · rw [W.zeta_eq_smul_one hDataZ, W.zeta_eq_smul_one hZ', Nat.cast_zero, GramCone.zero_smul', GramCone.zero_smul', dist_self]
     positivity

@@ -198,7 +198,8 @@ private theorem homogenize_eq_chart_homogenize {c : Bool} (E : CoordPoly 𝒞 d�
 end CombinedProof
 
 def RepresentsChartRootProduct (p : ℕ) [Fact p.Prime] (g a b a' : ℕ) (a₀ : 𝒞.θ) (c : Bool)
-    (P : 𝒞.Φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')) :
+    (P : 𝒞.Φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth) (R : CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')) :
     Prop :=
   ∀ (S : Type) [Field S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S)
     (ρ : Fin d' → WittVector p S),
@@ -370,7 +371,8 @@ private def wittScalingPolynomial {S : Type} [CommRing S] [Algebra (PrimeCoordin
 
 private theorem ev_scale_eq_scaling_poly_eval {S : Type} [CommRing S] [CharP S p]
     [Algebra (PrimeCoordinates.PrimeFieldClosure p) S]
-    (c : Bool) (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d'))
+    (c : Bool) (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S) (R : CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d'))
     (hWitness : ∀ v ∈ R.vars, InComponent c v.1.1) (l : S) :
     ev (PrimeCoordinates.PrimeFieldClosure p) _ (scaleChartWittFamily c l x) R = (wittScalingPolynomial x R).eval l := by
   conv_lhs => rw [R.as_sum]
@@ -392,7 +394,8 @@ private theorem ev_scale_eq_scaling_poly_eval {S : Type} [CommRing S] [CharP S p
   ring
 
 private theorem scaling_poly_coeff_eq_ev_component {S : Type} [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S]
-    (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')) (n : ℕ) :
+    (x : CoordinateFamily p (AtlasAssembly 𝒞 d₀ d') S) (R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+        (constantDepthTwo 𝒞 d₀ d')) (n : ℕ) :
     (wittScalingPolynomial x R).coeff n =
       ev (PrimeCoordinates.PrimeFieldClosure p) _ x (weightedHomogeneousComponent (wittCoordinateWeight2 𝒞 d₀ d' p) n R) := by
   classical
@@ -437,7 +440,8 @@ private theorem chart_equations_of_homogenized {p : ℕ} [Fact p.Prime] {S : Typ
   exact (hunit.pow _).mul_right_eq_zero.1 h1
 
 theorem exists_weighted_root_product_component {p : ℕ} [Fact p.Prime] {g a b a' : ℕ} {a₀ : 𝒞.θ} {c : Bool}
-    {P : 𝒞.Φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth} {R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')}
+    {P : 𝒞.Φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) 𝒞.depth} {R : CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) (constantDepthTwo 𝒞 d₀ d')}
     (hR : RepresentsChartRootProduct p g a b a' a₀ c P R) (hWitness : ∀ v ∈ R.vars, InComponent c v.1.1) :
     ∃ R', IsNormLiftPoly (d₀ := d₀) (d' := d') p g a b a' a₀ c P R' := by
   classical

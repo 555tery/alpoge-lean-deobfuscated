@@ -10,13 +10,13 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-namespace IsStageIndex
+namespace WittBounds2
 
 theorem weight_at_most_mono29 (p : ℕ) {ι : Type} (dep : ι → ℕ) (K : Type) [CommRing K] (ω : ι → ℝ) {γ γ' : ℝ}
     (h : γ ≤ γ') : weightAtMost p dep K ω γ ≤ weightAtMost p dep K ω γ' :=
   restrictSupport_mono (R := K) fun _ ha => le_trans ha h
 
-end IsStageIndex
+end WittBounds2
 
 theorem descend_factor_extension_vanishing (h₁ : NullSpaceMapCriterion) (h₂ : WeightReindexingBounds) (h₃ : RelationSpaceReindexing) (h₄ : FactorRelationPowerTransfer)
     (h₅ : WittCoordinateEvaluationReindexing) (h₆ : FrobeniusLiftReindexing) (h₇ : WittEvaluationReindexing2) : FactorExtensionVanishingDescent := by
@@ -29,7 +29,7 @@ theorem descend_factor_extension_vanishing (h₁ : NullSpaceMapCriterion) (h₂ 
     simpa using this
   have hd' : (weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k).map ψ.toLinearMap ≤
       weightAtMost p (fun _ : ExtendedVariable ι s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k' :=
-    hd.trans (IsStageIndex.weight_at_most_mono29 p _ _ _ (by exact_mod_cast hkLe))
+    hd.trans (WittBounds2.weight_at_most_mono29 p _ _ _ (by exact_mod_cast hkLe))
   have hr : ∀ i, (fun i => eval₂ (WittVector.map C) (wittVariables p (fun _ : ExtendedVariable ι s => n) (PrimeCoordinates.PrimeFieldClosure p))
       (extendedRelations4 ρ u m i)) (Sum.inl i) = WittVector.map ψ.toRingHom
         (eval₂ (WittVector.map C) (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i)) := fun i =>

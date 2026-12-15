@@ -49,12 +49,16 @@ theorem lastSlot_pow_mem_exactWeight {ω : Fin 7 → ℝ} (h6 : ω 6 = 1) (k : �
 theorem translateWitt_X_zeroDigit {ι : Type} {dep : ι → ℕ} (y : ι → ℤ) (w : CoordIndex dep) (h : w.1.2 = 0) :
     translateWitt dep K (integerWittPoint p K y) (X w) = C (y w.1.1 : K) + X w := by
   have hX : (wittVariables p dep K w.1.1).coeff w.1.2 = X w := by rw [← ev_X (K := K), ev_witt_variables]
-  rw [translateWitt, ev_X, ← hX, h, Pi.add_apply, WittVector.add_coeff_zero, CoordinateFamily.map, WittVector.map_coeff, integerWittPoint_coeff_zero]
+  rw [translateWitt, ev_X, ← hX, h, Pi.add_apply, WittVector.add_coeff_zero, CoordinateFamily.map,
+      WittVector.map_coeff, integerWittPoint_coeff_zero]
 
-theorem translateWitt_rho [CharP K p] (z : Fin 3 → ℤ) : translateWitt _ K (integerWittPoint p K (sig v e z)) (rho2 p K m) = rho2 p K m := by
+theorem translateWitt_rho [CharP K p] (z : Fin 3 → ℤ) : translateWitt _ K (integerWittPoint p K (sig v e z))
+    (rho2 p K m) = rho2 p K m := by
   have hz : ((z 1 : ℤ) : K) ^ p ^ m = z 1 := map_intCast (iterateFrobenius K p m) (z 1)
-  have h4 : translateWitt _ K (integerWittPoint p K (sig v e z)) (X (parameterSlot m)) = C (z 1 : K) + X (parameterSlot m) := translateWitt_X_zeroDigit (sig v e z) _ rfl
-  have h6 : translateWitt _ K (integerWittPoint p K (sig v e z)) (X (lastSlotCoordinate (m + 1))) = C (z 1 : K) + X (lastSlotCoordinate (m + 1)) :=
+  have h4 : translateWitt _ K (integerWittPoint p K (sig v e z)) (X (parameterSlot m)) = C (z 1 :
+      K) + X (parameterSlot m) := translateWitt_X_zeroDigit (sig v e z) _ rfl
+  have h6 : translateWitt _ K (integerWittPoint p K (sig v e z)) (X (lastSlotCoordinate (m + 1))) = C (z 1 :
+      K) + X (lastSlotCoordinate (m + 1)) :=
     translateWitt_X_zeroDigit (sig v e z) _ rfl
   rw [rho2, map_sub, map_pow, h4, h6, add_pow_char_pow, ← map_pow, hz]
   ring
@@ -63,24 +67,28 @@ theorem rho_pow_mem_translatedAbove [CharP K p] (z : Fin 3 → ℤ) {θ : ℝ} {
     rho2 p K m ^ i ∈ translatedWeightAbove _ K (integerWittPoint p K (sig v e z)) (indicatorWeight2 one2) θ := by
   show translateWitt _ K (integerWittPoint p K (sig v e z)) (rho2 p K m ^ i) ∈ weightAbove p _ K (indicatorWeight2 one2) θ
   rw [map_pow, translateWitt_rho]
-  have h := rho_mem_exactWeight_one (p := p) (K := K) (m := m) (ω := indicatorWeight2 one2) (by simp [indicatorWeight2, one2]) (by simp [indicatorWeight2, one2])
+  have h := rho_mem_exactWeight_one (p := p) (K := K) (m := m) (ω := indicatorWeight2 one2) (by simp [indicatorWeight2,
+      one2]) (by simp [indicatorWeight2, one2])
   exact mem_weightAbove_of_atLeast (mem_weightAtLeast_of_exact (weightedHomog_pow_mem h i)) (by simpa using hi)
 
 theorem split [CharP K p] {g θ N : ℝ} {k : ℕ} (hk : g + θ < k) {B : CoordPolynomial K (sevenSlotDepth (m + 1))}
     (hB : X (parameterSlot m) ^ (p ^ m * k) * B ∈ truncatedSpace p _ K N) :
-    X (parameterSlot m) ^ (p ^ m * k) * B ∈ ((⨅ z : Fin 3 → ℤ, translatedWeightAbove _ K (integerWittPoint p K (sig v e z)) (indicatorWeight2 one2) θ) ⊓ truncatedSpace p _ K N) ⊔
+    X (parameterSlot m) ^ (p ^ m * k) * B ∈ ((⨅ z : Fin 3 → ℤ, translatedWeightAbove _ K (integerWittPoint p K
+        (sig v e z)) (indicatorWeight2 one2) θ) ⊓ truncatedSpace p _ K N) ⊔
       (weightAbove p _ K (indicatorWeight2 {6}) g ⊓ truncatedSpace p _ K N) := by
   have hB' : B ∈ weightBelow p _ K 1 (N - k) := by
     have := mem_weightBelow_of_X_pow_mul hB
     rwa [Pi.one_apply, one_mul, Nat.cast_mul, mul_right_comm, pow_mul_coordWeight_parameter, one_mul] at this
-  have hx : (X (parameterSlot m) ^ p ^ m : CoordPolynomial K (sevenSlotDepth (m + 1))) = rho2 p K m + X (lastSlotCoordinate (m + 1)) := by rw [rho2, sub_add_cancel]
+  have hx : (X (parameterSlot m) ^ p ^ m : CoordPolynomial K (sevenSlotDepth (m + 1))) =
+      rho2 p K m + X (lastSlotCoordinate (m + 1)) := by rw [rho2, sub_add_cancel]
   rw [pow_mul, hx, add_pow, Finset.sum_mul]
   refine sum_mem fun i hi => ?_
   have hik : i ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
   rw [mul_right_comm, ← nsmul_eq_mul']
   refine nsmul_mem ?_ _
   have hN : rho2 p K m ^ i * X (lastSlotCoordinate (m + 1)) ^ (k - i) * B ∈ truncatedSpace p _ K N := by
-    have h := weightedHomog_mul_mem (weightedHomog_pow_mem (rho_mem_exactWeight_one (p := p) (K := K) (m := m) (ω := 1) rfl rfl) i) (lastSlot_pow_mem_exactWeight rfl (k - i))
+    have h := weightedHomog_mul_mem (weightedHomog_pow_mem (rho_mem_exactWeight_one (p := p) (K := K) (m :=
+        m) (ω := 1) rfl rfl) i) (lastSlot_pow_mem_exactWeight rfl (k - i))
     convert mul_mem_weight_lt_of_le_lt (exactWeight_implies_upper_bound h) hB' using 2
     rw [Nat.cast_sub hik]; ring
   by_cases hθ : θ < i
@@ -89,7 +97,8 @@ theorem split [CharP K p] {g θ N : ℝ} {k : ℕ} (hk : g + θ < k) {B : CoordP
     exact mul_mem_vanishing_space (indicatorWeight_nonneg _) (rho_pow_mem_translatedAbove v e z hθ) _
   · refine Submodule.mem_sup_right ⟨?_, hN⟩
     rw [mul_comm (rho2 p K m ^ i), mul_assoc]
-    refine mul_mem_weightAbove (indicatorWeight_nonneg _) (mem_weightAbove_of_atLeast (mem_weightAtLeast_of_exact (lastSlot_pow_mem_exactWeight (by simp [indicatorWeight2]) (k - i))) ?_) _
+    refine mul_mem_weightAbove (indicatorWeight_nonneg _) (mem_weightAbove_of_atLeast (mem_weightAtLeast_of_exact
+        (lastSlot_pow_mem_exactWeight (by simp [indicatorWeight2]) (k - i))) ?_) _
     rw [Nat.cast_sub hik]
     linarith [not_lt.1 hθ]
 

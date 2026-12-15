@@ -210,18 +210,18 @@ theorem saturated_filtration_additivity : SaturatedFiltrationAdditivity := by
       hR.add _ _ _ _ hDataZ (hfr x)]
   refine ⟨h₁.fin.box h₂.fin, hProduct3 _ _ h₁.fib h₂.fib, ?_, ?_⟩
   · filter_upwards [h₁.generic2, h₂.generic2] with t e₁ e₂ using hProduct3 _ _ e₁ e₂
-  · have hPoint4 : Function.Injective fun v => residueProjectivePoint (N v : ZMod p) := fun u v h =>
+  · have hInj : Function.Injective fun v => residueProjectivePoint (N v : ZMod p) := fun u v h =>
       hN (RingHom.injective _ (OnePoint.coe_injective h))
     have hD : ∀ c : LocalModels.ProjectiveFiltration (LocalModels.FrobeniusData.iterateFrobenius2 (PrimeCoordinates.PrimeFieldClosure p) p) W.M,
-        LocalModels.ProjectiveFiltration.filtrationScore (Finset.univ.map ⟨_, hPoint4⟩)
+        LocalModels.ProjectiveFiltration.filtrationScore (Finset.univ.map ⟨_, hInj⟩)
           (Function.extend (fun v => residueProjectivePoint (N v : ZMod p))
             (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) fun _ => 0) c =
         ∑ v, c.localPairing (residueProjectivePoint (N v : ZMod p)) (ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) - c.degree4 := by
       intro c
       rw [LocalModels.ProjectiveFiltration.filtrationScore, Finset.sum_map]
       refine congrArg (· - c.degree4) (Finset.sum_congr rfl fun v _ => ?_)
-      exact congrArg (fun y => LocalModels.ProjectiveFiltration.localPairing _ y c) (hPoint4.extend_apply _ (fun _ => 0) v)
-    have hsup := LocalModels.ProjectiveFiltration.finiteDegree_box_and_score_le (Finset.univ.map ⟨_, hPoint4⟩)
+      exact congrArg (fun y => LocalModels.ProjectiveFiltration.localPairing _ y c) (hInj.extend_apply _ (fun _ => 0) v)
+    have hsup := LocalModels.ProjectiveFiltration.finiteDegree_box_and_score_le (Finset.univ.map ⟨_, hInj⟩)
       (Function.extend (fun v => residueProjectivePoint (N v : ZMod p))
         (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) fun _ => 0) h₁.fin h₂.fin
     rw [hD, hD, hD] at hsup
@@ -428,12 +428,12 @@ theorem dist_box_le_zero_of_gram_bounds {h z V : X} {c : ℝ≥0} {κ : ℝ} (hH
     rw [hd, hn]; nlinarith
   nlinarith [dist_nonneg (x := h) (y := c • z ⊞₂ V)]
 
-theorem dist_double_eq_sqrt_of_gram {z V : X} {κ : ℝ} (hVAux5 : pairing2 V V + 4 * norm2 z ^ 2 - 4 * pairing2 z V = 2 * κ) :
+theorem dist_double_eq_sqrt_of_gram {z V : X} {κ : ℝ} (hGramEq11 : pairing2 V V + 4 * norm2 z ^ 2 - 4 * pairing2 z V = 2 * κ) :
     dist V ((2 : ℝ≥0) • z) = √(2 * κ) := by
   have hd := dist_sq_eq_norm_sq_sub_inner V ((2 : ℝ≥0) • z)
   rw [normOf_smul, inner_smul_right2, ← inner_self, inner_comm V z] at hd
   push_cast at hd
-  rw [← Real.sqrt_sq dist_nonneg, hd, ← hVAux5]
+  rw [← Real.sqrt_sq dist_nonneg, hd, ← hGramEq11]
   ring_nf
 
 theorem dist_box_scaled_le_dist_double (z V : X) (c : ℝ≥0) : dist (c • z ⊞₂ V) ((c + 2) • z) ≤
@@ -444,12 +444,12 @@ theorem dist_box_scaled_le_dist_double (z V : X) (c : ℝ≥0) : dist (c • z �
 end ScaledDistanceBoundOfGram
 
 theorem scaled_distance_bound_of_gram : ScaledDistanceBoundOfGram := by
-  intro p _ _ W h z V c κ hH3 hRegularH hzV hVAux5
+  intro p _ _ W h z V c κ hH3 hRegularH hzV hGramEq11
   calc dist h ((c + 2) • z) ≤ dist h (c • z ⊞₂ V) + dist (c • z ⊞₂ V) ((c + 2) • z) :=
         dist_triangle _ _ _
     _ ≤ 0 + dist V ((2 : ℝ≥0) • z) :=
         add_le_add (ScaledDistanceBoundOfGram.dist_box_le_zero_of_gram_bounds hH3 hRegularH hzV) (ScaledDistanceBoundOfGram.dist_box_scaled_le_dist_double z V c)
-    _ = √(2 * κ) := by rw [zero_add, ScaledDistanceBoundOfGram.dist_double_eq_sqrt_of_gram hVAux5]
+    _ = √(2 * κ) := by rw [zero_add, ScaledDistanceBoundOfGram.dist_double_eq_sqrt_of_gram hGramEq11]
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration
 

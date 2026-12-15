@@ -78,14 +78,14 @@ open WittFiltrationCriterion in
 theorem witt_filtration_criterion : WittFiltrationCriterion := by
   intro p _ m K S κ _ _ _ _ Φ ω hΦ h1 hmul N
   rcases subsingleton_or_nontrivial S with hS | hS
-  · have imported_bound_spec : ∀ (x : S) d, x ∈ Φ d := fun x d => by
+  · have hAllMem : ∀ (x : S) d, x ∈ Φ d := fun x d => by
       rw [Subsingleton.elim x 0]
       exact zero_mem _
-    exact ⟨fun _ _ _ _ _ => ⟨fun _ _ _ => imported_bound_spec _ _, fun _ _ _ => imported_bound_spec _ _⟩,
-      fun _ _ _ _ _ _ => fun _ _ _ => imported_bound_spec _ _, fun _ _ _ _ _ _ => imported_bound_spec _ _⟩
+    exact ⟨fun _ _ _ _ _ => ⟨fun _ _ _ => hAllMem _ _, fun _ _ _ => hAllMem _ _⟩,
+      fun _ _ _ _ _ _ => fun _ _ _ => hAllMem _ _, fun _ _ _ _ _ _ => hAllMem _ _⟩
   have : CharP S p := charP_of_injective_algebraMap (algebraMap K S).injective p
-  set filt := weightedCoeffFiltration Φ ω h1 hmul
-  obtain ⟨Ψ, -, hΨ⟩ := (ArithmeticCore.UniformSelection.AuxVar.sloped_witt_filtration_properties p (CoordPolynomial S fun _ : κ => m + 1) filt 2 m
+  set phiFamily := weightedCoeffFiltration Φ ω h1 hmul
+  obtain ⟨Ψ, -, hΨ⟩ := (ArithmeticCore.UniformSelection.AuxVar.sloped_witt_filtration_properties p (CoordPolynomial S fun _ : κ => m + 1) phiFamily 2 m
     (weightedCoeffFiltration_mono hΦ ω h1 hmul)).1
   have hN : ∀ γ a, N γ a ↔ a ∈ Ψ.F (-γ) := fun γ a => by
     rw [hΨ, wittFiltration_iff_coeff]
@@ -98,15 +98,15 @@ theorem witt_filtration_criterion : WittFiltrationCriterion := by
     rw [neg_add]
     exact Ψ.mul ha hb
   · have hmem : ∀ v ∈ I'.support, ((η v.1.1).coeff v.1.2) ^ I' v ∈
-        filt.F (I' v * -((p : ℤ) ^ v.1.2 * (γ v.1.1 - 2 * v.1.2))) := by
+        phiFamily.F (I' v * -((p : ℤ) ^ v.1.2 * (γ v.1.1 - 2 * v.1.2))) := by
       intro v _
-      refine filt.pow ?_ _
+      refine phiFamily.pow ?_ _
       rw [mem_weightedCoeffFiltration]
       intro J
       have := hη v.1.1 v.1.2 (Nat.lt_succ_iff.mp v.2) J
       convert this using 2
       ring
-    have h := mem_weightedCoeffFiltration.mp (prod_mem_filtration filt I'.support _ _ hmem) I
+    have h := mem_weightedCoeffFiltration.mp (prod_mem_filtration phiFamily I'.support _ _ hmem) I
     have e : ev K (fun _ : ι => m + 1) η (monomial I' (1 : K))
         = ∏ v ∈ I'.support, ((η v.1.1).coeff v.1.2) ^ I' v := by
       simp [ev, aeval_monomial, Finsupp.prod]

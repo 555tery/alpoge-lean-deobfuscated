@@ -23,7 +23,7 @@ abbrev toPair2 {g : MvPolynomial (Fin (d + 1)) ℤ} {e : ℕ} (hg : g.IsHomogene
   x := X.y ∘ Fin.succ
   x_zero := X.one
   x_ne := X.succ_coordinate_ne_zero
-  adjoin_eq_top := by
+  auxProof := by
     refine top_unique (X.top.ge.trans (IntermediateField.adjoin_le_iff.2 ?_))
     rintro _ ⟨a, rfl⟩
     refine Fin.cases ?_ (fun b => IntermediateField.subset_adjoin _ _ ⟨b, rfl⟩) a

@@ -34,9 +34,9 @@ private lemma prime_prod_le_of_dvd_mul_pow {n : ℕ} (c b : Fin n → ℤ) (p e 
   have hsub : (∏ t, (b t).natAbs).primeFactors ⊆ M.primeFactors := by
     intro q hq
     rw [Nat.mem_primeFactors] at hq ⊢
-    obtain ⟨hq, hqBound, -⟩ := hq
+    obtain ⟨hq, hqProp, -⟩ := hq
     refine ⟨hq, ?_, hM⟩
-    obtain ⟨t, -, ht⟩ := (Prime.dvd_finsetProd_iff hq.prime _).mp hqBound
+    obtain ⟨t, -, ht⟩ := (Prime.dvd_finsetProd_iff hq.prime _).mp hqProp
     have h1 : q ∣ (c t).natAbs * p t ^ e t := by
       have := Int.natAbs_dvd_natAbs.mpr (hb t)
       simp only [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast] at this
@@ -46,11 +46,11 @@ private lemma prime_prod_le_of_dvd_mul_pow {n : ℕ} (c b : Fin n → ℤ) (p e 
       · exact h.mul_right _
       · exact (hq.dvd_of_dvd_pow h).mul_left _
     exact h2.trans (Finset.dvd_prod_of_mem _ (Finset.mem_univ t))
-  have hMemRadical : 0 < ∏ q ∈ M.primeFactors, q :=
+  have hProdPos : 0 < ∏ q ∈ M.primeFactors, q :=
     Finset.prod_pos fun q hq => (Nat.prime_of_mem_primeFactors hq).pos
   unfold primeRadical
   calc ∏ q ∈ (∏ t, (b t).natAbs).primeFactors, q ≤ ∏ q ∈ M.primeFactors, q :=
-        Nat.le_of_dvd hMemRadical (Finset.prod_dvd_prod_of_subset _ _ _ hsub)
+        Nat.le_of_dvd hProdPos (Finset.prod_dvd_prod_of_subset _ _ _ hsub)
     _ ≤ M := Nat.le_of_dvd (Nat.pos_of_ne_zero hM) (Nat.prod_primeFactors_dvd M)
 
 private lemma minimal_zero_sum_reduced_bound {A : ℕ → ℕ} (hA : ZeroSumRadicalBounds A) {s G P m : ℕ}
@@ -70,28 +70,28 @@ private lemma minimal_zero_sum_reduced_bound {A : ℕ → ℕ} (hA : ZeroSumRadi
     rcases hp t with h | h
     · omega
     · exact h.ne_zero
-  have hcNeZero : ∀ t, c t ≠ 0 := fun t h => hNonzero t (by simp [h])
+  have hCNe : ∀ t, c t ≠ 0 := fun t h => hNonzero t (by simp [h])
   have hG : 1 ≤ G := by
-    have h1 : (1 : ℤ) ≤ |c 0| := Int.one_le_abs (hcNeZero 0)
+    have h1 : (1 : ℤ) ≤ |c 0| := Int.one_le_abs (hCNe 0)
     exact_mod_cast h1.trans (hc 0)
   have hP1 : 1 ≤ P := (Nat.one_le_iff_ne_zero.mpr (hpne 0)).trans (hP 0)
-  have hSumZero7 : ∑ t, b t = 0 := by
+  have hSumZero : ∑ t, b t = 0 := by
     have h : g * ∑ t, b t = 0 := by
       rw [Finset.mul_sum, ← hsum]
       exact Finset.sum_congr rfl fun t _ => (hyb t).symm
     exact (mul_eq_zero.mp h).resolve_left hg
-  have hSubfamily : ∀ J : Finset (Fin (m + 1)), J.Nonempty → J ≠ univ → ∑ t ∈ J, b t ≠ 0 := by
+  have hPartialSumNe : ∀ J : Finset (Fin (m + 1)), J.Nonempty → J ≠ univ → ∑ t ∈ J, b t ≠ 0 := by
     intro J hIndexJ hJPow h0
     apply hsub J hIndexJ hJPow
     rw [Finset.sum_congr rfl fun t _ => hyb t, ← Finset.mul_sum, h0, mul_zero]
-  have key := hA m b hSumZero7 hgcd hSubfamily
+  have key := hA m b hSumZero hgcd hPartialSumNe
   refine ⟨g, b, hyb, fun t => ?_⟩
   have h1 : (b t).natAbs ≤ (2 * primeRadical (∏ j, (b j).natAbs)) ^ A m := by
     have := key t
     rw [← Int.cast_abs, Int.abs_eq_natAbs] at this
     exact_mod_cast this
   have h2 : primeRadical (∏ j, (b j).natAbs) ≤ G ^ (s + 1) * P ^ (s + 1) := by
-    refine (prime_prod_le_of_dvd_mul_pow c b p e hcNeZero hpne fun j => Dvd.intro_left _ (hyb j).symm).trans ?_
+    refine (prime_prod_le_of_dvd_mul_pow c b p e hCNe hpne fun j => Dvd.intro_left _ (hyb j).symm).trans ?_
     calc ∏ j, (c j).natAbs * p j ≤ ∏ _j : Fin (m + 1), G * P :=
           Finset.prod_le_prod fun j _ =>
             Nat.mul_le_mul (natAbs_le_of_abs_le (hc j)) (hP j)
@@ -109,16 +109,16 @@ private lemma minimal_zero_sum_reduced_bound {A : ℕ → ℕ} (hA : ZeroSumRadi
 
 theorem minimal_sum_exponent_bound (A : ℕ → ℕ) : PrimeExponentBoundsOfHeightBound A := by
   intro hA s G P ι _ _ hcard c p e I hc hp hP hI i hi j hj _ hpi
-  obtain ⟨hI2, hNeTop3, hISum, hISpec5⟩ := hI
-  beta_reduce at hNeTop3 hISum hISpec5
+  obtain ⟨hI2, hNeZero, hISum, hISpec⟩ := hI
+  beta_reduce at hNeZero hISum hISpec
   have hIm : Fintype.card I = (I.card - 1) + 1 := by rw [Fintype.card_coe]; omega
   have hms : I.card - 1 ≤ s := by have := Finset.card_le_univ I; omega
   set σ : Fin (I.card - 1 + 1) ≃ I := (Fintype.equivFinOfCardEq hIm).symm
   set f : Fin (I.card - 1 + 1) → ι := fun t => (σ t : ι) with hf
   have hinj : Function.Injective f := Subtype.val_injective.comp σ.injective
-  obtain ⟨g, b, hyb, hMinBound⟩ := minimal_zero_sum_reduced_bound hA hms (fun t => c (f t))
+  obtain ⟨g, b, hyb, hbSpec⟩ := minimal_zero_sum_reduced_bound hA hms (fun t => c (f t))
     (fun t => p (f t)) (fun t => e (f t)) (fun t => hc _) (fun t => hp _) (fun t => hP _)
-    (fun t => hNeTop3 _ (σ t).2)
+    (fun t => hNeZero _ (σ t).2)
     (by
       rw [← hISum, ← Finset.sum_coe_sort I]
       exact Equiv.sum_comp σ (fun x : I => c x * (p x : ℤ) ^ e x))
@@ -126,37 +126,37 @@ theorem minimal_sum_exponent_bound (A : ℕ → ℕ) : PrimeExponentBoundsOfHeig
       intro J hIndexJ hJPow
       rw [show ∑ t ∈ J, c (f t) * (p (f t) : ℤ) ^ e (f t) =
           ∑ x ∈ J.map ⟨f, hinj⟩, c x * (p x : ℤ) ^ e x by rw [Finset.sum_map]; rfl]
-      refine hISpec5 _ ?_ (hIndexJ.map)
+      refine hISpec _ ?_ (hIndexJ.map)
       rw [Finset.ssubset_iff_subset_ne]
-      refine ⟨fun x hx => ?_, fun hExpandEq => hJPow ?_⟩
+      refine ⟨fun x hx => ?_, fun hMem => hJPow ?_⟩
       · obtain ⟨t, -, rfl⟩ := Finset.mem_map.mp hx
         exact (σ t).2
       · rw [Finset.eq_univ_iff_forall]
         intro t
-        have hft : f t ∈ J.map ⟨f, hinj⟩ := by rw [hExpandEq]; exact (σ t).2
+        have hft : f t ∈ J.map ⟨f, hinj⟩ := by rw [hMem]; exact (σ t).2
         obtain ⟨t', ht', h'⟩ := Finset.mem_map.mp hft
         exact hinj h' ▸ ht')
   have hfi : f (σ.symm ⟨i, hi⟩) = i := by simp [hf]
-  have hfEq : f (σ.symm ⟨j, hj⟩) = j := by simp [hf]
+  have hFSymm : f (σ.symm ⟨j, hj⟩) = j := by simp [hf]
   have yi := hyb (σ.symm ⟨i, hi⟩)
   have yj := hyb (σ.symm ⟨j, hj⟩)
-  simp only [hfi, hfEq] at yi yj
+  simp only [hfi, hFSymm] at yi yj
   set bi := b (σ.symm ⟨i, hi⟩)
-  set hBij := b (σ.symm ⟨j, hj⟩)
+  set bj := b (σ.symm ⟨j, hj⟩)
   have hpri : (p i).Prime := (hp i).resolve_left hpi
-  have hbiNe : bi ≠ 0 := fun h => hNeTop3 i hi (by rw [yi, h, mul_zero])
-  have hcNonzeroAux : c j ≠ 0 := fun h => hNeTop3 j hj (by rw [h, zero_mul])
-  have hcb : c j * bi ≠ 0 := mul_ne_zero hcNonzeroAux hbiNe
+  have hBiNe : bi ≠ 0 := fun h => hNeZero i hi (by rw [yi, h, mul_zero])
+  have hCjNe : c j ≠ 0 := fun h => hNeZero j hj (by rw [h, zero_mul])
+  have hcb : c j * bi ≠ 0 := mul_ne_zero hCjNe hBiNe
   have hbound : (c j * bi).natAbs ≤ exponentialSystemBound A s G P := by
     rw [Int.natAbs_mul]
     calc (c j).natAbs * bi.natAbs ≤ G * (2 * G ^ (s + 1) * P ^ (s + 1)) ^ cumulativeExponentBound A s :=
-          Nat.mul_le_mul (natAbs_le_of_abs_le (hc j)) (hMinBound _)
+          Nat.mul_le_mul (natAbs_le_of_abs_le (hc j)) (hbSpec _)
       _ = exponentialSystemBound A s G P := by unfold exponentialSystemBound; ring
   have hd : (p i : ℤ) ^ e i ∣ c j * bi * (p j : ℤ) ^ e j := by
-    have h1 : (p i : ℤ) ^ e i ∣ c i * (p i : ℤ) ^ e i * hBij :=
+    have h1 : (p i : ℤ) ^ e i ∣ c i * (p i : ℤ) ^ e i * bj :=
       Dvd.dvd.mul_right (Dvd.intro_left _ rfl) _
-    have h2 : c i * (p i : ℤ) ^ e i * hBij = c j * bi * (p j : ℤ) ^ e j := by
-      linear_combination hBij * yi - bi * yj
+    have h2 : c i * (p i : ℤ) ^ e i * bj = c j * bi * (p j : ℤ) ^ e j := by
+      linear_combination bj * yi - bi * yj
     rwa [h2] at h1
   refine ⟨fun hNonzero => ?_, fun heq => ?_⟩
   · have hcop : IsCoprime ((p i : ℤ) ^ e i) ((p j : ℤ) ^ e j) := by

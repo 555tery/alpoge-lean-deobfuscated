@@ -16,7 +16,8 @@ namespace AuxiliaryTheory.SignedSumProduct
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
-open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
+open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow
+    binaryEncode_injective binaryEncode_eq_sum)
 open Fintype (card)
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -29,7 +30,8 @@ private lemma next_dyadic_multiple_bounds {W i : ℕ} (h : 2 ^ i ≤ W) : W ≤ 
 
 theorem exists_bounded_masked_pushforward : ∃ c, ∀ (T W j κ : ℕ) (Q Kv : Type) [Fintype Q] [Fintype Kv], card Q ≤ W → κ ≤ j →
     2 ^ (T / 2 + 1 + j) ≤ W → W ≤ 2 ^ T →
-    ∃ (Q' : Type) (_ : Fintype Q') (Good : (BinaryVector T × Q → F) → Prop) (ν : (BinaryVector T × Q → F) → BinaryVector T × Q → BinaryVector T × Q'),
+    ∃ (Q' : Type) (_ : Fintype Q') (Good : (BinaryVector T × Q → F) → Prop) (ν : (BinaryVector T × Q → F) →
+        BinaryVector T × Q → BinaryVector T × Q'),
       2 ^ κ * card Q' ≤ c * (j + 1) ^ 3 * W ∧ (∀ S, 2 ^ κ * wt S ≤ 2 * W * 2 ^ T → Good S) ∧
       (∀ S, Good S → Set.InjOn (ν S) {p | S p = 1}) ∧
       hasTranslationInvariantSize (c * (j + 1) ^ 4 * W * (card Kv + T + 1)) fun x : BinaryVector T → Q ⊕ (Q ⊕ Q') × Kv → F =>
@@ -86,7 +88,8 @@ theorem exists_bounded_masked_pushforward : ∃ c, ∀ (T W j κ : ℕ) (Q Kv : 
           have : 2 * c' * C * 1 ≤ 2 * c' * C * (C + 4) := by gcongr; omega
           gcongr; omega
   case good =>
-    refine SupportRouting.two_stage_address_weight_bound hsum g ((cover _ g).trans (SupportRouting.sum_address_weight_eq_weight S)) ?_ hDivSuccLe (n₁ S) (n₂ _ g)
+    refine SupportRouting.two_stage_address_weight_bound hsum g ((cover _ g).trans
+        (SupportRouting.sum_address_weight_eq_weight S)) ?_ hDivSuccLe (n₁ S) (n₂ _ g)
     refine Nat.le_of_mul_le_mul_left (hS.trans ?_) (Nat.two_pow_pos κ)
     calc 2 * W * 2 ^ T ≤ 2 * (2 ^ κ * a') * 2 ^ T := by gcongr
       _ = _ := by ring

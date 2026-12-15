@@ -12,7 +12,7 @@ public import P.Arithmetic.D.DifferentialIntegralityUnderAdjunction
 
 noncomputable section
 namespace ArithmeticCore.EffectiveDerivationBounds
-open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3.HeightTransfer2
+open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Main7.HeightTransfer2
 
 private theorem lt_self_apply {G : ℕ → ℕ} (h : Good G) (b : ℕ) : b < G b :=
   lt_of_lt_of_le (Nat.lt_of_lt_of_le (by omega : b < b + 2) (Nat.le_self_pow (by omega) _)) (h.2 b)

@@ -10,7 +10,7 @@ public import P.Arithmetic.A.AlgebraicModelAndDescentReductions
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.UniformSelection.HeightDescent
+namespace ArithmeticCore.UniformSelection.PolyNorms
 open Polynomial IntermediateField
 
 namespace PresentationProof
@@ -224,4 +224,4 @@ theorem bounded_presentation_eventually : PresentationFromAlgebraicInputs := by
   exact ⟨presentationBound (partialSups G), fun G' _ h =>
     bounded_presentation_of_bound hH hR hC hM (hG _ (partialSups G).monotone (le_partialSups G)) h⟩
 
-end ArithmeticCore.UniformSelection.HeightDescent
+end ArithmeticCore.UniformSelection.PolyNorms

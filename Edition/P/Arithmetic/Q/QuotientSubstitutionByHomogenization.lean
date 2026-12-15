@@ -117,7 +117,8 @@ theorem quotient_transfer_certificate : QuotientOfSizeTransfer := by
     nlinarith [Nat.zero_le (card Ψ * e), Nat.zero_le g]
   have hD : (∏ f, aeval w (den f)) ^ g ≠ 0 :=
     pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr fun f _ => hNonzero f)
-  refine ⟨clearedQuotientSubst g num den P, clearedQuotientSubst g num den Q, polynomial_bound_mono hsize (bounded_cleared_quotient_subst hnd hP),
+  refine ⟨clearedQuotientSubst g num den P, clearedQuotientSubst g num den Q, polynomial_bound_mono hsize
+      (bounded_cleared_quotient_subst hnd hP),
     polynomial_bound_mono hsize (bounded_cleared_quotient_subst hnd hQ), ?_, ?_⟩
   · rw [aeval_cleared_quotient_subst w q hrel hQ.1]
     exact mul_ne_zero hD hPolyRelation

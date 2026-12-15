@@ -117,7 +117,7 @@ theorem IsCoverCertificate.finite_place_le_one (h : C.IsCoverCertificate (C.pair
     have hd : (m ^ s.coverExponent).map (algebraMap _ X.closure2) ∣
         1 - P.a.map (algebraMap X.F X.closure2) * (n ^ s.coverExponent).map (algebraMap _ X.closure2) := by
       rw [hMapPowM, hMapPowN]
-      simpa [Polynomial.map_sub, Polynomial.map_mul] using Polynomial.map_dvd (algebraMap X.F X.closure2) h.hBezout4
+      simpa [Polynomial.map_sub, Polynomial.map_mul] using Polynomial.map_dvd (algebraMap X.F X.closure2) h.hCoeffDvd2
     have hIndexWeightEq : (P.a.map (algebraMap X.F X.closure2)).degree < ((m ^ s.coverExponent).map (algebraMap _ X.closure2)).degree := by
       rw [hMapPowM, degree_map, degree_map]
       exact h.degree_lt

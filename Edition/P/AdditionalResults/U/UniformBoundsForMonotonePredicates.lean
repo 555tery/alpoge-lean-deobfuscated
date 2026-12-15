@@ -6,10 +6,10 @@ number parameter lies below a primitive recursive bound.
 import P.AdditionalResults.C.ComplexDefinabilityClosureAxioms
 set_option autoImplicit false
 
-namespace FieldClosureComparison.MonotoneWitnessBounds
-open FieldClosureComparison.complementDigitSum
+namespace Complexes.MonotoneWitnessBounds
+open Complexes.FirstOrder3
 
-theorem computable_uniform_monotone_bound : FieldClosureComparison.complementDigitSum.UniformComputableBound := by
+theorem computable_uniform_monotone_bound : Complexes.FirstOrder3.UniformComputableBound := by
   intro L P b pb ⟨P', g', h'⟩ h
   have e (n N : ℕ) (t : ℕ → ℂ) : P (n, t) N ↔ P' (Nat.pair n N) t := h' ⟨(n, t), N⟩
   have g1 := L.reindex2 P' (fun m => Nat.pair m.unpair.2 m.unpair.1.unpair.2) (fun _ i => i) g'
@@ -24,4 +24,4 @@ theorem computable_uniform_monotone_bound : FieldClosureComparison.complementDig
   simp only [Nat.unpair_pair] at hN
   exact (h a).1 le ((e _ _ _).2 (hN a.1 (Nat.lt_succ_of_le ha)))
 
-end FieldClosureComparison.MonotoneWitnessBounds
+end Complexes.MonotoneWitnessBounds

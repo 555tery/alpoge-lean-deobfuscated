@@ -5,13 +5,13 @@ finiteness bound to obtain a congruence similitude for two distinct indices.
 
 import P.AdditionalResults.H.HermitianTraceAndSimilitudeDefinitions
 
-namespace EndomorphismBounds
+namespace WeilHeight
 
 open Matrix
 
 variable {R : Type} [Ring R] [StarRing R] {ι : Type} [Fintype ι] [DecidableEq ι] {τ : R →+ ℤ} {N d d' : ℕ}
 
-theorem GoodReductionFinitenessBound.equiv_reindex {ι' : Type} [Fintype ι'] [DecidableEq ι'] (h : GoodReductionFinitenessBound R ι N) (e : ι' ≃ ι) : GoodReductionFinitenessBound R ι' N := by
+theorem GoodReductionFinitenessBound.of_equiv4 {ι' : Type} [Fintype ι'] [DecidableEq ι'] (h : GoodReductionFinitenessBound R ι N) (e : ι' ≃ ι) : GoodReductionFinitenessBound R ι' N := by
   intro F hF
   have key : ∀ k, IsUnimodularScaledGramForm ((F k).submatrix e.symm e.symm) := fun k => by
     obtain ⟨h1, h2, d, γ, hd, h3⟩ := hF k
@@ -84,4 +84,4 @@ theorem GoodReductionFinitenessBound.exists_graph_congruence_similitude [IsAddTo
   rw [← Matrix.mul_assoc, hγ, ← fromRows_toRows v, fromBlocks_mul_fromRows]
   simp only [toRows₁_fromRows, toRows₂_fromRows, Matrix.one_mul, Matrix.zero_mul, add_zero, Matrix.smul_mul]
 
-end EndomorphismBounds
+end WeilHeight

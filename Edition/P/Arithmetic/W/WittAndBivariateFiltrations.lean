@@ -18,7 +18,7 @@ namespace RingBifiltration
 variable {T : Type} [CommRing T] (Φ : RingBifiltration T)
 
 private theorem floorMismatchSet_mem {p : ℕ} {a : ℤ} {s t : T} (hs : s ∈ Φ.F a 0) (ht : t ∈ Φ.F a 0) :
-    floorMismatchSet p s t ∈ Φ.F (p * a) 0 := by
+    signedWittAddCorrection p s t ∈ Φ.F (p * a) 0 := by
   refine neg_mem (AddSubgroup.sum_mem _ fun i hi => ?_)
   rw [Finset.mem_Ioo] at hi
   have h := Φ.mul_mem (Φ.mul_mem (Φ.pow_mem_scaled_span hs i) (Φ.pow_mem_scaled_span ht (p - i))) (Φ.natCast_mem2 (p.choose i / p))

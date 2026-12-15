@@ -14,7 +14,7 @@ public import P.CoordinateModels.M.MonomialPowerSubstitution
 open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Variants2.PeriodBounds.wittDeterminantVanishingCriterion
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.WittPolynomialInputs ArithmeticCore.V.QuotientClosure ArithmeticCore.UniformSelection.HasSmallRelation3
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.UniformSelection.SplitGadget ArithmeticCore.V.QuotientClosure ArithmeticCore.UniformSelection.HasSmallRelation3
 
 namespace DescentStageMembership
 
@@ -120,7 +120,7 @@ theorem eq_zero_of_weightAtLeast_one_of_isEmpty [IsEmpty (CoordIndex dep)] {ω :
     linarith
 end WittWeights
 
-section sums2
+section Helpers13
 
 theorem sum_ite_lt_le_range_add {d j : ℕ} (hj : j ≤ d) (f : ℕ → ℝ) {x : ℝ} (hx : 0 ≤ x) :
     ∑ i : Fin d, (if (i : ℕ) < j then f i else x) ≤ ∑ i ∈ Finset.range j, f i + d * x := by
@@ -136,7 +136,7 @@ theorem sum_ite_lt_le_range_add {d j : ℕ} (hj : j ≤ d) (f : ℕ → ℝ) {x 
         rw [h1, Finset.sum_const, nsmul_eq_mul]
         gcongr
         exact_mod_cast (Finset.card_filter_le _ _).trans (Finset.card_range d).le
-end sums2
+end Helpers13
 
 
 section frobenius
@@ -173,12 +173,12 @@ end frobenius
 section forms2
 variable {K σ μ : Type} [Field K]
 
-theorem homogeneous_eq_sum_coeff_monomials [Fintype μ] {κ : ℕ} (mon : μ → σ →₀ ℕ) (hMon : Function.Injective mon)
+theorem homogeneous_eq_sum_coeff_monomials [Fintype μ] {κ : ℕ} (mon : μ → σ →₀ ℕ) (hMonInj2 : Function.Injective mon)
     (hsurj : ∀ b, Finsupp.degree b = κ → b ∈ Set.range mon) {f : MvPolynomial σ K} (hf : f.IsHomogeneous κ) :
     f = ∑ j, f.coeff (mon j) • monomial (mon j) (1 : K) := by
   classical
   conv_lhs => rw [as_sum f]
-  rw [Finset.sum_subset (s₂ := Finset.univ.image mon) ?_ ?_, Finset.sum_image (fun x _ y _ h => hMon h)]
+  rw [Finset.sum_subset (s₂ := Finset.univ.image mon) ?_ ?_, Finset.sum_image (fun x _ y _ h => hMonInj2 h)]
   · refine Finset.sum_congr rfl fun j _ => ?_
     rw [smul_monomial, smul_eq_mul, mul_one]
   · intro x hx
@@ -200,10 +200,10 @@ section degrees
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d : ℕ}
 
 theorem partialStageProduct_mem_weightAtMost {ι : Type} {n : ℕ} (ω : ι → ℝ) (g : JetCoeffIndex K n ι) (h ℓ w : Fin d → JetCoeffIndex K n ι) (a : ℕ)
-    (G : ℕ → ℕ) (j : ℕ) {cg ch cs2 netParams : ℝ} (hg : g ∈ weightAtMost p _ K ω cg) (hh : ∀ i, h i ∈ weightAtMost p _ K ω ch)
-    (hℓ : ∀ i, ℓ i ∈ weightAtMost p _ K ω cs2) (hw : ∀ i, w i ∈ weightAtMost p _ K ω netParams) :
+    (G : ℕ → ℕ) (j : ℕ) {cg ch cs2 logBound11 : ℝ} (hg : g ∈ weightAtMost p _ K ω cg) (hh : ∀ i, h i ∈ weightAtMost p _ K ω ch)
+    (hℓ : ∀ i, ℓ i ∈ weightAtMost p _ K ω cs2) (hw : ∀ i, w i ∈ weightAtMost p _ K ω logBound11) :
     partialStageProduct g h ℓ w a G j ∈ weightAtMost p _ K ω (cg + ∑ i : Fin d,
-      if (i : ℕ) < j then ((a + G i) * cs2 + G i * (d - 1) * netParams) else a * ch) := by
+      if (i : ℕ) < j then ((a + G i) * cs2 + G i * (d - 1) * logBound11) else a * ch) := by
   unfold partialStageProduct
   refine mul_mem_weightAtMost hg (prod_mem_weightAtMost _ _ _ fun i _ => ?_)
   split_ifs
@@ -211,7 +211,7 @@ theorem partialStageProduct_mem_weightAtMost {ι : Type} {n : ℕ} (ω : ι → 
     · have h1 := pow_mem_weight_le (hℓ i) (a + G i)
       push_cast at h1
       exact h1
-    · have h1 := prod_mem_weightAtMost (Finset.univ.erase i) (fun i' => w i' ^ G i) (fun _ => (G i : ℝ) * netParams)
+    · have h1 := prod_mem_weightAtMost (Finset.univ.erase i) (fun i' => w i' ^ G i) (fun _ => (G i : ℝ) * logBound11)
         fun i' _ => pow_mem_weight_le (hw i') (G i)
       refine weight_at_most_mono9 (le_of_eq ?_) h1
       rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin,
@@ -262,7 +262,7 @@ theorem sum_smul_frobenius_X_mem_weightAtMost [Fintype μ] (ω : AuxiliaryRelati
 
 theorem formCoeffCombination_mem_of_basic_relations [CharP K p] (placeEmbedding : BasicRelationMemberships) [Fintype α] [Fintype β] [Fintype μ] {k a E κ : ℕ} (hk : 1 ≤ k)
     (den : Fin d → MvPolynomial α (WittVector p K)) (num : Fin d → β → MvPolynomial α (WittVector p K))
-    (e : σ → α) (u : α) (mon : μ → σ →₀ ℕ) (hMon : Function.Injective mon)
+    (e : σ → α) (u : α) (mon : μ → σ →₀ ℕ) (hMonInj2 : Function.Injective mon)
     (hsurj : ∀ b, Finsupp.degree b = κ → b ∈ Set.range mon) {f : MvPolynomial σ K} (hf : f.IsHomogeneous κ)
     (b : μ) (i : Fin d) :
     formCoeffCombination (α := α) (β := β) p K (m + 1) mon f b i -
@@ -270,11 +270,11 @@ theorem formCoeffCombination_mem_of_basic_relations [CharP K p] (placeEmbedding 
           auxVariableFrobenius (α := α) (β := β) (μ := μ) p K (m + 1) 3 i * auxCoeffCombination p K (m + 1) mon f b i) ∈
       relationSpace p K (m + 1) k (stackedRelationFamily p K (m + 1) den num e u a E mon) := by
   have hrel := (placeEmbedding p K α β σ μ (m + 1) d k a E den num e u mon (Nat.succ_pos m) hk i).2.2.1 b
-  have hEvalEq6 : copyFormFrobenius (β := β) (μ := μ) p K (m + 1) e f i =
+  have hAuxEq : copyFormFrobenius (β := β) (μ := μ) p K (m + 1) e f i =
       ∑ j, f.coeff (mon j) • copyFormFrobenius (β := β) (μ := μ) p K (m + 1) e (monomial (mon j) (1 : K)) i := by
-    conv_lhs => rw [homogeneous_eq_sum_coeff_monomials mon hMon hsurj hf]
+    conv_lhs => rw [homogeneous_eq_sum_coeff_monomials mon hMonInj2 hsurj hf]
     simp only [copyFormFrobenius, map_sum, map_smul]
-  rw [hEvalEq6]
+  rw [hAuxEq]
   simp only [formCoeffCombination, auxCoeffCombination, Finset.mul_sum, mul_smul_comm, ← Finset.sum_add_distrib,
     ← Finset.sum_sub_distrib, ← smul_add, ← smul_sub]
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (hrel j)
@@ -316,21 +316,21 @@ end DescentStageMembership
 
 open DescentStageMembership in
 theorem descent_from_product_chain_holds : DescentFromProductChain := by
-  intro construction placeEmbedding d N n a' κ E c₁ hn
+  intro auxParam placeEmbedding d N n a' κ E c₁ hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   refine ⟨d * (E * (N + 1) + a' * κ), fun G => ?_⟩
-  obtain ⟨k, hk⟩ := construction d a' (d * (E * (N + 1)) + κ + 1) (fun i => G i)
-  refine ⟨k + c₁ + 1, fun k' hk' p _ K α β σ μ _ _ _ _ _ _ den num e u a mon h τ t s γ hden hMon hsurj hhom hτ hs hγ
+  obtain ⟨k, hk⟩ := auxParam d a' (d * (E * (N + 1)) + κ + 1) (fun i => G i)
+  refine ⟨k + c₁ + 1, fun k' hk' p _ K α β σ μ _ _ _ _ _ _ den num e u a mon h τ t s γ hden hMonInj2 hsurj hhom hτ hs hγ
     hstart b => ?_⟩
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · have e0 : vanishingTargetProduct (β := β) p K (m + 1) den mon h a' E G b = 1 := by simp [vanishingTargetProduct, denominatorProductPower]
     have e1 : denominatorProductPower (β := β) (μ := μ) p K (m + 1) den E *
         ∏ i, copyFormFrobenius (β := β) (μ := μ) p K (m + 1) e (h i) i ^ a' = 1 := by simp [denominatorProductPower]
     rw [e0]
-    by_cases hGamma : 0 ≤ γ 0
+    by_cases hGammaNonneg22 : 0 ≤ γ 0
     · unfold scaledGermValuation
       rw [null, null, bot_sup_eq]
-      refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨one_mem_weight_at_most7 (Nat.cast_nonneg _), one_mem_weight_at_most7 hGamma⟩,
+      refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨one_mem_weight_at_most7 (Nat.cast_nonneg _), one_mem_weight_at_most7 hGammaNonneg22⟩,
         Submodule.mem_iInf _ |>.2 fun _ => ?_⟩
       have hp : stageFactor (α := α) (β := β) (μ := μ) (d := 0) p K (m + 1) G 0 () = 1 := by simp [stageFactor]
       rw [hp]
@@ -345,20 +345,20 @@ theorem descent_from_product_chain_holds : DescentFromProductChain := by
         obtain ⟨P, hP, rfl⟩ := Submodule.mem_map.1 hy₂
         have : IsEmpty (CoordIndex fun _ : (β ⊕ Bool ⊕ μ × μ) × Fin 0 => m + 1) := ⟨fun v => v.1.1.2.elim0⟩
         rw [eq_zero_of_weightAtLeast_one_of_isEmpty (Submodule.mem_inf.1 hP).1, map_zero, add_zero, constantCoeff_eq]
-        exact coeff_zero_eq_zero_of_negative_weight (lt_of_not_ge hGamma) (null_one_le_weightAtMost _ _ _ _ hy₁)
+        exact coeff_zero_eq_zero_of_negative_weight (lt_of_not_ge hGammaNonneg22) (null_one_le_weightAtMost _ _ _ _ hy₁)
       have h1 : constantCoeff (1 : JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin 0)) = 0 :=
         Submodule.mul_induction_on hstart (fun y hy z _ => by rw [map_mul, hS y hy, zero_mul])
           (fun y z hy hz => by rw [map_add, hy, hz, add_zero])
       simp at h1
   · have ht : 0 ≤ t := (hτ (.inr (.inl 0))).1.trans (hτ _).2
-    have hkBound5 : 1 ≤ k' := by omega
-    have hBase4 : ∀ q : AuxiliaryRelationVar α β μ × Fin d,
+    have hOneLeK : 1 ≤ k' := by omega
+    have hOneBounds : ∀ q : AuxiliaryRelationVar α β μ × Fin d,
         0 ≤ (1 : AuxiliaryRelationVar α β μ × Fin d → ℝ) q ∧ (1 : AuxiliaryRelationVar α β μ × Fin d → ℝ) q ≤ 1 := fun q => by simp
     have hc : (1 : ℝ) ≤ ((d * (E * (N + 1)) + κ + 1 : ℕ) : ℝ) := by
       exact_mod_cast (by omega : 1 ≤ d * (E * (N + 1)) + κ + 1)
-    have hOneLeAbs : ∀ q : AuxiliaryRelationVar α β μ × Fin d, 0 ≤ (1 : AuxiliaryRelationVar α β μ × Fin d → ℝ) q ∧
+    have hOneInUnit : ∀ q : AuxiliaryRelationVar α β μ × Fin d, 0 ≤ (1 : AuxiliaryRelationVar α β μ × Fin d → ℝ) q ∧
         (1 : AuxiliaryRelationVar α β μ × Fin d → ℝ) q ≤ ((d * (E * (N + 1)) + κ + 1 : ℕ) : ℝ) :=
-      fun q => ⟨(hBase4 q).1, (hBase4 q).2.trans hc⟩
+      fun q => ⟨(hOneBounds q).1, (hOneBounds q).2.trans hc⟩
     let g := denominatorProductPower (β := β) (μ := μ) p K (m + 1) den E
     let hb : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => copyFormFrobenius (β := β) (μ := μ) p K (m + 1) e (h i) i
@@ -366,38 +366,38 @@ theorem descent_from_product_chain_holds : DescentFromProductChain := by
       fun i => formCoeffCombination (β := β) p K (m + 1) mon (h i) (b i) i
     let tb : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => wittFrobeniusSubstitution p _ K (X ((.inr (.inr (.inl (b i))) : AuxiliaryRelationVar α β μ), i))
-    let slack : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
+    let stageFamily : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => auxVariableFrobenius (α := α) (β := β) (μ := μ) p K (m + 1) 3 i
     let vb : Fin d → JetCoeffIndex K (m + 1) (AuxiliaryRelationVar α β μ × Fin d) :=
       fun i => auxCoeffCombination p K (m + 1) mon (h i) (b i) i
     have hg : g ∈ weightAtMost p _ K 1 ((d * (E * (N + 1)) + κ + 1 : ℕ) : ℝ) := by
-      refine weight_at_most_mono9 ?_ (denominatorProductPower_mem_weightAtMost 1 zero_le_one hBase4 den hden E)
+      refine weight_at_most_mono9 ?_ (denominatorProductPower_mem_weightAtMost 1 zero_le_one hOneBounds den hden E)
       push_cast
       nlinarith [(Nat.cast_nonneg κ : (0 : ℝ) ≤ κ)]
-    have hStep17 : ∀ j : Fin d, partialStageProduct g hb ℓ slack a' G (j + 1) ∈ weightAtMost p _ K 1 k ∧
-        partialStageProduct g hb ℓ slack a' G (j + 1) ∈ (Submodule.span K {(∏ i, slack i) ^ G j} ⊔
+    have hStageSucc : ∀ j : Fin d, partialStageProduct g hb ℓ stageFamily a' G (j + 1) ∈ weightAtMost p _ K 1 k ∧
+        partialStageProduct g hb ℓ stageFamily a' G (j + 1) ∈ (Submodule.span K {(∏ i, stageFamily i) ^ G j} ⊔
           relationSpace p K (m + 1) k' (stackedRelationFamily p K (m + 1) den num e u a E mon) ⊔
-            Submodule.span K {partialStageProduct g hb ℓ slack a' G j}) * weightAtMost p _ K 1 k :=
-      hk p K _ (m + 1) (relationSpace p K (m + 1) k' (stackedRelationFamily p K (m + 1) den num e u a E mon)) g hb ℓ tb slack vb hg
+            Submodule.span K {partialStageProduct g hb ℓ stageFamily a' G j}) * weightAtMost p _ K 1 k :=
+      hk p K _ (m + 1) (relationSpace p K (m + 1) k' (stackedRelationFamily p K (m + 1) den num e u a E mon)) g hb ℓ tb stageFamily vb hg
         fun i => ⟨weight_at_most_mono9 (by
             push_cast
             have : (0 : ℝ) ≤ d * (E * (N + 1)) := by positivity
             linarith)
-            (copyFormFrobenius_mem_weightAtMost 1 zero_le_one (fun q => (hBase4 q).2) e (hhom i) i),
-          sum_smul_frobenius_X_mem_weightAtMost 1 _ _ i fun _ => hOneLeAbs _,
-          frobeniusLift_X_mem_weightAtMost2 m 1 _ (hOneLeAbs _).1 (hOneLeAbs _).2,
-          auxVariableFrobenius_mem_weightAtMost 1 hOneLeAbs 3 i,
-          sum_smul_frobenius_X_mem_weightAtMost 1 _ _ i fun _ => hOneLeAbs _,
-          formCoeffCombination_mem_of_basic_relations placeEmbedding hkBound5 den num e u mon hMon hsurj (hhom i) (b i) i⟩
-    have hImageMem : ∀ j, j < d → partialStageProduct g hb ℓ slack a' G j ∈
+            (copyFormFrobenius_mem_weightAtMost 1 zero_le_one (fun q => (hOneBounds q).2) e (hhom i) i),
+          sum_smul_frobenius_X_mem_weightAtMost 1 _ _ i fun _ => hOneInUnit _,
+          frobeniusLift_X_mem_weightAtMost2 m 1 _ (hOneInUnit _).1 (hOneInUnit _).2,
+          auxVariableFrobenius_mem_weightAtMost 1 hOneInUnit 3 i,
+          sum_smul_frobenius_X_mem_weightAtMost 1 _ _ i fun _ => hOneInUnit _,
+          formCoeffCombination_mem_of_basic_relations placeEmbedding hOneLeK den num e u mon hMonInj2 hsurj (hhom i) (b i) i⟩
+    have hStageMem : ∀ j, j < d → partialStageProduct g hb ℓ stageFamily a' G j ∈
         (scaledGermValuation p K (m + 1) k' den num e u a E mon τ γ G (j + 1) ⊔
           relationSpace p K (m + 1) k' (stackedRelationFamily p K (m + 1) den num e u a E mon)) * weightAtMost p _ K 1 c₁ →
-        partialStageProduct g hb ℓ slack a' G (j + 1) ∈ scaledGermValuation p K (m + 1) k' den num e u a E mon τ γ G (j + 1 + 1) := by
+        partialStageProduct g hb ℓ stageFamily a' G (j + 1) ∈ scaledGermValuation p K (m + 1) k' den num e u a E mon τ γ G (j + 1 + 1) := by
       intro j hj hx
-      obtain ⟨h1, h2⟩ := hStep17 ⟨j, hj⟩
+      obtain ⟨h1, h2⟩ := hStageSucc ⟨j, hj⟩
       refine mem_null_stage_of_weight_bounds (weight_at_most_mono9 (by exact_mod_cast (by omega : k ≤ k')) h1) ?_ ?_
-      · have hF := partialStageProduct_mem_weightAtMost (fun q : AuxiliaryRelationVar α β μ × Fin d => τ q.1) g hb ℓ slack a' G (j + 1)
-          (cg := d * (E * (t + t * N))) (ch := t * κ) (cs2 := s) (netParams := τ (.inr (.inl 3)))
+      · have hF := partialStageProduct_mem_weightAtMost (fun q : AuxiliaryRelationVar α β μ × Fin d => τ q.1) g hb ℓ stageFamily a' G (j + 1)
+          (cg := d * (E * (t + t * N))) (ch := t * κ) (cs2 := s) (logBound11 := τ (.inr (.inl 3)))
           (denominatorProductPower_mem_weightAtMost _ ht (fun q => hτ q.1) den hden E)
           (fun i => copyFormFrobenius_mem_weightAtMost _ ht (fun q => (hτ q.1).2) e (hhom i) i)
           (fun i => sum_smul_frobenius_X_mem_weightAtMost _ _ _ i fun j => ⟨(hτ _).1, hs (b i) j⟩)
@@ -406,30 +406,30 @@ theorem descent_from_product_chain_holds : DescentFromProductChain := by
         have hsum := sum_ite_lt_le_range_add (d := d) (j := j + 1) hj
           (fun i => ((a' : ℝ) + G i) * s + G i * ((d : ℝ) - 1) * τ (.inr (.inl 3))) (x := a' * (t * κ))
           (by positivity)
-        have hCramer := hγ j hj
+        have hGammaJ := hγ j hj
         have hc₀ : ((d * (E * (N + 1) + a' * κ) : ℕ) : ℝ) * t = d * (E * (t + t * N)) + d * (a' * (t * κ)) := by
           push_cast
           ring
         linarith
       · rw [stageFactor_succ]
         exact mem_sup_mul_weight_of_span_absorb (by omega) h2 hx
-    have imported_bound_spec : ∀ j, j < d → partialStageProduct g hb ℓ slack a' G (j + 1) ∈
+    have hStageSuccMem : ∀ j, j < d → partialStageProduct g hb ℓ stageFamily a' G (j + 1) ∈
         scaledGermValuation p K (m + 1) k' den num e u a E mon τ γ G (j + 1 + 1) := by
       intro j
       induction j with
       | zero =>
         intro hj
-        refine hImageMem 0 hj ?_
-        have e0 : partialStageProduct g hb ℓ slack a' G 0 = g * ∏ i, hb i ^ a' := by simp [partialStageProduct]
+        refine hStageMem 0 hj ?_
+        have e0 : partialStageProduct g hb ℓ stageFamily a' G 0 = g * ∏ i, hb i ^ a' := by simp [partialStageProduct]
         rw [e0]
         exact hstart
       | succ j ih =>
         intro hj
-        exact hImageMem (j + 1) hj (mem_mul_weightAtMost_of_mem3 (Nat.cast_nonneg _) (Submodule.mem_sup_left (ih (by omega))))
-    have hlast : partialStageProduct g hb ℓ slack a' G d = vanishingTargetProduct (β := β) p K (m + 1) den mon h a' E G b := by
+        exact hStageMem (j + 1) hj (mem_mul_weightAtMost_of_mem3 (Nat.cast_nonneg _) (Submodule.mem_sup_left (ih (by omega))))
+    have hlast : partialStageProduct g hb ℓ stageFamily a' G d = vanishingTargetProduct (β := β) p K (m + 1) den mon h a' E G b := by
       unfold partialStageProduct vanishingTargetProduct
       exact congrArg (fun x => g * x) (Finset.prod_congr rfl fun i _ => ite_eq_left_of_eq_true _ _ (eq_true i.isLt))
-    have := imported_bound_spec (d - 1) (by omega)
+    have := hStageSuccMem (d - 1) (by omega)
     rw [show d - 1 + 1 = d by omega, hlast] at this
     exact this
 

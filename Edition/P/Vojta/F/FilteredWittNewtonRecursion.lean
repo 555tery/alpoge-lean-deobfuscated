@@ -84,8 +84,8 @@ theorem eval_witt_coeff_succ_mem_filtration {S : Type} [CommRing S] [CharP S p] 
   obtain ⟨⟨Ψ₁, hPsiOneA, hPsiOneB⟩, hI₁, hIOneExt⟩ := sloped_witt_filtration_properties p S Ψ α (j + 1) hPhiMon
   obtain ⟨⟨psiZero, hPsiZeroA, hPsiZeroB⟩, hI₀, -⟩ := sloped_witt_filtration_properties p S Ψ 0 (j + 1) hPhiMon
   have hp : (0 : ℤ) ≤ (p : ℤ) := Int.natCast_nonneg p
-  have hMemPsiOne : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ Ψ₁.F γ := fun γ w h => (hPsiOneB γ w).2 (hI₁ γ w h).1
-  have hMemPsiPrime : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ psiZero.F γ := fun γ w h => (hPsiZeroB γ w).2 (hI₀ γ w h).1
+  have hDegreeBoundMemPsiOne : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ Ψ₁.F γ := fun γ w h => (hPsiOneB γ w).2 (hI₁ γ w h).1
+  have hDegreeBoundMemPsiPrime : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w ∈ psiZero.F γ := fun γ w h => (hPsiZeroB γ w).2 (hI₀ γ w h).1
   have shift : ∀ (γ : ℤ) w, HasWittDegreeBound Ψ γ (j + 1) w → w.coeff 0 = 0 → w ∈ Ψ₁.F (γ - α) :=
     fun γ w h h0 => (hPsiOneB _ w).2 ((hI₁ γ w h).2 h0)
   have hPsiPrimeSubset : ∀ (γ : ℤ) w, w ∈ psiZero.F γ → HasWittDegreeBound Ψ γ (j + 1) w := fun γ w h k hk => by
@@ -100,8 +100,8 @@ theorem eval_witt_coeff_succ_mem_filtration {S : Type} [CommRing S] [CharP S p] 
     rw [zero_mul, constantLift, WittVector.map_coeff]
     exact hc _
   set c := constantLift p K S with hcDef
-  have hc₁ : ∀ r, c r ∈ Ψ₁.F 0 := fun r => hMemPsiOne 0 _ (hcst r)
-  have hc₀ : ∀ r, c r ∈ psiZero.F 0 := fun r => hMemPsiPrime 0 _ (hcst r)
+  have hc₁ : ∀ r, c r ∈ Ψ₁.F 0 := fun r => hDegreeBoundMemPsiOne 0 _ (hcst r)
+  have hc₀ : ∀ r, c r ∈ psiZero.F 0 := fun r => hDegreeBoundMemPsiPrime 0 _ (hcst r)
   obtain ⟨a, ha⟩ : ∃ a : Fin s → WittVector p S,
       ∀ o, a o = WittVector.teichmuller p ((b o).coeff 0) := ⟨_, fun _ => rfl⟩
   obtain ⟨h, hh⟩ : ∃ h : Fin s → WittVector p S, ∀ o,
@@ -118,9 +118,9 @@ theorem eval_witt_coeff_succ_mem_filtration {S : Type} [CommRing S] [CharP S p] 
       · right; simp [hh]
       · left; simp [ha]
   have ha₁ : ∀ o, a o ∈ Ψ₁.F ((κ : ℕ) : ℤ) := fun o => by
-    rw [ha]; exact hMemPsiOne _ _ (hTeichmuller _ _ (hConstMem o))
+    rw [ha]; exact hDegreeBoundMemPsiOne _ _ (hTeichmuller _ _ (hConstMem o))
   have ha₀ : ∀ o, a o ∈ psiZero.F ((κ : ℕ) : ℤ) := fun o => by
-    rw [ha]; exact hMemPsiPrime _ _ (hTeichmuller _ _ (hConstMem o))
+    rw [ha]; exact hDegreeBoundMemPsiPrime _ _ (hTeichmuller _ _ (hConstMem o))
   have hh₁ : ∀ o, h o ∈ Ψ₁.F (-((β : ℕ) : ℤ)) := by
     intro o
     refine (hPsiOneB _ _).2 fun k _ => ?_
@@ -147,7 +147,7 @@ theorem eval_witt_coeff_succ_mem_filtration {S : Type} [CommRing S] [CharP S p] 
     rw [httProp]; exact hTeichmuller _ _ (by simpa using hPsiPrimeSubset _ _ (hDegreeBound _ (hPderivDeg o)) 0 (Nat.zero_le _))
   have hd : ∀ o, eval₂ c a (pderiv o P) - tt o ∈ Ψ₁.F (((κ * g : ℕ) : ℤ) - α) := by
     intro o
-    refine shift _ _ (hPsiPrimeSubset _ _ (sub_mem (hDegreeBound _ (hPderivDeg o)) (hMemPsiPrime _ _ (httBound o)))) ?_
+    refine shift _ _ (hPsiPrimeSubset _ _ (sub_mem (hDegreeBound _ (hPderivDeg o)) (hDegreeBoundMemPsiPrime _ _ (httBound o)))) ?_
     change WittVector.constantCoeff (p := p) (eval₂ c a (pderiv o P) - tt o) = 0
     rw [map_sub, httProp]
     exact sub_eq_zero.2 rfl
@@ -177,7 +177,7 @@ theorem eval_witt_coeff_succ_mem_filtration {S : Type} [CommRing S] [CharP S p] 
     rintro ⟨_ | _, _ | o⟩ _
     · rw [hp1]; exact (hPsiOneB _ _).1 hPa
     · rw [hp3]
-      exact (hPsiOneB _ _).1 (hPsiOneA (by linarith) (Ψ₁.mul (hMemPsiOne _ _ (httBound o)) (hh₁ o)))
+      exact (hPsiOneB _ _).1 (hPsiOneA (by linarith) (Ψ₁.mul (hDegreeBoundMemPsiOne _ _ (httBound o)) (hh₁ o)))
     · rw [hp2]; exact (hPsiOneB _ _).1 (hPsiOneA (by linarith) hPEval)
     · rw [hGradedSum]; exact (hPsiOneB _ _).1 (hPsiOneA (by linarith) (Ψ₁.mul (hd o) (hh₁ o)))
   have hBall := hIOneExt ((κ * g : ℕ) : ℤ) _ Finset.univ gradedPiece hball (j + 1) (by omega) le_rfl

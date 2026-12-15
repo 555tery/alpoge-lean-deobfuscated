@@ -34,7 +34,7 @@ theorem transfer_bound_via_incidence : heightBoundTransfer := by
     · exact aeval_eqns_embedding hρ hz hc0 hc1 i
     · simp only [Sum.elim_inr]
       rw [aeval_embedding_stageSlot]
-      have h := (hP.on_iff_fixed_by_preserving_maps hσ).1 hSigmaAction3 p.2
+      have h := (hP.isOn_iff_of_chart_coordinates hσ).1 hSigmaAction3 p.2
       rw [show (fun l => algebraMap F E (z l)) = algebraMap F E ∘ z from rfl, aeval_algebraMap_apply] at h
       rw [(map_eq_zero_iff _ (algebraMap F E).injective).1 h, mul_zero]
   have hInside : Interior2 ω'.Λ (extendedCoordinates2 z c) := interior_embedding hint c
@@ -60,8 +60,8 @@ theorem transfer_bound_via_incidence : heightBoundTransfer := by
     · obtain ⟨b', hb', rfl⟩ := AddSubgroup.mem_map.1 hb
       rw [← hPf, ← map_add]
       have hQ := importedLogForms.RationalPoint2.has_rep (P' + b')
-      refine ((G.map_has_coords hρ reducedPoly hQ).on_iff_fixed_by_preserving_maps hσ).2 fun i => ?_
-      have h0 := (hQ.on_iff_fixed_by_preserving_maps hσ).1 (hSubgroupSpec b' hb') i
+      refine ((G.map_has_coords hρ reducedPoly hQ).isOn_iff_of_chart_coordinates hσ).2 fun i => ?_
+      have h0 := (hQ.isOn_iff_of_chart_coordinates hσ).1 (hSubgroupSpec b' hb') i
       have := congrArg f h0
       rw [map_zero, MvPolynomial.comp_aeval_apply] at this
       exact this

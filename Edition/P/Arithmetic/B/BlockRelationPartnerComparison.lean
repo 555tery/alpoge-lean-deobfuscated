@@ -14,7 +14,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.Coordinate
 open FiniteRankModel SubmoduleModel
 
 theorem growth_pair_bound_of_region_estimates : growthPairFromRegionEstimates := by
-  intro hAbsBound5 hAux2 paddedFlagCount
+  intro hAbsBound5 hAux2 hHigh4
   intro ι _ _ dep C₀ S hε t h z T θ hT
   have hτ := WeightedRegionComparison.admissible_indicator_of_nonempty hT
   have wide : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * 1 ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ :=
@@ -28,12 +28,12 @@ theorem growth_pair_bound_of_region_estimates : growthPairFromRegionEstimates :=
   simp only [val_eq_dim, WeightedRegionComparison.dim_tensor_eq_finrank_mul, WeightedRegionComparison.finrank_weighted_dual_eq_count] at hPartnerComparison
   have len := (abs_le.1 (hAbsBound5 dep C₀ S hε t h _ (S.shift_constraint_bounds z T θ).1 (S.shift_constraint_bounds z T θ).2)).2
   have initialNodeLabel := S.shift_dim_gain_le_measure z T θ
-  have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ratIndicator (four_point_height_bound dep T) β)
+  have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ratIndicator (coordinatesOverSlots dep T) β)
     (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ))).2
   have cut := (WeightedRegionComparison.region_mass_mono S _ (c := θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) (N₁ := S.P.N)
     (by linarith) (by linarith)).trans (hAux2 dep S _ θ' hτ)
   have low := WeightedRegionComparison.region_mass_le_count_mul_dim h hτ θ'
-  have high := paddedFlagCount dep C₀ S t h _ θ θ' hτ (by linarith)
+  have high := hHigh4 dep C₀ S t h _ θ θ' hτ (by linarith)
   have split : expandedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P +
       20 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε * S.X.relativeMass S.P + eightBTimesGrowth (o097893 dep) * S.P.ε * S.X.relativeMass S.P +
       weightedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P + 2 * (2 * |C₀| * S.P.ε * S.X.relativeMass S.P) := by
@@ -43,7 +43,7 @@ theorem growth_pair_bound_of_region_estimates : growthPairFromRegionEstimates :=
   linarith
 
 theorem offset_pair_bound_of_region_estimates : offsetPairFromDimensionEstimates := by
-  intro hAbsBound5 hMassBound2 paddedFlagCount
+  intro hAbsBound5 hMassBound2 hHigh4
   intro ι _ _ dep C₀ S hε t h ω γ hω hGamma
   have hτ : WeightedRegionComparison.LaurentPoly fun β : WittPolynomials.CoordIndex dep => (ω β.1.1 : ℝ) :=
     ⟨fun β => ⟨(ω _).2, hω _⟩, hGamma.imp fun β hβ => by exact_mod_cast hβ⟩
@@ -57,7 +57,7 @@ theorem offset_pair_bound_of_region_estimates : offsetPairFromDimensionEstimates
   have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ω β.1.1) (γ - 1))).1
   have hLower := (abs_le.1 (hMassBound2 dep C₀ S hε t h)).1
   have dim := mul_le_mul_of_nonneg_right (WeightedRegionComparison.card_le_finrank_add_count S ω γ) (CompleteValuedLattice.val_nonneg (S.leadingCoefficientSpace t))
-  have high := paddedFlagCount dep C₀ S t h _ γ (γ - 1) hτ (by linarith)
+  have high := hHigh4 dep C₀ S t h _ γ (γ - 1) hτ (by linarith)
   rw [val_eq_dim] at dim
   have split : expandedOffsetError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P +
       20 * (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * S.P.ε * S.X.relativeMass S.P + offsetError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P +
@@ -102,7 +102,7 @@ theorem relative_mass_error_mono (S : AffineWeightedSystem dep) {C C' : ℝ} (h 
   exacts [S.relativeMass_pos.le, S.ok.ε_pos.le]
 
 theorem pair_interval_and_distance_bound (hWeightedEstimate : growthPairDistanceBound) (hPairEstimate3 : offsetPairDistanceBound) (dep : ι → ℕ) (C₀ : ℝ) (S : AffineWeightedSystem dep) (hS : S.P.ε ≤ 1)
-    (t : WittPolynomials.CoordIndex dep → ℕ) (ht : S.GeneralPosition2 t C₀) (Z : S.Ω.Sub Unit)
+    (t : WittPolynomials.CoordIndex dep → ℕ) (ht : S.GoodDegreeBlock t C₀) (Z : S.Ω.Sub Unit)
     (b : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)) (pair : S.Pair Z b) :
     (S.X.CoordPolynomial S.P ≤ Z ∧ Z ≤ S.X.M S.P) ∧
       ValuedLattice.dist2 (S.blockRelationSpace t Z) (S.partner t b) ≤ max (expandedGrowthError (o097893 dep) C₀) (expandedOffsetError (o097893 dep) C₀) * S.P.ε * S.X.relativeMass S.P := by

@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension
 open AuxiliaryTheory NumberField HeightElimination
 
-namespace BoundedFactorization
+namespace MainProof3
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -92,9 +92,9 @@ theorem log_house_le_log_of_house_le {x : 𝓞 F} {B : ℝ} (hB : 1 ≤ B) (h : 
 theorem log_mul_exp_eq_add {c : ℝ} (hc : 0 < c) (t : ℝ) : Real.log (c * Real.exp t) = Real.log c + t := by
   rw [Real.log_mul hc.ne' (Real.exp_pos t).ne', Real.log_exp]
 
-end BoundedFactorization
+end MainProof3
 
-open BoundedFactorization in
+open MainProof3 in
 theorem bounded_factorization_of_balancing (h₁ : BalancedMultipleExistence) (h₂ : BalancedElementBounds) : BoundedFactorization2 := by
   intro F _ _ u hu
   obtain ⟨v, hV2, hU⟩ := h₁ F u hu

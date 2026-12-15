@@ -18,10 +18,10 @@ namespace AuxiliaryTheory.PrimeCoordinates.TowerApproximation
 variable [ArithmeticCore.canTransfer.logT]
 open MetricCone
 theorem _root_.ArithmeticCore.canTransfer.eventually_scaled_bound_le_exception (c : ℕ)
-    (hOffNe : 4 * c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, s.lam ^ c * ackermannBound2 s ≤ s.invLambdaPow c := by
+    (hExp3 : 4 * c + 1 ≤ ArithmeticCore.canTransfer.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, s.lam ^ c * ackermannBound2 s ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_entropy_error_le c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_J 0 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s h h0
-  clear hOffNe
+  clear hExp3
   exact h _ _ (by positivity) le_rfl le_rfl
 theorem _root_.ArithmeticCore.canTransfer.eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
     [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, ParameterSet s n C₀ p.1 := by

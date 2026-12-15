@@ -194,12 +194,12 @@ theorem exists_pos_def_l1_lower_bound {Y : Matrix n n ℝ} (h : Y.PosDef) :
       have : x ≠ 0 := by rintro rfl; simp at hx
       simpa using h.dotProduct_mulVec_pos this
   set N : ℝ := Fintype.card n + 1 with hN
-  have hPos13 : 0 < N := by positivity
+  have hNPos : 0 < N := by positivity
   refine ⟨c / N ^ 2, by positivity, fun x => ?_⟩
   by_cases hx : x = 0
   · subst hx; simp
-  have hrZeroCond : 0 < ‖x‖ := norm_pos_iff.2 hx
-  have h1 := hc (‖x‖⁻¹ • x) (by simp [norm_smul, hrZeroCond.ne'])
+  have hDivNe : 0 < ‖x‖ := norm_pos_iff.2 hx
+  have h1 := hc (‖x‖⁻¹ • x) (by simp [norm_smul, hDivNe.ne'])
   simp only [mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul] at h1
   have h2 : c * ‖x‖ ^ 2 ≤ x ⬝ᵥ Y *ᵥ x := by
     have := mul_le_mul_of_nonneg_right h1 (sq_nonneg ‖x‖)
@@ -229,7 +229,7 @@ theorem abs_dot_product_le_l1_mul (x y : n → ℝ) {R : ℝ} (h : ∀ i, |y i| 
 omit [DecidableEq n] in
 theorem theta_term_norm_le_exp_decay {Y : Matrix n n ℝ} {c R : ℝ} (c0 : 0 < c)
     (hY : ∀ x : n → ℝ, 2 * c * (∑ i, |x i|) ^ 2 ≤ x ⬝ᵥ Y *ᵥ x)
-    (hOmegaPos : ∀ i j, |(Ω i j).im - Y i j| ≤ c) {z : n → ℂ} (hz : ∀ i, |(z i).im| ≤ R) (l : n → ℤ) :
+    (hPeriod12 : ∀ i j, |(Ω i j).im - Y i j| ≤ c) {z : n → ℂ} (hz : ∀ i, |(z i).im| ≤ R) (l : n → ℤ) :
     ‖expPiI ((fun i => (l i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i => (l i : ℂ)) + 2 • z))‖ ≤
       Real.exp (Real.pi * ((2 * R + 1) ^ 2 / (4 * c))) * Real.exp (-∑ i, |(l i : ℝ)|) := by
   set x : n → ℝ := fun i => l i with hx
@@ -249,7 +249,7 @@ theorem theta_term_norm_le_exp_decay {Y : Matrix n n ℝ} {c R : ℝ} (c0 : 0 < 
     refine abs_dot_product_le_l1_mul _ _ fun i => ?_
     change |(Ω.map im - Y) i ⬝ᵥ x| ≤ _
     rw [dotProduct_comm]
-    exact abs_dot_product_le_l1_mul _ _ fun j => by simpa using hOmegaPos i j
+    exact abs_dot_product_le_l1_mul _ _ fun j => by simpa using hPeriod12 i j
   have h3 : |x ⬝ᵥ fun i => (z i).im| ≤ R * s := abs_dot_product_le_l1_mul _ _ hz
   have h4 : s - (2 * R + 1) ^ 2 / (4 * c) ≤ c * s ^ 2 - 2 * R * s := by
     have : 0 ≤ (2 * c * s - (2 * R + 1)) ^ 2 / (4 * c) := by positivity
@@ -396,7 +396,7 @@ theorem shifted_theta_proportional_mod_lattice {β β' : RationalCoordinatePair 
   obtain ⟨l, rfl⟩ : ∃ l, β = β' + l := ⟨β - β', by abel⟩
   rw [add_sub_cancel_left] at hl
   refine ⟨e (l.1 ⬝ᵥ l.2 + rationalSymplecticPairing β' l), character_ne_zero h _, fun A => ?_⟩
-  rw [shiftedTheta, shiftedTheta, ← add_assoc, h.remaining_condition _ l hl, ← mul_assoc, ← mul_assoc, ← h.add,
+  rw [shiftedTheta, shiftedTheta, ← add_assoc, h.hPeriodic18 _ l hl, ← mul_assoc, ← mul_assoc, ← h.add,
     ← h.add]
   simp only [rational_pairing_eq_form, map_add, LinearMap.add_apply, rational_symplectic_form_swap l A]
   congr 2
@@ -410,10 +410,10 @@ theorem exists_shifted_theta_prod_expansion (hr : r ≠ 0) (h₀ : (r : k) ≠ 0
       ∀ (A : J → RationalCoordinatePair n) (B : RationalCoordinatePair n),
       ∑ j, A j = r • B → ∏ j, shiftedTheta e θ (A j) (β j) = ∑ b, κ b * ∏ j,
         shiftedTheta e θ (A j - B) (boundedToRationalPair (ι b j)) := by
-  have hrZeroCond : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hr
-  obtain ⟨c, hc⟩ := h.exists_torsion_shift_prod_norm_le
+  have hDivNe : (r : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hr
+  obtain ⟨c, hc⟩ := h.hSixProd
   obtain ⟨δ, hδ⟩ : ∃ δ, ∑ j, β j = r • δ := ⟨(r : ℚ)⁻¹ • ∑ j, β j, by
-    rw [← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ hrZeroCond]⟩
+    rw [← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ hDivNe]⟩
   have : ∀ (b : BoundedCoordinatePair n r) j, ∃ i : BoundedCoordinatePair n (r ^ 2), ∃ u, ∀ A,
       shiftedTheta e θ A (β j - δ + boundedToRationalPair b) = u * shiftedTheta e θ A
         (boundedToRationalPair i) := fun b j => by
@@ -445,7 +445,7 @@ theorem exists_shifted_theta_prod_expansion (hr : r ≠ 0) (h₀ : (r : k) ≠ 0
   simp only [fun b => q.prod_comp fun j =>
     θ (A j - B + (β j - δ) + boundedToRationalPair (m := r) b)] at e1
   have e2 : ∀ j, A j - B + (β j - δ) - (r : ℚ)⁻¹ • -(r • (B + δ)) = A j + β j := fun j => by
-    rw [smul_neg, ← Nat.cast_smul_eq_nsmul ℚ, inv_smul_smul₀ hrZeroCond]
+    rw [smul_neg, ← Nat.cast_smul_eq_nsmul ℚ, inv_smul_smul₀ hDivNe]
     abel
   simp only [e2] at e1
   simp only [shiftedTheta, Finset.prod_mul_distrib, prod_character_eq_character_sum h]

@@ -91,7 +91,7 @@ def TangentUniquenessAndQuotientBounds (G : ℕ → ℕ) : Prop :=
 
 def growthValue (G : ℕ → ℕ) (g d : ℕ) : ℕ := G (g + d)
 
-def EffectiveHeightBounds2 (G : ℕ → ℕ) : Prop := TangentMinorHeightBound G (growthValue G) ∧ WeightedHeightBounds.EliminationBound G (growthValue G) ∧ TupleHeightConductorBound G (growthValue G) ∧
+def EffectiveHeightBounds2 (G : ℕ → ℕ) : Prop := TangentMinorHeightBound G (growthValue G) ∧ HeightFunctions.EliminationBound G (growthValue G) ∧ TupleHeightConductorBound G (growthValue G) ∧
   AbcRadicalBound G G ∧ HomogeneousHypersurfaceHeightBound G (growthValue G) ∧ PeriodHeightTruncatedCountBound G (growthValue G)
 
 def importedBaseBound (B importedBlockSize : ℕ → ℕ) (k : ℕ) : ℕ :=
@@ -112,8 +112,8 @@ def HeightBoundsOfTangentException : Prop := ∀ G G', IteratedLift 1 G G' → H
 
 theorem assemble_effective_height_bounds (additionLawsExistIff : GrowthClosureProperties) (base : PrimeSelectionGrowthOfVanishing) (next : StateReductionOfLift) (size : SizeBoundsOfThreeJumps) (gate : ModelRelationOfPrimeSelection)
     (step : DescentAlternativesOfModelRelation) (sectionFamily_exists : TangentExceptionOfStateDescent) (effective_height_results : HeightBoundsOfTangentException) {B importedBlockSize : ℕ → ℕ}
-    (prime_selection_bound_holds : uniformIntegerVanishing B) (pass : numberFieldVanishingReduction importedBlockSize) : EffectiveHeightBounds2 (importedVojtaBound B importedBlockSize) := by
-  obtain ⟨h₀, hc⟩ := base B importedBlockSize prime_selection_bound_holds pass
+    (hBase47 : uniformIntegerVanishing B) (pass : numberFieldVanishingReduction importedBlockSize) : EffectiveHeightBounds2 (importedVojtaBound B importedBlockSize) := by
+  obtain ⟨h₀, hc⟩ := base B importedBlockSize hBase47 pass
   unfold importedVojtaBound
   generalize importedBaseBound B importedBlockSize = G at h₀ hc
   have up : ∀ i j, IteratedLift i G (jump2^[i + j] G) := (additionLawsExistIff _ h₀).2.2.2.2.2.2.2.2.2.1
@@ -130,7 +130,7 @@ theorem assemble_effective_height_bounds (additionLawsExistIff : GrowthClosurePr
     fun _ h => sectionFamily_exists _ _ ⟨good 4, fun b => ((mid 4 2).2 b).trans (h b)⟩ hn hs
 
 def EffectiveHeightComputability : Prop := GrowthAmplificationComputable → ∀ B importedBlockSize : ℕ → ℕ, Computable B → Computable importedBlockSize →
-  EffectiveHeightBounds2 (importedVojtaBound B importedBlockSize) → Computable (importedVojtaBound B importedBlockSize) ∧ WeightedHeightBounds.IsEffective
+  EffectiveHeightBounds2 (importedVojtaBound B importedBlockSize) → Computable (importedVojtaBound B importedBlockSize) ∧ HeightFunctions.IsEffective
 
 def UniformPairHeightOfEffectiveBound : Prop := ∀ e C, PeriodHeightTruncatedCountBound e C → UniformModelPairHeightConjecture
 def GeneralizedAbcOfEffectiveBound : Prop := ∀ e K, AbcRadicalBound e K → GeneralizedAbcConjecture

@@ -114,7 +114,7 @@ theorem card_law_polynomials_le (hG : Good G) (S : ProductCompatibility) {g : �
 
 theorem growth_apply_iterate (n g : ℕ) : G (G^[n] g) = G^[n + 1] g := (Function.iterate_succ_apply' G n g).symm
 
-theorem cone_generators_and_inverse_bounds (hGrowthAux3 : Size2.BoxEstimates G) (hG : Good G) (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hL : S.G.LawsOfSize2 g θ)
+theorem cone_generators_and_inverse_bounds (hBox11 : Size2.BoxEstimates G) (hG : Good G) (S : ProductCompatibility) {g : ℕ} {θ : S.k} (hL : S.G.LawsOfSize2 g θ)
     (hr : S.r + 1 ≤ g) (E : IndependentParameterField) [Algebra S.k E.K] (hτ : Fintype.card E.τ ≤ G g) {X₀ Y₀ : Fin (S.r + 1) → E.K}
     (hθ : AlgOfSize2 g E.y (algebraMap S.k E.K θ)) (hX : ∀ l, AlgOfSize2 (G^[4] g) E.y (X₀ l))
     (hY : ∀ l, AlgOfSize2 (G^[4] g) E.y (Y₀ l)) (b b' : Fin (S.r + 1)) {d₀ : MvPolynomial (Fin (S.r + 1) ⊕ Fin (S.r + 1)) S.k}
@@ -122,7 +122,7 @@ theorem cone_generators_and_inverse_bounds (hGrowthAux3 : Size2.BoxEstimates G) 
     E.StructuralData (G^[8] g) (chartRatioValues S θ (lawPolynomials S) X₀ Y₀ b b' (aeval (Sum.elim X₀ Y₀) d₀)) ∧
       AlgOfSize2 (G^[8] g) E.y (aeval (Sum.elim X₀ Y₀) d₀)⁻¹ := by
   classical
-  have hA := hGrowthAux3.arithmetic
+  have hA := hBox11.arithmetic
   have hgLe : ∀ {i j : ℕ}, i ≤ j → G^[i] g ≤ G^[j] g := fun h => iterate_growth_mono_in_count hG g h
   have hIterBound2 : g ≤ G^[4] g := le_trans (by omega) (ValuativeChartBound.add_le_iterate hG g 4)
   have hDistEq : ∀ d ∈ lawPolynomials S, AlgOfSize2 (G^[5] g) E.y (aeval (Sum.elim X₀ Y₀) d) := by
@@ -136,7 +136,7 @@ theorem cone_generators_and_inverse_bounds (hGrowthAux3 : Size2.BoxEstimates G) 
       · exact hθ.mono hIterBound2
       · exact hX l
       · exact hY l
-    have := (hGrowthAux3.independence E (G^[4] g) (Option (Fin (S.r + 1) ⊕ Fin (S.r + 1)))).1 _
+    have := (hBox11.independence E (G^[4] g) (Option (Fin (S.r + 1) ⊕ Fin (S.r + 1)))).1 _
       (aeval (fun o => o.elim (algebraMap S.k E.K θ) (Sum.elim X₀ Y₀)) q) hw
       ⟨q, 1, hq.mono hIterBound2, bounded_one _, by simp, by simp⟩
     rwa [growth_apply_iterate (G := G)] at this

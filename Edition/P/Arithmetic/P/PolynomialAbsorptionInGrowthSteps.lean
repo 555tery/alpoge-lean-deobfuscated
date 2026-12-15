@@ -17,7 +17,7 @@ import P.Arithmetic.Q.QuarticArithmeticParameterBounds
 
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
-open ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V.FourPointHypotheses ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 
 namespace PolynomialGrowthBound
 

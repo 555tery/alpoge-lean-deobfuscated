@@ -185,7 +185,7 @@ private theorem weight_bound_profile_coefficients {P : MvPolynomial (Fin r) ℤ}
   intro J
   by_cases h : ∃ α ∈ P.support, J = profileSubset α
   · obtain ⟨α, hα, rfl⟩ := h
-    have hVal2 : profileCoefficients (k := k) P (profileSubset α) = P.coeff α := by
+    have hProfile3 : profileCoefficients (k := k) P (profileSubset α) = P.coeff α := by
       rw [profileCoefficients, sum_eq_single α]
       · simp
       · intro β hβ hNonzero
@@ -195,11 +195,11 @@ private theorem weight_bound_profile_coefficients {P : MvPolynomial (Fin r) ℤ}
         rw [← frequency_profile_subset (k := k) (hP β hβ), ← heq, frequency_profile_subset (hP α hα)]
       · intro hα'
         exact absurd hα hα'
-    rw [hVal2, card_profile_subset_eq_degree (hP α hα)]
+    rw [hProfile3, card_profile_subset_eq_degree (hP α hα)]
     exact hle α
-  · have hVal2 : profileCoefficients (k := k) P J = 0 :=
+  · have hProfile3 : profileCoefficients (k := k) P J = 0 :=
       sum_eq_zero fun α hα => ite_eq_right fun h' => h ⟨α, hα, h'⟩
-    rw [hVal2, Int.cast_zero, abs_zero, zero_mul]
+    rw [hProfile3, Int.cast_zero, abs_zero, zero_mul]
     exact hB
 
 private theorem constant_coeff_subst_taylor_hom2 {F : Type} [Field F] (s : Fin r → 𝓞 F)
@@ -210,7 +210,7 @@ private theorem constant_coeff_subst_taylor_hom2 {F : Type} [Field F] (s : Fin r
   | add p q hp hq => rw [map_add, map_add, map_add, hp, hq]
   | mul_X p n hp => rw [map_mul, map_mul, map_mul, hp]; simp
 
-section Approximation3
+section NumberFields4
 variable {F : Type} [Field F]
 
 private theorem initial_coeff_eq_profile_sum {m : ℕ} (s : Fin r → 𝓞 F) (c : Finset (Fin (r * k)) → ℤ)
@@ -269,7 +269,7 @@ private theorem initial_indicator_coeff_eq_delta {m : ℕ} (s : Fin r → 𝓞 F
   · intro h
     exact absurd (mem_univ I) h
 
-end Approximation3
+end NumberFields4
 
 theorem construct_replicated_shift_flag : WeightedPresentationOfTaylorLifts := by
   intro F _ _ r m k s ℓ H T hm hAuxBound6 hFlat3
@@ -310,29 +310,29 @@ theorem construct_replicated_shift_flag : WeightedPresentationOfTaylorLifts := b
           simp
         · rw [if_neg hIndexJ, abs_zero]
           split_ifs <;> norm_num
-    · have hIter : blockMultiDegree (profileSubset (k := k) (blockMultiDegree I.1)) = blockMultiDegree I.1 :=
+    · have hProfileEq : blockMultiDegree (profileSubset (k := k) (blockMultiDegree I.1)) = blockMultiDegree I.1 :=
         frequency_profile_subset (small_subset_frequency_le hAuxBound6 I)
       have hNonzero : I.1 ≠ profileSubset (blockMultiDegree I.1) := fun h => hI h.symm
       have hcard : (profileSubset (k := k) (blockMultiDegree I.1)).card = I.1.card := by
-        rw [← frequency_profile_degree, hIter, frequency_profile_degree]
-      have hIndexSpec : IsProfileSubset (profileSubset (k := k) (blockMultiDegree I.1)) := by
+        rw [← frequency_profile_degree, hProfileEq, frequency_profile_degree]
+      have hInitialZeroSet : IsProfileSubset (profileSubset (k := k) (blockMultiDegree I.1)) := by
         unfold IsProfileSubset
-        rw [hIter]
-      have hVal2 : value2 (fun j : Fin (r * k) => s (finProdFinEquiv.symm j).1)
+        rw [hProfileEq]
+      have hProfile3 : value2 (fun j : Fin (r * k) => s (finProdFinEquiv.symm j).1)
           (indicatorDifference I.1 (profileSubset (blockMultiDegree I.1))) = 0 := by
-        rw [flattened_eq_aeval, flattened_polynomial_sub_eq_zero_of_profile_eq hIter, map_zero]
-      refine ⟨indicatorDifference I.1 (profileSubset (blockMultiDegree I.1)), fun _ => hVal2, ?_, ?_, ?_⟩
+        rw [flattened_eq_aeval, flattened_polynomial_sub_eq_zero_of_profile_eq hProfileEq, map_zero]
+      refine ⟨indicatorDifference I.1 (profileSubset (blockMultiDegree I.1)), fun _ => hProfile3, ?_, ?_, ?_⟩
       · rw [transformed_coeff_of_not_initial_zero_set s _ hI, flattened_derivative_indicator_sub, squarefree_derivative_self,
           squarefree_derivative_of_not_subset _ (fun hs => hNonzero (eq_of_subset_of_card_le hs hcard.le)), sub_zero]
       · intro I' hlt
         by_cases hI' : IsProfileSubset I'.1
-        · rw [transformed_coeff_of_initial_zero_set s _ hI', flattened_polynomial_sub_eq_zero_of_profile_eq hIter]
+        · rw [transformed_coeff_of_initial_zero_set s _ hI', flattened_polynomial_sub_eq_zero_of_profile_eq hProfileEq]
           simp [taylorExpansion]
         · have hc := card_le_of_rank_lt_of_noninitial hI hI' hlt
           rw [transformed_coeff_of_not_initial_zero_set s _ hI', flattened_derivative_indicator_sub, squarefree_derivative_of_not_subset,
             squarefree_derivative_of_not_subset, sub_zero]
           · intro hs
-            exact hI' ((eq_of_subset_of_card_le hs (hcard.le.trans hc)) ▸ hIndexSpec)
+            exact hI' ((eq_of_subset_of_card_le hs (hcard.le.trans hc)) ▸ hInitialZeroSet)
           · intro hs
             have : I' = I := Subtype.ext (eq_of_subset_of_card_le hs hc)
             subst this

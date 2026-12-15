@@ -71,11 +71,11 @@ private theorem branched_projection_of_fibre_conditions {β : BranchSetup σ} {�
   have hx : chartX (σ.chartTriple (ξ o) (υ o) (fun c => (G c).map (mapRingHom (ev o)))
       (fun s => (N s).map (mapRingHom (ev o))) σ.baseChart) = ξ o := hA.xEq
   rw [hx] at mem_closure_int
-  exact { two_le_genus := hA.genus_eq_sum_basis_degrees_sub_one ▸ σ.two_le
+  exact { two_le_genus := hA.genusEq ▸ σ.two_le
           is_separating_parameter2 := hA.to_chart_system.base_chart_properties.2.1
           ne_zero := (hA.chart2 σ.baseChart).ne_zero_of_ne_zero.1
           chart_x_pole_divisor_eq := mem_closure_int
-          exists_bad_primes := hA.exists_bad_primes
+          degreeEq2 := hA.degreeEq2
           monic := by rw [Monic, leadingCoeff, heq, hc]
           natDegree_eq := heq
           pos := β.d_pos
@@ -164,7 +164,7 @@ theorem exists_branch_identity_witnesses (β : BranchSetup σ) (hβ : β.BranchW
       (fun j => bif j then -hEtaNondeg () ^ (e.val + 1) else C (π - C (a i))) true (σ.chartDegree2 * β.d)
       (fun o => {Q : Place2 (k o) (K o) | Q.ord2 (aeval (ξ o) (π.map (ev o)) - algebraMap (k o) (K o) (ev o (a i))) = e.val + 1}) (fun o => ?_) (fun o Q hQ => ?_)
     · obtain ⟨hNonzero, -, -, hfin, hcard⟩ := (hS o).fibre_degree_and_order_bounds (ev o (a i))
-      rw [(h o).genus_eq_sum_basis_degrees_sub_one] at hcard
+      rw [(h o).genusEq] at hcard
       let f : {Q : Place2 (k o) (K o) | Q.ord2 (aeval (ξ o) (π.map (ev o)) - algebraMap (k o) (K o) (ev o (a i))) = e.val + 1} →
           {P : Place2 (k o) (K o) // P.1 (aeval (ξ o) (π.map (ev o)) - algebraMap (k o) (K o) (ev o (a i))) < 1} :=
         fun Q => ⟨Q.1, (Place2.order_pos_iff_valuation_lt_one _ hNonzero).1 (by rw [Q.2]; positivity)⟩
@@ -209,7 +209,7 @@ theorem exists_branch_identity_witnesses (β : BranchSetup σ) (hβ : β.BranchW
     refine h.exists_global_numerators_of_fibrewise_solve hB (w := fun j => Option.elim j (σ.wt (β.mid2 i)) fun e => σ.wt (β.inner2 i e))
       (fun j => by cases j <;> exact σ.weight_pos3 _) _ _ (fun o => ?_)
     obtain ⟨α, hα, b, hb, hbz⟩ := (hS o).exists_fibre_power_decomposition (hE o).1 i (fun P hP => (hE o).2.2 P i hP)
-      (c := σ.chartDegree2 * β.d) (M := β.M) (by rw [(h o).genus_eq_sum_basis_degrees_sub_one]; rfl)
+      (c := σ.chartDegree2 * β.d) (M := β.M) (by rw [(h o).genusEq]; rfl)
       (v := fun e => σ.wt (β.top i e)) (b := fun e => σ.wt (β.inner2 i e))
       (T := fun e => σ.fibreSection ev ξ υ G o (σ.wt (β.top i e)) (hShiftNondeg2 i e true)) (D := fun e => σ.fibreSection ev ξ υ G o (σ.wt (β.bot i e)) (hShiftNondeg2 i e false))
       (fun e => (huF i e true).2 o) (fun e => by rw [← β.eq_zero_of_large_weight]; exact (huF i e false).2 o)

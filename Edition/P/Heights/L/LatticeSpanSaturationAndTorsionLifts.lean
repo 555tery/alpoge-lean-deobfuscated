@@ -58,13 +58,13 @@ theorem height_bound_of_growth_and_placement [Module ℝ V] [IsScalarTower ℝ �
   rintro f _ ⟨w, hw, rfl⟩
   exact (Submodule.span_le.2 (fun l m => Submodule.subset_span ⟨f, l, m.1, m.2, rfl⟩) : _ ≤ (Submodule.span ℝ (latticeImagesInSubspace N U Λ)).comap ((N f).restrictScalars ℝ)) (hU w hw)
 
-variable (k1_2 : ∀ z, (z, 0) ∈ u ↔ z ∈ Λ) (hN : ∀ f z P, (z, P) ∈ u → (N f z, φ f P) ∈ u)
-include k1_2 hN
-theorem localShiftPoint (f : F) {l : V} (h : l ∈ Λ) : N f l ∈ Λ := (k1_2 _).1 (map_zero (φ f) ▸ hN f l 0 ((k1_2 l).2 h))
+variable (hZeroMem14 : ∀ z, (z, 0) ∈ u ↔ z ∈ Λ) (hN : ∀ f z P, (z, P) ∈ u → (N f z, φ f P) ∈ u)
+include hZeroMem14 hN
+theorem localShiftPoint (f : F) {l : V} (h : l ∈ Λ) : N f l ∈ Λ := (hZeroMem14 _).1 (map_zero (φ f) ▸ hN f l 0 ((hZeroMem14 l).2 h))
 
 theorem sub2 : latticeImagesInSubspace N U Λ ⊆ (⨆ f, U.map (N f) : Submodule ℂ V) ∩ Λ := by
   rintro _ ⟨f, l, a, b, rfl⟩
-  exact ⟨Submodule.mem_iSup_of_mem f ⟨l, a, rfl⟩, localShiftPoint N φ k1_2 hN f b⟩
+  exact ⟨Submodule.mem_iSup_of_mem f ⟨l, a, rfl⟩, localShiftPoint N φ hZeroMem14 hN f b⟩
 
 theorem controlled_approx_of_same_point (jet_block_map_eq_top : ∀ a, ∃ z, (z, a) ∈ u) (S : Set G) (n : ℕ) (h : ∀ z, ∀ a ∈ S, (z, a) ∈ u → ∃ l ∈ Λ, n • z - l ∈ U) (n' : ℕ) (a : G)
     (ha : n' • a ∈ closure {b | ∃ f, ∃ c ∈ S, b = φ f c}) : ∃ z, ∃ l ∈ Λ, (z, a) ∈ u ∧ (n * n') • z - l ∈ ⨆ f, U.map (N f) := by
@@ -75,7 +75,7 @@ theorem controlled_approx_of_same_point (jet_block_map_eq_top : ∀ a, ∃ z, (z
       obtain ⟨f, c, hc, rfl⟩ := hb
       obtain ⟨z, hz⟩ := jet_block_map_eq_top c
       obtain ⟨l, m, p⟩ := h z c hc hz
-      exact ⟨_, _, localShiftPoint N φ k1_2 hN f m, hN f z c hz, Submodule.mem_iSup_of_mem f ⟨_, p, by rw [map_sub, map_nsmul]⟩⟩
+      exact ⟨_, _, localShiftPoint N φ hZeroMem14 hN f m, hN f z c hz, Submodule.mem_iSup_of_mem f ⟨_, p, by rw [map_sub, map_nsmul]⟩⟩
     | zero => exact ⟨0, 0, zero_mem _, zero_mem u, by simp⟩
     | add b c _ _ hb hc =>
       obtain ⟨z, l, m, p, q⟩ := hb
@@ -85,26 +85,26 @@ theorem controlled_approx_of_same_point (jet_block_map_eq_top : ∀ a, ∃ z, (z
       obtain ⟨z, l, m, p, q⟩ := hb
       exact ⟨-z, -l, neg_mem m, neg_mem p, by rw [smul_neg, ← neg_sub']; exact neg_mem q⟩
   obtain ⟨z, hz⟩ := jet_block_map_eq_top a
-  have a3 : n' • z - w ∈ Λ := (k1_2 _).1 (sub_self (n' • a) ▸ sub_mem (nsmul_mem hz n') a1)
+  have a3 : n' • z - w ∈ Λ := (hZeroMem14 _).1 (sub_self (n' • a) ▸ sub_mem (nsmul_mem hz n') a1)
   refine ⟨z, l + n • (n' • z - w), add_mem m (nsmul_mem a3 n), hz, ?_⟩
   rwa [mul_smul, smul_sub, show n • n' • z - (l + (n • n' • z - n • w)) = n • w - l by abel]
 
-theorem mem_subgroup_of_torsion_lift_in_closure (k2 : ∀ a, (0, a) ∈ u → a = 0) (tor : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, (z, a) ∈ u) (C : AddSubgroup G) {p n : ℕ} (pp : p.Prime) (dominanceTransferBound : ¬ p ∣ n)
+theorem mem_subgroup_of_torsion_lift_in_closure (hZeroFst : ∀ a, (0, a) ∈ u → a = 0) (tor : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, (z, a) ∈ u) (C : AddSubgroup G) {p n : ℕ} (pp : p.Prime) (hpNDvd : ¬ p ∣ n)
     (hC : ∀ f z b (n' : ℕ), z ∈ U → (z, b) ∈ u → ¬ p ∣ n' → n' • b = 0 → φ f b ∈ C) {z : V} {P : G} (hz : (z, P) ∈ u) (hP : n • P = 0) {m : ℕ} (m0 : m ≠ 0)
     (hm : m • n • z ∈ closure (latticeImagesInSubspace N U Λ)) : P ∈ C := by
   obtain ⟨e, m', pm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd m0 p pp.ne_one
-  have q : ¬ p ∣ m' * n := pp.not_dvd_mul pm dominanceTransferBound
+  have q : ¬ p ∣ m' * n := pp.not_dvd_mul pm hpNDvd
   have q0 : m' * n ≠ 0 := fun h => q (h ▸ dvd_zero p)
-  have hFirstProduct : ∀ v : V, (m' * n) • ((m' * n : ℕ) : ℂ)⁻¹ • v = v := fun v => by
+  have hSmulInv : ∀ v : V, (m' * n) • ((m' * n : ℕ) : ℂ)⁻¹ • v = v := fun v => by
     rw [← Nat.cast_smul_eq_nsmul ℂ, smul_inv_smul₀ (Nat.cast_ne_zero.2 q0)]
   have k : ∀ w ∈ closure (latticeImagesInSubspace N U Λ), ∃ b ∈ C, (((m' * n : ℕ) : ℂ)⁻¹ • w, b) ∈ u := fun w hw => by
     induction hw using closure_induction with
     | mem w hw =>
       obtain ⟨f, l, a1, a2, rfl⟩ := hw
-      obtain ⟨b, hb⟩ := tor _ _ q0 ((hFirstProduct l).symm ▸ a2)
-      have a3 := sub_mem (nsmul_mem hb (m' * n)) ((k1_2 l).2 a2)
-      rw [Prod.smul_mk, hFirstProduct, Prod.mk_sub_mk, sub_self, sub_zero] at a3
-      exact ⟨φ f b, hC f _ b _ (U.smul_mem _ a1) hb q (k2 _ a3), map_smul (N f) _ l ▸ hN f _ b hb⟩
+      obtain ⟨b, hb⟩ := tor _ _ q0 ((hSmulInv l).symm ▸ a2)
+      have a3 := sub_mem (nsmul_mem hb (m' * n)) ((hZeroMem14 l).2 a2)
+      rw [Prod.smul_mk, hSmulInv, Prod.mk_sub_mk, sub_self, sub_zero] at a3
+      exact ⟨φ f b, hC f _ b _ (U.smul_mem _ a1) hb q (hZeroFst _ a3), map_smul (N f) _ l ▸ hN f _ b hb⟩
     | zero => exact ⟨0, zero_mem _, by rw [smul_zero]; exact zero_mem u⟩
     | add v w _ _ hWitness hw =>
       obtain ⟨b, m, a⟩ := hWitness
@@ -114,11 +114,11 @@ theorem mem_subgroup_of_torsion_lift_in_closure (k2 : ∀ a, (0, a) ∈ u → a 
       obtain ⟨b, m, a⟩ := hWitness
       exact ⟨-b, neg_mem m, by rw [smul_neg]; exact neg_mem a⟩
   obtain ⟨b, hb, a1⟩ := k _ hm
-  rw [smul_smul, mul_assoc, mul_smul, smul_comm, smul_comm _ (m' * n), hFirstProduct] at a1
+  rw [smul_smul, mul_assoc, mul_smul, smul_comm, smul_comm _ (m' * n), hSmulInv] at a1
   have a2 := sub_mem (nsmul_mem hz (p ^ e)) a1
   rw [Prod.smul_mk, Prod.mk_sub_mk, sub_self] at a2
-  obtain ⟨x, y, h⟩ := (((Nat.Prime.coprime_iff_not_dvd pp).2 dominanceTransferBound).pow_left e).isCoprime
-  rw [← one_zsmul P, ← h, add_zsmul, mul_zsmul, mul_zsmul, natCast_zsmul, natCast_zsmul, hP, zsmul_zero, add_zero, sub_eq_zero.1 (k2 _ a2)]
+  obtain ⟨x, y, h⟩ := (((Nat.Prime.coprime_iff_not_dvd pp).2 hpNDvd).pow_left e).isCoprime
+  rw [← one_zsmul P, ← h, add_zsmul, mul_zsmul, mul_zsmul, natCast_zsmul, natCast_zsmul, hP, zsmul_zero, add_zero, sub_eq_zero.1 (hZeroFst _ a2)]
   exact zsmul_mem hb x
 
 end CanonicalHeights2.P.GeneralPosition2

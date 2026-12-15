@@ -69,9 +69,9 @@ theorem IsHermiteReduced.of_schur_complement (h : Y.IsSymm) (h0 : 0 < Y 0 0) (le
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   refine ⟨fun i j => ?_, fun x => ?_⟩
   · have hj := least j
-    have hGMul : 0 ≤ g * Y j j := mul_nonneg hg (h0.le.trans hj)
+    have hProdNonneg26 : 0 ≤ g * Y j j := mul_nonneg hg (h0.le.trans hj)
     push_cast
-    refine Fin.cases ?_ (fun j => ?_) j hj hGMul <;> refine Fin.cases ?_ (fun i => ?_) i <;> intro hj hGMul
+    refine Fin.cases ?_ (fun j => ?_) j hj hProdNonneg26 <;> refine Fin.cases ?_ (fun i => ?_) i <;> intro hj hProdNonneg26
     · rw [abs_of_pos h0]
       linarith
     · rw [h.apply 0 i.succ]
@@ -99,25 +99,25 @@ theorem IsHermiteReduced.of_schur_complement (h : Y.IsSymm) (h0 : 0 < Y 0 0) (le
         nlinarith [size i, abs_nonneg (Y 0 i.succ)]
       refine (Finset.sum_le_sum fun i _ => b i).trans (le_of_eq ?_)
       simp [div_eq_mul_inv]
-    have hMulLeftLe : Y 0 0 * c ^ 2 ≤ g / 4 * d := by
+    have hYcSq : Y 0 0 * c ^ 2 ≤ g / 4 * d := by
       have := mul_le_mul_of_nonneg_left a3 h0.le
       have := mul_le_mul_of_nonneg_left a2 (by positivity : (0 : ℝ) ≤ g / 4)
       linarith
     have d0 : 0 ≤ d := le_trans (by positivity) a2
-    have hMulRightLe : g * (3 * d) ≤ g * (4 * s) := mul_le_mul_of_nonneg_left a1 hg
-    have hGrowth10 : 0 ≤ g * s := mul_nonneg hg (by linarith)
+    have hGdLe : g * (3 * d) ≤ g * (4 * s) := mul_le_mul_of_nonneg_left a1 hg
+    have hGsNonneg : 0 ≤ g * s := mul_nonneg hg (by linarith)
     have a7 := mul_le_mul_of_nonneg_left form (by positivity : (0 : ℝ) ≤ g + 2)
-    have hNext2 : (2 : ℝ) ≤ (g + 1 + 1).factorial := by
+    have hTwoLeFact : (2 : ℝ) ≤ (g + 1 + 1).factorial := by
       exact_mod_cast le_trans (by omega) (Nat.self_le_factorial (g + 1 + 1))
-    have ground_dominates_nine_ack_iterates := mul_le_mul_of_nonneg_right hNext2 (by positivity : 0 ≤ Y 0 0 * (x 0 + c) ^ 2)
-    have prodB : Y 0 0 * x 0 ^ 2 ≤ 2 * (Y 0 0 * (x 0 + c) ^ 2) + 2 * (Y 0 0 * c ^ 2) := by
+    have hMulLe := mul_le_mul_of_nonneg_right hTwoLeFact (by positivity : 0 ≤ Y 0 0 * (x 0 + c) ^ 2)
+    have hYxSq : Y 0 0 * x 0 ^ 2 ≤ 2 * (Y 0 0 * (x 0 + c) ^ 2) + 2 * (Y 0 0 * c ^ 2) := by
       nlinarith [mul_nonneg h0.le (sq_nonneg (x 0 + 2 * c))]
-    have b1 : (((g + 1 + 1).factorial : ℕ) : ℝ) = (g + 2) * (g + 1).factorial := by
+    have hFactSucc : (((g + 1 + 1).factorial : ℕ) : ℝ) = (g + 2) * (g + 1).factorial := by
       rw [Nat.factorial_succ (g + 1)]
       push_cast
       ring
     rw [mul_add]
-    nth_rewrite 2 [b1]
+    nth_rewrite 2 [hFactSucc]
     linarith
 
 end PeriodLatticeRealization

@@ -1,7 +1,7 @@
 /- Reading edition
-Packages several imported branch-configuration facts into the radical bound, the off-lines
-criterion, a curve-regime input and a transcendental-parameter input used later by the
-plane octic assembly.
+Supplies the height bound for four nonzero terms summing to zero without pairwise
+cancellation. Other results here provide radical and function field inputs for the octic
+arguments.
 -/
 
 import P.Arithmetic.F.FourTermHeightBoundsOverNumberFields
@@ -12,7 +12,7 @@ open ArithmeticResults
 
 theorem pairing_radical_bound : PrimitiveSumRadicalBound := FourPointHypotheses.height_bound_number_field
 
-theorem off_lines_criterion : SignedSumProduct := fun _ _ _ N h7 hAuxBound c x p => FourPointHypotheses.exponent_mul_logHeight_le_ack N h7 hAuxBound c x p
+theorem four_nonzero_terms_height_bound : FourNonzeroTermsHeightBound := fun _ _ _ N h7 hAuxBound c x p => FourPointHypotheses.exponent_mul_logHeight_le_ack N h7 hAuxBound c x p
 
 theorem low : ActiveKeysBounded := fun k L _ _ _ _ _ h g => FourPointHypotheses.integral_basis_criterion k L h g (QuadrilateralBound.CurveReduction2.curve_function_field_has_parameter h)
 

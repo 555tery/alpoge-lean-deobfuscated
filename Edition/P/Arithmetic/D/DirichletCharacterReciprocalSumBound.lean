@@ -97,7 +97,8 @@ theorem character_arith_apply_of_ne_zero {n : ℕ} (hn : n ≠ 0) : characterAri
 theorem character_arith_multiplicative : (characterArithmeticFunction χ).IsMultiplicative := by
   rw [IsMultiplicative.iff_ne_zero]
   refine ⟨by simp [characterArithmeticFunction], fun {m n} hm hn _ => ?_⟩
-  rw [character_arith_apply_of_ne_zero χ hm, character_arith_apply_of_ne_zero χ hn, character_arith_apply_of_ne_zero χ (mul_ne_zero hm hn)]
+  rw [character_arith_apply_of_ne_zero χ hm, character_arith_apply_of_ne_zero χ hn,
+      character_arith_apply_of_ne_zero χ (mul_ne_zero hm hn)]
   push_cast
   simp
 

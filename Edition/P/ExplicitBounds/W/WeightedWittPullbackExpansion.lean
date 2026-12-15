@@ -88,7 +88,8 @@ end DependencySection
 section ParameterSection
 variable (N q d t u : ℕ)
 
-theorem kappa13_mul_kappa12_eq : importedKappa13 N q d t * importedKappa12 N q d t = d * ((importedKappa10 N q t + 1) * importedKappa14 N q d t + importedKappa12 N q d
+theorem kappa13_mul_kappa12_eq : importedKappa13 N q d t * importedKappa12 N q d t = d * ((importedKappa10 N q t +
+    1) * importedKappa14 N q d t + importedKappa12 N q d
     t) := by
   unfold importedKappa13 importedKappa14; ring
 
@@ -106,9 +107,11 @@ theorem four_add_four_mul_d_mul_N_le_kappa12 : 4 + 4 * d * N ≤ importedKappa12
   unfold importedKappa12 importedKappa11
   nlinarith [Nat.zero_le ((4 * importedKappa10 N q t + 4) * (importedKappa10 N q t + 1) * (importedKappa5 N t + 1))]
 
-theorem kappa_sum_le_evaluationWeightBound : importedKappa12 N q d t * (importedKappa13 N q d t + 1) + importedKappa14 N q d t + 1 ≤ evaluationWeightBound N q d t := by
+theorem kappa_sum_le_evaluationWeightBound : importedKappa12 N q d t * (importedKappa13 N q d t + 1) +
+    importedKappa14 N q d t + 1 ≤ evaluationWeightBound N q d t := by
   unfold evaluationWeightBound
-  set S := importedKappa12 N q d t * (importedKappa13 N q d t + 1) + importedKappa14 N q d t + importedKappa15 N q t + importedKappa20 N q t + 4
+  set S := importedKappa12 N q d t * (importedKappa13 N q d t + 1) + importedKappa14 N q d t + importedKappa15 N q t +
+      importedKappa20 N q t + 4
   calc importedKappa12 N q d t * (importedKappa13 N q d t + 1) + importedKappa14 N q d t + 1 ≤ S := by omega
     _ ≤ S ^ 4 := Nat.le_self_pow (by norm_num) S
 
@@ -126,7 +129,8 @@ theorem one_le_kappa22 : 1 ≤ importedKappa22 N q d t u := by
   exact Nat.one_le_pow _ _ (by omega)
 
 theorem initial_weight_threshold_div_degree {d : ℕ} (hd : 1 ≤ d) (h' : ℝ) :
-    multiIndexStageWeightBound N q d t u h' 0 / d = (2 * importedKappa11 N q d t * importedKappa13 N q d t + importedKappa11 N q d t + 1) * importedKappa12 N q d t := by
+    multiIndexStageWeightBound N q d t u h' 0 / d = (2 * importedKappa11 N q d t * importedKappa13 N q d t +
+        importedKappa11 N q d t + 1) * importedKappa12 N q d t := by
   have : (d : ℝ) ≠ 0 := by exact_mod_cast (show d ≠ 0 by omega)
   simp only [multiIndexStageWeightBound]
   field_simp
@@ -170,12 +174,15 @@ end DependencyBounds
 section objects
 variable (p) (N q d t : ℕ)
 
-abbrev RelationVariablePolynomial : Type := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1
+abbrev RelationVariablePolynomial : Type := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+    MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1
 
-abbrev RelationEquationPolynomial : Type := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : MultiIndexRelationIndex N q d (importedKappa5 N
+abbrev RelationEquationPolynomial : Type := CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+    MultiIndexRelationIndex N q d (importedKappa5 N
     t) × Fin d => importedKappa10 N q t + 1
 
-def zeroCoordIndex (l : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d) : CoordIndex fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N
+def zeroCoordIndex (l : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d) : CoordIndex fun _ :
+    MultiIndexPresentationVariable N q d (importedKappa5 N
     t) × Fin d => importedKappa10 N q t + 1 :=
   ⟨(l, 0), Nat.succ_pos _⟩
 
@@ -198,28 +205,36 @@ def transformedPolynomial (σ : Fin d → (R →+* WittVector p (PrimeCoordinate
     N) R)
     (i : Fin d) (f : Fin q) (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => importedKappa10 N q t + 1) :
     CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin (N + 1) => importedKappa10 N q t + 1 :=
-  ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => importedKappa10 N q t + 1) (homogenizedWittFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N)
+  ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => importedKappa10 N q t + 1) (homogenizedWittFamily p
+      (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N)
     (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => importedKappa10 N q t + 1)
       (matrixActionFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N (inverseMappedMatrix p N q d σ B i f)) P)
 
 def compositeCombination (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (B : Fin q → Matrix (Fin N)
     (Fin N) R)
     (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
-    (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) : CoordinateFamily p (Fin (N + 1)) (RelationVariablePolynomial p N q d t) :=
-  CoordinateFamily.map (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : MultiIndexRelationIndex N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
-    (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1))).toRingHom (wittNegCombination p N q d t i ρ
+    (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) : CoordinateFamily p (Fin (N + 1))
+        (RelationVariablePolynomial p N q d t) :=
+  CoordinateFamily.map (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : MultiIndexRelationIndex N q d
+      (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
+    (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t +
+        1))).toRingHom (wittNegCombination p N q d t i ρ
         a)
 
 def monomialCorrection (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (B : Fin q → Matrix (Fin N) (Fin
     N) R)
     (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i ρ : Fin d)
-    (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => importedKappa10
+    (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (P : CoordPolynomial
+        (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => importedKappa10
         N q t + 1) :
     RelationVariablePolynomial p N q d t :=
-  ∑ I ∈ (wittAdditionPullback p _ (PrimeCoordinates.PrimeFieldClosure p) (transformedPolynomial p N q d t σ B i (matrixIndex ρ) P)).support with indexWeight p 1 I < 1,
-    ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittCombination p N q d t i ρ a) (D p (PrimeCoordinates.PrimeFieldClosure p) I (transformedPolynomial p N q d t
+  ∑ I ∈ (wittAdditionPullback p _ (PrimeCoordinates.PrimeFieldClosure p) (transformedPolynomial p N q d t σ B i
+      (matrixIndex ρ) P)).support with indexWeight p 1 I < 1,
+    ev (PrimeCoordinates.PrimeFieldClosure p) _ (wittCombination p N q d t i ρ a)
+        (D p (PrimeCoordinates.PrimeFieldClosure p) I (transformedPolynomial p N q d t
         σ B i (matrixIndex ρ) P)) *
-      ev (PrimeCoordinates.PrimeFieldClosure p) _ (compositeCombination p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ a) (monomial I 1)
+      ev (PrimeCoordinates.PrimeFieldClosure p) _ (compositeCombination p N q d t σ B matrixIndex M M₀ shiftCoeff2
+          j₁ j₂ i ρ a) (monomial I 1)
 end objects
 
 section chain
@@ -272,12 +287,16 @@ theorem wittRelationFamily_inl {R : Type} [CommRing R] (N q d t : ℕ) (σ : Fin
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin
         N) (i ρ : Fin d)
     (k : Fin N) (b : Fin (N - 1)) :
-    wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1) ((.inl (ρ, k, b) : MultiIndexRelationIndex N q d (importedKappa5 N
+    wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1) ((.inl (ρ,
+        k, b) : MultiIndexRelationIndex N q d (importedKappa5 N
         t)), i) =
-      wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.n ρ k b, i) - wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.f670928 ρ, i) *
-        ∑ j, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* RelationVariablePolynomial p N q d t) (σ i (B (matrixIndex ρ) k j)) *
+      wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.n ρ k b,
+          i) - wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.f670928 ρ, i) *
+        ∑ j, WittVector.map (C : PrimeCoordinates.PrimeFieldClosure p →+* RelationVariablePolynomial p N q d t)
+            (σ i (B (matrixIndex ρ) k j)) *
           wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.y b j, i) := by
-  simp only [wittRelationFamily, specializedRelations, multiIndexRelations, matrixRowLinearForm2, eval₂_sub, eval₂_mul, eval₂_X, eval₂_sum, eval₂_C,
+  simp only [wittRelationFamily, specializedRelations, multiIndexRelations, matrixRowLinearForm2, eval₂_sub,
+      eval₂_mul, eval₂_X, eval₂_sum, eval₂_C,
       RingHom.comp_apply]
 
 end chain
@@ -295,24 +314,31 @@ theorem eval_sum_combination (hF : InverseSubstitutionSpec) (σ : Fin d → (R �
           z j) P =
         x ^ W * ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => importedKappa10 N q t + 1) z P) :
     X (zeroCoordIndex N q d t (MultiIndexPresentationVariable.f670928 ρ, i)) ^ ((importedKappa10 N q t + 1) * W) *
-        ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => importedKappa10 N q t + 1) (wittRowCombination p N q d t (importedKappa10 N q t + 1) i
+        ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => importedKappa10 N q t + 1)
+            (wittRowCombination p N q d t (importedKappa10 N q t + 1) i
             a) P =
       ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin (N + 1) => importedKappa10 N q t + 1)
         (wittCombination p N q d t i ρ a + compositeCombination p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ a)
         (transformedPolynomial p N q d t σ B i (matrixIndex ρ) P) := by
   classical
   set z := wittCombination p N q d t i ρ a + compositeCombination p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i ρ a with hz
-  set ε : WittVector p (RelationVariablePolynomial p N q d t) := wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.f670928 ρ, i) with hε
+  set ε : WittVector p (RelationVariablePolynomial p N q d t) := wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p)
+      (MultiIndexPresentationVariable.f670928 ρ, i) with hε
   set x := wittRowCombination p N q d t (importedKappa10 N q t + 1) i a with hx
-  set mappedMatrix : Matrix (Fin N) (Fin N) (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) := (B (matrixIndex ρ)).map (σ i) with hBLe
+  set mappedMatrix : Matrix (Fin N) (Fin N) (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) :=
+      (B (matrixIndex ρ)).map (σ i) with hBLe
   have hdet' : mappedMatrix.det.coeff 0 ≠ 0 := by
     rw [hBLe, ← RingHom.mapMatrix_apply, ← RingHom.map_det]; exact hDetCoeff
-  set w : CoordinateFamily p (Fin N) (RelationVariablePolynomial p N q d t) := fun j => approxInverse p (importedKappa10 N q t + 1) ε * ε * x j with hw
-  have hε0 : ε.coeff 0 = X (zeroCoordIndex N q d t (MultiIndexPresentationVariable.f670928 ρ, i)) := wittVariables_coeff_zero2 (importedKappa10 N q t) _
-  have h1 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => (importedKappa10 N q t + 1)) w P = X (zeroCoordIndex N q d t (MultiIndexPresentationVariable.f670928
+  set w : CoordinateFamily p (Fin N) (RelationVariablePolynomial p N q d t) := fun j =>
+      approxInverse p (importedKappa10 N q t + 1) ε * ε * x j with hw
+  have hε0 : ε.coeff 0 = X (zeroCoordIndex N q d t (MultiIndexPresentationVariable.f670928 ρ, i)) :=
+      wittVariables_coeff_zero2 (importedKappa10 N q t) _
+  have h1 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => (importedKappa10 N q t + 1)) w P =
+      X (zeroCoordIndex N q d t (MultiIndexPresentationVariable.f670928
       ρ, i)) ^ ((importedKappa10 N q t + 1) * W) * ev (PrimeCoordinates.PrimeFieldClosure p) _ x P := by
     have e1 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => (importedKappa10 N q t + 1)) w =
-        ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => WittVector.teichmuller p (X (zeroCoordIndex N q d t (MultiIndexPresentationVariable.f670928 ρ, i))
+        ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun j => WittVector.teichmuller p (X (zeroCoordIndex N q d t
+            (MultiIndexPresentationVariable.f670928 ρ, i))
             ^ (importedKappa10 N q t + 1)) * x j) := by
       refine ev_eq_of_truncate_eq fun j => ?_
       show WittVector.truncate (importedKappa10 N q t + 1) (approxInverse p (importedKappa10 N q t + 1) ε * ε * x
@@ -320,22 +346,26 @@ theorem eval_sum_combination (hF : InverseSubstitutionSpec) (σ : Fin d → (R �
       rw [map_mul, truncate_approxInv_mul, hε0, ← map_mul]
     rw [e1, pow_mul]
     exact hW _ _ _
-  have h2 := hF p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N mappedMatrix hdet' (RelationVariablePolynomial p N q d t) w P
+  have h2 := hF p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N mappedMatrix hdet'
+      (RelationVariablePolynomial p N q d t) w P
   have hZZero : z 0 = ε := by
     simp [hz, wittCombination, compositeCombination, wittNegCombination, CoordinateFamily.map, hε]
   have hTruncateZ : ∀ k : Fin N, WittVector.truncate (importedKappa10 N q t + 1) (z
       k.succ) = WittVector.truncate (importedKappa10 N q t + 1)
       (∑ b, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* RelationVariablePolynomial p N q d t) (a b) * (ε *
-        ∑ j, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* RelationVariablePolynomial p N q d t) (σ i (B (matrixIndex ρ) k j)) *
+        ∑ j, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* RelationVariablePolynomial p N q d t)
+            (σ i (B (matrixIndex ρ) k j)) *
           wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.y b j, i))) := by
     intro k
     have e2 : ∑ b, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* RelationVariablePolynomial p N q d t) (a b) * (ε *
-        ∑ j, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* RelationVariablePolynomial p N q d t) (σ i (B (matrixIndex ρ) k
+        ∑ j, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* RelationVariablePolynomial p N q d t)
+            (σ i (B (matrixIndex ρ) k
             j)) * wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.y b j, i)) =
         ∑ b, WittVector.map (C : (PrimeCoordinates.PrimeFieldClosure p) →+* RelationVariablePolynomial p N q d t) (a
             b) * wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) (MultiIndexPresentationVariable.n ρ k b, i) +
         ∑ b, WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (RelationVariablePolynomial p N q d t)) (-a b) *
-          wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1) ((.inl (ρ, k, b) : MultiIndexRelationIndex N q d
+          wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1) ((.inl (ρ,
+              k, b) : MultiIndexRelationIndex N q d
               (importedKappa5 N t)), i) := by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun b _ => ?_
@@ -345,17 +375,22 @@ theorem eval_sum_combination (hF : InverseSubstitutionSpec) (σ : Fin d → (R �
     simp only [hz, Pi.add_apply, wittCombination, compositeCombination, wittNegCombination, CoordinateFamily.map, Fin.cases_succ,
         map_add, map_sum,
       map_mul, AlgHom.toRingHom_eq_coe, map_ev_map_C, truncate_map_ev_wittVariables2]
-  have h3 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => (importedKappa10 N q t + 1)) (CoordinateFamily.map (ev (PrimeCoordinates.PrimeFieldClosure p)
-      (fun _ : Fin (N + 1) => (importedKappa10 N q t + 1)) z : (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin (N + 1) => importedKappa10
+  have h3 : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => (importedKappa10 N q t + 1))
+      (CoordinateFamily.map (ev (PrimeCoordinates.PrimeFieldClosure p)
+      (fun _ : Fin (N + 1) => (importedKappa10 N q t + 1)) z : (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+          Fin (N + 1) => importedKappa10
           N q t + 1) →+* RelationVariablePolynomial p N q d t)
       (homogenizedWittFamily p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t) N)) =
-      ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun k => ∑ j, WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (RelationVariablePolynomial p N
+      ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun k => ∑ j, WittVector.map (algebraMap
+          (PrimeCoordinates.PrimeFieldClosure p) (RelationVariablePolynomial p N
           q d t)) (mappedMatrix k j) * w j) := by
     refine ev_eq_of_truncate_eq fun k => ?_
     show WittVector.truncate (importedKappa10 N q t + 1) (WittVector.map (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin (N
-        + 1) => (importedKappa10 N q t + 1)) z : (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin (N + 1) => importedKappa10 N q t +
+        + 1) => (importedKappa10 N q t + 1)) z : (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
+            Fin (N + 1) => importedKappa10 N q t +
             1) →+* RelationVariablePolynomial p N q d t)
-      (approxInverse p (importedKappa10 N q t + 1) (wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) 0) * wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p)
+      (approxInverse p (importedKappa10 N q t + 1) (wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p) 0) *
+          wittVariables p _ (PrimeCoordinates.PrimeFieldClosure p)
           k.succ)) = _
     rw [map_mul, map_approxInv, map_mul, truncate_approxInv_congr (Nat.succ_pos _)
         (truncate_map_ev_wittVariables2 (importedKappa10 N q t + 1) z 0),

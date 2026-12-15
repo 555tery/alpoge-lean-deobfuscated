@@ -16,19 +16,19 @@ namespace CyclicIsogenyBounds.PeriodMethod.ModularPeriodConstruction
 
 noncomputable section
 
-def prodEquiv2 (L : PeriodPair) : (Fin 2 → ℤ) ≃ L.lattice :=
+def latticeEquiv (L : PeriodPair) : (Fin 2 → ℤ) ≃ L.lattice :=
   (finTwoArrowEquiv ℤ).trans ((Equiv.prodComm ℤ ℤ).trans L.latticeEquivProd.symm.toEquiv)
 
-lemma latticeVec_apply (L : PeriodPair) (v : Fin 2 → ℤ) :
-    ((prodEquiv2 L v : L.lattice) : ℂ) = (v 1 : ℂ) * L.ω₁ + (v 0 : ℂ) * L.ω₂ := by
+lemma latticeEquiv_apply (L : PeriodPair) (v : Fin 2 → ℤ) :
+    ((latticeEquiv L v : L.lattice) : ℂ) = (v 1 : ℂ) * L.ω₁ + (v 0 : ℂ) * L.ω₂ := by
   show ((L.latticeEquivProd.symm (v 1, v 0) : L.lattice) : ℂ) = _
   rw [PeriodPair.latticeEquiv_symm_apply]
 
 lemma lattice_sum_eq_eis_summand_tsum (L : PeriodPair) (τ : ℍ) (h1 : L.ω₁ = 1) (h2 : L.ω₂ = (τ : ℂ))
     (k : ℕ) : L.G k = ∑' v : Fin 2 → ℤ, EisensteinSeries.eisSummand k v τ := by
-  rw [PeriodPair.G, ← (prodEquiv2 L).tsum_eq]
+  rw [PeriodPair.G, ← (latticeEquiv L).tsum_eq]
   refine tsum_congr fun v => ?_
-  rw [latticeVec_apply, h1, h2, EisensteinSeries.eisSummand, zpow_neg, zpow_natCast]
+  rw [latticeEquiv_apply, h1, h2, EisensteinSeries.eisSummand, zpow_neg, zpow_natCast]
   congr 2
   ring
 
@@ -41,7 +41,7 @@ lemma lattice_sum_eq_two_zeta_mul_E (L : PeriodPair) (τ : ℍ) (h1 : L.ω₁ = 
     modular_E_eq_half_eisenstein_series]
   ring
 
-lemma generator_smul_weight (L L' : PeriodPair) (s : ℂ) (h1 : L'.ω₁ = s * L.ω₁) (h2 : L'.ω₂ = s * L.ω₂)
+lemma eisenstein_scale (L L' : PeriodPair) (s : ℂ) (h1 : L'.ω₁ = s * L.ω₁) (h2 : L'.ω₂ = s * L.ω₂)
     (k : ℕ) : L'.G k = (s ^ k)⁻¹ * L.G k := by
   let e : L.lattice ≃ L'.lattice :=
     L.latticeEquivProd.toEquiv.trans L'.latticeEquivProd.symm.toEquiv
@@ -67,8 +67,8 @@ lemma tendsto_E4_at_im_infty : Tendsto (fun z : ℍ => E₄ z) atImInfty (𝓝 1
 
 lemma exists_E4_cube_eq_mul_discriminant : CyclicIsogenyBounds.PeriodMethod.U.ModularRatioSurjectivity := by
   intro c
-  by_contra hNeZero
-  have hNonzero : ∀ τ : ℍ, E₄ τ ^ 3 ≠ c * ModularForm.discriminant τ := fun τ h => hNeZero ⟨τ, h⟩
+  by_contra hNotExists2
+  have hNonzero : ∀ τ : ℍ, E₄ τ ^ 3 ≠ c * ModularForm.discriminant τ := fun τ h => hNotExists2 ⟨τ, h⟩
   let D : ModularForm 𝒮ℒ 12 :=
     ModularForm.mcast (by decide) (E₄.pow 3) - c • (CuspForm.discriminant : ModularForm 𝒮ℒ 12)
   have hD : ∀ z, D z = E₄ z ^ 3 - c * ModularForm.discriminant z := by
@@ -113,7 +113,7 @@ lemma exists_E4_cube_eq_mul_discriminant : CyclicIsogenyBounds.PeriodMethod.U.Mo
     exact this
   exact div_ne_zero (discriminant_ne_zero _) (hDNeZero _) h3
 
-def periodPairOfIm (a b : ℂ) (h : 0 < (b / a).im) : PeriodPair where
+def ofRatio (a b : ℂ) (h : 0 < (b / a).im) : PeriodPair where
   ω₁ := a
   ω₂ := b
   indep := by
@@ -139,7 +139,7 @@ lemma first_period_ne_zero2 (L : PeriodPair) : L.ω₁ ≠ 0 := by
   have := L.indep.ne_zero 0
   simpa using this
 
-lemma im_ratio_ne_zero (L : PeriodPair) : (L.ω₂ / L.ω₁).im ≠ 0 := by
+lemma period_ratio_im_ne_zero2 (L : PeriodPair) : (L.ω₂ / L.ω₁).im ≠ 0 := by
   intro h0
   have h1 := first_period_ne_zero2 L
   have hr : L.ω₂ / L.ω₁ = ((L.ω₂ / L.ω₁).re : ℂ) := Complex.ext (by simp) (by simp [h0])
@@ -152,10 +152,10 @@ lemma im_ratio_ne_zero (L : PeriodPair) : (L.ω₂ / L.ω₁).im ≠ 0 := by
     linear_combination -hω)
   norm_num at this
 
-lemma lattice_eq_of_unimodular_change2 (L L' : PeriodPair) (a b c d : ℤ) (hDetAux4 : (a * d - b * c) ^ 2 = 1)
+lemma lattice_eq_of_unimodular_change2 (L L' : PeriodPair) (a b c d : ℤ) (hDetNe21 : (a * d - b * c) ^ 2 = 1)
     (h1 : L'.ω₁ = c * L.ω₂ + d * L.ω₁) (h2 : L'.ω₂ = a * L.ω₂ + b * L.ω₁) :
     L'.lattice = L.lattice := by
-  have hdet' : ((a : ℂ) * d - b * c) ^ 2 = 1 := by exact_mod_cast hDetAux4
+  have hdet' : ((a : ℂ) * d - b * c) ^ 2 = 1 := by exact_mod_cast hDetNe21
   apply le_antisymm
   · rw [PeriodPair.lattice, Submodule.span_le]
     refine Set.insert_subset_iff.mpr ⟨?_, Set.singleton_subset_iff.mpr ?_⟩
@@ -174,17 +174,17 @@ lemma lattice_eq_of_unimodular_change2 (L L' : PeriodPair) (a b c d : ℤ) (hDet
 
 lemma exists_positive_ratio_basis (L : PeriodPair) : ∃ L' : PeriodPair, L'.lattice = L.lattice ∧
     0 < (L'.ω₂ / L'.ω₁).im := by
-  rcases lt_or_gt_of_ne (im_ratio_ne_zero L) with h | h
+  rcases lt_or_gt_of_ne (period_ratio_im_ne_zero2 L) with h | h
   · have h' : 0 < (-L.ω₂ / L.ω₁).im := by
       rw [neg_div, Complex.neg_im]
       linarith
-    refine ⟨periodPairOfIm L.ω₁ (-L.ω₂) h', ?_, h'⟩
-    exact lattice_eq_of_unimodular_change2 L _ (-1) 0 0 1 (by norm_num) (by simp [periodPairOfIm]) (by simp [periodPairOfIm])
+    refine ⟨ofRatio L.ω₁ (-L.ω₂) h', ?_, h'⟩
+    exact lattice_eq_of_unimodular_change2 L _ (-1) 0 0 1 (by norm_num) (by simp [ofRatio]) (by simp [ofRatio])
   · exact ⟨L, rfl, h⟩
 
 lemma exists_reduced_basis : CyclicIsogenyBounds.PeriodMethod.U.ReducedPeriodBasisExists := by
-  intro hNonneg2
-  obtain ⟨L, hL, hpos⟩ := exists_positive_ratio_basis hNonneg2
+  intro hLPos10
+  obtain ⟨L, hL, hpos⟩ := exists_positive_ratio_basis hLPos10
   let τ : ℍ := ⟨L.ω₂ / L.ω₁, hpos⟩
   obtain ⟨g, hg⟩ := ModularGroup.exists_smul_mem_fd τ
   have h1 := first_period_ne_zero2 L
@@ -202,7 +202,7 @@ lemma exists_reduced_basis : CyclicIsogenyBounds.PeriodMethod.U.ReducedPeriodBas
       ((g 1 0 : ℂ) * L.ω₂ + g 1 1 * L.ω₁)).im := by
     rw [← hcoe]
     exact (g • τ).im_pos
-  refine ⟨periodPairOfIm _ _ hImPos, ?_, ?_⟩
+  refine ⟨ofRatio _ _ hImPos, ?_, ?_⟩
   · rw [← hL]
     refine lattice_eq_of_unimodular_change2 L _ (g 0 0) (g 0 1) (g 1 0) (g 1 1) ?_ rfl rfl
     have := g.det_coe
@@ -220,7 +220,7 @@ lemma exists_reduced_basis : CyclicIsogenyBounds.PeriodMethod.U.ReducedPeriodBas
     rw [Complex.normSq_eq_norm_sq] at hn
     nlinarith [norm_nonneg ((g • τ : ℍ) : ℂ)]
 
-lemma eisenstein_eq_of_lattice_eq (L L' : PeriodPair) (h : L.lattice = L'.lattice) (k : ℕ) : L.G k = L'.G k := by
+lemma eisenstein_congr (L L' : PeriodPair) (h : L.lattice = L'.lattice) (k : ℕ) : L.G k = L'.G k := by
   unfold PeriodPair.G
   rw [h]
 
@@ -230,7 +230,7 @@ lemma normalized_lattice_sums_four_six : CyclicIsogenyBounds.PeriodMethod.U.Norm
 
 lemma invariants_scale_with_periods : CyclicIsogenyBounds.PeriodMethod.U.LatticeInvariantScaling := by
   intro L L' s _ h1 h2
-  simp only [PeriodPair.g₂, PeriodPair.g₃, generator_smul_weight L L' s h1 h2, inv_pow]
+  simp only [PeriodPair.g₂, PeriodPair.g₃, eisenstein_scale L L' s h1 h2, inv_pow]
   constructor <;> ring
 
 lemma bernoulli_prime_six : bernoulli' 6 = 1 / 42 := by
@@ -262,12 +262,12 @@ lemma exists_scale_of_invariant_ratio_eq (A B a b : ℂ) (hA : A ^ 3 ≠ 27 * B 
     by_cases ha0 : a = 0
     · subst ha0
       have hBNeZero : b ≠ 0 := fun h => ha (by rw [h]; ring)
-      have hNonneg : A = 0 := by
+      have hANe4 : A = 0 := by
         have : A ^ 3 * b ^ 2 = 0 := by rw [hr]; ring
         rcases mul_eq_zero.mp this with h | h
         · exact pow_eq_zero_iff (by norm_num) |>.mp h
         · exact absurd (pow_eq_zero_iff (by norm_num) |>.mp h) hBNeZero
-      subst hNonneg
+      subst hANe4
       have hB0 : B ≠ 0 := fun h => hA (by rw [h]; ring)
       obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_pow_nat_eq (b / B) (by norm_num : 0 < 3)
       refine ⟨μ, ?_, by ring, ?_⟩
@@ -283,14 +283,14 @@ lemma exists_scale_of_invariant_ratio_eq (A B a b : ℂ) (hA : A ^ 3 ≠ 27 * B 
         · exact absurd (pow_eq_zero_iff (by norm_num) |>.mp h) ha0
         · exact pow_eq_zero_iff (by norm_num) |>.mp h
       subst hB0
-      have hNonneg : A ≠ 0 := fun h => hA (by rw [h]; ring)
+      have hANe4 : A ≠ 0 := fun h => hA (by rw [h]; ring)
       obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_pow_nat_eq (a / A) (by norm_num : 0 < 2)
       refine ⟨μ, ?_, ?_, by ring⟩
       · rintro rfl
-        simp [eq_comm, ha0, hNonneg] at hμ
+        simp [eq_comm, ha0, hANe4] at hμ
       · rw [hμ]
         field_simp
-    have hNonneg : A ≠ 0 := by
+    have hANe4 : A ≠ 0 := by
       rintro rfl
       have : a ^ 3 * B ^ 2 = 0 := by rw [← hr]; ring
       rcases mul_eq_zero.mp this with h | h
@@ -300,10 +300,10 @@ lemma exists_scale_of_invariant_ratio_eq (A B a b : ℂ) (hA : A ^ 3 ≠ 27 * B 
       rintro rfl
       have : A ^ 3 * b ^ 2 = 0 := by rw [hr]; ring
       rcases mul_eq_zero.mp this with h | h
-      · exact hNonneg (pow_eq_zero_iff (by norm_num) |>.mp h)
+      · exact hANe4 (pow_eq_zero_iff (by norm_num) |>.mp h)
       · exact hBNeZero (pow_eq_zero_iff (by norm_num) |>.mp h)
     have hBaNeZero : B * a ≠ 0 := mul_ne_zero hB0 ha0
-    refine ⟨b * A / (B * a), div_ne_zero (mul_ne_zero hBNeZero hNonneg) hBaNeZero, ?_, ?_⟩
+    refine ⟨b * A / (B * a), div_ne_zero (mul_ne_zero hBNeZero hANe4) hBaNeZero, ?_, ?_⟩
     · rw [div_pow, div_mul_eq_mul_div, div_eq_iff (pow_ne_zero 2 hBaNeZero)]
       linear_combination hr
     · rw [div_pow, div_mul_eq_mul_div, div_eq_iff (pow_ne_zero 3 hBaNeZero)]
@@ -342,12 +342,12 @@ lemma exists_periods_of_invariants : CyclicIsogenyBounds.PeriodMethod.U.hNeg := 
   have hτ1 : 0 < ((τ : ℂ) / 1).im := by
     rw [div_one]
     exact τ.im_pos
-  let hNonneg2 : PeriodPair := periodPairOfIm 1 τ hτ1
-  have hG := normalized_lattice_sums_four_six hNonneg2 τ rfl rfl
-  have hA : hNonneg2.g₂ = α * E₄ τ := by
+  let hLPos10 : PeriodPair := ofRatio 1 τ hτ1
+  have hG := normalized_lattice_sums_four_six hLPos10 τ rfl rfl
+  have hA : hLPos10.g₂ = α * E₄ τ := by
     rw [PeriodPair.g₂, hG.1, hAlphaEq2]
     ring
-  have hB : hNonneg2.g₃ = β * E₆ τ := by
+  have hB : hLPos10.g₃ = β * E₆ τ := by
     rw [PeriodPair.g₃, hG.2, hBetaDef]
     ring
   have hAB : (α * E₄ τ) ^ 3 ≠ 27 * (β * E₆ τ) ^ 2 := by
@@ -361,12 +361,12 @@ lemma exists_periods_of_invariants : CyclicIsogenyBounds.PeriodMethod.U.hNeg := 
   have hImPos2 : 0 < ((s * τ) / (s * 1)).im := by
     rw [mul_div_mul_left _ _ hs, div_one]
     exact τ.im_pos
-  let L1 : PeriodPair := periodPairOfIm (s * 1) (s * τ) hImPos2
-  have hLattice := invariants_scale_with_periods hNonneg2 L1 s hs rfl rfl
-  obtain ⟨L, hL, hReductionBound⟩ := exists_reduced_basis L1
-  refine ⟨L, ?_, ?_, hReductionBound⟩
-  · rw [PeriodPair.g₂, eisenstein_eq_of_lattice_eq L L1 hL, ← PeriodPair.g₂, hLattice.1, hA, hS1]
-  · rw [PeriodPair.g₃, eisenstein_eq_of_lattice_eq L L1 hL, ← PeriodPair.g₃, hLattice.2, hB, hS2]
+  let L1 : PeriodPair := ofRatio (s * 1) (s * τ) hImPos2
+  have hLattice := invariants_scale_with_periods hLPos10 L1 s hs rfl rfl
+  obtain ⟨L, hL, hPeriod8⟩ := exists_reduced_basis L1
+  refine ⟨L, ?_, ?_, hPeriod8⟩
+  · rw [PeriodPair.g₂, eisenstein_congr L L1 hL, ← PeriodPair.g₂, hLattice.1, hA, hS1]
+  · rw [PeriodPair.g₃, eisenstein_congr L L1 hL, ← PeriodPair.g₃, hLattice.2, hB, hS2]
 
 lemma shifted_cubic_eq_legendre (l r P Q : ℂ) (hr : 3 * r = -(1 + l)) (hP : P = 3 * r ^ 2 - l)
     (hQ : Q = l * r - 2 * r ^ 3) :
@@ -383,9 +383,9 @@ lemma shifted_cubic_eq_legendre (l r P Q : ℂ) (hr : 3 * r = -(1 + l)) (hP : P 
 
 lemma exists_reduced_legendre_periods : CyclicIsogenyBounds.PeriodMethod.U.LegendrePeriodPairExists := by
   intro l hLNeZero hLNeOne
-  set r : ℂ := alpha_vanishes_on_grade_two l / 3 with hrDef2
+  set r : ℂ := legendreA2Coeff l / 3 with hrDef2
   have hr : 3 * r = -(1 + l) := by
-    rw [hrDef2, alpha_vanishes_on_grade_two]
+    rw [hrDef2, legendreA2Coeff]
     ring
   set P : ℂ := 3 * r ^ 2 - l with hP
   set Q : ℂ := l * r - 2 * r ^ 3 with hQ
@@ -398,8 +398,8 @@ lemma exists_reduced_legendre_periods : CyclicIsogenyBounds.PeriodMethod.U.Legen
     have : 16 * l ^ 2 * (l - 1) ^ 2 = 0 := by rw [← hdisc, h]; ring
     have hLSubNeZero : l - 1 ≠ 0 := sub_ne_zero.mpr hLNeOne
     exact mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 hLNeZero)) (pow_ne_zero 2 hLSubNeZero) this
-  obtain ⟨L, h2, h3, hReductionBound⟩ := exists_periods_of_invariants (4 * P) (4 * Q) hNonzero
-  refine ⟨L, hReductionBound, ?_⟩
+  obtain ⟨L, h2, h3, hPeriod8⟩ := exists_periods_of_invariants (4 * P) (4 * Q) hNonzero
+  refine ⟨L, hPeriod8, ?_⟩
   rw [CyclicIsogenyBounds.PeriodMethod.ad_cube_zero_real_cast, h2, h3, f]
   have e1 : 4 * P / 4 = P := by ring
   have e2 : 4 * Q / 4 = Q := by ring

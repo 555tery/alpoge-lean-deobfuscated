@@ -38,8 +38,10 @@ private lemma mul_rpow_le_rpow_of_one_add_le2 {X a b : ℝ} (hX : 1 ≤ X) (h : 
   calc X * X ^ a = X ^ (1 + a) := by rw [Real.rpow_add (by linarith), Real.rpow_one]
     _ ≤ X ^ b := Real.rpow_le_rpow_of_exponent_le hX h
 
-theorem explicit_power_free_sieve_error : ∀ (hT : PowerFreeCountTruncationBound) (hL : LargePowerDivisorCountBound) (hS : MoebiusCountErrorBound)
-    (hP : PeriodicDivisibilityCountBound) (hK : RootCountHundredthPowerBound) (hV : PolynomialValueDivisorBound) (hD : TruncatedDensityBound)
+theorem explicit_power_free_sieve_error : ∀ (hT : PowerFreeCountTruncationBound) (hL : LargePowerDivisorCountBound)
+    (hS : MoebiusCountErrorBound)
+    (hP : PeriodicDivisibilityCountBound) (hK : RootCountHundredthPowerBound) (hV : PolynomialValueDivisorBound)
+        (hD : TruncatedDensityBound)
     (hW : NegativePowerSumBound), ExplicitPowerFreeSieveError := by
   intro hT hL hS hP hR hV hD hW f H k N Cb hf hr hH hk hN hBadCard X
   obtain ⟨η, hη⟩ : ∃ η : ℝ, η = 1 / (N : ℝ) := ⟨_, rfl⟩

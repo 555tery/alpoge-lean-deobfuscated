@@ -45,17 +45,21 @@ end Shift
 variable {K : Type} [Field K] {d r : ℕ}
 
 private lemma rename_shearForm_eq (h : MvPolynomial (Fin 2) K) (i : Fin d) :
-    rename ![((ArithmeticCore.HeightElimination.AuxVar2.a : ArithmeticCore.HeightElimination.AuxVar2 r), i), (ArithmeticCore.HeightElimination.AuxVar2.c, i)] (shearForm h) =
+    rename ![((ArithmeticCore.HeightElimination.AuxVar2.a : ArithmeticCore.HeightElimination.AuxVar2 r), i),
+        (ArithmeticCore.HeightElimination.AuxVar2.c, i)] (shearForm h) =
         substFormCopy K d r h i := by
-  have : (rename ![((ArithmeticCore.HeightElimination.AuxVar2.a : ArithmeticCore.HeightElimination.AuxVar2 r), i), (ArithmeticCore.HeightElimination.AuxVar2.c, i)]).comp (aeval
+  have : (rename ![((ArithmeticCore.HeightElimination.AuxVar2.a : ArithmeticCore.HeightElimination.AuxVar2 r),
+      i), (ArithmeticCore.HeightElimination.AuxVar2.c, i)]).comp (aeval
       ![X 0, X 1 - X 0]) =
-      aeval (R := K) ![X (ArithmeticCore.HeightElimination.AuxVar2.a, i), X (ArithmeticCore.HeightElimination.AuxVar2.c, i) - X (ArithmeticCore.HeightElimination.AuxVar2.a,
+      aeval (R := K) ![X (ArithmeticCore.HeightElimination.AuxVar2.a, i), X (ArithmeticCore.HeightElimination.AuxVar2.c,
+          i) - X (ArithmeticCore.HeightElimination.AuxVar2.a,
           i)] :=
     algHom_ext fun j => by fin_cases j <;> simp
   exact DFunLike.congr_fun this h
 
 private def mixedLinearForm (i : Fin d) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K :=
-  X (ArithmeticCore.HeightElimination.AuxVar2.t, i) * X (ArithmeticCore.HeightElimination.AuxVar2.a, i) + X (ArithmeticCore.HeightElimination.AuxVar2.s, i) * (X
+  X (ArithmeticCore.HeightElimination.AuxVar2.t, i) * X (ArithmeticCore.HeightElimination.AuxVar2.a,
+      i) + X (ArithmeticCore.HeightElimination.AuxVar2.s, i) * (X
       (ArithmeticCore.HeightElimination.AuxVar2.c, i) - X (ArithmeticCore.HeightElimination.AuxVar2.a, i))
 
 private lemma mixedLinearForm_isHomogeneous (i : Fin d) :
@@ -79,9 +83,11 @@ private lemma exists_homogeneous_decomposition (h : MvPolynomial (Fin 2) K) (δ 
       omega
     simpa using X_pow_mul_mem_ideal_sup (shearForm_ne_zero h0) (shearForm_isHomogeneous hh) hF le_rfl
   choose q₁ q₂ h₁ h₂ e using key
-  let f := ![((ArithmeticCore.HeightElimination.AuxVar2.a : ArithmeticCore.HeightElimination.AuxVar2 r), i), (ArithmeticCore.HeightElimination.AuxVar2.c, i)]
+  let f := ![((ArithmeticCore.HeightElimination.AuxVar2.a : ArithmeticCore.HeightElimination.AuxVar2 r), i),
+      (ArithmeticCore.HeightElimination.AuxVar2.c, i)]
   let w (k : Fin (G + 1)) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) K :=
-    X (ArithmeticCore.HeightElimination.AuxVar2.t, i) ^ (k : ℕ) * X (ArithmeticCore.HeightElimination.AuxVar2.s, i) ^ (G - k) * C (G.choose k : K)
+    X (ArithmeticCore.HeightElimination.AuxVar2.t, i) ^ (k : ℕ) * X (ArithmeticCore.HeightElimination.AuxVar2.s,
+        i) ^ (G - k) * C (G.choose k : K)
   have hw (k : Fin (G + 1)) : (w k).IsHomogeneous G := by
     convert ((isHomogeneous_X_pow (R := K) (ArithmeticCore.HeightElimination.AuxVar2.t, i) (k : ℕ)).mul
       (isHomogeneous_X_pow (ArithmeticCore.HeightElimination.AuxVar2.s, i) (G - k))).mul (isHomogeneous_C _ (G.choose k :
@@ -100,7 +106,8 @@ private lemma exists_homogeneous_decomposition (h : MvPolynomial (Fin 2) K) (δ 
     Matrix.cons_val_zero, Matrix.cons_val_one] at hRenameEq
   simp only [w, mul_pow, map_natCast]
   linear_combination
-    X (ArithmeticCore.HeightElimination.AuxVar2.t, i) ^ (k : ℕ) * X (ArithmeticCore.HeightElimination.AuxVar2.s, i) ^ (G - k) * (G.choose k :
+    X (ArithmeticCore.HeightElimination.AuxVar2.t, i) ^ (k : ℕ) * X (ArithmeticCore.HeightElimination.AuxVar2.s,
+        i) ^ (G - k) * (G.choose k :
         MvPolynomial _ K) * hRenameEq
 
 private lemma relationCopy_four_eq (i : Fin d) :
@@ -110,7 +117,8 @@ private lemma relationCopy_four_eq (i : Fin d) :
 
 private lemma relationCopy_five_eq (i : Fin d) :
     relationCopy K d r 5 i =
-      X (ArithmeticCore.HeightElimination.AuxVar2.m, i) - (X (ArithmeticCore.HeightElimination.AuxVar2.s, i) * X (ArithmeticCore.HeightElimination.AuxVar2.b, i) + X
+      X (ArithmeticCore.HeightElimination.AuxVar2.m, i) - (X (ArithmeticCore.HeightElimination.AuxVar2.s,
+          i) * X (ArithmeticCore.HeightElimination.AuxVar2.b, i) + X
           (ArithmeticCore.HeightElimination.AuxVar2.t, i) * X (ArithmeticCore.HeightElimination.AuxVar2.a, i)) := by
   simp [relationCopy, ArithmeticCore.HeightElimination.rel]
 
@@ -127,7 +135,8 @@ theorem exists_ideal_membership_decomposition (K : Type) [Field K] (d r : ℕ) (
     ∑ j ∈ Finset.range G, X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * (X (ArithmeticCore.HeightElimination.AuxVar2.m, i) ^ j *
         mixedLinearForm i ^ (G - 1 - j))
   have hD (j : ℕ) :
-      (X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * (X (ArithmeticCore.HeightElimination.AuxVar2.m, i) ^ j * mixedLinearForm (K := K)
+      (X (ArithmeticCore.HeightElimination.AuxVar2.c, i) ^ δ * (X (ArithmeticCore.HeightElimination.AuxVar2.m,
+          i) ^ j * mixedLinearForm (K := K)
           (r := r) i ^ (G - 1 - j))
         ).IsHomogeneous (δ + (j + 2 * (G - 1 - j))) :=
     (isHomogeneous_X_pow _ _).mul ((isHomogeneous_X_pow _ _).mul
@@ -143,7 +152,8 @@ theorem exists_ideal_membership_decomposition (K : Type) [Field K] (d r : ℕ) (
     refine ((isHomogeneous_X K _).mul (hD j)).totalDegree_le.trans ?_
     have := Finset.mem_range.mp hj
     omega
-  · have hg := geom_sum₂_mul (X (ArithmeticCore.HeightElimination.AuxVar2.m, i) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d)
+  · have hg := geom_sum₂_mul (X (ArithmeticCore.HeightElimination.AuxVar2.m,
+      i) : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d)
       K) (mixedLinearForm i) G
     rw [relationCopy_four_eq, relationCopy_five_eq]
     simp only [D, ← Finset.mul_sum]

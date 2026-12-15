@@ -128,12 +128,14 @@ theorem assemble_first_quadrant_alternative : PositiveQuadrantAssembly := by
     · exact h
     · exact absurd h homogeneous_eq_span_variable_pow
     · exact absurd ⟨hf, le_rfl⟩ h.1
-  obtain ⟨hGammaLe, c2, hCeilBound, hcBound3, h2⟩ : HoldsForPositiveParameters (powerSector 1) (HasPowerSavingCount (swapVariables f)) := by
+  obtain ⟨hGammaLe, c2, hCeilBound, hcBound3, h2⟩ : HoldsForPositiveParameters (powerSector 1)
+      (HasPowerSavingCount (swapVariables f)) := by
     have hg0 : swapVariables f ≠ 0 := by
       intro h
       exact hfNe (by simpa using congrArg swapVariables.symm h)
     have hgd : 3 ≤ (swapVariables f).totalDegree := by rwa [total_degree_swap_variables]
-    have hsub : HoldsForPositiveParameters (powerSector 1) (· ⊆ automorphismPointMap swapVariables ⁻¹' firstQuadrant) := ⟨1, 1, one_pos, one_pos, fun z hz => by
+    have hsub : HoldsForPositiveParameters (powerSector 1) (· ⊆ automorphismPointMap swapVariables ⁻¹' firstQuadrant) :=
+        ⟨1, 1, one_pos, one_pos, fun z hz => by
       rw [mem_positive_linear_region_iff] at hz
       have h0 : (0 : ℝ) ≤ z.2 := by linarith [hz.2.2]
       rw [Set.mem_preimage, point_map_swap_variables]
@@ -157,7 +159,8 @@ theorem assemble_first_quadrant_alternative : PositiveQuadrantAssembly := by
   have hForallMemR : ∀ a ∈ R, HoldsForPositiveParameters (curveNeighborhood 1 a) (HasPowerSavingCount f) := by
     intro a ha
     obtain ⟨-, ha0, hm⟩ := Finset.mem_filter.1 ha
-    have hsub : HoldsForPositiveParameters (curveNeighborhood 1 a) (· ⊆ firstQuadrant) := ⟨a / 2, 1, by positivity, one_pos, fun z hz => by
+    have hsub : HoldsForPositiveParameters (curveNeighborhood 1 a) (· ⊆ firstQuadrant) := ⟨a / 2, 1, by positivity,
+        one_pos, fun z hz => by
       rw [mem_linear_region_iff] at hz
       have h' := (abs_le.1 hz.1).1
       have hWitness : (0 : ℝ) < z.2 := by linarith [hz.2]
@@ -168,8 +171,10 @@ theorem assemble_first_quadrant_alternative : PositiveQuadrantAssembly := by
       (fun g n ν hg hn _ _ => hCaseSplit g n (ne_zero_of_top_weight hg) (by exact_mod_cast hn)) with h | h
     · exact h
     · exact absurd h homogeneous_eq_span_variable_pow
-  obtain ⟨hGammaAux, finiteness_branch_of_auxiliary_results, hPowBound4, hc3, h3⟩ := exists_uniform_curve_neighborhood_params hL f 1 R hForallMemR
-  have hTLe : HasPowerSavingCount f (⋃ a ∈ R, curveNeighborhood 1 a hGammaAux finiteness_branch_of_auxiliary_results) := power_saving_finset_union hL f R _ h3
+  obtain ⟨hGammaAux, finiteness_branch_of_auxiliary_results, hPowBound4, hc3, h3⟩ :=
+      exists_uniform_curve_neighborhood_params hL f 1 R hForallMemR
+  have hTLe : HasPowerSavingCount f (⋃ a ∈ R, curveNeighborhood 1 a hGammaAux finiteness_branch_of_auxiliary_results) :=
+      power_saving_finset_union hL f R _ h3
   set A : ℚ := (⌈1 / hGammaLe⌉₊ : ℚ) with hADef
   have hA1 : 1 / hGammaLe ≤ (A : ℝ) := by
     rw [hADef, Rat.cast_natCast]
@@ -180,7 +185,8 @@ theorem assemble_first_quadrant_alternative : PositiveQuadrantAssembly := by
   have hκ : 0 < min hKappa2 hGammaAux := lt_min hKappaLe hPowBound4
   obtain ⟨slotLabels, hcFour, hdom⟩ := hA f 1 _ (min hKappa2 hGammaAux) A htop one_pos hκ
   have h4 : HasPowerSavingCount f
-      (powerSector 1 A slotLabels \ (powerSector 1 (min hKappa2 hGammaAux) slotLabels ∪ rootStrips f 1 f.totalDegree (min hKappa2 hGammaAux) slotLabels)) := by
+      (powerSector 1 A slotLabels \ (powerSector 1 (min hKappa2 hGammaAux) slotLabels ∪ rootStrips f 1 f.totalDegree
+          (min hKappa2 hGammaAux) slotLabels)) := by
     refine hM f _ hdom (fun z hz => ?_) hf hDistLe5 (Or.inr ⟨A, fun z hz => ?_⟩)
     · have hz' := mem_positive_linear_region_iff.1 hz.1
       have hWitness : (0 : ℝ) < z.2 := by linarith [hz'.2.2]
@@ -195,7 +201,8 @@ theorem assemble_first_quadrant_alternative : PositiveQuadrantAssembly := by
   have hnLarge2 : slotLabels ≤ n := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hnr
   have hcov : firstQuadrant ⊆ {z : ℚ × ℚ | |z.1| ≤ n} ∪ {z | |z.2| ≤ n} ∪ powerSector 1 hKappa2 c1 ∪
       automorphismPointMap swapVariables '' powerSector 1 hGammaLe c2 ∪
-      (powerSector 1 A slotLabels \ (powerSector 1 (min hKappa2 hGammaAux) slotLabels ∪ rootStrips f 1 f.totalDegree (min hKappa2 hGammaAux) slotLabels)) ∪
+      (powerSector 1 A slotLabels \ (powerSector 1 (min hKappa2 hGammaAux) slotLabels ∪ rootStrips f 1 f.totalDegree
+          (min hKappa2 hGammaAux) slotLabels)) ∪
       ⋃ a ∈ R, curveNeighborhood 1 a hGammaAux finiteness_branch_of_auxiliary_results := by
     rintro z ⟨hu, hWitness⟩
     simp only [Set.mem_union]

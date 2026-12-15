@@ -32,18 +32,18 @@ theorem LocalTraceScalingData.exists_common_line_class_chart (hG : Good G) (hs :
   obtain ⟨q, hqv⟩ := V.exists_lift_of_height_bound (c := c) (fun o => ((h o).q : (V.X o).F)) fun o =>
     (ht_nat_cast_le_log4 _).trans (h o).eventually_log_q_le_log_J_mul
   obtain ⟨invU, hUinv⟩ := V.exists_pointwise_inverse U
-  obtain ⟨quotOfSize_inv, hInvLe3⟩ := V.exists_pointwise_inverse q
+  obtain ⟨scale33, hInvLe3⟩ := V.exists_pointwise_inverse q
   choose t htv using fun i => V.exists_lift_of_height_bound (c := c) (fun o => (h o).t i) fun o => (h o).indexCondition i
   choose tendsto_inv_one hInvPow2 using fun i => V.exists_pointwise_inverse (t i)
   simp only [hQuotient, hqv, htv] at hUinv hInvLe3 hInvPow2
   have hUNondegenerate : U * invU = 1 := Subtype.ext <| funext fun o => by
     change V.value2 o (U * invU) = V.value2 o 1
     rw [map_mul, map_one, hQuotient, hUinv, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (h o).uCondition.ne')]
-  have hqScale : q * quotOfSize_inv = 1 := Subtype.ext <| funext fun o => by
-    change V.value2 o (q * quotOfSize_inv) = V.value2 o 1
+  have hqScale : q * scale33 = 1 := Subtype.ext <| funext fun o => by
+    change V.value2 o (q * scale33) = V.value2 o 1
     rw [map_mul, map_one, hqv, hInvLe3, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (h o).q_pos.ne')]
   obtain ⟨rowSchedule, hBasicOpenLe, hbBound3, hbq, hbSpec9, hBounded3, hdeg⟩ := V.exists_bounded_chart_branch_data hG hs hb hUNondegenerate hqScale
-  let sc : Λ → ExtendedBasisIndex s.σ.g → V.coefficientRing := fun f => f.1.scale_transfer_props A tendsto_inv_one quotOfSize_inv
+  let sc : Λ → ExtendedBasisIndex s.σ.g → V.coefficientRing := fun f => f.1.scale_transfer_props A tendsto_inv_one scale33
   have hFourK : ∀ o (f : Λ) i, V.value2 o (sc f i) = (h o).scale_transfer_props f.1 i := fun o f i => by
     simp only [sc, TraceMatrixPattern.map_trace_scale, hInvPow2, hInvLe3]
   obtain ⟨cl, hClosed4, hSmooth, hcan⟩ := V.exists_canonical_scaled_chart_tables hBounded3 sc
@@ -72,7 +72,7 @@ theorem LocalTraceScalingData.exists_common_line_class_chart (hG : Good G) (hs :
       exact (Matrix.isUnit_iff_isUnit_det _).mpr (Matrix.isUnit_det_of_left_inverse hN)
   choose N' hN' using hleft
   let θ : Λ → Fin (weightSpaceDimension s.σ.g 4) → V.coefficientRing := fun f a =>
-    if f.1.infinite then t ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩ * quotOfSize_inv ^ 8 else 1
+    if f.1.infinite then t ⟨PluricanonicalIndex.four2 s.σ.g s.σ.two_le, a⟩ * scale33 ^ 8 else 1
   let M : Λ → Fin (weightSpaceDimension s.σ.g 4) → V.coefficientRing := fun f j =>
     U * q ^ (8 * f.1.infiniteIndicator) * sc f (s.pivotBasisIndex pivot) * N' f pivot j
   have hDual : ∀ (f : Λ) a, ∑ l, M f l * B f l a =
@@ -90,14 +90,14 @@ theorem LocalTraceScalingData.exists_common_line_class_chart (hG : Good G) (hs :
     simp [TraceMatrixPattern.scale_transfer_props]
   refine ⟨⟨rowSchedule, cl, θ, M⟩, fun o => ⟨⟨(hBounded3 o).valid_of_compatible_branch_data, hSmooth o _, fun f => hValueOne o f, fun f a => ?_,
     fun f i hi hi' => ?_, fun f a => ?_⟩, ⟨?_, ?_, fun f η => ?_, fun f a => ?_, fun f N hN j => ?_⟩, hdeg o⟩⟩
-  · change V.value2 o (θ f a) * V.value2 o (cl.scale f (s.pivotBasisIndex a)) = V.value2 o rowSchedule.quotOfSize_inv ^ (8 * f.1.infiniteIndicator)
+  · change V.value2 o (θ f a) * V.value2 o (cl.scale f (s.pivotBasisIndex a)) = V.value2 o rowSchedule.scale33 ^ (8 * f.1.infiniteIndicator)
     rw [hClosed4, hFourK, hbSpec9, hInvLe3]
     simp only [θ, TraceMatrixPattern.scale_transfer_props, TraceMatrixPattern.infiniteIndicator, PluricanonicalIndex.four2]
     split_ifs with hinf
     · rw [map_mul, map_pow, htv, hInvLe3, mul_one, mul_assoc, mul_left_comm,
         mul_inv_cancel₀ ((h o).single_one_ne_zero2 _), mul_one]
     · simp
-  · change V.value2 o (cl.scale f (.inl i)) = V.value2 o rowSchedule.quotOfSize_inv ^ (A * f.1.infiniteIndicator)
+  · change V.value2 o (cl.scale f (.inl i)) = V.value2 o rowSchedule.scale33 ^ (A * f.1.infiniteIndicator)
     rw [hClosed4, hFourK, hbSpec9, hInvLe3]
     simp only [TraceMatrixPattern.scale_transfer_props, TraceMatrixPattern.infiniteIndicator]
     split_ifs with hinf h4
@@ -113,7 +113,7 @@ theorem LocalTraceScalingData.exists_common_line_class_chart (hG : Good G) (hs :
     simpa only [B, Matrix.of_apply, Polynomial.coeff_map] using this
   · change V.value2 o rowSchedule.invU = _
     rw [hbBound3, hUinv]
-  · change V.value2 o rowSchedule.quotOfSize_inv = _
+  · change V.value2 o rowSchedule.scale33 = _
     rw [hbSpec9, hInvLe3]
   · have := hcan o f η
     simp only [hFourK] at this

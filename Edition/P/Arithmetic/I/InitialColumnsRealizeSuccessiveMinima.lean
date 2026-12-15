@@ -56,7 +56,7 @@ theorem mul_initial_column_matrix_mulVec [NumberField F] [Fintype ι] [Decidable
     (P * initialColumnMatrix V C j) *ᵥ a = (P * V) *ᵥ (C *ᵥ extendByZero9 j a) := by
   rw [← mulVec_mulVec, initial_column_matrix_mulVec, mulVec_mulVec]
 
-section KernelLocalData
+section NumberFieldCase
 variable [NumberField F] [Fintype ι] [DecidableEq ι]
 
 theorem mem_initial_admissible_vectors_iff (V : Matrix ι (Fin s) F) (Φ : FinitePlace F → Matrix ι ι F)
@@ -70,7 +70,7 @@ theorem initial_column_archimedean_size (V : Matrix ι (Fin s) F) (C : Matrix (F
     archimedeanSize (initialColumnMatrix V C j) a = archimedeanSize V (C *ᵥ extendByZero9 j a) := by
   simp only [archimedeanSize, initial_column_matrix_mulVec]
 
-end KernelLocalData
+end NumberFieldCase
 
 def initialColumnLinearMap (C : Matrix (Fin s) (Fin s) F) (j : Fin (s + 1)) :
     (Fin j → F) →ₗ[F] (Fin s → F) where

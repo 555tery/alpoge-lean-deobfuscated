@@ -8,7 +8,7 @@ import P.Vojta.A.AtlasValuationAndHeightTransfer
 
 noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
-open ArithmeticCore.Complete2 ArithmeticCore.UniformSelection.HeightDescent
+open ArithmeticCore.Complete2 ArithmeticCore.UniformSelection.PolyNorms
 
 namespace CoordinateDerivativeSetAssembly
 
@@ -59,7 +59,7 @@ private lemma weightedSimplex_iteratedDeriv {F : Type} [Field F] [CharZero F] {�
     exact this
 
 private lemma weightedSimplex_dualBasisDeriv_coord {F : Type} [Field F] [CharZero F] {𝒢 : Germ F} (hR : GermBasicProperties)
-    (hHoms : PerturbationStabilityStatement) {a X L s : ℕ} (hX : 2 ≤ X) (hr : 𝒢.Admissible4 a X L 4) {t : Fin s → 𝒢.K}
+    (hChainRule5 : PerturbationStabilityStatement) {a X L s : ℕ} (hX : 2 ≤ X) (hr : 𝒢.Admissible4 a X L 4) {t : Fin s → 𝒢.K}
     (ht : ∀ j, 𝒢.weightedSimplex X L (t j)) (I : Fin 𝒢.s → Fin s) (l i : Fin 𝒢.s) :
     𝒢.weightedSimplex X (L + 2 * endpointCutWeight a 2) (dualDerivation2 𝒢.D (t ∘ I) l (𝒢.T i)) := by
   have hc := add_two_le_endpointCutWeight_two a
@@ -71,7 +71,7 @@ private lemma weightedSimplex_dualBasisDeriv_coord {F : Type} [Field F] [CharZer
   set M : Matrix (Fin 𝒢.s) (Fin 𝒢.s) 𝒢.K := Matrix.of fun b k => 𝒢.D b ((t ∘ I) k) with hM
   have hEntryBound : ∀ b k, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (M b k) := fun b k =>
     (hR F 𝒢 a X L).2.2.2.2.2.1 _ (𝒢.D b) hR5 (ht (I k)) fun i => hD b i
-  have hinv := ((hHoms F 𝒢 a X (L + endpointCutWeight a 2) hLocalAux6).2.1 (Fin 𝒢.s) M
+  have hinv := ((hChainRule5 F 𝒢 a X (L + endpointCutWeight a 2) hLocalAux6).2.1 (Fin 𝒢.s) M
     (by rw [Fintype.card_fin]; exact hr.1) hEntryBound).2.1 l i
   have hVal2 : dualDerivation2 𝒢.D (t ∘ I) l (𝒢.T i) = M⁻¹ l i := by
     rw [dualDerivation2, ← Derivation.coeFn_coe, Derivation.coe_sum_linearMap, LinearMap.sum_apply]
@@ -92,7 +92,7 @@ end CoordinateDerivativeSetAssembly
 
 open CoordinateDerivativeSetAssembly in
 theorem dual_basis_iterated_weight_bound : CoordinateDerivativeSetAssembly := by
-  intro hR hHoms F _ _ 𝒢 a X L s t h hr hs ht hh
+  intro hR hChainRule5 F _ _ 𝒢 a X L s t h hr hs ht hh
   classical
   have hX : 2 ≤ X := hr.2.2.1
   have hna : 𝒢.s ≤ a := hr.1
@@ -125,7 +125,7 @@ theorem dual_basis_iterated_weight_bound : CoordinateDerivativeSetAssembly := by
   · have hc := add_two_le_endpointCutWeight_two a
     rintro u (⟨j, rfl⟩ | ⟨I, Λ, hΛ, rfl⟩)
     · exact (hR F 𝒢 a X L).1 _ _ _ (by omega) le_rfl (by omega) (ht j)
-    · have := weightedSimplex_iteratedDeriv hR hX hr _ (weightedSimplex_dualBasisDeriv_coord hR hHoms hX hr ht I) hh Λ (by omega)
+    · have := weightedSimplex_iteratedDeriv hR hX hr _ (weightedSimplex_dualBasisDeriv_coord hR hChainRule5 hX hr ht I) hh Λ (by omega)
       refine (hR F 𝒢 a X _).1 _ _ _ (by omega) le_rfl ?_ this
       rw [endpointCutWeight_four_eq_sq]
       have : (Λ.length + 2) * endpointCutWeight a 2 ≤ endpointCutWeight a 2 * endpointCutWeight a 2 :=

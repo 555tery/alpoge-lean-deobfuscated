@@ -25,18 +25,18 @@ theorem det_ne_zero_of_rank_triangular {ν F : Type} [Fintype ν] [DecidableEq �
     induction n using Nat.strong_induction_on with
     | _ n ih =>
       intro r hr
-      have hAction4 := congrFun hw r
-      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at hAction4
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ r)] at hAction4
-      have hRest : ∑ j ∈ Finset.univ.erase r, A r j * w j = 0 := by
+      have hRow := congrFun hw r
+      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at hRow
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ r)] at hRow
+      have hSumErase : ∑ j ∈ Finset.univ.erase r, A r j * w j = 0 := by
         apply Finset.sum_eq_zero
         intro j hj
-        have hjBound3 : j ≠ r := Finset.ne_of_mem_erase hj
+        have hjNe : j ≠ r := Finset.ne_of_mem_erase hj
         by_cases hlt : rk j < n
         · rw [ih (rk j) hlt j rfl, mul_zero]
-        · rw [hoff r j hjBound3 (by omega), zero_mul]
-      rw [hRest, add_zero] at hAction4
-      exact (mul_eq_zero.mp hAction4).resolve_left (hdiag r)
+        · rw [hoff r j hjNe (by omega), zero_mul]
+      rw [hSumErase, add_zero] at hRow
+      exact (mul_eq_zero.mp hRow).resolve_left (hdiag r)
   funext r
   exact key _ r rfl
 
@@ -46,12 +46,12 @@ theorem model_derivative_eval_ne_zero {F K : Type} [Field F] [CharZero F] [Field
   intro h0
   have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
   set E : IntermediateField F K := IntermediateField.adjoin F {t} with hE
-  let tensor_map_ringHom : E := ⟨t, IntermediateField.mem_adjoin_simple_self F t⟩
-  let φ : F[X] →+* E := (Polynomial.aeval tensor_map_ringHom : F[X] →ₐ[F] E).toRingHom
+  let tElem : E := ⟨t, IntermediateField.mem_adjoin_simple_self F t⟩
+  let φ : F[X] →+* E := (Polynomial.aeval tElem : F[X] →ₐ[F] E).toRingHom
   have hcomp : (algebraMap E K).comp φ = (aeval t : F[X] →ₐ[F] K).toRingHom := by
     apply Polynomial.ringHom_ext
     · intro a; simp [φ]
-    · simp [φ, tensor_map_ringHom]
+    · simp [φ, tElem]
   have hinj : Function.Injective φ := by
     rw [injective_iff_map_eq_zero]
     intro f hf
@@ -63,27 +63,27 @@ theorem model_derivative_eval_ne_zero {F K : Type} [Field F] [CharZero F] [Field
     by_contra hNonzero
     exact h.transcendental ⟨f, hNonzero, this⟩
   set p : E[X] := P₀.map φ with hp
-  have hdeg : p.natDegree = P₀.natDegree := Polynomial.natDegree_map_eq_of_injective hinj _
+  have hDegEq : p.natDegree = P₀.natDegree := Polynomial.natDegree_map_eq_of_injective hinj _
   have hfin : Module.finrank E K = P₀.natDegree := h.natDegree_eq.symm
   have : FiniteDimensional E K := Module.finite_of_finrank_pos (by rw [hfin]; exact h.natDegree_pos)
   have hint : IsIntegral E y := IsIntegral.of_finite E y
-  have hDerivative : aeval y (derivative p) = 0 := by
+  have hDerivEval : aeval y (derivative p) = 0 := by
     rw [hp, Polynomial.derivative_map, Polynomial.aeval_def, Polynomial.eval₂_map, hcomp]
     exact h0
-  have hDetNe5 : derivative p ≠ 0 := by
+  have hDerivNe : derivative p ≠ 0 := by
     intro hz
     have := Polynomial.derivative_eq_zero.mp hz
-    rw [hdeg] at this
+    rw [hDegEq] at this
     exact (Nat.pos_iff_ne_zero.mp h.natDegree_pos) this
-  have hdvd := minpoly.dvd E y hDerivative
-  have hle := Polynomial.natDegree_le_of_dvd hdvd hDetNe5
+  have hdvd := minpoly.dvd E y hDerivEval
+  have hle := Polynomial.natDegree_le_of_dvd hdvd hDerivNe
   have hlt : (derivative p).natDegree < p.natDegree :=
-    Polynomial.natDegree_derivative_lt (by rw [hdeg]; exact Nat.pos_iff_ne_zero.mp h.natDegree_pos)
+    Polynomial.natDegree_derivative_lt (by rw [hDegEq]; exact Nat.pos_iff_ne_zero.mp h.natDegree_pos)
   have htop : IntermediateField.adjoin E {y} = ⊤ := by
     apply IntermediateField.restrictScalars_injective F
     rw [IntermediateField.adjoin_simple_adjoin_simple, IntermediateField.restrictScalars_top]
     exact h.adjoin_eq
-  have hMin2 : (minpoly E y).natDegree = Module.finrank E K := by
+  have hMinpolyDeg : (minpoly E y).natDegree = Module.finrank E K := by
     rw [← IntermediateField.adjoin.finrank hint, htop, IntermediateField.finrank_top']
   omega
 
@@ -172,7 +172,7 @@ theorem int_mv_aeval_mem_and_val {L F κ : Type} [Field L] [Field F] (z : Ration
     (hw : ∀ k, w k ∈ z.A) (q : MvPolynomial κ ℤ) :
     MvPolynomial.aeval w q ∈ z.A ∧
       z.val (MvPolynomial.aeval w q) = MvPolynomial.aeval (fun k => z.val (w k)) q := by
-  have hKey7 : z.φ (MvPolynomial.aeval (fun k => (⟨w k, hw k⟩ : z.A)) q) =
+  have hPhiEval : z.φ (MvPolynomial.aeval (fun k => (⟨w k, hw k⟩ : z.A)) q) =
       MvPolynomial.aeval (fun k => z.val (w k)) q := by
     have hf : (fun k => z.val (w k)) = fun k => z.φ ⟨w k, hw k⟩ :=
       funext fun k => val_coe z ⟨w k, hw k⟩
@@ -183,14 +183,14 @@ theorem int_mv_aeval_mem_and_val {L F κ : Type} [Field L] [Field F] (z : Ration
     | mul_X p i hp => rw [map_mul, map_mul, map_mul, hp, MvPolynomial.aeval_X, MvPolynomial.aeval_X]
   have key : MvPolynomial.aeval w q =
       ((MvPolynomial.aeval (fun k => (⟨w k, hw k⟩ : z.A)) q : z.A) : L) := by
-    clear hKey7
+    clear hPhiEval
     induction q using MvPolynomial.induction_on with
     | C n => simp
     | add p q hp hq => rw [map_add, map_add, hp, hq, Subring.coe_add]
     | mul_X p i hp =>
       rw [map_mul, map_mul, hp, MvPolynomial.aeval_X, MvPolynomial.aeval_X, Subring.coe_mul]
   refine ⟨key ▸ Subtype.property _, ?_⟩
-  rw [key, val_coe, hKey7]
+  rw [key, val_coe, hPhiEval]
 
 theorem val_sum_mul_of_mem {L F ι : Type} [Field L] [Field F] [Fintype ι] (z : RationalPoint2 L F)
     (a b : ι → L)
@@ -223,7 +223,7 @@ theorem specialize_derivations_of_jacobian {Z M ν L F : Type} [Finite Z] [Finty
     IsRegularPointWithTangentBasis ρ c (fun l => z.val (W l)) (fun s l => z.val (d s (W l))) := by
   have := Fintype.ofFinite Z
   set w : Z ⊕ M ⊕ ν → L := Sum.elim (fun j => algebraMap F L (c j)) W with hwInv
-  have hwAux5 : ∀ k, w k ∈ z.A := by
+  have hwMem : ∀ k, w k ∈ z.A := by
     rintro (j | l)
     · exact (hc j).1
     · exact hW l
@@ -232,12 +232,12 @@ theorem specialize_derivations_of_jacobian {Z M ν L F : Type} [Finite Z] [Finty
     rcases k with j | l
     · exact (hc j).2
     · rfl
-  have hVal2 : ∀ q : MvPolynomial (Z ⊕ M ⊕ ν) ℤ,
+  have hValAeval : ∀ q : MvPolynomial (Z ⊕ M ⊕ ν) ℤ,
       z.val (MvPolynomial.aeval w q) = MvPolynomial.aeval (Sum.elim c fun l => z.val (W l)) q := by
     intro q
-    rw [(int_mv_aeval_mem_and_val z w hwAux5 q).2, hwv]
+    rw [(int_mv_aeval_mem_and_val z w hwMem q).2, hwv]
   refine ⟨fun i => ?_, hDetAux4, fun s t => ?_, fun s i => ?_⟩
-  · rw [← hVal2, heq i, (val_zero_and_one z).1]
+  · rw [← hValAeval, heq i, (val_zero_and_one z).1]
   · change z.val (d s (W (.inl t))) = _
     rw [hVanish s t]
     split_ifs
@@ -245,17 +245,17 @@ theorem specialize_derivations_of_jacobian {Z M ν L F : Type} [Finite Z] [Finty
     · exact (val_zero_and_one z).1
   · have h0 := derivation_aeval_int_eq_sum (d s) w (ρ i)
     rw [heq i, map_zero, Fintype.sum_sum_type] at h0
-    have hDataZ : ∑ j : Z, MvPolynomial.aeval w (MvPolynomial.pderiv (Sum.inl j) (ρ i)) *
+    have hChainRule : ∑ j : Z, MvPolynomial.aeval w (MvPolynomial.pderiv (Sum.inl j) (ρ i)) *
         d s (w (Sum.inl j)) = 0 :=
       Finset.sum_eq_zero fun j _ => by simp [w, Derivation.map_algebraMap]
-    rw [hDataZ, zero_add] at h0
+    rw [hChainRule, zero_add] at h0
     have h1 := congrArg z.val h0
     rw [(val_zero_and_one z).1,
       val_sum_mul_of_mem z (fun l => MvPolynomial.aeval w (MvPolynomial.pderiv (Sum.inr l) (ρ i)))
-        (fun l => d s (w (Sum.inr l))) (fun l => (int_mv_aeval_mem_and_val z w hwAux5 _).1) (fun l => hdSpec s l)] at h1
+        (fun l => d s (w (Sum.inr l))) (fun l => (int_mv_aeval_mem_and_val z w hwMem _).1) (fun l => hdSpec s l)] at h1
     rw [h1]
     refine Finset.sum_congr rfl fun l _ => ?_
-    rw [hVal2, mul_comm]
+    rw [hValAeval, mul_comm]
     rfl
 
 theorem sum_fin_coeff_mul_pow_eq_aeval {F R : Type} [Field F] [CommRing R] [Algebra F R] (B : F[X]) (g : ℕ)
@@ -363,8 +363,8 @@ theorem growth_third_and_fortieth_bounds (hB2 : GrowthClosureProperties) {G : �
   have hT := h6 g
   refine ⟨h4 0 3 g g (by norm_num) le_rfl, h4 1 3 g g (by norm_num) le_rfl, hT, ?_⟩
   set T := G^[3] g with hTDef
-  have hAuxBound : 8 ≤ T := le_trans (by norm_num) hT
-  calc T ^ 8 ≤ T ^ T := Nat.pow_le_pow_right (by omega) hAuxBound
+  have hEightLe : 8 ≤ T := le_trans (by norm_num) hT
+  calc T ^ 8 ≤ T ^ T := Nat.pow_le_pow_right (by omega) hEightLe
     _ ≤ G^[3 + 1] g := (h5 3 g T T le_rfl le_rfl).2.2.1
     _ ≤ G^[40] g := h4 4 40 g g (by norm_num) le_rfl
 
@@ -387,9 +387,9 @@ theorem combined_coordinate_height_le {M φ U : Type} [Fintype M] [Fintype φ] [
   have hR : 1 ≤ 1 + H + E := by linarith
   have hsplit : ∑ i, intervalProjection2 i + ∑ i, evalValues i = E := by rw [hE, Finset.sum_add_distrib]
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
-  have hgGrowth : (0 : ℝ) ≤ Gg := Nat.cast_nonneg Gg
-  have hRBound : 0 ≤ 1 + H + E := by linarith
-  have hPhiAux : ∀ p, hPhiEq p ≤ Gg * (1 + H + E) := by
+  have hGgNonneg : (0 : ℝ) ≤ Gg := Nat.cast_nonneg Gg
+  have hSumNonneg : 0 ≤ 1 + H + E := by linarith
+  have hPhiBound : ∀ p, hPhiEq p ≤ Gg * (1 + H + E) := by
     intro p
     have : intervalProjection2 p.1 + evalValues p.1 ≤ E := Finset.single_le_sum (f := fun i => intervalProjection2 i + evalValues i)
       (fun i _ => add_nonneg (het i) (hLoc5 i)) (Finset.mem_univ p.1)
@@ -399,7 +399,7 @@ theorem combined_coordinate_height_le {M φ U : Type} [Fintype M] [Fintype φ] [
     rw [Fintype.card_prod]; push_cast
     exact mul_le_mul (by exact_mod_cast hM) (by exact_mod_cast hφ) (Nat.cast_nonneg _) hg
   have hSumPhiBound : ∑ p, hPhiEq p ≤ g * g * Gg * (1 + H + E) := by
-    calc ∑ p, hPhiEq p ≤ ∑ _p : M × φ, Gg * (1 + H + E) := Finset.sum_le_sum fun p _ => hPhiAux p
+    calc ∑ p, hPhiEq p ≤ ∑ _p : M × φ, Gg * (1 + H + E) := Finset.sum_le_sum fun p _ => hPhiBound p
       _ = (Fintype.card (M × φ) : ℝ) * (Gg * (1 + H + E)) := by
           rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
       _ ≤ (g * g) * (Gg * (1 + H + E)) := by gcongr
@@ -409,7 +409,7 @@ theorem combined_coordinate_height_le {M φ U : Type} [Fintype M] [Fintype φ] [
     have h1 : 2 * (g * (1 + ∑ p, hPhiEq p)) ≤ 2 * (g * (1 + g * g * Gg * (1 + H + E))) := by gcongr
     have h2 : (2 * g : ℝ) * 1 ≤ 2 * g * (1 + H + E) := mul_le_mul_of_nonneg_left hR (by positivity)
     nlinarith [hu u]
-  have hUSum : ∑ u, hDecomp7 u ≤ g * (2 * g * (1 + g * g * Gg) * (1 + H + E)) := by
+  have hTotalBound : ∑ u, hDecomp7 u ≤ g * (2 * g * (1 + g * g * Gg) * (1 + H + E)) := by
     calc ∑ u, hDecomp7 u ≤ ∑ _u : U, 2 * g * (1 + g * g * Gg) * (1 + H + E) :=
           Finset.sum_le_sum fun u _ => hu' u
       _ = (Fintype.card U : ℝ) * (2 * g * (1 + g * g * Gg) * (1 + H + E)) := by
@@ -420,7 +420,7 @@ theorem combined_coordinate_height_le {M φ U : Type} [Fintype M] [Fintype φ] [
       1 + g * g * Gg + 2 * g * g * (1 + g * g * Gg) := by push_cast; ring
   rw [hcast]
   have hELe : E ≤ 1 + H + E := by linarith
-  nlinarith [hsplit, hSumPhiBound, hUSum, hELe]
+  nlinarith [hsplit, hSumPhiBound, hTotalBound, hELe]
 
 theorem auxiliary_sizes_le_of_eighth_power (g Gg T a b c d N : ℕ) (habcd : a + b + c + d ≤ g) (hWeightAux : g ≤ T) (hG4 : Gg ≤ T)
     (hT : 10 ^ 9 ≤ T) (hN : T ^ 8 ≤ N) :
@@ -434,7 +434,7 @@ theorem auxiliary_sizes_le_of_eighth_power (g Gg T a b c d N : ℕ) (habcd : a +
   have hc : c ≤ T := by omega
   have hd : d ≤ T := by omega
   have hQ : 100 * (T + 2) ^ 5 ≤ N := hP.trans hN
-  have hRelBound : (T + 2) ^ 5 = T ^ 5 + 10 * T ^ 4 + 40 * T ^ 3 + 80 * T ^ 2 + 80 * T + 32 := by ring
+  have hExpand : (T + 2) ^ 5 = T ^ 5 + 10 * T ^ 4 + 40 * T ^ 3 + 80 * T ^ 2 + 80 * T + 32 := by ring
   have h1 : (g + 1) * (g + 1) + b * ((g + 1) * (g + 1)) + b * (g + 1) + d + a +
       (a + a * b + c + 1) ≤
       (T + 1) * (T + 1) + T * ((T + 1) * (T + 1)) + T * (T + 1) + T + T + (T + T * T + T + 1) := by
@@ -447,19 +447,19 @@ theorem auxiliary_sizes_le_of_eighth_power (g Gg T a b c d N : ℕ) (habcd : a +
   have h7 : (g + 1) * (g + 1) + b * ((g + 1) * (g + 1)) + b * (g + 1) + d ≤
       (T + 1) * (T + 1) + T * ((T + 1) * (T + 1)) + T * (T + 1) + T := by gcongr
   have n1 := Nat.zero_le T
-  have hFirstBound4 := Nat.zero_le (T ^ 2)
-  have sampleDegrees := Nat.zero_le (T ^ 3)
-  have hPeriod2 := Nat.zero_le (T ^ 4)
-  have hPeriod3 := Nat.zero_le (T ^ 5)
-  have hMonoLeft := Nat.zero_le (T ^ 6)
+  have hSqNonneg := Nat.zero_le (T ^ 2)
+  have hCubeNonneg := Nat.zero_le (T ^ 3)
+  have hFourthNonneg := Nat.zero_le (T ^ 4)
+  have hFifthNonneg := Nat.zero_le (T ^ 5)
+  have hSixthNonneg := Nat.zero_le (T ^ 6)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · refine h1.trans (le_trans ?_ hQ); rw [hRelBound]; ring_nf; linarith
-  · refine h2.trans (le_trans ?_ hQ); rw [hRelBound]; ring_nf; linarith
-  · refine h3.trans (le_trans ?_ hQ); rw [hRelBound]; ring_nf; linarith
-  · refine le_trans ?_ hQ; rw [hRelBound]; linarith
-  · refine le_trans ?_ hQ; rw [hRelBound]; linarith
-  · refine h6.trans (le_trans ?_ hQ); rw [hRelBound]; ring_nf; linarith
-  · refine h7.trans (le_trans ?_ hQ); rw [hRelBound]; ring_nf; linarith
+  · refine h1.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
+  · refine h2.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
+  · refine h3.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
+  · refine le_trans ?_ hQ; rw [hExpand]; linarith
+  · refine le_trans ?_ hQ; rw [hExpand]; linarith
+  · refine h6.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
+  · refine h7.trans (le_trans ?_ hQ); rw [hExpand]; ring_nf; linarith
 
 theorem total_degree_map_le6 {σ R S : Type} [CommSemiring R] [CommSemiring S] (f : R →+* S)
     (p : MvPolynomial σ R) : (MvPolynomial.map f p).totalDegree ≤ p.totalDegree := by

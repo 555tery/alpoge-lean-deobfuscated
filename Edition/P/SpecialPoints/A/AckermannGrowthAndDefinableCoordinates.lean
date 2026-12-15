@@ -58,7 +58,7 @@ def firstRadius (a : α) (b : β) : Prop := ∀ j, ∃ P : MvPolynomial (FiniteC
   ev (a, FiniteCoords.e (K := K) b j) P = 0 ∧ ∃ t : K, ev (a, t) P ≠ 0
 end
 abbrev coeffBound2 {α : Type} [FiniteCoords ℂ α] (R : ℕ) (S : α → Prop) : Prop := isTypeInvariant complexEquality R fun _ => S
-abbrev productIndex {α : Type} [FiniteCoords ℝ α] (R : ℕ) (S : α → Prop) : Prop := isTypeInvariant realOrder R fun _ => S
+abbrev PointedDifferentialAlgebra {α : Type} [FiniteCoords ℝ α] (R : ℕ) (S : α → Prop) : Prop := isTypeInvariant realOrder R fun _ => S
 abbrev valuedInvariant {α : Type} [FiniteCoords ℂ α] (R : ℕ) (S : ValuationSubring ℂ → α → Prop) : Prop := isTypeInvariant valuationOrder R fun O => S O.1
 def Ab (b : ℕ) (P : ℕ → ValuationSubring ℂ → Prop) : Prop :=
   ∀ p : ℕ, p.Prime → b < p → ∀ V : ValuationSubring ℂ, V.valuation p < 1 → P p V

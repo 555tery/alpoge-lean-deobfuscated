@@ -41,7 +41,8 @@ def LineHeightWith2 (n r : ℕ) (a b B : ℝ) : Prop := ∀ (F E : Type) [Field 
   [Algebra F E] (P : Pair F) u f (α : Fin n → E) S, finrank ℚ F ≤ r → P.IsPolynomial2 u f →
   f.map (algebraMap F E) = ∏ i, (Polynomial.X - C (α i)) → P.IsGoodOutside2 S → diffHeight2 α / finrank F E ≤ bound S a b B
 
-def DifferenceHeightCoefficientsSharp : Prop := ∀ n : ℕ, 3 ≤ n → ∀ c < (1 : ℝ), ∀ c' B, ¬ LineHeightWith2 n 1 c c' B ∧ ¬ LineHeightWith2 n n c' c B
+def DifferenceHeightCoefficientsSharp : Prop := ∀ n : ℕ, 3 ≤ n → ∀ c < (1 : ℝ), ∀ c' B, ¬ LineHeightWith2 n 1 c c' B ∧
+    ¬ LineHeightWith2 n n c' c B
 
 def DegreeTwoPairsAndGoodOutside : Prop := ∀ (F : Type) [Field F] [NumberField F],
   (∀ g : ℕ, 0 < g → ∃ P : Pair F, P.C.genus2 = g ∧ P.degree3 = 2) ∧ ∀ P : Pair F, 0 < P.C.genus2 → ∃ S, P.IsGoodOutside2 S

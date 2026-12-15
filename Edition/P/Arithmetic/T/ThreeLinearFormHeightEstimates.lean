@@ -11,7 +11,9 @@ open scoped BigOperators
 noncomputable section
 namespace ArithmeticCore.Flat.One
 open NumberField HeightElimination ArithmeticCore.NumberFields Module IsDedekindDomain
-open ArithmeticCore.Flat.ExplicitAbc.LocalPlaceBounds (total_nonneg min_prime_multiplicity_le_add prime_multiplicity_neg sum_multiplicity_mass_eq_log_absNorm sum_order_mass_eq_log_abs_norm log_abs_norm_eq_sum_mult_mul_log
+open ArithmeticCore.Flat.ExplicitAbc.LocalPlaceBounds (total_nonneg min_prime_multiplicity_le_add
+    prime_multiplicity_neg sum_multiplicity_mass_eq_log_absNorm sum_order_mass_eq_log_abs_norm
+    log_abs_norm_eq_sum_mult_mul_log
   infinite_place_le_house10 infinite_place_add_le2 infinite_place_sub_le3)
 
 namespace LocalPlaceBounds
@@ -223,7 +225,8 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
     unfold primeMultiplicity2
     omega
   have hValEq : ∀ v : HeightOneSpectrum (𝓞 F),
-      primeMultiplicity2 v (joinedRays (maxOrderIndex fun i => primeMultiplicity2 v (joinedRays i a b)) a b) = max (primeMultiplicity2 v b) (max (primeMultiplicity2 v (b - a)) (primeMultiplicity2 v (b + a))) ∧
+      primeMultiplicity2 v (joinedRays (maxOrderIndex fun i => primeMultiplicity2 v (joinedRays i a b)) a b) =
+          max (primeMultiplicity2 v b) (max (primeMultiplicity2 v (b - a)) (primeMultiplicity2 v (b + a))) ∧
       primeMultiplicity2 v (2 * b) = primeMultiplicity2 v 2 + primeMultiplicity2 v b ∧
       min (primeMultiplicity2 v (b - a)) (primeMultiplicity2 v (b + a)) ≤ primeMultiplicity2 v (2 * b) ∧
       min (primeMultiplicity2 v (2 * b)) (primeMultiplicity2 v (b - a)) ≤ primeMultiplicity2 v (b + a) ∧
@@ -245,11 +248,16 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
     fun w => minValueIndex fun i => w ((joinedRays i a b : 𝓞 F) : F), ?_⟩
   dsimp only
   have hprime : ∀ v ∈ T,
-      (primeMultiplicity2 v b : ℝ) * mass2 v + (primeMultiplicity2 v (b - a) : ℝ) * mass2 v + (primeMultiplicity2 v (b + a) : ℝ) * mass2 v ≤
-        (if v ∈ S then (primeMultiplicity2 v (joinedRays (maxOrderIndex fun i => primeMultiplicity2 v (joinedRays i a b)) a b) : ℝ) * mass2 v else 0) +
-        3 * (((min (primeMultiplicity2 v (b - a)) (primeMultiplicity2 v (2 * b)) : ℕ) : ℝ) * mass2 v) + (primeMultiplicity2 v (2 : 𝓞 F) : ℝ) * mass2 v ∧
-      (if v ∈ S then (primeMultiplicity2 v (joinedRays (maxOrderIndex fun i => primeMultiplicity2 v (joinedRays i a b)) a b) : ℝ) * mass2 v else 0) ≤
-        (primeMultiplicity2 v b : ℝ) * mass2 v + (primeMultiplicity2 v (b - a) : ℝ) * mass2 v + (primeMultiplicity2 v (b + a) : ℝ) * mass2 v := by
+      (primeMultiplicity2 v b : ℝ) * mass2 v + (primeMultiplicity2 v (b - a) : ℝ) * mass2 v + (primeMultiplicity2 v (b +
+          a) : ℝ) * mass2 v ≤
+        (if v ∈ S then (primeMultiplicity2 v (joinedRays (maxOrderIndex fun i =>
+            primeMultiplicity2 v (joinedRays i a b)) a b) : ℝ) * mass2 v else 0) +
+        3 * (((min (primeMultiplicity2 v (b - a)) (primeMultiplicity2 v (2 * b)) : ℕ) : ℝ) * mass2 v) +
+            (primeMultiplicity2 v (2 : 𝓞 F) : ℝ) * mass2 v ∧
+      (if v ∈ S then (primeMultiplicity2 v (joinedRays (maxOrderIndex fun i =>
+          primeMultiplicity2 v (joinedRays i a b)) a b) : ℝ) * mass2 v else 0) ≤
+        (primeMultiplicity2 v b : ℝ) * mass2 v + (primeMultiplicity2 v (b - a) : ℝ) * mass2 v +
+            (primeMultiplicity2 v (b + a) : ℝ) * mass2 v := by
     intro v hWitness
     obtain ⟨hM, hu, u1, hLeMul3, hLeU⟩ := hValEq v
     have hm := total_nonneg v
@@ -279,8 +287,10 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
       have hSecondProduct : (0 : ℝ) ≤ (primeMultiplicity2 v (b - a) : ℝ) * mass2 v := mul_nonneg (Nat.cast_nonneg _) hm
       have hDeltaLe4 : (0 : ℝ) ≤ (primeMultiplicity2 v (b + a) : ℝ) * mass2 v := mul_nonneg (Nat.cast_nonneg _) hm
       constructor <;> linarith
-  have hSumAux5 : ∑ v ∈ T, (if v ∈ S then (primeMultiplicity2 v (joinedRays (maxOrderIndex fun i => primeMultiplicity2 v (joinedRays i a b)) a b) : ℝ) * mass2 v
-      else 0) = ∑ v ∈ S, (primeMultiplicity2 v (joinedRays (maxOrderIndex fun i => primeMultiplicity2 v (joinedRays i a b)) a b) : ℝ) * mass2 v := by
+  have hSumAux5 : ∑ v ∈ T, (if v ∈ S then (primeMultiplicity2 v (joinedRays (maxOrderIndex fun i =>
+      primeMultiplicity2 v (joinedRays i a b)) a b) : ℝ) * mass2 v
+      else 0) = ∑ v ∈ S, (primeMultiplicity2 v (joinedRays (maxOrderIndex fun i =>
+          primeMultiplicity2 v (joinedRays i a b)) a b) : ℝ) * mass2 v := by
     rw [← Finset.sum_filter]
     congr 1
     ext v
@@ -362,7 +372,8 @@ theorem number_field_order_height_formulas : LocalPlaceBounds := by
           Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
             (fun v _ _ => mul_nonneg (Nat.cast_nonneg _) (total_nonneg v))
       _ = ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (Δ : F)) :=
-          (sum_order_mass_eq_log_abs_norm hΔ _ (fun v h => Finset.mem_union_right _ ((memU v).2 h))).trans (log_abs_norm_eq_sum_mult_mul_log hΔ)
+          (sum_order_mass_eq_log_abs_norm hΔ _ (fun v h => Finset.mem_union_right _ ((memU v).2 h))).trans
+              (log_abs_norm_eq_sum_mult_mul_log hΔ)
       _ ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * logHouse Δ :=
           Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left
             (Real.log_le_log (hpos w Δ hΔ) ((infinite_place_le_house10 w _).trans (le_max_right 1 _))) (hmn w)

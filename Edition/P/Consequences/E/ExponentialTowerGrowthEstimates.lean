@@ -54,7 +54,8 @@ theorem mul_le_tower_succ_input (j : ℕ) (hj : 2 ≤ j) {x y z : ℕ} (hy : y �
     y * z ≤ expTower j (x + 1) :=
   (Nat.mul_le_mul hy hz).trans ((sq _).symm.le.trans (tower_sq_le_tower_succ_input j hj x))
 
-private theorem nested_expression_le_tower_nine (d n u g : ℕ) (hu : u = expTower 3 (3 * 10 ^ 8 * (n + 1) ^ 2 + d)) (hg : g = 2000 * u ^ 5) :
+private theorem nested_expression_le_tower_nine (d n u g : ℕ) (hu : u = expTower 3 (3 * 10 ^ 8 * (n + 1) ^ 2 +
+    d)) (hg : g = 2000 * u ^ 5) :
     2 ^ (u + 2) ^ 3 * (10 * 2 ^ (expTower 5 (10 ^ 8 * (g + 1) ^ 3) + 2) ^ g) ^ (10 * (n + 1)) ≤
       expTower 9 (10 ^ 9 * (n + 1) ^ 2 + d) := by
   obtain ⟨a, ha⟩ : ∃ a, a = 3 * 10 ^ 8 * (n + 1) ^ 2 + d := ⟨_, rfl⟩

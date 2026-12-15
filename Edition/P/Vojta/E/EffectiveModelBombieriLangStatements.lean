@@ -40,7 +40,8 @@ def ModelBombieriLangWith (G : ℕ → ℕ) : Prop :=
           Height.logHeight x / finrank ℚ F ≤ G (g + finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 
 def ModelBombieriLangReduction : Prop := TrdegOverRational → RationalDerivationBasis → PluriFormEvaluation → PairLogFormCriterion →
-  ∀ G G', Lift G G' → Size2.BoxEstimates G → Field.finiteFamilyBounds G → QuotientHeightBound G → EffectiveHeights.ImportedBombieriLangWith G →
+  ∀ G G', Lift G G' → Size2.BoxEstimates G → Field.finiteFamilyBounds G → QuotientHeightBound G →
+      EffectiveHeights.ImportedBombieriLangWith G →
     ModelBombieriLangWith G'
 def ConsequenceOfModelBombieriLang : Prop := ∀ G, ModelBombieriLangWith G → ModelFormsNotDense
 

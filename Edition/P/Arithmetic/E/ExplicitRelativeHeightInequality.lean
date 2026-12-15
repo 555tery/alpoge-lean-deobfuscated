@@ -14,7 +14,8 @@ def sourceRelativeAt (r n C E : ℕ) : Prop := ∀ (k F : Type) [Field k] [Numbe
     ht x ≤ (1 + 1 / ((n : ℝ) + 1)) * (logarithmicRadical2 x + Real.log |(discr F : ℝ)| / finrank ℚ F) +
       C * (Real.log |(discr k : ℝ)| / finrank ℚ k + (1 + Real.log (finrank ℚ k)) ^ E)
 
-def ExplicitRelativeHeightInequality : Prop := ∀ r n : ℕ, sourceRelativeAt r n (expTower 3 ((r + 3).factorial ^ (80 * (r + 1)) * (n + 2) ^ (r + 1)))
+def ExplicitRelativeHeightInequality : Prop := ∀ r n : ℕ, sourceRelativeAt r n (expTower 3 ((r + 3).factorial ^ (80 *
+    (r + 1)) * (n + 2) ^ (r + 1)))
   (expTower 2 ((r + 3).factorial ^ (80 * (r + 1)) * (n + 2) ^ (r + 1)))
 
 end ArithmeticCore.UniformExplicitBoundsForm

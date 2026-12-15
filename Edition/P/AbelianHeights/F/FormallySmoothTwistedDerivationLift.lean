@@ -10,7 +10,7 @@ public import P.AbelianHeights.A.AlgebraicInputStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.isDetControlled
+namespace ArithmeticCore.AbelianHeights2.SlotRelation
 
 variable {p : ℕ} {V K : Type} [CommRing V] [CommRing K] {first : V →+* K} {second : V → K}
   {ε : K}
@@ -56,16 +56,16 @@ private theorem ker_first_isNilpotent [Fact p.Prime] (hV : IsPDerivation p first
     (hbij : Function.Bijective fun v => (first v, second v)) : IsNilpotent (RingHom.ker first) := by
   refine ⟨2, le_bot_iff.1 ?_⟩
   rw [sq, Ideal.mul_le]
-  intro v hWitness w hw
-  rw [RingHom.mem_ker] at hWitness hw
+  intro v hvKer w hw
+  rw [RingHom.mem_ker] at hvKer hw
   refine (Submodule.mem_bot _).2 (ext_of_first_second hbij ?_ ?_)
-  · rw [map_mul, hWitness, zero_mul, map_zero]
-  · rw [hV.map_mul, hWitness, hw, zero_pow (Fact.out : p.Prime).ne_zero, hV.map_zero5]
+  · rw [map_mul, hvKer, zero_mul, map_zero]
+  · rw [hV.map_mul, hvKer, hw, zero_pow (Fact.out : p.Prime).ne_zero, hV.map_zero5]
     ring
 
 theorem twisted_derivation_extends_formally_smooth : SmoothLiftReduction := by
-  intro hMulEq p _ B A K _ _ _ _ _ _ π ε δ hδ
-  obtain ⟨V, _, first, second, hV, hbij⟩ := hMulEq p K ε
+  intro hSplit p _ B A K _ _ _ _ _ _ π ε δ hδ
+  obtain ⟨V, _, first, second, hV, hbij⟩ := hSplit p K ε
   let := (pDerivationLift hV hbij _ δ hδ).toAlgebra
   let := (π.comp (algebraMap B A)).toAlgebra
   let f : A →ₐ[B] K := { π with commutes' := fun _ => rfl }
@@ -78,4 +78,4 @@ theorem twisted_derivation_extends_formally_smooth : SmoothLiftReduction := by
   exact ⟨fun a => second (L a), hL ▸ hV.comp (L : A →+* V), fun b =>
     (congrArg second (L.commutes b)).trans (second_jetsAlgHom hV hbij _ δ hδ b)⟩
 
-end ArithmeticCore.AbelianHeights2.isDetControlled
+end ArithmeticCore.AbelianHeights2.SlotRelation

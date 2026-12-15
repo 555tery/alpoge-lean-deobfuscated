@@ -52,10 +52,10 @@ theorem finite_dimensional_change_parameter {ackermannBound2 K : Type} [Field ac
   have h3 : FiniteDimensional E K := h2
   exact Module.Finite.trans E K
 
-theorem eq_zero_of_eventually_eval_eq_zero {ackermannBound2 K : Type*} [Field ackermannBound2] [Field K] [Algebra ackermannBound2 K] {l : K}
-    (hl : Transcendental ackermannBound2 l) (hLowerBound : l ≠ 0) {n : ℕ} (hn : 0 < n) (p q : ackermannBound2[X])
+theorem eq_zero_of_pow_mul_aeval_eq_aeval_inv {ackermannBound2 K : Type*} [Field ackermannBound2] [Field K] [Algebra ackermannBound2 K] {l : K}
+    (hl : Transcendental ackermannBound2 l) (hNe19 : l ≠ 0) {n : ℕ} (hn : 0 < n) (p q : ackermannBound2[X])
     (h : l ^ n * aeval l p = aeval l⁻¹ q) : p = 0 := by
-  letI : Invertible l⁻¹ := invertibleOfNonzero (inv_ne_zero hLowerBound)
+  letI : Invertible l⁻¹ := invertibleOfNonzero (inv_ne_zero hNe19)
   set d := q.natDegree
   have hr := eval₂_reflect_mul_pow (algebraMap ackermannBound2 K) l⁻¹ d q le_rfl
   rw [invOf_eq_inv, inv_inv] at hr
@@ -179,7 +179,7 @@ namespace CyclicIsogenyBounds.M.LegendreTransportValuations
 
 open Polynomial IntermediateField
 
-theorem order_nonneg_of_mul_unit {K : Type*} [Field K] {v : AddValuation K (WithTop ℤ)} {a b : K}
+theorem nonneg_of_nonpos_of_mul_nonneg {K : Type*} [Field K] {v : AddValuation K (WithTop ℤ)} {a b : K}
     (ha : v a ≤ 0) (h : 0 ≤ v (a * b)) : 0 ≤ v b :=
   le_trans h (by rw [AddValuation.map_mul]; exact add_le_of_nonpos_left ha)
 
@@ -191,12 +191,12 @@ theorem gauge_first_valuation_nonpos {K : Type*} [Field K] (v : AddValuation K (
 
 theorem entry_zero_of_scaled_derivation_bound (hG : CyclicIsogenyBounds.G.ScaledDerivationValuationBound) : CyclicIsogenyBounds.M.ConjugationEstimates := by
   intro ackermannBound2 K _ _ _ _ s hInvol l l' hFieldData hLCondition hLPrimeNeOne Ψ hΨ
-  obtain ⟨hs, hfin, hdl, hLowerBound, hDerivLInvData⟩ := hFieldData
+  obtain ⟨hs, hfin, hdl, hNe19, hDerivLInvData⟩ := hFieldData
   have hFiniteOverS : FiniteDimensional ackermannBound2⟮s⟯ K := hfin
   have hLTranscendental : Transcendental ackermannBound2 l := transcendental_of_deriv_ne_zero hInvol hdl
   have hDerivInvLNeZero : hInvol l⁻¹ ≠ 0 := by
     rw [Derivation.leibniz_inv, smul_eq_mul]
-    exact mul_ne_zero (neg_ne_zero.2 (pow_ne_zero _ (inv_ne_zero hLowerBound))) hdl
+    exact mul_ne_zero (neg_ne_zero.2 (pow_ne_zero _ (inv_ne_zero hNe19))) hdl
   have hInvLTranscendental := transcendental_of_deriv_ne_zero hInvol hDerivInvLNeZero
   have hFiniteOverL : FiniteDimensional ackermannBound2⟮l⟯ K := finite_dimensional_change_parameter hs hFiniteOverS hLTranscendental
   have hFiniteDimInv : FiniteDimensional ackermannBound2⟮l⁻¹⟯ K := finite_dimensional_change_parameter hs hFiniteOverS hInvLTranscendental
@@ -208,7 +208,7 @@ theorem entry_zero_of_scaled_derivation_bound (hG : CyclicIsogenyBounds.G.Scaled
       (fun c => by simp [Derivation.coe_restrictScalars])
       (fun h => hdl (by simpa [Derivation.coe_restrictScalars] using DFunLike.congr_fun h l))
     simp only [Derivation.coe_restrictScalars] at h1 h2
-    refine gauged_transport_entry_integral ((π / hInvol π) • hInvol) (v := v) (π := π) ?_ hWitness.2.2 ?_ ?_ hLowerBound hDerivLInvData hLCondition hLPrimeNeOne
+    refine gauged_transport_entry_integral ((π / hInvol π) • hInvol) (v := v) (π := π) ?_ hWitness.2.2 ?_ ?_ hNe19 hDerivLInvData hLCondition hLPrimeNeOne
       Ψ ?_
     · simpa using h1
     · intro g hg; simpa using h2 g hg
@@ -227,7 +227,7 @@ theorem entry_zero_of_scaled_derivation_bound (hG : CyclicIsogenyBounds.G.Scaled
     have hl : ¬ v l < 0 := not_lt.2 hWitness.2.1
     have e : indicatorWeight v l 2 = 1 := by simp [indicatorWeight, hl]
     rw [e, inv_one, mul_one] at h
-    exact order_nonneg_of_mul_unit (gauge_first_valuation_nonpos v l') h
+    exact nonneg_of_nonpos_of_mul_nonneg (gauge_first_valuation_nonpos v l') h
   have hB : ∀ (v : AddValuation K (WithTop ℤ)) (π : K), CyclicIsogenyBounds.G.IsAdaptedValuation (κ := ackermannBound2) l⁻¹ v π →
       0 ≤ v (l * Ψ 0 2) := by
     intro v π hWitness
@@ -235,11 +235,11 @@ theorem entry_zero_of_scaled_derivation_bound (hG : CyclicIsogenyBounds.G.Scaled
     by_cases hl : v l < 0
     · have e : indicatorWeight v l 2 = l⁻¹ := by simp [indicatorWeight, hl]
       rw [e, inv_inv, show indicatorWeight v l' 0 * Ψ 0 2 * l = indicatorWeight v l' 0 * (l * Ψ 0 2) by ring] at h
-      exact order_nonneg_of_mul_unit (gauge_first_valuation_nonpos              v l') h
+      exact nonneg_of_nonpos_of_mul_nonneg (gauge_first_valuation_nonpos              v l') h
     · have e : indicatorWeight v l 2 = 1 := by simp [indicatorWeight, hl]
       rw [e, inv_one, mul_one] at h
       rw [AddValuation.map_mul]
-      exact add_nonneg (not_lt.1 hl)    (order_nonneg_of_mul_unit (gauge_first_valuation_nonpos v l') h)
+      exact add_nonneg (not_lt.1 hl)    (nonneg_of_nonpos_of_mul_nonneg (gauge_first_valuation_nonpos v l') h)
   obtain ⟨p, hp⟩ := algebraic_of_adapted_nonneg hFiniteOverL hA
   obtain ⟨q, hq⟩ := algebraic_of_adapted_nonneg hFiniteDimInv hB
   have hAdjoinInvLEq : ackermannBound2⟮l⁻¹⟯ = ackermannBound2⟮l⟯ := le_antisymm
@@ -255,7 +255,7 @@ theorem entry_zero_of_scaled_derivation_bound (hG : CyclicIsogenyBounds.G.Scaled
       Algebra.norm_algebraMap, IntermediateField.coe_mul, IntermediateField.coe_pow,
       AdjoinSimple.coe_gen, hp]
   rw [hmul] at hq
-  have hp0 := eq_zero_of_eventually_eval_eq_zero hLTranscendental hLowerBound Module.finrank_pos p q hq
+  have hp0 := eq_zero_of_pow_mul_aeval_eq_aeval_inv hLTranscendental hNe19 Module.finrank_pos p q hq
   rw [hp0, map_zero] at hp
   have hNormPsiZero : Algebra.norm ackermannBound2⟮l⟯ (Ψ 0 2) = 0 := by exact_mod_cast hp
   exact Algebra.norm_eq_zero_iff.1 hNormPsiZero

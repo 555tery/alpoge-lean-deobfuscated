@@ -17,11 +17,11 @@ theorem assemble_chain_and_shift_estimates (chain : StageCriterionFromGenerators
     (construction : StageTailBoundReduction)
     (shift : ActiveKeyBoundReduction) (step : RowInterpolationReduction) (false_of_approximation_and_cells : GlobalStageEstimate) (variationPotential : StageSequenceBound) :
     StageChainFiltrationAssembly := by
-  intro span linear Lemmas2 normal chart2 triangular_leading_coeff_formula G hG
+  intro span linear nondeg normal compactAux growthAux G hG
   have inv := inverse span
   exact variationPotential chain span weight segment_coefficient_filtration_bound hWeightTransfer degree
-    (step span Lemmas2 weight (top span normal mono weight hWeightTransfer)
-      (auxiliary_structure_of_components span linear Lemmas2 triangular_leading_coeff_formula weight (auxiliary span chart2 torusElement weight)
+    (step span nondeg weight (top span normal mono weight hWeightTransfer)
+      (auxiliary_structure_of_components span linear nondeg growthAux weight (auxiliary span compactAux torusElement weight)
         (sectionMassDefect span linear change))
       (construction span linear change inv))
     (shift span linear ev_constant_lift weight inv) G (false_of_approximation_and_cells span degree G hG)
@@ -61,9 +61,9 @@ end ArithmeticCore.FixedDegree2
 noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses
-open ArithmeticCore.V.Vojta HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.UniformExplicitBoundsForm
+open ArithmeticCore.V.Vojta HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ArithmeticCore.UniformExplicitBoundsForm
 open ArithmeticCore.One (lead LeadingMinorPivotBounds)
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open StatementData (ht)
 open Fintype (card)
 
@@ -216,16 +216,16 @@ theorem assemble_stage_construction (hq : TangentCramerBound) (hf : RectanglePla
     (hm : InjectiveFormEvaluation) (hc : RectangleOrderEnumeration) (hs : FieldConstantBoundFromGrowth) (hp : StageConstructionFromScaling) :
     StageChainConstructionAssembly := by
   intro hF hB hBD hQ hP hLK hM hD F _ _ K k s r D W T θ y g 𝓛 c x V A J hk hs0 hK hDT hApproximation hKW
-    hθ hT hNatDeg2 hL hApprox hIndexJ hx hSqrtPos
-  have hx0 := hApprox.ne_zero
+    hθ hT hNatDeg2 hL hHeightBound53 hIndexJ hx hPhiInput
+  have hx0 := hHeightBound53.ne_zero
   have : Nonempty (Fin s ⊕ Fin r) := ⟨.inl ⟨0, hs0⟩⟩
   have hKLeW : K ≤ W := le_trans (Nat.lt_pow_self (by omega : 1 < K + 1)).le hKW
   obtain ⟨u, integerShift, κ₁, S, hk'⟩ := hLK F (Fin s ⊕ Fin r) K D W x J (by simpa using hK) (by omega)
     (by omega) hx0 (hs hF F K W g 𝓛.γ c J hKLeW hNatDeg2 hIndexJ) hx
   have hΦ := hf F _ K D W x J u integerShift κ₁ S hx0 hk'
-  obtain ⟨ν, L, hν, hL'⟩ := hm hM F k s r x V _ S J hk hx0 hApprox.dual hΦ hSqrtPos
+  obtain ⟨ν, L, hν, hL'⟩ := hm hM F k s r x V _ S J hk hx0 hHeightBound53.dual hΦ hPhiInput
   exact hp hF hB hBD hQ hP hD hc F K k s r D W T θ y g 𝓛 c x V A J u integerShift κ₁ S ν L hk hs0 hK hDT
-    hApproximation hKW hθ hT hNatDeg2 hL hApprox hIndexJ hx hSqrtPos (hq F s r g 𝓛 c x V A hL (by omega) hApprox) hk' hν hL'
+    hApproximation hKW hθ hT hNatDeg2 hL hHeightBound53 hIndexJ hx hPhiInput (hq F s r g 𝓛 c x V A hL (by omega) hHeightBound53) hk' hν hL'
 
 end ArithmeticCore.FixedDegree2
 

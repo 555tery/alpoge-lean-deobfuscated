@@ -35,21 +35,21 @@ theorem exists_frame_of_legendre_model (W : WeierstrassCurve K) [W.IsElliptic] (
   have hD := congrArg WeierstrassCurve.Δ hStd
   rw [WeierstrassCurve.variableChange_b₂,
     show (W.baseChange baseFieldClosure).b₂ = algebraMap K baseFieldClosure W.b₂ from WeierstrassCurve.map_b₂ ..,
-    show (CellSide l).b₂ = -4 * (1 + l) by simp [WeierstrassCurve.b₂, CellSide, alpha_vanishes_on_grade_two]; ring] at hB2Eq
+    show (legendreCurveAt l).b₂ = -4 * (1 + l) by simp [WeierstrassCurve.b₂, legendreCurveAt, legendreA2Coeff]; ring] at hB2Eq
   rw [WeierstrassCurve.variableChange_b₄,
     show (W.baseChange baseFieldClosure).b₂ = algebraMap K baseFieldClosure W.b₂ from WeierstrassCurve.map_b₂ ..,
     show (W.baseChange baseFieldClosure).b₄ = algebraMap K baseFieldClosure W.b₄ from WeierstrassCurve.map_b₄ ..,
-    show (CellSide l).b₄ = 2 * l by simp [WeierstrassCurve.b₄, CellSide, alpha_vanishes_on_grade_two]] at hB4Eq
+    show (legendreCurveAt l).b₄ = 2 * l by simp [WeierstrassCurve.b₄, legendreCurveAt, legendreA2Coeff]] at hB4Eq
   rw [WeierstrassCurve.variableChange_b₆,
     show (W.baseChange baseFieldClosure).b₂ = algebraMap K baseFieldClosure W.b₂ from WeierstrassCurve.map_b₂ ..,
     show (W.baseChange baseFieldClosure).b₄ = algebraMap K baseFieldClosure W.b₄ from WeierstrassCurve.map_b₄ ..,
     show (W.baseChange baseFieldClosure).b₆ = algebraMap K baseFieldClosure W.b₆ from WeierstrassCurve.map_b₆ ..,
-    show (CellSide l).b₆ = 0 by simp [WeierstrassCurve.b₆, CellSide, alpha_vanishes_on_grade_two]] at hB6Eq
+    show (legendreCurveAt l).b₆ = 0 by simp [WeierstrassCurve.b₆, legendreCurveAt, legendreA2Coeff]] at hB6Eq
   rw [WeierstrassCurve.variableChange_Δ,
     show (W.baseChange baseFieldClosure).Δ = algebraMap K baseFieldClosure W.Δ from WeierstrassCurve.map_Δ ..,
-    show (CellSide l).Δ = 16 * l ^ 2 * (l - 1) ^ 2 by
+    show (legendreCurveAt l).Δ = 16 * l ^ 2 * (l - 1) ^ 2 by
       simp [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
-        WeierstrassCurve.b₈, CellSide, alpha_vanishes_on_grade_two]; ring] at hD
+        WeierstrassCurve.b₈, legendreCurveAt, legendreA2Coeff]; ring] at hD
   rw [Units.val_inv_eq_inv_val] at hB2Eq hB4Eq hB6Eq hD
   have hu : (approxFamily.u : baseFieldClosure) ≠ 0 := Units.ne_zero _
   have hb2 : algebraMap K baseFieldClosure W.b₂ = -4 * (1 + l) * (approxFamily.u : baseFieldClosure) ^ 2 - 12 * approxFamily.r := by
@@ -64,14 +64,14 @@ theorem exists_frame_of_legendre_model (W : WeierstrassCurve K) [W.IsElliptic] (
     (map_ne_zero (algebraMap K baseFieldClosure)).mpr W.isUnit_Δ.ne_zero
   have hDiscNeZero : 16 * l ^ 2 * (l - 1) ^ 2 ≠ 0 := by
     rw [← hD]; exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hu)) hDeltaNeZero
-  have hLowerBound : l ≠ 0 := fun h => hDiscNeZero (by rw [h]; ring)
-  have hLamBound2 : l - 1 ≠ 0 := fun h => hDiscNeZero (by rw [h]; ring)
+  have hNe19 : l ≠ 0 := fun h => hDiscNeZero (by rw [h]; ring)
+  have hNeZero33 : l - 1 ≠ 0 := fun h => hDiscNeZero (by rw [h]; ring)
   have hu2 : (approxFamily.u : baseFieldClosure) ^ 2 ≠ 0 := pow_ne_zero _ hu
   have hRootNeOne : approxFamily.r ≠ approxFamily.r + (approxFamily.u : baseFieldClosure) ^ 2 := fun h => hu2 (by linear_combination -h)
   have hRootNeLam : approxFamily.r ≠ approxFamily.r + (approxFamily.u : baseFieldClosure) ^ 2 * l :=
-    fun h => mul_ne_zero hu2 hLowerBound (by linear_combination -h)
+    fun h => mul_ne_zero hu2 hNe19 (by linear_combination -h)
   have h12 : approxFamily.r + (approxFamily.u : baseFieldClosure) ^ 2 ≠ approxFamily.r + (approxFamily.u : baseFieldClosure) ^ 2 * l :=
-    fun h => mul_ne_zero hu2 hLamBound2 (by linear_combination -h)
+    fun h => mul_ne_zero hu2 hNeZero33 (by linear_combination -h)
   refine ⟨⟨![approxFamily.r, approxFamily.r + (approxFamily.u : baseFieldClosure) ^ 2, approxFamily.r + (approxFamily.u : baseFieldClosure) ^ 2 * l], (approxFamily.u : baseFieldClosure), ?_, ?_, ?_⟩, ?_⟩
   · intro i
     fin_cases i <;> simp [WeierstrassCurve.twoTorsionPolynomial, Cubic.toPoly, map_ofNat]
@@ -80,7 +80,7 @@ theorem exists_frame_of_legendre_model (W : WeierstrassCurve K) [W.IsElliptic] (
     · linear_combination hB6Map + 2 * ((approxFamily.u : baseFieldClosure) ^ 2 * l) * hB4Map + ((approxFamily.u : baseFieldClosure) ^ 2 * l) ^ 2 * hb2
   · intro i j h
     fin_cases i <;> fin_cases j <;> simp at h ⊢ <;>
-      first | exact hLowerBound h | exact hLowerBound h.symm | exact hLamBound2 (sub_eq_zero.mpr h)
+      first | exact hNe19 h | exact hNe19 h.symm | exact hNeZero33 (sub_eq_zero.mpr h)
   · simp
   · simp [Frame.lam]
 
@@ -122,20 +122,20 @@ theorem mem_two_torsion_field_of_fixed {W : WeierstrassCurve K} (fr : Frame W) (
   rw [← InfiniteGalois.fixedField_fixingSubgroup (PrimeFieldClosure2 W), IntermediateField.mem_fixedField_iff]
   intro σ hσ
   rw [IntermediateField.mem_fixingSubgroup_iff] at hσ
-  exact h σ (fun j => hσ _ (fr.cell_projection_mem_stabilizer j))
+  exact h σ (fun j => hσ _ (fr.e_mem_splittingField j))
 
-theorem subgroup_eval_sum_galois_fixed {W : WeierstrassCurve K} [W.IsElliptic] {N : ℕ} {T : CoordinateFamily W} (hS : ProductCompatibility W N T)
+theorem subgroup_eval_sum_galois_fixed {W : WeierstrassCurve K} [W.IsElliptic] {N : ℕ} {T : CoordinateFamily W} (hS : AdmissibleSetup W N T)
     (fr : Frame W) (σ : baseFieldClosure ≃ₐ[K] baseFieldClosure) (he : ∀ i, σ (fr.e i) = fr.e i) (p : baseFieldClosure[X])
     (hp : p.map (σ : baseFieldClosure →+* baseFieldClosure) = p) :
-    σ (∑ᶠ Q ∈ nonzeroSubgroupPoints fr.lam (fr.natSmulCancels N T N), p.eval (xc Q)) =
-      ∑ᶠ Q ∈ nonzeroSubgroupPoints fr.lam (fr.natSmulCancels N T N), p.eval (xc Q) := by
+    σ (∑ᶠ Q ∈ nonzeroSubgroupPoints fr.lam (fr.natSmulCancels N T N), p.eval (pointX2 Q)) =
+      ∑ᶠ Q ∈ nonzeroSubgroupPoints fr.lam (fr.natSmulCancels N T N), p.eval (pointX2 Q) := by
   have hfin := finite_nonzero_subgroup_points frame_point_map_add hS fr (dvd_refl N)
-  have e1 := AddEquiv.map_finsum_mem (σ : baseFieldClosure ≃+* baseFieldClosure).toAddEquiv (fun Q => p.eval (xc Q)) hfin
+  have e1 := AddEquiv.map_finsum_mem (σ : baseFieldClosure ≃+* baseFieldClosure).toAddEquiv (fun Q => p.eval (pointX2 Q)) hfin
   refine Eq.trans e1 ?_
   apply finsum_mem_eq_of_bijOn (conj σ (fixes_lambda_of_fixes_roots fr σ he)) (conj_bij_on_nonzero_subgroup frame_point_map_add hS fr N σ he)
   intro Q _
   rw [point_coordinate_conj]
-  have e2 : (σ : baseFieldClosure →+* baseFieldClosure) (p.eval (xc Q)) = (p.map (σ : baseFieldClosure →+* baseFieldClosure)).eval ((σ : baseFieldClosure →+* baseFieldClosure) (xc Q)) := by
+  have e2 : (σ : baseFieldClosure →+* baseFieldClosure) (p.eval (pointX2 Q)) = (p.map (σ : baseFieldClosure →+* baseFieldClosure)).eval ((σ : baseFieldClosure →+* baseFieldClosure) (pointX2 Q)) := by
     rw [Polynomial.eval_map, Polynomial.eval₂_hom]
   rw [hp] at e2
   exact e2
@@ -143,7 +143,7 @@ theorem subgroup_eval_sum_galois_fixed {W : WeierstrassCurve K} [W.IsElliptic] {
 theorem period_data_of_stable_subgroup : CyclicIsogenyBounds.PeriodMethod.IsogenyHeightAssembly.BoundedDegreePeriodData := by
   intro K _ _ W _ N l hLamCond hst hN
   obtain ⟨T, hT, hOrderEq⟩ := hst
-  have hS : ProductCompatibility W N T := ⟨hN, hT, hOrderEq⟩
+  have hS : AdmissibleSetup W N T := ⟨hN, hT, hOrderEq⟩
   obtain ⟨fr, rfl⟩ := exists_frame_of_legendre_model W l hLamCond
   have hModelInj : Function.Injective (AddMonoidHom.mk' fr.point2 (frame_point_map_add K W fr)) :=
     (CyclicIsogenyBounds.C.frame_model_additive_bijection K W fr).2.2.1
@@ -154,14 +154,14 @@ theorem period_data_of_stable_subgroup : CyclicIsogenyBounds.PeriodMethod.Isogen
   have hFixedLam : ∀ σ : AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K, σ fr.lam = fr.lam →
       (f fr.lam).map (σ : AlgebraicClosure K →+* AlgebraicClosure K) = f fr.lam := by
     intro σ hl; simp [f, hl]
-  have hFirstClosure : zilber_pink_main fr.lam (fr.natSmulCancels N T N) ∈ PrimeFieldClosure2 W := by
+  have hFirstClosure : subgroupDerivativeSum fr.lam (fr.natSmulCancels N T N) ∈ PrimeFieldClosure2 W := by
     apply mem_two_torsion_field_of_fixed fr
     intro σ he
     exact subgroup_eval_sum_galois_fixed hS fr σ he _ (by rw [← Polynomial.derivative_map, hFixedLam σ (fixes_lambda_of_fixes_roots fr σ he)])
-  have hSecondClosure : special_closure_of_analytic_curve fr.lam (fr.natSmulCancels N T N) ∈ PrimeFieldClosure2 W := by
-    have e : special_closure_of_analytic_curve fr.lam (fr.natSmulCancels N T N) = ∑ᶠ Q ∈ nonzeroSubgroupPoints fr.lam (fr.natSmulCancels N T N),
-        (C 2 * f fr.lam + X * derivative (f fr.lam)).eval (xc Q) := by
-      unfold special_closure_of_analytic_curve; apply finsum_mem_congr rfl; intro Q _; simp
+  have hSecondClosure : subgroupCubicMoment fr.lam (fr.natSmulCancels N T N) ∈ PrimeFieldClosure2 W := by
+    have e : subgroupCubicMoment fr.lam (fr.natSmulCancels N T N) = ∑ᶠ Q ∈ nonzeroSubgroupPoints fr.lam (fr.natSmulCancels N T N),
+        (C 2 * f fr.lam + X * derivative (f fr.lam)).eval (pointX2 Q) := by
+      unfold subgroupCubicMoment; apply finsum_mem_congr rfl; intro Q _; simp
     rw [e]
     apply mem_two_torsion_field_of_fixed fr
     intro σ he
@@ -169,18 +169,18 @@ theorem period_data_of_stable_subgroup : CyclicIsogenyBounds.PeriodMethod.Isogen
       simp [Polynomial.map_add, Polynomial.map_mul, ← Polynomial.derivative_map,
         hFixedLam σ (fixes_lambda_of_fixes_roots fr σ he), map_ofNat])
 
-  set C0 := fr.natSmulCancels N T N with hCNonneg
+  set C0 := fr.natSmulCancels N T N with hProdNonneg23
   have hl : fr.lam ∈ PrimeFieldClosure2 W := fr.lambdaInSplittingField.2
   have hNatMem : ∀ n : ℕ, ((n : AlgebraicClosure K)) ∈ PrimeFieldClosure2 W := fun n => natCast_mem (PrimeFieldClosure2 W) n
   have h4 : (4 : AlgebraicClosure K) ∈ PrimeFieldClosure2 W := by exact_mod_cast hNatMem 4
   have h5 : (5 : AlgebraicClosure K) ∈ PrimeFieldClosure2 W := by exact_mod_cast hNatMem 5
   have h7 : (7 : AlgebraicClosure K) ∈ PrimeFieldClosure2 W := by exact_mod_cast hNatMem 7
-  have hAlphaMem : alpha_vanishes_on_grade_two fr.lam ∈ PrimeFieldClosure2 W := by unfold alpha_vanishes_on_grade_two; exact neg_mem (add_mem (one_mem _) hl)
-  have hc1 : fr.lam - 5 * zilber_pink_main fr.lam C0 ∈ PrimeFieldClosure2 W := sub_mem hl (mul_mem h5 hFirstClosure)
-  have hc0 : -4 * alpha_vanishes_on_grade_two fr.lam * zilber_pink_main fr.lam C0 - 7 * special_closure_of_analytic_curve fr.lam C0 ∈ PrimeFieldClosure2 W :=
+  have hAlphaMem : legendreA2Coeff fr.lam ∈ PrimeFieldClosure2 W := by unfold legendreA2Coeff; exact neg_mem (add_mem (one_mem _) hl)
+  have hc1 : fr.lam - 5 * subgroupDerivativeSum fr.lam C0 ∈ PrimeFieldClosure2 W := sub_mem hl (mul_mem h5 hFirstClosure)
+  have hc0 : -4 * legendreA2Coeff fr.lam * subgroupDerivativeSum fr.lam C0 - 7 * subgroupCubicMoment fr.lam C0 ∈ PrimeFieldClosure2 W :=
     sub_mem (mul_mem (mul_mem (neg_mem h4) hAlphaMem) hFirstClosure) (mul_mem h7 hSecondClosure)
-  let cubicPoly : (PrimeFieldClosure2 W)[X] := X ^ 3 + C (⟨alpha_vanishes_on_grade_two fr.lam, hAlphaMem⟩ : PrimeFieldClosure2 W) * X ^ 2 +
-    C (⟨fr.lam - 5 * zilber_pink_main fr.lam C0, hc1⟩ : PrimeFieldClosure2 W) * X + C (⟨_, hc0⟩ : PrimeFieldClosure2 W)
+  let cubicPoly : (PrimeFieldClosure2 W)[X] := X ^ 3 + C (⟨legendreA2Coeff fr.lam, hAlphaMem⟩ : PrimeFieldClosure2 W) * X ^ 2 +
+    C (⟨fr.lam - 5 * subgroupDerivativeSum fr.lam C0, hc1⟩ : PrimeFieldClosure2 W) * X + C (⟨_, hc0⟩ : PrimeFieldClosure2 W)
   have hCubicMap : cubicPoly.map (algebraMap (PrimeFieldClosure2 W) (AlgebraicClosure K)) = g fr.lam C0 := by
     simp [cubicPoly, g]
   have hDegreeThree2 : cubicPoly.natDegree = 3 := by simp only [cubicPoly]; compute_degree!
@@ -239,9 +239,9 @@ theorem period_data_of_stable_subgroup : CyclicIsogenyBounds.PeriodMethod.Isogen
   have hMappedOrder : addOrderOf (m (fr.point2 T)) = N := by
     rw [addOrderOf_injective m hEmbedding, hOrderTorsion]
   have hLamNeZero := CyclicIsogenyBounds.C.frame_lambda_nondegenerate K W fr
-  have hLowerBound : ι fr.lam ≠ 0 := (map_ne_zero ι).mpr hLamNeZero.1
-  have hLamBound2 : ι fr.lam ≠ 1 := fun h => hLamNeZero.2 (ι.injective (h.trans (map_one ι).symm))
-  obtain ⟨Λ, hPeriods, hLatticeSpec⟩ := exists_lattice_pair_of_torsion_point (ι fr.lam) hLowerBound hLamBound2 (m (fr.point2 T)) N hN hMappedOrder
+  have hNe19 : ι fr.lam ≠ 0 := (map_ne_zero ι).mpr hLamNeZero.1
+  have hNeZero33 : ι fr.lam ≠ 1 := fun h => hLamNeZero.2 (ι.injective (h.trans (map_one ι).symm))
+  obtain ⟨Λ, hPeriods, hLatticeSpec⟩ := exists_lattice_pair_of_torsion_point (ι fr.lam) hNe19 hNeZero33 (m (fr.point2 T)) N hN hMappedOrder
   refine ⟨ι, Λ, hPeriods, K1, inferInstance, hNF, ι.comp (algebraMap K1 (AlgebraicClosure K)),
     ⟨fr.lam, hLamMem2⟩, ![⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩], rfl, ?_, hDegBound⟩
   rw [hLatticeSpec, ← hMapEq, hImage, ← hPEq, hP]

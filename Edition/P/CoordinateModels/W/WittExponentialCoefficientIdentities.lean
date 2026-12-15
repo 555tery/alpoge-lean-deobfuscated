@@ -43,7 +43,8 @@ theorem IsWittExponential.mul_mem2 (K : Type) [CommRing K] [Algebra K A] (h : Is
   rw [hc]
   exact Reduction12.structConst_sum_mem I J _ fun L hL => Submodule.subset_span ⟨L, hL, rfl⟩
 
-theorem IsWittExponential.coeff_single_pow_p_eq_next (hp : (p : A) = 0) (h : IsWittExponential p T) (l : ι) (i s : ℕ) (hi : i + 1 < dep l) :
+theorem IsWittExponential.coeff_single_pow_p_eq_next (hp : (p : A) = 0) (h : IsWittExponential p T) (l :
+    ι) (i s : ℕ) (hi : i + 1 < dep l) :
     T.coeff (Finsupp.single ⟨(l, i), by dsimp only; omega⟩ s) ^ p = T.coeff (Finsupp.single ⟨(l, i + 1), hi⟩ s) := by
   nontriviality A
   have : CharP A p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr hp
@@ -52,28 +53,33 @@ theorem IsWittExponential.coeff_single_pow_p_eq_next (hp : (p : A) = 0) (h : IsW
   simp only [Polynomial.coeff_expand_mul (Fact.out : p.Prime).pos] at h2
   exact h1.symm.trans (h2.trans (Reduction12.restrictToVar_coeff ⟨(l, i + 1), hi⟩ T s))
 
-theorem IsWittExponential.coeff_last_slot_pow_p_eq_zero (hp : (p : A) = 0) (h : IsWittExponential p T) (v : CoordIndex dep) (hWitness : v.1.2 + 1 = dep v.1.1) {s : ℕ}
+theorem IsWittExponential.coeff_last_slot_pow_p_eq_zero (hp : (p : A) = 0) (h : IsWittExponential p T) (v :
+    CoordIndex dep) (hWitness : v.1.2 + 1 = dep v.1.1) {s : ℕ}
     (hs : s ≠ 0) : T.coeff (Finsupp.single v s) ^ p = 0 := by
   nontriviality A
   have : CharP A p := (CharP.charP_iff_prime_eq_zero Fact.out).mpr hp
-  rw [← Reduction12.ev_singleWittPoint_coeff_mul_p h.zero (h.add _), hWitness, Reduction12.ev_singleWittPoint_top, Polynomial.algebraMap_apply,
+  rw [← Reduction12.ev_singleWittPoint_coeff_mul_p h.zero (h.add _), hWitness, Reduction12.ev_singleWittPoint_top,
+      Polynomial.algebraMap_apply,
     Polynomial.coeff_C_of_ne_zero (mul_ne_zero hs (Fact.out : p.Prime).ne_zero)]
 end comm
 
 variable {K : Type} [Field K] [Infinite K] {E : Type} [Ring E] [Algebra K E] {t : WittMultiIndex dep →₀ E}
 
-theorem IsWittRepresentation.commute_of_cross_cancellation (h : IsWittRepresentation p K t) (I J : WittMultiIndex dep) : Commute (t I) (t J) := by
+theorem IsWittRepresentation.commute_of_cross_cancellation (h : IsWittRepresentation p K t) (I J :
+    WittMultiIndex dep) : Commute (t I) (t J) := by
   rw [Commute, SemiconjBy, Reduction12.mul_eq_sum_proj_mul h, Reduction12.mul_eq_sum_proj_mul h]
   exact Finset.sum_congr rfl fun L _ => by rw [Reduction12.structConst_comm]
 
-theorem IsWittRepresentation.mul_mem2 (h : IsWittRepresentation p K t) {S S' S'' : (ι → ℕ) → Prop} (hS : ∀ w w', S w → S' w' → S'' (w + w'))
+theorem IsWittRepresentation.mul_mem2 (h : IsWittRepresentation p K t) {S S' S'' : (ι → ℕ) → Prop} (hS : ∀ w w',
+    S w → S' w' → S'' (w + w'))
     {x y : E} (hx : x ∈ gradedPiece p K t S) (hy : y ∈ gradedPiece p K t S') : x * y ∈ gradedPiece p K t S'' := by
   refine Reduction12.mul_mem_of_span_mul ?_ hx hy
   rintro _ ⟨I, hI, rfl⟩ _ ⟨J, hIndexJ, rfl⟩
   rw [Reduction12.mul_eq_sum_proj_mul h]
   exact Reduction12.structConst_sum_mem I J _ fun L hL => Submodule.subset_span ⟨L, hL ▸ hS _ _ hI hIndexJ, rfl⟩
 
-theorem IsWittRepresentation.exists_universal_realization (h : IsWittRepresentation p K t) : ∃ (A : Type) (_ : CommRing A) (_ : Algebra K A) (f : A →ₐ[K] E)
+theorem IsWittRepresentation.exists_universal_realization (h : IsWittRepresentation p K t) : ∃ (A : Type) (_ :
+    CommRing A) (_ : Algebra K A) (f : A →ₐ[K] E)
     (T : CoordPolynomial A dep), Function.Injective f ∧ IsWittExponential p T ∧ (∀ I, f (T.coeff I) = t I) ∧
       ∀ y : CoordinateFamily p ι K, f (ev A dep (CoordinateFamily.map (algebraMap K A) y) T) = val t y := by
   have hcomm : IsMulCommutative (Algebra.adjoin K (Set.range t)) := by
@@ -95,8 +101,10 @@ theorem IsWittRepresentation.exists_universal_realization (h : IsWittRepresentat
     refine Finset.sum_congr rfl fun I _ => ?_
     rw [Reduction12.ev_map_monomial, smul_eq_mul, mul_comm, map_mul, hT, AlgHom.commutes, Algebra.smul_def]
 
-theorem exists_truncated_operator_family (N : ℝ) : ∃ t : WittMultiIndex dep →₀ Module.End K (truncatedSpace p dep K N), IsWittRepresentation p K t ∧
-    (∀ I Q, (t I Q : CoordPolynomial K dep) = D p K I Q) ∧ ∀ (y : CoordinateFamily p ι K) Q, (val t y Q : CoordPolynomial K dep) = translateWitt dep K y Q := by
+theorem exists_truncated_operator_family (N : ℝ) : ∃ t : WittMultiIndex dep →₀ Module.End K (truncatedSpace p dep K N),
+    IsWittRepresentation p K t ∧
+    (∀ I Q, (t I Q : CoordPolynomial K dep) = D p K I Q) ∧ ∀ (y : CoordinateFamily p ι K) Q, (val t y Q :
+        CoordPolynomial K dep) = translateWitt dep K y Q := by
   exact ⟨Reduction12.reg2 p dep K N, Reduction12.reg_isRepresentation N, Reduction12.reg_apply, Reduction12.val_reg_apply⟩
 
 theorem deriv_single_pow_p_eq_next [CharP K p] (l : ι) (i s : ℕ) (hi : i + 1 < dep l) :

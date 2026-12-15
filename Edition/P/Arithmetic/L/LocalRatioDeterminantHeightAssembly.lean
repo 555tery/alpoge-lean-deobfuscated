@@ -10,7 +10,7 @@ public import P.Arithmetic.T.TangentHeightFromConjugateRootBounds
 
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound
-open Polynomial NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.HeightDescent
+open Polynomial NumberField IsDedekindDomain ArithmeticCore.One ArithmeticCore.UniformSelection.Core ArithmeticCore.UniformSelection.PolyNorms
 
 def residueRatioMatrix {F L : Type} [Field F] [NumberField F] [Field L] [CharZero L] {d s : ℕ} (x₀ : F)
     (ψ : Fin s → (F →ₐ[ℚ] L)) (u : Fin s → Fin d → ℚ) : Matrix (Fin s) (Fin s) L :=
@@ -105,7 +105,7 @@ structure HeightLowerBoundInputs : Prop where
   arch : ComplexDetColumnBound
   place : ResidueRatioValuationAssembly
   pairModel_property : LargePrimeDetAssembly
-  badPrime : SmallPrimeDetAssembly
+  isActive2 : SmallPrimeDetAssembly
   infinity : ArchimedeanDetAssembly
   avg : HeightAverageAssembly
   frame : GaloisEmbeddingFrameExists
@@ -115,7 +115,7 @@ theorem tangentBoundReduction_holds (s : HeightLowerBoundInputs) (hP : GaloisAve
     LogDerivTangentHeightReduction := fun hB hM hL =>
   have mul := s.mul s.linear
   have place := s.place hB
-  s.auxiliary_structure_of_components s.frame hM mul (s.pairModel_property hL s.linear mul place s.order) (s.badPrime s.linear mul place s.order) (s.infinity mul hB s.arch)
+  s.auxiliary_structure_of_components s.frame hM mul (s.pairModel_property hL s.linear mul place s.order) (s.isActive2 s.linear mul place s.order) (s.infinity mul hB s.arch)
     (s.avg hP hC hH) hP hC hR
 
 end ArithmeticCore.ExtendedVars.PrimeDefects.InvariantTangentHeightBound

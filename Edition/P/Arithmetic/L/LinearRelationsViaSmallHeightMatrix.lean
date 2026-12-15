@@ -35,7 +35,8 @@ theorem IsPlaneModel.exists_small_matrix_for_relations {ι : Type*} [Fintype ι]
     (scaledHeightSize F J).doubleCoverPoly.mod_by_monic_size_le hG (hP a) (hG.up hSpecialized (by omega))
   obtain ⟨B, hB⟩ := exists_uniform_coeff_index_bound R
   refine ⟨B, Matrix.of fun p a => ((R a).coeff p.1).coeff p.2, fun p a => ?_, fun c => ?_⟩
-  · exact hG.up ((scaledHeightSize F J).size_coeff_le_iterate hG ((scaledHeightSize F J).doubleCoverPoly.size_coeff_le_iterate hG (hRs a) p.1) p.2) (by omega)
+  · exact hG.up ((scaledHeightSize F J).size_coeff_le_iterate hG
+      ((scaledHeightSize F J).doubleCoverPoly.size_coeff_le_iterate hG (hRs a) p.1) p.2) (by omega)
   have hRealization : ∀ a, u a * aevalAeval x y Q = aevalAeval x y (R a) := fun a => by
     rw [hPQ a]
     conv_lhs => rw [← modByMonic_add_div (P a) E]

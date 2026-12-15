@@ -10,7 +10,7 @@ public import P.Vojta.A.AdelicLogTangentHeightStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.AtlasAssembly.CutOutInWeight2.RelativeTangentHeightAdditivityBound
+namespace ArithmeticCore.V.AtlasAssembly.MatrixMinors.RelativeTangentHeightAdditivityBound
 open Matrix ArithmeticCore.V.AbcCriteria ArithmeticCore.V.AtlasAssembly
 open Fintype (card)
 
@@ -43,6 +43,6 @@ def DifferentialFormIntegrality : Prop := ∀ (ι κ μ β : Type) [Fintype κ] 
     (∀ a, WittCoeffFiltrationBound2 w 1 x ((C' * V + C * fromRows W U) a)) →
       placeNorm w C.det ≤ w.elim ((card β + 1 : ℝ) ^ card μ) (fun _ ↦ 1) * b₁ * b₂
 
-def BlockDeterminantBoundFromParts : Prop := RationalPlaces.ProductFormulaProperties → MaximalMinorFactorization → SchurBlockDeterminantFormula → BoundedCombinationKeepsSlope → DifferentialFormIntegrality
+def BlockDeterminantBoundFromParts : Prop := stages2.ProductFormulaProperties → MaximalMinorFactorization → SchurBlockDeterminantFormula → BoundedCombinationKeepsSlope → DifferentialFormIntegrality
 
-end ArithmeticCore.V.AtlasAssembly.CutOutInWeight2.RelativeTangentHeightAdditivityBound
+end ArithmeticCore.V.AtlasAssembly.MatrixMinors.RelativeTangentHeightAdditivityBound

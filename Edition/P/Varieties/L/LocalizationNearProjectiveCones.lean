@@ -14,7 +14,7 @@ open MvPolynomial
 namespace ProjectiveVarieties2.DefectIdealIrreducibility
 variable {N : ℕ} {k : Type} [Field k]
 
-theorem toFiltration_smul2 {p : MvPolynomial (Fin N) k} {e : ℕ} (hp : p.IsHomogeneous e) (c : k) (x : Fin N → k) : eval (c • x) p = eval x p * c ^ e := by
+theorem eval_smul_of_isHomogeneous31 {p : MvPolynomial (Fin N) k} {e : ℕ} (hp : p.IsHomogeneous e) (c : k) (x : Fin N → k) : eval (c • x) p = eval x p * c ^ e := by
   rw [eval_eq', eval_eq', Finset.sum_mul]
   refine Finset.sum_congr rfl fun m hm => ?_
   have : ∑ i, m i = e := by
@@ -23,35 +23,35 @@ theorem toFiltration_smul2 {p : MvPolynomial (Fin N) k} {e : ℕ} (hp : p.IsHomo
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, this]
   ring
 
-theorem joinedRays (p : MvPolynomial (Fin N) k) (x : Fin N → k) : ∃ q : Polynomial k, (∀ c, q.eval c = eval (c • x) p) ∧ ∀ e, q.coeff e = eval x (homogeneousComponent e p) := by
+theorem exists_polynomial_homogeneous_components_scaling (p : MvPolynomial (Fin N) k) (x : Fin N → k) : ∃ q : Polynomial k, (∀ c, q.eval c = eval (c • x) p) ∧ ∀ e, q.coeff e = eval x (homogeneousComponent e p) := by
   refine ⟨∑ i ∈ Finset.range (p.totalDegree + 1), Polynomial.monomial i (eval x (homogeneousComponent i p)), fun c => ?_, fun e => ?_⟩
   · conv_rhs => rw [← sum_homogeneousComponent p]
     rw [map_sum, Polynomial.eval_finset_sum]
-    exact Finset.sum_congr rfl fun i _ => by rw [Polynomial.eval_monomial, toFiltration_smul2 (homogeneousComponent_isHomogeneous i p)]
+    exact Finset.sum_congr rfl fun i _ => by rw [Polynomial.eval_monomial, eval_smul_of_isHomogeneous31 (homogeneousComponent_isHomogeneous i p)]
   · rw [Polynomial.finset_sum_coeff, Finset.sum_eq_single e]
     · rw [Polynomial.coeff_monomial_same]
     · exact fun i _ h => Polynomial.coeff_monomial_of_ne _ h.symm
     · intro h
       rw [homogeneousComponent_eq_zero e p (by simpa using h), map_zero, map_zero, Polynomial.coeff_zero]
 
-theorem exists_fourth_root_of_vanishing [Infinite k] (q : Polynomial k) (h : ∀ c, c ≠ 0 → q.eval c = 0) : q = 0 :=
+theorem polynomial_eq_zero_of_vanish_nonzero [Infinite k] (q : Polynomial k) (h : ∀ c, c ≠ 0 → q.eval c = 0) : q = 0 :=
   Polynomial.eq_zero_of_infinite_isRoot q ((Set.finite_singleton (0 : k)).infinite_compl.mono fun c hc => h c hc)
 
 theorem comp [Infinite k] {p : MvPolynomial (Fin N) k} {x : Fin N → k} (h : ∀ c : k, c ≠ 0 → eval (c • x) p = 0) (e : ℕ) : eval x (homogeneousComponent e p) = 0 := by
-  obtain ⟨q, hFirstProduct, hSecondProduct⟩ := joinedRays p x
-  rw [← hSecondProduct, exists_fourth_root_of_vanishing q fun c hc => (hFirstProduct c).trans (h c hc), Polynomial.coeff_zero]
+  obtain ⟨q, hCoeffLe17, hSecondProduct⟩ := exists_polynomial_homogeneous_components_scaling p x
+  rw [← hSecondProduct, polynomial_eq_zero_of_vanish_nonzero q fun c hc => (hCoeffLe17 c).trans (h c hc), Polynomial.coeff_zero]
 
 theorem exists_uniform_denominator (I P : Ideal (MvPolynomial (Fin N) k)) (x : Fin N → k) (h : ∀ f ∈ P, ∃ h, eval x h ≠ 0 ∧ h * f ∈ I) : ∃ h, eval x h ≠ 0 ∧ ∀ f ∈ P, h * f ∈ I := by
   classical
   obtain ⟨S, rfl⟩ := IsNoetherian.noetherian P
-  choose! u u1 hLeMul3 using h
+  choose! u u1 hMulMem21 using h
   refine ⟨∏ f ∈ S, u f, ?_, fun f hf => ?_⟩
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 fun f hf => u1 f (Submodule.subset_span hf)
   · refine (Submodule.span_le (p := Submodule.comap (LinearMap.mulLeft _ (∏ f ∈ S, u f)) I)).2 (fun g hg => ?_) hf
     show (∏ f ∈ S, u f) * g ∈ I
     rw [← Finset.prod_erase_mul S u hg, mul_assoc]
-    exact I.mul_mem_left _ (hLeMul3 g (Submodule.subset_span hg))
+    exact I.mul_mem_left _ (hMulMem21 g (Submodule.subset_span hg))
 
 theorem split [IsAlgClosed k] (V : Set (Fin N → k)) (I : Ideal (MvPolynomial (Fin N) k)) (hI : ∀ f ∈ I, ∀ x ∈ V, eval x f = 0)
     (hV : ∀ x, x ≠ 0 → (∀ f ∈ I, eval x f = 0) → x ∈ V) (hc : ∀ x ∈ V, ∀ c : k, c ≠ 0 → c • x ∈ V)
@@ -63,20 +63,20 @@ theorem split [IsAlgClosed k] (V : Set (Fin N → k)) (I : Ideal (MvPolynomial (
   have z₀ : ∀ p ∈ P, eval x₀ p = 0 := fun p hp => by
     obtain ⟨h, h1, h2⟩ := (hP p).1 hp
     exact (mul_eq_zero.1 ((map_mul _ _ _).symm.trans (hI _ h2 x₀ h₀))).resolve_left h1
-  obtain ⟨u, u1, hLeMul3⟩ := exists_uniform_denominator I P x₀ fun f hf => (hP f).1 hf
+  obtain ⟨u, u1, hMulMem21⟩ := exists_uniform_denominator I P x₀ fun f hf => (hP f).1 hf
   have key : ∀ x ∈ V, (∀ p ∈ P, eval x p = 0) → ∃ h, eval x h ≠ 0 ∧ ∀ f ∈ P, h * f ∈ I := fun x hx z => by
     obtain ⟨Q, hProjection7, hQ⟩ := loc x hx
-    refine exists_uniform_denominator I P x fun f hf => (hQ f).1 ((hProjection7.mem_or_mem (le hQ (hLeMul3 f hf))).resolve_left fun m => ?_)
+    refine exists_uniform_denominator I P x fun f hf => (hQ f).1 ((hProjection7.mem_or_mem (le hQ (hMulMem21 f hf))).resolve_left fun m => ?_)
     obtain ⟨h, h1, h2⟩ := (hQ u).1 m
     exact (isPolynomial_pullback.mem_or_mem (le hP h2)).elim (fun m => h1 (z h m)) fun m => u1 (z₀ u m)
   have cn : ∀ x ∈ V, (∀ p ∈ P, eval x p = 0) → ∀ c : k, ∀ p ∈ P, eval (c • x) p = 0 := fun x hx z c p hp => by
     obtain ⟨h, h1, h2⟩ := key x hx z
-    obtain ⟨q, hFirstProduct, -⟩ := joinedRays p x
-    obtain ⟨r, r1, -⟩ := joinedRays h x
-    have := exists_fourth_root_of_vanishing (r * q) fun c hc' => by
-      rw [Polynomial.eval_mul, hFirstProduct, r1, ← map_mul]
+    obtain ⟨q, hCoeffLe17, -⟩ := exists_polynomial_homogeneous_components_scaling p x
+    obtain ⟨r, r1, -⟩ := exists_polynomial_homogeneous_components_scaling h x
+    have := polynomial_eq_zero_of_vanish_nonzero (r * q) fun c hc' => by
+      rw [Polynomial.eval_mul, hCoeffLe17, r1, ← map_mul]
       exact hI _ (h2 p hp) _ (hc x hx c hc')
-    rw [← hFirstProduct, (mul_eq_zero.1 this).resolve_left fun e => h1 (by rw [← one_smul k x, ← r1, e, Polynomial.eval_zero]), Polynomial.eval_zero]
+    rw [← hCoeffLe17, (mul_eq_zero.1 this).resolve_left fun e => h1 (by rw [← one_smul k x, ← r1, e, Polynomial.eval_zero]), Polynomial.eval_zero]
   obtain ⟨Q, hQ⟩ : ∃ Q : Ideal (MvPolynomial (Fin N) k), ∀ h, h ∈ Q ↔ ∀ f ∈ P, h * f ∈ I := ⟨I.colon P, fun h => Submodule.mem_colon⟩
   have radius2 : ∀ l, ∃ e, (X l : MvPolynomial (Fin N) k) ^ e ∈ P ⊔ Q := fun l => by
     show X l ∈ (P ⊔ Q).radical

@@ -128,7 +128,7 @@ theorem quad_radical_support_or_extra_prime {X : F} (hXAux15 : 1 + X ≠ 0) (v :
     rwa [map_one, hX, max_self] at this
   rw [map_mul] at hExtraCondition
   have h2 : v.valuation F 2 = 1 := le_antisymm hValTwoLeOne (hExtraCondition.trans (mul_le_of_le_one_right' hValOneAddXLeOne))
-  have hOneAux : v.valuation F (1 + X) = 1 := by
+  have hValOne20 : v.valuation F (1 + X) = 1 := by
     refine le_antisymm hValOneAddXLeOne ?_
     rw [h2, one_mul] at hExtraCondition
     exact hExtraCondition
@@ -136,19 +136,19 @@ theorem quad_radical_support_or_extra_prime {X : F} (hXAux15 : 1 + X ≠ 0) (v :
   have e2 : energy X - 1 = -((X - 1) ^ 2) / (1 + X) ^ 2 := by unfold energy; field_simp; ring
   rcases h with h | h
   · apply h
-    rw [e1, map_div₀, map_mul, map_mul, map_pow, h2, hX, hOneAux]
+    rw [e1, map_div₀, map_mul, map_mul, map_pow, h2, hX, hValOne20]
     simp
   · apply h
-    rw [e2, map_div₀, Valuation.map_neg, map_pow, map_pow, hX1, hOneAux]
+    rw [e2, map_div₀, Valuation.map_neg, map_pow, map_pow, hX1, hValOne20]
     simp
 
 theorem quad_map_radical_bound : QuadMapRadicalBound := by
   intro F _ _ X hX2 hX1 hOneAddXNeZero
   classical
   have hd : (0 : ℝ) < finrank ℚ F := Nat.cast_pos.mpr Module.finrank_pos
-  have hOneAux : 1 + X ≠ 0 := fun h => hOneAddXNeZero (by linear_combination h)
+  have hValOne20 : 1 + X ≠ 0 := fun h => hOneAddXNeZero (by linear_combination h)
   have hXSubOneNeZero : X - 1 ≠ 0 := sub_ne_zero.mpr hX1
-  have hu0 : (2 : F) * (1 + X) ≠ 0 := mul_ne_zero two_ne_zero hOneAux
+  have hu0 : (2 : F) * (1 + X) ≠ 0 := mul_ne_zero two_ne_zero hValOne20
   have hfX : {v : HeightOneSpectrum (𝓞 F) | v.valuation F X ≠ 1 ∨ v.valuation F (X - 1) ≠ 1}.Finite :=
     ((finite_valuation_ne_one hX2).union (finite_valuation_ne_one hXSubOneNeZero)).subset
       (fun v hWitness => hWitness)
@@ -157,7 +157,7 @@ theorem quad_map_radical_bound : QuadMapRadicalBound := by
   have hsub : {v : HeightOneSpectrum (𝓞 F) | v.valuation F (energy X) ≠ 1 ∨ v.valuation F (energy X - 1) ≠ 1} ⊆
       {v : HeightOneSpectrum (𝓞 F) | v.valuation F X ≠ 1 ∨ v.valuation F (X - 1) ≠ 1} ∪
       {v : HeightOneSpectrum (𝓞 F) | v.valuation F (2 * (1 + X)) < 1} :=
-    fun v hWitness => quad_radical_support_or_extra_prime hOneAux v hWitness
+    fun v hWitness => quad_radical_support_or_extra_prime hValOne20 v hWitness
   have hFiniteSubset := (hfX.union hFiniteValTwoMulOneAddX).subset hsub
   have hT := finsum_log_abs_norm_le_log_height hu0
   have hTotalWeightCast : ((totalWeight F : ℕ) : ℝ) = finrank ℚ F := by exact_mod_cast totalWeight_eq_finrank F

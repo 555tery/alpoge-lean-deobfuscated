@@ -44,7 +44,8 @@ private theorem rpow_three_quarters_le {m v T : ℝ} (hm : 0 ≤ m) (hWitness : 
 namespace HeightEstimateModel
 variable {R : GrowthScale} {a b c : ℕ → ℕ} (W : HeightEstimateModel R a b c)
 set_option linter.unusedVariables false in
-theorem exists_local_approx (hn : 0 < R.n) (d : Datum3 R) : ∃ C : ℝ, ∀ (N : ℕ → ℕ), R.ExpBounded (constantLift N) → (∀ i, 0 < N i) → ∀ ε > 0,
+theorem exists_local_approx (hn : 0 < R.n) (d : Datum3 R) : ∃ C : ℝ, ∀ (N : ℕ → ℕ), R.ExpBounded (constantLift N) →
+    (∀ i, 0 < N i) → ∀ ε > 0,
     ∃ τ : W.toHeightModel.LocalPointData, (∀ k, ∀ᶠ i in (R.U : Filter ℕ), Nat.Coprime (τ.u k i) (N i)) ∧ τ.bound ≤ ε ∧
       τ.m * τ.𝔞 ≤ C ∧ ∀ x, W.heightFunctional d x - ε * norm2 x ≤ τ.auxiliary_structure_of_components x := by
   set T := ∑ k, d.t k
@@ -55,7 +56,8 @@ theorem exists_local_approx (hn : 0 < R.n) (d : Datum3 R) : ∃ C : ℝ, ∀ (N 
   refine ⟨T * (M + s), fun N hN hNAux ε hε => ?_⟩
   obtain ⟨r, hr, hr₁, hr₂⟩ := exists_secondErrorBound_small R.n (T * s) (half_pos hε)
   obtain ⟨v, hWitness, hv₁, hv₂⟩ := exists_small_param M (5 * T ^ (3 / 4 : ℝ) * (M + s)) (half_pos hε)
-  obtain ⟨τ, off, count, hTauSpec, auxiliary_structure_of_components⟩ := BlockLocalApproximation.exists_local_data_approx_blocks W d hN hNAux hr hWitness
+  obtain ⟨τ, off, count, hTauSpec, auxiliary_structure_of_components⟩ :=
+      BlockLocalApproximation.exists_local_data_approx_blocks W d hN hNAux hr hWitness
   have hTauLe4 : τ.𝔞 ≤ v * (M + s) := by
     rw [hTauSpec]
     gcongr
@@ -79,7 +81,8 @@ theorem weightedInner_le_height (hn : 0 < R.n) (d : Datum3 R) (x : W.X) : W.heig
   obtain ⟨C, hC⟩ := W.exists_local_approx hn d
   have hx : 0 ≤ norm2 x := dist_nonneg
   refine le_of_forall_pos_le_add fun δ hδ => ?_
-  obtain ⟨τ, -, bound, -, auxiliary_structure_of_components⟩ := hC 1 (GrowthScale.exponential_bound_const 1) (fun _ => one_pos) (δ / (2 * norm2 x + 1)) (by positivity)
+  obtain ⟨τ, -, bound, -, auxiliary_structure_of_components⟩ := hC 1 (GrowthScale.exponential_bound_const 1) (fun _ =>
+      one_pos) (δ / (2 * norm2 x + 1)) (by positivity)
   have small : δ / (2 * norm2 x + 1) * (2 * norm2 x) ≤ δ := by
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     gcongr
@@ -111,18 +114,23 @@ theorem sum_weighted_inner_le_height (hn : 0 < R.n) {σ : Type} [Fintype σ] {Z 
   rw [← W.toHeightModel.combination_reindex_equiv (HeightModel.StructuralData.of_joint_box_law (hCoordFamily k)) (e k)]
   rfl
 
-theorem height_combination_eq_sum (hn : 0 < R.n) {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) (w : σ × Fin R.n → ℝ≥0) :
+theorem height_combination_eq_sum (hn : 0 < R.n) {σ : Type} [Fintype σ] {Z : σ → IntegerProcess} {z} (h :
+    R.JointBoxLaw Z z) (w : σ × Fin R.n → ℝ≥0) :
     W.D (W.K Z w) = ∑ α, mass2 R.n W.κ (fun j => w (α, j)) * R.budget (z α) := by
   refine le_antisymm (W.toHeightModel.height_combination_le_sum h.coordinate2 h.prime_power_equidistribution w) (le_trans (le_of_eq ?_)
     (W.sum_weighted_inner_le_height hn h.coordinate2 (fun α => ⟨(h.2.1 α).budget_mem_Ico.1, le_rfl⟩) h.modular_uniform_below_budget _))
-  exact Finset.sum_congr rfl fun α _ => by rw [W.toHeightModel.gram_combination_zeta_eq_mass (HeightModel.StructuralData.of_joint_box_law h), mul_comm]
+  exact Finset.sum_congr rfl fun α _ => by rw [W.toHeightModel.gram_combination_zeta_eq_mass
+      (HeightModel.StructuralData.of_joint_box_law h), mul_comm]
 
-theorem flat_univ_of_depth_pos (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBounds R) (hd : 0 < 𝔭.depth R) : W.toHeightModel.DefectFreeFamilies 𝔭 Set.univ := by
+theorem flat_univ_of_depth_pos (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBounds R) (hd : 0 < 𝔭.depth R) :
+    W.toHeightModel.DefectFreeFamilies 𝔭 Set.univ := by
   intro σ _ Z z hJointBoxLaw _
   have hGradedFamily := HeightModel.StructuralData.of_joint_box_law hJointBoxLaw
   refine W.toHeightModel.isFlat_of_additive_height h hd ?_
   rintro _ ⟨a, rfl⟩ _ ⟨a', rfl⟩ t
-  rw [← W.toHeightModel.combination_smul hGradedFamily, ← W.toHeightModel.combination_add hGradedFamily, W.height_combination_eq_sum hn hJointBoxLaw, W.height_combination_eq_sum hn hJointBoxLaw, W.height_combination_eq_sum hn hJointBoxLaw,
+  rw [← W.toHeightModel.combination_smul hGradedFamily, ← W.toHeightModel.combination_add hGradedFamily,
+      W.height_combination_eq_sum hn hJointBoxLaw, W.height_combination_eq_sum hn hJointBoxLaw,
+      W.height_combination_eq_sum hn hJointBoxLaw,
     ← Finset.sum_add_distrib]
   simp only [mass2, Pi.add_apply, NNReal.coe_add, add_mul, Finset.sum_add_distrib]
 end HeightEstimateModel

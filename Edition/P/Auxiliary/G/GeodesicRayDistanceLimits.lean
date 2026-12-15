@@ -78,7 +78,8 @@ theorem isConstSpeedGeodesic.corrected_rayPairingApprox_lower_bound (h : isConst
   rw [rayPairingApprox, h.dist_zero_left2, ← add_div, le_div_iff₀ (by positivity)]
   nlinarith
 
-theorem isConstSpeedGeodesic.tendsto_rayPairingApprox_and_le (h : isConstSpeedGeodesic γ c) (n : X) : Tendsto (rayPairingApprox γ n) atTop (𝓝 (busemannSlope γ n)) ∧
+theorem isConstSpeedGeodesic.tendsto_rayPairingApprox_and_le (h : isConstSpeedGeodesic γ c) (n : X) :
+    Tendsto (rayPairingApprox γ n) atTop (𝓝 (busemannSlope γ n)) ∧
     ∀ t, 0 < t → busemannSlope γ n ≤ rayPairingApprox γ n t + dist n (γ 0) ^ 2 / (2 * t) := by
   set g := fun t : ℝ≥0 => rayPairingApprox γ n t + dist n (γ 0) ^ 2 / (2 * t) with hg
   have anti : Antitone fun t : ℝ≥0 => g (max t 1) := fun s t hst =>
@@ -98,7 +99,8 @@ theorem isConstSpeedGeodesic.tendsto_rayPairingApprox_and_le (h : isConstSpeedGe
   filter_upwards [eventually_ge_atTop t] with s hs
   exact h.antitoneOn_corrected_rayPairingApprox n ht (ht.trans_le hs) hs
 
-theorem isConstSpeedGeodesic.tendsto_rayPairingApprox (h : isConstSpeedGeodesic γ c) (n : X) : Tendsto (rayPairingApprox γ n) atTop (𝓝 (busemannSlope γ n)) :=
+theorem isConstSpeedGeodesic.tendsto_rayPairingApprox (h : isConstSpeedGeodesic γ c) (n : X) :
+    Tendsto (rayPairingApprox γ n) atTop (𝓝 (busemannSlope γ n)) :=
   (h.tendsto_rayPairingApprox_and_le n).1
 
 theorem isConstSpeedGeodesic.dist_sq_at_one_le (h : isConstSpeedGeodesic γ c) (n : X) :
@@ -107,7 +109,8 @@ theorem isConstSpeedGeodesic.dist_sq_at_one_le (h : isConstSpeedGeodesic γ c) (
   rw [rayPairingApprox, h.dist_zero_left2, NNReal.coe_one] at this
   linarith
 
-theorem isConstSpeedGeodesic.rayPairing_sub_sub_le (h : isConstSpeedGeodesic γ c) (h' : isConstSpeedGeodesic γ' c') {D : ℝ} (hD : ∀ t, dist (γ t) (γ' t) ≤ D * t)
+theorem isConstSpeedGeodesic.rayPairing_sub_sub_le (h : isConstSpeedGeodesic γ c) (h' : isConstSpeedGeodesic γ' c')
+    {D : ℝ} (hD : ∀ t, dist (γ t) (γ' t) ≤ D * t)
     (n n' : X) : (busemannSlope γ n - busemannSlope γ' n) - (busemannSlope γ n' - busemannSlope γ' n') ≤ D * dist n n' := by
   refine le_of_tendsto (((h.tendsto_rayPairingApprox n).sub (h'.tendsto_rayPairingApprox n)).sub
     ((h.tendsto_rayPairingApprox n').sub (h'.tendsto_rayPairingApprox n'))) ?_
@@ -119,21 +122,24 @@ theorem isConstSpeedGeodesic.rayPairing_sub_sub_le (h : isConstSpeedGeodesic γ 
   rw [div_le_iff₀ (by positivity)]
   nlinarith
 
-theorem isConstSpeedGeodesic.abs_rayPairing_sub_sub_le (h : isConstSpeedGeodesic γ c) (h' : isConstSpeedGeodesic γ' c') {D : ℝ} (hD : ∀ t, dist (γ t) (γ' t) ≤ D * t)
+theorem isConstSpeedGeodesic.abs_rayPairing_sub_sub_le (h : isConstSpeedGeodesic γ c) (h' : isConstSpeedGeodesic γ' c')
+    {D : ℝ} (hD : ∀ t, dist (γ t) (γ' t) ≤ D * t)
     (n n' : X) : |(busemannSlope γ n - busemannSlope γ' n) - (busemannSlope γ n' - busemannSlope γ' n')| ≤ D * dist n n' := by
   have h₁ := h.rayPairing_sub_sub_le h' hD n n'
   have h₂ := h.rayPairing_sub_sub_le h' hD n' n
   rw [dist_comm n' n] at h₂
   exact abs_le.2 ⟨by linarith, h₁⟩
 
-theorem isConstSpeedGeodesic.abs_rayPairing_sub_le (h : isConstSpeedGeodesic γ c) (n n' : X) : |busemannSlope γ n - busemannSlope γ n'| ≤ c * dist n n' := by
+theorem isConstSpeedGeodesic.abs_rayPairing_sub_le (h : isConstSpeedGeodesic γ c) (n n' : X) : |busemannSlope γ n -
+    busemannSlope γ n'| ≤ c * dist n n' := by
   simpa only [rayPairing_const, sub_zero] using h.abs_rayPairing_sub_sub_le (isRay_const (γ 0))
     (fun t => by rw [dist_comm, h.dist_zero_left2]) n n'
 
 theorem isConstSpeedGeodesic.continuous_rayPairing (h : isConstSpeedGeodesic γ c) : Continuous (busemannSlope γ) :=
   (LipschitzWith.of_dist_le' (K := c) fun n n' => h.abs_rayPairing_sub_le n n').continuous
 
-theorem isConstSpeedGeodesic.rayPairing_reparametrize (h : isConstSpeedGeodesic γ c) (ξ : ℝ≥0) (n : X) : busemannSlope (fun t => γ (t * ξ)) n = ξ * busemannSlope γ n := by
+theorem isConstSpeedGeodesic.rayPairing_reparametrize (h : isConstSpeedGeodesic γ c) (ξ : ℝ≥0) (n : X) :
+    busemannSlope (fun t => γ (t * ξ)) n = ξ * busemannSlope γ n := by
   rcases eq_zero_or_pos ξ with rfl | hξ
   · simp only [mul_zero, rayPairing_const, NNReal.coe_zero, zero_mul]
   have hXiPos : (0 : ℝ) < ξ := hξ

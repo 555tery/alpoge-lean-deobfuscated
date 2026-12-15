@@ -17,7 +17,7 @@ private theorem relation_poly_total_degree_le (r : ℕ) (v : Fin 3) : (relationP
     · exact (totalDegree_X _).le
     · exact (totalDegree_X _).le
     · exact (totalDegree_add _ _).trans (max_le (totalDegree_X _).le (totalDegree_X _).le)
-  have hProdBound : (∏ e : Fin r, (X (.inr (.inr (v, e))) : MvPolynomial (PointIndex r) ℤ) ^ ((e : ℕ) + 1)).totalDegree
+  have hTotalDegreeLe : (∏ e : Fin r, (X (.inr (.inr (v, e))) : MvPolynomial (PointIndex r) ℤ) ^ ((e : ℕ) + 1)).totalDegree
       ≤ r ^ 2 := by
     refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ e : Fin r, ((X (.inr (.inr (v, e))) : MvPolynomial (PointIndex r) ℤ) ^ ((e : ℕ) + 1)).totalDegree

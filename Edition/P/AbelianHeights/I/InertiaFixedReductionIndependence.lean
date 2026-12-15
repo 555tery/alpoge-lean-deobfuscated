@@ -91,22 +91,22 @@ variable [FiniteDimensional E N]
 
 private theorem cosetReduceHom_injective :
     Function.Injective (cosetReduceHom (E := E) (w := w)) := by
-  intro q q' hqScale
+  intro q q' hqNe
   set σ := cosetRep E w q
   set σ' := cosetRep E w q'
   have hσ : σ ∈ decompositionGroup E w := cosetRep_mem q
   have hσ' : σ' ∈ decompositionGroup E w := cosetRep_mem q'
   have hτ : σ⁻¹ * σ' ∈ inertiaGroup E w := by
     refine mem_inertia_of_fixed_reduction (mul_mem (inv_mem hσ) hσ') fun x hx hxI => ?_
-    have hReductionBound : reduce w (σ x) = reduce w (σ' x) :=
-      DFunLike.congr_fun hqScale ⟨x, hx, hxI⟩
-    rw [reduce_eq_iff (by rw [hσ]; exact hx) (by rw [hσ']; exact hx)] at hReductionBound
+    have hReduceNe : reduce w (σ x) = reduce w (σ' x) :=
+      DFunLike.congr_fun hqNe ⟨x, hx, hxI⟩
+    rw [reduce_eq_iff (by rw [hσ]; exact hx) (by rw [hσ']; exact hx)] at hReduceNe
     have hx' : x = σ⁻¹ (σ x) := (AlgEquiv.symm_apply_apply σ x).symm
     calc w ((σ⁻¹ * σ') x - x) = w (σ⁻¹ (σ' x - σ x)) := by
           congr 1
           rw [map_sub σ⁻¹, AlgEquiv.mul_apply, ← hx']
       _ = w (σ x - σ' x) := by rw [inv_mem hσ, Valuation.map_sub_swap]
-      _ < 1 := hReductionBound
+      _ < 1 := hReduceNe
   rw [← QuotientGroup.out_eq' q, ← QuotientGroup.out_eq' q', QuotientGroup.eq,
     Subgroup.mem_subgroupOf]
   exact hτ
@@ -128,65 +128,65 @@ theorem exists_decomp_fixed_same_val {y : N} (hy : ∀ ι ∈ inertiaGroup E w, 
   rcases eq_or_ne y 0 with rfl | hy0
   · exact ⟨0, fun ρ _ => map_zero ρ, rfl⟩
   have hwy : w y ≠ 0 := (Valuation.ne_zero_iff w).2 hy0
-  have hVal2 : ∀ q, w (cosetRep E w q y / y) = 1 := fun q => by
+  have hCosetVal : ∀ q, w (cosetRep E w q y / y) = 1 := fun q => by
     rw [map_div₀, cosetRep_mem q, div_self hwy]
   set t : decompositionModInertia E w → ValuationResidueField2 w := fun q => reduce w (cosetRep E w q y / y)
   have ht : t ≠ 0 := fun h => by
     have h1 := congr_fun h (QuotientGroup.mk 1)
     simp only [t, Pi.zero_apply] at h1
-    rw [reduce_eq_zero_iff3 (hVal2 _).le, hVal2 _] at h1
+    rw [reduce_eq_zero_iff3 (hCosetVal _).le, hCosetVal _] at h1
     exact lt_irrefl _ h1
   obtain ⟨x, hx, hxI, hsum⟩ := exists_trace_residue_ne_zero t ht
   have hyx : ∀ ι ∈ inertiaGroup E w, ι (y * x) = y * x := fun ι hι => by
     rw [map_mul, hy ι hι, hxI ι hι]
   refine ⟨trace E w (y * x), fun ρ hρ => trace_decomp_invariant hyx hρ, ?_⟩
-  have hPointwise : ∀ q ∈ (Finset.univ : Finset (decompositionModInertia E w)),
+  have hCosetLe : ∀ q ∈ (Finset.univ : Finset (decompositionModInertia E w)),
       w (cosetRep E w q y / y * cosetRep E w q x) ≤ 1 := fun q _ => by
-    rw [map_mul, hVal2 q, one_mul, cosetRep_mem q]; exact hx
-  have hDivEq2 : trace E w (y * x) / y = ∑ q, cosetRep E w q y / y * cosetRep E w q x := by
+    rw [map_mul, hCosetVal q, one_mul, cosetRep_mem q]; exact hx
+  have hTraceDiv : trace E w (y * x) / y = ∑ q, cosetRep E w q y / y * cosetRep E w q x := by
     simp only [trace, map_mul, div_eq_mul_inv, Finset.sum_mul]
     refine Finset.sum_congr rfl fun q _ => ?_
     ring
-  have hle : w (trace E w (y * x) / y) ≤ 1 := by rw [hDivEq2]; exact w.map_sum_le hPointwise
-  have hReductionBound : reduce w (trace E w (y * x) / y) ≠ 0 := by
-    rw [hDivEq2, reduce_sum _ _ hPointwise]
+  have hle : w (trace E w (y * x) / y) ≤ 1 := by rw [hTraceDiv]; exact w.map_sum_le hCosetLe
+  have hReduceNe : reduce w (trace E w (y * x) / y) ≠ 0 := by
+    rw [hTraceDiv, reduce_sum _ _ hCosetLe]
     refine fun h => hsum ?_
     rw [← h]
     refine Finset.sum_congr rfl fun q _ => ?_
-    rw [reduce_mul2 (hVal2 q).le (by rw [cosetRep_mem q]; exact hx)]
-  have hBase4 : w (trace E w (y * x) / y) = 1 :=
-    le_antisymm hle (not_lt.1 fun h => hReductionBound ((reduce_eq_zero_iff3 hle).2 h))
-  rwa [map_div₀, div_eq_one_iff_eq hwy] at hBase4
+    rw [reduce_mul2 (hCosetVal q).le (by rw [cosetRep_mem q]; exact hx)]
+  have hTraceEq15 : w (trace E w (y * x) / y) = 1 :=
+    le_antisymm hle (not_lt.1 fun h => hReduceNe ((reduce_eq_zero_iff3 hle).2 h))
+  rwa [map_div₀, div_eq_one_iff_eq hwy] at hTraceEq15
 
-theorem exists_decomposition_fixed_approx {c : N} (hIAux : ∀ ι ∈ inertiaGroup E w, ι c = c)
-    (hDAux3 : ∀ ρ ∈ decompositionGroup E w, w (ρ c - c) < 1) :
+theorem exists_decomposition_fixed_approx {c : N} (hFixed64 : ∀ ι ∈ inertiaGroup E w, ι c = c)
+    (hClose8 : ∀ ρ ∈ decompositionGroup E w, w (ρ c - c) < 1) :
     ∃ z, (∀ ρ ∈ decompositionGroup E w, ρ z = z) ∧ w (z - c) < 1 := by
   have ht : (fun _ => 1 : decompositionModInertia E w → ValuationResidueField2 w) ≠ 0 := fun h => by
     simpa using congr_fun h (QuotientGroup.mk 1)
-  obtain ⟨u, hu, huAux3, hsum⟩ := exists_trace_residue_ne_zero _ ht
-  have hPointwise : ∀ q ∈ (Finset.univ : Finset (decompositionModInertia E w)), w (cosetRep E w q u) ≤ 1 :=
+  obtain ⟨u, hu, huBound, hsum⟩ := exists_trace_residue_ne_zero _ ht
+  have hCosetLe : ∀ q ∈ (Finset.univ : Finset (decompositionModInertia E w)), w (cosetRep E w q u) ≤ 1 :=
     fun q _ => by rw [cosetRep_mem q]; exact hu
-  have hle : w (trace E w u) ≤ 1 := w.map_sum_le hPointwise
-  have hReductionBound : reduce w (trace E w u) ≠ 0 := by
-    rw [trace, reduce_sum _ _ hPointwise]
+  have hle : w (trace E w u) ≤ 1 := w.map_sum_le hCosetLe
+  have hReduceNe : reduce w (trace E w u) ≠ 0 := by
+    rw [trace, reduce_sum _ _ hCosetLe]
     simpa only [one_mul] using hsum
-  have hBase4 : w (trace E w u) = 1 :=
-    le_antisymm hle (not_lt.1 fun h => hReductionBound ((reduce_eq_zero_iff3 hle).2 h))
-  have hT : trace E w u ≠ 0 := (Valuation.ne_zero_iff w).1 (by rw [hBase4]; exact one_ne_zero)
+  have hTraceEq15 : w (trace E w u) = 1 :=
+    le_antisymm hle (not_lt.1 fun h => hReduceNe ((reduce_eq_zero_iff3 hle).2 h))
+  have hT : trace E w u ≠ 0 := (Valuation.ne_zero_iff w).1 (by rw [hTraceEq15]; exact one_ne_zero)
   have hcu : ∀ ι ∈ inertiaGroup E w, ι (c * u) = c * u := fun ι hι => by
-    rw [map_mul, hIAux ι hι, huAux3 ι hι]
+    rw [map_mul, hFixed64 ι hι, huBound ι hι]
   refine ⟨trace E w (c * u) / trace E w u, fun ρ hρ => ?_, ?_⟩
-  · rw [map_div₀, trace_decomp_invariant hcu hρ, trace_decomp_invariant huAux3 hρ]
+  · rw [map_div₀, trace_decomp_invariant hcu hρ, trace_decomp_invariant huBound hρ]
   have hdiff : trace E w (c * u) / trace E w u - c =
       (∑ q, (cosetRep E w q c - c) * cosetRep E w q u) / trace E w u := by
     have hsum' : ∑ q, (cosetRep E w q c - c) * cosetRep E w q u =
         trace E w (c * u) - c * trace E w u := by
       simp only [trace, map_mul, sub_mul, Finset.sum_sub_distrib, Finset.mul_sum]
     rw [hsum', sub_div, mul_div_assoc, div_self hT, mul_one]
-  rw [hdiff, map_div₀, hBase4, div_one]
+  rw [hdiff, map_div₀, hTraceEq15, div_one]
   refine w.map_sum_lt one_ne_zero fun q _ => ?_
   rw [map_mul]
   exact (mul_le_of_le_one_right' (by rw [cosetRep_mem q]; exact hu)).trans_lt
-    (hDAux3 _ (cosetRep_mem q))
+    (hClose8 _ (cosetRep_mem q))
 
 end ArithmeticCore.AbelianHeights2.UniformExplicitBoundsForm.InertiaResidue

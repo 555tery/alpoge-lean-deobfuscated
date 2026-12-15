@@ -9,7 +9,7 @@ public import P.Arithmetic.L.LatticeConvolutionArithmeticReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+namespace ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution
 open ArithmeticCore.V ArithmeticCore.V.QuotientClosure NumberField Module StatementData
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
@@ -75,9 +75,9 @@ theorem log_house_le_of_mul_height (additionLawsExistIff : HouseBoundsStatement)
     · simp [hx0, Real.exp_nonneg]
     · have hpos : 0 < v x := InfinitePlace.pos_iff.2 hx0
       have habs := (importedMixedShimuraHeightsProof F).2 x hx0 v
-      have hlog : Real.log (v x) ≤ finrank ℚ F * B :=
+      have hLogLe : Real.log (v x) ≤ finrank ℚ F * B :=
         (le_abs_self _).trans (habs.trans (mul_le_mul_of_nonneg_left hx (by positivity)))
-      exact (Real.log_le_iff_le_exp hpos).1 hlog
+      exact (Real.log_le_iff_le_exp hpos).1 hLogLe
   rw [hy, map_mul, Real.exp_add]
   exact mul_le_mul hn hxv (apply_nonneg v x) (Real.exp_nonneg _)
 
@@ -113,7 +113,7 @@ theorem selected_finite_place_log_sum_lower {ζ φ : Type} [Fintype φ] (S : Fin
     calc _ = ∑ᶠ w : FinitePlace F, if ∀ i, w (z f i) ≤ 1 then Real.log (w (n f : F)) else 0 :=
           finsum_congr fun w => finsum_eq_if
       _ = _ := finsum_eq_sum_of_zero_off _ fun w hw => by simp [hS w hw f]
-  have hPoint4 : ∀ w : FinitePlace F,
+  have hLogSumLe : ∀ w : FinitePlace F,
       ∑ f, (if ∀ i, w (z f i) ≤ 1 then Real.log (w (n f : F)) else 0) ≤ Real.log (w (n (b w) : F)) := by
     intro w
     calc _ ≤ ∑ f, if f = b w then Real.log (w (n f : F)) else 0 := Finset.sum_le_sum fun f _ => by
@@ -128,7 +128,7 @@ theorem selected_finite_place_log_sum_lower {ζ φ : Type} [Fintype φ] (S : Fin
   have h1 : ∑ f, ∑ w ∈ S, (if ∀ i, w (z f i) ≤ 1 then Real.log (w (n f : F)) else 0) ≤
       ∑ w ∈ S, Real.log (w (n (b w) : F)) := by
     rw [Finset.sum_comm]
-    exact Finset.sum_le_sum fun w _ => hPoint4 w
+    exact Finset.sum_le_sum fun w _ => hLogSumLe w
   have h2 : ∑ _f : φ, -(K * onePlusLogAbsDiscriminant F) ≤
       ∑ f, ∑ w ∈ S, (if ∀ i, w (z f i) ≤ 1 then Real.log (w (n f : F)) else 0) :=
     Finset.sum_le_sum fun f _ => by
@@ -160,156 +160,156 @@ theorem assemble_lattice_convolution : LatticeConvolutionFromComponents := by
   intro additionLawsExistIff common importedMixedShimuraHeightsProof product absNorm coprime quotient reduce infinite ζ φ _ _ d A C
   classical
   obtain ⟨K₁, hK₁⟩ := coprime d ζ
-  obtain ⟨C₀, hC₀, hCReal⟩ : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ C ≤ C₀ := ⟨max C 0, le_max_right _ _, le_max_left _ _⟩
-  obtain ⟨K₁', hSumNonneg27, hKIncl⟩ : ∃ K : ℝ, 0 ≤ K ∧ K₁ ≤ K := ⟨max K₁ 0, le_max_right _ _, le_max_left _ _⟩
-  obtain ⟨IsJetNondegenerate, hAbsNormPos⟩ := infinite ζ φ d A (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1)
-  obtain ⟨prodCoeff, hProdLe4⟩ := quotient d φ
-  obtain ⟨ModelDimensionFormula, hCastEq⟩ := reduce d φ
-  obtain ⟨heightCoeff, hProdNonneg14, hCoeffLe7⟩ : ∃ K : ℝ, 0 ≤ K ∧ prodCoeff ≤ K := ⟨max prodCoeff 0, le_max_right _ _, le_max_left _ _⟩
-  obtain ⟨upperCoeff, hKNonneg12, hLeK2⟩ : ∃ K : ℝ, 0 ≤ K ∧ ModelDimensionFormula ≤ K := ⟨max ModelDimensionFormula 0, le_max_right _ _, le_max_left _ _⟩
-  obtain ⟨c, hcEq⟩ : ∃ c : ℝ, c = Fintype.card φ := ⟨_, rfl⟩
-  have hc : 0 ≤ c := hcEq ▸ Nat.cast_nonneg _
+  obtain ⟨C₀, hC₀, hCLe⟩ : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ C ≤ C₀ := ⟨max C 0, le_max_right _ _, le_max_left _ _⟩
+  obtain ⟨K₁', hKOneNonneg, hKOneLe⟩ : ∃ K : ℝ, 0 ≤ K ∧ K₁ ≤ K := ⟨max K₁ 0, le_max_right _ _, le_max_left _ _⟩
+  obtain ⟨nondegBound, hInfinite⟩ := infinite ζ φ d A (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1)
+  obtain ⟨prodCoeff, hQuotient⟩ := quotient d φ
+  obtain ⟨dimBound, hReduce⟩ := reduce d φ
+  obtain ⟨heightCoeff, hHeightNonneg, hCoeffLe7⟩ : ∃ K : ℝ, 0 ≤ K ∧ prodCoeff ≤ K := ⟨max prodCoeff 0, le_max_right _ _, le_max_left _ _⟩
+  obtain ⟨upperCoeff, hUpperNonneg, hLeK2⟩ : ∃ K : ℝ, 0 ≤ K ∧ dimBound ≤ K := ⟨max dimBound 0, le_max_right _ _, le_max_left _ _⟩
+  obtain ⟨c, hcCard⟩ : ∃ c : ℝ, c = Fintype.card φ := ⟨_, rfl⟩
+  have hc : 0 ≤ c := hcCard ▸ Nat.cast_nonneg _
   have hA : (0 : ℝ) ≤ A := Nat.cast_nonneg _
-  have hParamNonneg2 : (0 : ℝ) ≤ IsJetNondegenerate := Nat.cast_nonneg _
+  have hJetNonneg : (0 : ℝ) ≤ nondegBound := Nat.cast_nonneg _
   have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   obtain ⟨powerBound, hPowerBoundEq⟩ : ∃ B : ℝ, B = 2 * d * c * C₀ := ⟨_, rfl⟩
-  have hSquareBound4 : 0 ≤ powerBound := by rw [hPowerBoundEq]; positivity
-  obtain ⟨X₀, hXZeroEq⟩ : ∃ X : ℝ, X = IsJetNondegenerate + A * IsJetNondegenerate + powerBound + c := ⟨_, rfl⟩
-  have hXZero2 : 0 ≤ X₀ := by rw [hXZeroEq]; positivity
+  have hPowerNonneg : 0 ≤ powerBound := by rw [hPowerBoundEq]; positivity
+  obtain ⟨X₀, hXZeroEq⟩ : ∃ X : ℝ, X = nondegBound + A * nondegBound + powerBound + c := ⟨_, rfl⟩
+  have hXZeroNonneg : 0 ≤ X₀ := by rw [hXZeroEq]; positivity
   have hAK : 0 ≤ (A : ℝ) * K₁' * (C₀ + 1) := by positivity
   have hScaledProductNonneg2 : 0 ≤ (d : ℝ) * heightCoeff * (X₀ + 1) := by positivity
-  obtain ⟨Y, hYDef⟩ : ∃ Y : ℝ, Y = X₀ + 1 + A * K₁' * (C₀ + 1) + powerBound + heightCoeff + d * heightCoeff * (X₀ + 1) := ⟨_, rfl⟩
+  obtain ⟨Y, hYEq⟩ : ∃ Y : ℝ, Y = X₀ + 1 + A * K₁' * (C₀ + 1) + powerBound + heightCoeff + d * heightCoeff * (X₀ + 1) := ⟨_, rfl⟩
   have hY : X₀ + 1 ≤ Y := by linarith
   have hYNonneg : 0 ≤ Y := by linarith
   have hProductNonneg11 : 0 ≤ heightCoeff * (X₀ + 1) := by positivity
   have hKYNonneg : 0 ≤ upperCoeff * Y := by positivity
   have hAcKNonneg : 0 ≤ (A : ℝ) * c * K₁' := by positivity
-  obtain ⟨FormAlgebra, hNEq2⟩ : ∃ N : ℝ, N = IsJetNondegenerate + heightCoeff * (X₀ + 1) + upperCoeff * Y + heightCoeff + A * c * K₁' := ⟨_, rfl⟩
-  refine ⟨⌈FormAlgebra⌉₊, ?_⟩
-  have hLeCeil4 : FormAlgebra ≤ (⌈FormAlgebra⌉₊ : ℝ) := Nat.le_ceil _
-  intro F _ _ hd J z β a b hIndexJ hz hβ hb ha
-  have hLD : 1 ≤ onePlusLogAbsDiscriminant F := (additionLawsExistIff F).1
+  obtain ⟨boundN, hNEq2⟩ : ∃ N : ℝ, N = nondegBound + heightCoeff * (X₀ + 1) + upperCoeff * Y + heightCoeff + A * c * K₁' := ⟨_, rfl⟩
+  refine ⟨⌈boundN⌉₊, ?_⟩
+  have hLeCeil4 : boundN ≤ (⌈boundN⌉₊ : ℝ) := Nat.le_ceil _
+  intro F _ _ hd J z β a b hJBound hz hβ hb ha
+  have hlDGe : 1 ≤ onePlusLogAbsDiscriminant F := (additionLawsExistIff F).1
   have hJNonneg : 0 ≤ J := by linarith
   have hd' : (finrank ℚ F : ℝ) = d := by exact_mod_cast hd
-  have hBasicBound : (1 : ℝ) ≤ d := by
+  have hdGeOne : (1 : ℝ) ≤ d := by
     rw [← hd']
     exact_mod_cast (Module.finrank_pos : 0 < finrank ℚ F)
-  have hMulBound : C * J ≤ C₀ * J := mul_le_mul_of_nonneg_right hCReal hJNonneg
+  have hCJLe : C * J ≤ C₀ * J := mul_le_mul_of_nonneg_right hCLe hJNonneg
   have hCJNonneg : 0 ≤ C₀ * J := by positivity
-  have hzC₀ : ∀ f i, ht (z f i) ≤ C₀ * J := fun f i => (hz f i).trans hMulBound
+  have hzC₀ : ∀ f i, ht (z f i) ≤ C₀ * J := fun f i => (hz f i).trans hCJLe
   have hH : onePlusLogAbsDiscriminant F ≤ (C₀ + 1) * J := by linarith
   choose n₀ hn₀ using fun f => hK₁ F hd (z f) ((C₀ + 1) * J) hH fun i => by linarith [hzC₀ f i]
   choose w₀ hw₀ using fun f i => (hn₀ f).2.1 i
   have hLogNZeroBound : ∀ f, logHouse (n₀ f) ≤ K₁' * ((C₀ + 1) * J) := fun f =>
-    (hn₀ f).2.2.1.trans (mul_le_mul_of_nonneg_right hKIncl (by positivity))
-  obtain ⟨T, hTDef⟩ : ∃ T : ℝ, T = K₁' * ((C₀ + 1) * J) + d * (C₀ * J) := ⟨_, rfl⟩
-  have hNeZero2 : 0 ≤ (d : ℝ) * (C₀ * J) := by positivity
+    (hn₀ f).2.2.1.trans (mul_le_mul_of_nonneg_right hKOneLe (by positivity))
+  obtain ⟨T, hTEq⟩ : ∃ T : ℝ, T = K₁' * ((C₀ + 1) * J) + d * (C₀ * J) := ⟨_, rfl⟩
+  have hdCNonneg : 0 ≤ (d : ℝ) * (C₀ * J) := by positivity
   have hKC : 0 ≤ K₁' * ((C₀ + 1) * J) := by positivity
-  have hT0 : 0 ≤ T := by linarith
+  have hTNonneg : 0 ≤ T := by linarith
   have hLogNZeroLeT : ∀ f, logHouse (n₀ f) ≤ T := fun f => by linarith [hLogNZeroBound f]
-  have hWZero2 : ∀ f i, logHouse (w₀ f i) ≤ T := fun f i => by
+  have hwLe : ∀ f i, logHouse (w₀ f i) ≤ T := fun f i => by
     have h := log_house_le_of_mul_height additionLawsExistIff importedMixedShimuraHeightsProof (n₀ f) (w₀ f i) (z f i) (C₀ * J) hCJNonneg (hzC₀ f i) (hw₀ f i)
     rw [hd'] at h
     linarith [hLogNZeroBound f]
-  have hCoefLe : C₀ * J ≤ (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1) * J := by
+  have hCZeroJLe : C₀ * J ≤ (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1) * J := by
     have : (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1) * J = K₁' * ((C₀ + 1) * J) + d * (C₀ * J) + C₀ * J + J := by ring
     linarith
-  have hTBound2 : T ≤ (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1) * J := by
+  have hTLe : T ≤ (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1) * J := by
     have : (K₁' * (C₀ + 1) + d * C₀ + C₀ + 1) * J = K₁' * ((C₀ + 1) * J) + d * (C₀ * J) + C₀ * J + J := by ring
     linarith
-  obtain ⟨n₁, w₁, y, ν, ν', hn₁, hy, hTν, hNuLe3, hNuPrime, hΘ, hinf⟩ := hAbsNormPos F hd J T z β a hIndexJ
-    (fun f i => (hzC₀ f i).trans hCoefLe) (fun f => ⟨(hβ f).1, ((hβ f).2.trans hMulBound).trans hCoefLe⟩) ha hT0 hTBound2
-  obtain ⟨commonDen, scaleK, hDenPos4, -, hbSq⟩ := common F φ fun f => (β f)⁻¹
+  obtain ⟨n₁, w₁, y, ν, ν', hn₁, hy, hTν, hNuBound, hNuPrime, hΘ, hinf⟩ := hInfinite F hd J T z β a hJBound
+    (fun f i => (hzC₀ f i).trans hCZeroJLe) (fun f => ⟨(hβ f).1, ((hβ f).2.trans hCJLe).trans hCZeroJLe⟩) ha hTNonneg hTLe
+  obtain ⟨commonDen, scaledInv, hDenPos4, -, hDenSpec⟩ := common F φ fun f => (β f)⁻¹
   have hSumInvHeight : ∑ f, ht (β f)⁻¹ ≤ c * (C₀ * J) := by
     have h := Finset.sum_le_sum fun f (_ : f ∈ Finset.univ) =>
-      ((importedMixedShimuraHeightsProof F).1 (β f)).trans_le ((hβ f).2.trans hMulBound)
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← hcEq] at h
+      ((importedMixedShimuraHeightsProof F).1 (β f)).trans_le ((hβ f).2.trans hCJLe)
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← hcCard] at h
     exact h
-  have hNumeratorBound : ∀ f, logHouse (scaleK f) ≤ powerBound * J := fun f => by
-    have h := (hbSq f).2
+  have hNumeratorBound : ∀ f, logHouse (scaledInv f) ≤ powerBound * J := fun f => by
+    have h := (hDenSpec f).2
     rw [hd'] at h
     have h2 : 2 * (d : ℝ) * ∑ f, ht (β f)⁻¹ ≤ 2 * d * (c * (C₀ * J)) :=
       mul_le_mul_of_nonneg_left hSumInvHeight (by positivity)
     have h3 : powerBound * J = 2 * d * (c * (C₀ * J)) := by rw [hPowerBoundEq]; ring
     linarith
   have hDenCastNe : (commonDen : F) ≠ 0 := Nat.cast_ne_zero.2 hDenPos4.ne'
-  obtain ⟨Θ, hThetaEq3⟩ : ∃ Θ : F, Θ = ∑ f, (y f : F) * n₁ f ^ A / β f := ⟨_, rfl⟩
-  rw [← hThetaEq3] at hΘ hinf
-  obtain ⟨L₀, hLZeroEq2⟩ : ∃ L₀ : 𝓞 F, L₀ = ∑ f, y f * n₁ f ^ A * scaleK f := ⟨_, rfl⟩
-  obtain ⟨L, hLDef⟩ : ∃ L : φ → 𝓞 F, L = fun f => n₀ f ^ A * scaleK f := ⟨_, rfl⟩
+  obtain ⟨Θ, hThetaEq⟩ : ∃ Θ : F, Θ = ∑ f, (y f : F) * n₁ f ^ A / β f := ⟨_, rfl⟩
+  rw [← hThetaEq] at hΘ hinf
+  obtain ⟨L₀, hLZeroEq2⟩ : ∃ L₀ : 𝓞 F, L₀ = ∑ f, y f * n₁ f ^ A * scaledInv f := ⟨_, rfl⟩
+  obtain ⟨L, hLEq⟩ : ∃ L : φ → 𝓞 F, L = fun f => n₀ f ^ A * scaledInv f := ⟨_, rfl⟩
   have hLZeroEq : (L₀ : F) = commonDen * Θ := by
-    rw [hLZeroEq2, hThetaEq3, Finset.mul_sum]
+    rw [hLZeroEq2, hThetaEq, Finset.mul_sum]
     simp only [map_sum, map_mul, map_pow, ← RingOfIntegers.coe_eq_algebraMap]
     refine Finset.sum_congr rfl fun f _ => ?_
-    rw [(hbSq f).1]
+    rw [(hDenSpec f).1]
     ring
-  have hLAuxiliary2 : ∀ f, (L f : F) = (n₀ f : F) ^ A * (commonDen * (β f)⁻¹) := fun f => by
-    rw [hLDef]
-    simp only [map_mul, map_pow, (hbSq f).1]
-  have hLogEstimate : L₀ ≠ 0 := by
+  have hLApply : ∀ f, (L f : F) = (n₀ f : F) ^ A * (commonDen * (β f)⁻¹) := fun f => by
+    rw [hLEq]
+    simp only [map_mul, map_pow, (hDenSpec f).1]
+  have hLZeroNe : L₀ ≠ 0 := by
     intro h
     apply mul_ne_zero hDenCastNe hΘ
     rw [← hLZeroEq, h]
     simp
   have hNZeroCastNe : ∀ f, (n₀ f : F) ≠ 0 := fun f h => (hn₀ f).1 (by exact_mod_cast h)
   have hL : ∀ f, L f ≠ 0 := fun f h => by
-    have h' := hLAuxiliary2 f
+    have h' := hLApply f
     have h0 : ((0 : 𝓞 F) : F) = 0 := by simp
     rw [h, h0] at h'
     exact mul_ne_zero (pow_ne_zero _ (hNZeroCastNe f)) (mul_ne_zero hDenCastNe (inv_ne_zero (hβ f).1)) h'.symm
   have hLogLZeroBound : logHouse L₀ ≤ X₀ * J := by
-    have hB : 0 ≤ (IsJetNondegenerate + A * IsJetNondegenerate + powerBound) * J := by positivity
-    have h := log_house_sum_le_add_card2 additionLawsExistIff Finset.univ (fun f => y f * n₁ f ^ A * scaleK f) _ hB fun f _ => by
-      have h1 := logHouse_mul_le2 additionLawsExistIff (y f * n₁ f ^ A) (scaleK f)
+    have hB : 0 ≤ (nondegBound + A * nondegBound + powerBound) * J := by positivity
+    have h := log_house_sum_le_add_card2 additionLawsExistIff Finset.univ (fun f => y f * n₁ f ^ A * scaledInv f) _ hB fun f _ => by
+      have h1 := logHouse_mul_le2 additionLawsExistIff (y f * n₁ f ^ A) (scaledInv f)
       have h2 := logHouse_mul_le2 additionLawsExistIff (y f) (n₁ f ^ A)
       have h3 := logHouse_pow_le4 additionLawsExistIff (n₁ f) A
-      have h4 : (A : ℝ) * logHouse (n₁ f) ≤ A * (IsJetNondegenerate * J) := mul_le_mul_of_nonneg_left (((hn₁ f).2.1).trans hNuLe3) hA
+      have h4 : (A : ℝ) * logHouse (n₁ f) ≤ A * (nondegBound * J) := mul_le_mul_of_nonneg_left (((hn₁ f).2.1).trans hNuBound) hA
       have h5 := (hy f).trans hNuPrime
-      have h6 := hNumeratorBound f
-      have h7 : (IsJetNondegenerate + A * IsJetNondegenerate + powerBound) * J = IsJetNondegenerate * J + A * (IsJetNondegenerate * J) + powerBound * J := by ring
+      have hHeight26 := hNumeratorBound f
+      have h7 : (nondegBound + A * nondegBound + powerBound) * J = nondegBound * J + A * (nondegBound * J) + powerBound * J := by ring
       linarith
-    rw [Finset.card_univ, ← hcEq] at h
-    have hAuxBound : X₀ * J = (IsJetNondegenerate + A * IsJetNondegenerate + powerBound) * J + c * J := by rw [hXZeroEq]; ring
-    have hGrowth : c ≤ c * J := le_mul_of_one_le_right hc (hLD.trans hIndexJ)
+    rw [Finset.card_univ, ← hcCard] at h
+    have hXZeroJ : X₀ * J = (nondegBound + A * nondegBound + powerBound) * J + c * J := by rw [hXZeroEq]; ring
+    have hcLe : c ≤ c * J := le_mul_of_one_le_right hc (hlDGe.trans hJBound)
     rw [hLZeroEq2]
     linarith
-  have hBAux7 : ∀ f, logHouse (L f) ≤ A * (K₁' * ((C₀ + 1) * J)) + powerBound * J := fun f => by
-    have h1 := logHouse_mul_le2 additionLawsExistIff (n₀ f ^ A) (scaleK f)
+  have hLogLLe : ∀ f, logHouse (L f) ≤ A * (K₁' * ((C₀ + 1) * J)) + powerBound * J := fun f => by
+    have h1 := logHouse_mul_le2 additionLawsExistIff (n₀ f ^ A) (scaledInv f)
     have h2 := logHouse_pow_le4 additionLawsExistIff (n₀ f) A
     have h3 : (A : ℝ) * logHouse (n₀ f) ≤ A * (K₁' * ((C₀ + 1) * J)) := mul_le_mul_of_nonneg_left (hLogNZeroBound f) hA
     have h4 := hNumeratorBound f
-    rw [hLDef]
+    rw [hLEq]
     linarith
   have hXZeroJNonneg : 0 ≤ X₀ * J := by positivity
-  have hFactorLower : onePlusLogAbsDiscriminant F ≤ (X₀ + 1) * J := by linarith
+  have hlDLe : onePlusLogAbsDiscriminant F ≤ (X₀ + 1) * J := by linarith
   obtain ⟨U, M, x, hU, hM, hJointNondeg, hDetProd, hxI, hMatrixAux, hnorm⟩ :=
-    hProdLe4 F hd L₀ L ((X₀ + 1) * J) hLogEstimate hFactorLower (by linarith)
-  have hUComp : logHouse U ≤ heightCoeff * ((X₀ + 1) * J) := hJointNondeg.trans (mul_le_mul_of_nonneg_right hCoeffLe7 (by positivity))
+    hQuotient F hd L₀ L ((X₀ + 1) * J) hLZeroNe hlDLe (by linarith)
+  have hUBound : logHouse U ≤ heightCoeff * ((X₀ + 1) * J) := hJointNondeg.trans (mul_le_mul_of_nonneg_right hCoeffLe7 (by positivity))
   have hLogMBound : logHouse M ≤ heightCoeff * onePlusLogAbsDiscriminant F := hDetProd.trans (mul_le_mul_of_nonneg_right hCoeffLe7 (by linarith))
-  have hJComparison : (d * heightCoeff * (X₀ + 1) + heightCoeff + X₀ + 1 + A * K₁' * (C₀ + 1) + powerBound) * J = Y * J := by rw [hYDef]; ring
+  have hYJEq : (d * heightCoeff * (X₀ + 1) + heightCoeff + X₀ + 1 + A * K₁' * (C₀ + 1) + powerBound) * J = Y * J := by rw [hYEq]; ring
   have hp1 : 0 ≤ d * heightCoeff * ((X₀ + 1) * J) := by positivity
   have hp2 : 0 ≤ heightCoeff * J := by positivity
   have hp3 : 0 ≤ A * K₁' * ((C₀ + 1) * J) := by positivity
-  have hFourBound : 0 ≤ powerBound * J := by positivity
+  have hPowJNonneg : 0 ≤ powerBound * J := by positivity
   have hxB : logHouse x ≤ Y * J := by
     have h1 := logHouse_le_logHouse_mul_add additionLawsExistIff x U hU
     rw [mul_comm x U, ← hMatrixAux, hd'] at h1
     have h2 := logHouse_mul_le2 additionLawsExistIff M L₀
     have h3 : ((d : ℝ) - 1) * logHouse U ≤ d * (heightCoeff * ((X₀ + 1) * J)) := by
       have h5 := logHouse_nonneg2 additionLawsExistIff U
-      have h6 : ((d : ℝ) - 1) * logHouse U ≤ (d - 1) * (heightCoeff * ((X₀ + 1) * J)) :=
-        mul_le_mul_of_nonneg_left hUComp (by linarith)
+      have hHeight26 : ((d : ℝ) - 1) * logHouse U ≤ (d - 1) * (heightCoeff * ((X₀ + 1) * J)) :=
+        mul_le_mul_of_nonneg_left hUBound (by linarith)
       have h7 : 0 ≤ heightCoeff * ((X₀ + 1) * J) := by positivity
       linarith
-    have h4 : heightCoeff * onePlusLogAbsDiscriminant F ≤ heightCoeff * J := mul_le_mul_of_nonneg_left hIndexJ hProdNonneg14
+    have h4 : heightCoeff * onePlusLogAbsDiscriminant F ≤ heightCoeff * J := mul_le_mul_of_nonneg_left hJBound hHeightNonneg
     linarith
-  obtain ⟨g, μ, hxg, hg, hμ⟩ := hCastEq F hd L₀ L x (Y * J) hLogEstimate (by linarith) (by linarith)
-    (fun f => (hBAux7 f).trans (by linarith)) hxB hxI
-  have auxiliaryBlockCompatibility : (M : F) * Θ = U * (∑ f, (g f : F) * n₀ f ^ A / β f + μ * Θ) := by
+  obtain ⟨g, μ, hxg, hg, hμ⟩ := hReduce F hd L₀ L x (Y * J) hLZeroNe (by linarith) (by linarith)
+    (fun f => (hLogLLe f).trans (by linarith)) hxB hxI
+  have hMThetaEq : (M : F) * Θ = U * (∑ f, (g f : F) * n₀ f ^ A / β f + μ * Θ) := by
     have h := congrArg (fun t : 𝓞 F => (t : F)) hMatrixAux
     simp only [hxg, map_add, map_sum, map_mul, ← RingOfIntegers.coe_eq_algebraMap] at h
     rw [hLZeroEq] at h
-    simp only [hLAuxiliary2] at h
+    simp only [hLApply] at h
     have hs : ∑ f, (g f : F) * ((n₀ f : F) ^ A * (commonDen * (β f)⁻¹)) = commonDen * ∑ f, (g f : F) * n₀ f ^ A / β f := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun f _ => by ring
@@ -318,73 +318,73 @@ theorem assemble_lattice_convolution : LatticeConvolutionFromComponents := by
     linear_combination h
   obtain ⟨S₁, hS₁⟩ := exists_finset_finitePlace_eq_one2 (fun f => (n₀ f : F)) hNZeroCastNe
   obtain ⟨S₂, hS₂⟩ := exists_finset_finitePlace_eq_one2 β fun f => (hβ f).1
-  obtain ⟨S₃, hApplied7⟩ := exists_finset_finitePlace_eq_one2 (fun _ : Unit => (commonDen : F)) fun _ => hDenCastNe
+  obtain ⟨S₃, hSThree⟩ := exists_finset_finitePlace_eq_one2 (fun _ : Unit => (commonDen : F)) fun _ => hDenCastNe
   obtain ⟨S, hS⟩ : ∃ S : Finset (FinitePlace F), ∀ w, w ∉ S →
       (∀ f, w (n₀ f : F) = 1) ∧ (∀ f, w (β f) = 1) ∧ w (commonDen : F) = 1 := by
     refine ⟨S₁ ∪ S₂ ∪ S₃, fun w hw => ?_⟩
     simp only [Finset.mem_union, not_or] at hw
-    exact ⟨hS₁ w hw.1.1, hS₂ w hw.1.2, hApplied7 w hw.2 ()⟩
-  have hFAux3 : ∑ᶠ w : FinitePlace F, Real.log (w (L (b w) : F)) = A * ∑ w ∈ S, Real.log (w (n₀ (b w) : F)) +
+    exact ⟨hS₁ w hw.1.1, hS₂ w hw.1.2, hSThree w hw.2 ()⟩
+  have hLogSumEq : ∑ᶠ w : FinitePlace F, Real.log (w (L (b w) : F)) = A * ∑ w ∈ S, Real.log (w (n₀ (b w) : F)) +
       ∑ w ∈ S, Real.log (w (commonDen : F)) - ∑ w ∈ S, Real.log (w (β (b w))) := by
     rw [finsum_eq_sum_of_zero_off (S := S) _ fun w hw => by
-      rw [hLAuxiliary2, finite_place_log_pow_mul_inv w _ _ _ A (hNZeroCastNe _) hDenCastNe (hβ _).1, (hS w hw).1, (hS w hw).2.1, (hS w hw).2.2]
+      rw [hLApply, finite_place_log_pow_mul_inv w _ _ _ A (hNZeroCastNe _) hDenCastNe (hβ _).1, (hS w hw).1, (hS w hw).2.1, (hS w hw).2.2]
       simp]
     rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun w _ => by rw [hLAuxiliary2, finite_place_log_pow_mul_inv w _ _ _ A (hNZeroCastNe _) hDenCastNe (hβ _).1]
-  have hProdBound := product F (commonDen : F) hDenCastNe
-  rw [finsum_eq_sum_of_zero_off (S := S) _ fun w hw => by rw [(hS w hw).2.2, Real.log_one]] at hProdBound
+    exact Finset.sum_congr rfl fun w _ => by rw [hLApply, finite_place_log_pow_mul_inv w _ _ _ A (hNZeroCastNe _) hDenCastNe (hβ _).1]
+  have hProduct := product F (commonDen : F) hDenCastNe
+  rw [finsum_eq_sum_of_zero_off (S := S) _ fun w hw => by rw [(hS w hw).2.2, Real.log_one]] at hProduct
   have habs := absNorm F φ (Ideal.span (insert L₀ (Set.range L))) L
     (fun f => ⟨Ideal.subset_span (Set.mem_insert_of_mem _ ⟨f, rfl⟩), hL f⟩) b
   have hFn := selected_finite_place_log_sum_lower S n₀ z b K₁ hb (fun f => (hn₀ f).2.2.2) fun w hw => (hS w hw).1
-  rw [← hcEq] at hFn
+  rw [← hcCard] at hFn
   have hP : integerLogHeight (Algebra.norm ℤ L₀) =
       ∑ v : InfinitePlace F, v.mult * Real.log (v (commonDen : F)) + ∑ v : InfinitePlace F, v.mult * Real.log (v Θ) := by
-    rw [integerLogHeight_norm_eq_sum_log additionLawsExistIff L₀ hLogEstimate, ← Finset.sum_add_distrib]
+    rw [integerLogHeight_norm_eq_sum_log additionLawsExistIff L₀ hLZeroNe, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun v _ => by rw [hLZeroEq, infinite_place_log_mul v _ _ hDenCastNe hΘ]; ring
   have hQR : ∑ v : InfinitePlace F, v.mult * (Real.log (v Θ) + Real.log (v (β (a v)))) =
       ∑ v : InfinitePlace F, v.mult * Real.log (v Θ) + ∑ v : InfinitePlace F, v.mult * Real.log (v (β (a v))) := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun v _ => by ring
-  have hValEq : negativeLocalLogSum β a b =
+  have hDefEq : negativeLocalLogSum β a b =
       -(∑ v : InfinitePlace F, v.mult * Real.log (v (β (a v))) + ∑ w ∈ S, Real.log (w (β (b w)))) := by
     rw [negativeLocalLogSum, finsum_eq_sum_of_zero_off (S := S) _ fun w hw => by rw [(hS w hw).2.1, Real.log_one]]
-  have hLogDiscrNonneg2 : 0 ≤ onePlusLogAbsDiscriminant F := by linarith
+  have hlDNonneg : 0 ≤ onePlusLogAbsDiscriminant F := by linarith
   have hAF : -(A * (c * (K₁' * onePlusLogAbsDiscriminant F))) ≤ A * ∑ w ∈ S, Real.log (w (n₀ (b w) : F)) := by
     have h1 : c * (K₁ * onePlusLogAbsDiscriminant F) ≤ c * (K₁' * onePlusLogAbsDiscriminant F) :=
-      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hKIncl hLogDiscrNonneg2) hc
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hKOneLe hlDNonneg) hc
     have h2 := mul_le_mul_of_nonneg_left
       (show -(c * (K₁' * onePlusLogAbsDiscriminant F)) ≤ ∑ w ∈ S, Real.log (w (n₀ (b w) : F)) by linarith) hA
     linarith
-  have hCoeffMulLe2 : prodCoeff * onePlusLogAbsDiscriminant F ≤ heightCoeff * onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right hCoeffLe7 hLogDiscrNonneg2
-  have hCoeffBound : ((IsJetNondegenerate : ℝ) + heightCoeff + A * c * K₁') * onePlusLogAbsDiscriminant F ≤ ⌈FormAlgebra⌉₊ * onePlusLogAbsDiscriminant F :=
-    mul_le_mul_of_nonneg_right (by linarith) hLogDiscrNonneg2
-  have hAbsNormNeZero : ∀ t : ℝ, t ≤ FormAlgebra → t * J ≤ ⌈FormAlgebra⌉₊ * J := fun t ht => mul_le_mul_of_nonneg_right (ht.trans hLeCeil4) hJNonneg
+  have hCoeffMulLe2 : prodCoeff * onePlusLogAbsDiscriminant F ≤ heightCoeff * onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right hCoeffLe7 hlDNonneg
+  have hCoeffLe : ((nondegBound : ℝ) + heightCoeff + A * c * K₁') * onePlusLogAbsDiscriminant F ≤ ⌈boundN⌉₊ * onePlusLogAbsDiscriminant F :=
+    mul_le_mul_of_nonneg_right (by linarith) hlDNonneg
+  have hCeilMul : ∀ t : ℝ, t ≤ boundN → t * J ≤ ⌈boundN⌉₊ * J := fun t ht => mul_le_mul_of_nonneg_right (ht.trans hLeCeil4) hJNonneg
   have hYJNonneg : 0 ≤ Y * J := by positivity
-  have hgEq2 : ∀ f, logHouse (g f) ≤ ⌈FormAlgebra⌉₊ * J := fun f => by
-    have h2 : ModelDimensionFormula * (Y * J) ≤ upperCoeff * (Y * J) := mul_le_mul_of_nonneg_right hLeK2 hYJNonneg
-    have h3 := hAbsNormNeZero (upperCoeff * Y) (by linarith)
+  have hgLog : ∀ f, logHouse (g f) ≤ ⌈boundN⌉₊ * J := fun f => by
+    have h2 : dimBound * (Y * J) ≤ upperCoeff * (Y * J) := mul_le_mul_of_nonneg_right hLeK2 hYJNonneg
+    have h3 := hCeilMul (upperCoeff * Y) (by linarith)
     linarith [hg f]
-  have hMuLt2 : logHouse μ ≤ ⌈FormAlgebra⌉₊ * J := by
-    have h2 : ModelDimensionFormula * (Y * J) ≤ upperCoeff * (Y * J) := mul_le_mul_of_nonneg_right hLeK2 hYJNonneg
-    have h3 := hAbsNormNeZero (upperCoeff * Y) (by linarith)
+  have hMuLog : logHouse μ ≤ ⌈boundN⌉₊ * J := by
+    have h2 : dimBound * (Y * J) ≤ upperCoeff * (Y * J) := mul_le_mul_of_nonneg_right hLeK2 hYJNonneg
+    have h3 := hCeilMul (upperCoeff * Y) (by linarith)
     linarith
-  have hLogLe28 : logHouse U ≤ ⌈FormAlgebra⌉₊ * J := by
-    have h3 := hAbsNormNeZero (heightCoeff * (X₀ + 1)) (by linarith)
+  have hULog : logHouse U ≤ ⌈boundN⌉₊ * J := by
+    have h3 := hCeilMul (heightCoeff * (X₀ + 1)) (by linarith)
     linarith
-  have hMN : logHouse M ≤ ⌈FormAlgebra⌉₊ * onePlusLogAbsDiscriminant F := hLogMBound.trans (mul_le_mul_of_nonneg_right (by linarith) hLogDiscrNonneg2)
+  have hMN : logHouse M ≤ ⌈boundN⌉₊ * onePlusLogAbsDiscriminant F := hLogMBound.trans (mul_le_mul_of_nonneg_right (by linarith) hlDNonneg)
   refine ⟨fun f s => cond s (n₁ f) (n₀ f), fun f s i => cond s (w₁ f i) (w₀ f i), y, g, U, M, μ, ν, ν', ?_,
-    fun f => ⟨hy f, hgEq2 f⟩, hNuLe3.trans (hAbsNormNeZero IsJetNondegenerate (by linarith)), hNuPrime.trans (hAbsNormNeZero IsJetNondegenerate (by linarith)), hU, hLogLe28, hM, hMN,
-    hMuLt2, ?_, ?_, ?_⟩
+    fun f => ⟨hy f, hgLog f⟩, hNuBound.trans (hCeilMul nondegBound (by linarith)), hNuPrime.trans (hCeilMul nondegBound (by linarith)), hU, hULog, hM, hMN,
+    hMuLog, ?_, ?_, ?_⟩
   · intro f s
     cases s
-    · exact ⟨(hn₀ f).1, (hLogNZeroLeT f).trans hTν, fun i => ⟨hw₀ f i, (hWZero2 f i).trans hTν⟩⟩
+    · exact ⟨(hn₀ f).1, (hLogNZeroLeT f).trans hTν, fun i => ⟨hw₀ f i, (hwLe f i).trans hTν⟩⟩
     · exact hn₁ f
   · simp only [Bool.cond_true]
-    rw [← hThetaEq3]
+    rw [← hThetaEq]
     exact hΘ
   · simp only [Bool.cond_true, Bool.cond_false]
-    rw [← hThetaEq3]
-    exact auxiliaryBlockCompatibility
+    rw [← hThetaEq]
+    exact hMThetaEq
   · linarith
 
-end ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution
+end ArithmeticCore.ExtendedVars.Constants2.LatticeConvolution

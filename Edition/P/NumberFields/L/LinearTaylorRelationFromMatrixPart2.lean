@@ -36,9 +36,9 @@ private theorem constant_coeff_taylor_eq_aeval {σ R : Type*} [CommRing R] (s : 
 
 theorem linear_taylor_relation_of_matrix : linearJetFromMultiplicationMatrices := by
   intro F _ _ r n s i t ω L δ hω hL hδ μ hμ
-  have hT0 : ∀ P : MvPolynomial (Fin r) ℤ, (taylorExpansion s P).coeff 0 = aeval s P := fun P => by
+  have hCoeffZero : ∀ P : MvPolynomial (Fin r) ℤ, (taylorExpansion s P).coeff 0 = aeval s P := fun P => by
     exact constant_coeff_taylor_eq_aeval s P
-  have hKappaPos : ∀ j, aeval s (X i * ω j - ∑ k, C (t j k) * ω k) = 0 := fun j => by
+  have hEvalZero : ∀ j, aeval s (X i * ω j - ∑ k, C (t j k) * ω k) = 0 := fun j => by
     simp [hω j]
   have hsum : taylorExpansion s (∑ j, (X i * ω j - ∑ k, C (t j k) * ω k) * L j) =
       ∑ j, taylorExpansion s (X i * ω j - ∑ k, C (t j k) * ω k) * taylorExpansion s (L j) := by
@@ -49,10 +49,10 @@ theorem linear_taylor_relation_of_matrix : linearJetFromMultiplicationMatrices :
     subst h
     simp only [← constantCoeff_eq, map_sum, map_mul, constantCoeff_X, mul_zero]
     refine Finset.sum_eq_zero fun j _ => ?_
-    rw [constantCoeff_eq, hT0, hKappaPos, zero_mul]
-  · simp only [coeff_sum, coeff_mul_of_degree_one h, hT0, hKappaPos, zero_mul, zero_add]
+    rw [constantCoeff_eq, hCoeffZero, hEvalZero, zero_mul]
+  · simp only [coeff_sum, coeff_mul_of_degree_one h, hCoeffZero, hEvalZero, zero_mul, zero_add]
     have hμ0 : (0 : Fin r →₀ ℕ) ≠ μ := by rintro rfl; simp at h
-    have hLin2 : ∀ j, (taylorExpansion s (X i * ω j - ∑ k, C (t j k) * ω k)).coeff μ =
+    have hCoeff : ∀ j, (taylorExpansion s (X i * ω j - ∑ k, C (t j k) * ω k)).coeff μ =
         (if Finsupp.single i 1 = μ then aeval s (ω j) else 0) +
           s i * (taylorExpansion s (ω j)).coeff μ - ∑ k, (t j k : 𝓞 F) * (taylorExpansion s (ω k)).coeff μ := by
       intro j
@@ -61,7 +61,7 @@ theorem linear_taylor_relation_of_matrix : linearJetFromMultiplicationMatrices :
         simp [taylorExpansion]
       rw [e, coeff_sub, coeff_mul_of_degree_one h, coeff_sum]
       simp only [coeff_C_mul]
-      simp [coeff_C, coeff_X, hμ0, hT0]
+      simp [coeff_C, coeff_X, hμ0, hCoeffZero]
       ring
     have hr : (C δ : MvPolynomial (Fin r) (𝓞 F)).coeff 0 *
           (X i : MvPolynomial (Fin r) (𝓞 F)).coeff μ +
@@ -88,7 +88,7 @@ theorem linear_taylor_relation_of_matrix : linearJetFromMultiplicationMatrices :
           aeval s (L j) = (if Finsupp.single i 1 = μ then aeval s (ω j) else 0) * aeval s (L j) +
         (s i * (taylorExpansion s (ω j)).coeff μ -
           ∑ k, (t j k : 𝓞 F) * (taylorExpansion s (ω k)).coeff μ) * aeval s (L j) := fun j => by ring
-    rw [Finset.sum_congr rfl fun j _ => by rw [hLin2 j, hsplit j], Finset.sum_add_distrib, key,
+    rw [Finset.sum_congr rfl fun j _ => by rw [hCoeff j, hsplit j], Finset.sum_add_distrib, key,
       add_zero, hr]
     by_cases hi : Finsupp.single i 1 = μ <;> simp [hi, hδ]
 

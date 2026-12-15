@@ -99,7 +99,8 @@ theorem vanishing_bound_of_j_approximation (hT : KroneckerFrickeInputs) {K L : T
         ∃ x : M, ιM x = frickeScale k p * frickeFunction k p v τ₀)
     (q : HeightOneSpectrum (𝓞 K)) (hq : Ideal.absNorm q.asIdeal = l)
     (w : HeightOneSpectrum (𝓞 L)) (hw : w.asIdeal.comap (algebraMap (𝓞 K) (𝓞 L)) = q.asIdeal)
-    (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) (ϖ : K) (hϖ : projectiveVanishingOrder q ϖ = 1)
+    (w' : HeightOneSpectrum (𝓞 M)) (hw' : w'.asIdeal.comap (algebraMap (𝓞 L) (𝓞 M)) = w.asIdeal) (ϖ : K) (hϖ :
+        projectiveVanishingOrder q ϖ = 1)
     (s g : Fin 2) (hsg : s ≠ g) (hjs : jInv2 (W s) = 0 ∨ jInv2 (W s) = 1728)
     (τ₀ : Fin 2 → ℍ) (hTauLe5 : τ₀ s = τ s) (A₀ : Matrix (Fin 2) (Fin 2) ℤ) (hA₀ : A₀.det = l)
     (hAffineCompat : IsMobiusTransform A₀ (τ₀ g) (τ₀ g)) (j₀ : M) (hjZero : ιM j₀ = modularJ (τ₀ g))
@@ -157,8 +158,10 @@ theorem vanishing_bound_of_j_approximation (hT : KroneckerFrickeInputs) {K L : T
     constructor
     · rw [e₁, Valuation.map_sub_eq_of_lt_left _ (by rw [hxu]; exact hdiff), hxu]
     · rw [e₂, Valuation.map_sub_eq_of_lt_left _ (by rw [hjMapSub1728Unit]; exact hdiff), hjMapSub1728Unit]
-  obtain ⟨Q, eval_monomial_sum_zero_iff, hQ2, hIntegral8, htP, hRoot5, hbound⟩ := exists_auxiliary_polynomial_small_near hT ι p hp W hΔ e he τ hτ
-    hR ψ hψ ρ hρ l hl hLogBound10 hLogHeight2 ιM hCardLt hζ hExpFactor q hq w hw w' hw' s g hsg hjs τ₀ hTauLe5 A₀ hA₀ hAffineCompat j₀ hjZero
+  obtain ⟨Q, eval_monomial_sum_zero_iff, hQ2, hIntegral8, htP, hRoot5, hbound⟩ :=
+      exists_auxiliary_polynomial_small_near hT ι p hp W hΔ e he τ hτ
+    hR ψ hψ ρ hρ l hl hLogBound10 hLogHeight2 ιM hCardLt hζ hExpFactor q hq w hw w' hw' s g hsg hjs τ₀ hTauLe5
+        A₀ hA₀ hAffineCompat j₀ hjZero
     hMatch X₀ hXZero2 K₀ hSetProp hjUnit
   have hTauHalf : ∀ _ : Fin 2, modularJ (τ₀ g) ≠ 0 ∧ modularJ (τ₀ g) ≠ 1728 := by
     intro _
@@ -211,7 +214,8 @@ theorem vanishing_bound_of_j_approximation (hT : KroneckerFrickeInputs) {K L : T
     rintro rfl
     simp at htP
   have hPiAux11 : algebraMap L M (algebraMap K L ϖ) ≠ 0 := (map_ne_zero _).2 ((map_ne_zero _).2 hVarpiPos)
-  have key := vanishing_order_root_lower_bound hT.puiseuxBound w' (N * K₀) (fun _ => j₀) x Q' (algebraMap L M ρ * eval_monomial_sum_zero_iff) hQPrimeMonic
+  have key := vanishing_order_root_lower_bound hT.puiseuxBound w' (N * K₀) (fun _ =>
+      j₀) x Q' (algebraMap L M ρ * eval_monomial_sum_zero_iff) hQPrimeMonic
     (fun k => ⟨hjUnit.1.le, by simp only [hx]; split_ifs <;> simp [hxu, hjUnit.1]⟩)
     (fun i t => valuation_translate_coeff_le_one w' (Q'.coeff i)
       (fun t' => by rw [hcoeff]; exact valuation_aeval_X_coeff_le_one w' g _ (hIntegral8 i) t')
@@ -223,7 +227,8 @@ theorem vanishing_bound_of_j_approximation (hT : KroneckerFrickeInputs) {K L : T
       · exact hApprox2
       · simp)
     (mul_ne_zero hRhoAux18 hFactorNe4)
-  have hy : projectiveVanishingOrder w' (algebraMap L M ρ * eval_monomial_sum_zero_iff) = projectiveVanishingOrder w' (algebraMap L M ρ) := by
+  have hy : projectiveVanishingOrder w' (algebraMap L M ρ * eval_monomial_sum_zero_iff) =
+      projectiveVanishingOrder w' (algebraMap L M ρ) := by
     simp only [projectiveVanishingOrder, Valuation.map_mul, htP, mul_one]
   rw [hy, vanishing_order_algebra_map2 w w' hw' (algebraMap K L ϖ), vanishing_order_algebra_map2 w w' hw' ρ,
     vanishing_order_algebra_map2 q w hw ϖ, hϖ] at key

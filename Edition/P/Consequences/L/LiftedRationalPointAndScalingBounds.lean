@@ -15,15 +15,18 @@ public import P.Vojta.G.GrowthIterationAndJumpClosure
 
 noncomputable section
 namespace ArithmeticResults.Integral
-open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds ArithmeticResults.Curves2
+open NumberField Height Module Polynomial StatementData ArithmeticCore.V.Vojta ArithmeticResults.RelativeHeightBounds
+    ArithmeticResults.Curves2
 
 private lemma log_abs_discriminant_nonneg2 (F : Type) [Field F] [NumberField F] : 0 ≤ Real.log |(discr F : ℝ)| :=
   Real.log_nonneg (by
     rw [← Int.cast_abs]
     exact_mod_cast Int.one_le_abs (discr_ne_zero F))
 
-theorem scaled_height_le_of_many_points (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMassBounds : ExplicitWeightedMassHeightBounds)
-    (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeightBound G) {F : Type} [Field F] [NumberField F] {a b c : F}
+theorem scaled_height_le_of_many_points (importedMixedShimuraHeightsProof : WeightedMassHeightProperties)
+    (hExplicitMassBounds : ExplicitWeightedMassHeightBounds)
+    (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (fibre : UnrestrictedDenseHeightBound G) {F : Type}
+        [Field F] [NumberField F] {a b c : F}
     (hc : c ≠ 0) (hdisc : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0)
     (hN : ((2 * G (2 * 10 ^ 6) + 25 : ℕ) : ℕ∞) < (integralPointsAwayFrom a b c).encard) :
     ∃ u : F, u ≠ 0 ∧ ht (u ^ 4 * a) + ht (u ^ 6 * b) ≤
@@ -115,7 +118,8 @@ private lemma rational_count_bound_le_iterate {G : ℕ → ℕ} (hG : Good G) :
   have prodB := (hBounded2 5 0 _ _ (up 5 (hc 2400 (by norm_num)) (by norm_num))
     (hBounded2 4 0 _ _ (up 4 (hc 400 (by norm_num)) (by norm_num)) hFixX).2.1).1
   have scaled_C_zero_add_beta_le_C_zero_aux := (hBounded2 4 0 _ _ (up 4 (hc 2 (by norm_num)) (by norm_num)) hFixX).2.1
-  have b1 := (hBounded2 7 0 _ _ (hBounded2 6 0 _ _ prodB (up 6 scaled_C_zero_add_beta_le_C_zero_aux (by norm_num))).1 (up 7 (hc 10 (by norm_num)) (by norm_num))).1
+  have b1 := (hBounded2 7 0 _ _ (hBounded2 6 0 _ _ prodB (up 6 scaled_C_zero_add_beta_le_C_zero_aux (by norm_num))).1
+      (up 7 (hc 10 (by norm_num)) (by norm_num))).1
   have s1 := (hBounded2 7 0 _ _ (up 7 (hc 1 (by norm_num)) (by norm_num)) (up 7 prodB (by norm_num))).1
   have s2 := (hBounded2 8 0 _ _ s1 b1).1
   have hH := (hBounded2 9 0 _ _ (up 9 (hc 100 (by norm_num)) (by norm_num)) s2).2.1
@@ -128,8 +132,10 @@ private lemma rational_count_bound_le_iterate {G : ℕ → ℕ} (hG : Good G) :
   have tot := (hBounded2 13 0 _ _ (up 13 hAddTwenty (by norm_num)) gg).1
   exact max_le (up 99 hAddTwentyFive (by norm_num)) (up 99 tot (by norm_num))
 
-private lemma rational_integral_points_explicit_le (importedMixedShimuraHeightsProof : WeightedMassHeightProperties) (hExplicitMassBounds : ExplicitWeightedMassHeightBounds)
-    (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (facts : DiscriminantAndHeightCountBound G) (fibre : UnrestrictedDenseHeightBound G) {a b : ℚ}
+private lemma rational_integral_points_explicit_le (importedMixedShimuraHeightsProof : WeightedMassHeightProperties)
+    (hExplicitMassBounds : ExplicitWeightedMassHeightBounds)
+    (sum : FibreImpliesExplicitSmallMass) {G : ℕ → ℕ} (facts : DiscriminantAndHeightCountBound G) (fibre :
+        UnrestrictedDenseHeightBound G) {a b : ℚ}
     (hΔ : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) :
     (integralPointsAwayFrom a b 1).encard ≤ (max (2 * G (2 * 10 ^ 6) + 25) (2 * G (2 * 10 ^ 6) + 20 +
       (G (1 + 100 * (1 + (2400 + 400 * G (2 * 10 ^ 6 + 1)) + (2400 + 400 * G (2 * 10 ^ 6 + 1) +
@@ -144,7 +150,8 @@ private lemma rational_integral_points_explicit_le (importedMixedShimuraHeightsP
   have hd : finrank ℚ ℚ = 1 := finrank_self ℚ
   have hL : Real.log |(discr ℚ : ℝ)| = 0 := by rw [discr_rat]; simp
   have h1 : ht (1 : ℚ) = 0 := by simp [ht, logHeight₁_one]
-  obtain ⟨u, hu, hab⟩ := scaled_height_le_of_many_points importedMixedShimuraHeightsProof hExplicitMassBounds sum fibre one_ne_zero hΔ (not_le.1 hUpper)
+  obtain ⟨u, hu, hab⟩ := scaled_height_le_of_many_points importedMixedShimuraHeightsProof hExplicitMassBounds
+      sum fibre one_ne_zero hΔ (not_le.1 hUpper)
   rw [hd, hL, h1] at hab
   have hab' : ht (u ^ 4 * a) + ht (u ^ 6 * b) ≤ (B₀ : ℝ) := by
     have e : ((B₀ : ℕ) : ℝ) = 2400 + 400 * (G (2 * 10 ^ 6 + 1) : ℝ) := by simp only [B₀, X]; norm_cast
@@ -188,7 +195,8 @@ private lemma rational_integral_points_explicit_le (importedMixedShimuraHeightsP
     simp only [B₁, B₀, X] at this hab'
     push_cast at this hab' hp
     linarith
-  have hlo : {p ∈ integralPointsAwayFrom a b 1 | weightedPointHeight2 a b p.1 ≤ B₁}.encard ≤ G (1 + heightsBoundedBy) + G (1 + heightsBoundedBy) := by
+  have hlo : {p ∈ integralPointsAwayFrom a b 1 | weightedPointHeight2 a b p.1 ≤ B₁}.encard ≤ G (1 +
+      heightsBoundedBy) + G (1 + heightsBoundedBy) := by
     have hN := (facts ℚ).2 heightsBoundedBy
     rw [hd] at hN
     refine (encard_le_twice_scaled_x_encard _ (fun x => x ^ 3 + a * x + b) {x : ℚ | ht x ≤ heightsBoundedBy}
@@ -221,7 +229,8 @@ theorem lifted_rational_and_scaling_bounds : LiftedRationalAndScalingBounds := b
   refine ⟨fun a b hΔ hReductionBound => ?_, fun F _ _ a b c hc hΔ hN => ?_⟩
   · have hDiscrRatNe : 4 * (a : ℚ) ^ 3 + 27 * (b : ℚ) ^ 2 ≠ 0 := by exact_mod_cast hΔ
     refine (Set.encard_le_encard (minimal_model_points_subset                        hReductionBound)).trans
-      ((rational_integral_points_explicit_le importedMixedShimuraHeightsProof hExplicitMassBounds sum                              facts fibre hDiscrRatNe).trans ?_)
+      ((rational_integral_points_explicit_le importedMixedShimuraHeightsProof hExplicitMassBounds
+          sum                              facts fibre hDiscrRatNe).trans ?_)
     exact_mod_cast (rational_count_bound_le_iterate hG).trans (hlift.2 0)
   · obtain ⟨u, hu, h⟩ := scaled_height_le_of_many_points importedMixedShimuraHeightsProof hExplicitMassBounds sum fibre hc hΔ
       (lt_of_le_of_lt (by exact_mod_cast hPhiAux2) hN)

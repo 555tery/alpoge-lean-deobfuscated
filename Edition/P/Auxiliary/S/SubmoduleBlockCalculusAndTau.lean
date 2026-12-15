@@ -139,7 +139,8 @@ theorem sigmaTensor_sum_elim (U : ι → A.M.Sub Unit) (U' : κ → A.M.Sub Unit
     LocalModels.productSub (Sum.elim U U') = blockSum2 (LocalModels.productSub U) (LocalModels.productSub U') :=
   sub_ext fun y => by simp only [mem_sigmaTensor_iff, mem_blockSum, Sum.forall]; rfl
 
-theorem int_image_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (s * t) S = commutant_bound_of_pow_sub s (commutant_bound_of_pow_sub t S) := by
+theorem int_image_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (s * t) S =
+    commutant_bound_of_pow_sub s (commutant_bound_of_pow_sub t S) := by
   have h : intMatrixCast ℚ (s * t) = intMatrixCast ℚ s * intMatrixCast ℚ t := Matrix.map_mul (f := Int.castRingHom ℚ)
   refine sub_ext fun y => ?_
   simp only [mem_map2, h, arithmeticAction_mul_apply]
@@ -150,7 +151,8 @@ theorem int_image_one [DecidableEq ι] (S : A.M.Sub ι) : commutant_bound_of_pow
     ext i; simp [arithmeticAction_apply, Matrix.one_apply]
   exact sub_ext fun y => by simp only [mem_map2, h, exists_eq_right]
 
-theorem int_image_smul_of_ne_zero {q : ℤ} (hq : q ≠ 0) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : commutant_bound_of_pow_sub (q • t) S = commutant_bound_of_pow_sub t S := by
+theorem int_image_smul_of_ne_zero {q : ℤ} (hq : q ≠ 0) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
+    commutant_bound_of_pow_sub (q • t) S = commutant_bound_of_pow_sub t S := by
   have h (x : ι → A.M.W) : act2 A.M.W (intMatrixCast ℚ (q • t)) x = act2 A.M.W (intMatrixCast ℚ t) ((q : ℚ) • x) := by
     ext k; simp [arithmeticAction_apply, smul_smul, mul_comm]
   have hq' : (q : ℚ) ≠ 0 := by exact_mod_cast hq
@@ -168,7 +170,8 @@ theorem int_image_reindex_rows (t : Matrix κ ι ℤ) (f : κ ≃ κ') (S : A.M.
   rw [Equiv.comp_symm_eq]
 
 theorem map_blockDiagonal_directSum (t : Matrix κ ι ℤ) (t' : Matrix κ' ι' ℤ) (S : A.M.Sub ι) (S' : A.M.Sub ι') :
-    commutant_bound_of_pow_sub (Matrix.fromBlocks t 0 0 t') (blockSum2 S S') = blockSum2 (commutant_bound_of_pow_sub t S) (commutant_bound_of_pow_sub t' S') := by
+    commutant_bound_of_pow_sub (Matrix.fromBlocks t 0 0 t') (blockSum2 S S') = blockSum2 (commutant_bound_of_pow_sub t S)
+        (commutant_bound_of_pow_sub t' S') := by
   have h : intMatrixCast ℚ (Matrix.fromBlocks t 0 0 t') = Matrix.fromBlocks (intMatrixCast ℚ t) 0 0 (intMatrixCast ℚ t') := by
     simp [Matrix.fromBlocks_map]
   refine sub_ext fun y => ?_
@@ -181,7 +184,8 @@ theorem map_blockDiagonal_directSum (t : Matrix κ ι ℤ) (t' : Matrix κ' ι' 
     rw [Sum.elim_comp_inl, Sum.elim_comp_inr, e, e', Sum.elim_comp_inl_inr]
 
 theorem fst_projection_shuffle_blockSum (X : A.M.Sub (ι ⊕ κ)) (Y : A.M.Sub (ι' ⊕ κ')) :
-    sharp_inequalities_and_all_degrees (perm_matrix (.sumSumSumComm ι κ ι' κ') (blockSum2 X Y)) = blockSum2 (sharp_inequalities_and_all_degrees X) (sharp_inequalities_and_all_degrees Y) := by
+    sharp_inequalities_and_all_degrees (perm_matrix (.sumSumSumComm ι κ ι' κ') (blockSum2 X Y)) =
+        blockSum2 (sharp_inequalities_and_all_degrees X) (sharp_inequalities_and_all_degrees Y) := by
   refine sub_ext fun y => ?_
   simp only [mem_fstProjection, mem_reindex, mem_blockSum]
   have e₁ (z : κ ⊕ κ' → A.M.W) : (Sum.elim y z ∘ Equiv.sumSumSumComm ι κ ι' κ') ∘ .inl =
@@ -215,7 +219,8 @@ theorem app_blockSum (φ : A.M.toSubmoduleModel.Hom A.M.toSubmoduleModel) (S : A
 theorem tau_nonneg (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : A.Generated S) : 0 ≤ A.tau2 t S := by
   rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated t h)]; exact ENNReal.toReal_nonneg
 
-theorem tau_act (g : finiteRenamingGroup CoordSlot) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.tau2 t ((A.act.hom g).app ι S) = A.tau2 t S := by
+theorem tau_act (g : finiteRenamingGroup CoordSlot) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
+    A.tau2 t ((A.act.hom g).app ι S) = A.tau2 t S := by
   simp only [tau2, localDefect_eq_toReal, extendedLocalDefect_renaming]
 
 theorem tau_reindex (e : ι ≃ ι') (f : κ ≃ κ') (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
@@ -224,14 +229,17 @@ theorem tau_reindex (e : ι ≃ ι') (f : κ ≃ κ') (t : Matrix κ ι ℤ) (S 
 
 theorem tau_fromBlocks (t : Matrix κ ι ℤ) (t' : Matrix κ' ι' ℤ) {S : A.M.Sub ι} {S' : A.M.Sub ι'} (h : A.Generated S)
     (h' : A.Generated S') : A.tau2 (Matrix.fromBlocks t 0 0 t') (blockSum2 S S') = A.tau2 t S + A.tau2 t' S' := by
-  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ (generated_direct_sum h h')), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h'),
+  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ (generated_direct_sum h h')),
+      tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau
+      (matrix_cost_ne_top_of_generated _ h'),
     ← ENNReal.toReal_add (matrix_cost_ne_top_of_generated _ h) (matrix_cost_ne_top_of_generated _ h')]
   simp only [globalMapDefect, extendedLocalDefect_blockDiagonal, mul_add, ENNReal.tsum_add]
 
 theorem tau_mul_le (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) {S : A.M.Sub ι} (h : A.Generated S) :
     A.tau2 (s * t) S ≤ A.tau2 s (commutant_bound_of_pow_sub t S) + A.tau2 t S := by
   have h' : A.Generated (commutant_bound_of_pow_sub t S) := generated_map _ h
-  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h'),
+  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau
+      (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h'),
     ← ENNReal.toReal_add (matrix_cost_ne_top_of_generated _ h') (matrix_cost_ne_top_of_generated _ h)]
   refine ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨matrix_cost_ne_top_of_generated _ h', matrix_cost_ne_top_of_generated _ h⟩) ?_
   simp only [globalMapDefect, ← ENNReal.tsum_add, ← mul_add]
@@ -259,7 +267,8 @@ theorem tau_smul {q : ℕ} (hq : 1 ≤ q) {t : Matrix κ ι ℤ} (ht : Function.
   have hq' : (q : ℤ) ≠ 0 := by omega
   have h0 : 0 ≤ FiniteRankModel.size2 S * Real.log q :=
     mul_nonneg ENNReal.toReal_nonneg (Real.log_nonneg (by exact_mod_cast hq))
-  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), extendedTau_smul hq', dim_commutant ht,
+  rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ h), tau_eq_toReal_extendedTau
+      (matrix_cost_ne_top_of_generated _ h), extendedTau_smul hq', dim_commutant ht,
     ENNReal.toReal_add (matrix_cost_ne_top_of_generated _ h) ENNReal.ofReal_ne_top, Int.cast_natCast, Nat.abs_cast,
     ENNReal.toReal_ofReal h0]
 

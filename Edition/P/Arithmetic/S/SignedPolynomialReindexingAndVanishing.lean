@@ -89,20 +89,20 @@ variable {α : Type} [Primcodable α]
 
 theorem computable_reindex {ρ : α × ℕ → ℕ} {c : α → SearchProcedure2} (hρ : Computable ρ) (hc : Computable c) :
     Computable fun a => renameVars2 (fun j => ρ (a, j)) (c a) :=
-  squareSlot.tailComplementSum.map hc (h := fun a m => (m.1, m.2.map fun j => ρ (a, j)))
-    ((Computable.fst.comp Computable.snd).pair (squareSlot.tailComplementSum.map (Computable.snd.comp Computable.snd)
+  Computable2.tailComplementSum.map hc (h := fun a m => (m.1, m.2.map fun j => ρ (a, j)))
+    ((Computable.fst.comp Computable.snd).pair (Computable2.tailComplementSum.map (Computable.snd.comp Computable.snd)
       (h := fun x j => ρ (x.1, j)) (hρ.comp ((Computable.fst.comp Computable.fst).pair Computable.snd))))
 
 theorem computable_map_reindex {ρ : α × ℕ → ℕ} {E : α → List SearchProcedure2} (hρ : Computable ρ) (hE : Computable E) :
     Computable fun a => (E a).map (renameVars2 fun j => ρ (a, j)) :=
-  squareSlot.tailComplementSum.map hE (h := fun a c => renameVars2 (fun j => ρ (a, j)) c)
+  Computable2.tailComplementSum.map hE (h := fun a c => renameVars2 (fun j => ρ (a, j)) c)
     (computable_reindex (ρ := fun p : (α × SearchProcedure2) × ℕ => ρ (p.1.1, p.2))
       (hρ.comp ((Computable.fst.comp Computable.fst).pair Computable.snd)) Computable.snd)
 
 theorem computable_pre {t : ℕ} {c : α → SearchProcedure2} (hc : Computable c) : Computable fun a => pre t (c a) :=
-  squareSlot.tailComplementSum.map hc (h := fun _ m => (m.1, t :: m.2))
+  Computable2.tailComplementSum.map hc (h := fun _ m => (m.1, t :: m.2))
     ((Computable.fst.comp Computable.snd).pair
-      (squareSlot.tailComplementSum.prepend (Computable.snd.comp Computable.snd) (Computable.const t)))
+      (Computable2.tailComplementSum.prepend (Computable.snd.comp Computable.snd) (Computable.const t)))
 
 end Computability
 

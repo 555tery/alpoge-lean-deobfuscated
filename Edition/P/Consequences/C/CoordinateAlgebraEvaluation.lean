@@ -21,11 +21,15 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisDat
   {P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ ι)} (Y : IndependentDifferentialExtension P)
   {A : Type} [CommRing A] [Algebra k A] [Algebra P.L A] [IsScalarTower k P.L A] (φ : K →ₐ[k] A)
 
-theorem restrictCoordinates_mul (f g : coordinateSubalgebra Y) : polynomialCoordinates Y (f * g) = productCoordinates 𝓑 (polynomialCoordinates Y f) (polynomialCoordinates Y g) :=
-  polynomial_coordinates_eq_of_basis_eval Y (by rw [← basis_eval_mul_basis_eval, weightedGeneratorSum_restrictCoordinates, weightedGeneratorSum_restrictCoordinates]; rfl)
+theorem restrictCoordinates_mul (f g : coordinateSubalgebra Y) : polynomialCoordinates Y (f * g) =
+    productCoordinates 𝓑 (polynomialCoordinates Y f) (polynomialCoordinates Y g) :=
+  polynomial_coordinates_eq_of_basis_eval Y (by rw [← basis_eval_mul_basis_eval, weightedGeneratorSum_restrictCoordinates,
+      weightedGeneratorSum_restrictCoordinates]; rfl)
 
-theorem restrict_coordinates_add (f g : coordinateSubalgebra Y) : polynomialCoordinates Y (f + g) = polynomialCoordinates Y f + polynomialCoordinates Y g :=
-  polynomial_coordinates_eq_of_basis_eval Y (by rw [weightedGeneratorSum_add, weightedGeneratorSum_restrictCoordinates, weightedGeneratorSum_restrictCoordinates]; rfl)
+theorem restrict_coordinates_add (f g : coordinateSubalgebra Y) : polynomialCoordinates Y (f + g) =
+    polynomialCoordinates Y f + polynomialCoordinates Y g :=
+  polynomial_coordinates_eq_of_basis_eval Y (by rw [weightedGeneratorSum_add, weightedGeneratorSum_restrictCoordinates,
+      weightedGeneratorSum_restrictCoordinates]; rfl)
 
 theorem restrictCoordinates_algebraMap (c : P.L) :
     polynomialCoordinates Y (algebraMap P.L (coordinateSubalgebra Y) c) = fun l => if l = 0 then C c else 0 :=
@@ -70,7 +74,8 @@ theorem evalPolynomialOverMv_comp {A' : Type} [CommRing A'] [Algebra k A'] [Alge
 
 def coordinateEvaluation (p : 𝓑.Index2 ⊕ ι) : coordinateSubalgebra Y →ₐ[P.L] P.L := evaluationHom Y (P.x p)
 
-def ev_add_taylor (p : 𝓑.Index2 ⊕ ι) : coordinateSubalgebra Y →ₐ[P.L] PowerSeries P.L := evaluationHom Y (TaylorSeriesHom.taylorSeriesHom 𝓑.D (P.x p))
+def ev_add_taylor (p : 𝓑.Index2 ⊕ ι) : coordinateSubalgebra Y →ₐ[P.L] PowerSeries P.L :=
+    evaluationHom Y (TaylorSeriesHom.taylorSeriesHom 𝓑.D (P.x p))
 
 theorem constantCoeff_taylor_eq_value (p : 𝓑.Index2 ⊕ ι) (f : coordinateSubalgebra Y) :
     PowerSeries.constantCoeff (ev_add_taylor Y p f) = coordinateEvaluation Y p f := by

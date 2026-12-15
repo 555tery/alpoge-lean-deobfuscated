@@ -54,7 +54,8 @@ def newtonSolution (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (m : �
 omit [Fact p.Prime] [CharP K p] [Algebra K F] [IsScalarTower K (MvPolynomial (Fin s) K) F] in
 theorem translate_lift_congr (m : ℕ) {e e' : ℕ → Fin s → Construction6.WittChartPoly F s m} {k : ℕ}
     (h : ∀ n < k, e n = e' n) (l : Fin s) :
-    EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e l) = EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e' l) := by
+    EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e l) =
+        EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m e' l) := by
   refine WittVector.ext fun n => ?_
   rw [WittDegree.DegreeBounds2.coeff_translateWitt, WittDegree.DegreeBounds2.coeff_translateWitt]
   split_ifs with hn
@@ -362,7 +363,8 @@ theorem newtonSolution_eval_spec (f : Fin s → MvPolynomial (Fin s) (WittVector
     · rw [map_zero]
   have hL := witt_eval_coeff_succ_expansion p (constantLift p K L) x
   have hPhiEval : ∀ l, φ ((eval₂ (constantLift p K (Construction6.WittChartPoly F s m))
-      (fun l' => EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m (newtonSolution (F := F) p f m) l')) (f l)).coeff (k + 1)) =
+      (fun l' => EquivariantBasisChanges.translateWitt k (wittLiftVector (K := K) p m (newtonSolution (F :=
+          F) p f m) l')) (f l)).coeff (k + 1)) =
       (eval₂ (constantLift p K L) (fun l' => EquivariantBasisChanges.translateWitt k (x l')) (f l)).coeff (k + 1) := by
     intro l
     rw [← WittVector.map_coeff, eval₂_comp_left]
@@ -381,7 +383,8 @@ theorem newtonSolution_eval_spec (f : Fin s → MvPolynomial (Fin s) (WittVector
     change (eval₂ (constantLift p K L) x (f l)).coeff (k + 1) - _ = _
     rw [h]
     ring
-  have hAdjugate : ((reducedJacobian p f).adjugate.map phiAlg2) * ((reducedJacobian p f).map phiAlg2) = phiAlg2 (reducedJacobian p f).det • 1 := by
+  have hAdjugate : ((reducedJacobian p f).adjugate.map phiAlg2) * ((reducedJacobian p f).map phiAlg2) =
+      phiAlg2 (reducedJacobian p f).det • 1 := by
     have h := congrArg (RingHom.mapMatrix phiAlg2) (Matrix.adjugate_mul (reducedJacobian p f))
     rw [map_mul] at h
     refine h.trans ?_

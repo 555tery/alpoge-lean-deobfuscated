@@ -118,7 +118,8 @@ theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c
     ∃ (s t : 𝓞 F) (M₀ : ℤ), M₀ ≠ 0 ∧ s * a + t * c = M₀ ∧
       Real.log |(M₀ : ℝ)| ≤ Real.log (Ideal.absNorm (Ideal.span {a, c}) : ℝ) +
         bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
-      ArithmeticCore.HeightElimination.logHouse s ≤ finrank ℚ F * ArithmeticCore.HeightElimination.logHouse c + bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+      ArithmeticCore.HeightElimination.logHouse s ≤ finrank ℚ F * ArithmeticCore.HeightElimination.logHouse c +
+          bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   obtain ⟨θ, hθ, hHouseBound⟩ := NumberFieldBounds.exists_integral_generator_house_le F
   obtain ⟨pb, hpb⟩ := NumberFieldBounds.exists_powerBasis_of_adjoin_eq_top (θ : F) hθ
   obtain ⟨n, hn⟩ := NumberFieldBounds.exists_int_discr_of_integral_gen pb (hpb ▸ θ.isIntegral_coe)
@@ -141,7 +142,8 @@ theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c
   obtain ⟨s, w, hSProp, hs⟩ := exists_small_powerBasis_remainder θ pb hpb n hn s₀
     (Ideal.absNorm (Ideal.span {c}) : ℤ) (by exact_mod_cast Nat.pos_of_ne_zero hNormCNe)
   push_cast at hSProp hs
-  have hLogHLe : Real.log H ≤ (d + 3) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := log_max_le_degree_mul_lD hHouseBound
+  have hLogHLe : Real.log H ≤ (d + 3) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
+      log_max_le_degree_mul_lD hHouseBound
   have hOneLeLD : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
     unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
     linarith [Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F) :

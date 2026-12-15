@@ -17,16 +17,19 @@ namespace AuxiliaryTheory.PrimeCoordinates.FiltrationIntegration
 open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M}
 
-theorem sum_certificate_middle_unique {X Y Y' Z : EquivariantFiltrationPair a} (h : IsCompatibleDecomposition X Y Z) (h' : IsCompatibleDecomposition X Y' Z) : Eqv Y Y' :=
+theorem sum_certificate_middle_unique {X Y Y' Z : EquivariantFiltrationPair a} (h : IsCompatibleDecomposition X Y Z)
+    (h' : IsCompatibleDecomposition X Y' Z) : Eqv Y Y' :=
   ⟨h.cancel_left2.1.trans h'.cancel_left2.1.symm, h.cancel_left2.2.trans h'.cancel_left2.2.symm⟩
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] [IsAlgClosed K] (hM : M.mass2 = 1)
 include hM
-theorem extremal_difference_pairing_eq {P R R' V V' : EquivariantFiltrationPair a} (hP : P.IsExtremal) (hR : R.IsExtremal) (hV : IsCompatibleDecomposition P V R)
+theorem extremal_difference_pairing_eq {P R R' V V' : EquivariantFiltrationPair a} (hP : P.IsExtremal) (hR :
+    R.IsExtremal) (hV : IsCompatibleDecomposition P V R)
     (hV' : IsCompatibleDecomposition P V' R') (h : Le R R') (h' : Le R' ((p : ℝ≥0) • P)) : pairing4 V V' = pairing4 V V := by
   have hVSymm := (sum_certificate_compatible_left hV).symm
   have hVProp := sum_certificate_compatible_right hV
-  have hRPrimeRelV : Compatible3 R' V := (hV.compatible_right_of_sum (sum_certificate_compatible_left hV').symm h.realizations_compatible).symm
+  have hRPrimeRelV : Compatible3 R' V := (hV.compatible_right_of_sum (sum_certificate_compatible_left hV').symm
+      h.realizations_compatible).symm
   have h₁ := h.pairing_mono hVProp hRPrimeRelV
   have h₂ := h'.pairing_mono hRPrimeRelV (compatible_smul_left hV.1 _)
   have h₃ := extremal_pairing_bound hM hP hR hVSymm
@@ -40,7 +43,8 @@ theorem extremal_difference_pairing_eq {P R R' V V' : EquivariantFiltrationPair 
   rw [h₅, h₄] at h₃
   linarith
 
-theorem exists_subquotient_orderHom {X P₀ : EquivariantFiltrationPair a} {lo : ℝ} {D : Set ℝ} (Q : ℝ → EquivariantFiltrationPair a) (hP : P₀.IsExtremal)
+theorem exists_subquotient_orderHom {X P₀ : EquivariantFiltrationPair a} {lo : ℝ} {D : Set ℝ} (Q : ℝ →
+    EquivariantFiltrationPair a) (hP : P₀.IsExtremal)
     (baseCompat : Compatible3 P₀ X) (base : ∀ t ∈ D, Compatible3 (Q t) X) (compat : ∀ s ∈ D, ∀ t ∈ D, Compatible3 (Q s) (Q t))
     (hPreservesExtremal : ∀ t ∈ D, (Q t).IsExtremal) (ge : ∀ t ∈ D, Le P₀ (Q t)) (le : ∀ t ∈ D, Le (Q t) ((p : ℝ≥0) • P₀))
     (mono : ∀ s ∈ D, ∀ t ∈ D, s ≤ t → Le (Q s) (Q t)) (bot : ∀ t ∈ D, t < lo → Q t = P₀)

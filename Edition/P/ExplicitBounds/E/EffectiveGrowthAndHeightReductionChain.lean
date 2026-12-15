@@ -111,14 +111,17 @@ def _root_.ArithmeticCore.V.Vojta.QuotientHeightBound (G : ℕ → ℕ) : Prop :
 def tangentUniquenessAndQuotientBounds (G : ℕ → ℕ) : Prop :=
   ∀ (g : ℕ) (σ ν F : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Field F]
     (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F),
-    Fintype.card (σ ⊕ ν) ≤ g → (∀ i, ArithmeticCore.V.Vojta.Bounded2 g (ρ i)) → ArithmeticCore.V.Vojta.IsRegularSystemWithTangentFrame ρ x v →
-    (∀ v', ArithmeticCore.V.Vojta.IsRegularSystemWithTangentFrame ρ x v' → v' = v) ∧ (∀ s l, ArithmeticCore.V.Vojta.QuotOfSize2 (G g) x (v s l)) ∧
+    Fintype.card (σ ⊕ ν) ≤ g → (∀ i, ArithmeticCore.V.Vojta.Bounded2 g (ρ i)) →
+        ArithmeticCore.V.Vojta.IsRegularSystemWithTangentFrame ρ x v →
+    (∀ v', ArithmeticCore.V.Vojta.IsRegularSystemWithTangentFrame ρ x v' → v' = v) ∧ (∀ s l,
+        ArithmeticCore.V.Vojta.QuotOfSize2 (G g) x (v s l)) ∧
       ∀ I, ArithmeticCore.V.Vojta.QuotOfSize2 (G g) x (ArithmeticCore.V.Vojta.tangentLogMinor x v I)
 
 def _root_.ArithmeticCore.V.Vojta.shiftedGrowth (G : ℕ → ℕ) (g d : ℕ) : ℕ := G (g + d)
 
 def _root_.ArithmeticCore.V.Vojta.ImportedBoundsHold (G : ℕ → ℕ) : Prop :=
-  tangentDeterminantBound G (ArithmeticCore.V.Vojta.shiftedGrowth G) ∧ Arithmetic4.EliminationBound G (ArithmeticCore.V.Vojta.shiftedGrowth G) ∧
+  tangentDeterminantBound G (ArithmeticCore.V.Vojta.shiftedGrowth G) ∧ Arithmetic4.EliminationBound G
+      (ArithmeticCore.V.Vojta.shiftedGrowth G) ∧
     unitSumHeightBound G (ArithmeticCore.V.Vojta.shiftedGrowth G) ∧
     radicalExceptionBound G G ∧ hypersurfaceHeightBound G (ArithmeticCore.V.Vojta.shiftedGrowth G) ∧
       periodRepresentationBound2 G (ArithmeticCore.V.Vojta.shiftedGrowth G)
@@ -134,20 +137,24 @@ def initialGrowthAndPrimeSelection : Prop :=
 
 def liftImpliesSystemReduction : Prop := ∀ G G', ArithmeticCore.V.Vojta.Lift G G' → ArithmeticCore.V.Vojta.RankReductionStep2 G'
 
-def threeLiftsImplyBoxEstimates : Prop := ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 3 G G' → ArithmeticCore.V.Vojta.IsBounded3.BoxEstimates G'
+def threeLiftsImplyBoxEstimates : Prop := ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 3 G G' →
+    ArithmeticCore.V.Vojta.IsBounded3.BoxEstimates G'
 
 def primeSelectionToFrameBound : Prop := ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 3 G G' → uniformPrimeSelectionBound2 G →
     ArithmeticCore.V.Vojta.FrameDegreeBound G'
 
 def boxAndFrameToRelationBound : Prop :=
-  ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' → ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.IsBounded3.BoxEstimates →
+  ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' →
+      ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.IsBounded3.BoxEstimates →
     ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.FrameDegreeBound → ReductionTrichotomy G'
 
 def systemReductionToExceptionBound : Prop :=
-  ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 2 G G' → ArithmeticCore.V.Vojta.RankReductionStep2 G → ReductionTrichotomy G → largeJacobianExceptionBound G'
+  ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 2 G G' → ArithmeticCore.V.Vojta.RankReductionStep2 G →
+      ReductionTrichotomy G → largeJacobianExceptionBound G'
 
 def boxAndExceptionToArithmeticBounds : Prop :=
-  ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' → ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.IsBounded3.BoxEstimates →
+  ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' →
+      ArithmeticCore.V.Vojta.HoldsAbove G ArithmeticCore.V.Vojta.IsBounded3.BoxEstimates →
     ArithmeticCore.V.Vojta.HoldsAbove G largeJacobianExceptionBound → ArithmeticCore.V.Vojta.ImportedBoundsHold G'
 
 def computableBoundsReduction : Prop :=

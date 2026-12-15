@@ -8,7 +8,7 @@ import P.Arithmetic.S.SpecializedEquationsAndTangentCramerBounds
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm.ImportedModel
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.One
-open ArithmeticCore.V.HeightBounds3.RationalExtensions (subst)
+open ArithmeticCore.V.HeightBounds3.SubstMap (subst)
 open Fintype (card)
 open TangentEntrySizeReduction (evalParamsVars_eq_aeval4 aeval_pderiv_subst quotOfSize_mono5 bounded_zero
   bounded_pderiv bounded_rename33)
@@ -196,7 +196,7 @@ theorem point_size_bound_reduction_holds : PointSizeBoundReduction := by
     rintro n y PowerOfTwoConstraints hP hn rfl
     exact quotOfSize_mono5 hB hn (quotOfSize_aeval2 hB w hP)
   classical
-  obtain ⟨hfin, hCount⟩ := hL σ s 𝓛.s r W
+  obtain ⟨hfin, hSpec⟩ := hL σ s 𝓛.s r W
   let T : GaussianRayAgreement σ s 𝓛.s r → Finset F := fun κ => insert (κ.base_proof z)
     (insert ((κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1)
       (Finset.univ.image (κ.leadingMinor z) ∪ Finset.univ.image fun i =>
@@ -242,7 +242,7 @@ theorem point_size_bound_reduction_holds : PointSizeBoundReduction := by
     rw [Set.ncard_coe_finset]
     refine hFc.trans ?_
     have hK : hfin.toFinset.card ≤ agreementCountBound (card σ + r) 𝓛.s W := by
-      rw [← Set.ncard_eq_toFinset_card _ hfin]; exact hCount
+      rw [← Set.ncard_eq_toFinset_card _ hfin]; exact hSpec
     have h1 := card_incidence_le2 𝓛 hs hs' hr'
     have h2 := card_adaptedRescalingIndex_le (r := r) hr'
     have h3 : card σ + r + 3 + card (SystemVarIndex (σ ⊕ Fin r) r' r) ≤ 8 * (card σ + r + 1) ^ 2 := by

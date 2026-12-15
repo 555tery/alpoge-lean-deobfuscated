@@ -40,7 +40,7 @@ theorem mul {n m : ℤ} {u v : K[X][X]} (hu : LaurentPoly a n u) (hWitness : Lau
     · rw [hy0, natDegree_zero]; exact Nat.zero_le _
     · have g1 := hu y.1 (left_ne_zero_of_mul hy0)
       have g2 := hWitness y.2 (right_ne_zero_of_mul hy0)
-      have hDvd4 : (a : ℤ) * k = a * y.1 + a * y.2 := by rw [← hyk]; push_cast; ring
+      have hMulSplit : (a : ℤ) * k = a * y.1 + a * y.2 := by rw [← hyk]; push_cast; ring
       have hm := natDegree_mul_le (p := u.coeff y.1) (q := v.coeff y.2)
       have hm' : (((u.coeff y.1) * (v.coeff y.2)).natDegree : ℤ) ≤
           (u.coeff y.1).natDegree + (v.coeff y.2).natDegree := by exact_mod_cast hm
@@ -163,7 +163,7 @@ theorem exists_weighted_division_with_remainder {N : ℕ} {G : K[X][X]} (hG : G.
   have hlc : u.coeff k ≠ 0 := by
     rw [← hk]; exact leadingCoeff_ne_zero.mpr hu0
   set w : K[X][X] := C (u.coeff k) * X ^ (k - N) with hwDef
-  have hwW : LaurentPoly a (n - a * N) w := by
+  have hLaurentW : LaurentPoly a (n - a * N) w := by
     intro i hi
     rw [hwDef, coeff_C_mul_X_pow] at hi ⊢
     split_ifs at hi ⊢ with h
@@ -173,11 +173,11 @@ theorem exists_weighted_division_with_remainder {N : ℕ} {G : K[X][X]} (hG : G.
       linarith
     · exact absurd rfl hi
   have hwG : LaurentPoly a n (w * G) := by
-    have := mul hwW hw
+    have := mul hLaurentW hw
     rwa [sub_add_cancel] at this
-  have hSubMem2 : LaurentPoly a n (u - w * G) := sub2 hu hwG
+  have hLaurentDiff : LaurentPoly a n (u - w * G) := sub2 hu hwG
   by_cases hu' : u - w * G = 0
-  · refine ⟨w, 0, hwW, topPath _, ?_, ?_⟩
+  · refine ⟨w, 0, hLaurentW, topPath _, ?_, ?_⟩
     · rw [degree_zero, bot_lt_iff_ne_bot, Ne, degree_eq_bot]; exact hGNeZero
     · linear_combination (-1 : K[X][X]) * hu'
   have hProductDegreeEq : (w * G).degree = u.degree := by
@@ -186,9 +186,9 @@ theorem exists_weighted_division_with_remainder {N : ℕ} {G : K[X][X]} (hG : G.
   have hlead : u.leadingCoeff = (w * G).leadingCoeff := by
     rw [leadingCoeff_mul_monic hG, hwDef, leadingCoeff_C_mul_X_pow, leadingCoeff, hk]
   have hlt : (u - w * G).degree < u.degree := degree_sub_lt_left hProductDegreeEq.symm hu0 hlead
-  have hEstimate20 : (u - w * G).natDegree < k := hk ▸ natDegree_lt_natDegree hu' hlt
-  obtain ⟨f, r, hf, hr, hrd, he⟩ := ih _ hEstimate20 n (u - w * G) rfl hSubMem2
-  refine ⟨f + w, r, add hf hwW, hr, hrd, ?_⟩
+  have hSubMulDegreeLt : (u - w * G).natDegree < k := hk ▸ natDegree_lt_natDegree hu' hlt
+  obtain ⟨f, r, hf, hr, hrd, he⟩ := ih _ hSubMulDegreeLt n (u - w * G) rfl hLaurentDiff
+  refine ⟨f + w, r, add hf hLaurentW, hr, hrd, ?_⟩
   linear_combination he
 
 theorem mod_div_by_monic_weight_bounds {N : ℕ} {n : ℤ} {G u : K[X][X]} (hG : G.Monic) (hN : G.natDegree = N)

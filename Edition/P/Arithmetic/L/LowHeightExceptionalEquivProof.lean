@@ -38,22 +38,22 @@ lemma mv_poly_empty_eq_C (c : MvPolynomial Empty ℤ) : c = C (c.coeff 0) := by
 
 lemma ht_le_of_exceptional {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeightBound G) [NumberField F] (g : ℕ) (x : F)
     (h : Exceptional2 g fun _ : Fin 1 => x) : ht x ≤ G g := by
-  obtain ⟨H, hHNonneg, hErrorBound, hHx⟩ := h
-  obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := polynomial_bound_properties2 (Fin 1) (Option Empty) g g H H
+  obtain ⟨H, hRenameNe, hErrorBound, hHx⟩ := h
+  obtain ⟨-, -, -, -, -, -, -, -, -, hDegree32, -⟩ := polynomial_bound_properties2 (Fin 1) (Option Empty) g g H H
   set f : Fin 1 → Option Empty := fun _ => none
   have hInjOpt := (polynomial_bound_properties2 Empty Empty g g 0 0).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   set R := optionEquivLeft ℤ Empty (rename f H)
   have hinj : Function.Injective f := fun a b _ => Subsingleton.elim a b
-  have hRBound : R ≠ 0 := by
+  have hRNeZero : R ≠ 0 := by
     intro h0
-    apply hHNonneg
+    apply hRenameNe
     apply rename_injective f hinj
     rw [map_zero]
     exact (optionEquivLeft ℤ Empty).injective (by rw [map_zero]; exact h0)
   have hnz : ∃ k, aeval (fun e : Empty => e.elim : Empty → F) (R.coeff k) ≠ 0 := by
     by_contra hc
     push_neg at hc
-    apply hRBound
+    apply hRNeZero
     ext k : 1
     rw [Polynomial.coeff_zero]
     have hk := hc k
@@ -62,7 +62,7 @@ lemma ht_le_of_exceptional {G : ℕ → ℕ} (hR : Lang2.ImplicitDerivativeHeigh
   have hRealization : R.eval₂ (aeval (fun e : Empty => e.elim : Empty → F)).toRingHom x = 0 := by
     rw [eval_option_equiv_left_empty, aeval_rename]
     exact hHx
-  have := hR g F Empty (fun e => e.elim) x R (hInjOpt _ (hRename hErrorBound f)) hnz hRealization
+  have := hR g F Empty (fun e => e.elim) x R (hInjOpt _ (hDegree32 hErrorBound f)) hnz hRealization
   simpa using this
 
 lemma cubic_bound_of_lift {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) : 2 * (2 * (g * (g + 1) * (g + 2))) + 1 ≤ G' g := by
@@ -126,7 +126,7 @@ lemma coeff_truncated_polynomial (n : ℕ) (c : ℕ → ℤ) (j : ℕ) :
     (truncatedPolynomial n c).coeff j = if j ∈ Finset.range (n + 1) then C (c j) else 0 := by
   simp [truncatedPolynomial, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial]
 
-lemma exceptional_of_ht_le {G G' : ℕ → ℕ} (hL : Lift G G') (hM : HeightBounds3.Compatibility.MinpolyCoefficientHeightBound) [NumberField F]
+lemma exceptional_of_ht_le {G G' : ℕ → ℕ} (hL : Lift G G') (hM : Main7.Compatibility.MinpolyCoefficientHeightBound) [NumberField F]
     (g : ℕ) (x : F) (hd : finrank ℚ F ≤ g) (hx : ht x ≤ g) : Exceptional2 (G' g) fun _ : Fin 1 => x := by
   have hn : (minpoly ℚ x).natDegree ≤ g := (minpoly.natDegree_le x).trans hd
   have hSelection : ∀ k, ht ((minpoly ℚ x).coeff k) ≤ g * (g + 1) := by
@@ -139,8 +139,8 @@ lemma exceptional_of_ht_le {G G' : ℕ → ℕ} (hL : Lift G G') (hM : HeightBou
       exact h1.trans ((mul_nonpos_of_nonneg_of_nonpos (by positivity) h0.le).trans (by positivity))
   obtain ⟨D, c, hD0, hc, hcb⟩ := exists_cleared_int_coeffs (minpoly ℚ x) (Real.exp (g * (g + 1)))
     (Real.one_le_exp (by positivity))
-    (fun k => (AbcCriteria.PreliminaryHeightHypotheses.sourceSiegel.den_le_exp_height _).trans (Real.exp_le_exp.2 (hSelection k)))
-    (fun k => (AbcCriteria.PreliminaryHeightHypotheses.sourceSiegel.abs_num_le_exp_height _).trans (Real.exp_le_exp.2 (hSelection k)))
+    (fun k => (AbcCriteria.Main9.sourceSiegel.den_le_exp_height _).trans (Real.exp_le_exp.2 (hSelection k)))
+    (fun k => (AbcCriteria.Main9.sourceSiegel.abs_num_le_exp_height _).trans (Real.exp_le_exp.2 (hSelection k)))
   obtain ⟨n, hnd⟩ : ∃ n, n = (minpoly ℚ x).natDegree := ⟨_, rfl⟩
   rw [← hnd] at hn hc hcb
   obtain ⟨B, hB⟩ : ∃ B, B = 2 * (g * (g + 1) * (g + 2)) := ⟨_, rfl⟩
@@ -171,7 +171,7 @@ lemma exceptional_of_ht_le {G G' : ℕ → ℕ} (hL : Lift G G') (hM : HeightBou
   obtain ⟨R, hR⟩ : ∃ R, R = (optionEquivLeft ℤ Empty).symm (truncatedPolynomial n c) := ⟨_, rfl⟩
   have hDiscNeZero2 : optionEquivLeft ℤ Empty R = truncatedPolynomial n c := by rw [hR]; exact AlgEquiv.apply_symm_apply _ _
   have hRb : Bounded2 (2 * B + 1) R := hOptimalMap R (by rw [hDiscNeZero2]; exact hQb)
-  obtain ⟨-, -, -, -, -, -, -, -, -, hRename, -⟩ := polynomial_bound_properties2 (Option Empty) (Fin 1) (2 * B + 1) 0 R R
+  obtain ⟨-, -, -, -, -, -, -, -, -, hDegree32, -⟩ := polynomial_bound_properties2 (Option Empty) (Fin 1) (2 * B + 1) 0 R R
   have hinj : Function.Injective fun _ : Option Empty => (0 : Fin 1) := by
     intro a b _
     rcases a with _ | ⟨⟨⟩⟩
@@ -188,13 +188,13 @@ lemma exceptional_of_ht_le {G G' : ℕ → ℕ} (hL : Lift G G') (hM : HeightBou
     have := coeff_truncated_polynomial n c n
     rw [h0, Polynomial.coeff_zero, if_pos hmem, eq_comm, C_eq_zero] at this
     exact hComparison5 this
-  have hHNonneg : rename (fun _ : Option Empty => (0 : Fin 1)) R ≠ 0 := by
+  have hRenameNe : rename (fun _ : Option Empty => (0 : Fin 1)) R ≠ 0 := by
     intro h0
     apply hQNonneg
     rw [← hDiscNeZero2, (rename_injective _ hinj) (h0.trans (map_zero _).symm), map_zero]
-  refine ⟨rename (fun _ : Option Empty => (0 : Fin 1)) R, hHNonneg,
+  refine ⟨rename (fun _ : Option Empty => (0 : Fin 1)) R, hRenameNe,
     (polynomial_bound_properties2 (Fin 1) (Fin 1) (2 * B + 1) (G' g) (rename (fun _ : Option Empty => (0 : Fin 1)) R) 0).1 ?_
-      (hRename hRb _), ?_⟩
+      (hDegree32 hRb _), ?_⟩
   · have := cubic_bound_of_lift hL g
     omega
   · rw [aeval_rename]

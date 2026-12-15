@@ -35,7 +35,8 @@ theorem busemann_center_sub_le (y y' z z' : Filtration2 𝔏) :
   rw [v.busemann_origin, v.busemann_origin, v.dist_center_origin] at h₁
   rw [v.busemann_zero_left, v.busemann_zero_left] at h₂
   have e₁ : dist y.center2 y'.center2 * norm2 z.center2 ≤ dist y y' * norm2 z :=
-    mul_le_mul (Filtration2.dist_truncation_le v.mass_eq_one y y') (Filtration2.norm_truncation_le v.mass_eq_one z) (normOf_nonneg _) dist_nonneg
+    mul_le_mul (Filtration2.dist_truncation_le v.mass_eq_one y y') (Filtration2.norm_truncation_le v.mass_eq_one z)
+        (normOf_nonneg _) dist_nonneg
   have e₂ : dist y'.center2 (0 : Filtration2 𝔏).center2 * dist (v.nu2 z) (v.nu2 z') ≤ norm2 y' * dist z z' :=
     mul_le_mul (Filtration2.dist_truncation_le v.mass_eq_one y' 0) (v.center_dist_le z z') dist_nonneg (normOf_nonneg _)
   linarith [le_of_abs_le h₁, le_of_abs_le h₂]
@@ -48,7 +49,8 @@ theorem local_pairing_zero_of_valuation_zero {ℓ : Nat.Primes} {u : ℤ} (h : p
     A.localValuationPairing ℓ u y z = 0 := by
   rw [localValuationPairing, h, Nat.cast_zero, ((A.pl ℓ).center_properties z z).2.2.2.1, IndexSet.busemann_origin, mul_zero]
 
-theorem has_sum_local_valuation_pairing (u : ℤ) (y z : A.M.F) : HasSum (fun ℓ => A.localValuationPairing ℓ u y z) (A.auxiliary_structure_of_components u y z) := by
+theorem has_sum_local_valuation_pairing (u : ℤ) (y z : A.M.F) : HasSum (fun ℓ => A.localValuationPairing ℓ u y z)
+    (A.auxiliary_structure_of_components u y z) := by
   rcases eq_or_ne u 0 with rfl | hu
   · have zero : ∀ ℓ, A.localValuationPairing ℓ 0 y z = 0 := fun ℓ => local_pairing_zero_of_valuation_zero (padicValInt.zero) y z
     simpa only [auxiliary_structure_of_components, zero, finsum_zero] using hasSum_zero
@@ -60,7 +62,8 @@ theorem has_sum_local_valuation_pairing (u : ℤ) (y z : A.M.F) : HasSum (fun �
     local_pairing_zero_of_valuation_zero (padicValInt.eq_zero_of_not_dvd fun h => hℓ (fin.mem_toFinset.2 h)) y z
 
 theorem valuation_pairing_sub_le (u : ℤ) (y y' z z' : A.M.F) :
-    A.auxiliary_structure_of_components u y z - A.auxiliary_structure_of_components u y' z' ≤ Real.log |(u : ℝ)| * (dist y y' * norm2 z + norm2 y' * dist z z') := by
+    A.auxiliary_structure_of_components u y z - A.auxiliary_structure_of_components u y' z' ≤ Real.log |(u :
+        ℝ)| * (dist y y' * norm2 z + norm2 y' * dist z z') := by
   refine hasSum_le (fun ℓ => ?_) ((has_sum_local_valuation_pairing u y z).sub (has_sum_local_valuation_pairing u y' z'))
     ((hasSum_log_mul_padicValInt u).mul_right _)
   have h := (A.pl ℓ).busemann_center_sub_le y y' ((padicValInt ℓ u : ℝ≥0) • z) ((padicValInt ℓ u : ℝ≥0) • z')
@@ -71,7 +74,8 @@ theorem valuation_pairing_sub_le (u : ℤ) (y y' z z' : A.M.F) :
 theorem valuation_pairing_zero_left (u : ℤ) (z : A.M.F) : A.auxiliary_structure_of_components u 0 z = 0 := by
   simp only [auxiliary_structure_of_components, localValuationPairing, IndexSet.busemann_zero_left, mul_zero, finsum_zero]
 
-theorem abs_valuation_pairing_le (u : ℤ) (y z : A.M.F) : |A.auxiliary_structure_of_components u y z| ≤ Real.log |(u : ℝ)| * (norm2 y * norm2 z) := by
+theorem abs_valuation_pairing_le (u : ℤ) (y z : A.M.F) : |A.auxiliary_structure_of_components u y z| ≤ Real.log |(u :
+    ℝ)| * (norm2 y * norm2 z) := by
   have h₁ := valuation_pairing_sub_le u y 0 z z
   have h₂ := valuation_pairing_sub_le u 0 y z z
   rw [valuation_pairing_zero_left, dist_self, mul_zero, add_zero] at h₁ h₂

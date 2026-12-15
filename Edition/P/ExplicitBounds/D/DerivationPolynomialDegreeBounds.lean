@@ -27,7 +27,8 @@ private theorem foldl_step_degree_size_bound (M : BoundedMonicModel K δ Λ) (h�
     have hp := hl p (by simp)
     have hl' : ∀ q ∈ l, q.1 ≤ δ ∧ q.2 ≤ 2 * δ ^ 4 := fun q hq => hl q (by simp [hq])
     simp only [List.length_cons] at hk hn ⊢
-    have hConsEq : iterateModelDifferential M (p :: l) A k = iterateModelDifferential M l (modelDifferentialStep M p.1 p.2 k A) (k + 1) := rfl
+    have hConsEq : iterateModelDifferential M (p :: l) A k = iterateModelDifferential M l
+        (modelDifferentialStep M p.1 p.2 k A) (k + 1) := rfl
     obtain ⟨hd, hd'⟩ := numerator_step_degree_bounds M p.1 p.2 k n A hA hA'
     have hh := numerator_step_house_sum_le M hδ p.1 p.2 k n hp.1 hp.2 (by omega) (by nlinarith) A hA hA'
     obtain ⟨h1, h2, h3⟩ := ih hl' (modelDifferentialStep M p.1 p.2 k A) (k + 1) (n + 6 * δ ^ 3) (by omega)

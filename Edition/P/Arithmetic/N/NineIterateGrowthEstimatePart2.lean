@@ -8,7 +8,7 @@ import P.Arithmetic.P.ProjectiveHeightEstimateAssembly
 noncomputable section
 namespace ArithmeticCore.UniformExplicitBoundsForm
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials NumberField Module StatementData
-open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.PeriodRepresentation ArithmeticCore.NumberFields.PeriodBounds
+open ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.TransferCertificate ArithmeticCore.V.PeriodRepresentation ArithmeticCore.NumberFields.Constants2
 open Fintype (card)
 
 private lemma square_le_growth {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (b : ℕ) : (b + 2) ^ 2 ≤ G b := by
@@ -59,7 +59,7 @@ private lemma nested_growth_le_nine_iterates {a : ℕ} {G : ℕ → ℕ} (hG : I
   exact (mono hIterateSumBound).trans (up _)
 
 theorem addition_law_bound_of_growth_lift : PeriodDegreeReduction := by
-  intro additionLawsExistIff lift a G G' hStep17 hsum hbase hdesc hProdBound γ σ ν ζ φ _ _ _ _ _ 𝒜 I n k e g Q δ C r _
+  intro additionLawsExistIff lift a G G' hGrowth hsum hbase hdesc hLiftRho γ σ ν ζ φ _ _ _ _ _ 𝒜 I n k e g Q δ C r _
     hn hna intervalProjection2 himp hkLeG2 hsize hδ hC hr
   rcases isEmpty_or_nonempty φ with hφ | hφ
   · have hQ : (1 : ℝ) ≤ Q + 2 := by linarith [(Nat.cast_nonneg Q : (0 : ℝ) ≤ Q)]
@@ -71,11 +71,11 @@ theorem addition_law_bound_of_growth_lift : PeriodDegreeReduction := by
     fun f => ⟨(hsize.2.2.2 f).1, fun i => (hsize.2.2.1 f i).1⟩
   have hN : 𝒜.W.natDegree ≤ g := hsize.2.1.1
   obtain ⟨E, k', hDescAux, hE, hk, desc⟩ := hdesc 𝒜.W.natDegree g n k (by omega) hn
-  have hb₁ : E + k' ≤ G (3 * g) := hDescAux.trans (hStep17.1.1 (by omega))
+  have hb₁ : E + k' ≤ G (3 * g) := hDescAux.trans (hGrowth.1.1 (by omega))
   obtain ⟨τ, hSumBound, hτ⟩ := hsum 𝒜.W.natDegree E
   obtain ⟨ℬ, hℬs, hℬ⟩ := hbase γ σ ν ζ φ 𝒜 g (2 * g + G (g + G (3 * g))) τ (by omega)
     (presentation_bound_mono hsize (by omega)) (polynomial_bound_mono hSumBound (by
-      have := hStep17.1.1 (show 𝒜.W.natDegree + E ≤ g + G (3 * g) by omega); omega))
+      have := hGrowth.1.1 (show 𝒜.W.natDegree + E ≤ g + G (3 * g) by omega); omega))
   have et' : ℬ.Unramified2 I := fun S _ c x Θ _ _ _ => by simp [hℬ.trivial, evalCoeffPoly]
   have imp' : ∀ (p : ℕ) [Fact p.Prime], k' < p → ∀ c, VanishesOnIdeal I c → HasWeightedPeriodRepresentation ℬ p n k' e c :=
     fun p _ hp c hc =>
@@ -90,13 +90,13 @@ theorem addition_law_bound_of_growth_lift : PeriodDegreeReduction := by
     by_contra h
     replace h := not_lt.mp h
     nlinarith [(Nat.cast_nonneg g : (0 : ℝ) ≤ g)]
-  obtain ⟨ρ, hρ, hConcavity⟩ := hProdBound γ σ (Option ν) (Base 𝒜.W.natDegree g ζ) φ ℬ I n k' e g₂ Q δ C r
+  obtain ⟨ρ, hρ, hRhoAux⟩ := hLiftRho γ σ (Option ν) (Base 𝒜.W.natDegree g ζ) φ ℬ I n k' e g₂ Q δ C r
     (by simp [hℬ.trivial]) hn hna et' imp' hcard (presentation_bound_mono hℬs (by omega))
     (hδ.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hg) hδ₀.le))
     (hC.trans (by exact_mod_cast hg)) hr
-  have hG : G g₂ ≤ G' g := (nested_growth_le_nine_iterates hStep17.1 g).trans (hStep17.2 g)
+  have hG : G g₂ ≤ G' g := (nested_growth_le_nine_iterates hGrowth.1 g).trans (hGrowth.2 g)
   refine ⟨ρ, ?_, lift γ σ ν ζ φ 𝒜 I g E τ ℬ e (G' g) δ C r ρ hE intervalProjection2 hτ hℬ
-    (explicit_inequality_bound_mono additionLawsExistIff hG hConcavity)⟩
+    (explicit_inequality_bound_mono additionLawsExistIff hG hRhoAux)⟩
   have hRhoPos : 0 < ρ := by
     by_contra h
     replace h := not_lt.mp h

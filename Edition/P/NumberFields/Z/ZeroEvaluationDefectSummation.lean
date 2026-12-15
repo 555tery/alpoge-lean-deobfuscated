@@ -7,7 +7,7 @@ import P.NumberFields.Z.ZeroEvaluationDegreeAndDefectBounds
 
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+namespace ArithmeticCore.NumberFields.BoxEstimates.Inputs3
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 namespace TotalZeroEvalDefectBound
@@ -79,9 +79,9 @@ theorem sum_range_step_eq_sum_Ioc (y : A.M.F) (R : ℕ) :
 end TotalZeroEvalDefectBound
 
 open TotalZeroEvalDefectBound in
-theorem torsionSum (hEnergy : ZeroEvalStepDefectBound) (hSections : SectionDegreeLowerBound) (hSumAux : DegreeIndexWeightSum) : TotalZeroEvalDefectBound := by
+theorem torsionSum (hStepDefect : ZeroEvalStepDefectBound) (hDegreeLower2 : SectionDegreeLowerBound) (hWeightSum10 : DegreeIndexWeightSum) : TotalZeroEvalDefectBound := by
   intro A k E h₀ s
-  have hD := hSumAux A _ E.degree2 (finite_basic_data_fiber E h₀) (supportFiltration_eval_boundedBy E h₀)
+  have hD := hWeightSum10 A _ E.degree2 (finite_basic_data_fiber E h₀) (supportFiltration_eval_boundedBy E h₀)
   have lhs : ∑ ℓ ∈ s, totalZeroEvalDefect A E ℓ * Real.log ℓ = ∑ e ∈ Finset.range (2 * E.degree2),
       ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ := by
     simp only [totalZeroEvalDefect, Finset.sum_mul]
@@ -89,38 +89,38 @@ theorem torsionSum (hEnergy : ZeroEvalStepDefectBound) (hSections : SectionDegre
   have hz : 0 ≤ ∑ v, A.D (E.z v) := Finset.sum_nonneg fun v _ => A.D_nonneg (E.fin v)
   rw [lhs]
   rcases Nat.eq_zero_or_pos E.degree2 with hR | hR
-  · have hFiberSum : A.D (E.eval2 (0, 1)) = 0 := by
+  · have hDAtZeroOne : A.D (E.eval2 (0, 1)) = 0 := by
       rw [hD, hR]
       simp
-    rw [hFiberSum, hR]
+    rw [hDAtZeroOne, hR]
     simp only [mul_zero, Finset.range_zero, Finset.sum_empty, Nat.cast_zero]
     nlinarith
   · have one : ∀ e ∈ Finset.range (2 * E.degree2),
         ∑ ℓ ∈ s, (A.B.localMapDefect ℓ (EvaluationDefects.ev 0 (e + 1)) (E.product_le_sections (e + 1))).toReal * Real.log ℓ ≤
           (A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1))) + A.indexWeight ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) +
             4 * sizeLogCost (4 * E.degree2) := fun e he => by
-      have step := hEnergy A E h₀ s e
+      have step := hStepDefect A E h₀ s e
       have exponent_le_vanishing_bound : sizeLogCost (2 * e + 2) ≤ sizeLogCost (4 * E.degree2) := sizeLogCost_mono (by have := Finset.mem_range.1 he; omega)
       linarith
-    have hTelescope : ∑ e ∈ Finset.range (2 * E.degree2), (A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1))) =
+    have hDegreeSumTelescopes : ∑ e ∈ Finset.range (2 * E.degree2), (A.dg.deg (E.product_le_sections e) - A.dg.deg (E.product_le_sections (e + 1))) =
         A.dg.deg (E.product_le_sections 0) - A.dg.deg (E.product_le_sections (2 * E.degree2)) := Finset.sum_range_sub' _ _
     have steps : ∑ e ∈ Finset.range (2 * E.degree2), A.indexWeight ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - e)) =
         -A.D (E.eval2 (0, 1)) := by
       rw [sum_range_step_eq_sum_Ioc, hD, neg_neg]
     have sum := Finset.sum_le_sum one
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hTelescope, steps, Finset.sum_const, Finset.card_range,
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hDegreeSumTelescopes, steps, Finset.sum_const, Finset.card_range,
       nsmul_eq_mul] at sum
     push_cast at sum
-    have indicatorWeight := hSections A E (2 * E.degree2) (by omega) hR
-    rw [Finset.sum_neg_distrib] at indicatorWeight
+    have hDegreeSumBound := hDegreeLower2 A E (2 * E.degree2) (by omega) hR
+    rw [Finset.sum_neg_distrib] at hDegreeSumBound
     have top := A.dg.nonpos _ (generated_sections4 E 0)
     have hH := one_le_height_of_totalRadius_pos E hR
     have exponent_le_vanishing_bound := tower_error_le hR hH
-    have hlog : 0 ≤ Real.log (2 * E.H * E.degree2) := Real.log_nonneg (by
+    have hLogRadiusNonneg : 0 ≤ Real.log (2 * E.H * E.degree2) := Real.log_nonneg (by
       have : (1 : ℝ) ≤ E.H := Nat.one_le_cast.2 hH
       have : (1 : ℝ) ≤ E.degree2 := Nat.one_le_cast.2 hR
       nlinarith)
-    have hsq : 0 ≤ (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2) := mul_nonneg (by positivity) hlog
+    have hsq : 0 ≤ (E.degree2 : ℝ) ^ 2 * Real.log (2 * E.H * E.degree2) := mul_nonneg (by positivity) hLogRadiusNonneg
     nlinarith
 
-end ArithmeticCore.NumberFields.BoxEstimates.TowerAuxiliary
+end ArithmeticCore.NumberFields.BoxEstimates.Inputs3

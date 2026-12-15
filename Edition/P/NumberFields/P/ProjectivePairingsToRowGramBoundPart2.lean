@@ -28,8 +28,8 @@ theorem sum_pairings_sub_degree_le_gram {p : ℕ} [Fact p.Prime] (W : PrimeCoord
   have hle := (PrimeCoordinates.projective_limit_condition p (Finset.univ.image N) (Function.extend N u 0)).le c hc
   rw [LocalModels.ProjectiveFiltration.filtrationScore, Finset.sum_image hN.injOn] at hle
   simp only [hN.extend_apply] at hle
-  have hFiberSum := LocalModels.ProjectiveFiltration.gram_le_gram_genericFiber c (PrimeCoordinates.projectiveLimit p (Finset.univ.image N) (Function.extend N u 0)) s
-  rw [PrimeCoordinates.generic_fiber_projective_limit] at hFiberSum
+  have hGradedEq := LocalModels.ProjectiveFiltration.gram_le_gram_genericFiber c (PrimeCoordinates.projectiveLimit p (Finset.univ.image N) (Function.extend N u 0)) s
+  rw [PrimeCoordinates.generic_fiber_projective_limit] at hGradedEq
   unfold perfectFieldFiltration
   rw [inner_comm]
   linarith
@@ -44,9 +44,9 @@ theorem exact_row_bound_of_witness : ExactRowBoundOfWitness := by
     hN ((algebraMap (ZMod p) (AlgebraicClosure (ZMod p))).injective (OnePoint.coe_injective h))
   have key := sum_pairings_sub_degree_le_gram W hK (fun v => ξ Z (inverseBasisMatrix top bot (N v : ResidueClosureWittVectors p) w) a) c hc.fin (wittResiduePoint s)
   rw [hc.fib] at key
-  have hdeg := hc.deg
+  have hDeg := hc.deg
   simp only [gram_self_eq_norm_sq_of_frame hR hDataZ hw (SlopeEstimates.RowShearEstimates.is_frame_add_scaled_rows hinj _ hw), Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hdeg
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hDeg
   linarith
 
 end ArithmeticCore.NumberFields.AuxiliaryEstimates.SaturatedFiltration

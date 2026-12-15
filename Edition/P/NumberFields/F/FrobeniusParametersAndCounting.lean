@@ -105,7 +105,7 @@ theorem frobenius_parameter_bounds : houseConsequenceStatement := by
   ·
     have hle : J ≤ Real.exp t :=
       calc J = Real.exp (Real.log J) := (Real.exp_log hJNonneg).symm
-        _ ≤ Real.exp t := Real.exp_le_exp.2 h.hundred_le_lam.log_two_le
+        _ ≤ Real.exp t := Real.exp_le_exp.2 h.hundred_le_lam.hLogLe46
     rw [Real.exp_neg]
     exact inv_anti₀ hJNonneg hle
   ·
@@ -145,7 +145,7 @@ theorem frobenius_parameter_bounds : houseConsequenceStatement := by
     have h2 := h.num.card
     have h3 : logRootDiscriminant A.F ≤ J := by
       obtain ⟨hdiff, hfl, hsum⟩ := h.par.size.2
-      have hEvalAux2 : 0 ≤ presentationLiftBound A.F n := by unfold presentationLiftBound; positivity
+      have hFieldTermNonneg2 : 0 ≤ presentationLiftBound A.F n := by unfold presentationLiftBound; positivity
       have hQ : (1 : ℝ) ≤ (Q : ℝ) ^ 100 :=
         one_le_pow₀ (by exact_mod_cast (by have := h.par.Q_lower_bound.1; omega : 1 ≤ Q))
       by_cases hs : 0 ≤ logApproximationScale A.F + degreeErrorConstant A.F + presentationLiftBound A.F n
@@ -197,14 +197,14 @@ private theorem count_factor_le_pow_mul {n Q V a b : ℕ} (hn : 0 < n) (hnLeQ2 :
     _ = Q ^ 100 * V * (a * b) := by ring
 
 theorem parameter_assembly_step : parameterAssemblyStep := by
-  intro hProdWeight2 hBase8 hBase2 hInt A n S₀ S b C Q V U p j₀ J t G Ω h
-  obtain ⟨-, -, -, ⟨hBaseCondition2, hRangeEq, -⟩, -⟩ := hProdWeight2 h
-  obtain ⟨⟨hQ, hn, hnLeQ2, hV, htU⟩, ⟨-, hpU, -⟩, hCount, -, ⟨hH, hds, hfAux2, hJX⟩, ⟨-, htJ, -⟩⟩ := h.par
+  intro hProdWeight2 hSetupAux hSetupInt hInt A n S₀ S b C Q V U p j₀ J t G Ω h
+  obtain ⟨-, -, -, ⟨hBaseCondition2, hSetupSnd, -⟩, -⟩ := hProdWeight2 h
+  obtain ⟨⟨hQ, hn, hnLeQ2, hV, htU⟩, ⟨-, hpU, -⟩, hCount, -, ⟨hH, hds, hJCond, hJX⟩, ⟨-, htJ, -⟩⟩ := h.par
   have hc := hCount G.r G.r_le
-  have hCount2 : 100 * n ^ 2 * (6 * n * (p + 1) ^ n + 1) * (G.r + 1) ^ n ≤ U :=
+  have hUBound : 100 * n ^ 2 * (6 * n * (p + 1) ^ n + 1) * (G.r + 1) ^ n ≤ U :=
     (count_factor_le_pow_mul hn hnLeQ2 hQ (by omega) (Nat.one_le_pow _ _ (Nat.succ_pos p))).trans hc
   have hc₀ : 6 * n * (p + 1) ^ n ≤ U := by
-    refine le_trans ?_ hCount2
+    refine le_trans ?_ hUBound
     calc 6 * n * (p + 1) ^ n ≤ 6 * n * (p + 1) ^ n + 1 := Nat.le_succ _
       _ ≤ 100 * n ^ 2 * (6 * n * (p + 1) ^ n + 1) := Nat.le_mul_of_pos_left _ (by positivity)
       _ ≤ 100 * n ^ 2 * (6 * n * (p + 1) ^ n + 1) * (G.r + 1) ^ n :=
@@ -218,44 +218,44 @@ theorem parameter_assembly_step : parameterAssemblyStep := by
         _ ≤ Q ^ 100 := Nat.le_self_pow (by norm_num) _
         _ ≤ Q ^ 100 * V := Nat.le_mul_of_pos_right _ (by omega)
     exact_mod_cast this.trans hBaseCondition2
-  have hUFourthLeT : (U : ℝ) ^ 4 ≤ t := (pow_le_pow_right₀ hStepLe2 (by norm_num)).trans htU
-  have hUt : (U : ℝ) ≤ t := (le_self_pow₀ hStepLe2 (by norm_num)).trans hUFourthLeT
+  have hU4LeT : (U : ℝ) ^ 4 ≤ t := (pow_le_pow_right₀ hStepLe2 (by norm_num)).trans htU
+  have hUt : (U : ℝ) ≤ t := (le_self_pow₀ hStepLe2 (by norm_num)).trans hU4LeT
   have ht : (100 : ℝ) ≤ t := hHundredLeU.trans hUt
   have hK : 4 ≤ E.PrimeLifting.levelParameter2 n * 530 := by
     unfold E.PrimeLifting.levelParameter2
     omega
-  have htFourthLeJ : t ^ 4 ≤ J := (pow_le_pow_right₀ (by linarith) hK).trans htJ
-  have hFBound5 : 0 ≤ degreeErrorConstant A.F := (logRootDiscriminant_nonneg2 A.F).trans hfAux2
-  have hT0 : 0 ≤ presentationLiftBound A.F n := by unfold presentationLiftBound; positivity
-  have hQLower : (1 : ℝ) ≤ Q := by exact_mod_cast (show 1 ≤ Q by omega)
+  have hT4LeJ : t ^ 4 ≤ J := (pow_le_pow_right₀ (by linarith) hK).trans htJ
+  have hFNonneg : 0 ≤ degreeErrorConstant A.F := (logRootDiscriminant_nonneg2 A.F).trans hJCond
+  have hFieldTermNonneg : 0 ≤ presentationLiftBound A.F n := by unfold presentationLiftBound; positivity
+  have hOneLeQ : (1 : ℝ) ≤ Q := by exact_mod_cast (show 1 ≤ Q by omega)
   have hVGe8 : (8 : ℝ) ≤ V := by exact_mod_cast hV
-  have hJNonneg : 0 ≤ J := (by positivity : (0 : ℝ) ≤ t ^ 4).trans htFourthLeJ
+  have hJNonneg : 0 ≤ J := (by positivity : (0 : ℝ) ≤ t ^ 4).trans hT4LeJ
   have hVJNonneg : 0 ≤ (V : ℝ) * J := by positivity
-  refine ⟨⟨hH, hT0, ?_, hds⟩, ⟨?_, hCount2⟩, hBase2 h _ ?_, fun i hi => ?_⟩
+  refine ⟨⟨hH, hFieldTermNonneg, ?_, hds⟩, ⟨?_, hUBound⟩, hSetupInt h _ ?_, fun i hi => ?_⟩
   ·
-    have hFifthPowerBound : (n : ℝ) ^ 5 ≤ (Q : ℝ) ^ 5 :=
+    have hN5LeQ5 : (n : ℝ) ^ 5 ≤ (Q : ℝ) ^ 5 :=
       pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hnLeQ2) 5
-    have hQPower : 2 * (Q : ℝ) ^ 5 ≤ (Q : ℝ) ^ 100 := by
+    have hTwoQ5LeQ100 : 2 * (Q : ℝ) ^ 5 ≤ (Q : ℝ) ^ 100 := by
       have h1 : (Q : ℝ) ^ 5 * 2 ≤ (Q : ℝ) ^ 5 * (Q : ℝ) ^ 95 := by
         gcongr
         calc (2 : ℝ) ≤ 100 := by norm_num
           _ ≤ (Q : ℝ) := by exact_mod_cast hQ
-          _ ≤ (Q : ℝ) ^ 95 := le_self_pow₀ hQLower (by norm_num)
+          _ ≤ (Q : ℝ) ^ 95 := le_self_pow₀ hOneLeQ (by norm_num)
       calc 2 * (Q : ℝ) ^ 5 = (Q : ℝ) ^ 5 * 2 := by ring
         _ ≤ (Q : ℝ) ^ 5 * (Q : ℝ) ^ 95 := h1
         _ = (Q : ℝ) ^ 100 := by ring
-    have hOneLeQFifth : (1 : ℝ) ≤ (Q : ℝ) ^ 5 := one_le_pow₀ hQLower
+    have hOneLeQ5 : (1 : ℝ) ≤ (Q : ℝ) ^ 5 := one_le_pow₀ hOneLeQ
     have hX : 0 ≤ logApproximationScale A.F + degreeErrorConstant A.F + presentationLiftBound A.F n := by positivity
     have h1 : (n : ℝ) ^ 5 * logApproximationScale A.F + degreeErrorConstant A.F + 2 * presentationLiftBound A.F n ≤
         2 * (Q : ℝ) ^ 5 * (logApproximationScale A.F + degreeErrorConstant A.F + presentationLiftBound A.F n) := by
-      nlinarith [mul_le_mul_of_nonneg_right hFifthPowerBound hds]
+      nlinarith [mul_le_mul_of_nonneg_right hN5LeQ5 hds]
     have h2 : 2 * (Q : ℝ) ^ 5 * (logApproximationScale A.F + degreeErrorConstant A.F + presentationLiftBound A.F n) ≤ J :=
-      (mul_le_mul_of_nonneg_right hQPower hX).trans hJX
+      (mul_le_mul_of_nonneg_right hTwoQ5LeQ100 hX).trans hJX
     change 4 * ((n : ℝ) ^ 5 * logApproximationScale A.F + degreeErrorConstant A.F + 2 * presentationLiftBound A.F n) ≤ (V : ℝ) * J
     nlinarith
   ·
     change 2 * 2 ^ G.r + 2 ≤ 2 ^ (U + 2)
-    have h1 : 2 ^ (G.r + 1) ≤ 2 ^ U := Nat.pow_le_pow_right (by norm_num) hRangeEq
+    have h1 : 2 ^ (G.r + 1) ≤ 2 ^ U := Nat.pow_le_pow_right (by norm_num) hSetupSnd
     have h2 : 1 ≤ 2 ^ U := Nat.one_le_two_pow
     rw [pow_succ] at h1
     rw [pow_add]
@@ -266,19 +266,19 @@ theorem parameter_assembly_step : parameterAssemblyStep := by
   ·
     have hℓ := G.weight
     have hir : (i : ℝ) ≤ G.r := by exact_mod_cast hi
-    have hRAddOneLeUReal : (G.r : ℝ) + 1 ≤ U := by exact_mod_cast hRangeEq
+    have hRAddOneLeUReal : (G.r : ℝ) + 1 ≤ U := by exact_mod_cast hSetupSnd
     have hp : (2 : ℝ) ^ p ≤ 8 * (U : ℝ) ^ 4 := by exact_mod_cast hpU
-    have hiBound3 : (0 : ℝ) ≤ i := Nat.cast_nonneg _
-    have hEll3 : G.ℓ * i ≤ G.ℓ * G.r := mul_le_mul_of_nonneg_left hir hℓ.1
-    have hSq : 0 ≤ t ^ 2 := by positivity
-    have hti : t ^ 2 * i ≤ t ^ 2 * t := mul_le_mul_of_nonneg_left (by linarith) hSq
+    have hINonneg : (0 : ℝ) ≤ i := Nat.cast_nonneg _
+    have hEllILeEllR : G.ℓ * i ≤ G.ℓ * G.r := mul_le_mul_of_nonneg_left hir hℓ.1
+    have hT2Nonneg : 0 ≤ t ^ 2 := by positivity
+    have hti : t ^ 2 * i ≤ t ^ 2 * t := mul_le_mul_of_nonneg_left (by linarith) hT2Nonneg
     have hPoint4 : (2 : ℝ) ^ p * (10 * t ^ 2) ≤ 80 * t ^ 3 := by
-      nlinarith [mul_le_mul_of_nonneg_right (hp.trans (by linarith : 8 * (U : ℝ) ^ 4 ≤ 8 * t)) hSq]
+      nlinarith [mul_le_mul_of_nonneg_right (hp.trans (by linarith : 8 * (U : ℝ) ^ 4 ≤ 8 * t)) hT2Nonneg]
     have hCube2 : 100 * t ^ 3 ≤ t ^ 4 := by nlinarith [pow_nonneg (by linarith : (0 : ℝ) ≤ t) 3]
     have hVJBound : 8 * J ≤ (V : ℝ) * J := mul_le_mul_of_nonneg_right hVGe8 hJNonneg
-    have hProdBound : 0 ≤ (G.ℓ + 4 * t ^ 2) * i :=
-      mul_nonneg (by linarith [hℓ.1]) hiBound3
-    refine hInt (liftContext S V U J t) (hBase8 h) p _ ?_ hc₀ ?_ ?_ fun z' hz' => hBase2 h z' ?_
+    have hWeightedNonneg : 0 ≤ (G.ℓ + 4 * t ^ 2) * i :=
+      mul_nonneg (by linarith [hℓ.1]) hINonneg
+    refine hInt (liftContext S V U J t) (hSetupAux h) p _ ?_ hc₀ ?_ ?_ fun z' hz' => hSetupInt h z' ?_
     · change 2 ≤ 2 ^ (U + 2)
       have : 1 ≤ 2 ^ U := Nat.one_le_two_pow
       rw [pow_add]
@@ -311,7 +311,7 @@ private theorem mass_le_mul_sum {n : ℕ} {κ : ℝ} (hκ : 0 ≤ κ) (a : Fin n
   have ha : (0 : ℝ) ≤ a j := (a j).2
   nlinarith [mul_nonneg (mul_nonneg ha hκ) (sub_nonneg.2 hj)]
 
-private theorem card_over_primes_le_card_mul_dim (hPairing2 : WittHomCountBounds) {A : LocalExpansionData} (W : Finset A.pairConsistencyIndicator)
+private theorem card_over_primes_le_card_mul_dim (hSetup19 : WittHomCountBounds) {A : LocalExpansionData} (W : Finset A.pairConsistencyIndicator)
     (B : Finset Nat.Primes) : ((W.filter fun P => P.1 ∈ B).card : ℝ) ≤ B.card * A.dim := by
   classical
   have key : (W.filter fun P => P.1 ∈ B).card ≤ B.card * Module.finrank ℚ A.F := by
@@ -329,14 +329,14 @@ private theorem card_over_primes_le_card_mul_dim (hPairing2 : WittHomCountBounds
       obtain ⟨⟨hW, -⟩, rfl⟩ := hx
       exact Finset.mem_map_of_mem _ (Finset.mem_preimage.2 hW)
     · rw [Finset.card_map]
-      exact (hPairing2 A.F).1 q _
+      exact (hSetup19 A.F).1 q _
   unfold LocalExpansionData.dim
   exact_mod_cast key
 
-private theorem scaled_exp_neg_le_inv_cuberoot {t J : ℝ} (hIndexJ : 100 ≤ J) (hExp : Real.exp (-t) ≤ J⁻¹) :
+private theorem scaled_exp_neg_le_inv_cuberoot {t J : ℝ} (hIndexJ : 100 ≤ J) (hExpLe26 : Real.exp (-t) ≤ J⁻¹) :
     100 * Real.exp (-10 * t) ≤ J ^ (-1 / 3 : ℝ) := by
   have hJPos : 0 < J := by linarith
-  have hJInvNonneg : 0 ≤ J⁻¹ := inv_nonneg.2 hJPos.le
+  have hInvJNonneg : 0 ≤ J⁻¹ := inv_nonneg.2 hJPos.le
   have hJi : J⁻¹ ≤ 1 / 100 := by
     rw [inv_eq_one_div]
     exact div_le_div_of_nonneg_left zero_le_one (by norm_num) hIndexJ
@@ -345,7 +345,7 @@ private theorem scaled_exp_neg_le_inv_cuberoot {t J : ℝ} (hIndexJ : 100 ≤ J)
     congr 1
     push_cast
     ring
-  have e2 : Real.exp (-t) ^ 10 ≤ J⁻¹ ^ 10 := pow_le_pow_left₀ (Real.exp_pos _).le hExp 10
+  have e2 : Real.exp (-t) ^ 10 ≤ J⁻¹ ^ 10 := pow_le_pow_left₀ (Real.exp_pos _).le hExpLe26 10
   have hExpEqPow2 : 100 * J⁻¹ ^ 10 ≤ J⁻¹ :=
     calc 100 * J⁻¹ ^ 10 = 100 * (J⁻¹ * J⁻¹ ^ 9) := by ring
       _ ≤ 100 * (J⁻¹ * (1 / 100) ^ 9) := by gcongr
@@ -358,7 +358,7 @@ private theorem scaled_exp_neg_le_inv_cuberoot {t J : ℝ} (hIndexJ : 100 ≤ J)
 
 private theorem pow_five_le_half_rpow_eleven_halves {J : ℝ} (hIndexJ : 4 ≤ J) : J ^ 5 ≤ J ^ (11 / 2 : ℝ) / 2 := by
   have hJPos : 0 < J := by linarith
-  have hsBound : 2 ≤ √J := (Real.le_sqrt (by norm_num) hJPos.le).2 (by linarith)
+  have hTwoLeSqrtJ : 2 ≤ √J := (Real.le_sqrt (by norm_num) hJPos.le).2 (by linarith)
   have e : J ^ (11 / 2 : ℝ) = J ^ 5 * √J := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_add hJPos]
     congr 1
@@ -366,23 +366,23 @@ private theorem pow_five_le_half_rpow_eleven_halves {J : ℝ} (hIndexJ : 4 ≤ J
   rw [e]
   nlinarith [pow_pos hJPos 5]
 
-private theorem inverse_power_sum_le_half_inv_U_pow_five {t U n : ℝ} (hU : 100 ≤ U) (hTenMulLe : 10 * n ≤ U) (hUt : U ^ 60 ≤ t) :
+private theorem inverse_power_sum_le_half_inv_U_pow_five {t U n : ℝ} (hU : 100 ≤ U) (hTenNLe2 : 10 * n ≤ U) (hUt : U ^ 60 ≤ t) :
     4 / t ^ 3 + 2 / t ^ 4 + √(2 * n) / t ^ 2 ≤ 1 / (2 * U ^ 5) := by
-  have hPosT : 0 < U := by linarith
+  have hUPos2 : 0 < U := by linarith
   have hStepLe2 : 1 ≤ U := by linarith
   have hOneLeT4 : 1 ≤ t := (one_le_pow₀ hStepLe2).trans hUt
   have htPos : 0 < t := by linarith
   have hsq : √(2 * n) ≤ U :=
     Real.sqrt_le_iff.2
-      ⟨hPosT.le, (show 2 * n ≤ U by linarith).trans (le_self_pow₀ hStepLe2 (by norm_num))⟩
+      ⟨hUPos2.le, (show 2 * n ≤ U by linarith).trans (le_self_pow₀ hStepLe2 (by norm_num))⟩
   have e1 : 4 / t ^ 3 ≤ 4 / t :=
     div_le_div_of_nonneg_left (by norm_num) htPos (le_self_pow₀ hOneLeT4 (by norm_num))
   have e2 : 2 / t ^ 4 ≤ 2 / t :=
     div_le_div_of_nonneg_left (by norm_num) htPos (le_self_pow₀ hOneLeT4 (by norm_num))
   have hExpEqPow2 : √(2 * n) / t ^ 2 ≤ U / t :=
-    div_le_div₀ hPosT.le hsq htPos (le_self_pow₀ hOneLeT4 (by norm_num))
+    div_le_div₀ hUPos2.le hsq htPos (le_self_pow₀ hOneLeT4 (by norm_num))
   have hFourLeUPow : (4 : ℝ) ≤ U ^ 54 := by linarith [le_self_pow₀ hStepLe2 (by norm_num : 54 ≠ 0)]
-  have h5 : 0 < U ^ 5 := pow_pos hPosT 5
+  have h5 : 0 < U ^ 5 := pow_pos hUPos2 5
   have f1 : (6 + U) * (2 * U ^ 5) ≤ 4 * U ^ 6 := by
     have e : U ^ 6 = U * U ^ 5 := by ring
     rw [e]
@@ -393,14 +393,14 @@ private theorem inverse_power_sum_le_half_inv_U_pow_five {t U n : ℝ} (hU : 100
   have hEstimate12 : (6 + U) / t ≤ 1 / (2 * U ^ 5) := by
     rw [div_le_div_iff₀ htPos (by positivity)]
     linarith
-  have hRelBound : 4 / t + 2 / t + U / t = (6 + U) / t := by ring
+  have hDivSumEq : 4 / t + 2 / t + U / t = (6 + U) / t := by ring
   linarith
 
-private theorem scaled_M_add_error_le_half_bound {t U n κ l J V z M : ℝ} (hU : 100 ≤ U) (hTenMulLe : 10 * n ≤ U) (hUt : U ≤ t)
-    (hKappaPos : 0 ≤ κ) (hκ : κ ≤ 2 / 5 * l ^ 2) (hIndexJ : 0 ≤ J) (hV : 1 ≤ V) (hZNonneg3 : 0 ≤ z)
-    (hzMem : z ≤ V * J / U ^ 4) (hM : M ≤ n * κ * z) :
+private theorem scaled_M_add_error_le_half_bound {t U n κ l J V z M : ℝ} (hU : 100 ≤ U) (hTenNLe2 : 10 * n ≤ U) (hUt : U ≤ t)
+    (hKappaNonneg8 : 0 ≤ κ) (hκ : κ ≤ 2 / 5 * l ^ 2) (hIndexJ : 0 ≤ J) (hV : 1 ≤ V) (hZNonneg3 : 0 ≤ z)
+    (hZLe6 : z ≤ V * J / U ^ 4) (hM : M ≤ n * κ * z) :
     (1 + 3 / √t) * M + l ^ 2 * J / t ^ 13 ≤ l ^ 2 * (V * J) / U ^ 3 / 2 := by
-  have hPosT : 0 < U := by linarith
+  have hUPos2 : 0 < U := by linarith
   have hOneLeT4 : 1 ≤ t := by linarith
   have htPos : 0 < t := by linarith
   have hVJBound : l ^ 2 * J / t ^ 13 ≤ l ^ 2 * (V * J) / t ^ 13 := by
@@ -409,48 +409,48 @@ private theorem scaled_M_add_error_le_half_bound {t U n κ l J V z M : ℝ} (hU 
   suffices h : (1 + 3 / √t) * M + l ^ 2 * (V * J) / t ^ 13 ≤ l ^ 2 * (V * J) / U ^ 3 / 2 by linarith
   have hIndexJ : 0 ≤ V * J := by positivity
   set X : ℝ := l ^ 2 * (V * J) with hX
-  have hXZero : 0 ≤ X := by positivity
-  have hYNonneg : 0 ≤ X / U ^ 3 := by positivity
-  have hSqrtLe : 3 ≤ √t := (Real.le_sqrt (by norm_num) htPos.le).2 (by linarith)
-  have hFactorialAux : 0 ≤ 1 + 3 / √t := by positivity
+  have hXNonneg : 0 ≤ X := by positivity
+  have hXDivCubeNonneg : 0 ≤ X / U ^ 3 := by positivity
+  have hThreeLeSqrtT : 3 ≤ √t := (Real.le_sqrt (by norm_num) htPos.le).2 (by linarith)
+  have hFactorNonneg : 0 ≤ 1 + 3 / √t := by positivity
   have hfac : 1 + 3 / √t ≤ 2 := by
-    have : 3 / √t ≤ 1 := (div_le_one (by linarith)).2 hSqrtLe
+    have : 3 / √t ≤ 1 := (div_le_one (by linarith)).2 hThreeLeSqrtT
     linarith
-  have hProductBound12 : n * κ * z ≤ 1 / 25 * (X / U ^ 3) :=
+  have hNKappaZLe : n * κ * z ≤ 1 / 25 * (X / U ^ 3) :=
     calc n * κ * z ≤ (U / 10 * (2 / 5 * l ^ 2)) * (V * J / U ^ 4) :=
-          mul_le_mul (mul_le_mul (by linarith) hκ hKappaPos (by positivity)) hzMem hZNonneg3 (by positivity)
+          mul_le_mul (mul_le_mul (by linarith) hκ hKappaNonneg8 (by positivity)) hZLe6 hZNonneg3 (by positivity)
       _ = 1 / 25 * (X / U ^ 3) := by rw [hX]; field_simp; ring
-  have hEtaBound : 50 * U ^ 3 ≤ t ^ 13 :=
+  have hFiftyCubeLeTPow : 50 * U ^ 3 ≤ t ^ 13 :=
     calc 50 * U ^ 3 ≤ U * U ^ 3 := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
       _ = U ^ 4 := by ring
-      _ ≤ t ^ 4 := pow_le_pow_left₀ hPosT.le hUt 4
+      _ ≤ t ^ 4 := pow_le_pow_left₀ hUPos2.le hUt 4
       _ ≤ t ^ 13 := pow_le_pow_right₀ hOneLeT4 (by norm_num)
-  have hDivBound2 : X / t ^ 13 ≤ 1 / 50 * (X / U ^ 3) :=
-    calc X / t ^ 13 ≤ X / (50 * U ^ 3) := div_le_div_of_nonneg_left hXZero (by positivity) hEtaBound
+  have hXDivTPowLe : X / t ^ 13 ≤ 1 / 50 * (X / U ^ 3) :=
+    calc X / t ^ 13 ≤ X / (50 * U ^ 3) := div_le_div_of_nonneg_left hXNonneg (by positivity) hFiftyCubeLeTPow
       _ = 1 / 50 * (X / U ^ 3) := by ring
   have h1 : (1 + 3 / √t) * M ≤ (1 + 3 / √t) * (1 / 25 * (X / U ^ 3)) :=
-    mul_le_mul_of_nonneg_left (hM.trans hProductBound12) hFactorialAux
+    mul_le_mul_of_nonneg_left (hM.trans hNKappaZLe) hFactorNonneg
   have h2 : (1 + 3 / √t) * (1 / 25 * (X / U ^ 3)) ≤ 2 * (1 / 25 * (X / U ^ 3)) :=
     mul_le_mul_of_nonneg_right hfac (by positivity)
   linarith
 
 theorem frobenius_counting_reduction : gridBaseReduction := by
   classical
-  intro hPairing2 hApproximation11 hProdWeight2 A n S₀ S b C Q V U p j₀ J t G Ω hpre z hz j Z hDataZ
+  intro hSetup19 hAuxBound hProdWeight2 A n S₀ S b C Q V U p j₀ J t G Ω hpre z hz j Z hZ
   dsimp only [liftContext, LiftParameters.h, LiftParameters.ε]
-  obtain ⟨-, -, hExp, ⟨hBaseCondition2, -, -⟩, -, -, -, -, -, -, -, -⟩ := hProdWeight2 hpre
-  obtain ⟨hzt, -, hzMem⟩ := (hApproximation11 A.F n Q V U p j₀ J t G hpre.par).1 z hz
-  obtain ⟨hQSize, -, hnLeQ2, hVGe8, hUt⟩ := hpre.par.Q_lower_bound
-  have hLogQUpper : Q ^ 100 ≤ U := (Nat.le_mul_of_pos_right _ (by omega)).trans hBaseCondition2
-  have hTenMulLe : 10 * n ≤ U :=
+  obtain ⟨-, -, hExpLe26, ⟨hBaseCondition2, -, -⟩, -, -, -, -, -, -, -, -⟩ := hProdWeight2 hpre
+  obtain ⟨hzt, -, hZLe6⟩ := (hAuxBound A.F n Q V U p j₀ J t G hpre.par).1 z hz
+  obtain ⟨hQLower2, -, hnLeQ2, hVGe8, hUt⟩ := hpre.par.Q_lower_bound
+  have hQPowLeU : Q ^ 100 ≤ U := (Nat.le_mul_of_pos_right _ (by omega)).trans hBaseCondition2
+  have hTenNLe2 : 10 * n ≤ U :=
     calc 10 * n ≤ Q * Q := Nat.mul_le_mul (by omega) hnLeQ2
       _ = Q ^ 2 := (sq Q).symm
       _ ≤ Q ^ 100 := Nat.pow_le_pow_right (by omega) (by norm_num)
-      _ ≤ U := hLogQUpper
-  have hQBound3 : Q ≤ Q ^ 100 := Nat.le_self_pow (by norm_num) Q
+      _ ≤ U := hQPowLeU
+  have hQLePow : Q ≤ Q ^ 100 := Nat.le_self_pow (by norm_num) Q
   have hHundredLeU : (100 : ℝ) ≤ U := by exact_mod_cast (show 100 ≤ U by omega)
   have hStepLe2 : (1 : ℝ) ≤ U := by linarith
-  have hTenNLeUReal : 10 * (n : ℝ) ≤ U := by exact_mod_cast hTenMulLe
+  have hTenNLeU : 10 * (n : ℝ) ≤ U := by exact_mod_cast hTenNLe2
   have hULeT : (U : ℝ) ≤ t := (le_self_pow₀ hStepLe2 (by norm_num)).trans hUt
   have hOneLeT4 : (1 : ℝ) ≤ t := by linarith
   have hKW : E.PrimeLifting.levelParameter2 n * 530 ≠ 0 := by unfold E.PrimeLifting.levelParameter2; omega
@@ -461,34 +461,34 @@ theorem frobenius_counting_reduction : gridBaseReduction := by
   have hsum : ∑ x, (a x : ℝ) = 1 := by
     rw [← NNReal.coe_sum, ha, Finset.sum_pi_single']
     simp
-  have hComparison5 : (Fintype.card Unit : ℝ) * n ≤ t ^ 7 := by
+  have hCardUnitMulNLe : (Fintype.card Unit : ℝ) * n ≤ t ^ 7 := by
     rw [Fintype.card_unit, Nat.cast_one, one_mul]
     exact (show (n : ℝ) ≤ t by linarith).trans (le_self_pow₀ hOneLeT4 (by norm_num))
   have hst : ∑ x, (a x : ℝ) ≤ t ^ 3 := by rw [hsum]; exact one_le_pow₀ hOneLeT4
-  have hzMemSizes : z ∈ S₀.sizes := by rw [hpre.sizes]; exact hz
-  obtain ⟨y₀, truncatedSupportFiber, hIntAux, -, hD, hComparison2⟩ := E.DegreeCompatible.degree_compatibility_conclusions.2 S₀ b C J t Z (fun _ => z) 0 a hpre.num
-    hpre.hundred_le_lam (fun _ => ⟨hzMemSizes, E.witt_coordinate_laws.2.1 Z _ 0 hDataZ ()⟩) (Real.rpow_nonneg hJPos.le _) hComparison5 hst
-  obtain ⟨boxWitness, hBoxExt, hD'⟩ := S.additionLawsExistIff.box.ext y₀ _ truncatedSupportFiber hIntAux
+  have hZMemSizes : z ∈ S₀.sizes := by rw [hpre.sizes]; exact hz
+  obtain ⟨y₀, hSupportFiber, hIntegral, -, hD, hComparison⟩ := E.DegreeCompatible.degree_compatibility_conclusions.2 S₀ b C J t Z (fun _ => z) 0 a hpre.num
+    hpre.hundred_le_lam (fun _ => ⟨hZMemSizes, E.witt_coordinate_laws.2.1 Z _ 0 hZ ()⟩) (Real.rpow_nonneg hJPos.le _) hCardUnitMulNLe hst
+  obtain ⟨hBoxSupport, hBoxIntegral, hD'⟩ := S.additionLawsExistIff.box.ext y₀ _ hSupportFiber hIntegral
   have hLamLowerBound : S.lam = S₀.lam := hpre.above.eq.2.2.2.1
-  refine ⟨A.B.extendFiltration y₀, _, ⟨boxWitness, hBoxExt, hD'.trans ?_⟩, ?_⟩
+  refine ⟨A.B.extendFiltration y₀, _, ⟨hBoxSupport, hBoxIntegral, hD'.trans ?_⟩, ?_⟩
   · rw [hLamLowerBound]
     have hZNonneg3 : 0 ≤ z := (sq_nonneg t).trans hzt
-    have hMass : ∑ α : Unit, EffectiveMixedShimuraModelForm.mass2 n S₀.κ (fun j' => a (α, j')) * z ≤ n * S₀.κ * z := by
+    have hUnitSumLe : ∑ α : Unit, EffectiveMixedShimuraModelForm.mass2 n S₀.κ (fun j' => a (α, j')) * z ≤ n * S₀.κ * z := by
       rw [Fintype.sum_unique]
       have h1 : ∑ j', (a ((default : Unit), j') : ℝ) = 1 := by
         rw [← hsum, Fintype.sum_prod_type, Fintype.sum_unique fun x : Unit => ∑ y, (a (x, y) : ℝ)]
-      have h2 := mass_le_mul_sum S₀.hKappaNonneg (fun j' => a ((default : Unit), j'))
+      have h2 := mass_le_mul_sum S₀.kappa_nonneg3 (fun j' => a ((default : Unit), j'))
       rw [h1, mul_one] at h2
       exact mul_le_mul_of_nonneg_right h2 hZNonneg3
     have hV1 : (1 : ℝ) ≤ V := by exact_mod_cast (show 1 ≤ V by omega)
-    exact hD.trans (scaled_M_add_error_le_half_bound hHundredLeU hTenNLeUReal hULeT S₀.hKappaNonneg
-      (hpre.num.ackermannBound2.2.1.trans hpre.num.ackermannBound2.2.2.2) hJPos.le hV1 hZNonneg3 hzMem hMass)
-  · obtain ⟨B, hBCard, hB⟩ := hComparison2
-    refine ⟨S.W.filter fun P => P.1 ∈ B, ?_, fun P hP hBControl => ⟨?_, fun H hH => ?_⟩⟩
+    exact hD.trans (scaled_M_add_error_le_half_bound hHundredLeU hTenNLeU hULeT S₀.kappa_nonneg3
+      (hpre.num.ackermannBound2.2.1.trans hpre.num.ackermannBound2.2.2.2) hJPos.le hV1 hZNonneg3 hZLe6 hUnitSumLe)
+  · obtain ⟨B, hCardB, hB⟩ := hComparison
+    refine ⟨S.W.filter fun P => P.1 ∈ B, ?_, fun P hP hPNotMemFilter => ⟨?_, fun H hH => ?_⟩⟩
     · have hdim : (0 : ℝ) ≤ A.dim := zero_le_one.trans A.one_le_dim2
       calc ((S.W.filter fun P => P.1 ∈ B).card : ℝ) ≤ B.card * A.dim :=
-            card_over_primes_le_card_mul_dim hPairing2 S.W B
-        _ ≤ J ^ 5 * A.dim := mul_le_mul_of_nonneg_right hBCard hdim
+            card_over_primes_le_card_mul_dim hSetup19 S.W B
+        _ ≤ J ^ 5 * A.dim := mul_le_mul_of_nonneg_right hCardB hdim
         _ ≤ J ^ (11 / 2 : ℝ) / 2 * A.dim :=
             mul_le_mul_of_nonneg_right (pow_five_le_half_rpow_eleven_halves (by linarith)) hdim
     · unfold IsFrameAtPrime IsFrame2
@@ -497,32 +497,32 @@ theorem frobenius_counting_reduction : gridBaseReduction := by
       have h1 := congrFun h ()
       simp at h1
     · have hP₀ : P.1 ∈ S₀.W := hpre.above.mem P hP
-      have hCoeffBound23 : P.1 ∉ B := fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)
-      have hJEstimate4 : E.ModApprox ((P.1 : ℕ) ^ n) Z H (J ^ (-1 / 3 : ℝ)) :=
-        ⟨hH.1, hH.2.trans (scaled_exp_neg_le_inv_cuberoot hHundredLeJ hExp)⟩
+      have hFstNotMemB : P.1 ∉ B := fun h => hPNotMemFilter (Finset.mem_filter.2 ⟨hP, h⟩)
+      have hComparisonAtH : E.ModApprox ((P.1 : ℕ) ^ n) Z H (J ^ (-1 / 3 : ℝ)) :=
+        ⟨hH.1, hH.2.trans (scaled_exp_neg_le_inv_cuberoot hHundredLeJ hExpLe26)⟩
       have h1 : dist (A.A₀.restrictValue P.1 y₀) (S₀.ζ P.1 H a) ≤
           S₀.lam * (4 * ∑ x, (a x : ℝ) / t ^ 3 + (1 + ∑ x, (a x : ℝ)) / t ^ 4) :=
-        hB P.1 hP₀ hCoeffBound23 H hJEstimate4
+        hB P.1 hP₀ hFstNotMemB H hComparisonAtH
       have h2 : dist (S₀.ζ' P.1 H a) (S₀.ζ P.1 H a) ≤ S₀.firstStandardForm * ∑ x, (a x : ℝ) :=
         S₀.controlled_approx_of_same_point P.1 hP₀ H a hH.1
       have hPoint4 : S.point2 (fun _ _ => (1 : A.CoordPolynomial)) a P H = S₀.ζ' P.1 H a := by
-        have hMapEq2 : (Matrix.of fun (_ : Unit) (_ : Unit) => P.2 (1 : A.CoordPolynomial)) = 1 := by
+        have hUnitMatrixEqOne : (Matrix.of fun (_ : Unit) (_ : Unit) => P.2 (1 : A.CoordPolynomial)) = 1 := by
           ext
           simp
-        rw [IntervalDimensionModel.point2, hMapEq2, (S.cont P hP).spanningFamily.base H a hH.1, hpre.above.zeta]
+        rw [IntervalDimensionModel.point2, hUnitMatrixEqOne, (S.cont P hP).spanningFamily.base H a hH.1, hpre.above.zeta]
       rw [LocalExpansionData.reduce_filtration_extension, hPoint4, hLamLowerBound]
-      have hFirst : dist (A.A₀.restrictValue P.1 y₀) (S₀.ζ P.1 H a) ≤ S₀.lam * (4 / t ^ 3 + 2 / t ^ 4) :=
+      have hDistZetaLe : dist (A.A₀.restrictValue P.1 y₀) (S₀.ζ P.1 H a) ≤ S₀.lam * (4 / t ^ 3 + 2 / t ^ 4) :=
         h1.trans_eq (by rw [← Finset.sum_div, hsum]; ring)
       rw [hsum, mul_one] at h2
       have hX : S₀.firstStandardForm ≤ √(2 * n) * S₀.lam / t ^ 2 := hpre.num.firstStandardForm.2
-      have hLBound : (0 : ℝ) ≤ S₀.lam := S₀.lam.2
-      have key := mul_le_mul_of_nonneg_left (inverse_power_sum_le_half_inv_U_pow_five hHundredLeU hTenNLeUReal hUt) hLBound
+      have hLambdaNonneg : (0 : ℝ) ≤ S₀.lam := S₀.lam.2
+      have key := mul_le_mul_of_nonneg_left (inverse_power_sum_le_half_inv_U_pow_five hHundredLeU hTenNLeU hUt) hLambdaNonneg
       have e : (S₀.lam : ℝ) * (4 / t ^ 3 + 2 / t ^ 4 + √(2 * (n : ℝ)) / t ^ 2) =
           S₀.lam * (4 / t ^ 3 + 2 / t ^ 4) + √(2 * n) * S₀.lam / t ^ 2 := by ring
       have e' : (S₀.lam : ℝ) * (1 / (2 * (U : ℝ) ^ 5)) = S₀.lam / (U : ℝ) ^ 5 / 2 := by ring
       have h3 := dist_triangle (A.A₀.restrictValue P.1 y₀) (S₀.ζ P.1 H a) (S₀.ζ' P.1 H a)
       rw [dist_comm (S₀.ζ P.1 H a)] at h3
-      linarith only [hFirst, h2, hX, key, e, e', h3]
+      linarith only [hDistZetaLe, h2, hX, key, e, e', h3]
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2
 

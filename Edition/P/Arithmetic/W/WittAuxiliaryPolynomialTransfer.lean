@@ -75,7 +75,7 @@ theorem transfer_chart_witt_polynomial {γ Φ B : Type} {s A l c W D₀ g ρ m :
     have h := hY i
     rwa [coeff_zero_eval3, coeff_zero_eval_constraint] at h
   have hZPos : ∀ i, evalParameters κ (fun v => (x v).coeff 0) 𝒜.D * (Z i).coeff 0 =
-      evalConstraintExpr κ (fun v => (x v).coeff 0) (evalConstraintExpr κ (fun v => (x v).coeff 0) (Θ.coeff 0) (𝒜.exceptionRateNNReal f i)) (𝒜.traceOrthogonalCenter f i) := by
+      evalConstraintExpr κ (fun v => (x v).coeff 0) (evalConstraintExpr κ (fun v => (x v).coeff 0) (Θ.coeff 0) (𝒜.exceptionRateNNReal f i)) (𝒜.extraSets f i) := by
     intro i
     have h := hDataZ i 0 (Nat.succ_pos m)
     rwa [WittVector.mul_coeff_zero, coeff_zero_eval3, coeff_zero_eval_constraint, coeff_zero_eval_constraint] at h

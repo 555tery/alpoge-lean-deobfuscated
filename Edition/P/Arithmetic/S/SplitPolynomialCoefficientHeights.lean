@@ -37,7 +37,7 @@ theorem abs_coeff_prod_linear_le (v : AbsoluteValue K ℝ) {c : ℝ} (hc : 1 ≤
       rcases i with _ | i
       · simp [hB0]
       · simpa [coeff_mul_X] using hB i
-    have hLow4 : v ((p * C a).coeff i) ≤ B * max (v a) 1 := by
+    have hCoeffBound : v ((p * C a).coeff i) ≤ B * max (v a) 1 := by
       rw [coeff_mul_C, map_mul]
       exact mul_le_mul (hB i) (le_max_left _ _) (v.nonneg _) hB0
     rw [coeff_sub]
@@ -45,7 +45,7 @@ theorem abs_coeff_prod_linear_le (v : AbsoluteValue K ℝ) {c : ℝ} (hc : 1 ≤
         ≤ c * max (v ((p * X).coeff i)) (v ((p * C a).coeff i)) := hWitness _ _
       _ ≤ c * (B * max (v a) 1) := by
           gcongr
-          exact max_le (hshift.trans (le_mul_of_one_le_right hB0 ha)) hLow4
+          exact max_le (hshift.trans (le_mul_of_one_le_right hB0 ha)) hCoeffBound
       _ = c ^ M * c * ((∏ j : Fin M, max (v (e j.castSucc)) 1) * max (v a) 1) := by ring
 
 theorem max_abs_coeff_prod_linear_le (v : AbsoluteValue K ℝ) {M : ℕ} (e : Fin M → K) (i : ℕ) :

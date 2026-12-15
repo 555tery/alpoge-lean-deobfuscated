@@ -164,7 +164,8 @@ theorem auxiliary_system_bound_of_components : FrameStepReduction := by
       _ ≤ _ := FrameStepReduction.scaled_linear_product_le_two_pow_mul hA1 hJ1 (by omega)
   have hrel := torusElement (2 ^ (4 * A + 4)) 1 (L + 2) m one_pos Nat.one_le_two_pow s r X ρ' x V J hs hr
     ((hsr.trans (by omega)).trans (FrameStepReduction.succ_le_two_pow_four_mul_add A)) hX
-    (fun i => ⟨FrameStepReduction.small_mono_bound (by omega) (FrameStepReduction.double_exp_sum_le_double_exp_add_two A L hAL) (hRhoBound i).1,
+    (fun i => ⟨FrameStepReduction.small_mono_bound (by omega) (FrameStepReduction.double_exp_sum_le_double_exp_add_two A L hAL)
+        (hRhoBound i).1,
         (hRhoBound i).2⟩)
     hJac hx0 htan hIndexJ hsum hXVProp
   have hxy : (fun i => x (.inl i)) = y ∘ e := funext hxe

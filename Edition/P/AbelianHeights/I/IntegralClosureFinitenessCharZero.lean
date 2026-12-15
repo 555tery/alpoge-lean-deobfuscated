@@ -9,7 +9,7 @@ public import P.AbelianHeights.I.IntegralClosureFinitenessStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 open scoped nonZeroDivisors
 
@@ -52,4 +52,4 @@ theorem integral_closure_finite_char_zero : integralClosureFiniteStatement := by
     (faithfulSMul_iff_algebraMap_injective _ S).mpr hinj
   exact integral_closure_finite_over_normal_base (MvPolynomial (Fin s) k) S K L
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

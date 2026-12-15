@@ -54,40 +54,40 @@ theorem index_product_bound_on_insert : IndexProductBoundOnInsert := by
   have m₂ : ∀ a, a ∈ G₂ ↔ a ∈ restrictedAdmissibleVectors M Φ {w} := fun a => by rw [← SetLike.mem_coe, h₂]
   have m₃ : ∀ a, a ∈ G₃ ↔ a ∈ restrictedAdmissibleVectors M Φ (insert w T) := fun a => by
     rw [← SetLike.mem_coe, h₃]
-  have hTEstimate : ∀ v ∈ T, v ≠ w := fun v hWitness h => hw (h ▸ hWitness)
-  have hConj6 := hΦ w (Finset.mem_insert_self w T)
-  have hPhiSpec19 : ∀ v ∈ T, ∀ i l, v ((Φ v * M) i l) ≤ 1 := fun v hWitness =>
+  have hTNeW : ∀ v ∈ T, v ≠ w := fun v hWitness h => hw (h ▸ hWitness)
+  have hPhiW := hΦ w (Finset.mem_insert_self w T)
+  have hPhiT : ∀ v ∈ T, ∀ i l, v ((Φ v * M) i l) ≤ 1 := fun v hWitness =>
     hΦ v (Finset.mem_insert_of_mem hWitness)
   have hint : ∀ a ∈ integralVectorSubgroup F n, ∀ (v : FinitePlace F) k, v (a k) ≤ 1 := fun a ha v k =>
     finite_place_le_one_of_is_integral12 v (ha k)
   have hA₁ : integralVectorSubgroup F n ≤ G₁ := fun a ha => (m₁ a).2
-    ⟨fun v hWitness l => mulVec_entry_le_one v _ a (hPhiSpec19 v hWitness) (hint a ha v) l, fun v _ k => hint a ha v k⟩
+    ⟨fun v hWitness l => mulVec_entry_le_one v _ a (hPhiT v hWitness) (hint a ha v) l, fun v _ k => hint a ha v k⟩
   have hA₂ : integralVectorSubgroup F n ≤ G₂ := fun a ha => (m₂ a).2
     ⟨fun v hWitness l => by
       rw [Finset.mem_singleton.1 hWitness]
-      exact mulVec_entry_le_one w _ a hConj6 (hint a ha w) l, fun v _ k => hint a ha v k⟩
+      exact mulVec_entry_le_one w _ a hPhiW (hint a ha w) l, fun v _ k => hint a ha v k⟩
   have h13 : G₁ ≤ G₃ := fun a ha => by
-    obtain ⟨hBounds2, hout⟩ := (m₁ a).1 ha
+    obtain ⟨hIn2, hout⟩ := (m₁ a).1 ha
     refine (m₃ a).2 ⟨fun v hWitness l => ?_, fun v hWitness k => hout v (fun h => hWitness
       (Finset.mem_insert_of_mem h)) k⟩
     rcases Finset.mem_insert.1 hWitness with rfl | hWitness
-    · exact mulVec_entry_le_one v _ a hConj6 (hout v hw) l
-    · exact hBounds2 v hWitness l
+    · exact mulVec_entry_le_one v _ a hPhiW (hout v hw) l
+    · exact hIn2 v hWitness l
   have h23 : G₂ ≤ G₃ := fun a ha => by
-    obtain ⟨hBounds2, hout⟩ := (m₂ a).1 ha
+    obtain ⟨hIn2, hout⟩ := (m₂ a).1 ha
     refine (m₃ a).2 ⟨fun v hWitness l => ?_, fun v hWitness k => hout v (fun h => hWitness
       (Finset.mem_singleton.1 h ▸ Finset.mem_insert_self w T)) k⟩
     rcases Finset.mem_insert.1 hWitness with rfl | hWitness
-    · exact hBounds2 v (Finset.mem_singleton_self v) l
-    · exact mulVec_entry_le_one v _ a (hPhiSpec19 v hWitness)
-        (hout v fun h => hTEstimate v hWitness (Finset.mem_singleton.1 h)) l
+    · exact hIn2 v (Finset.mem_singleton_self v) l
+    · exact mulVec_entry_le_one v _ a (hPhiT v hWitness)
+        (hout v fun h => hTNeW v hWitness (Finset.mem_singleton.1 h)) l
   have hinf : G₂ ⊓ G₁ = integralVectorSubgroup F n := by
     refine le_antisymm (fun a ha k => is_integral_of_finite_places_le_one3 fun v => ?_) (le_inf hA₂ hA₁)
-    obtain ⟨-, hSecond5⟩ := (m₂ a).1 ha.1
-    obtain ⟨-, hFirst9⟩ := (m₁ a).1 ha.2
+    obtain ⟨-, hMemTwo⟩ := (m₂ a).1 ha.1
+    obtain ⟨-, hMemOne⟩ := (m₁ a).1 ha.2
     by_cases hWitness : v ∈ T
-    · exact hSecond5 v (fun h => hTEstimate v hWitness (Finset.mem_singleton.1 h)) k
-    · exact hFirst9 v hWitness k
+    · exact hMemTwo v (fun h => hTNeW v hWitness (Finset.mem_singleton.1 h)) k
+    · exact hMemOne v hWitness k
   change (integralVectorSubgroup F n).relIndex G₁ * (integralVectorSubgroup F n).relIndex G₂ ≤
     (integralVectorSubgroup F n).relIndex G₃
   have e₁ : (integralVectorSubgroup F n).relIndex G₁ = G₂.relIndex (G₁ ⊔ G₂) := by

@@ -10,7 +10,8 @@ open MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
-open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone NumberField HeightElimination
+    ArithmeticCore.NumberFields ArithmeticCore.NumberFields.SlopeEstimates
 
 def IndexWeightJoinMeetBound : Prop :=
   ∀ (A : LocalExpansionData) (S S' : A.M.Sub Unit), A.Generated S → A.Generated S' →
@@ -22,10 +23,12 @@ def WeightedJoinDefectSummability : Prop :=
 
 def LocalHeightJoinMeetBound : Prop :=
   ∀ (A : LocalExpansionData) (q : Nat.Primes) (S S' : A.M.Sub Unit) (n : A.X q), A.Generated S → A.Generated S' →
-    A.B.localHeight q S n + A.B.localHeight q S' n - A.B.localJoinDefect q S S' ≤ A.B.localHeight q (S ⊔ S') n + A.B.localHeight q (S ⊓ S') n
+    A.B.localHeight q S n + A.B.localHeight q S' n - A.B.localJoinDefect q S S' ≤ A.B.localHeight q (S ⊔ S') n +
+        A.B.localHeight q (S ⊓ S') n
 
 def IntervalRemovalIntegralIdentity : Prop :=
-  ∀ (A : LocalExpansionData) (y : A.M.F) (R : ℕ), LocalModels.IsIntegerStep y R → ∀ (a : ℤ) (L : ℕ) (χ : A.M.Sub Unit → ℝ), χ ⊥ = 0 → χ ⊤ = 0 →
+  ∀ (A : LocalExpansionData) (y : A.M.F) (R : ℕ), LocalModels.IsIntegerStep y R → ∀ (a : ℤ) (L : ℕ) (χ : A.M.Sub Unit →
+      ℝ), χ ⊥ = 0 → χ ⊤ = 0 →
     ∫ c, χ (y.step c) = (∫ c, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step c)) +
       ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ))
 

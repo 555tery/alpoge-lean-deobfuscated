@@ -42,7 +42,7 @@ private theorem cone_coord_div_eq (θ : 𝓞 k) (i j : Fin (2 * V.M + 1 + 1)) :
     V.thetaInterleavedCoords θ i / V.thetaInterleavedCoords θ j =
       V.coord ⟨i / 2, by have := i.isLt; omega⟩ / V.coord ⟨j / 2, by have := j.isLt; omega⟩ *
         algebraMap k V.K ((θ : k) ^ (i.val % 2) / (θ : k) ^ (j.val % 2)) := by
-  have h0 := V.coord_ne_zero5 0
+  have h0 := V.coordNeZero 0
   simp only [thetaInterleavedCoords, interleaveWithTheta, map_div₀, map_pow]
   rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_div_div_cancel_right₀ h0, div_mul_div_comm]
 
@@ -90,7 +90,7 @@ theorem top_form_log_reduction : TopFormLogReduction := by
     refine ⟨hNonzero, fun j' => ⟨1, (hreg _).2 ?_, (hreg _).2 ?_⟩⟩ <;> rw [pow_one]
     · exact regularAt_of_specializes hxx' ((hf (d.g j')).mul' hUnitPow)
     · exact regularAt_of_specializes hxx' (hoff _ (hf (d.g j')) fun z hz hDV =>
-        d.mem_maxIdeal_iff2 j' z hDV j (hz.mem_open (V.chart2 ⟨j / 2, hj⟩).1.isOpen hx'))
+        d.gensVanish j' z hDV j (hz.mem_open (V.chart2 ⟨j / 2, hj⟩).1.isOpen hx'))
   · have hEPrime : (V.coord 0 / V.coord ⟨j / 2, hj⟩) ^ a * E ω =
         ∑ τ, c τ * (Matrix.of fun i l => d.shiftDerivation l (u τ i) / u τ i).det := by
       have h := congrArg E hsum
@@ -98,8 +98,8 @@ theorem top_form_log_reduction : TopFormLogReduction := by
       rw [h]
       refine Finset.sum_congr rfl fun τ _ => ?_
       rw [map_smul, smul_eq_mul, eval_log_wedge_eq_logJacobian hE]
-    have h0 := V.coord_ne_zero5 0
-    have hb := V.coord_ne_zero5 ⟨j / 2, hj⟩
+    have h0 := V.coordNeZero 0
+    have hb := V.coordNeZero ⟨j / 2, hj⟩
     change E ω / V.thetaInterleavedCoords d.θ j ^ a =
       ∑ τ, algebraMap k V.K (((d.θ : k) ^ (j.val % 2)) ^ a)⁻¹ * c τ *
         ∏ _e : Fin 1, (Matrix.of fun i l => d.shiftDerivation l (u τ i) / u τ i).det

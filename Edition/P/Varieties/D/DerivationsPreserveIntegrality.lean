@@ -15,11 +15,11 @@ variable {k L : Type} [Field k] [CharZero k] [Field L] [Algebra k L] (B : Subalg
 
 theorem fin (fg : B.FG) : Module.Finite B (integralClosure B L) := by
   have : Algebra.FiniteType k B := (Subalgebra.fg_iff_finiteType B).1 fg
-  obtain ⟨s, g, inj, bounds_pull⟩ := exists_finite_inj_algHom_of_fg k B
+  obtain ⟨s, g, inj, hFiniteClosure3⟩ := exists_finite_inj_algHom_of_fg k B
   let _ := g.toRingHom.toAlgebra
   let _ := ((algebraMap B L).comp g.toRingHom).toAlgebra
   have : IsScalarTower (MvPolynomial (Fin s) k) B L := .of_algebraMap_eq fun _ => rfl
-  have : Module.Finite (MvPolynomial (Fin s) k) B := bounds_pull
+  have : Module.Finite (MvPolynomial (Fin s) k) B := hFiniteClosure3
   have : FaithfulSMul (MvPolynomial (Fin s) k) L :=
     (faithfulSMul_iff_algebraMap_injective _ _).2 (Subtype.val_injective.comp inj)
   let _ := FractionRing.liftAlgebra (MvPolynomial (Fin s) k) L
@@ -35,7 +35,7 @@ theorem fin (fg : B.FG) : Module.Finite B (integralClosure B L) := by
   rw [e] at h'
   exact (Module.Finite.iff_fg (N := Subalgebra.toSubmodule (integralClosure B L))).2 (.of_restrictScalars _ h')
 
-theorem ultrafilterProd {R : Type} [CommRing R] (δ : Derivation ℤ R R) (u : R) (n : ℕ) (a : R) :
+theorem dvd_iterate_derivation_mul_pow {R : Type} [CommRing R] (δ : Derivation ℤ R R) (u : R) (n : ℕ) (a : R) :
     u ∣ δ^[n] (a * u ^ n) - n.factorial * a * δ u ^ n := by
   induction n generalizing a with
   | zero => simp
@@ -50,11 +50,11 @@ theorem ultrafilterProd {R : Type} [CommRing R] (δ : Derivation ℤ R R) (u : R
     push_cast
     ring
 
-theorem isIntegral_derivation_of_integral (fg : B.FG) (bounds_pull : Module.Finite B (integralClosure B L)) (D : Derivation k L L) (hD : ∀ x ∈ B, D x ∈ B)
+theorem isIntegral_derivation_of_integral (fg : B.FG) (hFiniteClosure3 : Module.Finite B (integralClosure B L)) (D : Derivation k L L) (hD : ∀ x ∈ B, D x ∈ B)
     (x : L) (hx : IsIntegral B x) : IsIntegral B (D x) := by
   have : Algebra.FiniteType k B := (Subalgebra.fg_iff_finiteType B).1 fg
   have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing k B
-  have hFinite13 : (Subalgebra.toSubmodule (integralClosure B L)).FG := Module.Finite.iff_fg.1 bounds_pull
+  have hFinite13 : (Subalgebra.toSubmodule (integralClosure B L)).FG := Module.Finite.iff_fg.1 hFiniteClosure3
   obtain ⟨c, c0, hc⟩ := FractionalIdeal.isFractional_of_fg (S := nonZeroDivisors B) hFinite13
   let _ : Differential L := ⟨D.restrictScalars ℤ⟩
   have co : ∀ (n : ℕ) (p : L[X]), (∀ i, p.coeff i ∈ B) → ∀ i, ((Differential.mapCoeffs (A := L))^[n] p).coeff i ∈ B := fun n => by
@@ -62,7 +62,7 @@ theorem isIntegral_derivation_of_integral (fg : B.FG) (bounds_pull : Module.Fini
     | zero => exact fun p h => h
     | succ n ih => exact fun p h => ih _ fun i => by rw [Differential.coeff_mapCoeffs]; exact hD _ (h i)
   have key : ∀ n : ℕ, (c : L) * D x ^ n ∈ integralClosure B L := fun n => by
-    obtain ⟨q, hq⟩ := ultrafilterProd (Differential.mapCoeffs (A := L)) (C x - X) n (C (c : L))
+    obtain ⟨q, hq⟩ := dvd_iterate_derivation_mul_pow (Differential.mapCoeffs (A := L)) (C x - X) n (C (c : L))
     have h1 := co n (C (c : L) * (C x - X) ^ n) fun i => by
       have e : (C x - X) ^ n = ((C (⟨x, hx⟩ : integralClosure B L) - X) ^ n).map (algebraMap _ L) := by
         rw [Polynomial.map_pow, Polynomial.map_sub, map_C, map_X]
@@ -94,7 +94,7 @@ theorem isIntegral_derivation_of_integral (fg : B.FG) (bounds_pull : Module.Fini
     exact (mem z).1 hz _
 
 omit [CharZero k] [IsFractionRing B L] in
-theorem compare_of_coordinate_dependence (D : Derivation k L L) (hD : ∀ x, IsIntegral B x → IsIntegral B (D x)) (O : ValuationSubring L)
+theorem derivation_mem_valuationSubring (D : Derivation k L L) (hD : ∀ x, IsIntegral B x → IsIntegral B (D x)) (O : ValuationSubring L)
     (h : ∀ z, z ∈ O ↔ ∃ u v : integralClosure B L, O.valuation (algebraMap _ L v) = 1 ∧ z * algebraMap _ L v = algebraMap _ L u) :
     (∀ c : k, algebraMap k L c ∈ O) ∧ ∀ z ∈ O, D z ∈ O := by
   refine ⟨fun c => (h _).2 ⟨algebraMap B _ (algebraMap k B c), 1, by simp, by rw [map_one, mul_one]; rfl⟩, fun z hz => ?_⟩
@@ -108,7 +108,7 @@ theorem compare_of_coordinate_dependence (D : Derivation k L L) (hD : ∀ x, IsI
   ring
 
 omit [CharZero k] in
-theorem holomorphic (fg : B.FG) (bounds_pull : Module.Finite B (integralClosure B L)) (g : L)
+theorem holomorphic (fg : B.FG) (hFiniteClosure3 : Module.Finite B (integralClosure B L)) (g : L)
     (h : IsNoetherianRing (integralClosure B L) → IsIntegrallyClosed (integralClosure B L) →
       IsFractionRing (integralClosure B L) L → g ∈ (algebraMap (integralClosure B L) L).range) : IsIntegral B g := by
   have : Algebra.FiniteType k B := (Subalgebra.fg_iff_finiteType B).1 fg

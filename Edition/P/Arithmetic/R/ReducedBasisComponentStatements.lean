@@ -119,7 +119,7 @@ def liftedDenominatorBound : Prop :=
     ∀ s ∈ M, ∀ o, IsIntegral ℤ (((I₁ * I' : ℕ) : K) * b.repr s o)
 
 def finalConstantBound : Prop :=
-  ∀ d m hCardLe7 c' : ℕ, ∃ c : ℕ, ∀ D : ℕ, 1 ≤ D → ∀ κ C' : ℝ, 1 ≤ κ → κ ≤ hCardLe7 * (D : ℝ) ^ hCardLe7 →
+  ∀ d m boundVal c' : ℕ, ∃ c : ℕ, ∀ D : ℕ, 1 ≤ D → ∀ κ C' : ℝ, 1 ≤ κ → κ ≤ boundVal * (D : ℝ) ^ boundVal →
     1 ≤ C' → C' ≤ c' * (D : ℝ) ^ c' →
     (2 ^ d * D : ℝ) * (1 + m * C' * ((2 + 8 * (⌈8 * κ⌉₊ ^ d : ℕ) * κ) * C')) ≤ c * (D : ℝ) ^ c ∧
       (2 ^ d * D : ℝ) * (c' * (D : ℝ) ^ c') ≤ c * (D : ℝ) ^ c

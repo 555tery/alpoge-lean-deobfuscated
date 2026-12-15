@@ -11,7 +11,8 @@ noncomputable section
 namespace ArithBounds.WeightedHomogenization
 open AuxiliaryTheory MvPolynomial
 
-private theorem logHeight_mul_le2 (a b : ℤ) : ArithmeticCore.integerLogHeight (a * b) ≤ ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b := by
+private theorem logHeight_mul_le2 (a b : ℤ) : ArithmeticCore.integerLogHeight (a * b) ≤
+    ArithmeticCore.integerLogHeight a + ArithmeticCore.integerLogHeight b := by
   unfold ArithmeticCore.integerLogHeight
   have ha : (0 : ℝ) < max 1 |(a : ℝ)| := lt_max_of_lt_left one_pos
   have hb : (0 : ℝ) < max 1 |(b : ℝ)| := lt_max_of_lt_left one_pos
@@ -195,7 +196,8 @@ theorem target_exponents_valid (hι : Fintype.card ι ≤ k) (hκ : Fintype.card
   · exact mul_ne_zero hM (Finset.prod_ne_zero_iff.mpr fun j _ =>
       Finset.prod_ne_zero_iff.mpr fun f _ => ((hu j j.isLt).1 f).2.2.1.ne')
   · have hEvalProductBound : ArithmeticCore.integerLogHeight (∏ j : Fin s, ∏ f, eval z (u j f)) ≤ (s * Fintype.card φ : ℕ) * (J / 4) :=
-      calc ArithmeticCore.integerLogHeight (∏ j : Fin s, ∏ f, eval z (u j f)) ≤ ∑ j : Fin s, ∑ f, ArithmeticCore.integerLogHeight (eval z (u j
+      calc ArithmeticCore.integerLogHeight (∏ j : Fin s, ∏ f, eval z (u j f)) ≤ ∑ j : Fin s, ∑ f,
+          ArithmeticCore.integerLogHeight (eval z (u j
           f)) :=
             (logHeight_prod_le _ _).trans (Finset.sum_le_sum fun j _ => logHeight_prod_le _ _)
         _ ≤ ∑ _j : Fin s, ∑ _f : φ, J / 4 :=

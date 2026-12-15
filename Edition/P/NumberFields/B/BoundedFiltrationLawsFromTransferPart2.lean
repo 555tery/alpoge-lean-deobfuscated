@@ -46,27 +46,27 @@ private theorem active_keys_bounded_of_scaled_bounds {c : ℕ} {y : A.M.F} (hy :
     K.S.ActiveKeysBounded y := by
   obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
   have hc' : (c : ℝ) ≤ (K.Q : ℝ) ^ 200 := by exact_mod_cast hc
-  have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
+  have hOneLeRho13 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
   refine ⟨compatibility_of_successive_data, hI.mono ((Nat.mul_le_mul_right _ hc).trans h.low.1), hD.trans ?_⟩
   calc (c : ℝ) * K.D₀ ≤ (K.Q : ℝ) ^ 200 * K.D₀ := mul_le_mul_of_nonneg_right hc' h.D_pos2.le
     _ ≤ (K.Q : ℝ) ^ 200 * K.ρ * K.D₀ :=
-        mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 200).le rho4) h.D_pos2.le
+        mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 200).le hOneLeRho13) h.D_pos2.le
     _ ≤ K.S.Db := h.low.2.1
 
 private theorem active_keys_bounded_of_tower_bounds {y : A.M.F} (hy : K.TowerSandwichBounds y) : K.S.ActiveKeysBounded y := by
   obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
-  have hRhoPositive : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
+  have hRhoNonneg13 : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
   have q : K.Q ^ 10 ≤ K.Q ^ 200 := Nat.pow_le_pow_right (by have := h.Q_lower_bound; omega) (by norm_num)
   refine ⟨compatibility_of_successive_data, hI.mono ((Nat.mul_le_mul_right _ q).trans h.low.1), hD.trans ?_⟩
   calc (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ ≤ (K.Q : ℝ) ^ 200 * K.ρ * K.D₀ :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h.pow_mono2 (by norm_num)) hRhoPositive)
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h.pow_mono2 (by norm_num)) hRhoNonneg13)
           h.D_pos2.le
     _ ≤ K.S.Db := h.low.2.1
 
 private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2) : FiltrationBoundLaws K := by
   have hProp := h.D_pos2
-  have hRhoPositive : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
-  have rho4 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
+  have hRhoNonneg13 : (0 : ℝ) ≤ K.ρ := Nat.cast_nonneg _
+  have hOneLeRho13 : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
   have sizeLogCost := h.size_log_cost_le_initial_degree
   refine ⟨fun c y hy hc => h.active_keys_bounded_of_scaled_bounds hy hc, ?mid, fun y hy => h.active_keys_bounded_of_tower_bounds hy, ?mono, ?mv, ?box,
     ?smul, ?hCardBound4, ?step, ?ind, ?zero⟩
@@ -77,7 +77,7 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
     refine ⟨compatibility_of_successive_data, hI.mono (Nat.mul_le_mul_right _ hc), hD.trans ?_⟩
     calc (c : ℝ) * K.D₀ ≤ (K.Q : ℝ) ^ 10 * K.D₀ := mul_le_mul_of_nonneg_right hc' hProp.le
       _ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ :=
-          mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 10).le rho4) hProp.le
+          mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (h.prime_pow_real_pos 10).le hOneLeRho13) hProp.le
   case mono =>
     intro c c' y hy hcc
     obtain ⟨compatibility_of_successive_data, hI, hD⟩ := hy
@@ -87,12 +87,12 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
     intro g y compatibility_of_successive_data
     have hD : A.D (g • y) = A.D y := A.D_modularAction g compatibility_of_successive_data
     refine ⟨hD, UniversalFiltrationBounds.norm_truncation_modular_action g y, fun c hy => ?_, fun hy => ?_, fun hy => ?_⟩
-    · obtain ⟨-, hI, hD2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
-    · obtain ⟨-, hI, hD2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
-    · obtain ⟨-, hI, hD2⟩ := hy
-      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hD2⟩
+    · obtain ⟨-, hI, hDMem2⟩ := hy
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
+    · obtain ⟨-, hI, hDMem2⟩ := hy
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
+    · obtain ⟨-, hI, hDMem2⟩ := hy
+      exact ⟨compatibility_of_successive_data.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hI g, hD ▸ hDMem2⟩
   case box =>
     intro c c' y y' hy hy' hcc
     have q : K.Q ^ 60 ≤ K.Q ^ 200 := Nat.pow_le_pow_right (by have := h.Q_lower_bound; omega) (by norm_num)
@@ -138,7 +138,7 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
         _ ≤ K.ρ * ((K.Q : ℝ) ^ 9 * K.D₀) := mul_le_mul_of_nonneg_right hN' hQ9Nonneg
         _ = (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by ring
     have hQ9LeQ10 : (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h.pow_mono2 (by norm_num)) hRhoPositive) hProp.le
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h.pow_mono2 (by norm_num)) hRhoNonneg13) hProp.le
     have hTwoLeQ10 : 2 ≤ K.Q ^ 10 :=
       le_trans (by norm_num) (h.hundred_mul_pow_le_pow_nat (i := 0) (j := 10) (by norm_num))
     have hRhoLe : K.ρ ≤ K.Q ^ 10 * K.ρ := Nat.le_mul_of_pos_left _ (by omega)
@@ -149,12 +149,12 @@ private theorem bounded_filtration_laws_of_transfer (transfer : HeightTransfer2)
     have two : 2 * K.ρ ≤ K.Q ^ 10 * K.ρ := Nat.mul_le_mul_right _ hTwoLeQ10
     refine ⟨fx.box hFinBasic, (hfxMem.box hIntStep).mono (by omega), ?_⟩
     have hD0Le : K.D₀ ≤ (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ :=
-      le_mul_of_one_le_left hProp.le (one_le_mul_of_one_le_of_one_le (h.one_le_lam_pow 9) rho4)
+      le_mul_of_one_le_left hProp.le (one_le_mul_of_one_le_of_one_le (h.one_le_lam_pow 9) hOneLeRho13)
     have hHundred : 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ := by
       have e := h.hundred_mul_pow_le_pow (i := 9) (j := 10) (by norm_num)
       calc 100 * ((K.Q : ℝ) ^ 9 * K.ρ * K.D₀) = 100 * (K.Q : ℝ) ^ 9 * K.ρ * K.D₀ := by ring
         _ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right e hRhoPositive) hProp.le
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right e hRhoNonneg13) hProp.le
     rw [Nat.cast_one, one_mul] at hfxSpec
     linarith
   case zero =>

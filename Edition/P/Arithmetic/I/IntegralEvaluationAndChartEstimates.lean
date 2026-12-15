@@ -60,7 +60,8 @@ theorem estimate_of_projection_chart_diagonal : generalNormBoundStep := by
   have hg3 : (g : ℝ) ≤ G (G (G g)) := by exact_mod_cast hle 3
   have hMult : hasFrobeniusFactor (Set.range 𝒟.rel) 𝒟.E u (G (G (G g))) τ γ := by
     have up : ∀ (p : ℕ) [Fact p.Prime] (y : CoordinateFamily p ι (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)),
-        isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E y → ∃ z : CoordinateFamily p (ι ⊕ ι') (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p),
+        isNondegenerateWittPoint (Set.range 𝒟.rel) 𝒟.E y → ∃ z : CoordinateFamily p (ι ⊕ ι')
+            (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p),
           ArithmeticCore.FrobeniusProjectiveFiltration.VanishesOnIdeal3 (Ideal.span S) z ∧ z ∘ Sum.inl = y := by
       intro p _ y hy
       have hE : aeval y 𝒟.E ≠ 0 := fun h ↦ hy.2 (by rw [h, WittVector.zero_coeff])

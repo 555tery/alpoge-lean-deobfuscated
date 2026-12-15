@@ -17,10 +17,10 @@ noncomputable section
 
 namespace ArithmeticCore.TangentBounds
 
-open StatementData NumberField Height MvPolynomial Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.HeightBounds3 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
+open StatementData NumberField Height MvPolynomial Module Matrix ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm
 open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.ForwardStep
-open ArithmeticCore.V.HeightBounds3.Compatibility.ExceptionalOfLargePlaceLogJacobianSum (coordinateGeneratingPolynomial bounded_coordinate_generating_polynomial coeffPoly_eval_and_derivative eq_zero_of_val_eq_zero_of_inv_mem bounded_mono2)
-open ArithmeticCore.V.HeightBounds3.Compatibility.RationalRowTransformBound (size_mono24 alg_of_size_coord_derivation alg_of_size_log_derivative alg_of_size_mono2)
+open ArithmeticCore.V.Main7.Compatibility.ExceptionalOfLargePlaceLogJacobianSum (coordinateGeneratingPolynomial bounded_coordinate_generating_polynomial coeffPoly_eval_and_derivative eq_zero_of_val_eq_zero_of_inv_mem bounded_mono2)
+open ArithmeticCore.V.Main7.Compatibility.RationalRowTransformBound (size_mono24 alg_of_size_coord_derivation alg_of_size_log_derivative alg_of_size_mono2)
 open Fintype (card)
 
 theorem specialized_tangent_frame_reduction : SpecializedTangentFrameReduction := by
@@ -121,7 +121,7 @@ theorem specialized_tangent_frame_reduction : SpecializedTangentFrameReduction :
     (fun l a => z.val (𝒯.D a (x' l) / x' l)) (fun φ : Φ => X.z.val φ) (fun φ : Φ => X.row A.shiftDerivation φ) e
     hNBound hx0 hfq (fun q hq => Finset.mem_subtype.2 (Finset.mem_range.2 (Nat.lt_succ_of_le (Nat.le_of_dvd hNBound hq))))
     hUpperEstimate hExpBound21
-  haveI := 𝒯.hAlgebraic2
+  haveI := 𝒯.logDeriv6
   haveI : FaithfulSMul Y.K K₁ :=
     (faithfulSMul_iff_algebraMap_injective Y.K K₁).2 (algebraMap Y.K K₁).injective
   have hYTransBasis : IsTranscendenceBasis ℚ Y.y := by
@@ -200,7 +200,7 @@ theorem specialized_tangent_frame_reduction : SpecializedTangentFrameReduction :
     have h0 : z.val (∑ i, aeval t₁ (pderiv i (f l)) * 𝒯.D b (t₁ i)) =
         ∑ i, z.val (aeval t₁ (pderiv i (f l))) * z.val (𝒯.D b (t₁ i)) :=
       SpecializedTangentFrame.val_sum_mul3 z _ _ (fun i => (TangentSpecialization.aeval_mem_and_val_eq2 z t₁ totalVariationDistance ht₁ _).1) fun i => (hdBound i).1
-    rw [← hDerivative, HeightBounds3.Compatibility.ExceptionalOfLargePlaceLogJacobianSum.val_zero2] at h0
+    rw [← hDerivative, Main7.Compatibility.ExceptionalOfLargePlaceLogJacobianSum.val_zero2] at h0
     simp only [fun i => (TangentSpecialization.aeval_mem_and_val_eq2 z t₁ totalVariationDistance ht₁ (pderiv i (f l))).2, fun i => (hdBound i).2,
       Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_unique, PUnit.default_eq_unit] at h0
     linear_combination -h0

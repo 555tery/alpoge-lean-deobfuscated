@@ -208,7 +208,7 @@ theorem of_coeff_bounds [Fintype σ] (hD : p.totalDegree ≤ D) (hB : ∀ m, |p.
 
 end CoeffBounded
 
-section PolynomialRelations2
+section Lemmas7
 
 variable {ι : Type} (T : ι → Prop) [DecidablePred T]
 
@@ -245,6 +245,6 @@ theorem CoeffBounded.homogenize14 {D B : ℕ} {E : MvPolynomial ι ℤ} (h : Coe
   have h3 := h.1
   exact h1.mono (by omega) le_rfl
 
-end PolynomialRelations2
+end Lemmas7
 
 end ArithmeticCore.AbelianHeights2

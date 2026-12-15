@@ -10,7 +10,7 @@ open Filter IntermediateField
 noncomputable section
 namespace SupportingFramework.SupportingConditions
 
-theorem transformedFamily {κ : Type} [Fintype κ] [DecidableEq κ] (V : (κ → ℤ) → Submodule ℤ (κ → ℤ)) (tot : ∀ x y, x ∈ V y ∨ y ∈ V x)
+theorem exists_nonsingular_matrix_rows_mem {κ : Type} [Fintype κ] [DecidableEq κ] (V : (κ → ℤ) → Submodule ℤ (κ → ℤ)) (tot : ∀ x y, x ∈ V y ∨ y ∈ V x)
     (tr : ∀ x y, x ∈ V y → V x ≤ V y) (pu : ∀ (m : ℤ) x y, m ≠ 0 → m • x ∈ V y → x ∈ V y) :
     ∃ A : Matrix κ κ ℤ, A.det ≠ 0 ∧ ∀ (χ : κ → ℤ) (i : κ), χ i ≠ 0 → A i ∈ V (∑ l, χ l • A l) := by
   obtain ⟨c, c1⟩ : ∃ c : (κ → ℤ) →ₗ[ℤ] κ → ℚ, ∀ x i, c x i = x i := ⟨(Algebra.linearMap ℤ ℚ).compLeft κ, fun _ _ => rfl⟩
@@ -52,7 +52,7 @@ theorem transformedFamily {κ : Type} [Fintype κ] [DecidableEq κ] (V : (κ →
 theorem grw {I κ : Type} [Fintype κ] [DecidableEq κ] (U : Ultrafilter I) (ψ : (κ → ℤ) → I → ℝ) (p : ∀ x t, 0 ≤ ψ x t)
     (ad : ∀ x y t, ψ (x + y) t ≤ ψ x t + ψ y t) (scaleChain : ∀ (m : ℤ) x t, ψ (m • x) t = m.natAbs * ψ x t) :
     ∃ A : Matrix κ κ ℤ, A.det ≠ 0 ∧ ∀ (χ : κ → ℤ) (i : κ), χ i ≠ 0 → ∃ c : ℝ, 0 ≤ c ∧ ∀ᶠ t in U, ψ (A i) t ≤ c * ψ (∑ l, χ l • A l) t :=
-  transformedFamily (fun y => ⟨⟨⟨{x | ∃ c : ℝ, 0 ≤ c ∧ ∀ᶠ t in U, ψ x t ≤ c * ψ y t}, fun ⟨c, c0, h⟩ ⟨d, d0, k⟩ => ⟨c + d, by positivity, by
+  exists_nonsingular_matrix_rows_mem (fun y => ⟨⟨⟨{x | ∃ c : ℝ, 0 ≤ c ∧ ∀ᶠ t in U, ψ x t ≤ c * ψ y t}, fun ⟨c, c0, h⟩ ⟨d, d0, k⟩ => ⟨c + d, by positivity, by
       filter_upwards [h, k] with t h k using (ad _ _ t).trans (by linarith)⟩⟩, 0, le_rfl, .of_forall fun t => by simpa using (scaleChain 0 0 t).le⟩,
       fun m x ⟨c, c0, h⟩ => ⟨m.natAbs * c, by positivity, h.mono fun t h => by rw [scaleChain, mul_assoc]; gcongr⟩⟩)
     (fun x y => (U.eventually_or.1 (.of_forall fun t => le_total (ψ x t) (ψ y t))).imp (fun h => ⟨1, one_pos.le, by simpa using h⟩)
@@ -71,7 +71,7 @@ theorem prod_zpow_sum_smul {κ ρ F : Type} [Fintype κ] [Field F] {w : κ → F
     exact Finset.prod_congr rfl fun j _ => by rw [Pi.add_apply, zpow_add₀ (h j), Pi.smul_apply, smul_eq_mul, mul_comm (χ a), zpow_mul]
 
 variable {K Ω τ : Type} [Field K] [Field Ω] [Algebra K Ω] {y y' : τ → Ω} {s : Set τ}
-theorem restrictedStabilizer [Finite τ] (h : AlgebraicIndependent K y') (m : ∀ i, y' i ∈ adjoin K (Set.range y)) : AlgebraicIndependent K y := by
+theorem algebraicIndependent_of_mem_adjoin [Finite τ] (h : AlgebraicIndependent K y') (m : ∀ i, y' i ∈ adjoin K (Set.range y)) : AlgebraicIndependent K y := by
   have a : ENat.card τ ≤ (AlgebraicIndependent.matroid K Ω).eRk (Set.range y) := by
     rw [← Matroid.eRk_closure_eq, ← h.injective.encard_range, AlgebraicIndependent.matroid_closure_eq]
     refine Matroid.Indep.encard_le_eRk_of_subset h.to_subtype_range (Set.range_subset_iff.2 fun i => ?_)
@@ -81,13 +81,13 @@ theorem restrictedStabilizer [Finite τ] (h : AlgebraicIndependent K y') (m : �
   refine (algebraicIndependent_subtype_range (Set.injOn_univ.1 (Set.finite_univ.injOn_of_encard_image_eq ?_))).1
     ((Matroid.indep_iff_eRk_eq_encard_of_finite (Set.finite_range y)).2 (c.antisymm (b.trans a)))
   rw [Set.image_univ, Set.encard_univ]; exact b.antisymm (a.trans c)
-theorem blockRelationSpace [Finite τ] (h : ¬ AlgebraicIndepOn K y s) : ∃ c ⊆ s, ¬ AlgebraicIndepOn K y c ∧ c.Nonempty ∧
+theorem exists_minimal_dependent_subset [Finite τ] (h : ¬ AlgebraicIndepOn K y s) : ∃ c ⊆ s, ¬ AlgebraicIndepOn K y c ∧ c.Nonempty ∧
     ∀ i ∈ c, ∀ (ι : Type) (e : ι → τ), e.Injective → (∀ j, e j ∈ c ∧ e j ≠ i) → AlgebraicIndependent K (y ∘ e) := by
   obtain ⟨c, p, q⟩ := exists_minimal_le_of_wellFoundedLT (fun c => ¬ AlgebraicIndepOn K y c) s h
   refine ⟨c, p, q.1, Set.nonempty_iff_ne_empty.2 fun z => q.1 (by subst z; exact algebraicIndependent_empty_type), fun i m ι e j k => ?_⟩
   have : AlgebraicIndepOn K y (c \ {i}) := by_contra fun n => (q.2 n Set.diff_subset m).2 rfl
   exact this.comp (fun a => ⟨e a, k a⟩) fun a b h => j (congrArg Subtype.val h)
-theorem expTower {k : Type} [Field k] [Algebra k Ω] (L : IntermediateField k Ω) (a : AlgebraicIndepOn k y {i | y i ∈ L})
+theorem algebraicIndependent_of_tower {k : Type} [Field k] [Algebra k Ω] (L : IntermediateField k Ω) (a : AlgebraicIndepOn k y {i | y i ∈ L})
     (b : AlgebraicIndepOn L y {i | y i ∉ L}) : AlgebraicIndependent k y := by
   classical
   refine (algebraicIndependent_equiv' (Equiv.sumCompl fun i => y i ∉ L) (funext ?_)).1 (AlgebraicIndependent.sumElim_of_tower (S := L)

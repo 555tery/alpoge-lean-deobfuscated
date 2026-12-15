@@ -25,7 +25,8 @@ private theorem g_translate (y : V → EuclideanPlane) (c : EuclideanPlane) : F.
   congrArg (· / Real.log 2) (F.val_translate (mkLabeled (diagonalIndicator (A := Bool) (univ : Finset V)) y) c)
 
 private theorem g_union_inter_le_add {W Z : Type} [Fintype W] [DecidableEq W] [Fintype Z] [DecidableEq Z] [Nonempty Z]
-    {y : V → EuclideanPlane} {y' : V' → EuclideanPlane} {w : W → EuclideanPlane} {z : Z → EuclideanPlane} (hw : Set.range w ⊆ Set.range y ∪ Set.range y')
+    {y : V → EuclideanPlane} {y' : V' → EuclideanPlane} {w : W → EuclideanPlane} {z : Z → EuclideanPlane} (hw :
+        Set.range w ⊆ Set.range y ∪ Set.range y')
     (hz : Set.range z ⊆ Set.range y ∩ Set.range y') : F.g w + F.g z ≤ F.g y + F.g y' := by
   classical
   let u : V ⊕ V' → EuclideanPlane := Sum.elim y y'
@@ -48,7 +49,8 @@ private theorem g_union_inter_le_add {W Z : Type} [Fintype W] [DecidableEq W] [F
   have h4 : (F.g fun a : T => u a) ≤ F.g y' := F.g_mono_of_range_subset <| Set.range_subset_iff.2 fun a => (hT _).1 a.2
   linarith [F.g_submodular u S T hNonempty]
 
-theorem g_le_of_range_subset_convexHull {y : V → EuclideanPlane} {y' : V' → EuclideanPlane} (h : Set.range y ⊆ convexHull ℝ (Set.range y')) :
+theorem g_le_of_range_subset_convexHull {y : V → EuclideanPlane} {y' : V' → EuclideanPlane} (h :
+    Set.range y ⊆ convexHull ℝ (Set.range y')) :
     F.g y ≤ F.g y' := by
   have hconv : Convex ℝ {z ∈ (Set.univ : Set (V → EuclideanPlane)) | F.g z ≤ F.g y'} := F.convexOn_g.convex_le _
   have hsub : (Set.univ.pi fun _ : V => Set.range y') ⊆ {z ∈ (Set.univ : Set (V → EuclideanPlane)) | F.g z ≤ F.g y'} :=
@@ -100,8 +102,10 @@ private theorem translated_copies_concave [Nonempty V] (y : V → EuclideanPlane
   exact h
 
 private theorem translated_copies_linear_upper [Nonempty V] (y : V → EuclideanPlane) (s : EuclideanPlane) (n : ℕ) :
-    F.translatedCopiesValue y s n ≤ F.translatedCopiesValue y s 0 + n * (F.translatedCopiesValue y s 1 - F.translatedCopiesValue y s 0) := by
-  have hIncrLe : ∀ k, F.translatedCopiesValue y s (k + 1) - F.translatedCopiesValue y s k ≤ F.translatedCopiesValue y s 1 - F.translatedCopiesValue y s 0 := fun k => by
+    F.translatedCopiesValue y s n ≤ F.translatedCopiesValue y s 0 + n * (F.translatedCopiesValue y s 1 -
+        F.translatedCopiesValue y s 0) := by
+  have hIncrLe : ∀ k, F.translatedCopiesValue y s (k + 1) - F.translatedCopiesValue y s k ≤
+      F.translatedCopiesValue y s 1 - F.translatedCopiesValue y s 0 := fun k => by
     induction k with
     | zero => exact le_rfl
     | succ k ih => linarith [F.translated_copies_concave y s k]
@@ -111,7 +115,8 @@ private theorem translated_copies_linear_upper [Nonempty V] (y : V → Euclidean
     rw [Nat.cast_succ]
     linarith [hIncrLe n]
 
-private theorem mul_norm_le_translated_copies [Nonempty V] (y : V → EuclideanPlane) (s : EuclideanPlane) (n : ℕ) : n * ‖s‖ ≤ F.translatedCopiesValue y s n := by
+private theorem mul_norm_le_translated_copies [Nonempty V] (y : V → EuclideanPlane) (s : EuclideanPlane) (n :
+    ℕ) : n * ‖s‖ ≤ F.translatedCopiesValue y s n := by
   obtain ⟨v⟩ := ‹Nonempty V›
   have h := F.d_le_g (fun p : V × Fin (n + 1) => y p.1 + (p.2 : ℝ) • s) (v, Fin.last n) (v, 0)
   rw [F.distEq] at h
@@ -127,7 +132,8 @@ theorem g_add_norm_le_g_union_translate [Nonempty V] (y : V → EuclideanPlane) 
       · exact ⟨(v, true), by simp⟩
   have hNormLe : ‖s‖ ≤ F.translatedCopiesValue y s 1 - F.translatedCopiesValue y s 0 := by
     by_contra hlt
-    obtain ⟨n, hn⟩ := exists_nat_gt (F.translatedCopiesValue y s 0 / (‖s‖ - (F.translatedCopiesValue y s 1 - F.translatedCopiesValue y s 0)))
+    obtain ⟨n, hn⟩ := exists_nat_gt (F.translatedCopiesValue y s 0 / (‖s‖ - (F.translatedCopiesValue y s 1 -
+        F.translatedCopiesValue y s 0)))
     rw [div_lt_iff₀ (sub_pos.2 (not_le.1 hlt))] at hn
     linarith [F.mul_norm_le_translated_copies y s n, F.translated_copies_linear_upper y s n]
   linarith
@@ -172,7 +178,8 @@ theorem g_eq_half_support_integral [Nonempty V] (y : V → EuclideanPlane) : F.g
   obtain ⟨n, c, s, h1, h2⟩ := exists_inscribed_subset_sums y (half_pos hε)
   have h3 := F.g_le_of_range_subset_convexHull (y := fun b : Fin n → Bool => c + ∑ i, (if b i then s i else 0))
     (Set.range_subset_iff.2 h1)
-  linarith [F.sum_norm_le_g_subset_sums c s, F.g_midpoints_le_average y fun v => -y v, F.g_le_half_support_integral fun v => -y v, half_support_integral_neg y]
+  linarith [F.sum_norm_le_g_subset_sums c s, F.g_midpoints_le_average y fun v => -y v,
+      F.g_le_half_support_integral fun v => -y v, half_support_integral_neg y]
 
 end Flat
 

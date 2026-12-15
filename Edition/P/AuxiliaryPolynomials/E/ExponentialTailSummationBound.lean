@@ -45,8 +45,8 @@ private lemma tsum_ratio_pow_le (p m D i a : ℕ) {T : ℝ} (hT : 0 < T) (hp : 0
     ∑' s : ℕ, geometricRatio p m T ^ (D * p ^ m + (a + 1) * (i * p ^ m + s)) ≤
       ENNReal.ofReal (Real.exp (-D / T) * (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) +
         Real.exp (-i / T) ^ (a + 1))) := by
-  have hpPow : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.mpr hp) m
-  have htPos : 0 < T * (p : ℝ) ^ m := mul_pos hT hpPow
+  have hPowPos17 : (0 : ℝ) < (p : ℝ) ^ m := pow_pos (Nat.cast_pos.mpr hp) m
+  have htPos : 0 < T * (p : ℝ) ^ m := mul_pos hT hPowPos17
   have hr0 : 0 ≤ Real.exp (-1 / (T * p ^ m)) := (Real.exp_pos _).le
   have hqLower : Real.exp (-1 / (T * p ^ m)) ^ (a + 1) < 1 := by
     rw [exp_neg_one_div_pow]
@@ -94,7 +94,7 @@ private lemma tsum_geometric_log_terms_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T)
   have hENonneg : 0 ≤ Real.exp (-D / T) := (Real.exp_pos _).le
   have hw0 : 0 ≤ Real.exp (-i / T) := (Real.exp_pos _).le
   have hw1 : Real.exp (-i / T) < 1 := Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (neg_lt_zero.mpr hi') hT)
-  have hpPow : (0 : ℝ) ≤ (p : ℝ) ^ m := pow_nonneg (Nat.cast_nonneg p) m
+  have hPowPos17 : (0 : ℝ) ≤ (p : ℝ) ^ m := pow_nonneg (Nat.cast_nonneg p) m
   have habs : |Real.exp (-i / T)| < 1 := by rwa [abs_of_nonneg hw0]
   have hs := (((Real.hasSum_pow_div_log_of_abs_lt_one habs).mul_left (T * p ^ m)).add
     ((hasSum_geometric_of_lt_one hw0 hw1).mul_left (Real.exp (-i / T)))).mul_left (Real.exp (-D / T))
@@ -106,7 +106,7 @@ private lemma tsum_geometric_log_terms_le (p m D i : ℕ) {T : ℝ} (hT : 0 < T)
     ring
   have hnn : ∀ a : ℕ, 0 ≤ Real.exp (-D / T) * (T * p ^ m * (Real.exp (-i / T) ^ (a + 1) / (a + 1)) +
       Real.exp (-i / T) ^ (a + 1)) := fun a =>
-    mul_nonneg hENonneg (add_nonneg (mul_nonneg (mul_nonneg hT.le hpPow)
+    mul_nonneg hENonneg (add_nonneg (mul_nonneg (mul_nonneg hT.le hPowPos17)
       (div_nonneg (pow_nonneg hw0 _) (by positivity))) (pow_nonneg hw0 _))
   rw [← ENNReal.ofReal_tsum_of_nonneg hnn hs'.summable, hs'.tsum_eq]
   apply ENNReal.ofReal_le_ofReal

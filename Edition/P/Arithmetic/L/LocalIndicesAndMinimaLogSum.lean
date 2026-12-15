@@ -249,13 +249,13 @@ end SinglePlaceReductionFromMaximalMinor
 
 open SinglePlaceReductionFromMaximalMinor in
 theorem single_place_of_maximal_minor : SinglePlaceReductionFromMaximalMinor := by
-  intro hInj hRowSelection F ι _ _ _ _ n M Φ w hM hDetAux4 hint
+  intro hInj hRank F ι _ _ _ _ n M Φ w hM hDetAux4 hint
   have hN : Function.Injective (Φ w * M).mulVec := by
     intro a b hab
     rw [← mulVec_mulVec, ← mulVec_mulVec] at hab
     exact hM ((mulVec_injective_iff_isUnit.mpr
       ((isUnit_iff_isUnit_det _).mpr (Ne.isUnit hDetAux4))) hab)
-  obtain ⟨τ, hτ, hmax, hrows⟩ := hRowSelection F ι w.1 n (Φ w * M) (hInj F ι n _ hN)
+  obtain ⟨τ, hτ, hmax, hrows⟩ := hRank F ι w.1 n (Φ w * M) (hInj F ι n _ hN)
   refine ⟨τ, hτ, hmax, ?_⟩
   ext a
   simp only [restrictedAdmissibleVectors, Finset.mem_singleton, Set.mem_ofPred_eq]
@@ -266,8 +266,8 @@ theorem single_place_of_maximal_minor : SinglePlaceReductionFromMaximalMinor := 
     refine ⟨?_, h2⟩
     intro v hWitness l
     rw [hWitness]
-    obtain ⟨c, hc, hClosed4⟩ := hrows l
-    rw [mulVec_of_row_linear_combination _ τ l c hClosed4 a]
+    obtain ⟨c, hc, hcRow⟩ := hrows l
+    rw [mulVec_of_row_linear_combination _ τ l c hcRow a]
     exact dot_product_le_one w c _ hc h1
 
 end ArithmeticCore.FixedDegree2
@@ -337,7 +337,7 @@ theorem relative_index_ne_zero_of_le (G : AddSubgroup (Fin n → F)) (N : ℕ) (
         funext k
         refine (congrArg (Ideal.Quotient.mk I) ?_).trans (map_add _ _ _)
         exact RingOfIntegers.ext (by simp [mul_add]) }
-  have hKer : f.ker ≤ (integralVectorSubgroup F n).addSubgroupOf G := by
+  have hKerLe : f.ker ≤ (integralVectorSubgroup F n).addSubgroupOf G := by
     intro a ha
     rw [AddSubgroup.mem_addSubgroupOf]
     intro k
@@ -353,7 +353,7 @@ theorem relative_index_ne_zero_of_le (G : AddSubgroup (Fin n → F)) (N : ℕ) (
   have hf : f.ker.index ≠ 0 := by
     rw [AddSubgroup.index_ker]
     exact Nat.card_ne_zero.2 ⟨inferInstance, inferInstance⟩
-  exact ne_zero_of_dvd_ne_zero hf (AddSubgroup.index_dvd_of_le hKer)
+  exact ne_zero_of_dvd_ne_zero hf (AddSubgroup.index_dvd_of_le hKerLe)
 
 end AdmissibleSubgroupIndexProperties
 
@@ -404,7 +404,7 @@ theorem mulVec_entry_le_one (w : FinitePlace F) (B : Matrix (Fin n) (Fin n) F)
     _ = 1 := one_mul 1
 
 theorem single_place_index_of_local_bound : GlobalIndexBoundFromApproximation := by
-  intro hA hL4 F _ _ n B w G hG hDetAux4 hB
+  intro hA hPremise F _ _ n B w G hG hDetAux4 hB
   have hMemGIff : ∀ a, a ∈ G ↔ (∀ r, w ((B *ᵥ a) r) ≤ 1) ∧ ∀ v ≠ w, ∀ k, v (a k) ≤ 1 := by
     intro a; rw [← SetLike.mem_coe, hG]; rfl
   have hI : G ⊓ localIntegralVectors n w = integralVectorSubgroup F n := by
@@ -425,10 +425,10 @@ theorem single_place_index_of_local_bound : GlobalIndexBoundFromApproximation :=
       · exact ((hMemGIff a).mp ha).1
       · exact mulVec_entry_le_one w B hB a ha
     · intro x hx
-      choose a hA7 haAux6 using fun k => hA F w (x k)
-      have hxa : x - a ∈ localIntegralVectors n w := fun k => hA7 k
+      choose a hDiffMem13 hSpec65 using fun k => hA F w (x k)
+      have hxa : x - a ∈ localIntegralVectors n w := fun k => hDiffMem13 k
       have haG : a ∈ G := by
-        refine (hMemGIff a).mpr ⟨fun r => ?_, fun v hWitness k => haAux6 k v hWitness⟩
+        refine (hMemGIff a).mpr ⟨fun r => ?_, fun v hWitness k => hSpec65 k v hWitness⟩
         have e : B *ᵥ a = B *ᵥ x - B *ᵥ (x - a) := by
           rw [Matrix.mulVec_sub]; abel
         rw [e, Pi.sub_apply, sub_eq_add_neg]
@@ -437,7 +437,7 @@ theorem single_place_index_of_local_bound : GlobalIndexBoundFromApproximation :=
       have : x = a + (x - a) := by abel
       rw [this]
       exact AddSubgroup.add_mem_sup haG hxa
-  have hcard := hL4 F n w B hDetAux4 hB
+  have hcard := hPremise F n w B hDetAux4 hB
   rw [← hcard, localPreimageIndex]
   apply le_of_eq
   change ((localIntegralVectors n w).relIndex (localIntegralPreimage w B) : ℝ) = ((integralVectorSubgroup F n).relIndex G : ℝ)

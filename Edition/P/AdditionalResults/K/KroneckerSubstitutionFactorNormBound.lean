@@ -42,12 +42,12 @@ theorem digits_injective2 (b : ℕ) : ∀ (k : ℕ) (a c : Fin k → ℕ), (∀ 
 
 noncomputable def kroneckerExponent3 (n : ℕ) (m : Fin 11 →₀ ℕ) : ℕ := ∑ i : Fin 11, m i * (n + 1) ^ (i : ℕ)
 
-noncomputable def kroneckerIdentity (n : ℕ) : MvPolynomial (Fin 11) ℤ →+* ℤ[X] :=
+noncomputable def kroneckerHom (n : ℕ) : MvPolynomial (Fin 11) ℤ →+* ℤ[X] :=
   MvPolynomial.eval₂Hom Polynomial.C (fun i => X ^ ((n + 1) ^ (i : ℕ)))
 
-theorem kroneckerIdentity_monomial (n : ℕ) (m : Fin 11 →₀ ℕ) (a : ℤ) :
-    kroneckerIdentity n (MvPolynomial.monomial m a) = Polynomial.monomial (kroneckerExponent3 n m) a := by
-  simp only [kroneckerIdentity, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_monomial]
+theorem kroneckerHom_monomial (n : ℕ) (m : Fin 11 →₀ ℕ) (a : ℤ) :
+    kroneckerHom n (MvPolynomial.monomial m a) = Polynomial.monomial (kroneckerExponent3 n m) a := by
+  simp only [kroneckerHom, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_monomial]
   rw [Finsupp.prod_fintype _ _ (fun i => pow_zero _)]
   simp only [← pow_mul]
   rw [Finset.prod_pow_eq_pow_sum]
@@ -55,22 +55,22 @@ theorem kroneckerIdentity_monomial (n : ℕ) (m : Fin 11 →₀ ℕ) (a : ℤ) :
     Finset.sum_congr rfl (fun i _ => by ring)
   rw [hs, Polynomial.C_mul_X_pow_eq_monomial]
 
-theorem kroneckerIdentity_coeff (n : ℕ) (f : MvPolynomial (Fin 11) ℤ) (k : ℕ) :
-    (kroneckerIdentity n f).coeff k = ∑ m ∈ f.support, if kroneckerExponent3 n m = k then f.coeff m else 0 := by
+theorem coeff_kroneckerHom (n : ℕ) (f : MvPolynomial (Fin 11) ℤ) (k : ℕ) :
+    (kroneckerHom n f).coeff k = ∑ m ∈ f.support, if kroneckerExponent3 n m = k then f.coeff m else 0 := by
   conv_lhs => rw [f.as_sum]
   rw [map_sum, Polynomial.finsetSum_coeff]
   refine Finset.sum_congr rfl (fun m _ => ?_)
-  rw [kroneckerIdentity_monomial, Polynomial.coeff_monomial]
+  rw [kroneckerHom_monomial, Polynomial.coeff_monomial]
 
-theorem degree_sum_le_of_mem_support {n : ℕ} {f : MvPolynomial (Fin 11) ℤ} (hf : f.totalDegree ≤ n)
+theorem sum_le_of_mem_support2 {n : ℕ} {f : MvPolynomial (Fin 11) ℤ} (hf : f.totalDegree ≤ n)
     {m : Fin 11 →₀ ℕ} (hm : m ∈ f.support) : ∑ i, m i ≤ n := by
   have h1 := MvPolynomial.le_totalDegree hm
   rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at h1
   omega
 
-theorem exponent_le_of_total_degree_le2 {n : ℕ} {f : MvPolynomial (Fin 11) ℤ} (hf : f.totalDegree ≤ n)
+theorem le_of_mem_support {n : ℕ} {f : MvPolynomial (Fin 11) ℤ} (hf : f.totalDegree ≤ n)
     {m : Fin 11 →₀ ℕ} (hm : m ∈ f.support) (i : Fin 11) : m i ≤ n := by
-  have h1 := degree_sum_le_of_mem_support hf hm
+  have h1 := sum_le_of_mem_support2 hf hm
   have h2 : m i ≤ ∑ j, m j :=
     Finset.single_le_sum (f := fun j => m j) (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
   omega
@@ -94,42 +94,42 @@ theorem kroneckerExponent_injective_of_le {n : ℕ} {m m' : Fin 11 →₀ ℕ} (
   exact congrFun ht i
 
 theorem coeff_kroneckerExponent_eq {n : ℕ} {f : MvPolynomial (Fin 11) ℤ} (hf : f.totalDegree ≤ n)
-    (m : Fin 11 →₀ ℕ) (hm : m ∈ f.support) : (kroneckerIdentity n f).coeff (kroneckerExponent3 n m) = f.coeff m := by
-  rw [kroneckerIdentity_coeff, Finset.sum_eq_single m]
+    (m : Fin 11 →₀ ℕ) (hm : m ∈ f.support) : (kroneckerHom n f).coeff (kroneckerExponent3 n m) = f.coeff m := by
+  rw [coeff_kroneckerHom, Finset.sum_eq_single m]
   · simp
   · intro m' hm' hNonzero
     rw [if_neg]
     intro h
-    exact hNonzero (kroneckerExponent_injective_of_le (exponent_le_of_total_degree_le2 hf hm') (exponent_le_of_total_degree_le2 hf hm) h)
+    exact hNonzero (kroneckerExponent_injective_of_le (le_of_mem_support hf hm') (le_of_mem_support hf hm) h)
   · intro h
     exact absurd hm h
 
 theorem kroneckerIdentity_natDegree_lt {n : ℕ} {f : MvPolynomial (Fin 11) ℤ} (hf : f.totalDegree ≤ n) :
-    (kroneckerIdentity n f).natDegree < (n + 1) ^ 11 := by
+    (kroneckerHom n f).natDegree < (n + 1) ^ 11 := by
   have hD : 0 < (n + 1) ^ 11 := by positivity
-  have h : (kroneckerIdentity n f).natDegree ≤ (n + 1) ^ 11 - 1 := by
+  have h : (kroneckerHom n f).natDegree ≤ (n + 1) ^ 11 - 1 := by
     rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
     intro N hN
-    rw [kroneckerIdentity_coeff]
+    rw [coeff_kroneckerHom]
     refine Finset.sum_eq_zero (fun m hm => ?_)
-    have hl := kroneckerExponent_lt_base_pow (degree_sum_le_of_mem_support hf hm)
+    have hl := kroneckerExponent_lt_base_pow (sum_le_of_mem_support2 hf hm)
     rw [if_neg (by omega)]
   omega
 
 theorem kronecker_coeff_sum_le_coeffNorm {n : ℕ} {f : MvPolynomial (Fin 11) ℤ} (hf : f.totalDegree ≤ n) :
-    ∑ k ∈ Finset.range ((n + 1) ^ 11), ((kroneckerIdentity n f).coeff k).natAbs ≤ CyclicIsogenyBounds.G.mvPolynomialCoeffNorm f := by
+    ∑ k ∈ Finset.range ((n + 1) ^ 11), ((kroneckerHom n f).coeff k).natAbs ≤ CyclicIsogenyBounds.G.mvPolynomialCoeffNorm f := by
   unfold CyclicIsogenyBounds.G.mvPolynomialCoeffNorm
-  calc ∑ k ∈ Finset.range ((n + 1) ^ 11), ((kroneckerIdentity n f).coeff k).natAbs
+  calc ∑ k ∈ Finset.range ((n + 1) ^ 11), ((kroneckerHom n f).coeff k).natAbs
       ≤ ∑ k ∈ Finset.range ((n + 1) ^ 11),
           ∑ m ∈ f.support, (if kroneckerExponent3 n m = k then f.coeff m else 0).natAbs := by
         refine Finset.sum_le_sum (fun k _ => ?_)
-        rw [kroneckerIdentity_coeff]
+        rw [coeff_kroneckerHom]
         exact Int.natAbs_sum_le _ _
     _ = ∑ m ∈ f.support, ∑ k ∈ Finset.range ((n + 1) ^ 11),
           (if kroneckerExponent3 n m = k then f.coeff m else 0).natAbs := Finset.sum_comm
     _ = ∑ m ∈ f.support, (f.coeff m).natAbs := by
         refine Finset.sum_congr rfl (fun m hm => ?_)
-        have hlt := kroneckerExponent_lt_base_pow (degree_sum_le_of_mem_support hf hm)
+        have hlt := kroneckerExponent_lt_base_pow (sum_le_of_mem_support2 hf hm)
         rw [Finset.sum_eq_single (kroneckerExponent3 n m)]
         · simp
         · intro k _ hk
@@ -139,29 +139,29 @@ theorem kronecker_coeff_sum_le_coeffNorm {n : ℕ} {f : MvPolynomial (Fin 11) �
           exact absurd (Finset.mem_range.2 hlt) h
 
 theorem coeffNorm_le_kronecker_coeff_sum {n : ℕ} {f : MvPolynomial (Fin 11) ℤ} (hf : f.totalDegree ≤ n) :
-    CyclicIsogenyBounds.G.mvPolynomialCoeffNorm f ≤ ∑ k ∈ Finset.range ((n + 1) ^ 11), ((kroneckerIdentity n f).coeff k).natAbs := by
+    CyclicIsogenyBounds.G.mvPolynomialCoeffNorm f ≤ ∑ k ∈ Finset.range ((n + 1) ^ 11), ((kroneckerHom n f).coeff k).natAbs := by
   unfold CyclicIsogenyBounds.G.mvPolynomialCoeffNorm
   have hinj : Set.InjOn (kroneckerExponent3 n) (f.support : Set (Fin 11 →₀ ℕ)) := by
     intro m hm m' hm' h
-    exact kroneckerExponent_injective_of_le (exponent_le_of_total_degree_le2 hf (Finset.mem_coe.1 hm))
-      (exponent_le_of_total_degree_le2 hf (Finset.mem_coe.1 hm')) h
+    exact kroneckerExponent_injective_of_le (le_of_mem_support hf (Finset.mem_coe.1 hm))
+      (le_of_mem_support hf (Finset.mem_coe.1 hm')) h
   have e1 : ∑ m ∈ f.support, (f.coeff m).natAbs =
-      ∑ m ∈ f.support, ((kroneckerIdentity n f).coeff (kroneckerExponent3 n m)).natAbs := by
+      ∑ m ∈ f.support, ((kroneckerHom n f).coeff (kroneckerExponent3 n m)).natAbs := by
     refine Finset.sum_congr rfl (fun m hm => ?_)
     rw [coeff_kroneckerExponent_eq hf m hm]
-  have e2 : ∑ m ∈ f.support, ((kroneckerIdentity n f).coeff (kroneckerExponent3 n m)).natAbs =
-      ∑ k ∈ f.support.image (kroneckerExponent3 n), ((kroneckerIdentity n f).coeff k).natAbs := by
+  have e2 : ∑ m ∈ f.support, ((kroneckerHom n f).coeff (kroneckerExponent3 n m)).natAbs =
+      ∑ k ∈ f.support.image (kroneckerExponent3 n), ((kroneckerHom n f).coeff k).natAbs := by
     rw [Finset.sum_image hinj]
   have hsub : f.support.image (kroneckerExponent3 n) ⊆ Finset.range ((n + 1) ^ 11) := by
     intro k hk
-    obtain ⟨m, hm, hAuxBound6⟩ := Finset.mem_image.1 hk
-    rw [← hAuxBound6]
-    exact Finset.mem_range.2 (kroneckerExponent_lt_base_pow (degree_sum_le_of_mem_support hf hm))
+    obtain ⟨m, hm, hImageEq⟩ := Finset.mem_image.1 hk
+    rw [← hImageEq]
+    exact Finset.mem_range.2 (kroneckerExponent_lt_base_pow (sum_le_of_mem_support2 hf hm))
   rw [e1, e2]
   exact Finset.sum_le_sum_of_subset hsub
 
 theorem coeff_sum_factor_le_two_pow_mul (D : ℕ) (g f : ℤ[X]) (hf : f ≠ 0) (hgf : g ∣ f) (hg : g.natDegree < D)
-    (hDeg4 : f.natDegree < D) :
+    (hDegLt7 : f.natDegree < D) :
     ∑ k ∈ Finset.range D, (g.coeff k).natAbs ≤
       2 ^ g.natDegree * ∑ k ∈ Finset.range D, (f.coeff k).natAbs := by
   obtain ⟨h, rfl⟩ := hgf
@@ -172,22 +172,22 @@ theorem coeff_sum_factor_le_two_pow_mul (D : ℕ) (g f : ℤ[X]) (hf : f ≠ 0) 
     Polynomial.one_le_mahlerMeasure_of_ne_zero hh
   have hdeg : (g.map (Int.castRingHom ℂ)).natDegree = g.natDegree :=
     Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int _) g
-  have hCoeffBound : ∀ k, ((g.coeff k).natAbs : ℝ) ≤
+  have hCoeffLeChooseMahler : ∀ k, ((g.coeff k).natAbs : ℝ) ≤
       (g.natDegree.choose k : ℝ) * ((g * h).map (Int.castRingHom ℂ)).mahlerMeasure := by
     intro k
     have h1 := Polynomial.norm_coeff_le_choose_mul_mahlerMeasure_of_one_le_mahlerMeasure k
       (g.map (Int.castRingHom ℂ)) (h.map (Int.castRingHom ℂ)) hM
     rw [← Polynomial.map_mul, hdeg, Polynomial.coeff_map] at h1
     simpa [Nat.cast_natAbs] using h1
-  have hSizeBound : ((g * h).map (Int.castRingHom ℂ)).mahlerMeasure ≤
+  have hMahlerMeasureLe : ((g * h).map (Int.castRingHom ℂ)).mahlerMeasure ≤
       ∑ k ∈ Finset.range D, (((g * h).coeff k).natAbs : ℝ) := by
     have h1 := Polynomial.mahlerMeasure_le_sum_norm_coeff ((g * h).map (Int.castRingHom ℂ))
     rw [Polynomial.sum_over_range' _ (fun _ => norm_zero) D
-      (lt_of_le_of_lt (Polynomial.natDegree_map_le) hDeg4)] at h1
+      (lt_of_le_of_lt (Polynomial.natDegree_map_le) hDegLt7)] at h1
     refine h1.trans (le_of_eq (Finset.sum_congr rfl (fun x _ => ?_)))
     rw [Polynomial.coeff_map]
     simp [Nat.cast_natAbs]
-  have hChoose2 : ∑ k ∈ Finset.range D, (g.natDegree.choose k : ℝ) = 2 ^ g.natDegree := by
+  have hSumChooseEqTwoPow : ∑ k ∈ Finset.range D, (g.natDegree.choose k : ℝ) = 2 ^ g.natDegree := by
     have h1 : ∑ k ∈ Finset.range D, g.natDegree.choose k = 2 ^ g.natDegree := by
       rw [← Nat.sum_range_choose]
       symm
@@ -204,9 +204,9 @@ theorem coeff_sum_factor_le_two_pow_mul (D : ℕ) (g f : ℤ[X]) (hf : f ≠ 0) 
     calc (∑ k ∈ Finset.range D, ((g.coeff k).natAbs : ℝ))
         ≤ ∑ k ∈ Finset.range D,
             (g.natDegree.choose k : ℝ) * ((g * h).map (Int.castRingHom ℂ)).mahlerMeasure :=
-          Finset.sum_le_sum (fun k _ => hCoeffBound k)
+          Finset.sum_le_sum (fun k _ => hCoeffLeChooseMahler k)
       _ = 2 ^ g.natDegree * ((g * h).map (Int.castRingHom ℂ)).mahlerMeasure := by
-          rw [← Finset.sum_mul, hChoose2]
+          rw [← Finset.sum_mul, hSumChooseEqTwoPow]
       _ ≤ _ := by gcongr
   exact_mod_cast hR
 
@@ -230,7 +230,7 @@ theorem mvPolynomial_factor_coeffNorm_bound : CyclicIsogenyBounds.G.FactorNormBo
     have h1 := MvPolynomial.totalDegree_mul_of_isDomain hP0 hQNeZero
     rw [← hQ] at h1
     omega
-  have hKroneckerNeZero : kroneckerIdentity n χ ≠ 0 := by
+  have hKroneckerNeZero : kroneckerHom n χ ≠ 0 := by
     intro h0
     have hNonzero : χ.support.Nonempty :=
       Finset.nonempty_iff_ne_empty.2 (fun h => hχ (MvPolynomial.support_eq_empty.1 h))
@@ -238,10 +238,10 @@ theorem mvPolynomial_factor_coeffNorm_bound : CyclicIsogenyBounds.G.FactorNormBo
     have h1 := coeff_kroneckerExponent_eq hdeg m hm
     rw [h0, Polynomial.coeff_zero] at h1
     exact (MvPolynomial.mem_support_iff.1 hm) h1.symm
-  have hdvd : kroneckerIdentity n P ∣ kroneckerIdentity n χ := by
+  have hdvd : kroneckerHom n P ∣ kroneckerHom n χ := by
     rw [hQ]
-    exact ⟨kroneckerIdentity n Q, map_mul _ _ _⟩
-  have hu := coeff_sum_factor_le_two_pow_mul _ (kroneckerIdentity n P) (kroneckerIdentity n χ) hKroneckerNeZero hdvd (kroneckerIdentity_natDegree_lt hPdeg)
+    exact ⟨kroneckerHom n Q, map_mul _ _ _⟩
+  have hu := coeff_sum_factor_le_two_pow_mul _ (kroneckerHom n P) (kroneckerHom n χ) hKroneckerNeZero hdvd (kroneckerIdentity_natDegree_lt hPdeg)
     (kroneckerIdentity_natDegree_lt hdeg)
   calc mvPolynomialCoeffNorm P ≤ _ := coeffNorm_le_kronecker_coeff_sum hPdeg
     _ ≤ _ := hu

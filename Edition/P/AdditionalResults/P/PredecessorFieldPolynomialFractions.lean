@@ -20,7 +20,7 @@ abbrev IsIrreducibleClosed (z : ℕ) : Type := {i : Fin 10 // i.val < z}
 
 abbrev PredecessorIndex (z : ℕ) : Type := {i : IsIrreducibleClosed z // i.1.val + 1 < z}
 
-noncomputable def coordinates_reindex {ValuedField : Type} [Field ValuedField] (z : ℕ) (η : Fin 10 → ValuedField) :
+noncomputable def restrictedEval {ValuedField : Type} [Field ValuedField] (z : ℕ) (η : Fin 10 → ValuedField) :
     MvPolynomial (IsIrreducibleClosed z) ℤ →ₐ[ℤ] ValuedField :=
   MvPolynomial.aeval fun i => η i.1
 
@@ -37,11 +37,11 @@ theorem aeval_mem_of_coeffs_vars_mem {R ValuedField ι' S : Type} [CommRing R] [
   | mul_X p i hp => rw [map_mul, MvPolynomial.aeval_X]; exact mul_mem hp (hx i)
 
 theorem coordinate_eval_injective {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField)
-    (hAI : AlgebraicIndependent ℚ (fun i : IsIrreducibleClosed z => η i.1)) : Function.Injective (coordinates_reindex z η) := by
+    (hAI : AlgebraicIndependent ℚ (fun i : IsIrreducibleClosed z => η i.1)) : Function.Injective (restrictedEval z η) := by
   intro a b hab
   have h1 := (algebraicIndependent_iff_injective_aeval.1 hAI)
   have h2 : ∀ p : MvPolynomial (IsIrreducibleClosed z) ℤ,
-      coordinates_reindex z η p = MvPolynomial.aeval (fun i : IsIrreducibleClosed z => η i.1)
+      restrictedEval z η p = MvPolynomial.aeval (fun i : IsIrreducibleClosed z => η i.1)
         (MvPolynomial.map (algebraMap ℤ ℚ) p) := fun p => by
     rw [MvPolynomial.aeval_map_algebraMap]; rfl
   rw [h2, h2] at hab
@@ -53,7 +53,7 @@ theorem coordinate_mem_predecessor_field {ValuedField : Type} [Field ValuedField
 
 theorem coordinate_eval_mem_adjoin_last {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField)
     (w : Fin 10) (hw : w.val + 1 = z) (x : MvPolynomial (IsIrreducibleClosed z) ℤ) :
-    coordinates_reindex z η x ∈ Algebra.adjoin (predecessorField z η) {η w} := by
+    restrictedEval z η x ∈ Algebra.adjoin (predecessorField z η) {η w} := by
   refine aeval_mem_of_coeffs_vars_mem (R := ℤ) (Algebra.adjoin (predecessorField z η) {η w}) _ (fun i => ?_) x
     (fun r => by rw [eq_intCast]; exact intCast_mem _ r)
   by_cases hi : i.1.val + 1 < z
@@ -62,10 +62,10 @@ theorem coordinate_eval_mem_adjoin_last {ValuedField : Type} [Field ValuedField]
     rw [this]; exact Algebra.self_mem_adjoin_singleton _ _
 
 theorem predecessor_eval_mem_field {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField)
-    (d : MvPolynomial (IsIrreducibleClosed z) ℤ) (hd : d ∈ scaledOrbitSet z) : coordinates_reindex z η d ∈ predecessorField z η := by
+    (d : MvPolynomial (IsIrreducibleClosed z) ℤ) (hd : d ∈ scaledOrbitSet z) : restrictedEval z η d ∈ predecessorField z η := by
   have hd' : d ∈ (MvPolynomial.rename (R := ℤ) (Subtype.val : PredecessorIndex z → IsIrreducibleClosed z)).range := hd
   obtain ⟨d', rfl⟩ := hd'
-  rw [coordinates_reindex, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.aeval_rename]
+  rw [restrictedEval, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.aeval_rename]
   have h1 : ∀ i : PredecessorIndex z, ((fun i : IsIrreducibleClosed z => η i.1) ∘ Subtype.val) i ∈ predecessorField z η :=
     fun i => coordinate_mem_predecessor_field z η i.1.1 i.2
   have h2 : ∀ r : ℤ, algebraMap ℤ ValuedField r ∈ predecessorField z η := fun r => by
@@ -73,9 +73,9 @@ theorem predecessor_eval_mem_field {ValuedField : Type} [Field ValuedField] [Cha
   exact aeval_mem_of_coeffs_vars_mem (R := ℤ) (S := IntermediateField ℚ ValuedField) (predecessorField z η) _ h1 d' h2
 
 def predecessorFractionSet {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField) : Set ValuedField :=
-  {k | ∃ d ∈ scaledOrbitSet z, ∃ x ∈ scaledOrbitSet z, coordinates_reindex z η d ≠ 0 ∧ coordinates_reindex z η x = coordinates_reindex z η d * k}
+  {k | ∃ d ∈ scaledOrbitSet z, ∃ x ∈ scaledOrbitSet z, restrictedEval z η d ≠ 0 ∧ restrictedEval z η x = restrictedEval z η d * k}
 
-noncomputable def RatFunctionField {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField) :
+noncomputable def generatedSubfield2 {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField) :
     IntermediateField ℚ ValuedField where
   carrier := predecessorFractionSet z η
   mul_mem' := by
@@ -110,14 +110,14 @@ noncomputable def RatFunctionField {ValuedField : Type} [Field ValuedField] [Cha
 
 theorem exists_predecessor_fraction {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField)
     (k : ValuedField) (hk : k ∈ predecessorField z η) :
-    ∃ d ∈ scaledOrbitSet z, ∃ x ∈ scaledOrbitSet z, coordinates_reindex z η d ≠ 0 ∧ coordinates_reindex z η x = coordinates_reindex z η d * k := by
-  have hle : predecessorField z η ≤ RatFunctionField z η := by
+    ∃ d ∈ scaledOrbitSet z, ∃ x ∈ scaledOrbitSet z, restrictedEval z η d ≠ 0 ∧ restrictedEval z η x = restrictedEval z η d * k := by
+  have hle : predecessorField z η ≤ generatedSubfield2 z η := by
     rw [predecessorField, IntermediateField.adjoin_le_iff]
     rintro _ ⟨i, hi, rfl⟩
     have hi' : i.val + 1 < z := hi
     refine ⟨1, (scaledOrbitSet z).one_mem, MvPolynomial.rename Subtype.val
       (MvPolynomial.X (⟨⟨i, by omega⟩, hi'⟩ : PredecessorIndex z)), ⟨_, rfl⟩, by simp, ?_⟩
-    simp [coordinates_reindex]
+    simp [restrictedEval]
   exact hle hk
 
 theorem finite_dimensional_adjoin_last {ValuedField : Type} [Field ValuedField] [CharZero ValuedField] (z : ℕ) (η : Fin 10 → ValuedField)
@@ -145,32 +145,32 @@ theorem irreducible_root_valuation_relation {ValuedField : Type} [Field ValuedFi
     (hAI : AlgebraicIndependent ℚ (fun i : IsIrreducibleClosed z => η i.1))
     (hfin : FiniteDimensional (baseField5 z η) ValuedField)
     (P : (MvPolynomial (IsIrreducibleClosed z) ℤ)[X]) (hP : Irreducible P) (hdeg : 1 ≤ P.natDegree) (φ : ValuedField)
-    (hφ : (P.map (coordinates_reindex z η).toRingHom).eval φ = 0) (N : MvPolynomial (IsIrreducibleClosed z) ℤ)
+    (hφ : (P.map (restrictedEval z η).toRingHom).eval φ = 0) (N : MvPolynomial (IsIrreducibleClosed z) ℤ)
     (hN : ∀ (v : AddValuation ValuedField (WithTop ℤ)) (π : ValuedField),
-      CyclicIsogenyBounds.G.IsAdaptedValuation (κ := predecessorField z η) (η w) v π → 0 < v (coordinates_reindex z η N) → 0 ≤ v φ) :
+      CyclicIsogenyBounds.G.IsAdaptedValuation (κ := predecessorField z η) (η w) v π → 0 < v (restrictedEval z η N) → 0 ≤ v φ) :
     HasEliminatingCombination z (MvPolynomial.rename Subtype.val N)
       (MvPolynomial.rename Subtype.val P.leadingCoeff) := by
   classical
   let ι : MvPolynomial (IsIrreducibleClosed z) ℤ →+* Algebra.adjoin (predecessorField z η) {η w} :=
-    (coordinates_reindex z η).toRingHom.codRestrict _ (coordinate_eval_mem_adjoin_last z η w hw)
-  have hCoeIota : ∀ x, ((ι x : Algebra.adjoin (predecessorField z η) {η w}) : ValuedField) = coordinates_reindex z η x := fun x => rfl
+    (restrictedEval z η).toRingHom.codRestrict _ (coordinate_eval_mem_adjoin_last z η w hw)
+  have hCoeIota : ∀ x, ((ι x : Algebra.adjoin (predecessorField z η) {η w}) : ValuedField) = restrictedEval z η x := fun x => rfl
   have hι : Function.Injective ι := fun a b h =>
     coordinate_eval_injective z η hAI (by rw [← hCoeIota, ← hCoeIota, h])
   have hUnit : ∀ d ∈ (scaledOrbitSet z).toSubmonoid, d ≠ 0 → IsUnit (ι d) := by
     intro d hd hPowDvdPow
     have hmem := predecessor_eval_mem_field z η d hd
-    let k : predecessorField z η := ⟨coordinates_reindex z η d, hmem⟩
+    let k : predecessorField z η := ⟨restrictedEval z η d, hmem⟩
     have hk : k ≠ 0 := fun h => hPowDvdPow (coordinate_eval_injective z η hAI (by
       rw [map_zero]; exact congrArg Subtype.val h))
     refine isUnit_iff_exists_inv.2 ⟨algebraMap (predecessorField z η) _ k⁻¹, ?_⟩
     apply Subtype.ext
     rw [Subalgebra.coe_mul, hCoeIota, Subalgebra.coe_algebraMap, Subalgebra.coe_one]
-    have e : coordinates_reindex z η d = algebraMap (predecessorField z η) ValuedField k := rfl
+    have e : restrictedEval z η d = algebraMap (predecessorField z η) ValuedField k := rfl
     rw [e, ← map_mul, mul_inv_cancel₀ hk, map_one]
   have hlift : ∀ a : Algebra.adjoin (predecessorField z η) {η w},
       ∃ d ∈ (scaledOrbitSet z).toSubmonoid, d ≠ 0 ∧ ∃ x, ι x = ι d * a := by
     have key : ∀ p : Polynomial (predecessorField z η), ∃ d ∈ scaledOrbitSet z, d ≠ 0 ∧ ∃ x,
-        coordinates_reindex z η x = coordinates_reindex z η d * Polynomial.aeval (η w) p := by
+        restrictedEval z η x = restrictedEval z η d * Polynomial.aeval (η w) p := by
       intro p
       induction p using Polynomial.induction_on' with
       | add f g hf hg =>
@@ -183,7 +183,7 @@ theorem irreducible_root_valuation_relation {ValuedField : Type} [Field ValuedFi
         refine ⟨d, hd, fun h0 => hPowDvdPow (by rw [h0, map_zero]),
           x * MvPolynomial.X ⟨w, by omega⟩ ^ n, ?_⟩
         rw [map_mul, map_pow, h, Polynomial.aeval_monomial]
-        simp only [coordinates_reindex, MvPolynomial.aeval_X]
+        simp only [restrictedEval, MvPolynomial.aeval_X]
         rw [IntermediateField.algebraMap_apply]
         ring
     rintro ⟨a, ha⟩

@@ -317,7 +317,7 @@ end Chain
 private theorem add_two_pow_hundred_le_of_forward_step {a : ℕ} {G G' : ℕ → ℕ} (hS : ForwardStep a G G') (g : ℕ) :
     (g + 2) ^ 100 ≤ G' g := by
   obtain ⟨⟨-, hG⟩, hBounded⟩ := hS
-  have hStep17 : ∀ b, b ≤ G b := fun b =>
+  have hIdLeG : ∀ b, b ≤ G b := fun b =>
     le_trans (by
       unfold baseGrowth
       calc b ≤ a + b + 2 := by omega
@@ -326,7 +326,7 @@ private theorem add_two_pow_hundred_le_of_forward_step {a : ℕ} {G G' : ℕ →
     intro n
     induction n with
     | zero => exact fun b => le_rfl
-    | succ n ih => exact fun b => (ih b).trans (by rw [Function.iterate_succ_apply']; exact hStep17 _)
+    | succ n ih => exact fun b => (ih b).trans (by rw [Function.iterate_succ_apply']; exact hIdLeG _)
   have h1 : G g ≤ G' g := by
     refine le_trans ?_ (hBounded g)
     rw [Function.iterate_succ_apply]

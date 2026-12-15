@@ -14,10 +14,10 @@ open NumberField
 
 def lhsLogProximityIdentity : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n R : ℕ) (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) (x : Fin n → K), x ≠ 0 →
-    (∀ w i, L (fI2 w i) ⬝ᵥ x ≠ 0) → (∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) →
-      0 < lhs L T fI2 fF2 x ∧
-        Real.log (lhs L T fI2 fF2 x) = -((Module.finrank ℚ K : ℝ) * frameProximitySum L T fI2 fF2 x)
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) (x : Fin n → K), x ≠ 0 →
+    (∀ w i, L (archIndex w i) ⬝ᵥ x ≠ 0) → (∀ v ∈ T, ∀ i, L (finiteIndex3 v i) ⬝ᵥ x ≠ 0) →
+      0 < lhs L T archIndex finiteIndex3 x ∧
+        Real.log (lhs L T archIndex finiteIndex3 x) = -((Module.finrank ℚ K : ℝ) * frameProximitySum L T archIndex finiteIndex3 x)
 
 def relativeHeightPositive : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ) (x : Fin n → K), x ≠ 0 → 0 < relativeMultiplicativeHeight x
@@ -28,10 +28,10 @@ def listHeightAndLogBounds : Prop :=
 
 def zeroSumFrameProximityBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), 2 ≤ n → ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 →
-    NoVanishingSubsum x → ∃ (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin (n + 1))
-      (fF2 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T fI2 fF2 ∧
+    NoVanishingSubsum x → ∃ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin (n + 1))
+      (finiteIndex3 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T archIndex finiteIndex3 ∧
       Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ) = logRadical2 x ∧
-      ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ frameProximitySum (sumAndCoordinateForms n) T fI2 fF2 (fun j : Fin n => x j.succ)
+      ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ frameProximitySum (sumAndCoordinateForms n) T archIndex finiteIndex3 (fun j : Fin n => x j.succ)
 
 def zeroSumTailHeightBounds : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), 1 ≤ n → ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 →

@@ -14,9 +14,9 @@ theorem fin [Finite (W ≃ₐ[k] W)] (h : (range fun φ : W →ₐ[k] K => φ.fi
   rintro _ ⟨φ₀, -, rfl⟩
   refine (finite_range fun σ : W ≃ₐ[k] W => φ₀.comp σ).subset fun φ m => ⟨φ.equivFieldRange.trans ((equivOfEq m.2).trans φ₀.equivFieldRange.symm), AlgHom.ext fun x => ?_⟩
   exact congrArg Subtype.val (φ₀.equivFieldRange.apply_symm_apply (equivOfEq m.2 (φ.equivFieldRange x)))
-theorem fg_adjoin_range_of_finite (e : W ≃ₐ[k] K) (h : (⊤ : IntermediateField k W).FG) : (⊤ : IntermediateField k K).FG :=
+theorem fg_top_of_algEquiv (e : W ≃ₐ[k] K) (h : (⊤ : IntermediateField k W).FG) : (⊤ : IntermediateField k K).FG :=
   have := fg_top_iff.1 h
   fg_top_iff.2 (.of_surjective e.toAlgHom e.surjective)
-theorem curve_valuation_ratio_cases (e : W ≃ₐ[k] K) : Algebra.IsAlgebraic (adjoin k (range e.toAlgHom)) K :=
+theorem isAlgebraic_adjoin_range_algEquiv (e : W ≃ₐ[k] K) : Algebra.IsAlgebraic (adjoin k (range e.toAlgHom)) K :=
   ⟨fun z => isAlgebraic_algebraMap (⟨z, subset_adjoin _ _ (e.surjective z)⟩ : adjoin k (range e.toAlgHom))⟩
 end UniformBounds2.FiniteEmbeddings

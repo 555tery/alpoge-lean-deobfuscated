@@ -11,7 +11,8 @@ public import P.Roth.F.FactorAuxiliaryAndCountingReductions
 namespace ArithmeticCore.Roth2
 open MvPolynomial
 
-private theorem simple_admissible_approximation_depth {d : ℕ} (hd : 1 ≤ d) (t : ℕ) : ThueSiegelAdmissibleChernoff (chernoffDimensionParameter d t) d (2 + 5 / (6 * ((t : ℝ) + 1))) := by
+private theorem simple_admissible_approximation_depth {d : ℕ} (hd : 1 ≤ d) (t : ℕ) : ThueSiegelAdmissibleChernoff
+    (chernoffDimensionParameter d t) d (2 + 5 / (6 * ((t : ℝ) + 1))) := by
   unfold ThueSiegelAdmissibleChernoff
   have hOneLeTAddOne : (1 : ℝ) ≤ (t : ℝ) + 1 := by
     have : (0 : ℝ) ≤ t := Nat.cast_nonneg t

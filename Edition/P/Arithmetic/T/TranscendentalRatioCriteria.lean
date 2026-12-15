@@ -11,13 +11,15 @@ noncomputable section
 
 namespace ArithmeticCore.PlaneOctic2
 
-open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+open NumberField IsDedekindDomain Height Module ArithmeticCore.DiophantineExamples
+    ArithmeticCore.DiophantineExamples.Field ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
 
 section Reduction15
 
 variable {k L : Type} [Field k] [Field L] [Algebra k L]
 
-theorem isAlgebraic_of_quartic_root {x : L} (slotLabels finiteness_branch_of_auxiliary_results c2 c1 c0 : L) (hMulLeftLe : IsAlgebraic k slotLabels)
+theorem isAlgebraic_of_quartic_root {x : L} (slotLabels finiteness_branch_of_auxiliary_results c2 c1 c0 :
+    L) (hMulLeftLe : IsAlgebraic k slotLabels)
     (a3 : IsAlgebraic k finiteness_branch_of_auxiliary_results) (a2 : IsAlgebraic k c2) (a1 : IsAlgebraic k c1)
     (a0 : IsAlgebraic k c0) (hNonzero : slotLabels ≠ 0 ∨ finiteness_branch_of_auxiliary_results ≠ 0)
     (h : slotLabels * x ^ 4 + finiteness_branch_of_auxiliary_results * x ^ 3 + c2 * x ^ 2 + c1 * x + c0 = 0) : IsAlgebraic k x := by
@@ -26,7 +28,8 @@ theorem isAlgebraic_of_quartic_root {x : L} (slotLabels finiteness_branch_of_aux
   let e : ∀ c : L, IsAlgebraic k c → algebraicClosure k L :=
     fun c hc => ⟨c, mem_algebraicClosure_iff.mpr hc⟩
   let p : Polynomial (algebraicClosure k L) :=
-    Polynomial.C (e slotLabels hMulLeftLe) * Polynomial.X ^ 4 + Polynomial.C (e finiteness_branch_of_auxiliary_results a3) * Polynomial.X ^ 3 +
+    Polynomial.C (e slotLabels hMulLeftLe) * Polynomial.X ^ 4 + Polynomial.C (e finiteness_branch_of_auxiliary_results a3) *
+        Polynomial.X ^ 3 +
       Polynomial.C (e c2 a2) * Polynomial.X ^ 2 + Polynomial.C (e c1 a1) * Polynomial.X +
         Polynomial.C (e c0 a0)
   have hp : Polynomial.aeval x p = 0 := by simpa [p, e] using h

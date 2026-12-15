@@ -133,7 +133,8 @@ private theorem combined_scaled_defect_bound {u L w ν e K D : ℝ} (hu0 : 0 < u
   rw [split]
   linarith
 
-private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) : 3 * η / 4 ≤ dyadicScale η * (1 + η / 2) ∧ dyadicScale η ≤ η := by
+private theorem variance_bounds_of_small_width {η : ℝ} (h0 : 0 < η) (h1 : η < 1 / 4) : 3 * η / 4 ≤ dyadicScale η *
+    (1 + η / 2) ∧ dyadicScale η ≤ η := by
   have a0 : 0 < 1 + η / 2 := by linarith
   have base_specialization : 0 < 1 - η / 4 := by linarith
   have q0 : 0 < (1 + η / 2) / (1 - η / 4) := div_pos a0 base_specialization

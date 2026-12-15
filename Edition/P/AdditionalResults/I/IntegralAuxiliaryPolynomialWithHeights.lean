@@ -147,7 +147,7 @@ theorem coeff_multiplierPoly {R : Type} [CommRing R] {n : ℕ} (T : ℕ)
       if k < T then ∑ s ∈ supp (j, k), monomial s (a ⟨(j, k), s⟩) else 0 := by
   simp [multiplierPoly, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finset.sum_ite_eq']
 
-theorem coeff_sum_monomial_of_eventually_zero {R : Type} [CommRing R] {n : ℕ} (S : Finset (Fin n →₀ ℕ))
+theorem coeff_sum_monomial4 {R : Type} [CommRing R] {n : ℕ} (S : Finset (Fin n →₀ ℕ))
     (b : (Fin n →₀ ℕ) → R) (m : Fin n →₀ ℕ) :
     (∑ s ∈ S, monomial s (b s)).coeff m = if m ∈ S then b m else 0 := by
   simp [MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, Finset.sum_ite_eq']
@@ -166,7 +166,7 @@ theorem support_card_le_of_degree_sum_le {R : Type} [CommSemiring R] {n : ℕ} (
   apply Finset.card_le_card_of_injOn (fun s : Fin n →₀ ℕ => (fun k => s k : Fin n → ℕ))
   · intro s hs
     simp only [Finset.mem_coe, Fintype.mem_piFinset, Finset.mem_range]
-    intro k; have := exponent_le_totalDegree_of_mem_support hs k; omega
+    intro k; have := le_totalDegree_of_mem_support2 hs k; omega
   · intro s _ t _ hst
     exact Finsupp.ext (fun k => congrFun hst k)
 
@@ -188,11 +188,11 @@ theorem coeff_C_linear_combination {R : Type} [CommRing R] {n : ℕ} {I : Type} 
 
 theorem exists_integral_auxiliary_polynomial (n z0 T' ω D_one_pos h : ℕ) (Rel : Fin n → Polynomial (MvPolynomial (Fin n) ℤ))
     (I : Type) [Fintype I] (Ψ : I → MvPolynomial (Fin n) ℤ)
-    (hL : ∀ j : Fin n, z0 ≤ j.val → IsLeadOutput j ((Rel j).coeff 0))
+    (hL : ∀ j : Fin n, z0 ≤ j.val → IsLeadingNonconstant j ((Rel j).coeff 0))
     (hω : ∀ j : Fin n, z0 ≤ j.val → ∀ i, 1 ≤ i → ((Rel j).coeff i).totalDegree ≤ ω * i)
     (hΨ : ∀ ι, (Ψ ι).totalDegree ≤ D_one_pos)
-    (hSize21 : ∀ ι, mvPolynomialCoeffNorm (Ψ ι) ≤ 2 ^ h)
-    (hRStep2 : ∀ j : Fin n, z0 ≤ j.val → ∑ i ∈ (Rel j).support, mvPolynomialCoeffNorm ((Rel j).coeff i) ≤ 2 ^ h)
+    (hPsiNorm : ∀ ι, mvPolynomialCoeffNorm (Ψ ι) ≤ 2 ^ h)
+    (hRelNorm : ∀ j : Fin n, z0 ≤ j.val → ∑ i ∈ (Rel j).support, mvPolynomialCoeffNorm ((Rel j).coeff i) ≤ 2 ^ h)
     (hcard : T' * (∏ j ∈ upperIndices (n := n) z0, ((Rel j).coeff 0).totalDegree) *
       (D_one_pos + ω * T' + 1) ^ z0 < Fintype.card I) :
     ∃ v : I → ℤ, v ≠ 0 ∧ (∀ ι, |v ι| ≤ 2 ^ ((Fintype.card I + n * T' * (D_one_pos + ω * T' + 1) ^ n) *
@@ -210,7 +210,7 @@ theorem exists_integral_auxiliary_polynomial (n z0 T' ω D_one_pos h : ℕ) (Rel
     intro p; unfold MvPolynomial.totalDegree; rw [support_map_of_injective p hinj]
   let mappedRelations : Fin n → Polynomial (MvPolynomial (Fin n) ℚ) := fun j => (Rel j).map φ
   let mappedFamily2 : I → MvPolynomial (Fin n) ℚ := fun ι => φ (Ψ ι)
-  have hConstCoeff : ∀ j : Fin n, z0 ≤ j.val → IsLeadOutput j ((mappedRelations j).coeff 0) := by
+  have hConstCoeff : ∀ j : Fin n, z0 ≤ j.val → IsLeadingNonconstant j ((mappedRelations j).coeff 0) := by
     intro j hj
     obtain ⟨⟨hWitness, hc⟩, hd⟩ := hL j hj
     simp only [mappedRelations, Polynomial.coeff_map]
@@ -237,8 +237,8 @@ theorem exists_integral_auxiliary_polynomial (n z0 T' ω D_one_pos h : ℕ) (Rel
     exact ⟨ht.1.1, ht.1.2, ht.2⟩
   have hn : ∀ k, finsuppCoeffNorm (col k) ≤ 2 ^ h := by
     rintro (ι | t)
-    · exact le_trans (norm_flatten_C_le T' _) (hSize21 ι)
-    · exact le_trans (norm_flatten_monomial_mul_le T' _ _ _) (hRStep2 _ (hSuppSpec t.1 t.2).1)
+    · exact le_trans (norm_flatten_C_le T' _) (hPsiNorm ι)
+    · exact le_trans (norm_flatten_monomial_mul_le T' _ _ _) (hRelNorm _ (hSuppSpec t.1 t.2).1)
   let coeffAt : ((_ : Fin n × ℕ) × (Fin n →₀ ℕ)) → ℚ := fun t => ((auxPolys t.1.1).coeff t.1.2).coeff t.2
   let colVector : I ⊕ zeroIndexSet → ℚ := Sum.elim thetaCoord (fun t => -coeffAt t.1)
   have hcast : ∀ (P : Polynomial (MvPolynomial (Fin n) ℤ)) (i : ℕ) (c : Fin n →₀ ℕ),
@@ -302,7 +302,7 @@ theorem exists_integral_auxiliary_polynomial (n z0 T' ω D_one_pos h : ℕ) (Rel
   · intro j i mon
     rw [coeff_multiplierPoly]
     split_ifs
-    · rw [coeff_sum_monomial_of_eventually_zero]
+    · rw [coeff_sum_monomial4]
       split_ifs
       · rw [abs_neg]
         by_cases hx : (⟨(j, i), mon⟩ : (_ : Fin n × ℕ) × (Fin n →₀ ℕ)) ∈ zeroIndexSet
@@ -329,7 +329,7 @@ end CyclicIsogenyBounds.E.AuxiliaryConstruction3
 namespace CyclicIsogenyBounds.E
 
 theorem integral_auxiliary_polynomial_holds : CyclicIsogenyBounds.E.IntegralAuxiliaryPolynomialExists := by
-  intro n z0 T' ω D_one_pos h Rel I _ Ψ hL hω hΨ hSize21 hRStep2 hcard
-  exact CyclicIsogenyBounds.E.AuxiliaryConstruction3.exists_integral_auxiliary_polynomial n z0 T' ω D_one_pos h Rel I Ψ hL hω hΨ hSize21 hRStep2 hcard
+  intro n z0 T' ω D_one_pos h Rel I _ Ψ hL hω hΨ hPsiNorm hRelNorm hcard
+  exact CyclicIsogenyBounds.E.AuxiliaryConstruction3.exists_integral_auxiliary_polynomial n z0 T' ω D_one_pos h Rel I Ψ hL hω hΨ hPsiNorm hRelNorm hcard
 
 end CyclicIsogenyBounds.E

@@ -7,12 +7,14 @@ import P.Arithmetic.L.LexicographicValuationMaximumPrinciple
 
 noncomputable section
 namespace ArithmeticCore.GaussNorm.hKDLeW
-open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm ArithmeticCore.GaussNorm.AlgebraicOrbits ArithmeticCore.GaussNorm.ComplexDegreeBound
+open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth ArithmeticCore.GaussNorm
+    ArithmeticCore.GaussNorm.AlgebraicOrbits ArithmeticCore.GaussNorm.ComplexDegreeBound
 
 variable {K F : Type} [NormedField K] [Field F] [Algebra K F] {D : Derivation K F F}
 local notation "ι" => algebraMap K F
 
-theorem direction_const_le_one_of_norm_le_one (S : DirectionalValuationSystem 2 K F D) (hN : isNormCompatible K S.projectedUnitValuation) {c : K} (hc : ‖c‖ ≤ 1) (d : S.Dir) :
+theorem direction_const_le_one_of_norm_le_one (S : DirectionalValuationSystem 2 K F D) (hN :
+    isNormCompatible K S.projectedUnitValuation) {c : K} (hc : ‖c‖ ≤ 1) (d : S.Dir) :
     S.w d (ι c) ≤ 1 := by
   have : S.projectedUnitValuation (ι c) ≤ 1 := by
     have := (hN c 1).2 (by rw [norm_one]; exact hc); rwa [map_one, Valuation.map_one] at this
@@ -30,7 +32,8 @@ theorem direction_const_lt_one_of_lt_one (S : DirectionalValuationSystem 2 K F D
   rw [S.size] at l
   exact lt_one_of_dim_neg9 (n d') (by rw [S.size]; exact l)
 
-theorem norm_le_one_of_dir_val_le_one (S : DirectionalValuationSystem 2 K F D) (hN : isNormCompatible K S.projectedUnitValuation) {c : K} {d : S.Dir} (h : S.w d (ι c) ≤ 1) :
+theorem norm_le_one_of_dir_val_le_one (S : DirectionalValuationSystem 2 K F D) (hN :
+    isNormCompatible K S.projectedUnitValuation) {c : K} {d : S.Dir} (h : S.w d (ι c) ≤ 1) :
     ‖c‖ ≤ 1 := by
   by_cases c0 : ι c = 0
   · rw [(map_eq_zero_iff _ (algebraMap K F).injective).1 c0, norm_zero]; exact zero_le_one
@@ -121,7 +124,8 @@ theorem transGen_preserves {α : Type*} {r : α → α → Prop} {P : α → Pro
   | tail _ hs ih => exact h _ _ hs ih
 
 section steps
-variable [IsUltrametricDist K] [IsAlgClosed K] {base : Set F} {pairing_radical_bound : (F → F) → Set F} (C : Complex 2 K F D base pairing_radical_bound)
+variable [IsUltrametricDist K] [IsAlgClosed K] {base : Set F} {pairing_radical_bound : (F → F) →
+    Set F} (C : Complex 2 K F D base pairing_radical_bound)
 
 theorem one_le_val_of_inv_le_one {v : Valuation F Γ} {t : F} (hPos12 : t ≠ 0) (h : v t⁻¹ ≤ 1) : 1 ≤ v t :=
   calc (1 : Γ) = v (t * t⁻¹) := by rw [mul_inv_cancel₀ hPos12, Valuation.map_one]
@@ -136,7 +140,8 @@ theorem inv_le_one' {v : Valuation F Γ} {t : F} (hPos12 : t ≠ 0) (h : 1 ≤ v
   rw [← Valuation.map_mul, mul_inv_cancel₀ hPos12, Valuation.map_one] at this
   exact lt_irrefl _ this
 
-theorem maxIndicator_propagates (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t m : F} (hPos12 : t ≠ 0) (hTLeT : ∀ δ, t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ)
+theorem maxIndicator_propagates (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t m : F} (hPos12 :
+    t ≠ 0) (hTLeT : ∀ δ, t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ)
     (hm : m = 1 ∨ m = t) {e1 e2 : Σ x, (C.S x).Dir} (hs : DirectionStep C t e1 e2)
     (h : (C.S e1.1).w e1.2 m = max 1 ((C.S e1.1).w e1.2 t)) :
     (C.S e2.1).w e2.2 m = max 1 ((C.S e2.1).w e2.2 t) := by
@@ -179,10 +184,12 @@ theorem order_div_pow {v : Valuation F Γ} {g m : F} (k : ℕ) (hg : v g ≠ 0) 
   rw [map_div₀, Valuation.map_pow, div_eq_mul_inv, valuation_order_mul24 hg (inv_ne_zero (pow_ne_zero _ hm)),
     valuation_order_inv2 (pow_ne_zero _ hm), valuation_order_pow14 hm]; ring
 
-theorem dim_and_order_div_pow_eq (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t g m : F} (k : ℕ) (hPos12 : t ≠ 0) (hg0 : g ≠ 0)
+theorem dim_and_order_div_pow_eq (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t g m : F} (k :
+    ℕ) (hPos12 : t ≠ 0) (hg0 : g ≠ 0)
     (hm : m = 1 ∨ m = t) {z : C.V} (hz : ¬ isGaussVertex C t z) {d : (C.S z).Dir}
     (h : (C.S z).w d m = max 1 ((C.S z).w d t)) :
-    size2 ((C.S z).projectedUnitValuation (g / m ^ k)) = adjustedDim (C.S z) g t k ∧ ∀ d'', secondaryOrder ((C.S z).w d'' (g / m ^ k)) = adjustedOrder (C.S z) g t k d'' := by
+    size2 ((C.S z).projectedUnitValuation (g / m ^ k)) = adjustedDim (C.S z) g t k ∧ ∀ d'',
+        secondaryOrder ((C.S z).w d'' (g / m ^ k)) = adjustedOrder (C.S z) g t k d'' := by
   have hns : ¬ ((C.S z).projectedUnitValuation t = 1 ∧ ∀ c : K, ¬ (C.S z).projectedUnitValuation (t - ι c) < 1) := fun ⟨a, b⟩ =>
     hz (mem_centered_of_sub_not_lt_one2 _ (hN z) a b)
   have m0 : m ≠ 0 := by rcases hm with rfl | rfl; exacts [one_ne_zero, hPos12]
@@ -199,7 +206,8 @@ theorem dim_and_order_div_pow_eq (hN : ∀ x, isNormCompatible K (C.S x).project
     simp only [one_pow, div_one, max_eq_left hl.le, mul_zero, sub_zero, if_neg (not_lt.2 hl.le), implies_true,
       and_self]
   · have fl := flat (C.S z) hPos12 hns hl
-    have hWidthBound : (C.S z).projectedUnitValuation t = 1 := eq_of_dim_and_order_eq (binaryDecode _ hPos12) one_ne_zero (by rw [hl, dim_one15]) (by rw [(C.S z).real2, valuation_order_one5])
+    have hWidthBound : (C.S z).projectedUnitValuation t = 1 := eq_of_dim_and_order_eq (binaryDecode _ hPos12) one_ne_zero
+        (by rw [hl, dim_one15]) (by rw [(C.S z).real2, valuation_order_one5])
     refine ⟨?_, fun d'' => ?_⟩
     · rw [dim_div_pow k (binaryDecode _ hg0) (binaryDecode _ m0), hl, max_self, mul_zero, sub_zero]
       rcases hm with rfl | rfl
@@ -220,7 +228,8 @@ theorem dim_and_order_div_pow_eq (hN : ∀ x, isNormCompatible K (C.S x).project
     · rw [dim_div_pow k (binaryDecode _ hg0) (binaryDecode _ hPos12), max_eq_right hl.le]
     · rw [order_div_pow k (binaryDecode _ hg0) (binaryDecode _ hPos12), if_pos hl]
 
-theorem residue_propagates_forward (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t g m : F} (k : ℕ) (hPos12 : t ≠ 0) (hg0 : g ≠ 0)
+theorem residue_propagates_forward (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) {t g m :
+    F} (k : ℕ) (hPos12 : t ≠ 0) (hg0 : g ≠ 0)
     (hb : g ∈ base ∧ t ∈ base) (hT : ∀ δ, g ∈ pairing_radical_bound δ ∧ t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ)
     (hTMul2 : ∀ δ, g / m ^ k ∈ pairing_radical_bound δ) (hgl : g ∈ degreeBounded K t k) (hmax : ∀ z, adjustedDim (C.S z) g t k ≤ 0)
     (hlast : ∀ e e', C.Edge e e' → ∀ g ∈ pairing_radical_bound ((C.S e.1).δ e.2), ∀ c : K, (C.S e.1).w e.2 g ≤ 1 →
@@ -240,8 +249,10 @@ theorem residue_propagates_forward (hN : ∀ x, isNormCompatible K (C.S x).proje
     have x0 : g / m ^ k ≠ 0 := div_ne_zero hg0 (pow_ne_zero _ m0)
     have binaryDecode : ∀ (v : Valuation F Γ) {y : F}, y ≠ 0 → v y ≠ 0 := fun v y hy => (Valuation.ne_zero_iff _).2 hy
     obtain ⟨hlg, reduction_main2⟩ := dim_and_order_div_pow_eq C hN k hPos12 hg0 hm hz hI
-    have hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 → ∀ d, secondaryOrder ((C.S z).w d t) = 0 :=
-      fun z hz h0 d => by rw [flat (C.S z) hPos12 (fun ⟨a, b⟩ => hz (mem_centered_of_sub_not_lt_one2 _ (hN z) a b)) h0 d, valuation_order_one5]
+    have hFlat3 : ∀ z : C.V, ¬ isGaussVertex C t z → size2 ((C.S z).projectedUnitValuation t) = 0 →
+        ∀ d, secondaryOrder ((C.S z).w d t) = 0 :=
+      fun z hz h0 d => by rw [flat (C.S z) hPos12 (fun ⟨a, b⟩ => hz (mem_centered_of_sub_not_lt_one2 _ (hN z) a b)) h0 d,
+          valuation_order_one5]
     rcases (hmax z).lt_or_eq with hp | hp
     · have xl : ∀ d'', (C.S z).w d'' (g / m ^ k) < 1 := fun d'' =>
         lt_one_of_dim_neg9 (binaryDecode _ x0) (by rw [(C.S z).size, hlg]; exact hp)
@@ -268,10 +279,13 @@ section eventually_sizeParams_of_large_radius
 variable [IsUltrametricDist K] [IsAlgClosed K] {base : Set F} {pairing_radical_bound : (F → F) → Set F}
   {C : Complex 2 K F D base pairing_radical_bound}
 
-theorem admissible_scale_of_edge_compatibility (core : Core C) (hN : ∀ x, isNormCompatible K (C.S x).projectedUnitValuation) (hc : ∀ x, DiophantineExamples.HasAdaptedDerivativeParameter (C.S x) ∅) {t : F}
+theorem admissible_scale_of_edge_compatibility (core : Core C) (hN : ∀ x,
+    isNormCompatible K (C.S x).projectedUnitValuation) (hc : ∀ x, DiophantineExamples.HasAdaptedDerivativeParameter
+    (C.S x) ∅) {t : F}
     (hcov : ∀ w ∈ gaussValuations K t, ∃ x, (C.S x).projectedUnitValuation.IsEquiv w) (x0 : {x // isGaussVertex C t x}) (G : Set (ℕ × F))
     (hD : D t ≠ 0) (h1 : (1 : F) ∈ base) (htBound5 : t ∈ base) (hCoeffBound2 : ∀ s ∈ G, s.2 ∈ base)
-    (hT : ∀ δ, t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ ∧ ∀ s ∈ G, s.2 ∈ pairing_radical_bound δ ∧ s.2 / t ^ s.1 ∈ pairing_radical_bound δ)
+    (hT : ∀ δ, t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ ∧ ∀ s ∈ G, s.2 ∈ pairing_radical_bound δ ∧
+        s.2 / t ^ s.1 ∈ pairing_radical_bound δ)
     (hlast : ∀ e e', C.Edge e e' → ∀ g ∈ pairing_radical_bound ((C.S e.1).δ e.2), ∀ c : K, (C.S e.1).w e.2 g ≤ 1 →
       (C.S e.1).w e.2 (g - ι c) < 1 → (C.S e'.1).w e'.2 (g - ι c) < 1) :
     (gaussFrame hc hcov x0).IsAdapted3 G := by
@@ -292,7 +306,8 @@ by
     refine ⟨fun x d => by rw [Valuation.map_zero]; exact zero_le', fun e e' he m hm h => ⟨hTransGen (mem hm) he h, 0, ?_, ?_⟩⟩
     · rw [zero_div, map_zero, sub_zero, Valuation.map_zero]; exact zero_lt_one
     · rw [zero_div, map_zero, sub_zero, Valuation.map_zero]; exact zero_lt_one
-  have hDegreeEstimate : ∀ δ, g ∈ pairing_radical_bound δ ∧ t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ := fun δ => ⟨((hT δ).2.2 _ hs).1, (hT δ).1, (hT δ).2.1⟩
+  have hDegreeEstimate : ∀ δ, g ∈ pairing_radical_bound δ ∧ t ∈ pairing_radical_bound δ ∧ t⁻¹ ∈ pairing_radical_bound δ :=
+      fun δ => ⟨((hT δ).2.2 _ hs).1, (hT δ).1, (hT δ).2.1⟩
   have hb : g ∈ base ∧ t ∈ base := ⟨hCoeffBound2 _ hs, htBound5⟩
   have valuation_aeval_le_one : ∀ x, isGaussVertex C t x → (C.S x).projectedUnitValuation g ≤ 1 := fun x hx => by
     have := hle _ hx 1 (by rw [norm_one]); rwa [map_one, Valuation.map_one] at this

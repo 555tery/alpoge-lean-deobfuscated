@@ -9,8 +9,8 @@ public import P.Arithmetic.A.AuxiliaryIdealAndEmbeddingStatements
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
-open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.SquarefreeHomogeneousForm
+namespace ArithmeticCore.Gadget.MonicPolynomialData
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.HeightElimination ArithmeticCore.Gadget
 
 namespace frobeniusRelationsMembership
 
@@ -53,19 +53,19 @@ theorem frobenius_relations_mem_relation_space : frobeniusRelationsMembership :=
     classical
     rw [X_pow_eq_monomial]
     simp [support_monomial]
-  have hdeg := index_weight_single_pow_eq_one3 p m v rfl
+  have hFrobeniusPow := index_weight_single_pow_eq_one3 p m v rfl
   refine Submodule.mem_map.2 ⟨X v ^ p ^ m, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
   · refine (mem_weightedDegGeOne (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    exact hdeg.ge
+    exact hFrobeniusPow.ge
   · refine (mem_weightAtMost_iff (p := p)).2 fun a ha => ?_
     rw [hsupp, Finset.mem_singleton] at ha
     subst ha
-    rw [hdeg]
+    rw [hFrobeniusPow]
     exact_mod_cast hk
   · rw [frobenius_lift_map_eq_coeff_zero_pow]
     simp only [AlgHom.toLinearMap_apply, map_pow, ev_X]
     rfl
 
-end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+end ArithmeticCore.Gadget.MonicPolynomialData

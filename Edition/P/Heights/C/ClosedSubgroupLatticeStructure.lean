@@ -7,7 +7,7 @@ containing a full lattice.
 import Mathlib
 set_option autoImplicit false
 noncomputable section
-namespace CanonicalHeights2.P.Interpretation
+namespace CanonicalHeights2.P.MainReduction6
 open Filter Topology Set Metric
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
@@ -44,12 +44,12 @@ theorem hInfBot (S : AddSubgroup E) (hS : IsClosed (S : Set E)) (π : E →L[ℝ
   have hr : ∀ n, 0 < ‖w n‖ := fun n => norm_pos_iff.2 (h4 n)
   obtain ⟨e, he, φ, hφ, lim⟩ := (isCompact_sphere (0 : E) 1).tendsto_subseq (x := fun n => ‖w n‖⁻¹ • w n) fun n => by
     rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (hr n).ne']
-  have hrZeroCond : Tendsto (fun n => ‖w (φ n)‖) atTop (𝓝 0) :=
+  have hNormTendsto : Tendsto (fun n => ‖w (φ n)‖) atTop (𝓝 0) :=
     (squeeze_zero (fun n => norm_nonneg (w n)) (fun n => (h3 n).le) tendsto_one_div_add_atTop_nhds_zero_nat).comp hφ.tendsto_atTop
   have e1 : π e = e := tendsto_nhds_unique ((π.continuous.tendsto e).comp lim) (lim.congr fun n => by simp [h2])
   have e2 : π e = 0 := hπ e fun t => by
     have c : Tendsto (fun n => (⌊t / ‖w (φ n)‖⌋ : ℝ) * ‖w (φ n)‖) atTop (𝓝 t) := by
-      have l : Tendsto (fun n => t - ‖w (φ n)‖) atTop (𝓝 t) := by simpa using hrZeroCond.const_sub t
+      have l : Tendsto (fun n => t - ‖w (φ n)‖) atTop (𝓝 t) := by simpa using hNormTendsto.const_sub t
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le l tendsto_const_nhds (fun n => ?_) fun n => (le_div_iff₀ (hr _)).1 (Int.floor_le _)
       have := (div_lt_iff₀ (hr (φ n))).1 (Int.lt_floor_add_one (t / ‖w (φ n)‖))
       beta_reduce
@@ -67,10 +67,10 @@ theorem fin (S : AddSubgroup E) (π : E →L[ℝ] E) {ε : ℝ} (hε : 0 < ε) (
     {w | w ∈ S ∧ π w = w ∧ ‖w‖ ≤ R}.Finite := by
   obtain ⟨t, -, ht, hc⟩ := finite_cover_balls_of_compact (isCompact_closedBall (0 : E) R) (half_pos hε)
   refine (ht.biUnion fun x _ => Set.Subsingleton.finite (s := {w | w ∈ S ∧ π w = w ∧ w ∈ ball x (ε / 2)}) ?_).subset ?_
-  · rintro a ⟨a1, a2, a3⟩ b ⟨b1, b2, first_index_card_le_two_pow_T⟩
-    refine sub_eq_zero.1 (h _ (S.sub_mem a1 b1) (by rw [map_sub, a2, b2]) ?_)
+  · rintro a ⟨a1, a2, a3⟩ b ⟨hScaledLe, hTagCapacity, hFirstCardLe⟩
+    refine sub_eq_zero.1 (h _ (S.sub_mem a1 hScaledLe) (by rw [map_sub, a2, hTagCapacity]) ?_)
     rw [← dist_eq_norm]
-    linarith [dist_triangle_right a b x, mem_ball.1 a3, mem_ball.1 first_index_card_le_two_pow_T]
+    linarith [dist_triangle_right a b x, mem_ball.1 a3, mem_ball.1 hFirstCardLe]
   · rintro w ⟨a1, a2, a3⟩
     obtain ⟨x, hx, hw⟩ := mem_iUnion₂.1 (hc (mem_closedBall_zero_iff.2 a3))
     exact mem_iUnion₂.2 ⟨x, hx, a1, a2, hw⟩
@@ -95,12 +95,12 @@ theorem exists_rational_subspace_of_closed_subgroup (Λ S : AddSubgroup E) (hΛ 
     refine hF.mem_toFinset.2 ⟨?_, a2.symm, (π.le_opNorm _).trans (mul_le_mul_of_nonneg_left (routing_lower_bound z) (norm_nonneg _))⟩
     have := S.sub_mem a1 (US _ (p2 (z - l z)))
     rwa [sub_sub_cancel] at this
-  have exists_pow_mem_of_finite_translates : ∀ z ∈ S, ∃ d : ℕ, 0 < d ∧ d ≤ hF.toFinset.card ∧ ∃ l' ∈ Λ, d • z - l' ∈ U ∧ ‖d • z - l'‖ ≤ R + R := by
+  have hApprox : ∀ z ∈ S, ∃ d : ℕ, 0 < d ∧ d ≤ hF.toFinset.card ∧ ∃ l' ∈ Λ, d • z - l' ∈ U ∧ ‖d • z - l'‖ ≤ R + R := by
     intro z hz
-    obtain ⟨m, hm, n, hn, hNonzero, e⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to (s := Finset.range (hF.toFinset.card + 1)) (t := hF.toFinset) (by simp)
+    obtain ⟨m, hm, n, hn, hNe, e⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to (s := Finset.range (hF.toFinset.card + 1)) (t := hF.toFinset) (by simp)
       (f := fun n : ℕ => π (n • z - l (n • z))) fun n _ => mem _ (S.nsmul_mem hz n)
     wlog hlt : m < n generalizing m n
-    · exact this n hn m hm hNonzero.symm e.symm (by omega)
+    · exact this n hn m hm hNe.symm e.symm (by omega)
     obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hlt.le
     have hn' := Finset.mem_range.1 hn
     have e' : d • z - (l ((m + d) • z) - l (m • z)) = ((m + d) • z - l ((m + d) • z)) - (m • z - l (m • z)) := by
@@ -113,27 +113,27 @@ theorem exists_rational_subspace_of_closed_subgroup (Λ S : AddSubgroup E) (hΛ 
     · rw [e']
       exact norm_sub_le_of_le (routing_lower_bound _) (routing_lower_bound _)
   refine ⟨U, hF.toFinset.card.factorial, Nat.factorial_ne_zero _, hU, le_antisymm (fun z hz => ?_) (Submodule.span_le.2 inter_subset_left), fun z hz => ?_⟩
-  · obtain ⟨ρ, hFirstProduct, -⟩ := exists_projection_with_ker_eq (Submodule.span ℝ (U ∩ Λ : Set E))
-    rw [← hFirstProduct]
+  · obtain ⟨ρ, hRhoSpec, -⟩ := exists_projection_with_ker_eq (Submodule.span ℝ (U ∩ Λ : Set E))
+    rw [← hRhoSpec]
     by_contra h0
     have pos := norm_pos_iff.2 h0
     obtain ⟨n, hn⟩ := exists_nat_gt (‖ρ‖ * (R + R) / ‖ρ z‖)
-    have rankDistanceChartPoint : n • z ∈ U := U.smul_of_tower_mem n hz
-    obtain ⟨d, d0, -, l', a1, a2, a3⟩ := exists_pow_mem_of_finite_translates _ (US _ rankDistanceChartPoint)
-    have hMulLeftLe : l' ∈ U := by
-      have := U.sub_mem (U.smul_of_tower_mem d rankDistanceChartPoint) a2
+    have hSmulMem : n • z ∈ U := U.smul_of_tower_mem n hz
+    obtain ⟨d, d0, -, l', a1, a2, a3⟩ := hApprox _ (US _ hSmulMem)
+    have hlMem : l' ∈ U := by
+      have := U.sub_mem (U.smul_of_tower_mem d hSmulMem) a2
       rwa [sub_sub_cancel] at this
-    have hMulRightLe : ρ l' = 0 := (hFirstProduct _).2 (Submodule.subset_span ⟨hMulLeftLe, a1⟩)
-    have hGrowth10 := (ρ.le_opNorm _).trans (mul_le_mul_of_nonneg_left a3 (norm_nonneg ρ))
-    rw [map_sub, hMulRightLe, sub_zero, map_nsmul, map_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ, norm_smul, norm_smul, Real.norm_natCast,
-      Real.norm_natCast] at hGrowth10
+    have hRhoZero : ρ l' = 0 := (hRhoSpec _).2 (Submodule.subset_span ⟨hlMem, a1⟩)
+    have hRhoBound := (ρ.le_opNorm _).trans (mul_le_mul_of_nonneg_left a3 (norm_nonneg ρ))
+    rw [map_sub, hRhoZero, sub_zero, map_nsmul, map_nsmul, ← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ, norm_smul, norm_smul, Real.norm_natCast,
+      Real.norm_natCast] at hRhoBound
     rw [div_lt_iff₀ pos] at hn
     have a7 : (1 : ℝ) ≤ d := by exact_mod_cast d0
-    have hNext2 : 0 ≤ (n : ℝ) * ‖ρ z‖ := by positivity
+    have hProdNonneg : 0 ≤ (n : ℝ) * ‖ρ z‖ := by positivity
     nlinarith
-  · obtain ⟨d, d0, d1, l', a1, a2, -⟩ := exists_pow_mem_of_finite_translates z hz
+  · obtain ⟨d, d0, d1, l', a1, a2, -⟩ := hApprox z hz
     obtain ⟨c, hc⟩ := Nat.dvd_factorial d0 d1
     refine ⟨c • l', Λ.nsmul_mem a1 c, ?_⟩
     rw [hc, mul_comm, mul_smul, ← smul_sub]
     exact U.smul_of_tower_mem c a2
-end CanonicalHeights2.P.Interpretation
+end CanonicalHeights2.P.MainReduction6

@@ -34,7 +34,7 @@ theorem exists_finsupp_basis_expansion {B : Type} (b : Module.Basis B k K) (S : 
       conv_lhs => rw [← b.linearCombination_repr γ, Finsupp.linearCombination_apply, Finsupp.sum]
       exact Finset.sum_congr rfl fun a _ => by rw [Algebra.smul_def, mul_comm]
 
-theorem exists_basis_rank_le_card_sq {r : ℕ} {J : Type} [Finite J] {P : (MvPolynomial σ k)[X]} (normExponent : (P.map (MvPolynomial.map (algebraMap k K))).Monic) (ξ : σ → E) (t : E)
+theorem exists_basis_rank_le_card_sq {r : ℕ} {J : Type} [Finite J] {P : (MvPolynomial σ k)[X]} (hMonic67 : (P.map (MvPolynomial.map (algebraMap k K))).Monic) (ξ : σ → E) (t : E)
     (ker : ∀ U : (MvPolynomial σ k)[X], U.eval₂ (MvPolynomial.aeval ξ : MvPolynomial σ k →ₐ[k] E).toRingHom t = 0 → P ∣ U) {S : Fin r → (MvPolynomial σ K)[X]} (ind : LinearIndependent K S)
     (deg : ∀ i, (S i).natDegree < (P.map (MvPolynomial.map (algebraMap k K))).natDegree) (T : J → (MvPolynomial σ k)[X])
     (sp : ∀ i, S i ∈ Submodule.span K (Set.range fun a => (T a).map (MvPolynomial.map (algebraMap k K)))) :
@@ -48,7 +48,7 @@ theorem exists_basis_rank_le_card_sq {r : ℕ} {J : Type} [Finite J] {P : (MvPol
     have := FiniteDimensional.span_of_finite K (Set.finite_range ((fun a => π ((T a).map (MvPolynomial.map (algebraMap k K)))) ∘ a))
     refine Submodule.finrank_mono (Submodule.span_le.2 ?_)
     rintro _ ⟨i, rfl⟩
-    have q : π (S i) = S i := (modByMonic_eq_self_iff normExponent).2 (degree_lt_degree (deg i))
+    have q : π (S i) = S i := (modByMonic_eq_self_iff hMonic67).2 (degree_lt_degree (deg i))
     have m := Submodule.mem_map_of_mem (f := π) (sp i)
     rw [Submodule.map_span, ← Set.range_comp, q] at m
     rw [e]
@@ -58,7 +58,7 @@ theorem exists_basis_rank_le_card_sq {r : ℕ} {J : Type} [Finite J] {P : (MvPol
   have d := map_dvd (MvPolynomial.map (algebraMap k K)) (ker (∑ i, c i • T (a (g i))) (by
     rw [eval₂_finsetSum, ← z]
     exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_C_C_mul, eval₂_mul, eval₂_C, Algebra.smul_def]; simp))
-  have q : π _ = 0 := (modByMonic_eq_zero_iff_dvd normExponent).2 d
+  have q : π _ = 0 := (modByMonic_eq_zero_iff_dvd hMonic67).2 d
   rw [Polynomial.map_sum, map_sum] at q
   exact (Finset.sum_congr rfl fun i _ => by rw [map_smul_algebra_map, map_smul]; rfl).trans q
 
@@ -77,11 +77,11 @@ theorem rowSchedule {M p m j : ℕ} {s D : ℂ} {x : Fin M → ℂ} {y : Fin p �
   have e2 : ∑ l, ‖D ^ m * (Fin.cons 1 y : Fin (p + 1) → ℂ) l ^ j‖ ^ 2 = (∑ l, (‖(Fin.cons 1 y : Fin (p + 1) → ℂ) l‖ ^ 2) ^ j) * (‖D‖ ^ m) ^ 2 := by
     rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun l _ => by rw [norm_mul, norm_pow, norm_pow]; ring
-  have e3 : 1 + ∑ i, ‖y i‖ ^ 2 = ∑ l, ‖(Fin.cons 1 y : Fin (p + 1) → ℂ) l‖ ^ 2 := by simp [Fin.sum_univ_succ]
+  have hNormSqCons : 1 + ∑ i, ‖y i‖ ^ 2 = ∑ l, ‖(Fin.cons 1 y : Fin (p + 1) → ℂ) l‖ ^ 2 := by simp [Fin.sum_univ_succ]
   rw [e1, e2, ← mul_assoc]
   refine mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
     (Finset.single_le_sum (f := fun b => ‖x b / D ^ 1‖ ^ 2) (fun _ _ => by positivity) (Finset.mem_univ b)) m) (by positivity)).trans (h.trans ?_)) (by positivity)
-  rw [e3, mul_assoc]
+  rw [hNormSqCons, mul_assoc]
   exact mul_le_mul (le_abs_self B) ((scale2 (fun _ => by positivity) j).trans_eq (by rw [Fintype.card_fin])) (by positivity) (abs_nonneg B)
 
 theorem aeval_cons_one_X {R : Type} [CommRing R] [Algebra k R] {p : ℕ} (y : Fin p → R) (l : Fin (p + 1)) :

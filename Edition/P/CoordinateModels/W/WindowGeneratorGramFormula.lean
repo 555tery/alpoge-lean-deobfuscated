@@ -20,7 +20,7 @@ open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {n j j' : ℕ} {η l η' l' η'' l'' : ℝ}
 
 def initialDigitWeights (γ : ℝ → ℝ≥0) (j : ℕ) : ℕ → ℝ → ℝ≥0 := fun i => if i < j then γ else 0
-def low (D : WeightedSupportSystem W) (n : ℕ) (γ : ℝ → ℝ≥0) (j : ℕ) : LevelFunction W n := weighted_digit_sum_mem D n (initialDigitWeights γ j)
+def low (D : WeightedSupportSystem W) (n : ℕ) (γ : ℝ → ℝ≥0) (j : ℕ) : LevelFunction W n := weightedDigitConeSum D n (initialDigitWeights γ j)
 
 theorem initial_digit_weights_admissible {γ : ℝ → ℝ≥0} (h : isAdmissibleWeight p γ) (j i : ℕ) : isAdmissibleWeight p (initialDigitWeights γ j i) := by
   unfold initialDigitWeights

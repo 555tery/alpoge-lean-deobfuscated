@@ -52,9 +52,9 @@ theorem shiftDerivation (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c
     simp only [e, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq, Finset.mem_univ, if_true, smul_eq_mul]
     ring
 
-theorem normalize_with_positions [CharZero R] (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (x x' : Fin N → R) (hx : ∀ i, D (x i) = 0) (K : ℕ) (ν : R)
+theorem exists_scalar_homogeneous_derivative_relation [CharZero R] (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (x x' : Fin N → R) (hx : ∀ i, D (x i) = 0) (K : ℕ) (ν : R)
     (h1 : ∀ f' : MvPolynomial (Fin N) E, f'.IsHomogeneous (K + 2) → ∃ f : MvPolynomial (Fin N) E, f.IsHomogeneous (K + 2) ∧ aeval x f = aeval x' f' * ν)
-    (h2 : ∀ f : MvPolynomial (Fin N) E, f.IsHomogeneous (K + 2) → ∃ f' : MvPolynomial (Fin N) E, f'.IsHomogeneous (K + 2) ∧ aeval x' f' = aeval x f * ν⁻¹) (hNeTwo : ν ≠ 0) :
+    (h2 : ∀ f : MvPolynomial (Fin N) E, f.IsHomogeneous (K + 2) → ∃ f' : MvPolynomial (Fin N) E, f'.IsHomogeneous (K + 2) ∧ aeval x' f' = aeval x f * ν⁻¹) (hNuNe3 : ν ≠ 0) :
     ∃ μ : R, ∀ i l, ∃ g : MvPolynomial (Fin N) E, g.IsHomogeneous (K + 2 + 1) ∧ aeval x' g = -(x' l ^ (K + 2) * (D (x' i) + μ * x' i)) := by
   have T : ∀ f' : MvPolynomial (Fin N) E, f'.IsHomogeneous (K + 2) → ∃ f : MvPolynomial (Fin N) E, f.IsHomogeneous (K + 2) ∧
       aeval x' f = D (aeval x' f') + D ν / ν * aeval x' f' := fun f' h => by
@@ -77,17 +77,17 @@ theorem normalize_with_positions [CharZero R] (hD : ∀ c, D (algebraMap E R c) 
   field_simp
   ring
 
-theorem perm_apply_eq_of_fixes_torsion [IsScalarTower k E R] {n : ℕ} (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (z : Fin n → R) (D' : Fin n → Derivation E R R)
+theorem exists_derivation_killing_basis [IsScalarTower k E R] {n : ℕ} (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (z : Fin n → R) (D' : Fin n → Derivation E R R)
     (h : ∀ a b, D' a (z b) = if a = b then 1 else 0) :
     ∃ D₂ : Derivation k R R, (∀ c, D₂ (algebraMap E R c) = algebraMap E R (δ c)) ∧ ∀ j, D₂ (z j) = 0 := by
-  have haStep : ∀ y, (∑ i, D (z i) • (D' i).restrictScalars k) y = ∑ i, D (z i) * D' i y := fun y => by
+  have hSumApply : ∀ y, (∑ i, D (z i) • (D' i).restrictScalars k) y = ∑ i, D (z i) * D' i y := fun y => by
     rw [← Derivation.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
     rfl
   refine ⟨D - ∑ i, D (z i) • (D' i).restrictScalars k, fun c => ?_, fun j => ?_⟩
-  · simp [haStep, hD]
-  · simp [haStep, h]
+  · simp [hSumApply, hD]
+  · simp [hSumApply, h]
 
-theorem lastActive (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (x : Fin N → R) {f g : MvPolynomial (Fin N) E} {d : ℕ} (h : f.IsHomogeneous d)
+theorem aeval_euler_derivation_relation (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (x : Fin N → R) {f g : MvPolynomial (Fin N) E} {d : ℕ} (h : f.IsHomogeneous d)
     (cf : ∀ α, g.coeff α = δ (f.coeff α)) (z : aeval x f = 0) (m : Fin N) (K : ℕ) (μ : R) (q : Fin N → MvPolynomial (Fin N) E)
     (eq : ∀ i, aeval x (q i) = -(x m ^ K * (D (x i) + μ * x i))) : aeval x (∑ i, pderiv i f * q i - X m ^ K * g) = 0 := by
   have e1 := shiftDerivation hD x _ _ cf
@@ -95,11 +95,11 @@ theorem lastActive (hD : ∀ c, D (algebraMap E R c) = algebraMap E R (δ c)) (x
   rw [z, map_zero] at e1
   simp only [map_sum, map_mul, aeval_X, map_nsmul, z, smul_zero] at e2
   simp only [map_sub, map_mul, map_pow, aeval_X, eq, map_sum]
-  have e3 : ∑ i, aeval x (pderiv i f) * -(x m ^ K * (D (x i) + μ * x i)) = -x m ^ K *
+  have hSumEq : ∑ i, aeval x (pderiv i f) * -(x m ^ K * (D (x i) + μ * x i)) = -x m ^ K *
       (∑ i, aeval x (pderiv i f) * D (x i) + μ * ∑ i, x i * aeval x (pderiv i f)) := by
     rw [Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ => by ring
-  rw [e3, e2]
+  rw [hSumEq, e2]
   linear_combination x m ^ K * e1
 
 end ProjectiveVarieties2.ProjectiveDerivationLemmas
@@ -107,13 +107,13 @@ end ProjectiveVarieties2.ProjectiveDerivationLemmas
 namespace ProjectiveVarieties2.ProjectiveDerivationLemmas
 variable {R : Type} [Field R]
 
-theorem valuation_le_of_comap_le (O : ValuationSubring R) {g w w' j : R} {m : ℕ} (e : w' = j * w) (h : O.valuation g ≤ 1 * O.valuation w ^ m) :
+theorem valuation_mul_pow_le (O : ValuationSubring R) {g w w' j : R} {m : ℕ} (e : w' = j * w) (h : O.valuation g ≤ 1 * O.valuation w ^ m) :
     O.valuation (g * j ^ m) ≤ 1 * O.valuation w' ^ m := by
   rw [one_mul] at h ⊢
   rw [e, map_mul, map_mul, map_pow, mul_pow, mul_comm]
   exact mul_le_mul_right h _
 
-theorem hPrimeCase {N n : ℕ} (w : Fin n → Fin N → R) (S : Fin n → Fin N) (d0 : (Matrix.of fun i j => w i (S j)).det ≠ 0) (y : Fin N → R)
+theorem eq_zero_of_mem_span_det_ne_zero {N n : ℕ} (w : Fin n → Fin N → R) (S : Fin n → Fin N) (d0 : (Matrix.of fun i j => w i (S j)).det ≠ 0) (y : Fin N → R)
     (h : y ∈ Submodule.span R (Set.range w)) (z : ∀ j, y (S j) = 0) : y = 0 := by
   obtain ⟨τ, hτ⟩ := (Submodule.mem_span_range_iff_exists_fun R).1 h
   have : τ = 0 := Matrix.eq_zero_of_vecMul_eq_zero d0 (funext fun j => by
@@ -123,7 +123,7 @@ theorem hPrimeCase {N n : ℕ} (w : Fin n → Fin N → R) (S : Fin n → Fin N)
   rw [← hτ, this]
   simp
 
-theorem inv2 (j c c' : R) (a t : ℕ) : (j⁻¹ ^ a * c' / c) ^ t = ((j ^ a * c / c') ^ t)⁻¹ := by
+theorem inv_ratio_pow_eq_inv (j c c' : R) (a t : ℕ) : (j⁻¹ ^ a * c' / c) ^ t = ((j ^ a * c / c') ^ t)⁻¹ := by
   rw [← inv_pow, inv_pow j, inv_div, div_mul_eq_div_div, div_eq_mul_inv c', mul_comm c']
 
 end ProjectiveVarieties2.ProjectiveDerivationLemmas

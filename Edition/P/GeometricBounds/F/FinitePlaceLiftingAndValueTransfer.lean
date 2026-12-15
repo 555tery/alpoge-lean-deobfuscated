@@ -164,7 +164,8 @@ theorem place_transfer_of_scaling_simple_root : GoodReductionFromPlaceFacts := b
     field_simp
   obtain ⟨l, hl⟩ := hunit η⁻¹ ((hVal2 _).2 (by rw [map_inv₀, hEtaLe, inv_one]))
   rw [hVal2] at hl
-  have hScaleEq17 : ∀ q, v₁ (Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) q) = v₁ (Q.scale_transfer_props μ' (ρ ∘ z.2) q) := by
+  have hScaleEq17 : ∀ q, v₁ (Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) q) =
+      v₁ (Q.scale_transfer_props μ' (ρ ∘ z.2) q) := by
     intro q
     show v₁ (η⁻¹ ^ Q.wt q * Q.scale_transfer_props μ' (ρ ∘ z.2) q) = _
     rw [map_mul, map_zpow₀, map_inv₀, hEtaLe, inv_one, one_zpow, one_mul]
@@ -223,7 +224,8 @@ theorem place_transfer_of_scaling_simple_root : GoodReductionFromPlaceFacts := b
       rw [hMapScale]
       exact mul_mem (zpow_mem (inv_mem hEtaAux11) _) (IntermediateField.algebraMap_mem _ _)
     · rw [Fin.append_right]
-      have hMapScaleZ : IsScalarTower.toAlgHom F E E₁ (Q.scale_transfer_props a⁻¹ z.2 q) = Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) q := by
+      have hMapScaleZ : IsScalarTower.toAlgHom F E E₁ (Q.scale_transfer_props a⁻¹ z.2 q) =
+          Q.scale_transfer_props η⁻¹ (Q.scale_transfer_props μ' (ρ ∘ z.2)) q := by
         rw [IsScalarTower.toAlgHom_apply, ← hρ]
         exact congrFun hz' q
       rw [hMapScaleZ]

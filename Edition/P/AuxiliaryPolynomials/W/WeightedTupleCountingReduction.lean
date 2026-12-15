@@ -43,19 +43,19 @@ private lemma tsum_add_lt_eq_tsub_mul {β : Type*} (u : β → ℕ) (w : β → 
   exact tsum_congr fun a => tsum_const_of_iff_lt _ (X - u a) (w a) fun c => by dsimp only; omega
 
 private lemma mul_tsum_eq_tsum_pairs {β : Type*} (f g : β → ℝ≥0∞) :
-    (∑' a, f a) * ∑' b, g b = ∑' exists_fourth_roots : β × β, f exists_fourth_roots.1 * g exists_fourth_roots.2 := by
+    (∑' a, f a) * ∑' b, g b = ∑' pair8 : β × β, f pair8.1 * g pair8.2 := by
   rw [← ENNReal.tsum_mul_right]
   simp_rw [← ENNReal.tsum_mul_left]
   rw [← ENNReal.tsum_prod]
 
 private lemma tsum_triple_le_eq_tsub_mul {β : Type*} (u : β → ℕ) (w : β → ℝ≥0∞) (X : ℕ) :
     ∑' x : {x : ℕ × β × β // x.1 + u x.2.1 + u x.2.2 ≤ X}, w x.1.2.1 * w x.1.2.2 =
-      ∑' exists_fourth_roots : β × β, ((X + 1 - (u exists_fourth_roots.1 + u exists_fourth_roots.2) : ℕ) : ℝ≥0∞) * (w exists_fourth_roots.1 * w exists_fourth_roots.2) := by
+      ∑' pair8 : β × β, ((X + 1 - (u pair8.1 + u pair8.2) : ℕ) : ℝ≥0∞) * (w pair8.1 * w pair8.2) := by
   rw [tsum_subtype_eq_ite (fun x : ℕ × β × β => x.1 + u x.2.1 + u x.2.2 ≤ X)
     fun x => w x.2.1 * w x.2.2]
   rw [ENNReal.tsum_prod', ENNReal.tsum_comm]
-  exact tsum_congr fun exists_fourth_roots =>
-    tsum_const_of_iff_lt _ (X + 1 - (u exists_fourth_roots.1 + u exists_fourth_roots.2)) (w exists_fourth_roots.1 * w exists_fourth_roots.2) fun c => by
+  exact tsum_congr fun pair8 =>
+    tsum_const_of_iff_lt _ (X + 1 - (u pair8.1 + u pair8.2)) (w pair8.1 * w pair8.2) fun c => by
       dsimp only; omega
 
 private lemma tsum_split_first_multiplier {β : Type*} (u : β → ℕ) (w : β → ℝ≥0∞) (Y V : ℕ) :
@@ -106,8 +106,8 @@ theorem weightedDimensionCount : countingReduction := by
     exact tsum_restricted_triple_factor2 (fun z : (ℕ × ℕ) × (Fin m → ℕ) =>
       D * p ^ m + (z.1.1 + 2) * (i * p ^ m + z.1.2) < tailSlotDegree p z.2) w
   have hPointSum : ∑' x : CandidateExponents p m N, y ^ (tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) =
-      ∑' exists_fourth_roots : (Fin m → ℕ) × (Fin m → ℕ),
-        ((N * p ^ m + 1 - (tailSlotDegree p exists_fourth_roots.1 + tailSlotDegree p exists_fourth_roots.2) : ℕ) : ℝ≥0∞) * (w exists_fourth_roots.1 * w exists_fourth_roots.2) := by
+      ∑' pair8 : (Fin m → ℕ) × (Fin m → ℕ),
+        ((N * p ^ m + 1 - (tailSlotDegree p pair8.1 + tailSlotDegree p pair8.2) : ℕ) : ℝ≥0∞) * (w pair8.1 * w pair8.2) := by
     simp only [pow_add]
     exact tsum_triple_le_eq_tsub_mul (tailSlotDegree p) w (N * p ^ m)
   have hSumLeMul : A + K + setB ≤ (X + R) * Z := by
@@ -129,7 +129,7 @@ theorem weightedDimensionCount : countingReduction := by
   have hNormProd : (q : ℝ≥0∞) * (X + R) ≤ ((N * p ^ m : ℕ) : ℝ≥0∞) + ((q - 2 : ℕ) : ℝ≥0∞) * ENNReal.ofReal μ := by
     have hpc := exponentialTail_nonneg m D i hT
     have hp0 : (0 : ℝ) ≤ (p : ℝ) ^ m := by positivity
-    have hTwoLe7 : (2 : ℝ) ≤ q := by exact_mod_cast hq
+    have hTwoLeQ2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
     have key : (q : ℝ) * ((X : ℝ) + (p : ℝ) ^ m * exponentialTail m D i T) ≤
         ((N * p ^ m : ℕ) : ℝ) + ((q - 2 : ℕ) : ℝ) * μ := by
       rw [hX]
@@ -149,12 +149,12 @@ theorem weightedDimensionCount : countingReduction := by
       ∑' x : CandidateExponents p m N, y ^ (tailLevelWeightedDegree p x.1.2.1 + tailLevelWeightedDegree p x.1.2.2) + (K * Z + Z * K) := by
     rw [hPointSum, hKDef, hZAux8, mul_tsum_eq_tsum_pairs w w, mul_tsum_eq_tsum_pairs, mul_tsum_eq_tsum_pairs,
       ← ENNReal.tsum_mul_left, ← ENNReal.tsum_add, ← ENNReal.tsum_add]
-    refine ENNReal.tsum_le_tsum fun exists_fourth_roots => ?_
+    refine ENNReal.tsum_le_tsum fun pair8 => ?_
     have hc : ((N * p ^ m + 1 : ℕ) : ℝ≥0∞) ≤
-        ((N * p ^ m + 1 - (tailSlotDegree p exists_fourth_roots.1 + tailSlotDegree p exists_fourth_roots.2) : ℕ) : ℝ≥0∞) + tailSlotDegree p exists_fourth_roots.1 + tailSlotDegree p exists_fourth_roots.2 := by
+        ((N * p ^ m + 1 - (tailSlotDegree p pair8.1 + tailSlotDegree p pair8.2) : ℕ) : ℝ≥0∞) + tailSlotDegree p pair8.1 + tailSlotDegree p pair8.2 := by
       exact_mod_cast (le_tsub_add.trans (add_assoc _ _ _).symm.le)
-    calc _ ≤ (((N * p ^ m + 1 - (tailSlotDegree p exists_fourth_roots.1 + tailSlotDegree p exists_fourth_roots.2) : ℕ) : ℝ≥0∞) + tailSlotDegree p exists_fourth_roots.1 + tailSlotDegree p exists_fourth_roots.2) *
-          (w exists_fourth_roots.1 * w exists_fourth_roots.2) := by gcongr
+    calc _ ≤ (((N * p ^ m + 1 - (tailSlotDegree p pair8.1 + tailSlotDegree p pair8.2) : ℕ) : ℝ≥0∞) + tailSlotDegree p pair8.1 + tailSlotDegree p pair8.2) *
+          (w pair8.1 * w pair8.2) := by gcongr
       _ = _ := by ring
   have hK3 : K * Z ≠ ⊤ := by
     rw [hK']
@@ -168,12 +168,12 @@ theorem weightedDimensionCount : countingReduction := by
       _ ≤ (((N * p ^ m : ℕ) : ℝ≥0∞) + ((q - 2 : ℕ) : ℝ≥0∞) * ENNReal.ofReal           μ) * (Z * Z) :=
           by gcongr
       _ = _ := by rw [hK']; ring
-  have hTwoLe7 : (q : ℝ≥0∞) = 2 + ((q - 2 : ℕ) : ℝ≥0∞) := by
+  have hTwoLeQ2 : (q : ℝ≥0∞) = 2 + ((q - 2 : ℕ) : ℝ≥0∞) := by
     exact_mod_cast (show q = 2 + (q - 2) by omega)
   have h2 : q * (A * Z + setB * Z) + 2 * (K * Z) ≤ ((N * p ^ m : ℕ) : ℝ≥0∞) * (Z * Z) := by
     have hNonzero : ((q - 2 : ℕ) : ℝ≥0∞) * (K * Z) ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) hK3
     refine (ENNReal.add_le_add_iff_right hNonzero).mp ?_
-    calc _ = q * (A * Z + setB * Z) + q * (K * Z) := by rw [hTwoLe7]; ring
+    calc _ = q * (A * Z + setB * Z) + q * (K * Z) := by rw [hTwoLeQ2]; ring
       _ ≤ _ := h1
   have hNAux2 : ((N * p ^ m : ℕ) : ℝ≥0∞) * (Z * Z) ≠ ⊤ :=
     ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) (ENNReal.mul_ne_top hComapTop hComapTop)

@@ -19,14 +19,14 @@ def TupleHeightConductorBound (e : ℕ → ℕ) (C : ℕ → ℕ → ℕ) : Prop
       (∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
         Real.log (Ideal.absNorm w.maximalIdeal.asIdeal)) + C g (finrank ℚ F) * (1 + Real.log |(discr F : ℝ)|)
 def ht {F : Type} [Field F] [NumberField F] (x : F) : ℝ := logHeight₁ x / finrank ℚ F
-def count2 {F : Type} [Field F] [NumberField F] (P : HeightOneSpectrum (𝓞 F) → Prop) : ℝ :=
+def primeLogNormSum {F : Type} [Field F] [NumberField F] (P : HeightOneSpectrum (𝓞 F) → Prop) : ℝ :=
   ∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : P v), Real.log (Ideal.absNorm v.asIdeal)
 def LinearDiscriminantPolynomialBound (A : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ f : Polynomial ℤ, (f.map (Int.castRingHom ℚ)).Separable → ∀ H d n : ℕ, (∀ i, |f.coeff i| ≤ (H : ℤ)) →
     ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ x : F,
       Polynomial.aeval x (f.map (Int.castRingHom ℚ)) ≠ 0 →
       (((f.map (Int.castRingHom ℚ)).natDegree : ℝ) - 1 - 1 / ((n : ℝ) + 1)) * ht x ≤
-        (count2 fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
+        (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
           v.valuation F (Polynomial.aeval x (f.map (Int.castRingHom ℚ))) < 1) / finrank ℚ F +
         (A f.natDegree H d n : ℝ) * (1 + Real.log |(discr F : ℝ)|)
 def HeightInvariantUnderEmbedding2 : Prop := ∀ (F M : Type) [Field F] [NumberField F] [Field M] [NumberField M] (i : F →+* M) (x : F),
@@ -36,7 +36,7 @@ def BoundedCommonExtension (G : ℕ → ℕ) : Prop := ∀ (m : ℕ) (F E : Type
     DegreeDiscriminantBounded m (G m * (1 + Real.log |(discr F : ℝ)| + Real.log |(discr E : ℝ)|)) M
 end Inputs
 
-def smallOrderCount {F : Type} [Field F] [NumberField F] (s : Fin 4 → F) : ℝ := count2 fun v : HeightOneSpectrum (𝓞 F) =>
+def smallOrderCount {F : Type} [Field F] [NumberField F] (s : Fin 4 → F) : ℝ := primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) =>
   ∃ i j, (∀ k, v.valuation F (s k) ≤ v.valuation F (s j)) ∧ v.valuation F (s i / s j) < 1 ∧
     WithZero.exp (-7 : ℤ) < v.valuation F (s i / s j)
 def bound (k n d : ℕ) (G G' : ℕ → ℕ) (A : ℕ → ℕ → ℕ → ℕ → ℕ) : ℕ :=
@@ -115,7 +115,7 @@ def NormalizedCountUnderEmbedding : Prop := ∀ (F M : Type) [Field F] [NumberFi
   (∀ k, s k ≠ 0) → smallOrderCount (i ∘ s) / finrank ℚ M ≤ smallOrderCount s / finrank ℚ F
 def FrameCountHeightInequality : Prop := ForallFrames fun {F} _ _ n _ c s x y => ∀ (J : ℕ) f Φ, IsBoundedSeparablePolynomial n f → eval ![x, y] Φ = 0 →
   (ExistsIntegralCertificate n c f Φ fun q => ht q ≤ J) → Polynomial.aeval x f ≠ 0 → ht x ≤ (J + auxDegreeBound3 n) ^ 3 ∨
-    quadraticDegreeBound n * (count2 fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
+    quadraticDegreeBound n * (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
         v.valuation F (Polynomial.aeval x f) < 1) / finrank ℚ F + (quadraticDegreeBound n + 1) * ht x ≤
       quadraticDegreeBound n * smallOrderCount s / finrank ℚ F + (J + auxDegreeBound3 n) ^ 6 + quadraticDegreeBound n * f.natDegree * ht x
 def FrameHeightBounds : Prop := ForallFrames fun {F} _ _ n _ _ s x _ => logHeight s ≤ logHeight₁ x + finrank ℚ F * (3 * n + 2) ∧

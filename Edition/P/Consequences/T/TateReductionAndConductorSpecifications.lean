@@ -60,7 +60,8 @@ def TateFormOrScalable : Prop :=
     ∃ W' : WeierstrassCurve ℤ_[p], IsStrictChange W W' ∧
       ((∃ κ, IsTateForm2 W' κ) ∨ HasCoefficientOrders2 W' 1 2 3 4 6)
 
-def TateDichotomyFromReductionSteps : Prop := CuspNormalization → CuspCoefficientOrderImprovement → CubicAndQuadraticOrderImprovements → StarOrderSuccessor → StarInvariantBounds → TateFormOrScalable
+def TateDichotomyFromReductionSteps : Prop := CuspNormalization → CuspCoefficientOrderImprovement →
+    CubicAndQuadraticOrderImprovements → StarOrderSuccessor → StarInvariantBounds → TateFormOrScalable
 
 def TateExistenceFromDichotomy : Prop := TateFormOrScalable → TateModelExistence
 
@@ -148,7 +149,8 @@ def PositiveStarExactInvariants : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], 5 ≤ p → ∀ (W : WeierstrassCurve ℤ_[p]) (n : ℕ), 1 ≤ n → W.Δ ≠ 0 →
     HasStarOrders2 W n → SatisfiesStarCondition2 W n → (p : ℤ_[p]) ∣ W.c₄ ∧ W.Δ.valuation = n + 6
 
-def TateFormulasFromAdditiveCases : Prop := ExceptionalAdditiveInvariants → PositiveStarExactInvariants → StarInvariantBounds → LargePrimeTateInvariantFormulas
+def TateFormulasFromAdditiveCases : Prop := ExceptionalAdditiveInvariants → PositiveStarExactInvariants →
+    StarInvariantBounds → LargePrimeTateInvariantFormulas
 
 def LargePrimeConductorExponentFormula : Prop :=
   ∀ p : ℕ, p.Prime → 5 ≤ p → ∀ A B : ℤ, IsLocallyFourthSixthPrimitive p A B → discriminantForm A B ≠ 0 →

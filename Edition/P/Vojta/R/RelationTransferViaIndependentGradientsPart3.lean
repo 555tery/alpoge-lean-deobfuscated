@@ -12,7 +12,7 @@ public import P.Vojta.E.EffectivePolynomialBoundClosure
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+namespace ArithmeticCore.V.Main7.SubstMap
 open StatementData NumberField MvPolynomial ArithmeticCore.V.Vojta
 open Fintype (card)
 
@@ -194,7 +194,7 @@ theorem algOfSize_two_apply {τ A : Type} [CommRing A] (y : τ → A) (i : τ) :
     exact PolynomialBoundProperties.bounded_add2 (PolynomialBoundProperties.bounded_X none)
       (PolynomialBoundProperties.bounded_neg2 (PolynomialBoundProperties.bounded_X (some i)))
 
-theorem gradients_linear_independent (hDual3 : LogJacobianBounds.DualDerivationsExist2) (hStruct2 : AbcCriteria.ArithmeticFoundations.DerivationBasisExpansion)
+theorem gradients_linear_independent (hDual3 : LogJacobianBounds.DualDerivationsExist2) (hStruct2 : AbcCriteria.Assumptions2.DerivationBasisExpansion)
     (X : DerivationFrame) {b : ℕ} (t : Fin b → X.K) (ht : AlgebraicIndependent X.κ t) :
     LinearIndependent X.K (fun k l => X.D l (t k)) := by
   classical
@@ -556,4 +556,4 @@ theorem relation_transfer_of_coordinate_bound : AuxPolynomialTransferStep := by
     _ = ((G L * (1 + g + N) : ℕ) : ℝ) * (1 + r + S) := by push_cast; ring
     _ ≤ G' g * (1 + r + S) := mul_le_mul_of_nonneg_right (by exact_mod_cast hC) (by positivity)
 
-end ArithmeticCore.V.HeightBounds3.RationalExtensions
+end ArithmeticCore.V.Main7.SubstMap

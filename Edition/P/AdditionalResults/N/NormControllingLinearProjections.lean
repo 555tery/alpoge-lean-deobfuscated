@@ -5,7 +5,7 @@ sets while remaining injective on a prescribed subspace.
 
 import Mathlib
 
-namespace BoundedFourierSystems
+namespace HeightConstants
 
 open MvPolynomial Module
 
@@ -100,4 +100,4 @@ theorem exists_injective_projection_with_norm_bound {κ τ E : Type} [Fintype κ
   exact key _ (by simpa [hτ] using LinearMap.finrank_le_finrank_of_injective hA) e.toLinearMap D D_one_pos
     (by rw [LinearMap.coe_comp]; exact e.injective.comp hA) fun p _ => hD p trivial
 
-end BoundedFourierSystems
+end HeightConstants

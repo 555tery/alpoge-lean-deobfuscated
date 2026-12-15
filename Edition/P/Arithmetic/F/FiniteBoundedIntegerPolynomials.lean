@@ -41,12 +41,12 @@ theorem finite_set_of_bounded2 (σ : Type) [Finite σ] (e : ℕ) :
     H.coeff (Finsupp.equivFunOnFinite.symm fun i => (v i : ℕ))) (hT.subset ?_) ?_
   · rintro _ ⟨H, hH, rfl⟩ v -
     exact coeff_mem_Icc_of_bounded hH _
-  · intro H hH H' hHReal hMulInv8
+  · intro H hH H' hHPrime hHEq
     ext s
     by_cases hs : s ∈ H.support ∨ s ∈ H'.support
     · have key : ∀ i, s i < e + 1 := fun i =>
-        Nat.lt_succ_of_le (hs.elim (fun h => exponent_le_of_mem_support_of_bounded hH h i) fun h => exponent_le_of_mem_support_of_bounded hHReal h i)
-      have h := congrFun hMulInv8 fun i => ⟨s i, key i⟩
+        Nat.lt_succ_of_le (hs.elim (fun h => exponent_le_of_mem_support_of_bounded hH h i) fun h => exponent_le_of_mem_support_of_bounded hHPrime h i)
+      have h := congrFun hHEq fun i => ⟨s i, key i⟩
       simpa only [Fin.val_mk, Finsupp.equivFunOnFinite_symm_coe] using h
     · rw [not_or, mem_support_iff, mem_support_iff, not_not, not_not] at hs
       rw [hs.1, hs.2]

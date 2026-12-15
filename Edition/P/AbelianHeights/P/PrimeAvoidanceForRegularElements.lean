@@ -8,7 +8,7 @@ public import P.AbelianHeights.A.AssociatedPrimesRegularPairs
 
 @[expose] public section
 
-namespace ArithmeticCore.AbelianHeights2.coefficientRing
+namespace ArithmeticCore.AbelianHeights2.Growth4
 
 theorem exists_finite_subspaces_avoiding_associated : PrimeAvoidanceRegular := by
   intro k A M _ _ _ _ _ _ _ V hV
@@ -22,7 +22,7 @@ theorem exists_finite_subspaces_avoiding_associated : PrimeAvoidanceRegular := b
     have hmem : c ∈ ⋃ P ∈ associatedPrimes A M, (P : Set A) := by
       rw [biUnion_associatedPrimes_eq_compl_regular A M]
       exact h
-    obtain ⟨P, hP, hGenCond⟩ := Set.mem_iUnion₂.mp hmem
-    exact hF _ (Finset.mem_image_of_mem _ ((Set.Finite.mem_toFinset _).mpr hP)) ⟨hc, hGenCond⟩
+    obtain ⟨P, hP, hcMem⟩ := Set.mem_iUnion₂.mp hmem
+    exact hF _ (Finset.mem_image_of_mem _ ((Set.Finite.mem_toFinset _).mpr hP)) ⟨hc, hcMem⟩
 
-end ArithmeticCore.AbelianHeights2.coefficientRing
+end ArithmeticCore.AbelianHeights2.Growth4

@@ -50,7 +50,8 @@ theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ 
     (hq : ∀ᶠ i in (R.U : Filter ℕ), Real.log (q i) ≤ c * Real.log (R.J i)) : ∀ᶠ i in (R.U : Filter ℕ),
     √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) ∧
     √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) * √(Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) := by
-  filter_upwards [hq, S.eventually_lambda_bounds, R.eventually_le_twentieth_root (2 + 3 * c), R.eventually_twentieth_root_identities, GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 1] with
+  filter_upwards [hq, S.eventually_lambda_bounds, R.eventually_le_twentieth_root (2 + 3 * c),
+      R.eventually_twentieth_root_identities, GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 1] with
     i hq ⟨l₁, l₂⟩ hScaledBound ⟨e, _⟩ hOneLeJ
   set t := R.encoding_of_combined_input i
   have t1 : 1 ≤ t := by linarith

@@ -12,7 +12,8 @@ public import P.Vojta.E.EffectiveLogFormSchemeBounds
 
 noncomputable section
 namespace ArithmeticCore.VarietyHeights
-open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2 ArithmeticCore.ProofSteps ArithmeticCore.EffectiveTranscendence
+open StatementData MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSetting2
+    ArithmeticCore.ProofSteps ArithmeticCore.EffectiveTranscendence
 
 def ExplicitSharpLogFormHeightBound : Prop := SharpLogFormHeightBound degreeExponent3
 

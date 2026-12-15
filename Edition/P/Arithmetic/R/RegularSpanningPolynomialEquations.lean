@@ -15,7 +15,7 @@ public import P.Vojta.I.IntegerPolynomialBoundProperties
 noncomputable section
 namespace ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian
 open MvPolynomial ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta.PolynomialBoundProperties
-open ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.isTangentSolution (log_deriv_direction_sum_elim_eq_add_sum log_deriv_left_linear_comb liftedLogDerivNumerator eval_log_deriv_numerator sized_log_deriv_numerator
+open ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.SumLift (log_deriv_direction_sum_elim_eq_add_sum log_deriv_left_linear_comb liftedLogDerivNumerator eval_log_deriv_numerator sized_log_deriv_numerator
   eval_coeff_poly_lift sized_lift)
 open ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.PolynomialSizeArithmetic (Sized2 sized_derivative)
 open Fintype (card)
@@ -122,12 +122,12 @@ def int_matrix_ext_of_mod_mul_vec [Fintype γ] (𝒮 : ScaledEmbedding γ s (σ 
   subst paramVar thetaVar (liftedLogDerivNumerator 𝒮 Sum.inl (directionPoly p) (.inl i))
 
 def regularityGuard (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) : MvPolynomial (SpanSystemVars γ σ s r n) ℤ :=
-  subst paramVar thetaVar (isTangentSolution.lift Sum.inl (Polynomial.derivative 𝒮.W) *
-    ∏ l, (isTangentSolution.lift Sum.inl (𝒮.A l) * isTangentSolution.lift Sum.inl 𝒮.B))
+  subst paramVar thetaVar (SumLift.lift Sum.inl (Polynomial.derivative 𝒮.W) *
+    ∏ l, (SumLift.lift Sum.inl (𝒮.A l) * SumLift.lift Sum.inl 𝒮.B))
 
 def eqns [Fintype γ] [DecidableEq σ] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) :
     Unit ⊕ Unit ⊕ (σ × σ) → MvPolynomial (SpanSystemVars γ σ s r n) ℤ
-  | .inl _ => subst paramVar thetaVar (isTangentSolution.lift Sum.inl 𝒮.W)
+  | .inl _ => subst paramVar thetaVar (SumLift.lift Sum.inl 𝒮.W)
   | .inr (.inl _) => X (.inr (.inr (.inl ()))) * regularityGuard 𝒮 - 1
   | .inr (.inr (i, i')) => (∑ p, int_matrix_ext_of_mod_mul_vec 𝒮 i p * X (.inr (.inr (.inr (p, i'))))) - if i = i' then 1 else 0
 
@@ -141,7 +141,7 @@ omit [Field S] in
 theorem elim_rootVariable : Sum.elim c (Sum.elim u w) thetaVar = rootValue u := rfl
 
 theorem aeval_subst_lift (f : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)) :
-    aeval (Sum.elim c (Sum.elim u w)) (subst paramVar thetaVar (isTangentSolution.lift Sum.inl f)) =
+    aeval (Sum.elim c (Sum.elim u w)) (subst paramVar thetaVar (SumLift.lift Sum.inl f)) =
       evalCoeffPoly c (basePointCoords u) (rootValue u) f := by
   rw [aeval_subst_eq_eval_coeff_poly, eval_coeff_poly_lift]
   rfl
@@ -185,27 +185,27 @@ theorem regular_factors_ne_zero {t : Fin s → S} {ϑ : S} (h : 𝒮.Regular2 c 
 theorem regular_spanning_iff_exists_witness : (𝒮.Regular2 c (basePointCoords u) (rootValue u) ∧ 𝒮.TangentDirectionsSpan c (basePointCoords u) (rootValue u) (directionVectors u)) ↔
     ∃ w : SpanWitnessVars σ s → S, ∀ j, aeval (Sum.elim c (Sum.elim u w)) (eqns 𝒮 j) = 0 := by
   constructor
-  · rintro ⟨hreg, hSpan⟩
-    have hRegular9 := (regular_iff_eval_zero_and_prod_ne_zero2 𝒮 c _ _).mp hreg
+  · rintro ⟨hreg, hRegAux⟩
+    have hRegEquiv := (regular_iff_eval_zero_and_prod_ne_zero2 𝒮 c _ _).mp hreg
     obtain ⟨hW, hAB⟩ := regular_factors_ne_zero 𝒮 c hreg
     rw [spanning_iff_mul_vec_surjective, surjective_iff_row_scaled _ _ fun i => mul_ne_zero (mul_ne_zero hW (hAB (.inl i)).1)
-      (hAB (.inl i)).2, BorderedMatrixIdentities.mul_vec_surjective_iff_right_inverse] at hSpan
-    obtain ⟨R, hR⟩ := hSpan
+      (hAB (.inl i)).2, BorderedMatrixIdentities.mul_vec_surjective_iff_right_inverse] at hRegAux
+    obtain ⟨R, hR⟩ := hRegAux
     refine ⟨Sum.elim (fun _ => (evalCoeffPoly c (basePointCoords u) (rootValue u) (Polynomial.derivative 𝒮.W) *
       ∏ l, (evalCoeffPoly c (basePointCoords u) (rootValue u) (𝒮.A l) * evalCoeffPoly c (basePointCoords u) (rootValue u) 𝒮.B))⁻¹)
         fun q => R q.1 q.2, ?_⟩
     rintro (_ | _ | ⟨i, i'⟩)
     · simp only [eqns, aeval_subst_lift]
-      exact hRegular9.1
+      exact hRegEquiv.1
     · simp only [eqns, map_sub, map_mul, aeval_X, map_one, aeval_guardPoly, Sum.elim_inr, Sum.elim_inl]
-      rw [inv_mul_cancel₀ hRegular9.2, sub_self]
+      rw [inv_mul_cancel₀ hRegEquiv.2, sub_self]
     · have e := fun p => aeval_matrixEntry 𝒮 c u (Sum.elim (fun _ => (evalCoeffPoly c (basePointCoords u) (rootValue u)
         (Polynomial.derivative 𝒮.W) * ∏ l, (evalCoeffPoly c (basePointCoords u) (rootValue u) (𝒮.A l) *
           evalCoeffPoly c (basePointCoords u) (rootValue u) 𝒮.B))⁻¹) fun q => R q.1 q.2) i p hW (hAB (.inl i)).1 (hAB (.inl i)).2
-      have hRAux4 := congrFun (congrFun hR i) i'
-      rw [Matrix.mul_apply, Matrix.one_apply] at hRAux4
-      simp only [Matrix.of_apply] at hRAux4
-      simp only [eqns, map_sub, map_sum, map_mul, aeval_X, e, Sum.elim_inr, hRAux4]
+      have hEntry := congrFun (congrFun hR i) i'
+      rw [Matrix.mul_apply, Matrix.one_apply] at hEntry
+      simp only [Matrix.of_apply] at hEntry
+      simp only [eqns, map_sub, map_sum, map_mul, aeval_X, e, Sum.elim_inr, hEntry]
       split_ifs <;> simp
   · rintro ⟨w, hw⟩
     have h1 := hw (.inl ())
@@ -256,13 +256,13 @@ theorem bounded_directionPoly (p : Fin (card σ) ⊕ Fin s) (k : γ ⊕ Fin s) :
 
 omit [Fintype γ] in
 theorem bounded_subst_lift {f : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)} (hf : Sized2 g g f) :
-    Bounded2 (4 * g + 1) (subst (paramVar (σ := σ) (r := r) (n := n)) thetaVar (isTangentSolution.lift Sum.inl f)) :=
+    Bounded2 (4 * g + 1) (subst (paramVar (σ := σ) (r := r) (n := n)) thetaVar (SumLift.lift Sum.inl f)) :=
   polynomial_bound_mono (by omega) (bounded_subst_of_sized _ _ (sized_lift Sum.inl_injective hf))
 
 omit [Fintype γ] in
 theorem bounded_subst_lift_of_sized {f : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ)} (hf : Sized2 g g f) :
     Bounded2 (4 * g + 1)
-      (subst (paramVar (σ := σ) (r := r) (n := n)) thetaVar (isTangentSolution.lift Sum.inl (Polynomial.derivative f))) :=
+      (subst (paramVar (σ := σ) (r := r) (n := n)) thetaVar (SumLift.lift Sum.inl (Polynomial.derivative f))) :=
   polynomial_bound_mono (by omega) (bounded_subst_of_sized _ _ (sized_lift Sum.inl_injective (sized_derivative hf)))
 
 omit [Fintype γ] in
