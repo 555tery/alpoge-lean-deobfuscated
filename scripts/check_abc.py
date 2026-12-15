@@ -22,6 +22,9 @@ run_cmd do
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.eliminate_variable_from_pair,
+      ``Elimination.localize_selected_variable, ``Elimination.localize_injective,
+      ``Elimination.localize_complement_isUnit, ``Elimination.localizedShift_commutes,
+      ``Elimination.descend_monic_relation,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
@@ -172,6 +175,7 @@ def elimination_comparisons(directory):
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (14, 34), (89, 90), (92, 95), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M90908", (3, 14), (93, 95), (115, 116), (239, 239)),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -194,8 +198,25 @@ example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : @w951984 = @ComplementFractionField := rfl
+example : @w395565 = @localizeComplement := rfl
+example : @w217164 = @localizedShift := rfl
+example : @w613272 = @localizeNested := rfl
 end
 """,
+        "section\nopen MvPolynomial w439130.w846084 RationalAbcReading.Elimination\n"
+        + original(directory, "P.M90908", (7, 7)),
+        original(directory, "P.M90908", (16, 16)).replace("theorem w643159", "example", 1)
+          .replace(":= by", ":= localize_selected_variable f v", 1),
+        original(directory, "P.M90908", (65, 65)).replace("theorem w233797", "example", 1)
+          .replace(":= by", ":= localize_injective f", 1),
+        original(directory, "P.M90908", (79, 80)).replace("theorem w542162", "example", 1)
+          .replace(":= by", ":= localize_complement_isUnit f hR hs", 1),
+        original(directory, "P.M90908", (97, 99)).replace("theorem w036728", "example", 1)
+          .replace(":= by", ":= localizedShift_commutes f τ hτ Q", 1),
+        original(directory, "P.M90908", (195, 199)).replace("theorem w008660", "example", 1)
+          .replace(":= by", ":= descend_monic_relation f G p hp hmem", 1),
+        "end",
     ])
 
 
