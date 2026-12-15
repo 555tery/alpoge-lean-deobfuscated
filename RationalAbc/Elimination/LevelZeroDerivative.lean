@@ -47,11 +47,9 @@ private theorem first_witt_mul (v : WittCoordIdx (constantDepth r n))
       wittDerivative p K (Finsupp.single v 1) F * G := by
   rw [wittDerivative_eq_coeff, map_mul, coeff_first_mul]
   have h₁ : (expandAtSum p (constantDepth r n) K F).coeff 0 = F := by
-    rw [← wittDerivative_eq_coeff, derivative_zero]
-    rfl
+    rw [← wittDerivative_eq_coeff, derivative_zero] <;> rfl
   have h₂ : (expandAtSum p (constantDepth r n) K G).coeff 0 = G := by
-    rw [← wittDerivative_eq_coeff, derivative_zero]
-    rfl
+    rw [← wittDerivative_eq_coeff, derivative_zero] <;> rfl
   rw [h₁, h₂, ← wittDerivative_eq_coeff, ← wittDerivative_eq_coeff]
 
 -- Adapted passage to ordinary partial derivatives (P.M55106:31–33).
@@ -73,13 +71,17 @@ theorem first_witt_chain_rule (v : WittCoordIdx (constantDepth r n))
   | mul_X F u hF =>
     rw [first_witt_mul, hF, Finset.sum_mul]
     simp only [pderiv_mul, add_mul, Finset.sum_add_distrib]
-    congr 1
-    · rw [Finset.sum_eq_single u]
+    have hsingle : (∑ b : WittCoordIdx (constantDepth r n),
+        F * pderiv b (X u) * wittDerivative p K (Finsupp.single v 1) (X b)) =
+        F * wittDerivative p K (Finsupp.single v 1) (X u) := by
+      rw [Finset.sum_eq_single u]
       · simp
       · intro b _ hbu
         rw [pderiv_X_of_ne (Ne.symm hbu), mul_zero, zero_mul]
       · simp
-    · exact Finset.sum_congr rfl (fun b _ => by ring)
+    rw [hsingle, add_comm (F * wittDerivative p K (Finsupp.single v 1) (X u))]
+    congr 1
+    exact Finset.sum_congr rfl (fun b _ => by ring)
 
 -- Adapted triangular descent replacing the use of w279293 in P.M55106.
 theorem all_partials_zero_of_first_witt_zero
