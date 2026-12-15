@@ -222,4 +222,102 @@ theorem bounded_coefficient_algebra (N : ℝ) :
   
 end Commutativity
 
+section MultiplicativePolynomial
+
+-- Project 11 · P.M62172 · lines 16–18
+structure MultiplicativeWittPolynomial (p : ℕ) [Fact p.Prime]
+    {ι : Type} {dep : ι → ℕ} {A : Type} [CommRing A]
+    (T : WittCoordinatePolynomial A dep) : Prop where
+  zero : constantCoeff T = 1
+  add : ∀ (S : Type) [CommRing S] [Algebra A S] (x y : WittFamily p ι S),
+    evalWitt A dep (x + y) T = evalWitt A dep x T * evalWitt A dep y T
+
+-- Project 11 · P.M81871 · w181771 · adapted
+private theorem eval_polynomial_sum {A S : Type} [CommRing A] [CommRing S] [Algebra A S]
+    (y : WittFamily p ι S) (T : WittCoordinatePolynomial A dep)
+    {s : Finset (WittMultiIndex dep)} (hs : T.support ⊆ s) :
+    evalWitt A dep y T = ∑ I ∈ s, T.coeff I • evalWitt A dep y (monomial I 1) := by
+  classical
+  conv_lhs => rw [T.as_sum]
+  rw [Finset.sum_subset hs fun L _ hL => by rw [notMem_support_iff.mp hL, map_zero], map_sum]
+  exact Finset.sum_congr rfl fun L _ => by rw [← map_smul, smul_monomial, smul_eq_mul, mul_one]
+
+-- Project 11 · P.M81871 · w877429
+-- The eigenvector equation for all Hasse derivatives gives the universal law.
+theorem multiplicative_witt_of_derivative_eigen {A : Type} [CommRing A]
+    {T : WittCoordinatePolynomial A dep} (h0 : constantCoeff T = 1)
+    (h : ∀ I, wittDerivative p A I T = C (T.coeff I) * T) :
+    MultiplicativeWittPolynomial p T := by
+  refine ⟨h0, fun S _ _ x y => ?_⟩
+  classical
+  rw [evalWitt_add x y T (s := (expandAtSum p dep A T).support ∪ T.support) Finset.subset_union_left,
+    eval_polynomial_sum y T (s := (expandAtSum p dep A T).support ∪ T.support) Finset.subset_union_right,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun I _ => ?_
+  rw [h, ← smul_eq_C_mul, map_smul, smul_mul_assoc, mul_smul_comm]
+
+-- Project 11 · P.M21505 · w026292 · adapted
+-- Restricted endomorphisms inherit the finite slot-degree convolution.
+theorem bounded_derivative_product (N : ℝ) (I J : WittMultiIndex dep) :
+    boundedDerivativeOperators p dep K N I * boundedDerivativeOperators p dep K N J =
+      ∑ L ∈ (finite_slotDegree (p := p) (slotDegree p I + slotDegree p J)).toFinset,
+        (wittDerivative p K J (monomial L 1)).coeff I • boundedDerivativeOperators p dep K N L := by
+  refine LinearMap.ext fun Q => Subtype.ext ?_
+  rw [Module.End.mul_apply, LinearMap.sum_apply, Submodule.coe_sum,
+    boundedDerivative_apply, boundedDerivative_apply]
+  simp only [LinearMap.smul_apply, Submodule.coe_smul, boundedDerivative_apply]
+  have e := DFunLike.congr_fun (derivative_comp (p := p) (K := K) I J) Q.1
+  simpa only [Module.End.mul_apply, LinearMap.sum_apply, LinearMap.smul_apply] using e
+
+-- Project 11 · P.M81871 · w198682 · adapted
+-- Express the derivative coefficient using the polynomial's own coefficients.
+theorem derivative_coeff_sum {A : Type} [CommRing A]
+    (I J : WittMultiIndex dep) (T : WittCoordinatePolynomial A dep)
+    {s : Finset (WittMultiIndex dep)} (hs : T.support ⊆ s) :
+    (wittDerivative p A J T).coeff I =
+      ∑ L ∈ s, T.coeff L * (wittDerivative p A J (monomial L 1)).coeff I := by
+  classical
+  have hT : T = ∑ L ∈ s, T.coeff L • monomial L (1 : A) := by
+    conv_lhs => rw [T.as_sum]
+    rw [Finset.sum_subset hs fun L _ hL => by rw [notMem_support_iff.mp hL, map_zero]]
+    exact Finset.sum_congr rfl fun L _ => by rw [smul_monomial, smul_eq_mul, mul_one]
+  conv_lhs => rw [hT]
+  rw [map_sum, coeff_sum]
+  refine Finset.sum_congr rfl fun L _ => ?_
+  rw [map_smul, coeff_smul, smul_eq_mul]
+
+-- Project 11 · P.M62172 · v343950 · adapted
+-- Explicit bridge: only naturality of the monomial derivative coefficients remains.
+theorem coefficient_polynomial_eigen_of_base_change {A : Type} [CommRing A] [Algebra K A]
+    (N : ℝ) (f : A →ₐ[K] Module.End K (weightAtMost p dep K 1 N))
+    (hf : Function.Injective f) (T : WittCoordinatePolynomial A dep)
+    (hT : ∀ I, f (T.coeff I) = boundedDerivativeOperators p dep K N I)
+    (hbase : ∀ I J L : WittMultiIndex dep,
+      (wittDerivative p A J (monomial L 1)).coeff I =
+        algebraMap K A ((wittDerivative p K J (monomial L 1)).coeff I)) :
+    ∀ J, wittDerivative p A J T = C (T.coeff J) * T := by
+  classical
+  intro J
+  refine MvPolynomial.ext _ _ fun I => hf ?_
+  let t := boundedDerivativeOperators p dep K N
+  let u := (finite_slotDegree (p := p) (slotDegree p I + slotDegree p J)).toFinset
+  let s := u ∪ T.support
+  rw [derivative_coeff_sum I J T (s := s) Finset.subset_union_right,
+    coeff_C_mul, map_mul, hT, hT, map_sum, mul_comm (t J) (t I), bounded_derivative_product]
+  change (∑ L ∈ s, f (T.coeff L * (wittDerivative p A J (monomial L 1)).coeff I)) =
+    ∑ L ∈ u, (wittDerivative p K J (monomial L 1)).coeff I • t L
+  rw [← Finset.sum_subset (show u ⊆ s from Finset.subset_union_left)]
+  · refine Finset.sum_congr rfl fun L _ => ?_
+    rw [hbase, map_mul, hT, AlgHom.commutes, Algebra.smul_def]
+    exact (Algebra.commutes _ _).eq.symm
+  · intro L _ hL
+    have hzero : (wittDerivative p K J (monomial L 1)).coeff I = 0 := by
+      by_contra hn
+      obtain ⟨v, hv, he⟩ := support_derivative (MvPolynomial.mem_support_iff.2 hn)
+      rw [Finset.mem_singleton.1 (support_monomial_subset hv)] at he
+      exact hL ((Set.Finite.mem_toFinset _).2 he)
+    rw [hbase, hzero, map_zero, mul_zero, map_zero]
+
+end MultiplicativePolynomial
+
 end RationalAbcReading.Elimination
