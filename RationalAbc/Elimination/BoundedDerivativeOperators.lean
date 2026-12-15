@@ -56,17 +56,17 @@ theorem derivative_preserves_bounded_weight (N : ℝ) (I : WittMultiIndex dep)
     wittDerivative p K I Q ∈ weightAtMost p dep K 1 N := by
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   have h1 := mem_weightAtMost_iff.1 (derivative_weightAtMost I h) a ha
-  have h2 := Certificates.indexWeight_nonneg (p := p) (fun _ : ι => zero_le_one) I
+  have h2 := Certificates.indexWeight_nonneg (p := p) (ω := (1 : ι → ℝ)) (fun _ => zero_le_one) I
   linarith
 
 -- Project 11 · P.M21505 · lines 110–115 · adapted
 theorem derivative_zero_above_weight {N : ℝ} {I : WittMultiIndex dep}
     (hI : N < indexWeight p 1 I) {Q : WittCoordinatePolynomial K dep}
     (h : Q ∈ weightAtMost p dep K 1 N) : wittDerivative p K I Q = 0 := by
-  rw [← support_eq_empty, Finset.eq_empty_iff_forall_notMem]
+  rw [← MvPolynomial.support_eq_empty, Finset.eq_empty_iff_forall_notMem]
   intro a ha
   have h1 := mem_weightAtMost_iff.1 (derivative_weightAtMost I h) a ha
-  have h2 := Certificates.indexWeight_nonneg (p := p) (fun _ : ι => zero_le_one) a
+  have h2 := Certificates.indexWeight_nonneg (p := p) (ω := (1 : ι → ℝ)) (fun _ => zero_le_one) a
   linarith
 
 -- Project 11 · P.M21505 · lines 119–125 · adapted
@@ -120,7 +120,7 @@ structure WittOperatorRepresentation (p : ℕ) [Fact p.Prime] (K : Type) [Field 
 -- Taylor expansion over the support of the restricted derivative family.
 theorem boundedOperatorValue_apply {N : ℝ} (y : WittFamily p ι K)
     (Q : weightAtMost p dep K 1 N) :
-    (operatorValue p K (boundedDerivativeOperators p dep K N) y Q :
+    (operatorValue p K (E := Module.End K (weightAtMost p dep K 1 N)) (boundedDerivativeOperators p dep K N) y Q :
       WittCoordinatePolynomial K dep) = LocalEstimate.translateWitt dep K y Q.1 := by
   let t := boundedDerivativeOperators p dep K N
   have hs : (expandAtSum p dep K Q.1).support ⊆ t.support := fun I hI => by
@@ -136,7 +136,7 @@ theorem boundedOperatorValue_apply {N : ℝ} (y : WittFamily p ι K)
 
 -- Project 11 · P.M21505 · lines 143–146 · adapted
 theorem bounded_operator_representation (N : ℝ) :
-    WittOperatorRepresentation p K (boundedDerivativeOperators p dep K N) where
+    WittOperatorRepresentation p K (E := Module.End K (weightAtMost p dep K 1 N)) (boundedDerivativeOperators p dep K N) where
   zero := LinearMap.ext fun Q => Subtype.ext (by rw [boundedDerivative_apply, derivative_zero]; rfl)
   add y z := LinearMap.ext fun Q => Subtype.ext (by
     rw [Module.End.mul_apply, boundedOperatorValue_apply, boundedOperatorValue_apply,
@@ -208,13 +208,13 @@ theorem bounded_coefficient_algebra (N : ℝ) :
     refine Algebra.isMulCommutative_adjoin K ?_
     rintro _ ⟨I, rfl⟩ _ ⟨J, rfl⟩ _
     exact bounded_derivative_commute N I J
-  let A : Type := Algebra.adjoin K (Set.range t)
-  let _ : CommRing A := { (inferInstance : Ring A) with mul_comm := hcomm.is_comm.comm }
-  let f : A →ₐ[K] E := (Algebra.adjoin K (Set.range t)).val
-  let c : WittMultiIndex dep → A := fun I => ⟨t I, Algebra.subset_adjoin ⟨I, rfl⟩⟩
-  let T : WittCoordinatePolynomial A dep := ∑ I ∈ t.support, monomial I (c I)
-  refine ⟨A, inferInstance, inferInstance, f, T, Subtype.val_injective, fun I => ?_⟩
-  rw [show T.coeff I = (∑ L ∈ t.support, monomial L (c L) : WittCoordinatePolynomial A dep).coeff I from rfl,
+  let A := Algebra.adjoin K (Set.range t)
+  letI : CommRing ↥A := { (inferInstance : Ring ↥A) with mul_comm := hcomm.is_comm.comm }
+  let f : ↥A →ₐ[K] E := A.val
+  let c : WittMultiIndex dep → ↥A := fun I => ⟨t I, Algebra.subset_adjoin ⟨I, rfl⟩⟩
+  let T : WittCoordinatePolynomial ↥A dep := ∑ I ∈ t.support, monomial I (c I)
+  refine ⟨↥A, inferInstance, inferInstance, f, T, Subtype.val_injective, fun I => ?_⟩
+  rw [show T.coeff I = (∑ L ∈ t.support, monomial L (c L) : WittCoordinatePolynomial ↥A dep).coeff I from rfl,
     coeff_sum]
   simp only [coeff_monomial, Finset.sum_ite_eq']
   split_ifs with hI
