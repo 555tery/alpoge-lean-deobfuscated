@@ -47,7 +47,11 @@ run_cmd do
       ``Elimination.extract_irreducible_factor, ``Elimination.remove_higher_coordinate,
       ``Elimination.remove_higher_coordinate_from_remaining, ``Elimination.remove_higher_coordinate_of_level_zero_derivative,
       ``Elimination.reduce_to_level_zero, ``Elimination.reduce_to_level_zero_of_derivative,
-      ``Elimination.homogeneous_lift_from_level_zero,
+       ``Elimination.homogeneous_lift_from_level_zero,
+      ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
+      ``Elimination.irreducible_has_nonzero_partial, ``Elimination.first_witt_chain_rule,
+      ``Elimination.all_partials_zero_of_first_witt_zero, ``Elimination.nonzero_level_zero_derivative_of_prime_power,
+      ``Elimination.reduce_to_level_zero_of_prime_power,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
@@ -344,6 +348,8 @@ example : w138035 = ReduceToLevelZeroFromInputs := rfl
 example : w138035 := reduce_to_level_zero
 example : w263877 → w491570 := remove_higher_coordinate_of_level_zero_derivative
 example : w263877 → w470843 := reduce_to_level_zero_of_derivative
+example : WittPrimePowerIdentity → w263877 := nonzero_level_zero_derivative_of_prime_power
+example : WittPrimePowerIdentity → w470843 := reduce_to_level_zero_of_prime_power
 example : w560482 = HomogeneousLiftFromLevelZero := rfl
 example : w560482 := homogeneous_lift_from_level_zero
 
