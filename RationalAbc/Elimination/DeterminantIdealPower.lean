@@ -91,10 +91,11 @@ private lemma quotient_linearCombination [DecidableEq φ] (c : ((v : φ) → Fin
       Ideal.Quotient.mk _ (∑ i, monomial (boxExponent a i) (c i)) := by
   rw [Fintype.linearCombination_apply, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  change algebraMap B (MvPolynomial φ B ⧸ Ideal.span (Set.range G)) (c i) * _ = _
-  rw [IsScalarTower.algebraMap_apply B (MvPolynomial φ B) _, MvPolynomial.algebraMap_eq]
-  change Ideal.Quotient.mk (Ideal.span (Set.range G)) (C (c i)) * _ = _
-  rw [← map_mul, C_mul_monomial, mul_one]
+  let Q := Ideal.Quotient.mkₐ B (Ideal.span (Set.range G))
+  calc c i • Ideal.Quotient.mk (Ideal.span (Set.range G)) (monomial (boxExponent a i) (1 : B))
+      = Q (c i • monomial (boxExponent a i) (1 : B)) := by
+        exact (map_smul Q (c i) (monomial (boxExponent a i) (1 : B))).symm
+    _ = _ := by rw [smul_monomial, smul_eq_mul, mul_one]; rfl
 
 -- Project 11 · P.M78287 · lines 57–74
 private def boxQuotientEquiv [DecidableEq φ] (hG : HasUniqueBoxRemainder a G) :
@@ -240,6 +241,8 @@ private lemma liftShiftPolynomial_support {τ : MvPolynomial σ K →ₐ[K] MvPo
 end Shift
 
 -- Project 11 · P.M78287 · lines 185–335 · adapted
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
   intro hU hW hD hM σ φ K _ _ _ _ w f τ U a γ g δ J hF hδ hLowCoeff
   classical
@@ -303,7 +306,9 @@ theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
     rw [IsScalarTower.algebraMap_apply _ (MvPolynomial φ (Polynomial (MvPolynomial σ K))) _,
       MvPolynomial.algebraMap_eq]
     change Ideal.Quotient.mk (Ideal.span (Set.range G)) (C M) = _
-    rw [hRelationEq, map_add, map_mul, Ideal.Quotient.eq_zero_iff_mem.mpr hz, add_zero]
+    have hz0 : Ideal.Quotient.mk (Ideal.span (Set.range G)) z = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.mpr (show z ∈ Ideal.span (Set.range G) from hz)
+    rw [hRelationEq, map_add, map_mul, hz0, add_zero]
   have hLeadingPower : M.leadingCoeff ^ Fintype.card ((v : φ) → Fin (a v)) =
       (Algebra.norm (Polynomial (MvPolynomial σ K)) (Ideal.Quotient.mk (Ideal.span (Set.range G)) q)).leadingCoeff *
         N.leadingCoeff := by
@@ -340,10 +345,11 @@ theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
     intro i' i hi'
     have h₁ : g₀ * monomial (boxExponent a i) 1 ∈ I := I.mul_mem_right _ (hShiftInIdeal f₀ hf₀)
     have hSub : g₀ * monomial (boxExponent a i) 1 - R i ∈ I := hSpanInIdeal (hRIdeal i)
-    have h₂ : g₀ * monomial (boxExponent a i) 1 - (g₀ * monomial (boxExponent a i) 1 - R i) ∈ I :=
-      I.sub_mem h₁ hSub
-    rw [sub_sub_cancel] at h₂
-    exact h₂ _ hi'
+    have hA := h₁ (boxExponent a i') hi'
+    have hB := hSub (boxExponent a i') hi'
+    rw [MvPolynomial.coeff_sub] at hB
+    have hC := J'.sub_mem hA hB
+    rwa [sub_sub_cancel] at hC
   let L := Finset.univ.filter fun i : (v : φ) → Fin (a v) => weight (w ∘ f) (boxExponent a i) ≤ δ
   have hNormInPower : N ∈ J' ^ L.card := by
     rw [hNormDet]
@@ -394,7 +400,9 @@ theorem determinant_ideal_power_bound : DeterminantIdealPowerBound := by
       (y := fun i => γ + weight (w ∘ f) (boxExponent a i)) fun i _ => fun j m hm => hRWeight i _ j m hm
     rwa [Equiv.sum_comp π (fun i => weight (w ∘ f) (boxExponent a i)), Finset.sum_add_distrib, Finset.sum_const,
       Finset.card_univ, smul_eq_mul] at this
-  have hcard : Fintype.card ((v : φ) → Fin (a v)) = ∏ v, a v := by simp [Fintype.card_pi]
+  have hcard : Fintype.card ((v : φ) → Fin (a v)) = ∏ v, a v := by
+    rw [Fintype.card_pi]
+    exact Finset.prod_congr rfl (fun v _ => Fintype.card_fin (a v))
   refine ⟨N.leadingCoeff, hNormLeadingNonzero, hRS, by rw [hρ]; exact hLeadingInPower, fun m hm => ?_⟩
   have := Nat.le_of_add_le_add_right (hNormWeight N.natDegree m hm)
   rwa [hcard, mul_comm] at this
