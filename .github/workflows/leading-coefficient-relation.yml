@@ -1,0 +1,114 @@
+name: Leading coefficient relation verification
+on:
+  push:
+    branches: [ci/leading-coefficient-relation]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 904a160bdc6f90a39a8e30b68b81b89942863bdf
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        run: |
+          set -eu
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build standalone reading edition and audit existing results
+        run: |
+          set -eu
+          lean --version
+          lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | sort -u)
+          python3 scripts/check_abc.py
+      - name: Compare original type and audit the new proof
+        run: |
+          python3 - <<'PY'
+          import csv, gzip, hashlib, subprocess
+          from urllib.request import urlopen
+          base = 'https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/'
+          def read(mod):
+              with gzip.open('data/source-files.tsv.gz', 'rt') as f:
+                  row = next(r for r in csv.DictReader(f, delimiter='\t') if r['project']=='project-11' and r['module']=='P.'+mod)
+              with urlopen(base+mod+'.lean', timeout=45) as f:
+                  data = f.read()
+              assert hashlib.sha256(data).hexdigest() == row['sha256']
+              return data.decode().splitlines()
+          src = read('M90124')
+          original = '\n'.join(src[6:8]+['']+src[13:26]+['']+src[41:68]+['']+src[96:97])
+          code = 'import RationalAbc\nimport Lean.Util.CollectAxioms\nopen MvPolynomial Finsupp\nnoncomputable section\nnamespace w439130.w846084\n' + original + '\nend w439130.w846084\n' + '''
+          open RationalAbcReading.Elimination
+          open w439130.w846084
+          example : @w548576 = @WeightAtMost := rfl
+          example : @w356441 = @liftShiftPolynomial := rfl
+          example : w898168 = PolynomialDependence := rfl
+          example : w068381 = SubspaceReduction := rfl
+          theorem compare_shift {σ φ K : Type} [Field K] (w : σ → ℕ) (f : φ ↪ σ)
+              (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K)) :
+              w473735 w f τ ↔ TriangularShift w f τ := by
+            constructor <;> rintro ⟨a,b,c⟩ <;> exact ⟨a,b,c⟩
+          theorem compare_hypotheses {σ φ K : Type} [Field K] (w : σ → ℕ) (f : φ ↪ σ)
+              (τ : MvPolynomial σ K →ₐ[K] MvPolynomial φ (MvPolynomial σ K))
+              (U : Submodule K (MvPolynomial σ K)) (a : φ → ℕ) (γ g : ℕ) :
+              w444436 w f τ U a γ g ↔ RelationHypotheses w f τ U a γ g := by
+            constructor
+            · rintro ⟨h,hfg,hw,hlt,hbox,hr⟩
+              exact ⟨(compare_shift w f τ).mp h,hfg,hw,hlt,hbox,hr⟩
+            · rintro ⟨h,hfg,hw,hlt,hbox,hr⟩
+              exact ⟨(compare_shift w f τ).mpr h,hfg,hw,hlt,hbox,hr⟩
+          theorem compare_relation : w223609 ↔ LeadingCoefficientRelation := by
+            constructor
+            · intro h σ φ K _ _ _ _ w f τ U a γ g hHyp
+              exact h σ φ K w f τ U a γ g ((compare_hypotheses w f τ U a γ g).mpr hHyp)
+            · intro h σ φ K _ _ _ _ w f τ U a γ g hHyp
+              exact h σ φ K w f τ U a γ g ((compare_hypotheses w f τ U a γ g).mp hHyp)
+          theorem original_target : w181083 := by
+            intro dep red
+            exact compare_relation.mpr (construct_leading_coefficient_relation dep red)
+          #print axioms original_target
+          #print axioms construct_leading_coefficient_relation
+          open Lean in
+          run_cmd do
+            let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+            for decl in [``original_target, ``construct_leading_coefficient_relation, ``relation_subspace_reduction, ``descend_monic_relation, ``monic_relation_of_filtration] do
+              let axioms ← Lean.collectAxioms decl
+              unless (axioms.filter fun ax => !allowed.contains ax).isEmpty do
+                throwError "Unexpected axioms: {decl}: {axioms}"
+              Lean.logInfo m!"Leading-coefficient audit passed: {decl}: {axioms}"
+          '''
+          subprocess.run(['lake','env','lean','--stdin'], input=code, text=True, check=True)
+          PY
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 904a160bdc6f90a39a8e30b68b81b89942863bdf
+          persist-credentials: false
+      - run: python3 scripts/routes.py --update
+      - run: git diff --exit-code -- Edition/STATUS.md
+      - run: python3 scripts/edition.py --verify
+      - run: python3 scripts/check.py
+      - name: Verify original archives and the two modules
+        run: |
+          set -eu
+          d=$(mktemp -d)
+          for n in 10 11; do
+            f="Arithmetic_part${n}of14.tar.gz"
+            curl --fail --location --connect-timeout 30 --max-time 150 --retry 2 "https://math.mit.edu/~drew/alpoge-anon-claude/source/$f" -o "$d/$f"
+          done
+          grep -E '  Arithmetic_part(10|11)of14\.tar\.gz$' data/tarballs.sha256 > "$d/expected.sha256"
+          (cd "$d" && sha256sum -c expected.sha256)
+          for m in M90124 M07592 M90908 M72643 M79590; do
+            python3 scripts/inventory.py --read "$d" project-11 "P.$m" > "$d/$m.lean"
+            curl --fail --location --retry 2 "https://raw.githubusercontent.com/Deicyde/alpoge-dec14/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/$m.lean" -o "$d/$m.mirror.lean"
+            cmp "$d/$m.lean" "$d/$m.mirror.lean"
+            sha256sum "$d/$m.lean"
+          done
+          nl -ba "$d/M90124.lean" | sed -n '7,8p;42,68p;97p'
+          nl -ba "$d/M79590.lean" | sed -n '351,399p'
