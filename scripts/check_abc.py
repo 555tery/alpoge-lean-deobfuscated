@@ -28,6 +28,8 @@ run_cmd do
       ``Elimination.multislot_zero_criterion_of_one_slot, ``Elimination.multislot_zero_criterion,
       ``Elimination.grid_extension_of_substitution, ``Elimination.grid_extension_of_reduction,
       ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
+      ``Elimination.grid_substitution_vanishing, ``Elimination.grid_substitution_laws,
+      ``Elimination.grid_extension, ``Elimination.grid_extension_from_level_zero,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
@@ -236,6 +238,8 @@ example : w280465 = MultislotCriterionReduction := rfl
 example : w280465 := multislot_zero_criterion_of_one_slot
 example : w158538 = GridExtension := rfl
 example (laws : GridSubstitutionLaws) : w556550 := grid_extension_of_substitution laws
+example : w556550 := grid_extension
+example (reduce : w470843) : w158538 w892680 := grid_extension_from_level_zero reduce
 example (reduce : w470843) (d : ℕ) : w756646 d := multislot_zero_criterion reduce d
 example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
 
