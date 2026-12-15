@@ -20,7 +20,8 @@ run_cmd do
       ``WeightedCount.weighted_dimension_bound, ``WeightedCount.certificate_scale_balance,
       ``WeightedCount.polynomial_with_support, ``Auxiliary.auxiliary_polynomial,
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
-      ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
+      ``Elimination.reduce_subspace_preserving_image, ``Elimination.leading_coefficient_reduction,
+      ``Elimination.unique_box_remainder,
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
@@ -170,6 +171,7 @@ def elimination_comparisons(directory):
     return "\n".join([
         original(directory, "P.M90124", (3, 5), (14, 34), (89, 90), (92, 95), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
+        original(directory, "P.M07592", (3, 12)) + "\nend w439130.w846084\n",
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
@@ -192,8 +194,14 @@ example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : @w472967 = @LeadingCoefficientSpace := rfl
 end
 """,
+        "section\nopen MvPolynomial w439130.w846084 RationalAbcReading.Elimination\n"
+        + original(directory, "P.M07592", (7, 7))
+        + original(directory, "P.M07592", (59, 66)).replace("theorem w444247", "example", 1)
+          .replace(":= by", ":= leading_coefficient_reduction w578199 hnorm U hU a ha", 1)
+        + "\nend\n",
     ])
 
 
