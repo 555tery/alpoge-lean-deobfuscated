@@ -20,6 +20,9 @@ import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.IdealPowerReduction
 import RationalAbc.Elimination.IdealPowerDescent
+import RationalAbc.Elimination.HomogeneousLiftLevelZero
+import RationalAbc.Elimination.AlgebraicallyClosedAssembly
+import RationalAbc.Elimination.BaseFieldDescent
 import RationalAbc.UniformTransfer
 
 /-!
@@ -95,5 +98,15 @@ theorem abc_and_logGap_of_first_stage
     AbcInequality ∧ LogGap 12 78 :=
   abc_and_logGap_of_second_stage eliminate
     (Membership.second_stage_membership Membership.weight_transfer first) uniform
+
+/-- Combine the verified terminal elimination passage with the arithmetic
+reduction. Level-zero reduction and uniform prime selection remain explicit. -/
+theorem abc_and_logGap_of_level_zero_reduction_and_selection
+    (h : Elimination.ReduceToLevelZero)
+    (uniform : UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing)
+      (heightEnvelope explicitGrowth)) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_elimination_and_selection
+    (Elimination.elimination_of_level_zero_reduction h) uniform
 
 end RationalAbcReading
