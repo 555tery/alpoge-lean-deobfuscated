@@ -39,6 +39,8 @@ import RationalAbc.Elimination.DerivativeBaseChange
 import RationalAbc.Elimination.FirstDerivativeOriginal
 import RationalAbc.Elimination.GridSubstitution
 import RationalAbc.Elimination.WittRepresentationConvolution
+import RationalAbc.Elimination.StrictRegularRepresentation
+import RationalAbc.Elimination.WittRepresentationPrimeShift
 import RationalAbc.UniformTransfer
 
 /-!
