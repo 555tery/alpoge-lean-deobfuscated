@@ -32,6 +32,7 @@ run_cmd do
       ``Elimination.finite_unitWeight_le, ``Elimination.derivative_preserves_weightAtMost,
       ``Elimination.derivative_zero_above_weight, ``Elimination.finiteWittDerivatives_apply,
       ``Elimination.finiteWittDerivatives_pow, ``Elimination.exists_weightAtMost,
+      ``Elimination.finiteWittDerivatives_zero, ``Elimination.finiteWittDerivatives_mul,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,

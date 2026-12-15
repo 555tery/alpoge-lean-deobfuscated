@@ -11,6 +11,7 @@ import RationalAbc.LocalEstimate.Pairing
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.FiniteWittDerivativeFamily
+import RationalAbc.Elimination.FiniteWittDerivativeProduct
 import RationalAbc.Elimination.IdealPowerDerivative
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
